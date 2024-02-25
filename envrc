@@ -1,0 +1,17 @@
+# dev environment setting
+export DOCKER_BUILDKIT=1
+
+# deploy secrets
+export SLACK_WEBHOOK=
+export PRODUCTION_PORT=
+export PRODUCTION_USER=
+export PRODUCTION_HOST=
+
+# app secrets
+export APP_SECRET_KEY=some-secret
+export ACCESS_TOKEN_SECRET=ROTATED-SECRET-REMOVED
+export DATABASE_USER=postgres
+export DATABASE_PASS=female:pressure
+export DATABASE_HOST=db
+export DATABASE_DB=fpadmin
+export DATABASE_PORT=5432

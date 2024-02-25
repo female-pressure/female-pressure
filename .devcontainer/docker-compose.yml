@@ -1,0 +1,56 @@
+---
+services:
+  app:
+    build:
+      context: .
+      target: dev
+      args:
+        PGPASS: "${DATABASE_HOST}:${DATABASE_PORT}:${DATABASE_USER}:${DATABASE_DB}:${DATABASE_PASS}"
+    environment:
+      APP_SECRET_KEY: ${APP_SECRET_KEY}
+      ACCESS_TOKEN_SECRET: ${ACCESS_TOKEN_SECRET}
+      PGPASSWORD: /run/secrets/db-password
+      PGHOST: ${DATABASE_HOST}
+      PGUSER: ${DATABASE_USER}
+      PGDATABASE: ${DATABASE_DB}
+      PGOPTIONS: '-c search_path=fp_admin'
+    ports:
+      - 3000:3000
+    depends_on:
+      db:
+        condition: service_healthy
+    secrets:
+      - db-password
+    volumes:
+      - type: bind
+        source: ..
+        target: /workspace
+        consistency: cached
+    command: sleep infinity
+
+  db:
+    image: postgres
+    restart: always
+    user: postgres
+    secrets:
+      - db-password
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_DB=${DATABASE_DB}
+      - POSTGRES_PASSWORD_FILE=/run/secrets/db-password
+      - POSTGRES_HOST_AUTH_METHOD=trust
+    expose:
+      - 5432
+    healthcheck:
+      test: ['CMD', 'pg_isready']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  db-data:
+  node-modules:
+secrets:
+  db-password:
+    file: ../db/password.txt

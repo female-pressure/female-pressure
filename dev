@@ -1,0 +1,205 @@
+#!/usr/bin/env bash
+
+
+set -e
+
+export COMPOSE_FILE=.devcontainer/docker-compose.yml
+export ERROR=2
+
+project_root=$(dirname "$0")
+dumpfile=2024-02-03_fp_db_t.fp_admin_geo.sql
+
+
+main() {
+    if [ -z "$1" ]; then
+        dev
+        exit
+    fi
+
+    case $1 in
+        check|fix|setup|shell|start|stop)
+            $1
+            ;;
+        format)
+            format "$2"
+            ;;
+        deploy)
+            shift 1
+            deploy "$@"
+            ;;
+        rebuild)
+            rebuild "$2"
+            ;;
+        seed)
+            seed "${2-dumpfile}"
+            ;;
+        test)
+            shift 1
+            run_tests "$@"
+            ;;
+        *)
+            usage
+            ;;
+    esac
+}
+
+
+usage() {
+    cat <<EOF
+Usage: $0 <command> [<subcommand>|<argument>]
+
+    Manage the female:pressure webapp dev-container ensemble.
+
+Commands:
+
+    setup     Setup the dev container before first use
+              Requires a docker-compose installation
+    seed      Load data into the local postgres database
+              Requires ssh access to the production server
+    start     Start containers
+    stop      Stop containers
+    check     Run syntaxchecks, typechecks and unittests
+    deploy    Deploy to <target>
+    format    Format code with prettier
+    rebuild   Rebuild container <container>
+    update    Install package dependencies in the dev-container
+    shell     Drop into a shell in the app container
+    test      Run a particular test
+EOF
+}
+
+
+# commands
+
+setup() {
+    info "Setting up the dev environment"
+
+    info "Building containers"
+    docker-compose up --build -d
+
+    info "Install javascript dependencies"
+    run yarn install
+
+    info "Setup complete."
+    info "Run './dev seed' next to setup the database from a production dump."
+}
+
+update() {
+    run yarn install
+}
+
+seed() {
+    if [ ! -f db/$dumpfile ];
+    then
+        info "Downloading fpadmin dump"
+        scp -P "$PRODUCTION_PORT" "$PRODUCTION_USER"@"$PRODUCTION_HOST":test/postgres/dumps/$dumpfile db/
+    fi
+
+    # -v ON_ERROR_STOP=1
+    run sh -c 'dropdb --host "$DATABASE_HOST" --user "$DATABASE_USER" "$PGDATABASE"'
+    run sh -c 'createdb --host "$DATABASE_HOST" --user "$DATABASE_USER" "$PGDATABASE"'
+    run sh -c 'psql --host "$DATABASE_HOST" --user "$DATABASE_USER" -b -f db/'$dumpfile
+    run sh -c 'psql --host "$DATABASE_HOST" --user "$DATABASE_USER" -c "CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA fp_admin"'
+}
+
+dev() {
+    run yarn run dev
+}
+
+check() {
+    run yarn check-format
+    run yarn lint
+    run yarn typecheck
+    run yarn test
+}
+
+run_tests() {
+    local module="$1"
+    if [ -n $module ]
+    then
+        run yarn test -- $module
+    else
+        run yarn test
+    fi
+}
+
+fix() {
+  run yarn format
+}
+
+deploy() {
+    echo not implemented
+    exit $ERROR
+
+#    local target=$1
+#
+#    [ -z "$target" ] && missing_argument_error "target"
+#
+#    if [ "$target" != "staging" ]
+#    then
+#        error "unknown deploy target: $target"
+#        return
+#    fi
+#
+#    mkdir -p dist build
+#    rm -rf dist/* build/*
+#    run yarn build
+#    run yarn build-server
+#    ./deploy "$target"
+}
+
+format() {
+    run yarn format
+}
+
+rebuild() {
+    local container=$1
+
+    if [ -z "$container" ];
+    then
+        docker-compose up -d --no-deps --build
+    else
+        docker-compose up -d --no-deps --build "$container"
+    fi
+}
+
+shell() {
+    run /bin/bash
+}
+
+start() {
+    docker-compose up -d
+    run yarn dev
+}
+
+stop() {
+    docker-compose down
+}
+
+
+# helpers
+
+run() {
+    docker-compose exec app "$@"
+}
+
+missing_argument_error() {
+    error "Missing required argument <$1>"
+    exit "$ERROR"
+}
+
+neutral="\e[0m"
+green="\e[32m"
+info() {
+    >&1 echo -e "${green}$*${neutral}"
+}
+
+red="\e[31m"
+error() {
+    >&2 echo -e "${red}$*${neutral}"
+}
+
+
+pushd "$project_root"
+main "$@"
+popd
