@@ -1,36 +1,61 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# female:pressure
 
-## Getting Started
+![CI](https://github.com/female-pressure/female-pressure/actions/workflows/ci.yml/badge.svg)
 
-First, run the development server:
+This iteration of the female:pressure website will allow users to sign up and manage
+their account and member-profile and admins of the site to look at and deal with members
+applications and edit contents of the database through the admin section of the website.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Stack
+
+- nodejs
+- react
+- next
+- postgres
+
+## Project setup
+
+The dev-container takes its configuration from the environment;
+[direnv](https://direnv.net/) is recommended and a template is provided.
+Follow the installation instructions for your system, then copy
+the template to .envrc
+
+```sh
+cp envrc .envrc
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Set up the dev-container
+```
+./dev setup
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Set up the database
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+Load a dump of the production database into the local development
+instance. You need to have access to the production server in order
+to fetch the dump.
+```sh
+./dev seed
+```
 
-## Learn More
+### Run the containers
+```sh
+./dev start
+```
 
-To learn more about Next.js, take a look at the following resources:
+### Runing the development server
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+#### frontend
+```sh
+./dev
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
+### Check your code
+```sh
+./dev check
+```
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+### Lint, fix and format files
+```sh
+./dev fix
+```
