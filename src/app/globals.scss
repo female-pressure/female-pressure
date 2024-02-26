@@ -1,0 +1,44 @@
+@import './styles/variable.sass';
+@import './styles/mixins.sass';
+
+:root {
+  --max-width: $page-max-width;
+  --font: @include font-face;
+
+  --foreground-rgb: 0, 0, 0;
+  --background-start-rgb: white;
+  --background-end-rgb: $footer;
+
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+  }
+}
+
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+html,
+body {
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+
+body {
+  color: rgb(var(--foreground-rgb));
+  @include background-gradient;
+}
+
+a {
+  @include link
+}
+
+@media (prefers-color-scheme: dark) {
+  html {
+    color-scheme: dark;
+  }
+}

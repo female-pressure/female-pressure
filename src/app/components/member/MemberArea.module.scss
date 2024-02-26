@@ -1,0 +1,9 @@
+@import "../../styles/mixins.sass";
+
+.memberArea {
+  @include button;
+  position: relative;
+  & > div.dropDown {
+    position: absolute;
+  }
+}
