@@ -103,7 +103,7 @@ seed() {
 }
 
 dev() {
-    run yarn run dev
+    run yarn dev
 }
 
 check() {
@@ -169,7 +169,6 @@ shell() {
 
 start() {
     docker-compose up -d
-    run yarn dev
 }
 
 stop() {
