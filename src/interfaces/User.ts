@@ -3,6 +3,8 @@ import MemberStatus from './MemberStatus';
 
 interface User {
   email: string;
+	admin_status: AdminStatus;
+	member_status: MemberStatus;
 }
 
 interface UserSettings {
@@ -19,5 +21,5 @@ interface Authentication {
   memberStatus: MemberStatus;
 }
 
-export type { UserSettings };
+export type { User, UserSettings };
 export default Authentication;

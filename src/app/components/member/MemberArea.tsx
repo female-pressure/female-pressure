@@ -15,7 +15,11 @@ const MemberArea = (props: Props) => {
   return (
     <div className={styles.MemberArea}>
       <LoginButton onClick={() => setOpen(!open)} />
-      {open && <div>{props.user ? <MemberAreaMenu /> : <LoginForm />}</div>}
+      {open && (
+        <div className={styles.dropDown}>
+          {props.user ? <MemberAreaMenu /> : <LoginForm />}
+        </div>
+      )}
     </div>
   );
 };

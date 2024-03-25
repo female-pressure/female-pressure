@@ -1,9 +1,18 @@
 @import "../../styles/mixins.sass";
 
 .memberArea {
-  @include button;
   position: relative;
   & > div.dropDown {
     position: absolute;
+    background-color: #d8f2f6;
+    width: 300px;
+    height: 200px;
+    input {
+      margin: 10px;
+      height: 20px;
+      &[type=submit] {
+        @include button;
+      }
+    }
   }
 }

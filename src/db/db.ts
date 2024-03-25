@@ -1,0 +1,24 @@
+import { Pool } from 'pg';
+
+/**
+ * database connection configuration is pulled from environment.
+ * PGHOST, PGUSER, PGDATABASE, PGOPTIONS and the password from
+ * the .pgpass file in the users home directory.
+ * pg will automagically grab and digest them and set up the
+ * database connection accordingly.
+ */
+const pool = new Pool();
+
+/**
+ * Runs query based on parameter array provided. DB Driver requires second
+ * argument to be array. Returns first set in rows array or 0 if no results
+ * @param {string} queryText text of query with substitute parameters
+ * @param {array} queryValues array of parameters for query
+ */
+async function runQuery(queryText: string, queryValues: string[]) {
+  const query = { text: queryText, values: queryValues };
+  const queryResult = await pool.query(query);
+  return queryResult.rows;
+}
+
+export { runQuery };

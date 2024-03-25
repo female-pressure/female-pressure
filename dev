@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 
-
 set -e
 
 export COMPOSE_FILE=.devcontainer/docker-compose.yml
@@ -17,11 +16,8 @@ main() {
     fi
 
     case $1 in
-        check|fix|setup|shell|start|stop)
+        check|format|fix|setup|shell|start|stop)
             $1
-            ;;
-        format)
-            format "$2"
             ;;
         deploy)
             shift 1

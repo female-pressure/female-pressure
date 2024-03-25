@@ -1,0 +1,39 @@
+name: deploy to staging
+run-name: ${{ github.actor }} is deploying to staging 🚀
+on:
+  workflow_run:
+    workflows: ['run tests and checks']
+    types:
+      - completed
+    branches:
+      - main
+concurrency:
+  group: ${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: staging
+    env:
+      PRODUCTION_HOST: ${{ vars.PRODUCTION_HOST }}
+      PRODUCTION_PORT: ${{ vars.PRODUCTION_PORT }}
+      PRODUCTION_USER: ${{ vars.PRODUCTION_USER }}
+      SLACK_WEBHOOK: ${{ vars.SLACK_WEBHOOK }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: build
+        run: |
+          mkdir -p dist build
+          rm -rf dist/* build/*
+          yarn install
+          yarn build
+          yarn build-server
+      - name: setup ssh
+        run: |
+          install --mode=700 -d ~/.ssh
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_ed25519
+          echo "${{ secrets.SSH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/id_ed25519
+      - name: deploy
+        run: |
+          ./deploy staging
