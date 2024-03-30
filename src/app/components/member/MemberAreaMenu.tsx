@@ -1,4 +1,4 @@
-import React from 'react';
+import React from "react"
 
 const MemberAreaMenu = () => (
   <menu>
@@ -6,6 +6,6 @@ const MemberAreaMenu = () => (
     <li>Settings</li>
     <li>Logout</li>
   </menu>
-);
+)
 
-export default MemberAreaMenu;
+export default MemberAreaMenu

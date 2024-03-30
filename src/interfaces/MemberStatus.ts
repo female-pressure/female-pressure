@@ -1,3 +1,3 @@
-type MemberStatus = 'approved' | 'member' | 'admin_only';
+type MemberStatus = "approved" | "member" | "admin_only"
 
-export default MemberStatus;
+export default MemberStatus

@@ -1,12 +1,54 @@
-.header {
-  width: 100%;
-  & > nav {
-    padding: 15px 0 15px 0;
-    display: flex;
-    & > div {
-      flex-basis: 0;
-      flex-grow: 1;
-      max-width: 100%;
-    }
-  }
+@import "../../styles/variable.module.sass";
+
+.home-header{
+  color: black
 }
+
+.header{
+  color: #1fbb9e;
+  display: flex;
+  justify-content: center;
+  width: 100vw;
+  margin: auto;
+}
+
+.menuButton{
+  text-align: center;
+  padding-top: 12px;
+  padding-bottom: 10px;
+  width:200px;
+}
+
+.circle {
+  position: absolute;
+  display: inline-block;
+  top: 86px;
+  right: 27px;
+  width: 80px;
+  height: 80px;
+  margin: auto;
+  font-size: 18px;
+  cursor: pointer;
+  border-radius: 50%;
+  background: #19fe77;
+  color: black;
+  line-height: 78px;
+  font-family: $font-bold;
+  text-align: center;
+/*   @media screen and (max-width: 1399px){
+    margin-left: calc(100vw / 7 - 130px);
+  }
+  @media screen and (min-width: 1400px){
+    margin-left: 60px;
+  &:hover{
+    text-shadow: 0 0 .4px #333, 0 0 .4px #333
+  }
+  } */
+  }
+
+  .logo{
+    width: 100px;
+    height: 100px;
+    display: flex;
+    position: fixed;
+  }
