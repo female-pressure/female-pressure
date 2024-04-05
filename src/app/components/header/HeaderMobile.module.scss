@@ -1,10 +1,17 @@
 @import "../../styles/variable.module.sass";
 
 .header {
-  display: flex;
-  justify-content: center;
   width: 100vw;
   margin: auto;
+  position: fixed;
+  top: 0;
+}
+
+.menuWrapper{
+  display: flex;
+  justify-content: center;
+  flex-direction: row;
+  width: 100vw;
 }
 
 .buttonWrapper {
@@ -27,12 +34,28 @@
   width: 100%;
 }
 
+.dropdownWrapper{
+  display: flex;
+  flex-direction: column;
+}
+
+.dropdown{
+  overflow: hidden;
+  max-height: 0;
+  transition: max-height 0.3s ease-out;
+}
+
+.open {
+  max-height: 50vh;
+}
+
+
 .circle {
   width: 80px;
   height: 80px;
   display: inline-block;
   position: absolute;
-  top: 300%;
+  top: 130%;
   left: 50%;
   transform: translate(-50%, -50%);
   margin: auto;
@@ -52,6 +75,12 @@
   z-index: 99;
   position: absolute;
   transform: translate(-50%, -50%);
-  top: 150%;
+  top: 120%;
   left: 50%;
+  display: block;
+  transition: display 1s ease-in-out;
+}
+
+.hide{
+  display: none;
 }

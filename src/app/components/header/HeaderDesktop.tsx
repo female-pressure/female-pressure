@@ -1,34 +1,36 @@
 import React from "react"
-import headerStyles from "./Header-desktop.module.scss"
+import headerStyles from "./HeaderDesktop.module.scss"
 import "../../styles/variable.module.sass"
 import Link from "next/link"
 import Image from "next/image"
 import fpLogo from "../../../../public/fp-main-logo-outline.svg"
 
 interface MenuItem {
-  id: string;
-  name: string;
+  id: string
+  name: string
+  color: string
 }
 
 const menuItems: MenuItem[] = [
-  { id: "", name: "" },
-  { id: "search", name: "Search" },
-  { id: "projects", name: "Projects" },
-  { id: "events", name: "Events" },
-  { id: "links", name: "Links" },
-  { id: "about", name: "About" },
-  { id: "login", name: "Login" },
+  { id: "", name: "", color:"#89C7C6"},
+  { id: "search", name: "Search", color:"#409FAD"},
+  { id: "projects", name: "Projects", color:"#3BC0A3"},
+  { id: "events", name: "Events", color:"#00FE77"},
+  { id: "links", name: "Links", color:"#00FFC5"},
+  { id: "about", name: "About", color:"#00FFFD"},
+  { id: "login", name: "Login", color:"#D8F2F6"},
 ]
 
 const Header: React.FC = () => {
   return (
     <div className={headerStyles.header}>
       {menuItems.map((item, idx) => (
-        <div className={headerStyles.buttonWrapper}>
+        <div className={headerStyles.buttonWrapper} style={{backgroundColor: item.color}}
+        >
           <Link
             key={item.id + idx}
             className={
-              headerStyles.menuButton + ` menu${idx + 1} ${item.id}_nav`
+              headerStyles.menuButton
             }
             href={"/" + item.id}
             passHref

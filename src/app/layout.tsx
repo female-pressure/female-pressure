@@ -3,11 +3,12 @@ import { Inter } from "next/font/google"
 import "@fortawesome/fontawesome-svg-core/styles.css" // import Font Awesome CSS
 import { config } from "@fortawesome/fontawesome-svg-core"
 config.autoAddCss = false
+import { useState, useEffect } from 'react';
 import "./globals.scss"
 import "./page.css"
 import "./styles/variable.module.sass"
 
-import Header from "./components/header/Header-desktop";
+import HeaderContainer from "./components/header/HeaderContainer";
 //import Footer from "./components/header/Footer";
 
 const inter = Inter({ subsets: ["latin"] })
@@ -25,7 +26,7 @@ export default function RootLayout({children}:
   return (
     <html lang="en">
       <body className={inter.className}>
-        <Header/>
+        <HeaderContainer/>
         <main className="main">
         {children}  
         </main>
