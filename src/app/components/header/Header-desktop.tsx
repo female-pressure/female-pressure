@@ -5,7 +5,12 @@ import Link from "next/link"
 import Image from "next/image"
 import fpLogo from "../../../../public/fp-main-logo-outline.svg"
 
-const menuItems = [
+interface MenuItem {
+  id: string;
+  name: string;
+}
+
+const menuItems: MenuItem[] = [
   { id: "", name: "" },
   { id: "search", name: "Search" },
   { id: "projects", name: "Projects" },
@@ -15,9 +20,7 @@ const menuItems = [
   { id: "login", name: "Login" },
 ]
 
-export default function Header() {
-  console.log(headerStyles.menuButton)
-
+const Header: React.FC = () => {
   return (
     <div className={headerStyles.header}>
       {menuItems.map((item, idx) => (
@@ -50,3 +53,5 @@ export default function Header() {
     </div>
   )
 }
+
+export default Header; 
