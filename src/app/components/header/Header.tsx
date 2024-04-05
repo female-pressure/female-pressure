@@ -28,20 +28,20 @@ export default function Header (){
             key={item.id + idx}
             className={headerStyles.menuButton +` menu${idx+1} ${item.id}_nav`}
             href={"/"+item.id}
+            passHref
           >
           {item.id===""? (
               <Image src={fpLogo} className={headerStyles.logo} alt={"female pressure logo"}/>
           ): null}
-
-          {item.id=="login"? (
-            <Link href="/join" className={headerStyles.circle}>
+          <span className={headerStyles.menuContent}>{item.name}</span>
+          </Link>
+          {item.id==="login"? (
+          <Link passHref href="/join" className={headerStyles.circle}>
             <span className={headerStyles.menuContent}>
               join
             </span>
-          </Link>):null}
-
-          <span className={headerStyles.menuContent}>{item.name}</span>
           </Link>
+          ):null}
           </div>
           ))}
         </div>      
