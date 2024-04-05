@@ -7,7 +7,7 @@ import Image from 'next/image';
 import fpLogo from "../../../../public/fp-main-logo-outline.svg";
 
 const menuItems = [
-  { id: "home", name: ""},
+  { id: "", name: ""},
   { id: "search", name: "Search"},
   { id: "projects", name: "Projects"},
   { id: "events", name: "Events"},
@@ -23,29 +23,27 @@ export default function Header (){
     return (
       <div className={headerStyles.header}>
         {menuItems.map((item, idx) => (
-          <div>
+          <div className={headerStyles.wrapper}>
           <Link
             key={item.id + idx}
-            className={headerStyles.menuButton + ` menu-button menu-link link-padding menu${idx+1} ${item.id}_nav`}
+            className={headerStyles.menuButton +` menu${idx+1} ${item.id}_nav`}
             href={"/"+item.id}
           >
-            <span className="text-lowercase">{item.name}</span>
+          {item.id===""? (
+              <Image src={fpLogo} className={headerStyles.logo} alt={"female pressure logo"}/>
+          ): null}
+
+          {item.id=="login"? (
+            <Link href="/join" className={headerStyles.circle}>
+            <span className={headerStyles.menuContent}>
+              join
+            </span>
+          </Link>):null}
+
+          <span className={headerStyles.menuContent}>{item.name}</span>
           </Link>
-          {item.id==="login"? (
-            <span>
-            <Link href="/join" className={headerStyles.circle}>join</Link>
-            </span>
-          ):(null)}
-          
-          {item.id==="home"? (
-            <span>
-            <Link href="/" className={headerStyles.logo}>
-              <Image fill={true} src={fpLogo} className={headerStyles.logo} alt={"female pressure logo"}/>
-            </Link>
-            </span>
-          ):(null)}
-        </div>))}
-      </div>
-      
+          </div>
+          ))}
+        </div>      
     )
   }

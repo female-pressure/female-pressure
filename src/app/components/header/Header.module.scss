@@ -1,11 +1,6 @@
 @import "../../styles/variable.module.sass";
 
-.home-header{
-  color: black
-}
-
 .header{
-  color: #1fbb9e;
   display: flex;
   justify-content: center;
   width: 100vw;
@@ -14,6 +9,9 @@
 
 .wrapper{
   display: flex;
+  width: 100%;
+  justify-content: center;
+  position: relative;
 }
 
 .menuButton{
@@ -21,15 +19,22 @@
   padding-top: 12px;
   padding-bottom: 10px;
   width:100%;
+  display: block;
+}
+
+.menuContent {
+  text-transform: lowercase;
+  width: 100%;
 }
 
 .circle {
   position: absolute;
   display: inline-block;
-  top: 86px;
-  right: 27px;
   width: 80px;
   height: 80px;
+  transform: translate(-50%, -50%);
+  top:300%;
+  left:50%;
   margin: auto;
   font-size: 18px;
   cursor: pointer;
@@ -50,10 +55,14 @@
   } */
   }
 
+
+
   .logo{
     width: 100px;
     height: 100px;
     z-index: 99;
     position: absolute;
-    left: 1%
+    transform: translate(-50%, -50%);
+    top:150%;
+    left:50%;
   }
