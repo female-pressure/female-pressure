@@ -12,11 +12,15 @@
   margin: auto;
 }
 
+.wrapper{
+  display: flex;
+}
+
 .menuButton{
   text-align: center;
   padding-top: 12px;
   padding-bottom: 10px;
-  width:200px;
+  width:100%;
 }
 
 .circle {
@@ -49,6 +53,7 @@
   .logo{
     width: 100px;
     height: 100px;
-    display: flex;
-    position: fixed;
+    z-index: 99;
+    position: absolute;
+    left: 1%
   }
