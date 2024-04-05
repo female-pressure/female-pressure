@@ -1,25 +1,24 @@
 @import "../../styles/variable.module.sass";
 
-.header{
+.header {
   display: flex;
-  flex-direction: column;
   justify-content: center;
   width: 100vw;
   margin: auto;
 }
 
-.wrapper{
+.buttonWrapper {
   display: flex;
   width: 100%;
   justify-content: center;
   position: relative;
 }
 
-.menuButton{
+.menuButton {
   text-align: center;
   padding-top: 12px;
   padding-bottom: 10px;
-  width:100%;
+  width: 100%;
   display: block;
 }
 
@@ -29,13 +28,13 @@
 }
 
 .circle {
-  position: absolute;
-  display: inline-block;
   width: 80px;
   height: 80px;
+  display: inline-block;
+  position: absolute;
+  top: 300%;
+  left: 50%;
   transform: translate(-50%, -50%);
-  top:300%;
-  left:50%;
   margin: auto;
   font-size: 18px;
   cursor: pointer;
@@ -45,32 +44,14 @@
   line-height: 78px;
   font-family: $font-bold;
   text-align: center;
-/*   @media screen and (max-width: 1399px){
-    margin-left: calc(100vw / 7 - 130px);
-  }
-  @media screen and (min-width: 1400px){
-    margin-left: 60px;
-  &:hover{
-    text-shadow: 0 0 .4px #333, 0 0 .4px #333
-  }
-  } */
-  }
+}
 
-
-
-  .logo{
-    width: 100px;
-    height: 100px;
-    z-index: 99;
-    position: absolute;
-    transform: translate(-50%, -50%);
-    top:150%;
-    left:50%;
-  }
-
-  @media (min-width:480px)  { 
-    .header{
-      flex-direction: row;
-    }
-
+.logo {
+  width: 100px;
+  height: 100px;
+  z-index: 99;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  top: 150%;
+  left: 50%;
 }

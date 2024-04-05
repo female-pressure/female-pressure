@@ -7,7 +7,7 @@ import "./globals.scss"
 import "./page.css"
 import "./styles/variable.module.sass"
 
-import Header from "./components/header/Header";
+import Header from "./components/header/Header-desktop";
 //import Footer from "./components/header/Footer";
 
 const inter = Inter({ subsets: ["latin"] })
