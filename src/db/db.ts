@@ -15,7 +15,7 @@ const pool = new Pool();
  * @param {string} queryText text of query with substitute parameters
  * @param {array} queryValues array of parameters for query
  */
-async function runQuery(queryText: string, queryValues: string[]) {
+async function runQuery(queryText: string, queryValues: string[] = []) {
   const query = { text: queryText, values: queryValues };
   const queryResult = await pool.query(query);
   return queryResult.rows;

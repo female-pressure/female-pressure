@@ -9,16 +9,16 @@ import { runQuery } from '../db';
  * get user login data from the database
  *********************************************************************/
 const login = async function (
-  password: string,
-  email: string
+  email: string,
+  password: string
 ): Promise<User[]> {
   const queryString = `
     SELECT email
-         , admin_status 
-         , member_status
-      FROM fp_admin.members
+         , admin_status as adminStatus
+         , member_status as memberStatus
+      FROM members
      WHERE email = $1
-       AND (member_status > 'applicant')
+       AND member_status > 'applicant'
        AND pw_hash = fp_admin.crypt($2, pw_hash)
   `;
   const filter = [email, password];
@@ -28,7 +28,7 @@ const login = async function (
 const adminLogin = async function (password: string, email: string) {
   const queryString = `
     SELECT email
-      FROM fp_admin.members
+      FROM members
      WHERE email = $1
        AND admin_status >= 'admin'
        AND pw_hash = fp_admin.crypt($2, pw_hash)

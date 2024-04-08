@@ -3,8 +3,8 @@ import MemberStatus from './MemberStatus';
 
 interface User {
   email: string;
-	admin_status: AdminStatus;
-	member_status: MemberStatus;
+	adminStatus: AdminStatus;
+	memberStatus: MemberStatus;
 }
 
 interface UserSettings {
@@ -14,11 +14,8 @@ interface UserSettings {
 }
 
 interface Authentication {
-  user: User;
-  token: string;
+  user: User ;
   authenticated: boolean;
-  adminStatus: AdminStatus;
-  memberStatus: MemberStatus;
 }
 
 export type { User, UserSettings };

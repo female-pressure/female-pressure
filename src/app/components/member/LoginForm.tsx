@@ -1,8 +1,15 @@
-import React, { FormEvent } from 'react';
+'use client';
+
+import React, { FormEvent, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import useSwr from 'swr';
+import { ApiError } from '@/interfaces/api';
+import styles from './MemberArea.module.scss';
 
 const LoginForm = () => {
   const router = useRouter();
+  const [error, setError] = useState<string | undefined>();
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -18,10 +25,11 @@ const LoginForm = () => {
     });
 
     if (response.ok) {
-      router.push('/');
+      setError(undefined);
+      // router.push('/');
     } else {
-      // Handle errors
-      console.log(response.text);
+      const { error } = await response.json();
+      setError(error);
     }
   }
 
@@ -34,7 +42,8 @@ const LoginForm = () => {
         placeholder="password"
         required={true}
       />
-      <a href="/forgot-password">forgot your password?</a>
+      {error && <p className={styles.error}>{error}</p>}
+      <Link href="/forgot-password">forgot your password?</Link>
       <input type="submit" value="login"></input>
     </form>
   );
