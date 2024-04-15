@@ -9,7 +9,7 @@ import "./page.css"
 import "./styles/variable.module.sass"
 
 import HeaderContainer from "./components/header/HeaderContainer"
-import Footer from "./components/footer/Footer";
+import Footer from "./components/footer/Footer"
 
 const inter = Inter({ subsets: ["latin"] })
 
@@ -30,7 +30,7 @@ export default function RootLayout({
       <body className={inter.className}>
         <HeaderContainer />
         <main className="main">{children}</main>
-        <Footer/>
+        <Footer />
       </body>
     </html>
   )

@@ -1,7 +1,7 @@
-import React from 'react';
-import styles from './Footer.module.scss';
-import Link from 'next/link';
-import Image from 'next/image';
+import React from "react"
+import styles from "./Footer.module.scss"
+import Link from "next/link"
+import Image from "next/image"
 /* 
 import twitter from "../../../../public/footer/twitter.svg"
 import instagram from "../../../../public/footer/instagram.svg"
@@ -24,89 +24,89 @@ import fpLogo from "../../../../public/fp-main-logo-outline.svg"
  */
 const footerLinks = {
   siteNav: [
-    { name: 'search', page: 'Search' },
-    { name: 'projects', page: 'Projects' },
-    { name: 'events', page: 'Events' },
-    { name: 'links', page: 'Links' },
-    { name: 'about', page: 'About' },
-    { name: 'home', page: 'Home' },
+    { name: "search", page: "Search" },
+    { name: "projects", page: "Projects" },
+    { name: "events", page: "Events" },
+    { name: "links", page: "Links" },
+    { name: "about", page: "About" },
+    { name: "home", page: "Home" },
   ],
   resources: [
-    { name: 'code of conduct', page: 'CoC' },
-    { name: 'blog', page: 'Blog' },
-    { name: 'merch', page: 'Merch' },
-    { name: 'faq', page: 'FAQ' },
+    { name: "code of conduct", page: "CoC" },
+    { name: "blog", page: "Blog" },
+    { name: "merch", page: "Merch" },
+    { name: "faq", page: "FAQ" },
     {
-      name: 'safe[r] space',
-      link: 'https://too-many.org/code-of-conduct/',
+      name: "safe[r] space",
+      link: "https://too-many.org/code-of-conduct/",
     },
-    { name: 'feedback', page: 'Feedback' },
-    { name: 'explore', page: 'Explore' },
+    { name: "feedback", page: "Feedback" },
+    { name: "explore", page: "Explore" },
   ],
   links: [
     {
-      name: 'twitter',
-      icon: 'twitter.svg',
-      link: 'https://twitter.com/female_pressure',
+      name: "twitter",
+      icon: "twitter.svg",
+      link: "https://twitter.com/female_pressure",
       fontAwesome: true,
     },
     {
-      name: 'instagram',
-      icon: 'instagram.svg',
-      link: 'https://www.instagram.com/femalepressure_official/',
+      name: "instagram",
+      icon: "instagram.svg",
+      link: "https://www.instagram.com/femalepressure_official/",
       fontAwesome: false,
     },
     {
-      name: 'facebook',
-      icon: 'facebook.svg',
-      link: 'https://www.facebook.com/femalepressure',
+      name: "facebook",
+      icon: "facebook.svg",
+      link: "https://www.facebook.com/femalepressure",
       fontAwesome: true,
     },
     {
-      name: 'youtube',
-      icon: 'youtube.svg',
-      link: 'https://www.youtube.com/femalepressure',
+      name: "youtube",
+      icon: "youtube.svg",
+      link: "https://www.youtube.com/femalepressure",
       fontAwesome: true,
     },
     {
-      name: 'soundcloud',
-      icon: 'soundcloud.svg',
-      link: 'https://soundcloud.com/femalepressure',
+      name: "soundcloud",
+      icon: "soundcloud.svg",
+      link: "https://soundcloud.com/femalepressure",
       fontAwesome: false,
     },
 
     {
-      name: 'currents',
-      icon: 'currents.svg',
-      link: 'https://a.currents.fm/g/femalepressure',
+      name: "currents",
+      icon: "currents.svg",
+      link: "https://a.currents.fm/g/femalepressure",
       fontAwesome: false,
     },
     {
-      name: 'wordpress',
-      icon: 'wordpress.svg',
-      link: 'https://femalepressure.wordpress.com/',
+      name: "wordpress",
+      icon: "wordpress.svg",
+      link: "https://femalepressure.wordpress.com/",
       fontAwesome: true,
     },
     {
-      name: 'bandcamp',
-      icon: 'bandcamp.svg',
-      link: 'https://femalepressure.bandcamp.com/',
+      name: "bandcamp",
+      icon: "bandcamp.svg",
+      link: "https://femalepressure.bandcamp.com/",
       fontAwesome: true,
     },
     {
-      name: 'ra',
-      icon: 'ra.svg',
-      link: 'https://ra.co/labels/16342',
+      name: "ra",
+      icon: "ra.svg",
+      link: "https://ra.co/labels/16342",
       fontAwesome: false,
     },
     {
-      name: 'mixcloud',
-      icon: 'mixcloud.svg',
-      link: 'https://www.mixcloud.com/female_pressure/',
+      name: "mixcloud",
+      icon: "mixcloud.svg",
+      link: "https://www.mixcloud.com/female_pressure/",
       fontAwesome: true,
     },
   ],
-};
+}
 
 const Footer = () => (
   <footer className={styles.footer}>
@@ -149,6 +149,6 @@ const Footer = () => (
       ))}
     </div>
   </footer>
-);
+)
 
-export default Footer;
+export default Footer
