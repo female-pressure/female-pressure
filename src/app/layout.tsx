@@ -18,9 +18,7 @@ export const metadata: Metadata = {
   description: "",
 }
 
-const links = [{
-  
-}]
+const links = [{}]
 
 export default function RootLayout({
   children,
