@@ -1,3 +1,3 @@
-type AdminStatus = null | 'admin' | 'superadmin';
+type AdminStatus = null | "admin" | "superadmin"
 
-export default AdminStatus;
+export default AdminStatus

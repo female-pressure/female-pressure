@@ -1,27 +1,9 @@
-@import './variable.sass'
-
-@font-face
-  font-family: 'Gravity Regular'
-  src: url("/fonts/gravity-regular/Gravity-Regular.eot")
-  src: url("/fonts/gravity-regular/Gravity-Regular.eot?#iefix") format("embedded-opentype"),url("/fonts/gravity-regular/Gravity-Regular.woff") format('woff'), url("/fonts/gravity-regular/Gravity-Regular.woff2") format('woff2')
-  font-weight: 500
-  font-style: normal
-
-@font-bold
-  font-family: 'Gravity Bold'
-  src: url("/fonts/gravity-bold/Gravity-Bold.eot")
-  src: url("/fonts/gravity-bold/Gravity-Bold.eot?#iefix") format("embedded-opentype"),url("/fonts/gravity-bold/Gravity-Bold.woff") format('woff'), url("/fonts/gravity-bold/Gravity-Bold.woff2") format('woff2')
-  font-weight: 500
-  font-style: normal
+@import './variable.module.sass'
 
 @mixin link
   color: black
   text-decoration: none
   font-weight: bold
-  &:hover
-    background-color: #2afec5
-    color: black
-    text-decoration: none
 
 @mixin footer-link
   color: black

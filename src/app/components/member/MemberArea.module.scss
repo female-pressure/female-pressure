@@ -1,4 +1,4 @@
-@import "../../styles/mixins.sass";
+@import "../../styles/mixins.module.sass";
 
 .memberArea {
   position: relative;
@@ -10,7 +10,7 @@
     input {
       margin: 10px;
       height: 20px;
-      &[type=submit] {
+      &[type="submit"] {
         @include button;
       }
     }
