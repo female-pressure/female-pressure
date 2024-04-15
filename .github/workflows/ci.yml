@@ -27,4 +27,4 @@ jobs:
       - name: type check
         run: yarn typecheck
       - name: run tests
-        run: npx jest
+        run: yarn test 

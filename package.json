@@ -9,6 +9,8 @@
     "format": "npx prettier -w src/",
     "lint": "next lint",
     "start": "next start",
+    "test": "jest",
+    "test:watch": "jest --watch",
     "typecheck": "npx tsc --project tsconfig.json --noEmit"
   },
   "dependencies": {
@@ -35,6 +37,7 @@
     "sass": "^1.71.1",
     "supertest": "^6.3.4",
     "ts-jest": "^29.1.2",
+    "ts-node": "^10.9.2",
     "typescript": "^5"
   }
 }
