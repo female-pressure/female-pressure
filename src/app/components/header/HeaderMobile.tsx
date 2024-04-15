@@ -5,6 +5,8 @@ import "../../styles/variable.module.sass"
 import Link from "next/link"
 import Image from "next/image"
 import fpLogo from "../../../../public/fp-main-logo-outline.svg"
+import loginSymbol from "../../../../public/symbols/login-symbol.svg"
+
 import { Fade as Hamburger } from "hamburger-react"
 
 interface MenuItem {
@@ -29,6 +31,7 @@ const dropdownItems: MenuItem[] = [
 
 const HeaderMobile: React.FC = () => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false)
+  const [isLoggedIn, setIsLoggedIn] = useState(false)
 
   const toggleDropdown = () => {
     setIsDropdownOpen(!isDropdownOpen)
@@ -44,7 +47,12 @@ const HeaderMobile: React.FC = () => {
             onClick={toggleDropdown}
             style={{ cursor: "pointer", backgroundColor: "#00FE77" }}
           >
-            <Hamburger distance="sm" size={25} toggled={isDropdownOpen} />
+            <Hamburger
+              distance="sm"
+              size={25}
+              toggle={setIsDropdownOpen}
+              toggled={isDropdownOpen}
+            />
           </div>
 
           <div
@@ -67,10 +75,16 @@ const HeaderMobile: React.FC = () => {
             style={{ backgroundColor: "#D8F2F6" }}
           >
             <Link className={headerStyles.menuButton} href={"/login"}>
-              <span className={headerStyles.menuContent}>login</span>
+              {isLoggedIn ? (
+                <Image src={loginSymbol} alt={"login symbol"} />
+              ) : (
+                <span className={headerStyles.menuContent}>login</span>
+              )}
             </Link>
           </div>
         </div>
+
+        {/* DROPDOWN */}
         <div
           className={
             headerStyles.dropdownWrapper +
@@ -79,10 +93,40 @@ const HeaderMobile: React.FC = () => {
             ` ${isDropdownOpen ? headerStyles.open : ""}`
           }
         >
+          <div
+            className={headerStyles.buttonWrapper}
+            style={{
+              backgroundColor: "#D8F2F6",
+              display: "flex",
+              flexDirection: "row",
+              justifyContent: "space-between",
+            }}
+          >
+            <Hamburger
+              distance="sm"
+              size={25}
+              toggle={setIsDropdownOpen}
+              toggled={isDropdownOpen}
+            />
+            <Link
+              key="login"
+              className={headerStyles.menuButton}
+              style={{ paddingRight: "24px", marginLeft: "85%" }}
+              href={"/login"}
+              passHref
+            >
+              <span className={headerStyles.menuContent}>login</span>
+            </Link>
+          </div>
+
           {dropdownItems.map((item, idx) => (
             <div
-              className={headerStyles.buttonWrapper}
-              style={{ backgroundColor: item.color }}
+              className={
+                headerStyles.buttonWrapper + " " + headerStyles.addHover
+              }
+              style={{
+                backgroundColor: item.color,
+              }}
             >
               <Link
                 key={item.id + idx}
@@ -94,9 +138,14 @@ const HeaderMobile: React.FC = () => {
               </Link>
             </div>
           ))}
-          <Link passHref href="/join" 
-          className={headerStyles.circle + ` ${isDropdownOpen ? "" : headerStyles.hide}`}>
-              <span className={headerStyles.menuContent}>join</span>
+          <Link
+            href="/join"
+            className={
+              headerStyles.circle +
+              ` ${isDropdownOpen ? "" : headerStyles.hide}`
+            }
+          >
+            <span className={headerStyles.menuContent}>join</span>
           </Link>
         </div>
       </div>

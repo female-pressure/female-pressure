@@ -7,7 +7,7 @@
   top: 0;
 }
 
-.menuWrapper{
+.menuWrapper {
   display: flex;
   justify-content: center;
   flex-direction: row;
@@ -17,38 +17,55 @@
 .buttonWrapper {
   display: flex;
   width: 100%;
-  justify-content: center;
   position: relative;
+  color: black;
+  justify-content: center;
+  align-items: center;
+  height: 65px;
 }
+
+
 
 .menuButton {
   text-align: center;
-  padding-top: 12px;
-  padding-bottom: 10px;
+  display: flex;
+  align-items: center;
+  align-content: center;
   width: 100%;
-  display: block;
+  height: 100%;
+}
+
+.addHover{
+  &:hover{
+    transition: background-color 0.3s ease-in-out;
+    transition: color 0.3s ease-in-out;
+    color: #3bc0a3 !important;
+    background-color: #ffffff !important;
+  }
 }
 
 .menuContent {
   text-transform: lowercase;
   width: 100%;
+  display: block;
 }
 
-.dropdownWrapper{
+.dropdownWrapper {
   display: flex;
   flex-direction: column;
 }
 
-.dropdown{
+.dropdown {
+  position: fixed;
+  top: 0;
   overflow: hidden;
-  max-height: 0;
-  transition: max-height 0.3s ease-out;
+  width: 0;
+  transition: width 0.3s ease-out;
 }
 
 .open {
-  max-height: 50vh;
+  width: 100vw;
 }
-
 
 .circle {
   width: 80px;
@@ -75,12 +92,12 @@
   z-index: 99;
   position: absolute;
   transform: translate(-50%, -50%);
-  top: 120%;
+  top: 60px;
   left: 50%;
   display: block;
   transition: display 1s ease-in-out;
 }
 
-.hide{
+.hide {
   display: none;
 }

@@ -12,26 +12,26 @@ interface MenuItem {
 }
 
 const menuItems: MenuItem[] = [
-  { id: "", name: "", color:"#89C7C6"},
-  { id: "search", name: "Search", color:"#409FAD"},
-  { id: "projects", name: "Projects", color:"#3BC0A3"},
-  { id: "events", name: "Events", color:"#00FE77"},
-  { id: "links", name: "Links", color:"#00FFC5"},
-  { id: "about", name: "About", color:"#00FFFD"},
-  { id: "login", name: "Login", color:"#D8F2F6"},
+  { id: "", name: "", color: "#89C7C6" },
+  { id: "search", name: "Search", color: "#409FAD" },
+  { id: "projects", name: "Projects", color: "#3BC0A3" },
+  { id: "events", name: "Events", color: "#00FE77" },
+  { id: "links", name: "Links", color: "#00FFC5" },
+  { id: "about", name: "About", color: "#00FFFD" },
+  { id: "login", name: "Login", color: "#D8F2F6" },
 ]
 
 const Header: React.FC = () => {
   return (
     <div className={headerStyles.header}>
       {menuItems.map((item, idx) => (
-        <div className={headerStyles.buttonWrapper} style={{backgroundColor: item.color}}
+        <div
+          className={headerStyles.buttonWrapper}
+          style={{ backgroundColor: item.color }}
         >
           <Link
             key={item.id + idx}
-            className={
-              headerStyles.menuButton
-            }
+            className={headerStyles.menuButton}
             href={"/" + item.id}
             passHref
           >
@@ -56,4 +56,4 @@ const Header: React.FC = () => {
   )
 }
 
-export default Header; 
+export default Header
