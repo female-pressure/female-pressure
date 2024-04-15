@@ -29,24 +29,23 @@ export default function AboutPage() {
           project started out as a simple html list until Viennese media artist
           and open source expert
           <a href="https://twitter.com/turtlestitch" target="_blank">
-            {" "}
-            Andrea Mayr{" "}
+            Andrea Mayr
           </a>
           programmed the database in 2001. With about 180 listed artists from 19
           countries 20 years ago, female:pressure can now be proud of including
           over 2700 members from 82 countries [May 2021]. Members can log in and
           update their individual profile, most of the profiles link to the
-          artists' web pages and contain contact information.
+          artists{"'"} web pages and contain contact information.
         </p>
 
         <p>
-          "Why are there so few women in the electronic music scene?" We have
-          heard this question countless times. While we think that the perceived
-          lack of gender diversity is caused by a complex combination of
-          societal factors, experience shows that women* are hardly less active.
-          In fact, their activities are less recognised and additionally often
-          forgotten in historiography. Raising visibility [and audibility] of
-          players in the electronic music scenes is therefore one of our main
+          &quot;Why are there so few women in the electronic music scene?&quot;
+          We have heard this question countless times. While we think that the
+          perceived lack of gender diversity is caused by a complex combination
+          of societal factors, experience shows that women* are hardly less
+          active. In fact, their activities are less recognised and additionally
+          often forgotten in historiography. Raising visibility [and audibility]
+          of players in the electronic music scenes is therefore one of our main
           goals.
         </p>
       </div>
@@ -67,7 +66,7 @@ export default function AboutPage() {
         <p>
           The mailing list has been the primary medium of communication within
           the network since 2004 and about half of the artists listed in the
-          database are subscribed to it. Important results of the list's
+          database are subscribed to it. Important results of the list{"'"}s
           activities are our
           <a href="https://femalepressure.wordpress.com/FACTS/" target="_blank">
             {" "}

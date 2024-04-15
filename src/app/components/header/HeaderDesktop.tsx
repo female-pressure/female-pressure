@@ -26,6 +26,7 @@ const Header: React.FC = () => {
     <div className={headerStyles.header}>
       {menuItems.map((item, idx) => (
         <div
+          key={`${item}-${idx}`}
           className={headerStyles.buttonWrapper}
           style={{ backgroundColor: item.color }}
         >
