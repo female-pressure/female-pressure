@@ -1,10 +1,9 @@
 import React from "react"
 import "../page.module.css"
 
-
 export default function AboutPage() {
   return (
-      <div>
+    <div>
       <div className="mb-4">
         <h3>visibility</h3>
         <p>
@@ -21,15 +20,18 @@ export default function AboutPage() {
         </p>
 
         <p>
-          Founded by Vienna based <a href="http://indigo-inc.at/" target="_blank">Electric Indigo</a> 
+          Founded by Vienna based{" "}
+          <a href="http://indigo-inc.at/" target="_blank">
+            Electric Indigo
+          </a>
           in 1998, female:pressure is the technological answer to the recurring
           assertions of an alleged lack of female* artists in this field. The
           project started out as a simple html list until Viennese media artist
           and open source expert
-          <a
-            href="https://twitter.com/turtlestitch"
-            target="_blank"
-          > Andrea Mayr </a>
+          <a href="https://twitter.com/turtlestitch" target="_blank">
+            {" "}
+            Andrea Mayr{" "}
+          </a>
           programmed the database in 2001. With about 180 listed artists from 19
           countries 20 years ago, female:pressure can now be proud of including
           over 2700 members from 82 countries [May 2021]. Members can log in and
@@ -67,35 +69,38 @@ export default function AboutPage() {
           the network since 2004 and about half of the artists listed in the
           database are subscribed to it. Important results of the list's
           activities are our
-          <a
-            href="https://femalepressure.wordpress.com/FACTS/"
-            target="_blank"
-            > FACTS Surveys </a>
+          <a href="https://femalepressure.wordpress.com/FACTS/" target="_blank">
+            {" "}
+            FACTS Surveys{" "}
+          </a>
           [2013, 2015, 2017 and 2020], a call for diversity
-          <a
-            href="http://femalepressure.net/pressrelease.html"
-          > #female:pressure </a>
+          <a href="http://femalepressure.net/pressrelease.html">
+            {" "}
+            #female:pressure{" "}
+          </a>
           [2013], our
           <a
             href="https://femalepressure.wordpress.com/festival2013/"
             target="_blank"
-            >Perspectives Festival
+          >
+            Perspectives Festival
           </a>
           in Berlin [2013, 2015], the
-          <a
-            href="https://femalepressure.tumblr.com/"
-            target="_blank"
-            > VISIBILITY </a>
+          <a href="https://femalepressure.tumblr.com/" target="_blank">
+            {" "}
+            VISIBILITY{" "}
+          </a>
           tumblr [2015-2019], our
-          <a
-            href="http://www.femalepressure.net/rojava.html"
-            >#Rojava awareness & solidarity compilation
+          <a href="http://www.femalepressure.net/rojava.html">
+            #Rojava awareness & solidarity compilation
           </a>
           [2016] and the
           <a
             href="https://femalepressure.wordpress.com/podcast/"
             target="_blank"
-            > female:pressure podcast 
+          >
+            {" "}
+            female:pressure podcast
           </a>
           series [since 2018].
         </p>
@@ -108,13 +113,14 @@ export default function AboutPage() {
           <a
             href="https://femalepressure.wordpress.com/press-review/"
             target="_blank"
-            >our press review
-          </a> 
-          </b>[as of 2013]
+          >
+            our press review
+          </a>
+        </b>
+        [as of 2013]
         <p>
-          <a
-            href="http://www.femalepressure.net/pictures.html"
-            >see some pictures from the archive
+          <a href="http://www.femalepressure.net/pictures.html">
+            see some pictures from the archive
           </a>
         </p>
       </div>
@@ -122,33 +128,34 @@ export default function AboutPage() {
         <h3>credits</h3>
         <p>
           database design, back end:
-          <a className="f-link" href="http://mortasvault.com" target="_blank"
-            >alex dohm</a>
+          <a className="f-link" href="http://mortasvault.com" target="_blank">
+            alex dohm
+          </a>
           <br />
           front end:
-          <a
-            href="https://luanes.bandcamp.com/"
-            target="_blank"
-            >ines nogueira</a>
+          <a href="https://luanes.bandcamp.com/" target="_blank">
+            ines nogueira
+          </a>
           ,
-          <a className="f-link" href="http://mortasvault.com" target="_blank"
-            >alex dohm</a><br />
+          <a className="f-link" href="http://mortasvault.com" target="_blank">
+            alex dohm
+          </a>
+          <br />
           graphic design:
-          <a
-            href="http://www.marinedrouan.eu/"
-            target="_blank"
-            >marine drouan</a>
+          <a href="http://www.marinedrouan.eu/" target="_blank">
+            marine drouan
+          </a>
           <br />
           general content:
-          <a className="f-link" href="http://indigo-inc.at/" target="_blank"
-            >electric indigo</a>
+          <a className="f-link" href="http://indigo-inc.at/" target="_blank">
+            electric indigo
+          </a>
         </p>
       </div>
       <div>
         <h3>contact</h3>
         <p>info@femalepressure.net</p>
       </div>
-  </div>
-  );
-};
-
+    </div>
+  )
+}
