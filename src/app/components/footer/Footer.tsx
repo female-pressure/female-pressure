@@ -2,151 +2,142 @@ import React from "react"
 import styles from "./Footer.module.scss"
 import Link from "next/link"
 import Image from "next/image"
-/* 
-import twitter from "../../../../public/footer/twitter.svg"
-import instagram from "../../../../public/footer/instagram.svg"
-import facebook from "../../../../public/footer/facebook.svg"
-import youtube from "../../../../public/footer/youtube.svg"
-import soundcloud from "../../../../public/footer/soundcloud.svg"
-import currents from "../../../../public/footer/currents.svg"
-import wordpress from "../../../../public/footer/wordpress.svg"
-import bandcamp from "../../../../public/footer/bandcamp.svg"
-import ra from "../../../../public/footer/resident-advisor.svg"
-import ra from "../../../../public/footer/resident-advisor.svg"
 
-import fpLogo from "../../../../public/fp-main-logo-outline.svg"
-import fpLogo from "../../../../public/fp-main-logo-outline.svg"
-import fpLogo from "../../../../public/fp-main-logo-outline.svg"
-import fpLogo from "../../../../public/fp-main-logo-outline.svg"
-import fpLogo from "../../../../public/fp-main-logo-outline.svg"
-import fpLogo from "../../../../public/fp-main-logo-outline.svg"
-
- */
 const footerLinks = {
   siteNav: [
     { name: "search", page: "Search" },
     { name: "projects", page: "Projects" },
+    { name: "merch", page: "Merch" },
     { name: "events", page: "Events" },
     { name: "links", page: "Links" },
     { name: "about", page: "About" },
-    { name: "home", page: "Home" },
+    { name: "login", page: "Login" },
   ],
   resources: [
-    { name: "code of conduct", page: "CoC" },
-    { name: "blog", page: "Blog" },
-    { name: "merch", page: "Merch" },
-    { name: "faq", page: "FAQ" },
+    { name: "interactive map", page: "/Map" },
+    { name: "code of conduct", page: "/CoC" },
+    { name: "faq", page: "/FAQ" },
+    { name: "blog", page: "/Blog" },
+    { name: "press review", page: "/Press" },
+    { name: "images", page: "/Images" },
     {
       name: "safe[r] space",
       link: "https://too-many.org/code-of-conduct/",
     },
-    { name: "feedback", page: "Feedback" },
-    { name: "explore", page: "Explore" },
   ],
   links: [
     {
       name: "twitter",
-      icon: "twitter.svg",
+      icon: "/footer/twitter.svg",
       link: "https://twitter.com/female_pressure",
-      fontAwesome: true,
     },
     {
       name: "instagram",
-      icon: "instagram.svg",
+      icon: "/footer/instagram.svg",
       link: "https://www.instagram.com/femalepressure_official/",
-      fontAwesome: false,
     },
     {
       name: "facebook",
-      icon: "facebook.svg",
+      icon: "/footer/facebook.svg",
       link: "https://www.facebook.com/femalepressure",
-      fontAwesome: true,
     },
     {
       name: "youtube",
-      icon: "youtube.svg",
+      icon: "/footer/youtube.svg",
       link: "https://www.youtube.com/femalepressure",
-      fontAwesome: true,
     },
     {
       name: "soundcloud",
-      icon: "soundcloud.svg",
+      icon: "/footer/soundcloud.svg",
       link: "https://soundcloud.com/femalepressure",
-      fontAwesome: false,
     },
 
     {
       name: "currents",
-      icon: "currents.svg",
+      icon: "/footer/currents.svg",
       link: "https://a.currents.fm/g/femalepressure",
-      fontAwesome: false,
     },
     {
       name: "wordpress",
-      icon: "wordpress.svg",
+      icon: "/footer/wordpress.svg",
       link: "https://femalepressure.wordpress.com/",
-      fontAwesome: true,
     },
     {
       name: "bandcamp",
-      icon: "bandcamp.svg",
+      icon: "/footer/bandcamp.svg",
       link: "https://femalepressure.bandcamp.com/",
-      fontAwesome: true,
     },
     {
       name: "ra",
-      icon: "ra.svg",
+      icon: "/footer/ra.svg",
       link: "https://ra.co/labels/16342",
-      fontAwesome: false,
     },
     {
       name: "mixcloud",
-      icon: "mixcloud.svg",
+      icon: "/footer/mixcloud.svg",
       link: "https://www.mixcloud.com/female_pressure/",
-      fontAwesome: true,
+    },
+    {
+      name: "vimeo",
+      icon: "/footer/vimeo.svg",
+      link: "https://vimeo.com/femalepressure",
     },
   ],
 }
 
 const Footer = () => (
   <footer className={styles.footer}>
-    <div className="styles.footerNav">
-      site navigation
+    <div>
+      <div className={styles.linkHeading}>site navigation</div>
       {footerLinks.siteNav.map((item) => (
-        <div key={item.name}>
-          <Link className="p-0 m-0 footer-link" href={`/${item.name}`}>
-            {item.page}
-          </Link>
-        </div>
-      ))}
-    </div>
-
-    <div className="styles.footerNav">
-      resources
-      {footerLinks.resources.map((item) => (
-        <div key={item.name}>
-          <Link className="p-0 m-0 footer-link" href={`/${item.name}`}>
-            {item.page}
-          </Link>
-        </div>
-      ))}
-    </div>
-
-    <div className="styles.footerNav">
-      get in touch
-      {footerLinks.links.map((item) => (
-        <div key={item.name}>
-          <Link className="p-0 m-0 footer-link" href={`/${item.link}`}>
+        <div key={item.name} className={styles.footerLink}>
+          <Link className="p-0 m-0 footer-link" href={`/${item.page}`}>
             {item.name}
-            <Image
-              src={`../../../../public/footer/${item.icon}`}
-              width={24}
-              height={24}
-              alt={`icon for ${item.name}`}
-            />
           </Link>
         </div>
       ))}
+    </div>
+
+    <div className="styles.footerNav">
+      <div className={styles.linkHeading}>resources</div>
+      {footerLinks.resources.map((item) => (
+        <div key={item.name} className={styles.footerLink}>
+          <Link className="p-0 m-0 footer-link" href={`${item.page||item.link}`}>
+            {item.name}
+          </Link>
+        </div>
+      ))}
+    </div>
+
+    <div className="styles.footerNav">
+      <div>
+        <div className={styles.linkHeading}>get in touch</div>
+        <div className={styles.footerLink}>feedback</div>
+        <div className={styles.footerLink}>info@femalepressure.net</div>
+      </div>
+      <div className={styles.iconContainer + " " + styles.footerLink}>
+        {footerLinks.links.map((item) => (
+          <div key={item.name}>
+            <Link className="p-0 m-0 footer-link" href={`${item.link}`}>
+              <Image
+                src={item.icon}
+                width={24}
+                height={24}
+                alt={`icon for ${item.name}`}
+              />
+            </Link>
+          </div>
+        ))}
+      </div>
+    </div>
+    <div className={styles.logoContainer}>
+      <Image
+        src={`/fp-main-logo-outline.svg`}
+        width={50}
+        height={50}
+        alt={`female:pressure logo`}
+      />
+      <div>© 2023 female:pressure - GDPR</div>
     </div>
   </footer>
 )

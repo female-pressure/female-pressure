@@ -1,4 +1,46 @@
 .footer {
-  margin-top: auto;
+  margin: auto;
+  max-width: 1000px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  justify-items: center;
+}
+
+.iconContainer{
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  column-gap: 1em;
+  row-gap: 1em;
+  margin-top: 3.5em;
+}
+
+.linkHeading{
+  font-weight: bold;
+  font-size: 16px;
+  margin-bottom: 0.6em;
+}
+
+.footerLink{
+  font-weight: normal !important;
+  font-size: 14px;
+  text-transform: lowercase;
+  margin-bottom: 0.4em;
+}
+
+.logoContainer{
+  width: 100%;
+  padding-top: 2em;
+  padding-bottom: 2em;
   display: flex;
+  flex-direction: row;
+  column-gap: 1em;
+  grid-column: span 3;
+  justify-content: center;
+  align-items: center;
+}
+
+.footerCredits{
+  font-size: 12px;
 }
