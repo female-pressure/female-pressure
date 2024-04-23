@@ -87,7 +87,7 @@ const footerLinks = {
 
 const Footer = () => (
   <footer className={styles.footer}>
-    <div>
+    <div className="styles.footerNav">
       <div className={styles.linkHeading}>site navigation</div>
       {footerLinks.siteNav.map((item) => (
         <div key={item.name} className={styles.footerLink}>

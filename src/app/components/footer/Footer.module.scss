@@ -6,6 +6,8 @@
   justify-items: center;
 }
 
+
+
 .iconContainer{
   width: 100%;
   display: grid;
@@ -43,4 +45,10 @@
 
 .footerCredits{
   font-size: 12px;
+}
+
+@media (max-width: 480px) {
+  .footer {
+    grid-template-columns: 1fr 1fr;
+  }
 }
