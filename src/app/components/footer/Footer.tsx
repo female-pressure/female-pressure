@@ -87,49 +87,55 @@ const footerLinks = {
 
 const Footer = () => (
   <footer className={styles.footer}>
-    <div>
-      <div className={styles.linkHeading}>site navigation</div>
-      {footerLinks.siteNav.map((item) => (
-        <div key={item.name} className={styles.footerLink}>
-          <Link className="p-0 m-0 footer-link" href={`/${item.page}`}>
-            {item.name}
-          </Link>
-        </div>
-      ))}
-    </div>
-
-    <div className="styles.footerNav">
-      <div className={styles.linkHeading}>resources</div>
-      {footerLinks.resources.map((item) => (
-        <div key={item.name} className={styles.footerLink}>
-          <Link className="p-0 m-0 footer-link" href={`${item.page||item.link}`}>
-            {item.name}
-          </Link>
-        </div>
-      ))}
-    </div>
-
-    <div className="styles.footerNav">
-      <div>
-        <div className={styles.linkHeading}>get in touch</div>
-        <div className={styles.footerLink}>feedback</div>
-        <div className={styles.footerLink}>info@femalepressure.net</div>
-      </div>
-      <div className={styles.iconContainer + " " + styles.footerLink}>
-        {footerLinks.links.map((item) => (
-          <div key={item.name}>
-            <Link className="p-0 m-0 footer-link" href={`${item.link}`}>
-              <Image
-                src={item.icon}
-                width={24}
-                height={24}
-                alt={`icon for ${item.name}`}
-              />
+    <div className={styles.linkBlock}>
+      <div className={styles.navigation}>
+        <div className={styles.linkHeading}>site navigation</div>
+        {footerLinks.siteNav.map((item) => (
+          <div key={item.name} className={styles.footerLink}>
+            <Link className="p-0 m-0 footer-link" href={`/${item.page}`}>
+              {item.name}
             </Link>
           </div>
         ))}
       </div>
+
+      <div className={styles.resources}>
+        <div className={styles.linkHeading}>resources</div>
+        {footerLinks.resources.map((item) => (
+          <div key={item.name} className={styles.footerLink}>
+            <Link
+              className="p-0 m-0 footer-link"
+              href={`${item.page || item.link}`}
+            >
+              {item.name}
+            </Link>
+          </div>
+        ))}
+      </div>
+
+      <div className={styles.getInTouch}>
+        <div>
+          <div className={styles.linkHeading}>get in touch</div>
+          <div className={styles.footerLink}>feedback</div>
+          <div className={styles.footerLink}>info@femalepressure.net</div>
+        </div>
+        <div className={styles.iconContainer + " " + styles.footerLink}>
+          {footerLinks.links.map((item) => (
+            <div key={item.name}>
+              <Link className="p-0 m-0 footer-link" href={`${item.link}`}>
+                <Image
+                  src={item.icon}
+                  width={24}
+                  height={24}
+                  alt={`icon for ${item.name}`}
+                />
+              </Link>
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
+
     <div className={styles.logoContainer}>
       <Image
         src={`/fp-main-logo-outline.svg`}
@@ -137,7 +143,7 @@ const Footer = () => (
         height={50}
         alt={`female:pressure logo`}
       />
-      <div>© 2023 female:pressure - GDPR</div>
+      <div className={styles.logoText}>© 2023 female:pressure - GDPR</div>
     </div>
   </footer>
 )
