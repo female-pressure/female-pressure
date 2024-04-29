@@ -4,7 +4,7 @@ import "@fortawesome/fontawesome-svg-core/styles.css" // import Font Awesome CSS
 import { config } from "@fortawesome/fontawesome-svg-core"
 
 import HeaderContainer from "./components/header/HeaderContainer"
-//import Footer from "./components/header/Footer";
+import Footer from "./components/footer/Footer"
 
 import localFont from "next/font/local"
 import "@fortawesome/fontawesome-svg-core/styles.css" // import Font Awesome CSS
@@ -49,6 +49,7 @@ export default function RootLayout({
       <body className={gravity.className}>
         <HeaderContainer />
         <main className="main">{children}</main>
+        <Footer />
       </body>
     </html>
   )
