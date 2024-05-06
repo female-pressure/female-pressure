@@ -2,7 +2,7 @@
  * userModel.js
  * Functions to handle interactions between data model and returned data
  */
-import { User } from "../../interfaces/User"
+import User from "../../interfaces/User"
 import { runQuery } from "../db"
 
 /**********************************************************************

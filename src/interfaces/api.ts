@@ -1,5 +1,5 @@
 interface ApiError {
-	error: string;
+  error: string
 }
 
-export { type ApiError };
+export { type ApiError }
