@@ -121,6 +121,7 @@ const HeaderMobile: React.FC = () => {
 
           {dropdownItems.map((item, idx) => (
             <div
+              key={`${item}-${idx}`}
               className={
                 headerStyles.buttonWrapper + " " + headerStyles.addHover
               }
