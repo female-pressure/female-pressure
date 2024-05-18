@@ -1,14 +1,11 @@
 import React from "react"
-import { useState } from "react"
+import { useState , useEffect} from "react"
 import headerStyles from "./HeaderMobile.module.scss"
 import "../../../styles/variable.module.sass"
-import Link from "next/link"
-import Image from "next/image"
 
 import Hamburger from "./Hamburger"
+import FPLogo from "./FPLogo"
 import LoginButton from "./LoginButton"
-import fpLogo from "../../../../../public/fp-main-logo-outline.svg"
-import loginSymbol from "../../../../../public/symbols/login-symbol.svg"
 
 interface MenuItem {
   id: string
@@ -17,17 +14,33 @@ interface MenuItem {
   adminOnly: boolean
 }
 
-
-
 const HeaderMobile: React.FC = () => {
   const [isLoggedIn, setIsLoggedIn] = useState(true)
-  const [isAdmin, setIsAdmin] = useState(false)
+  const [isAdmin, setIsAdmin] = useState(true)
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  
+  const [isLoginOpen, setIsLoginOpen] = useState(false);
+  const [isAnythingOpen, setIsAnythingOpen] = useState(false);
+
   const toggleMenu = () => {
-    setIsMenuOpen(!isMenuOpen)
+    setIsMenuOpen(!isMenuOpen);
+    setIsLoginOpen(false);
   }
-  
+
+  const toggleLogin = () => {
+    setIsLoginOpen(!isLoginOpen)
+    setIsMenuOpen(false);
+  }
+
+  useEffect(() => {
+    if (isMenuOpen||isLoginOpen){
+      setIsAnythingOpen(true)
+    }
+    if (!isMenuOpen&&!isLoginOpen){
+      setIsAnythingOpen(false)
+    }  
+    return () => {
+    }
+  }, [isLoginOpen, isMenuOpen])
 
   return (
     <>
@@ -35,13 +48,17 @@ const HeaderMobile: React.FC = () => {
         {/*Mobile header menu*/}
         <div className={headerStyles.menuWrapper}>
           {/*Hamburger menu*/}
-          <div className={headerStyles.buttonWrapper}>
-            <Hamburger/>
+          <div className={headerStyles.buttonWrapper} onClick={toggleMenu}>
+            <Hamburger isMenuOpen={isMenuOpen}/>
           </div>
           {/*F:P logo*/}
-
+          <div className={headerStyles.buttonWrapper}>
+            <FPLogo anythingOpen={isAnythingOpen}/>
+          </div>
           {/*F:P Login button*/}
-          <LoginButton isLoggedIn={isLoggedIn} isAdmin={isAdmin}/>
+          <div className={headerStyles.buttonWrapper} onClick={toggleLogin}>
+            <LoginButton isLoggedIn={isLoggedIn} isAdmin={isAdmin} isLoginOpen={isLoginOpen}/>
+          </div>
         </div>
       </div>
     </>

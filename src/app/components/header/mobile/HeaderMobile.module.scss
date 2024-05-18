@@ -63,6 +63,15 @@
   transition: width 0.3s ease-out;
 }
 
+.loginDropdown {
+  position: fixed;
+  top:0;
+  right:0;
+  overflow: hidden;
+  width: 0;
+  transition: width 0.3s ease-out;
+}
+
 .login{
   position: absolute;
   right: 37px;
@@ -70,6 +79,7 @@
 
 .loginSymbol{
   margin:auto;
+  z-index: 99;
 }
 
 .open {

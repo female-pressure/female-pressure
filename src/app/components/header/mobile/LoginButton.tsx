@@ -1,16 +1,14 @@
 import React from "react"
-import { useState } from "react"
 import headerStyles from "./HeaderMobile.module.scss"
 import "../../../styles/variable.module.sass"
 import Link from "next/link"
 import Image from "next/image"
-
-import fpLogo from "../../../../../public/fp-main-logo-outline.svg"
 import loginSymbol from "../../../../../public/symbols/login-symbol.svg"
 
 interface LoginButtonProps {
     isLoggedIn: boolean;
     isAdmin: boolean;
+    isLoginOpen: boolean;
 }
 
 interface MenuItem {
@@ -28,12 +26,7 @@ const usermenueItems: MenuItem[] = [
   { id: "logout", name: "Logout", color: "#B8E2E8", adminOnly:false},
 ]
 
-const LoginButton: React.FC<LoginButtonProps> = ({ isLoggedIn, isAdmin, toggle }) => {
-  const [isLoginOpen, setIsLoginOpen] = useState(false)
-  
-  const toggleLogin = () => {
-    setIsLoginOpen(!isLoginOpen)    
-  }
+const LoginButton: React.FC<LoginButtonProps> = ({ isLoggedIn, isAdmin, isLoginOpen}) => {
 
   const filteredUserMenu = isAdmin
   ? usermenueItems
@@ -50,7 +43,6 @@ const LoginButton: React.FC<LoginButtonProps> = ({ isLoggedIn, isAdmin, toggle }
             className={headerStyles.loginSymbol}
             src={loginSymbol}
             alt={"login symbol"}
-            onClick={toggleLogin}
           />
           :
           <Link className={headerStyles.menuButton} href={"/login"}>
@@ -62,7 +54,7 @@ const LoginButton: React.FC<LoginButtonProps> = ({ isLoggedIn, isAdmin, toggle }
     className={
       headerStyles.dropdownWrapper +
       ` ` +
-      headerStyles.dropdown +
+      headerStyles.loginDropdown +
       ` ${isLoginOpen ? headerStyles.open : ""}`
     }
   >

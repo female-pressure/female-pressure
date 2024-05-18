@@ -12,6 +12,10 @@ interface MenuItem {
   color: string
 }
 
+interface HamburgerProps {
+  isMenuOpen: boolean;
+}
+
 const dropdownItems: MenuItem[] = [
   { id: "search", name: "Search", color: "#409FAD"},
   { id: "projects", name: "Projects", color: "#3BC0A3"},
@@ -20,16 +24,11 @@ const dropdownItems: MenuItem[] = [
   { id: "about", name: "About", color: "#00FFFD"},
 ]
 
-const Hamburger: React.FC = () => {
-  const [isMenuOpen, setIsMenuOpen] = useState(false)
-
-  const toggleMenuOpen = () => {
-    setIsMenuOpen(!isMenuOpen)    
-  }
+const Hamburger: React.FC<HamburgerProps> = ({isMenuOpen}) => {
 
   return (
     <>
-    <div className={`${styles.hamburger} ${isMenuOpen ? styles.open : ''}`} onClick={toggleMenuOpen}>
+    <div className={`${styles.hamburger} ${isMenuOpen ? styles.open : ''}`}>
       <div className={styles.line}></div>
       <div className={styles.line}></div>
       <div className={styles.line}></div>
@@ -40,7 +39,7 @@ const Hamburger: React.FC = () => {
             headerStyles.dropdownWrapper +
             ` ` +
             headerStyles.dropdown +
-            ` ${isMenuOpen ? headerStyles.open : ""}`
+            ` ${(isMenuOpen)  ? headerStyles.open : ""}`
           }
         >
           <div

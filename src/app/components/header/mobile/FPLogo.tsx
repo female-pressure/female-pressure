@@ -8,16 +8,11 @@ import Link from "next/link"
 import Image from "next/image"
 import fpLogo from "../../../../../public/fp-main-logo-outline.svg"
 
-interface HamburgerProps {
-    toggle: () => void;
+interface FPLogoProps {
+    anythingOpen: boolean;
   }
 
 const FPLogo: React.FC<FPLogoProps> = ({anythingOpen}) => {
-  const [isMenuOpen, setIsMenuOpen] = useState(false)
-
-  const toggleMenuOpen = () => {
-    setIsMenuOpen(!isMenuOpen)    
-  }
 
   return (
     <div
@@ -27,7 +22,7 @@ const FPLogo: React.FC<FPLogoProps> = ({anythingOpen}) => {
       <Image
         src={fpLogo}
         className={
-          headerStyles.logo + ` ${isMenuOpen ? headerStyles.hide : ""}`
+          headerStyles.logo + ` ${anythingOpen  ? headerStyles.hide : ""}`
         }
         alt={"female pressure logo"}
       />
