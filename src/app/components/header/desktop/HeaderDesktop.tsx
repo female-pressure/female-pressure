@@ -1,9 +1,9 @@
 import React from "react"
 import headerStyles from "./HeaderDesktop.module.scss"
-import "../../styles/variable.module.sass"
+import "../../../styles/variable.module.sass";
 import Link from "next/link"
 import Image from "next/image"
-import fpLogo from "../../../../public/fp-main-logo-outline.svg"
+import fpLogo from "../../../../../public/fp-main-logo-outline.svg"
 
 interface MenuItem {
   id: string

@@ -1,8 +1,8 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import HeaderDesktop from "./HeaderDesktop"
-import HeaderMobile from "./HeaderMobile"
+import HeaderDesktop from "./desktop/HeaderDesktop"
+import HeaderMobile from "./mobile/HeaderMobile"
 
 const HeaderContainer: React.FC = () => {
   const [isMobile, setIsMobile] = useState(false)

@@ -1,4 +1,4 @@
-@import "../../styles/variable.module.sass";
+@import "../../../styles/variable.module.sass";
 
 .header {
   width: 100vw;
@@ -12,6 +12,7 @@
   justify-content: center;
   flex-direction: row;
   width: 100vw;
+  background-color: #D8F2F6;
 }
 
 .buttonWrapper {
@@ -55,10 +56,20 @@
 
 .dropdown {
   position: fixed;
-  top: 0;
+  top:0;
+  left:0;
   overflow: hidden;
   width: 0;
   transition: width 0.3s ease-out;
+}
+
+.login{
+  position: absolute;
+  right: 37px;
+}
+
+.loginSymbol{
+  margin:auto;
 }
 
 .open {
