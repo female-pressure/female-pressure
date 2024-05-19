@@ -18,13 +18,13 @@
   
     &.open {
       .line:nth-child(1) {
-        transform: translateY(11px) rotate(45deg);
+        transform: translateY(10.5px) rotate(45deg);
       }
       .line:nth-child(2) {
         opacity: 0;
       }
       .line:nth-child(3) {
-        transform: translateY(-11px) rotate(-45deg);
+        transform: translateY(-10.5px) rotate(-45deg);
       }
     }
   }

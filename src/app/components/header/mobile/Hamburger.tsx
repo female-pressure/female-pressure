@@ -17,6 +17,7 @@ interface HamburgerProps {
 }
 
 const dropdownItems: MenuItem[] = [
+  { id: "home", name: "Home", color: "#077377" },
   { id: "search", name: "Search", color: "#409FAD"},
   { id: "projects", name: "Projects", color: "#3BC0A3"},
   { id: "events", name: "Events", color: "#00FE77"},

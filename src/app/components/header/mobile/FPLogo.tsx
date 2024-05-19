@@ -22,7 +22,7 @@ const FPLogo: React.FC<FPLogoProps> = ({anythingOpen}) => {
       <Image
         src={fpLogo}
         className={
-          headerStyles.logo + ` ${anythingOpen  ? headerStyles.hide : ""}`
+          headerStyles.logo + ` ${anythingOpen  ? headerStyles.logoHide : ""}`
         }
         alt={"female pressure logo"}
       />
