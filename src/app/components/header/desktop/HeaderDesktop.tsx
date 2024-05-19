@@ -4,11 +4,17 @@ import "../../../styles/variable.module.sass";
 import Link from "next/link"
 import Image from "next/image"
 import fpLogo from "../../../../../public/fp-main-logo-outline.svg"
+import LoginButton from "../mobile/LoginButton";
 
 interface MenuItem {
   id: string
   name: string
   color: string
+}
+
+interface HeaderProps {
+  isLoggedIn: boolean
+  isAdmin: boolean
 }
 
 const menuItems: MenuItem[] = [
@@ -21,7 +27,7 @@ const menuItems: MenuItem[] = [
   { id: "login", name: "Login", color: "#D8F2F6" },
 ]
 
-const Header: React.FC = () => {
+const Header: React.FC<HeaderProps> = ({isLoggedIn, isAdmin}) => {
   return (
     <div className={headerStyles.header}>
       {menuItems.map((item, idx) => (
@@ -36,6 +42,8 @@ const Header: React.FC = () => {
             href={"/" + item.id}
             passHref
           >
+            {((item.id === "login")&&isLoggedIn) ? <LoginButton isLoggedIn={isLoggedIn} isAdmin={isAdmin} isLoginOpen={false}/> :
+            <>
             <span className={headerStyles.menuContent}>{item.name}</span>
             {item.id === "" ? (
               <Image
@@ -44,9 +52,12 @@ const Header: React.FC = () => {
                 alt={"female pressure logo"}
               />
             ) : null}
+            </>
+            }
           </Link>
 
-          {item.id === "login" ? (
+          {/*if not logged in, add circle to the menu */}
+          {((item.id === "login")&&!isLoggedIn) ? (
             <Link passHref href="/join" className={headerStyles.circle}>
               <span className={headerStyles.menuContent}>join</span>
             </Link>

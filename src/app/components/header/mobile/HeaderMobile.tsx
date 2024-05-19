@@ -14,9 +14,13 @@ interface MenuItem {
   adminOnly: boolean
 }
 
-const HeaderMobile: React.FC = () => {
-  const [isLoggedIn, setIsLoggedIn] = useState(true)
-  const [isAdmin, setIsAdmin] = useState(true)
+interface HeaderProps {
+  isLoggedIn: boolean
+  isAdmin: boolean
+}
+
+const HeaderMobile: React.FC<HeaderProps> = ({isLoggedIn,isAdmin}) => {
+
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isLoginOpen, setIsLoginOpen] = useState(false);
   const [isAnythingOpen, setIsAnythingOpen] = useState(false);

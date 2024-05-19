@@ -6,6 +6,8 @@ import HeaderMobile from "./mobile/HeaderMobile"
 
 const HeaderContainer: React.FC = () => {
   const [isMobile, setIsMobile] = useState(false)
+  const [isLoggedIn, setIsLoggedIn] = useState(true)
+  const [isAdmin, setIsAdmin] = useState(true)
 
   useEffect(() => {
     const handleResize = () => {
@@ -20,7 +22,7 @@ const HeaderContainer: React.FC = () => {
     }
   }, [])
 
-  return isMobile ? <HeaderMobile /> : <HeaderDesktop />
+  return isMobile ? <HeaderMobile isLoggedIn={isLoggedIn} isAdmin={isAdmin}/> : <HeaderDesktop isLoggedIn={isLoggedIn} isAdmin={isAdmin}/>
 }
 
 export default HeaderContainer
