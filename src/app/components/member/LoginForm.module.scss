@@ -1,0 +1,95 @@
+/* components/Login.module.scss */
+
+.dropdownWrapper {
+  display: flex;
+  flex-direction: column;
+  background-color: #d8f2f6;
+  position: absolute;
+  top: 60px;
+  right: 0;
+  overflow: hidden;
+  width: 180%;
+  min-width: 300px;
+  z-index: 20;
+  height: 0;
+  transition: height 0.3s ease-out;
+}
+
+.loginDropdown {
+  position: absolute;
+  top: 60px;
+  right: 0;
+  overflow: hidden;
+  width: 180%;
+  min-width: 300px;
+  z-index: 20;
+  height: 0;
+  transition: height 0.3s ease-out;
+}
+
+.open {
+  height: 360px;
+}
+
+.formWrapper {
+  padding: 5% 10% 5% 10%;
+}
+
+.loginForm {
+  display: flex;
+  flex-direction: column;
+}
+
+.label {
+  margin-bottom: 0.5em;
+  text-align: left;
+  font-size: 14px;
+}
+
+.input {
+  padding: 10px;
+  font-size: 14px;
+  margin-bottom: 20px;
+  border: 2px solid #00ffc5;
+  border-radius: 4px;
+  color: #888;
+}
+
+.input::placeholder {
+  color: #3bc0a3;
+  font-size: 14px;
+}
+
+.loginButton {
+  background-color: #00ffc5;
+  padding: 10px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.forgotPassword {
+  margin-top: 20px;
+  text-align: center;
+  text-decoration: none;
+  display: block;
+}
+
+.sperator {
+  border: none;
+  height: 2px;
+  background-color: #fff;
+  margin: 20px 0;
+}
+
+.joinNetwork {
+  font-size: 16px;
+  text-align: center;
+}
+
+.joinLink {
+  font-size: 16px;
+  font-weight: bold;
+  text-decoration: none;
+}

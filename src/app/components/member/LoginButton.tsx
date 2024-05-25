@@ -1,14 +1,21 @@
 import React from "react"
+import styles from "../header/desktop/HeaderDesktop.module.scss"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { faUserCircle } from "@fortawesome/free-solid-svg-icons"
 
-const LoginButton = (props: { onClick: () => void }) => (
-  <div onClick={props.onClick}>
-    Login
-    <FontAwesomeIcon
-      style={{ fontSize: "25px", marginLeft: "10px" }}
-      icon={faUserCircle}
-    />
+interface Props {
+  isLoggedIn: boolean
+}
+
+const LoginButton: React.FC<Props> = ({ isLoggedIn }) => (
+  <div className={styles.buttonWrapper}>
+    <div className={styles.menuButton}>
+      {isLoggedIn ? (
+        <FontAwesomeIcon style={{ fontSize: "25px" }} icon={faUserCircle} />
+      ) : (
+        <span className={styles.menuContent}>login</span>
+      )}
+    </div>
   </div>
 )
 

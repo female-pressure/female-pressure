@@ -1,18 +1,114 @@
 @import "../../styles/mixins.module.sass";
 
 .memberArea {
+  height: 100%;
+}
+
+.dropdownWrapper {
+  display: flex;
+  flex-direction: column;
+  background-color: #d8f2f6;
+  position: absolute;
+  top: 60px;
+  right: 0;
+  overflow: hidden;
+  width: 180%;
+  min-width: 300px;
+  max-height: 0; /* Initially hide the dropdown */
+  transition: max-height 0.3s ease-in-out;
+}
+
+.loginSymbol {
+  margin: auto;
+  z-index: 99;
+}
+
+.login {
+  position: absolute;
+  right: 37px;
+}
+
+.open {
+  max-height: 50vh;
+}
+
+.dropdownWrapper {
+  display: flex;
+  flex-direction: column;
+}
+
+.dropdownButtonWrapper {
+  display: flex;
+  width: 100%;
+  justify-content: center;
   position: relative;
-  & > div.dropDown {
-    position: absolute;
+}
+
+.dropdownButton {
+  width: 100%;
+  height: 60px;
+  display: block;
+  text-align: right;
+  align-content: center;
+  font-weight: normal;
+  line-height: inherit;
+  &:hover {
+    background-color: var(--hover-color);
+    font-weight: bold;
+  }
+  transition: font-weight 0.3s;
+  transition: background-color 0.3s;
+}
+
+.dropdownText {
+  text-transform: lowercase;
+  position: relative;
+  right: 5.3vw;
+  width: 100%;
+}
+
+.circle {
+  width: 80px;
+  height: 80px;
+  display: inline-block;
+  position: absolute;
+  top: 130%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  margin: auto;
+  font-size: 18px;
+  cursor: pointer;
+  border-radius: 50%;
+  background: #19fe77;
+  color: black;
+  line-height: 78px;
+  font-family: $font-bold;
+  text-align: center;
+}
+
+@media screen and (max-width: 480px) {
+  .dropdownWrapper {
+    display: flex;
+    flex-direction: column;
     background-color: #d8f2f6;
-    width: 300px;
-    height: 200px;
-    input {
-      margin: 10px;
-      height: 20px;
-      &[type="submit"] {
-        @include button;
-      }
-    }
+    position: fixed;
+    top: 75px;
+    width: 100%;
+    height: 100vh;
+    max-height: 100vh;
+    z-index: 20;
+    transform: translateX(100%);
+    transition:
+      transform 0.3s ease-out,
+      display 0.3s ease-out;
+  }
+
+  .open {
+    transform: translateX(0%);
+  }
+
+  .login {
+    position: absolute;
+    right: 37px;
   }
 }

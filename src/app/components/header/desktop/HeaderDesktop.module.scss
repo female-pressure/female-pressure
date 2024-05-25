@@ -9,6 +9,7 @@
   top: 0;
   left: 0;
   right: 0;
+  z-index: 99;
 }
 
 .buttonWrapper {
@@ -24,10 +25,12 @@
   display: block;
   text-align: center;
   align-content: center;
+  position: relative;
 }
 
 .menuContent {
   text-transform: lowercase;
+  font-weight: bold;
   width: 100%;
 }
 
@@ -51,11 +54,21 @@
 }
 
 .logo {
-  width: 100px;
-  height: 100px;
+  width: 70%;
   z-index: 99;
   position: absolute;
   transform: translate(-50%, -50%);
-  top: 100%;
+  top: 150%;
   left: 50%;
+}
+
+@media screen and (max-width: 480px) {
+  .buttonWrapper {
+    font-size: 18pt;
+    height: 100%;
+  }
+
+  .menuButton {
+    height: 100%;
+  }
 }

@@ -1,5 +1,8 @@
 import React, { FormEvent } from "react"
 import { useRouter } from "next/navigation"
+import "../../styles/variable.module.sass"
+import styles from "./LoginForm.module.scss"
+import Link from "next/link"
 
 const LoginForm = () => {
   const router = useRouter()
@@ -26,17 +29,46 @@ const LoginForm = () => {
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      <input name="email" placeholder="email" required={true} />
-      <input
-        name="password"
-        type="password"
-        placeholder="password"
-        required={true}
-      />
-      <a href="/forgot-password">forgot your password?</a>
-      <input type="submit" value="login"></input>
-    </form>
+    <div className={styles.formWrapper}>
+      <form onSubmit={handleSubmit} className={styles.loginForm}>
+        <label htmlFor="email" className={styles.label}>
+          email / username
+        </label>
+        <input
+          name="email"
+          placeholder="email / username"
+          required={true}
+          type="email"
+          className={styles.input}
+        />
+
+        <label htmlFor="password" className={styles.label}>
+          password
+        </label>
+
+        <input
+          type="password"
+          id="password"
+          className={styles.input}
+          placeholder="password"
+        />
+
+        <button type="submit" className={styles.loginButton}>
+          log in
+        </button>
+
+        <Link href="/forgot-password" className={styles.forgotPassword}>
+          forgot password?
+        </Link>
+        <hr className={styles.sperator} />
+        <div className={styles.joinNetwork}>
+          <span>not a member yet? </span>
+          <Link href="/join" className={styles.joinLink}>
+            join the network
+          </Link>
+        </div>
+      </form>
+    </div>
   )
 }
 
