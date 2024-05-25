@@ -41,18 +41,10 @@ const Hamburger: React.FC<HamburgerProps> = ({ isMenuOpen, isLoginOpen }) => {
       <div
         className={
           headerStyles.dropdownWrapper +
-          ` ` +
-          headerStyles.dropdown +
           ` ${isMenuOpen ? headerStyles.open : ""}`
         }
       >
-        <div
-          className={headerStyles.buttonWrapper}
-          style={{
-            backgroundColor: "#D8F2F6",
-          }}
-        ></div>
-
+        
         {dropdownItems.map((item, idx) => (
           <div
             key={`${item}-${idx}`}

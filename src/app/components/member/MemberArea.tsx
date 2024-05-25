@@ -2,9 +2,12 @@
 import React, { useState, useEffect } from "react"
 import User from "@/interfaces/User"
 import MemberAreaMenu from "./MemberAreaMenu"
-import LoginButton from "./LoginButton"
 import LoginForm from "./LoginForm"
-import styles from "./MemberArea.module.scss"
+import memberStyles from "./MemberArea.module.scss"
+import styles from "../header/desktop/HeaderDesktop.module.scss"
+
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
+import { faUserCircle } from "@fortawesome/free-solid-svg-icons"
 
 interface Props {
   user: User | null
@@ -34,9 +37,17 @@ const MemberArea: React.FC<Props> = ({ isLoggedIn, isAdmin }) => {
   }, [])
 
   return (
-    <div className={styles.memberArea} onClick={() => setOpen(!open)}>
-      <LoginButton isLoggedIn={isLoggedIn} />
-      <div className={styles.dropdownWrapper + ` ${open ? styles.open : ""}`}>
+    <div className={memberStyles.memberArea}>
+      <div className={styles.buttonWrapper} onClick={() => setOpen(!open)}>
+        <div className={styles.menuButton}>
+          {isLoggedIn ? (
+            <FontAwesomeIcon style={{ fontSize: "25px" }} icon={faUserCircle} />
+          ) : (
+            <span className={styles.menuContent}>login</span>
+          )}
+        </div>
+      </div>
+      <div className={memberStyles.dropdownWrapper + ` ${open ? memberStyles.open : ""}`}>
         {isLoggedIn ? <MemberAreaMenu isAdmin={isAdmin} /> : <LoginForm />}
       </div>
     </div>
