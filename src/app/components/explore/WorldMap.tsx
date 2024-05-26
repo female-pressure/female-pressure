@@ -8,14 +8,16 @@ import * as am5 from "@amcharts/amcharts5"
 import * as am5xy from "@amcharts/amcharts5/xy"
 import * as am5map from "@amcharts/amcharts5/map"
 import geodata from "@amcharts/amcharts5-geodata/worldLow"
-// @ts-ignore
-import am5themes_animated from "@amcharts/amcharts5/themes/animated"
+// is causing
+// Module not found: Can't resolve '@amcharts/amcharts5/themes/animated'
+// with github actions and the vercel deploy
+// import am5themes_animated from "@amcharts/amcharts5/themes/animated"
 
 export default function WorldMap() {
   useLayoutEffect(() => {
     let root = am5.Root.new("chartdiv")
 
-    root.setThemes([am5themes_animated.new(root)])
+    //  root.setThemes([am5themes_animated.new(root)])
 
     let chart = root.container.children.push(
       am5map.MapChart.new(root, {
