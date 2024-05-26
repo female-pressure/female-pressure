@@ -4,6 +4,6 @@ const mapRange = (
   outMin: number,
   outMax: number,
   value: number
-) => outMin + (value * (outMax - outMin)) / (inMax - inMin) - (outMax - outMin)
+) => outMin + ((value - inMin) / (inMax - inMin)) * (outMax - outMin)
 
 export { mapRange }
