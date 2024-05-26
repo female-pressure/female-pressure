@@ -2,7 +2,7 @@
 
 import React from "react"
 import { useLayoutEffect, useRef } from "react"
-import { fillColor, fillOpacity } from "@/lib/chart"
+import { fillColor } from "@/lib/chart"
 
 import * as am5 from "@amcharts/amcharts5"
 import * as am5xy from "@amcharts/amcharts5/xy"
@@ -68,12 +68,10 @@ function setupWorldMap(root: am5.Root, chart: am5map.MapChart) {
     tooltipText: "{name} {value}",
     interactive: true,
   })
-  /*
   polygonSeries.mapPolygons.template.states.create("hover", {
     fill: colorSet.getIndex(1),
     opacity: 1.0,
   })
-  */
   polygonSeries.mapPolygons.template.events.on(
     "click",
     function ({ type, target }) {
@@ -91,7 +89,6 @@ function setupWorldMap(root: am5.Root, chart: am5map.MapChart) {
           return
         }
         ;(sprite as am5.Graphics).set("fill", fillColor(value))
-        sprite.set("opacity", fillOpacity(value))
       },
     },
   ])

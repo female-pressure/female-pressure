@@ -1,24 +1,36 @@
-import { type Color, color } from "@amcharts/amcharts5"
+import { Color, color } from "@amcharts/amcharts5"
 import { mapRange } from "./math"
 
+const fadeToWhite = (color: Color, alpha: number): Color =>
+  Color.fromRGB(
+    color.r * alpha + 0xff * (1 - alpha),
+    color.g * alpha + 0xff * (1 - alpha),
+    color.b * alpha + 0xff * (1 - alpha)
+  )
+
 export function fillColor(value: number): Color {
-  if (value > 1000 && value < 2000) {
-    return color("#209690")
+  let rgbColor
+  const opacity = fillOpacity(value)
+  console.log(opacity)
+  if (value > 1000) {
+    rgbColor = Color.fromString("#209690")
   } else if (value > 30 && value <= 1000) {
-    return color("#1CD182")
+    rgbColor = Color.fromString("#1CD182")
   } else if (value > 10 && value <= 30) {
-    return color("#3BC0A3")
+    rgbColor = Color.fromString("#3BC0A3")
   } else if (value > 0) {
-    return color("#D8F2F6")
+    rgbColor = Color.fromString("#D8F2F6")
+  } else {
+    rgbColor = Color.fromString("#000000")
   }
-  return color("#000000")
+  return fadeToWhite(rgbColor, opacity)
 }
 
-export function fillOpacity(value: number): number {
-  if (value > 1000 && value < 2000) {
+function fillOpacity(value: number): number {
+  if (value > 1000) {
     return mapRange(1000, 2000, 0.76, 1, value)
   } else if (value > 30 && value <= 1000) {
-    return mapRange(30, 1000, 0.64, 1, value)
+    return mapRange(30, 1000, 0.4, 1, value)
   } else if (value > 10 && value <= 30) {
     return mapRange(10, 30, 0.2, 0.4, value)
   } else if (value > 0) {
