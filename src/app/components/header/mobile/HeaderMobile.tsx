@@ -53,7 +53,7 @@ const HeaderMobile: React.FC<Props> = ({ user, isLoggedIn, isAdmin }) => {
           </div>
           {/*F:P Login button*/}
           <div className={headerStyles.buttonWrapper} onClick={toggleLogin}>
-            <MemberArea user={user} isLoggedIn={isLoggedIn} isAdmin={isAdmin} />
+            <MemberArea user={user} isMenuOpen={isMenuOpen} isLoggedIn={isLoggedIn} isAdmin={isAdmin} />
           </div>
         </div>
       </div>

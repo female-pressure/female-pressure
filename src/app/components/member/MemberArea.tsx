@@ -15,9 +15,10 @@ interface Props {
   user: User | null
   isAdmin: boolean
   isLoggedIn: boolean
+  isMenuOpen: boolean
 }
 
-const MemberArea: React.FC<Props> = ({ isLoggedIn, isAdmin }) => {
+const MemberArea: React.FC<Props> = ({ isLoggedIn, isAdmin, isMenuOpen }) => {
   const [open, setOpen] = useState<boolean>(false)
 
   const handleKeyDown = (event: KeyboardEvent) => {
@@ -39,7 +40,7 @@ const MemberArea: React.FC<Props> = ({ isLoggedIn, isAdmin }) => {
   return (
     <div className={memberStyles.memberArea}>
       <div className={styles.buttonWrapper} onClick={() => setOpen(!open)}>
-        <div className={styles.menuButton}>
+        <div className={styles.menuButton + ` ${isMenuOpen? memberStyles.hide : ""}`}>
           {isLoggedIn ? (
             <FontAwesomeIcon style={{ fontSize: "30px" }} icon={faUserCircle} />
           ) : (
