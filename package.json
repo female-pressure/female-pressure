@@ -3,8 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "check-format": "npx prettier -c src/",
     "build": "next build",
+    "check-format": "npx prettier -c src/",
     "dev": "next dev",
     "format": "npx prettier -w src/",
     "lint": "next lint",
