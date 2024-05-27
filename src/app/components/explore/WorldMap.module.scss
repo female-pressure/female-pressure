@@ -1,0 +1,13 @@
+@import "../../styles/variable.module.sass";
+
+.mapContainer {
+  width: 100vw;
+  min-height: 90vh;
+}
+
+@media #{$desktop} {
+  .mapContainer {
+    width: 68vw;
+    min-height: 540px;
+  }
+}
