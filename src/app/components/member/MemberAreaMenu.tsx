@@ -1,10 +1,21 @@
 import React from "react"
+import Link from "next/link"
 
-const MemberAreaMenu = () => (
+interface Props {
+  clearSession: () => void
+}
+
+const MemberAreaMenu = ({ clearSession }: Props) => (
   <menu>
-    <li>My Profile</li>
-    <li>Settings</li>
-    <li>Logout</li>
+    <li>
+      <Link href="/my-profile">My Profile</Link>
+    </li>
+    <li>
+      <Link href="/settings">Settings</Link>
+    </li>
+    <li>
+      <a onClick={clearSession}>Logout</a>
+    </li>
   </menu>
 )
 

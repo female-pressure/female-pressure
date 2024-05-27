@@ -2,17 +2,29 @@
 
 .memberArea {
   position: relative;
-  & > div.dropDown {
-    position: absolute;
-    background-color: #d8f2f6;
-    width: 300px;
-    height: 200px;
-    input {
-      margin: 10px;
+  a {
+    color: black;
+  }
+}
+
+.dropDown {
+  position: absolute;
+  background-color: #d8f2f6;
+  top: 40px;
+  left: -40px;
+  width: 360px;
+  ul {
+    padding: 0;
+    list-style: none;
+    & > li {
       height: 20px;
-      &[type="submit"] {
-        @include button;
-      }
+    }
+  }
+  input {
+    margin: 10px;
+    height: 20px;
+    &[type="submit"] {
+      @include button;
     }
   }
 }
