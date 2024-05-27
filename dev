@@ -16,7 +16,7 @@ main() {
     fi
 
     case $1 in
-        check|format|fix|setup|shell|start|stop)
+        build|check|format|fix|setup|shell|start|stop)
             $1
             ;;
         deploy)
@@ -55,6 +55,7 @@ Commands:
     start     Start containers
     stop      Stop containers
     check     Run syntaxchecks, typechecks and unittests
+    build     Build the app locally
     deploy    Deploy to <target>
     format    Format code with prettier
     rebuild   Rebuild container <container>
@@ -111,9 +112,9 @@ check() {
 
 run_tests() {
     local module="$1"
-    if [ -n $module ]
+    if [ -n "$module" ]
     then
-        run yarn test -- $module
+        run yarn test -- "$module"
     else
         run yarn test
     fi
@@ -123,25 +124,22 @@ fix() {
   run yarn format
 }
 
-deploy() {
-    echo not implemented
-    exit $ERROR
+build() {
+    run yarn build
+}
 
-#    local target=$1
-#
-#    [ -z "$target" ] && missing_argument_error "target"
-#
-#    if [ "$target" != "staging" ]
-#    then
-#        error "unknown deploy target: $target"
-#        return
-#    fi
-#
-#    mkdir -p dist build
-#    rm -rf dist/* build/*
-#    run yarn build
-#    run yarn build-server
-#    ./deploy "$target"
+deploy() {
+    local target=$1
+
+    [ -z "$target" ] && missing_argument_error "target"
+
+    if [ "$target" != "staging" ]
+    then
+        error "unknown deploy target: $target"
+        return
+    fi
+
+    build && ./deploy "$target"
 }
 
 format() {
