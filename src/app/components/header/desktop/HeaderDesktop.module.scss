@@ -26,6 +26,7 @@
   text-align: center;
   align-content: center;
   position: relative;
+  font-size: $menu-text;
   text-transform: lowercase;
   font-weight: bold;
 }
@@ -67,7 +68,7 @@
 
 @media screen and (max-width: 480px) {
   .buttonWrapper {
-    font-size: 18pt;
+    font-size: $menu-text;
     height: 100%;
   }
 
