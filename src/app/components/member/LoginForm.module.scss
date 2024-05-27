@@ -1,36 +1,5 @@
 /* components/Login.module.scss */
 
-.dropdownWrapper {
-  display: flex;
-  flex-direction: column;
-  background-color: #d8f2f6;
-  position: absolute;
-  top: 60px;
-  right: 0;
-  overflow: hidden;
-  width: 180%;
-  min-width: 300px;
-  z-index: 20;
-  height: 0;
-  transition: height 0.3s ease-out;
-}
-
-.loginDropdown {
-  position: absolute;
-  top: 60px;
-  right: 0;
-  overflow: hidden;
-  width: 180%;
-  min-width: 300px;
-  z-index: 20;
-  height: 0;
-  transition: height 0.3s ease-out;
-}
-
-.open {
-  height: 360px;
-}
-
 .formWrapper {
   padding: 5% 10% 5% 10%;
 }
@@ -41,10 +10,12 @@
 }
 
 .label {
+  font-weight: normal;
   margin-bottom: 0.5em;
   text-align: left;
   font-size: 14px;
 }
+
 
 .input {
   padding: 10px;
@@ -85,6 +56,7 @@
 
 .joinNetwork {
   font-size: 16px;
+  font-weight: normal;
   text-align: center;
 }
 
@@ -93,3 +65,12 @@
   font-weight: bold;
   text-decoration: none;
 }
+
+
+
+
+
+
+
+
+

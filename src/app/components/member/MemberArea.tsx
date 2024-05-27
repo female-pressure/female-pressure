@@ -4,8 +4,9 @@ import { useSession } from "@/lib/session"
 import User from "@/interfaces/User"
 import MemberAreaMenu from "./MemberAreaMenu"
 import LoginForm from "./LoginForm"
-import memberStyles from "./MemberArea.module.scss"
 import styles from "../header/desktop/HeaderDesktop.module.scss"
+import memberStyles from "./MemberArea.module.scss"
+
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { faUserCircle } from "@fortawesome/free-solid-svg-icons"
