@@ -1,12 +1,15 @@
-@import "../../styles/variable.module.sass";
+@import "../../../styles/variable.module.sass";
 
 .header {
   display: flex;
   justify-content: center;
-  width: 100vw;
+  width: 95vw;
   margin: auto;
   position: fixed;
   top: 0;
+  left: 0;
+  right: 0;
+  z-index: 99;
 }
 
 .buttonWrapper {
@@ -17,15 +20,17 @@
 }
 
 .menuButton {
-  text-align: center;
-  padding-top: 12px;
-  padding-bottom: 10px;
   width: 100%;
+  height: 60px;
   display: block;
+  text-align: center;
+  align-content: center;
+  position: relative;
 }
 
-.menuContent {
+.menuLabel {
   text-transform: lowercase;
+  font-weight: bold;
   width: 100%;
 }
 
@@ -36,6 +41,7 @@
   position: absolute;
   top: 300%;
   left: 50%;
+  z-index: 1;
   transform: translate(-50%, -50%);
   margin: auto;
   font-size: 18px;
@@ -49,11 +55,21 @@
 }
 
 .logo {
-  width: 100px;
-  height: 100px;
+  width: 70%;
   z-index: 99;
   position: absolute;
   transform: translate(-50%, -50%);
   top: 150%;
   left: 50%;
+}
+
+@media screen and (max-width: 480px) {
+  .buttonWrapper {
+    font-size: 18pt;
+    height: 100%;
+  }
+
+  .menuButton {
+    height: 100%;
+  }
 }

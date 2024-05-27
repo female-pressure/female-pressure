@@ -1,8 +1,16 @@
-import React, { FormEvent } from "react"
+"use client"
+
+import React, { FormEvent, useState } from "react"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
+import { ApiError } from "@/interfaces/api"
+import { useSession } from "@/lib/session"
+import styles from "./LoginForm.module.scss"
 
 const LoginForm = () => {
   const router = useRouter()
+  const [error, setError] = useState<string | undefined>()
+  const [session, setSession] = useSession()
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -18,25 +26,58 @@ const LoginForm = () => {
     })
 
     if (response.ok) {
-      router.push("/")
+      const { user } = await response.json()
+      const token = ""
+      const authentication = { user, token, authenticated: true }
+      setSession({ authentication })
+      setError(undefined)
     } else {
-      // Handle errors
-      console.log(response.text)
+      setError(await response.json())
+      console.log("Login error error log", error)
     }
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      <input name="email" placeholder="email" required={true} />
-      <input
-        name="password"
-        type="password"
-        placeholder="password"
-        required={true}
-      />
-      <a href="/forgot-password">forgot your password?</a>
-      <input type="submit" value="login"></input>
-    </form>
+    <div className={styles.formWrapper}>
+      <form onSubmit={handleSubmit} className={styles.loginForm}>
+        <label htmlFor="email" className={styles.label}>
+          email / username
+        </label>
+        <input
+          name="email"
+          placeholder="email / username"
+          required={true}
+          type="email"
+          className={styles.input}
+        />
+
+        <label htmlFor="password" className={styles.label}>
+          password
+        </label>
+
+        <input
+          type="password"
+          id="password"
+          className={styles.input}
+          placeholder="password"
+        />
+
+        <button type="submit" className={styles.loginButton}>
+          log in
+        </button>
+
+        <Link href="/forgot-password" className={styles.forgotPassword}>
+          forgot password?
+        </Link>
+        <hr className={styles.sperator} />
+        <div className={styles.joinNetwork}>
+          <span>not a member yet? </span>
+          <Link href="/join" className={styles.joinLink}>
+            join the network
+          </Link>
+        </div>
+      </form>
+    </div>
   )
 }
 
