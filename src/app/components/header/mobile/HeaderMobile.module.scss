@@ -30,6 +30,7 @@
 .menuButton {
   width: 100%;
   height: 100%;
+  z-index: 3;
   text-align: center;
   display: flex;
   align-items: center;
@@ -65,32 +66,30 @@
     z-index: 20;
     transform: translateX(-100%);
     transition: transform 0.3s ease-out;
-    &.open{
+    &.open {
       transform: translateX(0%);
     }
   }
 
-.logo {
-  width: 100px;
-  height: 100px;
-  z-index: 99;
-  position: absolute;
-  transform: translate(-50%, -50%);
-  top: 60px;
-  left: 50%;
-  display: block;
-  opacity: 100%;
-  transition: display 1s ease-in-out;
-  transition: opacity 0.1s ease-in-out;
-}
+  .logo {
+    width: 100px;
+    height: 100px;
+    z-index: 99;
+    position: absolute;
+    transform: translate(-50%, -50%);
+    top: 60px;
+    left: 50%;
+    display: block;
+    opacity: 100%;
+    transition: display 1s ease-in-out;
+    transition: opacity 0.1s ease-in-out;
+  }
 
-.logoHide {
-  opacity: 0%;
-}
+  .logoHide {
+    opacity: 0%;
+  }
 
-
-
-.hide {
-  display: none;
-}
+  .hide {
+    display: none;
+  }
 }

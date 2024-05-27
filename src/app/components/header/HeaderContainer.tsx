@@ -11,8 +11,6 @@ const HeaderContainer: React.FC = () => {
   const [isLoggedIn, setIsLoggedIn] = useState(false)
 
   const handleKeyDown = (event: KeyboardEvent) => {
-    console.log(event)
-
     if (event.metaKey && event.shiftKey) {
       if (event.key === "k") {
         setIsAdmin((prev) => !prev)

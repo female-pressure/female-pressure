@@ -19,8 +19,6 @@ const MemberArea: React.FC<Props> = ({ isLoggedIn, isAdmin }) => {
   const [open, setOpen] = useState<boolean>(false)
 
   const handleKeyDown = (event: KeyboardEvent) => {
-    console.log(event)
-
     if (event.metaKey && event.shiftKey) {
       if (event.key === ";") {
         setOpen((prev) => !prev)
@@ -47,7 +45,11 @@ const MemberArea: React.FC<Props> = ({ isLoggedIn, isAdmin }) => {
           )}
         </div>
       </div>
-      <div className={memberStyles.dropdownWrapper + ` ${open ? memberStyles.open : ""}`}>
+      <div
+        className={
+          memberStyles.dropdownWrapper + ` ${open ? memberStyles.open : ""}`
+        }
+      >
         {isLoggedIn ? <MemberAreaMenu isAdmin={isAdmin} /> : <LoginForm />}
       </div>
     </div>

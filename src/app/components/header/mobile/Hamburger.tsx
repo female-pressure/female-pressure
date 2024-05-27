@@ -26,8 +26,6 @@ const dropdownItems: MenuItem[] = [
 ]
 
 const Hamburger: React.FC<HamburgerProps> = ({ isMenuOpen, isLoginOpen }) => {
-  console.log("isLoginOpen", isLoginOpen)
-
   return (
     <>
       <div
@@ -44,7 +42,6 @@ const Hamburger: React.FC<HamburgerProps> = ({ isMenuOpen, isLoginOpen }) => {
           ` ${isMenuOpen ? headerStyles.open : ""}`
         }
       >
-        
         {dropdownItems.map((item, idx) => (
           <div
             key={`${item}-${idx}`}
@@ -69,7 +66,7 @@ const Hamburger: React.FC<HamburgerProps> = ({ isMenuOpen, isLoginOpen }) => {
             headerStyles.circle + ` ${isMenuOpen ? "" : headerStyles.hide}`
           }
         >
-          <span className={headerStyles.menuContent}>join</span>
+          {/* <span className={headerStyles.menuContent}>join</span> */}
         </Link>
       </div>
     </>
