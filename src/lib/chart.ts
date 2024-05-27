@@ -11,7 +11,6 @@ const fadeToWhite = (color: Color, alpha: number): Color =>
 export function fillColor(value: number): Color {
   let rgbColor
   const opacity = fillOpacity(value)
-  console.log(opacity)
   if (value > 1000) {
     rgbColor = Color.fromString("#209690")
   } else if (value > 30 && value <= 1000) {

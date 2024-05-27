@@ -8,10 +8,10 @@ import * as am5 from "@amcharts/amcharts5"
 import * as am5xy from "@amcharts/amcharts5/xy"
 import * as am5map from "@amcharts/amcharts5/map"
 import geodata from "@amcharts/amcharts5-geodata/worldLow"
+// import am5themes_animated from "@amcharts/amcharts5/themes/animated"
 // is causing
 // Module not found: Can't resolve '@amcharts/amcharts5/themes/animated'
 // with github actions and the vercel deploy
-// import am5themes_animated from "@amcharts/amcharts5/themes/animated"
 
 export default function WorldMap() {
   useLayoutEffect(() => {
@@ -27,6 +27,8 @@ export default function WorldMap() {
         panY: "rotateY",
         rotationY: -20,
         rotationX: -100,
+        wheelY: "zoom",
+        zoomStep: 1.25,
       })
     )
 
@@ -41,15 +43,8 @@ export default function WorldMap() {
 }
 
 function setupWorldMap(root: am5.Root, chart: am5map.MapChart) {
-  let homeButton = am5.Button.new(root, {
-    label: am5.Label.new(root, {
-      text: "⌂",
-    }),
-  })
-  homeButton.events.on("click", function () {
-    chart.goHome()
-  })
-  root.container.children.push(homeButton)
+  let zoomControl = chart.set("zoomControl", am5map.ZoomControl.new(root, {}))
+  zoomControl.homeButton.set("visible", true)
 
   // limits vertical rotation
   /*
