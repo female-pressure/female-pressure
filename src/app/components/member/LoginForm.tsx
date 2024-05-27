@@ -5,8 +5,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { ApiError } from "@/interfaces/api"
 import { useSession } from "@/lib/session"
-import "../../../styles/variable.module.sass"
-import styles from "./LoginMenu.module.scss"
+import styles from "./LoginForm.module.scss"
 
 const LoginForm = () => {
   const router = useRouter()
