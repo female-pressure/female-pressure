@@ -4,6 +4,7 @@ import styles from "./Hamburger.module.scss"
 import headerStyles from "./HeaderMobile.module.scss"
 import "../../../styles/variable.module.sass"
 import Link from "next/link"
+import JoinButton from "../JoinButton"
 
 interface MenuItem {
   id: string
@@ -14,6 +15,7 @@ interface MenuItem {
 interface HamburgerProps {
   isMenuOpen: boolean
   isLoginOpen: boolean
+  isLoggedIn: boolean
 }
 
 const dropdownItems: MenuItem[] = [
@@ -25,7 +27,11 @@ const dropdownItems: MenuItem[] = [
   { id: "about", name: "About", color: "#00FFFD" },
 ]
 
-const Hamburger: React.FC<HamburgerProps> = ({ isMenuOpen, isLoginOpen }) => {
+const Hamburger: React.FC<HamburgerProps> = ({
+  isMenuOpen,
+  isLoginOpen,
+  isLoggedIn,
+}) => {
   return (
     <>
       <div
@@ -60,14 +66,7 @@ const Hamburger: React.FC<HamburgerProps> = ({ isMenuOpen, isLoginOpen }) => {
             </Link>
           </div>
         ))}
-        <Link
-          href="/join"
-          className={
-            headerStyles.circle + ` ${isMenuOpen ? "" : headerStyles.hide}`
-          }
-        >
-          {/* <span className={headerStyles.menuContent}>join</span> */}
-        </Link>
+        <JoinButton isLoggedIn={isLoggedIn} />
       </div>
     </>
   )

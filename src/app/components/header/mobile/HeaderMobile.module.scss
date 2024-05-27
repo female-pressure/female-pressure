@@ -47,9 +47,11 @@
 }
 
 .menuContent {
-  text-transform: lowercase;
   width: 100%;
   display: block;
+  font-size: $menu-text;
+  font-weight: bold;
+  text-transform: lowercase;
 }
 
 @media screen and (max-width: 480px) {
@@ -72,8 +74,8 @@
   }
 
   .logo {
-    width: 100px;
-    height: 100px;
+    width: 108px;
+    height: 108px;
     z-index: 99;
     position: absolute;
     transform: translate(-50%, -50%);
