@@ -1,4 +1,4 @@
-" use client"
+"use client"
 
 import React from "react"
 import { useLayoutEffect, useRef } from "react"
@@ -8,12 +8,12 @@ import * as am5 from "@amcharts/amcharts5"
 import * as am5xy from "@amcharts/amcharts5/xy"
 import * as am5map from "@amcharts/amcharts5/map"
 import geodata from "@amcharts/amcharts5-geodata/worldLow"
-
-import styles from "./WorldMap.module.scss"
 // import am5themes_animated from "@amcharts/amcharts5/themes/animated"
 // is causing
 // Module not found: Can't resolve '@amcharts/amcharts5/themes/animated'
 // with github actions and the vercel deploy
+
+import styles from "./WorldMap.module.scss"
 
 export default function WorldMap() {
   useLayoutEffect(() => {

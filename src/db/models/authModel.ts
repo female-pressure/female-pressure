@@ -33,7 +33,7 @@ const adminLogin = async function (password: string, email: string) {
        AND admin_status >= 'admin'
        AND pw_hash = fp_admin.crypt($2, pw_hash)
   `
-  const filter = [password, email]
+  const filter = [email, password]
   return await runQuery(queryString, filter)
 }
 
