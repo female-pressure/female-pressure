@@ -41,7 +41,7 @@ const MemberArea: React.FC<Props> = ({ isLoggedIn, isAdmin }) => {
       <div className={styles.buttonWrapper} onClick={() => setOpen(!open)}>
         <div className={styles.menuButton}>
           {isLoggedIn ? (
-            <FontAwesomeIcon style={{ fontSize: "25px" }} icon={faUserCircle} />
+            <FontAwesomeIcon style={{ fontSize: "30px" }} icon={faUserCircle} />
           ) : (
             <span className={styles.menuContent}>login</span>
           )}
