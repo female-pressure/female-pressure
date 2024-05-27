@@ -1,4 +1,4 @@
-import Header from "./components/header/HeaderDesktop"
+import Header from "./components/header/desktop/HeaderDesktop"
 import Footer from "./components/footer/Footer"
 import Link from "next/link"
 import Image from "next/image"

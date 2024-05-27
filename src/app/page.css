@@ -3,8 +3,10 @@
   flex-direction: column;
   justify-content: space-between;
   align-items: center;
-  padding: 6rem;
+  width: 68vw;
   min-height: 100vh;
+  margin: auto;
+  margin-top: 80px;
 }
 
 .description {
