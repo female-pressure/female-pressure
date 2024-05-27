@@ -39,22 +39,15 @@ export default function WorldMap() {
     }
   }, [])
 
-  return <div id="chartdiv" style={{ width: "500px", height: "500px" }}></div>
+  return <div id="chartdiv" style={{ width: "71vw", height: "510px" }}></div>
 }
 
 function setupWorldMap(root: am5.Root, chart: am5map.MapChart) {
+  const colorSet = am5.ColorSet.new(root, {})
+
   let zoomControl = chart.set("zoomControl", am5map.ZoomControl.new(root, {}))
   zoomControl.homeButton.set("visible", true)
 
-  // limits vertical rotation
-  /*
-  chart.adapter.add('deltaLatitude', function (delatLatitude) {
-    return am5.math.fitToRange(delatLatitude, -90, 90);
-  });
-  */
-  const colorSet = am5.ColorSet.new(root, {})
-
-  // Create map polygon series
   let polygonSeries = am5map.MapPolygonSeries.new(root, {
     geoJSON: geodata,
     valueField: "value",
