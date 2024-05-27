@@ -1,5 +1,6 @@
 "use client"
 import React, { useState, useEffect } from "react"
+import { useSession } from "@/lib/session"
 import User from "@/interfaces/User"
 import MemberAreaMenu from "./MemberAreaMenu"
 import LoginForm from "./LoginForm"
