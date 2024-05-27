@@ -15,7 +15,7 @@ interface Props {
   user: User | null
   isAdmin: boolean
   isLoggedIn: boolean
-  isMenuOpen: boolean
+  isMenuOpen?: boolean
 }
 
 const MemberArea: React.FC<Props> = ({ isLoggedIn, isAdmin, isMenuOpen }) => {

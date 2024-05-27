@@ -3,6 +3,7 @@ import { useState } from "react"
 import headerStyles from "./HeaderDesktop.module.scss"
 import "../../../styles/variable.module.sass"
 import User from "@/interfaces/User"
+import JoinButton from "../JoinButton"
 
 import Link from "next/link"
 import Image from "next/image"
@@ -76,12 +77,7 @@ const Header: React.FC<HeaderProps> = ({ user, isLoggedIn, isAdmin }) => {
         <div className={headerStyles.menuButton}>
           <MemberArea user={user} isLoggedIn={isLoggedIn} isAdmin={isAdmin} />
         </div>
-        {/*if not logged in, add circle to the menu */}
-        {!isLoggedIn ? (
-          <Link passHref href="/join" className={headerStyles.circle}>
-            <span className={headerStyles.menuContent}>join</span>
-          </Link>
-        ) : null}
+          <JoinButton isLoggedIn={isLoggedIn}/>
       </div>
     </div>
   )

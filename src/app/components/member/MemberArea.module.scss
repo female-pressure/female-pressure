@@ -72,24 +72,7 @@
   width: 100%;
 }
 
-.circle {
-  width: 80px;
-  height: 80px;
-  display: inline-block;
-  position: absolute;
-  top: 130%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  margin: auto;
-  font-size: 18px;
-  cursor: pointer;
-  border-radius: 50%;
-  background: #19fe77;
-  color: black;
-  line-height: 78px;
-  font-family: $font-bold;
-  text-align: center;
-}
+
 
 @media screen and (max-width: 480px) {
   .dropdownWrapper {
