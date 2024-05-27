@@ -8,7 +8,6 @@ import { useSession } from "@/lib/session"
 import "../../../styles/variable.module.sass"
 import styles from "./LoginMenu.module.scss"
 
-
 const LoginForm = () => {
   const router = useRouter()
   const [error, setError] = useState<string | undefined>()
@@ -35,13 +34,11 @@ const LoginForm = () => {
       setError(undefined)
     } else {
       setError(await response.json())
-      console.log("Login error error log", error);
-      
+      console.log("Login error error log", error)
     }
   }
 
   return (
-
     <div className={styles.formWrapper}>
       <form onSubmit={handleSubmit} className={styles.loginForm}>
         <label htmlFor="email" className={styles.label}>
@@ -73,7 +70,7 @@ const LoginForm = () => {
         <Link href="/forgot-password" className={styles.forgotPassword}>
           forgot password?
         </Link>
-        <hr className={styles.sperator}/>
+        <hr className={styles.sperator} />
         <div className={styles.joinNetwork}>
           <span>not a member yet? </span>
           <Link href="/join" className={styles.joinLink}>
@@ -81,7 +78,7 @@ const LoginForm = () => {
           </Link>
         </div>
       </form>
-      </div>
+    </div>
   )
 }
 
