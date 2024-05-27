@@ -27,7 +27,11 @@ const dropdownItems: MenuItem[] = [
   { id: "about", name: "About", color: "#00FFFD" },
 ]
 
-const Hamburger: React.FC<HamburgerProps> = ({ isMenuOpen, isLoginOpen, isLoggedIn }) => {
+const Hamburger: React.FC<HamburgerProps> = ({
+  isMenuOpen,
+  isLoginOpen,
+  isLoggedIn,
+}) => {
   return (
     <>
       <div
@@ -62,10 +66,8 @@ const Hamburger: React.FC<HamburgerProps> = ({ isMenuOpen, isLoginOpen, isLogged
             </Link>
           </div>
         ))}
-        <JoinButton isLoggedIn={isLoggedIn}/>
-
+        <JoinButton isLoggedIn={isLoggedIn} />
       </div>
-
     </>
   )
 }

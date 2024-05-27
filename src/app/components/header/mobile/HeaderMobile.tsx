@@ -45,7 +45,11 @@ const HeaderMobile: React.FC<Props> = ({ user, isLoggedIn, isAdmin }) => {
         <div className={headerStyles.menuWrapper}>
           {/*Hamburger menu*/}
           <div className={headerStyles.buttonWrapper} onClick={toggleMenu}>
-            <Hamburger isMenuOpen={isMenuOpen} isLoggedIn={isLoggedIn} isLoginOpen={isLoginOpen} />
+            <Hamburger
+              isMenuOpen={isMenuOpen}
+              isLoggedIn={isLoggedIn}
+              isLoginOpen={isLoginOpen}
+            />
           </div>
           {/*F:P logo*/}
           <div className={headerStyles.buttonWrapper}>
@@ -53,7 +57,12 @@ const HeaderMobile: React.FC<Props> = ({ user, isLoggedIn, isAdmin }) => {
           </div>
           {/*F:P Login button*/}
           <div className={headerStyles.buttonWrapper} onClick={toggleLogin}>
-            <MemberArea user={user} isMenuOpen={isMenuOpen} isLoggedIn={isLoggedIn} isAdmin={isAdmin} />
+            <MemberArea
+              user={user}
+              isMenuOpen={isMenuOpen}
+              isLoggedIn={isLoggedIn}
+              isAdmin={isAdmin}
+            />
           </div>
         </div>
       </div>

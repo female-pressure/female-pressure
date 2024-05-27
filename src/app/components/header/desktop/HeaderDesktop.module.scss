@@ -47,16 +47,15 @@
   width: 100%;
 }
 
-
 @media screen and (max-width: 1000px) {
-  .logo{
+  .logo {
     top: -70px;
     width: 100px;
   }
 }
 
 @media screen and (max-width: $tablet) {
-  .logo{
+  .logo {
     width: 80px;
   }
 }

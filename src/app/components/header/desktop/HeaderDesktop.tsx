@@ -77,7 +77,7 @@ const Header: React.FC<HeaderProps> = ({ user, isLoggedIn, isAdmin }) => {
         <div className={headerStyles.menuButton}>
           <MemberArea user={user} isLoggedIn={isLoggedIn} isAdmin={isAdmin} />
         </div>
-          <JoinButton isLoggedIn={isLoggedIn}/>
+        <JoinButton isLoggedIn={isLoggedIn} />
       </div>
     </div>
   )

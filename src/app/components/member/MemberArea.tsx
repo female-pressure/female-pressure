@@ -7,7 +7,6 @@ import LoginForm from "./LoginForm"
 import styles from "../header/desktop/HeaderDesktop.module.scss"
 import memberStyles from "./MemberArea.module.scss"
 
-
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { faUserCircle } from "@fortawesome/free-solid-svg-icons"
 
@@ -40,7 +39,11 @@ const MemberArea: React.FC<Props> = ({ isLoggedIn, isAdmin, isMenuOpen }) => {
   return (
     <div className={memberStyles.memberArea}>
       <div className={styles.buttonWrapper} onClick={() => setOpen(!open)}>
-        <div className={styles.menuButton + ` ${isMenuOpen? memberStyles.hide : ""}`}>
+        <div
+          className={
+            styles.menuButton + ` ${isMenuOpen ? memberStyles.hide : ""}`
+          }
+        >
           {isLoggedIn ? (
             <FontAwesomeIcon style={{ fontSize: "30px" }} icon={faUserCircle} />
           ) : (
