@@ -36,8 +36,8 @@
   width: 140px;
   z-index: 99;
   position: absolute;
-  transform: translate(-50%, -50%);
-  top: 150%;
+  transform: translate(-50%, -20%);
+  top: -50px;
   left: 50%;
 }
 
@@ -50,6 +50,7 @@
 
 @media screen and (max-width: 1000px) {
   .logo{
+    top: -70px;
     width: 100px;
   }
 }
