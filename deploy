@@ -84,7 +84,7 @@ notify() {
 setup-remote() {
     log "setting up remote"
 
-    run-remote "cd $remote_dir && NODE_ENV=production; npm install --omit=dev"
+    run-remote "cd $remote_dir && NODE_ENV=production; yarn install"
 }
 
 
