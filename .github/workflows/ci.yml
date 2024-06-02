@@ -1,7 +1,7 @@
 ---
 name: run tests and checks
 env:
-  NODE_VERSION: '18.19.0'
+  NODE_VERSION: '20.13.1'
 
 on: [push]
 
