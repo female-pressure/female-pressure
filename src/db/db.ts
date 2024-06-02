@@ -12,10 +12,13 @@ const pool = new Pool()
 /**
  * Runs query based on parameter array provided. DB Driver requires second
  * argument to be array. Returns first set in rows array or 0 if no results
- * @param {string} queryText text of query with substitute parameters
- * @param {array} queryValues array of parameters for query
+ * @param {string} queryText query text with substitute parameters
+ * @param {array} queryValues array of query parameters
  */
-async function runQuery(queryText: string, queryValues: string[]) {
+async function runQuery<T>(
+  queryText: string,
+  queryValues: string[] = []
+): Promise<T[]> {
   const query = { text: queryText, values: queryValues }
   const queryResult = await pool.query(query)
   return queryResult.rows
