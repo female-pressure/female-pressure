@@ -8,7 +8,7 @@ import * as am5 from "@amcharts/amcharts5"
 import * as am5xy from "@amcharts/amcharts5/xy"
 import * as am5map from "@amcharts/amcharts5/map"
 import geodata from "@amcharts/amcharts5-geodata/worldLow"
-import am5themes_animated from "@amcharts/amcharts5/themes/animated"
+import am5themes_animated from "@amcharts/amcharts5/themes/Animated"
 
 import styles from "./WorldMap.module.scss"
 
