@@ -10,7 +10,6 @@ user="$PRODUCTION_USER"
 revision=$(git rev-parse --short HEAD)
 branch=$(git rev-parse --symbolic-full-name HEAD | sed 's/^refs\/heads\///')
 slack_webhook="$SLACK_WEBHOOK"
-skip_check=1
 
 
 main() {
@@ -45,7 +44,6 @@ main() {
             rollback "$target"
             ;;
         skip-check)
-            skip_check=1
             deploy "$target"
             ;;
         *)
@@ -116,12 +114,10 @@ switch-alias() {
 
 prepare-remote() {
     run-remote "mkdir -p $remote_dir/.next"
-    run-remote "mkdir -p $environment/bin"
 }
 
 
 copy-files() {
-    transfer bin "$environment/bin"
     transfer .next "$remote_dir/.next"
     scp -P 222 package.json "$user"@"$host":"$remote_dir"
 }
