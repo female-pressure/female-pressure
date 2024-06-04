@@ -46,10 +46,11 @@ const MemberArea: React.FC<Props> = ({ isLoggedIn, isAdmin, isMenuOpen }) => {
           }
         >
           {isLoggedIn ? (
-            <Image src="/symbols/login-symbol.svg"
-            width={30}
-            height={30}
-            alt="Login icon"
+            <Image
+              src="/symbols/login-symbol.svg"
+              width={30}
+              height={30}
+              alt="Login icon"
             />
           ) : (
             <span className={styles.menuContent}>login</span>
