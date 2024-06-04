@@ -10,14 +10,15 @@ import styles from "./LoginForm.module.scss"
 const LoginForm = () => {
   const router = useRouter()
   const [error, setError] = useState<string | undefined>()
-  const [errorPlaceholder, setErrorPlaceholder] = useState<boolean>(false) //TODO remove this when error response is working
+  const [errorPlaceholder, setErrorPlaceholder] = useState<boolean>() //TODO remove this when error response is working
   const [session, setSession] = useSession()
 
   //TODO remove this when error response is working
   const handleKeyDown = (event: KeyboardEvent) => {
+    event.preventDefault
     if (event.metaKey && event.shiftKey) {
       if (event.key === "e") {
-        setErrorPlaceholder(true)
+        setErrorPlaceholder((errorPlaceholder) => !errorPlaceholder)
         console.log("errorPlaceholder", errorPlaceholder)
       }
     }
