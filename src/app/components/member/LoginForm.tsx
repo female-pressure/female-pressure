@@ -1,6 +1,6 @@
 "use client"
 
-import React, { FormEvent, useState } from "react"
+import React, { FormEvent, useState, useEffect } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { ApiError } from "@/interfaces/api"
@@ -10,7 +10,27 @@ import styles from "./LoginForm.module.scss"
 const LoginForm = () => {
   const router = useRouter()
   const [error, setError] = useState<string | undefined>()
+  const [errorPlaceholder, setErrorPlaceholder] = useState<boolean>(false)   //TODO remove this when error response is working
   const [session, setSession] = useSession()
+
+  //TODO remove this when error response is working
+  const handleKeyDown = (event: KeyboardEvent) => {
+    if (event.metaKey && event.shiftKey) {
+      if (event.key === "e") {
+        setErrorPlaceholder(true)
+        console.log("errorPlaceholder", errorPlaceholder);
+        
+      }
+      }
+    }
+
+    useEffect(() => {
+      window.addEventListener("keydown", handleKeyDown)
+  
+      return () => {
+        window.removeEventListener("keydown", handleKeyDown)
+      }
+    }, [])
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -45,11 +65,11 @@ const LoginForm = () => {
         </label>
         <input
           name="email"
-          placeholder="email / username"
           required={true}
           type="email"
-          className={styles.input}
-        />
+          className={`${errorPlaceholder ? styles.input +" "+ styles.inputError : styles.input}`}
+          placeholder="email / username"
+          />
 
         <label htmlFor="password" className={styles.label}>
           password
@@ -57,8 +77,9 @@ const LoginForm = () => {
 
         <input
           type="password"
+          required={true}
           id="password"
-          className={styles.input}
+          className={`${errorPlaceholder ? styles.input +" "+ styles.inputError : styles.input}`}
           placeholder="password"
         />
 
@@ -66,6 +87,12 @@ const LoginForm = () => {
           log in
         </button>
 
+        {errorPlaceholder?
+          <span className={styles.loginError}>username / password  combo does not exist. please try again.</span>
+          :
+          null
+        }
+          
         <Link href="/forgot-password" className={styles.forgotPassword}>
           forgot password?
         </Link>
