@@ -6,6 +6,7 @@ import MemberAreaMenu from "./MemberAreaMenu"
 import LoginForm from "./LoginForm"
 import styles from "../header/desktop/HeaderDesktop.module.scss"
 import memberStyles from "./MemberArea.module.scss"
+import Image from "next/image"
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { faUserCircle } from "@fortawesome/free-solid-svg-icons"
@@ -45,7 +46,11 @@ const MemberArea: React.FC<Props> = ({ isLoggedIn, isAdmin, isMenuOpen }) => {
           }
         >
           {isLoggedIn ? (
-            <FontAwesomeIcon style={{ fontSize: "30px" }} icon={faUserCircle} />
+            <Image src="/symbols/login-symbol.svg"
+            width={30}
+            height={30}
+            alt="Login icon"
+            />
           ) : (
             <span className={styles.menuContent}>login</span>
           )}
