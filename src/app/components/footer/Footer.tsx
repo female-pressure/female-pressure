@@ -1,7 +1,7 @@
 import React from "react"
-import styles from "./Footer.module.scss"
 import Link from "next/link"
 import Image from "next/image"
+import styles from "./Footer.module.scss"
 
 const footerLinks = {
   siteNav: [
@@ -87,24 +87,24 @@ const footerLinks = {
 
 const Footer = () => (
   <footer className={styles.footer}>
-    <div className={styles.linkBlock}>
-      <div className={styles.navigation}>
+    <div className={styles.links}>
+      <div className={styles.linkBlock}>
         <div className={styles.linkHeading}>site navigation</div>
         {footerLinks.siteNav.map((item) => (
           <div key={item.name} className={styles.footerLink}>
-            <Link className="p-0 m-0 footer-link" href={`/${item.page}`}>
+            <Link className={styles.footerLink} href={`/${item.page}`}>
               {item.name}
             </Link>
           </div>
         ))}
       </div>
 
-      <div className={styles.resources}>
+      <div className={styles.linkBlock}>
         <div className={styles.linkHeading}>resources</div>
         {footerLinks.resources.map((item) => (
           <div key={item.name} className={styles.footerLink}>
             <Link
-              className="p-0 m-0 footer-link"
+              className={styles.footerLink}
               href={`${item.page || item.link}`}
             >
               {item.name}
@@ -113,7 +113,7 @@ const Footer = () => (
         ))}
       </div>
 
-      <div className={styles.getInTouch}>
+      <div className={styles.linkBlock}>
         <div>
           <div className={styles.linkHeading}>get in touch</div>
           <div className={styles.footerLink}>feedback</div>
@@ -122,7 +122,7 @@ const Footer = () => (
         <div className={styles.iconContainer + " " + styles.footerLink}>
           {footerLinks.links.map((item) => (
             <div key={item.name}>
-              <Link className="p-0 m-0 footer-link" href={`${item.link}`}>
+              <Link className={styles.footerLink} href={`${item.link}`}>
                 <Image
                   src={item.icon}
                   width={24}

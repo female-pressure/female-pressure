@@ -1,13 +1,25 @@
+@import "../../styles/variable.module.sass";
+
 .footer {
-  margin: 0% 2em 0% 2em;
-  max-width: 1000px;
-  justify-items: center;
+  margin: $mid-gap 0 $mid-gap 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.links {
+  width: 68vw;
+  margin: auto;
+  display: flex;
+  flex-wrap: wrap;
+  margin-bottom: $mid-gap;
 }
 
 .linkBlock {
-  width: 100%;
-  display: flex;
-  flex-wrap: wrap;
+  width: 33%;
+  margin-top: $small-gap;
+  min-width: 140px;
 }
 
 .navigation {
@@ -24,13 +36,13 @@
 
 .linkHeading {
   font-weight: bold;
-  font-size: 16px;
-  margin-bottom: 0.6em;
+  font-size: $medium-text;
+  margin-bottom: $small-gap;
 }
 
 .footerLink {
   font-weight: normal !important;
-  font-size: 14px;
+  font-size: $small-text;
   text-transform: lowercase;
   margin-bottom: 0.4em;
 }
@@ -42,13 +54,13 @@
   grid-template-rows: 1fr 1fr;
   column-gap: 1em;
   row-gap: 1em;
-  margin-top: 2em;
+  margin-top: $mid-gap;
 }
 
 .logoContainer {
   width: 100%;
-  padding-top: 2em;
-  padding-bottom: 2em;
+  padding-top: $small-gap;
+  padding-bottom: $small-gap;
   display: flex;
   flex-direction: row;
   column-gap: 1em;
@@ -62,8 +74,14 @@
 }
 
 @media screen and (max-width: 480px) {
+  .links {
+    margin-top: 40px;
+    row-gap: $small-gap;
+  }
+
   .linkBlock {
-    row-gap: 2em;
+    margin-bottom: 40px;
+    width: 50%;
   }
 
   .navigation {

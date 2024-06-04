@@ -43,6 +43,9 @@
     align-content: center;
     font-weight: bold;
     background-color: var(--hover-color);
+    &:active {
+      background-color: white;
+    }
   }
 
   .dropdownText {
