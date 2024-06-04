@@ -43,6 +43,6 @@ export default function Home() {
       <p>/n /n /n /n /n /n /n /n /n /n /n /n v /n /n /n /n /n /n</p>
       <Link href="/search">member search</Link>
       <Link href="/explore">intercative map</Link>
-      </>
+    </>
   )
 }
