@@ -39,7 +39,6 @@
   }
 }
 
-
 .loginButton {
   background-color: #00ffc5;
   padding: 10px;
@@ -49,7 +48,7 @@
   font-weight: bold;
 }
 
-.loginError{
+.loginError {
   margin-top: $small-gap;
   color: $error;
   font-size: $small-text;
@@ -82,7 +81,7 @@
 }
 
 @media screen and (max-width: $mobile) {
-  .loginError{
+  .loginError {
     font-size: $medium-text;
-  }  
+  }
 }
