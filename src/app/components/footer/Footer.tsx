@@ -14,7 +14,7 @@ const footerLinks = {
     { name: "login", page: "Login" },
   ],
   resources: [
-    { name: "interactive map", page: "/Map" },
+    { name: "interactive map", page: "/explore" },
     { name: "code of conduct", page: "/CoC" },
     { name: "faq", page: "/FAQ" },
     { name: "blog", page: "/Blog" },

@@ -3,8 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "check-format": "npx prettier -c src/",
     "build": "next build",
+    "check-format": "npx prettier -c src/",
     "dev": "next dev",
     "format": "npx prettier -w src/",
     "lint": "next lint",
@@ -14,6 +14,8 @@
     "typecheck": "npx tsc --project tsconfig.json --noEmit"
   },
   "dependencies": {
+    "@amcharts/amcharts5": "^5.9.8",
+    "@amcharts/amcharts5-geodata": "^5.1.2",
     "@fortawesome/fontawesome-svg-core": "^6.5.1",
     "@fortawesome/free-solid-svg-icons": "^6.5.1",
     "@fortawesome/react-fontawesome": "^0.2.0",
