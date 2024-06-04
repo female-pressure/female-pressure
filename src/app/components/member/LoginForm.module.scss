@@ -22,13 +22,21 @@
   font-size: 14px;
   margin-bottom: 20px;
   border: 2px solid #00ffc5;
-  border-radius: 4px;
   color: #888;
+
+  &::placeholder {
+    color: #3bc0a3;
+    font-size: $small-text;
+  }
 }
 
-.input::placeholder {
-  color: #3bc0a3;
-  font-size: 14px;
+.inputError {
+  border: 2px solid $error;
+  color: $error;
+
+  &::placeholder {
+    color: $error;
+  }
 }
 
 .loginButton {
@@ -38,6 +46,13 @@
   border-radius: 4px;
   cursor: pointer;
   font-weight: bold;
+}
+
+.loginError {
+  margin-top: $small-gap;
+  color: $error;
+  font-size: $small-text;
+  text-align: left;
 }
 
 .forgotPassword {
@@ -64,4 +79,10 @@
   font-size: 16px;
   font-weight: bold;
   text-decoration: none;
+}
+
+@media screen and (max-width: $mobile) {
+  .loginError {
+    font-size: $medium-text;
+  }
 }
