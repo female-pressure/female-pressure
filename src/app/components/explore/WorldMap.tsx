@@ -16,6 +16,9 @@ interface Props {
   data: Array<{ id: string; value: number }>
 }
 
+const hoverColor = am5.color(0xadff29)
+const backgroundColor = am5.color(0xf0f0f0)
+
 export default function WorldMap({ data }: Props) {
   useLayoutEffect(() => {
     let root = am5.Root.new("chartdiv")
@@ -59,14 +62,14 @@ function setupWorldMap(
     geoJSON: geodata,
     valueField: "value",
     calculateAggregates: true,
-    fill: am5.color(0xf0f0f0),
+    fill: backgroundColor,
   })
   polygonSeries.mapPolygons.template.setAll({
     tooltipText: "{name} {value}",
     interactive: true,
   })
   polygonSeries.mapPolygons.template.states.create("hover", {
-    fill: colorSet.getIndex(1),
+    fill: hoverColor,
     opacity: 1.0,
   })
   polygonSeries.mapPolygons.template.events.on(
