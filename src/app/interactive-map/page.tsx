@@ -8,7 +8,7 @@ export default async function ExplorePage() {
   const data = await getMembersPerCountry()
   return (
     <div className="mb-4">
-      <h3>explore members</h3>
+      <h3>ineractive map</h3>
       <div>member count: {memberCount}</div>
       <WorldMap data={data} />
     </div>

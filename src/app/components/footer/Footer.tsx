@@ -14,11 +14,11 @@ const footerLinks = {
     { name: "login", page: "Login" },
   ],
   resources: [
-    { name: "interactive map", page: "/explore" },
-    { name: "code of conduct", page: "/CoC" },
-    { name: "faq", page: "/FAQ" },
-    { name: "blog", page: "/Blog" },
-    { name: "press review", page: "/Press" },
+    { name: "interactive map", page: "/interactive-map" },
+    { name: "code of conduct", page: "/code-of-conduct" },
+    { name: "faq", page: "/faq" },
+    { name: "blog", page: "/blog" },
+    { name: "press review", page: "/press" },
     { name: "images", page: "/Images" },
     {
       name: "safe[r] space",
