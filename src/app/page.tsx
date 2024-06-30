@@ -10,7 +10,6 @@ export default function Home() {
   return (
     <>
       <h1>female pressure</h1>
-      <h2>database of people operating in electronic music</h2>{" "}
       <h2>database of people operating in electronic music</h2>
       <h2>database of people operating in electronic music</h2>
       <h2>database of people operating in electronic music</h2>
