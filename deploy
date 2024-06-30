@@ -6,6 +6,7 @@ IFS=$'\n\t'
 host="$PRODUCTION_HOST"
 port="$PRODUCTION_PORT"
 user="$PRODUCTION_USER"
+remote_home="/usr/home/femaly"
 
 revision=$(git rev-parse --short HEAD)
 branch=$(git rev-parse --symbolic-full-name HEAD | sed 's/^refs\/heads\///')
@@ -30,121 +31,19 @@ main() {
     esac
 
     remote_root=/usr/home/$user/public_html/$environment
-    service_name=node-$environment-server
     remote_dir="$remote_root/_versions/$(date +%F_%H-%M)"
 
-    case "$command" in
-        build)
-            build "$target"
+    case "$command" in deploy|rollback)
+            "$command" "$target"
             ;;
-        deploy)
-            deploy "$target"
-            ;;
-        rollback)
-            rollback "$target"
-            ;;
-        skip-check)
-            deploy "$target"
+        start)
+            run-remote "pgrep next-server >/dev/null || cd $remote_root/current && bin/server start"
             ;;
         *)
             usage
             ;;
     esac
 }
-
-usage() {
-    cat <<EOF
-Usage: $0 <environment> [<command>]
-
-    Build and deploy the female-pressure webapp.
-
-Environments:
-
-    staging | production
-
-Commands:
-    
-    deploy      do the deployment
-    rollback    rollback the last deployment
-    skip-check  deploy confidently, without running any checks first
-
-EOF
-}
-
-
-notify() {
-    local text="$1"
-    [ -z "$slack_webhook" ] || \
-        curl -X POST "$slack_webhook" --data "{\"text\": \"$text\", \"icon_emoji\": \":rocket:\"}"
-}
-
-
-setup-remote() {
-    log "setting up remote"
-
-    run-remote "cd $remote_dir && NODE_ENV=production; yarn install"
-}
-
-
-run-remote() {
-    local command="$*"
-
-    ssh -o StrictHostKeyChecking=off "$host" -l "$user" -p "$port" "$command"
-}
-
-
-transfer() {
-    local dir="$1"
-    local remote_dir="$2"
-
-    tar -C "$dir" -cz . | ssh -o StrictHostKeyChecking=off -p "$port" -l "$user" "$host" tar -C "$remote_dir" -xzv
-}
-
-
-switch-alias() {
-    log "switch alias"
-
-    local current=$remote_root/current
-    run-remote "if [ -L $current ]; then " \
-                    "rm $current && ln -s $remote_dir $current; " \
-               "fi"
-    run-remote "sh -c \"cd $remote_root/_versions && ls -C1 -t| awk 'NR>5'|xargs rm -Rf\""
-}
-
-
-prepare-remote() {
-    run-remote "mkdir -p $remote_dir/.next"
-}
-
-
-copy-files() {
-    transfer .next "$remote_dir/.next"
-    scp -P 222 package.json "$user"@"$host":"$remote_dir"
-}
-
-
-restart-app() {
-    log "restart node app"
-    run-remote "/usr/home/femaly/usr/bin/monit restart $service_name"
-}
-
-
-neutral="\e[0m"
-green="\e[32m"
-red="\e[31m"
-
-
-log() {
-    local message=${1-error}
-    >&2 echo -e "${green}${message}${neutral}"
-}
-
-error() {
-    local message=${1-error}
-    >&2 echo -e "${red}${message}${neutral}"
-    exit 1
-}
-
 
 deploy() {
     echo "start deploying $branch to $target"
@@ -156,9 +55,9 @@ deploy() {
 
     notify ":sparkles: $USER started *$target* to [$host]\nbranch $branch\nrevision $revision"
 
-    prepare-remote
     copy-files
     setup-remote
+    build-remote
     switch-alias
     restart-app
 
@@ -187,5 +86,111 @@ rollback() {
 
     log "rolled back to $rollback_dir"
 }
+
+usage() {
+    cat <<EOF
+Usage: $0 <environment> [<command>]
+
+    Deploy the female-pressure webapp.
+
+Environments:
+
+    staging | production
+
+Commands:
+    
+    deploy      do the deployment
+    rollback    rollback the last deployment
+    start       start the server
+
+EOF
+}
+
+
+setup-remote() {
+    log "setting up remote"
+
+    run-remote "cd $remote_dir && NODE_ENV=production; yarn install"
+    run-remote "[ -f $remote_home/config/env ] && cp $remote_home/config/env $remote_dir/.env.local"
+}
+
+
+build-remote() {
+    log "building next app"
+
+    run-remote "cd $remote_dir && NODE_ENV=production; yarn build"
+}
+
+
+switch-alias() {
+    log "switch alias"
+
+    local current=$remote_root/current
+    run-remote "if [ -L $current ]; then " \
+                    "rm $current && ln -s $remote_dir $current; " \
+               "fi"
+    run-remote "sh -c \"cd $remote_root/_versions && ls -C1 -t| awk 'NR>5'|xargs rm -Rf\""
+}
+
+
+copy-files() {
+    transfer-dir src
+    transfer-dir public
+    transfer-dir bin
+
+    scp -P 222 ./package.json "$user"@"$host":"$remote_dir"
+    scp -P 222 ./tsconfig.json "$user"@"$host":"$remote_dir"
+    scp -P 222 ./next.config.mjs "$user"@"$host":"$remote_dir"
+}
+
+
+restart-app() {
+    log "restart node app"
+
+    run-remote "cd $remote_root/current && bin/server restart &"
+}
+
+
+run-remote() {
+    local command="$*"
+
+    ssh -o StrictHostKeyChecking=off "$host" -l "$user" -p "$port" "$command"
+}
+
+
+transfer-dir() {
+    local dir="$1"
+    local target="$remote_dir/$dir"
+
+    log "transfer $dir"
+
+    run-remote "mkdir -p $target"
+    tar -C "$dir" -cz --no-xattrs --exclude "._*" . \
+        | ssh -o StrictHostKeyChecking=off -p "$port" -l "$user" "$host" tar -C "$target" -xz
+}
+
+
+neutral="\e[0m"
+green="\e[32m"
+red="\e[31m"
+
+
+log() {
+    local message=${1-error}
+    >&2 echo -e "${green}${message}${neutral}"
+}
+
+error() {
+    local message=${1-error}
+    >&2 echo -e "${red}${message}${neutral}"
+    exit 1
+}
+
+notify() {
+    local text="$1"
+    [ -z "$slack_webhook" ] || \
+        curl -X POST "$slack_webhook" --data "{\"text\": \"$text\", \"icon_emoji\": \":rocket:\"}"
+}
+
 
 main "$@"

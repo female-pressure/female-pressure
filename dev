@@ -139,7 +139,7 @@ deploy() {
         return
     fi
 
-    build && ./deploy "$target"
+    ./deploy "$target"
 }
 
 format() {
