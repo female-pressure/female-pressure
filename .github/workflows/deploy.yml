@@ -21,13 +21,6 @@ jobs:
       SLACK_WEBHOOK: ${{ vars.SLACK_WEBHOOK }}
     steps:
       - uses: actions/checkout@v4
-      - name: build
-        run: |
-          mkdir -p dist build
-          rm -rf dist/* build/*
-          yarn install
-          yarn build
-          yarn build-server
       - name: setup ssh
         run: |
           install --mode=700 -d ~/.ssh
