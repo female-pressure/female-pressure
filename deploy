@@ -46,7 +46,7 @@ main() {
 }
 
 deploy() {
-    echo "start deploying $branch to $target"
+    log "start deploying $branch to $target"
 
     local target="$1"
     local duration
@@ -54,6 +54,7 @@ deploy() {
     SECONDS=0
 
     notify ":sparkles: $USER started *$target* to [$host]\nbranch $branch\nrevision $revision"
+    echo
 
     copy-files
     setup-remote
@@ -166,6 +167,7 @@ transfer-dir() {
 
     run-remote "mkdir -p $target"
     tar -C "$dir" -cz --no-xattrs --exclude "._*" . \
+        | progress \
         | ssh -o StrictHostKeyChecking=off -p "$port" -l "$user" "$host" tar -C "$target" -xz
 }
 
@@ -173,6 +175,15 @@ transfer-dir() {
 neutral="\e[0m"
 green="\e[32m"
 red="\e[31m"
+
+progress() {
+    if command -v pv > /dev/null
+    then
+        command pv
+    else
+        tee
+    fi
+}
 
 
 log() {
