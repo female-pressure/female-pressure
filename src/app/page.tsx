@@ -3,6 +3,8 @@ import Footer from "./components/footer/Footer"
 import Link from "next/link"
 import Image from "next/image"
 import "./page.css"
+import "./globals.scss"
+
 import styles from "./page.module.css"
 import Layout from "./layout"
 
