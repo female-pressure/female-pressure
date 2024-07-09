@@ -43,10 +43,8 @@ const Header: React.FC<HeaderProps> = ({ user, isLoggedIn, isAdmin }) => {
 
   const handleMenuClick = (menuItemId: string) => {
     console.log(menuItemId)
-
     setActiveMenuItem(menuItemId)
   }
-
   console.log(initialPath)
 
   return (
