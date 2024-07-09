@@ -32,22 +32,29 @@ const menuItems: MenuItem[] = [
 
 const Header: React.FC<HeaderProps> = ({ user, isLoggedIn, isAdmin }) => {
   const pathname = usePathname()
-  const currentPath = pathname.split("/").pop() // Get the last part of the path
+  const initialPath = pathname.split("/").pop() // Get the last part of the path
   const [activeMenuItem, setActiveMenuItem] = useState<string | undefined>(
-    currentPath
+    initialPath
   )
 
   useEffect(() => {
-    setActiveMenuItem(currentPath)
-  }, [currentPath])
+    setActiveMenuItem(initialPath)
+  }, [initialPath])
 
-  console.log(currentPath)
+  const handleMenuClick = (menuItemId: string) => {
+    console.log(menuItemId)
+
+    setActiveMenuItem(menuItemId)
+  }
+
+  console.log(initialPath)
 
   return (
     <div className={headerStyles.header}>
       <div
         key={`home`}
-        className={headerStyles.buttonWrapper}
+        className={`${headerStyles.buttonWrapper} ${activeMenuItem === "home" ? headerStyles.menuButtonActive : ""}`}
+        onClick={() => handleMenuClick("home")}
         style={{ backgroundColor: `#89C7C6` }}
       >
         <Link
@@ -69,6 +76,7 @@ const Header: React.FC<HeaderProps> = ({ user, isLoggedIn, isAdmin }) => {
           key={`${item}-${idx}`}
           className={`${headerStyles.buttonWrapper} ${activeMenuItem === item.id ? headerStyles.menuButtonActive : ""}`}
           style={{ backgroundColor: item.color }}
+          onClick={() => handleMenuClick(item.id)}
         >
           <Link
             key={item.id + idx}
@@ -83,8 +91,9 @@ const Header: React.FC<HeaderProps> = ({ user, isLoggedIn, isAdmin }) => {
 
       <div
         key={`login`}
-        className={headerStyles.buttonWrapper}
+        className={`${headerStyles.buttonWrapper} ${activeMenuItem === "login" ? headerStyles.menuButtonActive : ""}`}
         style={{ backgroundColor: "#D8F2F6" }}
+        onClick={() => handleMenuClick("login")}
       >
         <div className={headerStyles.menuButton}>
           <MemberArea user={user} isLoggedIn={isLoggedIn} isAdmin={isAdmin} />
