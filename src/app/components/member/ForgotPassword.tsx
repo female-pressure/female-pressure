@@ -60,7 +60,8 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({
           </span>
         ) : null}
 
-        <span onClick={onBackToLogin} className={styles.forgotPassword}>
+        <hr className={styles.sperator} />
+        <span onClick={onBackToLogin} className={styles.joinNetwork}>
           back to login
         </span>
       </form>
