@@ -9,14 +9,23 @@
   left: 50%;
   transform: translate(-50%, -50%);
   margin: auto;
-  font-size: 18px;
   cursor: pointer;
   border-radius: 50%;
   background: #19fe77;
+  text-align: center;
+}
+
+.circle > span{
   color: black;
+  margin: auto;
   line-height: 78px;
   font-family: $font-bold;
-  text-align: center;
+  font-size: $menu-text;
+  text-transform: lowercase;
+  font-weight: bold;
+  &:hover {
+    font-size: 20px;
+  }
 }
 
 @media screen and (max-width: 480px) {
