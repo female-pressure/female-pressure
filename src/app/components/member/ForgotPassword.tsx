@@ -8,21 +8,24 @@ import { useSession } from "@/lib/session"
 import styles from "./LoginForm.module.scss"
 
 interface ForgotPasswordProps {
-  onBackToLogin: () => void;
-  onPasswordSent: () => void;
+  onBackToLogin: () => void
+  onPasswordSent: () => void
 }
 
-const ForgotPassword: React.FC<ForgotPasswordProps> = ({ onBackToLogin, onPasswordSent }) => {
-  const [email, setEmail] = useState('');
-  const [message, setMessage] = useState('');
+const ForgotPassword: React.FC<ForgotPasswordProps> = ({
+  onBackToLogin,
+  onPasswordSent,
+}) => {
+  const [email, setEmail] = useState("")
+  const [message, setMessage] = useState("")
   const [error, setError] = useState<string | undefined>()
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+    e.preventDefault()
     //TODO Add backend logic
-    setError("error");
-    onPasswordSent();
-  };
+    setError("error")
+    onPasswordSent()
+  }
 
   return (
     <div className={styles.formWrapper}>
@@ -36,7 +39,7 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ onBackToLogin, onPasswo
           name="email"
           required={true}
           type="email"
-          className={`${error ? styles.input + " " + styles.inputError : styles.input}`} //TODO update when we have error response 
+          className={`${error ? styles.input + " " + styles.inputError : styles.input}`} //TODO update when we have error response
           placeholder="email / username"
         />
 
@@ -47,10 +50,12 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ onBackToLogin, onPasswo
         {error ? (
           <span className={styles.loginError}>
             <p>
-              sorry, it looks like this email does not exist in our database. please try another.
+              sorry, it looks like this email does not exist in our database.
+              please try another.
             </p>
             <p>
-              if you can't remember the email used for your account, please contact info@femalepressure.net for help.
+              if you can't remember the email used for your account, please
+              contact info@femalepressure.net for help.
             </p>
           </span>
         ) : null}

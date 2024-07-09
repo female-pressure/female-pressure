@@ -8,7 +8,7 @@ import { useSession } from "@/lib/session"
 import styles from "./LoginForm.module.scss"
 
 interface LoginProps {
-  onForgotPassword: () => void;
+  onForgotPassword: () => void
 }
 
 const LoginForm: React.FC<LoginProps> = ({ onForgotPassword }) => {
@@ -80,7 +80,7 @@ const LoginForm: React.FC<LoginProps> = ({ onForgotPassword }) => {
         <span onClick={onForgotPassword} className={styles.forgotPassword}>
           forgot password?
         </span>
-        
+
         <hr className={styles.sperator} />
         <div className={styles.joinNetwork}>
           <span>not a member yet? </span>
@@ -90,7 +90,6 @@ const LoginForm: React.FC<LoginProps> = ({ onForgotPassword }) => {
         </div>
       </form>
     </div>
-
   )
 }
 

@@ -3,7 +3,7 @@ import React, { useState, useEffect } from "react"
 import { useSession } from "@/lib/session"
 import User from "@/interfaces/User"
 import MemberAreaMenu from "./MemberAreaMenu"
-import LoginWrapper from './LoginWrapper';
+import LoginWrapper from "./LoginWrapper"
 import styles from "../header/desktop/HeaderDesktop.module.scss"
 import memberStyles from "./MemberArea.module.scss"
 import Image from "next/image"
@@ -62,7 +62,7 @@ const MemberArea: React.FC<Props> = ({ isLoggedIn, isAdmin, isMenuOpen }) => {
           memberStyles.dropdownWrapper + ` ${open ? memberStyles.open : ""}`
         }
       >
-        {isLoggedIn ? <MemberAreaMenu isAdmin={isAdmin} /> : <LoginWrapper/>}
+        {isLoggedIn ? <MemberAreaMenu isAdmin={isAdmin} /> : <LoginWrapper />}
       </div>
     </div>
   )

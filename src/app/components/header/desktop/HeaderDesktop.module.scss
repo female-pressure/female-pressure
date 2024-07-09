@@ -36,6 +36,15 @@
   &:hover {
     font-size: 20px;
   }
+  a,
+  span {
+    &:hover {
+      font-size: 20px;
+    }
+  }
+  &:hover .memberArea {
+    font-size: initial;
+  }
 }
 
 .menuButtonActive {

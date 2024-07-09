@@ -1,20 +1,20 @@
-import React from 'react';
+import React from "react"
 import styles from "./LoginForm.module.scss"
 
 interface PasswordSentProps {
-  onBackToLogin: () => void;
+  onBackToLogin: () => void
 }
 
 const PasswordSent: React.FC<PasswordSentProps> = ({ onBackToLogin }) => {
   return (
     <div>
       <h1>reset link sent</h1>
-      <p>we sent an email to ***email*** with a link to reset your password.</p> //TODO update with email from response
+      <p>we sent an email to ***email*** with a link to reset your password.</p>
       <span onClick={onBackToLogin} className={styles.forgotPassword}>
-          back to login
-        </span>
+        back to login
+      </span>
     </div>
-  );
-};
+  )
+}
 
-export default PasswordSent;
+export default PasswordSent
