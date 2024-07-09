@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
-import { usePathname } from 'next/navigation';
+import React, { useState, useEffect } from "react"
+import { usePathname } from "next/navigation"
 import headerStyles from "./HeaderDesktop.module.scss"
 import "../../../styles/variable.module.sass"
 import User from "@/interfaces/User"
@@ -31,16 +31,17 @@ const menuItems: MenuItem[] = [
 ]
 
 const Header: React.FC<HeaderProps> = ({ user, isLoggedIn, isAdmin }) => {
-  const pathname = usePathname();
-  const currentPath = pathname.split('/').pop(); // Get the last part of the path
-  const [activeMenuItem, setActiveMenuItem] = useState<string | undefined>(currentPath);
+  const pathname = usePathname()
+  const currentPath = pathname.split("/").pop() // Get the last part of the path
+  const [activeMenuItem, setActiveMenuItem] = useState<string | undefined>(
+    currentPath
+  )
 
   useEffect(() => {
-    setActiveMenuItem(currentPath);
-  }, [currentPath]);
+    setActiveMenuItem(currentPath)
+  }, [currentPath])
 
-  console.log(currentPath);
-  
+  console.log(currentPath)
 
   return (
     <div className={headerStyles.header}>
