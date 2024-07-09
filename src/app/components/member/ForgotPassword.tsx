@@ -22,7 +22,6 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    //TODO Add backend logic
     setError("error")
     onPasswordSent()
   }
