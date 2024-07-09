@@ -13,25 +13,6 @@ const LoginForm = () => {
   const [errorPlaceholder, setErrorPlaceholder] = useState<boolean>() //TODO remove this when error response is working
   const [session, setSession] = useSession()
 
-  //TODO remove this when error response is working
-  const handleKeyDown = (event: KeyboardEvent) => {
-    event.preventDefault
-    if (event.metaKey && event.shiftKey) {
-      if (event.key === "e") {
-        setErrorPlaceholder((errorPlaceholder) => !errorPlaceholder)
-        console.log("errorPlaceholder", errorPlaceholder)
-      }
-    }
-  }
-
-  useEffect(() => {
-    window.addEventListener("keydown", handleKeyDown)
-
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown)
-    }
-  }, [])
-
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
@@ -67,7 +48,7 @@ const LoginForm = () => {
           name="email"
           required={true}
           type="email"
-          className={`${errorPlaceholder ? styles.input + " " + styles.inputError : styles.input}`}
+          className={`${error ? styles.input + " " + styles.inputError : styles.input}`}
           placeholder="email / username"
         />
 
@@ -79,7 +60,7 @@ const LoginForm = () => {
           type="password"
           required={true}
           id="password"
-          className={`${errorPlaceholder ? styles.input + " " + styles.inputError : styles.input}`}
+          className={`${error ? styles.input + " " + styles.inputError : styles.input}`}
           placeholder="password"
         />
 
@@ -87,7 +68,7 @@ const LoginForm = () => {
           log in
         </button>
 
-        {errorPlaceholder ? (
+        {error ? (
           <span className={styles.loginError}>
             username / password combo does not exist. please try again.
           </span>
