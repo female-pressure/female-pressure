@@ -53,7 +53,7 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({
               please try another.
             </p>
             <p>
-              if you can't remember the email used for your account, please
+              if you can`t remember the email used for your account, please
               contact info@femalepressure.net for help.
             </p>
           </span>
