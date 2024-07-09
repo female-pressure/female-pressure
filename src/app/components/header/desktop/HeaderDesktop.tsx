@@ -93,7 +93,7 @@ const Header: React.FC<HeaderProps> = ({ user, isLoggedIn, isAdmin }) => {
         style={{ backgroundColor: "#D8F2F6" }}
         onClick={() => handleMenuClick("login")}
       >
-        <div className={headerStyles.menuButton}>
+        <div>
           <MemberArea user={user} isLoggedIn={isLoggedIn} isAdmin={isAdmin} />
         </div>
         <JoinButton isLoggedIn={isLoggedIn} />

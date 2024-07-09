@@ -37,6 +37,20 @@ a {
   @include link;
 }
 
+h1 {
+  font-size: 36px;
+  color: #3bc0a3;
+}
+
+h2 {
+  font-size: 26px;
+}
+
+p {
+  font-size: 16px;
+  line-height: 22px;
+}
+
 /*
 @media (prefers-color-scheme: dark) {
   html {

@@ -7,10 +7,13 @@ import { ApiError } from "@/interfaces/api"
 import { useSession } from "@/lib/session"
 import styles from "./LoginForm.module.scss"
 
-const LoginForm = () => {
+interface LoginProps {
+  onForgotPassword: () => void
+}
+
+const LoginForm: React.FC<LoginProps> = ({ onForgotPassword }) => {
   const router = useRouter()
   const [error, setError] = useState<string | undefined>()
-  const [errorPlaceholder, setErrorPlaceholder] = useState<boolean>() //TODO remove this when error response is working
   const [session, setSession] = useSession()
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -74,9 +77,10 @@ const LoginForm = () => {
           </span>
         ) : null}
 
-        <Link href="/forgot-password" className={styles.forgotPassword}>
+        <span onClick={onForgotPassword} className={styles.forgotPassword}>
           forgot password?
-        </Link>
+        </span>
+
         <hr className={styles.sperator} />
         <div className={styles.joinNetwork}>
           <span>not a member yet? </span>
