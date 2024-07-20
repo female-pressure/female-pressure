@@ -32,7 +32,7 @@ const menuItems: MenuItem[] = [
 
 const Header: React.FC<HeaderProps> = ({ user, isLoggedIn, isAdmin }) => {
   const pathname = usePathname()
-  const initialPath = pathname.split("/").pop() // Get the last part of the path
+  const initialPath = pathname.split("/")[1] // Get the first word after the initial "/"
   const [activeMenuItem, setActiveMenuItem] = useState<string | undefined>(
     initialPath
   )
@@ -89,9 +89,8 @@ const Header: React.FC<HeaderProps> = ({ user, isLoggedIn, isAdmin }) => {
 
       <div
         key={`login`}
-        className={`${headerStyles.buttonWrapper} ${activeMenuItem === "login" ? headerStyles.menuButtonActive : ""}`}
+        className={`${headerStyles.buttonWrapper} ${activeMenuItem === "loginflow" ? headerStyles.menuButtonActive : ""}`}
         style={{ backgroundColor: "#D8F2F6" }}
-        onClick={() => handleMenuClick("login")}
       >
         <div>
           <MemberArea user={user} isLoggedIn={isLoggedIn} isAdmin={isAdmin} />
