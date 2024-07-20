@@ -48,11 +48,11 @@ export default function AboutPage() {
           artists in 19 countries back then, female:pressure can now be proud of
           including over 3100 members in 86 countries [May 2024]. Members can
           log in and update their individual profile, most of the profiles link
-          to the artists' web pages and contain contact information.
+          to the artists&apos; web pages and contain contact information.
         </p>
 
         <p>
-          "Why are there still not so many women in the electronic music scene?"
+          &quot;Why are there still not so many women in the electronic music scene?&quot;
           We have heard this question countless times. While we think that the
           perceived lack of gender diversity is caused by a complex combination
           of societal factors, experience shows that women are hardly less
