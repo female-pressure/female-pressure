@@ -1,57 +1,70 @@
 import React from "react"
-import "../page.module.css"
+import Link from "next/link"
+import "../globals.scss"
 
 export default function AboutPage() {
   return (
     <div>
-      <div className="mb-4">
-        <h1>visibility</h1>
+      <section>
+        <h1>about</h1>
+        <h2>visibility</h2>
         <p>
           female:pressure is a transnational online database and network of
-          women*, AFAB, transgender, transfeminine, transmasculine, intersex
+          women, AFAB, transgender, transfeminine, transmasculine, intersex
           [+gender optional], genderqueer, gender nonconforming, a-gender and/or
           non-binary DJs, musicians, composers, producers, visual artists,
           agents, journalists and researchers working in the realms of
           electronic music and visual arts. It is a publicly accessible source
           of information, a means of communication and a tool to disclose the
-          existence and the work of women*, non-binary, transgender and gender
-          fluid people in this seemingly cis-male dominated field. In 2021,
-          female:pressure celebrates its 23rd anniversary.
+          existence and the work of women, non-binary, transgender and gender
+          fluid people in this seemingly cis-male dominated field.
         </p>
 
         <p>
           Founded by Vienna based{" "}
-          <a href="http://indigo-inc.at/" target="_blank">
+          <Link
+            className="clickLink"
+            href="http://indigo-inc.at/"
+            passHref
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             Electric Indigo
-          </a>
+          </Link>{" "}
           in 1998, female:pressure is the technological answer to the recurring
-          assertions of an alleged lack of female* artists in this field. The
+          assertions of an alleged lack of female artists in this field. The
           project started out as a simple html list until Viennese media artist
-          and open source expert
-          <a href="https://twitter.com/turtlestitch" target="_blank">
+          and open source expert{" "}
+          <Link
+            className="clickLink"
+            href="https://twitter.com/turtlestitch"
+            passHref
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             Andrea Mayr
-          </a>
-          programmed the database in 2001. With about 180 listed artists from 19
-          countries 20 years ago, female:pressure can now be proud of including
-          over 2700 members from 82 countries [May 2021]. Members can log in and
-          update their individual profile, most of the profiles link to the
-          artists{"'"} web pages and contain contact information.
+          </Link>{" "}
+          programmed the first database in 2001. Growing from about 180 listed
+          artists in 19 countries back then, female:pressure can now be proud of
+          including over 3100 members in 86 countries [May 2024]. Members can
+          log in and update their individual profile, most of the profiles link
+          to the artists&apos; web pages and contain contact information.
         </p>
 
         <p>
-          &quot;Why are there so few women in the electronic music scene?&quot;
-          We have heard this question countless times. While we think that the
-          perceived lack of gender diversity is caused by a complex combination
-          of societal factors, experience shows that women* are hardly less
-          active. In fact, their activities are less recognised and additionally
-          often forgotten in historiography. Raising visibility [and audibility]
-          of players in the electronic music scenes is therefore one of our main
-          goals.
+          &quot;Why are there still not so many women in the electronic music
+          scene?&quot; We have heard this question countless times. While we
+          think that the perceived lack of gender diversity is caused by a
+          complex combination of societal factors, experience shows that women
+          are hardly less active. In fact, their activities are less recognised
+          and additionally often forgotten in historiography. Raising visibility
+          [and audibility] of players in the electronic music scenes is
+          therefore one of our main goals.
         </p>
-      </div>
+      </section>
 
-      <div className="mb-4">
-        <h3>vision</h3>
+      <section>
+        <h2>vision</h2>
         <p>
           The female:pressure project is continuously growing and advancing.
           Initially planned as a mere insight into the status quo, it now also
@@ -67,92 +80,172 @@ export default function AboutPage() {
           The mailing list has been the primary medium of communication within
           the network since 2004 and about half of the artists listed in the
           database are subscribed to it. Important results of the list{"'"}s
-          activities are our
-          <a href="https://femalepressure.wordpress.com/FACTS/" target="_blank">
-            {" "}
-            FACTS Surveys{" "}
-          </a>
-          [2013, 2015, 2017 and 2020], a call for diversity
-          <a href="http://femalepressure.net/pressrelease.html">
-            {" "}
+          activities are our{" "}
+          <Link
+            className="clickLink"
+            href="https://femalepressure.wordpress.com/FACTS/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            FACTS Surveys
+          </Link>{" "}
+          [2013, 2015, 2017 and 2020], a call for diversity{" "}
+          <Link
+            className="clickLink"
+            href="http://femalepressure.net/pressrelease.html"
+          >
             #female:pressure{" "}
-          </a>
-          [2013], our
-          <a
+          </Link>{" "}
+          [2013], our{" "}
+          <Link
+            className="clickLink"
             href="https://femalepressure.wordpress.com/festival2013/"
             target="_blank"
+            rel="noopener noreferrer"
           >
-            Perspectives Festival
-          </a>
-          in Berlin [2013, 2015], the
-          <a href="https://femalepressure.tumblr.com/" target="_blank">
             {" "}
-            VISIBILITY{" "}
-          </a>
-          tumblr [2015-2019], our
-          <a href="http://www.femalepressure.net/rojava.html">
+            Perspectives Festival{" "}
+          </Link>{" "}
+          in Berlin [2013, 2015], the{" "}
+          <Link
+            className="clickLink"
+            href="https://femalepressure.tumblr.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            VISIBILITY
+          </Link>{" "}
+          tumblr [2015-2019], our{" "}
+          <Link
+            className="clickLink"
+            href="http://www.femalepressure.net/rojava.html"
+          >
             #Rojava awareness & solidarity compilation
-          </a>
-          [2016] and the
-          <a
+          </Link>{" "}
+          [2016] and the{" "}
+          <Link
+            className="clickLink"
             href="https://femalepressure.wordpress.com/podcast/"
             target="_blank"
+            rel="noopener noreferrer"
           >
-            {" "}
             female:pressure podcast
-          </a>
+          </Link>{" "}
           series [since 2018].
         </p>
-
         <p>You never walk alone!</p>
-      </div>
-      <div className="mb-4">
-        <h3>press</h3>
+      </section>
+
+      <section>
+        <h2>press</h2>
         <b>
-          <a
+          <Link
+            className="clickLink"
             href="https://femalepressure.wordpress.com/press-review/"
             target="_blank"
+            rel="noopener noreferrer"
           >
             our press review
-          </a>
+          </Link>
         </b>
         [as of 2013]
         <p>
-          <a href="http://www.femalepressure.net/pictures.html">
+          <Link
+            className="clickLink"
+            href="http://www.femalepressure.net/pictures.html"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             see some pictures from the archive
-          </a>
+          </Link>
         </p>
-      </div>
-      <div className="mb-4">
-        <h3>credits</h3>
+      </section>
+      <section>
+        <h2>credits</h2>
         <p>
-          database design, back end:
-          <a className="f-link" href="http://mortasvault.com" target="_blank">
+          <Link
+            className="clickLink"
+            href="https://www.linkedin.com/in/alexdohm/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             alex dohm
-          </a>
+          </Link>
+          : first concept, ux/ui design
           <br />
-          front end:
-          <a href="https://luanes.bandcamp.com/" target="_blank">
-            ines nogueira
-          </a>
-          ,
-          <a className="f-link" href="http://mortasvault.com" target="_blank">
-            alex dohm
-          </a>
+          <Link
+            className="clickLink"
+            href="https://kirchmayr.biz/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            andreas kirchmayr
+          </Link>
+          : database design, data migration
           <br />
-          graphic design:
-          <a href="http://www.marinedrouan.eu/" target="_blank">
-            marine drouan
-          </a>
+          <Link
+            className="clickLink"
+            href="https://www.linkedin.com/in/daniela-putz-44b56843/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            datz
+          </Link>
+          : logo design
           <br />
-          general content:
-          <a className="f-link" href="http://indigo-inc.at/" target="_blank">
+          <Link
+            className="clickLink"
+            href="http://indigo-inc.at/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             electric indigo
-          </a>
+          </Link>
+          : general content
+          <br />
+          <Link
+            className="clickLink"
+            href="http://marinedrouan.eu/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            marine drouan
+          </Link>
+          : graphic design
+          <br />
+          <Link
+            className="clickLink"
+            href="https://www.linkedin.com/in/mihalypodobni/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            mihály podobni
+          </Link>
+          : frontend programming
+          <br />
+          <Link
+            className="clickLink"
+            href="https://sansculotte.net/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            sandra dollo
+          </Link>
+          : graphic design, ux/ui design
+          <br />
+          <Link
+            className="clickLink"
+            href="https://sansculotte.net/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            ulrich berthold
+          </Link>
+          : backend & frontend programming
         </p>
-      </div>
+      </section>
       <div>
-        <h3>contact</h3>
+        <h2>contact</h2>
         <p>info@femalepressure.net</p>
       </div>
     </div>
