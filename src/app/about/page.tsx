@@ -52,14 +52,14 @@ export default function AboutPage() {
         </p>
 
         <p>
-          &quot;Why are there still not so many women in the electronic music scene?&quot;
-          We have heard this question countless times. While we think that the
-          perceived lack of gender diversity is caused by a complex combination
-          of societal factors, experience shows that women are hardly less
-          active. In fact, their activities are less recognised and additionally
-          often forgotten in historiography. Raising visibility [and audibility]
-          of players in the electronic music scenes is therefore one of our main
-          goals.
+          &quot;Why are there still not so many women in the electronic music
+          scene?&quot; We have heard this question countless times. While we
+          think that the perceived lack of gender diversity is caused by a
+          complex combination of societal factors, experience shows that women
+          are hardly less active. In fact, their activities are less recognised
+          and additionally often forgotten in historiography. Raising visibility
+          [and audibility] of players in the electronic music scenes is
+          therefore one of our main goals.
         </p>
       </section>
 
