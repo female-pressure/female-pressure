@@ -2,15 +2,19 @@
 
 set -euo pipefail
 IFS=$'\n\t'
+ 
+export COMPOSE_FILE=.devcontainer/docker-compose.yml
 
 host="$PRODUCTION_HOST"
 port="$PRODUCTION_PORT"
 user="$PRODUCTION_USER"
 remote_home="/usr/home/femaly"
+monit="/usr/home/femaly/usr/bin/monit"
+# remote_install="$remote_home/test/web"
 
 revision=$(git rev-parse --short HEAD)
 branch=$(git rev-parse --symbolic-full-name HEAD | sed 's/^refs\/heads\///')
-slack_webhook="$SLACK_WEBHOOK"
+slack_webhook="${SLACK_WEBHOOK:-}"
 
 
 main() {
@@ -36,14 +40,18 @@ main() {
     case "$command" in deploy|rollback)
             "$command" "$target"
             ;;
+        build)
+            run yarn build
+            ;;
         start)
-            run-remote "pgrep next-server >/dev/null || cd $remote_root/current && bin/server start"
+            restart-app
             ;;
         *)
             usage
             ;;
     esac
 }
+
 
 deploy() {
     log "start deploying $branch to $target"
@@ -56,9 +64,9 @@ deploy() {
     notify ":sparkles: $USER started *$target* to [$host]\nbranch $branch\nrevision $revision"
     echo
 
-    copy-files
+    build-local
     setup-remote
-    build-remote
+    copy-files
     switch-alias
     restart-app
 
@@ -111,15 +119,15 @@ EOF
 setup-remote() {
     log "setting up remote"
 
-    run-remote "cd $remote_dir && NODE_ENV=production; yarn install"
+    run-remote "mkdir -p $remote_dir"
     run-remote "[ -f $remote_home/config/env ] && cp $remote_home/config/env $remote_dir/.env.local"
 }
 
 
-build-remote() {
+build-local() {
     log "building next app"
 
-    run-remote "cd $remote_dir && NODE_ENV=production; yarn build"
+    run yarn build
 }
 
 
@@ -135,20 +143,21 @@ switch-alias() {
 
 
 copy-files() {
-    transfer-dir src
-    transfer-dir public
-    transfer-dir bin
-
-    scp -P 222 ./package.json "$user"@"$host":"$remote_dir"
-    scp -P 222 ./tsconfig.json "$user"@"$host":"$remote_dir"
-    scp -P 222 ./next.config.mjs "$user"@"$host":"$remote_dir"
+    transfer-dir .next/standalone "$remote_dir/standalone"
+    transfer-dir public "$remote_dir/standalone/public"
+    transfer-dir .next/static "$remote_dir/standalone/.next/static"
 }
 
 
 restart-app() {
     log "restart node app"
 
-    run-remote "cd $remote_root/current && bin/server restart &"
+    run-remote "$monit restart node-$environment-server"
+}
+
+
+run() {
+    docker-compose exec app "$@"
 }
 
 
@@ -161,7 +170,7 @@ run-remote() {
 
 transfer-dir() {
     local dir="$1"
-    local target="$remote_dir/$dir"
+    local target="$2"
 
     log "transfer $dir"
 
@@ -188,17 +197,20 @@ progress() {
 
 log() {
     local message=${1-error}
+
     >&2 echo -e "${green}${message}${neutral}"
 }
 
 error() {
     local message=${1-error}
+
     >&2 echo -e "${red}${message}${neutral}"
     exit 1
 }
 
 notify() {
     local text="$1"
+
     [ -z "$slack_webhook" ] || \
         curl -X POST "$slack_webhook" --data "{\"text\": \"$text\", \"icon_emoji\": \":rocket:\"}"
 }
