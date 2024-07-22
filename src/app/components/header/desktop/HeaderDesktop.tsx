@@ -42,10 +42,8 @@ const Header: React.FC<HeaderProps> = ({ user, isLoggedIn, isAdmin }) => {
   }, [initialPath])
 
   const handleMenuClick = (menuItemId: string) => {
-    console.log(menuItemId)
     setActiveMenuItem(menuItemId)
   }
-  console.log(initialPath)
 
   return (
     <div className={headerStyles.header}>

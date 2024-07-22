@@ -37,7 +37,6 @@ const LoginForm: React.FC<LoginProps> = ({ onForgotPassword }) => {
       setError(undefined)
     } else {
       setError(await response.json())
-      console.log("Login error error log", error)
     }
   }
 
