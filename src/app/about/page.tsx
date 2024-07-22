@@ -52,11 +52,11 @@ export default function AboutPage() {
         </p>
 
         <p>
-          &quot;Why are there still not so many women in the electronic music
+          &quot;Why are there still not many women in the electronic music
           scene?&quot; We have heard this question countless times. While we
           think that the perceived lack of gender diversity is caused by a
-          complex combination of societal factors, experience shows that women
-          are hardly less active. In fact, their activities are less recognised
+          complex combination of societal factors, experience shows that marginalized
+          gender groups are hardly less active. In fact, their activities are less recognised
           and additionally often forgotten in historiography. Raising visibility
           [and audibility] of players in the electronic music scenes is
           therefore one of our main goals.
@@ -78,7 +78,7 @@ export default function AboutPage() {
 
         <p>
           The mailing list has been the primary medium of communication within
-          the network since 2004 and about half of the artists listed in the
+          the network since 2004 and about one third of the artists listed in the
           database are subscribed to it. Important results of the list{"'"}s
           activities are our{" "}
           <Link
@@ -87,16 +87,9 @@ export default function AboutPage() {
             target="_blank"
             rel="noopener noreferrer"
           >
-            FACTS Surveys
+            FACTS reports
           </Link>{" "}
-          [2013, 2015, 2017 and 2020], a call for diversity{" "}
-          <Link
-            className="clickLink"
-            href="http://femalepressure.net/pressrelease.html"
-          >
-            #female:pressure{" "}
-          </Link>{" "}
-          [2013], our{" "}
+          [2013, 2015, 2017, 2020, 2022, and 2024], our{" "}
           <Link
             className="clickLink"
             href="https://femalepressure.wordpress.com/festival2013/"
@@ -134,31 +127,6 @@ export default function AboutPage() {
           series [since 2018].
         </p>
         <p>You never walk alone!</p>
-      </section>
-
-      <section>
-        <h2>press</h2>
-        <b>
-          <Link
-            className="clickLink"
-            href="https://femalepressure.wordpress.com/press-review/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            our press review
-          </Link>
-        </b>
-        [as of 2013]
-        <p>
-          <Link
-            className="clickLink"
-            href="http://www.femalepressure.net/pictures.html"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            see some pictures from the archive
-          </Link>
-        </p>
       </section>
       <section>
         <h2>credits</h2>
