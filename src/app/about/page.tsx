@@ -55,11 +55,11 @@ export default function AboutPage() {
           &quot;Why are there still not many women in the electronic music
           scene?&quot; We have heard this question countless times. While we
           think that the perceived lack of gender diversity is caused by a
-          complex combination of societal factors, experience shows that marginalized
-          gender groups are hardly less active. In fact, their activities are less recognised
-          and additionally often forgotten in historiography. Raising visibility
-          [and audibility] of players in the electronic music scenes is
-          therefore one of our main goals.
+          complex combination of societal factors, experience shows that
+          marginalized gender groups are hardly less active. In fact, their
+          activities are less recognised and additionally often forgotten in
+          historiography. Raising visibility [and audibility] of players in the
+          electronic music scenes is therefore one of our main goals.
         </p>
       </section>
 
@@ -78,8 +78,8 @@ export default function AboutPage() {
 
         <p>
           The mailing list has been the primary medium of communication within
-          the network since 2004 and about one third of the artists listed in the
-          database are subscribed to it. Important results of the list{"'"}s
+          the network since 2004 and about one third of the artists listed in
+          the database are subscribed to it. Important results of the list{"'"}s
           activities are our{" "}
           <Link
             className="clickLink"
