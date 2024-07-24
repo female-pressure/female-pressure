@@ -3,7 +3,7 @@
  * Functions to handle interactions between data model and returned data
  */
 import User from "../../interfaces/User"
-import { runQuery } from "../db"
+import { runQuery, runUpdateQuery } from "../db"
 
 /**********************************************************************
  * get user login data from the database
@@ -46,12 +46,7 @@ const createPasswordResetHash = async function (email: string, token: string) {
        AND member_status > 'applicant'
   `
   const filter = [email, token]
-  const result = await runQuery(createPwResetHashQuery, filter)
-  if (!result) {
-    // password hash creation did not work out
-    return null
-  }
-  return token
+  return await runUpdateQuery(createPwResetHashQuery, filter)
 }
 
 const verifyPasswordResetHash = async function (token: string) {
