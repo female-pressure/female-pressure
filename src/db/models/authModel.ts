@@ -37,4 +37,32 @@ const adminLogin = async function (password: string, email: string) {
   return await runQuery(queryString, filter)
 }
 
-export { login, adminLogin }
+const createPasswordResetHash = async function (email: string, token: string) {
+  const createPwResetHashQuery = `
+    UPDATE members
+       SET pw_reset_hash = crypt($2, gen_salt('bf'))
+         , pw_reset_until = current_timestamp + (15 * interval '1 minute')
+     WHERE email = $1
+       AND member_status > 'applicant'
+  `
+  const filter = [email, token]
+  const result = await runQuery(createPwResetHashQuery, filter)
+  if (!result) {
+    // password hash creation did not work out
+    return null
+  }
+  return token
+}
+
+const verifyPasswordResetHash = async function (token: string) {
+  const queryString = `
+    SELECT email
+         , pw_reset_until - current_timestamp < interval '0 seconds' as expired
+      FROM members
+     WHERE pw_reset_hash = crypt($1, pw_reset_hash)
+  `
+  const filter = [token]
+  return await runQuery(queryString, filter)
+}
+
+export { login, adminLogin, createPasswordResetHash, verifyPasswordResetHash }
