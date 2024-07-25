@@ -20,6 +20,11 @@ const ForgotPassword: React.FC = () => {
     const formData = new FormData(event.currentTarget)
     const email = formData.get("email")
 
+    if (!email) {
+      setErrors(["email can not be empty"])
+      return
+    }
+
     const response = await fetch("/api/auth/reset-password-request", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -28,6 +33,7 @@ const ForgotPassword: React.FC = () => {
 
     if (response.ok) {
       setSuccess(true)
+      setEmail(email.toString())
     } else {
       if (response.status === 404) {
         setErrors(emailNotFoundErrors)
