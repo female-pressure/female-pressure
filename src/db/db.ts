@@ -26,7 +26,7 @@ async function runQuery<T>(
 
 /**
  * Runs an update query based on parameter array provided.
- * Returns rowCount of the update result
+ * Returns rowCount of the update result, ie number of rows updated
  * @param {string} queryText query text with substitute parameters
  * @param {number} number of updated rows
  */

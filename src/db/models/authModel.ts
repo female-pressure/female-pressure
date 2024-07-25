@@ -49,7 +49,9 @@ const createPasswordResetHash = async function (email: string, token: string) {
   return await runUpdateQuery(createPwResetHashQuery, filter)
 }
 
-const verifyPasswordResetHash = async function (token: string) {
+const verifyPasswordResetHash = async function (
+  token: string
+): Promise<{ email: string; expired: boolean }[]> {
   const queryString = `
     SELECT email
          , pw_reset_until - current_timestamp < interval '0 seconds' as expired

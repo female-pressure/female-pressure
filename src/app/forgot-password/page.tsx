@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useState } from "react"
+import ForgotPasswordForm from "./ForgotPasswordForm"
 import styles from "@/app/components/member/LoginForm.module.scss"
 
 const emailNotFoundErrors = [
@@ -12,7 +13,6 @@ const ForgotPassword: React.FC = () => {
   const [email, setEmail] = useState("")
   const [errors, setErrors] = useState<string[] | undefined>(undefined)
   const [success, setSuccess] = useState<boolean | undefined>(undefined)
-  const inputStyle = `${styles.input}${success === false ? " " + styles.inputError : ""}`
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -20,7 +20,7 @@ const ForgotPassword: React.FC = () => {
     const formData = new FormData(event.currentTarget)
     const email = formData.get("email")
 
-    const response = await fetch("/api/auth/reset-password", {
+    const response = await fetch("/api/auth/reset-password-request", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email }),
@@ -47,30 +47,12 @@ const ForgotPassword: React.FC = () => {
     <div>
       <h1>forgot password?</h1>
       <p>we will send a password reset link to your address.</p>
-      <div className={styles.formWrapper}>
-        <form onSubmit={handleSubmit} className={styles.loginForm}>
-          <label htmlFor="email" className={styles.label}>
-            email
-          </label>
-          <input
-            name="email"
-            value={email}
-            onChange={(ev) => setEmail(ev.target.value)}
-            required={true}
-            type="email"
-            className={inputStyle}
-            placeholder="email"
-          />
-          <input type="submit" className={styles.loginButton} />
-          {errors && (
-            <span className={styles.loginError}>
-              {errors.map((error, i) => (
-                <p key={i}>{error}</p>
-              ))}
-            </span>
-          )}
-        </form>
-      </div>
+      <ForgotPasswordForm
+        email={email}
+        setEmail={setEmail}
+        errors={errors}
+        handleSubmit={handleSubmit}
+      />
     </div>
   )
 }
