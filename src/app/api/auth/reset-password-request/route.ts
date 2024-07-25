@@ -6,7 +6,7 @@ import { buildUrl } from "@/lib/app"
 import { createRandomString } from "@/lib/auth"
 import { sendMail } from "@/lib/mail"
 
-const senderEmail = "web@femalepressure.net"
+const senderEmail = "machine@femalepressure.net"
 
 export async function POST(req: NextRequest) {
   try {
