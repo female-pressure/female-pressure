@@ -7,11 +7,7 @@ import { ApiError } from "@/interfaces/api"
 import { useSession } from "@/lib/session"
 import styles from "./LoginForm.module.scss"
 
-interface LoginProps {
-  onForgotPassword: () => void
-}
-
-const LoginForm: React.FC<LoginProps> = ({ onForgotPassword }) => {
+const LoginForm: React.FC = () => {
   const router = useRouter()
   const [error, setError] = useState<string | undefined>()
   const [session, setSession] = useSession()
@@ -76,9 +72,9 @@ const LoginForm: React.FC<LoginProps> = ({ onForgotPassword }) => {
           </span>
         ) : null}
 
-        <span onClick={onForgotPassword} className={styles.forgotPassword}>
+        <a href="/forgot-password" className={styles.forgotPassword}>
           forgot password?
-        </span>
+        </a>
 
         <hr className={styles.sperator} />
         <div className={styles.joinNetwork}>
