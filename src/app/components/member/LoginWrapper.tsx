@@ -18,9 +18,7 @@ const LoginWrapper: React.FC = () => {
 
   return (
     <div className="auth-dropdown">
-      {state === "login" && (
-        <LoginForm />
-      )}
+      {state === "login" && <LoginForm />}
       {state === "forgotPassword" && (
         <ForgotPassword
           onBackToLogin={handleBackToLogin}
