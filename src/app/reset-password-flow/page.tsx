@@ -3,7 +3,7 @@
 import React from "react"
 import { useRouter, notFound } from "next/navigation"
 import { verifyPasswordResetHash } from "@/db/models/authModel"
-import ResetPasswordForm from "./ResetPasswordForm"
+import ResetPasswordForm from "@/app/components/member/ResetPasswordForm"
 import styles from "@/app/components/member/LoginForm.module.scss"
 
 interface Props {
@@ -18,11 +18,17 @@ const ResetPasswordFlow = async ({ searchParams }: Props) => {
 
   const results = await verifyPasswordResetHash(token)
   if (results.length === 0) {
-    return notFound()
+    return (
+      <section>
+        <h1>reset password</h1>
+        <span className={styles.loginError}>
+          the reset password token is invalid.
+        </span>
+      </section>
+    )
   }
 
   const { email, expired } = results[0]
-
   return (
     <section>
       <h1>reset password</h1>

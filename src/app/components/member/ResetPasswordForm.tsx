@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useState } from "react"
-import styles from "@/app/components/member/LoginForm.module.scss"
+import styles from "./LoginForm.module.scss"
 
 const ResetPasswordForm: React.FC = () => {
   const [password, setPassword] = useState<string>("")

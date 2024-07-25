@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useState } from "react"
-import ForgotPasswordForm from "./ForgotPasswordForm"
+import ForgotPasswordForm from "@/app/components/member/ForgotPasswordForm"
 import styles from "@/app/components/member/LoginForm.module.scss"
 
 const emailNotFoundErrors = [
