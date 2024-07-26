@@ -1,4 +1,4 @@
-import { createTransport } from "nodemailer"
+import { createTransport, type TransportOptions } from "nodemailer"
 
 async function sendMail(
   from: string,
@@ -6,21 +6,20 @@ async function sendMail(
   subject: string,
   text: string
 ) {
-  const options = {
-    host: process.env.MAIL_HOST || "localhost",
-    port: process.env.MAIL_PORT || 25,
-    auth: {
-      user: process.env.MAIL_USER || "",
-      pass: process.env.MAIL_PASS || "",
-    },
-  }
   const message = {
     from,
     to,
     subject,
     text,
   }
-  const transporter = createTransport(options)
+  const transporter = createTransport({
+    host: process.env.MAIL_HOST || "localhost",
+    port: process.env.MAIL_PORT || 25,
+    auth: {
+      user: process.env.MAIL_USER || "",
+      pass: process.env.MAIL_PASS || "",
+    },
+  } as TransportOptions)
   const result = await transporter.sendMail(message)
 }
 
