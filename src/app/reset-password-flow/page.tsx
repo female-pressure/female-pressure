@@ -37,7 +37,7 @@ const ResetPasswordFlow = async ({ searchParams }: Props) => {
           the reset password token has expired.
         </span>
       ) : (
-        <ResetPasswordForm />
+        <ResetPasswordForm token={token} />
       )}
     </section>
   )

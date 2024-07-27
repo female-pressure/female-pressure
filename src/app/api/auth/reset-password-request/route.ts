@@ -14,13 +14,13 @@ export async function POST(req: NextRequest) {
     const token = createRandomString(128)
     const result = await createPasswordResetHash(data.email, token)
 
-    if (result && result === 0) {
+    if (!result) {
       return NextResponse.json(
         { errors: "email does not exist" },
         { status: 404 }
       )
     }
-    if (result && result > 1) {
+    if (result > 1) {
       // this should never happen
       return NextResponse.json(
         { errors: "multiple records founds for your request" },

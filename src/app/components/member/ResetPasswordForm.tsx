@@ -3,7 +3,11 @@
 import React, { useState } from "react"
 import styles from "./LoginForm.module.scss"
 
-const ResetPasswordForm: React.FC = () => {
+interface Props {
+  token: string
+}
+
+const ResetPasswordForm = ({ token }: { token: string }) => {
   const [password, setPassword] = useState<string>("")
   const [confirmPassword, setConfirmPassword] = useState<string>("")
   const [errors, setErrors] = useState<string[] | undefined>(undefined)
@@ -17,7 +21,7 @@ const ResetPasswordForm: React.FC = () => {
     const response = await fetch("/api/auth/reset-password", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ password }),
+      body: JSON.stringify({ password, token }),
     })
 
     if (response.ok) {
@@ -59,7 +63,7 @@ const ResetPasswordForm: React.FC = () => {
           title={
             isInputValid
               ? "update password"
-              : "please make your sure, your new password is at least eight characters long"
+              : "please make your sure, your new password is at least 8 characters long"
           }
         />
       </form>

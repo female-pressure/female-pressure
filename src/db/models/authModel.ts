@@ -62,4 +62,22 @@ const verifyPasswordResetHash = async function (
   return await runQuery(queryString, filter)
 }
 
-export { login, adminLogin, createPasswordResetHash, verifyPasswordResetHash }
+const resetPassword = async function (token: string, password: string) {
+  const queryString = `
+    UPDATE members
+       SET pw_hash = crypt($2, gen_salt('bf'))
+         , pw_reset_hash = null
+         , pw_reset_until = null
+     WHERE pw_reset_hash = crypt($1, pw_reset_hash)
+  `
+  const filter = [token, password]
+  return await runUpdateQuery(queryString, filter)
+}
+
+export {
+  login,
+  adminLogin,
+  createPasswordResetHash,
+  verifyPasswordResetHash,
+  resetPassword,
+}
