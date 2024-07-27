@@ -55,6 +55,7 @@ const LoginForm: React.FC = () => {
         </label>
 
         <input
+          name="password"
           type="password"
           required={true}
           id="password"
