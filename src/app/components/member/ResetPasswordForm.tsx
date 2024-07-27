@@ -28,6 +28,8 @@ const ResetPasswordForm: React.FC = () => {
     }
   }
 
+  const isInputValid = password.length >= 8 && password === confirmPassword
+
   return (
     <div className={styles.formWrapper}>
       <form onSubmit={handleSubmit} className={styles.loginForm}>
@@ -49,7 +51,17 @@ const ResetPasswordForm: React.FC = () => {
           required={true}
           className={styles.input}
         />
-        <input type="submit" className={styles.loginButton} />
+        <input
+          type="submit"
+          value="update password"
+          className={styles.loginButton}
+          disabled={!isInputValid}
+          title={
+            isInputValid
+              ? "update password"
+              : "please make your sure, your new password is at least eight characters long"
+          }
+        />
       </form>
     </div>
   )
