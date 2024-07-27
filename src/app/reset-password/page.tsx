@@ -10,7 +10,7 @@ interface Props {
   searchParams: { token: string }
 }
 
-const ResetPasswordFlow = async ({ searchParams }: Props) => {
+const ResetPassword = async ({ searchParams }: Props) => {
   const token = searchParams.token
   if (!token) {
     return notFound()
@@ -43,4 +43,4 @@ const ResetPasswordFlow = async ({ searchParams }: Props) => {
   )
 }
 
-export default ResetPasswordFlow
+export default ResetPassword

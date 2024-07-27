@@ -1,15 +1,17 @@
 "use client"
 
 import React, { useState } from "react"
+import { useRouter } from "next/navigation"
 import styles from "./LoginForm.module.scss"
 
 interface Props {
   token: string
 }
 
-const ResetPasswordForm = ({ token }: { token: string }) => {
+const ResetPasswordForm = ({ token }: Props) => {
   const [password, setPassword] = useState<string>("")
   const [confirmPassword, setConfirmPassword] = useState<string>("")
+  const router = useRouter()
   const [errors, setErrors] = useState<string[] | undefined>(undefined)
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -26,6 +28,7 @@ const ResetPasswordForm = ({ token }: { token: string }) => {
 
     if (response.ok) {
       setErrors(undefined)
+      router.push("/reset-password-success")
     } else {
       const result = await response.json()
       setErrors(result.errors)

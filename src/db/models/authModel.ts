@@ -63,6 +63,7 @@ const verifyPasswordResetHash = async function (
 }
 
 const resetPassword = async function (token: string, password: string) {
+  // TODO check for token expiration
   const queryString = `
     UPDATE members
        SET pw_hash = crypt($2, gen_salt('bf'))

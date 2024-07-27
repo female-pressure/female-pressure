@@ -28,7 +28,7 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    const resetPasswordUrl = buildUrl("reset-password-flow", { token })
+    const resetPasswordUrl = buildUrl("reset-password", { token })
     if (process.env.NODE_ENV === "production") {
       sendMail(senderEmail, data.email, "reset your password", resetPasswordUrl)
     } else {
