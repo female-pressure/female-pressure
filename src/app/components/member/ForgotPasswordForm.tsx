@@ -28,7 +28,11 @@ const ForgotPasswordForm = (props: Props) => {
           required={true}
           className={inputStyle}
         />
-        <input type="submit" className={styles.loginButton} />
+        <input
+          type="submit"
+          className={styles.loginButton}
+          value="send reset link"
+        />
         {errors && (
           <span className={styles.loginError}>
             {errors.map((error, i) => (

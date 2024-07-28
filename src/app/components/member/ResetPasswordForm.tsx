@@ -10,7 +10,6 @@ interface Props {
 
 const ResetPasswordForm = ({ token }: Props) => {
   const [password, setPassword] = useState<string>("")
-  const [confirmPassword, setConfirmPassword] = useState<string>("")
   const router = useRouter()
   const [errors, setErrors] = useState<string[] | undefined>(undefined)
 
@@ -35,7 +34,7 @@ const ResetPasswordForm = ({ token }: Props) => {
     }
   }
 
-  const isInputValid = password.length >= 8 && password === confirmPassword
+  const isInputValid = password.length >= 8
 
   return (
     <div className={styles.formWrapper}>
@@ -50,23 +49,14 @@ const ResetPasswordForm = ({ token }: Props) => {
           className={styles.input}
         />
         <input
-          name="confirm-password"
-          type="password"
-          value={confirmPassword}
-          onChange={(ev) => setConfirmPassword(ev.target.value)}
-          placeholder="confirm new password"
-          required={true}
-          className={styles.input}
-        />
-        <input
           type="submit"
-          value="update password"
+          value="save new password"
           className={styles.loginButton}
           disabled={!isInputValid}
           title={
             isInputValid
               ? "update password"
-              : "please make your sure, your new password is at least 8 characters long"
+              : "please make your sure, your new password is at least 8 characters in length"
           }
         />
       </form>

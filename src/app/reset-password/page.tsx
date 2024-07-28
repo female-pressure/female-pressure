@@ -1,16 +1,20 @@
 "use server"
 
 import React from "react"
+import Link from "next/link"
 import { useRouter, notFound } from "next/navigation"
-import { verifyPasswordResetHash } from "@/db/models/authModel"
+import {
+  verifyPasswordResetHash,
+  destroyPasswordResetHash,
+} from "@/db/models/authModel"
+import ResetPassword from "@/app/components/member/ResetPassword"
 import ResetPasswordForm from "@/app/components/member/ResetPasswordForm"
-import styles from "@/app/components/member/LoginForm.module.scss"
 
 interface Props {
   searchParams: { token: string }
 }
 
-const ResetPassword = async ({ searchParams }: Props) => {
+const ResetPasswordPage = async ({ searchParams }: Props) => {
   const token = searchParams.token
   if (!token) {
     return notFound()
@@ -19,28 +23,29 @@ const ResetPassword = async ({ searchParams }: Props) => {
   const results = await verifyPasswordResetHash(token)
   if (results.length === 0) {
     return (
-      <section>
-        <h1>reset password</h1>
-        <span className={styles.loginError}>
-          the reset password token is invalid.
-        </span>
-      </section>
+      <ResetPassword error={true}>
+        the reset password token is invalid.
+      </ResetPassword>
     )
   }
 
   const { email, expired } = results[0]
+  if (expired) {
+    destroyPasswordResetHash(token)
+    return (
+      <ResetPassword error={true}>
+        sorry, the link you have clicked has expired.
+        <br /> please
+        <Link href="/forgot-password">start the process again</Link>.
+      </ResetPassword>
+    )
+  }
+
   return (
-    <section>
-      <h1>reset password</h1>
-      {expired ? (
-        <span className={styles.loginError}>
-          the reset password token has expired.
-        </span>
-      ) : (
-        <ResetPasswordForm token={token} />
-      )}
-    </section>
+    <ResetPassword error={false}>
+      <ResetPasswordForm token={token} />
+    </ResetPassword>
   )
 }
 
-export default ResetPassword
+export default ResetPasswordPage

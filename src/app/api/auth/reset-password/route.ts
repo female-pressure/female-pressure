@@ -25,12 +25,12 @@ export async function POST(req: NextRequest) {
 
     if (!result) {
       return NextResponse.json(
-        { error: "password not reset, invalid token or token expired" },
+        { error: "invalid token or token expired" },
         { status: 400 }
       )
     }
 
-    return Response.json({ message: "password reset, please proceed to login" })
+    return Response.json({ message: "password saved, please proceed to login" })
   } catch (error) {
     throw error
   }

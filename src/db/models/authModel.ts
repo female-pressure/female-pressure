@@ -49,6 +49,17 @@ const createPasswordResetHash = async function (email: string, token: string) {
   return await runUpdateQuery(createPwResetHashQuery, filter)
 }
 
+const destroyPasswordResetHash = async function (token: string) {
+  const queryString = `
+    UPDATE members
+       SET pw_reset_hash = null
+         , pw_reset_until = null
+     WHERE pw_reset_hash = crypt($1, pw_reset_hash)
+  `
+  const filter = [token]
+  return await runUpdateQuery(queryString, filter)
+}
+
 const verifyPasswordResetHash = async function (
   token: string
 ): Promise<{ email: string; expired: boolean }[]> {
@@ -79,6 +90,7 @@ export {
   login,
   adminLogin,
   createPasswordResetHash,
+  destroyPasswordResetHash,
   verifyPasswordResetHash,
   resetPassword,
 }

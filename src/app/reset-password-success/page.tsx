@@ -12,7 +12,7 @@ interface Props {
 const ResetPasswordSuccess = () => (
   <section>
     <h1>password reset</h1>
-    <p>your password has been reset, please login now</p>
+    <p>password saved, you can now login</p>
     <LoginForm />
   </section>
 )
