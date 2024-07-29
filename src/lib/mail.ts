@@ -14,10 +14,14 @@ async function sendMail(
   }
   const transporter = createTransport({
     host: process.env.MAIL_HOST || "localhost",
-    port: process.env.MAIL_PORT || 25,
+    port: 587,
+    secure: false,
     auth: {
       user: process.env.MAIL_USER || "",
       pass: process.env.MAIL_PASS || "",
+    },
+    tls: {
+      ciphers: "SSLv3",
     },
   } as TransportOptions)
   const result = await transporter.sendMail(message)
