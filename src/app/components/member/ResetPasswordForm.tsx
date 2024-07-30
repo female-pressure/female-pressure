@@ -9,7 +9,8 @@ interface Props {
 }
 
 const ResetPasswordForm = ({ token }: Props) => {
-  const [password, setPassword] = useState<string>("")
+  const [password, setPassword] = useState("")
+  const [gdprConsent, setGdprConsent] = useState(false)
   const router = useRouter()
   const [errors, setErrors] = useState<string[] | undefined>(undefined)
 
@@ -34,7 +35,7 @@ const ResetPasswordForm = ({ token }: Props) => {
     }
   }
 
-  const isInputValid = password.length >= 8
+  const isInputValid = password.length >= 8 && gdprConsent
 
   return (
     <div className={styles.formWrapper}>
@@ -48,6 +49,13 @@ const ResetPasswordForm = ({ token }: Props) => {
           required={true}
           className={styles.input}
         />
+        <input
+          id="gdpr-consent"
+          type="checkbox"
+          value={gdprConsent ? 1 : 0}
+          onChange={(ev) => setGdprConsent(ev.currentTarget.value === "on")}
+        />
+        <label htmlFor="gdpr-cponsent">I consent to the gdpr</label>
         <input
           type="submit"
           value="save new password"
