@@ -3,25 +3,31 @@
 import { NextResponse, NextRequest } from "next/server"
 import { resetPassword } from "@/db/models/authModel"
 
+interface RequestData {
+  token: string
+  password: string
+  gdprConsent: boolean
+}
+
 export async function POST(req: NextRequest) {
   try {
-    const data: { token: string; password: string } = await req.json()
+    const { token, password, gdprConsent }: RequestData = await req.json()
 
-    if (!data.token || !data.password) {
+    if (!token || !password) {
       return NextResponse.json(
         { error: "token and/or password missing" },
         { status: 400 }
       )
     }
 
-    if (data.password.length < 8) {
+    if (password.length < 8) {
       return NextResponse.json(
         { error: "minimum length of 8 characters required" },
         { status: 400 }
       )
     }
 
-    const result = await resetPassword(data.token, data.password)
+    const result = await resetPassword(token, password)
 
     if (!result) {
       return NextResponse.json(
