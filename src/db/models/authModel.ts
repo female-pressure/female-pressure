@@ -3,7 +3,7 @@
  * Functions to handle interactions between data model and returned data
  */
 import User from "../../interfaces/User"
-import { runQuery } from "../db"
+import { runQuery, runUpdateQuery } from "../db"
 
 /**********************************************************************
  * get user login data from the database
@@ -37,4 +37,76 @@ const adminLogin = async function (password: string, email: string) {
   return await runQuery(queryString, filter)
 }
 
-export { login, adminLogin }
+const createPasswordResetHash = async function (email: string, token: string) {
+  const createPwResetHashQuery = `
+    UPDATE members
+       SET pw_reset_hash = crypt($2, gen_salt('bf'))
+         , pw_reset_until = current_timestamp + (15 * interval '1 minute')
+     WHERE email = $1
+       AND member_status > 'applicant'
+  `
+  const filter = [email, token]
+  return await runUpdateQuery(createPwResetHashQuery, filter)
+}
+
+const destroyPasswordResetHash = async function (token: string) {
+  const queryString = `
+    UPDATE members
+       SET pw_reset_hash = null
+         , pw_reset_until = null
+     WHERE pw_reset_hash = crypt($1, pw_reset_hash)
+  `
+  const filter = [token]
+  return await runUpdateQuery(queryString, filter)
+}
+
+const verifyPasswordResetHash = async function (
+  token: string
+): Promise<{ email: string; expired: boolean; gdpr_consent: boolean }[]> {
+  const queryString = `
+    SELECT email
+         , pw_reset_until - current_timestamp < interval '0 seconds' as expired
+         , gdpr_consent
+      FROM members
+     WHERE pw_reset_hash = crypt($1, pw_reset_hash)
+  `
+  const filter = [token]
+  return await runQuery(queryString, filter)
+}
+
+const consentToGdpr = async function (token: string) {
+  const queryString = `
+    UPDATE members
+       SET gdpr_consent = true
+     WHERE pw_reset_hash = crypt($1, pw_reset_hash)
+  `
+  const filter = [token]
+  return await runUpdateQuery(queryString, filter)
+}
+
+const resetPassword = async function (token: string, password: string) {
+  const result = await consentToGdpr(token)
+  if (!result) {
+    return
+  }
+
+  // TODO check for token expiration
+  const queryString = `
+    UPDATE members
+       SET pw_hash = crypt($2, gen_salt('bf'))
+         , pw_reset_hash = null
+         , pw_reset_until = null
+     WHERE pw_reset_hash = crypt($1, pw_reset_hash)
+  `
+  const filter = [token, password]
+  return await runUpdateQuery(queryString, filter)
+}
+
+export {
+  login,
+  adminLogin,
+  createPasswordResetHash,
+  destroyPasswordResetHash,
+  verifyPasswordResetHash,
+  resetPassword,
+}

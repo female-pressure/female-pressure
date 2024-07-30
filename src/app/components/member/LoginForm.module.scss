@@ -46,10 +46,21 @@
   border-radius: 4px;
   cursor: pointer;
   font-weight: bold;
+  &:disabled {
+    background-color: gray;
+    color: white;
+  }
 }
 
 .loginError {
   margin-top: $small-gap;
+  color: $error;
+  font-size: $small-text;
+  text-align: left;
+}
+
+.errorMessage {
+  margin-top: -$small-gap/2;
   color: $error;
   font-size: $small-text;
   text-align: left;

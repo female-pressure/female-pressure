@@ -24,4 +24,19 @@ async function runQuery<T>(
   return queryResult.rows
 }
 
-export { runQuery }
+/**
+ * Runs an update query based on parameter array provided.
+ * Returns rowCount of the update result, ie number of rows updated
+ * @param {string} queryText query text with substitute parameters
+ * @param {number} number of updated rows
+ */
+async function runUpdateQuery<T>(
+  queryText: string,
+  queryValues: string[] = []
+): Promise<number | null> {
+  const query = { text: queryText, values: queryValues }
+  const queryResult = await pool.query(query)
+  return queryResult.rowCount
+}
+
+export { runQuery, runUpdateQuery }
