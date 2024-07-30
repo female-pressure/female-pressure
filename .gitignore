@@ -6,6 +6,9 @@
 .pnp.js
 .yarn/install-state.gz
 
+# unused npm lock file
+package-lock.json
+
 # database dumps and keys
 db/*.sql
 db/*.pem
