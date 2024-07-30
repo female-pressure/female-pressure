@@ -2,6 +2,7 @@ import React from 'react';
 import Link from 'next/link'
 import styles from './GdprCheckbox.module.scss';
 import "../../globals.scss" 
+import "../../styles/form.module.scss"
 
 interface GdprCheckboxProps {
   checked: boolean;
