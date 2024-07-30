@@ -6,7 +6,7 @@ export COMPOSE_FILE=.devcontainer/docker-compose.yml
 export ERROR=2
 
 project_root=$(dirname "$0")
-dumpfile=2024-02-03_fp_db_t.fp_admin_geo.sql
+dumpfile=2024-07-30_fp_db_t.fp_admin_geo.sql
 
 
 main() {
