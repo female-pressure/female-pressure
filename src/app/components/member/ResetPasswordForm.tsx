@@ -4,6 +4,7 @@ import React, { useState } from "react"
 import { useRouter } from "next/navigation"
 import styles from "./LoginForm.module.scss"
 import GdprCheckbox from "./GdprCheckbox"
+import {FocusEvent} from 'react'
 
 interface Props {
   token: string
@@ -16,6 +17,25 @@ const ResetPasswordForm = (props: Props) => {
   const [password, setPassword] = useState("")
   const [gdprConsent, setGdprConsent] = useState(props.gdprConsent)
   const [errors, setErrors] = useState<string[] | undefined>(undefined)
+
+  const handleBlur = (
+    event: React.FocusEvent<HTMLInputElement, Element>,
+  ) => {
+    if (password.length<8){
+      setErrors(["length must be at least 8 characters long"])
+    }
+  };
+
+  const handleChange = (
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    setPassword(event.target.value)
+    if (event.target.value.length>=8){
+      setErrors(undefined)
+    }
+  };
+
+
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -47,19 +67,25 @@ const ResetPasswordForm = (props: Props) => {
           name="password"
           type="password"
           value={password}
-          onChange={(ev) => setPassword(ev.target.value)}
+          onChange={handleChange}
           placeholder="new password"
           required={true}
           className={styles.input}
+          onBlur={handleBlur}
         />
 
-        {props.gdprConsent || (
+        {(errors && errors.length>0)? 
+          <p className={styles.errorMessage}>
+            {errors[0]}
+          </p> : ""}
+
+        {props.gdprConsent ||
           <GdprCheckbox
             checked={gdprConsent}
             onChange={setGdprConsent}
-            errorMessage={errors}
           />
-        )}
+        }
+
 
         <input
           type="submit"

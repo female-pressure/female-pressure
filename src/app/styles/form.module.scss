@@ -47,8 +47,13 @@
     }
   }
 
-.inputError{
-    border-color: $error;
+.inputError {
+  border: 2px solid $error;
+  color: $error;
+  
+  &::placeholder {
+    color: $error;
+  }
 }
 
 .labelTop {

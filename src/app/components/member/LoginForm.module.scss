@@ -59,6 +59,13 @@
   text-align: left;
 }
 
+.errorMessage {
+  margin-top: -$small-gap/2;
+  color: $error;
+  font-size: $small-text;
+  text-align: left;
+}
+
 .forgotPassword {
   margin-top: 20px;
   text-align: center;
