@@ -13,15 +13,17 @@
     }
   }
 
-.checkBox {
+.checkBoxWrapper {
     display: flex;
     align-items: center;
+    margin-bottom: $small-gap;
   
     input[type="checkbox"],
     input[type="radio"] {
       -webkit-appearance: none;
       -moz-appearance: none;
       appearance: none;
+      flex: none;
       width: 30px;
       height: 30px;
       border: 2px solid #00ffc5;
@@ -36,6 +38,7 @@
         width: 100%;
         height: 100%;
         display: flex;
+        flex: none;
         align-items: center;
         justify-content: center;
         font-size: 24px;
@@ -46,4 +49,23 @@
 
 .inputError{
     border-color: $error;
+}
+
+.labelTop {
+  display: block;
+  margin-bottom: 5px;
+}
+
+.labelRight {
+  margin-left: 10px;
+}
+
+.error {
+  margin-top: -10px;
+  display: block;
+  color: $error;
+}
+
+.radioWrapper {
+  align-content: space-between;
 }
