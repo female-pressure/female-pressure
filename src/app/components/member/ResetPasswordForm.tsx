@@ -7,12 +7,14 @@ import GdprCheckbox from "./GdprCheckbox"
 
 interface Props {
   token: string
+  gdprConsent: boolean
 }
 
-const ResetPasswordForm = ({ token }: Props) => {
-  const [password, setPassword] = useState("")
-  const [gdprConsent, setGdprConsent] = useState(false)
+const ResetPasswordForm = (props: Props) => {
   const router = useRouter()
+  const { token } = props
+  const [password, setPassword] = useState("")
+  const [gdprConsent, setGdprConsent] = useState(props.gdprConsent)
   const [errors, setErrors] = useState<string[] | undefined>(undefined)
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -24,7 +26,7 @@ const ResetPasswordForm = ({ token }: Props) => {
     const response = await fetch("/api/auth/reset-password", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ password, token }),
+      body: JSON.stringify({ password, token, gdprConsent }),
     })
 
     if (response.ok) {
@@ -50,16 +52,15 @@ const ResetPasswordForm = ({ token }: Props) => {
           required={true}
           className={styles.input}
         />
-{/*         <input
-          id="gdpr-consent"
-          type="checkbox"
-          checked={gdprConsent}
-          onChange={(ev) => setGdprConsent(ev.currentTarget.value === "on")}
-        />
-        <label htmlFor="gdpr-cponsent">I consent to the gdpr</label> */}
 
-        <GdprCheckbox checked={gdprConsent} onChange={setGdprConsent} errorMessage={errors} />
-        
+        {props.gdprConsent || (
+          <GdprCheckbox
+            checked={gdprConsent}
+            onChange={setGdprConsent}
+            errorMessage={errors}
+          />
+        )}
+
         <input
           type="submit"
           value="save new password"

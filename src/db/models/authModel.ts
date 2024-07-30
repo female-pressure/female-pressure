@@ -62,10 +62,11 @@ const destroyPasswordResetHash = async function (token: string) {
 
 const verifyPasswordResetHash = async function (
   token: string
-): Promise<{ email: string; expired: boolean }[]> {
+): Promise<{ email: string; expired: boolean; gdpr_consent: boolean }[]> {
   const queryString = `
     SELECT email
          , pw_reset_until - current_timestamp < interval '0 seconds' as expired
+         , gdpr_consent
       FROM members
      WHERE pw_reset_hash = crypt($1, pw_reset_hash)
   `
@@ -73,7 +74,22 @@ const verifyPasswordResetHash = async function (
   return await runQuery(queryString, filter)
 }
 
+const consentToGdpr = async function (token: string) {
+  const queryString = `
+    UPDATE members
+       SET gdpr_consent = true
+     WHERE pw_reset_hash = crypt($1, pw_reset_hash)
+  `
+  const filter = [token]
+  return await runUpdateQuery(queryString, filter)
+}
+
 const resetPassword = async function (token: string, password: string) {
+  const result = await consentToGdpr(token)
+  if (!result) {
+    return
+  }
+
   // TODO check for token expiration
   const queryString = `
     UPDATE members

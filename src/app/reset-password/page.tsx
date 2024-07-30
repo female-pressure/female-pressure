@@ -29,7 +29,7 @@ const ResetPasswordPage = async ({ searchParams }: Props) => {
     )
   }
 
-  const { email, expired } = results[0]
+  const { email, expired, gdpr_consent } = results[0]
   if (expired) {
     destroyPasswordResetHash(token)
     return (
@@ -43,7 +43,7 @@ const ResetPasswordPage = async ({ searchParams }: Props) => {
 
   return (
     <ResetPassword error={false}>
-      <ResetPasswordForm token={token} />
+      <ResetPasswordForm token={token} gdprConsent={gdpr_consent} />
     </ResetPassword>
   )
 }
