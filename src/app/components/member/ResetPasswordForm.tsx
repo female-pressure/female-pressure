@@ -3,6 +3,7 @@
 import React, { useState } from "react"
 import { useRouter } from "next/navigation"
 import styles from "./LoginForm.module.scss"
+import GdprCheckbox from "./GdprCheckbox"
 
 interface Props {
   token: string
@@ -49,13 +50,16 @@ const ResetPasswordForm = ({ token }: Props) => {
           required={true}
           className={styles.input}
         />
-        <input
+{/*         <input
           id="gdpr-consent"
           type="checkbox"
-          value={gdprConsent ? 1 : 0}
+          checked={gdprConsent}
           onChange={(ev) => setGdprConsent(ev.currentTarget.value === "on")}
         />
-        <label htmlFor="gdpr-cponsent">I consent to the gdpr</label>
+        <label htmlFor="gdpr-cponsent">I consent to the gdpr</label> */}
+
+        <GdprCheckbox checked={gdprConsent} onChange={setGdprConsent} errorMessage={errors} />
+        
         <input
           type="submit"
           value="save new password"
