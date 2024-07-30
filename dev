@@ -6,7 +6,7 @@ export COMPOSE_FILE=.devcontainer/docker-compose.yml
 export ERROR=2
 
 project_root=$(dirname "$0")
-dumpfile=2024-07-30_fp_db_t.fp_admin_geo.sql
+dumpfile="$(find db -iname "*.sql" | sort -r | head -n 1 | xargs basename)"
 
 
 main() {
@@ -27,7 +27,7 @@ main() {
             rebuild "$2"
             ;;
         seed)
-            seed "${2-dumpfile}"
+             seed "${2:-$dumpfile}"
             ;;
         test)
             shift 1
@@ -86,16 +86,20 @@ update() {
 }
 
 seed() {
-    if [ ! -f db/$dumpfile ];
+    local dumpfile=$1
+
+    if [ ! -f "db/$dumpfile" ]
     then
-        info "Downloading fpadmin dump"
-        scp -P "$PRODUCTION_PORT" "$PRODUCTION_USER"@"$PRODUCTION_HOST":test/postgres/dumps/$dumpfile db/
+        info "Downloading fpadmin dump $dumpfile from $PRODUCTION_HOST"
+        scp -P "$PRODUCTION_PORT" "$PRODUCTION_USER"@"$PRODUCTION_HOST":"test/postgres/dumps/$dumpfile" db/
+    else
+        echo "seeding from $dumpfile"
     fi
 
     # -v ON_ERROR_STOP=1
     run sh -c 'dropdb --host "$DATABASE_HOST" --user "$DATABASE_USER" "$PGDATABASE"'
     run sh -c 'createdb --host "$DATABASE_HOST" --user "$DATABASE_USER" "$PGDATABASE"'
-    run sh -c 'psql --host "$DATABASE_HOST" --user "$DATABASE_USER" -b -f db/'$dumpfile
+    run sh -c 'psql --host "$DATABASE_HOST" --user "$DATABASE_USER" -b -f db/'"$dumpfile"
     run sh -c 'psql --host "$DATABASE_HOST" --user "$DATABASE_USER" -c "CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA fp_admin"'
 }
 
