@@ -19,7 +19,7 @@ const ProjectsPage = async () => {
 <div className={styles.cardStack}>
         {projects.map((project, index) => (
         <Link key={index} href={project.link} className={styles.cardWrapper} target="_blank" rel="noopener noreferrer">
-            <img src={project.img} alt={project.project} />
+            <img src={`/projects-logos/${project.img}`} alt={project.project} />
             <div>
             <h3>{project.project}</h3>
             <p className={styles.years}>{project.year_from} - {project.year_to}</p>
