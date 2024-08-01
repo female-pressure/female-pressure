@@ -1,5 +1,30 @@
 @import "../styles/variable.module.sass";
 
+.cardStack{
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    column-gap: 30px;
+    row-gap: 40px; 
+}
+
 .cardWrapper{
     border: 1px solid $main;
+    width: 100%;
+    display: flex;
+    padding: 30px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.233);
+
+    img {
+        width: 30%;
+    }
+
+    div {
+        width: 70%;
+    }
+}
+
+.years{
+    color: $main;
+    font-weight: 100;
+    margin-top: -10px;
 }

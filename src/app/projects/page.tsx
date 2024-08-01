@@ -1,6 +1,7 @@
 "use server"
 
 import React from "react"
+import Link from "next/link"
 import { getProjects } from "@/db/models/projectsModel"
 import type Project from "../../interfaces/models/projects"
 import styles from "./projects.module.scss"
@@ -12,19 +13,23 @@ const ProjectsPage = async () => {
   
 
   return (
-<div className={styles.cardWrapper}>
+    <>
+    <h1>projects</h1>
+
+<div className={styles.cardStack}>
         {projects.map((project, index) => (
-          <div key={index}>
-            <h3>{project.project}</h3>
-            <p>{project.year_from} - {project.year_to}</p>
-            <p>{project.description}</p>
+        <Link key={index} href={project.link} className={styles.cardWrapper} target="_blank" rel="noopener noreferrer">
             <img src={project.img} alt={project.project} />
-            <a href={project.link} target="_blank" rel="noopener noreferrer">View Project</a>
-            <p>{project.current ? 'Current' : 'Past'}</p>
-          </div>
+            <div>
+            <h3>{project.project}</h3>
+            <p className={styles.years}>{project.year_from} - {project.year_to}</p>
+            <p>{project.description}</p>
+            </div>
+            </Link>
         ))}
       </div>
-  )
+      </>
+      )
 }
 
 export default ProjectsPage
