@@ -3,6 +3,7 @@
 import React from "react"
 import { getProjects } from "@/db/models/projectsModel"
 import type Project from "../../interfaces/models/projects"
+import styles from "./projects.module.scss"
 
 const ProjectsPage = async () => {
   const projects: Project[] = await getProjects()
@@ -11,10 +12,10 @@ const ProjectsPage = async () => {
   
 
   return (
-<div>
+<div className={styles.cardWrapper}>
         {projects.map((project, index) => (
           <div key={index}>
-            <h2>{project.project}</h2>
+            <h3>{project.project}</h3>
             <p>{project.year_from} - {project.year_to}</p>
             <p>{project.description}</p>
             <img src={project.img} alt={project.project} />
