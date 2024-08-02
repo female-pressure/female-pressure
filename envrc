@@ -13,5 +13,5 @@ export ACCESS_TOKEN_SECRET=ROTATED-SECRET-REMOVED
 export DATABASE_USER=postgres
 export DATABASE_PASS=female:pressure
 export DATABASE_HOST=db
-export DATABASE_DB=fpadmin
+export DATABASE_DB=fp_db_t
 export DATABASE_PORT=5432

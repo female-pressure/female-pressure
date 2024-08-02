@@ -26,7 +26,6 @@ cp envrc .envrc
 
 next, direnv should ask you to allow the configuration. if that does not happen,
 make sure you have the direnv shell hook installed into your shells startup file:
-
 ```sh
 # for zshell
 cat 'eval "$(direnv hook zsh)"' >> ~/.zshrc
@@ -57,7 +56,7 @@ to fetch the dump.
 ./dev start
 ```
 
-### Runing the development server
+### Run the development server
 
 #### frontend
 ```sh
