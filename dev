@@ -90,16 +90,23 @@ seed() {
 
     if [ ! -f "db/$dumpfile" ]
     then
-        info "Downloading fpadmin dump $dumpfile from $PRODUCTION_HOST"
+        if [ -z "$DATABASE_PORT" ] || [ -z "$DATABASE_HOST" ] || [ -z "$DATABASE_USER" ]
+        then
+            error 'please set environment variables DATABASE_HOST, DATABASE_PORT and DATABASE_USER'
+            error 'to enable the connection to the server hosting the database dumps.'
+            exit $ERROR
+        fi
+
+        info "Downloading database dump $dumpfile from $PRODUCTION_HOST"
         scp -P "$PRODUCTION_PORT" "$PRODUCTION_USER"@"$PRODUCTION_HOST":"test/postgres/dumps/$dumpfile" db/
     else
-        echo "seeding from $dumpfile"
+        info "seeding from $dumpfile"
     fi
 
     # -v ON_ERROR_STOP=1
-    run sh -c 'dropdb --host "$DATABASE_HOST" --user "$DATABASE_USER" "$PGDATABASE"'
+    run sh -c 'dropdb --if-exists --host "$DATABASE_HOST" --user "$DATABASE_USER" "$PGDATABASE"'
     run sh -c 'createdb --host "$DATABASE_HOST" --user "$DATABASE_USER" "$PGDATABASE"'
-    run sh -c 'psql --host "$DATABASE_HOST" --user "$DATABASE_USER" -b -f db/'"$dumpfile"
+    run sh -c 'psql -v ON_ERROR_STOP=1 --host "$DATABASE_HOST" --user "$DATABASE_USER" -b -f db/'"$dumpfile"
     run sh -c 'psql --host "$DATABASE_HOST" --user "$DATABASE_USER" -c "CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA fp_admin"'
 }
 
