@@ -38,6 +38,7 @@ services:
     volumes:
       - db-data:/var/lib/postgresql/data
     environment:
+      - POSTGRES_USER=${DATABASE_USER}
       - POSTGRES_DB=${DATABASE_DB}
       - POSTGRES_PASSWORD_FILE=/run/secrets/db-password
       - POSTGRES_HOST_AUTH_METHOD=trust
