@@ -30,9 +30,10 @@ services:
     command: sleep infinity
 
   db:
-    image: postgres:13
     restart: always
     user: postgres
+    build:
+      context: ./postgres
     secrets:
       - db-password
     volumes:
