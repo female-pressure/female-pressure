@@ -1,14 +1,16 @@
 import React, { useState, useEffect } from "react"
+import Image from "next/image"
+import Link from "next/link"
 import { usePathname } from "next/navigation"
+
+import User from "@/interfaces/User"
+
+import JoinButton from "../JoinButton"
+import MemberArea from "../../member/MemberArea"
+
+import fpLogo from "../../../../../public/fp-main-logo-outline.svg"
 import headerStyles from "./HeaderDesktop.module.scss"
 import "../../../styles/variable.module.sass"
-import User from "@/interfaces/User"
-import JoinButton from "../JoinButton"
-
-import Link from "next/link"
-import Image from "next/image"
-import fpLogo from "../../../../../public/fp-main-logo-outline.svg"
-import MemberArea from "../../member/MemberArea"
 
 interface MenuItem {
   id: string
@@ -88,7 +90,7 @@ const Header: React.FC<HeaderProps> = ({ user, isLoggedIn, isAdmin }) => {
       <div
         key={`login`}
         className={`${headerStyles.buttonWrapper} ${activeMenuItem === "loginflow" ? headerStyles.menuButtonActive : ""}`}
-        style={{ backgroundColor: "#D8F2F6" }}
+        style={{ backgroundColor: "#D8F2F6", cursor: 'pointer' }}
       >
         <div>
           <MemberArea user={user} isLoggedIn={isLoggedIn} isAdmin={isAdmin} />
