@@ -3,8 +3,13 @@
   flex-direction: column;
   justify-content: space-between;
   align-items: center;
+  width: 100%;
   padding: 6rem;
   min-height: 100vh;
+}
+
+.main > section {
+  width: 100%
 }
 
 .description {
@@ -44,6 +49,7 @@
   grid-template-columns: repeat(4, minmax(25%, auto));
   max-width: 100%;
   width: var(--max-width);
+  grid-column-gap: 20px;
 }
 
 .card {
@@ -110,6 +116,7 @@
 .logo {
   position: relative;
 }
+
 /* Enable hover only on non-touch devices */
 @media (hover: hover) and (pointer: fine) {
   .card:hover {
