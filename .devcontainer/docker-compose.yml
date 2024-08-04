@@ -30,7 +30,7 @@ services:
     command: sleep infinity
 
   db:
-    image: postgres
+    image: postgres:13
     restart: always
     user: postgres
     secrets:
