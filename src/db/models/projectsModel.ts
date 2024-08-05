@@ -2,7 +2,7 @@ import { runQuery } from "../db"
 import type Project from "../../interfaces/models/projects"
 
 const getProjects = async (): Promise<Project[]> => {
-    const query = `
+  const query = `
         SELECT 
             year_from, 
             year_to, 
@@ -13,11 +13,9 @@ const getProjects = async (): Promise<Project[]> => {
             current
             FROM projects
             ORDER BY current DESC, year_from DESC
-        `;
-  
+        `
+
   return await runQuery(query)
 }
 
 export { getProjects }
-
-

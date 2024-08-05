@@ -9,27 +9,34 @@ import styles from "./projects.module.scss"
 const ProjectsPage = async () => {
   const projects: Project[] = await getProjects()
 
-  console.log("projects",projects);
-  
+  console.log("projects", projects)
 
   return (
     <>
-    <h1>projects</h1>
+      <h1>projects</h1>
 
-<div className={styles.cardStack}>
+      <div className={styles.cardStack}>
         {projects.map((project, index) => (
-        <Link key={index} href={project.link} className={styles.cardWrapper} target="_blank" rel="noopener noreferrer">
+          <Link
+            key={index}
+            href={project.link}
+            className={styles.cardWrapper}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             <img src={`/projects-logos/${project.img}`} alt={project.project} />
             <div>
-            <h3>{project.project}</h3>
-            <p className={styles.years}>{project.year_from} - {project.year_to}</p>
-            <p>{project.description}</p>
+              <h3>{project.project}</h3>
+              <p className={styles.years}>
+                {project.year_from} - {project.year_to}
+              </p>
+              <p className={styles.projectDescription}>{project.description}</p>
             </div>
-            </Link>
+          </Link>
         ))}
       </div>
-      </>
-      )
+    </>
+  )
 }
 
 export default ProjectsPage
