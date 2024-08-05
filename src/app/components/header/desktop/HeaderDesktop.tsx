@@ -90,7 +90,7 @@ const Header: React.FC<HeaderProps> = ({ user, isLoggedIn, isAdmin }) => {
       <div
         key={`login`}
         className={`${headerStyles.buttonWrapper} ${activeMenuItem === "loginflow" ? headerStyles.menuButtonActive : ""}`}
-        style={{ backgroundColor: "#D8F2F6", cursor: 'pointer' }}
+        style={{ backgroundColor: "#D8F2F6", cursor: "pointer" }}
       >
         <div>
           <MemberArea user={user} isLoggedIn={isLoggedIn} isAdmin={isAdmin} />
