@@ -6,4 +6,5 @@ export default interface Project {
   link: string
   description: string
   current?: boolean
+  year?: string
 }
