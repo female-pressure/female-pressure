@@ -9,7 +9,7 @@ const getProjects = async (): Promise<Project[]> => {
                   ELSE year_from || '-' || year_to END AS year,
               project, img, link, description
           FROM projects
-          ORDER BY current ASC, year_to DESC, year_from DESC;
+          ORDER BY current ASC, year_from DESC;
         `
 
   return await runQuery(query)
