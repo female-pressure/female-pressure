@@ -1,10 +1,11 @@
 import React from "react"
+import Link from "next/link"
 import styles from "./LinkButton.module.scss"
 
-const LinkButton = (props: { to: string; children: React.ReactNode }) => (
-  <a href={props.to} className={styles.LinkButton}>
+const LinkButton = (props: { href: string; children: React.ReactNode }) => (
+  <Link href={props.href} className={styles.linkButton}>
     {props.children}
-  </a>
+  </Link>
 )
 
 export default LinkButton

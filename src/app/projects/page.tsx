@@ -1,18 +1,17 @@
-"use server"
-
 import React from "react"
 import Link from "next/link"
+import Image from "next/image"
 import { getProjects } from "@/db/models/projectsModel"
 import type Project from "../../interfaces/models/projects"
 import styles from "./projects.module.scss"
 
+export const dynamic = "force-dynamic"
+
 const ProjectsPage = async () => {
   const projects: Project[] = await getProjects()
 
-  console.log("projects", projects)
-
   return (
-    <>
+    <section>
       <h1>projects</h1>
 
       <div className={styles.cardStack}>
@@ -24,7 +23,12 @@ const ProjectsPage = async () => {
             target="_blank"
             rel="noopener noreferrer"
           >
-            <img src={`/projects-logos/${project.img}`} alt={project.project} />
+            <Image
+              src={`/projects-logos/${project.img}`}
+              alt={project.project}
+              width={110}
+              height={110}
+            />
             <div>
               <h3>{project.project}</h3>
               <p className={styles.years}>{project.year}</p>
@@ -33,7 +37,7 @@ const ProjectsPage = async () => {
           </Link>
         ))}
       </div>
-    </>
+    </section>
   )
 }
 

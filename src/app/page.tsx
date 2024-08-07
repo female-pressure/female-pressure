@@ -1,49 +1,19 @@
-import Header from "./components/header/desktop/HeaderDesktop"
-import Footer from "./components/footer/Footer"
+import React from "react"
 import Link from "next/link"
-import Image from "next/image"
-import "./page.css"
-import "./globals.scss"
-
+import LinkButton from "../app/components/navigation/LinkButton"
+import "../app/globals.scss"
 import styles from "./page.module.css"
-import Layout from "./layout"
 
 export default function Home() {
   return (
-    <>
-      <h1>female pressure</h1>
-      <h2>database of people operating in electronic music</h2>
-      <h2>database of people operating in electronic music</h2>
-      <h2>database of people operating in electronic music</h2>
-      <h2>database of people operating in electronic music</h2>
-      <h2>database of people operating in electronic music</h2>
-      <h2>database of people operating in electronic music</h2>
-      <h2>database of people operating in electronic music</h2>
-      <h2>database of people operating in electronic music</h2>
-      <h2>database of people operating in electronic music</h2>
-      <h2>database of people operating in electronic music</h2>
-      <h2>database of people operating in electronic music</h2>
-      <h2>database of people operating in electronic music</h2>
-      <h2>database of people operating in electronic music</h2>
-      <h2>database of people operating in electronic music</h2>
-      <h2>database of people operating in electronic music</h2>
-      <h2>database of people operating in electronic music</h2>
-      <h2>database of people operating in electronic music</h2>
-      <h2>database of people operating in electronic music</h2>
-      <h2>database of people operating in electronic music</h2>
-      <h2>database of people operating in electronic music</h2>
-      <h2>database of people operating in electronic music</h2>
-      <h2>database of people operating in electronic music</h2>
-      <h2>database of people operating in electronic music</h2>
-      <h2>database of people operating in electronic music</h2>
-      <h2>database of people operating in electronic music</h2>
-      <h2>database of people operating in electronic music</h2>
-      <h2>database of people operating in electronic music</h2>
-      <h2>database of people operating in electronic music</h2>
-      <h2>database of people operating in electronic music</h2>
-      <p>/n /n /n /n /n /n /n /n /n /n /n /n v /n /n /n /n /n /n</p>
-      <Link href="/search">member search</Link>
-      <Link href="/explore">intercative map</Link>
-    </>
+    <div className={styles.main}>
+      <section>
+        <h1>female pressure</h1>
+        <p className={styles.grid}>
+          <LinkButton href="/search">member search</LinkButton>
+          <LinkButton href="/explore">intercative map</LinkButton>
+        </p>
+      </section>
+    </div>
   )
 }

@@ -35,8 +35,6 @@ export const metadata: Metadata = {
   description: "",
 }
 
-const links = [{}]
-
 export default function RootLayout({
   children,
 }: Readonly<{
