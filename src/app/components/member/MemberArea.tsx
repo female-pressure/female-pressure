@@ -1,5 +1,5 @@
 "use client"
-import React, { useState, useEffect } from "react"
+import React, { useState, useEffect, useRef } from "react"
 import { useSession } from "@/lib/session"
 import User from "@/interfaces/User"
 import MemberAreaMenu from "./MemberAreaMenu"
@@ -7,9 +7,6 @@ import LoginWrapper from "./LoginWrapper"
 import styles from "../header/desktop/HeaderDesktop.module.scss"
 import memberStyles from "./MemberArea.module.scss"
 import Image from "next/image"
-
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
-import { faUserCircle } from "@fortawesome/free-solid-svg-icons"
 
 interface Props {
   user: User | null
@@ -20,25 +17,27 @@ interface Props {
 
 const MemberArea: React.FC<Props> = ({ isLoggedIn, isAdmin, isMenuOpen }) => {
   const [open, setOpen] = useState<boolean>(false)
+  const dropdownRef = useRef<HTMLDivElement>(null)
 
-  const handleKeyDown = (event: KeyboardEvent) => {
-    if (event.metaKey && event.shiftKey) {
-      if (event.key === ";") {
-        setOpen((prev) => !prev)
-      }
+  const handleClickOutside = (event: MouseEvent) => {
+    if (
+      dropdownRef.current &&
+      !dropdownRef.current.contains(event.target as Node)
+    ) {
+      setOpen(false)
     }
   }
 
   useEffect(() => {
-    window.addEventListener("keydown", handleKeyDown)
+    document.addEventListener("mousedown", handleClickOutside)
 
     return () => {
-      window.removeEventListener("keydown", handleKeyDown)
+      document.removeEventListener("mousedown", handleClickOutside)
     }
   }, [])
 
   return (
-    <div className={memberStyles.memberArea}>
+    <div className={memberStyles.memberArea} ref={dropdownRef}>
       <div className={styles.buttonWrapper} onClick={() => setOpen(!open)}>
         <div
           className={

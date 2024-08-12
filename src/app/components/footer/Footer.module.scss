@@ -14,6 +14,9 @@
   display: flex;
   flex-wrap: wrap;
   margin-bottom: $mid-gap;
+  @media screen and (min-width: 1400px) {
+    width: calc(1400px / 7 * 5);
+  }
 }
 
 .linkBlock {

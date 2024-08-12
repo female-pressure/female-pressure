@@ -134,7 +134,13 @@
 }
 
 /* Mobile */
-@media (max-width: 700px) {
+@media (max-width: 880px) {
+  .main {
+    width: 100%;
+    padding-left: 41px;
+    padding-right: 41px;
+  }
+
   .content {
     padding: 4rem;
   }
