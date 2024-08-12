@@ -5,7 +5,6 @@ import Accordion from "../components/links/Accordion"
 
 export const dynamic = "force-dynamic"
 
-
 const LinksPage = async () => {
   const categories: Category[] = await linkPageItems()
 
