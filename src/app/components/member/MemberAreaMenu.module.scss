@@ -30,7 +30,7 @@
   width: 100%;
 }
 
-@media screen and (max-width: 480px) {
+@media screen and (max-width: $mobile) {
   .dropdownButtonWrapper {
     display: flex;
     justify-content: center;

@@ -79,7 +79,7 @@
   font-size: 12px;
 }
 
-@media screen and (max-width: 480px) {
+@media screen and (max-width: $mobile) {
   .links {
     margin-top: 40px;
     row-gap: $small-gap;

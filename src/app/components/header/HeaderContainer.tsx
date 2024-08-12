@@ -30,7 +30,7 @@ const HeaderContainer: React.FC = () => {
 
   useEffect(() => {
     const handleResize = () => {
-      setIsMobile(window.innerWidth <= 480)
+      setIsMobile(window.innerWidth <= 640)
     }
 
     handleResize()
