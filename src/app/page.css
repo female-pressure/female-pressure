@@ -3,12 +3,12 @@
   flex-direction: column;
   justify-content: space-between;
   align-items: center;
-  width: 68vw;  
+  width: 68vw;
   min-height: 100vh;
   margin: auto;
   margin-top: 150px;
   @media (min-width: 1400px) {
-    width: calc(1400px/7*5);
+    width: calc(1400px / 7 * 5);
   }
 }
 
