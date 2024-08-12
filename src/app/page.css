@@ -1,15 +1,11 @@
 .main {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  align-items: center;
-  width: 68vw;
+  width: calc(95vw/7*5);
+  max-width: calc(1400px/7 * 5);
   min-height: 100vh;
-  margin: auto;
+  margin:auto;
   margin-top: 150px;
-  @media (min-width: 1400px) {
-    width: calc(1400px / 7 * 5);
-  }
 }
 
 .description {
