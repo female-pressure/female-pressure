@@ -143,7 +143,9 @@ const Footer = () => (
         height={50}
         alt={`female:pressure logo`}
       />
-      <div className={styles.logoText}>© 2023 female:pressure - GDPR</div>
+      <div className={styles.logoText}>
+        © {new Date().getFullYear()} female:pressure - GDPR
+      </div>
     </div>
   </footer>
 )
