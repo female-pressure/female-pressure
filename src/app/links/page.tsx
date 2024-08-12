@@ -1,9 +1,10 @@
-"use server"
-
 import React from "react"
 import { linkPageItems } from "@/db/models/contentModel"
 import type Category from "../../interfaces/models/content"
 import Accordion from "../components/links/Accordion"
+
+export const dynamic = "force-dynamic"
+
 
 const LinksPage = async () => {
   const categories: Category[] = await linkPageItems()
