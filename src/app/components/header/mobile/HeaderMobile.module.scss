@@ -54,7 +54,7 @@
   text-transform: lowercase;
 }
 
-@media screen and (max-width: $mobile) {
+@media screen and (max-width: $tablet) {
   .dropdownWrapper {
     display: flex;
     flex-direction: column;

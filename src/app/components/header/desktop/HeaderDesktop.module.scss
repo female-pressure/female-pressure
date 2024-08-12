@@ -3,7 +3,7 @@
 .header {
   display: flex;
   justify-content: center;
-  width: 95vw;
+  width: calc(95vw);
   max-width: 1400px;
   height: 60px;
   margin: auto;
@@ -80,9 +80,7 @@
   .logo {
     width: 80px;
   }
-}
 
-@media screen and (max-width: $mobile) {
   .buttonWrapper {
     font-size: $menu-text;
     height: 100%;
@@ -92,3 +90,4 @@
     height: 100%;
   }
 }
+
