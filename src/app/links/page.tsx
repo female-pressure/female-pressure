@@ -1,11 +1,19 @@
-import React from "react"
-import Layout from "../layout"
+"use server"
 
-export default function LinksPage() {
+import React from "react"
+import { linkPageItems } from "@/db/models/contentModel"
+import type Category from "../../interfaces/models/content"
+import Accordion from "../components/links/Accordion"
+
+const LinksPage = async () => {
+  const categories: Category[] = await linkPageItems()
+
   return (
-    <div>
-      <h1>Links Page</h1>
-      {/* About page content goes here */}
-    </div>
+    <>
+      <h1>links</h1>
+      <Accordion categories={categories} />
+    </>
   )
 }
+
+export default LinksPage

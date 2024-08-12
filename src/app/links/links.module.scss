@@ -1,0 +1,54 @@
+@import "../styles/variable.module.sass";
+
+.categoryWrapper{
+  
+}
+
+.category {
+  margin-bottom: $small-gap;
+  h3 {
+    margin-bottom: 0px;
+  }
+}
+
+.categoryTitle {
+  width: 100%;
+  display: block;
+  padding: 10px;
+  border: 2px solid $main;
+  //margin-bottom: $small-gap/2;
+  &:hover {
+    background-color: $main;
+  }
+}
+
+.linksWrapper {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.5s ease-in-out;
+  padding: 0;
+
+  &.expanded {
+    max-height: 1200px;
+  }
+}
+
+.linkItem {
+  padding: 10px;
+  border-bottom: 1px solid $main;
+  margin-bottom: $small-gap/2;
+  p {
+    margin-bottom: -5px;
+    font-weight: initial;
+  }
+  &:hover {
+    background-color: $main;
+    * span {
+      color: white;
+    }
+  }
+}
+
+.linkLanguage {
+  color: $main;
+}
