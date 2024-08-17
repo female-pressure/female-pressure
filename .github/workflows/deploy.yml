@@ -19,6 +19,7 @@ jobs:
       PRODUCTION_PORT: ${{ vars.PRODUCTION_PORT }}
       PRODUCTION_USER: ${{ vars.PRODUCTION_USER }}
       SLACK_WEBHOOK: ${{ vars.SLACK_WEBHOOK }}
+      SKIP_BUILD: 1
     steps:
       - uses: actions/checkout@v4
       - name: setup ssh
@@ -27,6 +28,12 @@ jobs:
           echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_ed25519
           echo "${{ secrets.SSH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/id_ed25519
+      - name: build
+        run: |
+          yarn run build
+      - name: apply-process-title-hack
+        run: |
+          sed -i '' '/process\.title/d' .next/standalone/node_modules/next/dist/server/lib/start-server.js || true
       - name: deploy
         run: |
           ./deploy staging

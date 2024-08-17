@@ -15,11 +15,12 @@ monit="/usr/home/femaly/usr/bin/monit"
 revision=$(git rev-parse --short HEAD)
 branch=$(git rev-parse --symbolic-full-name HEAD | sed 's/^refs\/heads\///')
 slack_webhook="${SLACK_WEBHOOK:-}"
+skip_build=${SKIP_BUILD:=}
 
 
 main() {
-    local target="${1-}"
-    local command="${2-deploy}"
+    local target="${1:-}"
+    local command="${2:-deploy}"
 
     case "$target" in
         staging)
@@ -64,7 +65,7 @@ deploy() {
     notify ":sparkles: $USER started *$target* to [$host]\nbranch $branch\nrevision $revision"
     echo
 
-    build-local
+    [ -n "$skip_build" ] || build-local
     setup-remote
     copy-files
     switch-alias

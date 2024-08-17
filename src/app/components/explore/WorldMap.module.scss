@@ -5,7 +5,7 @@
   min-height: 90vh;
 }
 
-@media #{$desktop} {
+@media screen and (min-width: $mobile) {
   .mapContainer {
     width: 68vw;
     min-height: 540px;
