@@ -30,7 +30,8 @@ jobs:
           chmod 600 ~/.ssh/id_ed25519
       - name: build
         run: |
-          yarn run build
+          yarn install
+          yarn build
       - name: apply-process-title-hack
         run: |
           sed -i '' '/process\.title/d' .next/standalone/node_modules/next/dist/server/lib/start-server.js || true
