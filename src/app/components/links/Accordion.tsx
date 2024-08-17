@@ -23,16 +23,16 @@ const Accordion: React.FC<AccordionProps> = ({ categories }) => {
   return (
     <div className={styles.categoryWrapper}>
       {categories.map((category: Category) => (
-        <div key={category.category} className={styles.category}>
+        <div key={category.cat_title} className={styles.category}>
           <h3
             className={styles.categoryTitle}
-            onClick={() => toggleCategory(category.category)}
+            onClick={() => toggleCategory(category.cat_title)}
           >
-            {category.category}
+            {category.cat_title}
           </h3>
           <div
             className={`${styles.linksWrapper} ${
-              expandedCategories.includes(category.category)
+              expandedCategories.includes(category.cat_title)
                 ? styles.expanded
                 : ""
             }`}

@@ -78,12 +78,17 @@
   align-items: center;
 }
 
-.footerCredits {
+.copyrightText {
   font-size: 12px;
 }
 
 @media screen and (max-width: $mobile) {
+  .footer {
+    padding-left: 41px;
+    padding-right: 41px;
+  }
   .links {
+    width: 100%;
     margin-top: 40px;
     row-gap: $small-gap;
   }
@@ -105,7 +110,7 @@
     width: 100%;
   }
 
-  .logoText {
-    font-size: 12pt;
+  .copyrightText {
+    font-size: 12px;
   }
 }

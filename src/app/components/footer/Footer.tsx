@@ -138,13 +138,14 @@ const Footer = () => (
 
     <div className={styles.logoContainer}>
       <Image
-        src={`/fp-main-logo-outline.svg`}
+        src={`/fp-main-logo.svg`}
         width={50}
         height={50}
         alt={`female:pressure logo`}
       />
-      <div className={styles.logoText}>
-        © {new Date().getFullYear()} female:pressure - GDPR
+      <div className={styles.copyrightText}>
+        © {new Date().getFullYear()} female:pressure -{" "}
+        <Link href={`/gdpr`}>GDPR</Link>
       </div>
     </div>
   </footer>

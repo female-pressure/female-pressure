@@ -8,7 +8,7 @@ import User from "@/interfaces/User"
 import JoinButton from "../JoinButton"
 import MemberArea from "../../member/MemberArea"
 
-import fpLogo from "../../../../../public/fp-main-logo-outline.svg"
+import fpLogo from "../../../../../public/fp-main-logo.svg"
 import headerStyles from "./HeaderDesktop.module.scss"
 import "../../../styles/variable.module.sass"
 

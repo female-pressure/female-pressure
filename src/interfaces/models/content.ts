@@ -6,7 +6,7 @@ interface Link {
 export type { Link }
 
 interface Category {
-  category: string
+  cat_title: string
   links: Link[]
 }
 
