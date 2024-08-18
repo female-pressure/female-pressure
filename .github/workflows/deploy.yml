@@ -34,7 +34,7 @@ jobs:
           yarn build
       - name: apply-process-title-hack
         run: |
-          sed -i '' '/process\.title/d' node_modules/next/dist/server/lib/start-server.js
+          sed -i -e '/process\.title/d' node_modules/next/dist/server/lib/start-server.js
       - name: deploy
         run: |
           ./deploy staging
