@@ -129,8 +129,15 @@ build-local() {
     log "building next app"
 
     run yarn build
-    # force the server to keep its default name
-    sed -i '' '/process\.title/d' .next/standalone/node_modules/next/dist/server/lib/start-server.js || true
+
+    # force the server process to retain its default name
+    # by removing the line from the start script that explicitly
+    # sets the process title.
+    # the hetzner managed server requires the running process to be registered 
+    # which conflicts with the way next sets the title.
+    # unfortunately the behaviour is not configurable in serverOptions, so this HACK
+    # is our only option.
+    sed -i -e '/process\.title/d' .next/standalone/node_modules/next/dist/server/lib/start-server.js
 }
 
 
