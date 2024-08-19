@@ -15,7 +15,7 @@ monit="/usr/home/femaly/usr/bin/monit"
 revision=$(git rev-parse --short HEAD)
 branch=$(git rev-parse --symbolic-full-name HEAD | sed 's/^refs\/heads\///')
 slack_webhook="${SLACK_WEBHOOK:-}"
-skip_build=${SKIP_BUILD:=}
+skip_build=${SKIP_BUILD:=}  # set by the CI, which does its own build
 
 
 main() {
@@ -66,6 +66,7 @@ deploy() {
     echo
 
     [ -n "$skip_build" ] || build-local
+    apply-the-process-title-hack
     setup-remote
     copy-files
     switch-alias
@@ -118,7 +119,7 @@ EOF
 
 
 setup-remote() {
-    log "setting up remote"
+    log "set up remote deploy target"
 
     run-remote "mkdir -p $remote_dir"
     run-remote "[ -f $remote_home/config/env ] && cp $remote_home/config/env $remote_dir/.env.local"
@@ -126,10 +127,13 @@ setup-remote() {
 
 
 build-local() {
-    log "building next app"
+    log "build the next app"
 
     run yarn build
+}
 
+
+apply-the-process-title-hack() {
     # force the server process to retain its default name
     # by removing the line from the start script that explicitly
     # sets the process title.
@@ -137,6 +141,8 @@ build-local() {
     # which conflicts with the way next sets the title.
     # unfortunately the behaviour is not configurable in serverOptions, so this HACK
     # is our only option.
+    log "apply the process title hack"
+
     sed -i -e '/process\.title/d' .next/standalone/node_modules/next/dist/server/lib/start-server.js
 }
 
@@ -160,7 +166,7 @@ copy-files() {
 
 
 restart-app() {
-    log "restart node app"
+    log "restart the node app"
 
     run-remote "$monit restart node-$environment-server"
 }
