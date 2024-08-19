@@ -1,8 +1,5 @@
 @import "../styles/variable.module.sass";
 
-.categoryWrapper {
-}
-
 .category {
   margin-bottom: $small-gap;
   h3 {
@@ -15,10 +12,7 @@
   display: block;
   padding: 10px;
   border: 2px solid $main;
-  //margin-bottom: $small-gap/2;
-  &:hover {
-    background-color: $main;
-  }
+  margin-bottom: 0px;
 }
 
 .linksWrapper {
@@ -28,7 +22,7 @@
   padding: 0;
 
   &.expanded {
-    max-height: 1200px;
+    max-height: 5200px;
   }
 }
 

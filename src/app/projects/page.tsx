@@ -30,7 +30,7 @@ const ProjectsPage = async () => {
               height={110}
             />
             <div>
-              <h4>{project.project}</h4>
+              <h3>{project.project}</h3>
               <p className={styles.years}>{project.year}</p>
               <p className={styles.projectDescription}>{project.description}</p>
             </div>

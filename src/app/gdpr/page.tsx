@@ -5,9 +5,9 @@ import "../globals.scss"
 const GDPR: React.FC = () => {
   return (
     <div>
-      <h1>GDPR privacy notice</h1>
+      <h1>gdpr privacy notice</h1>
       <section>
-        <h3>1. introduction</h3>
+        <h3>introduction</h3>
         <p>
           female:pressure is committed to preserving the privacy of every
           visitor to its Website. However, the main purpose of the
@@ -27,52 +27,54 @@ const GDPR: React.FC = () => {
       </section>
 
       <section>
-        <h3>2. GDPR</h3>
+        <h3>gdpr</h3>
         <p>
           The EU General Data Protection Regulation (GDPR), effective from May
           2018, gives all EU citizens more rights and protections for their
           personal data, to minimize the possibility of theft and fraud. These
           regulations include provisions for the following areas:
         </p>
-        <p>
-          - The right to be informed: Organisations must publish a privacy
-          notice, in addition to explaining transparently how they use this
-          personal data.
-        </p>
-        <p>
-          - The right of access: Individuals will have the right to demand
-          details of any of their data that an organisation may hold. This
-          information must be provided within one month of request at no charge
-          to the individual.
-        </p>
-        <p>
-          - The right to rectification: If a person’s data is incorrect or
-          incomplete, they have the right to have it corrected. If the
-          organisation that holds the information has passed any of that
-          information to third parties, the organisation must inform the third
-          party of the correction and inform the person which third parties have
-          their personal data.
-        </p>
-        <p>
-          - The right to be forgotten: A person may request the removal of their
-          personal data in specific circumstances.
-        </p>
-        <p>
-          - The right to restrict processing: Under certain circumstances, an
-          individual can block the processing of their personal data.
-        </p>
-        <p>
-          - The right to data portability: A person can access their data for
-          their own use anywhere they prefer.
-        </p>
-        <p>
-          - The right to object: A person can object to the use of their
-          personal data for most purposes.
-        </p>
+        <ul>
+          <li>
+            The right to be informed: Organisations must publish a privacy
+            notice, in addition to explaining transparently how they use this
+            personal data.
+          </li>
+          <li>
+            The right of access: Individuals will have the right to demand
+            details of any of their data that an organisation may hold. This
+            information must be provided within one month of request at no
+            charge to the individual.
+          </li>
+          <li>
+            The right to rectification: If a person’s data is incorrect or
+            incomplete, they have the right to have it corrected. If the
+            organisation that holds the information has passed any of that
+            information to third parties, the organisation must inform the third
+            party of the correction and inform the person which third parties
+            have their personal data.
+          </li>
+          <li>
+            The right to be forgotten: A person may request the removal of their
+            personal data in specific circumstances.
+          </li>
+          <li>
+            The right to restrict processing: Under certain circumstances, an
+            individual can block the processing of their personal data.
+          </li>
+          <li>
+            The right to data portability: A person can access their data for
+            their own use anywhere they prefer.
+          </li>
+          <li>
+            The right to object: A person can object to the use of their
+            personal data for most purposes.
+          </li>
+        </ul>
       </section>
 
       <section>
-        <h3>3. controller</h3>
+        <h3>controller</h3>
         <p>
           female:pressure is the controller and responsible for your personal
           data (collectively referred to as “female:pressure”, “we”, “us” or
