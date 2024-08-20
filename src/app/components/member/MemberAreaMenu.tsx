@@ -14,22 +14,22 @@ interface MenuItem {
   adminOnly: boolean
 }
 
-const usermenueItems: MenuItem[] = [
+const menuItems: MenuItem[] = [
   { id: "settings", name: "Settings", hoverColor: "#4D9BAF", adminOnly: false },
   {
-    id: "savedprofiles",
+    id: "saved-profiles",
     name: "Saved profiles",
     hoverColor: "#6AB4BF",
     adminOnly: false,
   },
   {
-    id: "viewprofile",
+    id: "view-profile",
     name: "View your profile",
     hoverColor: "#88C6CF",
     adminOnly: false,
   },
   {
-    id: "adminarea",
+    id: "admin-area",
     name: "Admin area",
     hoverColor: "#A0D4DC",
     adminOnly: true,
@@ -38,33 +38,30 @@ const usermenueItems: MenuItem[] = [
 ]
 
 const UserMenu: React.FC<UserMenuProps> = ({ isAdmin }) => {
-  const filteredUserMenu = isAdmin
-    ? usermenueItems
-    : usermenueItems.filter((item) => !item.adminOnly)
-
   return (
     <>
-      {filteredUserMenu.map((item, idx) => (
-        <div
-          key={`${item}-${idx}`}
-          className={styles.dropdownButtonWrapper}
-          style={
-            {
-              backgroundColor: "#D8F2F6",
-              "--hover-color": item.hoverColor,
-            } as React.CSSProperties
-          }
-        >
-          <Link
+      {menuItems
+        .filter(({ adminOnly }) => !adminOnly || (adminOnly && isAdmin))
+        .map((item, idx) => (
+          <div
             key={item.id + idx}
-            className={styles.dropdownButton}
-            href={"/" + item.id}
-            passHref
+            className={styles.dropdownButtonWrapper}
+            style={
+              {
+                backgroundColor: "#D8F2F6",
+                "--hover-color": item.hoverColor,
+              } as React.CSSProperties
+            }
           >
-            <span className={styles.dropdownText}>{item.name}</span>
-          </Link>
-        </div>
-      ))}
+            <Link
+              className={styles.dropdownButton}
+              href={"/" + item.id}
+              passHref
+            >
+              <span className={styles.dropdownText}>{item.name}</span>
+            </Link>
+          </div>
+        ))}
     </>
   )
 }

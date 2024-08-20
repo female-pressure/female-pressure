@@ -1,9 +1,12 @@
-import React, { useState, useEffect } from "react"
+"use client"
+
+import React, { useContext, useState, useEffect } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import { SessionContext } from "@/lib/session"
 
-import User from "@/interfaces/User"
+import type User from "@/interfaces/User"
 
 import JoinButton from "../JoinButton"
 import MemberArea from "../../member/MemberArea"
@@ -18,12 +21,6 @@ interface MenuItem {
   color: string
 }
 
-interface HeaderProps {
-  isLoggedIn: boolean
-  isAdmin: boolean
-  user: User | null
-}
-
 const menuItems: MenuItem[] = [
   { id: "search", name: "Search", color: "#409FAD" },
   { id: "projects", name: "Projects", color: "#3BC0A3" },
@@ -32,12 +29,15 @@ const menuItems: MenuItem[] = [
   { id: "about", name: "About", color: "#00FFFD" },
 ]
 
-const Header: React.FC<HeaderProps> = ({ user, isLoggedIn, isAdmin }) => {
+const Header = () => {
   const pathname = usePathname()
+  const { session } = useContext(SessionContext)
   const initialPath = pathname.split("/")[1] // Get the first word after the initial "/"
   const [activeMenuItem, setActiveMenuItem] = useState<string | undefined>(
     initialPath
   )
+  const isLoggedIn = !!session
+  const isAdmin = isLoggedIn && session.adminStatus === "admin"
 
   useEffect(() => {
     setActiveMenuItem(initialPath)
@@ -93,7 +93,7 @@ const Header: React.FC<HeaderProps> = ({ user, isLoggedIn, isAdmin }) => {
         style={{ backgroundColor: "#D8F2F6", cursor: "pointer" }}
       >
         <div>
-          <MemberArea user={user} isLoggedIn={isLoggedIn} isAdmin={isAdmin} />
+          <MemberArea isLoggedIn={isLoggedIn} isAdmin={isAdmin} />
         </div>
         <JoinButton isLoggedIn={isLoggedIn} />
       </div>

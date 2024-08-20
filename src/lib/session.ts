@@ -1,39 +1,20 @@
+"use client"
+
 import {
   GetServerSidePropsContext,
   GetServerSidePropsResult,
   NextApiHandler,
 } from "next"
-import { useEffect, useState } from "react"
-import Authentication from "@/interfaces/Authentication"
+import React, { createContext, useCallback, useEffect, useReducer } from "react"
+import type { Dispatch, Reducer } from "react"
+import type { Action, SessionData } from "@/interfaces/session"
+import type User from "@/interfaces/User"
 
-export interface SessionData {
-  authentication: Partial<Authentication>
-}
+const SessionContext = createContext<{
+  session: User | null
+  dispatch: Dispatch<User | null>
+}>({ session: null, dispatch: (session: User | null) => {} })
 
-export const defaultSession: SessionData = {
-  authentication: {
-    user: undefined,
-    authenticated: false,
-  },
-}
+const defaultSession: User | null = null
 
-function useSession(): [SessionData, (data: SessionData) => void] {
-  const [data, setData] = useState<SessionData>(defaultSession)
-
-  const setSession = (data: SessionData) => {
-    window.sessionStorage.setItem("data", JSON.stringify(data))
-    setData(data)
-  }
-
-  useEffect(() => {
-    const sessionData = window.sessionStorage.getItem("data")
-    if (sessionData) {
-      setData(JSON.parse(sessionData))
-    } else {
-      setSession(defaultSession)
-    }
-  }, [])
-  return [data, setSession]
-}
-
-export { useSession }
+export { defaultSession, SessionContext }

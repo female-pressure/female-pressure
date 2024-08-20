@@ -1,16 +1,18 @@
 "use client"
 
-import React, { FormEvent, useState, useEffect } from "react"
+import React from "react"
+import { useContext, useState, useEffect } from "react"
+import type { FormEvent } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { ApiError } from "@/interfaces/api"
-import { useSession } from "@/lib/session"
+import { SessionContext } from "@/lib/session"
 import styles from "./LoginForm.module.scss"
 
 const LoginForm: React.FC = () => {
   const router = useRouter()
   const [error, setError] = useState<string | undefined>()
-  const [session, setSession] = useSession()
+  const { session, dispatch } = useContext(SessionContext)
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -28,8 +30,9 @@ const LoginForm: React.FC = () => {
     if (response.ok) {
       const { user } = await response.json()
       const token = ""
-      const authentication = { user, token, authenticated: true }
-      setSession({ authentication })
+      const authentication = { user, token }
+      // setSession({ authentication })
+      dispatch(user)
       setError(undefined)
     } else {
       setError(await response.json())
