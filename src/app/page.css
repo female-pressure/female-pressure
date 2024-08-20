@@ -133,8 +133,8 @@
 @media (max-width: 880px) {
   .main {
     width: 100%;
-    padding-left: 41px;
-    padding-right: 41px;
+    padding-left: 24px;
+    padding-right: 24px;
   }
 
   .content {

@@ -5,13 +5,13 @@ import styles from "./Footer.module.scss"
 
 const footerLinks = {
   siteNav: [
-    { name: "search", page: "search" },
-    { name: "projects", page: "projects" },
-    { name: "merch", page: "merch" },
-    { name: "events", page: "events" },
-    { name: "links", page: "links" },
-    { name: "about", page: "about" },
-    { name: "login", page: "login" },
+    { name: "search", page: "Search" },
+    { name: "projects", page: "Projects" },
+    { name: "merch", page: "Merch" },
+    { name: "events", page: "Events" },
+    { name: "links", page: "Links" },
+    { name: "about", page: "About" },
+    { name: "login", page: "Login" },
   ],
   resources: [
     { name: "interactive map", page: "/interactive-map" },
@@ -19,13 +19,18 @@ const footerLinks = {
     { name: "faq", page: "/faq" },
     { name: "blog", page: "/blog" },
     { name: "press review", page: "/press" },
-    { name: "images", page: "/images" },
+    { name: "images", page: "/Images" },
     {
       name: "safe[r] space",
       link: "https://too-many.org/code-of-conduct/",
     },
   ],
   links: [
+    {
+      name: "twitter",
+      icon: "/footer/twitter.svg",
+      link: "https://twitter.com/female_pressure",
+    },
     {
       name: "instagram",
       icon: "/footer/instagram.svg",
@@ -37,11 +42,6 @@ const footerLinks = {
       link: "https://www.facebook.com/femalepressure",
     },
     {
-      name: "x",
-      icon: "/footer/x.svg",
-      link: "https://x.com/female_pressure",
-    },
-    {
       name: "youtube",
       icon: "/footer/youtube.svg",
       link: "https://www.youtube.com/femalepressure",
@@ -50,6 +50,12 @@ const footerLinks = {
       name: "soundcloud",
       icon: "/footer/soundcloud.svg",
       link: "https://soundcloud.com/femalepressure",
+    },
+
+    {
+      name: "currents",
+      icon: "/footer/currents.svg",
+      link: "https://a.currents.fm/g/femalepressure",
     },
     {
       name: "wordpress",
@@ -60,11 +66,6 @@ const footerLinks = {
       name: "bandcamp",
       icon: "/footer/bandcamp.svg",
       link: "https://femalepressure.bandcamp.com/",
-    },
-    {
-      name: "currents",
-      icon: "/footer/currents.svg",
-      link: "https://a.currents.fm/g/femalepressure",
     },
     {
       name: "ra",
@@ -118,7 +119,7 @@ const Footer = () => (
           <div className={styles.footerLink}>feedback</div>
           <div className={styles.footerLink}>info@femalepressure.net</div>
         </div>
-        <div className={styles.iconContainer + " " + styles.footerLink}>
+        <div className={styles.iconContainer}>
           {footerLinks.links.map((item) => (
             <div key={item.name}>
               <Link className={styles.footerLink} href={`${item.link}`}>
@@ -126,7 +127,7 @@ const Footer = () => (
                   src={item.icon}
                   width={24}
                   height={24}
-                  alt={`link to ${item.name}`}
+                  alt={`icon for ${item.name}`}
                 />
               </Link>
             </div>
