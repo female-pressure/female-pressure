@@ -12,7 +12,7 @@ export default function AboutPage() {
           female:pressure is a transnational online database and network of
           women, AFAB, transgender, transfeminine, transmasculine, intersex
           [+gender optional], genderqueer, gender nonconforming, a-gender and/or
-          non-binary DJs, musicians, composers, producers, visual artists,
+          non-binary djs, musicians, composers, producers, visual artists,
           agents, journalists and researchers working in the realms of
           electronic music and visual arts. It is a publicly accessible source
           of information, a means of communication and a tool to disclose the
@@ -21,7 +21,7 @@ export default function AboutPage() {
         </p>
 
         <p>
-          Founded by Vienna based{" "}
+          founded by vienna based{" "}
           <Link
             className="clickLink"
             href="http://indigo-inc.at/"
@@ -32,8 +32,8 @@ export default function AboutPage() {
             Electric Indigo
           </Link>{" "}
           in 1998, female:pressure is the technological answer to the recurring
-          assertions of an alleged lack of female artists in this field. The
-          project started out as a simple html list until Viennese media artist
+          assertions of an alleged lack of female artists in this field. the
+          project started out as a simple html list until viennese media artist
           and open source expert{" "}
           <Link
             className="clickLink"
@@ -44,21 +44,21 @@ export default function AboutPage() {
           >
             Andrea Mayr
           </Link>{" "}
-          programmed the first database in 2001. Growing from about 180 listed
+          programmed the first database in 2001. growing from about 180 listed
           artists in 19 countries back then, female:pressure can now be proud of
-          including over 3100 members in 86 countries [August 2024]. Members can
+          including over 3100 members in 86 countries [august 2024]. members can
           log in and update their individual profile, most of the profiles link
           to the artists&apos; web pages and contain contact information.
         </p>
 
         <p>
-          &quot;Why are there still not many women in the electronic music
-          scene?&quot; We have heard this question countless times. While we
+          &quot;why are there still not many women in the electronic music
+          scene?&quot; we have heard this question countless times. while we
           think that the perceived lack of gender diversity is caused by a
           complex combination of societal factors, experience shows that
-          marginalized gender groups are hardly less active. In fact, their
+          marginalized gender groups are hardly less active. in fact, their
           activities are less recognised and additionally often forgotten in
-          historiography. Raising visibility [and audibility] of players in the
+          historiography. raising visibility [and audibility] of players in the
           electronic music scenes is therefore one of our main goals.
         </p>
       </section>
@@ -66,20 +66,20 @@ export default function AboutPage() {
       <section>
         <h2>vision</h2>
         <p>
-          The female:pressure project is continuously growing and advancing.
-          Initially planned as a mere insight into the status quo, it now also
+          the female:pressure project is continuously growing and advancing.
+          initially planned as a mere insight into the status quo, it now also
           serves an archival purpose with links to works of artists who are no
-          longer active or who are sadly deceased. Over the years, we broadened
+          longer active or who are sadly deceased. over the years, we broadened
           the simple focus on women in favour of an explicit inclusion of
-          transgender and non-binary members. We practice an intersectional and
+          transgender and non-binary members. we practice an intersectional and
           anti-racist approach to our work and try to listen to and learn from
           each other on the female:pressure mailing list.
         </p>
 
         <p>
-          The mailing list has been the primary medium of communication within
+          the mailing list has been the primary medium of communication within
           the network since 2004 and about one third of the artists listed in
-          the database are subscribed to it. Important results of the list{"'"}s
+          the database are subscribed to it. omportant results of the list{"'"}s
           activities are our{" "}
           <Link
             className="clickLink"
@@ -99,7 +99,7 @@ export default function AboutPage() {
             {" "}
             Perspectives Festival{" "}
           </Link>{" "}
-          in Berlin [2013, 2015], the{" "}
+          in berlin [2013, 2015], the{" "}
           <Link
             className="clickLink"
             href="https://femalepressure.tumblr.com/"
@@ -126,10 +126,10 @@ export default function AboutPage() {
           </Link>{" "}
           series [since 2018].
         </p>
-        <p>You never walk alone!</p>
+        <p>you never walk alone!</p>
       </section>
       <section>
-        <h2>credits</h2>
+        <h2>website credits</h2>
         <p>
           <Link
             className="clickLink"
@@ -169,7 +169,7 @@ export default function AboutPage() {
           >
             electric indigo
           </Link>
-          : general content
+          : general content & idea
           <br />
           <Link
             className="clickLink"
