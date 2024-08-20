@@ -1,4 +1,6 @@
-import React from "react"
+import React, { useContext } from "react"
+import { SessionContext } from "@/lib/session"
+
 import "../../styles/variable.module.sass"
 import styles from "./MemberAreaMenu.module.scss"
 import Link from "next/link"
@@ -38,6 +40,8 @@ const menuItems: MenuItem[] = [
 ]
 
 const UserMenu: React.FC<UserMenuProps> = ({ isAdmin }) => {
+  const { dispatch } = useContext(SessionContext)
+  const logout = () => dispatch(null)
   return (
     <>
       {menuItems
@@ -56,6 +60,7 @@ const UserMenu: React.FC<UserMenuProps> = ({ isAdmin }) => {
             <Link
               className={styles.dropdownButton}
               href={"/" + item.id}
+              onClick={item.id === "logout" ? logout : undefined}
               passHref
             >
               <span className={styles.dropdownText}>{item.name}</span>
