@@ -139,7 +139,7 @@ export default function AboutPage() {
           >
             alex dohm
           </Link>
-          : first concept, ux/ui design
+          : site structure, ux/ui design
           <br />
           <Link
             className="clickLink"
@@ -169,7 +169,7 @@ export default function AboutPage() {
           >
             electric indigo
           </Link>
-          : general content & idea
+          : general concept & content
           <br />
           <Link
             className="clickLink"
@@ -179,7 +179,7 @@ export default function AboutPage() {
           >
             marine drouan
           </Link>
-          : graphic design
+          : general design, color scheme
           <br />
           <Link
             className="clickLink"
