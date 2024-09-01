@@ -1,10 +1,10 @@
 "use client"
 
+import type { ApiError } from "@/interfaces/api"
+
 import React, { FormEvent, useState, useEffect } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { ApiError } from "@/interfaces/api"
-import { useSession } from "@/lib/session"
 import styles from "./LoginForm.module.scss"
 
 interface ForgotPasswordProps {
@@ -38,7 +38,7 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({
           name="email"
           required={true}
           type="email"
-          className={`${error ? styles.input + " " + styles.inputError : styles.input}`} //TODO update when we have error response
+          className={`${error ? styles.input + " " + styles.inputError : styles.input}`}
           placeholder="email / username"
         />
 

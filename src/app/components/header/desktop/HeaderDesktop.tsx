@@ -4,7 +4,7 @@ import React, { useContext, useState, useEffect } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { SessionContext } from "@/lib/session"
+import { useAuthentication } from "@/context/authentication"
 
 import type User from "@/interfaces/User"
 
@@ -31,13 +31,13 @@ const menuItems: MenuItem[] = [
 
 const Header = () => {
   const pathname = usePathname()
-  const { session } = useContext(SessionContext)
   const initialPath = pathname.split("/")[1] // Get the first word after the initial "/"
+  const { authentication } = useAuthentication()
   const [activeMenuItem, setActiveMenuItem] = useState<string | undefined>(
     initialPath
   )
-  const isLoggedIn = !!session
-  const isAdmin = isLoggedIn && session.adminStatus === "admin"
+  const isLoggedIn = !!authentication
+  const isAdmin = isLoggedIn && authentication.user.adminStatus === "admin"
 
   useEffect(() => {
     setActiveMenuItem(initialPath)

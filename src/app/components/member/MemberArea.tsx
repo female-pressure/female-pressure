@@ -35,7 +35,6 @@ const MemberArea: React.FC<Props> = ({ isAdmin, isLoggedIn, isMenuOpen }) => {
     }
   }, [])
 
-
   return (
     <div className={memberStyles.memberArea} ref={dropdownRef}>
       <div className={styles.buttonWrapper} onClick={() => setOpen(!open)}>

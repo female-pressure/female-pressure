@@ -1,11 +1,11 @@
 import React, { useContext } from "react"
-import { SessionContext } from "@/lib/session"
 
+import { useAuthentication } from "@/context/authentication"
 import "../../styles/variable.module.sass"
 import styles from "./MemberAreaMenu.module.scss"
 import Link from "next/link"
 
-interface UserMenuProps {
+interface Props {
   isAdmin: boolean
 }
 
@@ -39,11 +39,14 @@ const menuItems: MenuItem[] = [
   { id: "logout", name: "Logout", hoverColor: "#B8E2E8", adminOnly: false },
 ]
 
-const UserMenu: React.FC<UserMenuProps> = ({ isAdmin }) => {
-  const { dispatch } = useContext(SessionContext)
-  const logout = () => dispatch(null)
+const UserMenu = ({ isAdmin }: Props) => {
+  const { dispatch } = useAuthentication()
+  const logout = (ev: React.MouseEvent) => {
+    ev.preventDefault()
+    dispatch({ type: "LOGOUT" })
+  }
   return (
-    <>
+    <menu>
       {menuItems
         .filter(({ adminOnly }) => !adminOnly || (adminOnly && isAdmin))
         .map((item, idx) => (
@@ -67,7 +70,7 @@ const UserMenu: React.FC<UserMenuProps> = ({ isAdmin }) => {
             </Link>
           </div>
         ))}
-    </>
+    </menu>
   )
 }
 

@@ -2,7 +2,7 @@
 
 import React from "react"
 import { useContext, useState, useEffect } from "react"
-import { SessionContext } from "@/lib/session"
+import { useAuthentication } from "@/context/authentication"
 
 import Hamburger from "./Hamburger"
 import MemberArea from "../../member/MemberArea"
@@ -17,9 +17,10 @@ const HeaderMobile = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isLoginOpen, setIsLoginOpen] = useState(false)
   const isAnythingOpen = isMenuOpen || isLoginOpen
-  const { session } = useContext(SessionContext)
-  const isLoggedIn = !!session
-  const isAdmin = !!session && session.adminStatus === "admin"
+  const { authentication } = useAuthentication()
+  const isLoggedIn = !!authentication
+  const isAdmin =
+    !!authentication && authentication.user.adminStatus === "admin"
 
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen)

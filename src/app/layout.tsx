@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next"
 import "@fortawesome/fontawesome-svg-core/styles.css" // import Font Awesome CSS
 import { config } from "@fortawesome/fontawesome-svg-core"
 
-import HeaderContainer from "./components/header/HeaderContainer"
+import Header from "./components/header/Header"
 import Footer from "./components/footer/Footer"
 
 import localFont from "next/font/local"
@@ -13,6 +13,7 @@ config.autoAddCss = false
 import "./globals.scss"
 import "./page.css"
 import "./styles/variable.module.sass"
+import { userInfo } from "os"
 
 const gravity = localFont({
   src: [
@@ -50,7 +51,7 @@ export default function RootLayout({
     <html lang="en">
       <link rel="icon" href="/favicon.ico" sizes="any" />
       <body className={gravity.className}>
-        <HeaderContainer />
+        <Header />
         <main className="main">{children}</main>
         <Footer />
       </body>

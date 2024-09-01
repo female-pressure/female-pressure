@@ -1,40 +1,23 @@
 "use client"
 
 import type { ReactNode } from "react"
-import type Authentication from "@/interfaces/Authentication"
-import { Action, SessionData } from "@/interfaces/session"
-import { defaultSession, useSession, SessionContext } from "@/lib/session"
+import type { Authentication, Action } from "@/interfaces/Authentication"
+
+import React, { useReducer } from "react"
+import { AuthenticationContext } from "@/context/authentication"
+import authenticationReducer from "@/reducers/authenticationReducer"
 
 interface Props {
   children: ReactNode
 }
 
-function authenticationReducer(
-  state: SessionData["authentication"],
-  action: Action
-): SessionData["authentication"] {
-  if (action.type === "LOGIN" && action.payload) {
-    const authentication = action.payload
-    return authentication
-  }
-
-  if (action.type === "LOGOUT") {
-    return { ...defaultSession.authentication }
-  }
-
-  return { ...state }
-}
-
 const AuthenticationProvider = ({ children }: Props) => {
-  const [authentication, dispatch, clear] = useSession<
-    SessionData["authentication"],
-    Action
-  >(authenticationReducer, defaultSession.authentication, "authentication")
+  const [authentication, dispatch] = useReducer(authenticationReducer, null)
 
   return (
-    <SessionContext.Provider value={{ authentication, dispatch, clear }}>
+    <AuthenticationContext.Provider value={{ authentication, dispatch }}>
       {children}
-    </SessionContext.Provider>
+    </AuthenticationContext.Provider>
   )
 }
 

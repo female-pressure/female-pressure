@@ -1,8 +1,11 @@
 import User from "./User"
 
-interface Authentication {
+export interface Authentication {
   user: User
   token: string
 }
 
-export default Authentication
+export interface Action {
+  type: "LOGIN" | "LOGOUT"
+  authentication?: Authentication
+}

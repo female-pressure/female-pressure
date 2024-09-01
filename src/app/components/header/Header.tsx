@@ -1,18 +1,19 @@
 "use client"
 
+import type { Authentication } from "@/interfaces/Authentication"
+
 import { useContext, useState, useEffect } from "react"
 import HeaderDesktop from "./desktop/HeaderDesktop"
 import HeaderMobile from "./mobile/HeaderMobile"
-import { SessionContext } from "@/lib/session"
-import type User from "@/interfaces/User"
+import { AuthenticationContext } from "@/context/authentication"
+import AuthenticationProvider from "../AuthenticationProvider"
 
-const HeaderContainer: React.FC = () => {
+const Header: React.FC = () => {
   const [isMobile, setIsMobile] = useState(false)
-  const [session, setSession] = useState<User | null>(null)
 
   useEffect(() => {
     const handleResize = () => {
-      setIsMobile(window.innerWidth <= 880)
+      setIsMobile(window.innerWidth <= 480)
     }
 
     handleResize()
@@ -24,10 +25,10 @@ const HeaderContainer: React.FC = () => {
   }, [])
 
   return (
-    <SessionContext.Provider value={{ session, dispatch: setSession }}>
+    <AuthenticationProvider>
       {isMobile ? <HeaderMobile /> : <HeaderDesktop />}
-    </SessionContext.Provider>
+    </AuthenticationProvider>
   )
 }
 
-export default HeaderContainer
+export default Header
