@@ -14,11 +14,11 @@ export const AuthenticationContext = createContext<{
 })
 
 export function initAuthentication(initalValue: Authentication | null) {
-  if (typeof window.sessionStorage === "undefined") {
+  if (typeof sessionStorage === "undefined") {
     return null
   }
 
-  const stored = window.sessionStorage.getItem(key)
+  const stored = sessionStorage.getItem(key)
 
   if (!stored) {
     return null
