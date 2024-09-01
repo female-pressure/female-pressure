@@ -16,7 +16,7 @@ main() {
     fi
 
     case $1 in
-        build|check|format|fix|setup|shell|start|stop)
+        build|check|format|fix|psql|setup|shell|start|stop)
             $1
             ;;
         deploy)
@@ -61,6 +61,7 @@ Commands:
     rebuild   Rebuild container <container>
     update    Install package dependencies in the dev-container
     shell     Drop into a shell in the app container
+    psql      Drop into a postgres shell in the dev-container
     test      Run a particular test
 EOF
 }
@@ -172,6 +173,10 @@ rebuild() {
 
 shell() {
     run /bin/bash
+}
+
+psql() {
+    run /usr/bin/psql
 }
 
 start() {
