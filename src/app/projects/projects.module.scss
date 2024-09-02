@@ -16,7 +16,6 @@
 
   img {
     width: 110px;
-    height: 110px;
     margin-right: $small-gap;
   }
 
@@ -32,7 +31,7 @@
 }
 
 .projectDescription {
-  margin-bottom: 0px;
+  margin-bottom: 0;
 }
 
 @media screen and (max-width: $mobile) {
