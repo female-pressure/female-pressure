@@ -19,19 +19,19 @@ interface MenuItem {
 const menuItems: MenuItem[] = [
   { id: "settings", name: "Settings", hoverColor: "#4D9BAF", adminOnly: false },
   {
-    id: "saved-profiles",
+    id: "member/saved-profiles",
     name: "Saved profiles",
     hoverColor: "#6AB4BF",
     adminOnly: false,
   },
   {
-    id: "view-profile",
+    id: "member/view-profile",
     name: "View your profile",
     hoverColor: "#88C6CF",
     adminOnly: false,
   },
   {
-    id: "admin-area",
+    id: "admin/home",
     name: "Admin area",
     hoverColor: "#A0D4DC",
     adminOnly: true,

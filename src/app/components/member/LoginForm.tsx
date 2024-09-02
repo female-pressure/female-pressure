@@ -76,14 +76,14 @@ const LoginForm: React.FC = () => {
           </span>
         ) : null}
 
-        <a href="/forgot-password" className={styles.forgotPassword}>
+        <a href="/member/forgot-password" className={styles.forgotPassword}>
           forgot password?
         </a>
 
         <hr className={styles.sperator} />
         <div className={styles.joinNetwork}>
           <span>not a member yet? </span>
-          <Link href="/join" className={styles.joinLink}>
+          <Link href="/member/join" className={styles.joinLink}>
             join the network
           </Link>
         </div>
