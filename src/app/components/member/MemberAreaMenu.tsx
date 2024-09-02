@@ -17,7 +17,12 @@ interface MenuItem {
 }
 
 const menuItems: MenuItem[] = [
-  { id: "settings", name: "Settings", hoverColor: "#4D9BAF", adminOnly: false },
+  {
+    id: "member/settings",
+    name: "Settings",
+    hoverColor: "#4D9BAF",
+    adminOnly: false,
+  },
   {
     id: "member/saved-profiles",
     name: "Saved profiles",
