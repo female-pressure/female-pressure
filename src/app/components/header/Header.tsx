@@ -8,12 +8,14 @@ import HeaderMobile from "./mobile/HeaderMobile"
 import { AuthenticationContext } from "@/context/authentication"
 import AuthenticationProvider from "../AuthenticationProvider"
 
+const mobileBreakpoint = 880
+
 const Header: React.FC = () => {
   const [isMobile, setIsMobile] = useState(false)
 
   useEffect(() => {
     const handleResize = () => {
-      setIsMobile(window.innerWidth <= 480)
+      setIsMobile(window.innerWidth <= mobileBreakpoint)
     }
 
     handleResize()
