@@ -13,6 +13,10 @@
   padding: 10px;
   border: 2px solid $main;
   margin-bottom: 0px;
+  &:hover {
+    background-color: $main;
+  }
+  cursor: pointer;
 }
 
 .linksWrapper {
@@ -43,5 +47,6 @@
 }
 
 .linkLanguage {
-  color: $main;
+  margin-left: 8px;
+  color: #3bc0a3;
 }

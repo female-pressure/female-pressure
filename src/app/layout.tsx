@@ -52,8 +52,10 @@ export default function RootLayout({
       <link rel="icon" href="/favicon.ico" sizes="any" />
       <body className={gravity.className}>
         <Header />
-        <main className="main">{children}</main>
-        <Footer />
+        <main className="main">
+          {children}
+          <Footer />
+        </main>
       </body>
     </html>
   )

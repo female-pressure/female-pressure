@@ -37,7 +37,7 @@ const footerLinks = {
       link: "https://www.facebook.com/femalepressure",
     },
     {
-      name: "twitter",
+      name: "x",
       icon: "/footer/x.svg",
       link: "https://x.com/female_pressure",
     },
@@ -126,7 +126,7 @@ const Footer = () => (
                   src={item.icon}
                   width={24}
                   height={24}
-                  alt={`icon for ${item.name}`}
+                  alt={`link to ${item.name}`}
                 />
               </Link>
             </div>
