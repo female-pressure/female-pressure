@@ -58,6 +58,7 @@
 
 .iconContainer {
   width: 100%;
+  max-width: 230px;
   display: grid;
   grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1fr;
   row-gap: 20px;
@@ -89,6 +90,7 @@
 
   .iconContainer {
     width: 100%;
+    max-width: none;
     display: flex;
     row-gap: 20px;
     margin-top: 40px;
