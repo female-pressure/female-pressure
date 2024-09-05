@@ -26,14 +26,13 @@ const ProjectsPage = async () => {
             <Image
               src={`/projects-logos/${project.img}`}
               alt={project.project}
+              className={styles.image}
               width={110}
               height={110}
             />
-            <div>
-              <h3>{project.project}</h3>
+              <h3 className={styles.title}>{project.project}</h3>
               <p className={styles.years}>{project.year}</p>
-              <p className={styles.projectDescription}>{project.description}</p>
-            </div>
+              <p className={styles.description}>{project.description}</p>
           </Link>
         ))}
       </div>
