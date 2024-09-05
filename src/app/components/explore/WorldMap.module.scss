@@ -3,6 +3,8 @@
 .mapContainer {
   width: 100vw;
   min-height: 90vh;
+  position: relative;
+  z-index: -1;
 }
 
 @media screen and (min-width: $mobile) {
