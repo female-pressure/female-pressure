@@ -122,4 +122,11 @@
   .copyrightText {
     font-size: 12px;
   }
+
+  .footerLink {
+    &.clicked {
+      color: white !important;
+      transition: color 0.2s ease-in-out;
+    }
+  }
 }

@@ -1,3 +1,5 @@
+"use client"
+
 import React from "react"
 import Link from "next/link"
 import Image from "next/image"
@@ -84,70 +86,84 @@ const footerLinks = {
   ],
 }
 
-const Footer = () => (
-  <footer className={styles.footer}>
-    <div className={styles.links}>
-      <div className={styles.linkBlock}>
-        <div className={styles.linkHeading}>site navigation</div>
-        {footerLinks.siteNav.map((item) => (
-          <div key={item.name} className={styles.footerLink}>
-            <Link className={styles.footerLink} href={`/${item.page}`}>
-              {item.name}
-            </Link>
-          </div>
-        ))}
-      </div>
+const Footer: React.FC = () => {
+  const handleClick = (e: React.MouseEvent<HTMLAnchorElement, MouseEvent>) => {
+    const linkElement = e.currentTarget
+    linkElement.classList.add(styles.clicked)
+    setTimeout(() => {
+      linkElement.classList.remove(styles.clicked)
+    }, 300)
+  }
 
-      <div className={styles.linkBlock}>
-        <div className={styles.linkHeading}>resources</div>
-        {footerLinks.resources.map((item) => (
-          <div key={item.name} className={styles.footerLink}>
-            <Link
-              className={styles.footerLink}
-              href={`${item.page || item.link}`}
-            >
-              {item.name}
-            </Link>
-          </div>
-        ))}
-      </div>
-
-      <div className={styles.linkBlock}>
-        <div>
-          <div className={styles.linkHeading}>get in touch</div>
-          <div className={styles.footerLink}>feedback</div>
-          <div className={styles.footerLink}>info@femalepressure.net</div>
-        </div>
-        <div className={styles.iconContainer}>
-          {footerLinks.links.map((item) => (
-            <div key={item.name}>
-              <Link className={styles.footerLink} href={`${item.link}`}>
-                <Image
-                  src={item.icon}
-                  width={24}
-                  height={24}
-                  alt={`link to ${item.name}`}
-                />
+  return (
+    <footer className={styles.footer}>
+      <div className={styles.links}>
+        <div className={styles.linkBlock}>
+          <div className={styles.linkHeading}>site navigation</div>
+          {footerLinks.siteNav.map((item) => (
+            <div key={item.name} className={styles.footerLink}>
+              <Link
+                className={styles.footerLink}
+                href={`/${item.page}`}
+                onClick={handleClick}
+              >
+                {item.name}
               </Link>
             </div>
           ))}
         </div>
-      </div>
-    </div>
 
-    <div className={styles.logoContainer}>
-      <Image
-        src={`/fp-main-logo.svg`}
-        width={50}
-        height={50}
-        alt={`female:pressure logo`}
-      />
-      <div className={styles.copyrightText}>
-        © {new Date().getFullYear()} female:pressure -{" "}
-        <Link href={`/gdpr`}>GDPR</Link>
+        <div className={styles.linkBlock}>
+          <div className={styles.linkHeading}>resources</div>
+          {footerLinks.resources.map((item) => (
+            <div key={item.name} className={styles.footerLink}>
+              <Link
+                className={styles.footerLink}
+                href={`${item.page || item.link}`}
+              >
+                {item.name}
+              </Link>
+            </div>
+          ))}
+        </div>
+
+        <div className={styles.linkBlock}>
+          <div>
+            <div className={styles.linkHeading}>get in touch</div>
+            <div className={styles.footerLink}>feedback</div>
+            <div className={styles.footerLink}>info@femalepressure.net</div>
+          </div>
+          <div className={styles.iconContainer}>
+            {footerLinks.links.map((item) => (
+              <div key={item.name}>
+                <Link className={styles.footerLink} href={`${item.link}`}>
+                  <Image
+                    src={item.icon}
+                    width={24}
+                    height={24}
+                    alt={`link to ${item.name}`}
+                  />
+                </Link>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
-    </div>
-  </footer>
-)
+
+      <div className={styles.logoContainer}>
+        <Image
+          src={`/fp-main-logo.svg`}
+          width={50}
+          height={50}
+          alt={`female:pressure logo`}
+        />
+        <div className={styles.copyrightText}>
+          © {new Date().getFullYear()} female:pressure -{" "}
+          <Link href={`/gdpr`}>GDPR</Link>
+        </div>
+      </div>
+    </footer>
+  )
+}
 
 export default Footer
