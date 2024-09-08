@@ -89,7 +89,7 @@ const Header = () => {
 
       <div
         key={`login`}
-        className={`${headerStyles.buttonWrapper} ${activeMenuItem === "loginflow" ? headerStyles.menuButtonActive : ""}`}
+        className={`${headerStyles.buttonWrapper} ${activeMenuItem === "member" ? headerStyles.menuButtonActive : ""}`}
         style={{ backgroundColor: "#D8F2F6", cursor: "pointer" }}
       >
         <div>
