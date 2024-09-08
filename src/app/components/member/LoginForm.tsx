@@ -41,7 +41,7 @@ const LoginForm: React.FC = () => {
 
   return (
     <div className={styles.formWrapper}>
-      <form onSubmit={handleSubmit} className={styles.loginForm}>
+      <form onSubmit={handleSubmit} className={styles.inputForm}>
         <label htmlFor="email" className={styles.label}>
           email / username
         </label>
@@ -66,7 +66,7 @@ const LoginForm: React.FC = () => {
           placeholder="password"
         />
 
-        <button type="submit" className={styles.loginButton}>
+        <button type="submit" className={styles.submitButton}>
           log in
         </button>
 

@@ -1,0 +1,106 @@
+"use client"
+
+import React, { useState } from "react"
+import styles from "./styles.module.scss"
+import "../../styles/form.module.scss"
+import "../../globals.scss"
+
+interface Step1Props {
+  onNext: () => void
+}
+
+const Step1: React.FC<Step1Props> = ({ onNext }) => {
+  const [acceptedFAQ, setAcceptedFAQ] = useState(false)
+  const [acceptedCodeOfConduct, setAcceptedCodeOfConduct] = useState(false)
+  const [errors, setErrors] = useState<{ [key: string]: string }>({})
+
+  const handleChangeFAQ = () => {
+    setAcceptedFAQ(!acceptedFAQ)
+    if (errors.faq) {
+      setErrors((prev) => ({ ...prev, faq: "" }))
+    }
+  }
+
+  const handleChangeCodeOfConduct = () => {
+    setAcceptedCodeOfConduct(!acceptedCodeOfConduct)
+    if (errors.codeOfConduct) {
+      setErrors((prev) => ({ ...prev, codeOfConduct: "" }))
+    }
+  }
+
+  const validateForm = () => {
+    const newErrors: { [key: string]: string } = {}
+    if (!acceptedFAQ) newErrors.faq = "please confirm that you read the faq"
+    if (!acceptedCodeOfConduct)
+      newErrors.codeOfConduct =
+        "please confirm that you read the code of conduct"
+    setErrors(newErrors)
+    return Object.keys(newErrors).length === 0
+  }
+
+  const handleNext = () => {
+    if (validateForm()) {
+      onNext() // Trigger the next step from the parent
+    }
+  }
+
+  return (
+    <div>
+      <section>
+        <h1>join female:pressure</h1>
+        <div>
+          <p>
+            1. please read our <a href="/faq">FAQ</a> and{" "}
+            <a href="/code-of-conduct">Code of Conduct</a> before joining.
+          </p>
+          <p>2. fill out the form next and submit your application.</p>
+          <p>3. verify your email address.</p>
+          <p>4. your request will be reviewed by our team.</p>
+          <p>
+            5. upon acceptance, you will receive an email and can then login and
+            customize your profile.
+          </p>
+        </div>
+        <div className={styles.formWrapper}>
+          <form>
+            <div className={styles.checkBoxWrapper}>
+              <input
+                type="checkbox"
+                id="faq"
+                checked={acceptedFAQ}
+                onChange={handleChangeFAQ}
+              />
+              <p className={styles.labelRight}>i have read the FAQ *</p>
+            </div>
+            {errors.faq && <p className={styles.error}>{errors.faq}</p>}
+
+            <div className={styles.checkBoxWrapper}>
+              <input
+                type="checkbox"
+                id="codeOfConduct"
+                checked={acceptedCodeOfConduct}
+                onChange={handleChangeCodeOfConduct}
+              />
+              <p className={styles.labelRight}>
+                i have read the Code of Conduct *
+              </p>
+            </div>
+            {errors.codeOfConduct && (
+              <p className={styles.error}>{errors.codeOfConduct}</p>
+            )}
+
+            <button
+              type="button"
+              className={styles.submitButton}
+              onClick={handleNext}
+            >
+              next
+            </button>
+          </form>
+        </div>
+      </section>
+    </div>
+  )
+}
+
+export default Step1

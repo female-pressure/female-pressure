@@ -2,12 +2,16 @@
 @import "../../styles/variable.module.sass";
 
 .formWrapper {
-  padding: 5% 10% 5% 10%;
+  max-width: 400px;
 }
 
-.loginForm {
+.inputForm {
   display: flex;
   flex-direction: column;
+}
+
+.loginText {
+  margin-bottom: $mid-gap;
 }
 
 .label {
@@ -39,7 +43,7 @@
   }
 }
 
-.loginButton {
+.submitButton {
   background-color: #00ffc5;
   padding: 10px;
   border: none;

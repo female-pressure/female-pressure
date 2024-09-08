@@ -45,6 +45,24 @@
       color: black;
     }
   }
+  p {
+    margin-bottom: 0;
+  }
+}
+
+.submitButton {
+  width: 270px;
+  background-color: #00ffc5;
+  padding: 10px;
+  border: none;
+  margin-top: $mid-gap;
+  margin-bottom: $mid-gap;
+  cursor: pointer;
+  font-weight: bold;
+  &:disabled {
+    background-color: gray;
+    color: white;
+  }
 }
 
 .inputError {

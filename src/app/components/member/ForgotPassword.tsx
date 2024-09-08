@@ -30,7 +30,7 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({
     <div className={styles.formWrapper}>
       <h1>forgot password?</h1>
       <p>we will send a password reset link to your address.</p>
-      <form onSubmit={handleSubmit} className={styles.loginForm}>
+      <form onSubmit={handleSubmit} className={styles.inputForm}>
         <label htmlFor="email" className={styles.label}>
           email
         </label>
@@ -42,7 +42,7 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({
           placeholder="email / username"
         />
 
-        <button type="submit" className={styles.loginButton}>
+        <button type="submit" className={styles.submitButton}>
           send reset link
         </button>
 

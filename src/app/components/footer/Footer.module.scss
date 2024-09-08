@@ -130,5 +130,8 @@
       color: white !important;
       transition: color 0.2s ease-in-out;
     }
+    &:hover {
+      background-color: inherit;
+    }
   }
 }

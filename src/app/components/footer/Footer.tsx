@@ -120,6 +120,7 @@ const Footer: React.FC = () => {
               <Link
                 className={styles.footerLink}
                 href={`${item.page || item.link}`}
+                onClick={handleClick}
               >
                 {item.name}
               </Link>
@@ -136,7 +137,11 @@ const Footer: React.FC = () => {
           <div className={styles.iconContainer}>
             {footerLinks.links.map((item) => (
               <div key={item.name}>
-                <Link className={styles.footerLink} href={`${item.link}`}>
+                <Link
+                  className={styles.footerLink}
+                  href={`${item.link}`}
+                  onClick={handleClick}
+                >
                   <Image
                     src={item.icon}
                     width={24}

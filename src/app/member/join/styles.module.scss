@@ -1,0 +1,21 @@
+@import "../../styles/variable.module.sass";
+@import "../../styles/form.module.scss";
+
+.labelTop {
+  display: block;
+  margin-bottom: 5px;
+}
+
+.labelRight {
+  margin-left: 10px;
+}
+
+.error {
+  margin-top: -10px;
+  display: block;
+  color: $error;
+}
+
+.radioWrapper {
+  align-content: space-between;
+}

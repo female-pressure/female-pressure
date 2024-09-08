@@ -1,7 +1,7 @@
 "use client"
 
 import React from "react"
-import styles from "./LoginForm.module.scss"
+import formStyles from "./LoginForm.module.scss"
 
 interface Props {
   email: string
@@ -12,11 +12,11 @@ interface Props {
 
 const ForgotPasswordForm = (props: Props) => {
   const { email, setEmail, errors, handleSubmit } = props
-  const inputStyle = `${styles.input}${errors && errors.length > 0 ? " " + styles.inputError : ""}`
+  const inputStyle = `${formStyles.input}${errors && errors.length > 0 ? " " + formStyles.inputError : ""}`
   return (
-    <div className={styles.formWrapper}>
-      <form onSubmit={handleSubmit} className={styles.loginForm}>
-        <label htmlFor="email" className={styles.label}>
+    <div className={formStyles.formWrapper}>
+      <form onSubmit={handleSubmit} className={formStyles.inputForm}>
+        <label htmlFor="email" className={formStyles.label}>
           email
         </label>
         <input
@@ -30,11 +30,11 @@ const ForgotPasswordForm = (props: Props) => {
         />
         <input
           type="submit"
-          className={styles.loginButton}
+          className={formStyles.submitButton}
           value="send reset link"
         />
         {errors && (
-          <span className={styles.loginError}>
+          <span className={formStyles.loginError}>
             {errors.map((error, i) => (
               <p key={i}>{error}</p>
             ))}
