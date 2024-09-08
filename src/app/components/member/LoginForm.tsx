@@ -1,5 +1,3 @@
-"use client"
-
 import type { ApiError } from "@/interfaces/api"
 import type { FormEvent } from "react"
 
@@ -8,6 +6,7 @@ import { useContext, useState, useEffect } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useAuthentication } from "@/context/authentication"
+import { signIn } from "@/app/auth"
 import styles from "./LoginForm.module.scss"
 
 const LoginForm: React.FC = () => {
@@ -29,11 +28,8 @@ const LoginForm: React.FC = () => {
     })
 
     if (response.ok) {
-      const { user } = await response.json()
-      const token = ""
-      const authentication = { user, token }
-      dispatch({ type: "LOGIN", authentication })
-      setError(undefined)
+      const { result } = await response.json()
+      window.location.reload()
     } else {
       setError(await response.json())
     }

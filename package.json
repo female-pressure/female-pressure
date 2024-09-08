@@ -20,11 +20,13 @@
     "@fortawesome/free-solid-svg-icons": "^6.5.1",
     "@fortawesome/react-fontawesome": "^0.2.0",
     "next": "14.2.10",
+    "next-auth": "^5.0.0-beta.20",
     "nodemailer": "^6.9.14",
     "pg": "^8.11.3",
     "react": "^18",
     "react-dom": "^18",
-    "ua-parser-js": "^1.0.37"
+    "ua-parser-js": "^1.0.37",
+    "zod": "^3.23.8"
   },
   "devDependencies": {
     "@types/node": "^20",

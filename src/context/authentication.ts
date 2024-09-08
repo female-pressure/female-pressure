@@ -3,6 +3,7 @@ import type { Dispatch } from "react"
 
 import { createContext, useContext, useEffect } from "react"
 
+
 const key = "authentication"
 
 export const AuthenticationContext = createContext<{
@@ -17,7 +18,6 @@ export function initAuthentication(initalValue: Authentication | null) {
   if (typeof sessionStorage === "undefined") {
     return null
   }
-
   const stored = sessionStorage.getItem(key)
 
   if (!stored) {

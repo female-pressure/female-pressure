@@ -1,12 +1,12 @@
 "use client"
 
-import React from "react"
-import { useContext, useState, useEffect } from "react"
-import { useAuthentication } from "@/context/authentication"
+import type User from "@/interfaces/User"
+
+import React, { useState }  from "react"
+import { useSession } from "next-auth/react"
+
 import Hamburger from "./Hamburger"
 import MemberArea from "../../member/MemberArea"
-
-import type User from "@/interfaces/User"
 
 import FPLogo from "./FPLogo"
 import headerStyles from "./HeaderMobile.module.scss"
@@ -16,10 +16,10 @@ const HeaderMobile = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isLoginOpen, setIsLoginOpen] = useState(false)
   const isAnythingOpen = isMenuOpen || isLoginOpen
-  const { authentication } = useAuthentication()
-  const isLoggedIn = !!authentication
+  const session = useSession()
+  const isLoggedIn = session.status === "authenticated"
   const isAdmin =
-    !!authentication && authentication.user.adminStatus === "admin"
+    !!session && session.data?.adminStatus === "admin"
 
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen)

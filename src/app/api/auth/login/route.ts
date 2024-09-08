@@ -1,23 +1,33 @@
 "use server"
 
 import { NextResponse, NextRequest } from "next/server"
-import { login } from "@/db/models/authModel"
+import { auth, signIn } from "../../../../app/auth"
 
 export async function POST(req: NextRequest) {
   try {
-    const data: { email: string; password: string } = await req.json()
-    const result = await login(data.email, data.password)
+    const { email, password } = await req.json()
+    const result = await signIn("credentials", { email, password, redirect: false })
+    /*
+    const session = await auth()
+    console.log(result, session)
 
-    if (result && result.length === 1) {
-      const user = result[0]
-      return Response.json({ user })
-    } else {
-      return NextResponse.json(
-        { error: "user / password combo does not exist" },
-        { status: 401 }
-      )
+    if (!session) {
+      throw new Error("session not aquired")
     }
+
+    if (!session.user) {
+      throw new Error("user not in session")
+    }
+
+    const { user } = session 
+    return Response.json({ user })
+    */
+    return Response.json({ result })
   } catch (error) {
-    throw error
+    console.error(error)
+    return NextResponse.json(
+      { error: "user / password combo does not exist" },
+      { status: 401 }
+    )
   }
 }

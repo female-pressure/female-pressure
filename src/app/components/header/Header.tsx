@@ -2,11 +2,13 @@
 
 import type { Authentication } from "@/interfaces/Authentication"
 
-import { useContext, useState, useEffect } from "react"
+import React, { useState, useEffect } from "react"
 import HeaderDesktop from "./desktop/HeaderDesktop"
 import HeaderMobile from "./mobile/HeaderMobile"
 import { AuthenticationContext } from "@/context/authentication"
 import AuthenticationProvider from "../AuthenticationProvider"
+
+export const dynamic = "force-dynamic"
 
 const mobileBreakpoint = 880
 

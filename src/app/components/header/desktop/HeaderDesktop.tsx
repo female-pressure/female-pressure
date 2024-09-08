@@ -1,11 +1,10 @@
 "use client"
 
-import React, { useContext, useState, useEffect } from "react"
+import React, { useState, useEffect } from "react"
+import { useSession } from "next-auth/react"
 import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { useAuthentication } from "@/context/authentication"
-
 import type User from "@/interfaces/User"
 
 import JoinButton from "../JoinButton"
@@ -32,12 +31,13 @@ const menuItems: MenuItem[] = [
 const Header = () => {
   const pathname = usePathname()
   const initialPath = pathname.split("/")[1] // Get the first word after the initial "/"
-  const { authentication } = useAuthentication()
   const [activeMenuItem, setActiveMenuItem] = useState<string | undefined>(
     initialPath
   )
-  const isLoggedIn = !!authentication
-  const isAdmin = isLoggedIn && authentication.user.adminStatus === "admin"
+  const session = useSession()
+  const isLoggedIn = session.status === "authenticated"
+  const isAdmin =
+    !!session && session.data?.adminStatus === "admin"
 
   useEffect(() => {
     setActiveMenuItem(initialPath)
