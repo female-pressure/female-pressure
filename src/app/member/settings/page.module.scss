@@ -1,0 +1,15 @@
+.memberSettings {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  & > div {
+    height: 24px;
+  }
+}
+
+.disclosed {
+  color: #999;
+}
+
+.undisclosed {
+  color: #ccc;
+}
