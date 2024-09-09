@@ -81,7 +81,7 @@
   font-size: 12px;
 }
 
-@media screen and (max-width: $mobile) {
+@media screen and (max-width: $tablet) {
   .links {
     width: 100%;
     margin-top: 40px;
@@ -131,7 +131,7 @@
       transition: color 0.2s ease-in-out;
     }
     &:hover {
-      background-color: inherit;
+      background-color: transparent;
     }
   }
 }
