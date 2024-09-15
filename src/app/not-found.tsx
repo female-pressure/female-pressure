@@ -28,7 +28,9 @@ export default function NotFound() {
         sorry, we can{"'"}t find the requested page
       </div>
       <div className={style.center}>
-        <Link href="/">back to home</Link>
+        <Link href="/" className={style.link}>
+          back to home
+        </Link>
       </div>
     </section>
   )
