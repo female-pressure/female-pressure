@@ -1,12 +1,35 @@
 import Link from "next/link"
+import Image from "next/image"
+
+import style from "./not-found.module.scss"
 
 export default function NotFound() {
   return (
-    <div>
-      <h1>404 error – page not found</h1>
-      <div>
-        <Link href="/">go to startpage</Link>
+    <section className={style.notFoundPage}>
+      <div className={style.eyes}>
+        <Image
+          src="/images/2013-FACTS-dots-L.gif"
+          width={300}
+          height={300}
+          alt="( o)"
+          className={style.eye}
+        />
+        <Image
+          src="/images/2013-FACTS-dots-R.gif"
+          width={300}
+          height={300}
+          alt="(o )"
+          className={style.eye}
+        />
       </div>
-    </div>
+      <div className={style.center}>
+        ...error 404...
+        <br />
+        sorry, we can{"'"}t find the requested page
+      </div>
+      <div className={style.center}>
+        <Link href="/">back to home</Link>
+      </div>
+    </section>
   )
 }

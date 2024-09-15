@@ -1,0 +1,30 @@
+@import "./styles/variable.module.sass";
+
+.notFoundPage {
+  display: grid;
+  grid-row-gap: $mid-gap;
+}
+
+.eyes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: fit-content;
+  margin: 80px auto auto auto;
+  grid-column-gap: $mid-gap;
+}
+
+.center {
+  width: fit-content;
+  margin: auto;
+  text-align: center;
+}
+
+@media screen and (max-width: $mobile) {
+  .eye {
+    width: calc(100vw / 2 - 40px);
+    height: auto;
+  }
+  .eyes {
+    grid-column-gap: $small-gap;
+  }
+}
