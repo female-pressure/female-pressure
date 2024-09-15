@@ -48,12 +48,10 @@
   font-size: 14px;
   text-transform: lowercase;
   margin-bottom: 0.4em;
-  a {
     &:hover {
       background-color: #d8f2f6;
       transition: background-color 0.1s ease-in-out;
     }
-  }
 }
 
 .iconContainer {
@@ -125,13 +123,14 @@
     font-size: 12px;
   }
 
-  .footerLink {
+  .footerLinkMobile {
+    font-weight: normal !important;
+    font-size: 14px;
+    text-transform: lowercase;
+    margin-bottom: 0.4em;
     &.clicked {
       color: white !important;
       transition: color 0.2s ease-in-out;
-    }
-    &:hover {
-      background-color: transparent;
     }
   }
 }

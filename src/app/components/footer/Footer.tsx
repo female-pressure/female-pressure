@@ -4,6 +4,7 @@ import React from "react"
 import Link from "next/link"
 import Image from "next/image"
 import styles from "./Footer.module.scss"
+import { useEffect, useState } from "react"
 
 const footerLinks = {
   siteNav: [
@@ -86,7 +87,26 @@ const footerLinks = {
   ],
 }
 
+const mobileBreakpoint = 880
+
 const Footer: React.FC = () => {
+  const [isMobile, setIsMobile] = useState(false)
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth <= mobileBreakpoint)
+      console.log(window.innerWidth);
+      
+    }
+
+    handleResize()
+    window.addEventListener("resize", handleResize)
+
+    return () => {
+      window.removeEventListener("resize", handleResize)
+    }
+  }, [])
+
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement, MouseEvent>) => {
     const linkElement = e.currentTarget
     linkElement.classList.add(styles.clicked)
@@ -101,9 +121,11 @@ const Footer: React.FC = () => {
         <div className={styles.linkBlock}>
           <div className={styles.linkHeading}>site navigation</div>
           {footerLinks.siteNav.map((item) => (
-            <div key={item.name} className={styles.footerLink}>
+            <div key={item.name}>
               <Link
-                className={styles.footerLink}
+                className={
+                  isMobile ? styles.footerLinkMobile : styles.footerLink
+                }
                 href={`/${item.page}`}
                 onClick={handleClick}
               >
@@ -116,9 +138,11 @@ const Footer: React.FC = () => {
         <div className={styles.linkBlock}>
           <div className={styles.linkHeading}>resources</div>
           {footerLinks.resources.map((item) => (
-            <div key={item.name} className={styles.footerLink}>
+            <div key={item.name}>
               <Link
-                className={styles.footerLink}
+                className={
+                  isMobile ? styles.footerLinkMobile : styles.footerLink
+                }
                 href={`${item.page || item.link}`}
                 onClick={handleClick}
               >
@@ -131,14 +155,24 @@ const Footer: React.FC = () => {
         <div className={styles.linkBlock}>
           <div>
             <div className={styles.linkHeading}>get in touch</div>
-            <div className={styles.footerLink}>feedback</div>
-            <div className={styles.footerLink}>info@femalepressure.net</div>
+            <div
+              className={isMobile ? styles.footerLink : styles.footerLinkMobile}
+            >
+              feedback
+            </div>
+            <div
+              className={isMobile ? styles.footerLink : styles.footerLinkMobile}
+            >
+              info@femalepressure.net
+            </div>
           </div>
           <div className={styles.iconContainer}>
             {footerLinks.links.map((item) => (
               <div key={item.name}>
                 <Link
-                  className={styles.footerLink}
+                  className={
+                    isMobile ? styles.footerLink : styles.footerLinkMobile
+                  }
                   href={`${item.link}`}
                   onClick={handleClick}
                 >
