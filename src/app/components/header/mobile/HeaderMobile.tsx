@@ -3,7 +3,6 @@
 import React from "react"
 import { useContext, useState, useEffect } from "react"
 import { useAuthentication } from "@/context/authentication"
-
 import Hamburger from "./Hamburger"
 import MemberArea from "../../member/MemberArea"
 

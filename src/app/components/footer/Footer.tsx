@@ -95,8 +95,7 @@ const Footer: React.FC = () => {
   useEffect(() => {
     const handleResize = () => {
       setIsMobile(window.innerWidth <= mobileBreakpoint)
-      console.log(window.innerWidth);
-      
+      console.log(window.innerWidth)
     }
 
     handleResize()

@@ -1,5 +1,4 @@
-// components/Hamburger.tsx
-import React from "react"
+import React, { useState } from "react"
 import styles from "./Hamburger.module.scss"
 import headerStyles from "./HeaderMobile.module.scss"
 import "../../../styles/variable.module.sass"
@@ -33,10 +32,21 @@ const Hamburger: React.FC<HamburgerProps> = ({
   isLoginOpen,
   isLoggedIn,
 }) => {
+  const [clickedItem, setClickedItem] = useState<string | null>(null)
+
+  const handleButtonClick = (id: string) => {
+    setClickedItem(id)
+    setTimeout(() => {
+      setClickedItem(null)
+    }, 100)
+  }
+
   return (
     <>
       <div
-        className={`${styles.hamburger} ${isMenuOpen ? styles.open : ""} ${isLoginOpen ? styles.hide : ""}`}
+        className={`${styles.hamburger} ${isMenuOpen ? styles.open : ""} ${
+          isLoginOpen ? styles.hide : ""
+        }`}
       >
         <div className={styles.line}></div>
         <div className={styles.line}></div>
@@ -52,10 +62,14 @@ const Hamburger: React.FC<HamburgerProps> = ({
         {dropdownItems.map((item, idx) => (
           <div
             key={`${item}-${idx}`}
-            className={headerStyles.buttonWrapper + " " + headerStyles.addHover}
+            className={
+              `${headerStyles.buttonWrapper} ${headerStyles.addHover} ` +
+              (clickedItem === item.id ? headerStyles.clicked : "")
+            }
+            onClick={() => handleButtonClick(item.id)}
             style={{
-              backgroundColor: item.bgColor,
-              color: item.color,
+              backgroundColor: clickedItem === item.id ? "white" : item.bgColor,
+              color: clickedItem === item.id ? item.bgColor : item.color,
             }}
           >
             <Link
@@ -67,7 +81,7 @@ const Hamburger: React.FC<HamburgerProps> = ({
               <span
                 id={item.id}
                 style={{
-                  color: item.color,
+                  color: clickedItem === item.id ? item.bgColor : item.color,
                 }}
                 className={headerStyles.menuContent}
               >
