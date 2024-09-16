@@ -13,6 +13,7 @@ export default function NotFound() {
           height={300}
           alt="( o)"
           className={style.eye}
+          unoptimized={true}
         />
         <Image
           src="/images/2013-FACTS-dots-R.gif"
@@ -20,6 +21,7 @@ export default function NotFound() {
           height={300}
           alt="(o )"
           className={style.eye}
+          unoptimized={true}
         />
       </div>
       <div className={style.center}>

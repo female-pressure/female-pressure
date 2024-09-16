@@ -9,7 +9,7 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   width: fit-content;
-  margin: 100px auto auto auto;
+  margin: $large-gap auto auto auto;
   grid-column-gap: $mid-gap;
 }
 
