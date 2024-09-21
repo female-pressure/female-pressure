@@ -13,7 +13,9 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    environment: staging
+    environment: 
+      name: staging
+      url: https://test.femalepressure.net
     env:
       PRODUCTION_HOST: ${{ vars.PRODUCTION_HOST }}
       PRODUCTION_PORT: ${{ vars.PRODUCTION_PORT }}
