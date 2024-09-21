@@ -10,7 +10,6 @@ port="$PRODUCTION_PORT"
 user="$PRODUCTION_USER"
 remote_home="/usr/home/femaly"
 monit="/usr/home/femaly/usr/bin/monit"
-# remote_install="$remote_home/test/web"
 
 revision=$(git rev-parse --short HEAD)
 branch=$(git rev-parse --symbolic-full-name HEAD | sed 's/^refs\/heads\///')
@@ -36,7 +35,8 @@ main() {
     esac
 
     remote_root=/usr/home/$user/public_html/$environment
-    remote_dir="$remote_root/_versions/$(date +%F_%H-%M)"
+    remote_install_dir="$remote_root/_versions/$(date +%F_%H-%M)"
+    remote_config_dir="$remote_home/$environment/config"
 
     case "$command" in deploy|rollback)
             "$command" "$target"
@@ -121,8 +121,8 @@ EOF
 setup-remote() {
     log "set up remote deploy target"
 
-    run-remote "mkdir -p $remote_dir"
-    run-remote "[ -f $remote_home/config/env ] && cp $remote_home/config/env $remote_dir/.env.local"
+    run-remote "mkdir -p $remote_install_dir"
+    run-remote "[ -f $remote_config_dir/env ] && cp $remote_config_dir/env $remote_install_dir/.env.local"
 }
 
 
@@ -152,16 +152,16 @@ switch-alias() {
 
     local current=$remote_root/current
     run-remote "if [ -L $current ]; then " \
-                    "rm $current && ln -s $remote_dir $current; " \
+                    "rm $current && ln -s $remote_install_dir $current; " \
                "fi"
     run-remote "sh -c \"cd $remote_root/_versions && ls -C1 -t| awk 'NR>5'|xargs rm -Rf\""
 }
 
 
 copy-files() {
-    transfer-dir .next/standalone "$remote_dir/standalone"
-    transfer-dir public "$remote_dir/standalone/public"
-    transfer-dir .next/static "$remote_dir/standalone/.next/static"
+    transfer-dir .next/standalone "$remote_install_dir/standalone"
+    transfer-dir public "$remote_install_dir/standalone/public"
+    transfer-dir .next/static "$remote_install_dir/standalone/.next/static"
 }
 
 
