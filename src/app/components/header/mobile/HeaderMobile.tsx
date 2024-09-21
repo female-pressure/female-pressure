@@ -2,7 +2,7 @@
 
 import type User from "@/interfaces/User"
 
-import React, { useState }  from "react"
+import React, { useState } from "react"
 import { useSession } from "next-auth/react"
 
 import Hamburger from "./Hamburger"
@@ -16,10 +16,9 @@ const HeaderMobile = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isLoginOpen, setIsLoginOpen] = useState(false)
   const isAnythingOpen = isMenuOpen || isLoginOpen
-  const session = useSession()
-  const isLoggedIn = session.status === "authenticated"
-  const isAdmin =
-    !!session && session.data?.adminStatus === "admin"
+  const { data, status } = useSession()
+  const isLoggedIn = status === "authenticated"
+  const isAdmin = data && data.user.adminStatus === "admin"
 
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen)
@@ -52,7 +51,7 @@ const HeaderMobile = () => {
           <MemberArea
             isMenuOpen={isMenuOpen}
             isLoggedIn={isLoggedIn}
-            isAdmin={isAdmin}
+            isAdmin={!!isAdmin}
           />
         </div>
       </div>

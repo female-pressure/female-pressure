@@ -2,7 +2,7 @@ import Member from "../../interfaces/Member"
 import { runQuery, runUpdateQuery } from "../db"
 
 const fetchMemberByEmail = async function (
-  email: string,
+  email: string
 ): Promise<Member | null> {
   const queryString = `
     SELECT email

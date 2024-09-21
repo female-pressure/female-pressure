@@ -1,3 +1,5 @@
+"use client"
+
 import type { ApiError } from "@/interfaces/api"
 import type { FormEvent } from "react"
 

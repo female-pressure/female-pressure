@@ -3,7 +3,6 @@ import type { Dispatch } from "react"
 
 import { createContext, useContext, useEffect } from "react"
 
-
 const key = "authentication"
 
 export const AuthenticationContext = createContext<{

@@ -5,7 +5,7 @@ export default interface Member {
   first_name: string
   disclose_first_name: boolean
   last_name: string
-  disclose_last_name: boolean 
+  disclose_last_name: boolean
   nickname: string
   disclose_nickname: boolean
   phone: string
@@ -16,4 +16,4 @@ export default interface Member {
   year_deceased: number
   special_gender: boolean
   gender_explain: string
-} 
+}

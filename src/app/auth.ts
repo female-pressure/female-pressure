@@ -1,18 +1,30 @@
 import NextAuth from "next-auth"
+import type { Session } from "next-auth"
 import Credentials from "next-auth/providers/credentials"
+
+import type User from "@/interfaces/User"
 
 import { ZodError } from "zod"
 import { signInSchema } from "../lib/zod"
 import { login } from "@/db/models/authModel"
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
+  session: {
+    strategy: "jwt",
+  },
+  callbacks: {
+    session({ session, token, user }) {
+      // The return type will match the one returned in `useSession()`
+      return session
+    },
+  },
   providers: [
     Credentials({
       credentials: {
         email: {},
         password: {},
       },
-      authorize: async (credentials) => {
+      authorize: async (credentials): Promise<User | null> => {
         try {
           let user = null
 

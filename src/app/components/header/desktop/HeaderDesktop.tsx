@@ -34,10 +34,9 @@ const Header = () => {
   const [activeMenuItem, setActiveMenuItem] = useState<string | undefined>(
     initialPath
   )
-  const session = useSession()
-  const isLoggedIn = session.status === "authenticated"
-  const isAdmin =
-    !!session && session.data?.adminStatus === "admin"
+  const { data, status } = useSession()
+  const isLoggedIn = status === "authenticated"
+  const isAdmin = data && data.user.adminStatus === "admin"
 
   useEffect(() => {
     setActiveMenuItem(initialPath)
@@ -93,7 +92,7 @@ const Header = () => {
         style={{ backgroundColor: "#D8F2F6", cursor: "pointer" }}
       >
         <div>
-          <MemberArea isLoggedIn={isLoggedIn} isAdmin={isAdmin} />
+          <MemberArea isLoggedIn={isLoggedIn} isAdmin={!!isAdmin} />
         </div>
         <JoinButton isLoggedIn={isLoggedIn} />
       </div>
