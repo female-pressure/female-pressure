@@ -1,14 +1,49 @@
 /*
- * userModel.js
- * Functions to handle interactions between data model and returned data
+ * Functions to handle interactions between database and application
  */
 import User from "../../interfaces/User"
 import { runQuery, runUpdateQuery } from "../db"
 
-/**********************************************************************
- * get user login data from the database
- *********************************************************************/
+class AuthenticationFailure extends Error {
+  constructor(message: string) {
+    super(message)
+  }
+}
+
 const login = async function (
+  emailOrUsername: string,
+  password: string
+): Promise<User | null> {
+  let result = await loginWithEmail(emailOrUsername, password)
+  if (result.length === 0) {
+    result = await loginWithUsername(emailOrUsername, password)
+  }
+  return new Promise((resolve) => {
+    if (result.length === 0) {
+      resolve(null)
+    }
+    resolve(result[0])
+  })
+}
+
+const loginWithUsername = async function (
+  username: string,
+  password: string
+): Promise<User[]> {
+  const queryString = `
+    SELECT email
+         , admin_status as adminStatus
+         , member_status as memberStatus
+      FROM members
+     WHERE old_login = $1
+       AND member_status > 'applicant'
+       AND pw_hash = fp_admin.crypt($2, pw_hash)
+  `
+  const filter = [username, password]
+  return await runQuery(queryString, filter)
+}
+
+const loginWithEmail = async function (
   email: string,
   password: string
 ): Promise<User[]> {
@@ -104,9 +139,9 @@ const resetPassword = async function (token: string, password: string) {
 
 export {
   login,
-  adminLogin,
   createPasswordResetHash,
   destroyPasswordResetHash,
   verifyPasswordResetHash,
   resetPassword,
+  AuthenticationFailure,
 }

@@ -4,9 +4,8 @@ import Credentials from "next-auth/providers/credentials"
 
 import type User from "@/interfaces/User"
 
-import { ZodError } from "zod"
 import { signInSchema } from "../lib/zod"
-import { login } from "@/db/models/authModel"
+import { login, AuthenticationFailure } from "@/db/models/authModel"
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   session: {
@@ -25,28 +24,17 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         password: {},
       },
       authorize: async (credentials): Promise<User | null> => {
-        try {
-          let user = null
+        const { email, password } = await signInSchema.parseAsync(credentials)
 
-          const { email, password } = await signInSchema.parseAsync(credentials)
+        const user = await login(email, password)
 
-          const result = await login(email, password)
-
-          if (result && result.length === 1) {
-            user = result[0]
-          }
-
-          if (!user) {
-            throw new Error("user / password combo does not exist")
-          }
-
-          return user
-        } catch (error) {
-          if (error instanceof ZodError) {
-            return null
-          }
+        if (!user) {
+          throw new AuthenticationFailure(
+            "user / password combo does not exist"
+          )
         }
-        return null
+
+        return user
       },
     }),
   ],

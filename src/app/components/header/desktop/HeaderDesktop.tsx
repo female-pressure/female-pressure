@@ -1,7 +1,6 @@
 "use client"
 
 import React, { useState, useEffect } from "react"
-import { useSession } from "next-auth/react"
 import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -13,6 +12,11 @@ import MemberArea from "../../member/MemberArea"
 import fpLogo from "../../../../../public/fp-main-logo.svg"
 import headerStyles from "./HeaderDesktop.module.scss"
 import "../../../styles/variable.module.sass"
+
+interface Props {
+  isLoggedIn: boolean
+  isAdmin: boolean
+}
 
 interface MenuItem {
   id: string
@@ -28,15 +32,12 @@ const menuItems: MenuItem[] = [
   { id: "about", name: "About", color: "#00FFFD" },
 ]
 
-const Header = () => {
+const HeaderDesktop = ({ isAdmin, isLoggedIn }: Props) => {
   const pathname = usePathname()
   const initialPath = pathname.split("/")[1] // Get the first word after the initial "/"
   const [activeMenuItem, setActiveMenuItem] = useState<string | undefined>(
     initialPath
   )
-  const { data, status } = useSession()
-  const isLoggedIn = status === "authenticated"
-  const isAdmin = data && data.user.adminStatus === "admin"
 
   useEffect(() => {
     setActiveMenuItem(initialPath)
@@ -100,4 +101,4 @@ const Header = () => {
   )
 }
 
-export default Header
+export default HeaderDesktop

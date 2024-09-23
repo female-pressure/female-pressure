@@ -46,7 +46,7 @@ const LoginForm: React.FC = () => {
         <input
           name="email"
           required={true}
-          type="email"
+          type="text"
           className={`${error ? styles.input + " " + styles.inputError : styles.input}`}
           placeholder="email / username"
         />

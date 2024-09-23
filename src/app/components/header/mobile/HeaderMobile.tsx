@@ -3,7 +3,6 @@
 import type User from "@/interfaces/User"
 
 import React, { useState } from "react"
-import { useSession } from "next-auth/react"
 
 import Hamburger from "./Hamburger"
 import MemberArea from "../../member/MemberArea"
@@ -12,13 +11,15 @@ import FPLogo from "./FPLogo"
 import headerStyles from "./HeaderMobile.module.scss"
 import "../../../styles/variable.module.sass"
 
-const HeaderMobile = () => {
+interface Props {
+  isLoggedIn: boolean
+  isAdmin: boolean
+}
+
+const HeaderMobile = ({ isAdmin, isLoggedIn }: Props) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isLoginOpen, setIsLoginOpen] = useState(false)
   const isAnythingOpen = isMenuOpen || isLoginOpen
-  const { data, status } = useSession()
-  const isLoggedIn = status === "authenticated"
-  const isAdmin = data && data.user.adminStatus === "admin"
 
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen)
