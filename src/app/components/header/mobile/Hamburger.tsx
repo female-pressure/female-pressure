@@ -32,15 +32,6 @@ const Hamburger: React.FC<HamburgerProps> = ({
   isLoginOpen,
   isLoggedIn,
 }) => {
-  const [clickedItem, setClickedItem] = useState<string | null>(null)
-
-  const handleButtonClick = (id: string) => {
-    setClickedItem(id)
-    setTimeout(() => {
-      setClickedItem(null)
-    }, 100)
-  }
-
   return (
     <>
       <div
@@ -62,14 +53,10 @@ const Hamburger: React.FC<HamburgerProps> = ({
         {dropdownItems.map((item, idx) => (
           <div
             key={`${item}-${idx}`}
-            className={
-              `${headerStyles.buttonWrapper} ${headerStyles.addHover} ` +
-              (clickedItem === item.id ? headerStyles.clicked : "")
-            }
-            onClick={() => handleButtonClick(item.id)}
+            className={`${headerStyles.buttonWrapper} ${headerStyles.addHover} `}
             style={{
-              backgroundColor: clickedItem === item.id ? "white" : item.bgColor,
-              color: clickedItem === item.id ? item.bgColor : item.color,
+              backgroundColor: item.bgColor,
+              color: item.color,
             }}
           >
             <Link
@@ -81,7 +68,7 @@ const Hamburger: React.FC<HamburgerProps> = ({
               <span
                 id={item.id}
                 style={{
-                  color: clickedItem === item.id ? item.bgColor : item.color,
+                  color: item.color,
                 }}
                 className={headerStyles.menuContent}
               >
