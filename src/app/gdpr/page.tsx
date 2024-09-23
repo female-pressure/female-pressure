@@ -15,9 +15,10 @@ const GDPR: React.FC = () => {
           artists and make links to their work publicly available. Please read
           this privacy policy to understand how we use and protect the personal
           information that you provide to us. All references in this privacy
-          policy: to the &quot;Website&quot; refer to this website; to &quot;we&quot;, &quot;us&quot; and
-          &quot;our&quot; refer to female:pressure; and to &quot;you&quot; and &quot;your&quot; are to you,
-          the visitor.
+          policy: to the &quot;Website&quot; refer to this website; to
+          &quot;we&quot;, &quot;us&quot; and &quot;our&quot; refer to
+          female:pressure; and to &quot;you&quot; and &quot;your&quot; are to
+          you, the visitor.
         </p>
         <p>
           By registering on this Website or by sending an email to us, you
@@ -77,10 +78,11 @@ const GDPR: React.FC = () => {
         <h3>3. controller</h3>
         <p>
           female:pressure is the controller and responsible for your personal
-          data (collectively referred to as &quot;female:pressure&quot;, &quot;we&quot;, &quot;us&quot; or
-            &quot;our&quot; in this privacy notice). If you have any questions about this
-          privacy notice, including any requests to exercise your legal rights,
-          please contact us at{" "}
+          data (collectively referred to as &quot;female:pressure&quot;,
+          &quot;we&quot;, &quot;us&quot; or &quot;our&quot; in this privacy
+          notice). If you have any questions about this privacy notice,
+          including any requests to exercise your legal rights, please contact
+          us at{" "}
           <Link
             href="mailto:info@femalepressure.net"
             passHref
