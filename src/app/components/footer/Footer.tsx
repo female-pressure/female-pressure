@@ -95,7 +95,6 @@ const Footer: React.FC = () => {
   useEffect(() => {
     const handleResize = () => {
       setIsMobile(window.innerWidth <= mobileBreakpoint)
-      console.log(window.innerWidth)
     }
 
     handleResize()
@@ -106,14 +105,6 @@ const Footer: React.FC = () => {
     }
   }, [])
 
-  const handleClick = (e: React.MouseEvent<HTMLAnchorElement, MouseEvent>) => {
-    const linkElement = e.currentTarget
-    linkElement.classList.add(styles.clicked)
-    setTimeout(() => {
-      linkElement.classList.remove(styles.clicked)
-    }, 300)
-  }
-
   return (
     <footer className={styles.footer}>
       <div className={styles.links}>
@@ -121,13 +112,7 @@ const Footer: React.FC = () => {
           <div className={styles.linkHeading}>site navigation</div>
           {footerLinks.siteNav.map((item) => (
             <div key={item.name}>
-              <Link
-                className={
-                  isMobile ? styles.footerLinkMobile : styles.footerLink
-                }
-                href={`/${item.page}`}
-                onClick={handleClick}
-              >
+              <Link className={styles.footerLink} href={`/${item.page}`}>
                 {item.name}
               </Link>
             </div>
@@ -139,11 +124,8 @@ const Footer: React.FC = () => {
           {footerLinks.resources.map((item) => (
             <div key={item.name}>
               <Link
-                className={
-                  isMobile ? styles.footerLinkMobile : styles.footerLink
-                }
+                className={styles.footerLink}
                 href={`${item.page || item.link}`}
-                onClick={handleClick}
               >
                 {item.name}
               </Link>
@@ -154,27 +136,13 @@ const Footer: React.FC = () => {
         <div className={styles.linkBlock}>
           <div>
             <div className={styles.linkHeading}>get in touch</div>
-            <div
-              className={isMobile ? styles.footerLink : styles.footerLinkMobile}
-            >
-              feedback
-            </div>
-            <div
-              className={isMobile ? styles.footerLink : styles.footerLinkMobile}
-            >
-              info@femalepressure.net
-            </div>
+            <p className={styles.noHover}>feedback</p>
+            <div className={styles.noHover}>info@femalepressure.net</div>
           </div>
           <div className={styles.iconContainer}>
             {footerLinks.links.map((item) => (
               <div key={item.name}>
-                <Link
-                  className={
-                    isMobile ? styles.footerLink : styles.footerLinkMobile
-                  }
-                  href={`${item.link}`}
-                  onClick={handleClick}
-                >
+                <Link className={styles.footerLink} href={`${item.link}`}>
                   <Image
                     src={item.icon}
                     width={24}

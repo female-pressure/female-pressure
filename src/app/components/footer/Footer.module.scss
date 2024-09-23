@@ -54,6 +54,13 @@
   }
 }
 
+.noHover {
+  font-weight: normal !important;
+  font-size: 14px;
+  text-transform: lowercase;
+  margin-bottom: 0.4em;
+}
+
 .iconContainer {
   width: 100%;
   max-width: 230px;
@@ -121,16 +128,5 @@
 
   .copyrightText {
     font-size: 12px;
-  }
-
-  .footerLinkMobile {
-    font-weight: normal !important;
-    font-size: 14px;
-    text-transform: lowercase;
-    margin-bottom: 0.4em;
-    &.clicked {
-      color: white !important;
-      transition: color 0.2s ease-in-out;
-    }
   }
 }
