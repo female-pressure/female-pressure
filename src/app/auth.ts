@@ -1,9 +1,8 @@
-import NextAuth from "next-auth"
-import type { Session } from "next-auth"
-import Credentials from "next-auth/providers/credentials"
-
 import type User from "@/interfaces/User"
+import type { Session } from "next-auth"
 
+import NextAuth from "next-auth"
+import Credentials from "next-auth/providers/credentials"
 import { signInSchema } from "../lib/zod"
 import { login, AuthenticationFailure } from "@/db/models/authModel"
 

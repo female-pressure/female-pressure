@@ -1,7 +1,7 @@
 /*
  * Functions to handle interactions between database and application
  */
-import User from "../../interfaces/User"
+import type User from "../../interfaces/User"
 import { runQuery, runUpdateQuery } from "../db"
 
 class AuthenticationFailure extends Error {

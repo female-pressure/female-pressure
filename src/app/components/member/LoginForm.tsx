@@ -9,6 +9,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useAuthentication } from "@/context/authentication"
 import { signIn } from "@/app/auth"
+
 import styles from "./LoginForm.module.scss"
 
 const LoginForm: React.FC = () => {
@@ -31,7 +32,7 @@ const LoginForm: React.FC = () => {
 
     if (response.ok) {
       const { result } = await response.json()
-      window.location.reload()
+      window.location.href = result
     } else {
       setError(await response.json())
     }
