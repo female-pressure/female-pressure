@@ -15,8 +15,8 @@ const GDPR: React.FC = () => {
           artists and make links to their work publicly available. Please read
           this privacy policy to understand how we use and protect the personal
           information that you provide to us. All references in this privacy
-          policy: to the "Website" refer to this website; to "we", "us" and
-          "our" refer to female:pressure; and to "you" and "your" are to you,
+          policy: to the &quot;Website&quot; refer to this website; to &quot;we&quot;, &quot;us&quot; and
+          &quot;our&quot; refer to female:pressure; and to &quot;you&quot; and &quot;your&quot; are to you,
           the visitor.
         </p>
         <p>
@@ -77,8 +77,8 @@ const GDPR: React.FC = () => {
         <h3>3. controller</h3>
         <p>
           female:pressure is the controller and responsible for your personal
-          data (collectively referred to as “female:pressure”, “we”, “us” or
-          “our” in this privacy notice). If you have any questions about this
+          data (collectively referred to as &quot;female:pressure&quot;, &quot;we&quot;, &quot;us&quot; or
+            &quot;our&quot; in this privacy notice). If you have any questions about this
           privacy notice, including any requests to exercise your legal rights,
           please contact us at{" "}
           <Link
@@ -164,8 +164,8 @@ const GDPR: React.FC = () => {
         <p>
           b. With your consent to this privacy notice when creating a profile in
           our database you agree to make the following information about you
-          publicly available in search results or in the “randomly featured
-          artist” section:
+          publicly available in search results or in the &quot;randomly featured
+          artist&quot; section:
         </p>
         <ul>
           <li>your artist name</li>
@@ -188,7 +188,7 @@ const GDPR: React.FC = () => {
         </p>
         <ul>
           <li>your personal pronouns</li>
-          <li>a short info text or “blurb”</li>
+          <li>a short info text or “blurb&quot;</li>
           <li>your telephone number</li>
           <li>
             your email address [if you choose to disclose it to other members]
