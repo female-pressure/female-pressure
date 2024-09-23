@@ -1,0 +1,45 @@
+@import "../styles/variable.module.sass";
+
+.category {
+  margin-bottom: $small-gap;
+  h3 {
+    margin-bottom: 0px;
+  }
+}
+
+.categoryTitle {
+  width: 100%;
+  display: block;
+  padding: 10px;
+  border: 2px solid $main;
+  margin-bottom: 0px;
+  &:hover {
+    background-color: $main;
+  }
+  cursor: pointer;
+}
+
+.linksWrapper {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.5s ease-in-out;
+  padding: 0;
+
+  &.expanded {
+    max-height: 5200px;
+  }
+}
+
+.linkItem {
+  margin-top: $small-gap;
+}
+
+.question {
+  color: #3bc0a3;
+  margin-bottom: 10px;
+}
+
+.linkLanguage {
+  margin-left: 8px;
+  color: #3bc0a3;
+}
