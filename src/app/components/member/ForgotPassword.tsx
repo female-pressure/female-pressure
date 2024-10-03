@@ -4,7 +4,6 @@ import type { ApiError } from "@/interfaces/api"
 
 import React, { FormEvent, useState, useEffect } from "react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
 import styles from "./LoginForm.module.scss"
 
 interface ForgotPasswordProps {

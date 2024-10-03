@@ -3,8 +3,22 @@ import type { Session } from "next-auth"
 
 import NextAuth from "next-auth"
 import Credentials from "next-auth/providers/credentials"
+import { buildUrl } from "../lib/app"
+import { encryptObject } from "../lib/crypto"
 import { signInSchema } from "../lib/zod"
-import { login, AuthenticationFailure } from "@/db/models/authModel"
+import { login, AuthenticationFailure } from "../db/models/authModel"
+
+// extending AdapterUser
+interface SignInUser {
+  emailverified: string
+  memberid: string
+}
+
+const packMember = (user: SignInUser): string => {
+  return encryptObject({
+    memberId: user.memberid,
+  })
+}
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   session: {
@@ -14,6 +28,34 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     session({ session, token, user }) {
       // The return type will match the one returned in `useSession()`
       return session
+    },
+    signIn({ user, credentials }) {
+      /*
+       * callback returns either true for default behaviour or
+       * a string with an alternative redirect url – for a sign-up page –
+       * which we can leverage to redirect to the verify-email page for
+       * members without verified email.
+       *
+       * curious shape of user here (AdapterUser?), with lowercased keys:
+       * potentially problematic: an 'emailVerified' key exists
+       * already on the default User object refering to next-auth's
+       * method of email verification.
+       * https://authjs.dev/getting-started/authentication/email
+       *
+       * {
+       *      email: 'admina@amina.at',
+       *      adminstatus: null,
+       *      memberstatus: 'member',
+       *      emailverified: 2024-09-23T08:32:01.605Z,
+       *      id: '0a564e37-1d3f-4843-9249-8d3b96ef75d8'
+       * }
+       */
+      if (!(user as SignInUser).emailverified) {
+        const email = user.email || ""
+        const token = btoa(packMember(user as SignInUser))
+        return buildUrl("/member/verify-email", { email, token })
+      }
+      return true
     },
   },
   providers: [

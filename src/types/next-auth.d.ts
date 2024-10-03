@@ -8,8 +8,10 @@ declare module "next-auth" {
   interface Session {
     user: {
       email: string
+      memberId: User["memberId"]
       adminStatus: User["AdminStatus"]
       memberStatus: User["MemberStatus"]
     }
   }
+  type User = User
 }

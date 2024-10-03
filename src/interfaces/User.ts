@@ -3,8 +3,10 @@ import MemberStatus from "./MemberStatus"
 
 interface User {
   email: string
+  memberId: string | null
   adminStatus: AdminStatus
   memberStatus: MemberStatus
+  emailVerified: boolean
 }
 
 interface UserSettings {

@@ -2,7 +2,7 @@
 
 import { NextResponse, NextRequest } from "next/server"
 import { ZodError } from "zod"
-import { auth, signIn } from "../../../../app/auth"
+import { auth, signIn } from "@/app/auth"
 import { AuthenticationFailure } from "@/db/models/authModel"
 
 export async function POST(req: NextRequest) {

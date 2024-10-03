@@ -14,7 +14,6 @@ const mobileBreakpoint = 880
 
 const Header: React.FC = () => {
   const [isMobile, setIsMobile] = useState(false)
-
   const { data, status } = useSession()
   const isLoggedIn = status === "authenticated"
   const isAdmin = data ? data.user.adminStatus === "admin" : false

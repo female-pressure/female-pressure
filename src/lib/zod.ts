@@ -1,4 +1,4 @@
-import { object, string } from "zod"
+import { boolean, object, string } from "zod"
 
 export const signInSchema = object({
   email: string({ required_error: "Email is required" }).min(
@@ -9,4 +9,13 @@ export const signInSchema = object({
     1,
     "Password is required"
   ),
+})
+
+export const verifyEmailSchema = object({
+  email: string()
+    .min(1, { message: "email is required" })
+    .email("not a valid email address")
+    .trim(),
+  gdprConsent: boolean().refine((c) => c === true, "please accept the gdpr"),
+  token: string(),
 })

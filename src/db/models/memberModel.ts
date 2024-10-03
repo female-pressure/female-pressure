@@ -1,6 +1,16 @@
 import Member from "../../interfaces/Member"
 import { runQuery, runUpdateQuery } from "../db"
 
+const consentToGdpr = async function (member_id: string) {
+  const query = `
+    UPDATE members
+       SET gdpr_consent = true
+     WHERE member_id = $1 
+  `
+  const filter = [member_id]
+  return await runUpdateQuery(query, filter)
+}
+
 const fetchMemberByEmail = async function (
   email: string
 ): Promise<Member | null> {
@@ -35,4 +45,4 @@ const fetchMemberByEmail = async function (
   return result[0] as Member
 }
 
-export { fetchMemberByEmail }
+export { consentToGdpr, fetchMemberByEmail }
