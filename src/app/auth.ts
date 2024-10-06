@@ -51,9 +51,9 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
        * }
        */
       if (!(user as SignInUser).emailverified) {
-        const email = user.email || ""
-        const token = btoa(packMember(user as SignInUser))
-        return buildUrl("/member/verify-email", { email, token })
+        const encrypted = packMember(user as SignInUser)
+        const token = Buffer.from(encrypted).toString("base64")
+        return `/member/verify-email/${token}`
       }
       return true
     },

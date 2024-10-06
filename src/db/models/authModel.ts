@@ -165,6 +165,7 @@ const checkVerifyEmailHash = async function (params: {
     SELECT email_verified
          , email_verify_until - current_timestamp < interval '0 seconds' as expired
          , email_verify_hash = crypt($2, email_verify_hash) as matched
+         , email_tobe
       FROM members
      WHERE member_id = $1
      LIMIT 1
@@ -172,6 +173,7 @@ const checkVerifyEmailHash = async function (params: {
   const filter = [params.memberId, params.randomString]
   const result = await runQuery<{
     email_verified: Date
+    email_tobe: string | null
     expired: boolean
     matched: boolean
   }>(query, filter)

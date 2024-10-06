@@ -18,10 +18,10 @@ function encryptObject(data: { [key: string]: unknown }): string {
     throw new CryptoMissingValueError("APP_SECRET_KEY secret not set")
   }
   try {
-    let iv = crypto.randomBytes(16)
-    let key = crypto.pbkdf2Sync(secret, salt, rounds, keySize, "sha512")
-    let cipher = crypto.createCipheriv(algorithm, Buffer.from(key), iv)
-    let encryptedData = Buffer.concat([
+    const iv = crypto.randomBytes(16)
+    const key = crypto.pbkdf2Sync(secret, salt, rounds, keySize, "sha512")
+    const cipher = crypto.createCipheriv(algorithm, Buffer.from(key), iv)
+    const encryptedData = Buffer.concat([
       cipher.update(JSON.stringify(data)),
       cipher.final(),
     ])

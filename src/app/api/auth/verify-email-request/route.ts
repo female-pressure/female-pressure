@@ -15,7 +15,8 @@ export async function POST(req: NextRequest) {
     const reqData: { email: string; token: string } = await req.json()
     const email = reqData.email
     const memberToken = reqData.token
-    const member = decryptObject<{ memberId: string }>(atob(memberToken))
+    const decoded = Buffer.from(memberToken, "base64").toString("ascii")
+    const member = decryptObject<{ memberId: string }>(decoded)
     if (!member) {
       return Response.json({
         success: false,
@@ -32,7 +33,9 @@ export async function POST(req: NextRequest) {
     }
 
     const randomString = createRandomString(64)
-    const token = btoa(encryptObject({ randomString, memberId }))
+    const token = Buffer.from(
+      encryptObject({ randomString, memberId })
+    ).toString("base64")
     const result = await createVerifyEmailHash(memberId, randomString, email)
     if (result === 0) {
       return Response.json({

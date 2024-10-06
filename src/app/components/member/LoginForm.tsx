@@ -12,7 +12,7 @@ import { signIn } from "@/app/auth"
 
 import styles from "./LoginForm.module.scss"
 
-const LoginForm: React.FC = () => {
+const LoginForm = (props: { redirectTo?: string }) => {
   const router = useRouter()
   const [error, setError] = useState<string | undefined>()
   const { authentication, dispatch } = useAuthentication()
@@ -32,7 +32,7 @@ const LoginForm: React.FC = () => {
 
     if (response.ok) {
       const { result } = await response.json()
-      window.location.href = result
+      window.location.href = props.redirectTo || result
     } else {
       setError(await response.json())
     }

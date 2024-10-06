@@ -1,4 +1,5 @@
 "use server"
+import type VerifyEmailMember from "@/interfaces/VerifyEmailMember"
 
 import React from "react"
 import { notFound } from "next/navigation"
@@ -15,9 +16,8 @@ const VerifyEmailRedeem = async ({ params }: { params: { token: string } }) => {
   const { token } = params
   let decrypted
   try {
-    decrypted = decryptObject<{ memberId: string; randomString: string }>(
-      atob(token)
-    )
+    const decoded = Buffer.from(token, "base64").toString("ascii")
+    decrypted = decryptObject<VerifyEmailMember>(decoded)
     if (!decrypted) {
       throw new Error("invalid member object")
     }
@@ -55,7 +55,7 @@ const VerifyEmailRedeem = async ({ params }: { params: { token: string } }) => {
       <p className={styles.loginText}>
         please only use your email address for future logins.
       </p>
-      <LoginForm />
+      <LoginForm redirectTo="/home" />
     </section>
   )
 }
