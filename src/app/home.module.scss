@@ -1,0 +1,47 @@
+@import "./styles/variable.module.sass";
+
+.homeContainer{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto 1fr; 
+    row-gap: $mid-gap;
+    column-gap: 30px;
+}
+
+.buttonContainer{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 40px;
+    justify-content: center;
+}
+
+.homeBox{
+    height: 255px;
+    width: 100%;
+    padding: 20px 15px;
+    color: #3BC0A3;
+    background-color: white;
+    border: 2px #00FFC5 solid;
+}
+
+@media screen and (max-width: $tablet) {
+    .homeContainer{
+        grid-template-columns: 1fr;
+        row-gap: $mid-gap;
+    }
+    
+    .buttonContainer{
+        grid-template-columns: 1fr;
+        row-gap: $mid-gap;
+    }
+    
+    .homeBox{
+        height: 255px;
+        width: 100%;
+        padding: 20px 15px;
+        color: #3BC0A3;
+        background-color: white;
+        border: 2px #00FFC5 solid;
+    }
+    
+}
