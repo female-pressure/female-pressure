@@ -11,6 +11,7 @@ const getProjects = async (): Promise<Project[]> => {
            , img
            , link
            , description
+           , current
         FROM projects
     ORDER BY current ASC, year_from DESC
   `
