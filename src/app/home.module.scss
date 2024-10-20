@@ -24,6 +24,7 @@
     border: 2px #00FFC5 solid;
 }
 
+
 @media screen and (max-width: $tablet) {
     .homeContainer{
         grid-template-columns: 1fr;
@@ -32,7 +33,8 @@
     
     .buttonContainer{
         grid-template-columns: 1fr;
-        row-gap: $mid-gap;
+        margin-top: $mid-gap;
+        row-gap: $small-gap;
     }
     
     .homeBox{
@@ -42,6 +44,10 @@
         color: #3BC0A3;
         background-color: white;
         border: 2px #00FFC5 solid;
+    }
+
+    .empty{
+        display: none;
     }
     
 }
