@@ -86,10 +86,20 @@ section {
   margin-bottom: $mid-gap;
 }
 
+
+
 ul {
-  list-style-position: inside;
-  li::marker {
-    color: #409fad;
+  padding-left: 10px;
+  margin-bottom: $small-gap;
+  li {
+    display: flex;
+    align-items: flex-start; // Align the text with the top of the bullet point
+
+    &::before {
+      content: "•"; // Custom bullet
+      color: #3BC0A3;
+      margin-right: 10px; // Space between bullet and text
+    }
   }
 }
 
