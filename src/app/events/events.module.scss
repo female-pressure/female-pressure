@@ -1,0 +1,77 @@
+@import "../styles/variable.module.sass";
+
+.eventWrapper {
+}
+
+.eventItem {
+  display: flex;
+  flex-direction: row;
+  padding: 15px;
+  column-gap: 40px;
+  &:first-child {
+    border-top: 2px solid #00ffc5;
+  }
+  border-bottom: 2px solid #00ffc5;
+
+  &:hover {
+    background-color: #00ffc5;
+    div {
+      color: black;
+    }
+  }
+}
+
+.eventDate {
+  color: #3bc0a3;
+  font-weight: bold;
+  text-align: center;
+}
+
+.eventContent {
+  display: flex;
+  flex-direction: column;
+}
+
+.eventTitle {
+  margin-bottom: 0px;
+  font-weight: bold;
+}
+
+.eventDescription {
+  margin-bottom: 0px;
+}
+
+.eventInfo {
+  margin-bottom: 0px;
+}
+
+@media screen and (max-width: $tablet) {
+  .eventItem {
+    flex-direction: column;
+  }
+
+  .eventDate {
+    text-align: left;
+    p {
+      margin-bottom: 20px;
+    }
+  }
+
+  .eventTitle {
+    margin-bottom: 20px;
+    font-weight: bold;
+  }
+
+  .eventContent {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .eventDescription {
+    margin-bottom: 20px;
+  }
+
+  .eventInfo {
+    margin-bottom: 20px;
+  }
+}
