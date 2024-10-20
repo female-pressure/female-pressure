@@ -86,27 +86,17 @@ section {
   margin-bottom: $mid-gap;
 }
 
-
-
 ul {
   padding-left: 10px;
   margin-bottom: $small-gap;
   li {
     display: flex;
-    align-items: flex-start; // Align the text with the top of the bullet point
+    align-items: flex-start;
 
     &::before {
-      content: "•"; // Custom bullet
-      color: #3BC0A3;
-      margin-right: 10px; // Space between bullet and text
+      content: "•";
+      color: #3bc0a3;
+      margin-right: 10px;
     }
   }
 }
-
-/*
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
-  }
-}
-*/

@@ -7,7 +7,7 @@ const GDPR: React.FC = () => {
     <div>
       <h1>gdpr privacy notice</h1>
       <section>
-        <h3>1. introduction</h3>
+        <h2>1. introduction</h2>
         <p>
           female:pressure is committed to preserving the privacy of every
           visitor to its Website. However, the main purpose of the
@@ -28,7 +28,7 @@ const GDPR: React.FC = () => {
       </section>
 
       <section>
-        <h3>2. gdpr</h3>
+        <h2>2. gdpr</h2>
         <p>
           The EU General Data Protection Regulation [GDPR] effective from May
           2018 gives all EU citizens more rights and protections for their
@@ -75,7 +75,7 @@ const GDPR: React.FC = () => {
       </section>
 
       <section>
-        <h3>3. controller</h3>
+        <h2>3. controller</h2>
         <p>
           female:pressure is the controller and responsible for your personal
           data (collectively referred to as &quot;female:pressure&quot;,
@@ -114,7 +114,7 @@ const GDPR: React.FC = () => {
       </section>
 
       <section>
-        <h3>4. how we collect data</h3>
+        <h2>4. how we collect data</h2>
         <p>
           We use different methods to collect data from and about you including
           through direct interactions. You may give us your identity and contact
@@ -131,7 +131,7 @@ const GDPR: React.FC = () => {
       </section>
 
       <section>
-        <h3>5. information we collect from you</h3>
+        <h2>5. information we collect from you</h2>
         <p>We collect and process the following data about you:</p>
         <ul>
           <li>
@@ -156,7 +156,7 @@ const GDPR: React.FC = () => {
       </section>
 
       <section>
-        <h3>6. use of Information</h3>
+        <h2>6. use of Information</h2>
         <p>
           a. When you create a profile on the Website, you are asked to provide
           certain information about yourself including your name and contact
@@ -229,7 +229,7 @@ const GDPR: React.FC = () => {
       </section>
 
       <section>
-        <h3>7. storage of information</h3>
+        <h2>7. storage of information</h2>
         <p>
           a. The information you provide to us will be held on our server. We
           and our Internet Service Provider employ security measures to protect
@@ -246,7 +246,7 @@ const GDPR: React.FC = () => {
       </section>
 
       <section>
-        <h3>8. cookies / json web tokens</h3>
+        <h2>8. cookies / json web tokens</h2>
         <p>
           We don’t use cookies on our Website. Instead, we use JSON web token
           [JWT] based authentication.
@@ -254,7 +254,7 @@ const GDPR: React.FC = () => {
       </section>
 
       <section>
-        <h3>9. changes to our privacy policy</h3>
+        <h2>9. changes to our privacy policy</h2>
         <p>
           Any changes to our privacy policy in the future will be posted to the
           Website and, where appropriate, sent to you by email notification.
@@ -262,7 +262,7 @@ const GDPR: React.FC = () => {
       </section>
 
       <section>
-        <h3>10. contact</h3>
+        <h2>10. contact</h2>
         <p>
           All comments, queries and requests relating to our use of your
           information are welcomed and should be emailed to us at
@@ -271,7 +271,7 @@ const GDPR: React.FC = () => {
       </section>
 
       <section>
-        <h3>11. access to your personal information</h3>
+        <h2>11. access to your personal information</h2>
         <p>
           You have the right to request a copy of the personal information we
           hold about you and to have any inaccuracies corrected. Please address
@@ -280,7 +280,7 @@ const GDPR: React.FC = () => {
       </section>
 
       <section>
-        <h3>12. users 16 and under</h3>
+        <h2>12. users 16 and under</h2>
         <p>
           If you are aged 16 or under, please get your parent/guardian’s
           permission beforehand whenever you provide personal information to our
