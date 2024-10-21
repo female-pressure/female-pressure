@@ -1,6 +1,8 @@
 @import "./styles/variable.module.sass";
 
 .homeContainer {
+  position: relative;
+  z-index: 2;
   display: grid;
   grid-template-columns: 1fr 1fr;
   grid-template-rows: auto 1fr;
@@ -30,6 +32,16 @@
   align-items: flex-start;
 }
 
+.mapContainer{
+    z-index: -1;
+    position: absolute;
+    top:10%;
+}
+
+.mobileShow{
+    display: none;
+  }
+
 @media screen and (max-width: $tablet) {
   .homeContainer {
     grid-template-columns: 1fr;
@@ -57,5 +69,13 @@
 
   .cardWrapper {
     flex-direction: row;
+  }
+
+  .mobileHide{
+    display: none;
+  }
+
+  .mobileShow{
+    display: block;
   }
 }
