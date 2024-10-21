@@ -1,53 +1,62 @@
 @import "./styles/variable.module.sass";
 
-.homeContainer{
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: auto 1fr; 
-    row-gap: $mid-gap;
-    column-gap: 30px;
+.homeContainer {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto 1fr;
+  row-gap: $mid-gap;
+  column-gap: 30px;
 }
 
-.buttonContainer{
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    column-gap: 40px;
-    justify-content: center;
+.buttonContainer {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 40px;
+  justify-content: center;
 }
 
-.homeBox{
-    height: 255px;
+.homeBox {
+  width: 100%;
+  padding: 20px 15px;
+  color: #3bc0a3;
+  background-color: white;
+  border: 2px #00ffc5 solid;
+}
+
+.cardWrapper {
     width: 100%;
-    padding: 20px 15px;
-    color: #3BC0A3;
-    background-color: white;
-    border: 2px #00FFC5 solid;
-}
-
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    padding: $small-gap;
+  }
 
 @media screen and (max-width: $tablet) {
-    .homeContainer{
-        grid-template-columns: 1fr;
-        row-gap: $mid-gap;
-    }
-    
-    .buttonContainer{
-        grid-template-columns: 1fr;
-        margin-top: $mid-gap;
-        row-gap: $small-gap;
-    }
-    
-    .homeBox{
-        height: 255px;
-        width: 100%;
-        padding: 20px 15px;
-        color: #3BC0A3;
-        background-color: white;
-        border: 2px #00FFC5 solid;
-    }
+  .homeContainer {
+    grid-template-columns: 1fr;
+    row-gap: $mid-gap;
+  }
 
-    .empty{
-        display: none;
-    }
-    
+  .buttonContainer {
+    grid-template-columns: 1fr;
+    margin-top: $mid-gap;
+    row-gap: $small-gap;
+  }
+
+  .homeBox {
+    display: flex;
+    width: 100%;
+    padding: 20px 15px;
+    color: #3bc0a3;
+    background-color: white;
+    border: 2px #00ffc5 solid;
+  }
+
+  .empty {
+    display: none;
+  }
+
+  .cardWrapper {
+    flex-direction: row;
+  }
 }

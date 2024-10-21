@@ -1,19 +1,21 @@
 import React from "react"
 import Link from "next/link"
 import Image from "next/image"
+import ProjectComponent from "./components/home/CurrentProjects"
 import { getProjects } from "@/db/models/projectsModel"
 import type Project from "../interfaces/models/projects"
 import LinkButton from "../app/components/navigation/LinkButton"
 import "../app/globals.scss"
 //import styles from "./page.module.css"
 import styles from "./home.module.scss"
+import cardStyles from "./projects/projects.module.scss"
 
 export const dynamic = "force-dynamic"
 
 export default async function Home() {
   const projects: Project[] = await getProjects()
-  console.log(projects);
-  
+  const currentProjects = projects.filter(item => item.current === true);
+  console.log(currentProjects);
 
   return (
       <section>
@@ -29,7 +31,7 @@ export default async function Home() {
             <h3>randomly featured artist <span style={{float:"right"}}>↻</span></h3>
           </div>
           <div className={styles.homeBox}>
-          <h3>current female:pressure project <span style={{float:"right"}}>↻</span></h3>
+            <ProjectComponent data={currentProjects}/>
           </div>
         </div>
       </section>
