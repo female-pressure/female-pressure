@@ -1,18 +1,12 @@
 import React from "react"
-import Link from "next/link"
-import Image from "next/image"
 import ProjectComponent from "./components/home/CurrentProjects"
 import { getProjects } from "@/db/models/projectsModel"
 import { getMemberCount, getMembersPerCountry } from "@/db/models/searchModel"
 import type Project from "../interfaces/models/projects"
 import LinkButton from "../app/components/navigation/LinkButton"
 import WorldMap from "./components/explore/WorldMap"
-
 import "../app/globals.scss"
-//import styles from "./page.module.css"
-import "./globals.scss"
 import styles from "./home.module.scss"
-import cardStyles from "./projects/projects.module.scss"
 
 export const dynamic = "force-dynamic"
 
