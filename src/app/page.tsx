@@ -10,7 +10,7 @@ import WorldMap from "./components/explore/WorldMap"
 
 import "../app/globals.scss"
 //import styles from "./page.module.css"
-import './globals.scss';
+import "./globals.scss"
 import styles from "./home.module.scss"
 import cardStyles from "./projects/projects.module.scss"
 
@@ -28,7 +28,9 @@ export default async function Home() {
       <h1 style={{ marginBottom: "0px" }}>female:pressure</h1>
       <h3>
         database of people operating in electronic music{" "}
-        <span className={styles.mobileHide} style={{float:"right"}}>current members:<b>{memberCount}</b></span>
+        <span className={styles.mobileHide} style={{ float: "right" }}>
+          current members:<b>{memberCount}</b>
+        </span>
       </h3>
       <div className={styles.homeContainer}>
         <div className={styles.buttonContainer}>
@@ -44,12 +46,13 @@ export default async function Home() {
         <div className={styles.homeBox}>
           <ProjectComponent data={currentProjects} />
         </div>
-        <h3 className={styles.mobileShow}>current members:<b>{memberCount}</b></h3>
+        <h3 className={styles.mobileShow}>
+          current members:<b>{memberCount}</b>
+        </h3>
         <div className={styles.mapContainer}>
-        <WorldMap data={data} />
+          <WorldMap data={data} />
+        </div>
       </div>
-      </div>
-
     </section>
   )
 }

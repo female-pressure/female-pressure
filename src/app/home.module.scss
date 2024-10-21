@@ -32,15 +32,15 @@
   align-items: flex-start;
 }
 
-.mapContainer{
-    z-index: -1;
-    position: absolute;
-    top:10%;
+.mapContainer {
+  z-index: -1;
+  position: absolute;
+  top: 10%;
 }
 
-.mobileShow{
-    display: none;
-  }
+.mobileShow {
+  display: none;
+}
 
 @media screen and (max-width: $tablet) {
   .homeContainer {
@@ -71,11 +71,11 @@
     flex-direction: row;
   }
 
-  .mobileHide{
+  .mobileHide {
     display: none;
   }
 
-  .mobileShow{
+  .mobileShow {
     display: block;
   }
 }
