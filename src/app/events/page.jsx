@@ -18,8 +18,8 @@ const EventsPage = async () => {
       <h1>events</h1>
       <h2 style={{ fontWeight: "400" }}>next female:pressure events</h2>
       <div className={styles.eventWrapper}>
-        {data.events.map((item) => (
-          <div className={styles.eventItem}>
+        {data.events.map((item, index) => (
+          <div className={styles.eventItem} key={index}>
             <div className={styles.eventDate}>
               <p>{item.date}</p>
             </div>
