@@ -1,4 +1,4 @@
-'use client'
+"use client"
 
 import React from "react"
 import { useState, FC } from "react"
@@ -15,8 +15,7 @@ interface ProjectComponentProps {
 const ProjectComponent: FC<ProjectComponentProps> = ({ data }) => {
   const [counter, setCounter] = useState(0)
 
-  console.log(data);
-  
+  console.log(data)
 
   const incrementCounter = () => {
     setCounter((prevCounter) => (prevCounter + 1) % data.length)
@@ -26,7 +25,10 @@ const ProjectComponent: FC<ProjectComponentProps> = ({ data }) => {
     <div>
       <h3>
         current female:pressure project{" "}
-        <span onClick={incrementCounter} style={{ float: "right" }}>
+        <span
+          onClick={incrementCounter}
+          style={{ float: "right", cursor: "pointer" }}
+        >
           ↻
         </span>
       </h3>
