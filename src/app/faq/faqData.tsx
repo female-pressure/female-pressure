@@ -89,12 +89,6 @@ const faqData = [
         various collaborations stem from exchange we've had on the list.`,
       },
       {
-        question: "is your mailng list moderated?",
-        answer: `yes, in april 2024 we decided to change from an unmoderated to a moderated list and installed a 
-        voluntary team of female:pressure members [the mod squad] who either accept, reject, or discard messages 
-        to the list.`,
-      },
-      {
         question:
           "can i subscribe your mailing list if i’m not a member of female:pressure?",
         answer: `usually, only people who are listed in the database are subscribed to the mailing list. we do make 
@@ -102,20 +96,26 @@ const faqData = [
         website, please let us know why.`,
       },
       {
-        question: "do you have an archive of the list? how can i access it?",
-        answer: `yes, our mailing list has an archive that goes back to 2004. subscribers [also called list members] 
-        can access the archive via Mailman's <Postorius web interface> [https://mailman.femalepressure.net/].`,
+        question: "is your mailng list moderated?",
+        answer: `yes, in april 2024 we decided to change from an unmoderated to a moderated list and installed a 
+        voluntary team of female:pressure members [the mod squad] who either accept, reject, or discard messages 
+        to the list.`,
       },
       {
-        question: "how do i send a message to the mailing list?",
+        question: "do you have an archive of the list? how can i access it?",
+        answer: `yes, our mailing list has an archive that goes back to 2004. subscribers [also called list members] 
+        can access the archive via mailman's <postorius> [https://mailman.femalepressure.net/] web interface.`,
+      },
+      {
+        question: "how do i send a message to the list?",
         answer: `to send a message to all list subscribers, simply send an email to list@mailman.femalepressure.net 
         from your subscription address. please don’t add any attachments to your email as the maximum message size 
         is 40 KB.`,
       },
       {
         question: "how can i unsubscribe from the mailing list?",
-        answer: `to unsubscribe or change your subscription settings, please sign in to Mailman's 
-        <Postorius web interface> [https://mailman.femalepressure.net/]. alternatively, you can also send an e-mail to 
+        answer: `to unsubscribe or change your subscription settings, please sign in to mailman's 
+        <postorius> [https://mailman.femalepressure.net/] web interface. alternatively, you can also send an e-mail to 
         list-leave@mailman.femalepressure.net from your subscription address.`,
       },
       {
@@ -123,16 +123,16 @@ const faqData = [
           "i'd like to stay in touch but the list sends too many emails. what should i do?",
         answer: `there are a couple things you can do. first of all, it is advisable to create a dedicated mailbox for
         the list emails in your desktop app and then create a filter rule that moves emails from the list to this 
-        dedicated mailbox. one possible filter rule is to filter it by recipient [list@mailman.femalepressure.net]. 
-        
-        if you sign in to the <Postorius web interface> [https://mailman.femalepressure.net/], you can change your 
+        dedicated mailbox. one possible filter rule is to filter it by recipient [list@mailman.femalepressure.net].
+       
+        if you sign in to the <postorius> [https://mailman.femalepressure.net/] web interface, you can change your 
         delivery mode to digest in your settings which will reduce the amount of emails you'll get. in the same 
         settings you can also set the delivery status to disabled to take a pause from the list without unsubscribing. 
         if you disabled your delivery you can still visit the archive of the list that looks and works pretty much 
         like a forum.
-        
-        if the above doesn't do it for you, you could join our discord server instead which has less members and 
-        different dynamics.`,
+      
+        if the above doesn't do it for you, you can instead join our <discord community server> [https://discord.gg/vUP6rxYUTH] 
+        which offers non-linear models of communication.`,
       },
       {
         question:
@@ -146,12 +146,12 @@ const faqData = [
           "where are the settings for the mailing list when i log in on femalepressure.net?",
         answer: `this website works independently from the mailing list. therefore, you can’t change your mailing 
         list settings in your femalepressure.net profile. to change your subscription settings, please sign in to 
-        Mailman's <Postorius web interface> [https://mailman.femalepressure.net/].`,
+        mailman's <postorius> [https://mailman.femalepressure.net/] web interface.`,
       },
       {
         question:
           "i forgot my login credentials for the mailing list settings. how can I retrieve this info?",
-        answer: `please visit Mailman's <Postorius web interface> [https://mailman.femalepressure.net/], click on 
+        answer: `please visit mailman's <postorius> [https://mailman.femalepressure.net/] web interface, click on 
         the sign in menu bar item and follow the forgot password instructions there.`,
       },
       {
@@ -187,10 +187,13 @@ const faqData = [
     catTitle: "participation in female:pressure",
     items: [
       {
-        question:
-          "i want to organize a female:pressure event. how should i proceed?",
-        answer: `wonderful! please follow our <event guidelines> [/event-guidelines] and let us know about your plans 
-        at info@femalepressure.net.`,
+        question: "how can i engage with other members?",
+        answer: `our main internal tool of communication and exchange is our mailing list which is a classic 
+        <discussion list> [https://en.wikipedia.org/wiki/Mailing_list]. please see above mailing list section 
+        for further information.
+        
+        alternatively, we run a <discord community server> [https://discord.gg/vUP6rxYUTH] for non-linear 
+        types of communication. this might also suit you better if you look for neurodivergent-inclusive spaces.`,
       },
       {
         question: "i want to play at female:pressure events. what should i do?",
@@ -222,6 +225,14 @@ const faqData = [
   {
     catTitle: "female:pressure community",
     items: [
+      {
+        question: "how can i stay in touch with other members?",
+        answer: `our main tool of communication within the network is our mailing list. please see above mailing list 
+        section for further information.
+        
+        alternatively, members can join our <discord server> [https://discord.gg/vUP6rxYUTH] for non-linear 
+        types of communication.`,
+      },
       {
         question: "which languages do you use within the network?",
         answer: `our common language is english. we sometimes have conversations in german and occasionally in spanish, 
