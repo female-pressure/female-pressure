@@ -248,7 +248,7 @@ const GDPR: React.FC = () => {
       <section>
         <h2>cookies</h2>
         <p>
-          We only use strictly necessary, first-party, session cookies during
+          We only use strictly necessary, first-party session cookies during
           user sessions and for authentication. If you just browse the site
           without logging in, you are not receiving any cookie.
         </p>
