@@ -7,7 +7,7 @@ const GDPR: React.FC = () => {
     <div>
       <h1>gdpr privacy notice</h1>
       <section>
-        <h2>1. introduction</h2>
+        <h2>introduction</h2>
         <p>
           female:pressure is committed to preserving the privacy of every
           visitor to its Website. However, the main purpose of the
@@ -28,7 +28,7 @@ const GDPR: React.FC = () => {
       </section>
 
       <section>
-        <h2>2. gdpr</h2>
+        <h2>gdpr</h2>
         <p>
           The EU General Data Protection Regulation [GDPR] effective from May
           2018 gives all EU citizens more rights and protections for their
@@ -37,18 +37,18 @@ const GDPR: React.FC = () => {
         </p>
         <ul>
           <li>
-            The right to be informed: Organizations must publish a privacy
+            the right to be informed: Organizations must publish a privacy
             notice, in addition to explaining transparently how they use this
             personal data.
           </li>
           <li>
-            The right of access: Individuals will have the right to demand
+            the right of access: Individuals will have the right to demand
             details of any of their data that an organization may hold. This
             information must be provided within one month of request at no
             charge to the individual.
           </li>
           <li>
-            The right to rectification: If a person’s data is incorrect or
+            the right to rectification: If a person’s data is incorrect or
             incomplete, they have the right to have it corrected. If the
             organization that holds the information has passed any of that
             information to third parties, the Organisation must inform the third
@@ -56,26 +56,26 @@ const GDPR: React.FC = () => {
             have their personal data.
           </li>
           <li>
-            The right to be forgotten: A person may request the removal of their
+            the right to be forgotten: A person may request the removal of their
             personal data in specific circumstances.
           </li>
           <li>
-            The right to restrict processing: Under certain circumstances, an
+            the right to restrict processing: Under certain circumstances, an
             individual can block the processing of their personal data.
           </li>
           <li>
-            The right to data portability: A person can access their data for
+            the right to data portability: A person can access their data for
             their own use anywhere they prefer.
           </li>
           <li>
-            The right to object: A person can object to the use of their
+            the right to object: A person can object to the use of their
             personal data for most purposes.
           </li>
         </ul>
       </section>
 
       <section>
-        <h2>3. controller</h2>
+        <h2>controller</h2>
         <p>
           female:pressure is the controller and responsible for your personal
           data (collectively referred to as &quot;female:pressure&quot;,
@@ -114,7 +114,7 @@ const GDPR: React.FC = () => {
       </section>
 
       <section>
-        <h2>4. how we collect data</h2>
+        <h2>how we collect data</h2>
         <p>
           We use different methods to collect data from and about you including
           through direct interactions. You may give us your identity and contact
@@ -131,7 +131,7 @@ const GDPR: React.FC = () => {
       </section>
 
       <section>
-        <h2>5. information we collect from you</h2>
+        <h2>information we collect from you</h2>
         <p>We collect and process the following data about you:</p>
         <ul>
           <li>
@@ -156,7 +156,7 @@ const GDPR: React.FC = () => {
       </section>
 
       <section>
-        <h2>6. use of Information</h2>
+        <h2>use of Information</h2>
         <p>
           a. When you create a profile on the Website, you are asked to provide
           certain information about yourself including your name and contact
@@ -229,7 +229,7 @@ const GDPR: React.FC = () => {
       </section>
 
       <section>
-        <h2>7. storage of information</h2>
+        <h2>storage of information</h2>
         <p>
           a. The information you provide to us will be held on our server. We
           and our Internet Service Provider employ security measures to protect
@@ -246,15 +246,16 @@ const GDPR: React.FC = () => {
       </section>
 
       <section>
-        <h2>8. cookies / json web tokens</h2>
+        <h2>cookies</h2>
         <p>
-          We don’t use cookies on our Website. Instead, we use JSON web token
-          [JWT] based authentication.
+          We only use strictly necessary, first-party, session cookies during
+          user sessions and for authentication. If you just browse the site
+          without logging in, you are not receiving any cookie.
         </p>
       </section>
 
       <section>
-        <h2>9. changes to our privacy policy</h2>
+        <h2>changes to our privacy policy</h2>
         <p>
           Any changes to our privacy policy in the future will be posted to the
           Website and, where appropriate, sent to you by email notification.
@@ -262,7 +263,7 @@ const GDPR: React.FC = () => {
       </section>
 
       <section>
-        <h2>10. contact</h2>
+        <h2>contact</h2>
         <p>
           All comments, queries and requests relating to our use of your
           information are welcomed and should be emailed to us at
@@ -271,7 +272,7 @@ const GDPR: React.FC = () => {
       </section>
 
       <section>
-        <h2>11. access to your personal information</h2>
+        <h2>access to your personal information</h2>
         <p>
           You have the right to request a copy of the personal information we
           hold about you and to have any inaccuracies corrected. Please address
@@ -280,7 +281,7 @@ const GDPR: React.FC = () => {
       </section>
 
       <section>
-        <h2>12. users 16 and under</h2>
+        <h2>users 16 and under</h2>
         <p>
           If you are aged 16 or under, please get your parent/guardian’s
           permission beforehand whenever you provide personal information to our
