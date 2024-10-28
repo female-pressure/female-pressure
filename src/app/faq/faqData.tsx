@@ -306,8 +306,7 @@ const faqData = [
           "are there similar indices and networks also for other fields than electronic music?",
         answer: `yes, there are many! some are local, others international, some genre-specific, others are 
         intersectional. please see our <links collection> [/links] item “networks, collectives, indices”. 
-        if you know a network or index or collective that is not listed, please let us know.
-`,
+        if you know a network or index or collective that is not listed, please let us know.`,
       },
       {
         question:

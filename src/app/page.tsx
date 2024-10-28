@@ -15,7 +15,6 @@ export default async function Home() {
   const currentProjects = projects.filter((item) => item.current === true)
   const memberCount = await getMemberCount()
   const data = await getMembersPerCountry()
-  console.log(currentProjects)
 
   return (
     <section>
