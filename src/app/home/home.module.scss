@@ -19,6 +19,7 @@
 
 .homeBox {
   width: 100%;
+  min-height: 270px;
   padding: 20px 15px;
   color: #3bc0a3;
   background-color: white;
@@ -35,7 +36,7 @@
 .mapContainer {
   z-index: -1;
   position: absolute;
-  top: 10%;
+  top: -5%;
 }
 
 .mobileShow {

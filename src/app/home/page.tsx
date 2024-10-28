@@ -5,6 +5,7 @@ import { getMemberCount, getMembersPerCountry } from "@/db/models/searchModel"
 import type Project from "../../interfaces/models/projects"
 import LinkButton from "../components/navigation/LinkButton"
 import WorldMap from "../components/explore/WorldMap"
+import Image from "next/image"
 import "../globals.scss"
 import styles from "./home.module.scss"
 
@@ -22,7 +23,8 @@ export default async function Home() {
       <h3>
         database of people operating in electronic music{" "}
         <span className={styles.mobileHide} style={{ float: "right" }}>
-          current members:<b>{memberCount}</b>
+          current members:
+          <b style={{ fontSize: "18px" }}>{" " + memberCount}</b>
         </span>
       </h3>
       <div className={styles.homeContainer}>
@@ -32,15 +34,30 @@ export default async function Home() {
         </div>
         <div className={styles.empty}></div>
         <div className={styles.homeBox}>
-          <h3>
-            randomly featured artist <span style={{ float: "right" }}>↻</span>
+          <h3
+            style={{
+              alignItems: "center",
+              display: "flex",
+              justifyContent: "space-between",
+            }}
+          >
+            randomly featured artist{" "}
+            <Image
+              src={`/symbols/refresh-arrow.png`}
+              alt={"refresh arrow"}
+              width={16}
+              height={15}
+              style={{ margin: 0, float: "right", cursor: "pointer" }}
+              //onClick={incrementCounter}
+            />
           </h3>
         </div>
         <div className={styles.homeBox}>
           <ProjectComponent data={currentProjects} />
         </div>
         <h3 className={styles.mobileShow}>
-          current members:<b>{memberCount}</b>
+          current members:
+          <b style={{ fontSize: "18px" }}>{" " + memberCount}</b>
         </h3>
         <div className={styles.mapContainer}>
           <WorldMap data={data} />
