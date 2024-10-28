@@ -16,7 +16,7 @@ const ProjectComponent: FC<ProjectComponentProps> = ({ data }) => {
   const [counter, setCounter] = useState(0)
 
   const incrementCounter = () => {
-    setCounter(( counter+ 1) % data.length)
+    setCounter((counter + 1) % data.length)
   }
 
   return (
