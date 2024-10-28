@@ -5,7 +5,6 @@ on:
     workflows: ['run tests and checks']
     types:
       - completed
-    branches: '*'
 concurrency:
   group: ${{ github.head_ref || github.run_id }}
   cancel-in-progress: true
@@ -21,6 +20,7 @@ jobs:
       PRODUCTION_USER: ${{ vars.PRODUCTION_USER }}
       SLACK_WEBHOOK: ${{ vars.SLACK_WEBHOOK }}
       SKIP_BUILD: 1
+      APP_SECRET_KEY: ${{ secrets.APP_SECRET_KEY }}
     steps:
       - uses: actions/checkout@v4
       - name: setup ssh
