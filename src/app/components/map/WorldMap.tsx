@@ -14,18 +14,18 @@ import styles from "./WorldMap.module.scss"
 
 interface Props {
   data: Array<{ id: string; value: number }>
+  showControls: boolean
 }
 
 const hoverColor = am5.color(0xadff29)
 const backgroundColor = am5.color(0xf0f0f0)
 
-export default function WorldMap({ data }: Props) {
+export default function WorldMap(props: Props) {
+  const { data, showControls } = props
+
   useLayoutEffect(() => {
-    let root = am5.Root.new("chartdiv")
-
-    root.setThemes([am5themes_animated.new(root)])
-
-    let chart = root.container.children.push(
+    const root = am5.Root.new("chartdiv")
+    const chart = root.container.children.push(
       am5map.MapChart.new(root, {
         projection: am5map.geoOrthographic(),
         exportable: true,
@@ -37,28 +37,33 @@ export default function WorldMap({ data }: Props) {
         zoomStep: 1.25,
       })
     )
+    const polygonSeries = setupWorldMap(root, chart, showControls)
 
-    const polygonSeries = setupWorldMap(root, chart)
+    root.setThemes([am5themes_animated.new(root)])
     polygonSeries.data.setAll(data)
 
     return () => {
       root.dispose()
     }
-  }, [data])
+  }, [showControls, data])
 
   return <div id="chartdiv" className={styles.mapContainer}></div>
 }
 
 function setupWorldMap(
   root: am5.Root,
-  chart: am5map.MapChart
+  chart: am5map.MapChart,
+  showControls: boolean
 ): am5map.MapPolygonSeries {
-  const colorSet = am5.ColorSet.new(root, {})
+  if (showControls) {
+    const zoomControl = chart.set(
+      "zoomControl",
+      am5map.ZoomControl.new(root, {})
+    )
+    zoomControl.homeButton.set("visible", true)
+  }
 
-  let zoomControl = chart.set("zoomControl", am5map.ZoomControl.new(root, {}))
-  zoomControl.homeButton.set("visible", true)
-
-  let polygonSeries = am5map.MapPolygonSeries.new(root, {
+  const polygonSeries = am5map.MapPolygonSeries.new(root, {
     geoJSON: geodata,
     valueField: "value",
     calculateAggregates: true,
@@ -103,7 +108,7 @@ function setupWorldMap(
   })
 
   let animation: any
-  setTimeout(function () {
+  const startAnimation = setTimeout(function () {
     animation = chart.animate({
       key: "rotationX",
       to: 260,
