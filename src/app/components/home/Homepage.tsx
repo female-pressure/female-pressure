@@ -13,7 +13,7 @@ import styles from "../../home.module.scss"
 export const dynamic = "force-dynamic"
 
 export default async function Home() {
-  const projects: Project[] = await getProjects()
+  const projects = await getProjects()
   const currentProjects = projects.filter((item) => item.current === true)
   const memberCount = await getMemberCount()
   const data = await getMembersPerCountry()
@@ -34,7 +34,7 @@ export default async function Home() {
         </div>
         <div className={styles.empty}></div>
         <div className={styles.homeBox}>
-        <h3
+          <h3
             style={{
               alignItems: "center",
               display: "flex",

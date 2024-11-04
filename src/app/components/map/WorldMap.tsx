@@ -80,6 +80,7 @@ function setupWorldMap(
   polygonSeries.mapPolygons.template.events.on(
     "click",
     function ({ type, target }) {
+      // eslint-disable-next-line no-console
       console.log(target.dataItem && target.dataItem.dataContext)
     }
   )

@@ -48,6 +48,7 @@ export async function POST(req: NextRequest) {
     if (process.env.NODE_ENV === "production") {
       sendMail(senderEmail, email, "verify your email address", verifyEmailUrl)
     } else {
+      // eslint-disable-next-line no-console
       console.log(verifyEmailUrl)
     }
 

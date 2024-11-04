@@ -32,6 +32,7 @@ export async function POST(req: NextRequest) {
     if (process.env.NODE_ENV === "production") {
       sendMail(senderEmail, data.email, "reset your password", resetPasswordUrl)
     } else {
+      // eslint-disable-next-line no-console
       console.log(resetPasswordUrl)
     }
 

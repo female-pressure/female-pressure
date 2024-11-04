@@ -29,9 +29,11 @@ const VerifyEmailRedeem = async ({ params }: { params: { token: string } }) => {
   const checkResult = await checkVerifyEmailHash(decrypted)
   if (!checkResult || checkResult.email_verified || !checkResult.matched) {
     if (checkResult && checkResult.email_verified) {
+      // eslint-disable-next-line no-console
       console.log(`member ${decrypted.memberId} already verified`)
     }
     if (checkResult && !checkResult.matched) {
+      // eslint-disable-next-line no-console
       console.log(`member ${decrypted.memberId} hash not matched`)
     }
     notFound()
