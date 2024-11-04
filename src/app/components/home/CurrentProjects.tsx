@@ -15,8 +15,6 @@ interface ProjectComponentProps {
 const ProjectComponent: FC<ProjectComponentProps> = ({ data }) => {
   const [counter, setCounter] = useState(0)
 
-  console.log(data)
-
   const incrementCounter = () => {
     setCounter((prevCounter) => (prevCounter + 1) % data.length)
   }
