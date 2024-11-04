@@ -14,14 +14,17 @@ import styles from "./WorldMap.module.scss"
 
 interface Props {
   data: Array<{ id: string; value: number }>
-  showControls: boolean
+  opts: {
+    showControls: boolean
+    delayAnimation: boolean
+  }
 }
 
 const hoverColor = am5.color(0xadff29)
 const backgroundColor = am5.color(0xf0f0f0)
 
 export default function WorldMap(props: Props) {
-  const { data, showControls } = props
+  const { data, opts } = props
 
   useLayoutEffect(() => {
     const root = am5.Root.new("chartdiv")
@@ -37,7 +40,7 @@ export default function WorldMap(props: Props) {
         zoomStep: 1.25,
       })
     )
-    const polygonSeries = setupWorldMap(root, chart, showControls)
+    const polygonSeries = setupWorldMap(root, chart, opts)
 
     root.setThemes([am5themes_animated.new(root)])
     polygonSeries.data.setAll(data)
@@ -53,9 +56,9 @@ export default function WorldMap(props: Props) {
 function setupWorldMap(
   root: am5.Root,
   chart: am5map.MapChart,
-  showControls: boolean
+  opts: Props["opts"]
 ): am5map.MapPolygonSeries {
-  if (showControls) {
+  if (opts.showControls) {
     const zoomControl = chart.set(
       "zoomControl",
       am5map.ZoomControl.new(root, {})
@@ -108,15 +111,13 @@ function setupWorldMap(
     strokeOpacity: 0.1,
   })
 
-  let animation: any
-  const startAnimation = setTimeout(function () {
-    animation = chart.animate({
-      key: "rotationX",
-      to: 260,
-      duration: 50000,
-      loops: Infinity,
-    })
-  }, 3000)
+  let animation: any 
+  if (opts.delayAnimation) {
+    setTimeout(() => startAnimation(chart, animation), 3000)
+  }
+  else {
+    startAnimation(chart, animation)
+  }
 
   chart.events.on("click", function () {
     if (animation) {
@@ -125,4 +126,13 @@ function setupWorldMap(
   })
 
   return polygonSeries
+}
+
+function startAnimation(chart: am5map.MapChart, animation: unknown) {
+  animation = chart.animate({
+    key: "rotationX",
+    to: 260,
+    duration: 50_000,
+    loops: Infinity,
+  })
 }

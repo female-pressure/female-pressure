@@ -48,7 +48,6 @@ export default async function Home() {
               width={16}
               height={15}
               style={{ margin: 0, float: "right", cursor: "pointer" }}
-              //onClick={incrementCounter}
             />
           </h3>
         </div>
