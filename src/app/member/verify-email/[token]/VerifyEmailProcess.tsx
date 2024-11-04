@@ -19,7 +19,7 @@ const ClientComponent = (props: Props) => {
         <h1>email sent</h1>
         <p className={styles.loginText}>
           we sent an email to {emailSentTo} with a link to verify your email
-          address.
+          address. the link will be valid for 60 minutes.
         </p>
       </section>
     )
