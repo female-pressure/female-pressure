@@ -11,8 +11,6 @@ const EventsPage = async () => {
   const events = await getEvents()
   const data = events[0]
 
-  console.log("events test", data)
-
   return (
     <section>
       <h1>events</h1>

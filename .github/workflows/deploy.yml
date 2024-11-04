@@ -15,11 +15,13 @@ jobs:
       name: staging
       url: https://test.femalepressure.net
     env:
+      BASE_URL: ${{ vars.BASE_URL }}
       PRODUCTION_HOST: ${{ vars.PRODUCTION_HOST }}
       PRODUCTION_PORT: ${{ vars.PRODUCTION_PORT }}
       PRODUCTION_USER: ${{ vars.PRODUCTION_USER }}
       SLACK_WEBHOOK: ${{ vars.SLACK_WEBHOOK }}
       SKIP_BUILD: 1
+      NEXT_TELEMETRY_DISABLED: 1
       APP_SECRET_KEY: ${{ secrets.APP_SECRET_KEY }}
     steps:
       - uses: actions/checkout@v4

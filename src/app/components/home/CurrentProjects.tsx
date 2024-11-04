@@ -16,19 +16,28 @@ const ProjectComponent: FC<ProjectComponentProps> = ({ data }) => {
   const [counter, setCounter] = useState(0)
 
   const incrementCounter = () => {
-    setCounter((prevCounter) => (prevCounter + 1) % data.length)
+    setCounter((counter + 1) % data.length)
   }
 
   return (
     <div>
-      <h3>
-        current female:pressure project{" "}
-        <span
+      <h3
+        style={{
+          alignItems: "center",
+          display: "flex",
+          justifyContent: "space-between",
+        }}
+      >
+        current projects{" "}
+        <Image
+          src={`/symbols/refresh-arrow.png`}
+          alt={"refresh arrow"}
+          className={cardStyles.image}
+          width={16}
+          height={15}
+          style={{ margin: 0, float: "right", cursor: "pointer" }}
           onClick={incrementCounter}
-          style={{ float: "right", cursor: "pointer" }}
-        >
-          ↻
-        </span>
+        />
       </h3>
       <div>
         <Link
