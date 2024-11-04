@@ -20,13 +20,13 @@ const footerLinks = {
     { name: "interactive map", page: "/interactive-map" },
     { name: "code of conduct", page: "/code-of-conduct" },
     { name: "faq", page: "/faq" },
-    { name: "blog", page: "/blog" },
+    {
+      name: "blog",
+      link: "https://femalepressure.wordpress.com/category/related-content/",
+    },
     { name: "press review", page: "/press" },
     { name: "images", page: "/images" },
-    {
-      name: "safe[r] space",
-      link: "https://too-many.org/code-of-conduct/",
-    },
+    { name: "event guidelines", page: "/event-guidelines" },
   ],
   links: [
     {
