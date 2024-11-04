@@ -21,8 +21,7 @@ module.exports = async (phase, { defaultConfig }) => {
   if (phase === PHASE_PRODUCTION_BUILD) {
     return {
       env: {
-        APP_SECRET_KEY: process.env.APP_SECRET_KEY,
-        BASE_URL: process.env.BASE_URL,
+        NEXT_TELEMETRY_DISABLED: 1
       },
       output: "standalone",
     }
