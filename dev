@@ -87,10 +87,11 @@ update() {
 }
 
 seed() {
-    local dumpfile="$1"
-    local dumpfile_unzip="${dumpfile%.gz}"
+    # on the hetzner server only the zipped version of the dump exists
+    # if the provided dump is zipped, then an unzip is made and dumpfile is set to the new name
+    local dumpfile=$1
 
-    if [ ! -f "db/$dumpfile_unzip" ]
+    if [ ! -f "db/$dumpfile" ]
     then
         if [ -z "$DATABASE_PORT" ] || [ -z "$DATABASE_HOST" ] || [ -z "$DATABASE_USER" ]
         then
@@ -101,22 +102,22 @@ seed() {
 
         info "Downloading database dump $dumpfile from $PRODUCTION_HOST"
         scp -P "$PRODUCTION_PORT" "$PRODUCTION_USER"@"$PRODUCTION_HOST":"test/postgres/dumps/$dumpfile" db/
-        [ "$dumpfile" = "$dumpfile_unzip" ] || gunzip "$dumpfile"
+        gunzip "db/$dumpfile"
+        dumpfile="${dumpfile%.gz}"
     else
+        if [ ${dumpfile##*.} = gz ]
+        then
+            gunzip "db/$dumpfile"
+            dumpfile="${dumpfile%.gz}"
+        fi
         info "seeding from $dumpfile"
     fi
 
-    # dump can now overwrite an existing db, so drop is not necessary
-    #    run sh -c 'dropdb --if-exists --host "$DATABASE_HOST" --user "$DATABASE_USER" "$PGDATABASE"'
-
-    # create the db only if a connection attempt (with an empty command) does not succeed
-    # -> requires the file .pgpass with entry for "$DATABASE_HOST", "$DATABASE_USER", "$PGDATABASE" 
-    psql -wqc "" --host "$DATABASE_HOST" --user "$DATABASE_USER" "$PGDATABASE" 2>/dev/null \
-    || run sh -c 'createdb --host "$DATABASE_HOST" --user "$DATABASE_USER" "$PGDATABASE"'
-
-    # load the dump and add the parameter '-v ON_ERROR_STOP=on'
-    # -> creation of dump was amended so now there must be no errors
-    run sh -c 'psql --host "$DATABASE_HOST" --user "$DATABASE_USER" -v ON_ERROR_STOP=on -b -f db/'"$dumpfile_unzip"
+    # writing the dump to the existing local db does not work, would need more research
+    # therefore drop db and create a new db, although the dump is ready to be written to an existing db
+    run sh -c 'dropdb --if-exists --host "$DATABASE_HOST" --user "$DATABASE_USER" "$PGDATABASE"'
+    run sh -c 'createdb --host "$DATABASE_HOST" --user "$DATABASE_USER" "$PGDATABASE"'
+    run sh -c 'psql --host "$DATABASE_HOST" --user "$DATABASE_USER" -b -f db/'"$dumpfile"
 }
 
 dev() {
