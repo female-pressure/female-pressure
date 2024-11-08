@@ -17,6 +17,12 @@ export default async function Home() {
   const currentProjects = projects.filter((item) => item.current === true)
   const memberCount = await getMemberCount()
   const data = await getMembersPerCountry()
+  const mapOpts = {
+    showControls: false,
+    delayAnimation: false,
+    interactiveCountries: false,
+    initialZoomLevel: 1,
+  }
 
   return (
     <section>
@@ -59,7 +65,7 @@ export default async function Home() {
           <b style={{ fontSize: "18px" }}>{" " + memberCount}</b>
         </h3>
         <div className={styles.mapContainer}>
-          <WorldMap data={data} showControls={false} />
+          <WorldMap data={data} opts={mapOpts} />
         </div>
       </div>
     </section>

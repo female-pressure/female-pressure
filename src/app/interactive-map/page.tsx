@@ -12,7 +12,7 @@ export default async function ExplorePage() {
     <div className="mb-4">
       <h3>interactive map</h3>
       <div>member count: {memberCount}</div>
-      <WorldMap data={data} showControls={true} />
+      <WorldMap data={data} />
     </div>
   )
 }

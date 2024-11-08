@@ -12,21 +12,31 @@ import am5themes_animated from "@amcharts/amcharts5/themes/Animated"
 
 import styles from "./WorldMap.module.scss"
 
+interface Opts {
+  showControls: boolean
+  delayAnimation: boolean
+  interactiveCountries: boolean
+  initialZoomLevel: number
+}
+
 interface Props {
   data: Array<{ id: string; value: number }>
-  opts: {
-    showControls: boolean
-    delayAnimation: boolean
-  }
+  opts?: Opts
 }
 
 const hoverColor = am5.color(0xadff29)
 const backgroundColor = am5.color(0xf0f0f0)
 
 export default function WorldMap(props: Props) {
-  const { data, opts } = props
+  const { data } = props
 
   useLayoutEffect(() => {
+    const opts = props.opts || {
+      showControls: true,
+      delayAnimation: true,
+      interactiveCountries: true,
+      initialZoomLevel: 1,
+    }
     const root = am5.Root.new("chartdiv")
     const chart = root.container.children.push(
       am5map.MapChart.new(root, {
@@ -38,6 +48,7 @@ export default function WorldMap(props: Props) {
         rotationX: -100,
         wheelY: "zoom",
         zoomStep: 1.25,
+        homeZoomLevel: opts.initialZoomLevel,
       })
     )
     const polygonSeries = setupWorldMap(root, chart, opts)
@@ -48,7 +59,7 @@ export default function WorldMap(props: Props) {
     return () => {
       root.dispose()
     }
-  }, [showControls, data])
+  }, [data, props.opts])
 
   return <div id="chartdiv" className={styles.mapContainer}></div>
 }
@@ -56,7 +67,7 @@ export default function WorldMap(props: Props) {
 function setupWorldMap(
   root: am5.Root,
   chart: am5map.MapChart,
-  opts: Props["opts"]
+  opts: Opts
 ): am5map.MapPolygonSeries {
   if (opts.showControls) {
     const zoomControl = chart.set(
@@ -72,21 +83,23 @@ function setupWorldMap(
     calculateAggregates: true,
     fill: backgroundColor,
   })
-  polygonSeries.mapPolygons.template.setAll({
-    tooltipText: "{name} {value}",
-    interactive: true,
-  })
-  polygonSeries.mapPolygons.template.states.create("hover", {
-    fill: hoverColor,
-    opacity: 1.0,
-  })
-  polygonSeries.mapPolygons.template.events.on(
-    "click",
-    function ({ type, target }) {
-      // eslint-disable-next-line no-console
-      console.log(target.dataItem && target.dataItem.dataContext)
-    }
-  )
+  if (opts.interactiveCountries) {
+    polygonSeries.mapPolygons.template.setAll({
+      tooltipText: "{name} {value}",
+      interactive: true,
+    })
+    polygonSeries.mapPolygons.template.states.create("hover", {
+      fill: hoverColor,
+      opacity: 1.0,
+    })
+    polygonSeries.mapPolygons.template.events.on(
+      "click",
+      function ({ type, target }) {
+        // eslint-disable-next-line no-console
+        console.log(target.dataItem && target.dataItem.dataContext)
+      }
+    )
+  }
   chart.series.push(polygonSeries)
 
   polygonSeries.set("heatRules", [
@@ -111,11 +124,10 @@ function setupWorldMap(
     strokeOpacity: 0.1,
   })
 
-  let animation: any 
+  let animation: any
   if (opts.delayAnimation) {
     setTimeout(() => startAnimation(chart, animation), 3000)
-  }
-  else {
+  } else {
     startAnimation(chart, animation)
   }
 
