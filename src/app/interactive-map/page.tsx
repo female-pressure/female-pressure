@@ -10,8 +10,10 @@ export default async function ExplorePage() {
   const data = await getMembersPerCountry()
   return (
     <div className="mb-4">
-      <h3>interactive map</h3>
-      <div>member count: {memberCount}</div>
+      <h1>interactive map</h1>
+      <h3>
+        current members:<b style={{ fontSize: "18px" }}>{memberCount}</b>
+      </h3>
       <WorldMap data={data} />
     </div>
   )
