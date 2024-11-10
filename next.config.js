@@ -20,9 +20,6 @@ module.exports = async (phase, { defaultConfig }) => {
   }
   if (phase === PHASE_PRODUCTION_BUILD) {
     return {
-      env: {
-        NEXT_TELEMETRY_DISABLED: 1
-      },
       output: "standalone",
     }
   }
