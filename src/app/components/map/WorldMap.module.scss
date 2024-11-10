@@ -1,7 +1,7 @@
 @import "../../styles/variable.module.sass";
 
 .mapContainer {
-  width: 100vw;
+  width: 100%;
   min-height: 90vh;
   position: relative;
   z-index: 1;
@@ -9,7 +9,6 @@
 
 @media screen and (min-width: $mobile) {
   .mapContainer {
-    width: 100%;
     min-height: 540px;
     z-index: 1;
   }

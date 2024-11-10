@@ -47,7 +47,7 @@ export default function WorldMap(props: Props) {
         rotationY: -20,
         rotationX: -100,
         wheelY: "zoom",
-        zoomStep: 1.25,
+        zoomStep: 1.025,
         homeZoomLevel: opts.initialZoomLevel,
       })
     )

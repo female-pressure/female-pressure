@@ -79,4 +79,10 @@
   .mobileShow {
     display: block;
   }
+
+  .mapContainer {
+    top: -20px;
+    left: calc(-100vw - 20px);
+    width: calc(3 * 100vw);
+  }
 }
