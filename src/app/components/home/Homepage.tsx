@@ -25,7 +25,7 @@ export default async function Home() {
   }
 
   return (
-    <section>
+    <section className={styles.homePage}>
       <h1 style={{ marginBottom: "0px" }}>female:pressure</h1>
       <h3>
         database of people operating in electronic music{" "}

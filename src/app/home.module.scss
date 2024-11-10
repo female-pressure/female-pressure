@@ -1,5 +1,9 @@
 @import "./styles/variable.module.sass";
 
+.homePage {
+  min-height: 620px;
+}
+
 .homeContainer {
   position: relative;
   z-index: 2;

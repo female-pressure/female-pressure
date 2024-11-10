@@ -9,7 +9,8 @@
 
 @media screen and (min-width: $mobile) {
   .mapContainer {
-    min-height: 540px;
+    width: 100%;
+    min-height: 620px;
     z-index: 1;
   }
 }
