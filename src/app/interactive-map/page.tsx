@@ -1,6 +1,6 @@
 import React from "react"
 import { getMemberCount, getMembersPerCountry } from "@/db/models/searchModel"
-import WorldMap from "../components/explore/WorldMap"
+import WorldMap from "../components/map/WorldMap"
 import "../page.module.css"
 
 export const dynamic = "force-dynamic"

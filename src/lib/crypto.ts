@@ -27,6 +27,7 @@ function encryptObject(data: { [key: string]: unknown }): string {
     ])
     return iv.toString("base64") + ":" + encryptedData.toString("base64")
   } catch (err) {
+    // eslint-disable-next-line no-console
     console.error(err)
     return ""
   }
@@ -39,10 +40,12 @@ function decryptObject<T extends { [key: string]: unknown }>(
     throw new CryptoMissingValueError("APP_SECRET_KEY secret not set")
   }
   if (encData === undefined) {
+    // eslint-disable-next-line no-console
     console.error(encData)
     throw new TypeError("encData is undefined")
   }
   if (typeof encData !== "string") {
+    // eslint-disable-next-line no-console
     console.error(encData)
     throw new TypeError("encData not a string")
   }
@@ -60,6 +63,7 @@ function decryptObject<T extends { [key: string]: unknown }>(
     decryptedData = Buffer.concat([decryptedData, decipher.final()])
     return JSON.parse(decryptedData.toString())
   } catch (err) {
+    // eslint-disable-next-line no-console
     console.error(err)
     return null
   }
