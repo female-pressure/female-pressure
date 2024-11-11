@@ -3,8 +3,10 @@ import type Project from "../../../interfaces/models/projects"
 import Image from "next/image"
 import { getProjects } from "@/db/models/projectsModel"
 import { getMemberCount, getMembersPerCountry } from "@/db/models/searchModel"
-import ProjectComponent from "./CurrentProjects"
+import CurrentProject from "./CurrentProjects"
+import FeaturedArtist from "./FeaturedArtist"
 import Heading from "./Heading"
+import HomeBox from "./HomeBox"
 import LinkButton from "../navigation/LinkButton"
 import WorldMap from "../map/WorldMap"
 import MemberCount from "../shared/MemberCount"
@@ -37,27 +39,12 @@ export default async function Home() {
           <LinkButton href="/interactive-map">interactive map</LinkButton>
         </div>
         <div className={styles.empty}></div>
-        <div className={styles.homeBox}>
-          <h3
-            style={{
-              alignItems: "center",
-              display: "flex",
-              justifyContent: "space-between",
-            }}
-          >
-            randomly featured artist{" "}
-            <Image
-              src={`/symbols/refresh-arrow.png`}
-              alt={"refresh arrow"}
-              width={16}
-              height={15}
-              style={{ margin: 0, float: "right", cursor: "pointer" }}
-            />
-          </h3>
-        </div>
-        <div className={styles.homeBox}>
-          <ProjectComponent data={currentProjects} />
-        </div>
+        <HomeBox>
+          <FeaturedArtist data={[]} />
+        </HomeBox>
+        <HomeBox>
+          <CurrentProject data={currentProjects} />
+        </HomeBox>
         <MemberCount memberCount={memberCount} className={styles.mobileShow} />
         <div className={styles.mapContainer}>
           <WorldMap data={data} opts={mapOpts} />

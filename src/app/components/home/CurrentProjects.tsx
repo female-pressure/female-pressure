@@ -1,18 +1,20 @@
 "use client"
 
+import type Project from "../../../interfaces/models/projects"
+
 import React from "react"
 import { useState, FC } from "react"
 import Link from "next/link"
 import Image from "next/image"
-import styles from "../../home.module.scss"
+import styles from "./home.module.scss"
 import cardStyles from "../../projects/projects.module.scss"
-import type Project from "../../../interfaces/models/projects"
+import HomeBoxHeader from "./HomeBoxHeader"
 
-interface ProjectComponentProps {
+interface Props {
   data: Project[]
 }
 
-const ProjectComponent: FC<ProjectComponentProps> = ({ data }) => {
+const ProjectComponent: FC<Props> = ({ data }) => {
   const [counter, setCounter] = useState(0)
 
   const incrementCounter = () => {
@@ -20,54 +22,33 @@ const ProjectComponent: FC<ProjectComponentProps> = ({ data }) => {
   }
 
   return (
-    <div>
-      <h3
-        style={{
-          alignItems: "center",
-          display: "flex",
-          justifyContent: "space-between",
-        }}
+    <>
+      <HomeBoxHeader title="current project" onRefresh={incrementCounter} />
+      <Link
+        href={data[counter].link}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={styles.cardWrapper}
       >
-        current projects{" "}
-        <Image
-          src={`/symbols/refresh-arrow.png`}
-          alt={"refresh arrow"}
-          className={cardStyles.image}
-          width={16}
-          height={15}
-          style={{ margin: 0, float: "right", cursor: "pointer" }}
-          onClick={incrementCounter}
-        />
-      </h3>
-      <div>
-        <Link
-          href={data[counter].link}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={styles.cardWrapper}
-        >
-          <div className={cardStyles.imageColumn}>
-            <Image
-              src={`/projects-logos/${data[counter].img}`}
-              alt={data[counter].project}
-              className={cardStyles.image}
-              width={110}
-              height={110}
-            />
+        <div className={cardStyles.imageColumn}>
+          <Image
+            src={`/projects-logos/${data[counter].img}`}
+            alt={data[counter].project}
+            className={cardStyles.image}
+            width={110}
+            height={110}
+          />
+        </div>
+        <div className={cardStyles.textColumn}>
+          <div className={cardStyles.info}>
+            <h3 className={cardStyles.title}>{data[counter].project}</h3>
+            <p className={cardStyles.years}>{data[counter].year}</p>
           </div>
-          <div className={cardStyles.textColumn}>
-            <div className={cardStyles.info}>
-              <h3 className={cardStyles.title}>{data[counter].project}</h3>
-              <p className={cardStyles.years}>{data[counter].year}</p>
-            </div>
 
-            <p className={cardStyles.description}>
-              {data[counter].description}
-            </p>
-          </div>
-        </Link>
-      </div>
-    </div>
+          <p className={cardStyles.description}>{data[counter].description}</p>
+        </div>
+      </Link>
+    </>
   )
 }
 
