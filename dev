@@ -105,7 +105,7 @@ seed() {
         gunzip "db/$dumpfile"
         dumpfile="${dumpfile%.gz}"
     else
-        if [ ${dumpfile##*.} = gz ]
+        if [ "${dumpfile##*.}" = gz ]
         then
             gunzip "db/$dumpfile"
             dumpfile="${dumpfile%.gz}"
@@ -113,8 +113,6 @@ seed() {
         info "seeding from $dumpfile"
     fi
 
-    # writing the dump to the existing local db does not work, would need more research
-    # therefore drop db and create a new db, although the dump is ready to be written to an existing db
     run sh -c 'dropdb --if-exists --host "$DATABASE_HOST" --user "$DATABASE_USER" "$PGDATABASE"'
     run sh -c 'createdb --host "$DATABASE_HOST" --user "$DATABASE_USER" "$PGDATABASE"'
     run sh -c 'psql --host "$DATABASE_HOST" --user "$DATABASE_USER" -b -f db/'"$dumpfile"
