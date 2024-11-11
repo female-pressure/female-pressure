@@ -38,7 +38,6 @@ export default async function Home() {
           <LinkButton href="/search">member search</LinkButton>
           <LinkButton href="/interactive-map">interactive map</LinkButton>
         </div>
-        <div className={styles.empty}></div>
         <HomeBox>
           <FeaturedArtist data={[]} />
         </HomeBox>
@@ -50,6 +49,7 @@ export default async function Home() {
           <WorldMap data={data} opts={mapOpts} />
         </div>
       </div>
+      <div className={styles.empty}></div>
     </section>
   )
 }

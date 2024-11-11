@@ -9,17 +9,18 @@
   z-index: 2;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  grid-template-rows: auto 1fr;
   row-gap: $mid-gap;
   column-gap: 30px;
-  padding-top: 40px;
 }
 
 .buttonContainer {
+  grid-column: 1 / -1;
   display: grid;
   grid-template-columns: 1fr 1fr;
   column-gap: $mid-gap;
   justify-content: center;
+  padding-top: 40px;
+  width: 66%;
 }
 
 .cardWrapper {
@@ -48,8 +49,8 @@
 
   .buttonContainer {
     grid-template-columns: 1fr;
-    margin-top: $mid-gap;
     row-gap: $small-gap;
+    width: 100%;
   }
 
   .empty {
@@ -69,7 +70,6 @@
   }
 
   .mapContainer {
-    top: -20px;
     left: calc(-100vw - 20px);
     width: calc(3 * 100vw);
   }

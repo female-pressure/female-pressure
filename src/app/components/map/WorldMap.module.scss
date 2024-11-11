@@ -7,9 +7,8 @@
   z-index: 1;
 }
 
-@media screen and (min-width: $mobile) {
+@media screen and (min-width: $tablet) {
   .mapContainer {
-    width: 100%;
     min-height: 620px;
     z-index: 1;
   }
