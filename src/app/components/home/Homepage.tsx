@@ -21,7 +21,7 @@ export default async function Home() {
   const mapOpts = {
     showControls: false,
     delayAnimation: false,
-    interactiveCountries: false,
+    userInteraction: false,
     initialZoomLevel: 1,
   }
 

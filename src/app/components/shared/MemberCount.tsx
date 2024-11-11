@@ -1,4 +1,4 @@
-import * as style from "./MemberCount.module.scss"
+import style from "./MemberCount.module.scss"
 
 interface Props {
   memberCount: number

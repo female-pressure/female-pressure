@@ -1,5 +1,7 @@
 "use client"
 
+import { type IMapChartSettings } from "@amcharts/amcharts5/map"
+
 import React from "react"
 import { useLayoutEffect, useRef } from "react"
 import { fillColor } from "@/lib/chart"
@@ -15,7 +17,7 @@ import styles from "./WorldMap.module.scss"
 interface Opts {
   showControls: boolean
   delayAnimation: boolean
-  interactiveCountries: boolean
+  userInteraction: boolean
   initialZoomLevel: number
 }
 
@@ -34,22 +36,13 @@ export default function WorldMap(props: Props) {
     const opts = props.opts || {
       showControls: true,
       delayAnimation: true,
-      interactiveCountries: true,
+      userInteraction: true,
       initialZoomLevel: 1,
     }
+    const settings = getSettings(opts)
     const root = am5.Root.new("chartdiv")
     const chart = root.container.children.push(
-      am5map.MapChart.new(root, {
-        projection: am5map.geoOrthographic(),
-        exportable: true,
-        panX: "rotateX",
-        panY: "rotateY",
-        rotationY: -20,
-        rotationX: -100,
-        wheelY: "zoom",
-        zoomStep: 1.025,
-        homeZoomLevel: opts.initialZoomLevel,
-      })
+      am5map.MapChart.new(root, settings)
     )
     const polygonSeries = setupWorldMap(root, chart, opts)
 
@@ -62,6 +55,31 @@ export default function WorldMap(props: Props) {
   }, [data, props.opts])
 
   return <div id="chartdiv" className={styles.mapContainer}></div>
+}
+
+function getSettings(opts: Opts): IMapChartSettings {
+  return {
+    ...{
+      projection: am5map.geoOrthographic(),
+      homeZoomLevel: opts.initialZoomLevel,
+      rotationY: -20,
+      rotationX: -100,
+    },
+    ...(opts.userInteraction
+      ? {
+          exportable: true,
+          panX: "rotateX",
+          panY: "rotateY",
+          wheelY: "zoom",
+          zoomStep: 1.025,
+        }
+      : {
+          panX: "none",
+          panY: "none",
+          wheelX: "none",
+          wheelY: "none",
+        }),
+  }
 }
 
 function setupWorldMap(
@@ -83,7 +101,7 @@ function setupWorldMap(
     calculateAggregates: true,
     fill: backgroundColor,
   })
-  if (opts.interactiveCountries) {
+  if (opts.userInteraction) {
     polygonSeries.mapPolygons.template.setAll({
       tooltipText: "{name} {value}",
       interactive: true,
