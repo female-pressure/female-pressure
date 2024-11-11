@@ -1,11 +1,12 @@
 import type Project from "../../../interfaces/models/projects"
 
 import Image from "next/image"
-import ProjectComponent from "./CurrentProjects"
 import { getProjects } from "@/db/models/projectsModel"
 import { getMemberCount, getMembersPerCountry } from "@/db/models/searchModel"
+import ProjectComponent from "./CurrentProjects"
 import LinkButton from "../navigation/LinkButton"
 import WorldMap from "../map/WorldMap"
+import MemberCount from "../shared/MemberCount"
 
 import "../../globals.scss"
 import styles from "../../home.module.scss"
@@ -27,12 +28,16 @@ export default async function Home() {
   return (
     <section className={styles.homePage}>
       <h1 style={{ marginBottom: "0px" }}>female:pressure</h1>
-      <h3>
-        database of people operating in electronic music{" "}
-        <span className={styles.mobileHide} style={{ float: "right" }}>
-          current members:<b style={{ fontSize: "18px" }}>{memberCount}</b>
-        </span>
-      </h3>
+      <div
+        style={{
+          display: "flex",
+          width: "100%",
+          justifyContent: "space-between",
+        }}
+      >
+        <h3>database of people operating in electronic music </h3>
+        <MemberCount memberCount={memberCount} />
+      </div>
       <div className={styles.homeContainer}>
         <div className={styles.buttonContainer}>
           <LinkButton href="/search">member search</LinkButton>
