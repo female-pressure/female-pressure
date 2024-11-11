@@ -1,0 +1,22 @@
+@import "../../styles/variable.module.sass";
+
+.heading {
+  h1 {
+    margin-bottom: 0px;
+  }
+  h2 {
+    font-size: 18px;
+    margin-bottom: 0px;
+  }
+  & > div {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+@media screen and (max-width: $tablet) {
+  .heading h4 {
+    display: none;
+  }
+}

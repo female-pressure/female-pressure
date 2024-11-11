@@ -4,12 +4,13 @@ import Image from "next/image"
 import { getProjects } from "@/db/models/projectsModel"
 import { getMemberCount, getMembersPerCountry } from "@/db/models/searchModel"
 import ProjectComponent from "./CurrentProjects"
+import Heading from "./Heading"
 import LinkButton from "../navigation/LinkButton"
 import WorldMap from "../map/WorldMap"
 import MemberCount from "../shared/MemberCount"
 
 import "../../globals.scss"
-import styles from "../../home.module.scss"
+import styles from "./home.module.scss"
 
 export const dynamic = "force-dynamic"
 
@@ -27,17 +28,9 @@ export default async function Home() {
 
   return (
     <section className={styles.homePage}>
-      <h1 style={{ marginBottom: "0px" }}>female:pressure</h1>
-      <div
-        style={{
-          display: "flex",
-          width: "100%",
-          justifyContent: "space-between",
-        }}
-      >
-        <h3>database of people operating in electronic music </h3>
-        <MemberCount memberCount={memberCount} />
-      </div>
+      <Heading>
+        <MemberCount memberCount={memberCount} className={styles.mobileHide} />
+      </Heading>
       <div className={styles.homeContainer}>
         <div className={styles.buttonContainer}>
           <LinkButton href="/search">member search</LinkButton>
@@ -65,10 +58,7 @@ export default async function Home() {
         <div className={styles.homeBox}>
           <ProjectComponent data={currentProjects} />
         </div>
-        <h3 className={styles.mobileShow}>
-          current members:
-          <b style={{ fontSize: "18px" }}>{" " + memberCount}</b>
-        </h3>
+        <MemberCount memberCount={memberCount} className={styles.mobileShow} />
         <div className={styles.mapContainer}>
           <WorldMap data={data} opts={mapOpts} />
         </div>

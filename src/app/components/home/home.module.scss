@@ -1,4 +1,4 @@
-@import "./styles/variable.module.sass";
+@import "../../styles/variable.module.sass";
 
 .homePage {
   min-height: 620px;
@@ -12,12 +12,13 @@
   grid-template-rows: auto 1fr;
   row-gap: $mid-gap;
   column-gap: 30px;
+  padding-top: 40px;
 }
 
 .buttonContainer {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  column-gap: 40px;
+  column-gap: $mid-gap;
   justify-content: center;
 }
 
