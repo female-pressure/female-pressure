@@ -40,11 +40,6 @@ const footerLinks = {
       link: "https://www.facebook.com/femalepressure",
     },
     {
-      name: "x",
-      icon: "/footer/x.svg",
-      link: "https://x.com/female_pressure",
-    },
-    {
       name: "youtube",
       icon: "/footer/youtube.svg",
       link: "https://www.youtube.com/femalepressure",
