@@ -92,14 +92,14 @@ section {
 }
 
 ul {
-  padding-left: 10px;
   margin-bottom: $small-gap;
   li {
     display: flex;
     align-items: flex-start;
+    margin-bottom: 5px;
 
     &::before {
-      content: "•";
+      content: "●";
       color: #3bc0a3;
       margin-right: 10px;
     }
