@@ -1,3 +1,4 @@
+import classnames from "classnames"
 import React from "react"
 import Link from "next/link"
 import "../../globals.scss"
@@ -26,6 +27,7 @@ const GdprCheckbox: React.FC<GdprCheckboxProps> = ({
         name="gdprAgreement"
         checked={checked}
         onChange={handleChange}
+        className={errorMessage === undefined ? undefined : styles.error}
       />
       <label htmlFor="gdprAgreement" className={styles.labelRight}>
         i agree that my personal data is processed and stored as laid out in the{" "}
@@ -33,7 +35,6 @@ const GdprCheckbox: React.FC<GdprCheckboxProps> = ({
           <strong>GDPR privacy notice</strong>
         </Link>
       </label>
-      {errorMessage && <p className={styles.error}>{errorMessage}</p>}
     </div>
   )
 }

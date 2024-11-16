@@ -1,5 +1,6 @@
 "use client"
 
+import classnames from "classnames"
 import React, { useState } from "react"
 import { ZodError } from "zod"
 import { verifyEmailSchema } from "../../../lib/zod"
@@ -16,11 +17,16 @@ const VerifyEmailForm = (props: Props) => {
   const { setEmailSentTo, suggestedEmail, token } = props
   const [email, setEmail] = useState(suggestedEmail)
   const [gdprConsent, setGdprConsent] = useState(false)
+  const [gdrpConsentError, setGdprConsentError] = useState(false)
   const [errors, setErrors] = useState<string[] | undefined>(undefined)
-  const inputStyle = `${formStyles.input}${errors && errors.length > 0 ? " " + formStyles.inputError : ""}`
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (!gdprConsent) {
+      setGdprConsentError(true)
+      setErrors(["please accept the gdpr"])
+      return
+    }
 
     const formData = new FormData(event.currentTarget)
     const email = formData.get("email")
@@ -55,6 +61,12 @@ const VerifyEmailForm = (props: Props) => {
     }
   }
 
+  const handleGdprCheckboxChange = (value: boolean) => {
+    setGdprConsent(value)
+    setGdprConsentError(!value)
+    setErrors(undefined)
+  }
+
   return (
     <div className={formStyles.formWrapper}>
       <form onSubmit={handleSubmit} className={formStyles.inputForm}>
@@ -66,9 +78,16 @@ const VerifyEmailForm = (props: Props) => {
           type="email"
           placeholder="email"
           required={true}
-          className={inputStyle}
+          className={classnames(
+            formStyles.input,
+            errors ? formStyles.error : undefined
+          )}
         />
-        <GdprCheckbox checked={gdprConsent} onChange={setGdprConsent} />
+        <GdprCheckbox
+          checked={gdprConsent}
+          onChange={handleGdprCheckboxChange}
+          errorMessage={gdrpConsentError ? [] : undefined}
+        />
         <input
           type="submit"
           className={formStyles.submitButton}

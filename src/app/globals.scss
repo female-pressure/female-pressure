@@ -1,5 +1,6 @@
 @import "./styles/variable.module.sass";
 @import "./styles/mixins.module.sass";
+@import "./styles/colors.module.scss";
 
 :root {
   --max-width: $page-max-width;
