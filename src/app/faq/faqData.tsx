@@ -1,4 +1,5 @@
 import Link from "next/link"
+import "../globals.scss"
 
 //you can write HTML/JSX/TSX in the answer field
 //if you have more than one paragraph, wrap the whole answer between <> and </>, which stands for an "empty container"
@@ -39,7 +40,7 @@ const faqData = [
           <>
             <p>
               please click on the button and fill out the application form.{" "}
-              <Link scroll={true} href="/join">
+              <Link scroll={true} href="/join" className="clickLink">
                 join
               </Link>
             </p>
@@ -79,7 +80,7 @@ const faqData = [
         answer: (
           <p>
             please tell them to fill out the application form using the
-            <Link scroll={true} href="/join">
+            <Link scroll={true} href="/join" className="clickLink">
               {" "}
               join{" "}
             </Link>
@@ -97,7 +98,7 @@ const faqData = [
             the database on femalepressure.net is not connected with any of our
             social media outlets [e.g. a facebook group]. if you want to be
             listed on our website, please click on the
-            <Link scroll={true} href="/join">
+            <Link scroll={true} href="/join" className="clickLink">
               {" "}
               join{" "}
             </Link>
@@ -112,7 +113,11 @@ const faqData = [
           <p>
             you can log in and delete your entry from the database. in case you
             can&apos;t remember your login credentials, please use the{" "}
-            <Link scroll={true} href="/member/forgot-password">
+            <Link
+              scroll={true}
+              href="/member/forgot-password"
+              className="clickLink"
+            >
               {" "}
               forgot password{" "}
             </Link>
@@ -170,6 +175,7 @@ const faqData = [
               href="https://en.wikipedia.org/wiki/Mailing_list"
               target="_blank"
               rel="noopener noreferrer"
+              className="clickLink"
             >
               {" "}
               wikipedia
@@ -213,6 +219,7 @@ const faqData = [
             <Link
               href="https://mailman.femalepressure.net/"
               rel="noopener noreferrer"
+              className="clickLink"
             >
               Postorius web interface
             </Link>
@@ -235,6 +242,7 @@ const faqData = [
             <Link
               href="https://mailman.femalepressure.net/"
               rel="noopener noreferrer"
+              className="clickLink"
             >
               Postorius web interface
             </Link>
@@ -261,6 +269,7 @@ const faqData = [
               <Link
                 href="https://mailman.femalepressure.net/"
                 rel="noopener noreferrer"
+                className="clickLink"
               >
                 Postorius web interface
               </Link>
@@ -303,6 +312,7 @@ const faqData = [
             <Link
               href="https://mailman.femalepressure.net/"
               rel="noopener noreferrer"
+              className="clickLink"
             >
               Postorius web interface
             </Link>
@@ -320,6 +330,7 @@ const faqData = [
               href="https://mailman.femalepressure.net/"
               target="_blank"
               rel="noopener noreferrer"
+              className="clickLink"
             >
               Postorius web interface
             </Link>
@@ -333,7 +344,7 @@ const faqData = [
         answer: (
           <p>
             yes, you can find them in our{" "}
-            <Link scroll={true} href="/code-of-conduct">
+            <Link scroll={true} href="/code-of-conduct" className="clickLink">
               code of conduct
             </Link>
             .
@@ -351,7 +362,11 @@ const faqData = [
         answer: (
           <p>
             please click on the{" "}
-            <Link scroll={true} href="/member/forgot-password">
+            <Link
+              scroll={true}
+              href="/member/forgot-password"
+              className="clickLink"
+            >
               {" "}
               forgot password{" "}
             </Link>
@@ -365,7 +380,11 @@ const faqData = [
         answer: (
           <p>
             you can either use the
-            <Link scroll={true} href="/member/forgot-password">
+            <Link
+              scroll={true}
+              href="/member/forgot-password"
+              className="clickLink"
+            >
               {" "}
               forgot password{" "}
             </Link>
@@ -395,7 +414,7 @@ const faqData = [
         answer: (
           <p>
             wonderful! please follow our{" "}
-            <Link scroll={true} href="/event-guidelines">
+            <Link scroll={true} href="/event-guidelines" className="clickLink">
               {" "}
               event guidelines{" "}
             </Link>{" "}
@@ -468,6 +487,7 @@ const faqData = [
               href="https://www.deepl.com/en/translator"
               target="_blank"
               rel="noopener noreferrer"
+              className="clickLink"
             >
               {" "}
               deepl translator{" "}
@@ -497,7 +517,7 @@ const faqData = [
         answer: (
           <p>
             yes, you can find our code of conduct{" "}
-            <Link scroll={true} href="/code-of-conduct">
+            <Link scroll={true} href="/code-of-conduct" className="clickLink">
               here
             </Link>
             .
@@ -510,7 +530,7 @@ const faqData = [
         answer: (
           <p>
             if a member of the network violated our{" "}
-            <Link scroll={true} href="/code-of-conduct">
+            <Link scroll={true} href="/code-of-conduct" className="clickLink">
               code of conduct
             </Link>
             , please let our awareness team know at
@@ -525,7 +545,7 @@ const faqData = [
         answer: (
           <p>
             we do have a{" "}
-            <Link scroll={true} href="/code-of-conduct">
+            <Link scroll={true} href="/code-of-conduct" className="clickLink">
               {" "}
               code of conduct{" "}
             </Link>
@@ -548,7 +568,7 @@ const faqData = [
             voluntary work for the community. people who either take care of one
             or several of our social media channels, or who initiate or operate
             our
-            <Link scroll={true} href="/projects">
+            <Link scroll={true} href="/projects" className="clickLink">
               {" "}
               projects
             </Link>
@@ -578,6 +598,8 @@ const faqData = [
             <Link
               href="https://a.currents.fm/c/femalepresure"
               rel="noopener noreferrer"
+              target="_blank"
+              className="clickLink"
             >
               {" "}
               Currents.fm{" "}
@@ -594,7 +616,12 @@ const faqData = [
         answer: (
           <p>
             there is none. running costs are covered by the founder{" "}
-            <Link href="http://indigo-inc.at" rel="noopener noreferrer">
+            <Link
+              href="http://indigo-inc.at"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="clickLink"
+            >
               {" "}
               Electric Indigo{" "}
             </Link>
@@ -604,6 +631,8 @@ const faqData = [
             <Link
               href="https://2020.tagderclubkultur.berlin/"
               rel="noopener noreferrer"
+              target="_blank"
+              className="clickLink"
             >
               {" "}
               Tag der Clubkultur 2020{" "}
@@ -627,7 +656,7 @@ const faqData = [
           <p>
             yes, there are many! some are local, others international, some
             genre-specific, others are intersectional. please see our{" "}
-            <Link scroll={true} href="/links">
+            <Link scroll={true} href="/links" className="clickLink">
               {" "}
               links collection{" "}
             </Link>{" "}
