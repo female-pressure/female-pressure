@@ -39,7 +39,7 @@ const faqData = [
           <>
             <p>
               please click on the button and fill out the application form.{" "}
-              <Link scroll={false} href="/join">
+              <Link scroll={true} href="/join">
                 join
               </Link>
             </p>
@@ -79,7 +79,7 @@ const faqData = [
         answer: (
           <p>
             please tell them to fill out the application form using the
-            <Link scroll={false} href="/join">
+            <Link scroll={true} href="/join">
               {" "}
               join{" "}
             </Link>
@@ -97,7 +97,7 @@ const faqData = [
             the database on femalepressure.net is not connected with any of our
             social media outlets [e.g. a facebook group]. if you want to be
             listed on our website, please click on the
-            <Link scroll={false} href="/join">
+            <Link scroll={true} href="/join">
               {" "}
               join{" "}
             </Link>
@@ -333,7 +333,7 @@ const faqData = [
         answer: (
           <p>
             yes, you can find them in our{" "}
-            <Link scroll={false} href="/code-of-conduct">
+            <Link scroll={true} href="/code-of-conduct">
               code of conduct
             </Link>
             .
@@ -351,7 +351,7 @@ const faqData = [
         answer: (
           <p>
             please click on the{" "}
-            <Link scroll={false} href="/member/forgot-password">
+            <Link scroll={true} href="/member/forgot-password">
               {" "}
               forgot password{" "}
             </Link>
@@ -365,7 +365,7 @@ const faqData = [
         answer: (
           <p>
             you can either use the
-            <Link scroll={false} href="/member/forgot-password">
+            <Link scroll={true} href="/member/forgot-password">
               {" "}
               forgot password{" "}
             </Link>
@@ -395,7 +395,7 @@ const faqData = [
         answer: (
           <p>
             wonderful! please follow our{" "}
-            <Link scroll={false} href="/event-guidelines">
+            <Link scroll={true} href="/event-guidelines">
               {" "}
               event guidelines{" "}
             </Link>{" "}
@@ -497,7 +497,7 @@ const faqData = [
         answer: (
           <p>
             yes, you can find our code of conduct{" "}
-            <Link scroll={false} href="/code-of-conduct">
+            <Link scroll={true} href="/code-of-conduct">
               here
             </Link>
             .
@@ -510,7 +510,7 @@ const faqData = [
         answer: (
           <p>
             if a member of the network violated our{" "}
-            <Link scroll={false} href="/code-of-conduct">
+            <Link scroll={true} href="/code-of-conduct">
               code of conduct
             </Link>
             , please let our awareness team know at
@@ -525,7 +525,7 @@ const faqData = [
         answer: (
           <p>
             we do have a{" "}
-            <Link scroll={false} href="/code-of-conduct">
+            <Link scroll={true} href="/code-of-conduct">
               {" "}
               code of conduct{" "}
             </Link>
@@ -548,7 +548,7 @@ const faqData = [
             voluntary work for the community. people who either take care of one
             or several of our social media channels, or who initiate or operate
             our
-            <Link scroll={false} href="/projects">
+            <Link scroll={true} href="/projects">
               {" "}
               projects
             </Link>
@@ -627,7 +627,7 @@ const faqData = [
           <p>
             yes, there are many! some are local, others international, some
             genre-specific, others are intersectional. please see our{" "}
-            <Link scroll={false} href="/links">
+            <Link scroll={true} href="/links">
               {" "}
               links collection{" "}
             </Link>{" "}
