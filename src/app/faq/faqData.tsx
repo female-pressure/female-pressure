@@ -79,11 +79,10 @@ const faqData = [
           "i know a dj who is not listed in the database, how can they be added?",
         answer: (
           <p>
-            please tell them to fill out the application form using the
+            please tell them to fill out the application form using the{" "}
             <Link scroll={true} href="/join" className="clickLink">
-              {" "}
-              join{" "}
-            </Link>
+              join
+            </Link>{" "}
             button. we only list people who explicitly want to be included in
             the database. we don&apos;t list artists whom we haven&apos;t been
             in touch with and who did not consent to being listed.
@@ -97,11 +96,10 @@ const faqData = [
           <p>
             the database on femalepressure.net is not connected with any of our
             social media outlets [e.g. a facebook group]. if you want to be
-            listed on our website, please click on the
+            listed on our website, please click on the{" "}
             <Link scroll={true} href="/join" className="clickLink">
-              {" "}
-              join{" "}
-            </Link>
+              join
+            </Link>{" "}
             button and fill out the application form.
           </p>
         ),
@@ -118,9 +116,8 @@ const faqData = [
               href="/member/forgot-password"
               className="clickLink"
             >
-              {" "}
-              forgot password{" "}
-            </Link>
+              forgot password
+            </Link>{" "}
             link.
           </p>
         ),
@@ -367,9 +364,8 @@ const faqData = [
               href="/member/forgot-password"
               className="clickLink"
             >
-              {" "}
-              forgot password{" "}
-            </Link>
+              forgot password
+            </Link>{" "}
             link in the login menu item and follow the instructions.
           </p>
         ),
@@ -379,15 +375,14 @@ const faqData = [
           "i think i signed up many years ago but i'm not sure. how can i get back my login?",
         answer: (
           <p>
-            you can either use the
+            you can either use the{" "}
             <Link
               scroll={true}
               href="/member/forgot-password"
               className="clickLink"
             >
-              {" "}
-              forgot password{" "}
-            </Link>
+              forgot password
+            </Link>{" "}
             link to retrieve your login information or, if need be, you can also
             contact info@femalepressure.net and ask for help.
           </p>
@@ -415,8 +410,7 @@ const faqData = [
           <p>
             wonderful! please follow our{" "}
             <Link scroll={true} href="/event-guidelines" className="clickLink">
-              {" "}
-              event guidelines{" "}
+              event guidelines
             </Link>{" "}
             and let us know about your plans at info@femalepressure.net.
           </p>
@@ -482,15 +476,14 @@ const faqData = [
             german and occasionally in spanish, too. overcoming the language
             barriers in this wide-spread network is one of our biggest
             challenges since we have many members who are not very confident in
-            using english. we therefore recommend the
+            using english. we therefore recommend the{" "}
             <Link
               href="https://www.deepl.com/en/translator"
               target="_blank"
               rel="noopener noreferrer"
               className="clickLink"
             >
-              {" "}
-              deepl translator{" "}
+              deepl translator
             </Link>
             . it works in 26 languages and is said to be pretty reliable and
             [one of] the best free service[s].
@@ -546,9 +539,8 @@ const faqData = [
           <p>
             we do have a{" "}
             <Link scroll={true} href="/code-of-conduct" className="clickLink">
-              {" "}
-              code of conduct{" "}
-            </Link>
+              code of conduct
+            </Link>{" "}
             and an awareness team that deals with breaches of it. the code of
             conduct specifies our rules. female:pressure is a loose,
             non-hierarchical, grassroots, DIY network that runs on a completely
@@ -567,9 +559,8 @@ const faqData = [
             no, we don&apos;t have a boss. but we have people who step up and do
             voluntary work for the community. people who either take care of one
             or several of our social media channels, or who initiate or operate
-            our
+            our{" "}
             <Link scroll={true} href="/projects" className="clickLink">
-              {" "}
               projects
             </Link>
             . power in decision-making is often proportionate to a
@@ -601,8 +592,7 @@ const faqData = [
               target="_blank"
               className="clickLink"
             >
-              {" "}
-              Currents.fm{" "}
+              Currents.fm
             </Link>{" "}
             for our members&apos new releases. unfortunately, this platform is
             on hiatus, though. but of course if you are a member, you are
@@ -622,9 +612,8 @@ const faqData = [
               rel="noopener noreferrer"
               className="clickLink"
             >
-              {" "}
-              Electric Indigo{" "}
-            </Link>
+              Electric Indigo
+            </Link>{" "}
             and they are relatively low. there is no membership fee, no regular
             funding, no office, no legal entity like an association or similar
             form of organization. we were awarded with a prize from{" "}
@@ -634,9 +623,8 @@ const faqData = [
               target="_blank"
               className="clickLink"
             >
-              {" "}
-              Tag der Clubkultur 2020{" "}
-            </Link>
+              Tag der Clubkultur 2020
+            </Link>{" "}
             the and finally had some money to spend on redesigning our website
             and database. in 2024 we got additional funding for development of
             the new website from the Austrian Federal Ministry for Arts,
@@ -657,8 +645,7 @@ const faqData = [
             yes, there are many! some are local, others international, some
             genre-specific, others are intersectional. please see our{" "}
             <Link scroll={true} href="/links" className="clickLink">
-              {" "}
-              links collection{" "}
+              links collection
             </Link>{" "}
             item “networks, collectives, indices”. if you know a network or
             index or collective that is not listed, please let us know.
