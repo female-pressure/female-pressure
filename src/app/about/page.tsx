@@ -14,7 +14,7 @@ export default function AboutPage() {
           [+gender optional], genderqueer, gender nonconforming, a-gender and/or
           non-binary djs, musicians, composers, producers, visual artists,
           agents, journalists and researchers working in the realms of
-          electronic music and visual arts. It is a publicly accessible source
+          electronic music and visual arts. it is a publicly accessible source
           of information, a means of communication and a tool to disclose the
           existence and the work of women, non-binary, transgender and gender
           fluid people in this seemingly cis-male dominated field.
@@ -29,12 +29,11 @@ export default function AboutPage() {
             target="_blank"
             rel="noopener noreferrer"
           >
-            Electric Indigo
+            electric indigo
           </Link>{" "}
-          in 1998, female:pressure is the technological answer to the recurring
-          assertions of an alleged lack of female artists in this field. the
-          project started out as a simple html list until viennese media artist
-          and open source expert{" "}
+          in 1998, female:pressure is the technological answer to the alleged
+          lack of female artists in this field. the project started out as a
+          simple html list until viennese media artist and open source expert{" "}
           <Link
             className="clickLink"
             href="https://twitter.com/turtlestitch"
@@ -42,13 +41,13 @@ export default function AboutPage() {
             target="_blank"
             rel="noopener noreferrer"
           >
-            Andrea Mayr
+            andrea mayr
           </Link>{" "}
           programmed the first database in 2001. growing from about 180 listed
           artists in 19 countries back then, female:pressure can now be proud of
-          including over 3100 members in 86 countries [august 2024]. members can
-          log in and update their individual profile, most of the profiles link
-          to the artists&apos; web pages and contain contact information.
+          including over 3150 members in 86 countries [november 2024]. members
+          can log in and update their individual profile, most of the profiles
+          link to the artists&apos; web pages and contain contact information.
         </p>
 
         <p>
@@ -79,7 +78,7 @@ export default function AboutPage() {
         <p>
           the mailing list has been the primary medium of communication within
           the network since 2004 and about one third of the artists listed in
-          the database are subscribed to it. omportant results of the list{"'"}s
+          the database are subscribed to it. important results of the list{"'"}s
           activities are our{" "}
           <Link
             className="clickLink"
@@ -87,7 +86,7 @@ export default function AboutPage() {
             target="_blank"
             rel="noopener noreferrer"
           >
-            FACTS reports
+            facts reports
           </Link>{" "}
           [2013, 2015, 2017, 2020, 2022, and 2024], our{" "}
           <Link
@@ -97,7 +96,7 @@ export default function AboutPage() {
             rel="noopener noreferrer"
           >
             {" "}
-            Perspectives Festival{" "}
+            perspectives festival{" "}
           </Link>{" "}
           in berlin [2013, 2015], the{" "}
           <Link
@@ -106,14 +105,14 @@ export default function AboutPage() {
             target="_blank"
             rel="noopener noreferrer"
           >
-            VISIBILITY
+            visibility
           </Link>{" "}
           tumblr [2015-2019], our{" "}
           <Link
             className="clickLink"
             href="http://www.femalepressure.net/rojava.html"
           >
-            #Rojava awareness & solidarity compilation
+            #rojava awareness & solidarity compilation
           </Link>{" "}
           [2016] and the{" "}
           <Link

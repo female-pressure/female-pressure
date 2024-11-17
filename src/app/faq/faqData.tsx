@@ -37,20 +37,15 @@ const faqData = [
       {
         question: "how can i join the network?",
         answer: (
-          <>
-            <p>
-              please click on the button and fill out the application form.{" "}
-              <Link scroll={true} href="/join" className="clickLink">
-                join
-              </Link>
-            </p>
-            <p>
-              our admin team will review the application, and you&apos;ll get a
-              notification email when it has been processed. you will receive a
-              create account link if your application was approved and will be
-              able to setup your full profile.
-            </p>
-          </>
+          <p>
+            please click on the{" "}
+            <Link scroll={true} href="/join" className="clickLink">
+              join button
+            </Link>{" "}
+            and fill out the application form. our admin team will then review
+            the application, and you&apos;ll receive a create account link if
+            your application was approved.
+          </p>
         ),
       },
       {
@@ -62,7 +57,7 @@ const faqData = [
             profile. secondly, you can choose to subscribe to our mailing list
             which is our primary medium of communication within the network.
             about one third of the artists listed in the database are also
-            subscribed to the mailing list.`,
+            subscribers of the mailing list.`,
           </p>
         ),
       },
@@ -81,11 +76,11 @@ const faqData = [
           <p>
             please tell them to fill out the application form using the{" "}
             <Link scroll={true} href="/join" className="clickLink">
-              join
+              join button
             </Link>{" "}
-            button. we only list people who explicitly want to be included in
-            the database. we don&apos;t list artists whom we haven&apos;t been
-            in touch with and who did not consent to being listed.
+            . we only list people who explicitly want to be included in the
+            database. we don&apos;t list artists whom we haven&apos;t been in
+            touch with and who did not consent to being listed.
           </p>
         ),
       },
@@ -98,9 +93,9 @@ const faqData = [
             social media outlets [e.g. a facebook group]. if you want to be
             listed on our website, please click on the{" "}
             <Link scroll={true} href="/join" className="clickLink">
-              join
+              join button
             </Link>{" "}
-            button and fill out the application form.
+            and fill out the application form.
           </p>
         ),
       },
@@ -178,8 +173,12 @@ const faqData = [
               wikipedia
             </Link>
             . the mailing list is our main tool for communication within the
-            network and all our network&apos;s projects and various
-            collaborations stem from exchange we&apos;ve had on the list.
+            network and all our network&apos;s{" "}
+            <Link scroll={true} href="/projects" className="clickLink">
+              projects
+            </Link>{" "}
+            and various collaborations stem from exchange we&apos;ve had on the
+            list.
           </p>
         ),
       },
@@ -212,15 +211,15 @@ const faqData = [
           <p>
             yes, our mailing list has an archive that goes back to 2004.
             subscribers [also called list members] can access the archive via
-            Mailman&apos;s{" "}
+            mailman&apos;s{" "}
             <Link
               href="https://mailman.femalepressure.net/"
               rel="noopener noreferrer"
               className="clickLink"
             >
-              Postorius web interface
-            </Link>
-            .
+              postorius
+            </Link>{" "}
+            web interface.
           </p>
         ),
       },
@@ -235,15 +234,15 @@ const faqData = [
         answer: (
           <p>
             to unsubscribe or change your subscription settings, please sign in
-            to Mailman&apos;s{" "}
+            to mailman&apos;s{" "}
             <Link
               href="https://mailman.femalepressure.net/"
               rel="noopener noreferrer"
               className="clickLink"
             >
-              Postorius web interface
-            </Link>
-            . alternatively, you can also send an e-mail to
+              postorius
+            </Link>{" "}
+            web interface. alternatively, you can also send an e-mail to
             list-leave@mailman.femalepressure.net from your subscription
             address.
           </p>
@@ -262,13 +261,13 @@ const faqData = [
               is to filter it by recipient [list@mailman.femalepressure.net].
             </p>
             <p>
-              if you sign in to the{" "}
+              if you sign in to{" "}
               <Link
                 href="https://mailman.femalepressure.net/"
                 rel="noopener noreferrer"
                 className="clickLink"
               >
-                Postorius web interface
+                postorius
               </Link>
               , you can change your delivery mode to digest in your settings
               which will reduce the amount of emails you&apos;ll get. in the
@@ -305,15 +304,15 @@ const faqData = [
             this website works independently from the mailing list. therefore,
             you can&apos;t change your mailing list settings in your
             femalepressure.net profile. to change your subscription settings,
-            please sign in to Mailman&apos;s{" "}
+            please sign in to mailman&apos;s{" "}
             <Link
               href="https://mailman.femalepressure.net/"
               rel="noopener noreferrer"
               className="clickLink"
             >
-              Postorius web interface
-            </Link>
-            .
+              postorius
+            </Link>{" "}
+            web interface.
           </p>
         ),
       },
@@ -322,17 +321,17 @@ const faqData = [
           "i forgot my login credentials for the mailing list settings. how can I retrieve this info?",
         answer: (
           <p>
-            please visit Mailman&apos;s{" "}
+            please visit mailman&apos;s{" "}
             <Link
               href="https://mailman.femalepressure.net/"
               target="_blank"
               rel="noopener noreferrer"
               className="clickLink"
             >
-              Postorius web interface
-            </Link>
-            , click on the sign in menu bar item and follow the forgot password
-            instructions there.
+              postorius
+            </Link>{" "}
+            web interface, click on the sign in menu bar item and follow the
+            forgot password instructions there.
           </p>
         ),
       },
@@ -473,10 +472,9 @@ const faqData = [
         answer: (
           <p>
             our common language is english. we sometimes have conversations in
-            german and occasionally in spanish, too. overcoming the language
-            barriers in this wide-spread network is one of our biggest
-            challenges since we have many members who are not very confident in
-            using english. we therefore recommend the{" "}
+            german and occasionally in spanish or french, too. overcoming the
+            language barriers in this wide-spread network is one of our biggest
+            challenges. we therefore recommend the{" "}
             <Link
               href="https://www.deepl.com/en/translator"
               target="_blank"
@@ -485,8 +483,7 @@ const faqData = [
             >
               deepl translator
             </Link>
-            . it works in 26 languages and is said to be pretty reliable and
-            [one of] the best free service[s].
+            . it works in 26 languages and is one of the best free services.
           </p>
         ),
       },
@@ -497,11 +494,11 @@ const faqData = [
             female:pressure members can make certain information available to
             other logged in members if they like. this includes preferred
             pronouns, telephone number, a blurb / a short text, an email
-            address. if you are logged in, you can change the level of
-            disclosure for some information. for example, you can choose whether
-            your email address is shown on your public profile, or whether only
-            other logged in members can see it, or whether it is private and
-            just used for your login.
+            address. in your settings, you can change the level of disclosure
+            for some information. for example, you can choose whether your email
+            address is shown on your public profile, or whether only other
+            logged in members can see it, or whether it is private and just used
+            for your login.
           </p>
         ),
       },
@@ -533,8 +530,7 @@ const faqData = [
         ),
       },
       {
-        question:
-          "are there any rules for the network? how is female:pressure governed?",
+        question: "are there any rules for the network?",
         answer: (
           <p>
             we do have a{" "}
@@ -556,7 +552,7 @@ const faqData = [
         question: "does female:pressure have a boss or a steering group?",
         answer: (
           <p>
-            no, we don&apos;t have a boss. but we have people who step up and do
+            we don&apos;t have a boss. but we have people who step up and do
             voluntary work for the community. people who either take care of one
             or several of our social media channels, or who initiate or operate
             our{" "}
@@ -573,9 +569,9 @@ const faqData = [
         answer: (
           <p>
             female:pressure consists of other artists in large parts. all
-            activities of the community are based on proactive, voluntary DIY
-            work of individual members. we are not a booking agency. however,
-            since we are into mutual support it can happen that you will find
+            activities of the community are based on proactive, voluntary work
+            of individual members. we are not a booking agency. however, we are
+            into mutual support and it can happen that you will find
             opportunities to play through the network.
           </p>
         ),
@@ -592,12 +588,11 @@ const faqData = [
               target="_blank"
               className="clickLink"
             >
-              Currents.fm
+              currents.fm
             </Link>{" "}
-            for our members&apos new releases. unfortunately, this platform is
-            on hiatus, though. but of course if you are a member, you are
-            welcome to post news about your works and releases to our mailing
-            list.
+            for our members&apos; new releases. unfortunately, this platform is
+            on hiatus. but if you are a member, you are welcome to post news
+            about your works and releases to our mailing list.
           </p>
         ),
       },
@@ -612,7 +607,7 @@ const faqData = [
               rel="noopener noreferrer"
               className="clickLink"
             >
-              Electric Indigo
+              electric indigo
             </Link>{" "}
             and they are relatively low. there is no membership fee, no regular
             funding, no office, no legal entity like an association or similar
@@ -623,12 +618,12 @@ const faqData = [
               target="_blank"
               className="clickLink"
             >
-              Tag der Clubkultur 2020
+              tag der clubkultur 2020
             </Link>{" "}
             the and finally had some money to spend on redesigning our website
             and database. in 2024 we got additional funding for development of
-            the new website from the Austrian Federal Ministry for Arts,
-            Culture, the Civil Service and Sport.
+            the new website from the austrian federal ministry for arts,
+            culture, the civil service and sport.
           </p>
         ),
       },
