@@ -12,7 +12,7 @@ export default function HomeBoxHeader(props: Props) {
     <h3 className={styles.homeBoxHeader}>
       {props.title}
       <Image
-        src={`/symbols/refresh-arrow.png`}
+        src={`/symbols/refresh-arrow.svg`}
         alt={"refresh arrow"}
         width={16}
         height={15}
