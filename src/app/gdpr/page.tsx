@@ -10,15 +10,14 @@ const GDPR: React.FC = () => {
         <h2>introduction</h2>
         <p>
           female:pressure is committed to preserving the privacy of every
-          visitor to its Website. However, the main purpose of the
-          female:pressure database on the Website is to raise the visibility of
-          artists and make links to their work publicly available. Please read
-          this privacy policy to understand how we use and protect the personal
-          information that you provide to us. All references in this privacy
-          policy: to the &quot;Website&quot; refer to this website; to
-          &quot;we&quot;, &quot;us&quot; and &quot;our&quot; refer to
-          female:pressure; and to &quot;you&quot; and &quot;your&quot; are to
-          you, the visitor.
+          visitor to its Website. However, the main purpose of the database on
+          the Website is to raise the visibility of artists and make links to
+          their work publicly available. Please read this privacy policy to
+          understand how we use and protect the personal information that you
+          provide to us. All references in this privacy policy: to the
+          &quot;Website&quot; refer to this website; to &quot;we&quot;,
+          &quot;us&quot; and &quot;our&quot; refer to female:pressure; and to
+          &quot;you&quot; and &quot;your&quot; are to you, the visitor.
         </p>
         <p>
           By registering on this Website or by sending an email to us, you
@@ -178,7 +177,7 @@ const GDPR: React.FC = () => {
             <li>
               your website and/or links to social media profiles [if applicable]
             </li>
-            <li>your genres [if applicable]</li>
+            <li>your music genres [if applicable]</li>
             <li>your email address [if you choose to disclose it publicly]</li>
             <li>your affiliations [if applicable]</li>
             <li>your booking information [if applicable]</li>
@@ -191,15 +190,26 @@ const GDPR: React.FC = () => {
           female:pressure network if you choose to do so in the settings of your
           profile. This includes the following:
           <ul>
-            <li>your personal pronouns</li>
             <li>a short info text or &quot;blurb&quot;</li>
-            <li>your telephone number</li>
+            <li>
+              your personal pronouns [if you choose to disclose it to other
+              members]
+            </li>
             <li>
               your email address [if you choose to disclose it to other members]
             </li>
             <li>
-              your first name and last name [if you choose to disclose it to
-              other members]
+              your first name [if you choose to disclose it to other members]
+            </li>
+            <li>
+              your last name [if you choose to disclose it to other members]
+            </li>
+            <li>
+              your nickname [if you choose to disclose it to other members]
+            </li>
+            <li>
+              your telephone number [if you choose to disclose it to other
+              members]
             </li>
           </ul>
         </p>
