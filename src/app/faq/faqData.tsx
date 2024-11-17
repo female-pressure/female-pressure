@@ -29,7 +29,7 @@ const faqData = [
               you don&apos;t have to be a musician or dj. we welcome booking
               agents, promoters, curators, cultural workers, researchers,
               journalists, dancers and many more professionals whose work is
-              centered around electronic music.`
+              centered around electronic music.
             </p>
           </>
         ),
@@ -57,7 +57,7 @@ const faqData = [
             profile. secondly, you can choose to subscribe to our mailing list
             which is our primary medium of communication within the network.
             about one third of the artists listed in the database are also
-            subscribers of the mailing list.`,
+            subscribers of the mailing list.
           </p>
         ),
       },
@@ -183,17 +183,6 @@ const faqData = [
         ),
       },
       {
-        question: "is your mailng list moderated?",
-        answer: (
-          <p>
-            yes, in april 2024 we decided to change from an unmoderated to a
-            moderated list and installed a voluntary team of female:pressure
-            members [the mod squad] who either accept, reject, or discard
-            messages to the list.
-          </p>
-        ),
-      },
-      {
         question:
           "can i subscribe your mailing list if i'm not a member of female:pressure?",
         answer: (
@@ -202,6 +191,17 @@ const faqData = [
             to the mailing list. we do make exceptions sometimes, though. if you
             want to subscribe to the list but don&apos;t want to have a profile
             on the website, please let us know why.
+          </p>
+        ),
+      },
+      {
+        question: "is your mailng list moderated?",
+        answer: (
+          <p>
+            yes, in april 2024 we decided to change from an unmoderated to a
+            moderated list and installed a voluntary team of female:pressure
+            members [aka the mod squad] who either accept, reject, or discard
+            messages to the list.
           </p>
         ),
       },
@@ -269,7 +269,7 @@ const faqData = [
               >
                 postorius
               </Link>
-              , you can change your delivery mode to digest in your settings
+              , you can change your delivery mode setting to &quot;digest&quot;
               which will reduce the amount of emails you&apos;ll get. in the
               same settings you can also set the delivery status to disabled to
               take a pause from the list without unsubscribing. if you disabled
@@ -403,6 +403,30 @@ const faqData = [
     catTitle: "participation in female:pressure",
     items: [
       {
+        question: "how can i engage with other members?",
+        answer: (
+          <>
+            <p>
+              our main internal tool of communication and exchange is our
+              mailing list which is a classic discussion list. please see above
+              mailing list section for further information.
+            </p>
+            <p>
+              alternatively, members can join our{" "}
+              <Link
+                scroll={true}
+                href="https://discord.gg/vUP6rxYUTH"
+                className="clickLink"
+              >
+                discord server
+              </Link>{" "}
+              for non-linear types of communication. this might also suit you
+              better if you look for neurodivergent-inclusive spaces.
+            </p>
+          </>
+        ),
+      },
+      {
         question:
           "i want to organize a female:pressure event. how should i proceed?",
         answer: (
@@ -422,8 +446,8 @@ const faqData = [
             we don&apos;t have a central organization for female:pressure
             events. they all happen on initiative of proactive members of this
             decentralized network. to reach out to the organizer of an event, we
-            recommend posting a message to our mailing list asking for the
-            person responsible and add a link to your work.
+            recommend that you post a message to our mailing list, ask for the
+            person responsible, and add a link to your work.
           </p>
         ),
       },
@@ -468,6 +492,24 @@ const faqData = [
     catTitle: "female:pressure community",
     items: [
       {
+        question: "how can i stay in touch with other members?",
+        answer: (
+          <p>
+            our main internal tool of communication within the network is our
+            mailing list. please see above mailing list section for further
+            information. alternatively, members can join our{" "}
+            <Link
+              scroll={true}
+              href="https://discord.gg/vUP6rxYUTH"
+              className="clickLink"
+            >
+              discord server
+            </Link>{" "}
+            for non-linear types of communication.
+          </p>
+        ),
+      },
+      {
         question: "which languages do you use within the network?",
         answer: (
           <p>
@@ -493,12 +535,12 @@ const faqData = [
           <p>
             female:pressure members can make certain information available to
             other logged in members if they like. this includes preferred
-            pronouns, telephone number, a blurb / a short text, an email
-            address. in your settings, you can change the level of disclosure
-            for some information. for example, you can choose whether your email
-            address is shown on your public profile, or whether only other
-            logged in members can see it, or whether it is private and just used
-            for your login.
+            pronouns, an email address, atelephone number, a blurb / a short
+            text,. in your settings, you can change the level of disclosure for
+            some information. for example, you can choose whether your email
+            address is shown on your public profile, whether only other logged
+            in members can see it, or whether it is private and just used for
+            your login.
           </p>
         ),
       },
@@ -568,10 +610,10 @@ const faqData = [
         question: "i need more bookings. can female:pressure help me get gigs?",
         answer: (
           <p>
-            female:pressure consists of other artists in large parts. all
-            activities of the community are based on proactive, voluntary work
-            of individual members. we are not a booking agency. however, we are
-            into mutual support and it can happen that you will find
+            female:pressure consists mostly of people who are artists as well.
+            all activities of the community are based on proactive, voluntary
+            work of individual members. we are not a booking agency. however, we
+            are into mutual support and it can happen that you will find
             opportunities to play through the network.
           </p>
         ),
@@ -642,8 +684,9 @@ const faqData = [
             <Link scroll={true} href="/links" className="clickLink">
               links collection
             </Link>{" "}
-            item “networks, collectives, indices”. if you know a network or
-            index or collective that is not listed, please let us know.
+            item &quot;networks, collectives, indices&quot;. if you know a
+            network or index or collective that is not listed, please let us
+            know.
           </p>
         ),
       },
