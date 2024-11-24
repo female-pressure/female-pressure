@@ -3,19 +3,19 @@ import type Events from "../../interfaces/models/events"
 
 const getEvents = async (): Promise<Events[]> => {
   const query = `
-      SELECT json_agg(
-          json_build_object(
-              'event', event,
-              'date', date,
-              'location', location,
-              'loc_link', loc_link,
-              'city', city,
-              'info', info,
-              'info_link', info_link,
-              'start_word', start_word
-          )
-      ) AS events
-      FROM events
+      select e.date, e.event, e.location, e.loc_link, e.city, e.info, e.info_link,
+        concat(start_word || ' ', a.lineup) as lineup
+      from events e
+      left join (
+        select date, event, location,
+          string_agg(concat(artist, delimiter), '') as lineup
+        from (
+          select date, event, location, artist, delimiter
+          from eventartists
+          order by date, event, location, rank
+        ) x
+        group by date, event, location
+      ) a using (date, event, location);
     `
 
   return await runQuery(query)
