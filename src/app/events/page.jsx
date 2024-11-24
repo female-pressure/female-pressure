@@ -9,8 +9,6 @@ export const dynamic = "force-dynamic"
 
 const EventsPage = async () => {
   const events = await getEvents()
-  console.log("events", events);
-  
 
   return (
     <section>
@@ -40,7 +38,7 @@ const EventsPage = async () => {
         members and collaborators who want to organize female:pressure events.
       </p>
     </section>
-  );
-};
+  )
+}
 
 export default EventsPage
