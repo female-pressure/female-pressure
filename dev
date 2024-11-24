@@ -73,7 +73,7 @@ setup() {
     info "Setting up the dev environment"
 
     info "Building containers"
-    docker-compose up --build -d
+    docker compose up --build -d
 
     info "Install javascript dependencies"
     run yarn install
@@ -195,7 +195,7 @@ stop() {
 # helpers
 
 run() {
-    docker-compose exec app "$@"
+    docker compose exec app "$@"
 }
 
 missing_argument_error() {

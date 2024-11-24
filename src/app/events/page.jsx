@@ -9,24 +9,25 @@ export const dynamic = "force-dynamic"
 
 const EventsPage = async () => {
   const events = await getEvents()
-  const data = events[0]
+  console.log("events", events);
+  
 
   return (
     <section>
       <h1>events</h1>
       <h2 style={{ fontWeight: "400" }}>next female:pressure events</h2>
       <div className={styles.eventWrapper}>
-        {data.events.map((item, index) => (
+        {events.map((item, index) => (
           <div className={styles.eventItem} key={index}>
             <div className={styles.eventDate}>
-              <p>{item.date}</p>
+              <p>{new Date(item.date).toLocaleDateString()}</p>
             </div>
             <div className={styles.eventContent}>
               <p className={styles.eventTitle}>
-                {item.event} @ {item.location}{" "}
-                {item.city ? ` ,${item.city}` : null}
+                {item.event} @ {item.location}
+                {item.city ? `, ${item.city}` : null}
               </p>
-              <p className={styles.eventDescription}>{item.info}</p>
+              <p className={styles.eventDescription}>{item.lineup}</p>
               <p className={styles.eventInfo}>
                 more info at: <Link href={item.info_link}>{item.info}</Link>
               </p>
@@ -39,7 +40,7 @@ const EventsPage = async () => {
         members and collaborators who want to organize female:pressure events.
       </p>
     </section>
-  )
-}
+  );
+};
 
 export default EventsPage
