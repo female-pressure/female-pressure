@@ -65,6 +65,9 @@
   .eventContent {
     display: flex;
     flex-direction: column;
+    p:last-of-type {
+      margin-bottom: 0px;
+    }
   }
 
   .eventDescription {
