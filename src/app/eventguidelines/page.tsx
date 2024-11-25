@@ -45,10 +45,10 @@ const EventGuidelines = () => {
           female:pressure events must have inclusive lineups with representation
           from varied ancestral and cultural identities. If we are unable to
           represent a full spectrum of inclusivity, due to any reason or
-          resources out of f:p&apos;s control in collaboration with the industry, the
-          main f:p organizer keeps a simple documentation on this for each event
-          as a self-supportive action.
-        </p>{" "}
+          resources out of f:p&apos;s control in collaboration with the
+          industry, the main f:p organizer keeps a simple documentation on this
+          for each event as a self-supportive action.
+        </p>
         <p>
           f:p events should strengthen the local community and therefore have to
           include a majority of local artists.
@@ -70,7 +70,6 @@ const EventGuidelines = () => {
           event.
         </p>
         <p>
-          {" "}
           the primary representatives from the f:p network who are curating the
           lineup have open access and the support of the female:pressure
           awareness team at{" "}
@@ -81,13 +80,11 @@ const EventGuidelines = () => {
           shall it be needed.
         </p>
         <p>
-          {" "}
           the venue&apos;s manager, booker, and/or promoter [i.e. the main
           collaborator to hold the event] must agree to these requirements and
           additional points below.
         </p>
         <p>
-          {" "}
           f:p event organizers are asked to share what events are happening
           where and when with the f:p administration at info@femalepressure.net.
           this is helpful to align for promotion and to potentially have support
