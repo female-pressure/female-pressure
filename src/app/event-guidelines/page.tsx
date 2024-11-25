@@ -128,7 +128,7 @@ const EventGuidelines = () => {
         <p>
           it is essential to communicate clearly to the club owner, booker,
           event manager, and/or other cooperation partners, as well as the
-          attendants of the female:pressure event that our{" "}
+          attendants of the event that the{" "}
           <Link href="/code-of-conduct" className="clickLink">
             female:pressure code of conduct
           </Link>{" "}
