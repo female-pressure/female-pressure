@@ -30,7 +30,7 @@ const EventGuidelines = () => {
             transparency regarding the process of the curation of the lineup
           </li>
           <li>
-            transparency regarding the event's budgeting communicating your
+            transparency regarding the event&apos;s budgeting communicating your
             plans to organize an event via the f:p mailing list
           </li>
           <li>
@@ -45,7 +45,7 @@ const EventGuidelines = () => {
           female:pressure events must have inclusive lineups with representation
           from varied ancestral and cultural identities. If we are unable to
           represent a full spectrum of inclusivity, due to any reason or
-          resources out of f:p's control in collaboration with the industry, the
+          resources out of f:p&apos;s control in collaboration with the industry, the
           main f:p organizer keeps a simple documentation on this for each event
           as a self-supportive action.
         </p>{" "}
@@ -82,7 +82,7 @@ const EventGuidelines = () => {
         </p>
         <p>
           {" "}
-          the venue's manager, booker, and/or promoter [i.e. the main
+          the venue&apos;s manager, booker, and/or promoter [i.e. the main
           collaborator to hold the event] must agree to these requirements and
           additional points below.
         </p>
