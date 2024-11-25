@@ -10,48 +10,46 @@ const EventGuidelines = () => {
         <h2>precondition</h2>
         <p>
           members of the female:pressure network who organize, curate, or
-          contribute to f:p associated events are representatives of our network
-          and they are accountable for their actions in the context of the
-          respective events.
+          contribute to events associated with female:pressure are
+          representatives of our network and they are accountable for their
+          actions in the context of the respective events.
         </p>
-
         <p>
-          the idea behind f.p events should be around strengthening the local
-          community. That said, no one artist should stand out above another,
-          including whoever is hosting or promoting the event.
+          the idea behind female:pressure events should be around strengthening
+          the local community. that said, no one artist should stand out above
+          another, including whoever is hosting or promoting the event.
         </p>
-        <p>being accountable includes:</p>
+        being accountable includes:
         <ul>
           <li>
             being open for dialog and reasonable criticism and discussing
-            matters in a respectful manner
+            matters in a respectful manner;
           </li>
+          <li>transparency regarding the process of the line-up curation;</li>
+          <li>transparency regarding the event&apos;s budgeting; </li>
           <li>
-            transparency regarding the process of the curation of the lineup
-          </li>
-          <li>
-            transparency regarding the event&apos;s budgeting communicating your
-            plans to organize an event via the f:p mailing list
+            communicating the plans to organize an event via the female:pressure
+            mailing list;
           </li>
           <li>
             communicating these guidelines clearly to the club owner, booker,
-            and/or event manager and other cooperation partners
+            and/or event manager and other cooperation partners.
           </li>
         </ul>
       </section>
       <section>
         <h2>requirements</h2>
         <p>
-          female:pressure events must have inclusive lineups with representation
-          from varied ancestral and cultural identities. If we are unable to
-          represent a full spectrum of inclusivity, due to any reason or
-          resources out of f:p&apos;s control in collaboration with the
-          industry, the main f:p organizer keeps a simple documentation on this
-          for each event as a self-supportive action.
+          female:pressure events must have inclusive line-ups with
+          representation from varied ancestral and cultural identities. if we
+          are unable to represent a full spectrum of inclusivity, due to any
+          reason or resources out of our control in collaboration with the
+          industry, the main female:pressure organizer keeps a simple
+          documentation on this for each event as a self-supportive action.
         </p>
         <p>
-          f:p events should strengthen the local community and therefore have to
-          include a majority of local artists.
+          female:pressure events should strengthen the local community and
+          therefore have to include a majority of local artists.
         </p>
         <p>
           all artists, lecturers, panelists, moderators etc. get paid with
@@ -59,24 +57,23 @@ const EventGuidelines = () => {
         </p>
         <p>
           promoters and/or club owners have to communicate the door prices and
-          costing split of event in advance and follow up upon adaptations.{" "}
+          costing split of the event in advance and follow up upon adaptations.
         </p>
         <p>
-          xwe want sliding scale options of the door prices for network members.
+          we want sliding scale options of the door prices for network members.
         </p>
         <p>
           all text for promotion must be approved in advance by a
-          female:pressure representative, e.g. the f:p member who organizes the
-          event.
+          female:pressure representative, e.g. the network member who organizes
+          the event.
         </p>
         <p>
-          the primary representatives from the f:p network who are curating the
-          lineup have open access and the support of the female:pressure
-          awareness team at{" "}
+          the primary representatives from our network who curate the line-up
+          have open access and the support of our awareness team at{" "}
           <span className="clickLink">
             <strong>concierge@femalepressure.net</strong>
           </span>
-          , to help sorting mediations between artists, collaborators or venues
+          , to help sorting mediation between artists, collaborators or venues
           shall it be needed.
         </p>
         <p>
@@ -85,21 +82,25 @@ const EventGuidelines = () => {
           additional points below.
         </p>
         <p>
-          f:p event organizers are asked to share what events are happening
-          where and when with the f:p administration at info@femalepressure.net.
-          this is helpful to align for promotion and to potentially have support
-          for ethical/organisation matters.
+          female:pressure event organizers are asked to share what events are
+          happening where and when with the network&apos;s administration at{" "}
+          <span className="clickLink">
+            <strong>info@femalepressure.net</strong>
+          </span>
+          . this is helpful to align for promotion and to potentially have
+          support for ethical or organisation matters.
         </p>
       </section>
       <section>
         <h2>additional points</h2>
         <p>
-          the lineup can include
-          female/transgender/non-binary/gender-nonconforming collaborators who
-          are not f:p members.
+          the line-up can include female, transgender, non-binary, and/or
+          gender-nonconforming collaborators who are not female:pressure
+          members.
         </p>
         <p>
-          the lineup can include cis men - preferably b2b with a f:p member.
+          the line-up can include cis men, preferably back-to-back with a
+          female:pressure member.
         </p>
         <p>
           the venue should have an intersectional anti-discrimination policy in
@@ -112,23 +113,26 @@ const EventGuidelines = () => {
             rel="noopener noreferrer"
             href="https://sexismfreenight.eu/wp-content/uploads/2022/12/Standards-Sexism-Free-Night.pdf"
           >
-            Sexism Free Night Standards
+            sexism free night standards
           </Link>{" "}
           and{" "}
           <Link
-            href="https://awareness-akademie.de/"
+            className="clickLink"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLink"
-          ></Link>{" "}
-          Awareness Academy Berlin.
+            href="https://awareness-akademie.de/"
+          >
+            awareness academy berlin.
+          </Link>
         </p>
         <p>
-          communicating these guidelines clearly to the club owner, booker,
-          and/or event manager and other cooperation partners at f:p events, the{" "}
-          <Link href="/coc" className="clickLink">
-            female:pressure Code of Conduct is in place.
+          it is essential to communicate clearly to the club owner, booker,
+          event manager, and/or other cooperation partners, as well as the
+          attendants of the female:pressure event that our{" "}
+          <Link href="/code-of-conduct" className="clickLink">
+            female:pressure code of conduct
           </Link>{" "}
+          is in place.
         </p>
       </section>
     </>
