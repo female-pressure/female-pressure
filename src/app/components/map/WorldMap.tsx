@@ -19,6 +19,7 @@ interface Opts {
   delayAnimation: boolean
   userInteraction: boolean
   initialZoomLevel: number
+  graticuleTransparency: number
 }
 
 interface Props {
@@ -38,6 +39,7 @@ export default function WorldMap(props: Props) {
       delayAnimation: true,
       userInteraction: true,
       initialZoomLevel: 1,
+      graticuleTransparency: 0.1,
     }
     const settings = getSettings(opts)
     const root = am5.Root.new("chartdiv")
@@ -139,7 +141,7 @@ function setupWorldMap(
 
   graticuleSeries.mapLines.template.setAll({
     stroke: am5.color(0x000000),
-    strokeOpacity: 0.1,
+    strokeOpacity: opts.graticuleTransparency,
   })
 
   let animation: any
