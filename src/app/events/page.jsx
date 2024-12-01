@@ -11,8 +11,7 @@ const EventsPage = async () => {
 
   return (
     <section>
-      <h1>events</h1>
-      <h2 style={{ fontWeight: "400" }}>next female:pressure events</h2>
+      <h1>next events</h1>
       <div className={styles.eventWrapper}>
         {events.map((item, index) => (
           <div className={styles.eventItem} key={index}>
@@ -21,12 +20,44 @@ const EventsPage = async () => {
             </div>
             <div className={styles.eventContent}>
               <p className={styles.eventTitle}>
-                {item.event} @ {item.location}
+                {item.event} @{" "}
+                <Link
+                  className="clickLink"
+                  href={item.loc_link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {item.location}
+                </Link>
                 {item.city ? `, ${item.city}` : null}
               </p>
-              <p className={styles.eventDescription}>{item.lineup}</p>
+              <p className={styles.eventDescription}>
+                [{item.start_word}
+                {item.lineup.map((artist) => {
+                  return (
+                    <>
+                      <Link
+                        className="clickLink"
+                        href={`/members/${artist.member_id}`}
+                      >
+                        {artist.artist}
+                      </Link>{" "}
+                      {artist.delimiter}
+                    </>
+                  )
+                })}
+                ]
+              </p>
               <p className={styles.eventInfo}>
-                more info at: <Link href={item.info_link}>{item.info}</Link>
+                more info at:{" "}
+                <Link
+                  className="clickLink"
+                  href={item.info_link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {item.info}
+                </Link>
               </p>
             </div>
           </div>

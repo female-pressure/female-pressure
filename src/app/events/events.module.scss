@@ -1,8 +1,5 @@
 @import "../styles/variable.module.sass";
 
-.eventWrapper {
-}
-
 .eventItem {
   display: flex;
   flex-direction: row;
@@ -12,13 +9,6 @@
     border-top: 2px solid #00ffc5;
   }
   border-bottom: 2px solid #00ffc5;
-
-  &:hover {
-    background-color: #00ffc5;
-    div {
-      color: black;
-    }
-  }
 }
 
 .eventDate {
