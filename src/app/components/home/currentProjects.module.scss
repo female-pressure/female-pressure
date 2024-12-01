@@ -1,0 +1,98 @@
+@import "../../styles/variable.module.sass";
+
+.cardStack {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  column-gap: 30px;
+  row-gap: $mid-gap;
+}
+
+.cardWrapper {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr;
+}
+
+.image {
+  display: block;
+  width: 110px; 
+  height: auto;
+  margin-right: $small-gap;
+}
+
+.imageColumn{
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.textColumn {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: $small-gap;
+}
+
+.title {
+  margin-bottom: 10px;
+}
+
+.years {
+  color: #3bc0a3;
+  font-weight: 100;
+  margin-top: -10px;
+  margin-bottom: 0px;
+}
+
+.description {
+  grid-column: 2;
+  grid-row: 2;
+  margin-top: -30px;
+}
+
+@media screen and (max-width: 1024px) {
+  .cardStack {
+    grid-template-columns: 1fr;
+  }
+
+  .cardWrapper {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto;
+  }
+
+  .imageColumn{
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .image {
+    width: 86px;
+  }
+
+  .textColumn{
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .description{
+    grid-column:  1 / span 2;
+    grid-row: 2;
+    margin-top: $small-gap;
+
+
+  }
+}
+
+@media screen and (max-width: $mobile) {
+  .cardStack {
+    grid-template-columns: 1fr;
+  }
+
+}
