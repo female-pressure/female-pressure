@@ -15,12 +15,12 @@
 
 .image {
   display: block;
-  width: 110px; 
+  width: 110px;
   height: auto;
   margin-right: $small-gap;
 }
 
-.imageColumn{
+.imageColumn {
   grid-column: 1;
   grid-row: 1;
 }
@@ -67,7 +67,7 @@
     grid-template-rows: auto auto;
   }
 
-  .imageColumn{
+  .imageColumn {
     grid-column: 1;
     grid-row: 1;
   }
@@ -76,17 +76,15 @@
     width: 86px;
   }
 
-  .textColumn{
+  .textColumn {
     grid-column: 2;
     grid-row: 1;
   }
 
-  .description{
-    grid-column:  1 / span 2;
+  .description {
+    grid-column: 1 / span 2;
     grid-row: 2;
     margin-top: $small-gap;
-
-
   }
 }
 
@@ -94,5 +92,4 @@
   .cardStack {
     grid-template-columns: 1fr;
   }
-
 }

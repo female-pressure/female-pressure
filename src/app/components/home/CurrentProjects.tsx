@@ -15,7 +15,9 @@ interface Props {
 }
 
 const ProjectComponent: FC<Props> = ({ data }) => {
-  const [counter, setCounter] = useState(() => Math.floor(Math.random() * data.length))
+  const [counter, setCounter] = useState(() =>
+    Math.floor(Math.random() * data.length)
+  )
 
   const incrementCounter = () => {
     setCounter((counter + 1) % data.length)
@@ -46,7 +48,7 @@ const ProjectComponent: FC<Props> = ({ data }) => {
           </div>
         </div>
         <div className={cardStyles.description}>
-          <p >{data[counter].description}</p>
+          <p>{data[counter].description}</p>
         </div>
       </Link>
     </>
