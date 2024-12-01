@@ -3,8 +3,7 @@ import Link from "next/link"
 import Image from "next/image"
 import { getEvents } from "@/db/models/eventsModel"
 import styles from "./events.module.scss"
-//import type Events from "../../interfaces/models/events"
-
+import "../globals.scss"
 export const dynamic = "force-dynamic"
 
 const EventsPage = async () => {
@@ -34,8 +33,12 @@ const EventsPage = async () => {
         ))}
       </div>
       <p style={{ marginTop: "40px" }}>
-        we have <Link href="/event-guidelines">event guidelines</Link> for
-        members and collaborators who want to organize female:pressure events.
+        we have{" "}
+        <Link className="clickLink" href="/event-guidelines">
+          event guidelines
+        </Link>{" "}
+        for members and collaborators who want to organize female:pressure
+        events.
       </p>
     </section>
   )
