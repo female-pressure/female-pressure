@@ -55,6 +55,21 @@
   }
 }
 
+.passwordField {
+  display: flex;
+  & > input {
+    width: 100%;
+    padding-right: 40px;
+  }
+  & > input + a {
+    display: block;
+    position: relative;
+    right: 40px;
+    width: 0;
+    height: 40px;
+  }
+}
+
 .submitButton {
   width: 270px;
   background-color: #00ffc5;

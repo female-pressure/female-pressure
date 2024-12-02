@@ -9,20 +9,19 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useAuthentication } from "@/context/authentication"
 import { signIn } from "@/app/auth"
+import Password from "./Password"
 
 import styles from "./LoginForm.module.scss"
 
 const LoginForm = (props: { redirectTo?: string }) => {
   const router = useRouter()
+  const [email, setEmail] = useState("")
   const [error, setError] = useState<string | undefined>()
+  const [password, setPassword] = useState("")
   const { authentication, dispatch } = useAuthentication()
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-
-    const formData = new FormData(event.currentTarget)
-    const email = formData.get("email")
-    const password = formData.get("password")
 
     const response = await fetch("/api/auth/login", {
       method: "POST",
@@ -48,6 +47,8 @@ const LoginForm = (props: { redirectTo?: string }) => {
           name="email"
           required={true}
           type="text"
+          value={email}
+          onChange={(ev) => setEmail(ev.currentTarget.value)}
           className={`${error ? styles.input + " " + styles.inputError : styles.input}`}
           placeholder="email / username"
         />
@@ -55,13 +56,11 @@ const LoginForm = (props: { redirectTo?: string }) => {
         <label htmlFor="password" className={styles.label}>
           password
         </label>
-
-        <input
-          name="password"
-          type="password"
-          required={true}
-          id="password"
-          className={`${error ? styles.input + " " + styles.inputError : styles.input}`}
+        <Password
+          value={password}
+          error={!!error}
+          onChange={(ev) => setPassword(ev.currentTarget.value)}
+          className={error ? styles.inputError : undefined}
           placeholder="password"
         />
 
