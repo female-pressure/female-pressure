@@ -214,6 +214,7 @@ const faqData = [
             mailman&apos;s{" "}
             <Link
               href="https://mailman.femalepressure.net/"
+              target="_blank"
               rel="noopener noreferrer"
               className="clickLink"
             >
@@ -237,6 +238,7 @@ const faqData = [
             to mailman&apos;s{" "}
             <Link
               href="https://mailman.femalepressure.net/"
+              target="_blank"
               rel="noopener noreferrer"
               className="clickLink"
             >
@@ -264,6 +266,7 @@ const faqData = [
               if you sign in to{" "}
               <Link
                 href="https://mailman.femalepressure.net/"
+                target="_blank"
                 rel="noopener noreferrer"
                 className="clickLink"
               >
@@ -307,6 +310,7 @@ const faqData = [
             please sign in to mailman&apos;s{" "}
             <Link
               href="https://mailman.femalepressure.net/"
+              target="_blank"
               rel="noopener noreferrer"
               className="clickLink"
             >
@@ -416,6 +420,8 @@ const faqData = [
               <Link
                 scroll={true}
                 href="https://discord.gg/vUP6rxYUTH"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="clickLink"
               >
                 discord server
@@ -501,6 +507,8 @@ const faqData = [
             <Link
               scroll={true}
               href="https://discord.gg/vUP6rxYUTH"
+              rel="noopener noreferrer"
+              target="_blank"
               className="clickLink"
             >
               discord server
@@ -662,10 +670,10 @@ const faqData = [
             >
               tag der clubkultur 2020
             </Link>{" "}
-            the and finally had some money to spend on redesigning our website
-            and database. in 2024 we got additional funding for development of
-            the new website from the austrian federal ministry for arts,
-            culture, the civil service and sport.
+            the and finally had some money to start with the redesigning of our
+            website. in 2024 we got additional funding for development of the
+            new website from the austrian federal ministry for arts, culture,
+            the civil service and sport.
           </p>
         ),
       },
