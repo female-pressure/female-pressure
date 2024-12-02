@@ -10,6 +10,8 @@ import { sendMail } from "@/lib/mail"
 
 const senderEmail = "machine@femalepressure.net"
 
+class MailTransportError extends Error {}
+
 export async function POST(req: NextRequest) {
   try {
     const reqData: { email: string; token: string } = await req.json()
@@ -36,6 +38,7 @@ export async function POST(req: NextRequest) {
     const token = Buffer.from(
       encryptObject({ randomString, memberId })
     ).toString("base64")
+
     let result
     try {
       result = await createVerifyEmailHash(memberId, randomString, email)
@@ -58,7 +61,24 @@ export async function POST(req: NextRequest) {
 
     const verifyEmailUrl = buildUrl(`member/verify-email-redeem/${token}`)
     if (process.env.NODE_ENV === "production") {
-      sendMail(senderEmail, email, "verify your email address", verifyEmailUrl)
+      try {
+        sendMail(
+          senderEmail,
+          email,
+          "verify your email address",
+          verifyEmailUrl
+        )
+          // eslint-disable-next-line no-console
+          .then(console.log)
+          .catch(() => {
+            throw new MailTransportError()
+          })
+      } catch (e) {
+        return Response.json({
+          success: false,
+          errors: ["email could not be sent"],
+        })
+      }
     } else {
       // eslint-disable-next-line no-console
       console.log(verifyEmailUrl)
