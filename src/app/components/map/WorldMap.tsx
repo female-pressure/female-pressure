@@ -20,6 +20,7 @@ interface Opts {
   userInteraction: boolean
   initialZoomLevel: number
   graticuleTransparency: number
+  height?: string
 }
 
 interface Props {
@@ -32,13 +33,14 @@ const backgroundColor = am5.color(0xf0f0f0)
 
 export default function WorldMap(props: Props) {
   const { data } = props
+  const height = props.opts && props.opts.height ? props.opts.height : undefined
 
   useLayoutEffect(() => {
     const opts = props.opts || {
       showControls: true,
       delayAnimation: true,
       userInteraction: true,
-      initialZoomLevel: 1,
+      initialZoomLevel: 2,
       graticuleTransparency: 0.1,
     }
     const settings = getSettings(opts)
@@ -56,7 +58,13 @@ export default function WorldMap(props: Props) {
     }
   }, [data, props.opts])
 
-  return <div id="chartdiv" className={styles.mapContainer}></div>
+  return (
+    <div
+      id="chartdiv"
+      style={{ minHeight: height }}
+      className={styles.mapContainer}
+    ></div>
+  )
 }
 
 function getSettings(opts: Opts): IMapChartSettings {

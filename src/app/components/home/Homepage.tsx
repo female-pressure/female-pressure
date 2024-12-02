@@ -25,32 +25,41 @@ export default async function Home() {
     showControls: false,
     delayAnimation: false,
     userInteraction: false,
-    initialZoomLevel: 1,
+    initialZoomLevel: 2,
     graticuleTransparency: 0.1,
+    height: "800px",
   }
 
   return (
-    <section className={styles.homePage}>
-      <Heading>
-        <MemberCount memberCount={memberCount} className={styles.mobileHide} />
-      </Heading>
-      <div className={styles.homeContainer}>
-        <div className={styles.buttonContainer}>
-          <LinkButton href="/search">member search</LinkButton>
-          <LinkButton href="/interactive-map">interactive map</LinkButton>
+    <>
+      <section className={styles.homePage}>
+        <Heading>
+          <MemberCount
+            memberCount={memberCount}
+            className={styles.mobileHide}
+          />
+        </Heading>
+        <div className={styles.homeContainer}>
+          <div className={styles.buttonContainer}>
+            <LinkButton href="/search">member search</LinkButton>
+            <LinkButton href="/interactive-map">interactive map</LinkButton>
+          </div>
+          <HomeBox>
+            <FeaturedArtist data={[]} />
+          </HomeBox>
+          <HomeBox>
+            <CurrentProject data={currentProjects} />
+          </HomeBox>
+          <MemberCount
+            memberCount={memberCount}
+            className={styles.mobileShow}
+          />
         </div>
-        <HomeBox>
-          <FeaturedArtist data={[]} />
-        </HomeBox>
-        <HomeBox>
-          <CurrentProject data={currentProjects} />
-        </HomeBox>
-        <MemberCount memberCount={memberCount} className={styles.mobileShow} />
-        <div className={styles.mapContainer}>
-          <WorldMap data={data} opts={mapOpts} />
-        </div>
+        <div className={styles.empty}></div>
+      </section>
+      <div className={styles.mapContainer}>
+        <WorldMap data={data} opts={mapOpts} />
       </div>
-      <div className={styles.empty}></div>
-    </section>
+    </>
   )
 }
