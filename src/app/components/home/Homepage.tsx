@@ -26,7 +26,7 @@ export default async function Home() {
     delayAnimation: false,
     userInteraction: false,
     initialZoomLevel: 2,
-    graticuleTransparency: 0.1,
+    graticuleTransparency: 0.05,
     height: "800px",
   }
 
