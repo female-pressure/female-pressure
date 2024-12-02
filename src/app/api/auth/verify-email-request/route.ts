@@ -36,11 +36,23 @@ export async function POST(req: NextRequest) {
     const token = Buffer.from(
       encryptObject({ randomString, memberId })
     ).toString("base64")
-    const result = await createVerifyEmailHash(memberId, randomString, email)
-    if (result === 0) {
+    let result
+    try {
+      result = await createVerifyEmailHash(memberId, randomString, email)
+    } catch (e: any) {
+      if (e.message.indexOf("email_tobe exists in column email") > -1) {
+        return Response.json({
+          success: false,
+          errors: [
+            "sorry, this email is already associated with another account. please choose a different address.",
+          ],
+        })
+      }
+    }
+    if (!result) {
       return Response.json({
         success: false,
-        errors: ["verify email hash not created"],
+        errors: ["there's been a database error"],
       })
     }
 
