@@ -19,7 +19,10 @@ const FeaturedArtist = ({ data }: Props) => {
 
   return (
     <>
-      <HomeBoxHeader title="featured artist" onRefresh={incrementCounter} />
+      <HomeBoxHeader
+        title="randomly featured artist"
+        onRefresh={incrementCounter}
+      />
       {data.length > 0 && (
         <Link
           href={data[counter].link}
