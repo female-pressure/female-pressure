@@ -1,0 +1,49 @@
+.artistInfo {
+  height: 110px;
+  align-content: center;
+  margin-bottom: 10px;
+}
+
+.title {
+  margin-bottom: 0px;
+  font-weight: bold;
+}
+
+.artistName {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 5px;
+}
+
+.genreTag {
+  background-color: #00fffd;
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.fieldTag {
+  background-color: #00ffc5;
+  display: inline-block;
+}
+
+.akaTag {
+  font-size: 14px;
+  display: inline-block;
+  margin-top: 10px;
+}
+
+.seeProfile {
+  font-size: 14px;
+  color: #00ffc5;
+  float: right;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+@media screen and (max-width: 1024px) {
+  .artistInfo {
+    height: 86px;
+  }
+}

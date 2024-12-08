@@ -29,6 +29,27 @@ export default async function Home() {
     graticuleTransparency: 0.05,
     height: "800px",
   }
+  const artistData = [
+    {
+      name: "emily j electric",
+      city: "sheffield",
+      country: "united kingdom",
+      genres: [
+        "trance",
+        "techno",
+        "tech house",
+        "minimal techno",
+        "funky techno",
+        "minimal",
+        "drum & bass",
+        "viking folk",
+        "bardcore",
+      ],
+      field: ["dj", "live performer", "instrumentalist", "sound artist"],
+      aka: ["served level", "apollo slice"],
+      link: "test.femalepressure.net",
+    },
+  ]
 
   return (
     <>
@@ -45,7 +66,7 @@ export default async function Home() {
             <LinkButton href="/interactive-map">interactive map</LinkButton>
           </div>
           <HomeBox>
-            <FeaturedArtist data={[]} />
+            <FeaturedArtist data={artistData} />
           </HomeBox>
           <HomeBox>
             <CurrentProject data={currentProjects} />
