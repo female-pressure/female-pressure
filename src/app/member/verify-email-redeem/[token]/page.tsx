@@ -57,7 +57,7 @@ const VerifyEmailRedeem = async ({ params }: { params: { token: string } }) => {
       <p className={styles.loginText}>
         please only use your email address for future logins.
       </p>
-      <LoginForm redirectTo="/home" />
+      <LoginForm redirectTo="/home" acceptsUsername={false} />
     </section>
   )
 }

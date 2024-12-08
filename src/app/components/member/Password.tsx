@@ -38,7 +38,9 @@ export default function Password({
         {isPasswordVisible ? (
           <Image
             src={
-              error ? "/symbols/error-show-pass.svg" : "/symbols/slashed-eye.svg"
+              error
+                ? "/symbols/error-show-pass.svg"
+                : "/symbols/slashed-eye.svg"
             }
             width={30}
             height={40}
@@ -46,7 +48,9 @@ export default function Password({
           />
         ) : (
           <Image
-            src={error ? "/symbols/error-hide-pass.svg" : "/symbols/open-eye.svg"}
+            src={
+              error ? "/symbols/error-hide-pass.svg" : "/symbols/open-eye.svg"
+            }
             width={30}
             height={40}
             alt="o"

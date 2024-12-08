@@ -13,7 +13,7 @@ const ResetPasswordSuccess = () => (
   <section>
     <h1>password reset</h1>
     <p>password saved, you can now login</p>
-    <LoginForm />
+    <LoginForm acceptsUsername={false} />
   </section>
 )
 
