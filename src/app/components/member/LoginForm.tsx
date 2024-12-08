@@ -13,12 +13,21 @@ import Password from "./Password"
 
 import styles from "./LoginForm.module.scss"
 
-const LoginForm = (props: { redirectTo?: string }) => {
+const MINIMUM_REQUIRED_PASSWORD_LENGTH = 8
+const PASSWORD_LENGTH_REDIRECT_TARGET = "/member/settings"
+
+interface Props {
+  redirectTo?: string
+  acceptsUsername: boolean
+}
+
+const LoginForm = (props: Props) => {
   const router = useRouter()
   const [email, setEmail] = useState("")
   const [error, setError] = useState<string | undefined>()
   const [password, setPassword] = useState("")
   const { authentication, dispatch } = useAuthentication()
+  const title = props.acceptsUsername ? "email / username" : "email"
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -31,7 +40,10 @@ const LoginForm = (props: { redirectTo?: string }) => {
 
     if (response.ok) {
       const { result } = await response.json()
-      window.location.href = props.redirectTo || result
+      window.location.href =
+        password.length >= MINIMUM_REQUIRED_PASSWORD_LENGTH
+          ? props.redirectTo || result
+          : PASSWORD_LENGTH_REDIRECT_TARGET
     } else {
       setError(await response.json())
     }
@@ -41,16 +53,16 @@ const LoginForm = (props: { redirectTo?: string }) => {
     <div className={styles.formWrapper}>
       <form onSubmit={handleSubmit} className={styles.inputForm}>
         <label htmlFor="email" className={styles.label}>
-          email / username
+          {title}
         </label>
         <input
           name="email"
           required={true}
-          type="text"
+          type={props.acceptsUsername ? "text" : "email"}
           value={email}
           onChange={(ev) => setEmail(ev.currentTarget.value)}
           className={`${error ? styles.input + " " + styles.inputError : styles.input}`}
-          placeholder="email / username"
+          placeholder={title}
         />
 
         <label htmlFor="password" className={styles.label}>
@@ -59,7 +71,9 @@ const LoginForm = (props: { redirectTo?: string }) => {
         <Password
           value={password}
           error={!!error}
-          onChange={(ev) => setPassword(ev.currentTarget.value)}
+          onChange={(ev: React.ChangeEvent<HTMLInputElement>) =>
+            setPassword(ev.currentTarget.value)
+          }
           className={error ? styles.inputError : undefined}
           placeholder="password"
         />
