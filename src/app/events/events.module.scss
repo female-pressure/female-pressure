@@ -14,6 +14,7 @@
 .eventDate {
   color: #3bc0a3;
   font-weight: bold;
+  font-size: 20px;
   text-align: center;
 }
 
@@ -23,12 +24,15 @@
 }
 
 .eventTitle {
-  margin-bottom: 0px;
-  font-weight: bold;
+  font-size: 20px;
+  margin-bottom: 10px;
+  font-weight: 400;
 }
 
 .eventDescription {
-  margin-bottom: 0px;
+  font-size: 16px;
+  font-weight: 400;
+  margin-bottom: 10px;
 }
 
 .eventInfo {
@@ -43,13 +47,15 @@
   .eventDate {
     text-align: left;
     p {
-      margin-bottom: 20px;
+      text-align: left;
+      font-size: 20px;
+      font-weight: bold;
+      margin-bottom: 10px;
     }
   }
 
   .eventTitle {
-    margin-bottom: 20px;
-    font-weight: bold;
+    margin-bottom: 10px;
   }
 
   .eventContent {
@@ -61,10 +67,38 @@
   }
 
   .eventDescription {
-    margin-bottom: 20px;
+    margin-bottom: 10px;
   }
 
   .eventInfo {
-    margin-bottom: 20px;
+    margin-bottom: 10px;
+  }
+}
+
+@media screen and (max-width: $mobile) {
+  .eventItem {
+    flex-direction: column;
+  }
+
+  .eventTitle {
+    margin-bottom: 10px;
+    font-weight: 400;
+    font-size: 20px;
+  }
+
+  .eventContent {
+    display: flex;
+    flex-direction: column;
+    p:last-of-type {
+      margin-bottom: 0px;
+    }
+  }
+
+  .eventDescription {
+    margin-bottom: 10px;
+  }
+
+  .eventInfo {
+    margin-bottom: 10px;
   }
 }

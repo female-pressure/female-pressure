@@ -15,8 +15,10 @@ const EventsPage = async () => {
       <div className={styles.eventWrapper}>
         {events.map((item, index) => (
           <div className={styles.eventItem} key={index}>
-            <div className={styles.eventDate}>
-              <p>{new Date(item.date).toLocaleDateString()}</p>
+            <div>
+              <p className={styles.eventDate}>
+                {new Date(item.date).toISOString().split("T")[0]}
+              </p>
             </div>
             <div className={styles.eventContent}>
               <p className={styles.eventTitle}>
