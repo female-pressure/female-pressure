@@ -25,8 +25,6 @@ export default function NotFound() {
         />
       </div>
       <div className={style.center}>
-        ...error 404...
-        <br />
         sorry, we can{"'"}t find the requested page
       </div>
       <div className={style.center}>
