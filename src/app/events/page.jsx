@@ -43,7 +43,7 @@ const EventsPage = async () => {
                         href={`/members/${artist.member_id}`}
                       >
                         {artist.artist}
-                      </Link>{" "}
+                      </Link>
                       {artist.delimiter}
                     </>
                   )
