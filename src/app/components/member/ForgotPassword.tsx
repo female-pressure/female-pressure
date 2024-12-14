@@ -4,7 +4,7 @@ import type { ApiError } from "@/interfaces/api"
 
 import React, { FormEvent, useState, useEffect } from "react"
 import Link from "next/link"
-import styles from "./LoginForm.module.scss"
+import styles from "./LoginWrapper.module.scss"
 
 interface ForgotPasswordProps {
   onBackToLogin: () => void

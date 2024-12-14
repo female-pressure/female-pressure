@@ -5,7 +5,6 @@ import type { FormEvent } from "react"
 
 import React from "react"
 import { useContext, useState, useEffect } from "react"
-import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useAuthentication } from "@/context/authentication"
 import { signIn } from "@/app/auth"
@@ -50,57 +49,43 @@ const LoginForm = (props: Props) => {
   }
 
   return (
-    <div className={styles.formWrapper}>
-      <form onSubmit={handleSubmit} className={styles.inputForm}>
-        <label htmlFor="email" className={styles.label}>
-          {title}
-        </label>
-        <input
-          name="email"
-          required={true}
-          type={props.acceptsUsername ? "text" : "email"}
-          value={email}
-          onChange={(ev) => setEmail(ev.currentTarget.value)}
-          className={`${error ? styles.input + " " + styles.inputError : styles.input}`}
-          placeholder={title}
-        />
+    <form onSubmit={handleSubmit} className={styles.inputForm}>
+      <label htmlFor="email" className={styles.label}>
+        {title}
+      </label>
+      <input
+        name="email"
+        required={true}
+        type={props.acceptsUsername ? "text" : "email"}
+        value={email}
+        onChange={(ev) => setEmail(ev.currentTarget.value)}
+        className={`${error ? styles.input + " " + styles.inputError : styles.input}`}
+        placeholder={title}
+      />
 
-        <label htmlFor="password" className={styles.label}>
-          password
-        </label>
-        <Password
-          value={password}
-          error={!!error}
-          onChange={(ev: React.ChangeEvent<HTMLInputElement>) =>
-            setPassword(ev.currentTarget.value)
-          }
-          className={error ? styles.inputError : undefined}
-          placeholder="password"
-        />
+      <label htmlFor="password" className={styles.label}>
+        password
+      </label>
+      <Password
+        value={password}
+        error={!!error}
+        onChange={(ev: React.ChangeEvent<HTMLInputElement>) =>
+          setPassword(ev.currentTarget.value)
+        }
+        className={error ? styles.inputError : undefined}
+        placeholder="password"
+      />
 
-        <button type="submit" className={styles.submitButton}>
-          log in
-        </button>
+      <button type="submit" className={styles.submitButton}>
+        log in
+      </button>
 
-        {error ? (
-          <span className={styles.loginError}>
-            username / password combo does not exist. please try again.
-          </span>
-        ) : null}
-
-        <a href="/member/forgot-password" className={styles.forgotPassword}>
-          forgot password?
-        </a>
-
-        <hr className={styles.sperator} />
-        <div className={styles.joinNetwork}>
-          <span>not a member yet? </span>
-          <Link href="/member/join" className={styles.joinLink}>
-            join the network
-          </Link>
-        </div>
-      </form>
-    </div>
+      {error ? (
+        <span className={styles.loginError}>
+          username / password combo does not exist. please try again.
+        </span>
+      ) : null}
+    </form>
   )
 }
 

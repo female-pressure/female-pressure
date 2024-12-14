@@ -10,7 +10,8 @@ import {
 } from "@/db/models/authModel"
 import LoginForm from "@/app/components/member/LoginForm"
 
-import styles from "@/app/components/member/LoginForm.module.scss"
+import styles from "@/app/components/member/LoginWrapper.module.scss"
+import formStyles from "@/app/components/member/LoginForm.module.scss"
 
 const VerifyEmailRedeem = async ({ params }: { params: { token: string } }) => {
   const { token } = params
@@ -52,13 +53,13 @@ const VerifyEmailRedeem = async ({ params }: { params: { token: string } }) => {
 
   const result = await redeemVerifyEmailHash(decrypted.randomString)
   return (
-    <section>
+    <div className={styles.formWrapper}>
       <h1>email verified</h1>
-      <p className={styles.loginText}>
+      <p className={formStyles.loginText}>
         please only use your email address for future logins.
       </p>
       <LoginForm redirectTo="/home" acceptsUsername={false} />
-    </section>
+    </div>
   )
 }
 

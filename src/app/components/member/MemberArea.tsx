@@ -57,7 +57,7 @@ const MemberArea: React.FC<Props> = ({ isAdmin, isLoggedIn, isMenuOpen }) => {
       </div>
       <div
         className={
-          memberStyles.dropdownWrapper + ` ${open ? memberStyles.open : ""}`
+          memberStyles.dropdownWrapper + (open ? ` ${memberStyles.open}` : "")
         }
       >
         {isLoggedIn ? <MemberAreaMenu isAdmin={isAdmin} /> : <LoginWrapper />}

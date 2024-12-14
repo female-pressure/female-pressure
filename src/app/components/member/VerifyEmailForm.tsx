@@ -5,6 +5,8 @@ import React, { useState } from "react"
 import { ZodError } from "zod"
 import { verifyEmailSchema } from "../../../lib/zod"
 import GdprCheckbox from "./GdprCheckbox"
+
+import styles from "./LoginWrapper.module.scss"
 import formStyles from "./LoginForm.module.scss"
 
 interface Props {
@@ -66,9 +68,8 @@ const VerifyEmailForm = (props: Props) => {
     setGdprConsentError(!value)
     setErrors(undefined)
   }
-
   return (
-    <div className={formStyles.formWrapper}>
+    <div className={styles.formWrapper}>
       <form onSubmit={handleSubmit} className={formStyles.inputForm}>
         <label htmlFor="email" className={formStyles.label}>
           email

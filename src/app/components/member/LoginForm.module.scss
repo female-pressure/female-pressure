@@ -1,10 +1,6 @@
 /* components/Login.module.scss */
 @import "../../styles/variable.module.sass";
 
-.formWrapper {
-  max-width: 400px;
-}
-
 .inputForm {
   display: flex;
   flex-direction: column;
@@ -67,34 +63,6 @@
   color: $error;
   font-size: $small-text;
   text-align: left;
-}
-
-.forgotPassword {
-  margin-top: 20px;
-  text-align: center;
-  text-decoration: none;
-  display: block;
-  cursor: pointer;
-}
-
-.sperator {
-  border: none;
-  height: 2px;
-  background-color: #fff;
-  margin: 20px 0;
-}
-
-.joinNetwork {
-  font-size: 16px;
-  font-weight: normal;
-  text-align: center;
-  display: block;
-}
-
-.joinLink {
-  font-size: 16px;
-  font-weight: bold;
-  text-decoration: none;
 }
 
 @media screen and (max-width: $mobile) {
