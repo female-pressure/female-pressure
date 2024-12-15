@@ -118,3 +118,43 @@ running the app, read from $HOME/.pgpass
 
     NODE_ENV: production
     BASE_URL: the root URL of the deployed application, for staging that is: https://test.femalepressure.net
+
+
+## Database Development
+
+The development database is a clone of the database that is being developed
+independently of the app, on the production server. Database dumps are released,
+whenever changes to the structure are made.
+In order to keep your local development database in sync, download and apply
+these dumps using the dev script's **seed** command, which will download the dump
+file from the server – if it does not already exist locally – then apply it over
+the existing database.
+Filename usually follows the pattern `2024-11-01.fp_db_t.sql` and are announced in slack.
+
+```
+./dev seed <filename>
+```
+
+### Triggers
+
+The update_members function guards data entry and updates to the members table. It raises
+exceptions on certain error conditions, which can be usefull to inspect.
+In order to see the code of update_members, enter the postgres shell and show
+the functions source code with the **\sf** shell command.
+
+```
+./dev psql
+
+fp_db_t-# \sf update_members
+```
+
+Since the functions source code is moe than a few lines, it is helpfull to write
+it to a file and open it in your favourite editor.
+To accomplish that, set the output to a file, show the functions source
+code and set the ouput back to stdout.
+
+```
+fp_db_t-# \o db/update_members.sql
+fp_db_t=# \sf update_members
+fp_db_t-# \o
+```
