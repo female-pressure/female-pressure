@@ -30,9 +30,6 @@ const VerifyEmailForm = (props: Props) => {
       return
     }
 
-    const formData = new FormData(event.currentTarget)
-    const email = formData.get("email")
-
     let data
     let response
     try {
@@ -68,6 +65,11 @@ const VerifyEmailForm = (props: Props) => {
     setGdprConsentError(!value)
     setErrors(undefined)
   }
+
+  const handleEmailChange = (ev: React.ChangeEvent<HTMLInputElement>) => {
+    setEmail(ev.currentTarget.value)
+  }
+
   return (
     <div className={styles.formWrapper}>
       <form onSubmit={handleSubmit} className={formStyles.inputForm}>
@@ -77,6 +79,8 @@ const VerifyEmailForm = (props: Props) => {
         <input
           name="email"
           type="email"
+          value={email}
+          onChange={handleEmailChange}
           placeholder="email"
           required={true}
           className={classnames(
