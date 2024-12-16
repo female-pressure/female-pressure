@@ -88,7 +88,6 @@ update() {
 
 seed() {
     # on the hetzner server only the zipped version of the dump exists
-    # if the provided dump is zipped, then an unzip is made and dumpfile is set to the new name
     local dumpfile=$1
 
     if [ ! -f "db/$dumpfile" ]
@@ -102,16 +101,14 @@ seed() {
 
         info "Downloading database dump $dumpfile from $PRODUCTION_HOST"
         scp -P "$PRODUCTION_PORT" "$PRODUCTION_USER"@"$PRODUCTION_HOST":"test/postgres/dumps/$dumpfile" db/
+    fi
+
+    if [ "${dumpfile##*.}" = gz ]
+    then
         gunzip "db/$dumpfile"
         dumpfile="${dumpfile%.gz}"
-    else
-        if [ "${dumpfile##*.}" = gz ]
-        then
-            gunzip "db/$dumpfile"
-            dumpfile="${dumpfile%.gz}"
-        fi
-        info "seeding from $dumpfile"
     fi
+    info "seeding from $dumpfile"
 
     run sh -c 'dropdb --if-exists --host "$DATABASE_HOST" --user "$DATABASE_USER" "$PGDATABASE"'
     run sh -c 'createdb --host "$DATABASE_HOST" --user "$DATABASE_USER" "$PGDATABASE"'
