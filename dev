@@ -108,8 +108,8 @@ seed() {
         gunzip "db/$dumpfile"
         dumpfile="${dumpfile%.gz}"
     fi
-    info "seeding from $dumpfile"
 
+    info "seeding from $dumpfile, size $(stat -f %z "$dumpfile")"
     run sh -c 'dropdb --if-exists --host "$DATABASE_HOST" --user "$DATABASE_USER" "$PGDATABASE"'
     run sh -c 'createdb --host "$DATABASE_HOST" --user "$DATABASE_USER" "$PGDATABASE"'
     run sh -c 'psql --host "$DATABASE_HOST" --user "$DATABASE_USER" -b -f db/'"$dumpfile"
