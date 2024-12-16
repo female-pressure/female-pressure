@@ -27,6 +27,7 @@ const LoginForm = (props: Props) => {
   const [password, setPassword] = useState("")
   const { authentication, dispatch } = useAuthentication()
   const title = props.acceptsUsername ? "email / username" : "email"
+  const checkPasswordLength = email && /\S+@\S+\.\S+/.test(email)
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -40,9 +41,10 @@ const LoginForm = (props: Props) => {
     if (response.ok) {
       const { result } = await response.json()
       window.location.href =
-        password.length >= MINIMUM_REQUIRED_PASSWORD_LENGTH
-          ? props.redirectTo || result
-          : PASSWORD_LENGTH_REDIRECT_TARGET
+        checkPasswordLength &&
+        password.length < MINIMUM_REQUIRED_PASSWORD_LENGTH
+          ? PASSWORD_LENGTH_REDIRECT_TARGET
+          : props.redirectTo || result
     } else {
       setError(await response.json())
     }

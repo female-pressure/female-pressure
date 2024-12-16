@@ -23,6 +23,8 @@ const VerifyEmailRedeem = async ({ params }: { params: { token: string } }) => {
       throw new Error("invalid member object")
     }
   } catch (error) {
+    // eslint-disable-next-line no-console
+    console.error(error)
     notFound()
     return
   }

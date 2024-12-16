@@ -22,11 +22,10 @@
   font-size: 14px;
   margin-bottom: 20px;
   border: 2px solid #00ffc5;
-  color: #888;
+  color: #3bc0a3;
 
   &::placeholder {
-    color: #3bc0a3;
-    font-size: $small-text;
+    font-style: italic;
   }
 }
 
