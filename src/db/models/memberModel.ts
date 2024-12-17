@@ -17,7 +17,6 @@ const fetchMemberByEmail = async function (
   const queryString = `
     SELECT email
          , member_id
-         , email
          , disclose_email
          , first_name
          , disclose_first_name
@@ -45,4 +44,22 @@ const fetchMemberByEmail = async function (
   return result[0] as Member
 }
 
-export { consentToGdpr, fetchMemberByEmail }
+const getMember = async function (memberId: string): Promise<Member | null> {
+  const queryString = `
+    SELECT email
+         , first_name
+         , last_name
+         , nickname
+      FROM members
+     WHERE member_id = $1
+       AND member_status > 'applicant'
+  `
+  const filter = [memberId]
+  const result = await runQuery(queryString, filter)
+  if (result.length < 1 || result.length > 1) {
+    return null
+  }
+  return result[0] as Member
+}
+
+export { consentToGdpr, fetchMemberByEmail, getMember }

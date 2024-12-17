@@ -2,11 +2,12 @@
 
 import { NextResponse, NextRequest } from "next/server"
 import { createVerifyEmailHash } from "@/db/models/authModel"
-import { consentToGdpr } from "@/db/models/memberModel"
+import { consentToGdpr, getMember } from "@/db/models/memberModel"
 import { buildUrl } from "@/lib/app"
 import { encryptObject, decryptObject } from "@/lib/crypto"
 import { createRandomString } from "@/lib/auth"
 import { sendMail } from "@/lib/mail"
+import VerifyEmail from "@/email/VerifyEmail"
 
 const senderEmail = "machine@femalepressure.net"
 
@@ -18,19 +19,29 @@ export async function POST(req: NextRequest) {
     const email = reqData.email
     const memberToken = reqData.token
     const decoded = Buffer.from(memberToken, "base64").toString("ascii")
-    const member = decryptObject<{ memberId: string }>(decoded)
-    if (!member) {
+    const decrypted = decryptObject<{ memberId: string }>(decoded)
+    if (!decrypted) {
       return Response.json({
         success: false,
         errors: ["invalid data"],
       })
     }
 
-    const { memberId } = member
+    const { memberId } = decrypted
     if (!(await consentToGdpr(memberId))) {
       return Response.json({
         success: false,
         errors: ["gdpr consent not persisted"],
+      })
+    }
+
+    const member = await getMember(memberId)
+    if (!member) {
+      // eslint-disable-next-line no-console
+      console.error(`member ${memberId} not found in database`)
+      return Response.json({
+        success: false,
+        errors: ["member not found in database"],
       })
     }
 
@@ -75,6 +86,7 @@ export async function POST(req: NextRequest) {
     }
 
     const verifyEmailUrl = buildUrl(`member/verify-email-redeem/${token}`)
+    const verifyEmail = VerifyEmail(member.first_name, verifyEmailUrl)
     // only send out an actual email in production, log the content of the email
     // to the console in development mode
     if (process.env.NODE_ENV === "production") {
@@ -82,8 +94,8 @@ export async function POST(req: NextRequest) {
         sendMail(
           senderEmail,
           email,
-          "verify your email address",
-          verifyEmailUrl
+          verifyEmail.subject,
+          verifyEmail.body
         ).catch((e) => {
           // eslint-disable-next-line no-console
           console.error(e)
@@ -97,7 +109,7 @@ export async function POST(req: NextRequest) {
       }
     } else {
       // eslint-disable-next-line no-console
-      console.log(verifyEmailUrl)
+      console.log(verifyEmail)
     }
 
     return Response.json({ success: true })
