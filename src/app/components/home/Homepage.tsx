@@ -79,7 +79,9 @@ export default async function Home() {
         <div className={styles.empty}></div>
       </section>
       <div className={styles.mapContainer}>
-        <WorldMap data={data} opts={mapOpts} />
+        <div>
+          <WorldMap data={data} opts={mapOpts} />
+        </div>
       </div>
     </>
   )

@@ -14,7 +14,6 @@ config.autoAddCss = false
 import "./globals.scss"
 import "./page.css"
 import "./styles/variable.module.sass"
-import { userInfo } from "os"
 
 const gravity = localFont({
   src: [
