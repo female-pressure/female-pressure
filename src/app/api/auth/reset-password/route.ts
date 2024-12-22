@@ -6,12 +6,11 @@ import { resetPassword } from "@/db/models/authModel"
 interface RequestData {
   token: string
   password: string
-  gdprConsent: boolean
 }
 
 export async function POST(req: NextRequest) {
   try {
-    const { token, password, gdprConsent }: RequestData = await req.json()
+    const { token, password }: RequestData = await req.json()
 
     if (!token || !password) {
       return NextResponse.json(
@@ -22,7 +21,7 @@ export async function POST(req: NextRequest) {
 
     if (password.length < 8) {
       return NextResponse.json(
-        { error: "minimum length of 8 characters required" },
+        { error: "a minimum length of 8 characters is required" },
         { status: 400 }
       )
     }

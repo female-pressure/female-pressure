@@ -1,7 +1,8 @@
 "use client"
 
 import React from "react"
-import styles from "./LoginForm.module.scss"
+import formStyles from "./LoginForm.module.scss"
+import styles from "./ResetPassword.module.scss"
 
 interface Props {
   error: boolean
@@ -9,10 +10,10 @@ interface Props {
 }
 
 const ResetPassword = (props: Props) => (
-  <section>
+  <section className={styles.resetPassword}>
     <h1>reset password</h1>
     {props.error ? (
-      <span className={styles.loginError}>{props.children}</span>
+      <span className={formStyles.loginError}>{props.children}</span>
     ) : (
       props.children
     )}

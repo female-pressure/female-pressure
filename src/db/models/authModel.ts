@@ -91,6 +91,7 @@ const createPasswordResetHash = async function (
          , pw_reset_until = current_timestamp + ($3 * interval '1 minute')
      WHERE email = $1
        AND member_status > 'applicant'
+       AND old_login IS NULL
   `
   const filter = [email, token, validMinutes.toString()]
   return await runUpdateQuery(query, filter)
@@ -122,17 +123,10 @@ const verifyPasswordResetHash = async function (
 }
 
 const resetPassword = async function (token: string, password: string) {
-  const result = await consentToGdpr(token)
-  if (!result) {
-    return
-  }
-
   // TODO check for token expiration
   const query = `
     UPDATE members
        SET pw_hash = crypt($2, gen_salt('bf'))
-         , pw_reset_hash = null
-         , pw_reset_until = null
      WHERE pw_reset_hash = crypt($1, pw_reset_hash)
   `
   const filter = [token, password]

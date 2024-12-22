@@ -8,19 +8,17 @@ import { FocusEvent } from "react"
 
 interface Props {
   token: string
-  gdprConsent: boolean
 }
 
 const ResetPasswordForm = (props: Props) => {
   const router = useRouter()
   const { token } = props
   const [password, setPassword] = useState("")
-  const [gdprConsent, setGdprConsent] = useState(props.gdprConsent)
   const [errors, setErrors] = useState<string[] | undefined>(undefined)
 
   const handleBlur = (event: React.FocusEvent<HTMLInputElement, Element>) => {
     if (password.length < 8) {
-      setErrors(["length must be at least 8 characters long"])
+      setErrors(["password must have a length of at least 8 characters."])
     }
   }
 
@@ -40,19 +38,19 @@ const ResetPasswordForm = (props: Props) => {
     const response = await fetch("/api/auth/reset-password", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ password, token, gdprConsent }),
+      body: JSON.stringify({ password, token }),
     })
 
     if (response.ok) {
       setErrors(undefined)
-      router.push("/reset-password-success")
+      router.push("/member/reset-password-success")
     } else {
       const result = await response.json()
       setErrors(result.errors)
     }
   }
 
-  const isInputValid = password.length >= 8 && gdprConsent
+  const isInputValid = password.length >= 8
 
   return (
     <div className={styles.formWrapper}>
@@ -72,10 +70,6 @@ const ResetPasswordForm = (props: Props) => {
           <p className={styles.errorMessage}>{errors[0]}</p>
         ) : (
           ""
-        )}
-
-        {props.gdprConsent || (
-          <GdprCheckbox checked={gdprConsent} onChange={setGdprConsent} />
         )}
 
         <input

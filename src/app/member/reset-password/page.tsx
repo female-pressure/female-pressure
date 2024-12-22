@@ -35,15 +35,16 @@ const ResetPasswordPage = async ({ searchParams }: Props) => {
     return (
       <ResetPassword error={true}>
         sorry, the link you have clicked has expired.
-        <br /> please
-        <Link href="/forgot-password">start the process again</Link>.
+        <br />
+        please{" "}
+        <Link href="/member/forgot-password">start the process again</Link>.
       </ResetPassword>
     )
   }
 
   return (
     <ResetPassword error={false}>
-      <ResetPasswordForm token={token} gdprConsent={gdpr_consent} />
+      <ResetPasswordForm token={token} />
     </ResetPassword>
   )
 }
