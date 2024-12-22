@@ -62,10 +62,18 @@ const FeaturedArtist = ({ data }: Props) => {
           </div>
           <div>
             <p className={cardStyles.artistName} style={{ marginTop: "-30px" }}>
-              {renderTags(currentArtist.genres, cardStyles.genreTag, "#00FFFD")}{" "}
+              {renderTags(
+                currentArtist.genres,
+                cardStyles.genreTag,
+                "rgba(0, 255, 253, 0.5);"
+              )}{" "}
             </p>
             <p className={cardStyles.artistName}>
-              {renderTags(currentArtist.field, cardStyles.fieldTag, "#00FFC5")}{" "}
+              {renderTags(
+                currentArtist.field,
+                cardStyles.fieldTag,
+                "rgba(0, 255, 197,0.5)"
+              )}{" "}
             </p>
             <p className={cardStyles.akaTag}>
               aka:{" "}
