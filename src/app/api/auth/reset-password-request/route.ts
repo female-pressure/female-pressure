@@ -4,7 +4,7 @@ import { NextResponse, NextRequest } from "next/server"
 import { createPasswordResetHash } from "@/db/models/authModel"
 import { buildUrl } from "@/lib/app"
 import { createRandomString } from "@/lib/auth"
-import { sendMail } from "@/lib/mail"
+import { sendMail } from "@/lib/email"
 
 const senderEmail = "machine@femalepressure.net"
 

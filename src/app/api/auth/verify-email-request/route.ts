@@ -6,7 +6,7 @@ import { consentToGdpr, getMember } from "@/db/models/memberModel"
 import { buildUrl } from "@/lib/app"
 import { encryptObject, decryptObject } from "@/lib/crypto"
 import { createRandomString } from "@/lib/auth"
-import { sendMail } from "@/lib/mail"
+import { sendMail } from "@/lib/email"
 import VerifyEmail from "@/email/VerifyEmail"
 
 const senderEmail = "machine@femalepressure.net"
