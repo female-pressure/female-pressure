@@ -1,11 +1,12 @@
+import type Email from "@/interfaces/Email"
+
 import { createTransport, type TransportOptions } from "nodemailer"
 
-async function sendMail(
-  from: string,
-  to: string,
-  subject: string,
-  text: string
-) {
+const from = "machine@femalepressure.net"
+
+async function sendMail(to: string, email: Email) {
+  const { subject, body, footer } = email
+  const text = `${body}\n\n${footer}`
   const message = {
     from,
     to,
@@ -24,7 +25,7 @@ async function sendMail(
       ciphers: "SSLv3",
     },
   } as TransportOptions)
-  const result = await transporter.sendMail(message)
+  return await transporter.sendMail(message)
 }
 
 export { sendMail }

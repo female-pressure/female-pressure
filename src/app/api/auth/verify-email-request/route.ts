@@ -7,9 +7,7 @@ import { buildUrl } from "@/lib/app"
 import { encryptObject, decryptObject } from "@/lib/crypto"
 import { createRandomString } from "@/lib/auth"
 import { sendMail } from "@/lib/email"
-import VerifyEmail from "@/email/VerifyEmail"
-
-const senderEmail = "machine@femalepressure.net"
+import VerifyEmailEmail from "@/email/VerifyEmail"
 
 class MailTransportError extends Error {}
 
@@ -86,21 +84,10 @@ export async function POST(req: NextRequest) {
     }
 
     const verifyEmailUrl = buildUrl(`member/verify-email-redeem/${token}`)
-    const verifyEmail = VerifyEmail(member.first_name, verifyEmailUrl)
-    // only send out an actual email in production, log the content of the email
-    // to the console in development mode
+    const verifyEmailEmail = VerifyEmailEmail(member.first_name, verifyEmailUrl)
     if (process.env.NODE_ENV === "production") {
       try {
-        sendMail(
-          senderEmail,
-          email,
-          verifyEmail.subject,
-          verifyEmail.body
-        ).catch((e) => {
-          // eslint-disable-next-line no-console
-          console.error(e)
-          throw new MailTransportError()
-        })
+        sendMail(email, verifyEmailEmail)
       } catch (e) {
         return Response.json({
           success: false,
@@ -109,7 +96,7 @@ export async function POST(req: NextRequest) {
       }
     } else {
       // eslint-disable-next-line no-console
-      console.log(verifyEmail)
+      console.log(verifyEmailEmail)
     }
 
     return Response.json({ success: true })

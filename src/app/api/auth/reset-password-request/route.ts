@@ -5,8 +5,7 @@ import { createPasswordResetHash } from "@/db/models/authModel"
 import { buildUrl } from "@/lib/app"
 import { createRandomString } from "@/lib/auth"
 import { sendMail } from "@/lib/email"
-
-const senderEmail = "machine@femalepressure.net"
+import ResetPasswordEmail from "@/email/ResetPassword"
 
 export async function POST(req: NextRequest) {
   try {
@@ -29,11 +28,12 @@ export async function POST(req: NextRequest) {
     }
 
     const resetPasswordUrl = buildUrl("member/reset-password", { token })
+    const resetPasswordEmail = ResetPasswordEmail(resetPasswordUrl)
     if (process.env.NODE_ENV === "production") {
-      sendMail(senderEmail, data.email, "reset your password", resetPasswordUrl)
+      sendMail(data.email, resetPasswordEmail)
     } else {
       // eslint-disable-next-line no-console
-      console.log(resetPasswordUrl)
+      console.log(resetPasswordEmail)
     }
 
     return Response.json({ success: true })
