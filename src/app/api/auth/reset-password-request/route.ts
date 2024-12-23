@@ -29,12 +29,7 @@ export async function POST(req: NextRequest) {
 
     const resetPasswordUrl = buildUrl("member/reset-password", { token })
     const resetPasswordEmail = ResetPasswordEmail(resetPasswordUrl)
-    if (process.env.NODE_ENV === "production") {
-      sendMail(data.email, resetPasswordEmail)
-    } else {
-      // eslint-disable-next-line no-console
-      console.log(resetPasswordEmail)
-    }
+    sendMail(data.email, resetPasswordEmail)
 
     return Response.json({ success: true })
   } catch (error) {

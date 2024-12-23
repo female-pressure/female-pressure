@@ -85,18 +85,13 @@ export async function POST(req: NextRequest) {
 
     const verifyEmailUrl = buildUrl(`member/verify-email-redeem/${token}`)
     const verifyEmailEmail = VerifyEmailEmail(member.first_name, verifyEmailUrl)
-    if (process.env.NODE_ENV === "production") {
-      try {
-        sendMail(email, verifyEmailEmail)
-      } catch (e) {
-        return Response.json({
-          success: false,
-          errors: ["email could not be sent"],
-        })
-      }
-    } else {
-      // eslint-disable-next-line no-console
-      console.log(verifyEmailEmail)
+    try {
+      sendMail(email, verifyEmailEmail)
+    } catch (e) {
+      return Response.json({
+        success: false,
+        errors: ["email could not be sent"],
+      })
     }
 
     return Response.json({ success: true })

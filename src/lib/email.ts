@@ -13,6 +13,13 @@ async function sendMail(to: string, email: Email) {
     subject,
     text,
   }
+
+  if (process.env.NODE_ENV !== "production") {
+    // eslint-disable-next-line no-console
+    console.log(message)
+    return
+  }
+
   const transporter = createTransport({
     host: process.env.MAIL_HOST || "localhost",
     port: 587,
