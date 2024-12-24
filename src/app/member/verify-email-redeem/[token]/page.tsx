@@ -47,8 +47,10 @@ const VerifyEmailRedeem = async ({ params }: { params: { token: string } }) => {
     return (
       <section className="errorPage">
         <h1>link expired</h1>
-        <p>sorry, the link you have clicked has expired.</p>
-        <p>please start the process again.</p>
+        <p>
+          sorry, the link you have clicked has expired. please start the process
+          again.
+        </p>
       </section>
     )
   }
