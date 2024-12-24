@@ -6,6 +6,7 @@ const VerifyEmail = (firstName: string, verifyEmailUrl: string): Email => ({
   body: `dear ${firstName},
 
 we need to verify your email address before you can access your account on femalepressure.net.
+
 please verify your address by clicking this link:
 ${verifyEmailUrl}
 
