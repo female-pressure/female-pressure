@@ -23,7 +23,7 @@ const ResetPasswordSuccess = async () => {
   return (
     <section className={styles.resetPassword}>
       <h1>password reset</h1>
-      <p>password saved, you can now login</p>
+      <p>new password saved. you can now login.</p>
       <LoginForm acceptsUsername={false} />
     </section>
   )
