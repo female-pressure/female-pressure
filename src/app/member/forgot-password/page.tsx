@@ -49,7 +49,8 @@ const ForgotPassword: React.FC = () => {
     <section>
       <h1>reset link sent</h1>
       <p className={formStyles.loginText}>
-        sent an email to {email} with a link to reset your password.
+        we sent an email to {email} with a link to reset your password. the link
+        will be valid for 15 minutes.
       </p>
     </section>
   ) : (
