@@ -32,8 +32,6 @@ export default async function Home() {
     height: "800px",
   }
 
-  console.log("kinti randomMember", randomMember)
-
   return (
     <>
       <section className={styles.homePage}>
