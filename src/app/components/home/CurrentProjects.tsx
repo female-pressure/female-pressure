@@ -9,6 +9,7 @@ import Image from "next/image"
 import styles from "./home.module.scss"
 import cardStyles from "./currentProjects.module.scss"
 import HomeBoxHeader from "./HomeBoxHeader"
+import arrowRight from "../../../../public/symbols/arrow-right.svg"
 
 interface Props {
   data: Project[]
@@ -26,12 +27,7 @@ const ProjectComponent: FC<Props> = ({ data }) => {
   return (
     <>
       <HomeBoxHeader title="current project" onRefresh={incrementCounter} />
-      <Link
-        href={data[counter].link}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={cardStyles.cardWrapper}
-      >
+      <div className={cardStyles.cardWrapper}>
         <div className={cardStyles.imageColumn}>
           <Image
             src={`/projects-logos/${data[counter].img}`}
@@ -50,6 +46,9 @@ const ProjectComponent: FC<Props> = ({ data }) => {
         <div className={cardStyles.description}>
           <p>{data[counter].description}</p>
         </div>
+      </div>
+      <Link href={data[counter].link} className={cardStyles.seeProject}>
+        see project <Image src={arrowRight} alt={"forward pointing arrow"} />
       </Link>
     </>
   )

@@ -52,40 +52,38 @@ const FeaturedArtist = ({ data }: Props) => {
         title="randomly featured artist"
         onRefresh={incrementCounter}
       />
-      <Link href={currentArtist.link} target="_blank" rel="noopener noreferrer">
-        <div>
-          <div className={cardStyles.artistInfo}>
-            <h3 className={cardStyles.title}>{currentArtist.name}</h3>
-            <p>
-              {currentArtist.city} – {currentArtist.country}
-            </p>
-          </div>
-          <div>
-            <p className={cardStyles.artistName} style={{ marginTop: "-30px" }}>
-              {renderTags(
-                currentArtist.genres,
-                cardStyles.genreTag,
-                "rgba(0, 255, 253, 0.5)"
-              )}{" "}
-            </p>
-            <p className={cardStyles.artistName}>
-              {renderTags(
-                currentArtist.field,
-                cardStyles.fieldTag,
-                "rgba(0, 255, 197, 0.5)"
-              )}{" "}
-            </p>
-            <p className={cardStyles.akaTag}>
-              aka:{" "}
-              <span style={{ color: "#1CD0CF" }}>
-                {renderTags(currentArtist.aka, cardStyles.akaTag, "")}
-              </span>
-            </p>
-          </div>
+      <div>
+        <div className={cardStyles.artistInfo}>
+          <h3 className={cardStyles.title}>{currentArtist.name}</h3>
+          <p>
+            {currentArtist.city} – {currentArtist.country}
+          </p>
         </div>
-        <Link href={currentArtist.link} className={cardStyles.seeProfile}>
-          see profile <Image src={arrowRight} alt={"forward pointing arrow"} />
-        </Link>
+        <div>
+          <p className={cardStyles.artistName} style={{ marginTop: "-30px" }}>
+            {renderTags(
+              currentArtist.genres,
+              cardStyles.genreTag,
+              "rgba(0, 255, 253, 0.5)"
+            )}{" "}
+          </p>
+          <p className={cardStyles.artistName}>
+            {renderTags(
+              currentArtist.field,
+              cardStyles.fieldTag,
+              "rgba(0, 255, 197, 0.5)"
+            )}{" "}
+          </p>
+          <p className={cardStyles.akaTag}>
+            aka:{" "}
+            <span style={{ color: "#1CD0CF" }}>
+              {renderTags(currentArtist.aka, cardStyles.akaTag, "")}
+            </span>
+          </p>
+        </div>
+      </div>
+      <Link href={currentArtist.link} className={cardStyles.seeProfile}>
+        see profile <Image src={arrowRight} alt={"forward pointing arrow"} />
       </Link>
     </>
   )
