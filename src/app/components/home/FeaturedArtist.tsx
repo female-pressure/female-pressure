@@ -16,9 +16,7 @@ interface Props {
 }
 
 const FeaturedArtist = ({ data }: Props) => {
-  const incrementCounter = () => {
-    
-  }
+  const incrementCounter = () => {}
 
   if (!data) {
     return <p>No featured artists available.</p>
@@ -51,7 +49,7 @@ const FeaturedArtist = ({ data }: Props) => {
           <h3 className={cardStyles.title}>{data.display_name}</h3>
           <p>{data.location}</p>
         </div>
-        <div>
+        <div style={{ marginBottom: "20px" }}>
           <p className={cardStyles.artistName} style={{ marginTop: "-30px" }}>
             {renderTags(
               data.musicgenres,
