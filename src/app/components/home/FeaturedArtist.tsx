@@ -12,40 +12,35 @@ import arrowRight from "../../../../public/symbols/arrow-right.svg"
 import "../../globals.scss"
 
 interface Props {
-  data: Artist[]
+  data: Artist
 }
 
 const FeaturedArtist = ({ data }: Props) => {
   console.log("randomMember", data)
 
-  const [counter, setCounter] = useState(0)
-
   const incrementCounter = () => {
-    setCounter((counter + 1) % data.length)
+    console.log("button pressed")
   }
 
-  if (!data.length) {
+  if (!data) {
     return <p>No featured artists available.</p>
   }
 
-  const currentArtist = data[counter] ?? {
-    display_name: "",
-    location: "",
-    musicgenres: [],
-    workfields: [],
-    aliases: [],
-    slug: ""
-  }
-
-  const renderTags = (items: string[], className: string, bgColor: string) =>
-    items.map((item, index) => (
+  const renderTags = (
+    items: string | null,
+    className: string,
+    bgColor: string
+  ) => {
+    const normalizedItems = (items ?? "").split(",")
+    return normalizedItems.map((item, index) => (
       <React.Fragment key={index}>
         <span className={className} style={{ backgroundColor: bgColor }}>
-          {item}
+          {item.trim()}
         </span>
-        {index < items.length - 1 && <span>, </span>}
+        {index < normalizedItems.length - 1 && <span>, </span>}
       </React.Fragment>
     ))
+  }
 
   return (
     <>
@@ -55,37 +50,35 @@ const FeaturedArtist = ({ data }: Props) => {
       />
       <div>
         <div className={cardStyles.artistInfo}>
-          <h3 className={cardStyles.title}>{currentArtist.name}</h3>
-          <p>
-            {currentArtist.city} – {currentArtist.country}
-          </p>
+          <h3 className={cardStyles.title}>{data.display_name}</h3>
+          <p>{data.location}</p>
         </div>
         <div>
           <p className={cardStyles.artistName} style={{ marginTop: "-30px" }}>
             {renderTags(
-              currentArtist.genres,
+              data.musicgenres,
               cardStyles.genreTag,
               "rgba(0, 255, 253, 0.5)"
-            )}{" "}
+            )}
           </p>
           <p className={cardStyles.artistName}>
             {renderTags(
-              currentArtist.field,
+              data.workfields,
               cardStyles.fieldTag,
               "rgba(0, 255, 197, 0.5)"
-            )}{" "}
+            )}
           </p>
-          {currentArtist.aka.length === 0 ? null : (
+          {data.aliases === null ? null : (
             <p className={cardStyles.akaTag}>
-              aka:{" "}
-              <span style={{ color: "#1CD0CF" }}>
-                {renderTags(currentArtist.aka, cardStyles.akaTag, "")}
+              <span style={{ fontWeight: 400 }}>aka: </span>
+              <span style={{ fontWeight: 800, color: "#1CD0CF" }}>
+                {renderTags(data.aliases, cardStyles.akaTag, "")}
               </span>
             </p>
           )}
         </div>
       </div>
-      <Link href={currentArtist.link} className={cardStyles.seeProfile}>
+      <Link href={data.slug} className={cardStyles.seeProfile}>
         see profile <Image src={arrowRight} alt={"forward pointing arrow"} />
       </Link>
     </>
