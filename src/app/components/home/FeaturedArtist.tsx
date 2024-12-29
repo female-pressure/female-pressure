@@ -16,6 +16,8 @@ interface Props {
 }
 
 const FeaturedArtist = ({ data }: Props) => {
+  console.log("randomMember", data);
+  
   const [counter, setCounter] = useState(0)
 
   const incrementCounter = () => {
