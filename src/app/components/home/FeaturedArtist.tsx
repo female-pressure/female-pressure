@@ -74,12 +74,14 @@ const FeaturedArtist = ({ data }: Props) => {
               "rgba(0, 255, 197, 0.5)"
             )}{" "}
           </p>
-          <p className={cardStyles.akaTag}>
-            aka:{" "}
-            <span style={{ color: "#1CD0CF" }}>
-              {renderTags(currentArtist.aka, cardStyles.akaTag, "")}
-            </span>
-          </p>
+          {currentArtist.aka.length === 0 ? null : (
+            <p className={cardStyles.akaTag}>
+              aka:{" "}
+              <span style={{ color: "#1CD0CF" }}>
+                {renderTags(currentArtist.aka, cardStyles.akaTag, "")}
+              </span>
+            </p>
+          )}
         </div>
       </div>
       <Link href={currentArtist.link} className={cardStyles.seeProfile}>
