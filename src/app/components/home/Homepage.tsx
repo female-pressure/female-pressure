@@ -1,6 +1,3 @@
-import type Project from "../../../interfaces/models/projects"
-
-import Image from "next/image"
 import { getProjects } from "@/db/models/projectsModel"
 import { getRandomMember } from "@/db/models/randomMemberModel"
 import { getMemberCount, getMembersPerCountry } from "@/db/models/searchModel"
