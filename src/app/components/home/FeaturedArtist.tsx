@@ -29,13 +29,12 @@ const FeaturedArtist = ({ data }: Props) => {
   }
 
   const currentArtist = data[counter] ?? {
-    link: "",
-    name: "",
-    city: "",
-    country: "",
-    genres: [],
-    field: [],
-    aka: [],
+    display_name: "",
+    location: "",
+    musicgenres: [],
+    workfields: [],
+    aliases: [],
+    slug: ""
   }
 
   const renderTags = (items: string[], className: string, bgColor: string) =>
