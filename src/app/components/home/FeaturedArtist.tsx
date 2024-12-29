@@ -17,7 +17,7 @@ interface Props {
 
 const FeaturedArtist = ({ data }: Props) => {
   const incrementCounter = () => {
-    console.error("button pressed")
+    
   }
 
   if (!data) {
