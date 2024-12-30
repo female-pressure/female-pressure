@@ -26,7 +26,7 @@ const ProjectComponent: FC<Props> = ({ data }) => {
 
   return (
     <>
-      <HomeBoxHeader title="current project" onRefresh={incrementCounter} />
+      <HomeBoxHeader title="current project" onClick={incrementCounter} />
       <div className={cardStyles.cardWrapper}>
         <div className={cardStyles.imageColumn}>
           <Image

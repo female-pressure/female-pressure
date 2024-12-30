@@ -32,10 +32,7 @@ const FeaturedArtist = ({ data }: Props) => {
 
     if (response.ok) {
       const { randomMember } = await response.json()
-      console.log("api response", randomMember)
       setNewRandomMember(randomMember)
-    } else {
-      console.error(await response.json())
     }
   }
 
@@ -78,14 +75,6 @@ const FeaturedArtist = ({ data }: Props) => {
               "rgba(0, 255, 197, 0.5)"
             )}
           </p>
-          {newRandomMember.aliases === null ? null : (
-            <p className={cardStyles.akaTag}>
-              <span style={{ fontWeight: 400 }}>aka: </span>
-              <span style={{ fontWeight: 800, color: "#1CD0CF" }}>
-                {renderTags(newRandomMember.aliases, cardStyles.akaTag, "")}
-              </span>
-            </p>
-          )}
         </div>
       </div>
       <Link href={newRandomMember.slug} className={cardStyles.seeProfile}>
