@@ -18,8 +18,25 @@ interface Props {
 const FeaturedArtist = ({ data }: Props) => {
   const incrementCounter = () => {}
 
+  const [newRandomMember, setNewRandomMember] = useState(data)
+
   if (!data) {
     return <p>No featured artists available.</p>
+  }
+
+  async function handleClick() {
+    const response = await fetch("/api/member/random", {
+      method: "GET",
+      headers: { "Content-Type": "application/json" },
+    })
+
+    if (response.ok) {
+      const { randomMember } = await response.json()
+      console.log("api response", randomMember)
+      setNewRandomMember(randomMember)
+    } else {
+      console.error(await response.json())
+    }
   }
 
   const renderTags = (
@@ -40,41 +57,38 @@ const FeaturedArtist = ({ data }: Props) => {
 
   return (
     <>
-      <HomeBoxHeader
-        title="randomly featured artist"
-        onRefresh={incrementCounter}
-      />
+      <HomeBoxHeader title="randomly featured artist" onClick={handleClick} />
       <div>
         <div className={cardStyles.artistInfo}>
-          <h3 className={cardStyles.title}>{data.display_name}</h3>
-          <p>{data.location}</p>
+          <h3 className={cardStyles.title}>{newRandomMember.display_name}</h3>
+          <p>{newRandomMember.location}</p>
         </div>
         <div style={{ marginBottom: "20px" }}>
           <p className={cardStyles.artistName} style={{ marginTop: "-30px" }}>
             {renderTags(
-              data.musicgenres,
+              newRandomMember.musicgenres,
               cardStyles.genreTag,
               "rgba(0, 255, 253, 0.5)"
             )}
           </p>
           <p className={cardStyles.artistName}>
             {renderTags(
-              data.workfields,
+              newRandomMember.workfields,
               cardStyles.fieldTag,
               "rgba(0, 255, 197, 0.5)"
             )}
           </p>
-          {data.aliases === null ? null : (
+          {newRandomMember.aliases === null ? null : (
             <p className={cardStyles.akaTag}>
               <span style={{ fontWeight: 400 }}>aka: </span>
               <span style={{ fontWeight: 800, color: "#1CD0CF" }}>
-                {renderTags(data.aliases, cardStyles.akaTag, "")}
+                {renderTags(newRandomMember.aliases, cardStyles.akaTag, "")}
               </span>
             </p>
           )}
         </div>
       </div>
-      <Link href={data.slug} className={cardStyles.seeProfile}>
+      <Link href={newRandomMember.slug} className={cardStyles.seeProfile}>
         see profile <Image src={arrowRight} alt={"forward pointing arrow"} />
       </Link>
     </>
