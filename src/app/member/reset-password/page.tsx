@@ -7,7 +7,7 @@ import {
   verifyPasswordResetHash,
   destroyPasswordResetHash,
 } from "@/db/models/authModel"
-import ResetPassword from "@/app/components/member/ResetPassword"
+import FlowResult from "@/app/components/member/FlowResult"
 import ResetPasswordForm from "@/app/components/member/ResetPasswordForm"
 
 interface Props {
@@ -15,7 +15,7 @@ interface Props {
 }
 
 const ResetPasswordPage = async ({ searchParams }: Props) => {
-  const token = searchParams.token
+  const { token } = searchParams
   if (!token) {
     return notFound()
   }
@@ -23,9 +23,9 @@ const ResetPasswordPage = async ({ searchParams }: Props) => {
   const results = await verifyPasswordResetHash(token)
   if (results.length === 0) {
     return (
-      <ResetPassword error={true}>
+      <FlowResult title="link invalid" status="error">
         the reset password token is invalid.
-      </ResetPassword>
+      </FlowResult>
     )
   }
 
@@ -33,19 +33,18 @@ const ResetPasswordPage = async ({ searchParams }: Props) => {
   if (expired) {
     destroyPasswordResetHash(token)
     return (
-      <ResetPassword error={true}>
-        sorry, the link you have clicked has expired.
-        <br />
-        please{" "}
+      <FlowResult title="link expired" status="error">
+        sorry, the link you have clicked has expired. please{" "}
         <Link href="/member/forgot-password">start the process again</Link>.
-      </ResetPassword>
+      </FlowResult>
     )
   }
 
   return (
-    <ResetPassword error={false}>
+    <div>
+      <h1>reset password</h1>
       <ResetPasswordForm token={token} />
-    </ResetPassword>
+    </div>
   )
 }
 

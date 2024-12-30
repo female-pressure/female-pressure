@@ -3,14 +3,16 @@
 import type { ApiError } from "@/interfaces/api"
 import type { FormEvent } from "react"
 
+import classnames from "classnames"
 import React from "react"
 import { useContext, useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { useAuthentication } from "@/context/authentication"
 import { signIn } from "@/app/auth"
+import FormError from "../form/FormError"
 import Password from "./Password"
 
-import styles from "./LoginForm.module.scss"
+import styles from "../form/Form.module.scss"
 
 const MINIMUM_REQUIRED_PASSWORD_LENGTH = 8
 const PASSWORD_LENGTH_REDIRECT_TARGET = "/member/settings"
@@ -61,7 +63,10 @@ const LoginForm = (props: Props) => {
         type={props.acceptsUsername ? "text" : "email"}
         value={email}
         onChange={(ev) => setEmail(ev.currentTarget.value)}
-        className={`${error ? styles.input + " " + styles.inputError : styles.input}`}
+        className={classnames(
+          styles.input,
+          error ? styles.inputError : undefined
+        )}
         placeholder={title}
       />
 
@@ -82,11 +87,13 @@ const LoginForm = (props: Props) => {
         log in
       </button>
 
-      {error ? (
-        <span className={styles.loginError}>
-          username / password combo does not exist. please try again.
-        </span>
-      ) : null}
+      {error && (
+        <FormError
+          errors={[
+            "username / password combo does not exist. please try again.",
+          ]}
+        />
+      )}
     </form>
   )
 }

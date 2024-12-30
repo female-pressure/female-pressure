@@ -2,7 +2,7 @@
 
 import React, { useState } from "react"
 import VerifyEmailForm from "../../../components/member/VerifyEmailForm"
-import styles from "../../../components/member/LoginForm.module.scss"
+import styles from "../../../components/form/Form.module.scss"
 
 interface Props {
   token: string
@@ -17,7 +17,7 @@ const ClientComponent = (props: Props) => {
     return (
       <section>
         <h1>email sent</h1>
-        <p className={styles.loginText}>
+        <p className={styles.text}>
           we sent an email to {emailSentTo} with a link to verify your email
           address. the link will be valid for 60 minutes.
         </p>
@@ -28,7 +28,7 @@ const ClientComponent = (props: Props) => {
   return (
     <div>
       <h1>verify email</h1>
-      <p className={styles.loginText}>
+      <p className={styles.text}>
         we need to verify your email address first. please add an email
         associated with your account. we will send a verification link to your
         address.

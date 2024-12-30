@@ -1,7 +1,9 @@
 "use client"
 
+import classnames from "classnames"
 import React from "react"
-import formStyles from "./LoginForm.module.scss"
+import FormError from "../form/FormError"
+import styles from "../form/Form.module.scss"
 
 interface Props {
   email: string
@@ -12,36 +14,32 @@ interface Props {
 
 const ForgotPasswordForm = (props: Props) => {
   const { email, setEmail, errors, handleSubmit } = props
-  const inputStyle = `${formStyles.input}${errors && errors.length > 0 ? " " + formStyles.inputError : ""}`
+  const inputStyle = classnames(
+    styles.input,
+    errors ? styles.inputError : undefined
+  )
   return (
-    <div className={formStyles.formWrapper}>
-      <form onSubmit={handleSubmit} className={formStyles.inputForm}>
-        <label htmlFor="email" className={formStyles.label}>
-          email
-        </label>
-        <input
-          name="email"
-          type="email"
-          value={email}
-          onChange={(ev) => setEmail(ev.target.value)}
-          placeholder="email"
-          required={true}
-          className={inputStyle}
-        />
-        <input
-          type="submit"
-          className={formStyles.submitButton}
-          value="send reset link"
-        />
-        {errors && (
-          <span className={formStyles.loginError}>
-            {errors.map((error, i) => (
-              <p key={i}>{error}</p>
-            ))}
-          </span>
-        )}
-      </form>
-    </div>
+    <form onSubmit={handleSubmit} className={styles.inputForm}>
+      <label htmlFor="email" className={styles.label}>
+        email
+      </label>
+      <input
+        name="email"
+        type="email"
+        value={email}
+        onChange={(ev) => setEmail(ev.target.value)}
+        placeholder="email"
+        required={true}
+        className={inputStyle}
+      />
+      <input
+        type="submit"
+        className={styles.submitButton}
+        value="send reset link"
+      />
+
+      {errors && <FormError errors={errors} />}
+    </form>
   )
 }
 

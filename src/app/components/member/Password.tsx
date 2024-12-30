@@ -3,7 +3,7 @@ import { useState } from "react"
 import Image from "next/image"
 
 import styles from "../../styles/form.module.scss"
-import loginFormStyles from "./LoginForm.module.scss"
+import formStyles from "../form/Form.module.scss"
 
 interface Props {
   value: string
@@ -32,7 +32,7 @@ export default function Password({
         onChange={onChange}
         placeholder={placeholder}
         required={true}
-        className={classnames(loginFormStyles.input, className)}
+        className={classnames(formStyles.input, className)}
         onBlur={onBlur}
       />
       <a onClick={() => setIsPasswordVisible(!isPasswordVisible)}>

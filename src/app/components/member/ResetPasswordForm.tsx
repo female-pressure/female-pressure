@@ -1,10 +1,13 @@
 "use client"
 
-import React, { useState } from "react"
+import classnames from "classnames"
+import React, { FocusEvent, useState } from "react"
 import { useRouter } from "next/navigation"
-import styles from "./LoginForm.module.scss"
+
+import SubmitButton from "../form/SubmitButton"
 import GdprCheckbox from "./GdprCheckbox"
-import { FocusEvent } from "react"
+
+import styles from "../form/Form.module.scss"
 
 interface Props {
   token: string
@@ -16,7 +19,7 @@ const ResetPasswordForm = (props: Props) => {
   const [password, setPassword] = useState("")
   const [errors, setErrors] = useState<string[] | undefined>(undefined)
 
-  const handleBlur = (event: React.FocusEvent<HTMLInputElement, Element>) => {
+  const handleBlur = (event: FocusEvent<HTMLInputElement, Element>) => {
     if (password.length < 8) {
       setErrors(["password must have a length of at least 8 characters."])
     }
@@ -53,7 +56,7 @@ const ResetPasswordForm = (props: Props) => {
   const isInputValid = password.length >= 8
 
   return (
-    <div className={styles.formWrapper}>
+    <div>
       <form onSubmit={handleSubmit} className={styles.inputForm}>
         <input
           name="password"
@@ -62,20 +65,17 @@ const ResetPasswordForm = (props: Props) => {
           onChange={handleChange}
           placeholder="new password"
           required={true}
-          className={styles.input}
+          className={classnames(
+            styles.input,
+            isInputValid ? undefined : styles.inputError
+          )}
           onBlur={handleBlur}
         />
 
-        {errors && errors.length > 0 ? (
-          <p className={styles.errorMessage}>{errors[0]}</p>
-        ) : (
-          ""
-        )}
+        {errors && <p className={styles.errorMessage}>{errors[0]}</p>}
 
-        <input
-          type="submit"
+        <SubmitButton
           value="save new password"
-          className={styles.submitButton}
           disabled={!isInputValid}
           title={
             isInputValid
