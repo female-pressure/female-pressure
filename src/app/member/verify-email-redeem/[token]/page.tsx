@@ -23,6 +23,8 @@ const VerifyEmailRedeem = async ({ params }: { params: { token: string } }) => {
       throw new Error("invalid member object")
     }
   } catch (error) {
+    // eslint-disable-next-line no-console
+    console.error(error)
     notFound()
     return
   }
@@ -45,8 +47,10 @@ const VerifyEmailRedeem = async ({ params }: { params: { token: string } }) => {
     return (
       <section className="errorPage">
         <h1>link expired</h1>
-        <p>sorry, the link you have clicked has expired.</p>
-        <p>please start the process again.</p>
+        <p>
+          sorry, the link you have clicked has expired. please start the process
+          again.
+        </p>
       </section>
     )
   }

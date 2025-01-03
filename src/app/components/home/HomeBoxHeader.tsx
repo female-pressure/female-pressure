@@ -4,7 +4,7 @@ import styles from "./homeBox.module.scss"
 
 interface Props {
   title: string
-  onRefresh: () => void
+  onClick: () => void
 }
 
 export default function HomeBoxHeader(props: Props) {
@@ -17,7 +17,7 @@ export default function HomeBoxHeader(props: Props) {
         width={16}
         height={15}
         style={{ margin: 0, float: "right", cursor: "pointer" }}
-        onClick={props.onRefresh}
+        onClick={props.onClick}
       />
     </h3>
   )

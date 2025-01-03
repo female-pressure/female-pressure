@@ -4,10 +4,10 @@ import classnames from "classnames"
 import React, { useState } from "react"
 import { ZodError } from "zod"
 import { verifyEmailSchema } from "../../../lib/zod"
+import FormError from "../form/FormError"
 import GdprCheckbox from "./GdprCheckbox"
 
-import styles from "./LoginWrapper.module.scss"
-import formStyles from "./LoginForm.module.scss"
+import styles from "../form/Form.module.scss"
 
 interface Props {
   token: string
@@ -71,9 +71,9 @@ const VerifyEmailForm = (props: Props) => {
   }
 
   return (
-    <div className={styles.formWrapper}>
-      <form onSubmit={handleSubmit} className={formStyles.inputForm}>
-        <label htmlFor="email" className={formStyles.label}>
+    <div>
+      <form onSubmit={handleSubmit} className={styles.inputForm}>
+        <label htmlFor="email" className={styles.label}>
           email
         </label>
         <input
@@ -84,8 +84,8 @@ const VerifyEmailForm = (props: Props) => {
           placeholder="email"
           required={true}
           className={classnames(
-            formStyles.input,
-            errors ? formStyles.error : undefined
+            styles.input,
+            errors ? styles.error : undefined
           )}
         />
         <GdprCheckbox
@@ -95,16 +95,11 @@ const VerifyEmailForm = (props: Props) => {
         />
         <input
           type="submit"
-          className={formStyles.submitButton}
+          className={styles.submitButton}
           value="send verification link"
         />
-        {errors && (
-          <span className={formStyles.loginError}>
-            {errors.map((error, i) => (
-              <p key={i}>{error}</p>
-            ))}
-          </span>
-        )}
+
+        {errors && <FormError errors={errors} />}
       </form>
     </div>
   )

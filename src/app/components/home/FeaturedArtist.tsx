@@ -12,72 +12,73 @@ import arrowRight from "../../../../public/symbols/arrow-right.svg"
 import "../../globals.scss"
 
 interface Props {
-  data: Artist[]
+  data: Artist
 }
 
 const FeaturedArtist = ({ data }: Props) => {
-  const [counter, setCounter] = useState(0)
+  const incrementCounter = () => {}
 
-  const incrementCounter = () => {
-    setCounter((counter + 1) % data.length)
-  }
+  const [newRandomMember, setNewRandomMember] = useState(data)
 
-  if (!data.length) {
+  if (!data) {
     return <p>No featured artists available.</p>
   }
 
-  const currentArtist = data[counter] ?? {
-    link: "",
-    name: "",
-    city: "",
-    country: "",
-    genres: [],
-    field: [],
-    aka: [],
+  async function handleClick() {
+    const response = await fetch("/api/member/random", {
+      method: "GET",
+      headers: { "Content-Type": "application/json" },
+    })
+
+    if (response.ok) {
+      const { randomMember } = await response.json()
+      setNewRandomMember(randomMember)
+    }
   }
 
-  const renderTags = (items: string[], className: string, bgColor: string) =>
-    items.map((item, index) => (
+  const renderTags = (
+    items: string | null,
+    className: string,
+    bgColor: string
+  ) => {
+    const normalizedItems = (items ?? "").split(",")
+    return normalizedItems.map((item, index) => (
       <React.Fragment key={index}>
         <span className={className} style={{ backgroundColor: bgColor }}>
-          {item}
+          {item.trim()}
         </span>
-        {index < items.length - 1 && <span>, </span>}
+        {index < normalizedItems.length - 1 && <span>, </span>}
       </React.Fragment>
     ))
+  }
 
   return (
     <>
-      <HomeBoxHeader
-        title="randomly featured artist"
-        onRefresh={incrementCounter}
-      />
-      <Link href={currentArtist.link} target="_blank" rel="noopener noreferrer">
-        <div>
-          <div className={cardStyles.artistInfo}>
-            <h3 className={cardStyles.title}>{currentArtist.name}</h3>
-            <p>
-              {currentArtist.city} – {currentArtist.country}
-            </p>
-          </div>
-          <div>
-            <p className={cardStyles.artistName} style={{ marginTop: "-30px" }}>
-              {renderTags(currentArtist.genres, cardStyles.genreTag, "#00FFFD")}{" "}
-            </p>
-            <p className={cardStyles.artistName}>
-              {renderTags(currentArtist.field, cardStyles.fieldTag, "#00FFC5")}{" "}
-            </p>
-            <p className={cardStyles.akaTag}>
-              aka:{" "}
-              <span style={{ color: "#1CD0CF" }}>
-                {renderTags(currentArtist.aka, cardStyles.akaTag, "")}
-              </span>
-            </p>
-          </div>
+      <HomeBoxHeader title="randomly featured artist" onClick={handleClick} />
+      <div>
+        <div className={cardStyles.artistInfo}>
+          <h3 className={cardStyles.title}>{newRandomMember.display_name}</h3>
+          <p>{newRandomMember.location}</p>
         </div>
-        <Link href={currentArtist.link} className={cardStyles.seeProfile}>
-          see profile <Image src={arrowRight} alt={"forward pointing arrow"} />
-        </Link>
+        <div style={{ marginBottom: "20px" }}>
+          <p className={cardStyles.artistName} style={{ marginTop: "-30px" }}>
+            {renderTags(
+              newRandomMember.musicgenres,
+              cardStyles.genreTag,
+              "rgba(0, 255, 253, 0.5)"
+            )}
+          </p>
+          <p className={cardStyles.artistName}>
+            {renderTags(
+              newRandomMember.workfields,
+              cardStyles.fieldTag,
+              "rgba(0, 255, 197, 0.5)"
+            )}
+          </p>
+        </div>
+      </div>
+      <Link href={newRandomMember.slug} className={cardStyles.seeProfile}>
+        see profile <Image src={arrowRight} alt={"forward pointing arrow"} />
       </Link>
     </>
   )

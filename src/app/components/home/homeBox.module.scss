@@ -3,11 +3,14 @@
 .homeBox {
   width: 100%;
   padding: 20px 15px;
-  color: #3bc0a3;
+  color: black;
   background-color: white;
   border: 2px #00ffc5 solid;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.233);
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  position: relative;
 
   & > h3 {
     display: flex;
@@ -18,6 +21,7 @@
 
 .homeBoxHeader {
   align-items: center;
+  color: #3bc0a3;
   display: flex;
   font-size: 18px;
   justify-content: space-between;
@@ -26,7 +30,6 @@
 @media screen and (max-width: $tablet) {
   .homeBox {
     padding: 20px 15px;
-    color: #3bc0a3;
     background-color: white;
     border: 2px #00ffc5 solid;
   }

@@ -1,0 +1,16 @@
+import styles from "./FlowResult.module.scss"
+
+interface Props {
+  title: string
+  children: React.ReactNode
+  status: "error" | "success"
+}
+
+const FlowResult = ({ title, children, status }: Props) => (
+  <div className={status === "error" ? styles.error : undefined}>
+    <h1>{title}</h1>
+    <p>{children}</p>
+  </div>
+)
+
+export default FlowResult

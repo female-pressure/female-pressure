@@ -5,7 +5,7 @@ import { notFound } from "next/navigation"
 import { checkVerifyEmailHash } from "@/db/models/authModel"
 import { decryptObject } from "@/lib/crypto"
 import VerifyEmailProcess from "./VerifyEmailProcess"
-import styles from "../../../components/member/LoginForm.module.scss"
+import styles from "../../../components/form/Form.module.scss"
 
 export const dynamic = "force-dynamic"
 
@@ -32,12 +32,10 @@ const VerifyEmail = async ({ params }: { params: { token: string } }) => {
 
   if (result && result.email_verified) {
     return (
-      <section>
+      <div>
         <h1>nothing to do</h1>
-        <p className={styles.loginText}>
-          your email address is already verified. proceed to login.
-        </p>
-      </section>
+        <p>your email address is already verified. proceed to login.</p>
+      </div>
     )
   }
 

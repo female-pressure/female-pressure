@@ -1,0 +1,60 @@
+@import "../../styles/variable.module.sass";
+@import "../../styles/colors.module.scss";
+
+form.inputForm {
+  display: flex;
+  flex-direction: column;
+}
+
+.text {
+  margin-bottom: $mid-gap;
+}
+
+.input {
+  padding: 10px;
+  font-size: 14px;
+  margin-bottom: 20px;
+  border: 2px solid #00ffc5;
+  color: #3bc0a3;
+
+  &::placeholder {
+    font-style: italic;
+    color: #3bc0a3;
+  }
+}
+
+.inputError {
+  border: 2px solid $error;
+  color: $error;
+
+  &::placeholder {
+    color: $error;
+  }
+}
+
+.formError,
+.errorMessage {
+  margin-top: 20px;
+  color: $error;
+}
+
+.label {
+  font-weight: normal;
+  margin-bottom: 0.5em;
+  text-align: left;
+  font-size: 14px;
+}
+
+.submitButton {
+  margin-top: 20px;
+  padding: 10px;
+  border: none;
+  background-color: #00ffc5;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: bold;
+  &:disabled {
+    background-color: gray;
+    color: white;
+  }
+}

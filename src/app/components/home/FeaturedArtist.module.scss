@@ -2,10 +2,12 @@
   height: 110px;
   align-content: center;
   margin-bottom: 10px;
+  color: black;
 }
 
 .title {
   margin-bottom: 0px;
+  color: black;
   font-weight: bold;
 }
 
@@ -17,29 +19,24 @@
 }
 
 .genreTag {
-  background-color: #00fffd;
   display: inline-block;
   white-space: nowrap;
 }
 
 .fieldTag {
-  background-color: #00ffc5;
   display: inline-block;
-}
-
-.akaTag {
-  font-size: 14px;
-  display: inline-block;
-  margin-top: 10px;
 }
 
 .seeProfile {
   font-size: 14px;
   color: #00ffc5;
-  float: right;
-  display: inline-flex;
+  display: flex;
   align-items: center;
+  text-decoration: none;
   gap: 10px;
+  margin-top: auto;
+  align-self: flex-end;
+  font-weight: 400;
 }
 
 @media screen and (max-width: 1024px) {

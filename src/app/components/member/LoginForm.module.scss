@@ -1,54 +1,7 @@
-/* components/Login.module.scss */
 @import "../../styles/variable.module.sass";
-
-.inputForm {
-  display: flex;
-  flex-direction: column;
-}
 
 .loginText {
   margin-bottom: $mid-gap;
-}
-
-.label {
-  font-weight: normal;
-  margin-bottom: 0.5em;
-  text-align: left;
-  font-size: 14px;
-}
-
-.input {
-  padding: 10px;
-  font-size: 14px;
-  margin-bottom: 20px;
-  border: 2px solid #00ffc5;
-  color: #888;
-
-  &::placeholder {
-    color: #3bc0a3;
-    font-size: $small-text;
-  }
-}
-
-.inputError {
-  border: 2px solid $error;
-  color: $error;
-
-  &::placeholder {
-    color: $error;
-  }
-}
-
-.submitButton {
-  background-color: #00ffc5;
-  padding: 10px;
-  border: none;
-  cursor: pointer;
-  font-weight: bold;
-  &:disabled {
-    background-color: gray;
-    color: white;
-  }
 }
 
 .loginError {

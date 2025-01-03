@@ -1,26 +1,27 @@
 "use client"
 
-import React, { useState } from "react"
+import classnames from "classnames"
+import React, { FocusEvent, useState } from "react"
 import { useRouter } from "next/navigation"
-import styles from "./LoginForm.module.scss"
+
+import SubmitButton from "../form/SubmitButton"
 import GdprCheckbox from "./GdprCheckbox"
-import { FocusEvent } from "react"
+
+import styles from "../form/Form.module.scss"
 
 interface Props {
   token: string
-  gdprConsent: boolean
 }
 
 const ResetPasswordForm = (props: Props) => {
   const router = useRouter()
   const { token } = props
   const [password, setPassword] = useState("")
-  const [gdprConsent, setGdprConsent] = useState(props.gdprConsent)
   const [errors, setErrors] = useState<string[] | undefined>(undefined)
 
-  const handleBlur = (event: React.FocusEvent<HTMLInputElement, Element>) => {
+  const handleBlur = (event: FocusEvent<HTMLInputElement, Element>) => {
     if (password.length < 8) {
-      setErrors(["length must be at least 8 characters long"])
+      setErrors(["password must have a length of at least 8 characters."])
     }
   }
 
@@ -40,22 +41,22 @@ const ResetPasswordForm = (props: Props) => {
     const response = await fetch("/api/auth/reset-password", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ password, token, gdprConsent }),
+      body: JSON.stringify({ password, token }),
     })
 
     if (response.ok) {
       setErrors(undefined)
-      router.push("/reset-password-success")
+      router.push("/member/reset-password-success")
     } else {
       const result = await response.json()
       setErrors(result.errors)
     }
   }
 
-  const isInputValid = password.length >= 8 && gdprConsent
+  const isInputValid = password.length >= 8
 
   return (
-    <div className={styles.formWrapper}>
+    <div>
       <form onSubmit={handleSubmit} className={styles.inputForm}>
         <input
           name="password"
@@ -64,24 +65,17 @@ const ResetPasswordForm = (props: Props) => {
           onChange={handleChange}
           placeholder="new password"
           required={true}
-          className={styles.input}
+          className={classnames(
+            styles.input,
+            isInputValid ? undefined : styles.inputError
+          )}
           onBlur={handleBlur}
         />
 
-        {errors && errors.length > 0 ? (
-          <p className={styles.errorMessage}>{errors[0]}</p>
-        ) : (
-          ""
-        )}
+        {errors && <p className={styles.errorMessage}>{errors[0]}</p>}
 
-        {props.gdprConsent || (
-          <GdprCheckbox checked={gdprConsent} onChange={setGdprConsent} />
-        )}
-
-        <input
-          type="submit"
+        <SubmitButton
           value="save new password"
-          className={styles.submitButton}
           disabled={!isInputValid}
           title={
             isInputValid

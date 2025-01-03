@@ -121,6 +121,7 @@ const Footer: React.FC = () => {
               <Link
                 className={styles.footerLink}
                 href={`${item.page || item.link}`}
+                target={item.link ? "_blank" : ""}
               >
                 {item.name}
               </Link>
@@ -137,7 +138,11 @@ const Footer: React.FC = () => {
           <div className={styles.iconContainer}>
             {footerLinks.links.map((item) => (
               <div key={item.name}>
-                <Link className={styles.noHover} href={`${item.link}`}>
+                <Link
+                  className={styles.noHover}
+                  href={`${item.link}`}
+                  target={item.link ? "_blank" : ""}
+                >
                   <Image
                     src={item.icon}
                     width={24}

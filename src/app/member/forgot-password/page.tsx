@@ -2,7 +2,9 @@
 
 import React, { useState } from "react"
 import ForgotPasswordForm from "@/app/components/member/ForgotPasswordForm"
-import styles from "@/app/components/member/LoginForm.module.scss"
+import FlowResult from "@/app/components/member/FlowResult"
+import formStyles from "@/app/components/form/Form.module.scss"
+import styles from "./ForgotPassword.module.scss"
 
 const emailNotFoundErrors = [
   "sorry, it looks like this email does not exist in our database. Please try another.",
@@ -45,16 +47,16 @@ const ForgotPassword: React.FC = () => {
   }
 
   return success === true ? (
-    <section>
-      <h1>reset link sent</h1>
-      <p className={styles.loginText}>
-        TEST sent an email to {email} with a link to reset your password.
+    <FlowResult title="reset link sent" status="success">
+      <p className={formStyles.loginText}>
+        we sent an email to {email} with a link to reset your password. the link
+        will be valid for 15 minutes.
       </p>
-    </section>
+    </FlowResult>
   ) : (
     <div>
       <h1>forgot password?</h1>
-      <p className={styles.loginText}>
+      <p className={formStyles.loginText}>
         we will send a password reset link to your address.
       </p>
       <ForgotPasswordForm

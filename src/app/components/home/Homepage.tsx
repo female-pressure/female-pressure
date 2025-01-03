@@ -1,7 +1,5 @@
-import type Project from "../../../interfaces/models/projects"
-
-import Image from "next/image"
 import { getProjects } from "@/db/models/projectsModel"
+import { getRandomMember } from "@/db/models/randomMemberModel"
 import { getMemberCount, getMembersPerCountry } from "@/db/models/searchModel"
 import CurrentProject from "./CurrentProjects"
 import FeaturedArtist from "./FeaturedArtist"
@@ -18,7 +16,8 @@ export const dynamic = "force-dynamic"
 
 export default async function Home() {
   const projects = await getProjects()
-  const currentProjects = projects.filter((item) => item.current === true)
+  const currentProjects = projects.filter((item) => item.current === "true")
+  const randomMember = await getRandomMember()
   const memberCount = await getMemberCount()
   const data = await getMembersPerCountry()
   const mapOpts = {
@@ -29,27 +28,6 @@ export default async function Home() {
     graticuleTransparency: 0.05,
     height: "800px",
   }
-  const artistData = [
-    {
-      name: "emily j electric",
-      city: "sheffield",
-      country: "united kingdom",
-      genres: [
-        "trance",
-        "techno",
-        "tech house",
-        "minimal techno",
-        "funky techno",
-        "minimal",
-        "drum & bass",
-        "viking folk",
-        "bardcore",
-      ],
-      field: ["dj", "live performer", "instrumentalist", "sound artist"],
-      aka: ["served level", "apollo slice"],
-      link: "test.femalepressure.net",
-    },
-  ]
 
   return (
     <>
@@ -66,7 +44,7 @@ export default async function Home() {
             <LinkButton href="/interactive-map">interactive map</LinkButton>
           </div>
           <HomeBox>
-            <FeaturedArtist data={artistData} />
+            <FeaturedArtist data={randomMember} />
           </HomeBox>
           <HomeBox>
             <CurrentProject data={currentProjects} />
@@ -79,7 +57,9 @@ export default async function Home() {
         <div className={styles.empty}></div>
       </section>
       <div className={styles.mapContainer}>
-        <WorldMap data={data} opts={mapOpts} />
+        <div>
+          <WorldMap data={data} opts={mapOpts} />
+        </div>
       </div>
     </>
   )

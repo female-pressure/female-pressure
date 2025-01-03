@@ -1,9 +1,8 @@
 export default interface Artist {
-  name: string
-  city: string
-  country: string
-  genres: string[]
-  field: string[]
-  aka: string[]
-  link: string
+  display_name: string
+  location: string
+  musicgenres: string
+  workfields: string
+  aliases: string
+  slug: string
 }

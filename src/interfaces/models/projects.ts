@@ -5,6 +5,6 @@ export default interface Project {
   img: string
   link: string
   description: string
-  current?: boolean
+  current?: string
   year?: string
 }

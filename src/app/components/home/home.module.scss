@@ -31,12 +31,14 @@
 }
 
 .mapContainer {
-  z-index: -1;
-  position: absolute;
-  top: 214px;
-  left: 2.5vw;
-  width: 95vw;
-  opacity: 75%;
+  & > div {
+    z-index: -1;
+    position: absolute;
+    top: 214px;
+    left: 2.5vw;
+    width: 95vw;
+    opacity: 75%;
+  }
 }
 
 .mobileShow {
@@ -72,7 +74,18 @@
   }
 
   .mapContainer {
-    left: calc(-100vw - 20px);
-    width: calc(3 * 100vw);
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    overflow: clip;
+    & > div {
+      width: calc(3 * 100vw);
+      left: 50%;
+      right: 50%;
+      margin-left: -150vw;
+      margin-right: -150vw;
+    }
   }
 }
