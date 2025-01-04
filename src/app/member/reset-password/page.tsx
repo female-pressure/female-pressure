@@ -43,6 +43,7 @@ const ResetPasswordPage = async ({ searchParams }: Props) => {
   return (
     <div>
       <h1>reset password</h1>
+      <p style={{ marginBottom: "40px" }}>enter a new password:</p>
       <ResetPasswordForm token={token} />
     </div>
   )

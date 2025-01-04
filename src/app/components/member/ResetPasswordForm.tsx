@@ -5,7 +5,7 @@ import React, { FocusEvent, useState } from "react"
 import { useRouter } from "next/navigation"
 
 import SubmitButton from "../form/SubmitButton"
-import GdprCheckbox from "./GdprCheckbox"
+import Password from "./Password"
 
 import styles from "../form/Form.module.scss"
 
@@ -58,25 +58,21 @@ const ResetPasswordForm = (props: Props) => {
   return (
     <div>
       <form onSubmit={handleSubmit} className={styles.inputForm}>
-        <input
-          name="password"
-          type="password"
+        <label className={styles.label}>password</label>
+        <Password
           value={password}
           onChange={handleChange}
           placeholder="new password"
-          required={true}
-          className={classnames(
-            styles.input,
-            errors ? styles.inputError : undefined
-          )}
+          error={!!errors}
           onBlur={handleBlur}
+          className={errors ? styles.inputError : undefined}
         />
 
         {errors && <p className={styles.errorMessage}>{errors[0]}</p>}
 
         <SubmitButton
           value="save new password"
-          disabled={!isInputValid}
+          disabled={false}
           title={
             isInputValid
               ? "update password"
