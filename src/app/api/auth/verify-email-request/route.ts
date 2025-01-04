@@ -12,6 +12,7 @@ import VerifyEmailEmail from "@/email/VerifyEmail"
 const VALID_MINUTES = 60
 
 class MailTransportError extends Error {}
+class CreateVerifyEmailHashError extends Error {}
 
 export async function POST(req: NextRequest) {
   try {
@@ -58,12 +59,9 @@ export async function POST(req: NextRequest) {
         VALID_MINUTES
       )
       if (result === null) {
-        return Response.json({
-          success: false,
-          errors: [
-            "sorry, there has been a database error, preventing your email verification from being initiated. please try again or contact us if the problem persists",
-          ],
-        })
+        throw new CreateVerifyEmailHashError(
+          "email verification hash could not be created"
+        )
       }
     } catch (e: any) {
       // the following errors are emitted by the update_members postgres function,
