@@ -3,7 +3,6 @@
  */
 import type User from "../../interfaces/User"
 import { runQuery, runUpdateQuery } from "../db"
-import { consentToGdpr } from "./memberModel"
 
 class AuthenticationFailure extends Error {
   constructor(message: string) {
@@ -137,7 +136,7 @@ const createVerifyEmailHash = async function (
   member_id: string,
   token: string,
   email: string,
-  validMinutes = 15
+  validMinutes = 60
 ) {
   const query = `
     UPDATE members

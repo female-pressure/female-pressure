@@ -9,6 +9,8 @@ import { createRandomString } from "@/lib/auth"
 import { sendMail } from "@/lib/email"
 import VerifyEmailEmail from "@/email/VerifyEmail"
 
+const VALID_MINUTES = 60
+
 class MailTransportError extends Error {}
 
 export async function POST(req: NextRequest) {
@@ -48,14 +50,24 @@ export async function POST(req: NextRequest) {
       encryptObject({ randomString, memberId })
     ).toString("base64")
 
-    let result
     try {
-      result = await createVerifyEmailHash(memberId, randomString, email)
+      const result = await createVerifyEmailHash(
+        memberId,
+        randomString,
+        email,
+        VALID_MINUTES
+      )
+      if (result === null) {
+        return Response.json({
+          success: false,
+          errors: [
+            "sorry, there has been a database error, preventing your email verification from being initiated. please try again or contact us if the problem persists",
+          ],
+        })
+      }
     } catch (e: any) {
       // the following errors are emitted by the update_members postgres function,
       // executed by database triggers, guarding updates to the members table.
-      // its code is not part of this repository and their form may change
-      // independently of the app.
       // to inspect the current code of the function, enter the postgres
       // shell and issue the command:
       // \sf update_members
@@ -78,7 +90,7 @@ export async function POST(req: NextRequest) {
       return Response.json({
         success: false,
         errors: [
-          "sorry, there's been a database error. please try again or contact us if the problem persists",
+          "sorry, there has been a database error. please try again or contact us if the problem persists",
         ],
       })
     }
