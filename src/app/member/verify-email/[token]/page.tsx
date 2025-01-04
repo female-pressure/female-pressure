@@ -9,8 +9,12 @@ import styles from "../../../components/form/Form.module.scss"
 
 export const dynamic = "force-dynamic"
 
-const VerifyEmail = async ({ params }: { params: { token: string } }) => {
-  const { token } = params
+interface Props {
+  params: Promise<{ token: string }>
+}
+
+const VerifyEmail = async ({ params }: Props) => {
+  const { token } = await params
 
   let decrypted
   try {

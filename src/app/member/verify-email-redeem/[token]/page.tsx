@@ -13,8 +13,12 @@ import LoginForm from "@/app/components/member/LoginForm"
 import styles from "@/app/components/member/LoginWrapper.module.scss"
 import formStyles from "@/app/components/member/LoginForm.module.scss"
 
-const VerifyEmailRedeem = async ({ params }: { params: { token: string } }) => {
-  const { token } = params
+interface Props {
+  params: Promise<{ token: string }>
+}
+
+const VerifyEmailRedeem = async ({ params }: Props) => {
+  const { token } = await params
   let decrypted
   try {
     const decoded = Buffer.from(token, "base64").toString("ascii")

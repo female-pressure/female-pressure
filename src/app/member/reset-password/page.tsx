@@ -11,11 +11,11 @@ import FlowResult from "@/app/components/member/FlowResult"
 import ResetPasswordForm from "@/app/components/member/ResetPasswordForm"
 
 interface Props {
-  searchParams: { token: string }
+  searchParams: Promise<{ token: string }>
 }
 
 const ResetPasswordPage = async ({ searchParams }: Props) => {
-  const { token } = searchParams
+  const { token } = await searchParams
   if (!token) {
     return notFound()
   }
