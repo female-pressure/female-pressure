@@ -32,9 +32,12 @@ form.inputForm {
   }
 }
 
-.formError,
-.errorMessage {
+.formError {
   margin-top: 20px;
+  color: $error;
+}
+
+.errorMessage {
   color: $error;
 }
 

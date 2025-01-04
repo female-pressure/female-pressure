@@ -31,22 +31,6 @@
   }
 }
 
-.linkItem {
-  padding: 10px 0px 10px 10px;
-  border-bottom: 1px solid $main;
-  margin-bottom: $small-gap/2;
-  p {
-    margin-bottom: -5px;
-    font-weight: initial;
-  }
-  &:hover {
-    background-color: $main;
-    * span {
-      color: white;
-    }
-  }
-}
-
 .linkLanguage {
   margin-left: 8px;
   color: #3bc0a3;
