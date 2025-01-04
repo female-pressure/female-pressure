@@ -8,10 +8,10 @@ import {
   checkVerifyEmailHash,
   redeemVerifyEmailHash,
 } from "@/db/models/authModel"
+import FlowResult from "@/app/components/member/FlowResult"
 import LoginForm from "@/app/components/member/LoginForm"
 
 import styles from "@/app/components/member/LoginWrapper.module.scss"
-import formStyles from "@/app/components/member/LoginForm.module.scss"
 
 interface Props {
   params: Promise<{ token: string }>
@@ -49,13 +49,10 @@ const VerifyEmailRedeem = async ({ params }: Props) => {
 
   if (checkResult && checkResult.expired) {
     return (
-      <section className="errorPage">
-        <h1>link expired</h1>
-        <p>
-          sorry, the link you have clicked has expired. please start the process
-          again.
-        </p>
-      </section>
+      <FlowResult status="error" title="link expired">
+        sorry, the link you have clicked has expired. please start the process
+        again.
+      </FlowResult>
     )
   }
 
@@ -63,9 +60,7 @@ const VerifyEmailRedeem = async ({ params }: Props) => {
   return (
     <div className={styles.formWrapper}>
       <h1>email verified</h1>
-      <p className={formStyles.loginText}>
-        please only use your email address for future logins.
-      </p>
+      <p>please only use your email address for future logins.</p>
       <LoginForm redirectTo="/home" acceptsUsername={false} />
     </div>
   )
