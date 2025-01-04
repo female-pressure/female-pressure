@@ -21,7 +21,6 @@ export default async function Home() {
   const memberCount = await getMemberCount()
   const data = await getMembersPerCountry()
   const mapOpts = {
-    showControls: false,
     delayAnimation: false,
     userInteraction: false,
     initialZoomLevel: 2,

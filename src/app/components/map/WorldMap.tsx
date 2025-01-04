@@ -15,7 +15,6 @@ import am5themes_animated from "@amcharts/amcharts5/themes/Animated"
 import styles from "./WorldMap.module.scss"
 
 interface Opts {
-  showControls: boolean
   delayAnimation: boolean
   userInteraction: boolean
   initialZoomLevel: number
@@ -37,7 +36,6 @@ export default function WorldMap(props: Props) {
 
   useLayoutEffect(() => {
     const opts = props.opts || {
-      showControls: true,
       delayAnimation: true,
       userInteraction: true,
       initialZoomLevel: 2,
@@ -97,14 +95,6 @@ function setupWorldMap(
   chart: am5map.MapChart,
   opts: Opts
 ): am5map.MapPolygonSeries {
-  if (opts.showControls) {
-    const zoomControl = chart.set(
-      "zoomControl",
-      am5map.ZoomControl.new(root, {})
-    )
-    zoomControl.homeButton.set("visible", true)
-  }
-
   const polygonSeries = am5map.MapPolygonSeries.new(root, {
     geoJSON: geodata,
     valueField: "value",
