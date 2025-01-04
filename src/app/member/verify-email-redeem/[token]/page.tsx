@@ -29,25 +29,29 @@ const VerifyEmailRedeem = async ({ params }: Props) => {
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error(error)
-    notFound()
-    return
+    return notFound()
   }
 
   const checkResult = await checkVerifyEmailHash(decrypted)
-  if (!checkResult || checkResult.email_verified || !checkResult.matched) {
+  if (!checkResult || checkResult.email_verified) {
     if (checkResult && checkResult.email_verified) {
       // eslint-disable-next-line no-console
       console.log(`member ${decrypted.memberId} already verified`)
     }
-    if (checkResult && !checkResult.matched) {
-      // eslint-disable-next-line no-console
-      console.log(`member ${decrypted.memberId} hash not matched`)
-    }
-    notFound()
-    return
+    return notFound()
   }
 
-  if (checkResult && checkResult.expired) {
+  if (!checkResult.matched) {
+    return (
+      <FlowResult status="error" title="link invalid">
+        sorry, the link you have clicked has become invalid. please check your
+        inbox for a more recent verification link email or start the process
+        again.
+      </FlowResult>
+    )
+  }
+
+  if (checkResult.expired) {
     return (
       <FlowResult status="error" title="link expired">
         sorry, the link you have clicked has expired. please start the process
