@@ -67,7 +67,7 @@ const ResetPasswordForm = (props: Props) => {
           required={true}
           className={classnames(
             styles.input,
-            isInputValid ? undefined : styles.inputError
+            errors ? styles.inputError : undefined
           )}
           onBlur={handleBlur}
         />
