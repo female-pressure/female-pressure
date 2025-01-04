@@ -1,8 +1,8 @@
 "use server"
 
 import React from "react"
-import { auth } from "../../auth"
 import { useRouter, notFound } from "next/navigation"
+import { auth } from "../../auth"
 import LoginForm from "@/app/components/member/LoginForm"
 import styles from "@/app/components/member/ResetPassword.module.scss"
 
@@ -13,14 +13,9 @@ interface Props {
 const ResetPasswordSuccess = async () => {
   const session = await auth()
   if (session && session.user) {
-    // just in case the user has succesfully logged in and tips the
+    // in case the user has succesfully logged in and tips the
     // browsers back button
-    return (
-      <section>
-        <h1>password reset</h1>
-        <p>enjoy!</p>
-      </section>
-    )
+    return notFound()
   }
 
   return (
