@@ -13,6 +13,8 @@ interface Props {
 const ResetPasswordSuccess = async () => {
   const session = await auth()
   if (session && session.user) {
+    // just in case the user has succesfully logged in and tips the
+    // browsers back button
     return (
       <section>
         <h1>password reset</h1>
@@ -20,9 +22,10 @@ const ResetPasswordSuccess = async () => {
       </section>
     )
   }
+
   return (
-    <section className={styles.resetPassword}>
-      <h1>password reset</h1>
+    <section>
+      <h1>login</h1>
       <p>new password saved. you can now login.</p>
       <LoginForm acceptsUsername={false} />
     </section>
