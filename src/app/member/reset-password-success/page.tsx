@@ -27,7 +27,7 @@ const ResetPasswordSuccess = async () => {
     <section>
       <h1>login</h1>
       <p>new password saved. you can now login.</p>
-      <LoginForm acceptsUsername={false} />
+      <LoginForm redirectTo="/" acceptsUsername={false} />
     </section>
   )
 }

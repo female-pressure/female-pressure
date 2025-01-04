@@ -61,7 +61,7 @@ const VerifyEmailRedeem = async ({ params }: Props) => {
     <div className={styles.formWrapper}>
       <h1>email verified</h1>
       <p>please only use your email address for future logins.</p>
-      <LoginForm redirectTo="/home" acceptsUsername={false} />
+      <LoginForm redirectTo="/" acceptsUsername={false} />
     </div>
   )
 }
