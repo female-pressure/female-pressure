@@ -1,4 +1,4 @@
-import { getProjects } from "@/db/models/projectsModel"
+import { getCurrentProjects } from "@/db/models/projectsModel"
 import { getRandomMember } from "@/db/models/randomMemberModel"
 import { getMemberCount, getMembersPerCountry } from "@/db/models/searchModel"
 import CurrentProject from "./CurrentProjects"
@@ -15,11 +15,10 @@ import styles from "./home.module.scss"
 export const dynamic = "force-dynamic"
 
 export default async function Home() {
-  const projects = await getProjects()
-  const currentProjects = projects.filter((item) => item.current === "true")
+  const currentProjects = await getCurrentProjects()
   const randomMember = await getRandomMember()
   const memberCount = await getMemberCount()
-  const data = await getMembersPerCountry()
+  const mapData = await getMembersPerCountry()
   const mapOpts = {
     delayAnimation: false,
     userInteraction: false,
@@ -27,6 +26,7 @@ export default async function Home() {
     graticuleTransparency: 0.05,
     height: "800px",
   }
+  const initialProjectIndex = Math.floor(Math.random() * currentProjects.length)
 
   return (
     <>
@@ -46,7 +46,10 @@ export default async function Home() {
             <FeaturedArtist data={randomMember} />
           </HomeBox>
           <HomeBox>
-            <CurrentProject data={currentProjects} />
+            <CurrentProject
+              data={currentProjects}
+              initialIndex={initialProjectIndex}
+            />
           </HomeBox>
           <MemberCount
             memberCount={memberCount}
@@ -57,7 +60,7 @@ export default async function Home() {
       </section>
       <div className={styles.mapContainer}>
         <div>
-          <WorldMap data={data} opts={mapOpts} />
+          <WorldMap data={mapData} opts={mapOpts} />
         </div>
       </div>
     </>

@@ -1,14 +1,31 @@
 import { runQuery } from "../db"
 import type Project from "../../interfaces/models/projects"
 
-const getProjects = async (): Promise<Project[]> => {
+const getCurrentProjects = async (): Promise<Project[]> => {
   const query = `
-select year, project, img, link, description, current::text
-from projects
-;
+    SELECT year
+         , project
+         , img
+         , link
+         , description
+      FROM projects
+     WHERE current = true
   `
 
   return await runQuery(query)
 }
 
-export { getProjects }
+const getProjects = async (): Promise<Project[]> => {
+  const query = `
+    SELECT year
+         , project
+         , img
+         , link
+         , description
+      FROM projects
+  `
+
+  return await runQuery(query)
+}
+
+export { getCurrentProjects, getProjects }

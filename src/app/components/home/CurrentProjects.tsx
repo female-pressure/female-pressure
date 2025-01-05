@@ -13,12 +13,11 @@ import arrowRight from "../../../../public/symbols/arrow-right.svg"
 
 interface Props {
   data: Project[]
+  initialIndex: number
 }
 
-const ProjectComponent: FC<Props> = ({ data }) => {
-  const [counter, setCounter] = useState(() =>
-    Math.floor(Math.random() * data.length)
-  )
+const ProjectComponent = ({ data, initialIndex }: Props) => {
+  const [counter, setCounter] = useState(initialIndex)
 
   const incrementCounter = () => {
     setCounter((counter + 1) % data.length)
