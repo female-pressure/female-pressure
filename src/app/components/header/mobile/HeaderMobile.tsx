@@ -53,10 +53,10 @@ const HeaderMobile = memo(function HeaderMobile({
         {/* Login button */}
         <div className={headerStyles.buttonWrapper}>
           <MemberArea
-            isMenuOpen={isMenuOpen}
+            hideMenuItem={isMenuOpen}
             isLoggedIn={isLoggedIn}
             isAdmin={!!isAdmin}
-            clickLogin={toggleLogin}
+            clickMenuItem={toggleLogin}
           />
         </div>
       </div>

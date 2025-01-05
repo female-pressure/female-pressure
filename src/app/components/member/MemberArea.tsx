@@ -1,5 +1,6 @@
 "use client"
 
+import classnames from "classnames"
 import React, { useState, useEffect, useRef, memo } from "react"
 import User from "@/interfaces/User"
 import MemberAreaMenu from "./MemberAreaMenu"
@@ -11,17 +12,17 @@ import Image from "next/image"
 interface Props {
   isAdmin: boolean
   isLoggedIn: boolean
-  isMenuOpen?: boolean
-  clickLogin?: () => void
+  hideMenuItem?: boolean
+  clickMenuItem?: () => void
 }
 
 const MemberArea: React.FC<Props> = memo(function MemberArea({
   isAdmin,
   isLoggedIn,
-  isMenuOpen,
-  clickLogin,
+  hideMenuItem,
+  clickMenuItem,
 }) {
-  const [open, setOpen] = useState<boolean>(isMenuOpen || false)
+  const [open, setOpen] = useState<boolean>(hideMenuItem || false)
   const dropdownRef = useRef<HTMLDivElement>(null)
 
   const handleClickOutside = (event: MouseEvent) => {
@@ -45,9 +46,11 @@ const MemberArea: React.FC<Props> = memo(function MemberArea({
     <div className={memberStyles.memberArea} ref={dropdownRef}>
       <div className={styles.buttonWrapper} onClick={() => setOpen(!open)}>
         <div
-          className={
-            styles.menuButton + ` ${isMenuOpen ? memberStyles.hide : ""}`
-          }
+          onClick={clickMenuItem}
+          className={classnames(
+            styles.menuButton,
+            hideMenuItem ? memberStyles.hide : undefined
+          )}
         >
           {isLoggedIn ? (
             <Image
@@ -57,9 +60,7 @@ const MemberArea: React.FC<Props> = memo(function MemberArea({
               alt="Login icon"
             />
           ) : (
-            <span className={styles.menuContent} onClick={clickLogin}>
-              login
-            </span>
+            <span className={styles.menuContent}>login</span>
           )}
         </div>
       </div>
