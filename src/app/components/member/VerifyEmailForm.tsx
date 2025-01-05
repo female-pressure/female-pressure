@@ -98,7 +98,7 @@ const VerifyEmailForm = (props: Props) => {
           required={true}
           className={classnames(
             styles.input,
-            errors ? styles.error : undefined
+            errors ? styles.inputError : undefined
           )}
         />
         <GdprCheckbox
