@@ -1,3 +1,4 @@
+import InputError from "./InputError"
 import styles from "./Form.module.scss"
 
 interface Props {
@@ -12,6 +13,6 @@ const FormField = ({ children, error, label }: Props) => (
       {label}
       {children}
     </label>
-    <p className={styles.inputError}>{error}</p>
+    {error && <InputError error={error} />}
   </div>
 )

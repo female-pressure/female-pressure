@@ -4,7 +4,9 @@ import classnames from "classnames"
 import React, { useState } from "react"
 import { ZodError } from "zod"
 import { verifyEmailSchema } from "../../../lib/zod"
+import { fromZodError } from "../../../lib/validation"
 import FormError from "../form/FormError"
+import InputError from "../form/InputError"
 import GdprCheckbox from "./GdprCheckbox"
 
 import styles from "../form/Form.module.scss"
@@ -19,14 +21,15 @@ const VerifyEmailForm = (props: Props) => {
   const { setEmailSentTo, suggestedEmail, token } = props
   const [email, setEmail] = useState(suggestedEmail)
   const [gdprConsent, setGdprConsent] = useState(false)
-  const [gdrpConsentError, setGdprConsentError] = useState(false)
-  const [errors, setErrors] = useState<string[] | undefined>(undefined)
+  const [gdprConsentError, setGdprConsentError] = useState<string | undefined>()
+  const [errors, setErrors] = useState<string[]>([])
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!gdprConsent) {
-      setGdprConsentError(true)
-      setErrors(["please accept the gdpr"])
+      setGdprConsentError(
+        "please confirm that you consent with our GDPR privacy notice."
+      )
       return
     }
 
@@ -41,7 +44,13 @@ const VerifyEmailForm = (props: Props) => {
       })
     } catch (error) {
       if (error instanceof ZodError) {
-        setErrors(error.issues.map((i) => i.message))
+        const formError = fromZodError(error)
+        if (formError.gdprConsent) {
+          setGdprConsentError(formError.gdprConsentError.join(", "))
+        }
+        if (formError.email) {
+          setErrors(formError.email)
+        }
       }
       return
     }
@@ -62,11 +71,15 @@ const VerifyEmailForm = (props: Props) => {
 
   const handleGdprCheckboxChange = (value: boolean) => {
     setGdprConsent(value)
-    setGdprConsentError(!value)
-    setErrors(undefined)
+    if (value) {
+      setGdprConsentError(undefined)
+      setErrors([])
+    }
   }
 
   const handleEmailChange = (ev: React.ChangeEvent<HTMLInputElement>) => {
+    setErrors([])
+    setGdprConsentError(undefined)
     setEmail(ev.currentTarget.value)
   }
 
@@ -91,8 +104,11 @@ const VerifyEmailForm = (props: Props) => {
         <GdprCheckbox
           checked={gdprConsent}
           onChange={handleGdprCheckboxChange}
-          errorMessage={gdrpConsentError ? [] : undefined}
+          errorMessage={gdprConsentError ? [] : undefined}
         />
+
+        {gdprConsentError && <InputError error={gdprConsentError} />}
+
         <input
           type="submit"
           className={styles.submitButton}
