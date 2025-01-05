@@ -98,7 +98,7 @@ const VerifyEmailForm = (props: Props) => {
           required={true}
           className={classnames(
             styles.input,
-            errors ? styles.inputError : undefined
+            errors.length > 0 ? styles.inputError : undefined
           )}
         />
         <GdprCheckbox
@@ -115,7 +115,7 @@ const VerifyEmailForm = (props: Props) => {
           value="send verification link"
         />
 
-        {errors && <FormError errors={errors} />}
+        {errors.length > 0 && <FormError errors={errors} />}
       </form>
     </div>
   )
