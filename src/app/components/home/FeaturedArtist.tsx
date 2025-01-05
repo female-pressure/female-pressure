@@ -77,7 +77,10 @@ const FeaturedArtist = ({ data }: Props) => {
           </p>
         </div>
       </div>
-      <Link href={newRandomMember.slug} className={cardStyles.seeProfile}>
+      <Link
+        href={`/p/${newRandomMember.slug}`}
+        className={cardStyles.seeProfile}
+      >
         see profile <Image src={arrowRight} alt={"forward pointing arrow"} />
       </Link>
     </>
