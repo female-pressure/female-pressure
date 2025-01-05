@@ -2,7 +2,7 @@
 
 import type User from "@/interfaces/User"
 
-import React, { useState } from "react"
+import React, { useState, memo } from "react"
 
 import Hamburger from "./Hamburger"
 import MemberArea from "../../member/MemberArea"
@@ -16,7 +16,10 @@ interface Props {
   isAdmin: boolean
 }
 
-const HeaderMobile = ({ isAdmin, isLoggedIn }: Props) => {
+const HeaderMobile = memo(function HeaderMobile({
+  isAdmin,
+  isLoggedIn,
+}: Props) {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isLoginOpen, setIsLoginOpen] = useState(false)
   const isAnythingOpen = isMenuOpen || isLoginOpen
@@ -48,16 +51,17 @@ const HeaderMobile = ({ isAdmin, isLoggedIn }: Props) => {
           <FPLogo anythingOpen={isAnythingOpen} />
         </div>
         {/* Login button */}
-        <div className={headerStyles.buttonWrapper} onClick={toggleLogin}>
+        <div className={headerStyles.buttonWrapper}>
           <MemberArea
             isMenuOpen={isMenuOpen}
             isLoggedIn={isLoggedIn}
             isAdmin={!!isAdmin}
+            clickLogin={toggleLogin}
           />
         </div>
       </div>
     </div>
   )
-}
+})
 
 export default HeaderMobile

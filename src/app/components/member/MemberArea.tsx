@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState, useEffect, useRef } from "react"
+import React, { useState, useEffect, useRef, memo } from "react"
 import User from "@/interfaces/User"
 import MemberAreaMenu from "./MemberAreaMenu"
 import LoginWrapper from "./LoginWrapper"
@@ -12,9 +12,15 @@ interface Props {
   isAdmin: boolean
   isLoggedIn: boolean
   isMenuOpen?: boolean
+  clickLogin?: () => void
 }
 
-const MemberArea: React.FC<Props> = ({ isAdmin, isLoggedIn, isMenuOpen }) => {
+const MemberArea: React.FC<Props> = memo(function MemberArea({
+  isAdmin,
+  isLoggedIn,
+  isMenuOpen,
+  clickLogin,
+}) {
   const [open, setOpen] = useState<boolean>(isMenuOpen || false)
   const dropdownRef = useRef<HTMLDivElement>(null)
 
@@ -51,7 +57,9 @@ const MemberArea: React.FC<Props> = ({ isAdmin, isLoggedIn, isMenuOpen }) => {
               alt="Login icon"
             />
           ) : (
-            <span className={styles.menuContent}>login</span>
+            <span className={styles.menuContent} onClick={clickLogin}>
+              login
+            </span>
           )}
         </div>
       </div>
@@ -64,6 +72,6 @@ const MemberArea: React.FC<Props> = ({ isAdmin, isLoggedIn, isMenuOpen }) => {
       </div>
     </div>
   )
-}
+})
 
 export default MemberArea
