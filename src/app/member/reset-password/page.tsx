@@ -34,8 +34,8 @@ const ResetPasswordPage = async ({ searchParams }: Props) => {
     destroyPasswordResetHash(token)
     return (
       <FlowResult title="link expired" status="error">
-        sorry, the link you have clicked has expired. please{" "}
-        <Link href="/member/forgot-password">start the process again</Link>.
+        sorry, the link you have clicked has expired. please start the process
+        again <Link href="/member/forgot-password">here</Link>.
       </FlowResult>
     )
   }
