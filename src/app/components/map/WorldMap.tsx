@@ -39,7 +39,7 @@ export default function WorldMap(props: Props) {
       delayAnimation: true,
       userInteraction: true,
       initialZoomLevel: 2,
-      graticuleTransparency: 0.1,
+      graticuleTransparency: 0.07,
     }
     const settings = getSettings(opts)
     const root = am5.Root.new("chartdiv")

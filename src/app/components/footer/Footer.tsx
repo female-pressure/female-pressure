@@ -60,6 +60,11 @@ const footerLinks = {
       link: "https://femalepressure.bandcamp.com/",
     },
     {
+      name: "bluesky",
+      icon: "/footer/bluesky.svg",
+      link: "https://bsky.app/profile/femalepressure.bsky.social",
+    },
+    {
       name: "currents",
       icon: "/footer/currents.svg",
       link: "https://a.currents.fm/g/femalepressure",
