@@ -39,6 +39,10 @@ a {
   @include link;
 }
 
+b {
+  font-weight: bold;
+}
+
 .clickLink {
   color: black;
   font-weight: bold;
