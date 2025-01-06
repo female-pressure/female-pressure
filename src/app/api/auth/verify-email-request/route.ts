@@ -10,7 +10,6 @@ import { buildUrl } from "@/lib/app"
 import { createRandomString } from "@/lib/auth"
 import { encryptObject, decryptObject } from "@/lib/crypto"
 import { sendMail } from "@/lib/email"
-import { fromZodError } from "@/lib/validation"
 import { verifyEmailSchema } from "@/lib/zod"
 import VerifyEmailEmail from "@/email/VerifyEmail"
 
