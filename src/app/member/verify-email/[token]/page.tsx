@@ -5,7 +5,6 @@ import { notFound } from "next/navigation"
 import { checkVerifyEmailHash } from "@/db/models/authModel"
 import { decryptObject } from "@/lib/crypto"
 import VerifyEmailProcess from "./VerifyEmailProcess"
-import styles from "../../../components/form/Form.module.scss"
 
 export const dynamic = "force-dynamic"
 
@@ -23,7 +22,9 @@ const VerifyEmail = async ({ params }: Props) => {
     if (!decrypted) {
       throw new Error("invalid member object")
     }
-  } catch (error) {
+  } catch (e) {
+    // eslint-disable-next-line no-console
+    console.error(e)
     notFound()
     return
   }

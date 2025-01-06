@@ -1,7 +1,6 @@
-import React, { useContext } from "react"
+import React from "react"
 import Link from "next/link"
 
-import { useAuthentication } from "@/context/authentication"
 import { signOut } from "next-auth/react"
 
 import "../../styles/variable.module.sass"
@@ -19,7 +18,6 @@ interface MenuItem {
 }
 
 const UserMenu = ({ isAdmin }: Props) => {
-  const { dispatch } = useAuthentication()
   const menuItems: MenuItem[] = [
     {
       action: "member/settings",

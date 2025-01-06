@@ -1,5 +1,3 @@
-import Recat from "react"
-
 import style from "./Heading.module.scss"
 
 interface Props {

@@ -1,4 +1,4 @@
-import { Color, color } from "@amcharts/amcharts5"
+import { Color } from "@amcharts/amcharts5"
 import { mapRange } from "./math"
 
 const fadeToWhite = (color: Color, alpha: number): Color =>

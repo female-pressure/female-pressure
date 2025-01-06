@@ -1,9 +1,7 @@
 import type User from "@/interfaces/User"
-import type { Session } from "next-auth"
 
 import NextAuth from "next-auth"
 import Credentials from "next-auth/providers/credentials"
-import { buildUrl } from "../lib/app"
 import { encryptObject } from "../lib/crypto"
 import { signInSchema } from "../lib/zod"
 import { login, AuthenticationFailure } from "../db/models/authModel"
@@ -25,11 +23,11 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     strategy: "jwt",
   },
   callbacks: {
-    session({ session, token, user }) {
+    session({ session }) {
       // The return type will match the one returned in `useSession()`
       return session
     },
-    signIn({ user, credentials }) {
+    signIn({ user }) {
       /*
        * callback returns either true for default behaviour or
        * a string with an alternative redirect url – for a sign-up page –

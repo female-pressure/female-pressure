@@ -1,6 +1,8 @@
 "use server"
 
-import { NextResponse, NextRequest } from "next/server"
+import type DatabaseError from "@/interfaces/DatabaseError"
+
+import { NextRequest } from "next/server"
 import { createVerifyEmailHash } from "@/db/models/authModel"
 import { consentToGdpr, getMember } from "@/db/models/memberModel"
 import { ZodError } from "zod"
@@ -14,7 +16,6 @@ import VerifyEmailEmail from "@/email/VerifyEmail"
 
 const VALID_MINUTES = 60
 
-class MailTransportError extends Error {}
 class CreateVerifyEmailHashError extends Error {}
 
 export async function POST(req: NextRequest) {
@@ -68,7 +69,7 @@ export async function POST(req: NextRequest) {
           "email verification hash could not be created"
         )
       }
-    } catch (e: any) {
+    } catch (e: unknown) {
       // the following errors are emitted by the update_members postgres function,
       // executed by database triggers, guarding updates to the members table.
       // to inspect the current code of the function, enter the postgres
@@ -84,8 +85,10 @@ export async function POST(req: NextRequest) {
         })
       }
       if (
-        e.message.indexOf("email_tobe exists in column email") > -1 ||
-        e.message.indexOf(
+        (e as DatabaseError).message.indexOf(
+          "email_tobe exists in column email"
+        ) > -1 ||
+        (e as DatabaseError).message.indexOf(
           'duplicate key value violates unique constraint "members_email_tobe_key"'
         ) > -1
       ) {
@@ -109,6 +112,8 @@ export async function POST(req: NextRequest) {
     try {
       sendMail(email, verifyEmailEmail)
     } catch (e) {
+      // eslint-disable-next-line no-console
+      console.error(e)
       return Response.json({
         success: false,
         errors: ["email could not be sent"],

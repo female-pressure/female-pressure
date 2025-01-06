@@ -2,7 +2,7 @@ import type { ZodError } from "zod"
 import type FormError from "../interfaces/FormError"
 
 function fromZodError(error: ZodError) {
-  let result: FormError = {}
+  const result: FormError = {}
   error.issues.forEach((issue) => {
     const path = `${issue.path[0]}`
     if (Array.isArray(result[path])) {

@@ -3,6 +3,8 @@
  * Functions to handle interactions between database and request handlers
  * for member searching and filtering
  */
+
+/*
 import {
   City,
   FilterData,
@@ -11,6 +13,7 @@ import {
   ProfessionAndSubProfessions,
   SearchResultMember,
 } from "@/interfaces/models/search"
+*/
 
 import { runQuery } from "../db"
 

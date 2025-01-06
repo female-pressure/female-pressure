@@ -67,18 +67,6 @@ const loginWithEmail = async function (
   return await runQuery(queryString, filter)
 }
 
-const adminLogin = async function (password: string, email: string) {
-  const queryString = `
-    SELECT email
-      FROM members
-     WHERE email = $1
-       AND admin_status >= 'admin'
-       AND pw_hash = fp_admin.crypt($2, pw_hash)
-  `
-  const filter = [email, password]
-  return await runQuery(queryString, filter)
-}
-
 const createPasswordResetHash = async function (
   email: string,
   token: string,
@@ -111,9 +99,7 @@ const verifyPasswordResetHash = async function (
   token: string
 ): Promise<{ email: string; expired: boolean; gdpr_consent: boolean }[]> {
   const query = `
-    SELECT email
-         , pw_reset_until - current_timestamp < interval '0 seconds' as expired
-         , gdpr_consent
+    SELECT pw_reset_until - current_timestamp < interval '0 seconds' as expired
       FROM members
      WHERE pw_reset_hash = crypt($1, pw_reset_hash)
   `

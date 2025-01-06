@@ -4,7 +4,6 @@ import React, { useState } from "react"
 import type { FAQItem } from "../../../interfaces/models/faq"
 import type Category from "../../../interfaces/models/faq"
 import styles from "../../faq/faq.module.scss"
-import Link from "next/link"
 
 interface AccordionProps {
   categories: Category[]

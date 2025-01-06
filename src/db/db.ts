@@ -30,7 +30,7 @@ async function runQuery<T>(
  * @param {string} queryText query text with substitute parameters
  * @param {number} number of updated rows
  */
-async function runUpdateQuery<T>(
+async function runUpdateQuery(
   queryText: string,
   queryValues: string[] = []
 ): Promise<number | null> {

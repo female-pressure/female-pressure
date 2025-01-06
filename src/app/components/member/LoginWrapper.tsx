@@ -1,8 +1,6 @@
-import React, { useState } from "react"
+import React from "react"
 import Link from "next/link"
 import LoginForm from "./LoginForm"
-import ForgotPassword from "./ForgotPassword"
-import PasswordSent from "./PasswordSent"
 
 import styles from "./LoginWrapper.module.scss"
 

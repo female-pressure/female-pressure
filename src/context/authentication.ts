@@ -10,10 +10,10 @@ export const AuthenticationContext = createContext<{
   dispatch: Dispatch<Action>
 }>({
   authentication: null,
-  dispatch: (action: Action) => {},
+  dispatch: () => {},
 })
 
-export function initAuthentication(initalValue: Authentication | null) {
+export function initAuthentication() {
   if (typeof sessionStorage === "undefined") {
     return null
   }

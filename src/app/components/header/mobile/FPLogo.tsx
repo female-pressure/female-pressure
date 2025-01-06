@@ -1,7 +1,4 @@
-// components/Hamburger.tsx
 import React from "react"
-import styles from "./Hamburger.module.scss"
-import { useState } from "react"
 import headerStyles from "./HeaderMobile.module.scss"
 import "../../../styles/variable.module.sass"
 import Link from "next/link"

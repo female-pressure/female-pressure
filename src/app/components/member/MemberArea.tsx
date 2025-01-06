@@ -2,7 +2,6 @@
 
 import classnames from "classnames"
 import React, { useState, useEffect, useRef, memo } from "react"
-import User from "@/interfaces/User"
 import MemberAreaMenu from "./MemberAreaMenu"
 import LoginWrapper from "./LoginWrapper"
 import styles from "../header/desktop/HeaderDesktop.module.scss"

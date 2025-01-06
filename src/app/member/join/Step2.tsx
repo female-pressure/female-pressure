@@ -7,7 +7,7 @@ import "../../styles/form.module.scss"
 import "../../globals.scss"
 
 interface Step2Props {
-  onSubmit: (data: any) => void
+  onSubmit: (data: { email: string }) => void
 }
 
 const Step2: React.FC<Step2Props> = ({ onSubmit }) => {

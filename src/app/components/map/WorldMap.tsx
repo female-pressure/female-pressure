@@ -3,11 +3,10 @@
 import { type IMapChartSettings } from "@amcharts/amcharts5/map"
 
 import React from "react"
-import { useLayoutEffect, useRef } from "react"
+import { useLayoutEffect } from "react"
 import { fillColor } from "@/lib/chart"
 
 import * as am5 from "@amcharts/amcharts5"
-import * as am5xy from "@amcharts/amcharts5/xy"
 import * as am5map from "@amcharts/amcharts5/map"
 import geodata from "@amcharts/amcharts5-geodata/worldLow"
 import am5themes_animated from "@amcharts/amcharts5/themes/Animated"
@@ -112,7 +111,7 @@ function setupWorldMap(
     })
     polygonSeries.mapPolygons.template.events.on(
       "click",
-      function ({ type, target }) {
+      function ({ target }) {
         // eslint-disable-next-line no-console
         console.log(target.dataItem && target.dataItem.dataContext)
       }
@@ -133,7 +132,7 @@ function setupWorldMap(
     },
   ])
 
-  let graticuleSeries = chart.series.unshift(
+  const graticuleSeries = chart.series.unshift(
     am5map.GraticuleSeries.new(root, {})
   )
 
@@ -142,6 +141,7 @@ function setupWorldMap(
     strokeOpacity: opts.graticuleTransparency,
   })
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let animation: any
   if (opts.delayAnimation) {
     setTimeout(() => startAnimation(chart, animation), 3000)
@@ -159,6 +159,7 @@ function setupWorldMap(
 }
 
 function startAnimation(chart: am5map.MapChart, animation: unknown) {
+  // eslint-disable-next-line
   animation = chart.animate({
     key: "rotationX",
     to: 260,

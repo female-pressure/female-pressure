@@ -1,5 +1,4 @@
 import React from "react"
-import HomeBoxHeader from "./HomeBoxHeader"
 import style from "./homeBox.module.scss"
 
 interface Props {

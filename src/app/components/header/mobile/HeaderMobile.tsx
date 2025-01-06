@@ -1,7 +1,5 @@
 "use client"
 
-import type User from "@/interfaces/User"
-
 import React, { useState, memo } from "react"
 
 import Hamburger from "./Hamburger"

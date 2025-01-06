@@ -1,14 +1,9 @@
 "use server"
 
 import React from "react"
-import { useRouter, notFound } from "next/navigation"
+import { notFound } from "next/navigation"
 import { auth } from "../../auth"
 import LoginForm from "@/app/components/member/LoginForm"
-import styles from "@/app/components/member/ResetPassword.module.scss"
-
-interface Props {
-  searchParams: { token: string }
-}
 
 const ResetPasswordSuccess = async () => {
   const session = await auth()

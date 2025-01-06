@@ -1,14 +1,10 @@
 "use client"
 
-import type { ApiError } from "@/interfaces/api"
 import type { FormEvent } from "react"
 
 import classnames from "classnames"
 import React from "react"
-import { useContext, useState, useEffect } from "react"
-import { useRouter } from "next/navigation"
-import { useAuthentication } from "@/context/authentication"
-import { signIn } from "@/app/auth"
+import { useState } from "react"
 import FormError from "../form/FormError"
 import Password from "./Password"
 
@@ -23,11 +19,9 @@ interface Props {
 }
 
 const LoginForm = (props: Props) => {
-  const router = useRouter()
   const [email, setEmail] = useState("")
   const [error, setError] = useState<string | undefined>()
   const [password, setPassword] = useState("")
-  const { authentication, dispatch } = useAuthentication()
   const title = props.acceptsUsername ? "email / username" : "email"
   const checkPasswordLength = email && /\S+@\S+\.\S+/.test(email)
 

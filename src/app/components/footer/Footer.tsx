@@ -4,7 +4,6 @@ import React from "react"
 import Link from "next/link"
 import Image from "next/image"
 import styles from "./Footer.module.scss"
-import { useEffect, useState } from "react"
 
 const footerLinks = {
   siteNav: [
@@ -87,24 +86,7 @@ const footerLinks = {
   ],
 }
 
-const mobileBreakpoint = 880
-
 const Footer: React.FC = () => {
-  const [isMobile, setIsMobile] = useState(false)
-
-  useEffect(() => {
-    const handleResize = () => {
-      setIsMobile(window.innerWidth <= mobileBreakpoint)
-    }
-
-    handleResize()
-    window.addEventListener("resize", handleResize)
-
-    return () => {
-      window.removeEventListener("resize", handleResize)
-    }
-  }, [])
-
   return (
     <footer className={styles.footer}>
       <div className={styles.links}>

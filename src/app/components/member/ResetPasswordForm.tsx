@@ -1,7 +1,6 @@
 "use client"
 
-import classnames from "classnames"
-import React, { FocusEvent, useState } from "react"
+import React, { useState } from "react"
 import { useRouter } from "next/navigation"
 
 import SubmitButton from "../form/SubmitButton"
@@ -19,7 +18,7 @@ const ResetPasswordForm = (props: Props) => {
   const [password, setPassword] = useState("")
   const [errors, setErrors] = useState<string[] | undefined>(undefined)
 
-  const handleBlur = (event: FocusEvent<HTMLInputElement, Element>) => {
+  const handleBlur = () => {
     if (password.length < 8) {
       setErrors(["password must have a length of at least 8 characters."])
     }

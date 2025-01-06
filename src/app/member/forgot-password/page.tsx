@@ -7,9 +7,6 @@ import { fromZodError } from "../../../lib/validation"
 import { passwordForgotSchema } from "../../../lib/zod"
 import ForgotPasswordForm from "../../components/member/ForgotPasswordForm"
 import FlowResult from "../../components/member/FlowResult"
-import formStyles from "../../components/form/Form.module.scss"
-
-import styles from "./ForgotPassword.module.scss"
 
 const emailNotFoundErrors = [
   "sorry, it looks like this email does not exist in our database. Please try another.",
@@ -25,8 +22,9 @@ const ForgotPassword: React.FC = () => {
     event.preventDefault()
 
     const formData = new FormData(event.currentTarget)
+    let data
     try {
-      const { email } = passwordForgotSchema.parse({
+      data = passwordForgotSchema.parse({
         email: formData.get("email"),
       })
     } catch (e: unknown) {
@@ -38,12 +36,12 @@ const ForgotPassword: React.FC = () => {
     const response = await fetch("/api/auth/reset-password-request", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email }),
+      body: JSON.stringify({ email: data.email }),
     })
 
     if (response.ok) {
       setSuccess(true)
-      setEmail(email.toString())
+      setEmail(data.email.toString())
     } else {
       if (response.status === 404) {
         setErrors(emailNotFoundErrors)

@@ -16,3 +16,5 @@ const FormField = ({ children, error, label }: Props) => (
     {error && <InputError error={error} />}
   </div>
 )
+
+export default FormField

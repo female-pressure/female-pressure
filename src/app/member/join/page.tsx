@@ -7,14 +7,13 @@ import Step3 from "./Step3"
 
 const SequentialFormWrapper: React.FC = () => {
   const [step, setStep] = useState<number>(1)
-  const [form1Data, setForm1Data] = useState({})
   const [form2Data, setForm2Data] = useState({ email: "" })
 
   const handleStep1Submit = () => {
     setStep(2)
   }
 
-  const handleStep2Submit = (data: any) => {
+  const handleStep2Submit = (data: { email: string }) => {
     setForm2Data(data)
     setStep(3)
   }

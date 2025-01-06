@@ -1,4 +1,4 @@
-import React, { useState } from "react"
+import React from "react"
 import styles from "./Hamburger.module.scss"
 import headerStyles from "./HeaderMobile.module.scss"
 import "../../../styles/variable.module.sass"

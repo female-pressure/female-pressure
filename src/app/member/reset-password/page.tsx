@@ -2,7 +2,7 @@
 
 import React from "react"
 import Link from "next/link"
-import { useRouter, notFound } from "next/navigation"
+import { notFound } from "next/navigation"
 import {
   verifyPasswordResetHash,
   destroyPasswordResetHash,
@@ -29,7 +29,7 @@ const ResetPasswordPage = async ({ searchParams }: Props) => {
     )
   }
 
-  const { email, expired, gdpr_consent } = results[0]
+  const { expired } = results[0]
   if (expired) {
     destroyPasswordResetHash(token)
     return (

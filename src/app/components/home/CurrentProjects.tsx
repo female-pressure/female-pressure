@@ -3,12 +3,11 @@
 import type Project from "../../../interfaces/models/projects"
 
 import React from "react"
-import { useState, FC } from "react"
+import { useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
-import styles from "./home.module.scss"
-import cardStyles from "./currentProjects.module.scss"
 import HomeBoxHeader from "./HomeBoxHeader"
+import cardStyles from "./currentProjects.module.scss"
 import arrowRight from "../../../../public/symbols/arrow-right.svg"
 
 interface Props {

@@ -61,6 +61,13 @@ const VerifyEmailRedeem = async ({ params }: Props) => {
   }
 
   const result = await redeemVerifyEmailHash(decrypted.randomString)
+  if (!result) {
+    return (
+      <FlowResult status="error" title="database error">
+        sorry, that just did not work. please start the process again.
+      </FlowResult>
+    )
+  }
   return (
     <div className={styles.formWrapper}>
       <h1>email verified</h1>

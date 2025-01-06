@@ -1,7 +1,7 @@
 import React from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { type MenuItem, menuItems } from "./menuItems"
+import { type MenuItem } from "./menuItems"
 import fpLogo from "../../../../public/fp-main-logo-outline.svg"
 
 interface Props {
