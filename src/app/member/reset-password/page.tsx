@@ -7,8 +7,8 @@ import {
   verifyPasswordResetHash,
   destroyPasswordResetHash,
 } from "@/db/models/authModel"
-import FlowResult from "@/app/components/member/FlowResult"
-import ResetPasswordForm from "@/app/components/member/ResetPasswordForm"
+import FlowResult from "../../components/member/FlowResult"
+import ResetPasswordForm from "../../components/member/ResetPasswordForm"
 
 interface Props {
   searchParams: Promise<{ token: string }>

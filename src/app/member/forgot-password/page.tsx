@@ -1,9 +1,14 @@
 "use client"
 
+import type { ZodError } from "zod"
+
 import React, { useState } from "react"
-import ForgotPasswordForm from "@/app/components/member/ForgotPasswordForm"
-import FlowResult from "@/app/components/member/FlowResult"
-import formStyles from "@/app/components/form/Form.module.scss"
+import { fromZodError } from "../../../lib/validation"
+import { passwordForgotSchema } from "../../../lib/zod"
+import ForgotPasswordForm from "../../components/member/ForgotPasswordForm"
+import FlowResult from "../../components/member/FlowResult"
+import formStyles from "../../components/form/Form.module.scss"
+
 import styles from "./ForgotPassword.module.scss"
 
 const emailNotFoundErrors = [
@@ -20,10 +25,13 @@ const ForgotPassword: React.FC = () => {
     event.preventDefault()
 
     const formData = new FormData(event.currentTarget)
-    const email = formData.get("email")
-
-    if (!email) {
-      setErrors(["email can not be empty"])
+    try {
+      const { email } = passwordForgotSchema.parse({
+        email: formData.get("email"),
+      })
+    } catch (e: unknown) {
+      const error = fromZodError(e as ZodError)
+      setErrors(error.email)
       return
     }
 

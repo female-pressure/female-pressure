@@ -19,3 +19,10 @@ export const verifyEmailSchema = object({
   gdprConsent: boolean().refine((c) => c === true, "please accept the gdpr"),
   token: string(),
 })
+
+export const passwordForgotSchema = object({
+  email: string()
+    .min(1, { message: "email can not be empty" })
+    .email("please enter a valid email address.")
+    .trim(),
+})
