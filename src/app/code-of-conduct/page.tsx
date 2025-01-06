@@ -240,12 +240,13 @@ const CodeOfConduct = () => {
           about whom we&apos;ve received harassment complaints, or privately
           warn third parties about them, if we believe that doing so will
           increase the safety of female:pressure members or the general public.
-          we will not name harassment victims without their affirmative consent.
+          we will not name harassment victims without their affirmative{" "}
+          <div id="consequences">consent</div>.
         </p>
       </section>
 
       <section>
-        <h2 id="consequences">consequences</h2>
+        <h2>consequences</h2>
         <p>
           it is the role of the awareness team to mediate in case of conflicts
           within the community. participants are reminded by email to stop any
@@ -311,9 +312,8 @@ const CodeOfConduct = () => {
             please do not use the reply-to-all function for single word messages
             unless you think it&apos;s absolutely necessary. our mailing list is
             extremely lively and produces a lot of traffic. we have approx. 1300
-            subscribers. if you just hit &quot;reply&quot; instead of
-            &quot;reply to all&quot;, your message will go to the original
-            sender only.
+            subscribers. if you just hit reply instead of reply-to-all, your
+            message will go to the original sender only.
           </li>
           <br />
           <li>
