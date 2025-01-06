@@ -32,9 +32,8 @@ const CodeOfConduct = () => {
           within our network. anyone who violates this code of conduct may be
           sanctioned or expelled from these spaces at the discretion of the
           awareness team [please see more in{" "}
-          <Link href="#consecuences">consequences</Link> below].
+          <Link href="#consequences">consequences</Link> below].
         </p>
-
         <p>
           if you have questions about the conduct in female:pressure spaces, if
           you feel unsafe, or in case you think something is wrong with how
@@ -46,91 +45,86 @@ const CodeOfConduct = () => {
           will be made clearly available to participants. participants are
           responsible for knowing and abiding by these rules.
         </p>
-
-        <p>
-          harassment includes:
-          <ul>
-            <li>
-              offensive comments related to gender, gender identity and
-              expression, sexual orientation, age, social status, class, caste,
-              disability, mental illness, neuroatypicality, physical appearance,
-              body size, race, ethnicity, nationality or religion
-            </li>
-            <li>
-              unsolicited comments regarding a person&apos;s lifestyle choices
-              and practices, including those related to food, health, parenting,
-              drugs, employment, and sex work
-            </li>
-            <li>
-              deliberate misgendering or use of rejected names, deliberate
-              deadnaming or disrespect of preferred personal pronouns when this
-              has been made clear
-            </li>
-            <li>
-              deliberate mislabelling of geographic entities [e.g. the use of
-              &apos;america&apos; or &apos;americans&apos; for the usa or us
-              citizens respectively and thus ignoring the majority of south,
-              central and north america]
-            </li>
-            <li>hate speech or deliberate intimidation</li>
-            <li>sustained disruption of discussion or trolling</li>
-            <li>continued one-on-one communication after requests to cease</li>
-            <li>stalking or following</li>
-            <li>
-              pattern of inappropriate social contact, such as
-              requesting/assuming inappropriate levels of intimacy with others
-            </li>
-            <li>
-              gratuitous or off-topic sexual images or behaviour in spaces where
-              they&apos;re not appropriate
-            </li>
-            <li>
-              physical contact and simulated physical contact [eg, textual
-              descriptions like &quot;hug&quot; or &quot;backrub&quot;] without
-              consent or after a request to stop
-            </li>
-            <li>unwelcome sexual attention</li>
-            threats of violence
-            <li>
-              incitement of violence towards any individual, including
-              encouraging a person to commit suicide or to engage in self-harm
-            </li>
-            <li>
-              harassing photography or recording, including logging online
-              activity for harassment purposes
-            </li>
-            <li>
-              deliberate &apos;outing&apos; of any aspect of a person&apos;s
-              identity without their consent
-            </li>
-            <li>publication of non-harassing private communication</li>
-          </ul>
-        </p>
-
-        <p>
-          female:pressure prioritizes marginalized people&apos;s safety over
-          privileged people&apos;s comfort. therefore, our awareness team
-          reserves the right not to act on:
-          <ul>
-            <li>
-              complaints regarding &apos;reverse&apos;-isms, including
-              &apos;reverse racism&apos;, &apos;reverse sexism&apos; and
-              &apos;cisphobia&apos;;
-            </li>
-            <li>
-              complaints regarding reasonable communication of boundaries, such
-              as &quot;leave me alone&quot;, &quot;go away&quot; or
-              &quot;I&apos;m not discussing this with you&quot;;
-            </li>
-            <li>
-              complaints regarding communicating in a &apos;tone&apos; you
-              don&apos;t find congenial;
-            </li>
+        harassment includes:
+        <ul>
+          <li>
+            offensive comments related to gender, gender identity and
+            expression, sexual orientation, age, social status, class, caste,
+            disability, mental illness, neuroatypicality, physical appearance,
+            body size, race, ethnicity, nationality or religion
+          </li>
+          <li>
+            unsolicited comments regarding a person&apos;s lifestyle choices and
+            practices, including those related to food, health, parenting,
+            drugs, employment, and sex work
+          </li>
+          <li>
+            deliberate misgendering or use of rejected names, deliberate
+            deadnaming or disrespect of preferred personal pronouns when this
+            has been made clear
+          </li>
+          <li>
+            deliberate mislabelling of geographic entities [e.g. the use of
+            &apos;america&apos; or &apos;americans&apos; for the usa or us
+            citizens respectively and thus ignoring the majority of south,
+            central and north america]
+          </li>
+          <li>hate speech or deliberate intimidation</li>
+          <li>sustained disruption of discussion or trolling</li>
+          <li>continued one-on-one communication after requests to cease</li>
+          <li>stalking or following</li>
+          <li>
+            pattern of inappropriate social contact, such as requesting/assuming
+            inappropriate levels of intimacy with others
+          </li>
+          <li>
+            gratuitous or off-topic sexual images or behaviour in spaces where
+            they&apos;re not appropriate
+          </li>
+          <li>
+            physical contact and simulated physical contact [eg, textual
+            descriptions like &quot;hug&quot; or &quot;backrub&quot;] without
+            consent or after a request to stop
+          </li>
+          <li>unwelcome sexual attention</li>
+          <li>threats of violence</li>
+          <li>
+            incitement of violence towards any individual, including encouraging
+            a person to commit suicide or to engage in self-harm
+          </li>
+          <li>
+            harassing photography or recording, including logging online
+            activity for harassment purposes
+          </li>
+          <li>
+            deliberate &apos;outing&apos; of any aspect of a person&apos;s
+            identity without their consent
+          </li>
+          <li>publication of non-harassing private communication</li>
+        </ul>
+        female:pressure prioritizes marginalized people&apos;s safety over
+        privileged people&apos;s comfort. therefore, our awareness team reserves
+        the right not to act on:
+        <ul>
+          <li>
+            complaints regarding &apos;reverse&apos;-isms, including
+            &apos;reverse racism&apos;, &apos;reverse sexism&apos; and
+            &apos;cisphobia&apos;
+          </li>
+          <li>
+            complaints regarding reasonable communication of boundaries, such as
+            &quot;leave me alone&quot;, &quot;go away&quot; or &quot;I&apos;m
+            not discussing this with you&quot;
+          </li>
+          <li>
+            complaints regarding communicating in a &apos;tone&apos; you
+            don&apos;t find congenial
+          </li>
+          <li>
             complaints regarding criticism of racist, sexist, trans-hostile, or
             otherwise oppressive behavior or assumptions.
-          </ul>
-        </p>
-
+          </li>
+        </ul>
         <p>
           the abuse of trust within the network is extremely damaging for its
           development. misappropriation of intellectual property amongst
@@ -178,6 +172,7 @@ const CodeOfConduct = () => {
 
         <p>
           <b>level 2 notification</b>
+          <br />
           a level 2 notification is due when members police other members behind
           the scenes or openly on the list or in our social media spaces. such a
           behavior is particularly problematic when the policing person is a
@@ -192,6 +187,7 @@ const CodeOfConduct = () => {
 
         <p>
           <b>level 3 notification</b>
+          <br />
           a level 3 notification is due for deliberately offensive, vindictive,
           and/or openly harmful messages either on the list or off the list, for
           highly polarizing, provocative, and/or inflammatory content in words
@@ -205,6 +201,7 @@ const CodeOfConduct = () => {
 
         <p>
           <b>level 4 notification</b>
+          <br />
           a level 4 notification is due when multiple warnings have been sent
           within a month, or when a member clearly and comprehensively breaches
           the code of conduct.
@@ -213,6 +210,7 @@ const CodeOfConduct = () => {
           the mailing list until recognition and reparations are made.
         </p>
       </section>
+
       <section>
         <h2>reporting</h2>
         <p>
@@ -223,7 +221,6 @@ const CodeOfConduct = () => {
           themselves and we will assign an external facilitator to handle your
           incident. we will respond as promptly as we can.
         </p>
-
         <p>
           this code of conduct applies to female:pressure spaces, but if you are
           being harassed by a member of female:pressure outside our spaces, we
@@ -231,14 +228,12 @@ const CodeOfConduct = () => {
           female:pressure members seriously. this includes harassment outside
           our spaces and harassment that takes place at any point in time.
         </p>
-
         <p>
           in order to protect volunteers from abuse and burnout, we reserve the
           right to reject any report we believe to have been made in bad faith.
           reports intended to silence legitimate criticism may be deleted
           without response.
         </p>
-
         <p>
           we will respect confidentiality requests for the purpose of protecting
           victims of abuse. at our discretion, we may publicly name a person
@@ -248,6 +243,7 @@ const CodeOfConduct = () => {
           we will not name harassment victims without their affirmative consent.
         </p>
       </section>
+
       <section>
         <h2 id="consequences">consequences</h2>
         <p>
@@ -261,7 +257,6 @@ const CodeOfConduct = () => {
           that the awareness team may comment and take action with a full
           understanding of the offence.
         </p>
-
         <p>
           if a participant engages in harassing behavior, the awareness team may
           take any action they deem appropriate, up to and including expulsion
@@ -269,6 +264,7 @@ const CodeOfConduct = () => {
           as a harasser to other female:pressure members or the general public.
         </p>
       </section>
+
       <section>
         <h2>mailing list netiquette</h2>
         <p>
@@ -286,74 +282,65 @@ const CodeOfConduct = () => {
           </li>
           <br />
           <li>
-            we ask members to speak from a position of owning their own
+            we ask members to speak from a position of owning their
             vulnerability as &apos;I feel&apos;, &apos;I value&apos; and &apos;I
             need&apos; rather than using communication which creates pointed
-            assumptions and judgements. In this network we value creative,
+            assumptions and judgements. in this network we value creative,
             collaborative, and integrating conversations.
           </li>
           <br />
-
           <li>
             please do not try to post images, pdfs or any other attachments to
-            the list! image files are almost always too big for a 40 KB message
+            the list! image files are almost always too big for a 40 kb message
             size. the list is configured in a way that it automatically strips
-            images from the message but such messages are still held for
-            approval. this means more work for the administrator.
+            images from the message but such messages still mean more work for
+            the list moderators.
           </li>
           <br />
           <li>
             please be aware of accumulated message footers in longer threads.
-            the mailing list is configured for a maximum message size of 40 KB.
-            If your message is bigger than that, it is held for approval. this
-            means more work for the administrator. often, the maximum message
-            size is exceeded just because of a long thread with a lot of footers
-            accumulated at the bottom of your message. simply delete all the
-            &quot;female:pressure mailing list&quot; infos and your message will
-            become a lot smaller.
+            the mailing list is configured for a maximum message size of 40 kb.
+            if your message is bigger than that, it has to be rejected. often,
+            the maximum message size is exceeded just because of a long thread
+            with a lot of footers at the bottom of your message. simply delete
+            all the mailing list footers and your message will become a lot
+            smaller.
           </li>
           <br />
-
           <li>
             please do not use the reply-to-all function for single word messages
             unless you think it&apos;s absolutely necessary. our mailing list is
-            extremely lively and produces a lot of traffic. We have approx. 1300
-            subscribers. If you just hit &quot;reply&quot; instead of
+            extremely lively and produces a lot of traffic. we have approx. 1300
+            subscribers. if you just hit &quot;reply&quot; instead of
             &quot;reply to all&quot;, your message will go to the original
             sender only.
           </li>
           <br />
-
           <li>
             we ask you to refrain from all caps messages, message parts or
             subject lines as it is the written equivalent of yelling.
           </li>
           <br />
-
           <li>
             please use subject lines that relate to the content of your message.
           </li>
           <br />
-
           <li>
             do refrain from misinformation, please double-check the facts you
             want to share and cite your sources.
           </li>
           <br />
-
           <li>
             please do refrain from polarizations, assumptions, rhetorical
             questions, sarcasm and calling each other out.
           </li>
           <br />
-
           <li>
             deliberate posting of disinformation, polarizing content, personal
             attacks and name-calling are considered a breach of our code of
             conduct.
           </li>
           <br />
-
           <li>
             generally, the tone on the list should be friendly and to the point.
           </li>
@@ -364,7 +351,6 @@ const CodeOfConduct = () => {
           female:pressure and its admins accept no responsibility for the
           opinions and information posted on its mailing list by other people.
         </p>
-
         <p>
           female:pressure does not generally monitor its mailing list for
           inappropriate postings, and does not undertake editorial control of
@@ -372,7 +358,6 @@ const CodeOfConduct = () => {
           mailing list in the event of failure to comply with the code of
           conduct or the mailing list netiquette.
         </p>
-
         <p>
           to unsubscribe or change your subscription mode, please visit our{" "}
           <b>mailman settings page</b>. more information how a mailman 3

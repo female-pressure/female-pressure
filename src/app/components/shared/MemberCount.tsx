@@ -8,8 +8,8 @@ interface Props {
 
 export default function MemberCount({ className, memberCount }: Props) {
   return (
-    <h5 className={classnames(style.memberCount, className)}>
+    <h3 className={classnames(style.memberCount, className)}>
       current members: <b>{memberCount}</b>
-    </h5>
+    </h3>
   )
 }
