@@ -3,10 +3,13 @@
 import { NextResponse, NextRequest } from "next/server"
 import { createVerifyEmailHash } from "@/db/models/authModel"
 import { consentToGdpr, getMember } from "@/db/models/memberModel"
+import { ZodError } from "zod"
 import { buildUrl } from "@/lib/app"
-import { encryptObject, decryptObject } from "@/lib/crypto"
 import { createRandomString } from "@/lib/auth"
+import { encryptObject, decryptObject } from "@/lib/crypto"
 import { sendMail } from "@/lib/email"
+import { fromZodError } from "@/lib/validation"
+import { verifyEmailSchema } from "@/lib/zod"
 import VerifyEmailEmail from "@/email/VerifyEmail"
 
 const VALID_MINUTES = 60
@@ -35,6 +38,7 @@ export async function POST(req: NextRequest) {
         errors: ["gdpr consent not persisted"],
       })
     }
+    const gdprConsent = true
 
     const member = await getMember(memberId)
     if (!member) {
@@ -52,10 +56,11 @@ export async function POST(req: NextRequest) {
     ).toString("base64")
 
     try {
+      const data = verifyEmailSchema.parse({ email, gdprConsent, token })
       const result = await createVerifyEmailHash(
         memberId,
         randomString,
-        email,
+        data.email,
         VALID_MINUTES
       )
       if (result === null) {
@@ -72,6 +77,12 @@ export async function POST(req: NextRequest) {
 
       // eslint-disable-next-line no-console
       console.error(e)
+      if (e instanceof ZodError) {
+        return Response.json({
+          success: false,
+          errors: e.issues.map((i) => i.message),
+        })
+      }
       if (
         e.message.indexOf("email_tobe exists in column email") > -1 ||
         e.message.indexOf(
