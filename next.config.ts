@@ -1,15 +1,14 @@
-// @ts-check
-
-const {
+import { NextConfig } from "next"
+import {
   PHASE_DEVELOPMENT_SERVER,
   PHASE_PRODUCTION_BUILD,
   PHASE_PRODUCTION_SERVER,
-} = require("next/constants")
+} from "next/constants"
 
-/**
- * @type {import('next').NextConfig}
- */
-module.exports = async (phase, { defaultConfig }) => {
+const nextConfig: NextConfig = async (
+  phase: NextConfig["phase"],
+  { defaultConfig }: NextConfig
+) => {
   if (phase === PHASE_DEVELOPMENT_SERVER) {
     return {
       env: {
@@ -33,3 +32,5 @@ module.exports = async (phase, { defaultConfig }) => {
   }
   return defaultConfig
 }
+
+export default nextConfig
