@@ -14,6 +14,12 @@ export default async function ExplorePage() {
       <h1>interactive map</h1>
       <MemberCount memberCount={memberCount} />
       <WorldMap data={data} />
+      <p style={{ marginTop: "40px" }}>
+        explore our members around the world! you can zoom in and out, turn the
+        globe, and see how many f:p members reside in a country by moving the
+        mouse over the map. on click you will get a list of the members from a
+        specific country.
+      </p>
     </div>
   )
 }
