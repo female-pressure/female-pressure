@@ -38,7 +38,7 @@ const CodeOfConduct = () => {
         <p>
           if you have questions about the conduct in female:pressure spaces, if
           you feel unsafe, or in case you think something is wrong with how
-          things are handled within the network or its spaces, please don't
+          things are handled within the network or its spaces, please don&apos;t
           hesitate to contact us at <b>concierge@femalepressure.net</b>.
         </p>
         <p>
@@ -57,8 +57,8 @@ const CodeOfConduct = () => {
               body size, race, ethnicity, nationality or religion
             </li>
             <li>
-              unsolicited comments regarding a person's lifestyle choices and
-              practices, including those related to food, health, parenting,
+              unsolicited comments regarding a person&apos;s lifestyle choices
+              and practices, including those related to food, health, parenting,
               drugs, employment, and sex work
             </li>
             <li>
@@ -68,9 +68,9 @@ const CodeOfConduct = () => {
             </li>
             <li>
               deliberate mislabelling of geographic entities [e.g. the use of
-              'america' or 'americans' for the usa or us citizens respectively
-              and thus ignoring the majority of south, central and north
-              america]
+              &apos;america&apos; or &apos;americans&apos; for the usa or us
+              citizens respectively and thus ignoring the majority of south,
+              central and north america]
             </li>
             <li>hate speech or deliberate intimidation</li>
             <li>sustained disruption of discussion or trolling</li>
@@ -82,12 +82,12 @@ const CodeOfConduct = () => {
             </li>
             <li>
               gratuitous or off-topic sexual images or behaviour in spaces where
-              they're not appropriate
+              they&apos;re not appropriate
             </li>
             <li>
               physical contact and simulated physical contact [eg, textual
-              descriptions like "hug" or "backrub"] without consent or after a
-              request to stop
+              descriptions like &quot;hug&quot; or &quot;backrub&quot;] without
+              consent or after a request to stop
             </li>
             <li>unwelcome sexual attention</li>
             threats of violence
@@ -100,30 +100,31 @@ const CodeOfConduct = () => {
               activity for harassment purposes
             </li>
             <li>
-              deliberate 'outing' of any aspect of a person's identity without
-              their consent
+              deliberate &apos;outing&apos; of any aspect of a person&apos;s
+              identity without their consent
             </li>
             <li>publication of non-harassing private communication</li>
           </ul>
         </p>
 
         <p>
-          female:pressure prioritizes marginalized people's safety over
-          privileged people's comfort. therefore, our awareness team reserves
-          the right not to act on:
+          female:pressure prioritizes marginalized people&apos;s safety over
+          privileged people&apos;s comfort. therefore, our awareness team
+          reserves the right not to act on:
           <ul>
             <li>
-              complaints regarding 'reverse'-isms, including 'reverse racism',
-              'reverse sexism' and 'cisphobia';
+              complaints regarding &apos;reverse&apos;-isms, including
+              &apos;reverse racism&apos;, &apos;reverse sexism&apos; and
+              &apos;cisphobia&apos;;
             </li>
             <li>
               complaints regarding reasonable communication of boundaries, such
-              as "leave me alone", "go away" or "I'm not discussing this with
-              you";
+              as &quot;leave me alone&quot;, &quot;go away&quot; or
+              &quot;I&apos;m not discussing this with you&quot;;
             </li>
             <li>
-              complaints regarding communicating in a 'tone' you don't find
-              congenial;
+              complaints regarding communicating in a &apos;tone&apos; you
+              don&apos;t find congenial;
             </li>
             complaints regarding criticism of racist, sexist, trans-hostile, or
             otherwise oppressive behavior or assumptions.
@@ -171,8 +172,8 @@ const CodeOfConduct = () => {
           potentially polarizing, or for messages that have a deceptive subject
           line.
           <br />
-          outcomes: members will receive an email notification with "thank you
-          for considering". no further action is made. no follow up.
+          outcomes: members will receive an email notification with &quot;thank
+          you for considering&quot;. no further action is made. no follow up.
         </p>
 
         <p>
@@ -185,8 +186,8 @@ const CodeOfConduct = () => {
           polarizing content, self-righteousness, and/or pejorative judgment, or
           emotionally manipulative silencing of dissenting members.
           <br />
-          outcomes: members will receive an email notification with "thank you
-          for taking this seriously". no further action is made.
+          outcomes: members will receive an email notification with &quot;thank
+          you for taking this seriously&quot;. no further action is made.
         </p>
 
         <p>
@@ -241,10 +242,10 @@ const CodeOfConduct = () => {
         <p>
           we will respect confidentiality requests for the purpose of protecting
           victims of abuse. at our discretion, we may publicly name a person
-          about whom we've received harassment complaints, or privately warn
-          third parties about them, if we believe that doing so will increase
-          the safety of female:pressure members or the general public. we will
-          not name harassment victims without their affirmative consent.
+          about whom we&apos;ve received harassment complaints, or privately
+          warn third parties about them, if we believe that doing so will
+          increase the safety of female:pressure members or the general public.
+          we will not name harassment victims without their affirmative consent.
         </p>
       </section>
       <section>
@@ -277,19 +278,19 @@ const CodeOfConduct = () => {
         </p>
         <ul>
           <li>
-            we ask you to use greetings that don't alienate our non-binary and
-            transgender members. if you decide to use a salutation that is not
-            gender neutral [e.g."hey ladies"], then please add a more inclusive
-            salutation to also greets those who don't identify as whom you
-            addressed initially.
+            we ask you to use greetings that don&apos;t alienate our non-binary
+            and transgender members. if you decide to use a salutation that is
+            not gender neutral [e.g.&quot;hey ladies&quot;], then please add a
+            more inclusive salutation to also greets those who don&apos;t
+            identify as whom you addressed initially.
           </li>
           <br />
           <li>
             we ask members to speak from a position of owning their own
-            vulnerability as 'I feel', 'I value' and 'I need' rather than using
-            communication which creates pointed assumptions and judgements. In
-            this network we value creative, collaborative, and integrating
-            conversations.
+            vulnerability as &apos;I feel&apos;, &apos;I value&apos; and &apos;I
+            need&apos; rather than using communication which creates pointed
+            assumptions and judgements. In this network we value creative,
+            collaborative, and integrating conversations.
           </li>
           <br />
 
@@ -308,17 +309,18 @@ const CodeOfConduct = () => {
             means more work for the administrator. often, the maximum message
             size is exceeded just because of a long thread with a lot of footers
             accumulated at the bottom of your message. simply delete all the
-            "female:pressure mailing list" infos and your message will become a
-            lot smaller.
+            &quot;female:pressure mailing list&quot; infos and your message will
+            become a lot smaller.
           </li>
           <br />
 
           <li>
             please do not use the reply-to-all function for single word messages
-            unless you think it's absolutely necessary. our mailing list is
+            unless you think it&apos;s absolutely necessary. our mailing list is
             extremely lively and produces a lot of traffic. We have approx. 1300
-            subscribers. If you just hit "reply" instead of "reply to all", your
-            message will go to the original sender only.
+            subscribers. If you just hit &quot;reply&quot; instead of
+            &quot;reply to all&quot;, your message will go to the original
+            sender only.
           </li>
           <br />
 
