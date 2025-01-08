@@ -9,7 +9,7 @@ import ForgotPasswordForm from "../../components/member/ForgotPasswordForm"
 import FlowResult from "../../components/member/FlowResult"
 
 const emailNotFoundErrors = [
-  "sorry, this email is not associated with your account. please try another.",
+  "sorry, we cannot find this email address. please try another.",
   "if you can't remember the email used for your account, please contact info@femalepressure.net for help.",
 ]
 
