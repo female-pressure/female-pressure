@@ -240,13 +240,12 @@ const CodeOfConduct = () => {
           about whom we&apos;ve received harassment complaints, or privately
           warn third parties about them, if we believe that doing so will
           increase the safety of female:pressure members or the general public.
-          we will not name harassment victims without their affirmative{" "}
-          <div id="consequences">consent</div>.
+          we will not name harassment victims without their affirmative consent.
         </p>
       </section>
 
       <section>
-        <h2>consequences</h2>
+        <h2 id="consequences">consequences</h2>
         <p>
           it is the role of the awareness team to mediate in case of conflicts
           within the community. participants are reminded by email to stop any
