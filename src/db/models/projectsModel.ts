@@ -23,6 +23,7 @@ const getProjects = async (): Promise<Project[]> => {
          , link
          , description
       FROM projects
+    ORDER BY current ASC, year_from DESC
   `
 
   return await runQuery(query)
