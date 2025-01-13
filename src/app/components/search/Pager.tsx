@@ -12,8 +12,7 @@ interface Props {
 
 const Pager = (props: Props) => {
   const { currentPage, pages, setCurrentPage } = props
-  const firstPage =
-    pages > WINDOW ? Math.min(pages - WINDOW, currentPage + WINDOW - 1) : 0
+  const firstPage = pages > WINDOW ? Math.min(pages - WINDOW, currentPage) : 0
   const lastPage = Math.min(currentPage + WINDOW, pages)
   return (
     <div className={style.pager}>
