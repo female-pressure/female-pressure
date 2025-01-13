@@ -6,63 +6,43 @@ interface Item {
 type Genres = { [key: string]: string[] }
 type WorkFields = { [key: string]: string[] }
 
-interface City extends Item {
-  children: {
-    id: string
-    label: string
-    children: {
-      id: string
-      label: string
-      children: Item[]
-    }[]
-  }[]
-}
-
-interface SearchResultMember {
-  email: string
-  alias1: string
-  alias2: string
-  alias3: string
-  city_name: string
-  country_name: string
-  primary_city: string
+interface Locations {
+  continents: { code: string; name: string }[]
+  countries: { iso2: string; name: string; flag: string; cont_code: string }[]
+  cities: { geo_id: number; name: string; iso2: string }[]
 }
 
 interface Member {
-  disclose_email: boolean
-  first_name: string
-  last_name: string
-  disclose_name: boolean
-  phone_number: string
-  disclose_phone: boolean
-  deceased: boolean
-  remote: string
-  personal_site: string
-  pronouns: string
-  facebook: string
-  instagram: string
-  bandcamp: string
-  beatport: string
-  tiktok: string
-  soundcloud: string
-  book_name_1: string
-  book_name_2: string
-  book_link_1: string
-  book_link_2: string
-  band1: string
-  band2: string
-  band3: string
-  alias1: string
-  alias2: string
-  alias3: string
-  blurb: string
-  affiliation_name_1: string
-  affiliation_link_1: string
-  affiliation_name_2: string
-  affiliation_link_2: string
-  genres: string[]
-  locations: string[]
-  professions: string[]
+  followed: boolean | null
+  name: string
+  slug: string
+  aliases: string[] | null
+  bands: string[] | null
+  primary_location: string
+  secondary_location: string | null
+  workfields: string[] | null
+  genres: string[] | null
 }
 
-export type { City, Genres, WorkFields, Member, SearchResultMember }
+interface FilterData {
+  genres: Genres
+  workfields: WorkFields
+  locations: Locations
+}
+
+interface MemberSearchResult {
+  total: number
+  results: Member[]
+}
+
+type PageSize = 10 | 25 | 50 | 0
+
+export type {
+  Locations,
+  FilterData,
+  Genres,
+  Member,
+  PageSize,
+  WorkFields,
+  MemberSearchResult,
+}

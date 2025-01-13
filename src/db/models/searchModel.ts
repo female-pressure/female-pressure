@@ -4,7 +4,17 @@
  * for member searching and filtering
  */
 
-import { Genres, WorkFields } from "@/interfaces/models/search"
+import type { Genres, WorkFields,  Member, MemberSearchResult } from "@/interfaces/models/search"
+/*
+import {
+  City,
+  FilterData,
+  GenreAndSubgenres,
+  Member,
+  ProfessionAndSubProfessions,
+  SearchResultMember,
+} from "@/interfaces/models/search"
+*/
 
 import { runQuery } from "../db"
 
@@ -74,4 +84,68 @@ FROM (
   return workfields
 }
 
-export { getMemberCount, getMembersPerCountry, getGenres, getWorkFields }
+const findMembersByTerm = async function (
+  term: string
+): Promise<MemberSearchResult> {
+  const queryString = `
+    SELECT n.name
+         , m.slug
+         , a.aliases
+         , u.genres
+         , w.workfields
+         , a.aliases
+         , b.bands
+         , lower(g.name || ' – ' || g.country) as primary_location
+         , lower(g2.name || ' – ' || g2.country) as secondary_location
+      FROM members m
+      JOIN names n
+           ON n.member_id = m.member_id
+           AND n.name_type = 'display_name'
+      JOIN geo_conn gc
+           ON gc.member_id = m.member_id
+           AND gc.rank = 1
+      JOIN geo.geo_v g on g.geo_id = gc.geo_id
+ LEFT JOIN geo_conn gc2
+           ON gc2.member_id = m.member_id
+           AND gc2.rank = 2
+ LEFT JOIN geo.geo_v g2 on g2.geo_id = gc2.geo_id
+      JOIN (
+          SELECT c.member_id 
+               , JSON_AGG(c.name) as workfields
+            FROM fieldsgenres_conn c
+            JOIN fieldsgenres_v f on f.name = c.name
+           WHERE f.path[1] = 'work field'
+        GROUP BY c.member_id
+           ) w ON w.member_id = m.member_id
+ LEFT JOIN (
+          SELECT c.member_id
+               , JSON_AGG(c.name) as genres 
+            FROM fieldsgenres_conn c
+            JOIN fieldsgenres_v f on f.name = c.name
+           WHERE f.path[1] = 'music genre'
+        GROUP BY c.member_id
+           ) u ON u.member_id = m.member_id
+LEFT JOIN (
+          SELECT member_id
+              , JSON_AGG(name) as aliases
+           FROM names
+          WHERE name_type = 'alias'::name_type
+       GROUP BY member_id
+          ) a ON a.member_id = m.member_id
+LEFT JOIN (
+          SELECT member_id
+              , JSON_AGG(name) as bands
+           FROM names
+          WHERE name_type = 'band'::name_type
+       GROUP BY member_id
+          ) b ON b.member_id = m.member_id
+    WHERE n.name LIKE '%' || $1 || '%'
+      AND m.member_status > 'applicant'
+  `
+  const filter = [term]
+  const results = await runQuery<Member>(queryString, filter)
+  const total = results.length
+  return { total, results }
+}
+
+export { findMembersByTerm, getMemberCount, getMembersPerCountry, getGenres, getWorkFields }

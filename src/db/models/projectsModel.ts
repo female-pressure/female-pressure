@@ -11,7 +11,6 @@ const getCurrentProjects = async (): Promise<Project[]> => {
       FROM projects
      WHERE current = true
   `
-
   return await runQuery(query)
 }
 
@@ -23,9 +22,9 @@ const getProjects = async (): Promise<Project[]> => {
          , link
          , description
       FROM projects
-    ORDER BY current ASC, year_from DESC
+  ORDER BY current ASC
+         , year_from DESC
   `
-
   return await runQuery(query)
 }
 

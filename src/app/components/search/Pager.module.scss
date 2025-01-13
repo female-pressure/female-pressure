@@ -1,0 +1,14 @@
+.pager {
+  display: flex;
+  gap: 10px;
+  list-style: none;
+  margin-left: auto;
+  margin-right: auto;
+  width: fit-content;
+  & > li {
+    color: #3bc0a3;
+    &.active {
+      color: black;
+    }
+  }
+}

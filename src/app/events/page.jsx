@@ -35,19 +35,17 @@ const EventsPage = async () => {
               </p>
               <p className={styles.eventDescription}>
                 [{item.start_word}
-                {item.lineup.map((artist) => {
-                  return (
-                    <>
-                      <Link
-                        className="clickLink"
-                        href={`/members/${artist.member_id}`}
-                      >
-                        {artist.artist}
-                      </Link>
-                      {artist.delimiter}
-                    </>
-                  )
-                })}
+                {item.lineup.map((artist) => (
+                  <>
+                    <Link
+                      className="clickLink"
+                      href={`/members/${artist.member_id}`}
+                    >
+                      {artist.artist}
+                    </Link>
+                    {artist.delimiter}
+                  </>
+                ))}
                 ]
               </p>
               <p className={styles.eventInfo}>
