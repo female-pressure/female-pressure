@@ -95,12 +95,65 @@ const findMembersByTerm = async function (
          , w.workfields
          , a.aliases
          , b.bands
-         , lower(g.name || ' – ' || g.country) as primary_location
-         , lower(g2.name || ' – ' || g2.country) as secondary_location
-      FROM members m
+         , lower(g.name || ' – ' || g.country) AS primary_location
+         , lower(g2.name || ' – ' || g2.country) AS secondary_location
+      FROM (
+            SELECT m.member_id
+                 , m.slug
+                 , 0 as sorter
+              FROM members m
+              JOIN names n
+                   ON n.member_id = m.member_id
+                   AND n.name_type = 'display_name'::name_type
+             WHERE n.name ILIKE '%' || $1 || '%'
+
+             UNION
+
+            SELECT m.member_id
+                 , m.slug
+                 , 1 as sorter
+              FROM members m
+              JOIN names n
+                   ON n.member_id = m.member_id
+                   AND (
+                       n.name_type = 'alias'::name_type
+                       OR n.name_type = 'band'::name_type
+                   )
+             WHERE n.name ILIKE '%' || $1 || '%'
+                   AND m.member_status > 'applicant'
+
+             UNION
+
+            SELECT m.member_id
+                 , m.slug
+                 , 2 as sorter
+              FROM members m
+              JOIN geo_conn gc
+                   ON gc.member_id = m.member_id
+              JOIN geo.geo_v g on g.geo_id = gc.geo_id
+             WHERE (
+                      g.name ILIKE '%' || $1 || '%'
+                      OR g.country ILIKE  '%' || $1 || '%'
+                   )
+                   AND m.member_status > 'applicant'
+
+             UNION
+
+            SELECT m.member_id
+                 , m.slug
+                 , 3 as sorter
+              FROM members m
+              JOIN fieldsgenres_conn c
+                   ON m.member_id = c.member_id
+              JOIN fieldsgenres_v f
+                    ON f.name = c.name
+                    AND f.path[1] IN ('music genre', 'work field')
+             WHERE f.name ILIKE '%' || $1 || '%'
+                   AND m.member_status > 'applicant'
+          ) m
       JOIN names n
            ON n.member_id = m.member_id
-           AND n.name_type = 'display_name'
+           AND n.name_type = 'display_name'::name_type
       JOIN geo_conn gc
            ON gc.member_id = m.member_id
            AND gc.rank = 1
@@ -110,37 +163,37 @@ const findMembersByTerm = async function (
            AND gc2.rank = 2
  LEFT JOIN geo.geo_v g2 on g2.geo_id = gc2.geo_id
       JOIN (
-          SELECT c.member_id 
+          SELECT c.member_id
                , JSON_AGG(c.name) as workfields
             FROM fieldsgenres_conn c
-            JOIN fieldsgenres_v f on f.name = c.name
+            JOIN fieldsgenres_v f ON f.name = c.name
            WHERE f.path[1] = 'work field'
         GROUP BY c.member_id
            ) w ON w.member_id = m.member_id
  LEFT JOIN (
           SELECT c.member_id
-               , JSON_AGG(c.name) as genres 
+               , JSON_AGG(c.name) as genres
             FROM fieldsgenres_conn c
-            JOIN fieldsgenres_v f on f.name = c.name
+            JOIN fieldsgenres_v f ON f.name = c.name
            WHERE f.path[1] = 'music genre'
         GROUP BY c.member_id
            ) u ON u.member_id = m.member_id
 LEFT JOIN (
           SELECT member_id
-              , JSON_AGG(name) as aliases
+              , JSON_AGG(name) AS aliases
            FROM names
           WHERE name_type = 'alias'::name_type
        GROUP BY member_id
           ) a ON a.member_id = m.member_id
 LEFT JOIN (
           SELECT member_id
-              , JSON_AGG(name) as bands
+              , JSON_AGG(name) AS bands
            FROM names
           WHERE name_type = 'band'::name_type
        GROUP BY member_id
           ) b ON b.member_id = m.member_id
-    WHERE n.name LIKE '%' || $1 || '%'
-      AND m.member_status > 'applicant'
+ ORDER BY m.sorter
+        , n.name
   `
   const filter = [term]
   const results = await runQuery<Member>(queryString, filter)

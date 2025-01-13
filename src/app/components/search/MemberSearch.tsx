@@ -65,13 +65,13 @@ const MemberSearch = () => {
       />
       <FormError errors={errors} />
       <SearchResultList results={results} term={term} total={total} />
-      {pages > 0 && (
+      {pages > 1 ? (
         <Pager
           pages={pages}
           currentPage={currentPage}
           setCurrentPage={setCurrentPage}
         />
-      )}
+      ) : undefined}
     </div>
   )
 }
