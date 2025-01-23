@@ -1,7 +1,7 @@
 import { runQuery } from "../db"
 
 interface Genres {
-  [key: string]: string[] 
+  [key: string]: string[]
 }
 
 const getFieldsGenres = async function (): Promise<Genres> {
@@ -19,7 +19,7 @@ FROM (
 `
 
   const result = await runQuery<{ genres: Genres }>(queryString)
-  const genres = result[0].genres 
+  const genres = result[0].genres
   return genres
 }
 

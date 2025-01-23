@@ -1,6 +1,7 @@
 "use client"
 import { useState, useEffect } from "react"
 import styles from "./search.module.scss"
+import DropdownField from "../components/search/DropdownField"
 
 const SearchPage = () => {
   type Genres = { [key: string]: string[] }
@@ -12,7 +13,7 @@ const SearchPage = () => {
     genres: Record<string, string[]>
     workFields: Record<string, string[]>
   }
-  
+
   const [selectedParents, setSelectedParents] = useState<string[]>([])
   const [selectedChildren, setSelectedChildren] = useState<string[]>([])
   const [genres, setGenres] = useState<Genres>({})
@@ -61,7 +62,13 @@ const SearchPage = () => {
   }
 
   // Toggle the selection box color and handle child selection logic
-  const handleSelectBoxClick = (item: string, type: "parent" | "child") => {
+  const handleSelectBoxClick = (
+    item: string,
+    type: "parent" | "child",
+    category: "genres" | "workfields"
+  ) => {
+    const data = category === "genres" ? genres : workfields
+
     if (type === "parent") {
       setSelectedParents((prevParents) =>
         prevParents.includes(item)
@@ -69,24 +76,22 @@ const SearchPage = () => {
           : [...prevParents, item]
       )
 
-      const childGenres = genres[item]
+      const childItems = data[item]
       setSelectedChildren((prevChildren) => {
         if (selectedParents.includes(item)) {
-          return prevChildren.filter((child) => !childGenres.includes(child))
+          return prevChildren.filter((child) => !childItems.includes(child))
         } else {
           return [
             ...prevChildren,
-            ...childGenres.filter((child) => !prevChildren.includes(child)),
+            ...childItems.filter((child) => !prevChildren.includes(child)),
           ]
         }
       })
     } else if (type === "child") {
-      const parent = Object.keys(genres).find((key) =>
-        genres[key].includes(item)
-      )
+      const parent = Object.keys(data).find((key) => data[key].includes(item))
       if (!parent) return
 
-      const allChildren = genres[parent]
+      const allChildren = data[parent]
       setSelectedChildren((prevChildren) => {
         const isChildSelected = prevChildren.includes(item)
         const updatedChildren = isChildSelected
@@ -125,55 +130,41 @@ const SearchPage = () => {
     <div>
       <div className={styles.genresContainer}>
         {Object.keys(genres).map((parentGenre) => (
-          <div key={parentGenre}>
-            {/* Parent Genre Div */}
-            <div className={styles.parentContainer}>
-              {/* Selection Box (Checkbox style) */}
-              <div
-                onClick={() => handleSelectBoxClick(parentGenre, "parent")}
-                className={`${styles.selectionBox} ${selectedParents.includes(parentGenre) ? styles.selected : ""}`}
-              ></div>
+          <DropdownField
+            key={parentGenre}
+            parent={parentGenre}
+            children={genres[parentGenre]}
+            isSelectedParent={selectedParents.includes(parentGenre)}
+            isOpen={openParents.includes(parentGenre)}
+            selectedChildren={selectedChildren}
+            onParentSelect={(parent) =>
+              handleSelectBoxClick(parent, "parent", "genres")
+            }
+            onChildSelect={(child) =>
+              handleSelectBoxClick(child, "child", "genres")
+            }
+            onParentToggle={(parent) => handleParentClick(parent)}
+          />
+        ))}
+      </div>
 
-              {/* Parent Genre Name */}
-              <div
-                onClick={() => handleParentClick(parentGenre)}
-                className={`${styles.genreItem}`}
-              >
-                {parentGenre}
-              </div>
-
-              {/* Dropdown Arrow */}
-              <div
-                onClick={() => handleParentClick(parentGenre)}
-                className={`${styles.arrow} ${openParents.includes(parentGenre) ? styles.rotated : ""}`}
-              >
-                &#9660; {/* Down arrow symbol */}
-              </div>
-            </div>
-
-            {/* Dropdown with all child genres */}
-            <div
-              className={`${styles.dropdown} ${openParents.includes(parentGenre) ? styles.open : ""}`}
-            >
-              {genres[parentGenre].map((child) => (
-                <div key={child} className={styles.childContainer}>
-                  {/* Selection Box (Checkbox style) */}
-                  <div
-                    onClick={() => handleSelectBoxClick(child, "child")}
-                    className={`${styles.selectionBox} ${selectedChildren.includes(child) ? styles.selected : ""}`}
-                  ></div>
-
-                  {/* Child Genre Name */}
-                  <div
-                    onClick={() => handleSelectBoxClick(child, "child")}
-                    className={`${styles.genreItem} ${selectedChildren.includes(child) ? styles.selected : ""}`}
-                  >
-                    {child}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+      <div className={styles.workfieldsContainer}>
+        {Object.keys(workfields).map((parentWorkfield) => (
+          <DropdownField
+            key={parentWorkfield}
+            parent={parentWorkfield}
+            children={workfields[parentWorkfield]}
+            isSelectedParent={selectedParents.includes(parentWorkfield)}
+            isOpen={openParents.includes(parentWorkfield)}
+            selectedChildren={selectedChildren}
+            onParentSelect={(parent) =>
+              handleSelectBoxClick(parent, "parent", "workfields")
+            }
+            onChildSelect={(child) =>
+              handleSelectBoxClick(child, "child", "workfields")
+            }
+            onParentToggle={(parent) => handleParentClick(parent)}
+          />
         ))}
       </div>
 
