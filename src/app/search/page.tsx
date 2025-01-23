@@ -1,93 +1,158 @@
 "use client"
-
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import styles from "./search.module.scss";
 
-type Result = {
-  id: number;
-  name: string;
-  location: string;
-  genre: string;
-  workfield: string;
-};
+const SearchPage = () => {
+  type Genres = { [key: string]: string[] };
+  const [selectedParents, setSelectedParents] = useState<string[]>([]);
+  const [selectedChildren, setSelectedChildren] = useState<string[]>([]);
+  const [genres, setGenres] = useState<Genres>({});
+  const [openParents, setOpenParents] = useState<string[]>([]); // Tracks multiple open parents
 
-const Search = () => {
-  const [searchTerm, setSearchTerm] = useState("");
-  const [location, setLocation] = useState("");
-  const [genre, setGenre] = useState("");
-  const [workfield, setWorkfield] = useState("");
-  const [results, setResults] = useState<Result[]>([]);
+  useEffect(() => {
+    const fetchGenres = async () => {
+      try {
+        const response = await fetch("/api/search/", {
+          method: "GET",
+          headers: { "Content-Type": "application/json" },
+        });
+        if (!response.ok) throw new Error("Failed to fetch genres");
+        const data = await response.json();
+        setGenres(data.genres);
+      } catch (error) {
+        console.error("Error fetching genres:", error);
+      }
+    };
 
-  const handleSearch = async () => {
-    try {
-      // Replace with your API call
-      const response = await fetch(
-        `/api/search?query=${searchTerm}&location=${location}&genre=${genre}&workfield=${workfield}`
+    fetchGenres();
+  }, []);
+
+  // Toggle the selection box color and handle child selection logic
+  const handleSelectBoxClick = (item: string, type: "parent" | "child") => {
+    if (type === "parent") {
+      setSelectedParents((prevParents) =>
+        prevParents.includes(item)
+          ? prevParents.filter((p) => p !== item)
+          : [...prevParents, item]
       );
-      const data: Result[] = await response.json();
-      setResults(data);
-    } catch (error) {
-      console.error("Error fetching results:", error);
+
+      const childGenres = genres[item];
+      setSelectedChildren((prevChildren) => {
+        if (selectedParents.includes(item)) {
+          return prevChildren.filter((child) => !childGenres.includes(child));
+        } else {
+          return [...prevChildren, ...childGenres.filter((child) => !prevChildren.includes(child))];
+        }
+      });
+    } else if (type === "child") {
+      const parent = Object.keys(genres).find((key) => genres[key].includes(item));
+      if (!parent) return;
+
+      const allChildren = genres[parent];
+      setSelectedChildren((prevChildren) => {
+        const isChildSelected = prevChildren.includes(item);
+        const updatedChildren = isChildSelected
+          ? prevChildren.filter((c) => c !== item)
+          : [...prevChildren, item];
+
+        const areAllChildrenSelected = allChildren.every((child) => updatedChildren.includes(child));
+        setSelectedParents((prevParents) => {
+          if (areAllChildrenSelected) {
+            return prevParents.includes(parent) ? prevParents : [...prevParents, parent];
+          } else {
+            return prevParents.filter((p) => p !== parent);
+          }
+        });
+
+        return updatedChildren;
+      });
     }
   };
 
-  return (
-    <div className={styles.container}>
-      <div className={styles.filters}>
-        <input
-          type="text"
-          placeholder="Search..."
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          className={styles.searchInput}
-        />
-        <select
-          value={location}
-          onChange={(e) => setLocation(e.target.value)}
-          className={styles.dropdown}
-        >
-          <option value="">Select Location</option>
-          <option value="New York">New York</option>
-          <option value="London">London</option>
-          <option value="Tokyo">Tokyo</option>
-        </select>
-        <select
-          value={genre}
-          onChange={(e) => setGenre(e.target.value)}
-          className={styles.dropdown}
-        >
-          <option value="">Select Genre</option>
-          <option value="Fiction">Fiction</option>
-          <option value="Non-Fiction">Non-Fiction</option>
-          <option value="Biography">Biography</option>
-        </select>
-        <select
-          value={workfield}
-          onChange={(e) => setWorkfield(e.target.value)}
-          className={styles.dropdown}
-        >
-          <option value="">Select Workfield</option>
-          <option value="Technology">Technology</option>
-          <option value="Healthcare">Healthcare</option>
-          <option value="Education">Education</option>
-        </select>
-        <button onClick={handleSearch} className={styles.searchButton}>
-          Search
-        </button>
-      </div>
+  // Handle toggling dropdown visibility for multiple parents
+  const handleParentClick = (parent: string) => {
+    setOpenParents((prev) =>
+      prev.includes(parent)
+        ? prev.filter((p) => p !== parent) // Close parent if already open
+        : [...prev, parent] // Open parent if not already open
+    );
+  };
 
-      <div className={styles.results}>
-        {results.map((result) => (
-          <div key={result.id} className={styles.resultCard}>
-            <h3>{result.name}</h3>
-            <p>{result.location}</p>
-            <p>{result.genre}</p>
-            <p>{result.workfield}</p>
+  return (
+    <div>
+      <div className={styles.genresContainer}>
+        {Object.keys(genres).map((parentGenre) => (
+          <div key={parentGenre}>
+            {/* Parent Genre Div */}
+            <div className={styles.parentContainer}>
+              {/* Selection Box (Checkbox style) */}
+              <div
+                onClick={() => handleSelectBoxClick(parentGenre, "parent")}
+                className={`${styles.selectionBox} ${selectedParents.includes(parentGenre) ? styles.selected : ""}`}
+              ></div>
+
+              {/* Parent Genre Name */}
+              <div
+                onClick={() => handleParentClick(parentGenre)}
+                className={`${styles.genreItem}`}
+              >
+                {parentGenre}
+              </div>
+
+              {/* Dropdown Arrow */}
+              <div
+                onClick={() => handleParentClick(parentGenre)}
+                className={`${styles.arrow} ${openParents.includes(parentGenre) ? styles.rotated : ""}`}
+              >
+                &#9660; {/* Down arrow symbol */}
+              </div>
+            </div>
+
+            {/* Dropdown with all child genres */}
+            <div
+              className={`${styles.dropdown} ${openParents.includes(parentGenre) ? styles.open : ""}`}
+            >
+              {genres[parentGenre].map((child) => (
+                <div key={child} className={styles.childContainer}>
+                  {/* Selection Box (Checkbox style) */}
+                  <div
+                    onClick={() => handleSelectBoxClick(child, "child")}
+                    className={`${styles.selectionBox} ${selectedChildren.includes(child) ? styles.selected : ""}`}
+                  ></div>
+
+                  {/* Child Genre Name */}
+                  <div
+                    onClick={() => handleSelectBoxClick(child, "child")}
+                    className={`${styles.genreItem} ${selectedChildren.includes(child) ? styles.selected : ""}`}
+                  >
+                    {child}
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         ))}
+      </div>
+
+      <div>
+        <h3>Selected Parents:</h3>
+        <ul>
+          {selectedParents.map((parent, index) => (
+            <li key={index}>{parent}</li>
+          ))}
+        </ul>
+      </div>
+
+      <div>
+        <h3>Selected Children:</h3>
+        <ul>
+          {selectedChildren.map((child, index) => (
+            <li key={index}>{child}</li>
+          ))}
+        </ul>
       </div>
     </div>
   );
 };
 
-export default Search;
+export default SearchPage;

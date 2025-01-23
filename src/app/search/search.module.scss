@@ -1,0 +1,78 @@
+/* Container for the genres */
+.genresContainer {
+    margin: 20px;
+  }
+  
+  /* Container for parent and child items */
+  .parentContainer, .childContainer {
+    display: flex;
+    align-items: center;
+  }
+  
+  /* Style for the checkbox-like selection box */
+  .selectionBox {
+    width: 20px;
+    height: 20px;
+    border: 2px solid #ccc;
+    border-radius: 4px;
+    margin-right: 10px;
+    cursor: pointer;
+  }
+  
+  /* Highlight selected items */
+  .selected {
+    background-color: red;
+    border-color: red;
+  }
+  
+  /* Style for the genre item text */
+  .genreItem {
+    padding: 10px;
+    cursor: pointer;
+    margin-bottom: 5px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+  }
+  
+  /* Style for the dropdown arrow */
+  .arrow {
+    margin-left: 10px;
+    cursor: pointer;
+  }
+
+  .arrow {
+    transition: transform 0.5s ease;
+  }
+  
+  .arrow.rotated {
+    transform: rotate(180deg);
+  }
+  
+  /* Dropdown for child genres */
+  .dropdown {
+    margin-left: 20px;
+    padding-left: 10px;
+    max-height: 0; /* Start closed */
+    overflow: hidden; /* Hide the content when closed */
+    transition: max-height 0.5s ease; /* Smooth animation */
+  }
+  
+  .dropdown.open {
+    max-height: 1000px; /* Large enough value to accommodate any dropdown content */
+  }
+  
+  .childContainer {
+    padding: 8px;
+    transition: opacity 0.5s ease-in-out;
+  }
+  
+  /* For a more interactive feel, you can add hover effects */
+  .genreItem:hover {
+    background-color: #ddd;
+  }
+  
+  .arrow:hover {
+    color: #007bff;
+  }
+
+  
