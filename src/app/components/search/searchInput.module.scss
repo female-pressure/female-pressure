@@ -1,8 +1,6 @@
 .searchInputContainer {
     display: flex;
     align-items: center;
-    border-bottom: 1px solid #ccc;
-    padding: 5px;
     width: 100%; // Adjust width as needed
   }
   
@@ -10,12 +8,11 @@
     flex: 1;
     border: none;
     outline: none;
-    font-size: 16px;
-    padding: 5px;
-    background-color: transparent;
+    font-size: 14px;
+    padding: 7px;
   
     &::placeholder {
-      color: #aaa;
+      color: #3BC0A3;
     }
   }
   

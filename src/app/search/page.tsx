@@ -4,26 +4,22 @@ import styles from "./search.module.scss"
 import SearchInput from "../components/search/SearchInput"
 import DropdownField from "../components/search/DropdownField"
 
-
 const SearchPage = () => {
   type Genres = { [key: string]: string[] }
   type WorkFields = { [key: string]: string[] }
-  type IncomingData = {
-    genres: Record<string, string[]>
-  }
-  type DividedData = {
-    genres: Record<string, string[]>
-    workFields: Record<string, string[]>
-  }
+  type IncomingData = { genres: Record<string, string[]> }
 
-  const [selectedParents, setSelectedParents] = useState<string[]>([])
-  const [selectedChildren, setSelectedChildren] = useState<string[]>([])
   const [genres, setGenres] = useState<Genres>({})
   const [workfields, setWorkFields] = useState<WorkFields>({})
-  const [openParents, setOpenParents] = useState<string[]>([]) // Tracks multiple open parents
-  const [locationSearch, setLocationSearch] = useState<string>("");
-  const [genreSearch, setGenreSearch] = useState<string>("");
-  const [workFieldSearch, setWorkFieldSearch] = useState<string>("");
+  const [filteredGenres, setFilteredGenres] = useState<Genres>({})
+  const [filteredWorkfields, setFilteredWorkfields] = useState<WorkFields>({})
+  const [selectedParents, setSelectedParents] = useState<string[]>([])
+  const [selectedChildren, setSelectedChildren] = useState<string[]>([])
+  const [openParents, setOpenParents] = useState<string[]>([])
+  const [generalSearch, setGeneralSearch] = useState<string>("")
+  const [locationSearch, setLocationSearch] = useState<string>("")
+  const [genreSearch, setGenreSearch] = useState<string>("")
+  const [workFieldSearch, setWorkFieldSearch] = useState<string>("")
 
   useEffect(() => {
     const fetchGenres = async () => {
@@ -34,7 +30,6 @@ const SearchPage = () => {
         })
         if (!response.ok) throw new Error("Failed to fetch genres")
         const data = await response.json()
-        console.log("incoming data", data)
         divideObject(data)
       } catch (error) {
         console.error("Error fetching genres:", error)
@@ -44,35 +39,61 @@ const SearchPage = () => {
     fetchGenres()
   }, [])
 
-  const handleGenreSearchChange = (value: string) => {
-    setLocationSearch(value);
-    console.log("Location search input changed:", value);
-
-  };
-
-  const divideObject = (data: IncomingData): DividedData => {
+  const divideObject = (data: IncomingData) => {
     const workFieldsParent = data.genres["work field"]
-    const workFields: Record<string, string[]> = {}
     const genres: Record<string, string[]> = {}
+    const workfields: Record<string, string[]> = {}
 
     for (const [key, value] of Object.entries(data.genres)) {
-      if (key === "work field") {
-        continue // Skip the "work field" key itself
-      }
+      if (key === "work field") continue // Skip "work field" key itself
       if (workFieldsParent.includes(key)) {
-        workFields[key] = value // Add to working fields
+        workfields[key] = value
       } else {
-        genres[key] = value // Add to genres
+        genres[key] = value
       }
     }
-    console.log("Genres:", genres)
-    console.log("Working Fields:", workFields)
+
     setGenres(genres)
-    setWorkFields(workFields)
-    return { genres, workFields }
+    setWorkFields(workfields)
+    setFilteredGenres(genres)
+    setFilteredWorkfields(workfields)
   }
 
-  // Toggle the selection box color and handle child selection logic
+  const filterDropdown = (
+    data: Record<string, string[]>,
+    searchTerm: string
+  ): Record<string, string[]> => {
+    if (!searchTerm) return data // Return all if no search term
+    const filtered: Record<string, string[]> = {}
+    for (const [key, values] of Object.entries(data)) {
+      if (
+        key.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        values.some((value) =>
+          value.toLowerCase().includes(searchTerm.toLowerCase())
+        )
+      ) {
+        filtered[key] = values.filter((value) =>
+          value.toLowerCase().includes(searchTerm.toLowerCase())
+        )
+      }
+    }
+    return filtered
+  }
+
+  const handleGeneralSearchChange = (value: string) => {
+    setGeneralSearch(value)
+  }
+
+  const handleGenreSearchChange = (value: string) => {
+    setGenreSearch(value)
+    setFilteredGenres(filterDropdown(genres, value))
+  }
+
+  const handleWorkFieldSearchChange = (value: string) => {
+    setWorkFieldSearch(value)
+    setFilteredWorkfields(filterDropdown(workfields, value))
+  }
+
   const handleSelectBoxClick = (
     item: string,
     type: "parent" | "child",
@@ -127,104 +148,85 @@ const SearchPage = () => {
     }
   }
 
-  // Handle toggling dropdown visibility for multiple parents
-  const handleParentClick = (parent: string) => {
-    setOpenParents(
-      (prev) =>
-        prev.includes(parent)
-          ? prev.filter((p) => p !== parent) // Close parent if already open
-          : [...prev, parent] // Open parent if not already open
+  const handleParentToggle = (parent: string) => {
+    setOpenParents((prev) =>
+      prev.includes(parent)
+        ? prev.filter((p) => p !== parent)
+        : [...prev, parent]
     )
   }
 
   return (
-    <div>
-    <SearchInput
-        placeholder="Search for genres or workfields..."
-        value={genreSearch} // Controlled input
-        onChange={handleGenreSearchChange} // Update parent state
+    <div className={styles.searchWrapper}>
+      <div className={styles.topSearch}>
+      <SearchInput
+        placeholder="search for name, location, work field, or genre"
+        value={generalSearch}
+        onChange={handleGeneralSearchChange}
       />
+      </div>
+
       <div className={styles.dropdownWrapper}>
-      {/* Locations dropdown placeholder  */}
-      <div className={styles.dropdownContainer}>
-        {Object.keys(genres).map((parentGenre) => (
-          <DropdownField
-            key={parentGenre}
-            parent={parentGenre}
-            children={genres[parentGenre]}
-            isSelectedParent={selectedParents.includes(parentGenre)}
-            isOpen={openParents.includes(parentGenre)}
-            selectedChildren={selectedChildren}
-            onParentSelect={(parent) =>
-              handleSelectBoxClick(parent, "parent", "genres")
-            }
-            onChildSelect={(child) =>
-              handleSelectBoxClick(child, "child", "genres")
-            }
-            onParentToggle={(parent) => handleParentClick(parent)}
-          />
-        ))}
-      </div>
+        <div className={styles.filterBlock}>
+          <div style={{ borderBottom: "2px solid #3BC0A3" }}>
+            <SearchInput
+              placeholder="search for a  country or city"
+              value={genreSearch}
+              onChange={handleGenreSearchChange}
+            />
+          </div>
+          <div className={styles.dropdownContainer}>
+            {Object.keys(filteredGenres).map((parentGenre) => (
+              <DropdownField
+                key={parentGenre}
+                parent={parentGenre}
+                children={filteredGenres[parentGenre]}
+                isSelectedParent={selectedParents.includes(parentGenre)}
+                isOpen={openParents.includes(parentGenre)}
+                selectedChildren={selectedChildren}
+                onParentSelect={(parent) =>
+                  handleSelectBoxClick(parent, "parent", "genres")
+                }
+                onChildSelect={(child) =>
+                  handleSelectBoxClick(child, "child", "genres")
+                }
+                onParentToggle={handleParentToggle}
+              />
+            ))}
+          </div>
+        </div>
 
-      {/* Genre dropdown */}
-      <div className={styles.dropdownContainer}>
-        {Object.keys(genres).map((parentGenre) => (
-          <DropdownField
-            key={parentGenre}
-            parent={parentGenre}
-            children={genres[parentGenre]}
-            isSelectedParent={selectedParents.includes(parentGenre)}
-            isOpen={openParents.includes(parentGenre)}
-            selectedChildren={selectedChildren}
-            onParentSelect={(parent) =>
-              handleSelectBoxClick(parent, "parent", "genres")
-            }
-            onChildSelect={(child) =>
-              handleSelectBoxClick(child, "child", "genres")
-            }
-            onParentToggle={(parent) => handleParentClick(parent)}
-          />
-        ))}
-      </div>
+        <div className={styles.dropdownWrapper}>
+          <div className={styles.filterBlock}>
+          <div style={{ borderBottom: "2px solid #3BC0A3" }}>
 
-      {/* Workfield dropdown */}
-      <div className={styles.dropdownContainer}>
-        {Object.keys(workfields).map((parentWorkfield) => (
-          <DropdownField
-            key={parentWorkfield}
-            parent={parentWorkfield}
-            children={workfields[parentWorkfield]}
-            isSelectedParent={selectedParents.includes(parentWorkfield)}
-            isOpen={openParents.includes(parentWorkfield)}
-            selectedChildren={selectedChildren}
-            onParentSelect={(parent) =>
-              handleSelectBoxClick(parent, "parent", "workfields")
-            }
-            onChildSelect={(child) =>
-              handleSelectBoxClick(child, "child", "workfields")
-            }
-            onParentToggle={(parent) => handleParentClick(parent)}
-          />
-        ))}
-      </div>
-      </div>
-
-      <div>
-        <h3>Selected Parents:</h3>
-        <ul>
-          {selectedParents.map((parent, index) => (
-            <li key={index}>{parent}</li>
-          ))}
-        </ul>
-      </div>
-
-      <div>
-        <h3>Selected Children:</h3>
-        <ul>
-          {selectedChildren.map((child, index) => (
-            <li key={index}>{child}</li>
-          ))}
-        </ul>
+            <SearchInput
+              placeholder="search for a work field"
+              value={workFieldSearch}
+              onChange={handleWorkFieldSearchChange}
+            />
+            </div>
+            <div className={styles.dropdownContainer}>
+              {Object.keys(filteredWorkfields).map((parentWorkfield) => (
+                <DropdownField
+                  key={parentWorkfield}
+                  parent={parentWorkfield}
+                  children={filteredWorkfields[parentWorkfield]}
+                  isSelectedParent={selectedParents.includes(parentWorkfield)}
+                  isOpen={openParents.includes(parentWorkfield)}
+                  selectedChildren={selectedChildren}
+                  onParentSelect={(parent) =>
+                    handleSelectBoxClick(parent, "parent", "workfields")
+                  }
+                  onChildSelect={(child) =>
+                    handleSelectBoxClick(child, "child", "workfields")
+                  }
+                  onParentToggle={handleParentToggle}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   )

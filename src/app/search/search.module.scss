@@ -1,10 +1,30 @@
+.searchWrapper{
+  display: flex;
+  flex-direction: column;
+}
+
+.topSearch{
+  width: 100%;
+  border: 2px solid #00FFC5;
+  margin-bottom: 20px;
+}
 
 .dropdownWrapper{
   display: flex;
+  column-gap: 20px;
+}
+
+.filterBlock{
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  border: 2px solid #00FFC5;
 }
 /* Container for the genres */
 .dropdownContainer {
-  margin: 20px;
+  width: 100%;
+  overflow-y:scroll;
+  margin-top: 10px;
 }
 
 /* Container for parent and child items */
