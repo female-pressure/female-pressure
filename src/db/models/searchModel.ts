@@ -146,9 +146,15 @@ const findMembersByTerm = async function (
               JOIN fieldsgenres_conn c
                    ON m.member_id = c.member_id
               JOIN fieldsgenres_v f
-                    ON f.name = c.name
-                    AND f.path[1] IN ('music genre', 'work field')
-             WHERE f.name ILIKE '%' || $1 || '%'
+                   ON f.name = c.name
+                   AND f.path[1] IN ('music genre', 'work field')
+             WHERE (
+                     f.name ILIKE '%' || $1 || '%'
+                     OR (
+                        f.connectable = true
+                        AND f.parent ILIKE '%' || $1 || '%'
+                     )
+                   )
                    AND m.member_status > 'applicant'
           ) m
       JOIN names n
@@ -177,20 +183,20 @@ const findMembersByTerm = async function (
             JOIN fieldsgenres_v f ON f.name = c.name
            WHERE f.path[1] = 'music genre'
         GROUP BY c.member_id
-           ) u ON u.member_id = m.member_id
+          ) u ON u.member_id = m.member_id
 LEFT JOIN (
           SELECT member_id
-              , JSON_AGG(name) AS aliases
-           FROM names
-          WHERE name_type = 'alias'::name_type
-       GROUP BY member_id
+               , JSON_AGG(name) AS aliases
+            FROM names
+           WHERE name_type = 'alias'::name_type
+        GROUP BY member_id
           ) a ON a.member_id = m.member_id
 LEFT JOIN (
           SELECT member_id
               , JSON_AGG(name) AS bands
-           FROM names
-          WHERE name_type = 'band'::name_type
-       GROUP BY member_id
+            FROM names
+           WHERE name_type = 'band'::name_type
+        GROUP BY member_id
           ) b ON b.member_id = m.member_id
  ORDER BY m.sorter
         , n.name
