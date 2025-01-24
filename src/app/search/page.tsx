@@ -5,16 +5,24 @@ import Image from "next/image" // Import Next.js Image component
 import SearchInput from "../components/search/SearchInput"
 import DropdownField from "../components/search/DropdownField"
 import arrowDownIcon from "../../../public/symbols/arrow-down.svg"
+import locations from "../../../db/dummyMembers"
 
 const SearchPage = () => {
   type Genres = { [key: string]: string[] }
   type WorkFields = { [key: string]: string[] }
+  type LocationData = {
+    [continent: string]: { [country: string]: { [city: string]: number } }
+  }
   type IncomingData = { genres: Record<string, string[]> }
 
   const [genres, setGenres] = useState<Genres>({})
   const [workfields, setWorkFields] = useState<WorkFields>({})
+  const [locations, setLocations] = useState<LocationData>({})
+
   const [filteredGenres, setFilteredGenres] = useState<Genres>({})
   const [filteredWorkfields, setFilteredWorkfields] = useState<WorkFields>({})
+  const [filteredLocations, setFilteredLocations] = useState<LocationData>({})
+
   const [selectedParents, setSelectedParents] = useState<string[]>([])
   const [selectedChildren, setSelectedChildren] = useState<string[]>([])
   const [openParents, setOpenParents] = useState<string[]>([])
@@ -41,6 +49,8 @@ const SearchPage = () => {
 
     fetchGenres()
   }, [])
+
+  let incomingLocations = locations
 
   const divideObject = (data: IncomingData) => {
     const workFieldsParent = data.genres["work field"]
@@ -234,8 +244,8 @@ const SearchPage = () => {
               height={10}
             />
           </div>
-          <div 
-                      className={`${styles.filterBlock} ${openFilterWrappers.includes("work field") ? styles.open : ""}`}
+          <div
+            className={`${styles.filterBlock} ${openFilterWrappers.includes("work field") ? styles.open : ""}`}
           >
             <div style={{ borderBottom: "2px solid #3BC0A3" }}>
               <SearchInput

@@ -9,13 +9,13 @@
   margin-bottom: 20px;
 }
 
-.filtersWrapper{
+.filtersWrapper {
   display: flex;
   flex-direction: row;
   column-gap: 20px;
 }
 
-.topDropdownWrapper{
+.topDropdownWrapper {
   display: flex;
   padding: 8px 20px;
   justify-content: space-between;
@@ -38,7 +38,9 @@
   margin-top: -2px;
   max-height: 0;
   overflow: hidden;
-  transition: max-height 0.5s ease, padding 0.8s ease;
+  transition:
+    max-height 0.5s ease,
+    padding 0.8s ease;
 }
 
 .filterBlock.open {
@@ -97,11 +99,11 @@
 }
 
 .arrow.rotated {
-  transform: rotate(90deg); 
+  transform: rotate(90deg);
 }
 
 .arrow.rotated180 {
-  transform: rotate(-180deg); 
+  transform: rotate(-180deg);
 }
 
 .dropdown {
