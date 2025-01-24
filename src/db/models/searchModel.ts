@@ -106,6 +106,7 @@ const findMembersByTerm = async function (
                    ON n.member_id = m.member_id
                    AND n.name_type = 'display_name'::name_type
              WHERE n.name ILIKE '%' || $1 || '%'
+                   AND m.member_status > 'applicant'
 
              UNION
 
