@@ -1,33 +1,57 @@
-.searchWrapper{
+.searchWrapper {
   display: flex;
   flex-direction: column;
 }
 
-.topSearch{
+.topSearch {
   width: 100%;
-  border: 2px solid #00FFC5;
+  border: 2px solid #00ffc5;
   margin-bottom: 20px;
 }
 
-.dropdownWrapper{
+.filtersWrapper{
   display: flex;
+  flex-direction: row;
   column-gap: 20px;
 }
 
-.filterBlock{
+.topDropdownWrapper{
+  display: flex;
+  padding: 8px 20px;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: bold;
+  font-size: 16px;
+  border: 2px solid #00ffc5;
+}
+
+.dropdownWrapper {
   display: flex;
   flex-direction: column;
-  padding: 20px;
-  border: 2px solid #00FFC5;
 }
-/* Container for the genres */
+
+.filterBlock {
+  display: flex;
+  flex-direction: column;
+  padding: 0px 20px 0px 20px;
+  border: 2px solid #00ffc5;
+  margin-top: -2px;
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.5s ease, padding 0.8s ease;
+}
+
+.filterBlock.open {
+  padding: 10px 20px 20px 20px;
+  max-height: 1000px;
+}
+
 .dropdownContainer {
   width: 100%;
-  overflow-y:scroll;
+  overflow-y: scroll;
   margin-top: 10px;
 }
 
-/* Container for parent and child items */
 .parentContainer,
 .childContainer {
   display: flex;
@@ -35,36 +59,36 @@
 }
 
 .selectionBox {
-    -webkit-appearance: initial;
-    appearance: initial;
-    display: flex;
-    width: 15px;
-    height: 15px;
-    border: 1px solid #3DFFC5;
-    margin-right: 10px;
-    cursor: pointer;
+  -webkit-appearance: initial;
+  appearance: initial;
+  display: flex;
+  width: 15px;
+  height: 15px;
+  border: 1px solid #3dffc5;
+  margin-right: 10px;
+  margin-left: 10px;
+  cursor: pointer;
 }
 
-.selected::after  {
-    -webkit-appearance: initial;
-    appearance: initial;
-    font-size: 14px;
-    content: "X";
-    font-family: "Arial Unicode MS";
-    color: #000;
-    position: relative;
-    left: 2px;
-    top: -3px;
+.selected::after {
+  -webkit-appearance: initial;
+  appearance: initial;
+  font-size: 14px;
+  content: "X";
+  font-family: "Arial Unicode MS";
+  color: #000;
+  position: relative;
+  left: 2px;
+  top: -3px;
 }
 
 .genreItem {
-    font-size: 14px;
-    cursor: pointer;
-    padding:7px;
+  font-size: 14px;
+  cursor: pointer;
+  padding: 7px;
 }
 
 .arrow {
-  margin-right: 10px;
   cursor: pointer;
 }
 
@@ -73,24 +97,27 @@
 }
 
 .arrow.rotated {
-  transform: rotate(90deg);
+  transform: rotate(90deg); 
+}
+
+.arrow.rotated180 {
+  transform: rotate(-180deg); 
 }
 
 .dropdown {
   margin-left: 20px;
   padding-left: 10px;
-  max-height: 0; 
+  max-height: 0;
   overflow: hidden;
-  transition: max-height 0.5s ease; 
+  transition: max-height 0.5s ease;
 }
 
 .dropdown.open {
-  max-height: 1000px; 
+  max-height: 1000px;
 }
 
 .childContainer {
-    padding: 7px;
-    transition: opacity 0.5s ease-in-out;
-    margin-left: 20px;
+  padding: 7px;
+  transition: opacity 0.5s ease-in-out;
+  margin-left: 20px;
 }
-
