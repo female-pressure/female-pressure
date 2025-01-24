@@ -10,34 +10,37 @@
   align-items: center;
 }
 
-/* Style for the checkbox-like selection box */
 .selectionBox {
-  width: 20px;
-  height: 20px;
-  border: 2px solid #ccc;
-  border-radius: 4px;
-  margin-right: 10px;
-  cursor: pointer;
+    -webkit-appearance: initial;
+    appearance: initial;
+    display: flex;
+    width: 15px;
+    height: 15px;
+    border: 1px solid #3DFFC5;
+    margin-right: 10px;
+    cursor: pointer;
 }
 
-/* Highlight selected items */
-.selected {
-  background-color: red;
-  border-color: red;
+.selected::after  {
+    -webkit-appearance: initial;
+    appearance: initial;
+    font-size: 14px;
+    content: "X";
+    font-family: "Arial Unicode MS";
+    color: #000;
+    position: relative;
+    left: 2px;
+    top: -3px;
 }
 
-/* Style for the genre item text */
 .genreItem {
-  padding: 10px;
-  cursor: pointer;
-  margin-bottom: 5px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
+    font-size: 14px;
+    cursor: pointer;
+    padding:7px;
 }
 
-/* Style for the dropdown arrow */
 .arrow {
-  margin-left: 10px;
+  margin-right: 10px;
   cursor: pointer;
 }
 
@@ -46,32 +49,24 @@
 }
 
 .arrow.rotated {
-  transform: rotate(180deg);
+  transform: rotate(90deg);
 }
 
-/* Dropdown for child genres */
 .dropdown {
   margin-left: 20px;
   padding-left: 10px;
-  max-height: 0; /* Start closed */
-  overflow: hidden; /* Hide the content when closed */
-  transition: max-height 0.5s ease; /* Smooth animation */
+  max-height: 0; 
+  overflow: hidden;
+  transition: max-height 0.5s ease; 
 }
 
 .dropdown.open {
-  max-height: 1000px; /* Large enough value to accommodate any dropdown content */
+  max-height: 1000px; 
 }
 
 .childContainer {
-  padding: 8px;
-  transition: opacity 0.5s ease-in-out;
+    padding: 7px;
+    transition: opacity 0.5s ease-in-out;
+    margin-left: 20px;
 }
 
-/* For a more interactive feel, you can add hover effects */
-.genreItem:hover {
-  background-color: #ddd;
-}
-
-.arrow:hover {
-  color: #007bff;
-}
