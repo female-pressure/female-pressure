@@ -1,0 +1,29 @@
+.searchInputContainer {
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid #ccc;
+    padding: 5px;
+    width: 100%; // Adjust width as needed
+  }
+  
+  .searchInput {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-size: 16px;
+    padding: 5px;
+    background-color: transparent;
+  
+    &::placeholder {
+      color: #aaa;
+    }
+  }
+  
+  .iconContainer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 8px;
+    cursor: pointer; // Optional, if the icon is interactive
+  }
+  

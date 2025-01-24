@@ -1,7 +1,9 @@
 "use client"
 import { useState, useEffect } from "react"
 import styles from "./search.module.scss"
+import SearchInput from "../components/search/SearchInput"
 import DropdownField from "../components/search/DropdownField"
+
 
 const SearchPage = () => {
   type Genres = { [key: string]: string[] }
@@ -19,6 +21,9 @@ const SearchPage = () => {
   const [genres, setGenres] = useState<Genres>({})
   const [workfields, setWorkFields] = useState<WorkFields>({})
   const [openParents, setOpenParents] = useState<string[]>([]) // Tracks multiple open parents
+  const [locationSearch, setLocationSearch] = useState<string>("");
+  const [genreSearch, setGenreSearch] = useState<string>("");
+  const [workFieldSearch, setWorkFieldSearch] = useState<string>("");
 
   useEffect(() => {
     const fetchGenres = async () => {
@@ -38,6 +43,12 @@ const SearchPage = () => {
 
     fetchGenres()
   }, [])
+
+  const handleGenreSearchChange = (value: string) => {
+    setLocationSearch(value);
+    console.log("Location search input changed:", value);
+
+  };
 
   const divideObject = (data: IncomingData): DividedData => {
     const workFieldsParent = data.genres["work field"]
@@ -128,7 +139,14 @@ const SearchPage = () => {
 
   return (
     <div>
-      <div className={styles.genresContainer}>
+    <SearchInput
+        placeholder="Search for genres or workfields..."
+        value={genreSearch} // Controlled input
+        onChange={handleGenreSearchChange} // Update parent state
+      />
+      <div className={styles.dropdownWrapper}>
+      {/* Locations dropdown placeholder  */}
+      <div className={styles.dropdownContainer}>
         {Object.keys(genres).map((parentGenre) => (
           <DropdownField
             key={parentGenre}
@@ -148,7 +166,29 @@ const SearchPage = () => {
         ))}
       </div>
 
-      <div className={styles.workfieldsContainer}>
+      {/* Genre dropdown */}
+      <div className={styles.dropdownContainer}>
+        {Object.keys(genres).map((parentGenre) => (
+          <DropdownField
+            key={parentGenre}
+            parent={parentGenre}
+            children={genres[parentGenre]}
+            isSelectedParent={selectedParents.includes(parentGenre)}
+            isOpen={openParents.includes(parentGenre)}
+            selectedChildren={selectedChildren}
+            onParentSelect={(parent) =>
+              handleSelectBoxClick(parent, "parent", "genres")
+            }
+            onChildSelect={(child) =>
+              handleSelectBoxClick(child, "child", "genres")
+            }
+            onParentToggle={(parent) => handleParentClick(parent)}
+          />
+        ))}
+      </div>
+
+      {/* Workfield dropdown */}
+      <div className={styles.dropdownContainer}>
         {Object.keys(workfields).map((parentWorkfield) => (
           <DropdownField
             key={parentWorkfield}
@@ -166,6 +206,7 @@ const SearchPage = () => {
             onParentToggle={(parent) => handleParentClick(parent)}
           />
         ))}
+      </div>
       </div>
 
       <div>
