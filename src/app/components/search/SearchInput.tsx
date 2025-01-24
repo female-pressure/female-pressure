@@ -1,12 +1,12 @@
 import React, { ChangeEvent } from "react"
-import Image from "next/image" // Import Next.js Image component
+import Image from "next/image"
 import styles from "./SearchInput.module.scss"
 import searchIcon from "../../../../public/symbols/searchIcon.svg"
 
 type SearchInputProps = {
   placeholder?: string
-  value: string // Controlled value
-  onChange: (value: string) => void // Callback to update parent state
+  value: string
+  onChange: (value: string) => void
 }
 
 const SearchInput: React.FC<SearchInputProps> = ({
@@ -15,7 +15,7 @@ const SearchInput: React.FC<SearchInputProps> = ({
   onChange,
 }) => {
   const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
-    onChange(e.target.value) // Update parent state
+    onChange(e.target.value)
   }
 
   return (

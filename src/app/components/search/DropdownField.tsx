@@ -24,7 +24,6 @@ const DropdownField: React.FC<DropdownFieldProps> = ({
 }: DropdownFieldProps) => {
   return (
     <div>
-      {/* Parent Genre Div */}
       <div className={styles.parentContainer}>
         {/* Dropdown Arrow */}
         <div

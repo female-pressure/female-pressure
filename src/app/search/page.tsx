@@ -1,11 +1,11 @@
 "use client"
 import { useState, useEffect } from "react"
 import styles from "./search.module.scss"
-import Image from "next/image" // Import Next.js Image component
+import Image from "next/image"
 import SearchInput from "../components/search/SearchInput"
 import DropdownField from "../components/search/DropdownField"
 import arrowDownIcon from "../../../public/symbols/arrow-down.svg"
-import locations from "../../../db/dummyMembers"
+import { locations } from "../../../db/dummyMembers"
 
 const SearchPage = () => {
   type Genres = { [key: string]: string[] }
@@ -178,105 +178,108 @@ const SearchPage = () => {
   }
 
   return (
-    <div className={styles.searchWrapper}>
-      <div className={styles.topSearch}>
-        <SearchInput
-          placeholder="search for name, location, work field, or genre"
-          value={generalSearch}
-          onChange={handleGeneralSearchChange}
-        />
-      </div>
+    <section>
+      <h1>member search</h1>
+      <div className={styles.searchWrapper}>
+        <div className={styles.topSearch}>
+          <SearchInput
+            placeholder="search for name, location, work field, or genre"
+            value={generalSearch}
+            onChange={handleGeneralSearchChange}
+          />
+        </div>
 
-      <div className={styles.filtersWrapper}>
-        <div className={styles.dropdownWrapper}>
-          <div className={styles.topDropdownWrapper}>
-            genres
-            <Image
-              className={`${styles.arrow} ${openFilterWrappers.includes("genres") ? styles.rotated180 : ""}`}
-              onClick={() => handleFilterDropdownToggle("genres")}
-              src={arrowDownIcon}
-              alt="Arrow down icon"
-              width={18}
-              height={10}
-            />
-          </div>
-          <div
-            className={`${styles.filterBlock} ${openFilterWrappers.includes("genres") ? styles.open : ""}`}
-          >
-            <div style={{ borderBottom: "2px solid #3BC0A3" }}>
-              <SearchInput
-                placeholder="search for a  country or city"
-                value={genreSearch}
-                onChange={handleGenreSearchChange}
+        <div className={styles.filtersWrapper}>
+          <div className={styles.dropdownWrapper}>
+            <div className={styles.topDropdownWrapper}>
+              genres
+              <Image
+                className={`${styles.arrow} ${openFilterWrappers.includes("genres") ? styles.rotated180 : ""}`}
+                onClick={() => handleFilterDropdownToggle("genres")}
+                src={arrowDownIcon}
+                alt="Arrow down icon"
+                width={18}
+                height={10}
               />
             </div>
-            <div className={styles.dropdownContainer}>
-              {Object.keys(filteredGenres).map((parentGenre) => (
-                <DropdownField
-                  key={parentGenre}
-                  parent={parentGenre}
-                  children={filteredGenres[parentGenre]}
-                  isSelectedParent={selectedParents.includes(parentGenre)}
-                  isOpen={openParents.includes(parentGenre)}
-                  selectedChildren={selectedChildren}
-                  onParentSelect={(parent) =>
-                    handleSelectBoxClick(parent, "parent", "genres")
-                  }
-                  onChildSelect={(child) =>
-                    handleSelectBoxClick(child, "child", "genres")
-                  }
-                  onParentToggle={handleParentToggle}
+            <div
+              className={`${styles.filterBlock} ${openFilterWrappers.includes("genres") ? styles.open : ""}`}
+            >
+              <div style={{ borderBottom: "2px solid #3BC0A3" }}>
+                <SearchInput
+                  placeholder="search for a genre"
+                  value={genreSearch}
+                  onChange={handleGenreSearchChange}
                 />
-              ))}
+              </div>
+              <div className={styles.dropdownContainer}>
+                {Object.keys(filteredGenres).map((parentGenre) => (
+                  <DropdownField
+                    key={parentGenre}
+                    parent={parentGenre}
+                    children={filteredGenres[parentGenre]}
+                    isSelectedParent={selectedParents.includes(parentGenre)}
+                    isOpen={openParents.includes(parentGenre)}
+                    selectedChildren={selectedChildren}
+                    onParentSelect={(parent) =>
+                      handleSelectBoxClick(parent, "parent", "genres")
+                    }
+                    onChildSelect={(child) =>
+                      handleSelectBoxClick(child, "child", "genres")
+                    }
+                    onParentToggle={handleParentToggle}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className={styles.dropdownWrapper}>
+            <div className={styles.topDropdownWrapper}>
+              work field
+              <Image
+                className={`${styles.arrow} ${openFilterWrappers.includes("work field") ? styles.rotated180 : ""}`}
+                onClick={() => handleFilterDropdownToggle("work field")}
+                src={arrowDownIcon}
+                alt="Arrow down icon"
+                width={18}
+                height={10}
+              />
+            </div>
+            <div
+              className={`${styles.filterBlock} ${openFilterWrappers.includes("work field") ? styles.open : ""}`}
+            >
+              <div style={{ borderBottom: "2px solid #3BC0A3" }}>
+                <SearchInput
+                  placeholder="search for a work field"
+                  value={workFieldSearch}
+                  onChange={handleWorkFieldSearchChange}
+                />
+              </div>
+              <div className={styles.dropdownContainer}>
+                {Object.keys(filteredWorkfields).map((parentWorkfield) => (
+                  <DropdownField
+                    key={parentWorkfield}
+                    parent={parentWorkfield}
+                    children={filteredWorkfields[parentWorkfield]}
+                    isSelectedParent={selectedParents.includes(parentWorkfield)}
+                    isOpen={openParents.includes(parentWorkfield)}
+                    selectedChildren={selectedChildren}
+                    onParentSelect={(parent) =>
+                      handleSelectBoxClick(parent, "parent", "workfields")
+                    }
+                    onChildSelect={(child) =>
+                      handleSelectBoxClick(child, "child", "workfields")
+                    }
+                    onParentToggle={handleParentToggle}
+                  />
+                ))}
+              </div>
             </div>
           </div>
         </div>
-
-        <div className={styles.dropdownWrapper}>
-          <div className={styles.topDropdownWrapper}>
-            work field
-            <Image
-              className={`${styles.arrow} ${openFilterWrappers.includes("work field") ? styles.rotated180 : ""}`}
-              onClick={() => handleFilterDropdownToggle("work field")}
-              src={arrowDownIcon}
-              alt="Arrow down icon"
-              width={18}
-              height={10}
-            />
-          </div>
-          <div
-            className={`${styles.filterBlock} ${openFilterWrappers.includes("work field") ? styles.open : ""}`}
-          >
-            <div style={{ borderBottom: "2px solid #3BC0A3" }}>
-              <SearchInput
-                placeholder="search for a work field"
-                value={workFieldSearch}
-                onChange={handleWorkFieldSearchChange}
-              />
-            </div>
-            <div className={styles.dropdownContainer}>
-              {Object.keys(filteredWorkfields).map((parentWorkfield) => (
-                <DropdownField
-                  key={parentWorkfield}
-                  parent={parentWorkfield}
-                  children={filteredWorkfields[parentWorkfield]}
-                  isSelectedParent={selectedParents.includes(parentWorkfield)}
-                  isOpen={openParents.includes(parentWorkfield)}
-                  selectedChildren={selectedChildren}
-                  onParentSelect={(parent) =>
-                    handleSelectBoxClick(parent, "parent", "workfields")
-                  }
-                  onChildSelect={(child) =>
-                    handleSelectBoxClick(child, "child", "workfields")
-                  }
-                  onParentToggle={handleParentToggle}
-                />
-              ))}
-            </div>
-          </div>
-        </div>
       </div>
-    </div>
+    </section>
   )
 }
 
