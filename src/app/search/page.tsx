@@ -6,6 +6,7 @@ import SearchInput from "../components/search/SearchInput"
 import DropdownField from "../components/search/DropdownField"
 import arrowDownIcon from "../../../public/symbols/arrow-down.svg"
 import { locations } from "../../../db/dummyMembers"
+import { members } from "../../../db/dummyMembers"
 
 const SearchPage = () => {
   type Genres = { [key: string]: string[] }
@@ -22,7 +23,7 @@ const SearchPage = () => {
   const [filteredGenres, setFilteredGenres] = useState<Genres>({})
   const [filteredWorkfields, setFilteredWorkfields] = useState<WorkFields>({})
   const [filteredLocations, setFilteredLocations] = useState<LocationData>({})
-
+  const [filteredMembers, setFilteredMembers] = useState(members)
   const [selectedParents, setSelectedParents] = useState<string[]>([])
   const [selectedChildren, setSelectedChildren] = useState<string[]>([])
   const [openParents, setOpenParents] = useState<string[]>([])
@@ -49,6 +50,53 @@ const SearchPage = () => {
 
     fetchGenres()
   }, [])
+
+  const applyFilters = () => {
+    let filtered = members.filter((member) => {
+      const memberValues = [
+        member.display_name.toLowerCase(),
+        member.location.toLowerCase(),
+        ...member.musicgenres.map((genre) => genre.toLowerCase()),
+        ...member.workfields.map((field) => field.toLowerCase()),
+      ]
+
+      // Check general search
+      const generalMatch = generalSearch
+        ? memberValues.some((value) =>
+            value.includes(generalSearch.toLowerCase())
+          )
+        : true
+
+      // Check selected parents (genres or workfields)
+      const parentMatch =
+        selectedParents.length > 0
+          ? selectedParents.some(
+              (parent) =>
+                member.musicgenres.includes(parent) ||
+                member.workfields.includes(parent)
+            )
+          : true
+
+      // Check selected children (specific genres or workfields)
+      const childMatch =
+        selectedChildren.length > 0
+          ? selectedChildren.some(
+              (child) =>
+                member.musicgenres.includes(child) ||
+                member.workfields.includes(child)
+            )
+          : true
+
+      return generalMatch && parentMatch && childMatch
+    })
+
+    setFilteredMembers(filtered)
+  }
+
+  // Call this function whenever filters change
+  useEffect(() => {
+    applyFilters()
+  }, [selectedParents, selectedChildren, generalSearch])
 
   let incomingLocations = locations
 
@@ -278,6 +326,58 @@ const SearchPage = () => {
             </div>
           </div>
         </div>
+      </div>
+      <div>
+        {filteredMembers.length > 0 ? (
+          filteredMembers.map((member) => (
+            <div className={styles.tableContainer}>
+              <div className={styles.tableHeader}>
+                <div className={styles.tableRow}>
+                  <div className={styles.tableCell}>name</div>
+                  <div className={styles.tableCell}>location</div>
+                  <div className={styles.tableCell}>work field</div>
+                  <div className={styles.tableCell}>genre</div>
+                </div>
+              </div>
+              <div className={styles.tableBody}>
+                {filteredMembers.length > 0 ? (
+                  filteredMembers.map((member) => (
+                    <div key={member.slug} className={styles.tableRow}>
+                      <div className={styles.tableCell}>
+                        {member.display_name}
+                      </div>
+                      <div className={styles.tableCell}>{member.location}</div>
+                      <div className={styles.tableCell}>
+                        {member.workfields.map((field, index) => (
+                          <>
+                            <span key={index} className={styles.fieldCell}>
+                              {field}
+                            </span>
+                            {index !== member.workfields.length - 1 && ", "}
+                          </>
+                        ))}
+                      </div>
+                      <div className={styles.tableCell}>
+                        {member.musicgenres.map((genre, index) => (
+                          <>
+                            <span key={index} className={styles.genreCell}>
+                              {genre}
+                            </span>
+                            {index !== member.musicgenres.length - 1 && ", "}
+                          </>
+                        ))}
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <div className={styles.noResults}>No results found</div>
+                )}
+              </div>
+            </div>
+          ))
+        ) : (
+          <p>No results found</p>
+        )}
       </div>
     </section>
   )

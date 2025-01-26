@@ -123,3 +123,49 @@
   transition: opacity 0.5s ease-in-out;
   margin-left: 20px;
 }
+
+.tableContainer {
+  display: flex;
+  flex-direction: column;
+  margin-top: 20px;
+  width: 100%;
+}
+
+.tableHeader {
+  font-weight: bold;
+  border-top: 2px solid #00ffc5;
+  border-bottom: 2px solid #00ffc5;
+}
+
+.tableBody {
+  display: flex;
+  flex-direction: column;
+}
+
+.tableRow {
+  display: flex;
+  padding: 10px;
+  border-bottom: 2px solid #00ffc5;
+}
+
+.tableCell {
+  flex: 1;
+  padding: 10px;
+  width: 25%;
+  text-align: left;
+  text-transform: lowercase;
+}
+
+.noResults {
+  padding: 20px;
+  text-align: center;
+  font-style: italic;
+}
+
+.fieldCell {
+  background-color: #00ffc550;
+}
+
+.genreCell {
+  background-color: #00fffd50;
+}
