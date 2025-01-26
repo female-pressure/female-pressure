@@ -16,7 +16,10 @@ export const verifyEmailSchema = object({
     .min(1, { message: "email is required" })
     .email("please enter a valid email address.")
     .trim(),
-  gdprConsent: boolean().refine((c) => c === true, "please accept the gdpr"),
+  gdprConsent: boolean().refine(
+    (c) => c === true,
+    "please confirm that you consent with our GDPR privacy notice."
+  ),
   token: string(),
 })
 

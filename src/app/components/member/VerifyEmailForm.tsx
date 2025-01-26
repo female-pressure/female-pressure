@@ -25,12 +25,6 @@ const VerifyEmailForm = (props: Props) => {
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!gdprConsent) {
-      setGdprConsentError(
-        "please confirm that you consent with our GDPR privacy notice."
-      )
-      return
-    }
 
     let data
     let response
@@ -45,7 +39,7 @@ const VerifyEmailForm = (props: Props) => {
       if (error instanceof ZodError) {
         const formError = fromZodError(error)
         if (formError.gdprConsent?.length > 0) {
-          setGdprConsentError(formError.gdprConsentError.join("; "))
+          setGdprConsentError(formError.gdprConsent.join("; "))
         }
         if (formError.email?.length > 0) {
           setEmailError(formError.email.join("; "))
