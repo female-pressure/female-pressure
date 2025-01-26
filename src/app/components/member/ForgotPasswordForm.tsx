@@ -32,13 +32,14 @@ const ForgotPasswordForm = (props: Props) => {
         required={true}
         className={inputStyle}
       />
+
+      {errors && <FormError errors={errors} />}
+
       <input
         type="submit"
         className={styles.submitButton}
         value="send reset link"
       />
-
-      {errors && <FormError errors={errors} />}
     </form>
   )
 }
