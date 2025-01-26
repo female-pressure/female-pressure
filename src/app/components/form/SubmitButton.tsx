@@ -1,6 +1,6 @@
 interface Props {
   value: string
-  title: string
+  title?: string
   disabled?: boolean
 }
 

@@ -6,6 +6,7 @@ import classnames from "classnames"
 import React from "react"
 import { useState } from "react"
 import FormError from "../form/FormError"
+import SubmitButton from "../form/SubmitButton"
 import Password from "./Password"
 
 import styles from "../form/Form.module.scss"
@@ -77,10 +78,6 @@ const LoginForm = (props: Props) => {
         placeholder="password"
       />
 
-      <button type="submit" className={styles.submitButton}>
-        log in
-      </button>
-
       {error && (
         <FormError
           errors={[
@@ -88,6 +85,8 @@ const LoginForm = (props: Props) => {
           ]}
         />
       )}
+
+      <SubmitButton value="log in" />
     </form>
   )
 }
