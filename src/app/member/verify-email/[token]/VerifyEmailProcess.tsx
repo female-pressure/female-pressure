@@ -2,6 +2,7 @@
 
 import React, { useState } from "react"
 import VerifyEmailForm from "../../../components/member/VerifyEmailForm"
+import FlowResult from "../../../components/member/FlowResult"
 import styles from "../../../components/form/Form.module.scss"
 
 interface Props {
@@ -15,13 +16,10 @@ const ClientComponent = (props: Props) => {
 
   if (emailSentTo) {
     return (
-      <section>
-        <h1>email sent</h1>
-        <p className={styles.text}>
-          we sent an email to {emailSentTo} with a link to verify your email
-          address. the link will be valid for 60 minutes.
-        </p>
-      </section>
+      <FlowResult status="success" title="email sent">
+        we sent an email to {emailSentTo} with a link to verify your email
+        address. the link will be valid for 60 minutes.
+      </FlowResult>
     )
   }
 

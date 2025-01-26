@@ -16,7 +16,7 @@
 
 .checkBoxWrapper {
   display: flex;
-  align-items: center;
+  align-items: top;
   margin-bottom: $small-gap;
 
   input[type="checkbox"],
@@ -31,7 +31,6 @@
     position: relative;
     cursor: pointer;
     &.error {
-      top: 2px;
       border: 2px solid $error;
     }
 
@@ -104,7 +103,6 @@
 }
 
 .error {
-  margin-top: -10px;
   display: block;
   color: $error;
 }

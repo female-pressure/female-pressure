@@ -16,7 +16,7 @@ const emailNotFoundErrors = [
 const ForgotPassword: React.FC = () => {
   const [email, setEmail] = useState("")
   const [errors, setErrors] = useState<string[] | undefined>(undefined)
-  const [success, setSuccess] = useState<boolean | undefined>(undefined)
+  const [success, setSuccess] = useState<boolean | undefined>(true)
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
