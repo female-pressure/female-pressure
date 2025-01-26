@@ -10,7 +10,7 @@ import ResetPasswordEmail from "@/email/ResetPassword"
 export async function POST(req: NextRequest) {
   try {
     const data: { email: string } = await req.json()
-    const token = createRandomString(128)
+    const token = createRandomString(64)
     const result = await createPasswordResetHash(data.email, token)
 
     if (!result) {
