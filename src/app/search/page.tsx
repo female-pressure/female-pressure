@@ -77,7 +77,7 @@ const SearchPage = () => {
             )
           : true
 
-      // Check selected children (specific genres or workfields)
+      // Check selected children (genres or workfields)
       const childMatch =
         selectedChildren.length > 0
           ? selectedChildren.some(
@@ -93,7 +93,6 @@ const SearchPage = () => {
     setFilteredMembers(filtered)
   }
 
-  // Call this function whenever filters change
   useEffect(() => {
     applyFilters()
   }, [selectedParents, selectedChildren, generalSearch])
@@ -106,7 +105,7 @@ const SearchPage = () => {
     const workfields: Record<string, string[]> = {}
 
     for (const [key, value] of Object.entries(data.genres)) {
-      if (key === "work field") continue // Skip "work field" key itself
+      if (key === "work field" || "music genre") continue // Skip category title key itself
       if (workFieldsParent.includes(key)) {
         workfields[key] = value
       } else {
@@ -124,7 +123,7 @@ const SearchPage = () => {
     data: Record<string, string[]>,
     searchTerm: string
   ): Record<string, string[]> => {
-    if (!searchTerm) return data // Return all if no search term
+    if (!searchTerm) return data
     const filtered: Record<string, string[]> = {}
     for (const [key, values] of Object.entries(data)) {
       if (
