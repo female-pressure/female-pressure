@@ -1,4 +1,5 @@
 "use client"
+import type { Genres, WorkFields } from "@/interfaces/models/search"
 import { useState, useEffect } from "react"
 import styles from "./search.module.scss"
 import Image from "next/image"
@@ -8,9 +9,6 @@ import arrowDownIcon from "../../../public/symbols/arrow-down.svg"
 import { members } from "../../../db/dummyMembers"
 
 const SearchPage = () => {
-  type Genres = { [key: string]: string[] }
-  type WorkFields = { [key: string]: string[] }
-
   const [genres, setGenres] = useState<Genres>({})
   const [workfields, setWorkFields] = useState<WorkFields>({})
   const [filteredGenres, setFilteredGenres] = useState<Genres>({})

@@ -7,7 +7,7 @@ interface Props {
 const FilterTree = (props: Props) => (
   <div>
     {props.filter.map((f) => (
-      <li>{f.label}</li>
+      <li>{f}</li>
     ))}
   </div>
 )

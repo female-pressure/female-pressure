@@ -1,7 +1,3 @@
-interface Item {
-  label: string
-}
-
 type Genres = { [key: string]: string[] }
 type WorkFields = { [key: string]: string[] }
 

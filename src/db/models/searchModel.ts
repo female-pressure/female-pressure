@@ -37,7 +37,7 @@ const getMembersPerCountry = async function (): Promise<
      JOIN geo_conn gc ON gc.member_id = m.member_id
      JOIN geo.geo_v g ON g.geo_id = gc.geo_id
     WHERE member_status >= 'member'
-    GROUP BY g.iso2
+ GROUP BY g.iso2
   `
   return await runQuery(queryString)
 }
@@ -85,19 +85,40 @@ FROM (
 }
 
 const findMembersByTerm = async function (
-  term: string
+  term: string,
+  offset: number = 0,
+  limit: number = 5000
 ): Promise<MemberSearchResult> {
+  const selectFrom = `(${searchSubselect})`
+  const orderBy = "m.sorter, n.name"
+  const values = [term, offset.toString(), limit.toString()]
+  const filter = true
   const queryString = `
+      ${baseSelect}
+      FROM ${selectFrom} m
+           ${baseJoins}
+     WHERE ${filter}
+  ORDER BY ${orderBy}
+    OFFSET $2
+     LIMIT $3
+  `
+  const results = await runQuery<Member>(queryString, values)
+  const total = results.length
+  return { total, results }
+}
+
+const baseSelect = `
     SELECT n.name
          , m.slug
-         , a.aliases
-         , u.genres
-         , w.workfields
          , a.aliases
          , b.bands
          , lower(g.name || ' – ' || g.country) AS primary_location
          , lower(g2.name || ' – ' || g2.country) AS secondary_location
-      FROM (
+         , u.genres
+         , w.workfields
+`
+
+const searchSubselect = `
             SELECT m.member_id
                  , m.slug
                  , 0 as sorter
@@ -149,15 +170,15 @@ const findMembersByTerm = async function (
               JOIN fieldsgenres_v f
                    ON f.name = c.name
                    AND f.path[1] IN ('music genre', 'work field')
+                   AND f.connectable = true
              WHERE (
                      f.name ILIKE '%' || $1 || '%'
-                     OR (
-                        f.connectable = true
-                        AND f.parent ILIKE '%' || $1 || '%'
-                     )
+                     OR f.parent ILIKE '%' || $1 || '%'
                    )
                    AND m.member_status > 'applicant'
-          ) m
+`
+
+const baseJoins = `
       JOIN names n
            ON n.member_id = m.member_id
            AND n.name_type = 'display_name'::name_type
@@ -185,27 +206,20 @@ const findMembersByTerm = async function (
            WHERE f.path[1] = 'music genre'
         GROUP BY c.member_id
           ) u ON u.member_id = m.member_id
-LEFT JOIN (
+ LEFT JOIN (
           SELECT member_id
                , JSON_AGG(name) AS aliases
             FROM names
            WHERE name_type = 'alias'::name_type
         GROUP BY member_id
           ) a ON a.member_id = m.member_id
-LEFT JOIN (
+ LEFT JOIN (
           SELECT member_id
               , JSON_AGG(name) AS bands
             FROM names
            WHERE name_type = 'band'::name_type
         GROUP BY member_id
           ) b ON b.member_id = m.member_id
- ORDER BY m.sorter
-        , n.name
-  `
-  const filter = [term]
-  const results = await runQuery<Member>(queryString, filter)
-  const total = results.length
-  return { total, results }
-}
+`
 
 export { findMembersByTerm, getMemberCount, getMembersPerCountry, getGenres, getWorkFields }
