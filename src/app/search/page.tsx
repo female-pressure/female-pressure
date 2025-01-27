@@ -303,52 +303,44 @@ const SearchPage = () => {
       </div>
       <div>
         {filteredMembers.length > 0 ? (
-          filteredMembers.map(() => (
-            <div className={styles.tableContainer}>
-              <div className={styles.tableHeader}>
-                <div className={styles.tableRow}>
-                  <div className={styles.tableCell}>name</div>
-                  <div className={styles.tableCell}>location</div>
-                  <div className={styles.tableCell}>work field</div>
-                  <div className={styles.tableCell}>genre</div>
-                </div>
-              </div>
-              <div className={styles.tableBody}>
-                {filteredMembers.length > 0 ? (
-                  filteredMembers.map((member) => (
-                    <div key={member.slug} className={styles.tableRow}>
-                      <div className={styles.tableCell}>
-                        {member.display_name}
-                      </div>
-                      <div className={styles.tableCell}>{member.location}</div>
-                      <div className={styles.tableCell}>
-                        {member.workfields.map((field, index) => (
-                          <>
-                            <span key={index} className={styles.fieldCell}>
-                              {field}
-                            </span>
-                            {index !== member.workfields.length - 1 && ", "}
-                          </>
-                        ))}
-                      </div>
-                      <div className={styles.tableCell}>
-                        {member.musicgenres.map((genre, index) => (
-                          <>
-                            <span key={index} className={styles.genreCell}>
-                              {genre}
-                            </span>
-                            {index !== member.musicgenres.length - 1 && ", "}
-                          </>
-                        ))}
-                      </div>
-                    </div>
-                  ))
-                ) : (
-                  <div className={styles.noResults}>No results found</div>
-                )}
+          <div className={styles.tableContainer}>
+            <div className={styles.tableHeader}>
+              <div className={styles.tableRow}>
+                <div className={styles.tableCell}>name</div>
+                <div className={styles.tableCell}>location</div>
+                <div className={styles.tableCell}>work field</div>
+                <div className={styles.tableCell}>genre</div>
               </div>
             </div>
-          ))
+            <div className={styles.tableBody}>
+              {filteredMembers.map((member) => (
+                <div key={member.slug} className={styles.tableRow}>
+                  <div className={styles.tableCell}>{member.display_name}</div>
+                  <div className={styles.tableCell}>{member.location}</div>
+                  <div className={styles.tableCell}>
+                    {member.workfields.map((field, index) => (
+                      <>
+                        <span key={index} className={styles.fieldCell}>
+                          {field}
+                        </span>
+                        {index !== member.workfields.length - 1 && ", "}
+                      </>
+                    ))}
+                  </div>
+                  <div className={styles.tableCell}>
+                    {member.musicgenres.map((genre, index) => (
+                      <>
+                        <span key={index} className={styles.genreCell}>
+                          {genre}
+                        </span>
+                        {index !== member.musicgenres.length - 1 && ", "}
+                      </>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
         ) : (
           <p>No results found</p>
         )}
