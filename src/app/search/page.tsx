@@ -319,22 +319,18 @@ const SearchPage = () => {
                   <div className={styles.tableCell}>{member.location}</div>
                   <div className={styles.tableCell}>
                     {member.workfields.map((field, index) => (
-                      <>
-                        <span key={index} className={styles.fieldCell}>
-                          {field}
-                        </span>
+                      <div key={index}>
+                        <span className={styles.fieldCell}>{field}</span>
                         {index !== member.workfields.length - 1 && ", "}
-                      </>
+                      </div>
                     ))}
                   </div>
                   <div className={styles.tableCell}>
                     {member.musicgenres.map((genre, index) => (
-                      <>
-                        <span key={index} className={styles.genreCell}>
-                          {genre}
-                        </span>
+                      <div key={index}>
+                        <span className={styles.genreCell}>{genre}</span>
                         {index !== member.musicgenres.length - 1 && ", "}
-                      </>
+                      </div>
                     ))}
                   </div>
                 </div>
