@@ -5,30 +5,21 @@ import Image from "next/image"
 import SearchInput from "../components/search/SearchInput"
 import DropdownField from "../components/search/DropdownField"
 import arrowDownIcon from "../../../public/symbols/arrow-down.svg"
-import { locations } from "../../../db/dummyMembers"
 import { members } from "../../../db/dummyMembers"
 
 const SearchPage = () => {
   type Genres = { [key: string]: string[] }
   type WorkFields = { [key: string]: string[] }
-  type LocationData = {
-    [continent: string]: { [country: string]: { [city: string]: number } }
-  }
-  type IncomingData = { genres: Record<string, string[]> }
 
   const [genres, setGenres] = useState<Genres>({})
   const [workfields, setWorkFields] = useState<WorkFields>({})
-  const [locations, setLocations] = useState<LocationData>({})
-
   const [filteredGenres, setFilteredGenres] = useState<Genres>({})
   const [filteredWorkfields, setFilteredWorkfields] = useState<WorkFields>({})
-  const [filteredLocations, setFilteredLocations] = useState<LocationData>({})
   const [filteredMembers, setFilteredMembers] = useState(members)
   const [selectedParents, setSelectedParents] = useState<string[]>([])
   const [selectedChildren, setSelectedChildren] = useState<string[]>([])
   const [openParents, setOpenParents] = useState<string[]>([])
   const [generalSearch, setGeneralSearch] = useState<string>("")
-  const [locationSearch, setLocationSearch] = useState<string>("")
   const [genreSearch, setGenreSearch] = useState<string>("")
   const [workFieldSearch, setWorkFieldSearch] = useState<string>("")
   const [openFilterWrappers, setOpenFilterWrappers] = useState<string[]>([])
@@ -58,7 +49,7 @@ const SearchPage = () => {
   }, [])
 
   const applyFilters = () => {
-    let filtered = members.filter((member) => {
+    const filtered = members.filter((member) => {
       const memberValues = [
         member.display_name.toLowerCase(),
         member.location.toLowerCase(),
@@ -102,28 +93,6 @@ const SearchPage = () => {
   useEffect(() => {
     applyFilters()
   }, [selectedParents, selectedChildren, generalSearch])
-
-  let incomingLocations = locations
-
-  const divideObject = (data: IncomingData) => {
-    const workFieldsParent = data.genres["work field"]
-    const genres: Record<string, string[]> = {}
-    const workfields: Record<string, string[]> = {}
-
-    for (const [key, value] of Object.entries(data.genres)) {
-      if (key === "work field" || "music genre") continue // Skip category title key itself
-      if (workFieldsParent.includes(key)) {
-        workfields[key] = value
-      } else {
-        genres[key] = value
-      }
-    }
-
-    setGenres(genres)
-    setWorkFields(workfields)
-    setFilteredGenres(genres)
-    setFilteredWorkfields(workfields)
-  }
 
   const filterDropdown = (
     data: Record<string, string[]>,
@@ -334,7 +303,7 @@ const SearchPage = () => {
       </div>
       <div>
         {filteredMembers.length > 0 ? (
-          filteredMembers.map((member) => (
+          filteredMembers.map(() => (
             <div className={styles.tableContainer}>
               <div className={styles.tableHeader}>
                 <div className={styles.tableRow}>

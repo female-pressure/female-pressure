@@ -4,13 +4,7 @@
  * for member searching and filtering
  */
 
-import {
-  City,
-  Genres,
-  WorkFields,
-  Member,
-  SearchResultMember,
-} from "@/interfaces/models/search"
+import { Genres, WorkFields } from "@/interfaces/models/search"
 
 import { runQuery } from "../db"
 
