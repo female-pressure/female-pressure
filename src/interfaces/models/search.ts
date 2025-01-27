@@ -3,13 +3,8 @@ interface Item {
   label: string
 }
 
-interface GenreAndSubgenres extends Item {
-  children: Item[]
-}
-
-interface ProfessionAndSubProfessions extends Item {
-  children: Item[]
-}
+type Genres = { [key: string]: string[] }
+type WorkFields = { [key: string]: string[] }
 
 interface City extends Item {
   children: {
@@ -31,12 +26,6 @@ interface SearchResultMember {
   city_name: string
   country_name: string
   primary_city: string
-}
-
-interface FilterData {
-  professions: ProfessionAndSubProfessions[]
-  genres: GenreAndSubgenres[]
-  cities: City[]
 }
 
 interface Member {
@@ -76,11 +65,4 @@ interface Member {
   professions: string[]
 }
 
-export type {
-  City,
-  FilterData,
-  GenreAndSubgenres,
-  Member,
-  ProfessionAndSubProfessions,
-  SearchResultMember,
-}
+export type { City, Genres, WorkFields, Member, SearchResultMember }

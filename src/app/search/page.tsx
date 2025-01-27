@@ -36,14 +36,20 @@ const SearchPage = () => {
   useEffect(() => {
     const fetchGenres = async () => {
       try {
-        const response = await fetch("/api/search/", {
+        const response = await fetch("/api/search/genres/", {
           method: "GET",
           headers: { "Content-Type": "application/json" },
         })
         if (!response.ok) throw new Error("Failed to fetch genres")
         const data = await response.json()
-        divideObject(data)
+        setGenres(data.genres)
+        setFilteredGenres(data.genres)
+        setWorkFields(data.workFields)
+        setFilteredWorkfields(data.workFields)
+
+        //divideObject(data)
       } catch (error) {
+        // eslint-disable-next-line no-console
         console.error("Error fetching genres:", error)
       }
     }

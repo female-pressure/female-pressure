@@ -4,16 +4,13 @@
  * for member searching and filtering
  */
 
-/*
 import {
   City,
-  FilterData,
-  GenreAndSubgenres,
+  Genres,
+  WorkFields,
   Member,
-  ProfessionAndSubProfessions,
   SearchResultMember,
 } from "@/interfaces/models/search"
-*/
 
 import { runQuery } from "../db"
 
@@ -41,4 +38,46 @@ const getMembersPerCountry = async function (): Promise<
   return await runQuery(queryString)
 }
 
-export { getMemberCount, getMembersPerCountry }
+const getGenres = async function (): Promise<Genres> {
+  const queryString = `
+SELECT json_object_agg(
+    parent,
+    names
+) AS genres
+FROM (
+    SELECT parent, json_agg(name) AS names
+    FROM fieldsgenres_v
+    WHERE parent IS NOT NULL
+    AND parent != 'music genre'
+    AND path[1] = 'music genre'
+    GROUP BY parent
+) subquery;
+`
+
+  const result = await runQuery<{ genres: Genres }>(queryString)
+  const genres = result[0].genres
+  return genres
+}
+
+const getWorkFields = async function (): Promise<WorkFields> {
+  const queryString = `
+SELECT json_object_agg(
+    parent,
+    names
+) AS workFields
+FROM (
+    SELECT parent, json_agg(name) AS names
+    FROM fieldsgenres_v
+    WHERE parent IS NOT NULL
+    AND parent != 'work field'
+    AND path[1] = 'work field'
+    GROUP BY parent
+) subquery;
+`
+
+  const result = await runQuery<{ workfields: WorkFields }>(queryString)
+  const workfields = result[0].workfields
+  return workfields
+}
+
+export { getMemberCount, getMembersPerCountry, getGenres, getWorkFields }
