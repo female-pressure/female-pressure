@@ -288,12 +288,10 @@ const SearchPage = () => {
       <div>
         {searchResults.size > 0 ? (
           <div className={styles.tableContainer}>
-            <div key="search-results-data">
+            <div>
               {total} results for {term}
               {[...selectedParents, ...selectedChildren].map((f) => (
-                <>
-                  &nbsp;<span>{f}</span>
-                </>
+                <span key={f}>&nbsp;{f}</span>
               ))}
             </div>
             <div className={styles.tableHeader}>
