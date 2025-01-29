@@ -25,9 +25,9 @@ const SearchHeader = (props: Props) => {
         setPageSize={props.setPageSize}
       />
       <div>
-        <FilterTree filter={[]} />
-        <FilterTree filter={[]} />
-        <FilterTree filter={[]} />
+        <FilterTree filter={{}} />
+        <FilterTree filter={{}} />
+        <FilterTree filter={{}} />
       </div>
     </div>
   )

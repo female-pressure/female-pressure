@@ -1,25 +1,30 @@
 "use client"
-import type { Genres, WorkFields } from "@/interfaces/models/search"
+
+import type { Genres, Member, WorkFields } from "@/interfaces/models/search"
+
 import { useState, useEffect } from "react"
+import Link from "next/link"
 import styles from "./search.module.scss"
 import Image from "next/image"
 import SearchInput from "../components/search/SearchInput"
 import DropdownField from "../components/search/DropdownField"
 import arrowDownIcon from "../../../public/symbols/arrow-down.svg"
-import { members } from "../../../db/dummyMembers"
 
 const SearchPage = () => {
   const [genres, setGenres] = useState<Genres>({})
   const [workfields, setWorkFields] = useState<WorkFields>({})
   const [filteredGenres, setFilteredGenres] = useState<Genres>({})
   const [filteredWorkfields, setFilteredWorkfields] = useState<WorkFields>({})
-  const [filteredMembers, setFilteredMembers] = useState(members)
   const [selectedParents, setSelectedParents] = useState<string[]>([])
   const [selectedChildren, setSelectedChildren] = useState<string[]>([])
   const [openParents, setOpenParents] = useState<string[]>([])
-  const [generalSearch, setGeneralSearch] = useState<string>("")
   const [genreSearch, setGenreSearch] = useState<string>("")
   const [workFieldSearch, setWorkFieldSearch] = useState<string>("")
+  const [term, setTerm] = useState<string>("")
+  const [searchResults, setSearchResults] = useState<Map<string, Member>>(
+    new Map()
+  )
+  const [total, setTotal] = useState<number>(0)
   const [openFilterWrappers, setOpenFilterWrappers] = useState<string[]>([])
 
   useEffect(() => {
@@ -35,8 +40,6 @@ const SearchPage = () => {
         setFilteredGenres(data.genres)
         setWorkFields(data.workFields)
         setFilteredWorkfields(data.workFields)
-
-        //divideObject(data)
       } catch (error) {
         // eslint-disable-next-line no-console
         console.error("Error fetching genres:", error)
@@ -46,51 +49,38 @@ const SearchPage = () => {
     fetchGenres()
   }, [])
 
-  const applyFilters = () => {
-    const filtered = members.filter((member) => {
-      const memberValues = [
-        member.display_name.toLowerCase(),
-        member.location.toLowerCase(),
-        ...member.musicgenres.map((genre) => genre.toLowerCase()),
-        ...member.workfields.map((field) => field.toLowerCase()),
-      ]
-
-      // Check general search
-      const generalMatch = generalSearch
-        ? memberValues.some((value) =>
-            value.includes(generalSearch.toLowerCase())
-          )
-        : true
-
-      // Check selected parents (genres or workfields)
-      const parentMatch =
-        selectedParents.length > 0
-          ? selectedParents.some(
-              (parent) =>
-                member.musicgenres.includes(parent) ||
-                member.workfields.includes(parent)
-            )
-          : true
-
-      // Check selected children (genres or workfields)
-      const childMatch =
-        selectedChildren.length > 0
-          ? selectedChildren.some(
-              (child) =>
-                member.musicgenres.includes(child) ||
-                member.workfields.includes(child)
-            )
-          : true
-
-      return generalMatch && parentMatch && childMatch
-    })
-
-    setFilteredMembers(filtered)
-  }
-
   useEffect(() => {
-    applyFilters()
-  }, [selectedParents, selectedChildren, generalSearch])
+    search(term, [...selectedParents, ...selectedChildren])
+  }, [term, selectedParents, selectedChildren])
+
+  async function search(term: string, filters: string[]) {
+    const url = "/api/member-search"
+    let response
+    try {
+      response = await fetch(url, {
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ term, filters }),
+      })
+    } catch (e: unknown) {
+      // eslint-disable-next-line no-console
+      console.error(e)
+      return
+    }
+
+    const result = await response.json()
+    if (!response.ok) {
+      // eslint-disable-next-line no-console
+      console.error(result.errors)
+      // setErrors(result.errors)
+    }
+
+    setTotal(result.total)
+    setSearchResults(new Map(result.results.map((r: Member) => [r.slug, r])))
+  }
 
   const filterDropdown = (
     data: Record<string, string[]>,
@@ -111,10 +101,6 @@ const SearchPage = () => {
       }
     }
     return filtered
-  }
-
-  const handleGeneralSearchChange = (value: string) => {
-    setGeneralSearch(value)
   }
 
   const handleGenreSearchChange = (value: string) => {
@@ -204,8 +190,8 @@ const SearchPage = () => {
         <div className={styles.topSearch}>
           <SearchInput
             placeholder="search for name, location, work field, or genre"
-            value={generalSearch}
-            onChange={handleGeneralSearchChange}
+            value={term}
+            onChange={setTerm}
           />
         </div>
 
@@ -300,8 +286,16 @@ const SearchPage = () => {
         </div>
       </div>
       <div>
-        {filteredMembers.length > 0 ? (
+        {searchResults.size > 0 ? (
           <div className={styles.tableContainer}>
+            <div key="search-results-data">
+              {total} results for {term}
+              {[...selectedParents, ...selectedChildren].map((f) => (
+                <>
+                  &nbsp;<span>{f}</span>
+                </>
+              ))}
+            </div>
             <div className={styles.tableHeader}>
               <div className={styles.tableRow}>
                 <div className={styles.tableCell}>name</div>
@@ -311,23 +305,33 @@ const SearchPage = () => {
               </div>
             </div>
             <div className={styles.tableBody}>
-              {filteredMembers.map((member) => (
-                <div key={member.slug} className={styles.tableRow}>
-                  <div className={styles.tableCell}>{member.display_name}</div>
-                  <div className={styles.tableCell}>{member.location}</div>
+              {Array.from(searchResults.entries()).map(([slug, member]) => (
+                <div key={slug} className={styles.tableRow}>
                   <div className={styles.tableCell}>
-                    {member.workfields.map((field, index) => (
+                    <div>
+                      <Link href={`/p/${member.slug}`}>{member.name}</Link>
+                    </div>
+                    {member.aliases && <div>{member.aliases.join(", ")}</div>}
+                    {member.bands && <div>{member.bands.join(", ")}</div>}
+                  </div>
+                  <div className={styles.tableCell}>
+                    <div>{member.primary_location}</div>
+                    <div>{member.secondary_location}</div>
+                  </div>
+                  <div className={styles.tableCell}>
+                    {(member.workfields || []).map((field, index) => (
                       <div key={index}>
                         <span className={styles.fieldCell}>{field}</span>
-                        {index !== member.workfields.length - 1 && ", "}
+                        {index !== (member.workfields || []).length - 1 && ", "}
                       </div>
                     ))}
                   </div>
                   <div className={styles.tableCell}>
-                    {member.musicgenres.map((genre, index) => (
+                    {(member.musicgenres || []).map((genre, index) => (
                       <div key={index}>
                         <span className={styles.genreCell}>{genre}</span>
-                        {index !== member.musicgenres.length - 1 && ", "}
+                        {index !== (member.musicgenres || []).length - 1 &&
+                          ", "}
                       </div>
                     ))}
                   </div>

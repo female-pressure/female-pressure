@@ -4,17 +4,12 @@
  * for member searching and filtering
  */
 
-import type { Genres, WorkFields,  Member, MemberSearchResult } from "@/interfaces/models/search"
-/*
-import {
-  City,
-  FilterData,
-  GenreAndSubgenres,
+import type {
+  Genres,
+  WorkFields,
   Member,
-  ProfessionAndSubProfessions,
-  SearchResultMember,
+  MemberSearchResult,
 } from "@/interfaces/models/search"
-*/
 
 import { runQuery } from "../db"
 
@@ -86,21 +81,30 @@ FROM (
 
 const findMembersByTerm = async function (
   term: string,
+  filters: string[],
   offset: number = 0,
   limit: number = 5000
 ): Promise<MemberSearchResult> {
-  const selectFrom = `(${searchSubselect})`
-  const orderBy = "m.sorter, n.name"
-  const values = [term, offset.toString(), limit.toString()]
-  const filter = true
+  const values: Array<string | string[]> = [offset.toString(), limit.toString()]
+  const orderBy = term ? "m.sorter, n.name" : "n.name"
+  let filter = "1 = 1"
+  let selectFrom = "members"
+  if (term) {
+    values.push(term)
+    selectFrom = `(${searchSubselect})`
+  }
+  if (filters.length > 0) {
+    filter = filterExpression(term ? 4 : 3)
+    values.push(filters)
+  }
   const queryString = `
       ${baseSelect}
       FROM ${selectFrom} m
            ${baseJoins}
      WHERE ${filter}
   ORDER BY ${orderBy}
-    OFFSET $2
-     LIMIT $3
+    OFFSET $1::bigint
+     LIMIT $2::bigint
   `
   const results = await runQuery<Member>(queryString, values)
   const total = results.length
@@ -114,7 +118,7 @@ const baseSelect = `
          , b.bands
          , lower(g.name || ' – ' || g.country) AS primary_location
          , lower(g2.name || ' – ' || g2.country) AS secondary_location
-         , u.genres
+         , u.musicgenres
          , w.workfields
 `
 
@@ -126,7 +130,7 @@ const searchSubselect = `
               JOIN names n
                    ON n.member_id = m.member_id
                    AND n.name_type = 'display_name'::name_type
-             WHERE n.name ILIKE '%' || $1 || '%'
+             WHERE n.name ILIKE '%' || $3 || '%'
                    AND m.member_status > 'applicant'
 
              UNION
@@ -141,7 +145,7 @@ const searchSubselect = `
                        n.name_type = 'alias'::name_type
                        OR n.name_type = 'band'::name_type
                    )
-             WHERE n.name ILIKE '%' || $1 || '%'
+             WHERE n.name ILIKE '%' || $3 || '%'
                    AND m.member_status > 'applicant'
 
              UNION
@@ -154,8 +158,8 @@ const searchSubselect = `
                    ON gc.member_id = m.member_id
               JOIN geo.geo_v g on g.geo_id = gc.geo_id
              WHERE (
-                      g.name ILIKE '%' || $1 || '%'
-                      OR g.country ILIKE  '%' || $1 || '%'
+                      g.name ILIKE '%' || $3 || '%'
+                      OR g.country ILIKE  '%' || $3 || '%'
                    )
                    AND m.member_status > 'applicant'
 
@@ -172,8 +176,8 @@ const searchSubselect = `
                    AND f.path[1] IN ('music genre', 'work field')
                    AND f.connectable = true
              WHERE (
-                     f.name ILIKE '%' || $1 || '%'
-                     OR f.parent ILIKE '%' || $1 || '%'
+                     f.name ILIKE '%' || $3 || '%'
+                     OR f.parent ILIKE '%' || $3 || '%'
                    )
                    AND m.member_status > 'applicant'
 `
@@ -200,7 +204,7 @@ const baseJoins = `
            ) w ON w.member_id = m.member_id
  LEFT JOIN (
           SELECT c.member_id
-               , JSON_AGG(c.name) as genres
+               , JSONB_AGG(c.name) as musicgenres
             FROM fieldsgenres_conn c
             JOIN fieldsgenres_v f ON f.name = c.name
            WHERE f.path[1] = 'music genre'
@@ -222,4 +226,13 @@ const baseJoins = `
           ) b ON b.member_id = m.member_id
 `
 
-export { findMembersByTerm, getMemberCount, getMembersPerCountry, getGenres, getWorkFields }
+const filterExpression = (dollar: number) =>
+  `u.musicgenres::jsonb ?| $${dollar}`
+
+export {
+  findMembersByTerm,
+  getMemberCount,
+  getMembersPerCountry,
+  getGenres,
+  getWorkFields,
+}

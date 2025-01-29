@@ -16,7 +16,7 @@ interface Member {
   primary_location: string
   secondary_location: string | null
   workfields: string[] | null
-  genres: string[] | null
+  musicgenres: string[] | null
 }
 
 interface FilterData {

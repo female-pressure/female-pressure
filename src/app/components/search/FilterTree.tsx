@@ -1,13 +1,13 @@
-import type { Genre, WorkField } from "@/interfaces/models/search"
+import type { Genres, WorkFields } from "@/interfaces/models/search"
 
 interface Props {
-  filter: Genre[] | WorkField[]
+  filter: Genres | WorkFields
 }
 
 const FilterTree = (props: Props) => (
   <div>
-    {props.filter.map((f) => (
-      <li>{f}</li>
+    {Object.entries(props.filter).map(([key]) => (
+      <li>{key}</li>
     ))}
   </div>
 )

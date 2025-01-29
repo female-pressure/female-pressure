@@ -36,7 +36,7 @@ const SearchResultList = (props: Props) => {
             <div>{member.secondary_location}</div>
           </div>
           {member.workfields && <div>{member.workfields.join(", ")}</div>}
-          {member.genres && <div>{member.genres.join(", ")}</div>}
+          {member.musicgenres && <div>{member.musicgenres.join(", ")}</div>}
         </div>
       ))}
     </div>
