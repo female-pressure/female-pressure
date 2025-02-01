@@ -120,13 +120,13 @@ const ForgotPassword: React.FC = () => {
     </FlowResult>
   ) : flowState === FlowState.Member ? (
     <FlowResult status="error">
-      please use your currently verified email address to reset your password or
-      finish the verification of your new one.
+      please verify your new email address first by clicking the verification
+      link we sent you or use your old email address.
     </FlowResult>
   ) : flowState === FlowState.OldMember && token ? (
     <div>
       <h1>forgot password?</h1>
-      <p>verify your identity by entering your old Login</p>
+      <p>please verify your identity by entering your old username.</p>
       <OldLoginForm
         oldLogin={oldLogin}
         setOldLogin={setOldLogin}
