@@ -121,17 +121,6 @@ const SearchPage = () => {
 
         <div className={styles.filtersWrapper}>
           <FilterTree
-            title="genre"
-            availableFilters={availableGenres}
-            isOpen={openFilterWrappers.includes("genre")}
-            toggleOpen={() => toggleOpenFilter("genre")}
-            isParentSelectable={true}
-            selectedParents={selectedGenreParents}
-            selectedChildren={selectedGenres}
-            setSelectedParents={setSelectedGenreParents}
-            setSelectedChildren={setSelectedGenres}
-          />
-          <FilterTree
             title="work field"
             availableFilters={availableWorkFields}
             isOpen={openFilterWrappers.includes("work field")}
@@ -141,6 +130,17 @@ const SearchPage = () => {
             selectedChildren={selectedWorkFields}
             setSelectedParents={() => {}}
             setSelectedChildren={setSelectedWorkFields}
+          />
+          <FilterTree
+            title="genre"
+            availableFilters={availableGenres}
+            isOpen={openFilterWrappers.includes("genre")}
+            toggleOpen={() => toggleOpenFilter("genre")}
+            isParentSelectable={true}
+            selectedParents={selectedGenreParents}
+            selectedChildren={selectedGenres}
+            setSelectedParents={setSelectedGenreParents}
+            setSelectedChildren={setSelectedGenres}
           />
         </div>
       </div>
