@@ -120,7 +120,7 @@ const ForgotPassword: React.FC = () => {
     </FlowResult>
   ) : flowState === FlowState.Member ? (
     <FlowResult status="error">
-      plaese use your currently verified email address to reset your password or
+      please use your currently verified email address to reset your password or
       finish the verification of your new one.
     </FlowResult>
   ) : flowState === FlowState.OldMember && token ? (
