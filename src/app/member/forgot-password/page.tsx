@@ -2,7 +2,7 @@
 
 import type { ZodError } from "zod"
 
-import React, { useState } from "react"
+import React, { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { fromZodError } from "../../../lib/validation"
 import { passwordForgotSchema } from "../../../lib/zod"
@@ -35,6 +35,8 @@ const ForgotPassword: React.FC = () => {
   const [oldLogin, setOldLogin] = useState("")
   const [token, setToken] = useState<string | undefined>(undefined)
   const router = useRouter()
+
+  useEffect(() => setErrors(undefined), [email, oldLogin])
 
   async function handleEmailSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
