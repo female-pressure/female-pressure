@@ -3,30 +3,44 @@
 import type { ZodError } from "zod"
 
 import React, { useState } from "react"
+import { useRouter } from "next/router"
 import { fromZodError } from "../../../lib/validation"
 import { passwordForgotSchema } from "../../../lib/zod"
 import ForgotPasswordForm from "../../components/member/ForgotPasswordForm"
+import OldLoginForm from "../../components/member/OldLoginForm"
 import FlowResult from "../../components/member/FlowResult"
+
+enum FlowState {
+  Initiated,
+  OldMember,
+  Applicant,
+  Approved,
+  Success,
+}
 
 const emailNotFoundErrors = [
   "sorry, we cannot find this email address. please try another.",
   "if you can't remember the email used for your account, please contact info@femalepressure.net for help.",
 ]
+const oldLoginNotFoundError = [
+  "sorry, we cannot find this username. please try another.",
+  "if you can't remember the username used for your account, please contact info@femalepressure.net for help.",
+]
 
 const ForgotPassword: React.FC = () => {
   const [email, setEmail] = useState("")
   const [errors, setErrors] = useState<string[] | undefined>(undefined)
-  const [success, setSuccess] = useState<boolean | undefined>(undefined)
+  const [flowState, setFlowState] = useState<FlowState | undefined>(undefined)
+  const [oldLogin, setOldLogin] = useState("")
+  const [token, setToken] = useState<string | undefined>(undefined)
+  const router = useRouter()
 
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleEmailSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
-    const formData = new FormData(event.currentTarget)
     let data
     try {
-      data = passwordForgotSchema.parse({
-        email: formData.get("email"),
-      })
+      data = passwordForgotSchema.parse({ email })
     } catch (e: unknown) {
       const error = fromZodError(e as ZodError)
       setErrors(error.email)
@@ -40,8 +54,21 @@ const ForgotPassword: React.FC = () => {
     })
 
     if (response.ok) {
-      setSuccess(true)
-      setEmail(data.email.toString())
+      const responseData = await response.json()
+      if (responseData.nextState === "success") {
+        setFlowState(FlowState.Success)
+        setEmail(data.email)
+      }
+      if (responseData.nextState === "old-member") {
+        setFlowState(FlowState.OldMember)
+        setToken(responseData.token)
+      }
+      if (responseData.nextState === "approved") {
+        setFlowState(FlowState.Approved)
+      }
+      if (responseData.nextState === "applicant") {
+        setFlowState(FlowState.Applicant)
+      }
     } else {
       if (response.status === 404) {
         setErrors(emailNotFoundErrors)
@@ -52,11 +79,54 @@ const ForgotPassword: React.FC = () => {
     }
   }
 
-  return success === true ? (
+  async function handleOldLoginSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+
+    const response = await fetch("/api/auth/old-login-reset-password-request", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ oldLogin, token }),
+    })
+
+    if (response.ok) {
+      const responseData = await response.json()
+      const { redirectTo } = responseData
+      router.push(redirectTo)
+    } else {
+      if (response.status === 404) {
+        setErrors(oldLoginNotFoundError)
+      } else {
+        const result = await response.json()
+        setErrors(result.errors)
+      }
+    }
+  }
+
+  return flowState === FlowState.Success ? (
     <FlowResult title="reset link sent" status="success">
       we sent an email to {email} with a link to reset your password. the link
       will be valid for 15 minutes.
     </FlowResult>
+  ) : flowState === FlowState.Applicant ? (
+    <FlowResult status="error">
+      please wait for the email from our admins regarding your application.
+    </FlowResult>
+  ) : flowState === FlowState.Approved ? (
+    <FlowResult status="error">
+      please create your account first by clicking the create account link we
+      sent you.
+    </FlowResult>
+  ) : flowState === FlowState.OldMember && token ? (
+    <div>
+      <h1>forgot password?</h1>
+      <p>verify your identity by entering your old Login</p>
+      <OldLoginForm
+        oldLogin={oldLogin}
+        setOldLogin={setOldLogin}
+        errors={errors}
+        handleSubmit={handleOldLoginSubmit}
+      />
+    </div>
   ) : (
     <div>
       <h1>forgot password?</h1>
@@ -65,7 +135,7 @@ const ForgotPassword: React.FC = () => {
         email={email}
         setEmail={setEmail}
         errors={errors}
-        handleSubmit={handleSubmit}
+        handleSubmit={handleEmailSubmit}
       />
     </div>
   )

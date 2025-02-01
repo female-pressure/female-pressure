@@ -1,0 +1,44 @@
+"use client"
+
+import classnames from "classnames"
+import React from "react"
+import FormError from "../form/FormError"
+import SubmitButton from "../form/SubmitButton"
+import styles from "../form/Form.module.scss"
+
+interface Props {
+  oldLogin: string
+  setOldLogin: (oldLogin: string) => void
+  errors?: string[]
+  handleSubmit: (ev: React.FormEvent<HTMLFormElement>) => void
+}
+
+const OldLoginForm = (props: Props) => {
+  const { oldLogin, setOldLogin, errors, handleSubmit } = props
+  const inputStyle = classnames(
+    styles.input,
+    errors ? styles.inputError : undefined
+  )
+  return (
+    <form onSubmit={handleSubmit} className={styles.inputForm}>
+      <label htmlFor="email" className={styles.label}>
+        email
+      </label>
+      <input
+        name="old_Login"
+        type="text"
+        value={oldLogin}
+        onChange={(ev) => setOldLogin(ev.target.value)}
+        placeholder="email"
+        required={true}
+        className={inputStyle}
+      />
+
+      {errors && <FormError errors={errors} />}
+
+      <SubmitButton value="next" />
+    </form>
+  )
+}
+
+export default OldLoginForm

@@ -2,6 +2,7 @@
  * Functions to handle interactions between database and application
  */
 import type User from "../../interfaces/User"
+import type MemberStatus from "../../interfaces/MemberStatus"
 import { runQuery, runUpdateQuery } from "../db"
 
 class AuthenticationFailure extends Error {
@@ -82,6 +83,39 @@ const createPasswordResetHash = async function (
   `
   const filter = [email, token, validMinutes.toString()]
   return await runUpdateQuery(query, filter)
+}
+
+const lookupWithEmailTobe = async function (
+  emailTobe: string
+): Promise<
+  { member_id: number; old_login: string | null; member_status: MemberStatus }[]
+> {
+  const queryString = `
+    SELECT member_id
+         , old_login
+         , member_status
+      FROM members
+     WHERE email_tobe = $1
+       AND member_status > 'applicant'
+       AND old_login IS NOT NULL
+  `
+  const filter = [emailTobe]
+  return await runQuery(queryString, filter)
+}
+
+const verifyOldLoginMember = async function (
+  memberId: string,
+  oldLogin: string
+): Promise<{ member_id: string }[]> {
+  const queryString = `
+    SELECT member_id
+      FROM members
+     WHERE member_id = $1
+       AND old_login = $2
+       AND member_status > 'applicant'
+  `
+  const filter = [memberId, oldLogin]
+  return await runQuery(queryString, filter)
 }
 
 const destroyPasswordResetHash = async function (token: string) {
@@ -176,6 +210,8 @@ export {
   createPasswordResetHash,
   createVerifyEmailHash,
   destroyPasswordResetHash,
+  lookupWithEmailTobe,
+  verifyOldLoginMember,
   verifyPasswordResetHash,
   redeemVerifyEmailHash,
   resetPassword,

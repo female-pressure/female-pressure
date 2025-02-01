@@ -3,6 +3,7 @@
 import classnames from "classnames"
 import React from "react"
 import FormError from "../form/FormError"
+import SubmitButton from "../form/SubmitButton"
 import styles from "../form/Form.module.scss"
 
 interface Props {
@@ -35,11 +36,7 @@ const ForgotPasswordForm = (props: Props) => {
 
       {errors && <FormError errors={errors} />}
 
-      <input
-        type="submit"
-        className={styles.submitButton}
-        value="send reset link"
-      />
+      <SubmitButton value="send reset link" />
     </form>
   )
 }

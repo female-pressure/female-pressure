@@ -1,3 +1,8 @@
-type MemberStatus = "approved" | "member" | "admin_only"
+type MemberStatus =
+  | "applicant"
+  | "approved"
+  | "member"
+  | "deceased_member"
+  | "admin_only"
 
 export default MemberStatus
