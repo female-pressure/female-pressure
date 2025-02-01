@@ -9,9 +9,9 @@ const LoginWrapper: React.FC = () => {
     <div className="auth-dropdown" style={{ padding: "5% 10% 5% 10%" }}>
       <div className={styles.formWrapper}>
         <LoginForm acceptsUsername={true} />
-        <a href="/member/forgot-password" className={styles.forgotPassword}>
+        <Link href="/member/forgot-password" className={styles.forgotPassword}>
           forgot password?
-        </a>
+        </Link>
 
         <hr className={styles.sperator} />
         <div className={styles.joinNetwork}>

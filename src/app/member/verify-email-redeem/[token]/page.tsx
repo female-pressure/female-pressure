@@ -2,6 +2,7 @@
 import type VerifyEmailMember from "@/interfaces/VerifyEmailMember"
 
 import React from "react"
+import Link from "next/link"
 import { notFound } from "next/navigation"
 import { decryptObject } from "@/lib/crypto"
 import {
@@ -71,6 +72,9 @@ const VerifyEmailRedeem = async ({ params }: Props) => {
       <h1>email verified</h1>
       <p>please only use your email address for future logins.</p>
       <LoginForm redirectTo="/" acceptsUsername={false} />
+      <Link href="/member/forgot-password" className={styles.forgotPassword}>
+        forgot password?
+      </Link>
     </div>
   )
 }
