@@ -116,7 +116,10 @@ const findMembersByTerm = async function (
     OFFSET $1::bigint
      LIMIT $2::bigint
   `
+  const time = Date.now()
   const results = await runQuery<Member>(queryString, values)
+  // eslint-disable-next-line no-console
+  console.log("memberSearch query", Date.now() - time, "ms")
   const total = results.length
   return { total, results }
 }
