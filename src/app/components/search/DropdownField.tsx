@@ -4,6 +4,7 @@ import styles from "../../search/search.module.scss"
 type DropdownFieldProps = {
   parent: string
   children: string[]
+  isParentSelectable: boolean
   isSelectedParent: boolean
   isOpen: boolean
   selectedChildren: string[]
@@ -15,6 +16,7 @@ type DropdownFieldProps = {
 const DropdownField: React.FC<DropdownFieldProps> = ({
   parent,
   children,
+  isParentSelectable,
   isSelectedParent,
   isOpen,
   selectedChildren,
@@ -33,12 +35,14 @@ const DropdownField: React.FC<DropdownFieldProps> = ({
           &#9658; {/* Down arrow symbol */}
         </div>
         {/* Checkbox ) */}
-        <div
-          onClick={() => onParentSelect(parent)}
-          className={`${styles.selectionBox} ${
-            isSelectedParent ? styles.selected : ""
-          }`}
-        ></div>
+        {isParentSelectable && (
+          <div
+            onClick={() => onParentSelect(parent)}
+            className={`${styles.selectionBox} ${
+              isSelectedParent ? styles.selected : ""
+            }`}
+          ></div>
+        )}
         {/* Parent Name */}
         <div
           onClick={() => onParentToggle(parent)}

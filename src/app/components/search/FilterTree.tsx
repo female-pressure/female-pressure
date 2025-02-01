@@ -98,6 +98,7 @@ const FilterTree = (props: Props) => {
               key={parentGenre}
               parent={parentGenre}
               children={displayedFilters[parentGenre]}
+              isParentSelectable={props.isParentSelectable}
               isSelectedParent={props.selectedParents.includes(parentGenre)}
               isOpen={openParents.includes(parentGenre)}
               selectedChildren={props.selectedChildren}
