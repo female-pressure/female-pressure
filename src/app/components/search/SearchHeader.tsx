@@ -1,6 +1,5 @@
 import type { PageSize } from "@/interfaces/models/search"
 
-import FilterTree from "./FilterTree"
 import PageSizeSelector from "./PageSizeSelector"
 
 interface Props {
@@ -24,11 +23,7 @@ const SearchHeader = (props: Props) => {
         pageSize={props.pageSize}
         setPageSize={props.setPageSize}
       />
-      <div>
-        <FilterTree filter={{}} />
-        <FilterTree filter={{}} />
-        <FilterTree filter={{}} />
-      </div>
+      <div></div>
     </div>
   )
 }

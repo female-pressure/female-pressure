@@ -81,22 +81,32 @@ FROM (
 
 const findMembersByTerm = async function (
   term: string,
-  filters: string[],
+  genreFilters: string[],
+  workfieldFilters: string[],
   offset: number = 0,
   limit: number = 5000
 ): Promise<MemberSearchResult> {
   const values: Array<string | string[]> = [offset.toString(), limit.toString()]
   const orderBy = term ? "m.sorter, n.name" : "n.name"
-  let filter = "1 = 1"
+  const filters = []
   let selectFrom = "members"
+  let nextDollar = 3
   if (term) {
     values.push(term)
     selectFrom = `(${searchSubselect})`
+    nextDollar++
   }
-  if (filters.length > 0) {
-    filter = filterExpression(term ? 4 : 3)
-    values.push(filters)
+  if (genreFilters.length > 0) {
+    filters.push(genreFilterExpression(nextDollar))
+    values.push(genreFilters)
+    nextDollar++
   }
+  if (workfieldFilters.length > 0) {
+    filters.push(workfieldFilterExpression(nextDollar))
+    values.push(workfieldFilters)
+    nextDollar++
+  }
+  const filter = filters.length > 0 ? filters.join(" AND ") : "1 = 1"
   const queryString = `
       ${baseSelect}
       FROM ${selectFrom} m
@@ -226,8 +236,11 @@ const baseJoins = `
           ) b ON b.member_id = m.member_id
 `
 
-const filterExpression = (dollar: number) =>
+const genreFilterExpression = (dollar: number) =>
   `u.musicgenres::jsonb ?| $${dollar}`
+
+const workfieldFilterExpression = (dollar: number) =>
+  `w.workfields::jsonb ?| $${dollar}`
 
 export {
   findMembersByTerm,

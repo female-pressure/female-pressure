@@ -1,15 +1,115 @@
 import type { Genres, WorkFields } from "@/interfaces/models/search"
 
+import { useState } from "react"
+import Image from "next/image"
+import SearchInput from "./SearchInput"
+import DropdownField from "./DropdownField"
+import arrowDownIcon from "../../../../public/symbols/arrow-down.svg"
+import styles from "../../search/search.module.scss"
+
 interface Props {
-  filter: Genres | WorkFields
+  title: "genre" | "work field"
+  isOpen: boolean
+  toggleOpen: () => void
+  isParentSelectable: boolean
+  availableFilters: Genres | WorkFields
+  selectedParents: string[]
+  selectedChildren: string[]
+  setSelectedParents: (selected: string[]) => void
+  setSelectedChildren: (selected: string[]) => void
 }
 
-const FilterTree = (props: Props) => (
-  <div>
-    {Object.entries(props.filter).map(([key]) => (
-      <li>{key}</li>
-    ))}
-  </div>
-)
+const FilterTree = (props: Props) => {
+  const [term, setTerm] = useState<string>("")
+  const [openParents, setOpenParents] = useState<string[]>([])
+
+  const handleParentToggle = (parent: string) => {
+    setOpenParents((prev) =>
+      prev.includes(parent)
+        ? prev.filter((p) => p !== parent)
+        : [...prev, parent]
+    )
+  }
+
+  const handleParentSelectBoxClick = (item: string) => {
+    if (!props.isParentSelectable) {
+      return
+    }
+    const selectedParents = props.selectedParents.includes(item)
+      ? props.selectedParents.filter((p) => p !== item)
+      : [...props.selectedParents, item]
+    props.setSelectedParents(selectedParents)
+  }
+
+  const handleChildSelectBoxClick = (item: string) => {
+    const selectedChildren = props.selectedChildren.includes(item)
+      ? props.selectedChildren.filter((p) => p !== item)
+      : [...props.selectedChildren, item]
+    props.setSelectedChildren(selectedChildren)
+  }
+
+  const filterDropdown = (
+    data: Record<string, string[]>,
+    term: string
+  ): Record<string, string[]> => {
+    if (!term) return data
+    const filtered: Props["availableFilters"] = {}
+    for (const [key, values] of Object.entries(data)) {
+      if (
+        key.toLowerCase().includes(term.toLowerCase()) ||
+        values.some((value) => value.toLowerCase().includes(term.toLowerCase()))
+      ) {
+        filtered[key] = values.filter((value) =>
+          value.toLowerCase().includes(term.toLowerCase())
+        )
+      }
+    }
+    return filtered
+  }
+  const displayedFilters = filterDropdown(props.availableFilters, term)
+  const displayedParents = Object.keys(displayedFilters)
+
+  return (
+    <div className={styles.dropdownWrapper}>
+      <div className={styles.topDropdownWrapper}>
+        {props.title}
+        <Image
+          className={`${styles.arrow} ${props.isOpen ? styles.rotated180 : ""}`}
+          onClick={props.toggleOpen}
+          src={arrowDownIcon}
+          alt="Arrow down icon"
+          width={18}
+          height={10}
+        />
+      </div>
+      <div
+        className={`${styles.filterBlock} ${props.isOpen ? styles.open : ""}`}
+      >
+        <div style={{ borderBottom: "2px solid #3BC0A3" }}>
+          <SearchInput
+            placeholder={`search for a ${props.title}`}
+            value={term}
+            onChange={setTerm}
+          />
+        </div>
+        <div className={styles.dropdownContainer}>
+          {displayedParents.map((parentGenre) => (
+            <DropdownField
+              key={parentGenre}
+              parent={parentGenre}
+              children={displayedFilters[parentGenre]}
+              isSelectedParent={props.selectedParents.includes(parentGenre)}
+              isOpen={openParents.includes(parentGenre)}
+              selectedChildren={props.selectedChildren}
+              onParentSelect={handleParentSelectBoxClick}
+              onChildSelect={handleChildSelectBoxClick}
+              onParentToggle={handleParentToggle}
+            />
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
 
 export default FilterTree
