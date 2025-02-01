@@ -3,7 +3,7 @@
 import type { ZodError } from "zod"
 
 import React, { useState } from "react"
-import { useRouter } from "next/router"
+import { useRouter } from "next/navigation"
 import { fromZodError } from "../../../lib/validation"
 import { passwordForgotSchema } from "../../../lib/zod"
 import ForgotPasswordForm from "../../components/member/ForgotPasswordForm"
@@ -12,6 +12,7 @@ import FlowResult from "../../components/member/FlowResult"
 
 enum FlowState {
   Initiated,
+  Member,
   OldMember,
   Applicant,
   Approved,
@@ -58,16 +59,15 @@ const ForgotPassword: React.FC = () => {
       if (responseData.nextState === "success") {
         setFlowState(FlowState.Success)
         setEmail(data.email)
-      }
-      if (responseData.nextState === "old-member") {
+      } else if (responseData.nextState === "old-member") {
         setFlowState(FlowState.OldMember)
         setToken(responseData.token)
-      }
-      if (responseData.nextState === "approved") {
+      } else if (responseData.nextState === "approved") {
         setFlowState(FlowState.Approved)
-      }
-      if (responseData.nextState === "applicant") {
+      } else if (responseData.nextState === "applicant") {
         setFlowState(FlowState.Applicant)
+      } else {
+        setFlowState(FlowState.Member)
       }
     } else {
       if (response.status === 404) {
@@ -115,6 +115,11 @@ const ForgotPassword: React.FC = () => {
     <FlowResult status="error">
       please create your account first by clicking the create account link we
       sent you.
+    </FlowResult>
+  ) : flowState === FlowState.Member ? (
+    <FlowResult status="error">
+      plaese use your currently verified email address to reset your password or
+      finish the verification of your new one.
     </FlowResult>
   ) : flowState === FlowState.OldMember && token ? (
     <div>

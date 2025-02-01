@@ -22,14 +22,14 @@ const OldLoginForm = (props: Props) => {
   return (
     <form onSubmit={handleSubmit} className={styles.inputForm}>
       <label htmlFor="email" className={styles.label}>
-        email
+        username
       </label>
       <input
         name="old_Login"
         type="text"
         value={oldLogin}
         onChange={(ev) => setOldLogin(ev.target.value)}
-        placeholder="email"
+        placeholder="username"
         required={true}
         className={inputStyle}
       />
