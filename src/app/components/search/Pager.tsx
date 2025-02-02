@@ -20,24 +20,28 @@ const Pager = (props: Props) => {
 
   return (
     <div className={style.pager}>
-      {currentPage > 0 && (
+      {currentPage > 0 ? (
         <li key="back" onClick={() => setCurrentPage(currentPage - 1)}>
           &lt;
         </li>
+      ) : (
+        <li />
       )}
       {range(firstPage, lastPage).map((n: number) => (
         <li
-          key={n + 1}
+          key={n}
           onClick={() => setCurrentPage(n)}
           className={n === currentPage ? style.active : undefined}
         >
-          {n}
+          {n + 1}
         </li>
       ))}
-      {currentPage < lastPage && (
+      {currentPage < lastPage ? (
         <li key="forward" onClick={() => setCurrentPage(currentPage + 1)}>
           &gt;
         </li>
+      ) : (
+        <li />
       )}
     </div>
   )

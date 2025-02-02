@@ -194,6 +194,7 @@
   margin-right: auto;
   width: fit-content;
   & > li {
+    min-width: 12px;
     cursor: pointer;
     color: #3bc0a3;
     &.active {
