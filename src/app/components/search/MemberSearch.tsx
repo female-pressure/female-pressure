@@ -17,14 +17,18 @@ import styles from "./search.module.scss"
 
 type FilterPanel = "genre" | "work field" | "location"
 
+interface Props {
+  availableGenres: Genres
+  availableWorkFields: WorkFields
+}
+
 const DEFAULT_PAGE_SIZE = 10
 
-const MemberSearch = () => {
+const MemberSearch = (props: Props) => {
+  const { availableGenres, availableWorkFields } = props
   const previousController = useRef<AbortController | null>(null)
-  const [availableGenres, setAvailableGenres] = useState<Genres>({})
   const [selectedGenreParents, setSelectedGenreParents] = useState<string[]>([])
   const [selectedGenres, setSelectedGenres] = useState<string[]>([])
-  const [availableWorkFields, setAvailableWorkFields] = useState<WorkFields>({})
   const [selectedWorkFields, setSelectedWorkFields] = useState<string[]>([])
   const [openFilterPanels, setOpenFilterPanels] = useState<FilterPanel[]>([])
   const [pageSize, setPageSize] = useState<PageSize>(DEFAULT_PAGE_SIZE)
@@ -46,27 +50,6 @@ const MemberSearch = () => {
     selectedGenres.length > 0 ||
     selectedGenreParents.length > 0 ||
     selectedWorkFields.length > 0
-
-  // fetch available genres and workfields
-  useEffect(() => {
-    const fetchGenres = async () => {
-      try {
-        const response = await fetch("/api/search/genres/", {
-          method: "GET",
-          headers: { "Content-Type": "application/json" },
-        })
-        if (!response.ok) throw new Error("Failed to fetch genres")
-        const data = await response.json()
-        setAvailableGenres(data.genres)
-        setAvailableWorkFields(data.workFields)
-      } catch (error) {
-        // eslint-disable-next-line no-console
-        console.error("Error fetching genres:", error)
-      }
-    }
-
-    fetchGenres()
-  }, [])
 
   // if the search parameters change, reset the pager or one may be lost on an
   // empty page
