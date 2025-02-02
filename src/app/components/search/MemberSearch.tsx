@@ -201,10 +201,13 @@ const MemberSearch = () => {
 
       {searchResults.size > 0 ? (
         <div className={styles.searchStatus}>
-          <div>
-            {total} results for {term}
+          <div className={styles.tagLine}>
+            {total} results for
+            {term && <span className={styles.tag}>{term}</span>}
             {filters.map((f) => (
-              <span key={f}>&nbsp;{f}</span>
+              <span key={f} className={styles.tag}>
+                &nbsp;{f}
+              </span>
             ))}
           </div>
           <button className={styles.clearButton} onClick={clearAllFilters}>

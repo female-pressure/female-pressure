@@ -117,7 +117,10 @@ const findMembersByTerm = async function (
   // console.log(queryString)
   const time = Date.now()
   const results = await runQuery<Member>(searchQueryString, values)
+  // eslint-disable-next-line no-console
+  console.log("memberSearch search query", Date.now() - time, "ms")
 
+  const time2 = Date.now()
   const countQueryString = `
     SELECT COUNT(*) as total, $1::bigint, $2::bigint
       FROM ${selectFrom} m
@@ -128,7 +131,7 @@ const findMembersByTerm = async function (
     await runQuery<{ total: number }>(countQueryString, values)
   )[0]
   // eslint-disable-next-line no-console
-  console.log("memberSearch query", Date.now() - time, "ms")
+  console.log("memberSearch count query", Date.now() - time2, "ms")
   return { total, results }
 }
 

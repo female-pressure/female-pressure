@@ -205,3 +205,13 @@
 .pageSizeSelector {
   width: 40px;
 }
+
+.tagLine {
+  display: flex;
+  gap: 10px;
+}
+
+.tag {
+  background-color: $lightGray;
+  padding: 2px 4px;
+}
