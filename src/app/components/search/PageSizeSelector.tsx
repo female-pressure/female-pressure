@@ -1,5 +1,7 @@
 import type { PageSize } from "@/interfaces/models/search"
 
+import styles from "./search.module.scss"
+
 interface Props {
   pageSize: PageSize
   setPageSize: (size: PageSize) => void
@@ -12,7 +14,11 @@ const PageSizeSelector = (props: Props) => {
   }
 
   return (
-    <select onChange={handlePageSizeChange} value={props.pageSize}>
+    <select
+      onChange={handlePageSizeChange}
+      value={props.pageSize}
+      className={styles.pageSizeSelector}
+    >
       <option value={10}>10</option>
       <option value={25}>25</option>
       <option value={50}>50</option>

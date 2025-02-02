@@ -1,42 +1,113 @@
 "use client"
 
-import type { Member, PageSize } from "@/interfaces/models/search"
+import type {
+  Genres,
+  Member,
+  PageSize,
+  WorkFields,
+} from "@/interfaces/models/search"
 
-import { useEffect, useState } from "react"
-// import { useParams } from "next/navigation"
-
-import FormError from "../form/FormError"
-import SearchHeader from "./SearchHeader"
-import SearchResultList from "./SearchResultList"
+import { useState, useEffect, useRef } from "react"
+import FilterTree from "./FilterTree"
+import SearchInput from "./SearchInput"
 import Pager from "./Pager"
+import PageSizeSelector from "./PageSizeSelector"
+import SearchResultList from "./SearchResultList"
+import styles from "./search.module.scss"
+
+type FilterPanel = "genre" | "work field" | "location"
 
 const DEFAULT_PAGE_SIZE = 10
 
 const MemberSearch = () => {
-  //  const params = useParams()
-
+  const previousController = useRef<AbortController | null>(null)
+  const [availableGenres, setAvailableGenres] = useState<Genres>({})
+  const [selectedGenreParents, setSelectedGenreParents] = useState<string[]>([])
+  const [selectedGenres, setSelectedGenres] = useState<string[]>([])
+  const [availableWorkFields, setAvailableWorkFields] = useState<WorkFields>({})
+  const [selectedWorkFields, setSelectedWorkFields] = useState<string[]>([])
+  const [openFilterPanels, setOpenFilterPanels] = useState<FilterPanel[]>([])
   const [pageSize, setPageSize] = useState<PageSize>(DEFAULT_PAGE_SIZE)
   const [currentPage, setCurrentPage] = useState(0)
-  const [term, setTerm] = useState("")
-  const [results, setResults] = useState<Member[]>([])
-  const [total, setTotal] = useState(0)
-  const [errors, setErrors] = useState([])
+  const [term, setTerm] = useState<string>("")
+  const [total, setTotal] = useState<number>(0)
+  const [searchResults, setSearchResults] = useState<Map<string, Member>>(
+    new Map()
+  )
 
   const pages = pageSize > 0 ? Math.ceil(total / pageSize) : 0
+  const filters = [
+    ...selectedGenreParents,
+    ...selectedGenres,
+    ...selectedWorkFields,
+  ]
+  const activeSearch =
+    term ||
+    selectedGenres.length > 0 ||
+    selectedGenreParents.length > 0 ||
+    selectedWorkFields.length > 0
 
-  async function search(term: string) {
+  useEffect(() => {
+    const fetchGenres = async () => {
+      try {
+        const response = await fetch("/api/search/genres/", {
+          method: "GET",
+          headers: { "Content-Type": "application/json" },
+        })
+        if (!response.ok) throw new Error("Failed to fetch genres")
+        const data = await response.json()
+        setAvailableGenres(data.genres)
+        setAvailableWorkFields(data.workFields)
+      } catch (error) {
+        // eslint-disable-next-line no-console
+        console.error("Error fetching genres:", error)
+      }
+    }
+
+    fetchGenres()
+  }, [])
+
+  useEffect(() => {
+    search(
+      term,
+      [...selectedGenreParents, ...selectedGenres],
+      selectedWorkFields
+    )
+  }, [term, selectedGenreParents, selectedGenres, selectedWorkFields])
+
+  async function search(
+    term: string,
+    genreFilters: string[],
+    workfieldFilters: string[]
+  ) {
+    if (previousController.current) {
+      try {
+        previousController.current.abort()
+      } catch (e) {
+        // eslint-disable-next-line no-console
+        console.error(e)
+      }
+    }
+
     const url = "/api/member-search"
+    const controller = new AbortController()
+    const signal = controller.signal
+    previousController.current = controller
     let response
     try {
       response = await fetch(url, {
         method: "POST",
+        signal,
         headers: {
           Accept: "application/json",
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ term }),
+        body: JSON.stringify({ term, genreFilters, workfieldFilters }),
       })
     } catch (e: unknown) {
+      if (e instanceof Error && e.name === "AbortError") {
+        return
+      }
       // eslint-disable-next-line no-console
       console.error(e)
       return
@@ -44,27 +115,90 @@ const MemberSearch = () => {
 
     const result = await response.json()
     if (!response.ok) {
-      setErrors(result.errors)
+      // eslint-disable-next-line no-console
+      console.error(result.errors)
+      // setErrors(result.errors)
     }
 
     setTotal(result.total)
-    setResults(result.results)
+    setSearchResults(new Map(result.results.map((r: Member) => [r.slug, r])))
   }
 
-  useEffect(() => {
-    search(term)
-  }, [term])
+  const toggleOpenFilter = (filter: FilterPanel) =>
+    setOpenFilterPanels((prev) =>
+      prev.includes(filter)
+        ? prev.filter((p) => p !== filter)
+        : [...prev, filter]
+    )
+
+  const clearAllFilters = () => {
+    setSelectedGenres([])
+    setSelectedGenreParents([])
+    setSelectedWorkFields([])
+    setTerm("")
+  }
 
   return (
-    <div>
-      <SearchHeader
-        term={term}
-        setTerm={setTerm}
-        pageSize={pageSize}
-        setPageSize={setPageSize}
-      />
-      <FormError errors={errors} />
-      <SearchResultList results={results} term={term} total={total} />
+    <div className={styles.searchWrapper}>
+      <div className={styles.topSearch}>
+        <SearchInput
+          placeholder="search for name, location, work field, or genre"
+          value={term}
+          onChange={setTerm}
+        />
+      </div>
+
+      <div className={styles.filtersWrapper}>
+        <FilterTree
+          title="work field"
+          availableFilters={availableWorkFields}
+          isOpen={openFilterPanels.includes("work field")}
+          toggleOpen={() => toggleOpenFilter("work field")}
+          isParentSelectable={false}
+          selectedParents={[]}
+          selectedChildren={selectedWorkFields}
+          setSelectedParents={() => {}}
+          setSelectedChildren={setSelectedWorkFields}
+        />
+        <FilterTree
+          title="genre"
+          availableFilters={availableGenres}
+          isOpen={openFilterPanels.includes("genre")}
+          toggleOpen={() => toggleOpenFilter("genre")}
+          isParentSelectable={true}
+          selectedParents={selectedGenreParents}
+          selectedChildren={selectedGenres}
+          setSelectedParents={setSelectedGenreParents}
+          setSelectedChildren={setSelectedGenres}
+        />
+      </div>
+
+      {searchResults.size > 0 ? (
+        <div className={styles.searchStatus}>
+          <div>
+            {total} results for {term}
+            {filters.map((f) => (
+              <span key={f}>&nbsp;{f}</span>
+            ))}
+          </div>
+          <button className={styles.clearButton} onClick={clearAllFilters}>
+            clear all filters
+          </button>
+          <div>
+            show:{" "}
+            <PageSizeSelector pageSize={pageSize} setPageSize={setPageSize} />
+          </div>
+        </div>
+      ) : null}
+
+      <div>
+        {searchResults.size > 0 ? (
+          <SearchResultList results={searchResults} />
+        ) : (
+          activeSearch && <p>No results found</p>
+        )}
+      </div>
+
       {pages > 1 ? (
         <Pager
           pages={pages}
@@ -75,4 +209,5 @@ const MemberSearch = () => {
     </div>
   )
 }
+
 export default MemberSearch

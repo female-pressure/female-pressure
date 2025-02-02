@@ -1,5 +1,5 @@
 import React from "react"
-import styles from "../../search/search.module.scss"
+import styles from "./search.module.scss"
 
 type DropdownFieldProps = {
   parent: string

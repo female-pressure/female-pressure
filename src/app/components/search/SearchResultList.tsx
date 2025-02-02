@@ -2,43 +2,56 @@ import type { Member } from "@/interfaces/models/search"
 
 import Link from "next/link"
 
-import style from "./SearchResultList.module.scss"
+import styles from "./search.module.scss"
 
 interface Props {
-  total: number
-  term: string
-  results: Member[]
+  results: Map<string, Member>
 }
 
-const SearchResultList = (props: Props) => {
+const SearchResultList = ({ results }: Props) => {
   return (
-    <div className={style.searchResultListTable}>
-      <p>
-        {props.total} for {props.term}
-      </p>
-      <div className={style.searchResultRow}>
-        <div>name</div>
-        <div>location</div>
-        <div>work field</div>
-        <div>genre</div>
-      </div>
-      {props.results.map((member, i) => (
-        <div key={`result-${i}`} className={style.searchResultRow}>
-          <div>
-            <div>
-              <Link href={`/p/${member.slug}`}>{member.name}</Link>
-            </div>
-            {member.aliases && <div>{member.aliases.join(", ")}</div>}
-            {member.bands && <div>{member.bands.join(", ")}</div>}
-          </div>
-          <div>
-            <div>{member.primary_location}</div>
-            <div>{member.secondary_location}</div>
-          </div>
-          {member.workfields && <div>{member.workfields.join(", ")}</div>}
-          {member.musicgenres && <div>{member.musicgenres.join(", ")}</div>}
+    <div className={styles.tableContainer}>
+      <div className={styles.tableHeader}>
+        <div className={styles.tableRow}>
+          <div className={styles.tableCell}>name</div>
+          <div className={styles.tableCell}>location</div>
+          <div className={styles.tableCell}>work field</div>
+          <div className={styles.tableCell}>genre</div>
         </div>
-      ))}
+      </div>
+      <div className={styles.tableBody}>
+        {Array.from(results.entries()).map(([slug, member]) => (
+          <div key={slug} className={styles.tableRow}>
+            <div className={styles.tableCell}>
+              <div>
+                <Link href={`/p/${member.slug}`}>{member.name}</Link>
+              </div>
+              {member.aliases && <div>{member.aliases.join(", ")}</div>}
+              {member.bands && <div>{member.bands.join(", ")}</div>}
+            </div>
+            <div className={styles.tableCell}>
+              <div>{member.primary_location}</div>
+              <div>{member.secondary_location}</div>
+            </div>
+            <div className={styles.tableCell}>
+              {(member.workfields || []).map((field, index) => (
+                <div key={index}>
+                  <span className={styles.fieldCell}>{field}</span>
+                  {index !== (member.workfields || []).length - 1 && ", "}
+                </div>
+              ))}
+            </div>
+            <div className={styles.tableCell}>
+              {(member.musicgenres || []).map((genre, index) => (
+                <div key={index}>
+                  <span className={styles.genreCell}>{genre}</span>
+                  {index !== (member.musicgenres || []).length - 1 && ", "}
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   )
 }

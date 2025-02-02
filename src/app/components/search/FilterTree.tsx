@@ -5,7 +5,7 @@ import Image from "next/image"
 import SearchInput from "./SearchInput"
 import DropdownField from "./DropdownField"
 import arrowDownIcon from "../../../../public/symbols/arrow-down.svg"
-import styles from "../../search/search.module.scss"
+import styles from "./search.module.scss"
 
 interface Props {
   title: "genre" | "work field"

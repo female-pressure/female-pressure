@@ -1,3 +1,5 @@
+@import "../../styles/colors.module.scss";
+
 .searchWrapper {
   display: flex;
   flex-direction: column;
@@ -168,4 +170,38 @@
 
 .genreCell {
   background-color: #00fffd50;
+}
+
+.searchStatus {
+  margin-top: 30px;
+  display: grid;
+  grid-template-columns: 1fr 120px auto;
+  grid-gap: 20px;
+  font-size: 16px;
+}
+
+.clearButton {
+  border: 0;
+  background: transparent;
+  color: $lightGray;
+}
+
+.pager {
+  display: flex;
+  gap: 10px;
+  list-style: none;
+  margin-left: auto;
+  margin-right: auto;
+  width: fit-content;
+  & > li {
+    cursor: pointer;
+    color: #3bc0a3;
+    &.active {
+      color: black;
+    }
+  }
+}
+
+.pageSizeSelector {
+  width: 40px;
 }
