@@ -81,10 +81,9 @@ FROM (
 
 const findMembersByTerm = async function (
   term: string,
-  genreFilters: string[],
-  workfieldFilters: string[],
-  offset: number = 0,
-  limit: number = 5000
+  filters: { genre: string[]; workfield: string[] },
+  offset: number,
+  limit: number
 ): Promise<MemberSearchResult> {
   const values: Array<string | string[]> = [offset.toString(), limit.toString()]
   const orderBy = term ? "m.sorter, n.name" : "n.name"
@@ -96,17 +95,17 @@ const findMembersByTerm = async function (
     selectFrom = `(${searchSubselect})`
     nextDollar++
   }
-  if (genreFilters.length > 0) {
-    values.push(genreFilters)
+  if (filters.genre.length > 0) {
+    values.push(filters.genre)
     filterJoins.push(genreFilterJoin(nextDollar))
     nextDollar++
   }
-  if (workfieldFilters.length > 0) {
-    values.push(workfieldFilters)
+  if (filters.workfield.length > 0) {
+    values.push(filters.workfield)
     filterJoins.push(workfieldFilterJoin(nextDollar))
     nextDollar++
   }
-  const queryString = `
+  const searchQueryString = `
       ${baseSelect}
       FROM ${selectFrom} m
            ${filterJoins.join(" ")}
@@ -117,10 +116,19 @@ const findMembersByTerm = async function (
   `
   // console.log(queryString)
   const time = Date.now()
-  const results = await runQuery<Member>(queryString, values)
+  const results = await runQuery<Member>(searchQueryString, values)
+
+  const countQueryString = `
+    SELECT COUNT(*) as total, $1::bigint, $2::bigint
+      FROM ${selectFrom} m
+           ${filterJoins.join(" ")}
+  `
+  // console.log(queryString)
+  const { total } = (
+    await runQuery<{ total: number }>(countQueryString, values)
+  )[0]
   // eslint-disable-next-line no-console
   console.log("memberSearch query", Date.now() - time, "ms")
-  const total = results.length
   return { total, results }
 }
 

@@ -47,6 +47,7 @@ const MemberSearch = () => {
     selectedGenreParents.length > 0 ||
     selectedWorkFields.length > 0
 
+  // fetch available genres and workfields
   useEffect(() => {
     const fetchGenres = async () => {
       try {
@@ -67,18 +68,37 @@ const MemberSearch = () => {
     fetchGenres()
   }, [])
 
+  // if the search parameters change, reset the pager or one may be lost on an
+  // empty page
   useEffect(() => {
+    setCurrentPage(0)
+  }, [term, selectedGenreParents, selectedGenres, selectedWorkFields])
+
+  // do the search when search parameters change
+  useEffect(() => {
+    const offset = currentPage * pageSize
+    const limit = pageSize
     search(
       term,
       [...selectedGenreParents, ...selectedGenres],
-      selectedWorkFields
+      selectedWorkFields,
+      offset,
+      limit
     )
-  }, [term, selectedGenreParents, selectedGenres, selectedWorkFields])
+  }, [
+    term,
+    selectedGenreParents,
+    selectedGenres,
+    selectedWorkFields,
+    currentPage,
+  ])
 
   async function search(
     term: string,
     genreFilters: string[],
-    workfieldFilters: string[]
+    workfieldFilters: string[],
+    offset: number,
+    limit: number
   ) {
     if (previousController.current) {
       try {
@@ -102,7 +122,13 @@ const MemberSearch = () => {
           Accept: "application/json",
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ term, genreFilters, workfieldFilters }),
+        body: JSON.stringify({
+          term,
+          genreFilters,
+          workfieldFilters,
+          offset,
+          limit,
+        }),
       })
     } catch (e: unknown) {
       if (e instanceof Error && e.name === "AbortError") {
