@@ -45,9 +45,9 @@ const VerifyEmailRedeem = async ({ params }: Props) => {
   if (!checkResult.matched) {
     return (
       <FlowResult status="error" title="link invalid">
-        sorry, the link you have clicked has become invalid invalid. please
-        check your inbox for a more recent verification link email or start the
-        process again.
+        sorry, the link you have clicked has become invalid. please check your
+        inbox for a more recent verification link email or start the process
+        again.
       </FlowResult>
     )
   }
