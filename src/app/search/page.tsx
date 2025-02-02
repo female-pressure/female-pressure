@@ -8,6 +8,8 @@ import FilterTree from "../components/search/FilterTree"
 import SearchInput from "../components/search/SearchInput"
 import styles from "./search.module.scss"
 
+type FilterPanel = "genre" | "work field" | "location"
+
 const SearchPage = () => {
   const [availableGenres, setAvailableGenres] = useState<Genres>({})
   const [selectedGenreParents, setSelectedGenreParents] = useState<string[]>([])
@@ -19,7 +21,7 @@ const SearchPage = () => {
     new Map()
   )
   const [total, setTotal] = useState<number>(0)
-  const [openFilterWrappers, setOpenFilterWrappers] = useState<string[]>([])
+  const [openFilterPanels, setOpenFilterPanels] = useState<FilterPanel[]>([])
   const previousController = useRef<AbortController | null>(null)
 
   useEffect(() => {
@@ -99,8 +101,8 @@ const SearchPage = () => {
     setSearchResults(new Map(result.results.map((r: Member) => [r.slug, r])))
   }
 
-  const toggleOpenFilter = (filter: string) => {
-    setOpenFilterWrappers((prev) =>
+  const toggleOpenFilter = (filter: FilterPanel) => {
+    setOpenFilterPanels((prev) =>
       prev.includes(filter)
         ? prev.filter((p) => p !== filter)
         : [...prev, filter]
@@ -123,7 +125,7 @@ const SearchPage = () => {
           <FilterTree
             title="work field"
             availableFilters={availableWorkFields}
-            isOpen={openFilterWrappers.includes("work field")}
+            isOpen={openFilterPanels.includes("work field")}
             toggleOpen={() => toggleOpenFilter("work field")}
             isParentSelectable={false}
             selectedParents={[]}
@@ -134,7 +136,7 @@ const SearchPage = () => {
           <FilterTree
             title="genre"
             availableFilters={availableGenres}
-            isOpen={openFilterWrappers.includes("genre")}
+            isOpen={openFilterPanels.includes("genre")}
             toggleOpen={() => toggleOpenFilter("genre")}
             isParentSelectable={true}
             selectedParents={selectedGenreParents}
@@ -144,6 +146,7 @@ const SearchPage = () => {
           />
         </div>
       </div>
+
       <div>
         {searchResults.size > 0 ? (
           <div className={styles.tableContainer}>
