@@ -88,8 +88,8 @@ const findMembersByTerm = async function (
 ): Promise<MemberSearchResult> {
   const values: Array<string | string[]> = [offset.toString(), limit.toString()]
   const orderBy = term ? "m.sorter, n.name" : "n.name"
-  const filters = []
   let selectFrom = "members"
+  const filterJoins = []
   let nextDollar = 3
   if (term) {
     values.push(term)
@@ -97,25 +97,25 @@ const findMembersByTerm = async function (
     nextDollar++
   }
   if (genreFilters.length > 0) {
-    filters.push(genreFilterExpression(nextDollar))
     values.push(genreFilters)
+    filterJoins.push(genreFilterJoin(nextDollar))
     nextDollar++
   }
   if (workfieldFilters.length > 0) {
-    filters.push(workfieldFilterExpression(nextDollar))
     values.push(workfieldFilters)
+    filterJoins.push(workfieldFilterJoin(nextDollar))
     nextDollar++
   }
-  const filter = filters.length > 0 ? filters.join(" AND ") : "1 = 1"
   const queryString = `
       ${baseSelect}
       FROM ${selectFrom} m
+           ${filterJoins.join(" ")}
            ${baseJoins}
-     WHERE ${filter}
   ORDER BY ${orderBy}
     OFFSET $1::bigint
      LIMIT $2::bigint
   `
+  // console.log(queryString)
   const time = Date.now()
   const results = await runQuery<Member>(queryString, values)
   // eslint-disable-next-line no-console
@@ -239,11 +239,25 @@ const baseJoins = `
           ) b ON b.member_id = m.member_id
 `
 
-const genreFilterExpression = (dollar: number) =>
-  `u.musicgenres::jsonb ?| $${dollar}`
+const genreFilterJoin = (dollar: number) => `
+      JOIN (
+        SELECT DISTINCT cg.member_id
+        FROM fieldsgenres_conn cg
+        JOIN fieldsgenres_v fg ON fg.name = cg.name
+             AND fg.path[1] = 'music genre'
+             AND cg.name = ANY($${dollar})
+      ) gg ON gg.member_id = m.member_id
+`
 
-const workfieldFilterExpression = (dollar: number) =>
-  `w.workfields::jsonb ?| $${dollar}`
+const workfieldFilterJoin = (dollar: number) => `
+      JOIN (
+        SELECT DISTINCT cg.member_id
+        FROM fieldsgenres_conn cg
+        JOIN fieldsgenres_v fg ON fg.name = cg.name
+             AND fg.path[1] = 'work field'
+             AND cg.name = ANY($${dollar})
+      ) fg ON fg.member_id = m.member_id
+`
 
 export {
   findMembersByTerm,
