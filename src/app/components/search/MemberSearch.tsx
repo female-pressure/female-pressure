@@ -7,7 +7,8 @@ import type {
   WorkFields,
 } from "@/interfaces/models/search"
 
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect, useLayoutEffect, useRef } from "react"
+import { useSearchParams } from "next/navigation"
 import FilterTree from "./FilterTree"
 import SearchInput from "./SearchInput"
 import Pager from "./Pager"
@@ -25,8 +26,13 @@ interface Props {
 const DEFAULT_PAGE_SIZE = 10
 
 const MemberSearch = (props: Props) => {
-  const { availableGenres, availableWorkFields } = props
+  // component parameters
+  const searchParams = useSearchParams()
+  const scrollToTop = searchParams.get("scroll-to-top")
   const previousController = useRef<AbortController | null>(null)
+  const { availableGenres, availableWorkFields } = props
+
+  // component state
   const [selectedGenreParents, setSelectedGenreParents] = useState<string[]>([])
   const [selectedGenres, setSelectedGenres] = useState<string[]>([])
   const [selectedWorkFields, setSelectedWorkFields] = useState<string[]>([])
@@ -39,6 +45,7 @@ const MemberSearch = (props: Props) => {
     new Map()
   )
 
+  // derived values
   const pages = pageSize > 0 ? Math.ceil(total / pageSize) : 0
   const filters = [
     ...selectedGenreParents,
@@ -51,8 +58,12 @@ const MemberSearch = (props: Props) => {
     selectedGenreParents.length > 0 ||
     selectedWorkFields.length > 0
 
-  // if the search parameters change, reset the pager or one may be lost on an
-  // empty page
+  // effects
+  useLayoutEffect(() => {
+    if (scrollToTop) window.scrollTo({ top: 0 })
+  }, [currentPage])
+
+  // if the search parameters change reset the pager lest one be lost on an empty page
   useEffect(() => {
     setCurrentPage(0)
   }, [term, selectedGenreParents, selectedGenres, selectedWorkFields])
