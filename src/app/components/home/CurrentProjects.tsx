@@ -22,6 +22,9 @@ const ProjectComponent = ({ data, initialIndex }: Props) => {
     setCounter((counter + 1) % data.length)
   }
 
+  const currentProject = data[counter]
+  const isExternal = !currentProject.link.includes("femalepressure.net")
+
   return (
     <>
       <HomeBoxHeader title="current project" onClick={incrementCounter} />
@@ -45,9 +48,20 @@ const ProjectComponent = ({ data, initialIndex }: Props) => {
           <p>{data[counter].description}</p>
         </div>
       </div>
-      <Link href={data[counter].link} className={cardStyles.seeProject}>
-        see project <Image src={arrowRight} alt={"forward pointing arrow"} />
-      </Link>
+      {isExternal ? (
+        <Link
+          href={currentProject.link}
+          className={cardStyles.seeProject}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          see project <Image src={arrowRight} alt="forward pointing arrow" />
+        </Link>
+      ) : (
+        <Link href={currentProject.link} className={cardStyles.seeProject}>
+          see project <Image src={arrowRight} alt="forward pointing arrow" />
+        </Link>
+      )}
     </>
   )
 }
