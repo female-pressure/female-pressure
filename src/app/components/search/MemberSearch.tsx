@@ -74,6 +74,7 @@ const MemberSearch = (props: Props) => {
     selectedGenres,
     selectedWorkFields,
     currentPage,
+    pageSize,
   ])
 
   async function search(
@@ -207,13 +208,13 @@ const MemberSearch = (props: Props) => {
         {searchResults.size > 0 && <SearchResultList results={searchResults} />}
       </div>
 
-      {pages > 1 ? (
+      {pages > 1 && (
         <Pager
           pages={pages}
           currentPage={currentPage}
           setCurrentPage={setCurrentPage}
         />
-      ) : undefined}
+      )}
     </div>
   )
 }
