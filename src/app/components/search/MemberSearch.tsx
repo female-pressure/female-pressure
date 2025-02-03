@@ -182,7 +182,7 @@ const MemberSearch = (props: Props) => {
         />
       </div>
 
-      {searchResults.size > 0 ? (
+      {activeSearch ? (
         <div className={styles.searchStatus}>
           <div className={styles.tagLine}>
             {total} results for
@@ -204,11 +204,7 @@ const MemberSearch = (props: Props) => {
       ) : null}
 
       <div>
-        {searchResults.size > 0 ? (
-          <SearchResultList results={searchResults} />
-        ) : (
-          activeSearch && <p>No results found</p>
-        )}
+        {searchResults.size > 0 && <SearchResultList results={searchResults} />}
       </div>
 
       {pages > 1 ? (

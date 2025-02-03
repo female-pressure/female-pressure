@@ -135,7 +135,6 @@
 
 .tableHeader {
   font-weight: bold;
-  border-top: 2px solid #00ffc5;
   border-bottom: 2px solid #00ffc5;
 }
 
@@ -178,6 +177,8 @@
   grid-template-columns: 1fr 120px auto;
   grid-gap: 20px;
   font-size: 16px;
+  border-bottom: 2px solid #00ffc5;
+  padding-bottom: 4px;
 }
 
 .clearButton {
@@ -209,10 +210,12 @@
 
 .tagLine {
   display: flex;
+  align-items: center;
   gap: 10px;
 }
 
 .tag {
-  background-color: $lightGray;
+  border: 1px solid #00ffc5;
   padding: 2px 4px;
+  font-size: 14px;
 }
