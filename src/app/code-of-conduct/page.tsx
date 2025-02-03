@@ -32,13 +32,23 @@ const CodeOfConduct = () => {
           within our network. anyone who violates this code of conduct may be
           sanctioned or expelled from these spaces at the discretion of the
           awareness team [please see more in{" "}
-          <Link href="#consequences">consequences</Link> below].
+          <Link href="#consequences" className="clickLink">
+            consequences
+          </Link>{" "}
+          below].
         </p>
         <p>
           if you have questions about the conduct in female:pressure spaces, if
           you feel unsafe, or in case you think something is wrong with how
           things are handled within the network or its spaces, please don&apos;t
-          hesitate to contact us at <b>concierge@femalepressure.net</b>.
+          hesitate to contact us at{" "}
+          <Link
+            className="clickLink"
+            href="mailto:concierge@femailepressure.net"
+          >
+            concierge@femalepressure.net
+          </Link>
+          .
         </p>
         <p>
           some female:pressure spaces may have additional rules in place, which
@@ -216,8 +226,14 @@ const CodeOfConduct = () => {
         <p>
           if you are being harassed by a member of female:pressure, notice that
           someone else is being harassed, or have any other concerns, please
-          contact the awareness team at <b>concierge@femalepressure.net</b>. if
-          the person who is harassing you is on the team, they will recuse
+          contact the awareness team at{" "}
+          <Link
+            className="clickLink"
+            href="mailto:concierge@femailepressure.net"
+          >
+            concierge@femalepressure.net
+          </Link>
+          . if the person who is harassing you is on the team, they will recuse
           themselves and we will assign an external facilitator to handle your
           incident. we will respond as promptly as we can.
         </p>
@@ -240,7 +256,8 @@ const CodeOfConduct = () => {
           about whom we&apos;ve received harassment complaints, or privately
           warn third parties about them, if we believe that doing so will
           increase the safety of female:pressure members or the general public.
-          we will not name harassment victims without their affirmative <span id="consequences"></span> consent.
+          we will not name harassment victims without their affirmative{" "}
+          <span id="consequences"></span> consent.
         </p>
       </section>
 
@@ -402,7 +419,13 @@ const CodeOfConduct = () => {
           if you are a female:pressure member and think something is missing in
           this code of conduct, or should be changed, or you just want to give
           general feedback, please email the awareness team at{" "}
-          <b>concierge@femalepressure.net</b>.
+          <Link
+            className="clickLink"
+            href="mailto:concierge@femailepressure.net"
+          >
+            concierge@femalepressure.net
+          </Link>
+          .
         </p>
       </section>
     </>
