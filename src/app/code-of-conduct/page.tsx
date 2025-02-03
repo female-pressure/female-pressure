@@ -240,12 +240,12 @@ const CodeOfConduct = () => {
           about whom we&apos;ve received harassment complaints, or privately
           warn third parties about them, if we believe that doing so will
           increase the safety of female:pressure members or the general public.
-          we will not name harassment victims without their affirmative consent.
+          we will not name harassment victims without their affirmative <span id="consequences"></span> consent.
         </p>
       </section>
 
       <section>
-        <h2 id="consequences">consequences</h2>
+        <h2>consequences</h2>
         <p>
           it is the role of the awareness team to mediate in case of conflicts
           within the community. participants are reminded by email to stop any
@@ -359,9 +359,25 @@ const CodeOfConduct = () => {
         </p>
         <p>
           to unsubscribe or change your subscription mode, please visit our{" "}
-          <b>mailman settings page</b>. more information how a mailman 3
-          discussion list like ours works can be found in the{" "}
-          <b>mailman 3 user guide</b>.
+          <Link
+            href="https://mailman.femalepressure.net/postorius/lists/list.mailman.femalepressure.net/"
+            className="clickLink"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            mailman settings page
+          </Link>
+          .more information how a mailman 3 discussion list like ours works can
+          be found in the{" "}
+          <Link
+            href="https://docs.mailman3.org/en/latest/userguide.html"
+            className="clickLink"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            mailman 3 user guide
+          </Link>
+          .
         </p>
 
         <p>april 2024</p>
@@ -371,7 +387,15 @@ const CodeOfConduct = () => {
             the anti-harassment policy is based on the example policy from the
             geek feminism wiki, created by the
           </i>{" "}
-          <b>geek feminism community</b>.
+          <Link
+            href="https://geekfeminism.fandom.com/wiki/Community_anti-harassment"
+            className="clickLink"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            geek feminism community
+          </Link>
+          .
         </p>
 
         <p>
