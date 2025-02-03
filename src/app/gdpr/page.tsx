@@ -99,6 +99,7 @@ const GDPR: React.FC = () => {
             passHref
             target="_blank"
             rel="noopener noreferrer"
+            className="clickLink"
           >
             national Data Protection Authority [DPA]
           </Link>
