@@ -41,11 +41,10 @@
 
 .deceased {
   color: #454545 !important;
-  font-style: italic;
 
-  .title {
-    //color: #454545 !important;
-    font-weight: 400;
+  .title  {
+    font-style: italic;
+    font-weight: 400 !important;
   }
 }
 

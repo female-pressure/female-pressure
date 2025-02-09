@@ -16,6 +16,7 @@ const getRandomMember = async (): Promise<Artist> => {
                 , year_deceased
             FROM members
            WHERE member_status >= 'member'::member_status
+           AND member_id = 126
            ORDER BY random()
            LIMIT 1
            ) m
