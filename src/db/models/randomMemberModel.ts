@@ -9,9 +9,11 @@ const getRandomMember = async (): Promise<Artist> => {
          , w.workfields
          , a.aliases
          , m.slug
+         , m.year_deceased
       FROM (
            SELECT member_id
                 , slug
+                , year_deceased
             FROM members
            WHERE member_status >= 'member'::member_status
            ORDER BY random()
