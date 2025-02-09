@@ -59,7 +59,9 @@ const FeaturedArtist = ({ data }: Props) => {
       <div className={`${deceased ? cardStyles.deceased : ""}`}>
         <div className={cardStyles.artistInfo}>
           <h3 className={cardStyles.title}>{newRandomMember.display_name}</h3>
-          <p style={{fontStyle:"normal"}}>{newRandomMember.location.toLowerCase()}</p>
+          <p style={{ fontStyle: "normal" }}>
+            {newRandomMember.location.toLowerCase()}
+          </p>
         </div>
         <div style={{ marginBottom: "20px" }}>
           <p className={cardStyles.artistName} style={{ marginTop: "-30px" }}>

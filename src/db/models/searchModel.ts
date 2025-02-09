@@ -138,6 +138,7 @@ const findMembersByTerm = async function (
 const baseSelect = `
     SELECT n.name
          , m.slug
+         , m.year_deceased
          , a.aliases
          , b.bands
          , lower(g.name || ' – ' || g.country) AS primary_location
@@ -149,6 +150,7 @@ const baseSelect = `
 const searchSubselect = `
             SELECT m.member_id
                  , m.slug
+                 , m.year_deceased
                  , 0 as sorter
               FROM members m
               JOIN names n
@@ -161,6 +163,7 @@ const searchSubselect = `
 
             SELECT m.member_id
                  , m.slug
+                 , m.year_deceased
                  , 1 as sorter
               FROM members m
               JOIN names n
@@ -176,6 +179,7 @@ const searchSubselect = `
 
             SELECT m.member_id
                  , m.slug
+                 , m.year_deceased
                  , 2 as sorter
               FROM members m
               JOIN geo_conn gc
@@ -191,6 +195,7 @@ const searchSubselect = `
 
             SELECT m.member_id
                  , m.slug
+                 , m.year_deceased
                  , 3 as sorter
               FROM members m
               JOIN fieldsgenres_conn c
