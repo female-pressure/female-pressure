@@ -9,8 +9,6 @@ interface Props {
 }
 
 const SearchResultList = ({ results }: Props) => {
-  console.log("results", results)
-
   return (
     <div className={styles.tableContainer}>
       <div className={styles.tableHeader}>
