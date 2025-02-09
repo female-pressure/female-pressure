@@ -2,12 +2,10 @@
   height: 110px;
   align-content: center;
   margin-bottom: 10px;
-  color: black;
 }
 
 .title {
   margin-bottom: 0px;
-  color: black;
   font-weight: bold;
 }
 
@@ -41,9 +39,14 @@
   font-weight: 400;
 }
 
-.deceased{
-  color: #454545;
+.deceased {
+  color: #454545 !important;
   font-style: italic;
+
+  .title{
+    //color: #454545 !important;
+    font-weight:400;
+  }
 }
 
 @media screen and (max-width: 1024px) {

@@ -26,8 +26,8 @@ export default async function Home() {
     graticuleTransparency: 0.05,
     height: "800px",
   }
-  const initialProjectIndex = Math.floor(Math.random() * currentProjects.length)  
-  
+  const initialProjectIndex = Math.floor(Math.random() * currentProjects.length)
+
   return (
     <>
       <section className={styles.homePage}>
