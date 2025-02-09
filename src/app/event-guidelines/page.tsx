@@ -74,11 +74,8 @@ const EventGuidelines = () => {
             className="clickLink"
             href="mailto:concierge@femalepressure.net"
           >
-            info@femalepressure.net
+            concierge@femalepressure.net
           </Link>
-          <span className="clickLink">
-            <strong>concierge@femalepressure.net</strong>
-          </span>
           , to help sorting mediation between artists, collaborators or venues
           shall it be needed.
         </p>
