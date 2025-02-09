@@ -19,7 +19,6 @@ const FeaturedArtist = ({ data }: Props) => {
   const [newRandomMember, setNewRandomMember] = useState(data)
 
   const deceased = newRandomMember.year_deceased != null
-  console.log("deceased", deceased)
 
   if (!data) {
     return <p>No featured artists available.</p>
