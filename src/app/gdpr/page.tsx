@@ -33,44 +33,44 @@ const GDPR: React.FC = () => {
           2018 gives all EU citizens more rights and protections for their
           personal data, to minimize the possibility of theft and fraud. These
           regulations include provisions for the following areas:
-          <ul>
-            <li>
-              the right to be informed: Organizations must publish a privacy
-              notice, in addition to explaining transparently how they use this
-              personal data.
-            </li>
-            <li>
-              the right of access: Individuals will have the right to demand
-              details of any of their data that an organization may hold. This
-              information must be provided within one month of request at no
-              charge to the individual.
-            </li>
-            <li>
-              the right to rectification: If a person’s data is incorrect or
-              incomplete, they have the right to have it corrected. If the
-              organization that holds the information has passed any of that
-              information to third parties, the Organisation must inform the
-              third party of the correction and inform the person which third
-              parties have their personal data.
-            </li>
-            <li>
-              the right to be forgotten: A person may request the removal of
-              their personal data in specific circumstances.
-            </li>
-            <li>
-              the right to restrict processing: Under certain circumstances, an
-              individual can block the processing of their personal data.
-            </li>
-            <li>
-              the right to data portability: A person can access their data for
-              their own use anywhere they prefer.
-            </li>
-            <li>
-              the right to object: A person can object to the use of their
-              personal data for most purposes.
-            </li>
-          </ul>
         </p>
+        <ul>
+          <li>
+            the right to be informed: Organizations must publish a privacy
+            notice, in addition to explaining transparently how they use this
+            personal data.
+          </li>
+          <li>
+            the right of access: Individuals will have the right to demand
+            details of any of their data that an organization may hold. This
+            information must be provided within one month of request at no
+            charge to the individual.
+          </li>
+          <li>
+            the right to rectification: If a person’s data is incorrect or
+            incomplete, they have the right to have it corrected. If the
+            organization that holds the information has passed any of that
+            information to third parties, the Organisation must inform the third
+            party of the correction and inform the person which third parties
+            have their personal data.
+          </li>
+          <li>
+            the right to be forgotten: A person may request the removal of their
+            personal data in specific circumstances.
+          </li>
+          <li>
+            the right to restrict processing: Under certain circumstances, an
+            individual can block the processing of their personal data.
+          </li>
+          <li>
+            the right to data portability: A person can access their data for
+            their own use anywhere they prefer.
+          </li>
+          <li>
+            the right to object: A person can object to the use of their
+            personal data for most purposes.
+          </li>
+        </ul>
       </section>
 
       <section>
@@ -85,6 +85,7 @@ const GDPR: React.FC = () => {
           <Link
             href="mailto:info@femalepressure.net"
             passHref
+            className="clickLink"
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -120,42 +121,41 @@ const GDPR: React.FC = () => {
           through direct interactions. You may give us your identity and contact
           by filling in forms or by corresponding with us by post, email or
           otherwise. This includes personal data you provide when you:
-          <ul>
-            <li>join the network on our Website;</li>
-            <li>create and edit your profile on our Website;</li>
-            <li>subscribe to our mailing list;</li>
-            <li>enter a survey; or</li>
-            <li>give us some feedback</li>
-          </ul>
         </p>
+
+        <ul>
+          <li>join the network on our Website;</li>
+          <li>create and edit your profile on our Website;</li>
+          <li>subscribe to our mailing list;</li>
+          <li>enter a survey; or</li>
+          <li>give us some feedback</li>
+        </ul>
       </section>
 
       <section>
         <h2>information we collect from you</h2>
-        <p>
-          We collect and process the following data about you:
-          <ul>
-            <li>
-              Information that you provide when you fill in forms on our site,
-              such as your name, email address, city of residence, website,
-              social media channels, pronouns, and phone number. We ask you to
-              consent to this privacy notice when you create a profile in our
-              database before submitting your information. One of the purposes
-              of collecting this data is to ensure we can provide appropriate
-              and purposeful data on our Website. We may also ask you for
-              information when you register for our mailing list and when you
-              provide feedback for our site.
-            </li>
-            <li>
-              If you contact us, we may keep a record of that correspondence.
-            </li>
-            <li>
-              We or our agents on our behalf may also ask you to complete
-              surveys that we use for research purposes, although you do not
-              have to respond to them.
-            </li>
-          </ul>
-        </p>
+        <p>We collect and process the following data about you:</p>
+
+        <ul>
+          <li>
+            Information that you provide when you fill in forms on our site,
+            such as your name, email address, city of residence, website, social
+            media channels, pronouns, and phone number. We ask you to consent to
+            this privacy notice when you create a profile in our database before
+            submitting your information. One of the purposes of collecting this
+            data is to ensure we can provide appropriate and purposeful data on
+            our Website. We may also ask you for information when you register
+            for our mailing list and when you provide feedback for our site.
+          </li>
+          <li>
+            If you contact us, we may keep a record of that correspondence.
+          </li>
+          <li>
+            We or our agents on our behalf may also ask you to complete surveys
+            that we use for research purposes, although you do not have to
+            respond to them.
+          </li>
+        </ul>
       </section>
 
       <section>
@@ -171,49 +171,48 @@ const GDPR: React.FC = () => {
           our database you agree to make the following information about you
           publicly available in search results or in the &quot;featured
           artist&quot; section:
-          <ul>
-            <li>your artist name</li>
-            <li>your location</li>
-            <li>your work fields</li>
-            <li>
-              your website and/or links to social media profiles [if applicable]
-            </li>
-            <li>your music genres [if applicable]</li>
-            <li>your email address [if you choose to disclose it publicly]</li>
-            <li>your affiliations [if applicable]</li>
-            <li>your booking information [if applicable]</li>
-            <li>any other information you choose to make public</li>
-          </ul>
         </p>
+        <ul>
+          <li>your artist name</li>
+          <li>your location</li>
+          <li>your work fields</li>
+          <li>
+            your website and/or links to social media profiles [if applicable]
+          </li>
+          <li>your music genres [if applicable]</li>
+          <li>your email address [if you choose to disclose it publicly]</li>
+          <li>your affiliations [if applicable]</li>
+          <li>your booking information [if applicable]</li>
+          <li>any other information you choose to make public</li>
+        </ul>
         <p>
           c. With your consent to this privacy notice you also agree to make
           additional information available to other signed in members of the
           female:pressure network if you choose to do so in the settings of your
           profile. This includes the following:
-          <ul>
-            <li>a short info text or &quot;blurb&quot;</li>
-            <li>
-              your personal pronouns [if you choose to disclose it to other
-              members]
-            </li>
-            <li>
-              your email address [if you choose to disclose it to other members]
-            </li>
-            <li>
-              your first name [if you choose to disclose it to other members]
-            </li>
-            <li>
-              your last name [if you choose to disclose it to other members]
-            </li>
-            <li>
-              your nickname [if you choose to disclose it to other members]
-            </li>
-            <li>
-              your telephone number [if you choose to disclose it to other
-              members]
-            </li>
-          </ul>
         </p>
+
+        <ul>
+          <li>a short info text or &quot;blurb&quot;</li>
+          <li>
+            your personal pronouns [if you choose to disclose it to other
+            members]
+          </li>
+          <li>
+            your email address [if you choose to disclose it to other members]
+          </li>
+          <li>
+            your first name [if you choose to disclose it to other members]
+          </li>
+          <li>
+            your last name [if you choose to disclose it to other members]
+          </li>
+          <li>your nickname [if you choose to disclose it to other members]</li>
+          <li>
+            your telephone number [if you choose to disclose it to other
+            members]
+          </li>
+        </ul>
         <p>
           d. Your information will enable us to supply to you the information or
           services that you have requested by registering with us or by sending
@@ -254,8 +253,17 @@ const GDPR: React.FC = () => {
         </p>
         <p>
           b. If your personal information changes, please advise us of the
-          relevant changes as soon as possible by emailing us at
-          info@femalepressure.net.
+          relevant changes as soon as possible by emailing us at{" "}
+          <Link
+            href="mailto:info@femalepressure.net"
+            passHref
+            className="clickLink"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            info@femalepressure.net
+          </Link>
+          .
         </p>
       </section>
 
@@ -280,8 +288,17 @@ const GDPR: React.FC = () => {
         <h2>contact</h2>
         <p>
           All comments, queries and requests relating to our use of your
-          information are welcomed and should be emailed to us at
-          info@femalepressure.net.
+          information are welcomed and should be emailed to us at{" "}
+          <Link
+            href="mailto:info@femalepressure.net"
+            passHref
+            className="clickLink"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            info@femalepressure.net
+          </Link>
+          .
         </p>
       </section>
 
@@ -289,8 +306,17 @@ const GDPR: React.FC = () => {
         <h2>access to your personal information</h2>
         <p>
           You have the right to request a copy of the personal information we
-          hold about you and to have any inaccuracies corrected. Please address
-          requests to info@femalepressure.net.
+          hold about you and to have any inaccuracies corrected. Please address{" "}
+          <Link
+            href="mailto:info@femalepressure.net"
+            passHref
+            className="clickLink"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            info@femalepressure.net
+          </Link>
+          .
         </p>
       </section>
 

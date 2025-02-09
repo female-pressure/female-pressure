@@ -213,7 +213,15 @@ export default function AboutPage() {
       </section>
       <div>
         <h2>contact</h2>
-        <p>info@femalepressure.net</p>
+        <Link
+          href="mailto:info@femalepressure.net"
+          passHref
+          className="clickLink"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          info@femalepressure.net
+        </Link>
       </div>
     </div>
   )

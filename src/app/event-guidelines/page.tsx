@@ -84,9 +84,15 @@ const EventGuidelines = () => {
         <p>
           female:pressure event organizers are asked to share what events are
           happening where and when with the network&apos;s administration at{" "}
-          <span className="clickLink">
-            <strong>info@femalepressure.net</strong>
-          </span>
+          <Link
+            href="mailto:info@femalepressure.net"
+            passHref
+            className="clickLink"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            info@femalepressure.net
+          </Link>
           . this is helpful to align for promotion and to potentially have
           support for ethical or organisation matters.
         </p>

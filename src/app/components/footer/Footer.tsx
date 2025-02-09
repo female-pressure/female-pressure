@@ -120,7 +120,16 @@ const Footer: React.FC = () => {
           <div>
             <div className={styles.linkHeading}>get in touch</div>
             <p className={styles.noHover}>feedback</p>
-            <div className={styles.noHover}>info@femalepressure.net</div>
+            <Link
+              href="mailto:info@femalepressure.net"
+              passHref
+              className="clickLink"
+              style={{ fontSize: "14px" }}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              info@femalepressure.net
+            </Link>
           </div>
           <div className={styles.iconContainer}>
             {footerLinks.links.map((item) => (

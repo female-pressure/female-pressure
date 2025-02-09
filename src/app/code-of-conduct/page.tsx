@@ -283,6 +283,67 @@ const CodeOfConduct = () => {
       </section>
 
       <section>
+        <h2>reporting</h2>
+        <p>
+          if you are being harassed by a member of female:pressure, notice that
+          someone else is being harassed, or have any other concerns, please
+          contact the awareness team at{" "}
+          <Link
+            className="clickLink"
+            href="mailto:concierge@femailepressure.net"
+          >
+            concierge@femalepressure.net
+          </Link>
+          . if the person who is harassing you is on the team, they will recuse
+          themselves and we will assign an external facilitator to handle your
+          incident. we will respond as promptly as we can.
+        </p>
+        <p>
+          this code of conduct applies to female:pressure spaces, but if you are
+          being harassed by a member of female:pressure outside our spaces, we
+          still want to know about it. we will take all reports of harassment by
+          female:pressure members seriously. this includes harassment outside
+          our spaces and harassment that takes place at any point in time.
+        </p>
+        <p>
+          in order to protect volunteers from abuse and burnout, we reserve the
+          right to reject any report we believe to have been made in bad faith.
+          reports intended to silence legitimate criticism may be deleted
+          without response.
+        </p>
+        <p>
+          we will respect confidentiality requests for the purpose of protecting
+          victims of abuse. at our discretion, we may publicly name a person
+          about whom we&apos;ve received harassment complaints, or privately
+          warn third parties about them, if we believe that doing so will
+          increase the safety of female:pressure members or the general public.
+          we will not name harassment victims without their affirmative{" "}
+          <span id="consequences"></span> consent.
+        </p>
+      </section>
+
+      <section>
+        <h2>consequences</h2>
+        <p>
+          it is the role of the awareness team to mediate in case of conflicts
+          within the community. participants are reminded by email to stop any
+          harassing behavior and are expected to comply immediately. the
+          consequences of warnings that the awareness team may issue are
+          detailed above in the four-level warning section. mediation efforts
+          may include gathering relevant information such as statements from the
+          harassed person, harasser, any witnesses, and/or relevant documents so
+          that the awareness team may comment and take action with a full
+          understanding of the offence.
+        </p>
+        <p>
+          if a participant engages in harassing behavior, the awareness team may
+          take any action they deem appropriate, up to and including expulsion
+          from all female:pressure spaces and identification of the participant
+          as a harasser to other female:pressure members or the general public.
+        </p>
+      </section>
+
+      <section>
         <h2>mailing list netiquette</h2>
         <p>
           in addition to the above general code of conduct, we ask you to
@@ -407,6 +468,7 @@ const CodeOfConduct = () => {
           <Link
             href="https://geekfeminism.fandom.com/wiki/Community_anti-harassment"
             className="clickLink"
+            style={{ fontStyle: "italic" }}
             target="_blank"
             rel="noopener noreferrer"
           >
