@@ -5,4 +5,5 @@ export default interface Artist {
   workfields: string
   aliases: string
   slug: string
+  year_deceased: string
 }

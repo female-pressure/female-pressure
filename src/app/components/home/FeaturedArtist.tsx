@@ -18,6 +18,9 @@ interface Props {
 const FeaturedArtist = ({ data }: Props) => {
   const [newRandomMember, setNewRandomMember] = useState(data)
 
+  const deceased = newRandomMember.year_deceased != null;
+  console.log("deceased", deceased);
+  
   if (!data) {
     return <p>No featured artists available.</p>
   }
@@ -55,7 +58,7 @@ const FeaturedArtist = ({ data }: Props) => {
       <HomeBoxHeader title="randomly featured artist" onClick={handleClick} />
       <div>
         <div className={cardStyles.artistInfo}>
-          <h3 className={cardStyles.title}>{newRandomMember.display_name}</h3>
+          <h3 className={cardStyles.title + deceased? "":""}>{newRandomMember.display_name}</h3>
           <p>{newRandomMember.location.toLowerCase()}</p>
         </div>
         <div style={{ marginBottom: "20px" }}>
