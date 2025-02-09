@@ -70,6 +70,12 @@ const EventGuidelines = () => {
         <p>
           the primary representatives from our network who curate the line-up
           have open access and the support of our awareness team at{" "}
+          <Link
+            className="clickLink"
+            href="mailto:concierge@femalepressure.net"
+          >
+            info@femalepressure.net
+          </Link>
           <span className="clickLink">
             <strong>concierge@femalepressure.net</strong>
           </span>
@@ -84,13 +90,7 @@ const EventGuidelines = () => {
         <p>
           female:pressure event organizers are asked to share what events are
           happening where and when with the network&apos;s administration at{" "}
-          <Link
-            href="mailto:info@femalepressure.net"
-            passHref
-            className="clickLink"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+          <Link className="clickLink" href="mailto:info@femalepressure.net">
             info@femalepressure.net
           </Link>
           . this is helpful to align for promotion and to potentially have

@@ -82,13 +82,7 @@ const GDPR: React.FC = () => {
           notice]. If you have any questions about this privacy notice,
           including any requests to exercise your legal rights, please contact
           us at{" "}
-          <Link
-            href="mailto:info@femalepressure.net"
-            passHref
-            className="clickLink"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+          <Link className="clickLink" href="mailto:info@femalepressure.net">
             info@femalepressure.net
           </Link>
           .
@@ -254,13 +248,7 @@ const GDPR: React.FC = () => {
         <p>
           b. If your personal information changes, please advise us of the
           relevant changes as soon as possible by emailing us at{" "}
-          <Link
-            href="mailto:info@femalepressure.net"
-            passHref
-            className="clickLink"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+          <Link className="clickLink" href="mailto:info@femalepressure.net">
             info@femalepressure.net
           </Link>
           .
@@ -289,13 +277,7 @@ const GDPR: React.FC = () => {
         <p>
           All comments, queries and requests relating to our use of your
           information are welcomed and should be emailed to us at{" "}
-          <Link
-            href="mailto:info@femalepressure.net"
-            passHref
-            className="clickLink"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+          <Link className="clickLink" href="mailto:info@femalepressure.net">
             info@femalepressure.net
           </Link>
           .
@@ -307,13 +289,7 @@ const GDPR: React.FC = () => {
         <p>
           You have the right to request a copy of the personal information we
           hold about you and to have any inaccuracies corrected. Please address{" "}
-          <Link
-            href="mailto:info@femalepressure.net"
-            passHref
-            className="clickLink"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+          <Link className="clickLink" href="mailto:info@femalepressure.net">
             info@femalepressure.net
           </Link>
           .

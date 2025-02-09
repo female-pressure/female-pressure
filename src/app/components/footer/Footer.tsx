@@ -122,11 +122,7 @@ const Footer: React.FC = () => {
             <p className={styles.noHover}>feedback</p>
             <Link
               href="mailto:info@femalepressure.net"
-              passHref
-              className="clickLink"
-              style={{ fontSize: "14px" }}
-              target="_blank"
-              rel="noopener noreferrer"
+              className={styles.footerLink}
             >
               info@femalepressure.net
             </Link>

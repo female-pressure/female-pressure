@@ -37,10 +37,7 @@ const EventsPage = async () => {
                 [{item.start_word}
                 {item.lineup.map((artist) => (
                   <>
-                    <Link
-                      className="clickLink"
-                      href={`/members/${artist.member_id}`}
-                    >
+                    <Link className="clickLink" href={`/p/${artist.member_id}`}>
                       {artist.artist}
                     </Link>
                     {artist.delimiter}
