@@ -24,7 +24,7 @@ const ResetPasswordPage = async ({ searchParams }: Props) => {
   if (results.length === 0) {
     return (
       <FlowResult title="link invalid" status="error">
-        sorry, the link you have clicked is invalid.please start the process
+        sorry, the link you have clicked is invalid. please start the process
         again <Link href="/member/forgot-password">here</Link>.
       </FlowResult>
     )
