@@ -68,7 +68,11 @@ const MemberArea: React.FC<Props> = memo(function MemberArea({
           memberStyles.dropdownWrapper + (open ? ` ${memberStyles.open}` : "")
         }
       >
-        {isLoggedIn ? <MemberAreaMenu isAdmin={isAdmin} /> : <LoginWrapper />}
+        {isLoggedIn ? (
+          <MemberAreaMenu isAdmin={isAdmin} />
+        ) : (
+          <LoginWrapper setOpen={setOpen} />
+        )}
       </div>
     </div>
   )
