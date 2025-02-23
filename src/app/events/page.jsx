@@ -8,6 +8,8 @@ export const dynamic = "force-dynamic"
 
 const EventsPage = async () => {
   const events = await getEvents()
+  console.log("events", events);
+  
 
   return (
     <section>
@@ -37,7 +39,7 @@ const EventsPage = async () => {
                 [{item.start_word}
                 {item.lineup.map((artist) => (
                   <>
-                    <Link className="clickLink" href={`/p/${artist.member_id}`}>
+                    <Link className="clickLink" href={`/p/${artist.slug}`}>
                       {artist.artist}
                     </Link>
                     {artist.delimiter}
