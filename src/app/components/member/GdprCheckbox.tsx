@@ -30,9 +30,7 @@ const GdprCheckbox: React.FC<GdprCheckboxProps> = ({
       />
       <label htmlFor="gdprAgreement" className={styles.labelRight}>
         i agree that my personal data is processed and stored as laid out in the{" "}
-        <Link href="/gdpr">
-          <strong>GDPR privacy notice</strong>
-        </Link>
+        <Link href="/gdpr">GDPR privacy notice</Link>
       </label>
     </div>
   )
