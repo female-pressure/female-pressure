@@ -8,8 +8,7 @@ export const dynamic = "force-dynamic"
 
 const EventsPage = async () => {
   const events = await getEvents()
-  console.log("events", events);
-  
+  console.log("events", events)
 
   return (
     <section>

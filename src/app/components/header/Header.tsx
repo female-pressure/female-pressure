@@ -10,9 +10,8 @@ export const dynamic = "force-dynamic"
 const mobileBreakpoint = 880
 
 const Header: React.FC = () => {
-  const [isMobile, setIsMobile] = useState(
-    window.innerWidth <= mobileBreakpoint
-  )
+  const [isMobile, setIsMobile] = useState(false)
+
   const { data, status } = useSession()
   const isLoggedIn = status === "authenticated"
   const isAdmin = data?.user?.adminStatus === "admin"
