@@ -119,7 +119,11 @@ const Footer: React.FC = () => {
         <div className={styles.linkBlock}>
           <div>
             <div className={styles.linkHeading}>get in touch</div>
-            <p className={styles.noHover}>feedback</p>
+            <div>
+              <Link href="/feedback" className={styles.footerLink}>
+                feedback
+              </Link>
+            </div>
             <Link
               href="mailto:info@femalepressure.net"
               className={styles.footerLink}
