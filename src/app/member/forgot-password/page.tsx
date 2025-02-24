@@ -8,6 +8,7 @@ import { fromZodError } from "../../../lib/validation"
 import { passwordForgotSchema } from "../../../lib/zod"
 import ForgotPasswordForm from "../../components/member/ForgotPasswordForm"
 import OldLoginForm from "../../components/member/OldLoginForm"
+import FlowNode from "../../components/member/FlowNode"
 import FlowResult from "../../components/member/FlowResult"
 
 enum FlowState {
@@ -105,7 +106,7 @@ const ForgotPassword: React.FC = () => {
   }
 
   return flowState === FlowState.Success ? (
-    <FlowResult title="reset link sent" status="success">
+    <FlowResult title="reset link sent">
       we sent an email to {email} with a link to reset your password. the link
       will be valid for 15 minutes.
     </FlowResult>
@@ -124,27 +125,29 @@ const ForgotPassword: React.FC = () => {
       link we sent you or use your old email address.
     </FlowResult>
   ) : flowState === FlowState.OldMember && token ? (
-    <div>
-      <h1>forgot password?</h1>
-      <p>please verify your identity by entering your old username.</p>
-      <OldLoginForm
-        oldLogin={oldLogin}
-        setOldLogin={setOldLogin}
-        errors={errors}
-        handleSubmit={handleOldLoginSubmit}
-      />
-    </div>
+    <FlowNode title="forgot password?">
+      <>
+        <p>please verify your identity by entering your old username.</p>
+        <OldLoginForm
+          oldLogin={oldLogin}
+          setOldLogin={setOldLogin}
+          errors={errors}
+          handleSubmit={handleOldLoginSubmit}
+        />
+      </>
+    </FlowNode>
   ) : (
-    <div>
-      <h1>forgot password?</h1>
-      <p>we will send a password reset link to your address.</p>
-      <ForgotPasswordForm
-        email={email}
-        setEmail={setEmail}
-        errors={errors}
-        handleSubmit={handleEmailSubmit}
-      />
-    </div>
+    <FlowNode title="forgot password?">
+      <>
+        <p>we will send a password reset link to your address.</p>
+        <ForgotPasswordForm
+          email={email}
+          setEmail={setEmail}
+          errors={errors}
+          handleSubmit={handleEmailSubmit}
+        />
+      </>
+    </FlowNode>
   )
 }
 

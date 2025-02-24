@@ -3,12 +3,12 @@ import type VerifyEmailMember from "@/interfaces/VerifyEmailMember"
 
 import React from "react"
 import Link from "next/link"
-import { notFound } from "next/navigation"
 import { decryptObject } from "@/lib/crypto"
 import {
   checkVerifyEmailHash,
   redeemVerifyEmailHash,
 } from "@/db/models/authModel"
+import FlowNode from "@/app/components/member/FlowNode"
 import FlowResult from "@/app/components/member/FlowResult"
 import LoginForm from "@/app/components/member/LoginForm"
 
@@ -30,22 +30,44 @@ const VerifyEmailRedeem = async ({ params }: Props) => {
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error(error)
-    return notFound()
+    return (
+      <FlowResult status="error" title="link invalid">
+        sorry, the link you have clicked is invalid.
+      </FlowResult>
+    )
   }
 
   const checkResult = await checkVerifyEmailHash(decrypted)
-  if (!checkResult || checkResult.email_verified) {
-    if (checkResult && checkResult.email_verified) {
-      // eslint-disable-next-line no-console
-      console.log(`member ${decrypted.memberId} already verified`)
-    }
-    return notFound()
+  if (!checkResult) {
+    return (
+      <FlowResult status="error" title="link invalid">
+        sorry, the link you have clicked is invalid.
+      </FlowResult>
+    )
+  }
+
+  if (checkResult.email_verified) {
+    return (
+      <FlowResult status="error" title="already verified">
+        the email address has already been verified.
+      </FlowResult>
+    )
+  }
+
+  if (!checkResult.has_verify_hash) {
+    return (
+      <FlowResult status="error" title="link invalid">
+        sorry, the link you have clicked is invalid.
+      </FlowResult>
+    )
   }
 
   if (!checkResult.matched) {
     return (
       <FlowResult status="error" title="link invalid">
-        sorry, the link you have clicked is invalid.
+        sorry, the link you have clicked has become invalid. please check your
+        inbox for a more recent verification link email or start the process
+        again.
       </FlowResult>
     )
   }
@@ -67,15 +89,16 @@ const VerifyEmailRedeem = async ({ params }: Props) => {
       </FlowResult>
     )
   }
+
   return (
-    <div className={styles.formWrapper}>
+    <FlowNode className={styles.formWrapper}>
       <h1>email verified</h1>
       <p>please only use your email address for future logins.</p>
       <LoginForm redirectTo="/" acceptsUsername={false} />
       <Link href="/member/forgot-password" className={styles.forgotPassword}>
         forgot password?
       </Link>
-    </div>
+    </FlowNode>
   )
 }
 

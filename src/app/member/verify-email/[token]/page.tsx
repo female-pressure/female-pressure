@@ -1,10 +1,10 @@
 import type VerifyEmailMember from "@/interfaces/VerifyEmailMember"
 
 import React from "react"
-import { notFound } from "next/navigation"
 import { checkVerifyEmailHash } from "@/db/models/authModel"
 import { decryptObject } from "@/lib/crypto"
 import VerifyEmailProcess from "./VerifyEmailProcess"
+import FlowResult from "../../../components/member/FlowResult"
 
 export const dynamic = "force-dynamic"
 
@@ -25,22 +25,27 @@ const VerifyEmail = async ({ params }: Props) => {
   } catch (e) {
     // eslint-disable-next-line no-console
     console.error(e)
-    notFound()
-    return
+    return (
+      <FlowResult status="error" title="link invalid">
+        sorry, the link you have clicked is invalid.
+      </FlowResult>
+    )
   }
 
   const result = await checkVerifyEmailHash(decrypted)
   if (!result) {
-    notFound()
-    return
+    return (
+      <FlowResult status="error" title="link invalid">
+        sorry, the link you have clicked is invalid.
+      </FlowResult>
+    )
   }
 
   if (result && result.email_verified) {
     return (
-      <div>
-        <h1>nothing to do</h1>
-        <p>your email address is already verified. proceed to login.</p>
-      </div>
+      <FlowResult title="already verified">
+        <p>ythe email address has already been verified.</p>
+      </FlowResult>
     )
   }
 

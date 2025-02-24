@@ -1,22 +1,15 @@
-"use client"
-
-import { useLayoutEffect } from "react"
-import styles from "./FlowResult.module.scss"
+import FlowNode from "./FlowNode"
 
 interface Props {
   title?: string
   children: React.ReactNode
-  status: "error" | "success"
+  status?: "error"
 }
 
-const FlowResult = ({ title, children, status }: Props) => {
-  useLayoutEffect(() => window.scrollTo({ top: 0 }), [])
-  return (
-    <div className={status === "error" ? styles.error : undefined}>
-      {title && <h1>{title}</h1>}
-      <p>{children}</p>
-    </div>
-  )
-}
+const FlowResult = ({ title, children, status }: Props) => (
+  <FlowNode title={title} status={status}>
+    {children}
+  </FlowNode>
+)
 
 export default FlowResult
