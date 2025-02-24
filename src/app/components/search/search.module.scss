@@ -30,6 +30,8 @@
 .dropdownWrapper {
   display: flex;
   flex-direction: column;
+  position: relative;
+  min-width: 300px;
 }
 
 .filterBlock {
@@ -37,9 +39,16 @@
   flex-direction: column;
   padding: 0px 20px 0px 20px;
   border: 2px solid #00ffc5;
+  border-top: none;
+  background: white;
   margin-top: -2px;
   max-height: 0;
   overflow: hidden;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  z-index: 5;
   transition:
     max-height 0.5s ease,
     padding 0.8s ease;
@@ -47,7 +56,8 @@
 
 .filterBlock.open {
   padding: 10px 20px 20px 20px;
-  max-height: 1000px;
+  max-height: 500px;
+  background: white;
 }
 
 .dropdownContainer {
@@ -78,8 +88,8 @@
   -webkit-appearance: initial;
   appearance: initial;
   font-size: 14px;
-  content: "X";
-  font-family: "Arial Unicode MS";
+  content: “X”;
+  font-family: “Arial Unicode MS”;
   color: #000;
   position: relative;
   left: 2px;
@@ -177,7 +187,7 @@
   display: inline-block;
   margin: 1px 2px;
   &:not(:last-child):after {
-    content: ", ";
+    content: “, “;
   }
 }
 
@@ -186,7 +196,7 @@
   display: inline-block;
   margin: 1px 2px;
   &:not(:last-child):after {
-    content: ", ";
+    content: “, “;
   }
 }
 
