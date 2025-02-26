@@ -30,10 +30,10 @@ const Step1: React.FC<Step1Props> = ({ onNext }) => {
 
   const validateForm = () => {
     const newErrors: { [key: string]: string } = {}
-    if (!acceptedFAQ) newErrors.faq = "please confirm that you read the faq"
+    if (!acceptedFAQ) newErrors.faq = "please confirm that you read the faq."
     if (!acceptedCodeOfConduct)
       newErrors.codeOfConduct =
-        "please confirm that you read the code of conduct"
+        "please confirm that you read the code of conduct."
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0
   }
@@ -50,15 +50,15 @@ const Step1: React.FC<Step1Props> = ({ onNext }) => {
         <h1>join female:pressure</h1>
         <div>
           <p>
-            1. please read our <a href="/faq">FAQ</a> and{" "}
-            <a href="/code-of-conduct">Code of Conduct</a> before joining.
+            1. please read our <a href="/faq">faq</a> and{" "}
+            <a href="/code-of-conduct">code of conduct</a> before joining.
           </p>
           <p>2. fill out the form next and submit your application.</p>
           <p>3. verify your email address.</p>
           <p>4. your request will be reviewed by our team.</p>
           <p>
-            5. upon acceptance, you will receive an email and can then login and
-            customize your profile.
+            5. upon acceptance, you will receive an email with a link to create
+            your account and customize your profile.
           </p>
         </div>
         <div className={styles.formWrapper}>
@@ -70,7 +70,7 @@ const Step1: React.FC<Step1Props> = ({ onNext }) => {
                 checked={acceptedFAQ}
                 onChange={handleChangeFAQ}
               />
-              <p className={styles.labelRight}>i have read the FAQ *</p>
+              <p className={styles.labelRight}>i have read the faq *</p>
             </div>
             {errors.faq && <p className={styles.error}>{errors.faq}</p>}
 
@@ -82,7 +82,7 @@ const Step1: React.FC<Step1Props> = ({ onNext }) => {
                 onChange={handleChangeCodeOfConduct}
               />
               <p className={styles.labelRight}>
-                i have read the Code of Conduct *
+                i have read the code of conduct *
               </p>
             </div>
             {errors.codeOfConduct && (

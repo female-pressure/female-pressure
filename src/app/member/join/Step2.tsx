@@ -16,6 +16,7 @@ const Step2: React.FC<Step2Props> = ({ onSubmit }) => {
     firstName: "",
     lastName: "",
     website: "",
+    application: "",
     genderQuestion: "",
     genderDetail: "",
     mailingList: false,
@@ -47,17 +48,18 @@ const Step2: React.FC<Step2Props> = ({ onSubmit }) => {
   const validateForm = () => {
     const newErrors: { [key: string]: string } = {}
 
-    if (!formData.email) newErrors.email = "please fill in your email address"
+    if (!formData.email) newErrors.email = "please fill in your email address."
     if (!formData.firstName)
-      newErrors.firstName = "please fill in your first name"
-    if (!formData.lastName) newErrors.lastName = "please fill in your last name"
+      newErrors.firstName = "please fill in your first name."
+    if (!formData.lastName)
+      newErrors.lastName = "please fill in your last name."
     if (!formData.genderQuestion)
-      newErrors.genderQuestion = "please answer the question"
+      newErrors.genderQuestion = "please answer the question."
     if (formData.genderQuestion === "no" && !formData.genderDetail) {
-      newErrors.genderDetail = "please give some details"
+      newErrors.genderDetail = "please give some details."
     }
     if (!formData.gdprAgreement)
-      newErrors.gdprAgreement = "please agree to the GDPR statement"
+      newErrors.gdprAgreement = "please agree to the GDPR privacy notice."
 
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0
@@ -123,7 +125,7 @@ const Step2: React.FC<Step2Props> = ({ onSubmit }) => {
           {errors.lastName && <p className={styles.error}>{errors.lastName}</p>}
 
           <label htmlFor="website" className={styles.labelTop}>
-            website
+            link*
           </label>
           <input
             type="url"
@@ -136,9 +138,27 @@ const Step2: React.FC<Step2Props> = ({ onSubmit }) => {
           />
 
           <p>
+            if you don't have a link to your work, please explain why you want
+            to join the network
+          </p>
+
+          <label htmlFor="application" className={styles.labelTop}>
+            link*
+          </label>
+          <input
+            type="url"
+            id="application"
+            name="application"
+            value={formData.website}
+            onChange={handleChange}
+            placeholder="motive to join"
+            className={styles.input}
+          />
+
+          <p>
             are you a woman, AFAB, transgender, transfeminine, transmasculine,
             intersex [+gender optional], genderqueer, gender nonconforming,
-            a-gender or/and non-binary?*<sup>1</sup>
+            a-gender or/and non-binary? <sup>1</sup>
           </p>
           <div>
             <div className={styles.checkBoxWrapper}>
@@ -197,7 +217,7 @@ const Step2: React.FC<Step2Props> = ({ onSubmit }) => {
               className={styles.customCheckbox}
             />
             <p className={styles.labelRight}>
-              i want to subscribe to the mailing list<sup>2</sup>
+              i want to subscribe to the mailing list <sup>2</sup>
             </p>
           </div>
 
@@ -212,10 +232,7 @@ const Step2: React.FC<Step2Props> = ({ onSubmit }) => {
             />
             <p className={styles.labelRight}>
               i agree that my personal data is processed and stored as laid out
-              in the{" "}
-              <Link href="/gdpr">
-                <strong>GDPR privacy notice</strong>
-              </Link>
+              in the <Link href="/gdpr">GDPR privacy notice</Link>
             </p>
           </div>
           {errors.gdprAgreement && (
