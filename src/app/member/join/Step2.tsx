@@ -139,12 +139,9 @@ const Step2: React.FC<Step2Props> = ({ onSubmit }) => {
 
           <p>
             if you don't have a link to your work, please explain why you want
-            to join the network
+            to join the network:
           </p>
 
-          <label htmlFor="application" className={styles.labelTop}>
-            link*
-          </label>
           <input
             type="url"
             id="application"
