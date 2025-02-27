@@ -208,7 +208,7 @@ const MemberSearch = (props: Props) => {
           <button className={styles.clearButton} onClick={clearAllFilters}>
             clear all filters
           </button>
-          <div>
+          <div className={styles.tagLine}>
             show:{" "}
             <PageSizeSelector pageSize={pageSize} setPageSize={setPageSize} />
           </div>
