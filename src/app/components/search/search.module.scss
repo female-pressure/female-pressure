@@ -136,13 +136,11 @@
 .tableContainer {
   display: flex;
   flex-direction: column;
-  margin-top: 20px;
   width: 100%;
 }
 
 .tableHeader {
   font-weight: bold;
-  border-bottom: 2px solid #00ffc5;
 }
 
 .tableBody {
@@ -152,7 +150,6 @@
 
 .tableRow {
   display: flex;
-  padding: 10px;
   border-bottom: 2px solid #00ffc5;
 }
 
