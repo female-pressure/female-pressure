@@ -119,8 +119,6 @@
 }
 
 .dropdown {
-  margin-left: 20px;
-  padding-left: 10px;
   max-height: 0;
   overflow: hidden;
   transition: max-height 0.5s ease;
@@ -132,7 +130,7 @@
 
 .childContainer {
   transition: opacity 0.5s ease-in-out;
-  margin-left: 20px;
+  margin-left: 13px;
 }
 
 .tableContainer {
