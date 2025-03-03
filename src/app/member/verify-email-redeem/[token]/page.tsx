@@ -48,7 +48,7 @@ const VerifyEmailRedeem = async ({ params }: Props) => {
 
   if (checkResult.email_verified) {
     return (
-      <FlowResult status="error" title="already verified">
+      <FlowResult title="email verified">
         the email address has already been verified.
       </FlowResult>
     )
