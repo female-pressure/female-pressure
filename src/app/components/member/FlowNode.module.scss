@@ -1,11 +1,12 @@
 @import "../../styles/colors.module.scss";
 
 .error {
+  color: $error;
   & > h1 {
     color: $error;
   }
-  & > p,
-  & > p > a {
+  & p,
+  & a {
     color: $error;
   }
 }
