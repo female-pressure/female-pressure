@@ -16,7 +16,7 @@ const Step2: React.FC<Step2Props> = ({ onSubmit }) => {
     firstName: "",
     lastName: "",
     website: "",
-    application: "",
+    joinMotive: "",
     genderQuestion: "",
     genderDetail: "",
     mailingList: false,
@@ -53,6 +53,7 @@ const Step2: React.FC<Step2Props> = ({ onSubmit }) => {
       newErrors.firstName = "please fill in your first name."
     if (!formData.lastName)
       newErrors.lastName = "please fill in your last name."
+    if (!formData.website) newErrors.website = "please add a link to your work."
     if (!formData.genderQuestion)
       newErrors.genderQuestion = "please answer the question."
     if (formData.genderQuestion === "no" && !formData.genderDetail) {
@@ -143,9 +144,9 @@ const Step2: React.FC<Step2Props> = ({ onSubmit }) => {
           </p>
 
           <input
-            type="url"
-            id="application"
-            name="application"
+            type="text"
+            id="joinMotive"
+            name="joinMotive"
             value={formData.website}
             onChange={handleChange}
             placeholder="motive to join"
