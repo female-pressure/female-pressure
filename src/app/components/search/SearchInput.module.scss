@@ -9,7 +9,6 @@
   border: none;
   outline: none;
   font-size: 14px;
-  padding: 7px;
 
   &::placeholder {
     color: #3bc0a3;
@@ -20,6 +19,5 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0 8px;
   cursor: pointer; // Optional, if the icon is interactive
 }

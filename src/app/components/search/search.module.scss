@@ -9,6 +9,7 @@
   width: 100%;
   border: 2px solid #00ffc5;
   margin-bottom: 20px;
+  padding: 8px 20px;
 }
 
 .filtersWrapper {
@@ -247,4 +248,53 @@
   border: 1px solid #00ffc5;
   padding: 2px 4px;
   font-size: 14px;
+}
+
+.pageSizeSelector {
+  position: relative;
+  display: inline-block;
+}
+
+.selectorButton {
+  background: #fff;
+  border: 1px solid #ccc;
+  padding: 8px 12px;
+  cursor: pointer;
+  border-radius: 4px;
+  width: 100px;
+  text-align: left;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.selectorButton::after {
+  content: "▼";
+  font-size: 12px;
+  margin-left: auto;
+}
+
+.dropdownList {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  background: #fff;
+  border: 1px solid #ccc;
+  width: 100px;
+  list-style: none;
+  padding: 0;
+  margin: 5px 0;
+  border-radius: 4px;
+  box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+  z-index: 10;
+}
+
+.dropdownItem {
+  padding: 8px;
+  cursor: pointer;
+  transition: background 0.2s;
+
+  &:hover {
+    background: #f0f0f0;
+  }
 }
