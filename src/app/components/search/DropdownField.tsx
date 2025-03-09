@@ -1,5 +1,6 @@
 import React from "react"
 import styles from "./search.module.scss"
+import Image from "next/image"
 
 type DropdownFieldProps = {
   parent: string
@@ -32,7 +33,12 @@ const DropdownField: React.FC<DropdownFieldProps> = ({
           onClick={() => onParentToggle(parent)}
           className={`${styles.arrow} ${isOpen ? styles.rotated : ""}`}
         >
-          &#9658; {/* Down arrow symbol */}
+          <Image
+            src="/symbols/dropdown-arrow-filled.svg"
+            alt="Dropdown Arrow"
+            width={6}
+            height={12}
+          />
         </div>
         {/* Checkbox ) */}
         {isParentSelectable && (
