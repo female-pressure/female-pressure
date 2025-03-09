@@ -250,6 +250,8 @@
 }
 
 .tag {
+  display: flex;
+  align-items: center;
   border: 1px solid #00ffc5;
   padding: 2px 4px;
   font-size: 14px;
@@ -264,7 +266,13 @@
   background-color: #00ffc388;
 }
 
-
+.removeTagButton {
+  margin-left: 5px;
+  height: 15px;
+  width: 15px;
+  font-size: 18px;
+  font-weight: 800;
+}
 
 .pageSizeSelector {
   position: relative;

@@ -15,6 +15,8 @@ import Pager from "./Pager"
 import PageSizeSelector from "./PageSizeSelector"
 import SearchResultList from "./SearchResultList"
 import styles from "./search.module.scss"
+import Image from "next/image"
+import clearSymbol from "../../../../public/symbols/clearSymbol.svg"
 
 type FilterPanel = "genre" | "work field" | "location"
 
@@ -159,7 +161,11 @@ const MemberSearch = (props: Props) => {
     setTerm("")
   }
 
-  console.log("filters", filters)
+  const removeFilter = (filter: string) => {
+    setSelectedGenreParents((prev) => prev.filter((item) => item !== filter))
+    setSelectedGenres((prev) => prev.filter((item) => item !== filter))
+    setSelectedWorkFields((prev) => prev.filter((item) => item !== filter))
+  }
 
   return (
     <div className={styles.searchWrapper}>
@@ -203,15 +209,22 @@ const MemberSearch = (props: Props) => {
             {term && <span className={styles.tag}>{term}</span>}
             {filters.map((tag) => {
               const isGenre =
-                selectedGenreParents.includes(tag) || selectedGenres.includes(tag)
+                selectedGenreParents.includes(tag) ||
+                selectedGenres.includes(tag)
               const isWorkField = selectedWorkFields.includes(tag)
               return (
-                <span
+                <div
                   key={tag}
                   className={`${styles.tag} ${isGenre ? styles.genreTag : ""} ${isWorkField ? styles.workFieldTag : ""}`}
                 >
-                  {tag}
-                </span>
+                  <span>{tag}</span>
+                  <Image
+                    src={clearSymbol}
+                    alt="clear symbol"
+                    className={styles.removeTagButton}
+                    onClick={() => removeFilter(tag)}
+                  />
+                </div>
               )
             })}
           </div>
