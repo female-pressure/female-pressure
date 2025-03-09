@@ -2,6 +2,7 @@ import React, { ChangeEvent } from "react"
 import Image from "next/image"
 import styles from "./SearchInput.module.scss"
 import searchIcon from "../../../../public/symbols/searchIcon.svg"
+import clearIcon from "../../../../public/symbols/xSymbol.svg"
 
 type SearchInputProps = {
   placeholder?: string
@@ -18,6 +19,10 @@ const SearchInput: React.FC<SearchInputProps> = ({
     onChange(e.target.value)
   }
 
+  const handleClear = () => {
+    onChange("")
+  }
+
   return (
     <div className={styles.searchInputContainer}>
       <input
@@ -28,7 +33,17 @@ const SearchInput: React.FC<SearchInputProps> = ({
         onChange={handleInputChange}
       />
       <div className={styles.iconContainer}>
-        <Image src={searchIcon} alt="Search Icon" width={20} height={20} />
+        {value !== "" ? (
+          <Image
+            src={clearIcon}
+            onClick={handleClear}
+            alt="Search Icon"
+            width={20}
+            height={20}
+          />
+        ) : (
+          <Image src={searchIcon} alt="Search Icon" width={20} height={20} />
+        )}
       </div>
     </div>
   )
