@@ -159,6 +159,8 @@ const MemberSearch = (props: Props) => {
     setTerm("")
   }
 
+  console.log("filters", filters)
+
   return (
     <div className={styles.searchWrapper}>
       <div className={styles.topSearch}>
@@ -199,11 +201,19 @@ const MemberSearch = (props: Props) => {
           <div className={styles.tagLine}>
             {total} results for
             {term && <span className={styles.tag}>{term}</span>}
-            {filters.map((f) => (
-              <span key={f} className={styles.tag}>
-                &nbsp;{f}
-              </span>
-            ))}
+            {filters.map((tag) => {
+              const isGenre =
+                selectedGenreParents.includes(tag) || selectedGenres.includes(tag)
+              const isWorkField = selectedWorkFields.includes(tag)
+              return (
+                <span
+                  key={tag}
+                  className={`${styles.tag} ${isGenre ? styles.genreTag : ""} ${isWorkField ? styles.workFieldTag : ""}`}
+                >
+                  {tag}
+                </span>
+              )
+            })}
           </div>
           <button className={styles.clearButton} onClick={clearAllFilters}>
             clear all filters
