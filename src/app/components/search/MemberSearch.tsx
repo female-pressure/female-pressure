@@ -206,7 +206,17 @@ const MemberSearch = (props: Props) => {
         <div className={styles.searchStatus}>
           <div className={styles.tagLine}>
             {total} results for
-            {term && <span className={styles.tag}>{term}</span>}
+            {term && (
+              <span className={styles.tag}>
+                {term}{" "}
+                <Image
+                  src={clearSymbol}
+                  alt="clear symbol"
+                  className={styles.removeTagButton}
+                  onClick={() => setTerm("")}
+                />
+              </span>
+            )}
             {filters.map((tag) => {
               const isGenre =
                 selectedGenreParents.includes(tag) ||

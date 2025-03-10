@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from "react"
 import type { PageSize } from "@/interfaces/models/search"
 import styles from "./search.module.scss"
+import Image from "next/image"
+import openArrow from "../../../../public/symbols/arrow-down-black.svg"
 
 interface Props {
   pageSize: PageSize
@@ -37,24 +39,29 @@ const PageSizeSelector = ({ pageSize, setPageSize }: Props) => {
 
   return (
     <div className={styles.pageSizeSelector} ref={dropdownRef}>
-      <button
+      <div
         className={styles.selectorButton}
         onClick={() => setIsOpen(!isOpen)}
       >
-        {pageSize === 0 ? "All" : pageSize}
-      </button>
+        {pageSize === 0 ? "all" : pageSize}
+        <Image
+                  src={openArrow}
+                  alt="clear symbol"
+                  style={{marginLeft:"10px"}}
+                />
+      </div>
       {isOpen && (
-        <ul className={styles.dropdownList}>
+        <div className={styles.dropdownList}>
           {pageSizes.map((size) => (
-            <li
+            <span
               key={size}
               className={styles.dropdownItem}
               onClick={() => handleSelect(size)}
             >
-              {size === 0 ? "All" : size}
-            </li>
+              {size === 0 ? "all" : size}
+            </span>
           ))}
-        </ul>
+        </div>
       )}
     </div>
   )
