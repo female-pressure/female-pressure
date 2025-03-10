@@ -75,10 +75,18 @@ const DropdownField: React.FC<DropdownFieldProps> = ({
             {/* Checkbox */}
             <div
               onClick={() => onChildSelect(child)}
-              className={`${styles.selectionBox} ${
-                selectedChildren.includes(child) ? styles.selected : ""
-              }`}
-            ></div>
+              className={styles.selectionBox}
+            >
+              {selectedChildren.includes(child) && (
+                <Image
+                  src={selectedMark} // Replace with your actual X icon path
+                  alt="Selected"
+                  width={12}
+                  height={12}
+                  className={styles.selectedMark}
+                />
+              )}
+            </div>
 
             {/* Child Genre Name */}
             <div
