@@ -1,6 +1,8 @@
 import React from "react"
 import styles from "./search.module.scss"
+import dropdownArrow from "../../../../public/symbols/dropdown-arrow-filled.svg"
 import Image from "next/image"
+import selectedMark from "../../../../public/symbols/clearSymbol.svg"
 
 type DropdownFieldProps = {
   parent: string
@@ -44,10 +46,18 @@ const DropdownField: React.FC<DropdownFieldProps> = ({
         {isParentSelectable && (
           <div
             onClick={() => onParentSelect(parent)}
-            className={`${styles.selectionBox} ${
-              isSelectedParent ? styles.selected : ""
-            }`}
-          ></div>
+            className={styles.selectionBox}
+          >
+            {isSelectedParent && (
+              <Image
+                src={selectedMark} // Replace with your actual X icon path
+                alt="Selected"
+                width={12}
+                height={12}
+                className={styles.selectedMark}
+              />
+            )}
+          </div>
         )}
         {/* Parent Name */}
         <div

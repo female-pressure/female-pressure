@@ -83,18 +83,15 @@
   margin-right: 10px;
   margin-left: 10px;
   cursor: pointer;
+  position: relative;
+  align-items: center;
+  justify-content: center;
 }
 
-.selected::after {
-  -webkit-appearance: initial;
-  appearance: initial;
-  font-size: 14px;
-  content: “X”;
-  font-family: “Arial Unicode MS”;
-  color: #000;
-  position: relative;
-  left: 2px;
-  top: -3px;
+.selectedMark {
+  position: absolute;
+  width: 12px;
+  height: 12px;
 }
 
 .genreItem {
