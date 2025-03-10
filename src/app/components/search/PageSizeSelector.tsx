@@ -39,23 +39,20 @@ const PageSizeSelector = ({ pageSize, setPageSize }: Props) => {
 
   return (
     <div className={styles.pageSizeSelector} ref={dropdownRef}>
-      <div
-        className={styles.selectorButton}
-        onClick={() => setIsOpen(!isOpen)}
-      >
+      <div className={styles.selectorButton} onClick={() => setIsOpen(!isOpen)}>
         {pageSize === 0 ? "all" : pageSize}
         <Image
-                  src={openArrow}
-                  alt="clear symbol"
-                  style={{marginLeft:"10px"}}
-                />
+          src={openArrow}
+          alt="clear symbol"
+          style={{ marginLeft: "10px" }}
+        />
       </div>
       {isOpen && (
         <div className={styles.dropdownList}>
           {pageSizes.map((size) => (
             <span
               key={size}
-              className={styles.dropdownItem}
+              className={`${styles.dropdownItem} ${pageSize == size ? styles.selectedSize : ""}`}
               onClick={() => handleSelect(size)}
             >
               {size === 0 ? "all" : size}
