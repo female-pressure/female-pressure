@@ -41,10 +41,11 @@ const FilterTree = (props: Props) => {
     props.setSelectedParents(selectedParents)
   }
 
-  const handleChildSelectBoxClick = (item: string) => {
-    const selectedChildren = props.selectedChildren.includes(item)
-      ? props.selectedChildren.filter((p) => p !== item)
-      : [...props.selectedChildren, item]
+  const handleChildSelectBoxClick = (subGenre: string) => {
+    const selectedChildren = props.selectedChildren.includes(subGenre)
+      ? props.selectedChildren.filter((p) => p !== subGenre)
+      : [...props.selectedChildren, subGenre]
+    props.setSelectedChildren(selectedChildren)
     props.setSelectedChildren(selectedChildren)
   }
 
@@ -68,6 +69,16 @@ const FilterTree = (props: Props) => {
   }
   const displayedFilters = filterDropdown(props.availableFilters, term)
   const displayedParents = Object.keys(displayedFilters)
+
+  const parentsWithSelectedChildren = displayedParents.reduce(
+    (acc, parentGenre) => {
+      acc[parentGenre] = displayedFilters[parentGenre].some((child) =>
+        props.selectedChildren.includes(child)
+      )
+      return acc
+    },
+    {} as Record<string, boolean>
+  )
 
   return (
     <div className={styles.dropdownWrapper}>
@@ -101,6 +112,7 @@ const FilterTree = (props: Props) => {
               isParentSelectable={props.isParentSelectable}
               isSelectedParent={props.selectedParents.includes(parentGenre)}
               isOpen={openParents.includes(parentGenre)}
+              hasSelectedChildren={parentsWithSelectedChildren[parentGenre]}
               selectedChildren={props.selectedChildren}
               onParentSelect={handleParentSelectBoxClick}
               onChildSelect={handleChildSelectBoxClick}

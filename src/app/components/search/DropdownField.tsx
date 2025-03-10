@@ -1,6 +1,5 @@
 import React from "react"
 import styles from "./search.module.scss"
-import dropdownArrow from "../../../../public/symbols/dropdown-arrow-filled.svg"
 import Image from "next/image"
 import selectedMark from "../../../../public/symbols/clearSymbol.svg"
 
@@ -12,8 +11,9 @@ type DropdownFieldProps = {
   isOpen: boolean
   selectedChildren: string[]
   onParentSelect: (parent: string) => void
-  onChildSelect: (child: string) => void
+  onChildSelect: (child: string, parent: string) => void
   onParentToggle: (parent: string) => void
+  hasSelectedChildren: boolean
 }
 
 const DropdownField: React.FC<DropdownFieldProps> = ({
@@ -26,6 +26,7 @@ const DropdownField: React.FC<DropdownFieldProps> = ({
   onParentSelect,
   onChildSelect,
   onParentToggle,
+  hasSelectedChildren,
 }: DropdownFieldProps) => {
   return (
     <div>
@@ -48,15 +49,17 @@ const DropdownField: React.FC<DropdownFieldProps> = ({
             onClick={() => onParentSelect(parent)}
             className={styles.selectionBox}
           >
-            {isSelectedParent && (
+            {isSelectedParent ? (
               <Image
-                src={selectedMark} // Replace with your actual X icon path
+                src={selectedMark}
                 alt="Selected"
                 width={12}
                 height={12}
                 className={styles.selectedMark}
               />
-            )}
+            ) : hasSelectedChildren ? (
+              <span style={{ marginTop: "-3px" }}>-</span>
+            ) : null}
           </div>
         )}
         {/* Parent Name */}
@@ -74,12 +77,12 @@ const DropdownField: React.FC<DropdownFieldProps> = ({
           <div key={child} className={styles.childContainer}>
             {/* Checkbox */}
             <div
-              onClick={() => onChildSelect(child)}
+              onClick={() => onChildSelect(child, parent)}
               className={styles.selectionBox}
             >
               {selectedChildren.includes(child) && (
                 <Image
-                  src={selectedMark} // Replace with your actual X icon path
+                  src={selectedMark}
                   alt="Selected"
                   width={12}
                   height={12}
@@ -90,7 +93,7 @@ const DropdownField: React.FC<DropdownFieldProps> = ({
 
             {/* Child Genre Name */}
             <div
-              onClick={() => onChildSelect(child)}
+              onClick={() => onChildSelect(child, parent)}
               className={styles.genreItem}
             >
               {child}
