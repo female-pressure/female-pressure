@@ -101,13 +101,14 @@ const FilterTree = (props: Props) => {
             placeholder={`search for a ${props.title}`}
             value={term}
             onChange={setTerm}
-            title={props.title}
+            type={props.title}
           />
         </div>
         <div className={styles.dropdownContainer}>
           {displayedParents.map((parentGenre) => (
             <DropdownField
               key={parentGenre}
+              type={props.title}
               parent={parentGenre}
               children={displayedFilters[parentGenre]}
               isParentSelectable={props.isParentSelectable}

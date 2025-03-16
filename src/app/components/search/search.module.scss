@@ -82,7 +82,6 @@
   width: 15px;
   height: 15px;
   border: 1px solid #3dffc5;
-  margin-right: 10px;
   margin-left: 10px;
   cursor: pointer;
   position: relative;
@@ -100,6 +99,7 @@
   font-size: 14px;
   cursor: pointer;
   padding: 5px 0px;
+  margin-left: 10px;
 }
 
 .arrow {
@@ -135,6 +135,10 @@
 
 .childContainer {
   transition: opacity 0.5s ease-in-out;
+  margin-left: 12px;
+}
+
+.genreChildContainer {
   margin-left: 38px;
 }
 

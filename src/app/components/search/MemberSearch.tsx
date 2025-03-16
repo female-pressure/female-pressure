@@ -174,7 +174,7 @@ const MemberSearch = (props: Props) => {
           placeholder="search for name, location, work field, or genre"
           value={term}
           onChange={setTerm}
-          title="freeText"
+          type="freeText"
         />
       </div>
 

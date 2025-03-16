@@ -4,6 +4,7 @@ import Image from "next/image"
 import selectedMark from "../../../../public/symbols/clearSymbol.svg"
 
 type DropdownFieldProps = {
+  type: string
   parent: string
   children: string[]
   isParentSelectable: boolean
@@ -17,6 +18,7 @@ type DropdownFieldProps = {
 }
 
 const DropdownField: React.FC<DropdownFieldProps> = ({
+  type,
   parent,
   children,
   isParentSelectable,
@@ -28,6 +30,8 @@ const DropdownField: React.FC<DropdownFieldProps> = ({
   onParentToggle,
   hasSelectedChildren,
 }: DropdownFieldProps) => {
+  console.log("type", type)
+
   return (
     <div>
       <div className={styles.parentContainer}>
@@ -74,7 +78,10 @@ const DropdownField: React.FC<DropdownFieldProps> = ({
       {/* Dropdown with all child genres */}
       <div className={`${styles.dropdown} ${isOpen ? styles.open : ""}`}>
         {children.map((child) => (
-          <div key={child} className={styles.childContainer}>
+          <div
+            key={child}
+            className={`${styles.childContainer} ${type == "genre" ? styles.genreChildContainer : undefined}`}
+          >
             {/* Checkbox */}
             <div
               onClick={() => onChildSelect(child, parent)}
