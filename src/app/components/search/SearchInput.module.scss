@@ -1,7 +1,7 @@
 .searchInputContainer {
   display: flex;
   align-items: center;
-  width: 100%; // Adjust width as needed
+  width: 100%;
 }
 
 .searchInput {
@@ -19,5 +19,6 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  cursor: pointer; // Optional, if the icon is interactive
+  cursor: pointer;
+  margin-bottom: 5px;
 }
