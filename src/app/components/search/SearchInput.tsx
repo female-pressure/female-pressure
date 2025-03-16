@@ -8,11 +8,13 @@ type SearchInputProps = {
   placeholder?: string
   value: string
   onChange: (value: string) => void
+  title: string
 }
 
 const SearchInput: React.FC<SearchInputProps> = ({
   placeholder = "Search...",
   value,
+  title,
   onChange,
 }) => {
   const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -31,6 +33,11 @@ const SearchInput: React.FC<SearchInputProps> = ({
         placeholder={placeholder}
         className={styles.searchInput}
         onChange={handleInputChange}
+        style={
+          title === "genre" || title === "work field"
+            ? { fontSize: "14px" }
+            : undefined
+        }
       />
       <div className={styles.iconContainer}>
         {value !== "" ? (

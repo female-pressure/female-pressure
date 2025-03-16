@@ -101,6 +101,7 @@ const FilterTree = (props: Props) => {
             placeholder={`search for a ${props.title}`}
             value={term}
             onChange={setTerm}
+            title={props.title}
           />
         </div>
         <div className={styles.dropdownContainer}>

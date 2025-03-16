@@ -8,10 +8,11 @@
   flex: 1;
   border: none;
   outline: none;
-  font-size: 14px;
+  font-size: 16px;
 
   &::placeholder {
     color: #3bc0a3;
+    font-style: italic;
   }
 }
 
