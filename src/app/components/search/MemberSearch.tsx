@@ -171,7 +171,7 @@ const MemberSearch = (props: Props) => {
     <div className={styles.searchWrapper}>
       <div className={styles.topSearch}>
         <SearchInput
-          placeholder="search for name, location, work field, or genre"
+          placeholder="search for name, location, work field, or music genre"
           value={term}
           onChange={setTerm}
           type="freeText"
@@ -191,7 +191,7 @@ const MemberSearch = (props: Props) => {
           setSelectedChildren={setSelectedWorkFields}
         />
         <FilterTree
-          title="genre"
+          title="music genre"
           availableFilters={availableGenres}
           isOpen={openFilterPanels.includes("genre")}
           toggleOpen={() => toggleOpenFilter("genre")}

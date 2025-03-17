@@ -84,7 +84,7 @@ const DropdownField: React.FC<DropdownFieldProps> = ({
         {sortedChildren.map((child) => (
           <div
             key={child}
-            className={`${styles.childContainer} ${type == "genre" ? styles.genreChildContainer : undefined}`}
+            className={`${styles.childContainer} ${type == "music genre" ? styles.genreChildContainer : undefined}`}
           >
             {/* Checkbox */}
             <div

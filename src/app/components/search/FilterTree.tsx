@@ -8,7 +8,7 @@ import arrowDownIcon from "../../../../public/symbols/arrow-down.svg"
 import styles from "./search.module.scss"
 
 interface Props {
-  title: "genre" | "work field"
+  title: "music genre" | "work field"
   isOpen: boolean
   toggleOpen: () => void
   isParentSelectable: boolean
