@@ -43,7 +43,7 @@ const SearchResultList = ({ results }: Props) => {
               <div>{member.secondary_location}</div>
             </div>
             <div className={styles.tableCell}>
-              {(member.workfields || []).map((field, index, array) => (
+              {(member.workfields || []).sort().map((field, index, array) => (
                 <span key={field} className={styles.tagWrapper}>
                   <span className={styles.fieldCell}>{field}</span>
                   {index !== array.length - 1 && <span>, </span>}
@@ -51,7 +51,7 @@ const SearchResultList = ({ results }: Props) => {
               ))}
             </div>
             <div className={styles.tableCell}>
-              {(member.musicgenres || []).map((genre, index, array) => (
+              {(member.musicgenres || []).sort().map((genre, index, array) => (
                 <span key={genre} className={styles.tagWrapper}>
                   <span className={styles.genreCell}>{genre}</span>
                   {index !== array.length - 1 && <span>, </span>}
