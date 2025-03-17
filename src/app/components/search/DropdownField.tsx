@@ -62,7 +62,7 @@ const DropdownField: React.FC<DropdownFieldProps> = ({
                 className={styles.selectedMark}
               />
             ) : hasSelectedChildren ? (
-              <span style={{ marginTop: "-3px" }}>-</span>
+              <span style={{ marginTop: "-4px",fontSize: "21px" }}>-</span>
             ) : null}
           </div>
         )}
