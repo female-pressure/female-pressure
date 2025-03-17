@@ -30,7 +30,11 @@ const DropdownField: React.FC<DropdownFieldProps> = ({
   onParentToggle,
   hasSelectedChildren,
 }: DropdownFieldProps) => {
-  console.log("type", type)
+  const sortChildrenAlphabetically = (children: string[]): string[] => {
+    return children.slice().sort((a, b) => a.localeCompare(b))
+  }
+
+  const sortedChildren = sortChildrenAlphabetically(children)
 
   return (
     <div>
@@ -62,7 +66,7 @@ const DropdownField: React.FC<DropdownFieldProps> = ({
                 className={styles.selectedMark}
               />
             ) : hasSelectedChildren ? (
-              <span style={{ marginTop: "-4px",fontSize: "21px" }}>-</span>
+              <span style={{ marginTop: "-4px", fontSize: "21px" }}>-</span>
             ) : null}
           </div>
         )}
@@ -77,7 +81,7 @@ const DropdownField: React.FC<DropdownFieldProps> = ({
 
       {/* Dropdown with all child genres */}
       <div className={`${styles.dropdown} ${isOpen ? styles.open : ""}`}>
-        {children.map((child) => (
+        {sortedChildren.map((child) => (
           <div
             key={child}
             className={`${styles.childContainer} ${type == "genre" ? styles.genreChildContainer : undefined}`}
