@@ -185,22 +185,17 @@
   font-style: italic;
 }
 
+.tagWrapper {
+  margin: 1px 2px;
+  margin-left: 0px;
+}
+
 .fieldCell {
   background-color: #00ffc580;
-  display: inline-block;
-  margin: 1px 2px;
-  &:not(:last-child):after {
-    content: “, “;
-  }
 }
 
 .genreCell {
   background-color: #00fffd80;
-  display: inline-block;
-  margin: 1px 2px;
-  &:not(:last-child):after {
-    content: “, “;
-  }
 }
 
 .searchStatus {
