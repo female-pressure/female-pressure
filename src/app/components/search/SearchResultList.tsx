@@ -35,8 +35,24 @@ const SearchResultList = ({ results }: Props) => {
                   {member.name}
                 </Link>
               </div>
-              {member.aliases && <div>{member.aliases.join(", ")}</div>}
-              {member.bands && <div>{member.bands.join(", ")}</div>}
+              {member.aliases && (
+                <div className={styles.aliases}>
+                  {member.aliases.map((alias, index) => (
+                    <div key={index} className={styles.aliasTiem}>
+                      {alias}
+                    </div>
+                  ))}
+                </div>
+              )}
+              {member.bands && (
+                <div className={styles.bands}>
+                  {member.bands.map((band, index) => (
+                    <div key={index} className={styles.bandItem}>
+                      {band}
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
             <div className={styles.tableCell}>
               <div>{member.primary_location}</div>

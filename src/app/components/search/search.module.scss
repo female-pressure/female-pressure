@@ -160,6 +160,16 @@
 .tableRow {
   display: flex;
   border-bottom: 2px solid #00ffc5;
+  transition: background-color 0.1s ease, color 0.1s ease;
+
+  &:hover {
+    background-color: #00ffc5;
+    color: #000;
+    * {
+      color: #000 !important;
+      background-color: transparent;
+    }
+  }
 }
 
 .deceased {
@@ -183,6 +193,16 @@
   overflow: hidden;
   text-overflow: ellipsis;
   display: block; 
+}
+
+.bands{
+  color: #409FAD;
+  font-weight: bold;
+}
+
+.aliases{
+  color: #1CD0CF;
+  font-weight: bold;
 }
 
 .noResults {
@@ -328,4 +348,15 @@
 
 .selectedSize {
   color: black;
+}
+
+@media (max-width: 480px) {
+  .tableRow:hover {
+    background-color: transparent;
+    color: inherit;
+
+    * {
+      color: inherit !important;
+    }
+  }
 }
