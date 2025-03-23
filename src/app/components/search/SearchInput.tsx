@@ -34,7 +34,7 @@ const SearchInput: React.FC<SearchInputProps> = ({
         className={styles.searchInput}
         onChange={handleInputChange}
         style={
-          type === "genre" || type === "work field"
+          type === "music genre" || type === "work field"
             ? { fontSize: "14px" }
             : undefined
         }

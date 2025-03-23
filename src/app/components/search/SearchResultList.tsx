@@ -29,7 +29,7 @@ const SearchResultList = ({ results }: Props) => {
               {" "}
               <div>
                 <Link
-                  className={`${member.year_deceased ? styles.deceased : ""}`}
+                  className={`${styles.memberName} ${member.year_deceased ? styles.deceased : ""}`}
                   href={`/p/${member.slug}`}
                 >
                   {member.name}

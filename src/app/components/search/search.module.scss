@@ -179,6 +179,12 @@
   text-transform: lowercase;
 }
 
+.memberName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block; 
+}
+
 .noResults {
   padding: 20px;
   text-align: center;
