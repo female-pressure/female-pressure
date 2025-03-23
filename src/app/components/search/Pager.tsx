@@ -18,10 +18,15 @@ const Pager = (props: Props) => {
       : 0
   const lastPage = Math.min(currentPage + WINDOW, pages)
 
+  const clickHandler = (setPage: number) => {
+    setCurrentPage(setPage)
+    window.scrollTo({ top: 0 })
+  }
+
   return (
     <div className={style.pager}>
       {currentPage > 0 ? (
-        <li key="back" onClick={() => setCurrentPage(currentPage - 1)}>
+        <li key="back" onClick={() => clickHandler(currentPage - 1)}>
           &lt;
         </li>
       ) : (
@@ -30,14 +35,14 @@ const Pager = (props: Props) => {
       {range(firstPage, lastPage).map((n: number) => (
         <li
           key={n}
-          onClick={() => setCurrentPage(n)}
+          onClick={() => clickHandler(n)}
           className={n === currentPage ? style.active : undefined}
         >
           {n + 1}
         </li>
       ))}
       {currentPage < lastPage ? (
-        <li key="forward" onClick={() => setCurrentPage(currentPage + 1)}>
+        <li key="forward" onClick={() => clickHandler(currentPage + 1)}>
           &gt;
         </li>
       ) : (

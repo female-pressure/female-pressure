@@ -160,7 +160,9 @@
 .tableRow {
   display: flex;
   border-bottom: 2px solid #00ffc5;
-  transition: background-color 0.1s ease, color 0.1s ease;
+  transition:
+    background-color 0.1s ease,
+    color 0.1s ease;
 
   &:hover {
     background-color: #00ffc5;
@@ -192,16 +194,16 @@
 .memberName {
   overflow: hidden;
   text-overflow: ellipsis;
-  display: block; 
+  display: block;
 }
 
-.bands{
-  color: #409FAD;
+.bands {
+  color: #409fad;
   font-weight: bold;
 }
 
-.aliases{
-  color: #1CD0CF;
+.aliases {
+  color: #1cd0cf;
   font-weight: bold;
 }
 
