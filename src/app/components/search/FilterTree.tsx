@@ -1,6 +1,6 @@
-import type { Genres, WorkFields} from "@/interfaces/models/search"
+import type { Genres, WorkFields } from "@/interfaces/models/search"
 
-import { useState} from "react"
+import { useState } from "react"
 import Image from "next/image"
 import SearchInput from "./SearchInput"
 import DropdownField from "./DropdownField"
