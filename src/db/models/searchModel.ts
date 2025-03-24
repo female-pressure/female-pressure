@@ -87,7 +87,7 @@ const getLocations = async (): Promise<Locations> => {
               SELECT g.iso2
                    , json_build_object(
                        'geo_id', CAST(g.geo_id AS TEXT),
-                       'name', g.name
+                       'name', LOWER(g.name)
                      ) as cities
                 FROM geo.geo g
                 JOIN geo_conn gc ON gc.geo_id = g.geo_id
@@ -97,14 +97,15 @@ const getLocations = async (): Promise<Locations> => {
          , countries AS (
               SELECT cc.iso2
                    , cc.cont_code as code
-                   , cc.country as name
+                   , LOWER(cc.country) as name
                    , json_agg(cities) as cities
                 FROM geo.countries cc
                 JOIN cities c ON cc.iso2 = c.iso2
             GROUP BY cc.iso2
+            ORDER BY cc.country
            )
     SELECT cont_code as code
-         , name
+         , LOWER(name) as name
          , json_agg(countries) as countries
       FROM (
             SELECT ccc.cont_code
