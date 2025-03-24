@@ -85,6 +85,15 @@ to fetch the dump.
 ./dev fix
 ```
 
+### Sync dependencies
+
+Dependencies may be updated in the project. Use the sync command to
+synchronize the project dependencies with your dev-container.
+
+```sh
+./dev sync
+```
+
 ## Deployment
 
 There is a CI/CD pipeline built on github actions, triggered by a

@@ -16,7 +16,7 @@ main() {
     fi
 
     case $1 in
-        build|check|format|fix|psql|setup|shell|start|stop)
+        build|check|format|fix|psql|setup|shell|start|stop|sync)
             $1
             ;;
         deploy)
@@ -59,10 +59,10 @@ Commands:
     deploy    Deploy to <target>
     format    Format code with prettier
     rebuild   Rebuild container <container>
-    update    Install package dependencies in the dev-container
-    shell     Drop into a shell in the app container
+    shell     Drop into a shell in the dev-container
+    sync      Sync dependencies in the dev-container
     psql      Drop into a postgres shell in the dev-container
-    test      Run a particular test
+    test      Run tests or one particular test or test-suite
 EOF
 }
 
@@ -80,10 +80,6 @@ setup() {
 
     info "Setup complete."
     info "Run './dev seed' next to setup the database from a production dump."
-}
-
-update() {
-    run yarn install
 }
 
 seed() {
@@ -187,6 +183,10 @@ start() {
 
 stop() {
     docker-compose down
+}
+
+sync() {
+    run yarn install
 }
 
 

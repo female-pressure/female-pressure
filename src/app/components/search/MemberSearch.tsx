@@ -255,7 +255,6 @@ const MemberSearch = (props: Props) => {
           setSelectedCountries={setSelectedCountries}
           setSelectedContinents={setSelectedContinents}
         />
-
         <FilterTree
           title="work field"
           availableFilters={availableWorkFields}
