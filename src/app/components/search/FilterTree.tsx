@@ -1,6 +1,6 @@
 import type { Genres, WorkFields } from "@/interfaces/models/search"
 
-import { useState } from "react"
+import { useState, useEffect, useRef } from "react"
 import Image from "next/image"
 import SearchInput from "./SearchInput"
 import DropdownField from "./DropdownField"
@@ -22,6 +22,7 @@ interface Props {
 const FilterTree = (props: Props) => {
   const [term, setTerm] = useState<string>("")
   const [openParents, setOpenParents] = useState<string[]>([])
+  const dropdownRef = useRef<HTMLDivElement>(null)
 
   const handleParentToggle = (parent: string) => {
     setOpenParents((prev) =>
@@ -30,6 +31,26 @@ const FilterTree = (props: Props) => {
         : [...prev, parent]
     )
   }
+
+  const handleClickOutside = (event: MouseEvent) => {
+    if (
+      dropdownRef.current &&
+      !dropdownRef.current.contains(event.target as Node)
+    ) {
+      props.toggleOpen() // Close the dropdown
+    }
+  }
+
+  useEffect(() => {
+    if (props.isOpen) {
+      document.addEventListener("mousedown", handleClickOutside)
+    } else {
+      document.removeEventListener("mousedown", handleClickOutside)
+    }
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside)
+    }
+  }, [props.isOpen])
 
   const handleParentSelectBoxClick = (item: string) => {
     if (!props.isParentSelectable) {
@@ -81,7 +102,7 @@ const FilterTree = (props: Props) => {
   )
 
   return (
-    <div className={styles.dropdownWrapper}>
+    <div ref={dropdownRef} className={styles.dropdownWrapper}>
       <div className={styles.topDropdownWrapper}>
         {props.title}
         <Image
