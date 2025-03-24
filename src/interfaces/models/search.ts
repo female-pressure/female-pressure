@@ -1,10 +1,18 @@
 type Genres = { [key: string]: string[] }
 type WorkFields = { [key: string]: string[] }
 
-interface Locations {
-  continents: { code: string; name: string }[]
-  countries: { iso2: string; name: string; flag: string; cont_code: string }[]
-  cities: { geo_id: number; name: string; iso2: string }[]
+interface Continent {
+  code: string
+  name: string
+  countries: Array<{
+    iso2: string
+    name: string
+    cities: Array<{ geo_id: string; name: string }>
+  }>
+}
+
+type Locations = {
+  continents: Continent[]
 }
 
 interface Member {
@@ -34,6 +42,7 @@ interface MemberSearchResult {
 type PageSize = 10 | 25 | 50 | 0
 
 export type {
+  Continent,
   Locations,
   FilterData,
   Genres,

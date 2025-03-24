@@ -4,6 +4,7 @@ import Image from "next/image"
 import { getEvents } from "@/db/models/eventsModel"
 import styles from "./events.module.scss"
 import "../globals.scss"
+
 export const dynamic = "force-dynamic"
 
 const EventsPage = async () => {
@@ -35,9 +36,13 @@ const EventsPage = async () => {
               </p>
               <p className={styles.eventDescription}>
                 [{item.start_word}
-                {item.lineup.map((artist) => (
+                {item.lineup.map((artist, index) => (
                   <>
-                    <Link className="clickLink" href={`/p/${artist.slug}`}>
+                    <Link
+                      key={index}
+                      className="clickLink"
+                      href={`/p/${artist.slug}`}
+                    >
                       {artist.artist}
                     </Link>
                     {artist.delimiter}

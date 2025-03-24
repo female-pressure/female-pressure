@@ -4,9 +4,8 @@ import Image from "next/image"
 import selectedMark from "../../../../public/symbols/clearSymbol.svg"
 
 type DropdownFieldProps = {
-  type: string
-  parent: string
-  children: string[]
+  parent: string | [string, string]
+  children: Array<string | [string, string]>
   isParentSelectable: boolean
   isSelectedParent: boolean
   isOpen: boolean
@@ -17,31 +16,31 @@ type DropdownFieldProps = {
   hasSelectedChildren: boolean
 }
 
-const DropdownField: React.FC<DropdownFieldProps> = ({
-  type,
-  parent,
-  children,
-  isParentSelectable,
-  isSelectedParent,
-  isOpen,
-  selectedChildren,
-  onParentSelect,
-  onChildSelect,
-  onParentToggle,
-  hasSelectedChildren,
-}: DropdownFieldProps) => {
-  const sortChildrenAlphabetically = (children: string[]): string[] => {
-    return children.slice().sort((a, b) => a.localeCompare(b))
-  }
-
-  const sortedChildren = sortChildrenAlphabetically(children)
-
+const DropdownField: React.FC<DropdownFieldProps> = (
+  props: DropdownFieldProps
+) => {
+  const {
+    parent,
+    isParentSelectable,
+    isSelectedParent,
+    isOpen,
+    selectedChildren,
+    onParentSelect,
+    onChildSelect,
+    onParentToggle,
+    hasSelectedChildren,
+  } = props
+  const children = props.children.map((c) =>
+    typeof c === "string" ? [c, c] : c
+  )
+  const parentId = typeof parent === "string" ? parent : parent[0]
+  const parentLabel = typeof parent === "string" ? parent : parent[1]
   return (
     <div>
       <div className={styles.parentContainer}>
         {/* Dropdown Arrow */}
         <div
-          onClick={() => onParentToggle(parent)}
+          onClick={() => onParentToggle(parentId)}
           className={`${styles.arrow} ${isOpen ? styles.rotated : ""}`}
         >
           <Image
@@ -54,7 +53,7 @@ const DropdownField: React.FC<DropdownFieldProps> = ({
         {/* Checkbox ) */}
         {isParentSelectable && (
           <div
-            onClick={() => onParentSelect(parent)}
+            onClick={() => onParentSelect(parentId)}
             className={styles.selectionBox}
           >
             {isSelectedParent ? (
@@ -72,26 +71,26 @@ const DropdownField: React.FC<DropdownFieldProps> = ({
         )}
         {/* Parent Name */}
         <div
-          onClick={() => onParentToggle(parent)}
+          onClick={() => onParentToggle(parentId)}
           className={`${styles.genreItem}`}
         >
-          {parent}
+          {parentLabel}
         </div>
       </div>
 
       {/* Dropdown with all child genres */}
       <div className={`${styles.dropdown} ${isOpen ? styles.open : ""}`}>
-        {sortedChildren.map((child) => (
+        {children.map(([id, label]) => (
           <div
-            key={child}
-            className={`${styles.childContainer} ${type == "music genre" ? styles.genreChildContainer : undefined}`}
+            key={id}
+            className={`${styles.childContainer} ${isParentSelectable ? styles.genreChildContainer : undefined}`}
           >
             {/* Checkbox */}
             <div
-              onClick={() => onChildSelect(child, parent)}
+              onClick={() => onChildSelect(id, parentId)}
               className={styles.selectionBox}
             >
-              {selectedChildren.includes(child) && (
+              {selectedChildren.includes(id) && (
                 <Image
                   src={selectedMark}
                   alt="Selected"
@@ -104,10 +103,10 @@ const DropdownField: React.FC<DropdownFieldProps> = ({
 
             {/* Child Genre Name */}
             <div
-              onClick={() => onChildSelect(child, parent)}
+              onClick={() => onChildSelect(id, parentId)}
               className={styles.genreItem}
             >
-              {child}
+              {label}
             </div>
           </div>
         ))}

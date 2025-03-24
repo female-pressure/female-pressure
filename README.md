@@ -73,6 +73,12 @@ to fetch the dump.
 ./dev check
 ```
 
+### Test your code
+
+```sh
+./dev test
+```
+
 ### Lint, fix and format files
 
 ```sh

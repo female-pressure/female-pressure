@@ -5,24 +5,34 @@ import type {
   Member,
   PageSize,
   WorkFields,
+  Locations,
 } from "@/interfaces/models/search"
 
-import { useState, useEffect, useLayoutEffect, useRef } from "react"
+import classnames from "classnames"
+import { useState, useEffect, useLayoutEffect, useMemo, useRef } from "react"
 import { useSearchParams } from "next/navigation"
+import {
+  getCityName,
+  getCountryName,
+  getContinentName,
+} from "../../../lib/search"
 import FilterTree from "./FilterTree"
+import LocationFilterTree from "./LocationFilterTree"
 import SearchInput from "./SearchInput"
 import Pager from "./Pager"
 import PageSizeSelector from "./PageSizeSelector"
 import SearchResultList from "./SearchResultList"
+
+import clearSymbol from "../../../../public/symbols/clearSymbol.svg"
 import styles from "./search.module.scss"
 import Image from "next/image"
-import clearSymbol from "../../../../public/symbols/clearSymbol.svg"
 
 type FilterPanel = "genre" | "work field" | "location"
 
 interface Props {
   availableGenres: Genres
   availableWorkFields: WorkFields
+  availableLocations: Locations
 }
 
 const DEFAULT_PAGE_SIZE = 10
@@ -32,11 +42,18 @@ const MemberSearch = (props: Props) => {
   const searchParams = useSearchParams()
   const scrollToTop = searchParams.get("scroll-to-top")
   const previousController = useRef<AbortController | null>(null)
-  const { availableGenres, availableWorkFields } = props
   const dropdownContainerRef = useRef<HTMLDivElement>(null)
 
+  // component props
+  const { availableLocations, availableGenres, availableWorkFields } = props
+
   // component state
-  const [selectedGenreParents, setSelectedGenreParents] = useState<string[]>([])
+  const [selectedContinents, setSelectedContinents] = useState<string[]>([])
+  const [selectedCountries, setSelectedCountries] = useState<string[]>([])
+  const [selectedCities, setSelectedCities] = useState<string[]>([])
+  const [selectedGenreCategories, setSelectedGenreCategories] = useState<
+    string[]
+  >([])
   const [selectedGenres, setSelectedGenres] = useState<string[]>([])
   const [selectedWorkFields, setSelectedWorkFields] = useState<string[]>([])
   const [openFilterPanels, setOpenFilterPanels] = useState<FilterPanel[]>([])
@@ -49,29 +66,47 @@ const MemberSearch = (props: Props) => {
   )
 
   // derived values
-  const pages = pageSize > 0 ? Math.ceil(total / pageSize) : 0
+  const pages = useMemo(
+    () => (pageSize > 0 ? Math.ceil(total / pageSize) : 0),
+    [pageSize, total]
+  )
   const filters = [
-    ...selectedGenreParents,
-    ...selectedGenres,
+    ...selectedContinents,
+    ...selectedCountries,
+    ...selectedCities,
     ...selectedWorkFields,
+    ...selectedGenreCategories,
+    ...selectedGenres,
   ]
   const activeSearch =
     term ||
     selectedGenres.length > 0 ||
-    selectedGenreParents.length > 0 ||
-    selectedWorkFields.length > 0
+    selectedGenreCategories.length > 0 ||
+    selectedWorkFields.length > 0 ||
+    selectedContinents.length > 0 ||
+    selectedCountries.length > 0 ||
+    selectedCities.length > 0
 
   // effects
   useLayoutEffect(() => {
     if (scrollToTop) window.scrollTo({ top: 0 })
   }, [currentPage])
 
-  // if the search parameters change reset the pager lest one be lost on an empty page
+  // reset the pager when the search parameters change
+  // lest one be lost on an empty page
   useEffect(() => {
     setCurrentPage(0)
-  }, [term, selectedGenreParents, selectedGenres, selectedWorkFields])
+  }, [
+    term,
+    selectedGenreCategories,
+    selectedGenres,
+    selectedWorkFields,
+    selectedContinents,
+    selectedCountries,
+    selectedCities,
+  ])
 
-  //close filter dropdowns if clicked outside
+  // close filter dropdowns if clicked outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (
@@ -86,20 +121,24 @@ const MemberSearch = (props: Props) => {
     return () => document.removeEventListener("mousedown", handleClickOutside)
   }, [])
 
-  // do the search when search parameters change
+  // execute the search when search or paging parameters change
   useEffect(() => {
     const offset = currentPage * pageSize
     const limit = pageSize
     search(
       term,
-      [...selectedGenreParents, ...selectedGenres],
+      [...selectedGenreCategories, ...selectedGenres],
       selectedWorkFields,
+      [selectedContinents, selectedCountries, selectedCities],
       offset,
       limit
     )
   }, [
     term,
-    selectedGenreParents,
+    selectedContinents,
+    selectedCountries,
+    selectedCities,
+    selectedGenreCategories,
     selectedGenres,
     selectedWorkFields,
     currentPage,
@@ -110,6 +149,7 @@ const MemberSearch = (props: Props) => {
     term: string,
     genreFilters: string[],
     workfieldFilters: string[],
+    locationFilters: [string[], string[], string[]],
     offset: number,
     limit: number
   ) {
@@ -139,6 +179,7 @@ const MemberSearch = (props: Props) => {
           term,
           genreFilters,
           workfieldFilters,
+          locationFilters,
           offset,
           limit,
         }),
@@ -172,15 +213,22 @@ const MemberSearch = (props: Props) => {
 
   const clearAllFilters = () => {
     setSelectedGenres([])
-    setSelectedGenreParents([])
+    setSelectedGenreCategories([])
     setSelectedWorkFields([])
+    setSelectedContinents([])
+    setSelectedCountries([])
+    setSelectedCities([])
     setTerm("")
   }
 
   const removeFilter = (filter: string) => {
-    setSelectedGenreParents((prev) => prev.filter((item) => item !== filter))
-    setSelectedGenres((prev) => prev.filter((item) => item !== filter))
-    setSelectedWorkFields((prev) => prev.filter((item) => item !== filter))
+    const remove = (prev: string[]) => prev.filter((item) => item !== filter)
+    setSelectedGenreCategories(remove)
+    setSelectedGenres(remove)
+    setSelectedWorkFields(remove)
+    setSelectedContinents(remove)
+    setSelectedCountries(remove)
+    setSelectedCities(remove)
   }
 
   return (
@@ -191,10 +239,23 @@ const MemberSearch = (props: Props) => {
           placeholder="search for name, location, work field, or music genre"
           value={term}
           onChange={setTerm}
-          type="freeText"
+          type="full-width"
         />
       </div>
       <div className={styles.filtersWrapper} ref={dropdownContainerRef}>
+        <LocationFilterTree
+          title="location"
+          availableLocations={availableLocations}
+          isOpen={openFilterPanels.includes("location")}
+          toggleOpen={() => toggleOpenFilter("location")}
+          selectedCities={selectedCities}
+          selectedCountries={selectedCountries}
+          selectedContinents={selectedContinents}
+          setSelectedCities={setSelectedCities}
+          setSelectedCountries={setSelectedCountries}
+          setSelectedContinents={setSelectedContinents}
+        />
+
         <FilterTree
           title="work field"
           availableFilters={availableWorkFields}
@@ -212,9 +273,9 @@ const MemberSearch = (props: Props) => {
           isOpen={openFilterPanels.includes("genre")}
           toggleOpen={() => toggleOpenFilter("genre")}
           isParentSelectable={true}
-          selectedParents={selectedGenreParents}
+          selectedParents={selectedGenreCategories}
           selectedChildren={selectedGenres}
-          setSelectedParents={setSelectedGenreParents}
+          setSelectedParents={setSelectedGenreCategories}
           setSelectedChildren={setSelectedGenres}
         />
       </div>
@@ -235,15 +296,31 @@ const MemberSearch = (props: Props) => {
             )}
             {filters.map((tag) => {
               const isGenre =
-                selectedGenreParents.includes(tag) ||
+                selectedGenreCategories.includes(tag) ||
                 selectedGenres.includes(tag)
               const isWorkField = selectedWorkFields.includes(tag)
+              const isCity = selectedCities.includes(tag)
+              const isCountry = selectedCountries.includes(tag)
+              const isContinent = selectedContinents.includes(tag)
+              const isLocation = isCity || isCountry || isContinent
+              const label = isCity
+                ? getCityName(availableLocations, tag)
+                : isCountry
+                  ? getCountryName(availableLocations, tag)
+                  : isContinent
+                    ? getContinentName(availableLocations, tag)
+                    : tag
               return (
                 <div
                   key={tag}
-                  className={`${styles.tag} ${isGenre ? styles.genreTag : ""} ${isWorkField ? styles.workFieldTag : ""}`}
+                  className={classnames(
+                    styles.tag,
+                    isGenre && styles.genreTag,
+                    isWorkField && styles.workFieldTag,
+                    isLocation && styles.locationTag
+                  )}
                 >
-                  <span>{tag}</span>
+                  <span>{label}</span>
                   <Image
                     src={clearSymbol}
                     alt="clear symbol"

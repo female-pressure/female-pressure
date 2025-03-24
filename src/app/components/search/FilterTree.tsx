@@ -101,19 +101,18 @@ const FilterTree = (props: Props) => {
             placeholder={`search for a ${props.title}`}
             value={term}
             onChange={setTerm}
-            type={props.title}
+            type="embedded"
           />
         </div>
         <div className={styles.dropdownContainer}>
           {displayedParents.map((parentGenre) => (
             <DropdownField
               key={parentGenre}
-              type={props.title}
               parent={parentGenre}
               children={displayedFilters[parentGenre]}
               isParentSelectable={props.isParentSelectable}
               isSelectedParent={props.selectedParents.includes(parentGenre)}
-              isOpen={openParents.includes(parentGenre)}
+              isOpen={openParents.includes(parentGenre) || term.length > 0}
               hasSelectedChildren={parentsWithSelectedChildren[parentGenre]}
               selectedChildren={props.selectedChildren}
               onParentSelect={handleParentSelectBoxClick}

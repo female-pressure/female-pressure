@@ -5,8 +5,10 @@
  */
 
 import type {
+  Continent,
   Genres,
   WorkFields,
+  Locations,
   Member,
   MemberSearchResult,
 } from "@/interfaces/models/search"
@@ -40,21 +42,21 @@ const getMembersPerCountry = async function (): Promise<
 const getGenres = async function (): Promise<Genres> {
   const queryString = `
 SELECT json_object_agg(
-    parent,
-    names
-) AS genres
-FROM (
-    SELECT parent, json_agg(name) AS names
+         parent,
+         names
+     ) AS genres
+  FROM (
+    SELECT parent, json_agg(name ORDER BY name) AS names
     FROM fieldsgenres_v
     WHERE parent IS NOT NULL
     AND parent != 'music genre'
     AND path[1] = 'music genre'
     GROUP BY parent
-) subquery;
+) subquery
 `
 
   const result = await runQuery<{ genres: Genres }>(queryString)
-  const genres = result[0].genres
+  const { genres } = result[0]
   return genres
 }
 
@@ -65,7 +67,7 @@ SELECT json_object_agg(
     names
 ) AS workFields
 FROM (
-    SELECT parent, json_agg(name) AS names
+    SELECT parent, json_agg(name ORDER BY name) AS names
     FROM fieldsgenres_v
     WHERE parent IS NOT NULL
     AND parent != 'work field'
@@ -75,13 +77,67 @@ FROM (
 `
 
   const result = await runQuery<{ workfields: WorkFields }>(queryString)
-  const workfields = result[0].workfields
+  const { workfields } = result[0]
   return workfields
+}
+
+const getLocations = async (): Promise<Locations> => {
+  const queryString = `
+      WITH cities AS (
+              SELECT g.iso2
+                   , json_build_object(
+                       'geo_id', CAST(g.geo_id AS TEXT),
+                       'name', g.name
+                     ) as cities
+                FROM geo.geo g
+                JOIN geo_conn gc ON gc.geo_id = g.geo_id
+            GROUP BY g.iso2, g.geo_id
+            ORDER BY g.name
+           )
+         , countries AS (
+              SELECT cc.iso2
+                   , cc.cont_code as code
+                   , cc.country as name
+                   , json_agg(cities) as cities
+                FROM geo.countries cc
+                JOIN cities c ON cc.iso2 = c.iso2
+            GROUP BY cc.iso2
+           )
+    SELECT cont_code as code
+         , name
+         , json_agg(countries) as countries
+      FROM (
+            SELECT ccc.cont_code
+                 , ccc.continent as name
+                 , json_agg(
+                    json_build_object(
+                      'iso2', cc.iso2,
+                      'name', cc.name,
+                      'cities', cc.cities
+                    )
+                 ) -> 0 as countries
+              FROM geo.continents ccc
+              JOIN countries cc ON ccc.cont_code = cc.code
+          GROUP BY ccc.cont_code, cc.name
+         ) countries
+  GROUP BY code, name
+ `
+  const continents = await runQuery<Continent>(queryString)
+  if (continents.length < 1) {
+    return Promise.reject()
+  }
+  return { continents }
 }
 
 const findMembersByTerm = async function (
   term: string,
-  filters: { genre: string[]; workfield: string[] },
+  filters: {
+    genre: string[]
+    workfield: string[]
+    continent: string[]
+    country: string[]
+    city: string[]
+  },
   offset: number,
   limit: number
 ): Promise<MemberSearchResult> {
@@ -105,6 +161,18 @@ const findMembersByTerm = async function (
     filterJoins.push(workfieldFilterJoin(nextDollar))
     nextDollar++
   }
+  if (
+    filters.continent.length > 0 ||
+    filters.country.length > 0 ||
+    filters.city.length > 0
+  ) {
+    values.push(filters.continent)
+    values.push(filters.country)
+    values.push(filters.city)
+    filterJoins.push(
+      locationFilterJoin(nextDollar, nextDollar + 1, nextDollar + 2)
+    )
+  }
   const searchQueryString = `
       ${baseSelect}
       FROM ${selectFrom} m
@@ -114,7 +182,6 @@ const findMembersByTerm = async function (
     OFFSET $1::bigint
      LIMIT $2::bigint
   `
-  // console.log(queryString)
   const time = Date.now()
   const results = await runQuery<Member>(searchQueryString, values)
   // eslint-disable-next-line no-console
@@ -225,7 +292,7 @@ const baseJoins = `
  LEFT JOIN geo.geo_v g2 on g2.geo_id = gc2.geo_id
       JOIN (
           SELECT c.member_id
-               , JSON_AGG(c.name) as workfields
+               , JSON_AGG(c.name ORDER BY c.name) as workfields
             FROM fieldsgenres_conn c
             JOIN fieldsgenres_v f ON f.name = c.name
            WHERE f.path[1] = 'work field'
@@ -233,7 +300,7 @@ const baseJoins = `
            ) w ON w.member_id = m.member_id
  LEFT JOIN (
           SELECT c.member_id
-               , JSONB_AGG(c.name) as musicgenres
+               , JSONB_AGG(c.name ORDER BY c.name) as musicgenres
             FROM fieldsgenres_conn c
             JOIN fieldsgenres_v f ON f.name = c.name
            WHERE f.path[1] = 'music genre'
@@ -241,14 +308,14 @@ const baseJoins = `
           ) u ON u.member_id = m.member_id
  LEFT JOIN (
           SELECT member_id
-               , JSON_AGG(name) AS aliases
+               , JSON_AGG(name ORDER BY name) AS aliases
             FROM names
            WHERE name_type = 'alias'::name_type
         GROUP BY member_id
           ) a ON a.member_id = m.member_id
  LEFT JOIN (
           SELECT member_id
-              , JSON_AGG(name) AS bands
+              , JSON_AGG(name ORDER BY name) AS bands
             FROM names
            WHERE name_type = 'band'::name_type
         GROUP BY member_id
@@ -257,22 +324,47 @@ const baseJoins = `
 
 const genreFilterJoin = (dollar: number) => `
       JOIN (
-        SELECT DISTINCT cg.member_id
-        FROM fieldsgenres_conn cg
-        JOIN fieldsgenres_v fg ON fg.name = cg.name
+        SELECT DISTINCT fc.member_id
+        FROM fieldsgenres_conn fc 
+        JOIN fieldsgenres_v fg ON fg.name = fc.name
              AND fg.path[1] = 'music genre'
-             AND cg.name = ANY($${dollar})
+             AND fc.name = ANY($${dollar})
       ) gg ON gg.member_id = m.member_id
 `
 
 const workfieldFilterJoin = (dollar: number) => `
       JOIN (
-        SELECT DISTINCT cg.member_id
-        FROM fieldsgenres_conn cg
-        JOIN fieldsgenres_v fg ON fg.name = cg.name
+        SELECT DISTINCT fc.member_id
+        FROM fieldsgenres_conn fc
+        JOIN fieldsgenres_v fg ON fg.name = fc.name
              AND fg.path[1] = 'work field'
-             AND cg.name = ANY($${dollar})
+             AND fc.name = ANY($${dollar})
       ) fg ON fg.member_id = m.member_id
+`
+
+const locationFilterJoin = (
+  continentDollar: number,
+  countryDollar: number,
+  cityDollar: number
+) => `
+      JOIN (
+        SELECT DISTINCT gc.member_id
+        FROM geo_conn gc
+        JOIN geo.geo_v gv ON gv.geo_id = gc.geo_id
+             AND (
+               gv.geo_id = ANY($${cityDollar})
+               OR
+               gv.iso2 = ANY($${countryDollar})
+               OR
+               gv.iso2 IN (
+                 SELECT DISTINCT iso2
+                   FROM geo.geo_v gev
+                   JOIN geo.continents gcon
+                        ON gev.continent = gcon.continent
+                        AND gcon.cont_code = ANY($${continentDollar})
+               )
+             )
+      ) lg ON lg.member_id = m.member_id
 `
 
 export {
@@ -280,5 +372,6 @@ export {
   getMemberCount,
   getMembersPerCountry,
   getGenres,
+  getLocations,
   getWorkFields,
 }

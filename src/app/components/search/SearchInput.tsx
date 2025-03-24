@@ -8,7 +8,7 @@ type SearchInputProps = {
   placeholder?: string
   value: string
   onChange: (value: string) => void
-  type: string
+  type: "embedded" | "full-width"
 }
 
 const SearchInput: React.FC<SearchInputProps> = ({
@@ -34,9 +34,7 @@ const SearchInput: React.FC<SearchInputProps> = ({
         className={styles.searchInput}
         onChange={handleInputChange}
         style={
-          type === "music genre" || type === "work field"
-            ? { fontSize: "14px" }
-            : undefined
+          type === "embedded" ? { fontSize: "14px" } : { fontSize: "16px" }
         }
       />
       <div className={styles.iconContainer}>

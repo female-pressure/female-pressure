@@ -123,6 +123,7 @@ check() {
     run yarn check-format
     run yarn lint
     run yarn typecheck
+    run yarn test
 }
 
 run_tests() {

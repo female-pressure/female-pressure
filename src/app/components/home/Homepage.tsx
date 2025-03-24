@@ -1,6 +1,9 @@
-import { getCurrentProjects } from "@/db/models/projectsModel"
-import { getRandomMember } from "@/db/models/randomMemberModel"
-import { getMemberCount, getMembersPerCountry } from "@/db/models/searchModel"
+import { getCurrentProjects } from "../../../db/models/projectsModel"
+import { getRandomMember } from "../../../db/models/randomMemberModel"
+import {
+  getMemberCount,
+  getMembersPerCountry,
+} from "../../../db/models/searchModel"
 import CurrentProject from "./CurrentProjects"
 import FeaturedArtist from "./FeaturedArtist"
 import Heading from "./Heading"

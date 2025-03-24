@@ -24,7 +24,7 @@ jobs:
         run: yarn check-format
       - name: lint source files
         run: yarn lint
-      - name: type check
+      - name: run typecheck
         run: yarn typecheck
       - name: run tests
-        run: true 
+        run: yarn test

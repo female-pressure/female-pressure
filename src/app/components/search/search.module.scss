@@ -35,6 +35,7 @@
   flex-direction: column;
   position: relative;
   min-width: 300px;
+  width: 100%;
 }
 
 .filterBlock {
@@ -73,6 +74,12 @@
 .childContainer {
   display: flex;
   align-items: center;
+}
+
+.recursiveChildContainer {
+  display: block;
+  transition: opacity 0.5s ease-in-out;
+  margin-left: 38px;
 }
 
 .selectionBox {
@@ -303,6 +310,10 @@
 
 .workFieldTag {
   background-color: #00ffc380;
+}
+
+.locationTag {
+  background-color: #d8f2f6;
 }
 
 .removeTagButton {
