@@ -33,6 +33,7 @@ const MemberSearch = (props: Props) => {
   const scrollToTop = searchParams.get("scroll-to-top")
   const previousController = useRef<AbortController | null>(null)
   const { availableGenres, availableWorkFields } = props
+  const dropdownContainerRef = useRef<HTMLDivElement>(null)
 
   // component state
   const [selectedGenreParents, setSelectedGenreParents] = useState<string[]>([])
@@ -69,6 +70,21 @@ const MemberSearch = (props: Props) => {
   useEffect(() => {
     setCurrentPage(0)
   }, [term, selectedGenreParents, selectedGenres, selectedWorkFields])
+
+  //close filter dropdowns if clicked outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        dropdownContainerRef.current &&
+        !dropdownContainerRef.current.contains(event.target as Node)
+      ) {
+        setOpenFilterPanels([]) // Close both dropdowns
+      }
+    }
+
+    document.addEventListener("mousedown", handleClickOutside)
+    return () => document.removeEventListener("mousedown", handleClickOutside)
+  }, [])
 
   // do the search when search parameters change
   useEffect(() => {
@@ -169,6 +185,7 @@ const MemberSearch = (props: Props) => {
 
   return (
     <div className={styles.searchWrapper}>
+      {" "}
       <div className={styles.topSearch}>
         <SearchInput
           placeholder="search for name, location, work field, or music genre"
@@ -177,8 +194,7 @@ const MemberSearch = (props: Props) => {
           type="freeText"
         />
       </div>
-
-      <div className={styles.filtersWrapper}>
+      <div className={styles.filtersWrapper} ref={dropdownContainerRef}>
         <FilterTree
           title="work field"
           availableFilters={availableWorkFields}
@@ -202,7 +218,6 @@ const MemberSearch = (props: Props) => {
           setSelectedChildren={setSelectedGenres}
         />
       </div>
-
       {activeSearch ? (
         <div className={styles.searchStatus}>
           <div className={styles.totalResults}>{total} results for</div>
@@ -248,11 +263,9 @@ const MemberSearch = (props: Props) => {
           </div>
         </div>
       ) : null}
-
       <div>
         {searchResults.size > 0 && <SearchResultList results={searchResults} />}
       </div>
-
       {pages > 1 && (
         <Pager
           pages={pages}
