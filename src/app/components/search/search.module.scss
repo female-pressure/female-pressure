@@ -150,6 +150,8 @@
 
 .tableHeader {
   font-weight: bold;
+  display: flex;
+  border-bottom: 2px solid #00ffc5;
 }
 
 .tableBody {
@@ -229,7 +231,7 @@
 .searchStatus {
   margin-top: 30px;
   display: grid;
-  grid-template-columns: 1fr 120px auto;
+  grid-template-columns: 100px auto 115px 90px;
   grid-gap: 20px;
   font-size: 16px;
   border-bottom: 2px solid #00ffc5;

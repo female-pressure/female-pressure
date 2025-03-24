@@ -12,12 +12,10 @@ const SearchResultList = ({ results }: Props) => {
   return (
     <div className={styles.tableContainer}>
       <div className={styles.tableHeader}>
-        <div className={styles.tableRow}>
-          <div className={styles.tableCell}>name</div>
-          <div className={styles.tableCell}>location</div>
-          <div className={styles.tableCell}>work field</div>
-          <div className={styles.tableCell}>genre</div>
-        </div>
+        <div className={styles.tableCell}>name</div>
+        <div className={styles.tableCell}>location</div>
+        <div className={styles.tableCell}>work field</div>
+        <div className={styles.tableCell}>genre</div>
       </div>
       <div className={styles.tableBody}>
         {Array.from(results.entries()).map(([slug, member]) => (

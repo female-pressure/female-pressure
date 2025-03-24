@@ -205,46 +205,44 @@ const MemberSearch = (props: Props) => {
 
       {activeSearch ? (
         <div className={styles.searchStatus}>
-          <div className={styles.tagLine}>
-            {total} results for
-            <div className={styles.pillContainer}>
-              {term && (
-                <span className={styles.tag}>
-                  {term}{" "}
+          <div className={styles.totalResults}>{total} results for</div>
+          <div className={styles.pillContainer}>
+            {term && (
+              <span className={styles.tag}>
+                {term}{" "}
+                <Image
+                  src={clearSymbol}
+                  alt="clear symbol"
+                  className={styles.removeTagButton}
+                  onClick={() => setTerm("")}
+                />
+              </span>
+            )}
+            {filters.map((tag) => {
+              const isGenre =
+                selectedGenreParents.includes(tag) ||
+                selectedGenres.includes(tag)
+              const isWorkField = selectedWorkFields.includes(tag)
+              return (
+                <div
+                  key={tag}
+                  className={`${styles.tag} ${isGenre ? styles.genreTag : ""} ${isWorkField ? styles.workFieldTag : ""}`}
+                >
+                  <span>{tag}</span>
                   <Image
                     src={clearSymbol}
                     alt="clear symbol"
                     className={styles.removeTagButton}
-                    onClick={() => setTerm("")}
+                    onClick={() => removeFilter(tag)}
                   />
-                </span>
-              )}
-              {filters.map((tag) => {
-                const isGenre =
-                  selectedGenreParents.includes(tag) ||
-                  selectedGenres.includes(tag)
-                const isWorkField = selectedWorkFields.includes(tag)
-                return (
-                  <div
-                    key={tag}
-                    className={`${styles.tag} ${isGenre ? styles.genreTag : ""} ${isWorkField ? styles.workFieldTag : ""}`}
-                  >
-                    <span>{tag}</span>
-                    <Image
-                      src={clearSymbol}
-                      alt="clear symbol"
-                      className={styles.removeTagButton}
-                      onClick={() => removeFilter(tag)}
-                    />
-                  </div>
-                )
-              })}
-            </div>
+                </div>
+              )
+            })}
           </div>
           <button className={styles.clearButton} onClick={clearAllFilters}>
             clear all filters
           </button>
-          <div className={styles.tagLine}>
+          <div className={styles.pageSizeContainer}>
             show:{" "}
             <PageSizeSelector pageSize={pageSize} setPageSize={setPageSize} />
           </div>
