@@ -124,7 +124,9 @@ const LocationFilterTree = (props: Props) => {
               isSelectedParent={props.selectedContinents.includes(
                 continent.code
               )}
-              isOpen={openContinents.includes(continent.code)}
+              isOpen={
+                openContinents.includes(continent.code) || term.length > 0
+              }
               hasSelectedChildren={hasSelectedCountriesOrCities(continent.code)}
               onParentSelect={handleParentSelectBoxClick(
                 props.selectedContinents,
@@ -141,7 +143,9 @@ const LocationFilterTree = (props: Props) => {
                   isSelectedParent={props.selectedCountries.includes(
                     country.iso2
                   )}
-                  isOpen={openCountries.includes(country.iso2)}
+                  isOpen={
+                    openCountries.includes(country.iso2) || term.length > 0
+                  }
                   hasSelectedChildren={hasSelectedCities(country.iso2)}
                   selectedChildren={props.selectedCities}
                   onParentSelect={handleParentSelectBoxClick(
