@@ -2,7 +2,7 @@ import { range } from "../../../lib/lists"
 
 import style from "./search.module.scss"
 
-const WINDOW = 9
+const WINDOW = 10
 
 interface Props {
   pages: number
@@ -10,13 +10,13 @@ interface Props {
   setCurrentPage: (currentPage: number) => void
 }
 
-const Pager = (props: Props) => {
-  const { currentPage, pages, setCurrentPage } = props
+const Pager = ({ currentPage, pages, setCurrentPage }: Props) => {
   const firstPage =
     pages > WINDOW && currentPage > WINDOW / 2
-      ? Math.min(pages - WINDOW, currentPage)
+      ? Math.min(pages - WINDOW, currentPage - WINDOW / 2)
       : 0
-  const lastPage = Math.min(currentPage + WINDOW, pages)
+
+  const lastPage = Math.min(firstPage + WINDOW, pages)
 
   const clickHandler = (setPage: number) => {
     setCurrentPage(setPage)
