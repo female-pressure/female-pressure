@@ -4,6 +4,7 @@ import { type IMapChartSettings } from "@amcharts/amcharts5/map"
 
 import React from "react"
 import { useLayoutEffect } from "react"
+import { useRouter } from "next/navigation"
 import { fillColor } from "@/lib/chart"
 
 import * as am5 from "@amcharts/amcharts5"
@@ -32,6 +33,7 @@ const backgroundColor = am5.color(0xf0f0f0)
 export default function WorldMap(props: Props) {
   const { data } = props
   const height = props.opts && props.opts.height ? props.opts.height : undefined
+  const router = useRouter()
 
   useLayoutEffect(() => {
     const opts = props.opts || {
@@ -45,7 +47,9 @@ export default function WorldMap(props: Props) {
     const chart = root.container.children.push(
       am5map.MapChart.new(root, settings)
     )
-    const polygonSeries = setupWorldMap(root, chart, opts)
+    const polygonSeries = setupWorldMap(root, chart, opts, (url) =>
+      router.push(url)
+    )
 
     root.setThemes([am5themes_animated.new(root)])
     polygonSeries.data.setAll(data)
@@ -92,7 +96,8 @@ function getSettings(opts: Opts): IMapChartSettings {
 function setupWorldMap(
   root: am5.Root,
   chart: am5map.MapChart,
-  opts: Opts
+  opts: Opts,
+  redirectTo: (url: string) => void
 ): am5map.MapPolygonSeries {
   const polygonSeries = am5map.MapPolygonSeries.new(root, {
     geoJSON: geodata,
@@ -112,8 +117,12 @@ function setupWorldMap(
     polygonSeries.mapPolygons.template.events.on(
       "click",
       function ({ target }) {
-        // eslint-disable-next-line no-console
-        console.log(target.dataItem && target.dataItem.dataContext)
+        if (!target.dataItem) {
+          return
+        }
+        const { dataContext } = target.dataItem
+        const url = `/search?countries=${(dataContext as { id: string }).id}`
+        redirectTo(url)
       }
     )
   }
