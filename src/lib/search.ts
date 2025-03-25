@@ -1,4 +1,8 @@
-import type { Locations } from "../interfaces/models/search"
+import type {
+  Locations,
+  PageSize,
+  SearchState,
+} from "../interfaces/models/search"
 
 const lcPartialMatch = (a: string, b: string): boolean =>
   a.toLowerCase().includes(b.toLowerCase())
@@ -66,3 +70,32 @@ export const getCityName = (
     .map(({ cities }) => cities)
     .flat()
     .find((c) => c.geo_id === geo_id)?.name
+
+function parsePagesize(raw: string | null): PageSize {
+  switch (raw) {
+    case "50":
+      return 50
+    case "25":
+      return 25
+    case "10":
+    default:
+      return 10
+  }
+}
+
+export function parseSearchParameters(params: URLSearchParams): SearchState {
+  const pageParam = params.get("page")
+  const page = pageParam ? parseInt(pageParam, 10) : undefined
+  const pageSize = parsePagesize(params.get("pagesize"))
+  return {
+    term: params.get("term") || "",
+    genreCategories: params.get("genre-categories")?.split(",") || [],
+    genres: params.get("genres")?.split(",") || [],
+    workfields: params.get("workfields")?.split(",") || [],
+    continents: params.get("continents")?.split(",") || [],
+    countries: params.get("countries")?.split(",") || [],
+    cities: params.get("cities")?.split(",") || [],
+    pageSize,
+    page,
+  }
+}

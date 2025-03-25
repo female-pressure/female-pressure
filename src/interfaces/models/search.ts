@@ -34,6 +34,18 @@ interface FilterData {
   locations: Locations
 }
 
+interface SearchState {
+  term: string
+  genreCategories: string[]
+  genres: string[]
+  workfields: string[]
+  continents: string[]
+  countries: string[]
+  cities: string[]
+  page?: number
+  pageSize?: PageSize
+}
+
 interface MemberSearchResult {
   total: number
   results: Member[]
@@ -48,6 +60,7 @@ export type {
   Genres,
   Member,
   PageSize,
+  SearchState,
   WorkFields,
   MemberSearchResult,
 }

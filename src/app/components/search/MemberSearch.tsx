@@ -9,12 +9,13 @@ import type {
 } from "@/interfaces/models/search"
 
 import classnames from "classnames"
-import { useState, useEffect, useLayoutEffect, useMemo, useRef } from "react"
+import { useState, useEffect, useMemo, useRef } from "react"
 import { useSearchParams } from "next/navigation"
 import {
   getCityName,
   getCountryName,
   getContinentName,
+  parseSearchParameters,
 } from "../../../lib/search"
 import FilterTree from "./FilterTree"
 import LocationFilterTree from "./LocationFilterTree"
@@ -40,7 +41,6 @@ const DEFAULT_PAGE_SIZE = 10
 const MemberSearch = (props: Props) => {
   // component parameters
   const searchParams = useSearchParams()
-  const scrollToTop = searchParams.get("scroll-to-top")
   const previousController = useRef<AbortController | null>(null)
   const dropdownContainerRef = useRef<HTMLDivElement>(null)
 
@@ -88,9 +88,18 @@ const MemberSearch = (props: Props) => {
     selectedCities.length > 0
 
   // effects
-  useLayoutEffect(() => {
-    if (scrollToTop) window.scrollTo({ top: 0 })
-  }, [currentPage])
+
+  // initialize from url parameters
+  useEffect(() => {
+    const initialSearchState = parseSearchParameters(searchParams)
+    setSelectedContinents(initialSearchState.continents)
+    setSelectedCountries(initialSearchState.countries)
+    setSelectedCities(initialSearchState.cities)
+    setSelectedGenreCategories(initialSearchState.genreCategories)
+    setSelectedGenres(initialSearchState.genres)
+    setSelectedWorkFields(initialSearchState.workfields)
+    setTerm(initialSearchState.term)
+  }, [])
 
   // reset the pager when the search parameters change
   // lest one be lost on an empty page
@@ -303,11 +312,11 @@ const MemberSearch = (props: Props) => {
               const isContinent = selectedContinents.includes(tag)
               const isLocation = isCity || isCountry || isContinent
               const label = isCity
-                ? getCityName(availableLocations, tag)
+                ? getCityName(availableLocations, tag) || tag
                 : isCountry
-                  ? getCountryName(availableLocations, tag)
+                  ? getCountryName(availableLocations, tag) || tag
                   : isContinent
-                    ? getContinentName(availableLocations, tag)
+                    ? getContinentName(availableLocations, tag) || tag
                     : tag
               return (
                 <div

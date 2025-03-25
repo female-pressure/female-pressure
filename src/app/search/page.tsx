@@ -9,14 +9,14 @@ export const dynamic = "force-dynamic"
 
 const SearchPage = async () => {
   const availableGenres = await getGenres()
-  const availableWorkFields = await getWorkFields()
   const availableLocations = await getLocations()
+  const availableWorkFields = await getWorkFields()
   return (
     <section>
       <h1>member search</h1>
       <MemberSearch
-        availableLocations={availableLocations}
         availableGenres={availableGenres}
+        availableLocations={availableLocations}
         availableWorkFields={availableWorkFields}
       />
     </section>
