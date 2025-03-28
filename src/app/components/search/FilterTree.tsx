@@ -82,11 +82,10 @@ const FilterTree = (props: Props) => {
 
   return (
     <div className={styles.dropdownWrapper}>
-      <div className={styles.topDropdownWrapper}>
+      <div className={styles.topDropdownWrapper} onClick={props.toggleOpen}>
         {props.title}
         <Image
           className={`${styles.arrow} ${props.isOpen ? styles.rotated180 : ""}`}
-          onClick={props.toggleOpen}
           src={arrowDownIcon}
           alt="Arrow down icon"
           width={18}
