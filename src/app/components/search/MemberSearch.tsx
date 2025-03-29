@@ -290,6 +290,13 @@ const MemberSearch = (props: Props) => {
       {activeSearch ? (
         <div className={styles.searchStatus}>
           <div className={styles.totalResults}>{total} results for</div>
+          <button className={styles.clearButton} onClick={clearAllFilters}>
+            clear all filters
+          </button>
+          <div className={styles.pageSizeContainer}>
+            show:{" "}
+            <PageSizeSelector pageSize={pageSize} setPageSize={setPageSize} />
+          </div>
           <div className={styles.pillContainer}>
             {term && (
               <span className={`${styles.tag} ${styles.textTag}`}>
@@ -338,13 +345,6 @@ const MemberSearch = (props: Props) => {
                 </div>
               )
             })}
-          </div>
-          <button className={styles.clearButton} onClick={clearAllFilters}>
-            clear all filters
-          </button>
-          <div className={styles.pageSizeContainer}>
-            show:{" "}
-            <PageSizeSelector pageSize={pageSize} setPageSize={setPageSize} />
           </div>
         </div>
       ) : null}
