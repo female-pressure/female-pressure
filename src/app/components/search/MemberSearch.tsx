@@ -292,7 +292,7 @@ const MemberSearch = (props: Props) => {
           <div className={styles.totalResults}>{total} results for</div>
           <div className={styles.pillContainer}>
             {term && (
-              <span className={styles.tag}>
+              <span className={`${styles.tag} ${styles.textTag}`}>
                 {term}{" "}
                 <Image
                   src={clearSymbol}

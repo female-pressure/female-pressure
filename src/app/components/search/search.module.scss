@@ -295,14 +295,18 @@
 }
 
 .tag {
+  display: flex;
   align-items: center;
-  border: 1px solid #00ffc5;
-  padding: 3px 4px;
+  padding: 5px;
   font-size: 14px;
   font-weight: 400;
   white-space: nowrap;
-  display: inline-block;
   width: auto;
+  height: 26px;
+}
+
+.textTag {
+  border: 1px solid #00ffc5;
 }
 
 .genreTag {
