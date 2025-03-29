@@ -1,5 +1,5 @@
 name: deploy to staging
-run-name: ${{ github.actor }} is deploying to staging 🚀
+run-name: ${{ github.actor }} is deploying ${{ github.ref }} to staging 🚀
 on:
   workflow_run:
     workflows: ['run tests and checks']
