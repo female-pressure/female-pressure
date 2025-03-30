@@ -1,0 +1,61 @@
+{
+    "name": "sandra dollo",
+    "nickname": "sanji sansculotte",
+    "pronouns": "she/her/hers",
+    "aliases": [
+      "alias name",
+      "another one",
+      "one superlong extra special alias"
+    ],
+    "bands": [
+      "the scandals",
+      "anna otto"
+    ],
+    "location": [
+      "berlin, germany",
+      "vienna, austria",
+      "munich, germany"
+    ],
+    "work_fields": [
+      "producer",
+      "dj",
+      "booker",
+      "composer",
+      "live performer",
+      "event manager",
+      "video tutorials",
+      "sound installations",
+      "video mapping",
+      "data visualization"
+    ],
+    "genres": [
+      "broken beats",
+      "techno",
+      "acid techno",
+      "electro",
+      "plunderphonics",
+      "experimental",
+      "hip hop",
+      "asian underground",
+      "breakbeat",
+      "musique concrète"
+    ],
+    "affiliations": [
+      "disorientation",
+      "sameheads"
+    ],
+    "contact": {
+      "email": "info@emailaddress.com",
+      "phone": "+49161 400 30 278"
+    },
+    "booking": {
+      "europe": "info@booking.com",
+      "worldwide": "info@globalbooking.com"
+    },
+    "links": [   
+      "https://indigo-inc.at/", "https://www.instagram.com/electricindigo_official/", "https://ra.co/dj/electricindigo","https://soundcloud.com/indigo", "https://www.youtube.com/user/electricindigo"
+    ],
+    "blurb": "lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. at vero eos et accusam et justo duo dolores et ea rebum. stet clita kasd gubergren, no sea takimata sanctus est lorem ipsum dolor sit amet. lore"
+
+  }
+  

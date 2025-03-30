@@ -1,0 +1,79 @@
+.profileContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.key {
+  color: #3bc0a3;
+  font-weight: bold;
+  font-size: 16px;
+}
+
+.valueContainer{
+    display: flex;
+    flex-wrap: wrap;
+    row-gap: 5px;
+}
+
+.aliases {
+  .key {
+    color: #1cd0cf;
+  }
+}
+
+.bands {
+  .key {
+    color: #409fad;
+  }
+}
+
+.work_fields {
+  .value > span {
+    background-color: #00ffc588;
+  }
+}
+
+.genres {
+    .value > span {
+      background-color: #00FFFD88;
+    }
+  }
+
+.keyValueWrapper {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  column-gap: 70px;
+}
+
+.value {
+  font-weight: normal;
+  .work_fields {
+    background-color: #00ffc388;
+  }
+}
+
+.links{
+  .value{
+    display: flex;
+    column-gap: 20px;
+    flex-direction: row;
+  }
+}
+
+.icon {
+  width: 24px;
+  height: 24px;
+  background-color: #3BC0A3;
+  display: inline-block;
+
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+
+  -webkit-mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+}
+
+
