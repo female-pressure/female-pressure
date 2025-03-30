@@ -93,10 +93,9 @@ const ProfileData: React.FC<MemberProps> = ({ member }) => (
         <div className={styles.key}>location</div>
         <div className={styles.value}>
           {member.location.map((location, index) => (
-            <span key={index}>
+            <div key={index}>
               {location}
-              {index < member.location.length - 1 ? ", " : ""}
-            </span>
+            </div>
           ))}
         </div>
       </div>

@@ -28,6 +28,12 @@
   }
 }
 
+.location{
+  .value > div:not(:first-child){
+    font-size: 14px;
+  }
+}
+
 .work_fields {
   .value > span {
     background-color: #00ffc588;
@@ -74,6 +80,20 @@
   -webkit-mask-size: contain;
   -webkit-mask-repeat: no-repeat;
   -webkit-mask-position: center;
+}
+
+@media (max-width: 480px) {
+  .keyValueWrapper {
+    display: grid;
+    grid-template-columns: 1fr;
+    column-gap: 70px;
+  }
+
+  .links{
+    .value{
+      margin-top: 10px;
+    }
+  }
 }
 
 
