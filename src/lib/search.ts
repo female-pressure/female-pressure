@@ -83,18 +83,50 @@ function parsePagesize(raw: string | null): PageSize {
   }
 }
 
+export function encodeSearchParameters(state: SearchState): URLSearchParams {
+  const params = new URLSearchParams()
+  if (state.selectedContinents.length > 0) {
+    params.set("continents", state.selectedContinents.join(","))
+  }
+  if (state.selectedCountries.length > 0) {
+    params.set("countries", state.selectedCountries.join(","))
+  }
+  if (state.selectedCities.length > 0) {
+    params.set("cities", state.selectedCities.join(","))
+  }
+  if (state.selectedGenreCategories.length > 0) {
+    params.set("genreCategories", state.selectedGenreCategories.join(","))
+  }
+  if (state.selectedGenres.length > 0) {
+    params.set("genres", state.selectedGenres.join(","))
+  }
+  if (state.selectedWorkFields.length > 0) {
+    params.set("workfields", state.selectedWorkFields.join(","))
+  }
+  if (state.term) {
+    params.set("term", state.term)
+  }
+  if (state.pageSize) {
+    params.set("pageSize", state.pageSize.toString())
+  }
+  if (state.page) {
+    params.set("page", state.page.toString())
+  }
+  return params
+}
+
 export function parseSearchParameters(params: URLSearchParams): SearchState {
   const pageParam = params.get("page")
   const page = pageParam ? parseInt(pageParam, 10) : undefined
   const pageSize = parsePagesize(params.get("pagesize"))
   return {
     term: params.get("term") || "",
-    genreCategories: params.get("genre-categories")?.split(",") || [],
-    genres: params.get("genres")?.split(",") || [],
-    workfields: params.get("workfields")?.split(",") || [],
-    continents: params.get("continents")?.split(",") || [],
-    countries: params.get("countries")?.split(",") || [],
-    cities: params.get("cities")?.split(",") || [],
+    selectedGenreCategories: params.get("genre-categories")?.split(",") || [],
+    selectedGenres: params.get("genres")?.split(",") || [],
+    selectedWorkFields: params.get("workfields")?.split(",") || [],
+    selectedContinents: params.get("continents")?.split(",") || [],
+    selectedCountries: params.get("countries")?.split(",") || [],
+    selectedCities: params.get("cities")?.split(",") || [],
     pageSize,
     page,
   }

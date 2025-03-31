@@ -10,8 +10,9 @@ import type {
 
 import classnames from "classnames"
 import { useState, useEffect, useMemo, useRef } from "react"
-import { useSearchParams } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import {
+  encodeSearchParameters,
   getCityName,
   getCountryName,
   getContinentName,
@@ -40,6 +41,7 @@ const DEFAULT_PAGE_SIZE = 10
 
 const MemberSearch = (props: Props) => {
   // component parameters
+  const router = useRouter()
   const searchParams = useSearchParams()
   const previousController = useRef<AbortController | null>(null)
   const dropdownContainerRef = useRef<HTMLDivElement>(null)
@@ -92,12 +94,13 @@ const MemberSearch = (props: Props) => {
   // initialize from url parameters
   useEffect(() => {
     const initialSearchState = parseSearchParameters(searchParams)
-    setSelectedContinents(initialSearchState.continents)
-    setSelectedCountries(initialSearchState.countries)
-    setSelectedCities(initialSearchState.cities)
-    setSelectedGenreCategories(initialSearchState.genreCategories)
-    setSelectedGenres(initialSearchState.genres)
-    setSelectedWorkFields(initialSearchState.workfields)
+    setSelectedContinents(initialSearchState.selectedContinents)
+    setSelectedCountries(initialSearchState.selectedCountries)
+    setSelectedCities(initialSearchState.selectedCities)
+    setSelectedGenreCategories(initialSearchState.selectedGenreCategories)
+    setSelectedGenres(initialSearchState.selectedGenres)
+    setSelectedWorkFields(initialSearchState.selectedWorkFields)
+    setCurrentPage(initialSearchState.page || 0)
     setTerm(initialSearchState.term)
   }, [])
 
@@ -130,10 +133,12 @@ const MemberSearch = (props: Props) => {
     return () => document.removeEventListener("mousedown", handleClickOutside)
   }, [])
 
-  // execute the search when search or paging parameters change
+  // execute the search when search or paging parameters change and push the
+  // search url to the router
   useEffect(() => {
     const offset = currentPage * pageSize
     const limit = pageSize
+    const page = currentPage
     search(
       term,
       [...selectedGenreCategories, ...selectedGenres],
@@ -142,6 +147,17 @@ const MemberSearch = (props: Props) => {
       offset,
       limit
     )
+    const params = encodeSearchParameters({
+      selectedContinents,
+      selectedCountries,
+      selectedCities,
+      selectedGenreCategories,
+      selectedGenres,
+      selectedWorkFields,
+      term,
+      page,
+    }).toString()
+    router.push(`/search?${params}`)
   }, [
     term,
     selectedContinents,

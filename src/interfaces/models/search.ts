@@ -36,12 +36,12 @@ interface FilterData {
 
 interface SearchState {
   term: string
-  genreCategories: string[]
-  genres: string[]
-  workfields: string[]
-  continents: string[]
-  countries: string[]
-  cities: string[]
+  selectedGenreCategories: string[]
+  selectedGenres: string[]
+  selectedWorkFields: string[]
+  selectedContinents: string[]
+  selectedCountries: string[]
+  selectedCities: string[]
   page?: number
   pageSize?: PageSize
 }
