@@ -85,6 +85,9 @@ function parsePagesize(raw: string | null): PageSize {
 
 export function encodeSearchParameters(state: SearchState): URLSearchParams {
   const params = new URLSearchParams()
+  if (state.term) {
+    params.set("term", state.term)
+  }
   if (state.selectedContinents.length > 0) {
     params.set("continents", state.selectedContinents.join(","))
   }
@@ -94,17 +97,14 @@ export function encodeSearchParameters(state: SearchState): URLSearchParams {
   if (state.selectedCities.length > 0) {
     params.set("cities", state.selectedCities.join(","))
   }
+  if (state.selectedWorkFields.length > 0) {
+    params.set("workfields", state.selectedWorkFields.join(","))
+  }
   if (state.selectedGenreCategories.length > 0) {
     params.set("genreCategories", state.selectedGenreCategories.join(","))
   }
   if (state.selectedGenres.length > 0) {
     params.set("genres", state.selectedGenres.join(","))
-  }
-  if (state.selectedWorkFields.length > 0) {
-    params.set("workfields", state.selectedWorkFields.join(","))
-  }
-  if (state.term) {
-    params.set("term", state.term)
   }
   if (state.pageSize) {
     params.set("pageSize", state.pageSize.toString())
