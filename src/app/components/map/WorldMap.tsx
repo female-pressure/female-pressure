@@ -112,7 +112,8 @@ function setupWorldMap(
   })
   if (opts.userInteraction) {
     polygonSeries.mapPolygons.template.setAll({
-      tooltipText: "{name} {value}",
+      tooltipHTML:
+        '<span style="text-transform: lowercase">{name}</span> {value}',
       interactive: true,
     })
     polygonSeries.mapPolygons.template.states.create("hover", {
