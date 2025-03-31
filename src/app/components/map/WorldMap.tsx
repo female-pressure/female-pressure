@@ -14,6 +14,11 @@ import am5themes_animated from "@amcharts/amcharts5/themes/Animated"
 
 import styles from "./WorldMap.module.scss"
 
+interface DataContext {
+  id: string
+  value?: number
+}
+
 interface Opts {
   delayAnimation: boolean
   userInteraction: boolean
@@ -120,8 +125,11 @@ function setupWorldMap(
         if (!target.dataItem) {
           return
         }
-        const { dataContext } = target.dataItem
-        const url = `/search?countries=${(dataContext as { id: string }).id}`
+        const dataContext = target.dataItem.dataContext as DataContext
+        if (dataContext.value === undefined) {
+          return
+        }
+        const url = `/search?countries=${dataContext.id}`
         redirectTo(url)
       }
     )

@@ -29,7 +29,8 @@ const getMembersPerCountry = async function (): Promise<
   Array<{ id: string; value: number }>
 > {
   const queryString = `
-   SELECT g.iso2 as id, COUNT(DISTINCT m.member_id) as value
+   SELECT g.iso2 as id
+        , COUNT(DISTINCT m.member_id) as value
      FROM members m
      JOIN geo_conn gc ON gc.member_id = m.member_id
      JOIN geo.geo_v g ON g.geo_id = gc.geo_id
