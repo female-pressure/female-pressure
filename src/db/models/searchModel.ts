@@ -256,6 +256,7 @@ const searchSubselect = `
              WHERE (
                       g.name ILIKE '%' || $3 || '%'
                       OR g.country ILIKE  '%' || $3 || '%'
+                      OR g.continent ILIKE  '%' || $3 || '%'
                    )
                    AND m.member_status > 'applicant'
 
