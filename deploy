@@ -62,7 +62,7 @@ deploy() {
 
     SECONDS=0
 
-    notify ":sparkles: $USER started *$target* to [$host]\nbranch $branch\nrevision $revision"
+    notify ":sparkles: $USER started deploy to *$target* on [$host]\nbranch $branch\nrevision $revision"
     echo
 
     [ -n "$skip_build" ] || build-local
