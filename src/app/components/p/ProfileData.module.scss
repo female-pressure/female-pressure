@@ -4,16 +4,30 @@
   gap: 20px;
 }
 
+.deceased {
+  .value,
+  h1,
+  .yearDeceased {
+    color: #666666 !important;
+    font-style: italic;
+  }
+}
+
+.yearDeceased {
+  font-weight: 400;
+  font-size: 16px;
+}
+
 .key {
   color: #3bc0a3;
   font-weight: bold;
   font-size: 16px;
 }
 
-.valueContainer{
-    display: flex;
-    flex-wrap: wrap;
-    row-gap: 5px;
+.valueContainer {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 5px;
 }
 
 .aliases {
@@ -28,8 +42,8 @@
   }
 }
 
-.location{
-  .value > div:not(:first-child){
+.location {
+  .value > div:not(:first-child) {
     font-size: 14px;
   }
 }
@@ -41,10 +55,10 @@
 }
 
 .genres {
-    .value > span {
-      background-color: #00FFFD88;
-    }
+  .value > span {
+    background-color: #00fffd88;
   }
+}
 
 .keyValueWrapper {
   display: grid;
@@ -59,27 +73,12 @@
   }
 }
 
-.links{
-  .value{
+.links {
+  .value {
     display: flex;
     column-gap: 20px;
     flex-direction: row;
   }
-}
-
-.icon {
-  width: 24px;
-  height: 24px;
-  background-color: #3BC0A3;
-  display: inline-block;
-
-  mask-size: contain;
-  mask-repeat: no-repeat;
-  mask-position: center;
-
-  -webkit-mask-size: contain;
-  -webkit-mask-repeat: no-repeat;
-  -webkit-mask-position: center;
 }
 
 @media (max-width: 480px) {
@@ -89,11 +88,9 @@
     column-gap: 70px;
   }
 
-  .links{
-    .value{
+  .links {
+    .value {
       margin-top: 10px;
     }
   }
 }
-
-
