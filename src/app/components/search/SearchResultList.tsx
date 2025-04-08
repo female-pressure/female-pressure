@@ -52,7 +52,7 @@ const SearchResultList = ({ results }: Props) => {
                 </div>
               )}
             </div>
-            <div className={styles.tableCell}>
+            <div className={`${styles.tableCell} ${styles.locations}`}>
               <div>{member.primary_location}</div>
               <div>{member.secondary_location}</div>
             </div>

@@ -184,6 +184,10 @@
   }
 }
 
+.locations>div:not(:first-child) {
+  font-size: 14px;
+}
+
 .deceased {
   font-weight: 400;
   color: #454545 !important;
