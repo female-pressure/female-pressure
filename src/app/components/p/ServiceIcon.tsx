@@ -11,8 +11,11 @@ type Props = {
 function getHostname(url: string): string | null {
   try {
     const hostname = new URL(url).hostname
-    return hostname.replace(/^www\./, "")
+    const cleaned = hostname.replace(/^www\./, "")
+    console.log("[ServiceLinkIcon] Parsed hostname:", cleaned)
+    return cleaned
   } catch (err) {
+    console.error("[ServiceLinkIcon] Invalid URL:", url, err)
     return null
   }
 }
@@ -22,21 +25,40 @@ function getRootDomain(hostname: string): string {
   if (parts.length > 1) {
     return parts.slice(-2).join(".")
   }
-  return hostname
+  return hostname // Fallback to hostname if it's a single part domain
 }
 
 const ServiceIcon = memo(async function ServiceIcon({ url, size = 24 }: Props) {
-  const hostname = getHostname(url)
-  if (!hostname) return null
+  console.log("[ServiceLinkIcon] Received URL:", url)
 
-  const rootDomain = getRootDomain(hostname)
+  const hostname = getHostname(url)
+  if (!hostname) {
+    console.warn(
+      "[ServiceLinkIcon] Skipping rendering due to invalid hostname."
+    )
+    return null
+  }
+
+  const rootDomain = getRootDomain(hostname) // Get the root domain
+  console.log("[ServiceLinkIcon] Root domain extracted:", rootDomain)
+
   const services = await getIconLinks()
+  console.log("[ServiceLinkIcon] Fetched services:", services)
 
   const matched = services.find((service) =>
     service.dom_parts.some(
       (dom) => rootDomain === `${dom}.com` || rootDomain.endsWith(`.${dom}`)
     )
   )
+
+  if (matched) {
+    console.log("[ServiceLinkIcon] Matched service:", matched.name)
+  } else {
+    console.warn(
+      "[ServiceLinkIcon] No matching service found for hostname:",
+      hostname
+    )
+  }
 
   const iconName = matched?.name || "web"
 
