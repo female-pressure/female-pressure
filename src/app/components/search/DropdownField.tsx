@@ -44,7 +44,7 @@ const DropdownField: React.FC<DropdownFieldProps> = (
           onClick={() => onParentToggle(parentId)}
           className={`${styles.arrow} ${isOpen ? styles.rotated : ""}`}
         >
-          {isOpen ? (
+          {hasSelectedChildren && !isParentSelectable ? (
             <Image
               src="/symbols/dropdown-arrow-hollow.svg"
               alt="Dropdown Arrow"
