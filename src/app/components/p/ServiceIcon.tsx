@@ -1,5 +1,6 @@
 // components/ServiceLinkIcon.tsx
 import { memo, Suspense } from "react"
+import Image from "next/image"
 import { getIconLinks } from "@/db/models/iconLinksModel"
 import styles from "./ServiceIcon.module.scss"
 
@@ -13,6 +14,8 @@ function getHostname(url: string): string | null {
     const hostname = new URL(url).hostname
     return hostname.replace(/^www\./, "")
   } catch (err) {
+    // eslint-disable-next-line no-console
+    console.log("Error parsing hostname", err)
     return null
   }
 }
@@ -45,7 +48,7 @@ const IconRenderer = memo(async function IconRenderer({
   const iconName = matched?.name || "web"
 
   return (
-    <img
+    <Image
       src={`/footer/${iconName}.svg`}
       alt={`${matched?.name || "web"} icon`}
       width={size}
