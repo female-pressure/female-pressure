@@ -1,5 +1,5 @@
 // components/ServiceLinkIcon.tsx
-import { memo } from "react"
+import { memo, Suspense } from "react"
 import { getIconLinks } from "@/db/models/iconLinksModel"
 import styles from "./ServiceIcon.module.scss"
 
@@ -11,11 +11,8 @@ type Props = {
 function getHostname(url: string): string | null {
   try {
     const hostname = new URL(url).hostname
-    const cleaned = hostname.replace(/^www\./, "")
-    console.log("[ServiceLinkIcon] Parsed hostname:", cleaned)
-    return cleaned
+    return hostname.replace(/^www\./, "")
   } catch (err) {
-    console.error("[ServiceLinkIcon] Invalid URL:", url, err)
     return null
   }
 }
@@ -23,42 +20,27 @@ function getHostname(url: string): string | null {
 function getRootDomain(hostname: string): string {
   const parts = hostname.split(".")
   if (parts.length > 1) {
-    return parts.slice(-2).join(".")
+    // Get the domain without the TLD
+    return parts.slice(0, -1).join(".")
   }
-  return hostname // Fallback to hostname if it's a single part domain
+  return hostname
 }
 
-const ServiceIcon = memo(async function ServiceIcon({ url, size = 24 }: Props) {
-  console.log("[ServiceLinkIcon] Received URL:", url)
-
+const IconRenderer = memo(async function IconRenderer({
+  url,
+  size = 24,
+}: Props) {
   const hostname = getHostname(url)
-  if (!hostname) {
-    console.warn(
-      "[ServiceLinkIcon] Skipping rendering due to invalid hostname."
-    )
-    return null
-  }
+  if (!hostname) return null
 
-  const rootDomain = getRootDomain(hostname) // Get the root domain
-  console.log("[ServiceLinkIcon] Root domain extracted:", rootDomain)
-
+  const rootDomain = getRootDomain(hostname)
   const services = await getIconLinks()
-  console.log("[ServiceLinkIcon] Fetched services:", services)
 
   const matched = services.find((service) =>
     service.dom_parts.some(
-      (dom) => rootDomain === `${dom}.com` || rootDomain.endsWith(`.${dom}`)
+      (dom) => rootDomain === dom || rootDomain.endsWith(`.${dom}`)
     )
   )
-
-  if (matched) {
-    console.log("[ServiceLinkIcon] Matched service:", matched.name)
-  } else {
-    console.warn(
-      "[ServiceLinkIcon] No matching service found for hostname:",
-      hostname
-    )
-  }
 
   const iconName = matched?.name || "web"
 
@@ -71,6 +53,27 @@ const ServiceIcon = memo(async function ServiceIcon({ url, size = 24 }: Props) {
       className={styles.icon}
       loading="lazy"
     />
+  )
+})
+
+IconRenderer.displayName = "IconRenderer"
+
+const ServiceIcon = memo(function ServiceIcon(props: Props) {
+  return (
+    <Suspense
+      fallback={
+        <div
+          style={{
+            width: props.size || 24,
+            height: props.size || 24,
+            backgroundColor: "#eee",
+            borderRadius: "50%",
+          }}
+        />
+      }
+    >
+      <IconRenderer {...props} />
+    </Suspense>
   )
 })
 
