@@ -184,8 +184,13 @@
   }
 }
 
-.locations>div:not(:first-child) {
-  font-size: 14px;
+.locations * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-wrap: nowrap;
+  > div:not(:first-child) {
+    font-size: 14px;
+  }
 }
 
 .deceased {
@@ -208,17 +213,24 @@
 .memberName {
   overflow: hidden;
   text-overflow: ellipsis;
+  text-wrap: nowrap;
   display: block;
 }
 
-.bands {
+.bands * {
   color: #409fad;
   font-weight: 400;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-wrap: nowrap;
 }
 
-.aliases {
+.aliases * {
   color: #1cd0cf;
   font-weight: 400;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-wrap: nowrap;
 }
 
 .noResults {
