@@ -30,57 +30,57 @@ const footerLinks = {
   links: [
     {
       name: "instagram",
-      icon: "/footer/instagram.svg",
+      icon: "/icons/instagram.svg",
       link: "https://www.instagram.com/femalepressure_official/",
     },
     {
       name: "facebook",
-      icon: "/footer/facebook.svg",
+      icon: "/icons/facebook.svg",
       link: "https://www.facebook.com/femalepressure",
     },
     {
       name: "youtube",
-      icon: "/footer/youtube.svg",
+      icon: "/icons/youtube.svg",
       link: "https://www.youtube.com/femalepressure",
     },
     {
       name: "soundcloud",
-      icon: "/footer/soundcloud.svg",
+      icon: "/icons/soundcloud.svg",
       link: "https://soundcloud.com/femalepressure",
     },
     {
       name: "wordpress",
-      icon: "/footer/wordpress.svg",
+      icon: "/icons/wordpress.svg",
       link: "https://femalepressure.wordpress.com/",
     },
     {
       name: "bandcamp",
-      icon: "/footer/bandcamp.svg",
+      icon: "/icons/bandcamp.svg",
       link: "https://femalepressure.bandcamp.com/",
     },
     {
       name: "bluesky",
-      icon: "/footer/bluesky.svg",
+      icon: "/icons/bluesky.svg",
       link: "https://bsky.app/profile/femalepressure.bsky.social",
     },
     {
       name: "currents",
-      icon: "/footer/currents.svg",
+      icon: "/icons/currents.fm.svg",
       link: "https://a.currents.fm/g/femalepressure",
     },
     {
       name: "ra",
-      icon: "/footer/ra.svg",
+      icon: "/icons/ra.svg",
       link: "https://ra.co/labels/16342",
     },
     {
       name: "mixcloud",
-      icon: "/footer/mixcloud.svg",
+      icon: "/icons/mixcloud.svg",
       link: "https://www.mixcloud.com/female_pressure/",
     },
     {
       name: "vimeo",
-      icon: "/footer/vimeo.svg",
+      icon: "/icons/vimeo.svg",
       link: "https://vimeo.com/femalepressure",
     },
   ],

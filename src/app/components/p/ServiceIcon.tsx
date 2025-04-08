@@ -12,10 +12,11 @@ type Props = {
 function getHostname(url: string): string | null {
   try {
     // Add https:// if no protocol is present
-    const urlWithProtocol = url.startsWith('http://') || url.startsWith('https://') 
-      ? url 
-      : `https://${url}`
-    
+    const urlWithProtocol =
+      url.startsWith("http://") || url.startsWith("https://")
+        ? url
+        : `https://${url}`
+
     const hostname = new URL(urlWithProtocol).hostname
     return hostname.replace(/^www\./, "")
   } catch (err) {
