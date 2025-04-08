@@ -1,0 +1,14 @@
+<svg viewBox="0 0 48 50" 
+xmlns="http://www.w3.org/2000/svg" xml:space="preserve" 
+style="fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:2">
+  
+<path d="M1793.33 2173.33h-489.16L978.333 2500H652.5v-326.67H55V435L217.5 
+0H2445v1521.67l-651.67 
+651.66Zm435-760V217.5H435v1575.83h489.166v325.84L1250 
+1793.33h597.5l380.83-380Z" style="fill:black;fill-rule:nonzero" 
+transform="translate(-1.1) scale(.02)"/>
+  <path d="M1630 
+652.5V1305h217.5V652.5H1630Zm-597.5 651.67H1250V652.5h-217.5v651.67Z" 
+style="fill:black;fill-rule:nonzero" transform="translate(-1.1) 
+scale(.02)"/>
+</svg>

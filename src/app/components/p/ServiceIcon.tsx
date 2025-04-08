@@ -11,7 +11,12 @@ type Props = {
 
 function getHostname(url: string): string | null {
   try {
-    const hostname = new URL(url).hostname
+    // Add https:// if no protocol is present
+    const urlWithProtocol = url.startsWith('http://') || url.startsWith('https://') 
+      ? url 
+      : `https://${url}`
+    
+    const hostname = new URL(urlWithProtocol).hostname
     return hostname.replace(/^www\./, "")
   } catch (err) {
     // eslint-disable-next-line no-console
@@ -49,7 +54,7 @@ const IconRenderer = memo(async function IconRenderer({
 
   return (
     <Image
-      src={`/footer/${iconName}.svg`}
+      src={`/icons/${iconName}.svg`}
       alt={`${matched?.name || "web"} icon`}
       width={size}
       height={size}
@@ -69,7 +74,7 @@ const ServiceIcon = memo(function ServiceIcon(props: Props) {
           style={{
             width: props.size || 24,
             height: props.size || 24,
-            backgroundColor: "#eee",
+            backgroundColor: "#3bc0a3",
             borderRadius: "50%",
           }}
         />
