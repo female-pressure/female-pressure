@@ -56,6 +56,12 @@ b {
   }
 }
 
+.deceased * {
+  font-weight: 400 !important;    
+  font-style: italic !important;  
+  color: #666666 !important;  
+}
+
 h1 {
   font-size: 36px;
   font-weight: 400;
