@@ -22,14 +22,10 @@ const SearchResultList = ({ results }: Props) => {
           <Link
             key={slug}
             href={`/p/${member.slug}`}
-            className={`${styles.tableRow} ${member.year_deceased ? styles.deceased : ""}`}
+            className={`${styles.tableRow} ${member.year_deceased ? "deceased" : ""}`}
           >
             <div className={`${styles.tableCell} ${styles.names}`}>
-              <div
-                className={`${styles.memberName} ${member.year_deceased ? styles.deceased : ""}`}
-              >
-                {member.name}
-              </div>
+              <div className={styles.memberName}>{member.name}</div>
               {member.aliases && (
                 <div className={styles.aliases}>
                   {member.aliases.map((alias, index) => (
