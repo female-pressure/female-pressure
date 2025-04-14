@@ -15,7 +15,7 @@ const SearchResultList = ({ results }: Props) => {
         <div className={styles.tableCell}>name</div>
         <div className={styles.tableCell}>location</div>
         <div className={styles.tableCell}>work fields</div>
-        <div className={styles.tableCell}>genres</div>
+        <div className={styles.tableCell}>music genres</div>
       </div>
       <div className={styles.tableBody}>
         {Array.from(results.entries()).map(([slug, member]) => (
