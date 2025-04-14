@@ -19,19 +19,16 @@ const SearchResultList = ({ results }: Props) => {
       </div>
       <div className={styles.tableBody}>
         {Array.from(results.entries()).map(([slug, member]) => (
-          <div
+          <Link
             key={slug}
+            href={`/p/${member.slug}`}
             className={`${styles.tableRow} ${member.year_deceased ? styles.deceased : ""}`}
           >
             <div className={`${styles.tableCell} ${styles.names}`}>
-              {" "}
-              <div>
-                <Link
-                  className={`${styles.memberName} ${member.year_deceased ? styles.deceased : ""}`}
-                  href={`/p/${member.slug}`}
-                >
-                  {member.name}
-                </Link>
+              <div
+                className={`${styles.memberName} ${member.year_deceased ? styles.deceased : ""}`}
+              >
+                {member.name}
               </div>
               {member.aliases && (
                 <div className={styles.aliases}>
@@ -72,7 +69,7 @@ const SearchResultList = ({ results }: Props) => {
                 </span>
               ))}
             </div>
-          </div>
+          </Link>
         ))}
       </div>
     </div>
