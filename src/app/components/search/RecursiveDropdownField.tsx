@@ -32,12 +32,21 @@ const RecursiveDropdownField = (props: Props) => {
           onClick={() => onParentToggle(id)}
           className={classnames(styles.arrow, isOpen && styles.rotated)}
         >
-          <Image
-            src="/symbols/dropdown-arrow-filled.svg"
-            alt="Dropdown Arrow"
-            width={6}
-            height={12}
-          />
+          {hasSelectedChildren ? (
+            <Image
+              src="/symbols/dropdown-arrow-hollow.svg"
+              alt="Dropdown Arrow"
+              width={6}
+              height={12}
+            />
+          ) : (
+            <Image
+              src="/symbols/dropdown-arrow-filled.svg"
+              alt="Dropdown Arrow"
+              width={6}
+              height={12}
+            />
+          )}
         </div>
         {/* Checkbox ) */}
         <div onClick={() => onParentSelect(id)} className={styles.selectionBox}>
