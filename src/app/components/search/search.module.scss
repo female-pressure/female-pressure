@@ -184,11 +184,13 @@
   }
 }
 
-.locations * {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  text-wrap: nowrap;
-  > div:not(:first-child) {
+.locations {
+  * {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-wrap: nowrap;
+  }
+  div:not(:first-child) {
     font-size: 14px;
   }
 }
