@@ -340,6 +340,9 @@
   white-space: nowrap;
   width: auto;
   height: 26px;
+  span {
+    margin-top: -2px;
+  }
 }
 
 .textTag {

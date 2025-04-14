@@ -315,15 +315,15 @@ const MemberSearch = (props: Props) => {
           </div>
           <div className={styles.pillContainer}>
             {term && (
-              <span className={`${styles.tag} ${styles.textTag}`}>
-                {term}{" "}
+              <div className={`${styles.tag} ${styles.textTag}`}>
+                <span>{term} </span>
                 <Image
                   src={clearSymbol}
                   alt="clear symbol"
                   className={styles.removeTagButton}
                   onClick={() => setTerm("")}
                 />
-              </span>
+              </div>
             )}
             {filters.map((tag) => {
               const isGenre =
