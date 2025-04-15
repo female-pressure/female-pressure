@@ -92,7 +92,7 @@ const ProfileData: React.FC<MemberProps> = memo(({ member }) => {
       )}
       {member.genres.length > 0 && (
         <div className={`${styles.keyValueWrapper} ${styles.genres}`}>
-          <div className={styles.key}>genres</div>
+          <div className={styles.key}>music genres</div>
           <div className={styles.value}>
             {member.genres.map((genre, index) => (
               <>
