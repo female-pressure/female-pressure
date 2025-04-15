@@ -127,27 +127,19 @@ const ProfileData: React.FC<MemberProps> = memo(({ member }) => {
           </div>
         </div>
       )}
-      {member.booking &&
-        (member.booking.europe || member.booking.worldwide) && (
-          <div className={`${styles.keyValueWrapper} ${styles.bookings}`}>
-            <div className={styles.key}>booking</div>
-            <div className={styles.value}>
-              {member.booking.europe && (
-                <div className={styles.bookingItem}>
-                  <div>europe:</div>
-                  {member.booking.europe}
-                </div>
-              )}
-              <br />
-              {member.booking.worldwide && (
-                <div className={styles.bookingItem}>
-                  <div>worldwide:</div>
-                  {member.booking.worldwide}
-                </div>
-              )}
-            </div>
+      {member.booking && member.booking.length > 0 && (
+        <div className={`${styles.keyValueWrapper} ${styles.bookings}`}>
+          <div className={styles.key}>booking</div>
+          <div className={styles.value}>
+            {member.booking.map(({ region, email }, index) => (
+              <div key={index} className={styles.bookingItem}>
+                {region ? <div>{region}:</div> : null}
+                {email}
+              </div>
+            ))}
           </div>
-        )}
+        </div>
+      )}
 
       {member.links && member.links.length > 0 && (
         <div className={`${styles.keyValueWrapper} ${styles.links}`}>

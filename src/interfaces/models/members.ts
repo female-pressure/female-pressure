@@ -33,11 +33,13 @@ export interface MemberProfileData {
     email: Restricted<string>
     phone: Restricted<string>
   }
-  // restricted if deceased
-  booking: Restricted<{
-    europe: string
-    worldwide: string
-  }>
+  // null if deceased
+  booking: Restricted<
+    Array<{
+      region: string
+      email: string
+    }>
+  >
 
   aliases: string[]
   bands: string[]

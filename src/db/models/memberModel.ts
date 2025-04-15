@@ -102,14 +102,24 @@ const getMemberProfileData = async function (
          , JSON_BUILD_OBJECT(
              'email', CASE WHEN m.disclose_email = $2 THEN m.email END,
              'phone', CASE WHEN m.disclose_phone = $2 THEN m.phone END
-           ) AS contact 
+           ) AS contact
          , g.location
          , a.aliases
          , b.bands
-         , JSON_BUILD_OBJECT(
-             'europe', 'SELECT FROM BOOKING',
-             'worldwide', 'SELECT FROM BOOKING'
-           ) AS booking
+         , CASE
+             WHEN year_deceased IS NULL
+             THEN (
+               SELECT JSON_AGG(
+                        JSON_BUILD_OBJECT(
+                          'region', region,
+                          'email', REPLACE(mail_link, 'mailto:', '')
+                        )
+                      )
+                 FROM names
+                WHERE name_type = 'booking_contact'
+                      AND member_id = m.member_id
+             )
+           END AS booking
          , u.genres
          , w.workfields
          , f.affiliations
