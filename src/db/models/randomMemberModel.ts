@@ -16,7 +16,7 @@ const getRandomMember = async (): Promise<Artist> => {
                 , year_deceased
             FROM members
            WHERE member_status >= 'member'::member_status
-           AND year_deceased IS NOT NULL // TODO: Remove this after review
+           AND year_deceased IS NOT NULL -- TODO: Remove this after review
            ORDER BY random()
            LIMIT 1
            ) m

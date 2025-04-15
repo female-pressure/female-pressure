@@ -55,7 +55,7 @@ const FeaturedArtist = ({ data }: Props) => {
   return (
     <>
       <HomeBoxHeader title="randomly featured artist" onClick={handleClick} />
-      <div className={`${deceased ? cardStyles.deceased : ""}`}>
+      <div className={`${deceased ? "deceased" : ""}`}>
         <div className={cardStyles.artistInfo}>
           <h3 className={cardStyles.title}>{newRandomMember.display_name}</h3>
           <p style={{ fontStyle: "normal" }}>
