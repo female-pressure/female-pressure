@@ -145,7 +145,7 @@ const ProfileData: React.FC<Props> = memo(({ member }) => {
         <div className={`${styles.keyValueWrapper} ${styles.links}`}>
           <div className={styles.key}>links</div>
           <div className={styles.value}>
-            {member.links.map(({url, service}, index) => (
+            {member.links.map(({ url, service }, index) => (
               <Link
                 key={index}
                 href={url}

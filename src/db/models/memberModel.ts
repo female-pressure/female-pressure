@@ -179,7 +179,7 @@ const getMemberProfileData = async function (
               , JSON_AGG(
                 JSON_BUILD_OBJECT(
                   'url', web_link,
-                  'service', web_link_sm 
+                  'service', web_link_sm
                 )
                 ORDER BY rank
               ) AS links
