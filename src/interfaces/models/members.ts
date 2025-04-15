@@ -47,6 +47,9 @@ export interface MemberProfileData {
   workfields: string[]
   genres: string[]
   affiliations: string[]
-  links: string[]
+  links: Array<{
+    url: string
+    service: string
+  }>
   year_deceased: number | null
 }

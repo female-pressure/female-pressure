@@ -176,7 +176,13 @@ const getMemberProfileData = async function (
           ) f ON b.member_id = m.member_id
  LEFT JOIN (
           SELECT member_id
-              , JSON_AGG(web_link ORDER BY rank) AS links
+              , JSON_AGG(
+                JSON_BUILD_OBJECT(
+                  'url', web_link,
+                  'service', web_link_sm 
+                )
+                ORDER BY rank
+              ) AS links
             FROM names
            WHERE name_type = 'link'::name_type
         GROUP BY member_id
