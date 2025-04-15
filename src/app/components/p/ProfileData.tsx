@@ -4,11 +4,11 @@ import Link from "next/link"
 import styles from "./ProfileData.module.scss"
 import ServiceIcon from "./ServiceIcon"
 
-type MemberProps = {
+type Props = {
   member: MemberProfileData
 }
 
-const ProfileData: React.FC<MemberProps> = memo(({ member }) => {
+const ProfileData: React.FC<Props> = memo(({ member }) => {
   return (
     <div
       className={`${styles.profileContainer} ${member.year_deceased ? "deceased" : ""}`}
