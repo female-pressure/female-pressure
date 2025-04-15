@@ -31,7 +31,7 @@ type MemberProps = {
 const ProfileData: React.FC<MemberProps> = memo(({ member }) => {
   return (
     <div
-      className={`${styles.profileContainer} ${member.year_of_death ? styles.deceased : ""}`}
+      className={`${styles.profileContainer} ${member.year_of_death ? "deceased" : ""}`}
     >
       <h1>
         {member.name}{" "}
