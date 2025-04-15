@@ -1,47 +1,27 @@
+import type { MemberProfileData } from "../../../interfaces/models/members"
 import React, { memo } from "react"
 import Link from "next/link"
 import styles from "./ProfileData.module.scss"
 import ServiceIcon from "./ServiceIcon"
 
 type MemberProps = {
-  member: {
-    aliases: string[]
-    bands: string[]
-    location: string[]
-    work_fields: string[]
-    genres: string[]
-    name: string
-    nickname: string
-    pronouns: string
-    affiliations: string[]
-    contact: {
-      email: string
-      phone: string
-    }
-    booking: {
-      europe: string
-      worldwide: string
-    }
-    links: string[]
-    blurb: string
-    year_of_death?: number | null
-  }
+  member: MemberProfileData
 }
 
 const ProfileData: React.FC<MemberProps> = memo(({ member }) => {
   return (
     <div
-      className={`${styles.profileContainer} ${member.year_of_death ? "deceased" : ""}`}
+      className={`${styles.profileContainer} ${member.year_deceased ? "deceased" : ""}`}
     >
       <h1>
         {member.name}{" "}
-        {member.year_of_death && (
+        {member.year_deceased && (
           <div className={styles.yearDeceased}>
-            deceased {member.year_of_death}
+            deceased {member.year_deceased}
           </div>
         )}
       </h1>
-      {member.aliases.length > 0 && (
+      {member.aliases && member.aliases.length > 0 && (
         <div className={`${styles.keyValueWrapper} ${styles.aliases}`}>
           <div className={styles.key}>aliases</div>
           <div className={styles.value}>
@@ -54,7 +34,7 @@ const ProfileData: React.FC<MemberProps> = memo(({ member }) => {
           </div>
         </div>
       )}
-      {member.bands.length > 0 && (
+      {member.bands && member.bands.length > 0 && (
         <div className={`${styles.keyValueWrapper} ${styles.bands}`}>
           <div className={styles.key}>in bands</div>
           <div className={styles.value}>
@@ -67,30 +47,28 @@ const ProfileData: React.FC<MemberProps> = memo(({ member }) => {
           </div>
         </div>
       )}
-      {member.location.length > 0 && (
-        <div className={`${styles.keyValueWrapper} ${styles.location}`}>
-          <div className={styles.key}>location</div>
-          <div className={styles.value}>
-            {member.location.map((location, index) => (
-              <div key={index}>{location}</div>
-            ))}
-          </div>
+      <div className={`${styles.keyValueWrapper} ${styles.location}`}>
+        <div className={styles.key}>location</div>
+        <div className={styles.value}>
+          {member.location.map((location, index) => (
+            <div key={index}>{location}</div>
+          ))}
         </div>
-      )}
-      {member.work_fields.length > 0 && (
+      </div>
+      {member.workfields && member.workfields.length > 0 && (
         <div className={`${styles.keyValueWrapper} ${styles.work_fields}`}>
           <div className={styles.key}>work fields</div>
           <div className={styles.value}>
-            {member.work_fields.map((field, index) => (
+            {member.workfields.map((field, index) => (
               <>
                 <span key={index}>{field}</span>
-                {index < member.work_fields.length - 1 ? ", " : ""}
+                {index < member.workfields.length - 1 ? ", " : ""}
               </>
             ))}
           </div>
         </div>
       )}
-      {member.genres.length > 0 && (
+      {member.genres && member.genres.length > 0 && (
         <div className={`${styles.keyValueWrapper} ${styles.genres}`}>
           <div className={styles.key}>music genres</div>
           <div className={styles.value}>
@@ -103,10 +81,12 @@ const ProfileData: React.FC<MemberProps> = memo(({ member }) => {
           </div>
         </div>
       )}
-      {member.name && (
+      {(member.first_name || member.last_name) && (
         <div className={`${styles.keyValueWrapper} ${styles.name}`}>
           <div className={styles.key}>name</div>
-          <div className={styles.value}>{member.name}</div>
+          <div className={styles.value}>
+            {[member.first_name, member.last_name].join(" ")}
+          </div>
         </div>
       )}
       {member.nickname && (
@@ -121,7 +101,7 @@ const ProfileData: React.FC<MemberProps> = memo(({ member }) => {
           <div className={styles.value}>{member.pronouns}</div>
         </div>
       )}
-      {member.affiliations.length > 0 && (
+      {member.affiliations && member.affiliations.length > 0 && (
         <div className={`${styles.keyValueWrapper} ${styles.affiliations}`}>
           <div className={styles.key}>affiliations</div>
           <div className={styles.value}>
@@ -147,28 +127,29 @@ const ProfileData: React.FC<MemberProps> = memo(({ member }) => {
           </div>
         </div>
       )}
-      {(member.booking.europe || member.booking.worldwide) && (
-        <div className={`${styles.keyValueWrapper} ${styles.bookings}`}>
-          <div className={styles.key}>booking</div>
-          <div className={styles.value}>
-            {member.booking.europe && (
-              <div className={styles.bookingItem}>
-                <div>europe:</div>
-                {member.booking.europe}
-              </div>
-            )}
-            <br />
-            {member.booking.worldwide && (
-              <div className={styles.bookingItem}>
-                <div>worldwide:</div>
-                {member.booking.worldwide}
-              </div>
-            )}
+      {member.booking &&
+        (member.booking.europe || member.booking.worldwide) && (
+          <div className={`${styles.keyValueWrapper} ${styles.bookings}`}>
+            <div className={styles.key}>booking</div>
+            <div className={styles.value}>
+              {member.booking.europe && (
+                <div className={styles.bookingItem}>
+                  <div>europe:</div>
+                  {member.booking.europe}
+                </div>
+              )}
+              <br />
+              {member.booking.worldwide && (
+                <div className={styles.bookingItem}>
+                  <div>worldwide:</div>
+                  {member.booking.worldwide}
+                </div>
+              )}
+            </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {member.links.length > 0 && (
+      {member.links && member.links.length > 0 && (
         <div className={`${styles.keyValueWrapper} ${styles.links}`}>
           <div className={styles.key}>links</div>
           <div className={styles.value}>

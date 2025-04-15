@@ -1,6 +1,5 @@
 import type VerifyEmailMember from "@/interfaces/VerifyEmailMember"
 
-import React from "react"
 import { checkVerifyEmailHash } from "@/db/models/authModel"
 import { decryptObject } from "@/lib/crypto"
 import VerifyEmailProcess from "./VerifyEmailProcess"

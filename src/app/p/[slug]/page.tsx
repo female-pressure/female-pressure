@@ -1,9 +1,24 @@
-export const dynamic = "force-dynamic"
+import { notFound } from "next/navigation"
+import { auth } from "../../auth"
 import ProfileData from "../../components/p/ProfileData"
-import dummyData from "../dummy.json"
+import { getMemberProfileData } from "../../../db/models/memberModel"
 
-const ProfilePage = () => {
-  const member = dummyData
+export const dynamic = "force-dynamic"
+
+interface Props {
+  params: Promise<{ slug: string }>
+}
+
+const ProfilePage = async ({ params }: Props) => {
+  const { slug } = await params
+  const session = await auth()
+  const isLoggedIn = session && session.user
+  const accessMode = isLoggedIn ? "member" : "public"
+  const member = await getMemberProfileData(slug, accessMode)
+
+  if (member === null) {
+    return notFound()
+  }
 
   return (
     <section>

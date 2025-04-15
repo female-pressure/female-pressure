@@ -29,7 +29,7 @@ const SearchResultList = ({ results }: Props) => {
               {member.aliases && (
                 <div className={styles.aliases}>
                   {member.aliases.map((alias, index) => (
-                    <div key={index} className={styles.aliasTiem}>
+                    <div key={index} className={styles.aliasItem}>
                       {alias}
                     </div>
                   ))}

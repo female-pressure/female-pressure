@@ -1,4 +1,5 @@
-import Member from "../../interfaces/Member"
+import type { Member, MemberProfileData } from "../../interfaces/models/members"
+
 import { runQuery, runUpdateQuery } from "../db"
 
 const consentToGdpr = async function (member_id: string) {
@@ -62,4 +63,126 @@ const getMember = async function (memberId: string): Promise<Member | null> {
   return result[0] as Member
 }
 
-export { consentToGdpr, fetchMemberByEmail, getMember }
+/*
+ * get member data for the profile page
+ * what gets delivered depends on and the privacy settings of the
+ * individual fields
+ */
+const getMemberProfileData = async function (
+  slug: string,
+  accessMode: "public" | "member" | "self" = "public"
+): Promise<MemberProfileData | null> {
+  const disclose = accessMode === "member" ? "members" : accessMode
+  const queryString = `
+    SELECT n.name
+         , CASE
+             WHEN m.disclose_first_name = $2
+             THEN m.first_name
+           END AS first_name
+         , CASE
+             WHEN m.disclose_last_name = $2
+             THEN m.last_name
+           END AS last_name
+         , CASE
+             WHEN m.disclose_nickname = $2
+             THEN m.nickname
+           END AS nickname
+         , CASE
+             WHEN m.disclose_nickname = $2
+             THEN m.nickname
+           END AS nickname
+         , CASE
+             WHEN m.disclose_blurb = $2
+             THEN m.blurb
+           END AS blurb
+         , CASE
+             WHEN m.disclose_pronouns = $2
+             THEN m.pronouns
+           END AS pronouns
+         , JSON_BUILD_OBJECT(
+             'email', CASE WHEN m.disclose_email = $2 THEN m.email END,
+             'phone', CASE WHEN m.disclose_phone = $2 THEN m.phone END
+           ) AS contact 
+         , g.location
+         , a.aliases
+         , b.bands
+         , JSON_BUILD_OBJECT(
+             'europe', 'SELECT FROM BOOKING',
+             'worldwide', 'SELECT FROM BOOKING'
+           ) AS booking
+         , u.genres
+         , w.workfields
+         , f.affiliations
+         , l.links
+         , m.year_deceased
+      FROM members m
+      JOIN names n
+           ON n.member_id = m.member_id
+           AND n.name_type = 'display_name'::name_type
+      JOIN LATERAL (
+          SELECT gc.member_id
+               , JSON_AGG(LOWER(g.name) ORDER BY g.name) as location
+            FROM geo_conn gc
+            JOIN geo.geo_v g ON g.geo_id = gc.geo_id
+           WHERE gc.member_id = m.member_id
+        GROUP BY gc.member_id
+           ) g ON g.member_id = m.member_id
+ LEFT JOIN (
+          SELECT c.member_id
+               , JSON_AGG(c.name ORDER BY c.name) as workfields
+            FROM fieldsgenres_conn c
+            JOIN fieldsgenres_v f ON f.name = c.name
+           WHERE f.path[1] = 'work field'
+        GROUP BY c.member_id
+           ) w ON w.member_id = m.member_id
+ LEFT JOIN (
+          SELECT c.member_id
+               , JSONB_AGG(c.name ORDER BY c.name) as genres
+            FROM fieldsgenres_conn c
+            JOIN fieldsgenres_v f ON f.name = c.name
+           WHERE f.path[1] = 'music genre'
+        GROUP BY c.member_id
+          ) u ON u.member_id = m.member_id
+ LEFT JOIN (
+          SELECT member_id
+               , JSON_AGG(name ORDER BY name) AS aliases
+            FROM names
+           WHERE name_type = 'alias'::name_type
+        GROUP BY member_id
+          ) a ON a.member_id = m.member_id
+ LEFT JOIN (
+          SELECT member_id
+              , JSON_AGG(name ORDER BY name) AS bands
+            FROM names
+           WHERE name_type = 'band'::name_type
+        GROUP BY member_id
+          ) b ON b.member_id = m.member_id
+ LEFT JOIN (
+          SELECT member_id
+              , JSON_AGG(name ORDER BY name) AS affiliations
+            FROM names
+           WHERE name_type = 'affiliation'::name_type
+        GROUP BY member_id
+          ) f ON b.member_id = m.member_id
+ LEFT JOIN (
+          SELECT member_id
+              , JSON_AGG(web_link ORDER BY rank) AS links
+            FROM names
+           WHERE name_type = 'link'::name_type
+        GROUP BY member_id
+          ) l ON l.member_id = m.member_id
+     WHERE slug = $1
+           AND member_status > 'applicant'
+  `
+  const filter = [slug, disclose]
+  const time = Date.now()
+  const result = await runQuery(queryString, filter)
+  // eslint-disable-next-line no-console
+  console.log("memberProfileData query", Date.now() - time, "ms")
+  if (result.length < 1) {
+    return null
+  }
+  return result[0] as MemberProfileData
+}
+
+export { consentToGdpr, fetchMemberByEmail, getMemberProfileData, getMember }
