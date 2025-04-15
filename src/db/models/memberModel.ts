@@ -187,7 +187,7 @@ const getMemberProfileData = async function (
                 ORDER BY rank
               ) AS links
             FROM names
-           WHERE name_type = 'link'::name_type
+           WHERE name_type IN ('link', 'display_name')
         GROUP BY member_id
           ) l ON l.member_id = m.member_id
      WHERE slug = $1
