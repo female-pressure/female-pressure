@@ -131,7 +131,10 @@ const getMemberProfileData = async function (
            AND n.name_type = 'display_name'::name_type
       JOIN LATERAL (
           SELECT gc.member_id
-               , JSON_AGG(LOWER(g.name) ORDER BY g.name) as location
+               , JSON_AGG(
+                   LOWER(g.name) || ' – ' || LOWER(g.country)
+                   ORDER BY g.name
+               ) AS location
             FROM geo_conn gc
             JOIN geo.geo_v g ON g.geo_id = gc.geo_id
            WHERE gc.member_id = m.member_id
