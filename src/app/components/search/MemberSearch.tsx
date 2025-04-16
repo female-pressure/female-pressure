@@ -305,7 +305,9 @@ const MemberSearch = (props: Props) => {
       </div>
       {activeSearch ? (
         <div className={styles.searchStatus}>
-          <div className={styles.totalResults}>{total} results for</div>
+          <div className={styles.totalResults}>
+            {total} result{total == 1 ? "" : "s"} for
+          </div>
           <button className={styles.clearButton} onClick={clearAllFilters}>
             clear all filters
           </button>
