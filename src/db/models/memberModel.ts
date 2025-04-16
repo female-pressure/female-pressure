@@ -176,7 +176,7 @@ const getMemberProfileData = async function (
             FROM names
            WHERE name_type = 'affiliation'::name_type
         GROUP BY member_id
-          ) f ON b.member_id = m.member_id
+          ) f ON f.member_id = m.member_id
  LEFT JOIN (
           SELECT member_id
               , JSON_AGG(
