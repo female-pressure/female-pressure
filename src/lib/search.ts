@@ -101,7 +101,7 @@ export function encodeSearchParameters(state: SearchState): URLSearchParams {
     params.set("workfields", state.selectedWorkFields.join(","))
   }
   if (state.selectedGenreCategories.length > 0) {
-    params.set("genreCategories", state.selectedGenreCategories.join(","))
+    params.set("genre-categories", state.selectedGenreCategories.join(","))
   }
   if (state.selectedGenres.length > 0) {
     params.set("genres", state.selectedGenres.join(","))
