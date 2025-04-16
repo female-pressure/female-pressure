@@ -191,7 +191,7 @@ const findMembersByTerm = async function (
 
   const time2 = Date.now()
   const countQueryString = `
-    SELECT COUNT(*) as total, $1::bigint, $2::bigint
+    SELECT COUNT(DISTINCT m.member_id) as total, $1::bigint, $2::bigint
       FROM ${selectFrom} m
            ${filterJoins.join(" ")}
   `
