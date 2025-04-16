@@ -184,7 +184,7 @@ const getMemberProfileData = async function (
                   'url', web_link,
                   'service', web_link_sm
                 )
-                ORDER BY rank
+                ORDER BY name_type, rank, name
               ) AS links
             FROM names
            WHERE name_type IN ('link', 'display_name')
