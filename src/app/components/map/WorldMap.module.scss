@@ -2,7 +2,8 @@
 
 .mapContainer {
   width: 100%;
-  min-height: 90vh;
+  /* the width for height here is intentional to base calculations on a square patch */
+  height: calc(100vw + 80px);
   position: relative;
   z-index: 1;
 }
@@ -10,6 +11,7 @@
 @media screen and (min-width: $tablet) {
   .mapContainer {
     min-height: 620px;
+    height: unset;
     z-index: 1;
   }
 }

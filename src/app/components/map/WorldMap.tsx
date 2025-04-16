@@ -32,12 +32,13 @@ interface Props {
   opts?: Opts
 }
 
+const maxHeight = "450px"
 const hoverColor = am5.color(0xadff29)
 const backgroundColor = am5.color(0xf0f0f0)
 
 export default function WorldMap(props: Props) {
-  const { data } = props
-  const height = props.opts && props.opts.height ? props.opts.height : undefined
+  const { data, opts } = props
+  const height = opts && opts.height ? opts.height : undefined
   const router = useRouter()
 
   useLayoutEffect(() => {
@@ -67,8 +68,8 @@ export default function WorldMap(props: Props) {
   return (
     <div
       id="chartdiv"
-      style={{ minHeight: height }}
       className={styles.mapContainer}
+      style={height === undefined ? { maxHeight } : { minHeight: height }}
     ></div>
   )
 }
