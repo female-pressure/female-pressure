@@ -1,17 +1,25 @@
 import "next-auth"
 
 declare module "next-auth" {
-  import type User from "@/interfaces/User"
   /**
    * Returned by `useSession`, `getSession` and received as a prop on the `SessionProvider` React Context
    */
-  interface Session {
+  interface User {
+    email: string
+    role?: Role
+  }
+  interface Session extends DefaultSession {
     user: {
       email: string
       memberId: User["memberId"]
-      adminStatus: User["AdminStatus"]
-      memberStatus: User["MemberStatus"]
+      role: Role
     }
   }
-  type User = User
+}
+
+declare module "next-auth/jwt" {
+  import type { Role } from "@/interfaces/User"
+  interface JWT {
+    role?: Role
+  }
 }

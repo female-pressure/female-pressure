@@ -40,6 +40,14 @@ const loginWithUsername = async function (
          , admin_status as adminStatus
          , member_status as memberStatus
          , email_verified as emailVerified
+         , CASE
+             WHEN admin_status = 'superadmin'
+             THEN 'superadmin'
+             WHEN admin_status IS NOT NULL
+             THEN 'admin'
+             WHEN member_status >= 'member'
+             THEN 'member'
+           END AS role
       FROM members
      WHERE old_login = $1
        AND member_status > 'applicant'
@@ -59,6 +67,14 @@ const loginWithEmail = async function (
          , admin_status as adminStatus
          , member_status as memberStatus
          , email_verified as emailVerified
+         , CASE
+             WHEN admin_status = 'superadmin'
+             THEN 'superadmin'
+             WHEN admin_status IS NOT NULL
+             THEN 'admin'
+             WHEN member_status >= 'member'
+             THEN 'member'
+           END AS role
       FROM members
      WHERE email = $1
        AND member_status > 'applicant'

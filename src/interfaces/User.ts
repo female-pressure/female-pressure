@@ -1,12 +1,13 @@
 import AdminStatus from "./AdminStatus"
 import MemberStatus from "./MemberStatus"
 
+type Role = Pick<AdminStatus & MemberStatus, "member" | "admin" | "superadmin">
+
 interface User {
   email: string
   memberId: string | null
-  adminStatus: AdminStatus
-  memberStatus: MemberStatus
   emailVerified: boolean
+  role: Role
 }
 
 interface UserSettings {
@@ -15,5 +16,5 @@ interface UserSettings {
   discloseEmail: boolean
 }
 
-export type { UserSettings }
+export type { UserSettings, Role }
 export default User

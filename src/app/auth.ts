@@ -1,4 +1,5 @@
 import type User from "@/interfaces/User"
+import type { Role } from "@/interfaces/User"
 
 import NextAuth from "next-auth"
 import Credentials from "next-auth/providers/credentials"
@@ -10,6 +11,7 @@ import { login, AuthenticationFailure } from "../db/models/authModel"
 interface SignInUser {
   emailverified: string
   memberid: string
+  role: Role
 }
 
 const packMember = (user: SignInUser): string => {
@@ -23,8 +25,17 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     strategy: "jwt",
   },
   callbacks: {
-    session({ session }) {
+    async jwt({ token, user }) {
+      if (user) {
+        token.role = user.role
+      }
+      return token
+    },
+    session({ session, token }) {
       // The return type will match the one returned in `useSession()`
+      if (token && session.user) {
+        session.user.role = token.role
+      }
       return session
     },
     signIn({ user }) {
