@@ -117,9 +117,6 @@
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-.arrow {
   transition: transform 0.5s ease;
 }
 
@@ -155,6 +152,9 @@
   flex-direction: column;
   line-height: 1.4;
   width: 100%;
+  & > div > div:first-child {
+    max-width: 50px;
+  }
 }
 
 .tableHeader {
@@ -213,6 +213,10 @@
   width: 25%;
   text-align: left;
   text-transform: lowercase;
+}
+
+.heart {
+  max-width: 50px;
 }
 
 .memberName {

@@ -1,17 +1,25 @@
 import type { Member } from "@/interfaces/models/search"
 
+import Image from "next/image"
 import SearchResultListRow from "./SearchResultListRow"
 
 import styles from "./search.module.scss"
+import arrowsUpDown from "../../../../public/symbols/arrow-up-down.svg"
 
 interface Props {
   results: Map<string, Member>
+  isLoggedIn: boolean
 }
 
-const SearchResultList = ({ results }: Props) => {
+const SearchResultList = ({ results, isLoggedIn }: Props) => {
   return (
     <div className={styles.tableContainer}>
       <div className={styles.tableHeader}>
+        {isLoggedIn && (
+          <div className={styles.tableCell}>
+            <Image src={arrowsUpDown} alt="⇅" />
+          </div>
+        )}
         <div className={styles.tableCell}>name</div>
         <div className={styles.tableCell}>location</div>
         <div className={styles.tableCell}>work fields</div>
@@ -19,7 +27,12 @@ const SearchResultList = ({ results }: Props) => {
       </div>
       <div className={styles.tableBody}>
         {Array.from(results.entries()).map(([slug, member]) => (
-          <SearchResultListRow key={slug} slug={slug} member={member} />
+          <SearchResultListRow
+            key={slug}
+            slug={slug}
+            member={member}
+            isLoggedIn={isLoggedIn}
+          />
         ))}
       </div>
     </div>

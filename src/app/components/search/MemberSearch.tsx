@@ -10,6 +10,7 @@ import type {
 
 import { useState, useEffect, useMemo, useRef } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
+import { useSession } from "next-auth/react"
 import {
   encodeSearchParameters,
   parseSearchParameters,
@@ -36,6 +37,7 @@ const DEFAULT_PAGE_SIZE = 10
 const MemberSearch = (props: Props) => {
   // component parameters
   const router = useRouter()
+  const { status } = useSession()
   const searchParams = useSearchParams()
   const previousController = useRef<AbortController | null>(null)
   const dropdownContainerRef = useRef<HTMLDivElement>(null)
@@ -317,7 +319,12 @@ const MemberSearch = (props: Props) => {
         />
       ) : null}
       <div>
-        {searchResults.size > 0 && <SearchResultList results={searchResults} />}
+        {searchResults.size > 0 && (
+          <SearchResultList
+            results={searchResults}
+            isLoggedIn={status === "authenticated"}
+          />
+        )}
       </div>
       {pages > 1 && (
         <Pager

@@ -1,20 +1,27 @@
 import type { Member } from "@/interfaces/models/search"
 
 import Link from "next/link"
+import Heart from "../vectors/Heart"
 
 import styles from "./search.module.scss"
 
 interface Props {
   slug: Member["slug"]
   member: Member
+  isLoggedIn: boolean
 }
 
-const SearchResultListRow = ({ slug, member }: Props) => (
+const SearchResultListRow = ({ slug, member, isLoggedIn }: Props) => (
   <Link
     key={slug}
     href={`/p/${slug}`}
     className={`${styles.tableRow} ${member.year_deceased ? "deceased" : ""}`}
   >
+    {isLoggedIn && (
+      <div className={`${styles.tableCell} ${styles.heart}`}>
+        <Heart turnedOn={!!member.followed} />
+      </div>
+    )}
     <div className={`${styles.tableCell} ${styles.names}`}>
       <div className={styles.memberName}>{member.name}</div>
       {member.aliases && (
