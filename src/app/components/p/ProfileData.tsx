@@ -126,9 +126,20 @@ const ProfileData: React.FC<Props> = memo(({ member }) => {
             {member.booking.map(({ region, email }, index) => (
               <div key={index} className={styles.bookingItem}>
                 {region && <span>{region}: </span>}
-                <a href={`mailto:${email}`} className="clickLink">
-                  {email}
-                </a>
+                {email.includes("@") ? (
+                  <a href={`mailto:${email}`} className="clickLink">
+                    {email}
+                  </a>
+                ) : (
+                  <a
+                    href={email}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="clickLink"
+                  >
+                    {email}
+                  </a>
+                )}
               </div>
             ))}
           </div>
