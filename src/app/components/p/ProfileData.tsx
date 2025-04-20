@@ -26,10 +26,7 @@ const ProfileData: React.FC<Props> = memo(({ member }) => {
           <div className={styles.key}>aliases</div>
           <div className={styles.value}>
             {member.aliases.map((alias, index) => (
-              <>
-                <span key={index}>{alias}</span>
-                {index < member.aliases.length - 1 ? ", " : ""}
-              </>
+              <div key={index}>{alias}</div>
             ))}
           </div>
         </div>
@@ -39,10 +36,7 @@ const ProfileData: React.FC<Props> = memo(({ member }) => {
           <div className={styles.key}>in bands</div>
           <div className={styles.value}>
             {member.bands.map((band, index) => (
-              <span key={index}>
-                {band}
-                {index < member.bands.length - 1 ? ", " : ""}
-              </span>
+              <div key={index}>{band}</div>
             ))}
           </div>
         </div>
@@ -106,10 +100,7 @@ const ProfileData: React.FC<Props> = memo(({ member }) => {
           <div className={styles.key}>affiliations</div>
           <div className={styles.value}>
             {member.affiliations.map((affiliation, index) => (
-              <span key={index}>
-                {affiliation}
-                {index < member.affiliations.length - 1 ? ", " : ""}
-              </span>
+              <div key={index}>{affiliation}</div>
             ))}
           </div>
         </div>
