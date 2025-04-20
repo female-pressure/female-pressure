@@ -26,11 +26,37 @@
   .key {
     color: #1cd0cf;
   }
+
+  .value {
+    line-height: 24px;
+  }
 }
 
 .bands {
   .key {
     color: #409fad;
+  }
+
+  .value {
+    line-height: 24px;
+  }
+}
+
+.affiliations {
+  .value {
+    line-height: 24px;
+  }
+}
+
+.contact {
+  .value {
+    line-height: 24px;
+  }
+}
+
+.booking {
+  .value {
+    line-height: 24px;
   }
 }
 
