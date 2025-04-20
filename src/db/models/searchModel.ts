@@ -89,7 +89,7 @@ const getLocations = async (): Promise<Locations> => {
                    , json_build_object(
                        'geo_id', CAST(g.geo_id AS TEXT),
                        'name', LOWER(g.name)
-                     ) as cities
+                     ) AS cities
                 FROM geo.geo g
                 JOIN geo_conn gc ON gc.geo_id = g.geo_id
             GROUP BY g.iso2, g.geo_id
@@ -97,27 +97,27 @@ const getLocations = async (): Promise<Locations> => {
            )
          , countries AS (
               SELECT cc.iso2
-                   , cc.cont_code as code
-                   , LOWER(cc.country) as name
+                   , cc.cont_code AS code
+                   , LOWER(cc.country) AS name
                    , json_agg(cities) as cities
                 FROM geo.countries cc
                 JOIN cities c ON cc.iso2 = c.iso2
             GROUP BY cc.iso2
             ORDER BY cc.country
            )
-    SELECT cont_code as code
-         , LOWER(name) as name
-         , json_agg(countries) as countries
+    SELECT cont_code AS code
+         , LOWER(name) AS name
+         , json_agg(countries) AS countries
       FROM (
             SELECT ccc.cont_code
-                 , ccc.continent as name
+                 , ccc.continent AS name
                  , json_agg(
                     json_build_object(
                       'iso2', cc.iso2,
                       'name', cc.name,
                       'cities', cc.cities
                     )
-                 ) -> 0 as countries
+                 ) -> 0 AS countries
               FROM geo.continents ccc
               JOIN countries cc ON ccc.cont_code = cc.code
           GROUP BY ccc.cont_code, cc.name
@@ -141,16 +141,21 @@ const findMembersByTerm = async function (
     city: string[]
   },
   offset: number,
-  limit: number
+  limit: number,
+  searchingMemberId?: string
 ): Promise<MemberSearchResult> {
   const values: Array<string | string[]> = [offset.toString(), limit.toString()]
   const orderBy = term ? "m.sorter, n.name" : "n.name"
-  let selectFrom = "members"
   const filterJoins = []
+
+  let selectFrom = "members"
+  let joins = baseJoins
+  let select = baseSelect
   let nextDollar = 3
+
   if (term) {
     values.push(term)
-    selectFrom = `(${searchSubselect})`
+    selectFrom = `(${searchSubselect(nextDollar)})`
     nextDollar++
   }
   if (filters.genre.length > 0) {
@@ -174,16 +179,28 @@ const findMembersByTerm = async function (
     filterJoins.push(
       locationFilterJoin(nextDollar, nextDollar + 1, nextDollar + 2)
     )
+    nextDollar += 3
   }
+  // ignore member id parameter for count query
+  const countValues = [...values]
+
+  if (searchingMemberId) {
+    values.push(searchingMemberId)
+    joins = baseJoins + followerJoin(nextDollar)
+    select = baseSelect + followerSelect
+    nextDollar++
+  }
+
   const searchQueryString = `
-      ${baseSelect}
+      ${select}
       FROM ${selectFrom} m
            ${filterJoins.join(" ")}
-           ${baseJoins}
+           ${joins}
   ORDER BY ${orderBy}
     OFFSET $1::bigint
      LIMIT $2::bigint
   `
+
   const time = Date.now()
   const results = await runQuery<Member>(searchQueryString, values)
   // eslint-disable-next-line no-console
@@ -195,9 +212,8 @@ const findMembersByTerm = async function (
       FROM ${selectFrom} m
            ${filterJoins.join(" ")}
   `
-  // console.log(queryString)
   const { total } = (
-    await runQuery<{ total: number }>(countQueryString, values)
+    await runQuery<{ total: number }>(countQueryString, countValues)
   )[0]
   // eslint-disable-next-line no-console
   console.log("memberSearch count query", Date.now() - time2, "ms")
@@ -216,16 +232,16 @@ const baseSelect = `
          , w.workfields
 `
 
-const searchSubselect = `
+const searchSubselect = (dollar: number) => `
             SELECT m.member_id
                  , m.slug
                  , m.year_deceased
-                 , 0 as sorter
+                 , 0 AS sorter
               FROM members m
               JOIN names n
                    ON n.member_id = m.member_id
                    AND n.name_type = 'display_name'::name_type
-             WHERE n.name ILIKE '%' || $3 || '%'
+             WHERE n.name ILIKE '%' || $${dollar} || '%'
                    AND m.member_status > 'applicant'
 
              UNION
@@ -241,7 +257,7 @@ const searchSubselect = `
                        n.name_type = 'alias'::name_type
                        OR n.name_type = 'band'::name_type
                    )
-             WHERE n.name ILIKE '%' || $3 || '%'
+             WHERE n.name ILIKE '%' || $${dollar} || '%'
                    AND m.member_status > 'applicant'
 
              UNION
@@ -255,9 +271,9 @@ const searchSubselect = `
                    ON gc.member_id = m.member_id
               JOIN geo.geo_v g on g.geo_id = gc.geo_id
              WHERE (
-                      g.name ILIKE '%' || $3 || '%'
-                      OR g.country ILIKE  '%' || $3 || '%'
-                      OR g.continent ILIKE  '%' || $3 || '%'
+                      g.name ILIKE '%' || $${dollar} || '%'
+                      OR g.country ILIKE  '%' || $${dollar} || '%'
+                      OR g.continent ILIKE  '%' || $${dollar} || '%'
                    )
                    AND m.member_status > 'applicant'
 
@@ -275,8 +291,8 @@ const searchSubselect = `
                    AND f.path[1] IN ('music genre', 'work field')
                    AND f.connectable = true
              WHERE (
-                     f.name ILIKE '%' || $3 || '%'
-                     OR f.parent ILIKE '%' || $3 || '%'
+                     f.name ILIKE '%' || $${dollar} || '%'
+                     OR f.parent ILIKE '%' || $${dollar} || '%'
                    )
                    AND m.member_status > 'applicant'
 `
@@ -323,6 +339,16 @@ const baseJoins = `
            WHERE name_type = 'band'::name_type
         GROUP BY member_id
           ) b ON b.member_id = m.member_id
+`
+
+const followerJoin = (dollar: number) => `
+ LEFT JOIN follows f
+           ON f.being_followed_id = m.member_id
+           AND f.follower_id = $${dollar}::integer
+`
+
+const followerSelect = `
+         , f.being_followed_id IS NOT NULL AS followed
 `
 
 const genreFilterJoin = (dollar: number) => `

@@ -1,6 +1,7 @@
 "use server"
 
 import { NextResponse, NextRequest } from "next/server"
+import { auth } from "../../auth"
 import { findMembersByTerm } from "../../../db/models/searchModel"
 
 interface RequestData {
@@ -23,6 +24,7 @@ export async function POST(req: NextRequest) {
     offset,
     limit,
   }: RequestData = await req.json()
+  const session = await auth()
   if (
     (!term || term.length < 2) &&
     (genreFilters === undefined || genreFilters.length === 0) &&
@@ -43,7 +45,8 @@ export async function POST(req: NextRequest) {
       term || "",
       filters,
       offset || 0,
-      limit || MAX_SEARCH_RESULTS
+      limit || MAX_SEARCH_RESULTS,
+      session?.user.memberid
     )
     return Response.json({ total, results })
   } catch (error) {

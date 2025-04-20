@@ -28,6 +28,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     async jwt({ token, user }) {
       if (user) {
         token.role = user.role
+        token.memberId = user.memberid
       }
       return token
     },
@@ -35,6 +36,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       // The return type will match the one returned in `useSession()`
       if (token && session.user) {
         session.user.role = token.role
+        session.user.memberid = token.memberId as string | undefined
       }
       return session
     },
