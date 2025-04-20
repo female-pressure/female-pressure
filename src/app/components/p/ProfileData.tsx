@@ -9,7 +9,6 @@ type Props = {
 }
 
 const ProfileData: React.FC<Props> = memo(({ member }) => {
-  console.log(member)
   return (
     <div
       className={`${styles.profileContainer} ${member.year_deceased ? "deceased" : ""}`}
