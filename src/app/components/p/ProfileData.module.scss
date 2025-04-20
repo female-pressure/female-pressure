@@ -78,6 +78,17 @@
   }
 }
 
+.bookingLink {
+  font-weight: bold;
+  text-decoration: none;
+  color: inherit;
+  transition: color 0.2s ease;
+
+  &:hover {
+    color: #00ffc5;
+  }
+}
+
 @media (max-width: 480px) {
   .profileContainer {
     h1 {

@@ -9,6 +9,7 @@ type Props = {
 }
 
 const ProfileData: React.FC<Props> = memo(({ member }) => {
+  console.log(member)
   return (
     <div
       className={`${styles.profileContainer} ${member.year_deceased ? "deceased" : ""}`}
@@ -124,8 +125,10 @@ const ProfileData: React.FC<Props> = memo(({ member }) => {
           <div className={styles.value}>
             {member.booking.map(({ region, email }, index) => (
               <div key={index} className={styles.bookingItem}>
-                {region ? <div>{region}:</div> : null}
-                {email}
+                {region && <span>{region}: </span>}
+                <a href={`mailto:${email}`} className="clickLink">
+                  {email}
+                </a>
               </div>
             ))}
           </div>
