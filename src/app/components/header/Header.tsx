@@ -13,7 +13,8 @@ const Header: React.FC = () => {
   const [isMobile, setIsMobile] = useState<boolean | undefined>(undefined)
   const { data, status } = useSession()
   const isLoggedIn = status === "authenticated"
-  const isAdmin = data?.user?.adminStatus === "admin"
+  const isAdmin =
+    data?.user?.role === "admin" || data?.user?.role === "superadmin"
 
   useEffect(() => {
     const handleResize = () => {
