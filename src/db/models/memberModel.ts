@@ -139,7 +139,7 @@ const getMemberProfileData = async function (
           SELECT gc.member_id
                , JSON_AGG(
                    LOWER(g.name) || ' – ' || LOWER(g.country)
-                   ORDER BY g.name
+                   ORDER BY gc.rank, g.name
                ) AS location
             FROM geo_conn gc
             JOIN geo.geo_v g ON g.geo_id = gc.geo_id
