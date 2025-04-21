@@ -228,6 +228,7 @@ const baseSelect = `
          , b.bands
          , lower(g.name || ' – ' || g.country) AS primary_location
          , lower(g2.name || ' – ' || g2.country) AS secondary_location
+         , lower(g3.name || ' – ' || g3.country) AS tertiary_location
          , u.musicgenres
          , w.workfields
 `
@@ -309,6 +310,10 @@ const baseJoins = `
            ON gc2.member_id = m.member_id
            AND gc2.rank = 2
  LEFT JOIN geo.geo_v g2 on g2.geo_id = gc2.geo_id
+ LEFT JOIN geo_conn gc3
+           ON gc3.member_id = m.member_id
+           AND gc3.rank = 3
+ LEFT JOIN geo.geo_v g3 on g3.geo_id = gc3.geo_id
       JOIN (
           SELECT c.member_id
                , JSON_AGG(c.name ORDER BY c.name) as workfields

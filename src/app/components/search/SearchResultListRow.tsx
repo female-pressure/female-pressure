@@ -42,6 +42,7 @@ const SearchResultListRow = ({ slug, member, isLoggedIn }: Props) => (
     <div className={`${styles.tableCell} ${styles.locations}`}>
       <div>{member.primary_location}</div>
       <div>{member.secondary_location}</div>
+      <div>{member.tertiary_location}</div>
     </div>
     <div className={styles.tableCell}>
       {(member.workfields || []).sort().map((field, index, array) => (

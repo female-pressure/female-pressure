@@ -23,6 +23,7 @@ interface Member {
   bands: string[] | null
   primary_location: string
   secondary_location: string | null
+  tertiary_location: string | null
   workfields: string[] | null
   musicgenres: string[] | null
   year_deceased?: string | null
