@@ -48,6 +48,7 @@ const loginWithUsername = async function (
              WHEN member_status >= 'member'
              THEN 'member'
            END AS role
+         , slug
       FROM members
      WHERE old_login = $1
        AND member_status > 'applicant'
@@ -75,6 +76,7 @@ const loginWithEmail = async function (
              WHEN member_status >= 'member'
              THEN 'member'
            END AS role
+         , slug
       FROM members
      WHERE email = $1
        AND member_status > 'applicant'

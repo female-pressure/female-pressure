@@ -5,6 +5,7 @@ declare module "next-auth" {
     email?: string
     memberid?: string
     role?: Role
+    slug?: string
   }
   /**
    * Returned by `useSession`, `getSession` and received as a prop on the `SessionProvider` React Context
@@ -17,7 +18,8 @@ declare module "next-auth" {
 declare module "next-auth/jwt" {
   import type { Role } from "@/interfaces/User"
   interface JWT {
-    role?: Role
     memberId: string
+    role?: Role
+    slug?: string
   }
 }

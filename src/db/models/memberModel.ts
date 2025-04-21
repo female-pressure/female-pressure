@@ -64,44 +64,50 @@ const getMember = async function (memberId: string): Promise<Member | null> {
 }
 
 /*
- * get member data for the profile page
- * what gets delivered depends on and the privacy settings of the
- * individual fields
+ * Get member data for the profile page
+ *
+ * The depth of data delivered depends on the relation between the privacy settings of individual
+ * fields and the status of the user asking for the data.
  */
 const getMemberProfileData = async function (
   slug: string,
   accessMode: "public" | "member" | "self" = "public"
 ): Promise<MemberProfileData | null> {
-  const disclose = accessMode === "member" ? "members" : accessMode
+  const disclose =
+    accessMode === "member"
+      ? "members"
+      : accessMode === "self"
+        ? "private"
+        : "public"
   const queryString = `
     SELECT n.name
          , CASE
-             WHEN m.disclose_first_name = $2
+             WHEN m.disclose_first_name <= $2
              THEN m.first_name
            END AS first_name
          , CASE
-             WHEN m.disclose_last_name = $2
+             WHEN m.disclose_last_name <= $2
              THEN m.last_name
            END AS last_name
          , CASE
-             WHEN m.disclose_nickname = $2
+             WHEN m.disclose_nickname <= $2
              THEN m.nickname
            END AS nickname
          , CASE
-             WHEN m.disclose_nickname = $2
+             WHEN m.disclose_nickname <= $2
              THEN m.nickname
            END AS nickname
          , CASE
-             WHEN m.disclose_blurb = $2
+             WHEN m.disclose_blurb <= $2
              THEN m.blurb
            END AS blurb
          , CASE
-             WHEN m.disclose_pronouns = $2
+             WHEN m.disclose_pronouns <= $2
              THEN m.pronouns
            END AS pronouns
          , JSON_BUILD_OBJECT(
-             'email', CASE WHEN m.disclose_email = $2 THEN m.email END,
-             'phone', CASE WHEN m.disclose_phone = $2 THEN m.phone END
+             'email', CASE WHEN m.disclose_email <= $2 THEN m.email END,
+             'phone', CASE WHEN m.disclose_phone <= $2 THEN m.phone END
            ) AS contact
          , g.location
          , a.aliases

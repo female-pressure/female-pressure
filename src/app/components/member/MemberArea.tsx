@@ -2,17 +2,18 @@
 
 import classnames from "classnames"
 import React, { useState, useEffect, useRef, memo } from "react"
+import Image from "next/image"
 import MemberAreaMenu from "./MemberAreaMenu"
 import LoginWrapper from "./LoginWrapper"
 import styles from "../header/desktop/HeaderDesktop.module.scss"
 import memberStyles from "./MemberArea.module.scss"
-import Image from "next/image"
 
 interface Props {
   isAdmin: boolean
   isLoggedIn: boolean
   hideMenuItem?: boolean
   clickMenuItem?: () => void
+  profileUrl: string
 }
 
 const MemberArea: React.FC<Props> = memo(function MemberArea({
@@ -20,6 +21,7 @@ const MemberArea: React.FC<Props> = memo(function MemberArea({
   isLoggedIn,
   hideMenuItem,
   clickMenuItem,
+  profileUrl,
 }) {
   const [open, setOpen] = useState<boolean>(hideMenuItem || false)
   const dropdownRef = useRef<HTMLDivElement>(null)
@@ -69,7 +71,7 @@ const MemberArea: React.FC<Props> = memo(function MemberArea({
         }
       >
         {isLoggedIn ? (
-          <MemberAreaMenu isAdmin={isAdmin} />
+          <MemberAreaMenu isAdmin={isAdmin} profileUrl={profileUrl} />
         ) : (
           <LoginWrapper setOpen={setOpen} />
         )}

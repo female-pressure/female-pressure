@@ -8,6 +8,7 @@ interface User {
   memberId: string | null
   emailVerified: boolean
   role: Role
+  slug: string
 }
 
 interface UserSettings {

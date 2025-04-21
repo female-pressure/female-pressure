@@ -13,7 +13,11 @@ const ProfilePage = async ({ params }: Props) => {
   const { slug } = await params
   const session = await auth()
   const isLoggedIn = session && session.user
-  const accessMode = isLoggedIn ? "member" : "public"
+  const accessMode = isLoggedIn
+    ? session.user.slug === slug
+      ? "self"
+      : "member"
+    : "public"
   const member = await getMemberProfileData(slug, accessMode)
 
   if (member === null) {
