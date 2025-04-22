@@ -64,6 +64,7 @@ const MemberSearch = (props: Props) => {
   )
 
   // derived values
+  const isLoggedIn = status === "authenticated"
   const pages = useMemo(
     () => (pageSize > 0 ? Math.ceil(total / pageSize) : 0),
     [pageSize, total]
@@ -137,6 +138,7 @@ const MemberSearch = (props: Props) => {
     const page = currentPage
     search(
       term,
+      selectedGenreCategories,
       [...selectedGenreCategories, ...selectedGenres],
       selectedWorkFields,
       [selectedContinents, selectedCountries, selectedCities],
@@ -168,6 +170,7 @@ const MemberSearch = (props: Props) => {
 
   async function search(
     term: string,
+    genreCategoryFilters: string[],
     genreFilters: string[],
     workfieldFilters: string[],
     locationFilters: [string[], string[], string[]],
@@ -198,6 +201,7 @@ const MemberSearch = (props: Props) => {
         },
         body: JSON.stringify({
           term,
+          genreCategoryFilters,
           genreFilters,
           workfieldFilters,
           locationFilters,
@@ -320,10 +324,7 @@ const MemberSearch = (props: Props) => {
       ) : null}
       <div>
         {searchResults.size > 0 && (
-          <SearchResultList
-            results={searchResults}
-            isLoggedIn={status === "authenticated"}
-          />
+          <SearchResultList results={searchResults} isLoggedIn={isLoggedIn} />
         )}
       </div>
       {pages > 1 && (

@@ -134,6 +134,7 @@ const getLocations = async (): Promise<Locations> => {
 const findMembersByTerm = async function (
   term: string,
   filters: {
+    genreCategory: string[]
     genre: string[]
     workfield: string[]
     continent: string[]
@@ -158,9 +159,16 @@ const findMembersByTerm = async function (
     selectFrom = `(${searchSubselect(nextDollar)})`
     nextDollar++
   }
-  if (filters.genre.length > 0) {
+  if (filters.genre.length > 0 || filters.genreCategory.length > 0) {
     values.push(filters.genre)
-    filterJoins.push(genreFilterJoin(nextDollar))
+    if (filters.genreCategory.length > 0) {
+      const genreDollar = nextDollar
+      values.push(filters.genreCategory)
+      nextDollar++
+      filterJoins.push(genreCategoryFilterJoin(genreDollar, nextDollar))
+    } else {
+      filterJoins.push(genreFilterJoin(nextDollar))
+    }
     nextDollar++
   }
   if (filters.workfield.length > 0) {
@@ -363,6 +371,20 @@ const genreFilterJoin = (dollar: number) => `
         JOIN fieldsgenres_v fg ON fg.name = fc.name
              AND fg.path[1] = 'music genre'
              AND fc.name = ANY($${dollar})
+      ) gg ON gg.member_id = m.member_id
+`
+
+const genreCategoryFilterJoin = (dollar_1: number, dollar_2: number) => `
+      JOIN (
+        SELECT DISTINCT fc.member_id
+        FROM fieldsgenres_conn fc 
+        JOIN fieldsgenres_v fg ON fg.name = fc.name
+             AND fg.path[1] = 'music genre'
+             AND (
+               fg.path[2] = ANY($${dollar_2})
+               OR 
+               fc.name = ANY($${dollar_1})
+             )
       ) gg ON gg.member_id = m.member_id
 `
 

@@ -6,6 +6,7 @@ import { findMembersByTerm } from "../../../db/models/searchModel"
 
 interface RequestData {
   term?: string
+  genreCategoryFilters?: string[]
   genreFilters?: string[]
   workfieldFilters?: string[]
   locationFilters?: [string[], string[], string[]]
@@ -16,17 +17,20 @@ interface RequestData {
 const MAX_SEARCH_RESULTS = 10_000
 
 export async function POST(req: NextRequest) {
+  const session = await auth()
   const {
     term,
+    genreCategoryFilters,
     genreFilters,
     locationFilters,
     workfieldFilters,
     offset,
     limit,
   }: RequestData = await req.json()
-  const session = await auth()
+
   if (
     (!term || term.length < 2) &&
+    (genreCategoryFilters === undefined || genreCategoryFilters.length === 0) &&
     (genreFilters === undefined || genreFilters.length === 0) &&
     (workfieldFilters === undefined || workfieldFilters.length === 0) &&
     (locationFilters === undefined ||
@@ -37,8 +41,9 @@ export async function POST(req: NextRequest) {
 
   const workfield = (workfieldFilters || []).filter((f) => !!f)
   const genre = (genreFilters || []).filter((f) => !!f)
+  const genreCategory = (genreCategoryFilters || []).filter((f) => !!f)
   const [continent, country, city] = locationFilters || [[], [], []]
-  const filters = { continent, country, city, workfield, genre }
+  const filters = { continent, country, city, workfield, genre, genreCategory }
 
   try {
     const { total, results } = await findMembersByTerm(
