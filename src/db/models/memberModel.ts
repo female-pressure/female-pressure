@@ -105,10 +105,14 @@ const getMemberProfileData = async function (
              WHEN m.disclose_pronouns <= $2
              THEN m.pronouns
            END AS pronouns
-         , JSON_BUILD_OBJECT(
-             'email', CASE WHEN m.disclose_email <= $2 THEN m.email END,
-             'phone', CASE WHEN m.disclose_phone <= $2 THEN m.phone END
-           ) AS contact
+         , CASE
+             WHEN year_deceased IS NULL
+             THEN
+               JSON_BUILD_OBJECT(
+                 'email', CASE WHEN m.disclose_email <= $2 THEN m.email END,
+                 'phone', CASE WHEN m.disclose_phone <= $2 THEN m.phone END
+               )
+           END AS contact
          , g.location
          , a.aliases
          , b.bands

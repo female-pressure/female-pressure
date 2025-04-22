@@ -105,7 +105,7 @@ const ProfileData: React.FC<Props> = memo(({ member }) => {
           </div>
         </div>
       )}
-      {(member.contact.email || member.contact.phone) && (
+      {(member.contact?.email || member.contact?.phone) && (
         <div className={`${styles.keyValueWrapper} ${styles.contacts}`}>
           <div className={styles.key}>contact</div>
           <div className={styles.value}>
