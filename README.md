@@ -29,12 +29,12 @@ make sure you have the direnv shell hook installed into your shells startup file
 
 ```sh
 # for zshell
-cat 'eval "$(direnv hook zsh)"' >> ~/.zshrc
+echo 'eval "$(direnv hook zsh)"' >> ~/.zshrc
 ```
 
 ```sh
 # for bash
-cat 'eval "$(direnv hook bash)"' >> ~/.bashrc
+echo 'eval "$(direnv hook bash)"' >> ~/.bashrc
 ```
 
 ### Set up the dev-container
