@@ -21,7 +21,7 @@ const FeaturedArtist = ({ data }: Props) => {
   const deceased = newRandomMember.year_deceased != null
 
   if (!data) {
-    return <p>No featured artists available.</p>
+    return <p>no featured artists available.</p>
   }
 
   async function handleClick() {
@@ -65,16 +65,16 @@ const FeaturedArtist = ({ data }: Props) => {
         <div style={{ marginBottom: "20px" }}>
           <p className={cardStyles.artistName} style={{ marginTop: "-30px" }}>
             {renderTags(
-              newRandomMember.musicgenres,
-              cardStyles.genreTag,
-              "rgba(0, 255, 253, 0.5)"
+              newRandomMember.workfields,
+              cardStyles.fieldTag,
+              "rgba(0, 255, 197, 0.5)"
             )}
           </p>
           <p className={cardStyles.artistName}>
             {renderTags(
-              newRandomMember.workfields,
-              cardStyles.fieldTag,
-              "rgba(0, 255, 197, 0.5)"
+              newRandomMember.musicgenres,
+              cardStyles.genreTag,
+              "rgba(0, 255, 253, 0.5)"
             )}
           </p>
         </div>
