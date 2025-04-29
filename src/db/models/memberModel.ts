@@ -121,8 +121,9 @@ const getMemberProfileData = async function (
              THEN (
                SELECT JSON_AGG(
                         JSON_BUILD_OBJECT(
-                          'region', region,
-                          'email', REPLACE(mail_link, 'mailto:', '')
+                          'region', region_project,
+                          'email', email,
+                          'phone', phone
                         )
                       )
                  FROM names
