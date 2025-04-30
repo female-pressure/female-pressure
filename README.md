@@ -3,7 +3,7 @@
 ![CI](https://github.com/female-pressure/female-pressure/actions/workflows/ci.yml/badge.svg)
 
 This iteration of the female:pressure website will allow users to sign up and manage
-their account and member-profile and admins of the site to look at and deal with members
+their account and member-profile, and admins of the site to look at and process member
 applications and edit contents of the database through the admin section of the website.
 
 ## Stack

@@ -66,13 +66,19 @@ Commands:
 EOF
 }
 
-
+#
 # commands
-
+#
 setup() {
     info "Setting up the dev environment"
 
-    info "Building containers"
+    if [ ! -f .envrc ]
+    then
+        info "Initializing .envrc from template"
+        cp envrc .envrc && direnv allow
+    fi
+
+    info "Building devcontainer"
     docker compose up --build -d
 
     info "Install javascript dependencies"

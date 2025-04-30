@@ -1,5 +1,17 @@
 # dev environment setting
 export DOCKER_BUILDKIT=1
+export BASE_URL=http://localhost:3000
+
+# app secrets
+export APP_SECRET_KEY=app-secret-required-for-next
+export AUTH_SECRET=auth-secret-required-for-authjs
+
+# database secrets
+export DATABASE_USER=fp_admin
+export DATABASE_PASS=female:pressure
+export DATABASE_HOST=db
+export DATABASE_DB=fp_db_t
+export DATABASE_PORT=5432
 
 # deploy secrets
 export SLACK_WEBHOOK=
@@ -7,11 +19,7 @@ export PRODUCTION_PORT=
 export PRODUCTION_USER=
 export PRODUCTION_HOST=
 
-# app secrets
-export APP_SECRET_KEY=some-secret
-export ACCESS_TOKEN_SECRET=ROTATED-SECRET-REMOVED
-export DATABASE_USER=postgres
-export DATABASE_PASS=female:pressure
-export DATABASE_HOST=db
-export DATABASE_DB=fp_db_t
-export DATABASE_PORT=5432
+# email transport secrets
+export MAIL_HOST=
+export MAIL_USER=
+export MAIL_PASS=
