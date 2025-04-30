@@ -1,14 +1,16 @@
 interface Props {
   turnedOn: boolean
+  className?: string
 }
 
-const Heart = ({ turnedOn }: Props) => (
+const Heart = ({ turnedOn, className }: Props) => (
   <svg
     width={28}
     height={24}
     viewBox="0 0 28 24"
     fill={turnedOn ? "#4BE18D" : "none"}
     xmlns="http://www.w3.org/2000/svg"
+    className={className}
   >
     <g>
       <path

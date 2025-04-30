@@ -24,7 +24,10 @@ const ProfileData: React.FC<Props> = memo(({ member }) => (
         </div>
       )}
       {member.is_followed !== null && (
-        <FollowIcon followed={member.is_followed} />
+        <FollowIcon
+          followed={member.is_followed}
+          className={styles.followIcon}
+        />
       )}
     </h1>
     {member.aliases && member.aliases.length > 0 && (
