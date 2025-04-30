@@ -123,7 +123,8 @@ const getMemberProfileData = async function (
                         JSON_BUILD_OBJECT(
                           'region', region_project,
                           'email', email,
-                          'phone', phone
+                          'phone', phone,
+                          'web_link', web_link
                         )
                       )
                  FROM names

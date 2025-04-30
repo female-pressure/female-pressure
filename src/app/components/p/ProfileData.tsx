@@ -1,8 +1,10 @@
 import type { MemberProfileData } from "../../../interfaces/models/members"
+
 import React, { memo } from "react"
 import Link from "next/link"
 import styles from "./ProfileData.module.scss"
 import ServiceIcon from "./ServiceIcon"
+import BookingContact from "./BookingContact"
 
 type Props = {
   member: MemberProfileData
@@ -122,24 +124,8 @@ const ProfileData: React.FC<Props> = memo(({ member }) => {
         <div className={`${styles.keyValueWrapper} ${styles.bookings}`}>
           <div className={styles.key}>booking</div>
           <div className={styles.value}>
-            {member.booking.map(({ region, email }, index) => (
-              <div key={index} className={styles.bookingItem}>
-                {region && <span>{region}: </span>}
-                {email.includes("@") ? (
-                  <a href={`mailto:${email}`} className="clickLink">
-                    {email}
-                  </a>
-                ) : (
-                  <a
-                    href={email}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="clickLink"
-                  >
-                    {email}
-                  </a>
-                )}
-              </div>
+            {member.booking.map((contact, index) => (
+              <BookingContact {...contact} key={index} />
             ))}
           </div>
         </div>

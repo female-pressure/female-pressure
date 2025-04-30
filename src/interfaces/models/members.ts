@@ -20,6 +20,13 @@ export interface Member {
   gender_explain: string
 }
 
+export interface BookingContact {
+  region: string
+  email: string | null
+  web_link: string | null
+  phone: string | null
+}
+
 export interface MemberProfileData {
   name: string
 
@@ -34,12 +41,7 @@ export interface MemberProfileData {
     phone: Restricted<string>
   }
   // null if deceased
-  booking: Restricted<
-    Array<{
-      region: string
-      email: string
-    }>
-  >
+  booking: Restricted<Array<BookingContact>>
 
   aliases: string[]
   bands: string[]
