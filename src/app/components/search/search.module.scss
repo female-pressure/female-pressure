@@ -152,9 +152,6 @@
   flex-direction: column;
   line-height: 1.4;
   width: 100%;
-  & > div > div:first-child {
-    max-width: 50px;
-  }
 }
 
 .tableHeader {
@@ -213,13 +210,14 @@
 .tableCell {
   flex: 1;
   padding: 10px;
-  width: 25%;
   text-align: left;
   text-transform: lowercase;
+  width: calc(25% - 10px);
 }
 
 .heart {
-  max-width: 50px;
+  max-width: 40px;
+  padding-right: 0;
 }
 
 .memberName {

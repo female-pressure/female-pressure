@@ -1,5 +1,6 @@
 import type { Member } from "@/interfaces/models/search"
 
+import classnames from "classnames"
 import Image from "next/image"
 import SearchResultListRow from "./SearchResultListRow"
 
@@ -16,7 +17,7 @@ const SearchResultList = ({ results, isLoggedIn }: Props) => {
     <div className={styles.tableContainer}>
       <div className={styles.tableHeader}>
         {isLoggedIn && (
-          <div className={styles.tableCell}>
+          <div className={classnames(styles.tableCell, styles.heart)}>
             <Image src={arrowsUpDown} alt="⇅" />
           </div>
         )}
