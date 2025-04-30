@@ -18,7 +18,10 @@ const ProfilePage = async ({ params }: Props) => {
       ? "self"
       : "member"
     : "public"
-  const member = await getMemberProfileData(slug, accessMode)
+  const memberId = session?.user.memberid
+    ? session.user.memberid.toString()
+    : ""
+  const member = await getMemberProfileData(slug, accessMode, memberId)
 
   if (member === null) {
     return notFound()

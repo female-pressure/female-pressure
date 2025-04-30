@@ -29,6 +29,7 @@ export interface BookingContact {
 
 export interface MemberProfileData {
   name: string
+  is_followed: boolean | null
 
   // potentially restricted fields
   first_name: Restricted<string>

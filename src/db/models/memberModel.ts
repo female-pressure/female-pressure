@@ -71,7 +71,8 @@ const getMember = async function (memberId: string): Promise<Member | null> {
  */
 const getMemberProfileData = async function (
   slug: string,
-  accessMode: "public" | "member" | "self" = "public"
+  accessMode: "public" | "member" | "self" = "public",
+  memberId: string
 ): Promise<MemberProfileData | null> {
   const disclose =
     accessMode === "member"
@@ -79,6 +80,7 @@ const getMemberProfileData = async function (
       : accessMode === "self"
         ? "private"
         : "public"
+
   const queryString = `
     SELECT n.name
          , CASE
@@ -105,6 +107,16 @@ const getMemberProfileData = async function (
              WHEN m.disclose_pronouns <= $2
              THEN m.pronouns
            END AS pronouns
+         , CASE
+             WHEN $3 <> ''
+             THEN (
+               SELECT being_followed_id
+                 FROM follows
+                WHERE being_followed_id = m.member_id
+                      AND follower_id::text = $3
+             ) IS NOT NULL
+             ELSE NULL
+             END AS is_followed
          , CASE
              WHEN year_deceased IS NULL
              THEN
@@ -205,7 +217,7 @@ const getMemberProfileData = async function (
      WHERE slug = $1
            AND member_status > 'applicant'
   `
-  const filter = [slug, disclose]
+  const filter = [slug, disclose, memberId]
   const time = Date.now()
   const result = await runQuery(queryString, filter)
   // eslint-disable-next-line no-console
