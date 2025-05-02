@@ -119,7 +119,9 @@ const ProfileData: React.FC<Props> = memo(({ member }) => (
         <div className={styles.key}>contact</div>
         <div className={styles.value}>
           {member.contact.email && (
-            <div className={styles.contactItem}>{member.contact.email}</div>
+            <div className={`${styles.contactItem} clickLink`}>
+              {member.contact.email}
+            </div>
           )}
           {member.contact.phone && (
             <div className={styles.contactItem}>{member.contact.phone}</div>
@@ -128,7 +130,7 @@ const ProfileData: React.FC<Props> = memo(({ member }) => (
       </div>
     )}
     {member.booking && member.booking.length > 0 && (
-      <div className={`${styles.keyValueWrapper} ${styles.bookings}`}>
+      <div className={`${styles.keyValueWrapper} ${styles.booking}`}>
         <div className={styles.key}>booking</div>
         <div className={styles.value}>
           {member.booking.map((contact, index) => (
