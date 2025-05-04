@@ -83,6 +83,7 @@ const getMemberProfileData = async function (
 
   const queryString = `
     SELECT n.name
+         , m.slug
          , CASE
              WHEN m.disclose_first_name <= $2
              THEN m.first_name
@@ -228,4 +229,39 @@ const getMemberProfileData = async function (
   return result[0] as MemberProfileData
 }
 
-export { consentToGdpr, fetchMemberByEmail, getMemberProfileData, getMember }
+const followMember = async (followerId: string, memberSlug: string) => {
+  const query = `
+    INSERT INTO follows (follower_id, being_followed_id)
+         SELECT $1, m.member_id
+           FROM members m
+          WHERE m.slug = $2
+    ON CONFLICT (follower_id, being_followed_id)
+                DO NOTHING
+  `
+  const filter = [followerId, memberSlug]
+  return await runUpdateQuery(query, filter)
+}
+
+const unfollowMember = async (followerId: string, memberSlug: string) => {
+  const query = `
+    DELETE FROM follows
+     WHERE follower_id = $1
+           AND being_followed_id = (
+             SELECT member_id
+               FROM members
+              WHERE slug=$2
+           )
+
+  `
+  const filter = [followerId, memberSlug]
+  return await runUpdateQuery(query, filter)
+}
+
+export {
+  consentToGdpr,
+  fetchMemberByEmail,
+  getMemberProfileData,
+  followMember,
+  getMember,
+  unfollowMember,
+}
