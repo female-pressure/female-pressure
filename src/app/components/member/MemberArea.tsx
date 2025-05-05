@@ -71,7 +71,11 @@ const MemberArea: React.FC<Props> = memo(function MemberArea({
         }
       >
         {isLoggedIn ? (
-          <MemberAreaMenu isAdmin={isAdmin} profileUrl={profileUrl} />
+          <MemberAreaMenu
+            isAdmin={isAdmin}
+            profileUrl={profileUrl}
+            setOpen={setOpen}
+          />
         ) : (
           <LoginWrapper setOpen={setOpen} />
         )}

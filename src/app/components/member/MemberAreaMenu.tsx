@@ -9,6 +9,7 @@ import styles from "./MemberAreaMenu.module.scss"
 interface Props {
   isAdmin: boolean
   profileUrl: string
+  setOpen: (open: boolean) => void
 }
 
 interface MenuItem {
@@ -18,17 +19,17 @@ interface MenuItem {
   adminOnly: boolean
 }
 
-const UserMenu = ({ isAdmin, profileUrl }: Props) => {
+const UserMenu = ({ isAdmin, profileUrl, setOpen }: Props) => {
   const menuItems = (profileUrl: string): MenuItem[] => [
     {
       action: "member/settings",
-      name: "Profile Settings",
+      name: "Profile settings",
       hoverColor: "#4D9BAF",
       adminOnly: false,
     },
     {
       action: "member/settings",
-      name: "Account Settings",
+      name: "Account settings",
       hoverColor: "#6AB4BF",
       adminOnly: false,
     },
@@ -80,9 +81,12 @@ const UserMenu = ({ isAdmin, profileUrl }: Props) => {
                   ? `/${item.action}`
                   : window.location
               }
-              onClick={
-                typeof item.action === "function" ? item.action : undefined
-              }
+              onClick={() => {
+                if (typeof item.action === "function") {
+                  item.action()
+                }
+                setOpen(false)
+              }}
               passHref
             >
               <span className={styles.dropdownText}>{item.name}</span>
