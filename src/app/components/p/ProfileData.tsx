@@ -120,9 +120,12 @@ const ProfileData: React.FC<Props> = memo(({ member }) => (
         <div className={styles.key}>contact</div>
         <div className={styles.value}>
           {member.contact.email && (
-            <div className={`${styles.contactItem} clickLink`}>
+            <Link
+              className={`clickLink`}
+              href={`mailto:${member.contact.email}`}
+            >
               {member.contact.email}
-            </div>
+            </Link>
           )}
           {member.contact.phone && (
             <div className={styles.contactItem}>{member.contact.phone}</div>
