@@ -242,67 +242,36 @@ const baseSelect = `
 `
 
 const searchSubselect = (dollar: number) => `
-            SELECT m.member_id
+            SELECT DISTINCT m.member_id
                  , m.slug
                  , m.year_deceased
                  , 0 AS sorter
               FROM members m
               JOIN names n
                    ON n.member_id = m.member_id
-                   AND n.name_type = 'display_name'::name_type
-             WHERE n.name ILIKE '%' || $${dollar} || '%'
-                   AND m.member_status > 'applicant'
-
-             UNION
-
-            SELECT m.member_id
-                 , m.slug
-                 , m.year_deceased
-                 , 1 as sorter
-              FROM members m
-              JOIN names n
-                   ON n.member_id = m.member_id
-                   AND (
-                       n.name_type = 'alias'::name_type
-                       OR n.name_type = 'band'::name_type
-                   )
-             WHERE n.name ILIKE '%' || $${dollar} || '%'
-                   AND m.member_status > 'applicant'
-
-             UNION
-
-            SELECT m.member_id
-                 , m.slug
-                 , m.year_deceased
-                 , 2 as sorter
-              FROM members m
+                  AND n.name_type IN ('display_name', 'alias', 'band')
               JOIN geo_conn gc
                    ON gc.member_id = m.member_id
               JOIN geo.geo_v g on g.geo_id = gc.geo_id
-             WHERE (
-                      g.name ILIKE '%' || $${dollar} || '%'
-                      OR g.country ILIKE  '%' || $${dollar} || '%'
-                      OR g.continent ILIKE  '%' || $${dollar} || '%'
-                   )
-                   AND m.member_status > 'applicant'
-
-             UNION
-
-            SELECT m.member_id
-                 , m.slug
-                 , m.year_deceased
-                 , 3 as sorter
-              FROM members m
-              JOIN fieldsgenres_conn c
-                   ON m.member_id = c.member_id
-              JOIN fieldsgenres_v f
-                   ON f.name = c.name
-                   AND f.path[1] IN ('music genre', 'work field')
-                   AND f.connectable = true
-             WHERE (
-                     f.name ILIKE '%' || $${dollar} || '%'
-                     OR f.parent ILIKE '%' || $${dollar} || '%'
-                   )
+              JOIN fieldsgenres_conn fgc
+                   ON fgc.member_id = m.member_id
+              JOIN fieldsgenres_v fg
+                   ON fg.name = fgc.name
+                  AND fg.path[1] IN ('music genre', 'work field')
+                  AND fg.connectable = true
+             WHERE to_tsvector(
+                        n.name
+                     || ' '
+                     || g.name
+                     || ' '
+                     || g.country
+                     || ' '
+                     || g.continent
+                     || ' '
+                     || fg.name
+                     || ' '
+                     || fg.parent
+                   ) @@ websearch_to_tsquery('english', $${dollar})
                    AND m.member_status > 'applicant'
 `
 
