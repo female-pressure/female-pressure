@@ -223,16 +223,22 @@ export default function AboutPage() {
       <section>
         <div>
           <h2>supported by</h2>
-          <div>
+          <div
+            style={{
+              display: "flex",
+              gap: "60px",
+              alignItems: "center",
+            }}
+          >
             <Image
               src="/projects-logos/BMWKMS_Logo_srgb_EN 1.png"
-              alt="supported by"
+              alt="Federal Ministry Housing, Arts, Culture, Media and Sport, Republic of Austria"
               width={187}
               height={77}
             />
             <Image
-              src="/images/supported-by.png"
-              alt="supported by"
+              src="/projects-logos/tagderklubkultur2020_logo.png"
+              alt="Tag der Klubkultur 2020"
               width={107}
               height={53}
             />
