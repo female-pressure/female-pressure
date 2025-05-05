@@ -4,7 +4,7 @@ import React, { memo } from "react"
 import Link from "next/link"
 import ServiceIcon from "./ServiceIcon"
 import BookingContact from "./BookingContact"
-import FollowIcon from "./FollowIcon"
+import FollowIcon from "../shared/FollowIcon"
 
 import styles from "./ProfileData.module.scss"
 

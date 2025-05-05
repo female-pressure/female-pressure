@@ -2,7 +2,7 @@ import type { Member } from "@/interfaces/models/search"
 
 import classnames from "classnames"
 import Link from "next/link"
-import Heart from "../vectors/Heart"
+import FollowIcon from "../shared/FollowIcon"
 
 import styles from "./search.module.scss"
 
@@ -24,7 +24,11 @@ const SearchResultListRow = ({ slug, member, isLoggedIn }: Props) => (
   >
     {isLoggedIn && (
       <div className={classnames(styles.tableCell, styles.heart)}>
-        <Heart turnedOn={!!member.followed} />
+        <FollowIcon
+          slug={member.slug}
+          isFollowed={!!member.followed}
+          className={""}
+        />
       </div>
     )}
     <div className={classnames(styles.tableCell, styles.names)}>

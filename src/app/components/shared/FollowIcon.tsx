@@ -12,7 +12,8 @@ interface Props {
 const FollowIcon = (props: Props) => {
   const [isFollowed, setIsFollowed] = useState(props.isFollowed)
 
-  const handleOnClick = async () => {
+  const handleOnClick = async (ev: React.MouseEvent) => {
+    ev.preventDefault()
     const url = `/api/member-follow/${props.slug}`
     let response
     if (isFollowed) {
