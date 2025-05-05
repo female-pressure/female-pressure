@@ -22,26 +22,32 @@ const UserMenu = ({ isAdmin, profileUrl }: Props) => {
   const menuItems = (profileUrl: string): MenuItem[] => [
     {
       action: "member/settings",
-      name: "Settings",
+      name: "Profile Settings",
       hoverColor: "#4D9BAF",
+      adminOnly: false,
+    },
+    {
+      action: "member/settings",
+      name: "Account Settings",
+      hoverColor: "#6AB4BF",
       adminOnly: false,
     },
     {
       action: "member/saved-profiles",
       name: "Saved profiles",
-      hoverColor: "#6AB4BF",
+      hoverColor: "#88C6CF",
       adminOnly: false,
     },
     {
       action: profileUrl,
       name: "View your profile",
-      hoverColor: "#88C6CF",
+      hoverColor: "#A0D4DC",
       adminOnly: false,
     },
     {
       action: "admin/home",
       name: "Admin area",
-      hoverColor: "#A0D4DC",
+      hoverColor: "#B8E2E8",
       adminOnly: true,
     },
     {
