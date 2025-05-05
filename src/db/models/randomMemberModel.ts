@@ -33,14 +33,14 @@ const getRandomMember = async (): Promise<Artist> => {
            ON g.geo_id = gc.geo_id
       JOIN (
              SELECT c.member_id
-                  , string_agg(c.name, ', ') as workfields
+                  , string_agg(c.name, ', ' ORDER BY c.name) as workfields
                FROM fieldsgenres_conn c
                JOIN fieldsgenres_v f ON f.name = c.name
               WHERE f.path[1] = 'work field'
            GROUP BY c.member_id
            ) w ON w.member_id = m.member_id
  LEFT JOIN (
-             SELECT c.member_id, string_agg(c.name, ', ') as musicgenres
+             SELECT c.member_id, string_agg(c.name, ', ' ORDER BY c.name) as musicgenres
                FROM fieldsgenres_conn c
                JOIN fieldsgenres_v f on f.name = c.name
               WHERE f.path[1] = 'music genre'
