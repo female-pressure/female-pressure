@@ -29,6 +29,20 @@
   &.expanded {
     max-height: 5200px;
   }
+
+  div p {
+    height: 40px;
+    align-content: center;
+    margin-bottom: 0px;
+    border-bottom: 1px solid #00ffc5;
+    padding-left: 10px;
+    &:hover {
+      background-color: $main;
+      span {
+        color: $white;
+      }
+    }
+  }
 }
 
 .linkLanguage {
