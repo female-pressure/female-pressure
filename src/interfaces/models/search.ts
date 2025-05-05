@@ -35,6 +35,8 @@ interface FilterData {
   locations: Locations
 }
 
+type SortOrder = "followed" | "none"
+
 interface SearchState {
   term: string
   selectedGenreCategories: string[]
@@ -45,6 +47,7 @@ interface SearchState {
   selectedCities: string[]
   page?: number
   pageSize?: PageSize
+  order: SortOrder
 }
 
 interface MemberSearchResult {
@@ -64,4 +67,5 @@ export type {
   SearchState,
   WorkFields,
   MemberSearchResult,
+  SortOrder,
 }

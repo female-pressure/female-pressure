@@ -11,6 +11,7 @@ import type {
   Locations,
   Member,
   MemberSearchResult,
+  SortOrder,
 } from "@/interfaces/models/search"
 
 import { runQuery } from "../db"
@@ -143,10 +144,16 @@ const findMembersByTerm = async function (
   },
   offset: number,
   limit: number,
+  order: SortOrder,
   searchingMemberId?: string
 ): Promise<MemberSearchResult> {
   const values: Array<string | string[]> = [offset.toString(), limit.toString()]
-  const orderBy = term ? "m.sorter, n.name" : "n.name"
+  const orderBy =
+    searchingMemberId && order == "followed"
+      ? "followed desc, n.name"
+      : term
+        ? "m.sorter, n.name"
+        : "n.name"
   const filterJoins = []
 
   let selectFrom = "members"

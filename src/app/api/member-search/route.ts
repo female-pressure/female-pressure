@@ -12,6 +12,7 @@ interface RequestData {
   locationFilters?: [string[], string[], string[]]
   offset?: number
   limit?: number
+  order?: string
 }
 
 const MAX_SEARCH_RESULTS = 10_000
@@ -26,6 +27,7 @@ export async function POST(req: NextRequest) {
     workfieldFilters,
     offset,
     limit,
+    order,
   }: RequestData = await req.json()
 
   if (
@@ -44,6 +46,7 @@ export async function POST(req: NextRequest) {
   const genreCategory = (genreCategoryFilters || []).filter((f) => !!f)
   const [continent, country, city] = locationFilters || [[], [], []]
   const filters = { continent, country, city, workfield, genre, genreCategory }
+  const sortOrder = order === "followed" ? "followed" : "none"
 
   try {
     const { total, results } = await findMembersByTerm(
@@ -51,6 +54,7 @@ export async function POST(req: NextRequest) {
       filters,
       offset || 0,
       limit || MAX_SEARCH_RESULTS,
+      sortOrder,
       session?.user.memberid
     )
     return Response.json({ total, results })

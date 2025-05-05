@@ -6,6 +6,7 @@ import type {
   PageSize,
   WorkFields,
   Locations,
+  SortOrder,
 } from "@/interfaces/models/search"
 
 import { useState, useEffect, useMemo, useRef } from "react"
@@ -57,6 +58,7 @@ const MemberSearch = (props: Props) => {
   const [openFilterPanels, setOpenFilterPanels] = useState<FilterPanel[]>([])
   const [pageSize, setPageSize] = useState<PageSize>(DEFAULT_PAGE_SIZE)
   const [currentPage, setCurrentPage] = useState(0)
+  const [sortOrder, setSortOrder] = useState<SortOrder>("none")
   const [term, setTerm] = useState<string>("")
   const [total, setTotal] = useState<number>(0)
   const [searchResults, setSearchResults] = useState<Map<string, Member>>(
@@ -99,6 +101,7 @@ const MemberSearch = (props: Props) => {
     setSelectedWorkFields(initialSearchState.selectedWorkFields)
     setCurrentPage(initialSearchState.page || 0)
     setTerm(initialSearchState.term)
+    setSortOrder(initialSearchState.order)
   }, [])
 
   // reset the pager when the search parameters change
@@ -136,6 +139,7 @@ const MemberSearch = (props: Props) => {
     const offset = currentPage * pageSize
     const limit = pageSize
     const page = currentPage
+    const order = sortOrder
     search(
       term,
       selectedGenreCategories,
@@ -143,7 +147,8 @@ const MemberSearch = (props: Props) => {
       selectedWorkFields,
       [selectedContinents, selectedCountries, selectedCities],
       offset,
-      limit
+      limit,
+      order
     )
     const params = encodeSearchParameters({
       selectedContinents,
@@ -154,6 +159,7 @@ const MemberSearch = (props: Props) => {
       selectedWorkFields,
       term,
       page,
+      order,
     }).toString()
     router.push(`/search?${params}`)
   }, [
@@ -166,7 +172,11 @@ const MemberSearch = (props: Props) => {
     selectedWorkFields,
     currentPage,
     pageSize,
+    sortOrder,
   ])
+
+  const toggleSortOrder = () =>
+    setSortOrder(sortOrder == "followed" ? "none" : "followed")
 
   async function search(
     term: string,
@@ -175,7 +185,8 @@ const MemberSearch = (props: Props) => {
     workfieldFilters: string[],
     locationFilters: [string[], string[], string[]],
     offset: number,
-    limit: number
+    limit: number,
+    order: SortOrder
   ) {
     if (previousController.current) {
       try {
@@ -207,6 +218,7 @@ const MemberSearch = (props: Props) => {
           locationFilters,
           offset,
           limit,
+          order,
         }),
       })
     } catch (e: unknown) {
@@ -324,7 +336,12 @@ const MemberSearch = (props: Props) => {
       ) : null}
       <div>
         {searchResults.size > 0 && (
-          <SearchResultList results={searchResults} isLoggedIn={isLoggedIn} />
+          <SearchResultList
+            results={searchResults}
+            isLoggedIn={isLoggedIn}
+            sortOrder={sortOrder}
+            toggleSortOrder={toggleSortOrder}
+          />
         )}
       </div>
       {pages > 1 && (

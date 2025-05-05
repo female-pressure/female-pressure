@@ -112,6 +112,9 @@ export function encodeSearchParameters(state: SearchState): URLSearchParams {
   if (state.page) {
     params.set("page", state.page.toString())
   }
+  if (state.order) {
+    params.set("order", state.order)
+  }
   return params
 }
 
@@ -119,6 +122,7 @@ export function parseSearchParameters(params: URLSearchParams): SearchState {
   const pageParam = params.get("page")
   const page = pageParam ? parseInt(pageParam, 10) : undefined
   const pageSize = parsePagesize(params.get("pagesize"))
+  const order = params.get("order") == "followed" ? "followed" : "none"
   return {
     term: params.get("term") || "",
     selectedGenreCategories: params.get("genre-categories")?.split(",") || [],
@@ -129,5 +133,6 @@ export function parseSearchParameters(params: URLSearchParams): SearchState {
     selectedCities: params.get("cities")?.split(",") || [],
     pageSize,
     page,
+    order,
   }
 }
