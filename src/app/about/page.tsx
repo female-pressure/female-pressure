@@ -231,13 +231,13 @@ export default function AboutPage() {
             }}
           >
             <Image
-              src="/projects-logos/BMWKMS_Logo_srgb_EN 1.png"
+              src="/projects-logos/BMWKMS_Logo_EN.svg"
               alt="Federal Ministry Housing, Arts, Culture, Media and Sport, Republic of Austria"
               width={187}
               height={77}
             />
             <Image
-              src="/projects-logos/tagderklubkultur2020_logo.png"
+              src="/projects-logos/TagDerClubKultur2020.svg"
               alt="Tag der Klubkultur 2020"
               width={107}
               height={53}
