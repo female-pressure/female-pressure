@@ -1,6 +1,7 @@
 import React from "react"
 import Link from "next/link"
 import "../globals.scss"
+import Image from "next/image"
 
 export default function AboutPage() {
   return (
@@ -211,12 +212,33 @@ export default function AboutPage() {
           : backend & frontend programming
         </p>
       </section>
-      <div>
-        <h2>contact</h2>
-        <Link className="clickLink" href="mailto:info@femalepressure.net">
-          info@femalepressure.net
-        </Link>
-      </div>
+      <section>
+        <div>
+          <h2>contact</h2>
+          <Link className="clickLink" href="mailto:info@femalepressure.net">
+            info@femalepressure.net
+          </Link>
+        </div>
+      </section>
+      <section>
+        <div>
+          <h2>supported by</h2>
+          <div>
+            <Image
+              src="/projects-logos/BMWKMS_Logo_srgb_EN 1.png"
+              alt="supported by"
+              width={187}
+              height={77}
+            />
+            <Image
+              src="/images/supported-by.png"
+              alt="supported by"
+              width={107}
+              height={53}
+            />
+          </div>
+        </div>
+      </section>
     </div>
   )
 }

@@ -22,7 +22,6 @@ const ProfilePage = async ({ params }: Props) => {
     ? session.user.memberid.toString()
     : ""
   const member = await getMemberProfileData(slug, accessMode, memberId)
-
   if (member === null) {
     return notFound()
   }
