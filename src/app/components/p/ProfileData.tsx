@@ -16,13 +16,15 @@ const ProfileData: React.FC<Props> = memo(({ member }) => (
   <div
     className={`${styles.profileContainer} ${member.year_deceased ? "deceased" : ""}`}
   >
-    <h1>
-      {member.name}{" "}
-      {member.year_deceased && (
-        <div className={styles.yearDeceased}>
-          deceased {member.year_deceased}
-        </div>
-      )}
+    <div className={styles.nameContainer}>
+      <h1>
+        {member.name}{" "}
+        {member.year_deceased && (
+          <div className={styles.yearDeceased}>
+            deceased {member.year_deceased}
+          </div>
+        )}
+      </h1>
       {member.is_followed !== null && (
         <FollowIcon
           isFollowed={member.is_followed}
@@ -30,7 +32,7 @@ const ProfileData: React.FC<Props> = memo(({ member }) => (
           className={styles.followIcon}
         />
       )}
-    </h1>
+    </div>
     {member.aliases && member.aliases.length > 0 && (
       <div className={`${styles.keyValueWrapper} ${styles.aliases}`}>
         <div className={styles.key}>aliases</div>

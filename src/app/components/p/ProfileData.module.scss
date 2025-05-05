@@ -4,8 +4,20 @@
   gap: 20px;
 }
 
+.nameContainer {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  h1 {
+    word-break: break-word;
+  }
+}
+
 .followIcon {
-  margin-left: 10px;
+  margin-left: 0;
+  display: flex;
+  align-items: center;
+  margin-top: 0.7em;
 }
 
 .yearDeceased {
