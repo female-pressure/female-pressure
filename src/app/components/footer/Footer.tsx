@@ -161,7 +161,9 @@ const Footer: React.FC = () => {
         />
         <div className={styles.copyrightText}>
           © {new Date().getFullYear()} female:pressure -{" "}
-          <Link href={`/gdpr`}>GDPR</Link>
+          <Link className={styles.hoverLink} href={`/gdpr`}>
+            GDPR
+          </Link>
         </div>
       </div>
     </footer>
