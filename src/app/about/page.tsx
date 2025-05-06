@@ -237,7 +237,7 @@ export default function AboutPage() {
               height={77}
             />
             <Image
-              src="/images/TagDerClubKultur2020.svg"
+              src="/images/tagderclubkultur.svg"
               alt="Tag der Klubkultur 2020"
               width={107}
               height={53}
