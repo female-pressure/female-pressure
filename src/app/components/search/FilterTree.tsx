@@ -5,6 +5,7 @@ import Image from "next/image"
 import SearchInput from "./SearchInput"
 import DropdownField from "./DropdownField"
 import arrowDownIcon from "../../../../public/symbols/arrow-down.svg"
+import closeIcon from "../../../../public/symbols/xSymbol.svg"
 import styles from "./search.module.scss"
 
 interface Props {
@@ -95,6 +96,15 @@ const FilterTree = (props: Props) => {
       <div
         className={`${styles.filterBlock} ${props.isOpen ? styles.open : ""}`}
       >
+        <div className={styles.filterTitle}>filter by {props.title}</div>
+        <Image
+          className={styles.closeButton}
+          src={closeIcon}
+          alt="Close"
+          width={24}
+          height={24}
+          onClick={props.toggleOpen}
+        />
         <div style={{ borderBottom: "2px solid #3BC0A3" }}>
           <SearchInput
             placeholder={`search for a ${props.title}`}

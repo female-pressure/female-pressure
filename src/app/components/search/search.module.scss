@@ -68,6 +68,14 @@
   background: white;
 }
 
+.filterTitle {
+  display: none;
+}
+
+.closeButton {
+  display: none;
+}
+
 .filtersWrapper > div:nth-child(1) .filterBlock {
   z-index: 10;
 }
@@ -446,9 +454,76 @@
 }
 
 @media (max-width: 480px) {
-  .filtersWrapper{
-    gap:10px;
+  .filtersWrapper {
+    gap: 10px;
   }
+
+  .filterBlock {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    margin: 0;
+    border: none;
+    background: white;
+    padding: 0;
+    max-height: none;
+    height: 100vh;
+    transform: translateY(-100%);
+    transition: transform 0.3s ease;
+  }
+
+  .filtersWrapper > div:nth-child(1) .filterBlock {
+    z-index: 100;
+    background-color: white;
+  }
+
+  .filtersWrapper > div:nth-child(2) .filterBlock {
+    z-index: 100;
+    background-color: white;
+  }
+
+  .filtersWrapper > div:nth-child(3) .filterBlock {
+    z-index: 100;
+    background-color: white;
+  }
+
+  .filterBlock.open {
+    transform: translateY(0);
+    padding: 20px;
+  }
+
+  .filterTitle {
+    display: block;
+    font-size: 16px;
+    color: #3bc0a3;
+    margin-bottom: 20px;
+    font-weight: bold;
+  }
+
+  .closeButton {
+    display: block;
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    cursor: pointer;
+    width: 24px;
+    height: 24px;
+    z-index: 101;
+  }
+
+  .dropdownContainer {
+    margin-top: 20px;
+    height: calc(100vh - 140px);
+    overflow-y: auto;
+  }
+
+  .topDropdownWrapper {
+    position: relative;
+    z-index: 99;
+  }
+
   .tableRow:hover {
     background-color: transparent;
     color: inherit;
