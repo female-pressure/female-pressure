@@ -1,3 +1,5 @@
+@import "../../styles/colors.module.scss";
+
 .profileContainer {
   display: flex;
   flex-direction: column;
@@ -8,6 +10,7 @@
   display: flex;
   align-items: flex-start;
   gap: 10px;
+
   h1 {
     word-break: break-word;
   }
@@ -18,6 +21,12 @@
   display: flex;
   align-items: center;
   margin-top: 0.7em;
+  fill: #4be18d;
+}
+
+.followDeceased {
+  fill: $gray;
+  stroke: $gray;
 }
 
 .yearDeceased {
@@ -93,6 +102,7 @@
 
 .genres {
   line-height: 1.4;
+
   .value > span {
     background-color: #00fffd88;
   }
@@ -106,6 +116,7 @@
 
 .value {
   font-weight: normal;
+
   .work_fields {
     background-color: #00ffc388;
   }
@@ -127,6 +138,7 @@
       margin-bottom: 20px;
     }
   }
+
   .keyValueWrapper {
     display: grid;
     grid-template-columns: 1fr;

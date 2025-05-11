@@ -27,7 +27,7 @@ const SearchResultListRow = ({ slug, member, isLoggedIn }: Props) => (
         <FollowIcon
           slug={member.slug}
           isFollowed={!!member.followed}
-          className={""}
+          isDeceased={!!member.year_deceased}
         />
       </div>
     )}

@@ -5,12 +5,14 @@ import Heart from "../vectors/Heart"
 
 interface Props {
   isFollowed: boolean
+  isDeceased: boolean
   slug: string
-  className: string
+  className?: string
 }
 
 const FollowIcon = (props: Props) => {
   const [isFollowed, setIsFollowed] = useState(props.isFollowed)
+  const color = props.isDeceased ? "#666" : undefined
 
   const handleOnClick = async (ev: React.MouseEvent) => {
     ev.preventDefault()
@@ -29,7 +31,7 @@ const FollowIcon = (props: Props) => {
 
   return (
     <a onClick={handleOnClick}>
-      <Heart turnedOn={isFollowed} className={props.className} />
+      <Heart turnedOn={isFollowed} color={color} className={props.className} />
     </a>
   )
 }

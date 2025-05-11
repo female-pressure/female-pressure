@@ -28,6 +28,7 @@ const ProfileData: React.FC<Props> = memo(({ member }) => (
       {member.is_followed !== null && (
         <FollowIcon
           isFollowed={member.is_followed}
+          isDeceased={!!member.year_deceased}
           slug={member.slug}
           className={styles.followIcon}
         />
