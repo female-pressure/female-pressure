@@ -18,6 +18,7 @@ interface Props {
   selectedChildren: string[]
   setSelectedParents: (selected: string[]) => void
   setSelectedChildren: (selected: string[]) => void
+  resultCount: number
 }
 
 const FilterTree = (props: Props) => {
@@ -129,6 +130,12 @@ const FilterTree = (props: Props) => {
               onParentToggle={handleParentToggle}
             />
           ))}
+        </div>
+        <div
+          className={`${styles.showResultsButton} mobileShow`}
+          onClick={props.toggleOpen}
+        >
+          show {props.resultCount} results
         </div>
       </div>
     </div>

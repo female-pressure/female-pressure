@@ -302,6 +302,7 @@ const MemberSearch = (props: Props) => {
           selectedChildren={selectedWorkFields}
           setSelectedParents={() => {}}
           setSelectedChildren={setSelectedWorkFields}
+          resultCount={total}
         />
         <FilterTree
           title="music genre"
@@ -313,6 +314,7 @@ const MemberSearch = (props: Props) => {
           selectedChildren={selectedGenres}
           setSelectedParents={setSelectedGenreCategories}
           setSelectedChildren={setSelectedGenres}
+          resultCount={total}
         />
       </div>
       {activeSearch ? (
