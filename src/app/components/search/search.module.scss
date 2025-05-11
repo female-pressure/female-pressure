@@ -17,9 +17,9 @@
 }
 
 .filtersWrapper {
-  display: flex;
-  flex-direction: row;
-  column-gap: 20px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
 }
 
 .topDropdownWrapper {
@@ -56,7 +56,7 @@
   top: 100%;
   left: 0;
   width: 100%;
-  z-index: 5;
+  z-index: 8;
   transition:
     max-height 0.5s ease,
     padding 0.8s ease;
@@ -66,6 +66,18 @@
   padding: 10px 20px 20px 20px;
   max-height: 500px;
   background: white;
+}
+
+.filtersWrapper > div:nth-child(1) .filterBlock {
+  z-index: 10;
+}
+
+.filtersWrapper > div:nth-child(2) .filterBlock {
+  z-index: 9;
+}
+
+.filtersWrapper > div:nth-child(3) .filterBlock {
+  z-index: 8;
 }
 
 .dropdownContainer {
@@ -413,6 +425,24 @@
 
 .selectedSize {
   color: black;
+}
+
+@media (min-width: 880px) and (max-width: 1280px) {
+  .filtersWrapper {
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  .filtersWrapper > div:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1281px) {
+  .filtersWrapper {
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 20px;
+  }
 }
 
 @media (max-width: 480px) {
