@@ -446,6 +446,9 @@
 }
 
 @media (max-width: 480px) {
+  .filtersWrapper{
+    gap:10px;
+  }
   .tableRow:hover {
     background-color: transparent;
     color: inherit;
