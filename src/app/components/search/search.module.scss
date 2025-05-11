@@ -513,13 +513,7 @@
 
   .closeButton {
     display: block;
-    position: absolute;
-    top: 20px;
-    right: 20px;
-    cursor: pointer;
-    width: 24px;
-    height: 24px;
-    z-index: 101;
+    position: static;
   }
 
   .topDropdownWrapper {
@@ -548,5 +542,44 @@
     font-weight: bold;
     color: #000;
     cursor: pointer;
+  }
+}
+
+.mobileHeader {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.filterTitle {
+  display: none;
+  font-size: 30pt;
+  color: #3bc0a3;
+  font-weight: normal;
+  align-self: flex-start;
+  margin-top: 20px;
+  letter-spacing: -2%;
+}
+
+.closeButton {
+  display: none;
+  cursor: pointer;
+  width: 25px;
+  height: 25px;
+  z-index: 101;
+  align-self: flex-end;
+}
+
+@media (max-width: 480px) {
+  .filterTitle {
+    display: block;
+    width: 100%;
+    float: right;
+  }
+
+  .closeButton {
+    display: block;
+    position: static;
   }
 }

@@ -97,15 +97,17 @@ const FilterTree = (props: Props) => {
       <div
         className={`${styles.filterBlock} ${props.isOpen ? styles.open : ""}`}
       >
-        <div className={styles.filterTitle}>filter by {props.title}</div>
-        <Image
-          className={styles.closeButton}
-          src={closeIcon}
-          alt="Close"
-          width={24}
-          height={24}
-          onClick={props.toggleOpen}
-        />
+        <div className={`${styles.mobileHeader} mobileShow`}>
+          <Image
+            className={styles.closeButton}
+            src={closeIcon}
+            alt="Close"
+            width={24}
+            height={24}
+            onClick={props.toggleOpen}
+          />
+          <div className={styles.filterTitle}>filter by {props.title}</div>
+        </div>
         <div style={{ borderBottom: "2px solid #3BC0A3" }}>
           <SearchInput
             placeholder={`search for a ${props.title}`}
