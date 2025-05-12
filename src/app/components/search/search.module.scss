@@ -189,13 +189,17 @@
 }
 
 .tableRow {
-  display: flex;
   border-bottom: 2px solid #00ffc5;
   transition:
     background-color 0.1s ease,
     color 0.1s ease;
   text-decoration: none;
   font-weight: normal;
+  flex-direction: column;
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  gap: 10px;
+  padding: 10px;
 
   &:hover {
     background-color: #00ffc5;
@@ -610,6 +614,34 @@
 
   .tableHeader {
     display: none;
+  }
+
+  .tableRow {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 20px;
+    padding: 10px;
+  }
+
+  .tableCell {
+    width: 100%;
+    padding: 0;
+
+    &:first-child {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    &:not(:first-child) {
+      grid-column: 2;
+    }
+  }
+
+  .heart {
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
   }
 
   .pageSizeContainer {

@@ -96,6 +96,8 @@ const SearchStatus = ({
                 src={clearSymbol}
                 alt="clear symbol"
                 className={styles.removeTagButton}
+                width={15}
+                height={15}
                 onClick={() => removeFilter(tag)}
               />
             </div>
