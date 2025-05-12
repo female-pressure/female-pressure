@@ -587,4 +587,12 @@
     display: block;
     position: static;
   }
+
+  .topDropdownWrapper > .arrow {
+    transform: rotate(-90deg);
+  }
+
+  .topDropdownWrapper > .arrow.rotated180 {
+    transform: rotate(-90deg);
+  }
 }
