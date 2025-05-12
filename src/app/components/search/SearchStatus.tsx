@@ -48,62 +48,66 @@ const SearchStatus = ({
   setPageSize,
 }: Props) => (
   <div className={styles.searchStatus}>
-    <div className={styles.totalResults}>
-      {total} result{total == 1 ? "" : "s"} for
-    </div>
-    <button className={styles.clearButton} onClick={clearAllFilters}>
-      clear all filters
-    </button>
-    <div className={styles.pageSizeContainer}>
-      show: <PageSizeSelector pageSize={pageSize} setPageSize={setPageSize} />
-    </div>
-    <div className={styles.pillContainer}>
-      {term && (
-        <div className={`${styles.tag} ${styles.textTag}`}>
-          <span>{term} </span>
-          <Image
-            src={clearSymbol}
-            alt="clear symbol"
-            className={styles.removeTagButton}
-            onClick={() => setTerm("")}
-          />
-        </div>
-      )}
-      {filters.map((tag) => {
-        const isGenre =
-          selectedGenreCategories.includes(tag) || selectedGenres.includes(tag)
-        const isWorkField = selectedWorkFields.includes(tag)
-        const isCity = selectedCities.includes(tag)
-        const isCountry = selectedCountries.includes(tag)
-        const isContinent = selectedContinents.includes(tag)
-        const isLocation = isCity || isCountry || isContinent
-        const label = isCity
-          ? getCityName(availableLocations, tag) || tag
-          : isCountry
-            ? getCountryName(availableLocations, tag) || tag
-            : isContinent
-              ? getContinentName(availableLocations, tag) || tag
-              : tag
-        return (
-          <div
-            key={tag}
-            className={classnames(
-              styles.tag,
-              isGenre && styles.genreTag,
-              isWorkField && styles.workFieldTag,
-              isLocation && styles.locationTag
-            )}
-          >
-            <span>{label}</span>
+    <div className={styles.topRow}>
+      <div className={styles.totalResults}>
+        {total} result{total == 1 ? "" : "s"} for
+      </div>
+      <div className={styles.pillContainer}>
+        {term && (
+          <div className={`${styles.tag} ${styles.textTag}`}>
+            <span>{term} </span>
             <Image
               src={clearSymbol}
               alt="clear symbol"
               className={styles.removeTagButton}
-              onClick={() => removeFilter(tag)}
+              onClick={() => setTerm("")}
             />
           </div>
-        )
-      })}
+        )}
+        {filters.map((tag) => {
+          const isGenre =
+            selectedGenreCategories.includes(tag) || selectedGenres.includes(tag)
+          const isWorkField = selectedWorkFields.includes(tag)
+          const isCity = selectedCities.includes(tag)
+          const isCountry = selectedCountries.includes(tag)
+          const isContinent = selectedContinents.includes(tag)
+          const isLocation = isCity || isCountry || isContinent
+          const label = isCity
+            ? getCityName(availableLocations, tag) || tag
+            : isCountry
+              ? getCountryName(availableLocations, tag) || tag
+              : isContinent
+                ? getContinentName(availableLocations, tag) || tag
+                : tag
+          return (
+            <div
+              key={tag}
+              className={classnames(
+                styles.tag,
+                isGenre && styles.genreTag,
+                isWorkField && styles.workFieldTag,
+                isLocation && styles.locationTag
+              )}
+            >
+              <span>{label}</span>
+              <Image
+                src={clearSymbol}
+                alt="clear symbol"
+                className={styles.removeTagButton}
+                onClick={() => removeFilter(tag)}
+              />
+            </div>
+          )
+        })}
+      </div>
+    </div>
+    <div className={styles.bottomRow}>
+      <button className={styles.clearButton} onClick={clearAllFilters}>
+        clear all filters
+      </button>
+      <div className={styles.pageSizeContainer}>
+        show: <PageSizeSelector pageSize={pageSize} setPageSize={setPageSize} />
+      </div>
     </div>
   </div>
 )

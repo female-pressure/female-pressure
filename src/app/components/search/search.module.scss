@@ -299,6 +299,14 @@
   width: 100%;
 }
 
+.topRow {
+  display: contents;
+}
+
+.bottomRow {
+  display: contents;
+}
+
 .clearButton {
   display: flex;
   justify-content: end;
@@ -547,6 +555,49 @@
     font-weight: bold;
     color: #000;
     cursor: pointer;
+  }
+
+  .searchStatus {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .topRow {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    margin-bottom: 10px;
+    align-items: center;
+  }
+
+  .bottomRow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-top: 2px solid #00ffc5;
+    border-bottom: 2px solid #00ffc5;
+  }
+
+  .totalResults {
+    font-size: 16px;
+    min-width: 100px;
+  }
+
+  .pillContainer {
+    grid-row: auto;
+    grid-column: auto;
+  }
+
+  .clearButton {
+    justify-content: flex-start;
+  }
+
+  .pageSizeContainer {
+    display: none;
   }
 }
 
