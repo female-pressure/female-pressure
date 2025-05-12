@@ -1,9 +1,8 @@
 "use client"
 
 import type Project from "../../../interfaces/models/projects"
-
-import React from "react"
-import { useState } from "react"
+import React, { useState } from "react"
+import { useRouter } from "next/navigation"
 import Link from "next/link"
 import Image from "next/image"
 import HomeBoxHeader from "./HomeBoxHeader"
@@ -17,6 +16,7 @@ interface Props {
 
 const ProjectComponent = ({ data, initialIndex }: Props) => {
   const [counter, setCounter] = useState(initialIndex)
+  const router = useRouter()
 
   const incrementCounter = () => {
     setCounter((counter + 1) % data.length)
@@ -24,11 +24,15 @@ const ProjectComponent = ({ data, initialIndex }: Props) => {
 
   const currentProject = data[counter]
   const isExternal = !currentProject.link.includes("femalepressure.net")
+  const handleWidgetClick = () =>
+    isExternal
+      ? window.open(currentProject.link, "_blank")
+      : router.push(currentProject.link)
 
   return (
     <>
       <HomeBoxHeader title="current project" onClick={incrementCounter} />
-      <div className={cardStyles.cardWrapper}>
+      <div className={cardStyles.cardWrapper} onClick={handleWidgetClick}>
         <div className={cardStyles.imageColumn}>
           <Image
             src={`/projects-logos/${data[counter].img}`}

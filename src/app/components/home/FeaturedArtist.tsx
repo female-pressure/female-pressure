@@ -2,11 +2,12 @@
 
 import type Artist from "../../../interfaces/models/artist"
 
-import { useState } from "react"
-import React from "react"
+import React, { useState } from "react"
+import { useRouter } from "next/navigation"
 import Link from "next/link"
 import Image from "next/image"
 import HomeBoxHeader from "./HomeBoxHeader"
+
 import cardStyles from "./FeaturedArtist.module.scss"
 import arrowRight from "../../../../public/symbols/arrow-right.svg"
 import "../../globals.scss"
@@ -16,9 +17,10 @@ interface Props {
 }
 
 const FeaturedArtist = ({ data }: Props) => {
-  const [newRandomMember, setNewRandomMember] = useState(data)
-
-  const deceased = newRandomMember.year_deceased != null
+  const [randomMember, setRandomMember] = useState(data)
+  const router = useRouter()
+  const artistUrl = `/p/${randomMember.slug}`
+  const deceased = randomMember.year_deceased != null
 
   if (!data) {
     return <p>no featured artists available.</p>
@@ -32,7 +34,7 @@ const FeaturedArtist = ({ data }: Props) => {
 
     if (response.ok) {
       const { randomMember } = await response.json()
-      setNewRandomMember(randomMember)
+      setRandomMember(randomMember)
     }
   }
 
@@ -55,34 +57,34 @@ const FeaturedArtist = ({ data }: Props) => {
   return (
     <>
       <HomeBoxHeader title="randomly featured artist" onClick={handleClick} />
-      <div className={`${deceased ? "deceased" : ""}`}>
+      <div
+        className={`${deceased ? "deceased" : ""}`}
+        onClick={() => router.push(artistUrl)}
+      >
         <div className={cardStyles.artistInfo}>
-          <h3 className={cardStyles.title}>{newRandomMember.display_name}</h3>
+          <h3 className={cardStyles.title}>{randomMember.display_name}</h3>
           <p style={{ fontStyle: "normal" }}>
-            {newRandomMember.location.toLowerCase()}
+            {randomMember.location.toLowerCase()}
           </p>
         </div>
         <div style={{ marginBottom: "20px" }}>
           <p className={cardStyles.artistName} style={{ marginTop: "-30px" }}>
             {renderTags(
-              newRandomMember.workfields,
+              randomMember.workfields,
               cardStyles.fieldTag,
               "rgba(0, 255, 197, 0.5)"
             )}
           </p>
           <p className={cardStyles.artistName}>
             {renderTags(
-              newRandomMember.musicgenres,
+              randomMember.musicgenres,
               cardStyles.genreTag,
               "rgba(0, 255, 253, 0.5)"
             )}
           </p>
         </div>
       </div>
-      <Link
-        href={`/p/${newRandomMember.slug}`}
-        className={cardStyles.seeProfile}
-      >
+      <Link href={artistUrl} className={cardStyles.seeProfile}>
         see profile <Image src={arrowRight} alt={"forward pointing arrow"} />
       </Link>
     </>
