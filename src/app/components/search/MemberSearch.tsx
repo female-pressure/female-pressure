@@ -291,6 +291,7 @@ const MemberSearch = (props: Props) => {
           setSelectedCities={setSelectedCities}
           setSelectedCountries={setSelectedCountries}
           setSelectedContinents={setSelectedContinents}
+          resultCount={total}
         />
         <FilterTree
           title="work field"

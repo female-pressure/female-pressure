@@ -6,7 +6,7 @@ import { filterLocations } from "../../../lib/search"
 import SearchInput from "./SearchInput"
 import DropdownField from "./DropdownField"
 import RecursiveDropdownField from "./RecursiveDropdownField"
-
+import closeIcon from "../../../../public/symbols/xSymbol.svg"
 import arrowDownIcon from "../../../../public/symbols/arrow-down.svg"
 import styles from "./search.module.scss"
 
@@ -21,6 +21,7 @@ interface Props {
   setSelectedContinents: (selected: string[]) => void
   setSelectedCountries: (selected: string[]) => void
   setSelectedCities: (selected: string[]) => void
+  resultCount: number
 }
 
 const LocationFilterTree = (props: Props) => {
@@ -107,6 +108,17 @@ const LocationFilterTree = (props: Props) => {
       <div
         className={`${styles.filterBlock} ${props.isOpen ? styles.open : ""}`}
       >
+        <div className={`${styles.mobileHeader} mobileShow`}>
+          <Image
+            className={styles.closeButton}
+            src={closeIcon}
+            alt="Close"
+            width={24}
+            height={24}
+            onClick={props.toggleOpen}
+          />
+          <div className={styles.filterTitle}>filter by {props.title}</div>
+        </div>
         <div style={{ borderBottom: "2px solid #3BC0A3" }}>
           <SearchInput
             placeholder={`search for a ${props.title}`}
@@ -160,6 +172,12 @@ const LocationFilterTree = (props: Props) => {
               ))}
             </RecursiveDropdownField>
           ))}
+        </div>
+        <div
+          className={`${styles.showResultsButton}`}
+          onClick={props.toggleOpen}
+        >
+          show {props.resultCount} results
         </div>
       </div>
     </div>

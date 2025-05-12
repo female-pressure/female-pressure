@@ -435,6 +435,10 @@
   color: black;
 }
 
+.showResultsButton {
+  display: none;
+}
+
 @media (min-width: 880px) and (max-width: 1280px) {
   .filtersWrapper {
     grid-template-columns: 1fr 1fr;
@@ -531,6 +535,7 @@
   }
 
   .showResultsButton {
+    display: block;
     margin-top: 20px;
     height: 40px;
     background-color: #00ffc5;

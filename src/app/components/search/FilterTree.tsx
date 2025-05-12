@@ -134,7 +134,7 @@ const FilterTree = (props: Props) => {
           ))}
         </div>
         <div
-          className={`${styles.showResultsButton} mobileShow`}
+          className={`${styles.showResultsButton}`}
           onClick={props.toggleOpen}
         >
           show {props.resultCount} results
