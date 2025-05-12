@@ -1,6 +1,6 @@
 import classnames from "classnames"
 import { useState } from "react"
-import Image from "next/image"
+import Eye from "../vectors/Eye"
 
 import styles from "../../styles/form.module.scss"
 import formStyles from "../form/Form.module.scss"
@@ -14,14 +14,8 @@ interface Props {
   placeholder: string
 }
 
-export default function Password({
-  className,
-  value,
-  error,
-  onChange,
-  onBlur,
-  placeholder,
-}: Props) {
+export default function Password(props: Props) {
+  const { className, value, error, onChange, onBlur, placeholder } = props
   const [isPasswordVisible, setIsPasswordVisible] = useState(false)
   return (
     <span className={styles.passwordField}>
@@ -36,27 +30,7 @@ export default function Password({
         onBlur={onBlur}
       />
       <a onClick={() => setIsPasswordVisible(!isPasswordVisible)}>
-        {isPasswordVisible ? (
-          <Image
-            src={
-              error
-                ? "/symbols/error-show-pass.svg"
-                : "/symbols/slashed-eye.svg"
-            }
-            width={30}
-            height={40}
-            alt="/"
-          />
-        ) : (
-          <Image
-            src={
-              error ? "/symbols/error-hide-pass.svg" : "/symbols/open-eye.svg"
-            }
-            width={30}
-            height={40}
-            alt="o"
-          />
-        )}
+        <Eye open={!isPasswordVisible} color={error ? "#F82E65" : "#3BC0A3"} />
       </a>
     </span>
   )
