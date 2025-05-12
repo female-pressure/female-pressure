@@ -33,14 +33,14 @@ const SearchResultListRow = ({ slug, member, isLoggedIn }: Props) => (
     )}
     <div className={classnames(styles.tableCell, styles.names)}>
       <div className={styles.memberName}>{member.name}</div>
-      {member.aliases && (
+      {member.aliases && member.aliases.length > 0 && (
         <div className={styles.aliases}>
           {member.aliases.map((alias, index) => (
             <div key={index}>{alias}</div>
           ))}
         </div>
       )}
-      {member.bands && (
+      {member.bands && member.bands.length > 0 && (
         <div className={styles.bands}>
           {member.bands.map((band, index) => (
             <div key={index}>{band}</div>

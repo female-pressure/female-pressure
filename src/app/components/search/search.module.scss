@@ -179,7 +179,8 @@
 
 .tableHeader {
   font-weight: bold;
-  display: flex;
+  display: grid;
+  grid-template-columns: 45px repeat(4, 1fr);
   border-bottom: 2px solid #00ffc5;
 }
 
@@ -189,28 +190,45 @@
 }
 
 .tableRow {
+  display: grid;
+  grid-template-columns: 45px repeat(4, 1fr);
   border-bottom: 2px solid #00ffc5;
   transition:
     background-color 0.1s ease,
     color 0.1s ease;
   text-decoration: none;
   font-weight: normal;
-  flex-direction: column;
-  display: grid;
-  grid-template-columns: 40px 1fr;
-  gap: 10px;
-  padding: 10px;
+}
 
-  &:hover {
-    background-color: #00ffc5;
-    color: #000;
-    * {
-      color: #000 !important;
-      background-color: transparent;
-    }
-    svg path {
-      fill: $white;
-    }
+.tableCell {
+  padding: 10px;
+  text-align: left;
+  text-transform: lowercase;
+  min-width: 0;
+
+  &:nth-child(2) {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &:nth-child(3) {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.heart {
+  padding: 10px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  cursor: pointer;
+
+  img {
+    width: 25px;
+    height: 25px;
   }
 }
 
@@ -232,19 +250,6 @@
   .names {
     font-style: italic;
   }
-}
-
-.tableCell {
-  flex: 1;
-  padding: 10px;
-  text-align: left;
-  text-transform: lowercase;
-  width: calc(25% - 10px);
-}
-
-.heart {
-  max-width: 40px;
-  padding-right: 0;
 }
 
 .memberName {
@@ -619,9 +624,8 @@
 
   .tableRow {
     display: grid;
-    grid-template-columns: auto 1fr;
-    column-gap: 20px;
-    row-gap: 10px;
+    grid-template-columns: 35px 1fr;
+    gap: 10px;
     padding: 10px;
   }
 
@@ -637,13 +641,25 @@
     &:not(:first-child) {
       grid-column: 2;
     }
+
+    .aliases:empty,
+    .bands:empty {
+      display: none;
+    }
   }
 
   .heart {
+    width: 25px;
+    height: 25px;
     padding: 0;
     display: flex;
     justify-content: center;
     align-items: flex-start;
+
+    img {
+      width: 25px;
+      height: 25px;
+    }
   }
 
   .pageSizeContainer {
@@ -694,4 +710,34 @@
   height: 25px;
   z-index: 101;
   align-self: flex-end;
+}
+
+@media (min-width: 481px) {
+  .tableRow:hover {
+    background-color: #00ffc5;
+    color: #000;
+    * {
+      color: #000 !important;
+      background-color: transparent;
+    }
+    svg path {
+      fill: $white;
+    }
+  }
+
+  .bands * {
+    color: #409fad;
+    font-weight: 400;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-wrap: nowrap;
+  }
+
+  .aliases * {
+    color: #1cd0cf;
+    font-weight: 400;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-wrap: nowrap;
+  }
 }
