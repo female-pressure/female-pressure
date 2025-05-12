@@ -9,6 +9,7 @@ import {
 import PageSizeSelector from "./PageSizeSelector"
 
 import clearSymbol from "../../../../public/symbols/clearSymbol.svg"
+import arrowsDownUp from "../../../../public/symbols/arrows-down-up.svg"
 import styles from "./search.module.scss"
 import Image from "next/image"
 
@@ -66,7 +67,8 @@ const SearchStatus = ({
         )}
         {filters.map((tag) => {
           const isGenre =
-            selectedGenreCategories.includes(tag) || selectedGenres.includes(tag)
+            selectedGenreCategories.includes(tag) ||
+            selectedGenres.includes(tag)
           const isWorkField = selectedWorkFields.includes(tag)
           const isCity = selectedCities.includes(tag)
           const isCountry = selectedCountries.includes(tag)
@@ -102,6 +104,7 @@ const SearchStatus = ({
       </div>
     </div>
     <div className={styles.bottomRow}>
+      <Image src={arrowsDownUp} alt="arrows down up" width={25} height={25} />
       <button className={styles.clearButton} onClick={clearAllFilters}>
         clear all filters
       </button>

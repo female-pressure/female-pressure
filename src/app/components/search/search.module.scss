@@ -305,6 +305,10 @@
 
 .bottomRow {
   display: contents;
+
+  img {
+    display: none;
+  }
 }
 
 .clearButton {
@@ -577,9 +581,15 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 10px 0;
+    padding: 10px 10px;
     border-top: 2px solid #00ffc5;
     border-bottom: 2px solid #00ffc5;
+    width: 100%;
+
+    img {
+      display: block;
+      align-self: flex-start;
+    }
   }
 
   .totalResults {
@@ -598,8 +608,31 @@
     justify-content: flex-start;
   }
 
+  .tableHeader {
+    display: none;
+  }
+
   .pageSizeContainer {
     display: none;
+  }
+
+  .filterTitle {
+    display: block;
+    width: 100%;
+    float: right;
+  }
+
+  .closeButton {
+    display: block;
+    position: static;
+  }
+
+  .topDropdownWrapper > .arrow {
+    transform: rotate(-90deg);
+  }
+
+  .topDropdownWrapper > .arrow.rotated180 {
+    transform: rotate(-90deg);
   }
 }
 
@@ -627,25 +660,4 @@
   height: 25px;
   z-index: 101;
   align-self: flex-end;
-}
-
-@media (max-width: 480px) {
-  .filterTitle {
-    display: block;
-    width: 100%;
-    float: right;
-  }
-
-  .closeButton {
-    display: block;
-    position: static;
-  }
-
-  .topDropdownWrapper > .arrow {
-    transform: rotate(-90deg);
-  }
-
-  .topDropdownWrapper > .arrow.rotated180 {
-    transform: rotate(-90deg);
-  }
 }
