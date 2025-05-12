@@ -1,4 +1,4 @@
-import type { Locations, PageSize } from "@/interfaces/models/search"
+import type { Locations, PageSize, SortOrder } from "@/interfaces/models/search"
 
 import classnames from "classnames"
 import {
@@ -9,7 +9,7 @@ import {
 import PageSizeSelector from "./PageSizeSelector"
 
 import clearSymbol from "../../../../public/symbols/clearSymbol.svg"
-import arrowsDownUp from "../../../../public/symbols/arrows-down-up.svg"
+import arrowsUpDown from "../../../../public/symbols/arrow-up-down.svg"
 import styles from "./search.module.scss"
 import Image from "next/image"
 
@@ -29,6 +29,9 @@ interface Props {
   removeFilter: (tag: string) => void
   setPageSize: (pageSize: PageSize) => void
   filters: string[]
+  isLoggedIn: boolean
+  sortOrder: SortOrder
+  toggleSortOrder: () => void
 }
 
 const SearchStatus = ({
@@ -47,6 +50,9 @@ const SearchStatus = ({
   removeFilter,
   pageSize,
   setPageSize,
+  isLoggedIn,
+  sortOrder,
+  toggleSortOrder,
 }: Props) => (
   <div className={styles.searchStatus}>
     <div className={styles.topRow}>
@@ -106,7 +112,17 @@ const SearchStatus = ({
       </div>
     </div>
     <div className={styles.bottomRow}>
-      <Image src={arrowsDownUp} alt="arrows down up" width={25} height={25} />
+      {isLoggedIn && (
+        <div
+          className={classnames(
+            styles.sortButton,
+            sortOrder === "followed" && styles.sortFollowed
+          )}
+          onClick={toggleSortOrder}
+        >
+          <Image className={styles.heart} src={arrowsUpDown} alt="sorting arrow" width={25} height={25} />
+        </div>
+      )}
       <button className={styles.clearButton} onClick={clearAllFilters}>
         clear all filters
       </button>

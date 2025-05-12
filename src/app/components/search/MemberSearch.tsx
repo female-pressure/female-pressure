@@ -335,6 +335,9 @@ const MemberSearch = (props: Props) => {
           removeFilter={removeFilter}
           pageSize={pageSize}
           setPageSize={setPageSize}
+          isLoggedIn={isLoggedIn}
+          sortOrder={sortOrder}
+          toggleSortOrder={toggleSortOrder}
         />
       ) : null}
       <div>
