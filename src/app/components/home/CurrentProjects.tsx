@@ -1,12 +1,15 @@
 "use client"
 
 import type Project from "../../../interfaces/models/projects"
+
+import classnames from "classnames"
 import React, { useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import Image from "next/image"
 import HomeBoxHeader from "./HomeBoxHeader"
 import cardStyles from "./currentProjects.module.scss"
+import homeBoxstyles from "./HomeBox.module.scss"
 import arrowRight from "../../../../public/symbols/arrow-right.svg"
 
 interface Props {
@@ -32,7 +35,13 @@ const ProjectComponent = ({ data, initialIndex }: Props) => {
   return (
     <>
       <HomeBoxHeader title="current project" onClick={incrementCounter} />
-      <div className={cardStyles.cardWrapper} onClick={handleWidgetClick}>
+      <div
+        className={classnames(
+          cardStyles.cardWrapper,
+          homeBoxstyles.homeBoxContent
+        )}
+        onClick={handleWidgetClick}
+      >
         <div className={cardStyles.imageColumn}>
           <Image
             src={`/projects-logos/${data[counter].img}`}
@@ -55,14 +64,14 @@ const ProjectComponent = ({ data, initialIndex }: Props) => {
       {isExternal ? (
         <Link
           href={currentProject.link}
-          className={cardStyles.seeProject}
+          className={homeBoxstyles.arrowLink}
           target="_blank"
           rel="noopener noreferrer"
         >
           see project <Image src={arrowRight} alt="forward pointing arrow" />
         </Link>
       ) : (
-        <Link href={currentProject.link} className={cardStyles.seeProject}>
+        <Link href={currentProject.link} className={homeBoxstyles.arrowLink}>
           see project <Image src={arrowRight} alt="forward pointing arrow" />
         </Link>
       )}

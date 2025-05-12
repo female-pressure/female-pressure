@@ -27,6 +27,22 @@
   justify-content: space-between;
 }
 
+.homeBoxContent {
+  cursor: pointer;
+}
+
+.arrowLink {
+  font-size: 16px;
+  color: #00ffc5;
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  gap: 10px;
+  margin-top: auto;
+  align-self: flex-end;
+  font-weight: 400;
+}
+
 @media screen and (max-width: $tablet) {
   .homeBox {
     padding: 20px 15px;

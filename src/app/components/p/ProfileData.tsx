@@ -67,10 +67,10 @@ const ProfileData: React.FC<Props> = memo(({ member }) => (
         <div className={styles.key}>work fields</div>
         <div className={styles.value}>
           {member.workfields.map((field, index) => (
-            <>
+            <React.Fragment key={index}>
               <span key={index}>{field}</span>
               {index < member.workfields.length - 1 ? ", " : ""}
-            </>
+            </React.Fragment>
           ))}
         </div>
       </div>
@@ -80,10 +80,10 @@ const ProfileData: React.FC<Props> = memo(({ member }) => (
         <div className={styles.key}>music genres</div>
         <div className={styles.value}>
           {member.genres.map((genre, index) => (
-            <>
+            <React.Fragment key={index}>
               <span key={index}>{genre}</span>
               {index < member.genres.length - 1 ? ", " : ""}
-            </>
+            </React.Fragment>
           ))}
         </div>
       </div>
