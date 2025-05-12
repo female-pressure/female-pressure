@@ -570,7 +570,7 @@
     flex-direction: row;
     gap: 10px;
     margin-bottom: 10px;
-    align-items: center;
+    align-items: flex-start;
   }
 
   .bottomRow {
@@ -584,7 +584,9 @@
 
   .totalResults {
     font-size: 16px;
-    min-width: 100px;
+    white-space: nowrap;
+    margin-right: 10px;
+    padding-top: 2px;
   }
 
   .pillContainer {
