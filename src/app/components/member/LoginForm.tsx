@@ -4,7 +4,7 @@ import type { FormEvent } from "react"
 
 import classnames from "classnames"
 import React from "react"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import FormError from "../form/FormError"
 import SubmitButton from "../form/SubmitButton"
 import Password from "./Password"
@@ -21,10 +21,14 @@ interface Props {
 
 const LoginForm = (props: Props) => {
   const [email, setEmail] = useState("")
-  const [error, setError] = useState<string | undefined>()
+  const [error, setError] = useState<string>()
   const [password, setPassword] = useState("")
   const title = props.acceptsUsername ? "email / username" : "email"
   const checkPasswordLength = email && /\S+@\S+\.\S+/.test(email)
+
+  useEffect(() => {
+    setError(undefined)
+  }, [email, password])
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
