@@ -59,6 +59,12 @@ const SearchStatus = ({
       <div className={styles.totalResults}>
         {total} result{total == 1 ? "" : "s"} for
       </div>
+      <button className={styles.clearButton} onClick={clearAllFilters}>
+        clear all filters
+      </button>
+      <div className={styles.pageSizeContainer}>
+        show: <PageSizeSelector pageSize={pageSize} setPageSize={setPageSize} />
+      </div>
       <div className={styles.pillContainer}>
         {term && (
           <div className={`${styles.tag} ${styles.textTag}`}>
@@ -120,15 +126,18 @@ const SearchStatus = ({
           )}
           onClick={toggleSortOrder}
         >
-          <Image className={styles.heart} src={arrowsUpDown} alt="sorting arrow" width={25} height={25} />
+          <Image
+            className={styles.heart}
+            src={arrowsUpDown}
+            alt="sorting arrow"
+            width={25}
+            height={25}
+          />
         </div>
       )}
       <button className={styles.clearButton} onClick={clearAllFilters}>
         clear all filters
       </button>
-      <div className={styles.pageSizeContainer}>
-        show: <PageSizeSelector pageSize={pageSize} setPageSize={setPageSize} />
-      </div>
     </div>
   </div>
 )

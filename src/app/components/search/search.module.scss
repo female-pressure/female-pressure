@@ -310,10 +310,12 @@
 
 .topRow {
   display: contents;
+  position: relative;
+  left: -10px;
 }
 
 .bottomRow {
-  display: contents;
+  display: none;
 
   img {
     display: none;
@@ -327,13 +329,17 @@
   font-size: 16px;
   font-weight: bold;
   background: transparent;
+  white-space: nowrap;
   color: black;
   cursor: pointer;
+  position: relative;
+  left: -10px;
 }
 
 .pageSizeContainer {
   display: flex;
   justify-content: end;
+  white-space: nowrap;
 }
 
 .pager {
@@ -580,10 +586,13 @@
 
   .topRow {
     display: flex;
-    flex-direction: row;
+    flex-direction: column;
     gap: 10px;
     margin-bottom: 10px;
     align-items: flex-start;
+    .clearButton {
+      display: none;
+    }
   }
 
   .bottomRow {
