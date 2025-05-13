@@ -121,7 +121,7 @@ const FilterTree = (props: Props) => {
             <DropdownField
               key={parentGenre}
               parent={parentGenre}
-              children={displayedFilters[parentGenre]}
+              children={[...displayedFilters[parentGenre], parentGenre]}
               isParentSelectable={props.isParentSelectable}
               isSelectedParent={props.selectedParents.includes(parentGenre)}
               isOpen={openParents.includes(parentGenre) || term.length > 0}
