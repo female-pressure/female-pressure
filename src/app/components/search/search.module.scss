@@ -656,10 +656,11 @@
     img {
       display: block;
       align-self: flex-start;
+      height: 25px;
     }
     .clearButton {
       left: 0;
-      align-self: flex-end;
+      align-self: center;
     }
   }
 
