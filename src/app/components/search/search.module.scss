@@ -229,6 +229,8 @@
   justify-content: center;
   align-items: flex-start;
   cursor: pointer;
+  height: 1.2em;
+  overflow: visible;
 
   &.loggedIn {
     display: flex;
@@ -237,6 +239,8 @@
   img {
     width: 25px;
     height: 25px;
+    position: relative;
+    top: -2px;
   }
 }
 
@@ -574,7 +578,7 @@
   }
 
   .mobileHeader {
-    display: flex;
+    display: fle;
   }
 
   .filterTitle {
@@ -589,7 +593,6 @@
   .closeButton {
     display: flex;
     align-self: flex-end;
-
   }
 
   .topDropdownWrapper {
@@ -704,7 +707,6 @@
       &:first-child {
         grid-column: 1;
         grid-row: 1;
-        align-self: start;
       }
 
       &:not(:first-child) {
@@ -720,23 +722,24 @@
 
   .heart {
     width: 25px;
-    height: 25px;
+    height: 1.2em;
     padding: 0;
     display: flex;
     justify-content: center;
     align-items: flex-start;
-    margin-top: 2px;
+    overflow: visible;
 
     img {
       width: 25px;
       height: 25px;
+      position: relative;
+      top: -2px;
     }
   }
 
   .pageSizeContainer {
     display: none;
   }
-
 
   .topDropdownWrapper > .arrow {
     transform: rotate(-90deg);
@@ -746,9 +749,6 @@
     transform: rotate(-90deg);
   }
 }
-
-
-
 
 @media (min-width: 481px) {
   .tableRow:hover {

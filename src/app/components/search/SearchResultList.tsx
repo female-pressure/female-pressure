@@ -18,7 +18,12 @@ const SearchResultList = (props: Props) => {
   const { isLoggedIn, results, sortOrder, toggleSortOrder } = props
   return (
     <div className={styles.tableContainer}>
-      <div className={classnames(styles.tableHeader, isLoggedIn && styles.loggedIn)}>
+      <div
+        className={classnames(
+          styles.tableHeader,
+          isLoggedIn && styles.loggedIn
+        )}
+      >
         {isLoggedIn && (
           <div
             className={classnames(

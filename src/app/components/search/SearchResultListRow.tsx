@@ -23,7 +23,9 @@ const SearchResultListRow = ({ slug, member, isLoggedIn }: Props) => (
     )}
   >
     {isLoggedIn && (
-      <div className={classnames(styles.tableCell, styles.heart, styles.loggedIn)}>
+      <div
+        className={classnames(styles.tableCell, styles.heart, styles.loggedIn)}
+      >
         <FollowIcon
           slug={member.slug}
           isFollowed={!!member.followed}
