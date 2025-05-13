@@ -1,5 +1,5 @@
 import React from "react"
-import style from "./homeBox.module.scss"
+import style from "./HomeBox.module.scss"
 
 interface Props {
   children: React.ReactNode
