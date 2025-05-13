@@ -33,9 +33,17 @@ const FollowIcon = (props: Props) => {
   }
 
   return (
-    <a onClick={handleOnClick}>
+    <button
+      onClick={handleOnClick}
+      style={{
+        background: "none",
+        border: "none",
+        padding: 0,
+        cursor: "pointer",
+      }}
+    >
       <Heart turnedOn={isFollowed} color={color} className={props.className} />
-    </a>
+    </button>
   )
 }
 
