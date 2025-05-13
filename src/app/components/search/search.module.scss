@@ -324,9 +324,21 @@
 
 .bottomRow {
   display: none;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0px;
+  border-top: 2px solid #00ffc5;
+  border-bottom: 2px solid #00ffc5;
+  width: 100%;
 
   img {
     display: none;
+  }
+
+  .clearButton {
+    left: 0;
+    align-self: flex-end;
+    margin-left: auto;
   }
 }
 
@@ -562,7 +574,7 @@
   }
 
   .mobileHeader {
-    display: flex;
+    display: fle;
   }
 
   .filterTitle {
@@ -641,6 +653,10 @@
     img {
       display: block;
       align-self: flex-start;
+    }
+    .clearButton {
+      left: 0;
+      align-self: flex-end;
     }
   }
 
