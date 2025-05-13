@@ -352,6 +352,8 @@
   display: flex;
   justify-content: end;
   white-space: nowrap;
+  position: relative;
+  left: -10px;
 }
 
 .pager {
