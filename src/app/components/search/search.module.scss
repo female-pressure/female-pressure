@@ -574,7 +574,7 @@
   }
 
   .mobileHeader {
-    display: fle;
+    display: flex;
   }
 
   .filterTitle {
@@ -704,6 +704,7 @@
       &:first-child {
         grid-column: 1;
         grid-row: 1;
+        align-self: start;
       }
 
       &:not(:first-child) {
@@ -724,6 +725,7 @@
     display: flex;
     justify-content: center;
     align-items: flex-start;
+    margin-top: 2px;
 
     img {
       width: 25px;
