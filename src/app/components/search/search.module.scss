@@ -180,8 +180,12 @@
 .tableHeader {
   font-weight: bold;
   display: grid;
-  grid-template-columns: 45px repeat(4, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   border-bottom: 2px solid #00ffc5;
+
+  &.loggedIn {
+    grid-template-columns: 45px repeat(4, 1fr);
+  }
 }
 
 .tableBody {
@@ -191,13 +195,17 @@
 
 .tableRow {
   display: grid;
-  grid-template-columns: 45px repeat(4, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   border-bottom: 2px solid #00ffc5;
   transition:
     background-color 0.1s ease,
     color 0.1s ease;
   text-decoration: none;
   font-weight: normal;
+
+  &.loggedIn {
+    grid-template-columns: 45px repeat(4, 1fr);
+  }
 }
 
 .tableCell {
@@ -206,13 +214,13 @@
   text-transform: lowercase;
   min-width: 0;
 
-  &:nth-child(2) {
+  .workfields {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
-  &:nth-child(3) {
+  .musicgenres {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -220,11 +228,15 @@
 }
 
 .heart {
+  display: none;
   padding: 10px;
-  display: flex;
   justify-content: center;
   align-items: flex-start;
   cursor: pointer;
+
+  &.loggedIn {
+    display: flex;
+  }
 
   img {
     width: 25px;
@@ -590,6 +602,7 @@
     gap: 10px;
     margin-bottom: 10px;
     align-items: flex-start;
+    left: 0;
     .clearButton {
       display: none;
     }
@@ -599,7 +612,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 10px 10px;
+    padding: 10px 0px;
     border-top: 2px solid #00ffc5;
     border-bottom: 2px solid #00ffc5;
     width: 100%;
@@ -633,22 +646,32 @@
 
   .tableRow {
     display: grid;
-    grid-template-columns: 35px 1fr;
+    grid-template-columns: 1fr;
     gap: 10px;
-    padding: 10px;
+    padding: 10px 0px;
+
+    &.loggedIn {
+      grid-template-columns: 35px 1fr;
+    }
   }
 
   .tableCell {
     width: 100%;
     padding: 0;
 
-    &:first-child {
+    .tableRow:not(.loggedIn) & {
       grid-column: 1;
-      grid-row: 1;
     }
 
-    &:not(:first-child) {
-      grid-column: 2;
+    .tableRow.loggedIn & {
+      &:first-child {
+        grid-column: 1;
+        grid-row: 1;
+      }
+
+      &:not(:first-child) {
+        grid-column: 2;
+      }
     }
 
     .aliases:empty,

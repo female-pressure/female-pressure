@@ -18,12 +18,12 @@ const SearchResultListRow = ({ slug, member, isLoggedIn }: Props) => (
     href={`/p/${slug}`}
     className={classnames(
       styles.tableRow,
-      member.year_deceased && "deceased",
-      isLoggedIn && styles.withHeartColumn
+      isLoggedIn && styles.loggedIn,
+      member.year_deceased && "deceased"
     )}
   >
     {isLoggedIn && (
-      <div className={classnames(styles.tableCell, styles.heart)}>
+      <div className={classnames(styles.tableCell, styles.heart, styles.loggedIn)}>
         <FollowIcon
           slug={member.slug}
           isFollowed={!!member.followed}
@@ -53,7 +53,7 @@ const SearchResultListRow = ({ slug, member, isLoggedIn }: Props) => (
       <div>{member.secondary_location}</div>
       <div>{member.tertiary_location}</div>
     </div>
-    <div className={styles.tableCell}>
+    <div className={`${styles.tableCell} ${styles.workfields}`}>
       {(member.workfields || []).sort().map((field, index, array) => (
         <span key={field} className={styles.tagWrapper}>
           <span className={styles.fieldCell}>{field}</span>
@@ -61,7 +61,7 @@ const SearchResultListRow = ({ slug, member, isLoggedIn }: Props) => (
         </span>
       ))}
     </div>
-    <div className={styles.tableCell}>
+    <div className={`${styles.tableCell} ${styles.musicgenres}`}>
       {(member.musicgenres || []).sort().map((genre, index, array) => (
         <span key={genre} className={styles.tagWrapper}>
           <span className={styles.genreCell}>{genre}</span>
