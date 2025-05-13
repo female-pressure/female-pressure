@@ -68,10 +68,6 @@
   background: white;
 }
 
-.filterTitle {
-  display: none;
-}
-
 .closeButton {
   display: none;
 }
@@ -480,6 +476,23 @@
   display: none;
 }
 
+.filterTitle {
+  display: none;
+  font-size: 30pt;
+  color: #3bc0a3;
+  font-weight: normal;
+  align-self: flex-start;
+  margin-top: 20px;
+  letter-spacing: -2%;
+}
+
+.mobileHeader {
+  display: none;
+  flex-direction: column;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
 @media (min-width: 880px) and (max-width: 1280px) {
   .filtersWrapper {
     grid-template-columns: 1fr 1fr;
@@ -548,17 +561,23 @@
     overflow-y: visible;
   }
 
+  .mobileHeader {
+    display: flex;
+  }
+
   .filterTitle {
-    display: block;
-    font-size: 16px;
+    display: flex;
+    font-size: 36px;
     color: #3bc0a3;
     margin-bottom: 20px;
-    font-weight: bold;
+    font-weight: normal;
+    align-self: flex-start;
   }
 
   .closeButton {
-    display: block;
-    position: static;
+    display: flex;
+    align-self: flex-end;
+
   }
 
   .topDropdownWrapper {
@@ -700,16 +719,6 @@
     display: none;
   }
 
-  .filterTitle {
-    display: block;
-    width: 100%;
-    float: right;
-  }
-
-  .closeButton {
-    display: block;
-    position: static;
-  }
 
   .topDropdownWrapper > .arrow {
     transform: rotate(-90deg);
@@ -720,31 +729,8 @@
   }
 }
 
-.mobileHeader {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  margin-bottom: 20px;
-}
 
-.filterTitle {
-  display: none;
-  font-size: 30pt;
-  color: #3bc0a3;
-  font-weight: normal;
-  align-self: flex-start;
-  margin-top: 20px;
-  letter-spacing: -2%;
-}
 
-.closeButton {
-  display: none;
-  cursor: pointer;
-  width: 25px;
-  height: 25px;
-  z-index: 101;
-  align-self: flex-end;
-}
 
 @media (min-width: 481px) {
   .tableRow:hover {
@@ -757,6 +743,15 @@
     svg path {
       fill: $white;
     }
+  }
+
+  .closeButton {
+    display: none;
+    cursor: pointer;
+    width: 25px;
+    height: 25px;
+    z-index: 101;
+    align-self: flex-end;
   }
 
   .bands * {
