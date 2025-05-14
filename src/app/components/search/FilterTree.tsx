@@ -97,7 +97,7 @@ const FilterTree = (props: Props) => {
       <div
         className={`${styles.filterBlock} ${props.isOpen ? styles.open : ""}`}
       >
-        <div className={`${styles.mobileHeader} mobileShow`}>
+        <div className={styles.mobileHeader}>
           <Image
             className={styles.closeButton}
             src={closeIcon}

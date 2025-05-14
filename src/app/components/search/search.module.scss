@@ -70,6 +70,11 @@
 
 .closeButton {
   display: none;
+  cursor: pointer;
+  width: 25px;
+  height: 25px;
+  z-index: 101;
+  align-self: flex-end;
 }
 
 .filtersWrapper > div:nth-child(1) .filterBlock {
@@ -764,15 +769,6 @@
     }
   }
 
-  .closeButton {
-    display: none;
-    cursor: pointer;
-    width: 25px;
-    height: 25px;
-    z-index: 101;
-    align-self: flex-end;
-  }
-
   .bands * {
     color: #409fad;
     font-weight: 400;
@@ -787,5 +783,21 @@
     overflow: hidden;
     text-overflow: ellipsis;
     text-wrap: nowrap;
+  }
+}
+
+@media screen and (max-width: 480px) {
+  .closeButton {
+    display: flex !important;
+    align-self: flex-end;
+  }
+
+  .filterTitle {
+    display: flex !important;
+    font-size: 36px;
+    color: #3bc0a3;
+    margin-bottom: 20px;
+    font-weight: normal;
+    align-self: flex-start;
   }
 }
