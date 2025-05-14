@@ -1,6 +1,6 @@
 import Image from "next/image"
 
-import styles from "./homeBox.module.scss"
+import styles from "./HomeBox.module.scss"
 
 interface Props {
   title: string
