@@ -273,7 +273,7 @@ const MemberSearch = (props: Props) => {
       {" "}
       <div className={styles.topSearch}>
         <SearchInput
-          placeholder="search for name, location, work field, or music genre"
+          placeholder="name, location, work field, music genre"
           value={term}
           onChange={setTerm}
           type="full-width"
