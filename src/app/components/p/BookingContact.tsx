@@ -10,7 +10,7 @@ const BookingContact = ({
   email || web_link || phone ? (
     <div>
       {region && <div>{region}: </div>}
-      {name && <span>{name}, </span>}
+      {name && <span>{name}: </span>}
       {email ? (
         <a href={`mailto:${email}`} className="clickLink">
           {email}
