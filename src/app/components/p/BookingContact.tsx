@@ -1,9 +1,16 @@
 import type { BookingContact } from "../../../interfaces/models/members"
 
-const BookingContact = ({ region, email, web_link, phone }: BookingContact) =>
-  email || phone || web_link ? (
+const BookingContact = ({
+  region,
+  name,
+  email,
+  web_link,
+  phone,
+}: BookingContact) =>
+  email || web_link || phone ? (
     <div>
-      {region && <span>{region}: </span>}
+      {region && <div>{region}: </div>}
+      {name && <span>{name}, </span>}
       {email ? (
         <a href={`mailto:${email}`} className="clickLink">
           {email}

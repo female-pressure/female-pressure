@@ -135,9 +135,10 @@ const getMemberProfileData = async function (
                SELECT JSON_AGG(
                         JSON_BUILD_OBJECT(
                           'region', region_project,
+                          'name', name,
                           'email', email,
-                          'phone', phone,
-                          'web_link', web_link
+                          'web_link', web_link,
+                          'phone', phone
                         )
                       )
                  FROM names

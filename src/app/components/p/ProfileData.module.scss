@@ -81,8 +81,8 @@
 }
 
 .booking {
-  .value {
-    line-height: 24px;
+   .value > div:not(:last-child) {
+    margin-bottom: 12px;
   }
 }
 

@@ -141,7 +141,11 @@ const ProfileData: React.FC<Props> = memo(({ member }) => (
         <div className={styles.key}>booking</div>
         <div className={styles.value}>
           {member.booking.map((contact, index) => (
-            <BookingContact {...contact} key={index} />
+            <BookingContact
+              {...contact}
+              key={index}
+              className={styles.booking}
+            />
           ))}
         </div>
       </div>
