@@ -90,6 +90,7 @@ const FilterTree = (props: Props) => {
           className={`${styles.arrow} ${props.isOpen ? styles.rotated180 : ""}`}
           src={arrowDownIcon}
           alt="Arrow down icon"
+          style={{ width: "18px", height: "10px" }}
           width={18}
           height={10}
         />
