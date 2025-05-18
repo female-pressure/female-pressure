@@ -268,6 +268,12 @@ const MemberSearch = (props: Props) => {
     setSelectedCities(remove)
   }
 
+  const handleTermChange = (term: string) => {
+    // apply search term cosmetics: remove leading space, shrink multiple spaces
+    // to one
+    setTerm(term.replaceAll(/ +/g, " ").trimLeft())
+  }
+
   return (
     <div className={styles.searchWrapper}>
       {" "}
@@ -275,7 +281,7 @@ const MemberSearch = (props: Props) => {
         <SearchInput
           placeholder="search for name, location, work field, or music genre"
           value={term}
-          onChange={setTerm}
+          onChange={handleTermChange}
           type="full-width"
         />
       </div>
