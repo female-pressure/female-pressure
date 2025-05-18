@@ -50,7 +50,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const { total, results } = await findMembersByTerm(
-      term || "",
+      (term || "").trim(),
       filters,
       offset || 0,
       limit || MAX_SEARCH_RESULTS,
