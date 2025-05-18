@@ -34,6 +34,7 @@ interface Props {
 }
 
 const DEFAULT_PAGE_SIZE = 10
+const BOUNCE_MS = 1000
 
 const MemberSearch = (props: Props) => {
   // component parameters
@@ -42,6 +43,7 @@ const MemberSearch = (props: Props) => {
   const searchParams = useSearchParams()
   const previousController = useRef<AbortController | null>(null)
   const dropdownContainerRef = useRef<HTMLDivElement>(null)
+  const timeout = useRef<ReturnType<typeof setTimeout>>(undefined)
 
   // component props
   const { availableLocations, availableGenres, availableWorkFields } = props
@@ -272,6 +274,10 @@ const MemberSearch = (props: Props) => {
     // apply search term cosmetics: remove leading space, shrink multiple spaces
     // to one
     setTerm(term.replaceAll(/ +/g, " ").trimLeft())
+    // after some time without input remove any trailing spaces. the period
+    // should provide enough time to put in any multi worded search terms
+    clearTimeout(timeout.current)
+    timeout.current = setTimeout(() => setTerm(term.trimRight()), BOUNCE_MS)
   }
 
   return (
