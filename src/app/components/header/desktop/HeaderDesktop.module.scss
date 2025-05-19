@@ -59,8 +59,10 @@
   height: auto;
   z-index: 99;
   position: absolute;
-  left: 15%;
   top: 12px;
+  left: 0;
+  right: 0;
+  margin-inline: auto;
 }
 
 .menuLabel {
