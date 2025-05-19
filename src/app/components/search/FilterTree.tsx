@@ -81,6 +81,10 @@ const FilterTree = (props: Props) => {
     },
     {} as Record<string, boolean>
   )
+  const getChildren = (parentGenre: keyof Genres) =>
+    props.isParentSelectable
+      ? ([...displayedFilters[parentGenre], parentGenre].sort() as string[])
+      : displayedFilters[parentGenre]
 
   return (
     <div className={styles.dropdownWrapper}>
@@ -122,7 +126,7 @@ const FilterTree = (props: Props) => {
             <DropdownField
               key={parentGenre}
               parent={parentGenre}
-              children={[...displayedFilters[parentGenre], parentGenre]}
+              children={getChildren(parentGenre)}
               isParentSelectable={props.isParentSelectable}
               isSelectedParent={props.selectedParents.includes(parentGenre)}
               isOpen={openParents.includes(parentGenre) || term.length > 0}
