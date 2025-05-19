@@ -73,6 +73,8 @@ export const getCityName = (
 
 function parsePagesize(raw: string | null): PageSize {
   switch (raw) {
+    case "all":
+      return "all"
     case "50":
       return 50
     case "25":
@@ -121,7 +123,7 @@ export function encodeSearchParameters(state: SearchState): URLSearchParams {
 export function parseSearchParameters(params: URLSearchParams): SearchState {
   const pageParam = params.get("page")
   const page = pageParam ? parseInt(pageParam, 10) - 1 : undefined
-  const pageSize = parsePagesize(params.get("pagesize"))
+  const pageSize = parsePagesize(params.get("pageSize"))
   const order = params.get("order") == "followed" ? "followed" : "none"
   return {
     term: params.get("term") || "",

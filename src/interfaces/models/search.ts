@@ -55,7 +55,7 @@ interface MemberSearchResult {
   results: Member[]
 }
 
-type PageSize = 10 | 25 | 50 | 0
+type PageSize = 10 | 25 | 50 | "all"
 
 export type {
   Continent,

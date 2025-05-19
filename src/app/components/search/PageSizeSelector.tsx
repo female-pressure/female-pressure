@@ -9,7 +9,7 @@ interface Props {
   setPageSize: (size: PageSize) => void
 }
 
-const pageSizes: PageSize[] = [10, 25, 50, 0]
+const pageSizes: PageSize[] = [10, 25, 50, "all"]
 
 const PageSizeSelector = ({ pageSize, setPageSize }: Props) => {
   const [isOpen, setIsOpen] = useState(false)
@@ -40,7 +40,7 @@ const PageSizeSelector = ({ pageSize, setPageSize }: Props) => {
   return (
     <div className={styles.pageSizeSelector} ref={dropdownRef}>
       <div className={styles.selectorButton} onClick={() => setIsOpen(!isOpen)}>
-        {pageSize === 0 ? "all" : pageSize}
+        {pageSize}
         <Image
           src={openArrow}
           alt="clear symbol"
@@ -55,7 +55,7 @@ const PageSizeSelector = ({ pageSize, setPageSize }: Props) => {
               className={`${styles.dropdownItem} ${pageSize == size ? styles.selectedSize : ""}`}
               onClick={() => handleSelect(size)}
             >
-              {size === 0 ? "all" : size}
+              {size}
             </span>
           ))}
         </div>

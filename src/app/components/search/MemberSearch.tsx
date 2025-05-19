@@ -71,7 +71,7 @@ const MemberSearch = (props: Props) => {
   // derived values
   const isLoggedIn = status === "authenticated"
   const pages = useMemo(
-    () => (pageSize > 0 ? Math.ceil(total / pageSize) : 0),
+    () => (pageSize === "all" ? 0 : Math.ceil(total / pageSize)),
     [pageSize, total]
   )
   const filters = [
@@ -104,6 +104,7 @@ const MemberSearch = (props: Props) => {
     setSelectedGenres(initialSearchState.selectedGenres)
     setSelectedWorkFields(initialSearchState.selectedWorkFields)
     setCurrentPage(initialSearchState.page || 0)
+    setPageSize(initialSearchState.pageSize || 10)
     setTerm(initialSearchState.term)
     setSortOrder(initialSearchState.order)
   }, [])
@@ -111,7 +112,7 @@ const MemberSearch = (props: Props) => {
   // reset the pager when the search parameters change
   // lest one be lost on an empty page
   useEffect(() => {
-    if (source === "params") {
+    if (source === "interaction") {
       return
     }
     setCurrentPage(0)
@@ -144,8 +145,8 @@ const MemberSearch = (props: Props) => {
   // execute the search when search or paging parameters change and push the
   // search url to the router
   useEffect(() => {
-    const offset = currentPage * pageSize
-    const limit = pageSize
+    const offset = pageSize === "all" ? 0 : currentPage * pageSize
+    const limit = pageSize === "all" ? 0 : pageSize
     const page = currentPage
     const order = sortOrder
     search(
@@ -167,6 +168,7 @@ const MemberSearch = (props: Props) => {
       selectedWorkFields,
       term,
       page,
+      pageSize,
       order,
     }).toString()
     router.push(`/search?${params}`)
