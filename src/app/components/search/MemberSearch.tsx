@@ -66,6 +66,7 @@ const MemberSearch = (props: Props) => {
   const [searchResults, setSearchResults] = useState<Map<string, Member>>(
     new Map()
   )
+  const [source, setSource] = useState<"interaction" | "params">("params")
 
   // derived values
   const isLoggedIn = status === "authenticated"
@@ -95,6 +96,7 @@ const MemberSearch = (props: Props) => {
   // initialize from url parameters
   useEffect(() => {
     const initialSearchState = parseSearchParameters(searchParams)
+    setSource("params")
     setSelectedContinents(initialSearchState.selectedContinents)
     setSelectedCountries(initialSearchState.selectedCountries)
     setSelectedCities(initialSearchState.selectedCities)
@@ -109,8 +111,12 @@ const MemberSearch = (props: Props) => {
   // reset the pager when the search parameters change
   // lest one be lost on an empty page
   useEffect(() => {
+    if (source === "params") {
+      return
+    }
     setCurrentPage(0)
   }, [
+    source,
     term,
     selectedGenreCategories,
     selectedGenres,
@@ -271,6 +277,7 @@ const MemberSearch = (props: Props) => {
   }
 
   const handleTermChange = (term: string) => {
+    setSource("interaction")
     // apply search term cosmetics: remove leading space, shrink multiple spaces
     // to one
     setTerm(term.replaceAll(/ +/g, " ").trimLeft())
@@ -279,6 +286,12 @@ const MemberSearch = (props: Props) => {
     clearTimeout(timeout.current)
     timeout.current = setTimeout(() => setTerm(term.trimRight()), BOUNCE_MS)
   }
+
+  const handleFilterChange =
+    (setter: (value: string[]) => void) => (value: string[]) => {
+      setSource("interaction")
+      setter(value)
+    }
 
   return (
     <div className={styles.searchWrapper}>
@@ -300,9 +313,9 @@ const MemberSearch = (props: Props) => {
           selectedCities={selectedCities}
           selectedCountries={selectedCountries}
           selectedContinents={selectedContinents}
-          setSelectedCities={setSelectedCities}
-          setSelectedCountries={setSelectedCountries}
-          setSelectedContinents={setSelectedContinents}
+          setSelectedCities={handleFilterChange(setSelectedCities)}
+          setSelectedCountries={handleFilterChange(setSelectedCountries)}
+          setSelectedContinents={handleFilterChange(setSelectedContinents)}
           resultCount={total}
         />
         <FilterTree
@@ -314,7 +327,7 @@ const MemberSearch = (props: Props) => {
           selectedParents={[]}
           selectedChildren={selectedWorkFields}
           setSelectedParents={() => {}}
-          setSelectedChildren={setSelectedWorkFields}
+          setSelectedChildren={handleFilterChange(setSelectedWorkFields)}
           resultCount={total}
         />
         <FilterTree
@@ -325,8 +338,8 @@ const MemberSearch = (props: Props) => {
           isParentSelectable={true}
           selectedParents={selectedGenreCategories}
           selectedChildren={selectedGenres}
-          setSelectedParents={setSelectedGenreCategories}
-          setSelectedChildren={setSelectedGenres}
+          setSelectedParents={handleFilterChange(setSelectedGenreCategories)}
+          setSelectedChildren={handleFilterChange(setSelectedGenres)}
           resultCount={total}
         />
       </div>

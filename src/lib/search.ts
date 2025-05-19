@@ -109,8 +109,8 @@ export function encodeSearchParameters(state: SearchState): URLSearchParams {
   if (state.pageSize) {
     params.set("pageSize", state.pageSize.toString())
   }
-  if (state.page) {
-    params.set("page", state.page.toString())
+  if (typeof state.page === "number") {
+    params.set("page", (state.page + 1).toString())
   }
   if (state.order) {
     params.set("order", state.order)
@@ -120,7 +120,7 @@ export function encodeSearchParameters(state: SearchState): URLSearchParams {
 
 export function parseSearchParameters(params: URLSearchParams): SearchState {
   const pageParam = params.get("page")
-  const page = pageParam ? parseInt(pageParam, 10) : undefined
+  const page = pageParam ? parseInt(pageParam, 10) - 1 : undefined
   const pageSize = parsePagesize(params.get("pagesize"))
   const order = params.get("order") == "followed" ? "followed" : "none"
   return {
