@@ -34,7 +34,7 @@ interface Props {
 }
 
 const DEFAULT_PAGE_SIZE = 10
-const BOUNCE_MS = 1000
+const BOUNCE_MS = 2000
 
 const MemberSearch = (props: Props) => {
   // component parameters
