@@ -30,7 +30,7 @@ interface Props {
   setPageSize: (pageSize: PageSize) => void
   filters: string[]
   isLoggedIn: boolean
-  sortOrder: SortOrder
+  sortOrder: SortOrder | undefined
   toggleSortOrder: () => void
 }
 

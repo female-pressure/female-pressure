@@ -61,7 +61,7 @@ const MemberSearch = (props: Props) => {
   const [openFilterPanels, setOpenFilterPanels] = useState<FilterPanel[]>([])
   const [pageSize, setPageSize] = useState<PageSize>(DEFAULT_PAGE_SIZE)
   const [currentPage, setCurrentPage] = useState(0)
-  const [sortOrder, setSortOrder] = useState<SortOrder>("none")
+  const [sortOrder, setSortOrder] = useState<SortOrder>()
   const [term, setTerm] = useState<string>("")
   const [total, setTotal] = useState<number>(0)
   const [searchResults, setSearchResults] = useState<Map<string, Member>>(
@@ -148,7 +148,7 @@ const MemberSearch = (props: Props) => {
   useEffect(() => {
     const offset = pageSize === "all" ? 0 : currentPage * pageSize
     const limit = pageSize === "all" ? 0 : pageSize
-    const page = currentPage
+    const page = currentPage > 0 ? currentPage : undefined
     const order = sortOrder
     search(
       term,
@@ -160,18 +160,21 @@ const MemberSearch = (props: Props) => {
       limit,
       order
     )
-    const params = encodeSearchParameters({
-      selectedContinents,
-      selectedCountries,
-      selectedCities,
-      selectedGenreCategories,
-      selectedGenres,
-      selectedWorkFields,
-      term,
-      page,
-      pageSize,
-      order,
-    }).toString()
+    const params = encodeSearchParameters(
+      {
+        selectedContinents,
+        selectedCountries,
+        selectedCities,
+        selectedGenreCategories,
+        selectedGenres,
+        selectedWorkFields,
+        term,
+        page,
+        pageSize,
+        order,
+      },
+      DEFAULT_PAGE_SIZE
+    ).toString()
     router.push(`/search?${params}`)
   }, [
     term,
@@ -187,7 +190,7 @@ const MemberSearch = (props: Props) => {
   ])
 
   const toggleSortOrder = () =>
-    setSortOrder(sortOrder == "followed" ? "none" : "followed")
+    setSortOrder(sortOrder === "followed" ? undefined : "followed")
 
   async function search(
     term: string,
@@ -197,7 +200,7 @@ const MemberSearch = (props: Props) => {
     locationFilters: [string[], string[], string[]],
     offset: number,
     limit: number,
-    order: SortOrder
+    order: SortOrder | undefined
   ) {
     if (previousController.current) {
       try {

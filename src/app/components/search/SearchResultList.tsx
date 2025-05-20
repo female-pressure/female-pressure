@@ -10,7 +10,7 @@ import arrowsUpDown from "../../../../public/symbols/arrow-up-down.svg"
 interface Props {
   isLoggedIn: boolean
   results: Map<string, Member>
-  sortOrder: SortOrder
+  sortOrder: SortOrder | undefined
   toggleSortOrder: () => void
 }
 

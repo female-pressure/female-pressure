@@ -144,7 +144,7 @@ const findMembersByTerm = async function (
   },
   offset: number,
   limit: number,
-  order: SortOrder,
+  order?: SortOrder,
   searchingMemberId?: string
 ): Promise<MemberSearchResult> {
   const values: Array<string | string[]> = [offset.toString(), limit.toString()]

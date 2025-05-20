@@ -85,7 +85,10 @@ function parsePagesize(raw: string | null): PageSize {
   }
 }
 
-export function encodeSearchParameters(state: SearchState): URLSearchParams {
+export function encodeSearchParameters(
+  state: SearchState,
+  defaultPageSize: number
+): URLSearchParams {
   const params = new URLSearchParams()
   if (state.term) {
     params.set("term", state.term)
@@ -108,10 +111,10 @@ export function encodeSearchParameters(state: SearchState): URLSearchParams {
   if (state.selectedGenres.length > 0) {
     params.set("genres", state.selectedGenres.join(","))
   }
-  if (state.pageSize) {
+  if (state.pageSize && state.pageSize !== defaultPageSize) {
     params.set("pageSize", state.pageSize.toString())
   }
-  if (typeof state.page === "number") {
+  if (typeof state.page === "number" && state.page > 0) {
     params.set("page", (state.page + 1).toString())
   }
   if (state.order) {
@@ -124,7 +127,7 @@ export function parseSearchParameters(params: URLSearchParams): SearchState {
   const pageParam = params.get("page")
   const page = pageParam ? parseInt(pageParam, 10) - 1 : undefined
   const pageSize = parsePagesize(params.get("pageSize"))
-  const order = params.get("order") == "followed" ? "followed" : "none"
+  const order = params.get("order") == "followed" ? "followed" : undefined
   return {
     term: params.get("term") || "",
     selectedGenreCategories: params.get("genre-categories")?.split(",") || [],
