@@ -14,21 +14,23 @@ const getEvents = async (): Promise<Events[]> => {
              , a.lineup
         FROM events e
         LEFT JOIN (
-            SELECT ea.date,
-                  ea.event,
-                  ea.location,
-                  jsonb_agg(
+            SELECT ea.date
+                 , ea.event
+                 , ea.location
+                 , jsonb_agg(
                       jsonb_build_object(
                           'artist', ea.artist,
                           'delimiter', ea.delimiter,
-                          'member_id', ea.member_id,
                           'slug', m.slug
                       ) ORDER BY ea.rank
-                  ) AS lineup
-            FROM eventartists ea
-            LEFT JOIN members m ON ea.member_id = m.member_id 
-            GROUP BY ea.date, ea.event, ea.location
-        ) a USING (date, event, location);
+                   ) AS lineup
+              FROM eventartists ea
+         LEFT JOIN members m
+                   ON ea.member_id = m.member_id 
+          GROUP BY ea.date
+                 , ea.event
+                 , ea.location
+        ) a USING (date, event, location)
      `
 
   return await runQuery(query)

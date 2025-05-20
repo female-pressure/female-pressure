@@ -1,6 +1,5 @@
 import React from "react"
 import Link from "next/link"
-import Image from "next/image"
 import { getEvents } from "@/db/models/eventsModel"
 import styles from "./events.module.scss"
 import "../globals.scss"
@@ -37,7 +36,7 @@ const EventsPage = async () => {
               <p className={styles.eventDescription}>
                 [{item.start_word}
                 {item.lineup.map((artist, index) => (
-                  <>
+                  <React.Fragment key={index}>
                     <Link
                       key={index}
                       className="clickLink"
@@ -46,7 +45,7 @@ const EventsPage = async () => {
                       {artist.artist}
                     </Link>
                     {artist.delimiter}
-                  </>
+                  </React.Fragment>
                 ))}
                 ]
               </p>
