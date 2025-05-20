@@ -37,13 +37,14 @@ const DEFAULT_PAGE_SIZE = 10
 const BOUNCE_MS = 2000
 
 const MemberSearch = (props: Props) => {
-  // component parameters
   const router = useRouter()
   const { status } = useSession()
-  const searchParams = useSearchParams()
   const previousController = useRef<AbortController | null>(null)
   const dropdownContainerRef = useRef<HTMLDivElement>(null)
   const timeout = useRef<ReturnType<typeof setTimeout>>(undefined)
+
+  // page parameters
+  const searchParams = useSearchParams()
 
   // component props
   const { availableLocations, availableGenres, availableWorkFields } = props
@@ -112,7 +113,7 @@ const MemberSearch = (props: Props) => {
   // reset the pager when the search parameters change
   // lest one be lost on an empty page
   useEffect(() => {
-    if (source === "interaction") {
+    if (source === "params") {
       return
     }
     setCurrentPage(0)
