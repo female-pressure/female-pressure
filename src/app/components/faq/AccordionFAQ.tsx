@@ -13,7 +13,9 @@ interface AccordionProps {
 
 const Accordion: React.FC<AccordionProps> = ({ categories }) => {
   const [expandedCategories, setExpandedCategories] = useState<string[]>([])
-  const [expandedQuestions, setExpandedQuestions] = useState<{[key: string]: boolean}>({})
+  const [expandedQuestions, setExpandedQuestions] = useState<{
+    [key: string]: boolean
+  }>({})
 
   const toggleCategory = (category: string) => {
     setExpandedCategories((prev) =>
@@ -25,9 +27,9 @@ const Accordion: React.FC<AccordionProps> = ({ categories }) => {
 
   const toggleQuestion = (categoryTitle: string, questionIndex: number) => {
     const key = `${categoryTitle}-${questionIndex}`
-    setExpandedQuestions(prev => ({
+    setExpandedQuestions((prev) => ({
       ...prev,
-      [key]: !prev[key]
+      [key]: !prev[key],
     }))
   }
 
@@ -40,16 +42,6 @@ const Accordion: React.FC<AccordionProps> = ({ categories }) => {
             onClick={() => toggleCategory(category.catTitle)}
           >
             {category.catTitle}
-            <Image
-              className={`${styles.arrow} ${
-                expandedCategories.includes(category.catTitle) ? styles.rotated180 : ""
-              }`}
-              src={arrowDownIcon}
-              alt="Arrow down icon"
-              style={{ width: "18px", height: "10px" }}
-              width={18}
-              height={10}
-            />
           </h5>
           <div
             className={`${styles.linksWrapper} ${
@@ -60,14 +52,16 @@ const Accordion: React.FC<AccordionProps> = ({ categories }) => {
           >
             {category.items.map((item: FAQItem, index: number) => (
               <div key={index} className={styles.linkItem}>
-                <p 
+                <p
                   className={styles.question}
                   onClick={() => toggleQuestion(category.catTitle, index)}
                 >
                   {item.question}
                   <Image
                     className={`${styles.arrow} ${
-                      expandedQuestions[`${category.catTitle}-${index}`] ? styles.rotated180 : ""
+                      expandedQuestions[`${category.catTitle}-${index}`]
+                        ? styles.rotated180
+                        : ""
                     }`}
                     src={arrowDownIcon}
                     alt="Arrow down icon"
@@ -76,9 +70,11 @@ const Accordion: React.FC<AccordionProps> = ({ categories }) => {
                     height={10}
                   />
                 </p>
-                <div 
+                <div
                   className={`${styles.answer} ${
-                    expandedQuestions[`${category.catTitle}-${index}`] ? styles.expanded : ""
+                    expandedQuestions[`${category.catTitle}-${index}`]
+                      ? styles.expanded
+                      : ""
                   }`}
                 >
                   {item.answer}

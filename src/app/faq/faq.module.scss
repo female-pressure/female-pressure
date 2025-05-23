@@ -49,16 +49,16 @@
 .answer {
   max-height: 0;
   overflow: hidden;
-  transition: max-height 0.3s ease-in-out;
-  
+  transition: max-height 0.5s ease-in-out;
+
   &.expanded {
     max-height: 1000px;
   }
 }
 
 .arrow {
-  transition: transform 0.3s ease-in-out;
-  
+  transition: transform 0.2s ease-in-out;
+
   &.rotated180 {
     transform: rotate(180deg);
   }
