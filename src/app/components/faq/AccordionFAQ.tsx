@@ -1,9 +1,11 @@
 "use client"
 
 import React, { useState } from "react"
+import Image from "next/image"
 import type { FAQItem } from "../../../interfaces/models/faq"
 import type Category from "../../../interfaces/models/faq"
 import styles from "../../faq/faq.module.scss"
+import arrowDownIcon from "../../../../public/symbols/arrow-down.svg"
 
 interface AccordionProps {
   categories: Category[]
@@ -38,6 +40,16 @@ const Accordion: React.FC<AccordionProps> = ({ categories }) => {
             onClick={() => toggleCategory(category.catTitle)}
           >
             {category.catTitle}
+            <Image
+              className={`${styles.arrow} ${
+                expandedCategories.includes(category.catTitle) ? styles.rotated180 : ""
+              }`}
+              src={arrowDownIcon}
+              alt="Arrow down icon"
+              style={{ width: "18px", height: "10px" }}
+              width={18}
+              height={10}
+            />
           </h5>
           <div
             className={`${styles.linksWrapper} ${
@@ -53,6 +65,16 @@ const Accordion: React.FC<AccordionProps> = ({ categories }) => {
                   onClick={() => toggleQuestion(category.catTitle, index)}
                 >
                   {item.question}
+                  <Image
+                    className={`${styles.arrow} ${
+                      expandedQuestions[`${category.catTitle}-${index}`] ? styles.rotated180 : ""
+                    }`}
+                    src={arrowDownIcon}
+                    alt="Arrow down icon"
+                    style={{ width: "18px", height: "10px" }}
+                    width={18}
+                    height={10}
+                  />
                 </p>
                 <div 
                   className={`${styles.answer} ${

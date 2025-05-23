@@ -13,6 +13,9 @@
   padding: 10px;
   border: 2px solid $main;
   margin-bottom: 0px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   &:hover {
     background-color: $main;
   }
@@ -38,6 +41,9 @@
   color: #3bc0a3;
   margin-bottom: 10px;
   cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
 .answer {
@@ -47,6 +53,14 @@
   
   &.expanded {
     max-height: 1000px;
+  }
+}
+
+.arrow {
+  transition: transform 0.3s ease-in-out;
+  
+  &.rotated180 {
+    transform: rotate(180deg);
   }
 }
 
