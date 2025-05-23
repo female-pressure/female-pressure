@@ -11,6 +11,7 @@ interface AccordionProps {
 
 const Accordion: React.FC<AccordionProps> = ({ categories }) => {
   const [expandedCategories, setExpandedCategories] = useState<string[]>([])
+  const [expandedQuestions, setExpandedQuestions] = useState<{[key: string]: boolean}>({})
 
   const toggleCategory = (category: string) => {
     setExpandedCategories((prev) =>
@@ -18,6 +19,14 @@ const Accordion: React.FC<AccordionProps> = ({ categories }) => {
         ? prev.filter((c) => c !== category)
         : [...prev, category]
     )
+  }
+
+  const toggleQuestion = (categoryTitle: string, questionIndex: number) => {
+    const key = `${categoryTitle}-${questionIndex}`
+    setExpandedQuestions(prev => ({
+      ...prev,
+      [key]: !prev[key]
+    }))
   }
 
   return (
@@ -39,8 +48,19 @@ const Accordion: React.FC<AccordionProps> = ({ categories }) => {
           >
             {category.items.map((item: FAQItem, index: number) => (
               <div key={index} className={styles.linkItem}>
-                <p className={styles.question}>{item.question}</p>
-                <p>{item.answer}</p>
+                <p 
+                  className={styles.question}
+                  onClick={() => toggleQuestion(category.catTitle, index)}
+                >
+                  {item.question}
+                </p>
+                <div 
+                  className={`${styles.answer} ${
+                    expandedQuestions[`${category.catTitle}-${index}`] ? styles.expanded : ""
+                  }`}
+                >
+                  {item.answer}
+                </div>
               </div>
             ))}
           </div>
