@@ -56,7 +56,7 @@ const Accordion: React.FC<AccordionProps> = ({ categories }) => {
                   className={styles.question}
                   onClick={() => toggleQuestion(category.catTitle, index)}
                 >
-                  {item.question}
+                  <span>{item.question}</span>
                   <Image
                     className={`${styles.arrow} ${
                       expandedQuestions[`${category.catTitle}-${index}`]

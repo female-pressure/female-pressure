@@ -43,13 +43,25 @@
   cursor: pointer;
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
+  gap: 10px;
+
+  span {
+    flex: 1;
+    margin-right: 10px;
+  }
+
+  img {
+    flex-shrink: 0;
+    margin-top: 8px;
+  }
 }
 
 .answer {
   max-height: 0;
   overflow: hidden;
   transition: max-height 0.5s ease-in-out;
+  padding-right: 28px;
 
   &.expanded {
     max-height: 1000px;
