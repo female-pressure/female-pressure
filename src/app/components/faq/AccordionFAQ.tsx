@@ -5,7 +5,7 @@ import Image from "next/image"
 import type { FAQItem } from "../../../interfaces/models/faq"
 import type Category from "../../../interfaces/models/faq"
 import styles from "../../faq/faq.module.scss"
-import arrowDownIcon from "../../../../public/symbols/arrow-down.svg"
+import unfoldIcon from "../../../../public/symbols/unfold.svg"
 
 interface AccordionProps {
   categories: Category[]
@@ -63,11 +63,11 @@ const Accordion: React.FC<AccordionProps> = ({ categories }) => {
                         ? styles.rotated180
                         : ""
                     }`}
-                    src={arrowDownIcon}
-                    alt="Arrow down icon"
-                    style={{ width: "18px", height: "10px" }}
-                    width={18}
-                    height={10}
+                    src={unfoldIcon}
+                    alt="unfold arrow"
+                    style={{ width: "16px", height: "8px" }}
+                    width={16}
+                    height={8}
                   />
                 </p>
                 <div
