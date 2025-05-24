@@ -39,7 +39,7 @@ const faqData = [
         answer: (
           <p>
             please click on the{" "}
-            <Link scroll={true} href="/join" className="clickLink">
+            <Link scroll={true} href="/member/join" className="clickLink">
               join button
             </Link>{" "}
             and fill out the application form. our admin team will then review
@@ -75,7 +75,7 @@ const faqData = [
         answer: (
           <p>
             please tell them to fill out the application form using the{" "}
-            <Link scroll={true} href="/join" className="clickLink">
+            <Link scroll={true} href="/member/join" className="clickLink">
               join button
             </Link>{" "}
             . we only list people who explicitly want to be included in the
@@ -92,7 +92,7 @@ const faqData = [
             the database on femalepressure.net is not connected with any of our
             social media outlets [e.g. a facebook group]. if you want to be
             listed on our website, please click on the{" "}
-            <Link scroll={true} href="/join" className="clickLink">
+            <Link scroll={true} href="/member/join" className="clickLink">
               join button
             </Link>{" "}
             and fill out the application form.
@@ -104,8 +104,9 @@ const faqData = [
           "i don't want to be listed in the database anymore. what should i do?",
         answer: (
           <p>
-            you can log in and delete your entry from the database. in case you
-            can&apos;t remember your login credentials, please use the{" "}
+            you can log in and delete your entry from the database in your
+            account settings. in case you can&apos;t remember your login
+            credentials, please use the{" "}
             <Link
               scroll={true}
               href="/member/forgot-password"
@@ -169,7 +170,6 @@ const faqData = [
               rel="noopener noreferrer"
               className="clickLink"
             >
-              {" "}
               wikipedia
             </Link>
             . the mailing list is our main tool for communication within the
@@ -195,7 +195,7 @@ const faqData = [
         ),
       },
       {
-        question: "is your mailng list moderated?",
+        question: "is your mailing list moderated?",
         answer: (
           <p>
             yes, in april 2024 we decided to change from an unmoderated to a
@@ -226,9 +226,19 @@ const faqData = [
       },
       {
         question: "how do i send a message to the mailing list?",
-        answer: `to send a message to all list subscribers, simply send an email to list@mailman.femalepressure.net 
-        from your subscription address. please don't add any attachments to your email as the maximum message size 
-        is 40 KB.`,
+        answer: (
+          <p>
+            to send a message to all list subscribers, simply send an email to{" "}
+            <Link
+              href="mailto:list@mailman.femalepressure.net"
+              className="clickLink"
+            >
+              list@mailman.femalepressure.net
+            </Link>{" "}
+            from your subscription address. please don&apos;t add any
+            attachments to your email as the maximum message size is 40 kb.
+          </p>
+        ),
       },
       {
         question: "how can i unsubscribe from the mailing list?",
@@ -244,9 +254,14 @@ const faqData = [
             >
               postorius
             </Link>{" "}
-            web interface. alternatively, you can also send an e-mail to
-            list-leave@mailman.femalepressure.net from your subscription
-            address.
+            web interface. alternatively, you can also send an e-mail to{" "}
+            <Link
+              href="mailto:list-leave@mailman.femalepressure.net"
+              className="clickLink"
+            >
+              list-leave@mailman.femalepressure.net
+            </Link>{" "}
+            from your subscription address.
           </p>
         ),
       },
@@ -257,10 +272,11 @@ const faqData = [
           <>
             <p>
               there are a couple things you can do. first of all, it is
-              advisable to create a dedicated mailbox for the list emails in
-              your desktop app and then create a filter rule that moves emails
-              from the list to this dedicated mailbox. one possible filter rule
-              is to filter it by recipient [list@mailman.femalepressure.net].
+              advisable to create a dedicated mailbox for the list in your
+              desktop app and then create a filter rule that moves emails from
+              the list to this mailbox. one possible filter rule is to filter by
+              recipient which in our case is
+              &quot;list@mailman.femalepressure.net&quot;.
             </p>
             <p>
               if you sign in to{" "}
@@ -280,9 +296,16 @@ const faqData = [
               looks and works pretty much like a forum.
             </p>
             <p>
-              if the above doesn&apos;t do it for you, you could join our
-              discord server instead which has less members and different
-              dynamics.
+              if the above doesn&apos;t do it for you, you could join our{" "}
+              <Link
+                href="https://discord.gg/vUP6rxYUTH"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="clickLink"
+              >
+                discord server
+              </Link>{" "}
+              instead which has less members and different dynamics.
             </p>
           </>
         ),
@@ -295,7 +318,8 @@ const faqData = [
             yes, the database and the mailing list work independently from each
             other. unsubscribing from the mailing list does not affect your
             entry in the database. if you also want to delete your profile on
-            femalepressure.net, please log in and delete your profile.
+            femalepressure.net, please log in and delete your profile in your
+            account settings.
           </p>
         ),
       },
@@ -334,8 +358,8 @@ const faqData = [
             >
               postorius
             </Link>{" "}
-            web interface, click on the sign in menu bar item and follow the
-            forgot password instructions there.
+            web interface, click on the &quot;sign in&quot; menu bar item and
+            follow the forgot password instructions there.
           </p>
         ),
       },
@@ -387,7 +411,11 @@ const faqData = [
               forgot password
             </Link>{" "}
             link to retrieve your login information or, if need be, you can also
-            contact info@femalepressure.net and ask for help.
+            contact{" "}
+            <Link href="mailto:info@femalepressure.net" className="clickLink">
+              info@femalepressure.net
+            </Link>{" "}
+            and ask for help.
           </p>
         ),
       },
@@ -418,7 +446,6 @@ const faqData = [
             <p>
               alternatively, members can join our{" "}
               <Link
-                scroll={true}
                 href="https://discord.gg/vUP6rxYUTH"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -441,7 +468,11 @@ const faqData = [
             <Link scroll={true} href="/event-guidelines" className="clickLink">
               event guidelines
             </Link>{" "}
-            and let us know about your plans at info@femalepressure.net.
+            and let us know about your plans at{" "}
+            <Link href="mailto:info@femalepressure.net" className="clickLink">
+              info@femalepressure.net
+            </Link>
+            .
           </p>
         ),
       },
@@ -461,11 +492,45 @@ const faqData = [
         question:
           "i want to make a mix for the female:pressure podcast series. what should i do?",
         answer: (
-          <p>
-            please send an application to podcast@femalepressure.net with links
-            to recent mixes and a bio. our podcast curator will get back to you
-            with the requirements of the podcast and slots available.
-          </p>
+          <>
+            <p>
+              our{" "}
+              <Link
+                href="https://soundcloud.com/femalepressure/sets/podcast"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="clickLink"
+              >
+                podcast series
+              </Link>{" "}
+              was created to uplift and highlight voices that often go unheard.
+              it&apos;s not just a platform to &quot;be featured&quot;,
+              it&apos;s a community space that values intention and genuine
+              contribution. before reaching out about being part of the podcast,
+              please make sure you’ve actually listened to it and followed us on{" "}
+              <Link
+                href="https://soundcloud.com/femalepressure"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="clickLink"
+              >
+                soundcloud
+              </Link>
+              .
+            </p>
+            <p>
+              please send an application to{" "}
+              <Link
+                href="mailto:podcast@femalepressure.net"
+                className="clickLink"
+              >
+                podcast@femalepressure.net
+              </Link>{" "}
+              with links to recent mixes and a bio. our podcast curator will get
+              back to you with the requirements of the podcast and slots
+              available.
+            </p>
+          </>
         ),
       },
       {
@@ -505,7 +570,6 @@ const faqData = [
             mailing list. please see above mailing list section for further
             information. alternatively, members can join our{" "}
             <Link
-              scroll={true}
               href="https://discord.gg/vUP6rxYUTH"
               rel="noopener noreferrer"
               target="_blank"
@@ -540,15 +604,56 @@ const faqData = [
       {
         question: "what is the member area on femalepressure.net?",
         answer: (
+          <>
+            <p>
+              when you log in the femalepressure.net website, the word
+              &quot;login&quot; in the main menu changes to a member icon.
+              clicking on this icon opens a specific dropdown menu which we call
+              the member area. there you can access your profile settings,
+              account settings, your saved profiles [please see below], and also
+              log out again.
+            </p>
+            <p>
+              female:pressure members can make certain information available to
+              other logged in members if they like. this includes first name,
+              last name, nickname, preferred pronouns, contact email, telephone
+              number, and a short text called &quot;blurb&quot;. in your
+              settings, you can change the level of disclosure for these
+              information items. for example, you can choose whether your email
+              address is shown on your public profile, whether only other logged
+              in members can see it, or whether it is private and just used for
+              your login.
+            </p>
+            <p>
+              consequently, a logged in member sees more information about other
+              members compared to page visitors who are not logged in.
+              additionally, once you are logged in, you will see heart icons on
+              member profiles and in search results lists. clicking on these
+              hearts means you &quot;bookmark&quot; or &quot;save&quot; a
+              member&apos;s profile for quick access from your member area
+              dropdown menu and as a sort option in{" "}
+              <Link scroll={true} href="/search" className="clickLink">
+                member search
+              </Link>{" "}
+              results lists.
+            </p>
+          </>
+        ),
+      },
+      {
+        question: "what are the clickable hearts about?",
+        answer: (
           <p>
-            female:pressure members can make certain information available to
-            other logged in members if they like. this includes preferred
-            pronouns, an email address, atelephone number, a blurb / a short
-            text,. in your settings, you can change the level of disclosure for
-            some information. for example, you can choose whether your email
-            address is shown on your public profile, whether only other logged
-            in members can see it, or whether it is private and just used for
-            your login.
+            when you are logged in, you can &quot;bookmark&quot; or
+            &quot;save&quot; a member&apos;s profile by clicking the heart icon
+            either in a search results list or on the member&apos;s profile
+            page. you can then quickly access these saved members&apos; profiles
+            from your member area dropdown menu. you can also sort{" "}
+            <Link scroll={true} href="/search" className="clickLink">
+              member search
+            </Link>{" "}
+            results lists by clicking on the up/down arrow icon in the top left
+            of the results list header.
           </p>
         ),
       },
@@ -573,9 +678,15 @@ const faqData = [
             <Link scroll={true} href="/code-of-conduct" className="clickLink">
               code of conduct
             </Link>
-            , please let our awareness team know at
-            concierge@femalepressure.net. please also see the chapter
-            &quot;consequences&quot; in the code of conduct.
+            , please let our awareness team know at{" "}
+            <Link
+              href="mailto:concierge@femalepressure.net"
+              className="clickLink"
+            >
+              concierge@femalepressure.net
+            </Link>
+            . please also see the chapter &quot;consequences&quot; in the code
+            of conduct.
           </p>
         ),
       },
@@ -704,8 +815,11 @@ const faqData = [
         answer: (
           <p>
             yes, sure, the more, the better! we love to extend our links
-            collection. please send your link and a short description to
-            info@femalepressure.net.
+            collection. please send your link and a short description to{" "}
+            <Link href="mailto:info@femalepressure.net" className="clickLink">
+              info@femalepressure.net
+            </Link>{" "}
+            .
           </p>
         ),
       },
@@ -715,8 +829,11 @@ const faqData = [
         answer: (
           <p>
             please send details of your event including location, date, budget,
-            and what exactly you want us to present or talk about to
-            info@femalepressure.net.
+            and what exactly you want us to present or talk about to{" "}
+            <Link href="mailto:info@femalepressure.net" className="clickLink">
+              info@femalepressure.net
+            </Link>{" "}
+            .
           </p>
         ),
       },
@@ -726,7 +843,11 @@ const faqData = [
         answer: (
           <p>
             yes, we occasionally do if we see a mutual benefit. please send your
-            proposal to info@femalepressure.net.
+            proposal to{" "}
+            <Link href="mailto:info@femalepressure.net" className="clickLink">
+              info@femalepressure.net
+            </Link>{" "}
+            .
           </p>
         ),
       },
