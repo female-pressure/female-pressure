@@ -23,7 +23,10 @@ const footerLinks = {
       name: "blog",
       link: "https://femalepressure.wordpress.com/category/related-content/",
     },
-    { name: "press review", page: "/press" },
+    {
+      name: "press review",
+      link: "https://femalepressure.wordpress.com/press-review/",
+    },
     { name: "images", page: "/images" },
     { name: "event guidelines", page: "/event-guidelines" },
   ],
@@ -94,7 +97,11 @@ const Footer: React.FC = () => {
           <div className={styles.linkHeading}>site navigation</div>
           {footerLinks.siteNav.map((item) => (
             <div key={item.name}>
-              <Link className={styles.footerLink} href={`/${item.page}`}>
+              <Link
+                scroll={true}
+                className={styles.footerLink}
+                href={`/${item.page}`}
+              >
                 {item.name}
               </Link>
             </div>
@@ -108,6 +115,7 @@ const Footer: React.FC = () => {
               <Link
                 className={styles.footerLink}
                 href={`${item.page || item.link}`}
+                {...(item.page ? { scroll: true } : {})}
                 target={item.link ? "_blank" : ""}
               >
                 {item.name}
@@ -120,7 +128,11 @@ const Footer: React.FC = () => {
           <div>
             <div className={styles.linkHeading}>get in touch</div>
             <div>
-              <Link href="/feedback" className={styles.footerLink}>
+              <Link
+                scroll={true}
+                href="/feedback"
+                className={styles.footerLink}
+              >
                 feedback
               </Link>
             </div>
@@ -161,7 +173,7 @@ const Footer: React.FC = () => {
         />
         <div className={styles.copyrightText}>
           © {new Date().getFullYear()} female:pressure -{" "}
-          <Link className={styles.hoverLink} href={`/gdpr`}>
+          <Link scroll={true} className={styles.hoverLink} href={`/gdpr`}>
             GDPR
           </Link>
         </div>
