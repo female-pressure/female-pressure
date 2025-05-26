@@ -439,9 +439,17 @@ const faqData = [
         answer: (
           <>
             <p>
-              our main internal tool of communication and exchange is our
-              mailing list which is a classic discussion list. please see above
-              mailing list section for further information.
+              our main internal tool of communication and exchange is our{" "}
+              <Link
+                href="https://mailman.femalepressure.net/postorius/lists/list.mailman.femalepressure.net/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="clickLink"
+              >
+                mailing list
+              </Link>{" "}
+              which is a classic discussion list. please see above mailing list
+              section for further information.
             </p>
             <p>
               alternatively, members can join our{" "}
