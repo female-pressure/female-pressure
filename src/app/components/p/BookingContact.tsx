@@ -1,4 +1,5 @@
 import type { BookingContact } from "../../../interfaces/models/members"
+import styles from "./BookingContact.module.scss"
 
 const BookingContact = ({
   region,
@@ -10,7 +11,12 @@ const BookingContact = ({
   email || web_link || phone ? (
     <div>
       {region && <div>{region}: </div>}
-      {name && <span>{name}: </span>}
+      {name && (
+        <span className={styles.nameWrapper}>
+          {name}
+          <span className={styles.colon}>: </span>
+        </span>
+      )}
       {email ? (
         <a href={`mailto:${email}`} className="clickLink">
           {email}

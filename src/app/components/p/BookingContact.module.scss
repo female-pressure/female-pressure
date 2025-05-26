@@ -1,0 +1,11 @@
+.colon {
+  display: inline;
+  @media screen and (max-width: 480px) {
+    display: none !important;
+  }
+}
+
+.nameWrapper {
+  display: inline;
+  white-space: nowrap;
+}

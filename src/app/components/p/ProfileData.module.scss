@@ -82,7 +82,7 @@
 
 .booking {
   .value > div:not(:last-child) {
-    margin-bottom: 12px;
+    margin-bottom: 20px;
   }
 }
 
@@ -148,6 +148,12 @@
   .links {
     .value {
       margin-top: 10px;
+    }
+  }
+
+  .booking {
+    .value span {
+      display: block;
     }
   }
 }
