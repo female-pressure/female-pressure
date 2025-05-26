@@ -17,24 +17,26 @@ const BookingContact = ({
           <span className={styles.colon}>: </span>
         </span>
       )}
-      {email ? (
-        <a href={`mailto:${email}`} className="clickLink">
-          {email}
-        </a>
-      ) : web_link ? (
-        <a
-          href={web_link}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="clickLink"
-        >
-          {web_link}
-        </a>
-      ) : phone ? (
-        <a href={`tel:${phone}`} className="clickLink">
-          {phone}
-        </a>
-      ) : null}
+      <span className={styles.contactInfo}>
+        {email ? (
+          <a href={`mailto:${email}`} className="clickLink">
+            {email}
+          </a>
+        ) : web_link ? (
+          <a
+            href={web_link}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="clickLink"
+          >
+            {web_link}
+          </a>
+        ) : phone ? (
+          <a href={`tel:${phone}`} className="clickLink">
+            {phone}
+          </a>
+        ) : null}
+      </span>
     </div>
   ) : null
 

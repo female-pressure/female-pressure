@@ -9,3 +9,10 @@
   display: inline;
   white-space: nowrap;
 }
+
+.contactInfo {
+  display: inline;
+  @media screen and (max-width: 480px) {
+    display: block;
+  }
+}
