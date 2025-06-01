@@ -175,7 +175,7 @@ const MemberSearch = (props: Props) => {
       },
       DEFAULT_PAGE_SIZE
     ).toString()
-    router.push(`/search?${params}`)
+    router.push(`/search?${params}`, { scroll: false })
   }, [
     term,
     selectedContinents,
