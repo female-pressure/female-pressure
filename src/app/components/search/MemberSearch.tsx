@@ -382,18 +382,20 @@ const MemberSearch = (props: Props) => {
         )}
       </div>
       {pages > 1 && (
-        <Pager
-          pages={pages}
-          currentPage={currentPage}
-          setCurrentPage={setCurrentPage}
-        />
+        <>
+          <Pager
+            pages={pages}
+            currentPage={currentPage}
+            setCurrentPage={setCurrentPage}
+          />
+          <div
+            className={styles.showAllPagesBtn}
+            onClick={() => setPageSize("all")}
+          >
+            show all
+          </div>
+        </>
       )}
-      <div
-        className={styles.showAllPagesBtn}
-        onClick={() => setPageSize("all")}
-      >
-        show all
-      </div>
     </div>
   )
 }
