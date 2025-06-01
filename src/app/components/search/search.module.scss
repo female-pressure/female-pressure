@@ -9,12 +9,8 @@
   width: 100%;
   border: 2px solid #00ffc5;
   margin-bottom: 20px;
-  padding: 8px 20px;
-  padding-right: 10px;
+  padding: 8px 10px;
   height: 40px;
-}
-
-.sortFollowed {
 }
 
 .filtersWrapper {
@@ -25,8 +21,7 @@
 
 .topDropdownWrapper {
   display: flex;
-  padding: 8px 20px;
-  padding-right: 8px;
+  padding: 8px 10px;
   justify-content: space-between;
   align-items: center;
   font-weight: bold;
@@ -750,6 +745,7 @@
   }
 
   .topDropdownWrapper > .arrow {
+    margin-right: -3px;
     transform: rotate(-90deg);
   }
 
