@@ -753,6 +753,10 @@
   .topDropdownWrapper > .arrow.rotated180 {
     transform: rotate(-90deg);
   }
+
+  .pager{
+    display: none;
+  }
 }
 
 @media (min-width: 481px) {
