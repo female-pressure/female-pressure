@@ -43,8 +43,8 @@ const SearchInput: React.FC<SearchInputProps> = ({
             src={clearIcon}
             onClick={handleClear}
             alt="Search Icon"
-            width={20}
-            height={20}
+            width={18}
+            height={18}
           />
         ) : (
           <Image src={searchIcon} alt="Search Icon" width={20} height={20} />
