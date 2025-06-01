@@ -388,7 +388,12 @@ const MemberSearch = (props: Props) => {
           setCurrentPage={setCurrentPage}
         />
       )}
-      <div className={styles.showAllPagesBtn}>show all</div>
+      <div
+        className={styles.showAllPagesBtn}
+        onClick={() => setPageSize("all")}
+      >
+        show all
+      </div>
     </div>
   )
 }
