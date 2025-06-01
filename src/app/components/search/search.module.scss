@@ -512,6 +512,10 @@
   margin-bottom: 20px;
 }
 
+.showAllPagesBtn {
+  display: none;
+}
+
 @media (min-width: 880px) and (max-width: 1280px) {
   .filtersWrapper {
     grid-template-columns: 1fr 1fr;
@@ -754,8 +758,25 @@
     transform: rotate(-90deg);
   }
 
-  .pager{
+  .pager {
     display: none;
+  }
+
+  .showAllPagesBtn {
+    display: flex;
+    width: 100%;
+    height: 40px;
+    width: 100%;
+    justify-content: center;
+    align-items: center;
+    margin-top: 20px;
+    margin-bottom: 20px;
+    font-size: 16px;
+    font-weight: bold;
+    background-color: #00ffc5;
+    color: #000;
+    cursor: pointer;
+    box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
   }
 }
 
