@@ -25,21 +25,38 @@ const HeaderMobile = memo(function HeaderMobile({
   const isAnythingOpen = isMenuOpen || isLoginOpen
 
   const toggleMenu = () => {
+    if (isLoginOpen) {
+      setIsLoginOpen(false)
+    }
     setIsMenuOpen(!isMenuOpen)
-    setIsLoginOpen(false)
   }
 
   const toggleLogin = () => {
+    if (isMenuOpen) {
+      setIsMenuOpen(false)
+    }
     setIsLoginOpen(!isLoginOpen)
-    setIsMenuOpen(false)
+  }
+
+  const handleHeaderClick = () => {
+    if (isLoginOpen || isMenuOpen) {
+      setIsLoginOpen(false)
+      setIsMenuOpen(false)
+    }
   }
 
   return (
-    <div className={headerStyles.header}>
+    <div className={headerStyles.header} onClick={handleHeaderClick}>
       {/* Mobile header menu */}
       <div className={headerStyles.menuWrapper}>
         {/* Hamburger menu */}
-        <div className={headerStyles.buttonWrapper} onClick={toggleMenu}>
+        <div
+          className={headerStyles.buttonWrapper}
+          onClick={(e) => {
+            e.stopPropagation()
+            toggleMenu()
+          }}
+        >
           <Hamburger
             isMenuOpen={isMenuOpen}
             isLoggedIn={isLoggedIn}
@@ -51,7 +68,13 @@ const HeaderMobile = memo(function HeaderMobile({
           <FPLogo anythingOpen={isAnythingOpen} />
         </div>
         {/* Login button */}
-        <div className={headerStyles.buttonWrapper}>
+        <div
+          className={headerStyles.buttonWrapper}
+          onClick={(e) => {
+            e.stopPropagation()
+            toggleLogin()
+          }}
+        >
           <MemberArea
             hideMenuItem={isMenuOpen}
             isLoggedIn={isLoggedIn}
