@@ -1,7 +1,7 @@
 "use client"
 
 import classnames from "classnames"
-import React, { useState, useEffect, useRef, memo } from "react"
+import React, { useRef, memo } from "react"
 import Image from "next/image"
 import MemberAreaMenu from "./MemberAreaMenu"
 import LoginWrapper from "./LoginWrapper"
@@ -14,6 +14,8 @@ interface Props {
   hideMenuItem?: boolean
   clickMenuItem?: () => void
   profileUrl: string
+  isOpen: boolean
+  setOpen: (open: boolean) => void
 }
 
 const MemberArea: React.FC<Props> = memo(function MemberArea({
@@ -22,34 +24,22 @@ const MemberArea: React.FC<Props> = memo(function MemberArea({
   hideMenuItem,
   clickMenuItem,
   profileUrl,
+  isOpen,
+  setOpen,
 }) {
-  const [open, setOpen] = useState<boolean>(hideMenuItem || false)
   const dropdownRef = useRef<HTMLDivElement>(null)
-
-  const handleClickOutside = (event: MouseEvent) => {
-    if (
-      dropdownRef.current &&
-      !dropdownRef.current.contains(event.target as Node)
-    ) {
-      setOpen(false)
-    }
-  }
-
-  useEffect(() => {
-    document.addEventListener("mousedown", handleClickOutside)
-
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside)
-    }
-  }, [])
 
   return (
     <div className={memberStyles.memberArea} ref={dropdownRef}>
-      <div className={styles.buttonWrapper} onClick={() => setOpen(!open)}>
+      <div className={memberStyles.buttonWrapper}>
         <div
-          onClick={clickMenuItem}
+          onClick={(e) => {
+            e.stopPropagation()
+            clickMenuItem?.()
+            setOpen(!isOpen)
+          }}
           className={classnames(
-            styles.menuButton,
+            memberStyles.menuButton,
             hideMenuItem ? memberStyles.hide : undefined
           )}
         >
@@ -61,14 +51,15 @@ const MemberArea: React.FC<Props> = memo(function MemberArea({
               alt="Login icon"
             />
           ) : (
-            <span className={styles.menuContent}>login</span>
+            <span className={memberStyles.mobileLogin}>login</span>
           )}
         </div>
       </div>
       <div
         className={
-          memberStyles.dropdownWrapper + (open ? ` ${memberStyles.open}` : "")
+          memberStyles.dropdownWrapper + (isOpen ? ` ${memberStyles.open}` : "")
         }
+        onClick={(e) => e.stopPropagation()}
       >
         {isLoggedIn ? (
           <MemberAreaMenu

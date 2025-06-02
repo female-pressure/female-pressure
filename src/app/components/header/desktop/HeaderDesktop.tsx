@@ -38,6 +38,7 @@ const HeaderDesktop = ({ isAdmin, isLoggedIn, profileUrl }: Props) => {
   const [activeMenuItem, setActiveMenuItem] = useState<string | undefined>(
     initialPath
   )
+  const [isMemberOpen, setIsMemberOpen] = useState(false)
 
   useEffect(() => {
     setActiveMenuItem(initialPath)
@@ -97,6 +98,8 @@ const HeaderDesktop = ({ isAdmin, isLoggedIn, profileUrl }: Props) => {
             isLoggedIn={isLoggedIn}
             isAdmin={!!isAdmin}
             profileUrl={profileUrl}
+            isOpen={isMemberOpen}
+            setOpen={setIsMemberOpen}
           />
         </div>
         <JoinButton isLoggedIn={isLoggedIn} />

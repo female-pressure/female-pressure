@@ -16,18 +16,24 @@ const LoginWrapper: React.FC<LoginWrapperProps> = ({ setOpen }) => {
         <Link
           href="/member/forgot-password"
           className={styles.forgotPassword}
-          onClick={() => setOpen(false)}
+          onClick={(e) => {
+            e.stopPropagation()
+            setOpen(false)
+          }}
         >
           forgot password?
         </Link>
 
         <hr className={styles.sperator} />
-        <div className={styles.joinNetwork}>
+        <div className={styles.joinNetwork} style={{ textAlign: "center" }}>
           <span>not a member yet? </span>
           <Link
             href="/member/join"
             className={styles.joinLink}
-            onClick={() => setOpen(false)}
+            onClick={(e) => {
+              e.stopPropagation()
+              setOpen(false)
+            }}
           >
             join the network
           </Link>

@@ -20,67 +20,44 @@ const HeaderMobile = memo(function HeaderMobile({
   isLoggedIn,
   profileUrl,
 }: Props) {
-  const [isMenuOpen, setIsMenuOpen] = useState(false)
-  const [isLoginOpen, setIsLoginOpen] = useState(false)
-  const isAnythingOpen = isMenuOpen || isLoginOpen
+  const [activeMenu, setActiveMenu] = useState<"none" | "hamburger" | "member">(
+    "none"
+  )
 
-  const toggleMenu = () => {
-    if (isLoginOpen) {
-      setIsLoginOpen(false)
-    }
-    setIsMenuOpen(!isMenuOpen)
+  const toggleHamburger = () => {
+    setActiveMenu(activeMenu === "hamburger" ? "none" : "hamburger")
   }
 
-  const toggleLogin = () => {
-    if (isMenuOpen) {
-      setIsMenuOpen(false)
-    }
-    setIsLoginOpen(!isLoginOpen)
-  }
-
-  const handleHeaderClick = () => {
-    if (isLoginOpen || isMenuOpen) {
-      setIsLoginOpen(false)
-      setIsMenuOpen(false)
-    }
+  const toggleMember = () => {
+    setActiveMenu(activeMenu === "member" ? "none" : "member")
   }
 
   return (
-    <div className={headerStyles.header} onClick={handleHeaderClick}>
+    <div className={headerStyles.header}>
       {/* Mobile header menu */}
       <div className={headerStyles.menuWrapper}>
         {/* Hamburger menu */}
-        <div
-          className={headerStyles.buttonWrapper}
-          onClick={(e) => {
-            e.stopPropagation()
-            toggleMenu()
-          }}
-        >
+        <div className={headerStyles.buttonWrapper} onClick={toggleHamburger}>
           <Hamburger
-            isMenuOpen={isMenuOpen}
+            isMenuOpen={activeMenu === "hamburger"}
             isLoggedIn={isLoggedIn}
-            isLoginOpen={isLoginOpen}
+            isLoginOpen={activeMenu === "member"}
           />
         </div>
         {/*F:P logo*/}
         <div className={headerStyles.buttonWrapper}>
-          <FPLogo anythingOpen={isAnythingOpen} />
+          <FPLogo anythingOpen={activeMenu !== "none"} />
         </div>
         {/* Login button */}
-        <div
-          className={headerStyles.buttonWrapper}
-          onClick={(e) => {
-            e.stopPropagation()
-            toggleLogin()
-          }}
-        >
+        <div className={headerStyles.buttonWrapper} onClick={toggleMember}>
           <MemberArea
-            hideMenuItem={isMenuOpen}
+            hideMenuItem={activeMenu === "hamburger"}
             isLoggedIn={isLoggedIn}
             isAdmin={!!isAdmin}
-            clickMenuItem={toggleLogin}
+            clickMenuItem={toggleMember}
             profileUrl={profileUrl}
+            isOpen={activeMenu === "member"}
+            setOpen={(open) => setActiveMenu(open ? "member" : "none")}
           />
         </div>
       </div>

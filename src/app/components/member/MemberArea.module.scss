@@ -2,6 +2,7 @@
 
 .memberArea {
   height: 100%;
+  width: 100%;
 }
 
 .hide {
@@ -67,6 +68,29 @@
   width: 100%;
 }
 
+.buttonWrapper {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.menuButton {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding-right: 0px;
+}
+
+.mobileLogin {
+  font-size: $menu-text;
+  font-weight: bold;
+  text-transform: lowercase;
+}
+
 @media screen and (max-width: $mobile) {
   .dropdownWrapper {
     display: flex;
@@ -94,7 +118,19 @@
   }
 
   .memberArea {
+    width: 100%;
+    .menuButton {
+      text-align: end;
+      padding-right: 24px;
+    }
+  }
+
+  .mobileLogin {
+    text-align: end;
+    width: 100%;
+    display: block;
+    padding-right: 24px;
     position: absolute;
-    right: 24px;
+    right: 0;
   }
 }
