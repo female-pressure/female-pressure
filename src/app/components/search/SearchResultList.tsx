@@ -5,7 +5,7 @@ import Image from "next/image"
 import SearchResultListRow from "./SearchResultListRow"
 
 import styles from "./search.module.scss"
-import arrowsUpDown from "../../../../public/symbols/arrow-up-down.svg"
+import sortHeart from "../../../../public/symbols/heart.svg"
 
 interface Props {
   isLoggedIn: boolean
@@ -34,7 +34,7 @@ const SearchResultList = (props: Props) => {
             )}
             onClick={toggleSortOrder}
           >
-            <Image src={arrowsUpDown} alt="⇅" />
+            <Image src={sortHeart} alt="⇅" />
           </div>
         )}
         <div className={styles.tableCell}>name</div>

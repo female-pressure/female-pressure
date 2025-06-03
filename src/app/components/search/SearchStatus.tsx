@@ -10,6 +10,7 @@ import PageSizeSelector from "./PageSizeSelector"
 
 import clearSymbol from "../../../../public/symbols/clearSymbol.svg"
 import arrowsUpDown from "../../../../public/symbols/arrow-up-down.svg"
+import sortHeart from "../vectors/Heart"
 import styles from "./search.module.scss"
 import Image from "next/image"
 
@@ -128,10 +129,10 @@ const SearchStatus = ({
         >
           <Image
             className={styles.heart}
-            src={arrowsUpDown}
-            alt="sorting arrow"
-            width={25}
-            height={25}
+            src={sortHeart}
+            alt="sorting heart"
+            width={28}
+            height={24}
           />
         </div>
       )}
