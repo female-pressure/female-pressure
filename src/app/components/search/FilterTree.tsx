@@ -48,7 +48,6 @@ const FilterTree = (props: Props) => {
       ? props.selectedChildren.filter((p) => p !== subGenre)
       : [...props.selectedChildren, subGenre]
     props.setSelectedChildren(selectedChildren)
-    props.setSelectedChildren(selectedChildren)
   }
 
   const filterDropdown = (
