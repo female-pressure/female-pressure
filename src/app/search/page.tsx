@@ -4,6 +4,7 @@ import {
   getLocations,
   getWorkFields,
 } from "../../db/models/searchModel"
+import ScrollToTopOnMount from "../components/shared/ScrollToTopOnMount"
 
 export const dynamic = "force-dynamic"
 
@@ -12,14 +13,15 @@ const SearchPage = async () => {
   const availableLocations = await getLocations()
   const availableWorkFields = await getWorkFields()
   return (
-    <section>
+    <>
+      <ScrollToTopOnMount />
       <h1>member search</h1>
       <MemberSearch
         availableGenres={availableGenres}
         availableLocations={availableLocations}
         availableWorkFields={availableWorkFields}
       />
-    </section>
+    </>
   )
 }
 

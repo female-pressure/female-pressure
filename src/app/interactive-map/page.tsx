@@ -3,6 +3,7 @@ import { getMemberCount, getMembersPerCountry } from "@/db/models/searchModel"
 import WorldMap from "../components/map/WorldMap"
 import MemberCount from "../components/shared/MemberCount"
 import "../page.module.css"
+import ScrollToTopOnMount from "../components/shared/ScrollToTopOnMount"
 
 export const dynamic = "force-dynamic"
 
@@ -10,7 +11,8 @@ export default async function ExplorePage() {
   const memberCount = await getMemberCount()
   const data = await getMembersPerCountry()
   return (
-    <div>
+    <>
+      <ScrollToTopOnMount />
       <h1>interactive map</h1>
       <MemberCount memberCount={memberCount} />
       <WorldMap data={data} />
@@ -20,6 +22,6 @@ export default async function ExplorePage() {
         mouse over the map. on click you will get a list of the members from a
         specific country.
       </p>
-    </div>
+    </>
   )
 }

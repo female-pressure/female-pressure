@@ -2,6 +2,7 @@ import { notFound } from "next/navigation"
 import { auth } from "../../auth"
 import ProfileData from "../../components/p/ProfileData"
 import { getMemberProfileData } from "../../../db/models/memberModel"
+import ScrollToTopOnMount from "@/app/components/shared/ScrollToTopOnMount"
 
 export const dynamic = "force-dynamic"
 
@@ -27,9 +28,10 @@ const ProfilePage = async ({ params }: Props) => {
   }
 
   return (
-    <section>
+    <>
+      <ScrollToTopOnMount />
       <ProfileData member={member} />
-    </section>
+    </>
   )
 }
 

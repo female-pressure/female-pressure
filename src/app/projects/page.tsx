@@ -4,6 +4,7 @@ import Image from "next/image"
 import { getProjects } from "@/db/models/projectsModel"
 import type Project from "../../interfaces/models/projects"
 import styles from "./projects.module.scss"
+import ScrollToTopOnMount from "../components/shared/ScrollToTopOnMount"
 
 export const dynamic = "force-dynamic"
 
@@ -11,7 +12,8 @@ const ProjectsPage = async () => {
   const projects: Project[] = await getProjects()
 
   return (
-    <section>
+    <>
+      <ScrollToTopOnMount />
       <h1>projects</h1>
 
       <div className={styles.cardStack}>
@@ -43,7 +45,7 @@ const ProjectsPage = async () => {
           </Link>
         ))}
       </div>
-    </section>
+    </>
   )
 }
 

@@ -1,10 +1,12 @@
 import React from "react"
 import Link from "next/link"
 import "../globals.scss"
+import ScrollToTopOnMount from "../components/shared/ScrollToTopOnMount"
 
 const EventGuidelines = () => {
   return (
     <>
+      <ScrollToTopOnMount />
       <h1>event guidelines</h1>
       <section>
         <h2>precondition</h2>

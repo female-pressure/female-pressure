@@ -1,10 +1,12 @@
 import React from "react"
 import Link from "next/link"
 import "../globals.scss"
+import ScrollToTopOnMount from "../components/shared/ScrollToTopOnMount"
 
 const GDPR: React.FC = () => {
   return (
-    <div>
+    <>
+      <ScrollToTopOnMount />
       <h1>gdpr privacy notice</h1>
       <section>
         <h2>introduction</h2>
@@ -305,7 +307,7 @@ const GDPR: React.FC = () => {
           personal information.
         </p>
       </section>
-    </div>
+    </>
   )
 }
 

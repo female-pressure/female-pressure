@@ -1,10 +1,12 @@
 import React from "react"
 import Link from "next/link"
 import "../globals.scss"
+import ScrollToTopOnMount from "../components/shared/ScrollToTopOnMount"
 
 const CodeOfConduct = () => {
   return (
     <>
+      <ScrollToTopOnMount />
       <h1>code of conduct</h1>
       <section>
         <h2>introduction</h2>

@@ -2,10 +2,12 @@ import Link from "next/link"
 import Image from "next/image"
 
 import style from "./not-found.module.scss"
+import ScrollToTopOnMount from "./components/shared/ScrollToTopOnMount"
 
 export default function NotFound() {
   return (
     <section className={style.notFoundPage}>
+      <ScrollToTopOnMount />
       <div className={style.eyes}>
         <Image
           src="/images/2013-FACTS-dots-L.gif"

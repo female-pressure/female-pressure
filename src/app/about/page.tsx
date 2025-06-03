@@ -2,10 +2,12 @@ import Link from "next/link"
 import Image from "next/image"
 
 import "../globals.scss"
+import ScrollToTopOnMount from "../components/shared/ScrollToTopOnMount"
 
 export default function AboutPage() {
   return (
-    <div>
+    <>
+      <ScrollToTopOnMount />
       <section>
         <h1>about</h1>
         <h2>visibility</h2>
@@ -245,6 +247,6 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
-    </div>
+    </>
   )
 }
