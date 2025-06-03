@@ -1,5 +1,5 @@
 @use "../../styles/breakpoints.module.scss";
-@use "../../styles/mixins.module.sass";
+@use "../../styles/variable.module.scss" as v;
 
 .memberArea {
   height: 100%;
@@ -94,7 +94,7 @@
 }
 
 .mobileLogin {
-  font-size: $menu-text;
+  font-size: v.$menu-text;
   font-weight: bold;
   text-transform: lowercase;
 }
