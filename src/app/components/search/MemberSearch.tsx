@@ -270,6 +270,7 @@ const MemberSearch = (props: Props) => {
     setSelectedCountries([])
     setSelectedCities([])
     setTerm("")
+    setPageSize(DEFAULT_PAGE_SIZE)
   }
 
   const removeFilter = (filter: string) => {
