@@ -16,9 +16,7 @@ const EventsPage = async () => {
         {events.map((item, index) => (
           <div className={styles.eventItem} key={index}>
             <div>
-              <p className={styles.eventDate}>
-                {new Date(item.date).toISOString().split("T")[0]}
-              </p>
+              <p className={styles.eventDate}>{item.date}</p>
             </div>
             <div className={styles.eventContent}>
               <p className={styles.eventTitle}>

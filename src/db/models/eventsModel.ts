@@ -3,7 +3,7 @@ import type Events from "../../interfaces/models/events"
 
 const getEvents = async (): Promise<Events[]> => {
   const query = `
-        SELECT e.date
+        SELECT to_char(e.date, 'YYYY-MM-DD') as date
              , e.event
              , e.location
              , e.loc_link
