@@ -9,8 +9,7 @@ import {
 import PageSizeSelector from "./PageSizeSelector"
 
 import clearSymbol from "../../../../public/symbols/clearSymbol.svg"
-import arrowsUpDown from "../../../../public/symbols/arrow-up-down.svg"
-import sortHeart from "../vectors/Heart"
+import sortHeart from "../../../../public/symbols/heart.svg"
 import styles from "./search.module.scss"
 import Image from "next/image"
 
