@@ -4,6 +4,7 @@ import React, { useState } from "react"
 import styles from "./styles.module.scss"
 import formStyles from "../../styles/form.module.scss"
 import "../../globals.scss"
+import Link from "next/link"
 
 interface Step1Props {
   onNext: () => void
@@ -50,8 +51,15 @@ const Step1: React.FC<Step1Props> = ({ onNext }) => {
         <h1>join female:pressure</h1>
         <div>
           <p>
-            1. please read our <a href="/faq">faq</a> and{" "}
-            <a href="/code-of-conduct">code of conduct</a> before joining.
+            1. please read our{" "}
+            <Link href="/faq" className="clickLink">
+              faq
+            </Link>{" "}
+            and{" "}
+            <Link href="/code-of-conduct" className="clickLink">
+              code of conduct
+            </Link>{" "}
+            before joining.
           </p>
           <p>2. fill out the form next and submit your application.</p>
           <p>3. verify your email address.</p>
