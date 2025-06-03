@@ -5,7 +5,6 @@ import React, { useRef, memo } from "react"
 import Image from "next/image"
 import MemberAreaMenu from "./MemberAreaMenu"
 import LoginWrapper from "./LoginWrapper"
-import styles from "../header/desktop/HeaderDesktop.module.scss"
 import memberStyles from "./MemberArea.module.scss"
 
 interface Props {
