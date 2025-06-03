@@ -1,18 +1,20 @@
-@import "../../styles/variable.module.sass";
+@use "../../styles/breakpoints.module.scss";
+@use "../../styles/colors.module.scss";
+@use "../../styles/variable.module.scss";
 
 .loginText {
-  margin-bottom: $mid-gap;
+  margin-bottom: variable.$mid-gap;
 }
 
 .loginError {
-  margin-top: $small-gap;
-  color: $error;
-  font-size: $small-text;
+  margin-top: variable.$small-gap;
+  color: colors.$error;
+  font-size: variable.$small-text;
   text-align: left;
 }
 
-@media screen and (max-width: $mobile) {
+@media #{breakpoints.$mobile} {
   .loginError {
-    font-size: $medium-text;
+    font-size: variable.$medium-text;
   }
 }

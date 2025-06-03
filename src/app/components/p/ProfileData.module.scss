@@ -1,4 +1,5 @@
-@import "../../styles/colors.module.scss";
+@use "../../styles/breakpoints.module.scss";
+@use "../../styles/colors.module.scss";
 
 .profileContainer {
   display: flex;
@@ -25,8 +26,8 @@
 }
 
 .followDeceased {
-  fill: $gray;
-  stroke: $gray;
+  fill: colors.$gray;
+  stroke: colors.$gray;
 }
 
 .yearDeceased {
@@ -132,7 +133,7 @@
   }
 }
 
-@media (max-width: 480px) {
+@media #{breakpoints.$mobile} {
   .profileContainer {
     h1 {
       margin-bottom: 20px;

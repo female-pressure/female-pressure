@@ -1,5 +1,5 @@
-@import "./variable.module.sass";
-@import "./colors.module.scss";
+@use "variable.module.scss";
+@use "colors.module.scss";
 
 .input {
   padding: 10px;
@@ -10,14 +10,14 @@
 
   &::placeholder {
     color: #3bc0a3;
-    font-size: $small-text;
+    font-size: variable.$small-text;
   }
 }
 
 .checkBoxWrapper {
   display: flex;
   align-items: top;
-  margin-bottom: $small-gap;
+  margin-bottom: variable.$small-gap;
 
   input[type="checkbox"],
   input[type="radio"] {
@@ -31,7 +31,7 @@
     position: relative;
     cursor: pointer;
     &.error {
-      border: 2px solid $error;
+      border: 2px solid colors.$error;
     }
 
     &:checked::after {
@@ -74,8 +74,8 @@
   background-color: #00ffc5;
   padding: 10px;
   border: none;
-  margin-top: $mid-gap;
-  margin-bottom: $mid-gap;
+  margin-top: variable.$mid-gap;
+  margin-bottom: variable.$mid-gap;
   cursor: pointer;
   font-weight: bold;
   &:disabled {
@@ -85,11 +85,11 @@
 }
 
 .inputError {
-  border: 2px solid $error;
-  color: $error;
+  border: 2px solid colors.$error;
+  color: colors.$error;
 
   &::placeholder {
-    color: $error;
+    color: colors.$error;
   }
 }
 
@@ -104,7 +104,7 @@
 
 .error {
   display: block;
-  color: $error;
+  color: colors.$error;
 }
 
 .radioWrapper {

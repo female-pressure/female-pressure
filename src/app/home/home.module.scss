@@ -1,4 +1,5 @@
-@import "../styles/variable.module.sass";
+@use "../styles/variable.module.scss";
+@use "../styles/breakpoints.module.scss";
 
 .homeContainer {
   position: relative;
@@ -43,16 +44,16 @@
   display: none;
 }
 
-@media screen and (max-width: $tablet) {
+@media #{breakpoints.$tablet} {
   .homeContainer {
     grid-template-columns: 1fr;
-    row-gap: $mid-gap;
+    row-gap: variable.$mid-gap;
   }
 
   .buttonContainer {
     grid-template-columns: 1fr;
-    margin-top: $mid-gap;
-    row-gap: $small-gap;
+    margin-top: variable.$mid-gap;
+    row-gap: variable.$small-gap;
   }
 
   .homeBox {

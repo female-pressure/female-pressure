@@ -1,4 +1,5 @@
-@import "../../styles/mixins.module.sass";
+@use "../../styles/breakpoints.module.scss";
+@use "../../styles/mixins.module.sass";
 
 .memberArea {
   height: 100%;
@@ -98,7 +99,7 @@
   text-transform: lowercase;
 }
 
-@media screen and (max-width: $tablet) {
+@media #{breakpoints.$tablet} {
   .dropdownWrapper {
     display: flex;
     flex-direction: column;

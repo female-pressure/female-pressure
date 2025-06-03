@@ -1,4 +1,4 @@
-@import "../styles/variable.module.sass";
+@use "../styles/breakpoints.module.scss";
 
 .eventItem {
   display: flex;
@@ -39,7 +39,7 @@
   margin-bottom: 0px;
 }
 
-@media screen and (max-width: $tablet) {
+@media #{breakpoints.$tablet} {
   .eventItem {
     flex-direction: column;
   }
@@ -72,7 +72,7 @@
   }
 }
 
-@media screen and (max-width: $mobile) {
+@media #{breakpoints.$mobile} {
   .eventItem {
     flex-direction: column;
     padding: 15px 0px 15px 10px;

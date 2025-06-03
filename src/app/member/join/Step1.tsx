@@ -2,7 +2,7 @@
 
 import React, { useState } from "react"
 import styles from "./styles.module.scss"
-import "../../styles/form.module.scss"
+import formStyles from "../../styles/form.module.scss"
 import "../../globals.scss"
 
 interface Step1Props {
@@ -61,9 +61,9 @@ const Step1: React.FC<Step1Props> = ({ onNext }) => {
             your account and customize your profile.
           </p>
         </div>
-        <div className={styles.formWrapper}>
+        <div className={formStyles.formWrapper}>
           <form>
-            <div className={styles.checkBoxWrapper}>
+            <div className={formStyles.checkBoxWrapper}>
               <input
                 type="checkbox"
                 id="faq"
@@ -72,26 +72,26 @@ const Step1: React.FC<Step1Props> = ({ onNext }) => {
               />
               <p className={styles.labelRight}>i have read the faq *</p>
             </div>
-            {errors.faq && <p className={styles.error}>{errors.faq}</p>}
+            {errors.faq && <p className={formStyles.error}>{errors.faq}</p>}
 
-            <div className={styles.checkBoxWrapper}>
+            <div className={formStyles.checkBoxWrapper}>
               <input
                 type="checkbox"
                 id="codeOfConduct"
                 checked={acceptedCodeOfConduct}
                 onChange={handleChangeCodeOfConduct}
               />
-              <p className={styles.labelRight}>
+              <p className={formStyles.labelRight}>
                 i have read the code of conduct *
               </p>
             </div>
             {errors.codeOfConduct && (
-              <p className={styles.error}>{errors.codeOfConduct}</p>
+              <p className={formStyles.error}>{errors.codeOfConduct}</p>
             )}
 
             <button
               type="button"
-              className={styles.submitButton}
+              className={formStyles.submitButton}
               onClick={handleNext}
             >
               next

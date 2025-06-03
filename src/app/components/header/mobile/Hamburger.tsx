@@ -1,7 +1,7 @@
 import React from "react"
 import styles from "./Hamburger.module.scss"
 import headerStyles from "./HeaderMobile.module.scss"
-import "../../../styles/variable.module.sass"
+import "../../../styles/variable.module.scss"
 import Link from "next/link"
 import JoinButton from "../JoinButton"
 

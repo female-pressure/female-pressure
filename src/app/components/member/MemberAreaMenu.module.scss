@@ -1,4 +1,4 @@
-@import "../../styles/variable.module.sass";
+@use "../../styles/breakpoints.module.scss";
 
 .dropdownButtonWrapper {
   display: flex;
@@ -30,7 +30,7 @@
   width: 100%;
 }
 
-@media screen and (max-width: $mobile) {
+@media #{breakpoints.$mobile} {
   .dropdownButtonWrapper {
     display: flex;
     justify-content: center;

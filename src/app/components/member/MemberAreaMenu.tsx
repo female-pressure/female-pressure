@@ -3,7 +3,7 @@ import Link from "next/link"
 
 import { signOut } from "next-auth/react"
 
-import "../../styles/variable.module.sass"
+import "../../styles/variable.module.scss"
 import styles from "./MemberAreaMenu.module.scss"
 
 interface Props {

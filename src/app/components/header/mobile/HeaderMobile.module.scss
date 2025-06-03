@@ -1,4 +1,5 @@
-@import "../../../styles/variable.module.sass";
+@use "../../../styles/breakpoints.module.scss";
+@use "../../../styles/variable.module.scss";
 
 .header {
   width: 100vw;
@@ -54,7 +55,7 @@
 .menuContent {
   width: 100%;
   display: block;
-  font-size: $menu-text;
+  font-size: variable.$menu-text;
   font-weight: bold;
   text-transform: lowercase;
 }
@@ -63,7 +64,7 @@ span#home.menuContent {
   color: white !important;
 }
 
-@media screen and (max-width: $tablet) {
+@media #{breakpoints.$tablet} {
   .dropdownWrapper {
     display: flex;
     flex-direction: column;

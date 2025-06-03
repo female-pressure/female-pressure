@@ -1,4 +1,4 @@
-@import "../../styles/variable.module.sass";
+@use "../../styles/breakpoints.module.scss";
 
 .heading {
   h1 {
@@ -15,7 +15,7 @@
   }
 }
 
-@media screen and (max-width: $tablet) {
+@media #{breakpoints.$tablet} {
   .heading h4 {
     display: none;
   }

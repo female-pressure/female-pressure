@@ -1,4 +1,5 @@
-@import "../../../styles/variable.module.sass";
+@use "../../../styles/breakpoints.module";
+@use "../../../styles/variable.module";
 
 .header {
   display: flex;
@@ -34,7 +35,7 @@
   position: relative;
   transition: opacity 0.1s ease-in-out;
   color: black;
-  font-size: $menu-text;
+  font-size: variable.$menu-text;
   text-transform: lowercase;
   font-weight: bold;
   &:hover {
@@ -81,13 +82,13 @@
   }
 }
 
-@media screen and (max-width: $tablet) {
+@media #{breakpoints.$tablet} {
   .logo {
     width: 80px;
   }
 
   .buttonWrapper {
-    font-size: $menu-text;
+    font-size: variable.$menu-text;
     height: 100%;
   }
 

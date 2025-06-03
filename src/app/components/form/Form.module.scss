@@ -1,5 +1,5 @@
-@import "../../styles/variable.module.sass";
-@import "../../styles/colors.module.scss";
+@use "../../styles/variable.module.scss";
+@use "../../styles/colors.module.scss";
 
 form.inputForm {
   display: flex;
@@ -7,7 +7,7 @@ form.inputForm {
 }
 
 .text {
-  margin-bottom: $mid-gap;
+  margin-bottom: variable.$mid-gap;
 }
 
 .input {
@@ -24,20 +24,20 @@ form.inputForm {
 }
 
 .inputError {
-  border: 2px solid $error;
-  color: $error;
+  border: 2px solid colors.$error;
+  color: colors.$error;
 
   &::placeholder {
-    color: $error;
+    color: colors.$error;
   }
 }
 
 .formError {
-  color: $error;
+  color: colors.$error;
 }
 
 .errorMessage {
-  color: $error;
+  color: colors.$error;
 }
 
 .label {

@@ -1,5 +1,4 @@
-@import "../../styles/variable.module.sass";
-@import "../../styles/form.module.scss";
+@use "../../styles/colors.module.scss";
 
 .labelTop {
   display: block;
@@ -13,7 +12,7 @@
 .error {
   margin-top: -10px;
   display: block;
-  color: $error;
+  color: colors.$error;
 }
 
 .radioWrapper {

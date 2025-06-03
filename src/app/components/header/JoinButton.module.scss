@@ -1,4 +1,5 @@
-@import "../../styles/variable.module.sass";
+@use "../../styles/breakpoints.module";
+@use "../../styles/variable.module";
 
 .circle {
   width: 80px;
@@ -19,8 +20,8 @@
   color: black;
   margin: auto;
   line-height: 78px;
-  font-family: $font-bold;
-  font-size: $menu-text;
+  font-family: variable.$font-bold;
+  font-size: variable.$menu-text;
   text-transform: lowercase;
   font-weight: bold;
   &:hover {
@@ -28,7 +29,7 @@
   }
 }
 
-@media screen and (max-width: $tablet) {
+@media #{breakpoints.$tablet} {
   .circle {
     position: relative;
     top: 0;

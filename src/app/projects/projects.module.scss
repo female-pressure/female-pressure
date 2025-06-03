@@ -1,25 +1,27 @@
-@import "../styles/variable.module.sass";
+@use "../styles/breakpoints.module.scss";
+@use "../styles/colors.module.scss";
+@use "../styles/variable.module.scss";
 
 .cardStack {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   column-gap: 30px;
-  row-gap: $mid-gap;
+  row-gap: variable.$mid-gap;
 }
 
 .cardWrapper {
-  border: 1px solid $main;
+  border: 1px solid colors.$main;
   width: 100%;
   display: flex;
   flex-direction: row;
   align-items: flex-start;
-  padding: $small-gap;
+  padding: variable.$small-gap;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.233);
 }
 
 .image {
-  margin-right: $small-gap;
-  margin-bottom: $small-gap;
+  margin-right: variable.$small-gap;
+  margin-bottom: variable.$small-gap;
 }
 
 .textColumn {
@@ -31,7 +33,7 @@
 .info {
   display: flex;
   flex-direction: column;
-  margin-bottom: $small-gap;
+  margin-bottom: variable.$small-gap;
 }
 
 .title {
@@ -49,13 +51,13 @@
   margin-top: 0px;
 }
 
-@media screen and (max-width: $tablet) {
+@media #{breakpoints.$tablet} {
   .cardStack {
     grid-template-columns: 1fr;
   }
 }
 
-@media screen and (max-width: $mobile) {
+@media #{breakpoints.$tablet} {
   .cardStack {
     grid-template-columns: 1fr;
   }

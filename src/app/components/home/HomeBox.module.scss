@@ -1,4 +1,4 @@
-@import "../../styles/variable.module.sass";
+@use "../../styles/breakpoints.module.scss";
 
 .homeBox {
   width: 100%;
@@ -43,7 +43,7 @@
   font-weight: 400;
 }
 
-@media screen and (max-width: $tablet) {
+@media #{breakpoints.$tablet} {
   .homeBox {
     padding: 20px 15px;
     background-color: white;

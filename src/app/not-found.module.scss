@@ -1,16 +1,18 @@
-@import "./styles/variable.module.sass";
+@use "./styles/breakpoints.module.scss";
+@use "./styles/colors.module.scss";
+@use "./styles/variable.module.scss";
 
 .notFoundPage {
   display: grid;
-  grid-row-gap: $mid-gap;
+  grid-row-gap: variable.$mid-gap;
 }
 
 .eyes {
   display: grid;
   grid-template-columns: 1fr 1fr;
   width: fit-content;
-  margin: $large-gap auto auto auto;
-  grid-column-gap: $mid-gap;
+  margin: variable.$large-gap auto auto auto;
+  grid-column-gap: variable.$mid-gap;
 }
 
 .center {
@@ -20,16 +22,16 @@
 }
 
 .link:hover {
-  background-color: $main;
+  background-color: colors.$main;
 }
 
-@media screen and (max-width: $mobile) {
+@media #{breakpoints.$mobile} {
   .eye {
     width: calc(100vw / 2 - 40px);
     height: auto;
   }
   .eyes {
-    grid-column-gap: $small-gap;
-    margin: $small-gap auto auto auto;
+    grid-column-gap: variable.$small-gap;
+    margin: variable.$small-gap auto auto auto;
   }
 }

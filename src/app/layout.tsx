@@ -13,7 +13,7 @@ config.autoAddCss = false
 
 import "./globals.scss"
 import "./page.css"
-import "./styles/variable.module.sass"
+import "./styles/variable.module.scss"
 
 const gravity = localFont({
   src: [

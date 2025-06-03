@@ -7,7 +7,7 @@ import MemberArea from "../../member/MemberArea"
 
 import FPLogo from "./FPLogo"
 import headerStyles from "./HeaderMobile.module.scss"
-import "../../../styles/variable.module.sass"
+import "../../../styles/variable.module.scss"
 
 interface Props {
   isLoggedIn: boolean

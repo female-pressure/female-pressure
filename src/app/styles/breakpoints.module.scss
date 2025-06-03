@@ -1,0 +1,5 @@
+@use "./variable.module.scss" as v;
+
+$desktop: "screen and (min-width: #{v.$desktop})";
+$tablet: "screen and (max-width: #{v.$tablet})";
+$mobile: "screen and (max-width: #{v.$mobile})";

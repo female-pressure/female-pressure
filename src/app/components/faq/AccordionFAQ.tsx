@@ -1,9 +1,11 @@
 "use client"
 
-import React, { useState } from "react"
-import Image from "next/image"
 import type { FAQItem } from "../../../interfaces/models/faq"
 import type Category from "../../../interfaces/models/faq"
+
+import React, { useState } from "react"
+import Image from "next/image"
+
 import styles from "../../faq/faq.module.scss"
 import unfoldIcon from "../../../../public/symbols/unfold.svg"
 

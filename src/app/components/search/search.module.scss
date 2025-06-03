@@ -1,4 +1,4 @@
-@import "../../styles/colors.module.scss";
+@use "../../styles/colors.module.scss";
 
 .searchWrapper {
   display: flex;
@@ -789,7 +789,7 @@
       background-color: transparent;
     }
     svg path {
-      fill: $white;
+      fill: colors.$white;
     }
   }
 

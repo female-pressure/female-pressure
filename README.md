@@ -163,7 +163,7 @@ the functions source code with the **\sf** shell command.
 fp_db_t-# \sf update_members
 ```
 
-Since the functions source code is moe than a few lines, it is helpfull to write
+Since the functions source code is more than a few lines, it's helpfull to write
 it to a file and open it in your favourite editor.
 To accomplish that, set the output to a file, show the functions source
 code and set the ouput back to stdout.

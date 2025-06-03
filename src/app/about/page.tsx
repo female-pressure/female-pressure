@@ -1,7 +1,7 @@
-import React from "react"
 import Link from "next/link"
-import "../globals.scss"
 import Image from "next/image"
+
+import "../globals.scss"
 
 export default function AboutPage() {
   return (

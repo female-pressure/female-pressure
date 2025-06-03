@@ -10,7 +10,7 @@ import MemberArea from "../../member/MemberArea"
 
 import fpLogo from "../../../../../public/fp-main-logo.svg"
 import headerStyles from "./HeaderDesktop.module.scss"
-import "../../../styles/variable.module.sass"
+import "../../../styles/variable.module.scss"
 
 interface Props {
   isLoggedIn: boolean

@@ -1,4 +1,5 @@
-@import "../../styles/variable.module.sass";
+@use "../../styles/breakpoints.module.scss";
+@use "../../styles/variable.module.scss";
 
 .homePage {
   min-height: 620px;
@@ -9,7 +10,7 @@
   z-index: 2;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  row-gap: $mid-gap;
+  row-gap: variable.$mid-gap;
   column-gap: 30px;
 }
 
@@ -17,7 +18,7 @@
   grid-column: 1 / -1;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  column-gap: $mid-gap;
+  column-gap: variable.$mid-gap;
   justify-content: center;
   padding-top: 40px;
   width: 66%;
@@ -45,15 +46,15 @@
   display: none;
 }
 
-@media screen and (max-width: $tablet) {
+@media #{breakpoints.$tablet} {
   .homeContainer {
     grid-template-columns: 1fr;
-    row-gap: $mid-gap;
+    row-gap: variable.$mid-gap;
   }
 
   .buttonContainer {
     grid-template-columns: 1fr;
-    row-gap: $small-gap;
+    row-gap: variable.$small-gap;
     width: 100%;
   }
 
