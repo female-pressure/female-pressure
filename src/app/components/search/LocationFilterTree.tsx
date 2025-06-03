@@ -178,7 +178,8 @@ const LocationFilterTree = (props: Props) => {
           className={`${styles.showResultsButton}`}
           onClick={props.toggleOpen}
         >
-          show {props.resultCount} results
+          show {props.resultCount}{" "}
+          {Number(props.resultCount) === 1 ? "result" : "results"}
         </div>
       </div>
     </div>
