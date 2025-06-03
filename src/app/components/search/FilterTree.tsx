@@ -1,6 +1,6 @@
 import type { Genres, WorkFields } from "@/interfaces/models/search"
 
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import Image from "next/image"
 import SearchInput from "./SearchInput"
 import DropdownField from "./DropdownField"
@@ -71,14 +71,18 @@ const FilterTree = (props: Props) => {
   const displayedFilters = filterDropdown(props.availableFilters, term)
   const displayedParents = Object.keys(displayedFilters)
 
-  const parentsWithSelectedChildren = displayedParents.reduce(
-    (acc, parentGenre) => {
-      acc[parentGenre] = displayedFilters[parentGenre].some((child) =>
-        props.selectedChildren.includes(child)
-      )
-      return acc
-    },
-    {} as Record<string, boolean>
+  const parentsWithSelectedChildren = useMemo(
+    () =>
+      displayedParents.reduce(
+        (acc, parentGenre) => {
+          acc[parentGenre] = displayedFilters[parentGenre].some((child) =>
+            props.selectedChildren.includes(child)
+          )
+          return acc
+        },
+        {} as Record<string, boolean>
+      ),
+    [displayedParents, displayedFilters]
   )
   const getChildren = (parentGenre: keyof Genres) =>
     props.isParentSelectable
@@ -129,7 +133,11 @@ const FilterTree = (props: Props) => {
               isParentSelectable={props.isParentSelectable}
               isSelectedParent={props.selectedParents.includes(parentGenre)}
               isOpen={openParents.includes(parentGenre) || term.length > 0}
-              hasSelectedChildren={parentsWithSelectedChildren[parentGenre]}
+              hasSelectedChildren={
+                parentsWithSelectedChildren[parentGenre] ||
+                (props.isParentSelectable &&
+                  props.selectedChildren.includes(parentGenre))
+              }
               selectedChildren={props.selectedChildren}
               onParentSelect={handleParentSelectBoxClick}
               onChildSelect={handleChildSelectBoxClick}
