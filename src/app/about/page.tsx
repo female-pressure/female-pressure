@@ -13,7 +13,7 @@ export default function AboutPage() {
         <h2>visibility</h2>
         <p>
           female:pressure is a transnational online database and network of
-          women, AFAB, transgender, transfeminine, transmasculine, intersex
+          women, afab, transgender, transfeminine, transmasculine, intersex
           [+gender optional], genderqueer, gender nonconforming, a-gender and/or
           non-binary djs, musicians, composers, producers, visual artists,
           agents, journalists, and researchers working in the realms of
@@ -27,7 +27,7 @@ export default function AboutPage() {
           founded by vienna based{" "}
           <Link
             className="clickLink"
-            href="http://indigo-inc.at/"
+            href="https://indigo-inc.at/"
             passHref
             target="_blank"
             rel="noopener noreferrer"
@@ -54,7 +54,7 @@ export default function AboutPage() {
           in 2025 we are able to launch a completely overhauled and redesigned
           website and database with a much quicker search, direct links to
           search results and member profiles, a web form for new members to join
-          the network, and a playful interactive world map to explore our
+          the network, and a playful, interactive world map to explore our
           network.
         </p>
 
@@ -94,7 +94,7 @@ export default function AboutPage() {
           >
             facts reports
           </Link>{" "}
-          [2013, 2015, 2017, 2020, 2022, and 2024], our{" "}
+          [2013-2024], our{" "}
           <Link
             className="clickLink"
             href="https://femalepressure.wordpress.com/festival2013/"
@@ -116,7 +116,7 @@ export default function AboutPage() {
           tumblr [2015-2019], our{" "}
           <Link
             className="clickLink"
-            href="http://www.femalepressure.net/rojava.html"
+            href="https://www.femalepressure.net/rojava.html"
           >
             #rojava awareness & solidarity compilation
           </Link>{" "}
@@ -169,7 +169,7 @@ export default function AboutPage() {
           <br />
           <Link
             className="clickLink"
-            href="http://indigo-inc.at/"
+            href="https://indigo-inc.at/"
             target="_blank"
             rel="noopener noreferrer"
           >
