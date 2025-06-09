@@ -77,7 +77,7 @@ const faqData = [
             please tell them to fill out the application form using the{" "}
             <Link scroll={true} href="/member/join" className="clickLink">
               join button
-            </Link>{" "}
+            </Link>
             . we only list people who explicitly want to be included in the
             database. we don&apos;t list artists whom we haven&apos;t been in
             touch with and who did not consent to being listed.
@@ -163,7 +163,7 @@ const faqData = [
         question: "is the female:pressure mailing list a newsletter?",
         answer: (
           <p>
-            no, it is rather a discussion list as described in{" "}
+            no, our mailing list is a discussion list as described in{" "}
             <Link
               href="https://en.wikipedia.org/wiki/Mailing_list"
               target="_blank"
@@ -172,8 +172,8 @@ const faqData = [
             >
               wikipedia
             </Link>
-            . the mailing list is our main tool for communication within the
-            network and all our network&apos;s{" "}
+            . it is our main tool for communication within the network and all
+            our network&apos;s{" "}
             <Link scroll={true} href="/projects" className="clickLink">
               projects
             </Link>{" "}
