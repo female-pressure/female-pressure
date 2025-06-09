@@ -78,9 +78,8 @@ const SearchStatus = ({
           </div>
         )}
         {filters.map((tag) => {
-          const isGenre =
-            selectedGenreCategories.includes(tag) ||
-            selectedGenres.includes(tag)
+          const isGenreCategory = selectedGenreCategories.includes(tag)
+          const isGenre = isGenreCategory || selectedGenres.includes(tag)
           const isWorkField = selectedWorkFields.includes(tag)
           const isCity = selectedCities.includes(tag)
           const isCountry = selectedCountries.includes(tag)
@@ -92,7 +91,9 @@ const SearchStatus = ({
               ? getCountryName(availableLocations, tag) || tag
               : isContinent
                 ? getContinentName(availableLocations, tag) || tag
-                : tag
+                : isGenreCategory
+                  ? `[${tag}]`
+                  : tag
           return (
             <div
               key={tag}
