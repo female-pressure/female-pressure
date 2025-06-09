@@ -16,11 +16,11 @@ export default function AboutPage() {
           women, AFAB, transgender, transfeminine, transmasculine, intersex
           [+gender optional], genderqueer, gender nonconforming, a-gender and/or
           non-binary djs, musicians, composers, producers, visual artists,
-          agents, journalists and researchers working in the realms of
+          agents, journalists, and researchers working in the realms of
           electronic music and visual arts. it is a publicly accessible source
-          of information, a means of communication and a tool to disclose the
+          of information, a means of communication, and a tool to disclose the
           existence and the work of women, non-binary, transgender and gender
-          fluid people in this seemingly cis-male dominated field.
+          fluid people.
         </p>
 
         <p>
@@ -34,8 +34,8 @@ export default function AboutPage() {
           >
             electric indigo
           </Link>{" "}
-          in 1998, female:pressure is the technological answer to the alleged
-          lack of female artists in this field. the project started out as a
+          in 1998, female:pressure started as the technological answer to an
+          alleged lack of female artists in this field. the project began as a
           simple html list until viennese media artist and open source expert{" "}
           <Link
             className="clickLink"
@@ -48,17 +48,20 @@ export default function AboutPage() {
           </Link>{" "}
           programmed the first database in 2001. growing from about 180 listed
           artists in 19 countries back then, female:pressure can now be proud of
-          including over 3150 members in 86 countries [november 2024]. members
-          can log in and update their individual profile, most of the profiles
-          link to the artists&apos; web pages and contain contact information.
+          including over 3150 members in 86 countries [june 2025].
+        </p>
+        <p>
+          in 2025 we are able to launch a completely overhauled and redesigned
+          website and database with a much quicker search, direct links to
+          search results and member profiles, a web form for new members to join
+          the network, and a playful interactive world map to explore our
+          network.
         </p>
 
         <p>
-          &quot;why are there still not many women in the electronic music
-          scene?&quot; we have heard this question countless times. while we
-          think that the perceived lack of gender diversity is caused by a
-          complex combination of societal factors, experience shows that
-          marginalized gender groups are hardly less active. in fact, their
+          while we think that the widely perceived lack of gender diversity is
+          caused by a complex combination of societal factors, experience shows
+          that marginalized gender groups are hardly less active. in fact, their
           activities are less recognised and additionally often forgotten in
           historiography. raising visibility [and audibility] of players in the
           electronic music scenes is therefore one of our main goals.
@@ -130,6 +133,7 @@ export default function AboutPage() {
         </p>
         <p>you never walk alone!</p>
       </section>
+
       <section>
         <h2>website credits</h2>
         <p>
@@ -214,14 +218,24 @@ export default function AboutPage() {
           : backend & frontend programming
         </p>
       </section>
+
       <section>
         <div>
           <h2>contact</h2>
-          <Link className="clickLink" href="mailto:info@femalepressure.net">
-            info@femalepressure.net
-          </Link>
+          <p>
+            to get in touch you can use our{" "}
+            <Link className="clickLink" scroll={true} href="/feedback">
+              feedback
+            </Link>{" "}
+            form or email us at{" "}
+            <Link className="clickLink" href="mailto:info@femalepressure.net">
+              info@femalepressure.net
+            </Link>
+            .
+          </p>
         </div>
       </section>
+
       <section>
         <div>
           <h2>supported by</h2>
