@@ -226,7 +226,7 @@ const MemberSearch = (props: Props) => {
         },
         body: JSON.stringify({
           term,
-          genreCategoryFilters,
+          genreCategoryFilters: genreCategoryFilters.map((x) => x.slice(1, -1)),
           genreFilters,
           workfieldFilters,
           locationFilters,
@@ -300,6 +300,11 @@ const MemberSearch = (props: Props) => {
       setter(value)
     }
 
+  const setGenreCategory = (value: string[]) => {
+    setSource("interaction")
+    setSelectedGenreCategories(value.map((v) => `[${v}]`))
+  }
+
   return (
     <div className={styles.searchWrapper}>
       {" "}
@@ -343,9 +348,9 @@ const MemberSearch = (props: Props) => {
           isOpen={openFilterPanels.includes("genre")}
           toggleOpen={() => toggleOpenFilter("genre")}
           isParentSelectable={true}
-          selectedParents={selectedGenreCategories}
+          selectedParents={selectedGenreCategories.map((x) => x.slice(1, -1))}
           selectedChildren={selectedGenres}
-          setSelectedParents={handleFilterChange(setSelectedGenreCategories)}
+          setSelectedParents={setGenreCategory}
           setSelectedChildren={handleFilterChange(setSelectedGenres)}
           resultCount={total}
         />

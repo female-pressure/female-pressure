@@ -91,9 +91,7 @@ const SearchStatus = ({
               ? getCountryName(availableLocations, tag) || tag
               : isContinent
                 ? getContinentName(availableLocations, tag) || tag
-                : isGenreCategory
-                  ? `[${tag}]`
-                  : tag
+                : tag
           return (
             <div
               key={tag}
