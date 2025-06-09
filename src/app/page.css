@@ -3,7 +3,8 @@
   flex-direction: column;
   width: calc(95vw / 7 * 5);
   max-width: calc(1400px / 7 * 5);
-  min-height: calc(100vh - 420px);
+  /* footer height + top-margins + slack */
+  min-height: calc(100vh - 364px - 150px - 20px);
   margin: auto;
   margin-top: 150px;
 }

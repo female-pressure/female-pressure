@@ -33,7 +33,7 @@ export default async function Home() {
 
   return (
     <>
-      <section className={styles.homePage}>
+      <section>
         <Heading>
           <MemberCount
             memberCount={memberCount}
