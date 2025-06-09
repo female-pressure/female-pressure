@@ -3,7 +3,7 @@
   flex-direction: column;
   width: calc(95vw / 7 * 5);
   max-width: calc(1400px / 7 * 5);
-  min-height: 100vh;
+  min-height: calc(100vh - 420px);
   margin: auto;
   margin-top: 150px;
 }
@@ -220,10 +220,6 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  .vercelLogo {
-    filter: invert(1);
-  }
-
   .logo {
     filter: invert(1) drop-shadow(0 0 0.3rem #ffffff70);
   }

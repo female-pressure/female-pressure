@@ -98,6 +98,7 @@
 @media #{breakpoints.$tablet} {
   .links {
     width: 100%;
+    margin-left: 20px;
     margin-top: 40px;
     row-gap: v.$mid-gap;
   }

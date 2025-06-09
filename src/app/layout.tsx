@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next"
+
 import { SessionProvider } from "next-auth/react"
 import "@fortawesome/fontawesome-svg-core/styles.css" // import Font Awesome CSS
 import { config } from "@fortawesome/fontawesome-svg-core"
@@ -53,10 +54,8 @@ export default function RootLayout({
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <body className={gravity.className}>
           <Header />
-          <main className="main">
-            {children}
-            <Footer />
-          </main>
+          <main className="main">{children}</main>
+          <Footer />
         </body>
       </html>
     </SessionProvider>
