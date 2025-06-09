@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import ScrollToTopOnMount from "../../components/shared/ScrollToTopOnMount"
 import Step1 from "./Step1"
 import Step2 from "./Step2"
 import Step3 from "./Step3"
@@ -19,11 +20,14 @@ const SequentialFormWrapper: React.FC = () => {
   }
 
   return (
-    <div>
-      {step === 1 && <Step1 onNext={handleStep1Submit} />}
-      {step === 2 && <Step2 onSubmit={handleStep2Submit} />}
-      {step === 3 && <Step3 email={form2Data.email} />}
-    </div>
+    <>
+      <ScrollToTopOnMount />
+      <div>
+        {step === 1 && <Step1 onNext={handleStep1Submit} />}
+        {step === 2 && <Step2 onSubmit={handleStep2Submit} />}
+        {step === 3 && <Step3 email={form2Data.email} />}
+      </div>
+    </>
   )
 }
 
