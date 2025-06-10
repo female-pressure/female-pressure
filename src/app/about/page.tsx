@@ -185,7 +185,7 @@ export default function AboutPage() {
           >
             marine drouan
           </Link>
-          : general design, color scheme
+          : visual design
           <br />
           <Link
             className="clickLink"
