@@ -1,14 +1,18 @@
 "use client"
 
-import React, { useState } from "react"
+import React, { useState, useEffect, useRef } from "react"
 import styles from "./ProfileSettingsForm.module.scss"
 import formStyles from "../../styles/form.module.scss"
 import { useSession } from "next-auth/react"
 import clearSymbol from "../../../../public/symbols/xSymbol.svg"
 import addSymbol from "../../../../public/symbols/addSymbol.svg"
+import searchIcon from "../../../../public/symbols/searchIcon.svg"
+
 import Image from "next/image"
 import PrivacySelector from "./PrivacySelector"
 import pageStyles from "./page.module.scss"
+import type { Genres, WorkFields, Locations } from "@/interfaces/models/search"
+import searchStyles from "@/app/components/search/search.module.scss"
 
 type PrivacyLevel = "private" | "members" | "public"
 
@@ -121,10 +125,32 @@ const mockProfile = {
   },
 }
 
-const ProfileSettingsForm = () => {
+interface ProfileSettingsFormProps {
+  availableGenres: Genres
+  availableWorkFields: WorkFields
+  availableLocations: Locations
+}
+
+const ProfileSettingsForm = ({
+  availableGenres,
+  availableLocations,
+  availableWorkFields,
+}: ProfileSettingsFormProps) => {
   const { data, status } = useSession()
   const sessionEmail = data?.user?.email || mockProfile.email
   const sessionSlug = data?.user?.slug || mockProfile.slug
+
+  // Flatten all locations (city, country, continent) into a string array for searching
+  const allLocations: string[] = []
+  availableLocations.continents.forEach((continent) => {
+    allLocations.push(continent.name)
+    continent.countries.forEach((country) => {
+      allLocations.push(country.name)
+      country.cities.forEach((city) => {
+        allLocations.push(city.name)
+      })
+    })
+  })
 
   const [formData, setFormData] = useState({
     ...mockProfile,
@@ -132,6 +158,43 @@ const ProfileSettingsForm = () => {
     slug: sessionSlug,
   })
   const [errors, setErrors] = useState<{ [key: string]: string }>({})
+  const [locationSearch, setLocationSearch] = useState("")
+  const [locationDropdownOpen, setLocationDropdownOpen] = useState(false)
+  const locationInputRef = useRef<HTMLInputElement>(null)
+  const locationDropdownRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (
+        locationInputRef.current &&
+        !locationInputRef.current.contains(event.target as Node) &&
+        locationDropdownRef.current &&
+        !locationDropdownRef.current.contains(event.target as Node)
+      ) {
+        setLocationDropdownOpen(false)
+      }
+    }
+    if (locationDropdownOpen) {
+      document.addEventListener("mousedown", handleClickOutside)
+    } else {
+      document.removeEventListener("mousedown", handleClickOutside)
+    }
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside)
+    }
+  }, [locationDropdownOpen])
+
+  const filteredLocations = allLocations.filter((loc: string) =>
+    loc.toLowerCase().includes(locationSearch.toLowerCase())
+  )
+
+  const handleLocationSelect = (loc: string) => {
+    if (formData.location.length < 3 && !formData.location.includes(loc)) {
+      setFormData({ ...formData, location: [...formData.location, loc] })
+    }
+    setLocationSearch("")
+    setLocationDropdownOpen(false)
+  }
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -236,14 +299,79 @@ const ProfileSettingsForm = () => {
             </label>
             <InfoBubble text="Your main location (city, country, etc.)" />
           </div>
-          <input
-            type="text"
-            id="location"
-            name="location"
-            value={formData.location}
-            onChange={handleChange}
-            className={formStyles.input}
-          />
+          <div className={styles.locationInputContainer}>
+            <input
+              ref={locationInputRef}
+              type="text"
+              id="location"
+              name="location"
+              value={locationSearch}
+              onChange={(e) => {
+                setLocationSearch(e.target.value)
+                setLocationDropdownOpen(true)
+              }}
+              onFocus={() => setLocationDropdownOpen(true)}
+              className={`${formStyles.input} ${styles.inputWithIcon}`}
+              autoComplete="off"
+              placeholder="Search location..."
+              style={{
+                paddingRight: 32,
+                marginTop:
+                  formData.location && formData.location.length > 0 ? 8 : 0,
+              }}
+              disabled={formData.location.length >= 3}
+            />
+            <Image
+              src={searchIcon}
+              alt="search"
+              width={18}
+              height={18}
+              className={styles.inputIcon}
+              style={{ pointerEvents: "none" }}
+            />
+
+            {locationDropdownOpen && filteredLocations.length > 0 && (
+              <div
+                ref={locationDropdownRef}
+                className={styles.locationDropdown}
+              >
+                {filteredLocations.map((loc: string) => (
+                  <div
+                    key={loc}
+                    className={styles.locationDropdownItem}
+                    onMouseDown={() => handleLocationSelect(loc)}
+                  >
+                    {loc}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+          {formData.location && formData.location.length > 0 && (
+            <div className={styles.locationTagContainer}>
+              {formData.location.map((loc, idx) => (
+                <div
+                  key={loc}
+                  className={`${searchStyles.tag} ${searchStyles.locationTag} ${styles.locationTagPill}`}
+                >
+                  <span>{loc}</span>
+                  <Image
+                    src={clearSymbol}
+                    alt="clear symbol"
+                    className={styles.removeTagButton}
+                    width={15}
+                    height={15}
+                    onClick={() => {
+                      setFormData({
+                        ...formData,
+                        location: formData.location.filter((l) => l !== loc),
+                      })
+                    }}
+                  />
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className={styles.formGroup}>
