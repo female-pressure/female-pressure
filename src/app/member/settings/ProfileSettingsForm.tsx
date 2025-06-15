@@ -5,22 +5,15 @@ import styles from "./ProfileSettingsForm.module.scss"
 import formStyles from "../../styles/form.module.scss"
 import { useSession } from "next-auth/react"
 import clearSymbol from "../../../../public/symbols/xSymbol.svg"
-import addSymbol from "../../../../public/symbols/addSymbol.svg"
 import searchIcon from "../../../../public/symbols/searchIcon.svg"
 
 import Image from "next/image"
 import PrivacySelector from "./PrivacySelector"
 import pageStyles from "./page.module.scss"
-import type { Genres, WorkFields, Locations } from "@/interfaces/models/search"
+import type { WorkFields, Locations } from "@/interfaces/models/search"
 import searchStyles from "@/app/components/search/search.module.scss"
 
 type PrivacyLevel = "private" | "members" | "public"
-
-interface PrivacySelectorProps {
-  value: PrivacyLevel
-  onChange: (value: PrivacyLevel) => void
-  name: string
-}
 
 interface InfoBubbleProps {
   text: string
@@ -126,17 +119,17 @@ const mockProfile = {
 }
 
 interface ProfileSettingsFormProps {
-  availableGenres: Genres
+  //availableGenres: Genres
   availableWorkFields: WorkFields
   availableLocations: Locations
 }
 
 const ProfileSettingsForm = ({
-  availableGenres,
+  //availableGenres,
   availableLocations,
-  availableWorkFields,
+  //availableWorkFields,
 }: ProfileSettingsFormProps) => {
-  const { data, status } = useSession()
+  const { data } = useSession()
   const sessionEmail = data?.user?.email || mockProfile.email
   const sessionSlug = data?.user?.slug || mockProfile.slug
 
@@ -264,7 +257,6 @@ const ProfileSettingsForm = ({
           <PrivacySelector
             value={formData.privacy.email}
             onChange={(value) => handlePrivacyChange("email", value)}
-            name="disclose_email"
           />
         </div>
 
@@ -349,7 +341,7 @@ const ProfileSettingsForm = ({
           </div>
           {formData.location && formData.location.length > 0 && (
             <div className={styles.locationTagContainer}>
-              {formData.location.map((loc, idx) => (
+              {formData.location.map((loc) => (
                 <div
                   key={loc}
                   className={`${searchStyles.tag} ${searchStyles.locationTag} ${styles.locationTagPill}`}
@@ -454,7 +446,6 @@ const ProfileSettingsForm = ({
           <PrivacySelector
             value={formData.privacy.firstName}
             onChange={(value) => handlePrivacyChange("firstName", value)}
-            name="disclose_first_name"
           />
         </div>
 
@@ -476,7 +467,6 @@ const ProfileSettingsForm = ({
           <PrivacySelector
             value={formData.privacy.lastName}
             onChange={(value) => handlePrivacyChange("lastName", value)}
-            name="disclose_last_name"
           />
         </div>
 
@@ -498,7 +488,6 @@ const ProfileSettingsForm = ({
           <PrivacySelector
             value={formData.privacy.nickname}
             onChange={(value) => handlePrivacyChange("nickname", value)}
-            name="disclose_nickname"
           />
         </div>
 
@@ -520,7 +509,6 @@ const ProfileSettingsForm = ({
           <PrivacySelector
             value={formData.privacy.pronouns}
             onChange={(value) => handlePrivacyChange("pronouns", value)}
-            name="disclose_pronouns"
           />
         </div>
 
@@ -542,7 +530,6 @@ const ProfileSettingsForm = ({
           <PrivacySelector
             value={formData.privacy.phone}
             onChange={(value) => handlePrivacyChange("phone", value)}
-            name="disclose_phone"
           />
         </div>
 
@@ -565,7 +552,6 @@ const ProfileSettingsForm = ({
           <PrivacySelector
             value={formData.privacy.blurb}
             onChange={(value) => handlePrivacyChange("blurb", value)}
-            name="disclose_blurb"
           />
         </div>
 

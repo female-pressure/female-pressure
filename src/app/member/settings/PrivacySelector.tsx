@@ -6,10 +6,9 @@ type PrivacyLevel = "private" | "members" | "public"
 interface PrivacySelectorProps {
   value: PrivacyLevel
   onChange: (value: PrivacyLevel) => void
-  name: string
 }
 
-const PrivacySelector = ({ value, onChange, name }: PrivacySelectorProps) => {
+const PrivacySelector = ({ value, onChange }: PrivacySelectorProps) => {
   return (
     <div className={styles.privacySelector}>
       <button
