@@ -1,0 +1,45 @@
+.addableInputGroup {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.inputWithIcon {
+  width: 100%;
+  padding-right: 36px; /* space for icon */
+  margin-bottom: 0px !important;
+}
+
+.inputIcon {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+  padding: 0;
+  background: none;
+  display: flex;
+  align-items: center;
+}
+
+.formGroup {
+  margin-bottom: 20px;
+  max-width: 400px;
+  input {
+    width: 100%;
+  }
+}
+
+.labelGroup {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.labelTop {
+  font-size: 14px;
+  font-weight: 400;
+  margin-bottom: 0px !important;
+}

@@ -1,0 +1,21 @@
+.privacySelector {
+  display: flex;
+  column-gap: -4px;
+  margin-top: 10px;
+}
+
+.privacyButton {
+  padding: 8px 16px;
+  border: 2px solid #d8f2f6;
+  background: white;
+  cursor: pointer;
+  color: #3bc0a3;
+  font-size: 14px;
+  font-weight: 400;
+  transition: all 0.2s ease;
+}
+
+.selected {
+  background: #d8f2f6;
+  color: #000;
+}
