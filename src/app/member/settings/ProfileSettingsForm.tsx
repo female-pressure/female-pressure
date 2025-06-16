@@ -181,23 +181,10 @@ const ProfileSettingsForm = ({
             onChange={handleChange}
             className={formStyles.input}
           />
+          <p style={{fontWeight:"bold"}}>femalepressure.net/p/{formData.slug}</p>
         </div>
 
-        <div className={styles.formGroup}>
-          <div className={styles.labelGroup}>
-            <label htmlFor="slug" className={styles.labelTop}>
-              femalepressure.net/p/slug
-            </label>
-            <InfoBubble text="Your unique profile URL" />
-          </div>
-          <input
-            type="text"
-            id="slug"
-            value={formData.slug}
-            readOnly
-            className={formStyles.input}
-          />
-        </div>
+
 
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
@@ -206,7 +193,7 @@ const ProfileSettingsForm = ({
             </label>
             <InfoBubble text="Your email address cannot be changed" />
           </div>
-          <p>{formData.email}</p>
+          <p style={{fontWeight:"bold"}}>{formData.email}</p>
           <PrivacySelector
             value={formData.disclose.email}
             onChange={(value) => handleDiscloseChange("email", value)}
