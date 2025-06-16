@@ -1,5 +1,8 @@
 "use client"
 
+import type { WorkFields, Locations } from "@/interfaces/models/search"
+import type { Member } from "@/interfaces/models/members"
+
 import React, { useState, useEffect, useRef } from "react"
 import styles from "./ProfileSettingsForm.module.scss"
 import formStyles from "../../styles/form.module.scss"
@@ -9,11 +12,9 @@ import searchIcon from "../../../../public/symbols/searchIcon.svg"
 import Image from "next/image"
 import PrivacySelector from "./PrivacySelector"
 import pageStyles from "./page.module.scss"
-import type { WorkFields, Locations } from "@/interfaces/models/search"
-import type { MemberProfileData } from "@/interfaces/models/members"
 import searchStyles from "@/app/components/search/search.module.scss"
 
-type PrivacyLevel = "private" | "members" | "public"
+type discloseLevel = "private" | "members" | "public"
 
 interface InfoBubbleProps {
   text: string
@@ -82,7 +83,7 @@ const AddableField = ({ values, onChange, placeholder }: AddableFieldProps) => {
 
 interface ProfileSettingsFormProps {
   email: string
-  profile: MemberProfileData
+  profile: Member
   //availableGenres: Genres
   availableWorkFields: WorkFields
   availableLocations: Locations
@@ -159,10 +160,10 @@ const ProfileSettingsForm = ({
     if (errors[name]) setErrors({ ...errors, [name]: "" })
   }
 
-  const handlePrivacyChange = (name: string, value: PrivacyLevel) => {
+  const handleDiscloseChange = (name: string, value: discloseLevel) => {
     setFormData({
       ...formData,
-      privacy: { ...formData.privacy, [name]: value },
+      disclose: { ...formData.disclose, [name]: value },
     })
   }
 
@@ -217,8 +218,8 @@ const ProfileSettingsForm = ({
           </div>
           <p>{formData.email}</p>
           <PrivacySelector
-            value={formData.privacy.email}
-            onChange={(value) => handlePrivacyChange("email", value)}
+            value={formData.disclose.email}
+            onChange={(value) => handleDiscloseChange("email", value)}
           />
         </div>
 
@@ -334,10 +335,8 @@ const ProfileSettingsForm = ({
             <InfoBubble text="add your work fields" />
           </div>
           <AddableField
-            values={formData.workFields}
-            onChange={(values) =>
-              setFormData({ ...formData, workFields: values })
-            }
+            values={formData.workfields}
+            onChange={(workfields) => setFormData({ ...formData, workfields })}
             placeholder="work field"
           />
         </div>
@@ -349,7 +348,7 @@ const ProfileSettingsForm = ({
           </div>
           <AddableField
             values={formData.genres}
-            onChange={(values) => setFormData({ ...formData, genres: values })}
+            onChange={(genres) => setFormData({ ...formData, genres })}
             placeholder="genre"
           />
         </div>
@@ -382,10 +381,8 @@ const ProfileSettingsForm = ({
             <InfoBubble text="Add your web links" />
           </div>
           <AddableField
-            values={formData.webLinks}
-            onChange={(values) =>
-              setFormData({ ...formData, webLinks: values })
-            }
+            values={formData.links}
+            onChange={(values) => setFormData({ ...formData, links: values })}
             placeholder="web link"
           />
         </div>
@@ -401,13 +398,13 @@ const ProfileSettingsForm = ({
             type="text"
             id="first_name"
             name="first_name"
-            value={formData.first_name}
+            value={formData.first_name || ""}
             onChange={handleChange}
             className={formStyles.input}
           />
           <PrivacySelector
-            value={formData.privacy.first_name}
-            onChange={(value) => handlePrivacyChange("first_name", value)}
+            value={formData.disclose.firstName}
+            onChange={(value) => handleDiscloseChange("first_name", value)}
           />
         </div>
 
@@ -422,13 +419,13 @@ const ProfileSettingsForm = ({
             type="text"
             id="last_name"
             name="last_name"
-            value={formData.last_name}
+            value={formData.last_name || ""}
             onChange={handleChange}
             className={formStyles.input}
           />
           <PrivacySelector
-            value={formData.privacy.lastName}
-            onChange={(value) => handlePrivacyChange("lastName", value)}
+            value={formData.disclose.lastName}
+            onChange={(value) => handleDiscloseChange("lastName", value)}
           />
         </div>
 
@@ -443,13 +440,13 @@ const ProfileSettingsForm = ({
             type="text"
             id="nickname"
             name="nickname"
-            value={formData.nickname}
+            value={formData.nickname || ""}
             onChange={handleChange}
             className={formStyles.input}
           />
           <PrivacySelector
-            value={formData.privacy.nickname}
-            onChange={(value) => handlePrivacyChange("nickname", value)}
+            value={formData.disclose.nickname}
+            onChange={(value) => handleDiscloseChange("nickname", value)}
           />
         </div>
 
@@ -464,13 +461,13 @@ const ProfileSettingsForm = ({
             type="text"
             id="pronouns"
             name="pronouns"
-            value={formData.pronouns}
+            value={formData.pronouns || ""}
             onChange={handleChange}
             className={formStyles.input}
           />
           <PrivacySelector
-            value={formData.privacy.pronouns}
-            onChange={(value) => handlePrivacyChange("pronouns", value)}
+            value={formData.disclose.pronouns}
+            onChange={(value) => handleDiscloseChange("pronouns", value)}
           />
         </div>
 
@@ -485,13 +482,13 @@ const ProfileSettingsForm = ({
             type="tel"
             id="phone"
             name="phone"
-            value={formData.phone}
+            value={formData.phone || ""}
             onChange={handleChange}
             className={formStyles.input}
           />
           <PrivacySelector
-            value={formData.privacy.phone}
-            onChange={(value) => handlePrivacyChange("phone", value)}
+            value={formData.disclose.phone}
+            onChange={(value) => handleDiscloseChange("phone", value)}
           />
         </div>
 
@@ -512,8 +509,8 @@ const ProfileSettingsForm = ({
             placeholder="you can use this text field for a message to other members, as a very short info about you, or as a note to self or to the admins depending on the disclosure you select below. the maximum length is 303 characters including spaces."
           />
           <PrivacySelector
-            value={formData.privacy.blurb}
-            onChange={(value) => handlePrivacyChange("blurb", value)}
+            value={formData.disclose.blurb}
+            onChange={(value) => handleDiscloseChange("blurb", value)}
           />
         </div>
 

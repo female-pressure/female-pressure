@@ -1,23 +1,41 @@
 type Restricted<T> = T | null
 
+type Disclosure = "public" | "members" | "private"
+
 export interface Member {
   member_id: number
-  email: string
-  disclose_email: boolean
-  first_name: string
-  disclose_first_name: boolean
-  last_name: string
-  disclose_last_name: boolean
-  nickname: string
-  disclose_nickname: boolean
-  phone: string
-  disclose_phone: boolean
-  pronouns: string
-  disclose_pronouns: boolean
-  blurb: string
-  year_deceased: number
+  email: string | null
+  slug: string
+  display_name: string
+  first_name: string | null
+  last_name: string | null
+  nickname: string | null
+  phone: string | null
+  pronouns: string | null
+  blurb: string | null
+  year_deceased: number | null
   special_gender: boolean
-  gender_explain: string
+  gender_explain: string | null
+  location: string[]
+  aliases: string[]
+  bands: string[]
+  affiliations: string[]
+  links: Array<{
+    url: string
+    service: string
+  }>
+  booking: BookingContact[]
+  genres: string[]
+  workfields: string[]
+  disclose: {
+    email: Disclosure
+    phone: Disclosure
+    firstName: Disclosure
+    lastName: Disclosure
+    nickname: Disclosure
+    pronouns: Disclosure
+    blurb: Disclosure
+  }
 }
 
 export interface BookingContact {

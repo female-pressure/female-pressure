@@ -107,7 +107,10 @@ export async function POST(req: NextRequest) {
     }
 
     const verifyEmailUrl = buildUrl(`member/verify-email-redeem/${token}`)
-    const verifyEmailEmail = VerifyEmailEmail(member.first_name, verifyEmailUrl)
+    const verifyEmailEmail = VerifyEmailEmail(
+      member.first_name || member.nickname || member.last_name || "member",
+      verifyEmailUrl
+    )
     try {
       sendMail(email, verifyEmailEmail)
     } catch (e) {

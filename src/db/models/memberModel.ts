@@ -42,7 +42,7 @@ const fetchMemberByEmail = async function (
             'pronouns', m.disclose_pronouns,
             'blurb', m.disclose_blurb,
             'nickname', m.disclose_nickname
-         ) AS privacy 
+         ) AS disclose 
          , (
              SELECT JSON_AGG(
                 JSON_BUILD_OBJECT(
