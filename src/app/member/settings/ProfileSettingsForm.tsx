@@ -14,6 +14,9 @@ import PrivacySelector from "./PrivacySelector"
 import pageStyles from "./page.module.scss"
 import searchStyles from "@/app/components/search/search.module.scss"
 
+import { useFormStatus } from "react-dom"
+import { updateProfile } from "./actions"
+
 type discloseLevel = "private" | "members" | "public"
 
 interface InfoBubbleProps {
@@ -89,6 +92,20 @@ interface ProfileSettingsFormProps {
   availableLocations: Locations
 }
 
+function SubmitButton() {
+  const { pending } = useFormStatus()
+  
+  return (
+    <button 
+      type="submit" 
+      className={formStyles.submitButton}
+      disabled={pending}
+    >
+      {pending ? 'saving...' : 'save changes'}
+    </button>
+  )
+}
+
 const ProfileSettingsForm = ({
   email,
   profile,
@@ -118,6 +135,11 @@ const ProfileSettingsForm = ({
   const [locationDropdownOpen, setLocationDropdownOpen] = useState(false)
   const locationInputRef = useRef<HTMLInputElement>(null)
   const locationDropdownRef = useRef<HTMLDivElement>(null)
+
+  const [formState, setFormState] = useState<{
+    success?: boolean;
+    error?: string;
+  }>({})
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -167,10 +189,21 @@ const ProfileSettingsForm = ({
     })
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    // eslint-disable-next-line no-console
-    console.log("Form submitted:", formData)
+    
+    const formData = new FormData(e.currentTarget)
+    // Add all the form data
+    Object.entries(formData).forEach(([key, value]) => {
+      formData.append(key, value)
+    })
+    
+    try {
+      const result = await updateProfile(formData)
+      setFormState({ success: result.success })
+    } catch (error) {
+      setFormState({ error: 'Failed to update profile' })
+    }
   }
 
   return (
@@ -381,8 +414,11 @@ const ProfileSettingsForm = ({
             <InfoBubble text="Add your web links" />
           </div>
           <AddableField
-            values={formData.links}
-            onChange={(values) => setFormData({ ...formData, links: values })}
+            values={formData.links.map(link => link.url)}
+            onChange={(values) => setFormData({ 
+              ...formData, 
+              links: values.map(url => ({ url, service: 'custom' }))
+            })}
             placeholder="web link"
           />
         </div>
@@ -514,9 +550,19 @@ const ProfileSettingsForm = ({
           />
         </div>
 
-        <button type="submit" className={formStyles.submitButton}>
-          save changes
-        </button>
+        {formState.error && (
+          <div className={styles.errorMessage}>
+            {formState.error}
+          </div>
+        )}
+        
+        {formState.success && (
+          <div className={styles.successMessage}>
+            Profile updated successfully!
+          </div>
+        )}
+
+        <SubmitButton />
       </form>
     </div>
   )

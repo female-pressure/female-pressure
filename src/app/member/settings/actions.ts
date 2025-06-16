@@ -1,0 +1,12 @@
+'use server'
+
+import type { Member } from "@/interfaces/models/members"
+
+export async function updateProfile(formData: FormData) {
+  const data = Object.fromEntries(formData.entries())
+  // Here you would typically make your API call to update the profile
+  // For now, we'll just simulate a delay
+  await new Promise(resolve => setTimeout(resolve, 1000))
+  
+  return { success: true }
+} 
