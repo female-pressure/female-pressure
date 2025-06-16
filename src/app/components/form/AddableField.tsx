@@ -7,7 +7,6 @@ import addSymbol from "../../../../public/symbols/addSymbol.svg"
 import styles from "./AddableField.module.scss"
 import formStyles from "../../styles/form.module.scss"
 
-
 interface AddableFieldProps {
   values: string[]
   onChange: (values: string[]) => void
@@ -15,7 +14,12 @@ interface AddableFieldProps {
   maxFields?: number
 }
 
-const AddableField = ({ values = [], onChange, placeholder, maxFields = 3 }: AddableFieldProps) => {
+const AddableField = ({
+  values = [],
+  onChange,
+  placeholder,
+  maxFields = 3,
+}: AddableFieldProps) => {
   const [currentInput, setCurrentInput] = useState("")
 
   const handleAdd = (value: string) => {
@@ -37,7 +41,7 @@ const AddableField = ({ values = [], onChange, placeholder, maxFields = 3 }: Add
   }
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') {
+    if (e.key === "Enter") {
       e.preventDefault()
       handleAdd(currentInput)
     }
@@ -97,4 +101,4 @@ const AddableField = ({ values = [], onChange, placeholder, maxFields = 3 }: Add
   )
 }
 
-export default AddableField 
+export default AddableField

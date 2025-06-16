@@ -1,14 +1,14 @@
 "use client"
 
-import type { WorkFields, Locations } from "@/interfaces/models/search"
+import type { WorkFields, Locations, Genres } from "@/interfaces/models/search"
 import type { Member } from "@/interfaces/models/members"
 
 import React, { useState, useEffect, useRef } from "react"
 import styles from "./ProfileSettingsForm.module.scss"
 import formStyles from "../../styles/form.module.scss"
-import clearSymbol from "../../../../public/symbols/xSymbol.svg"
+import clearSymbol from "../../../../public/symbols/clearSymbol.svg"
+import xSymbol from "../../../../public/symbols/xSymbol.svg"
 import searchIcon from "../../../../public/symbols/searchIcon.svg"
-
 
 import Image from "next/image"
 import PrivacySelector from "./PrivacySelector"
@@ -18,6 +18,7 @@ import searchStyles from "@/app/components/search/search.module.scss"
 import { useFormStatus } from "react-dom"
 import { updateProfile } from "./actions"
 import AddableField from "@/app/components/form/AddableField"
+import FilterTree from "@/app/components/search/FilterTree"
 
 type discloseLevel = "private" | "members" | "public"
 
@@ -37,21 +38,21 @@ const InfoBubble = ({ text }: InfoBubbleProps) => {
 interface ProfileSettingsFormProps {
   email: string
   profile: Member
-  //availableGenres: Genres
+  availableGenres: Genres
   availableWorkFields: WorkFields
   availableLocations: Locations
 }
 
 function SubmitButton() {
   const { pending } = useFormStatus()
-  
+
   return (
-    <button 
-      type="submit" 
+    <button
+      type="submit"
       className={formStyles.submitButton}
       disabled={pending}
     >
-      {pending ? 'saving...' : 'save changes'}
+      {pending ? "saving..." : "save changes"}
     </button>
   )
 }
@@ -59,9 +60,9 @@ function SubmitButton() {
 const ProfileSettingsForm = ({
   email,
   profile,
-  //availableGenres,
+  availableGenres,
   availableLocations,
-  //availableWorkFields,
+  availableWorkFields,
 }: ProfileSettingsFormProps) => {
   // Flatten all locations (city, country, continent) into a string array for searching
   const allLocations: string[] = []
@@ -94,9 +95,14 @@ const ProfileSettingsForm = ({
   const locationDropdownRef = useRef<HTMLDivElement>(null)
 
   const [formState, setFormState] = useState<{
-    success?: boolean;
-    error?: string;
+    success?: boolean
+    error?: string
   }>({})
+
+  const [workFieldsOpen, setWorkFieldsOpen] = useState(false)
+  const [genresOpen, setGenresOpen] = useState(false)
+  const [selectedWorkFields, setSelectedWorkFields] = useState<string[]>([])
+  const [selectedGenres, setSelectedGenres] = useState<string[]>([])
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -148,18 +154,32 @@ const ProfileSettingsForm = ({
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    
+
     const formData = new FormData(e.currentTarget)
     // Add all the form data
     Object.entries(formData).forEach(([key, value]) => {
       formData.append(key, value)
     })
-    
+
     try {
       const result = await updateProfile(formData)
       setFormState({ success: result.success })
     } catch (error) {
-      setFormState({ error: 'Failed to update profile' })
+      setFormState({ error: "Failed to update profile" })
+    }
+  }
+
+  const handleWorkFieldSelect = (selected: string[]) => {
+    if (selected.length <= 12) {
+      setSelectedWorkFields(selected)
+      setFormData({ ...formData, workfields: selected })
+    }
+  }
+
+  const handleGenreSelect = (selected: string[]) => {
+    if (selected.length <= 12) {
+      setSelectedGenres(selected)
+      setFormData({ ...formData, genres: selected })
     }
   }
 
@@ -181,10 +201,10 @@ const ProfileSettingsForm = ({
             onChange={handleChange}
             className={formStyles.input}
           />
-          <p style={{fontWeight:"bold"}}>femalepressure.net/p/{formData.slug}</p>
+          <p style={{ fontWeight: "bold" }}>
+            femalepressure.net/p/{formData.slug}
+          </p>
         </div>
-
-
 
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
@@ -193,7 +213,7 @@ const ProfileSettingsForm = ({
             </label>
             <InfoBubble text="Your email address cannot be changed" />
           </div>
-          <p style={{fontWeight:"bold"}}>{formData.email}</p>
+          <p style={{ fontWeight: "bold" }}>{formData.email}</p>
           <PrivacySelector
             value={formData.disclose.email}
             onChange={(value) => handleDiscloseChange("email", value)}
@@ -278,7 +298,7 @@ const ProfileSettingsForm = ({
             )}
           </div>
           {formData.location && formData.location.length > 0 && (
-            <div className={styles.locationTagContainer}>
+            <div className={styles.tagContainer}>
               {formData.location.map((loc) => (
                 <div
                   key={loc}
@@ -309,11 +329,41 @@ const ProfileSettingsForm = ({
             <label className={styles.labelTop}>work fields*</label>
             <InfoBubble text="add your work fields" />
           </div>
-          <AddableField
-            values={formData.workfields}
-            onChange={(workfields) => setFormData({ ...formData, workfields })}
-            placeholder="work field"
+          <FilterTree
+            title="work field"
+            isOpen={workFieldsOpen}
+            toggleOpen={() => setWorkFieldsOpen(!workFieldsOpen)}
+            isParentSelectable={true}
+            availableFilters={availableWorkFields}
+            selectedParents={selectedWorkFields}
+            selectedChildren={selectedWorkFields}
+            setSelectedParents={handleWorkFieldSelect}
+            setSelectedChildren={handleWorkFieldSelect}
+            resultCount={selectedWorkFields.length}
           />
+          {selectedWorkFields.length > 0 && (
+            <div className={styles.tagContainer}>
+              {selectedWorkFields.map((field) => (
+                <div
+                  key={field}
+                  className={`${searchStyles.tag} ${searchStyles.workFieldTag} ${styles.workFieldTagPill}`}
+                >
+                  <span>{field}</span>
+                  <Image
+                    src={clearSymbol}
+                    alt="clear symbol"
+                    className={styles.removeTagButton}
+                    width={15}
+                    height={15}
+                    onClick={() => {
+                      const newSelection = selectedWorkFields.filter((f) => f !== field)
+                      handleWorkFieldSelect(newSelection)
+                    }}
+                  />
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className={styles.formGroup}>
@@ -321,11 +371,41 @@ const ProfileSettingsForm = ({
             <label className={styles.labelTop}>music genres</label>
             <InfoBubble text="Add your music genres" />
           </div>
-          <AddableField
-            values={formData.genres}
-            onChange={(genres) => setFormData({ ...formData, genres })}
-            placeholder="genre"
+          <FilterTree
+            title="music genre"
+            isOpen={genresOpen}
+            toggleOpen={() => setGenresOpen(!genresOpen)}
+            isParentSelectable={true}
+            availableFilters={availableGenres}
+            selectedParents={selectedGenres}
+            selectedChildren={selectedGenres}
+            setSelectedParents={handleGenreSelect}
+            setSelectedChildren={handleGenreSelect}
+            resultCount={selectedGenres.length}
           />
+          {selectedGenres.length > 0 && (
+            <div className={styles.tagContainer}>
+              {selectedGenres.map((genre) => (
+                <div
+                  key={genre}
+                  className={`${searchStyles.tag} ${searchStyles.genreTag} ${styles.genreTagPill}`}
+                >
+                  <span>{genre}</span>
+                  <Image
+                    src={clearSymbol}
+                    alt="clear symbol"
+                    className={styles.removeTagButton}
+                    width={15}
+                    height={15}
+                    onClick={() => {
+                      const newSelection = selectedGenres.filter((g) => g !== genre)
+                      handleGenreSelect(newSelection)
+                    }}
+                  />
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className={styles.formGroup}>
@@ -335,7 +415,9 @@ const ProfileSettingsForm = ({
           </div>
           <AddableField
             values={formData.affiliations}
-            onChange={(affiliations) => setFormData({ ...formData, affiliations })}
+            onChange={(affiliations) =>
+              setFormData({ ...formData, affiliations })
+            }
             placeholder="affiliation"
           />
         </div>
@@ -354,11 +436,13 @@ const ProfileSettingsForm = ({
             <InfoBubble text="Add your web links" />
           </div>
           <AddableField
-            values={formData.links.map(link => link.url)}
-            onChange={(values) => setFormData({ 
-              ...formData, 
-              links: values.map(url => ({ url, service: 'custom' }))
-            })}
+            values={formData.links.map((link) => link.url)}
+            onChange={(values) =>
+              setFormData({
+                ...formData,
+                links: values.map((url) => ({ url, service: "custom" })),
+              })
+            }
             placeholder="web link"
             maxFields={Infinity}
           />
@@ -492,11 +576,9 @@ const ProfileSettingsForm = ({
         </div>
 
         {formState.error && (
-          <div className={styles.errorMessage}>
-            {formState.error}
-          </div>
+          <div className={styles.errorMessage}>{formState.error}</div>
         )}
-        
+
         {formState.success && (
           <div className={styles.successMessage}>
             Profile updated successfully!
