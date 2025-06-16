@@ -155,14 +155,32 @@ const ProfileSettingsForm = ({
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
 
-    const formData = new FormData(e.currentTarget)
-    // Add all the form data
+    const formDataObj = new FormData(e.currentTarget)
+    
+    // Add simple fields from the current form data
     Object.entries(formData).forEach(([key, value]) => {
-      formData.append(key, value)
+      // Skip arrays and objects as we'll handle them separately
+      if (value !== undefined && value !== null && 
+          !Array.isArray(value) && 
+          typeof value !== 'object') {
+        formDataObj.append(key, value.toString())
+      }
     })
 
+    // Add arrays and objects that need to be stringified
+    if (formData.aliases) formDataObj.append('aliases', JSON.stringify(formData.aliases))
+    if (formData.bands) formDataObj.append('bands', JSON.stringify(formData.bands))
+    if (formData.location) formDataObj.append('location', JSON.stringify(formData.location))
+    if (formData.workfields) formDataObj.append('workfields', JSON.stringify(formData.workfields))
+    if (formData.genres) formDataObj.append('genres', JSON.stringify(formData.genres))
+    if (formData.affiliations) formDataObj.append('affiliations', JSON.stringify(formData.affiliations))
+    if (formData.links) formDataObj.append('links', JSON.stringify(formData.links))
+    if (formData.disclose) formDataObj.append('disclose', JSON.stringify(formData.disclose))
+
+    console.log("formDataObj", formDataObj);
+
     try {
-      const result = await updateProfile(formData)
+      const result = await updateProfile(formDataObj)
       setFormState({ success: result.success })
     } catch (error) {
       setFormState({ error: "Failed to update profile" })
@@ -528,6 +546,17 @@ const ProfileSettingsForm = ({
             value={formData.pronouns || ""}
             onChange={handleChange}
             className={formStyles.input}
+            placeholder="select your pronouns"
+          />
+          <p style={{marginBottom: "10px" }}>or</p>
+          <input
+            type="text"
+            id="pronouns"
+            name="pronouns"
+            value={formData.pronouns || ""}
+            onChange={handleChange}
+            className={formStyles.input}
+            placeholder="insert your pronouns"
           />
           <PrivacySelector
             value={formData.disclose.pronouns}
