@@ -10,6 +10,7 @@ import clearSymbol from "../../../../public/symbols/clearSymbol.svg"
 import xSymbol from "../../../../public/symbols/xSymbol.svg"
 import searchIcon from "../../../../public/symbols/searchIcon.svg"
 import infoSymbol from "../../../../public/symbols/infoSymbol.svg"
+import copySymbol from "../../../../public/symbols/copySymbol.svg"
 
 import Image from "next/image"
 import PrivacySelector from "./PrivacySelector"
@@ -31,7 +32,10 @@ const InfoBubble = ({ text }: InfoBubbleProps) => {
   return (
     <div className={pageStyles.infoBubble}>
       <Image src={infoSymbol} alt="info" width={16} height={16} />
-      <div className={pageStyles.tooltip}>{text}</div>
+      <div
+        className={pageStyles.tooltip}
+        dangerouslySetInnerHTML={{ __html: text }}
+      />
     </div>
   )
 }
@@ -157,28 +161,39 @@ const ProfileSettingsForm = ({
     e.preventDefault()
 
     const formDataObj = new FormData(e.currentTarget)
-    
+
     // Add simple fields from the current form data
     Object.entries(formData).forEach(([key, value]) => {
       // Skip arrays and objects as we'll handle them separately
-      if (value !== undefined && value !== null && 
-          !Array.isArray(value) && 
-          typeof value !== 'object') {
+      if (
+        value !== undefined &&
+        value !== null &&
+        !Array.isArray(value) &&
+        typeof value !== "object"
+      ) {
         formDataObj.append(key, value.toString())
       }
     })
 
     // Add arrays and objects that need to be stringified
-    if (formData.aliases) formDataObj.append('aliases', JSON.stringify(formData.aliases))
-    if (formData.bands) formDataObj.append('bands', JSON.stringify(formData.bands))
-    if (formData.location) formDataObj.append('location', JSON.stringify(formData.location))
-    if (formData.workfields) formDataObj.append('workfields', JSON.stringify(formData.workfields))
-    if (formData.genres) formDataObj.append('genres', JSON.stringify(formData.genres))
-    if (formData.affiliations) formDataObj.append('affiliations', JSON.stringify(formData.affiliations))
-    if (formData.links) formDataObj.append('links', JSON.stringify(formData.links))
-    if (formData.disclose) formDataObj.append('disclose', JSON.stringify(formData.disclose))
+    if (formData.aliases)
+      formDataObj.append("aliases", JSON.stringify(formData.aliases))
+    if (formData.bands)
+      formDataObj.append("bands", JSON.stringify(formData.bands))
+    if (formData.location)
+      formDataObj.append("location", JSON.stringify(formData.location))
+    if (formData.workfields)
+      formDataObj.append("workfields", JSON.stringify(formData.workfields))
+    if (formData.genres)
+      formDataObj.append("genres", JSON.stringify(formData.genres))
+    if (formData.affiliations)
+      formDataObj.append("affiliations", JSON.stringify(formData.affiliations))
+    if (formData.links)
+      formDataObj.append("links", JSON.stringify(formData.links))
+    if (formData.disclose)
+      formDataObj.append("disclose", JSON.stringify(formData.disclose))
 
-    console.log("formDataObj", formDataObj);
+    console.log("formDataObj", formDataObj)
 
     try {
       const result = await updateProfile(formDataObj)
@@ -220,8 +235,17 @@ const ProfileSettingsForm = ({
             onChange={handleChange}
             className={formStyles.input}
           />
-          <p style={{ fontWeight: "bold" }}>
-            femalepressure.net/p/{formData.slug}
+          <p
+            style={{
+              fontWeight: "bold",
+              display: "flex",
+              alignItems: "center",
+            }}
+          >
+            <Image src={copySymbol} alt="copy" width={16} height={16} />
+            <span style={{ marginLeft: "5px" }}>
+              femalepressure.net/p/{formData.slug}
+            </span>
           </p>
         </div>
 
@@ -230,7 +254,10 @@ const ProfileSettingsForm = ({
             <label htmlFor="email" className={styles.labelTop}>
               email*
             </label>
-            <InfoBubble text="Your email address cannot be changed" />
+            <InfoBubble
+              text="this is the email associated with your account. if you want to change it, please go to your account settings.<br /><br />you can choose whether you want to disclose your email address to other members [default setting], or only to the admins [private],
+or whether to show it publicly in the contact section of your public profile."
+            />
           </div>
           <p style={{ fontWeight: "bold" }}>{formData.email}</p>
           <PrivacySelector
@@ -526,6 +553,7 @@ const ProfileSettingsForm = ({
             value={formData.nickname || ""}
             onChange={handleChange}
             className={formStyles.input}
+            placeholder="nickname"
           />
           <PrivacySelector
             value={formData.disclose.nickname}
@@ -549,7 +577,7 @@ const ProfileSettingsForm = ({
             className={formStyles.input}
             placeholder="select your pronouns"
           />
-          <p style={{marginBottom: "10px" }}>or</p>
+          <p style={{ marginBottom: "10px" }}>or</p>
           <input
             type="text"
             id="pronouns"
@@ -579,6 +607,7 @@ const ProfileSettingsForm = ({
             value={formData.phone || ""}
             onChange={handleChange}
             className={formStyles.input}
+            placeholder="add your phone number"
           />
           <PrivacySelector
             value={formData.disclose.phone}
@@ -596,9 +625,10 @@ const ProfileSettingsForm = ({
           <textarea
             id="blurb"
             name="blurb"
-            value={""}
+            value={formData.blurb || ""}
             onChange={handleChange}
             maxLength={303}
+            style={{ width: "100%", height: "100px", resize: "none" }}
             className={formStyles.input}
             placeholder="you can use this text field for a message to other members, as a very short info about you, or as a note to self or to the admins depending on the disclosure you select below. the maximum length is 303 characters including spaces."
           />
