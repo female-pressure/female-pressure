@@ -16,25 +16,114 @@ const fetchMemberByEmail = async function (
   email: string
 ): Promise<Member | null> {
   const queryString = `
-    SELECT email
-         , member_id
-         , disclose_email
-         , first_name
-         , disclose_first_name
-         , last_name
-         , disclose_last_name
-         , nickname
-         , disclose_nickname
-         , phone
-         , disclose_phone
-         , pronouns
-         , disclose_pronouns
-         , blurb
-         , year_deceased
-         , special_gender
-         , gender_explain
-      FROM members
-     WHERE email = $1
+    SELECT m.email
+         , m.slug
+         , m.member_id
+         , n.name AS display_name
+         , m.first_name
+         , m.last_name
+         , m.nickname
+         , m.phone
+         , m.pronouns
+         , m.blurb
+         , m.year_deceased
+         , m.special_gender
+         , m.gender_explain
+         , g.location
+         , a.aliases
+         , b.bands
+         , f.affiliations
+         , l.links
+         , JSON_BUILD_OBJECT(
+            'email', m.disclose_email, 
+            'firstName', m.disclose_first_name, 
+            'lastName', m.disclose_last_name,
+            'phone', m.disclose_phone,
+            'pronouns', m.disclose_pronouns,
+            'blurb', m.disclose_blurb,
+            'nickname', m.disclose_nickname
+         ) AS privacy 
+         , (
+             SELECT JSON_AGG(
+                JSON_BUILD_OBJECT(
+                  'region', region_project,
+                  'name', name,
+                  'email', email,
+                  'web_link', web_link,
+                  'phone', phone
+                )
+              )
+           FROM names
+                WHERE name_type = 'booking_contact'
+                      AND member_id = m.member_id
+         ) AS booking
+      FROM members m
+      JOIN names n
+           ON n.member_id = m.member_id
+           AND n.name_type = 'display_name'::name_type
+      JOIN LATERAL (
+          SELECT gc.member_id
+               , JSON_AGG(
+                   LOWER(g.name) || ' – ' || LOWER(g.country)
+                   ORDER BY gc.rank, g.name
+               ) AS location
+            FROM geo_conn gc
+            JOIN geo.geo_v g ON g.geo_id = gc.geo_id
+           WHERE gc.member_id = m.member_id
+        GROUP BY gc.member_id
+           ) g ON g.member_id = m.member_id
+ LEFT JOIN (
+          SELECT c.member_id
+               , JSON_AGG(c.name ORDER BY c.name) as workfields
+            FROM fieldsgenres_conn c
+            JOIN fieldsgenres_v f ON f.name = c.name
+           WHERE f.path[1] = 'work field'
+        GROUP BY c.member_id
+           ) w ON w.member_id = m.member_id
+ LEFT JOIN (
+          SELECT c.member_id
+               , JSONB_AGG(c.name ORDER BY c.name) as genres
+            FROM fieldsgenres_conn c
+            JOIN fieldsgenres_v f ON f.name = c.name
+           WHERE f.path[1] = 'music genre'
+        GROUP BY c.member_id
+          ) u ON u.member_id = m.member_id
+ LEFT JOIN (
+          SELECT member_id
+               , JSON_AGG(name ORDER BY name) AS aliases
+            FROM names
+           WHERE name_type = 'alias'::name_type
+        GROUP BY member_id
+          ) a ON a.member_id = m.member_id
+ LEFT JOIN (
+          SELECT member_id
+              , JSON_AGG(name ORDER BY name) AS bands
+            FROM names
+           WHERE name_type = 'band'::name_type
+        GROUP BY member_id
+          ) b ON b.member_id = m.member_id
+ LEFT JOIN (
+          SELECT member_id
+              , JSON_AGG(name ORDER BY name) AS affiliations
+            FROM names
+           WHERE name_type = 'affiliation'::name_type
+        GROUP BY member_id
+          ) f ON f.member_id = m.member_id
+ LEFT JOIN (
+          SELECT member_id
+              , JSON_AGG(
+                JSON_BUILD_OBJECT(
+                  'url', web_link,
+                  'service', web_link_sm
+                )
+                ORDER BY name_type, rank, name
+              ) AS links
+            FROM names
+           WHERE name_type IN ('link', 'display_name')
+        GROUP BY member_id
+          ) l ON l.member_id = m.member_id
+
+     WHERE m.email = $1
        AND member_status > 'applicant'
   `
   const filter = [email]

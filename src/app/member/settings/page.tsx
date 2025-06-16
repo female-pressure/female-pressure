@@ -1,14 +1,28 @@
+"use server"
+
 import React from "react"
+import { auth } from "../../auth"
 import ProfileSettingsForm from "./ProfileSettingsForm"
 import { getLocations, getWorkFields } from "../../../db/models/searchModel"
+import { fetchMemberByEmail } from "../../../db/models/memberModel"
 
 const MemberSettingsPage = async () => {
+  const session = await auth()
+  if (!session || !session.user || !session.user.email) {
+    return null
+  }
+  const member = await fetchMemberByEmail(session.user.email)
+  if (!member) {
+    return null
+  }
+
   const availableLocations = await getLocations()
   const availableWorkFields = await getWorkFields()
   return (
     <>
       <h1>profile settings</h1>
       <ProfileSettingsForm
+        member={member}
         availableLocations={availableLocations}
         availableWorkFields={availableWorkFields}
       />

@@ -3,7 +3,6 @@
 import React, { useState, useEffect, useRef } from "react"
 import styles from "./ProfileSettingsForm.module.scss"
 import formStyles from "../../styles/form.module.scss"
-import { useSession } from "next-auth/react"
 import clearSymbol from "../../../../public/symbols/xSymbol.svg"
 import searchIcon from "../../../../public/symbols/searchIcon.svg"
 
@@ -11,6 +10,7 @@ import Image from "next/image"
 import PrivacySelector from "./PrivacySelector"
 import pageStyles from "./page.module.scss"
 import type { WorkFields, Locations } from "@/interfaces/models/search"
+import type { MemberProfileData } from "@/interfaces/models/members"
 import searchStyles from "@/app/components/search/search.module.scss"
 
 type PrivacyLevel = "private" | "members" | "public"
@@ -52,7 +52,7 @@ const AddableField = ({ values, onChange, placeholder }: AddableFieldProps) => {
 
   return (
     <div className={styles.addableField}>
-      {values.map((value, index) => (
+      {(values || []).map((value, index) => (
         <div key={index} className={styles.addableInputGroup}>
           <input
             type="text"
@@ -82,11 +82,11 @@ const AddableField = ({ values, onChange, placeholder }: AddableFieldProps) => {
 
 // Mock data for now
 const mockProfile = {
-  displayName: "Artist Name",
+  display_name: "Artist Name",
   slug: "artist-slug",
   email: "prefilled@email.com",
-  firstName: "First Name",
-  lastName: "Last Name",
+  first_name: "First Name",
+  last_name: "Last Name",
   nickname: "Nickname",
   pronouns: "they/them",
   phone: "1234567890",
@@ -104,10 +104,10 @@ const mockProfile = {
     webLink: "https://booking.example.com",
   },
   webLinks: ["https://weburl-prefilled.de"],
-  privacy: {
+  disclose: {
     email: "private" as PrivacyLevel,
-    firstName: "private" as PrivacyLevel,
-    lastName: "private" as PrivacyLevel,
+    first_name: "private" as PrivacyLevel,
+    last_name: "private" as PrivacyLevel,
     phone: "private" as PrivacyLevel,
     pronouns: "private" as PrivacyLevel,
     blurb: "private" as PrivacyLevel,
@@ -119,19 +119,21 @@ const mockProfile = {
 }
 
 interface ProfileSettingsFormProps {
+  email: string
+  profile: MemberProfileData
   //availableGenres: Genres
   availableWorkFields: WorkFields
   availableLocations: Locations
 }
 
 const ProfileSettingsForm = ({
+  member,
   //availableGenres,
   availableLocations,
   //availableWorkFields,
 }: ProfileSettingsFormProps) => {
-  const { data } = useSession()
-  const sessionEmail = data?.user?.email || mockProfile.email
-  const sessionSlug = data?.user?.slug || mockProfile.slug
+
+  const [ profile, setProfile ] = useState(member)
 
   // Flatten all locations (city, country, continent) into a string array for searching
   const allLocations: string[] = []
@@ -146,9 +148,9 @@ const ProfileSettingsForm = ({
   })
 
   const [formData, setFormData] = useState({
-    ...mockProfile,
-    email: sessionEmail,
-    slug: sessionSlug,
+    ...profile,
+    email: profile.member,
+    slug: profile.slug,
   })
   const [errors, setErrors] = useState<{ [key: string]: string }>({})
   const [locationSearch, setLocationSearch] = useState("")
@@ -215,16 +217,16 @@ const ProfileSettingsForm = ({
       <form onSubmit={handleSubmit} className={formStyles.formWrapper}>
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
-            <label htmlFor="displayName" className={styles.labelTop}>
+            <label htmlFor="display_name" className={styles.labelTop}>
               display / artist name*
             </label>
             <InfoBubble text="This is your public display name" />
           </div>
           <input
             type="text"
-            id="displayName"
-            name="displayName"
-            value={formData.displayName}
+            id="display_name"
+            name="display_name"
+            value={formData.display_name}
             onChange={handleChange}
             className={formStyles.input}
           />
@@ -267,7 +269,7 @@ const ProfileSettingsForm = ({
           </div>
           <AddableField
             values={formData.aliases}
-            onChange={(values) => setFormData({ ...formData, aliases: values })}
+            onChange={(aliases) => setFormData({ ...formData, aliases })}
             placeholder="alias"
           />
         </div>
@@ -430,37 +432,37 @@ const ProfileSettingsForm = ({
 
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
-            <label htmlFor="firstName" className={styles.labelTop}>
+            <label htmlFor="first_name" className={styles.labelTop}>
               first name*
             </label>
             <InfoBubble text="Your first name" />
           </div>
           <input
             type="text"
-            id="firstName"
-            name="firstName"
-            value={formData.firstName}
+            id="first_name"
+            name="first_name"
+            value={formData.first_name}
             onChange={handleChange}
             className={formStyles.input}
           />
           <PrivacySelector
-            value={formData.privacy.firstName}
-            onChange={(value) => handlePrivacyChange("firstName", value)}
+            value={formData.privacy.first_name}
+            onChange={(value) => handlePrivacyChange("first_name", value)}
           />
         </div>
 
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
-            <label htmlFor="lastName" className={styles.labelTop}>
+            <label htmlFor="last_name" className={styles.labelTop}>
               last name*
             </label>
             <InfoBubble text="Your last name" />
           </div>
           <input
             type="text"
-            id="lastName"
-            name="lastName"
-            value={formData.lastName}
+            id="last_name"
+            name="last_name"
+            value={formData.last_name}
             onChange={handleChange}
             className={formStyles.input}
           />
