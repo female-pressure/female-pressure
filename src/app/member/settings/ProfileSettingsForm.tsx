@@ -230,9 +230,8 @@ const ProfileSettingsForm = ({
             onChange={(aliases) => setFormData({ ...formData, aliases })}
             placeholder="alias"
           />
-        </div>
+          <br />
 
-        <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
             <label className={styles.labelTop}>in band</label>
             <InfoBubble text="bands you are part of" />
@@ -306,7 +305,7 @@ const ProfileSettingsForm = ({
                 >
                   <span>{loc}</span>
                   <Image
-                    src={clearSymbol}
+                    src={xSymbol}
                     alt="clear symbol"
                     className={styles.removeTagButton}
                     width={15}
@@ -356,7 +355,9 @@ const ProfileSettingsForm = ({
                     width={15}
                     height={15}
                     onClick={() => {
-                      const newSelection = selectedWorkFields.filter((f) => f !== field)
+                      const newSelection = selectedWorkFields.filter(
+                        (f) => f !== field
+                      )
                       handleWorkFieldSelect(newSelection)
                     }}
                   />
@@ -364,9 +365,9 @@ const ProfileSettingsForm = ({
               ))}
             </div>
           )}
-        </div>
 
-        <div className={styles.formGroup}>
+          <br />
+
           <div className={styles.labelGroup}>
             <label className={styles.labelTop}>music genres</label>
             <InfoBubble text="Add your music genres" />
@@ -398,7 +399,9 @@ const ProfileSettingsForm = ({
                     width={15}
                     height={15}
                     onClick={() => {
-                      const newSelection = selectedGenres.filter((g) => g !== genre)
+                      const newSelection = selectedGenres.filter(
+                        (g) => g !== genre
+                      )
                       handleGenreSelect(newSelection)
                     }}
                   />
@@ -467,9 +470,9 @@ const ProfileSettingsForm = ({
             value={formData.disclose.firstName}
             onChange={(value) => handleDiscloseChange("firstName", value)}
           />
-        </div>
 
-        <div className={styles.formGroup}>
+          <br />
+
           <div className={styles.labelGroup}>
             <label htmlFor="last_name" className={styles.labelTop}>
               last name*
@@ -488,9 +491,9 @@ const ProfileSettingsForm = ({
             value={formData.disclose.lastName}
             onChange={(value) => handleDiscloseChange("lastName", value)}
           />
-        </div>
 
-        <div className={styles.formGroup}>
+          <br />
+
           <div className={styles.labelGroup}>
             <label htmlFor="nickname" className={styles.labelTop}>
               nickname
