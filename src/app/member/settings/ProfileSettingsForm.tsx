@@ -132,8 +132,7 @@ const ProfileSettingsForm = ({
   availableLocations,
   //availableWorkFields,
 }: ProfileSettingsFormProps) => {
-
-  const [ profile, setProfile ] = useState(member)
+  const [profile, setProfile] = useState(member)
 
   // Flatten all locations (city, country, continent) into a string array for searching
   const allLocations: string[] = []
