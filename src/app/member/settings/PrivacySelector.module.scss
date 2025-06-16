@@ -1,6 +1,5 @@
 .privacySelector {
   display: flex;
-  column-gap: -4px;
   margin-top: 10px;
 }
 
@@ -13,9 +12,26 @@
   font-size: 14px;
   font-weight: 400;
   transition: all 0.2s ease;
+  margin-left: -2px;
+}
+
+.privacyButton:first-child {
+  margin-left: 0;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.privacyButton:last-child {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.privacyButton:not(:first-child):not(:last-child) {
+  border-radius: 0;
 }
 
 .selected {
   background: #d8f2f6;
   color: #000;
+  z-index: 1; 
 }

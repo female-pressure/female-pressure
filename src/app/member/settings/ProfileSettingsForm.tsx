@@ -227,7 +227,7 @@ const ProfileSettingsForm = ({
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
             <label htmlFor="location" className={styles.labelTop}>
-              location
+              location*
             </label>
             <InfoBubble text="Your main location (city, country, etc.)" />
           </div>
@@ -245,7 +245,7 @@ const ProfileSettingsForm = ({
               onFocus={() => setLocationDropdownOpen(true)}
               className={`${formStyles.input} ${styles.inputWithIcon}`}
               autoComplete="off"
-              placeholder="Search location..."
+              placeholder="search and select max. 3 cities"
               style={{
                 paddingRight: 32,
               }}
@@ -306,7 +306,7 @@ const ProfileSettingsForm = ({
 
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
-            <label className={styles.labelTop}>work fields</label>
+            <label className={styles.labelTop}>work fields*</label>
             <InfoBubble text="add your work fields" />
           </div>
           <AddableField
@@ -350,7 +350,7 @@ const ProfileSettingsForm = ({
 
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
-            <label className={styles.labelTop}>web links</label>
+            <label className={styles.labelTop}>web links*</label>
             <InfoBubble text="Add your web links" />
           </div>
           <AddableField
