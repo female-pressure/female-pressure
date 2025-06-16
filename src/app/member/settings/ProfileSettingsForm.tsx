@@ -8,6 +8,8 @@ import styles from "./ProfileSettingsForm.module.scss"
 import formStyles from "../../styles/form.module.scss"
 import clearSymbol from "../../../../public/symbols/xSymbol.svg"
 import searchIcon from "../../../../public/symbols/searchIcon.svg"
+import addSymbol from "../../../../public/symbols/addSymbol.svg"
+
 
 import Image from "next/image"
 import PrivacySelector from "./PrivacySelector"
@@ -36,11 +38,17 @@ interface AddableFieldProps {
   values: string[]
   onChange: (values: string[]) => void
   placeholder: string
+  maxFields?: number
 }
 
-const AddableField = ({ values, onChange, placeholder }: AddableFieldProps) => {
-  const handleAdd = () => {
-    onChange([...values, ""])
+const AddableField = ({ values = [], onChange, placeholder, maxFields = 3 }: AddableFieldProps) => {
+  const [currentInput, setCurrentInput] = useState("")
+
+  const handleAdd = (value: string) => {
+    if (value.trim() && !values.includes(value.trim())) {
+      onChange([...values, value.trim()])
+      setCurrentInput("")
+    }
   }
 
   const handleChange = (index: number, value: string) => {
@@ -54,9 +62,24 @@ const AddableField = ({ values, onChange, placeholder }: AddableFieldProps) => {
     onChange(newValues)
   }
 
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      handleAdd(currentInput)
+    }
+  }
+
+  const handleBlur = () => {
+    if (currentInput.trim()) {
+      handleAdd(currentInput)
+    }
+  }
+
+  const canAddMore = values.length < maxFields
+
   return (
     <div className={styles.addableField}>
-      {(values || []).map((value, index) => (
+      {values.map((value, index) => (
         <div key={index} className={styles.addableInputGroup}>
           <input
             type="text"
@@ -65,21 +88,37 @@ const AddableField = ({ values, onChange, placeholder }: AddableFieldProps) => {
             placeholder={placeholder}
             className={`${formStyles.input} ${styles.inputWithIcon}`}
           />
-          {index > 0 && (
-            <Image
-              src={clearSymbol}
-              alt="clear"
-              width={19}
-              height={19}
-              onClick={() => handleRemove(index)}
-              className={styles.inputIcon}
-            />
-          )}
+          <Image
+            src={clearSymbol}
+            alt="clear"
+            width={19}
+            height={19}
+            onClick={() => handleRemove(index)}
+            className={styles.inputIcon}
+          />
         </div>
       ))}
-      <button type="button" onClick={handleAdd} className={styles.addButton}>
-        + add {placeholder}
-      </button>
+      {canAddMore && (
+        <div className={styles.addableInputGroup}>
+          <input
+            type="text"
+            value={currentInput}
+            onChange={(e) => setCurrentInput(e.target.value)}
+            placeholder={`add ${placeholder}`}
+            onKeyDown={handleKeyDown}
+            onBlur={handleBlur}
+            className={`${formStyles.input} ${styles.inputWithIcon}`}
+          />
+          <Image
+            src={addSymbol}
+            alt="add"
+            width={18}
+            height={18}
+            className={styles.inputIcon}
+            style={{ pointerEvents: "none" }}
+          />
+        </div>
+      )}
     </div>
   )
 }
@@ -129,6 +168,13 @@ const ProfileSettingsForm = ({
     ...profile,
     email: email,
     slug: profile.slug,
+    aliases: profile.aliases || [],
+    bands: profile.bands || [],
+    location: profile.location || [],
+    workfields: profile.workfields || [],
+    genres: profile.genres || [],
+    affiliations: profile.affiliations || [],
+    links: profile.links || [],
   })
   const [errors, setErrors] = useState<{ [key: string]: string }>({})
   const [locationSearch, setLocationSearch] = useState("")
@@ -275,7 +321,7 @@ const ProfileSettingsForm = ({
           </div>
           <AddableField
             values={formData.bands}
-            onChange={(values) => setFormData({ ...formData, bands: values })}
+            onChange={(bands) => setFormData({ ...formData, bands })}
             placeholder="band"
           />
         </div>
@@ -304,8 +350,6 @@ const ProfileSettingsForm = ({
               placeholder="Search location..."
               style={{
                 paddingRight: 32,
-                marginTop:
-                  formData.location && formData.location.length > 0 ? 8 : 0,
               }}
               disabled={formData.location.length >= 3}
             />
@@ -393,9 +437,7 @@ const ProfileSettingsForm = ({
           </div>
           <AddableField
             values={formData.affiliations}
-            onChange={(values) =>
-              setFormData({ ...formData, affiliations: values })
-            }
+            onChange={(affiliations) => setFormData({ ...formData, affiliations })}
             placeholder="affiliation"
           />
         </div>
@@ -420,6 +462,7 @@ const ProfileSettingsForm = ({
               links: values.map(url => ({ url, service: 'custom' }))
             })}
             placeholder="web link"
+            maxFields={Infinity}
           />
         </div>
 
