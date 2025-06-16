@@ -80,44 +80,6 @@ const AddableField = ({ values, onChange, placeholder }: AddableFieldProps) => {
   )
 }
 
-// Mock data for now
-const mockProfile = {
-  display_name: "Artist Name",
-  slug: "artist-slug",
-  email: "prefilled@email.com",
-  first_name: "First Name",
-  last_name: "Last Name",
-  nickname: "Nickname",
-  pronouns: "they/them",
-  phone: "1234567890",
-  blurb: "A short blurb about the artist.",
-  location: ["Berlin"],
-  workFields: ["Producer", "DJ"],
-  genres: ["Electronic", "House"],
-  aliases: ["Alias 1"],
-  bands: ["Band 1"],
-  affiliations: ["Affiliation 1"],
-  bookingContact: {
-    region: "Europe",
-    name: "Agent Name",
-    email: "booking@example.com",
-    webLink: "https://booking.example.com",
-  },
-  webLinks: ["https://weburl-prefilled.de"],
-  disclose: {
-    email: "private" as PrivacyLevel,
-    first_name: "private" as PrivacyLevel,
-    last_name: "private" as PrivacyLevel,
-    phone: "private" as PrivacyLevel,
-    pronouns: "private" as PrivacyLevel,
-    blurb: "private" as PrivacyLevel,
-    bands: "private" as PrivacyLevel,
-    location: "private" as PrivacyLevel,
-    aliases: "private" as PrivacyLevel,
-    nickname: "private" as PrivacyLevel,
-  },
-}
-
 interface ProfileSettingsFormProps {
   email: string
   profile: MemberProfileData
@@ -127,13 +89,12 @@ interface ProfileSettingsFormProps {
 }
 
 const ProfileSettingsForm = ({
-  member,
+  email,
+  profile,
   //availableGenres,
   availableLocations,
   //availableWorkFields,
 }: ProfileSettingsFormProps) => {
-  const [profile, setProfile] = useState(member)
-
   // Flatten all locations (city, country, continent) into a string array for searching
   const allLocations: string[] = []
   availableLocations.continents.forEach((continent) => {
@@ -148,7 +109,7 @@ const ProfileSettingsForm = ({
 
   const [formData, setFormData] = useState({
     ...profile,
-    email: profile.member,
+    email: email,
     slug: profile.slug,
   })
   const [errors, setErrors] = useState<{ [key: string]: string }>({})
