@@ -9,6 +9,7 @@ import formStyles from "../../styles/form.module.scss"
 import clearSymbol from "../../../../public/symbols/clearSymbol.svg"
 import xSymbol from "../../../../public/symbols/xSymbol.svg"
 import searchIcon from "../../../../public/symbols/searchIcon.svg"
+import infoSymbol from "../../../../public/symbols/infoSymbol.svg"
 
 import Image from "next/image"
 import PrivacySelector from "./PrivacySelector"
@@ -29,7 +30,7 @@ interface InfoBubbleProps {
 const InfoBubble = ({ text }: InfoBubbleProps) => {
   return (
     <div className={pageStyles.infoBubble}>
-      <span className={pageStyles.infoIcon}>ⓘ</span>
+      <Image src={infoSymbol} alt="info" width={16} height={16} />
       <div className={pageStyles.tooltip}>{text}</div>
     </div>
   )
@@ -474,7 +475,7 @@ const ProfileSettingsForm = ({
             <label htmlFor="first_name" className={styles.labelTop}>
               first name*
             </label>
-            <InfoBubble text="Your first name" />
+            <InfoBubble text="this is your primary listing name. changing your display name will also change your profile link." />
           </div>
           <input
             type="text"
