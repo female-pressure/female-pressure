@@ -381,7 +381,7 @@ const ProfileSettingsForm = ({
           />
           <PrivacySelector
             value={formData.disclose.firstName}
-            onChange={(value) => handleDiscloseChange("first_name", value)}
+            onChange={(value) => handleDiscloseChange("firstName", value)}
           />
         </div>
 
