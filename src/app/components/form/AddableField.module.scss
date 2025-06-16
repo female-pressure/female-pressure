@@ -1,0 +1,26 @@
+.addableField {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.addableInputGroup {
+  position: relative;
+  display: flex;
+  align-items: center;
+  input{
+    margin-bottom:0px !important;
+  }
+}
+
+.inputWithIcon {
+  padding-right: 32px;
+}
+
+.inputIcon {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+} 
