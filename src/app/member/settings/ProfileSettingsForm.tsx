@@ -13,6 +13,7 @@ import { updateProfile } from "./actions"
 import AddableField from "@/app/components/form/AddableField"
 import LocationSearchField from "@/app/components/form/LocationSearchField"
 import FilterTree from "@/app/components/search/FilterTree"
+import SubmitButton from "@/app/components/form/SubmitButton"
 import PrivacySelector from "./PrivacySelector"
 
 import clearSymbol from "../../../../public/symbols/clearSymbol.svg"
@@ -50,20 +51,6 @@ interface ProfileSettingsFormProps {
   availableLocations: Locations
 }
 
-function SubmitButton() {
-  const { pending } = useFormStatus()
-
-  return (
-    <button
-      type="submit"
-      className={formStyles.submitButton}
-      disabled={pending}
-    >
-      {pending ? "saving..." : "save changes"}
-    </button>
-  )
-}
-
 const ProfileSettingsForm = ({
   email,
   profile,
@@ -96,6 +83,8 @@ const ProfileSettingsForm = ({
   const [genresOpen, setGenresOpen] = useState(false)
   const [selectedWorkFields, setSelectedWorkFields] = useState<string[]>([])
   const [selectedGenres, setSelectedGenres] = useState<string[]>([])
+
+  const { pending } = useFormStatus()
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -591,7 +580,11 @@ or whether to show it publicly in the contact section of your public profile."
           </div>
         )}
 
-        <SubmitButton />
+        <SubmitButton
+          disabled={pending}
+          value={pending ? "saving..." : "save changes"}
+          className={styles.submitButton}
+        />
       </form>
     </div>
   )
