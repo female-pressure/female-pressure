@@ -70,9 +70,8 @@ const ProfileSettingsForm = ({
     links: profile.links || [],
   })
   const [errors, setErrors] = useState<{ [key: string]: string }>({})
-  const [locationDropdownOpen, setLocationDropdownOpen] = useState(false)
-  const locationInputRef = useRef<HTMLInputElement>(null)
-  const locationDropdownRef = useRef<HTMLDivElement>(null)
+  const [locationDropdownOpen, setLocationDropdownOpen] = useState(true)
+  const locationRef = useRef<HTMLDivElement>(null)
 
   const [formState, setFormState] = useState<{
     success?: boolean
@@ -89,10 +88,8 @@ const ProfileSettingsForm = ({
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (
-        locationInputRef.current &&
-        !locationInputRef.current.contains(event.target as Node) &&
-        locationDropdownRef.current &&
-        !locationDropdownRef.current.contains(event.target as Node)
+        locationRef.current &&
+        !locationRef.current.contains(event.target as Node)
       ) {
         setLocationDropdownOpen(false)
       }
@@ -266,8 +263,11 @@ or whether to show it publicly in the contact section of your public profile."
             <InfoBubble text="Your main location (city, country, etc.)" />
           </div>
           <LocationSearchField
+            ref={locationRef}
             locations={formData.locations}
             setLocations={setLocations}
+            isDropdownOpen={locationDropdownOpen}
+            setIsDropdownOpen={setLocationDropdownOpen}
           />
           {formData.locations && formData.locations.length > 0 && (
             <div className={styles.tagContainer}>

@@ -8,6 +8,9 @@ import formStyles from "../../styles/form.module.scss"
 interface Props {
   locations: Array<{ geo_id: string; name: string }>
   setLocations: (locations: Array<{ geo_id: string; name: string }>) => void
+  isDropdownOpen: boolean
+  setIsDropdownOpen: (isDropdownOpen: boolean) => void
+  ref: React.RefObject<HTMLDivElement | null>
 }
 
 const LocationSearchField = (props: Props) => {
@@ -44,21 +47,20 @@ const LocationSearchField = (props: Props) => {
 
   useEffect(() => {
     if (term.length < 3) {
-      return
+      setLocations([])
     }
     searchLocations(term)
   }, [term])
 
   return (
-    <div className={styles.locationInputContainer}>
+    <div className={styles.locationInputContainer} ref={props.ref}>
       <input
         type="text"
         id="location"
         name="location"
         value={term}
-        onChange={(e) => {
-          setTerm(e.target.value)
-        }}
+        onChange={(e) => setTerm(e.target.value)}
+        onFocus={() => props.setIsDropdownOpen(true)}
         className={`${formStyles.input} ${styles.inputWithIcon}`}
         autoComplete="off"
         placeholder="search and select max. 3 cities"
@@ -76,7 +78,7 @@ const LocationSearchField = (props: Props) => {
         style={{ pointerEvents: "none" }}
       />
 
-      {locations.length > 0 && (
+      {props.isDropdownOpen && locations.length > 0 && (
         <div className={styles.locationDropdown}>
           {locations.map(({ geo_id, name }) => (
             <div
