@@ -16,7 +16,7 @@ export interface Member {
   year_deceased: number | null
   special_gender: boolean
   gender_explain: string | null
-  location: string[]
+  locations: Array<{ geo_id: string; name: string }>
   aliases: string[]
   bands: string[]
   affiliations: string[]

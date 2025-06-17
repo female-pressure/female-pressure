@@ -45,13 +45,6 @@
   margin-bottom: 5px;
 }
 
-.locationInputContainer {
-  display: flex;
-  flex-direction: column;
-  position: relative;
-  width: 100%;
-}
-
 .tagContainer {
   margin-top: 10px;
   display: flex;
@@ -63,23 +56,6 @@
 .locationTagPill {
   display: inline-flex;
   align-items: center;
-}
-
-.locationDropdown {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  background: #fff;
-  border: 1px solid #ccc;
-  z-index: 10;
-  max-height: 200px;
-  overflow-y: auto;
-}
-
-.locationDropdownItem {
-  padding: 8px;
-  cursor: pointer;
 }
 
 .removeTagButton {

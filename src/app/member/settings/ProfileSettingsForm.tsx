@@ -3,24 +3,26 @@
 import type { WorkFields, Locations, Genres } from "@/interfaces/models/search"
 import type { Member } from "@/interfaces/models/members"
 
+import classnames from "classnames"
 import React, { useState, useEffect, useRef } from "react"
-import styles from "./ProfileSettingsForm.module.scss"
-import formStyles from "../../styles/form.module.scss"
-import clearSymbol from "../../../../public/symbols/clearSymbol.svg"
-import xSymbol from "../../../../public/symbols/xSymbol.svg"
-import searchIcon from "../../../../public/symbols/searchIcon.svg"
-import infoSymbol from "../../../../public/symbols/infoSymbol.svg"
-import copySymbol from "../../../../public/symbols/copySymbol.svg"
 
 import Image from "next/image"
-import PrivacySelector from "./PrivacySelector"
-import pageStyles from "./page.module.scss"
-import searchStyles from "@/app/components/search/search.module.scss"
-
 import { useFormStatus } from "react-dom"
 import { updateProfile } from "./actions"
+
 import AddableField from "@/app/components/form/AddableField"
+import LocationSearchField from "@/app/components/form/LocationSearchField"
 import FilterTree from "@/app/components/search/FilterTree"
+import PrivacySelector from "./PrivacySelector"
+
+import clearSymbol from "../../../../public/symbols/clearSymbol.svg"
+import infoSymbol from "../../../../public/symbols/infoSymbol.svg"
+import copySymbol from "../../../../public/symbols/copySymbol.svg"
+import xSymbol from "../../../../public/symbols/xSymbol.svg"
+import pageStyles from "./page.module.scss"
+import styles from "./ProfileSettingsForm.module.scss"
+import formStyles from "../../styles/form.module.scss"
+import searchStyles from "@/app/components/search/search.module.scss"
 
 type discloseLevel = "private" | "members" | "public"
 
@@ -66,35 +68,21 @@ const ProfileSettingsForm = ({
   email,
   profile,
   availableGenres,
-  availableLocations,
   availableWorkFields,
 }: ProfileSettingsFormProps) => {
-  // Flatten all locations (city, country, continent) into a string array for searching
-  const allLocations: string[] = []
-  availableLocations.continents.forEach((continent) => {
-    allLocations.push(continent.name)
-    continent.countries.forEach((country) => {
-      allLocations.push(country.name)
-      country.cities.forEach((city) => {
-        allLocations.push(city.name)
-      })
-    })
-  })
-
   const [formData, setFormData] = useState({
     ...profile,
     email: email,
     slug: profile.slug,
     aliases: profile.aliases || [],
     bands: profile.bands || [],
-    location: profile.location || [],
+    locations: profile.locations || [],
     workfields: profile.workfields || [],
     genres: profile.genres || [],
     affiliations: profile.affiliations || [],
     links: profile.links || [],
   })
   const [errors, setErrors] = useState<{ [key: string]: string }>({})
-  const [locationSearch, setLocationSearch] = useState("")
   const [locationDropdownOpen, setLocationDropdownOpen] = useState(false)
   const locationInputRef = useRef<HTMLInputElement>(null)
   const locationDropdownRef = useRef<HTMLDivElement>(null)
@@ -129,18 +117,6 @@ const ProfileSettingsForm = ({
       document.removeEventListener("mousedown", handleClickOutside)
     }
   }, [locationDropdownOpen])
-
-  const filteredLocations = allLocations.filter((loc: string) =>
-    loc.toLowerCase().includes(locationSearch.toLowerCase())
-  )
-
-  const handleLocationSelect = (loc: string) => {
-    if (formData.location.length < 3 && !formData.location.includes(loc)) {
-      setFormData({ ...formData, location: [...formData.location, loc] })
-    }
-    setLocationSearch("")
-    setLocationDropdownOpen(false)
-  }
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -180,8 +156,8 @@ const ProfileSettingsForm = ({
       formDataObj.append("aliases", JSON.stringify(formData.aliases))
     if (formData.bands)
       formDataObj.append("bands", JSON.stringify(formData.bands))
-    if (formData.location)
-      formDataObj.append("location", JSON.stringify(formData.location))
+    if (formData.locations)
+      formDataObj.append("location", JSON.stringify(formData.locations))
     if (formData.workfields)
       formDataObj.append("workfields", JSON.stringify(formData.workfields))
     if (formData.genres)
@@ -201,6 +177,10 @@ const ProfileSettingsForm = ({
     } catch (error) {
       setFormState({ error: "Failed to update profile" })
     }
+  }
+
+  const setLocations = (locations: Array<{ geo_id: string; name: string }>) => {
+    setFormData({ ...formData, locations })
   }
 
   const handleWorkFieldSelect = (selected: string[]) => {
@@ -296,72 +276,35 @@ or whether to show it publicly in the contact section of your public profile."
             </label>
             <InfoBubble text="Your main location (city, country, etc.)" />
           </div>
-          <div className={styles.locationInputContainer}>
-            <input
-              ref={locationInputRef}
-              type="text"
-              id="location"
-              name="location"
-              value={locationSearch}
-              onChange={(e) => {
-                setLocationSearch(e.target.value)
-                setLocationDropdownOpen(true)
-              }}
-              onFocus={() => setLocationDropdownOpen(true)}
-              className={`${formStyles.input} ${styles.inputWithIcon}`}
-              autoComplete="off"
-              placeholder="search and select max. 3 cities"
-              style={{
-                paddingRight: 32,
-              }}
-              disabled={formData.location.length >= 3}
-            />
-            <Image
-              src={searchIcon}
-              alt="search"
-              width={18}
-              height={18}
-              className={styles.inputIcon}
-              style={{ pointerEvents: "none" }}
-            />
-
-            {locationDropdownOpen && filteredLocations.length > 0 && (
-              <div
-                ref={locationDropdownRef}
-                className={styles.locationDropdown}
-              >
-                {filteredLocations.map((loc: string) => (
-                  <div
-                    key={loc}
-                    className={styles.locationDropdownItem}
-                    onMouseDown={() => handleLocationSelect(loc)}
-                  >
-                    {loc}
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-          {formData.location && formData.location.length > 0 && (
+          <LocationSearchField
+            locations={formData.locations}
+            setLocations={setLocations}
+          />
+          {formData.locations && formData.locations.length > 0 && (
             <div className={styles.tagContainer}>
-              {formData.location.map((loc) => (
+              {formData.locations.map(({ geo_id, name }) => (
                 <div
-                  key={loc}
-                  className={`${searchStyles.tag} ${searchStyles.locationTag} ${styles.locationTagPill}`}
+                  key={geo_id}
+                  className={classnames(
+                    searchStyles.tag,
+                    searchStyles.locationTag,
+                    styles.locationTagPill
+                  )}
                 >
-                  <span>{loc}</span>
+                  <span>{name}</span>
                   <Image
                     src={xSymbol}
                     alt="clear symbol"
                     className={styles.removeTagButton}
                     width={15}
                     height={15}
-                    onClick={() => {
-                      setFormData({
-                        ...formData,
-                        location: formData.location.filter((l) => l !== loc),
-                      })
-                    }}
+                    onClick={() =>
+                      setLocations(
+                        formData.locations.filter(
+                          (loc) => loc.geo_id !== geo_id
+                        )
+                      )
+                    }
                   />
                 </div>
               ))}

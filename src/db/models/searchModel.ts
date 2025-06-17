@@ -429,8 +429,45 @@ const locationFilterJoin = (
       ) lg ON lg.member_id = m.member_id
 `
 
+const findLocationsByTerm = (term: string, limit: number) => {
+  const queryString = `
+    SELECT g.geo_id
+         , g.name
+         , g.iso2
+     FROM (
+            SELECT gv.geo_id
+                 , gv.name
+                 , gv.iso2
+                 , gv.population
+             FROM geo.geo_v gv
+            WHERE gv.f_code IN ('PPL', 'PPLA', 'PPLA2', 'PPLA3', 'PPLA4', 'PPLA5', 'PPLC')
+                  AND (
+                    gv.name = $1
+                    OR gv.search_name = $1
+                  )
+
+          UNION
+
+            SELECT gv.geo_id
+                 , gv.name
+                 , gv.iso2
+                 , gv.population
+             FROM geo.geo_v gv
+            WHERE gv.f_code IN ('PPL', 'PPLA', 'PPLA2', 'PPLA3', 'PPLA4', 'PPLA5', 'PPLC')
+                  AND (
+                    gv.name ILIKE $1
+                    OR gv.search_name ILIKE $1
+                  )
+        ) AS g
+ ORDER BY g.population DESC
+    LIMIT $2::bigint
+    `
+  return runQuery(queryString, [`${term}%`, `${limit}`])
+}
+
 export {
   findMembersByTerm,
+  findLocationsByTerm,
   getMemberCount,
   getMembersPerCountry,
   getGenres,
