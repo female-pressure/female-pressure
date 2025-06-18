@@ -48,7 +48,7 @@ export default function AboutPage() {
           </Link>{" "}
           programmed the first database in 2001. growing from about 180 listed
           artists in 19 countries back then, female:pressure can now be proud of
-          including over 3150 members in 86 countries [june 2025].
+          including over 3150 members in 90 countries [june 2025].
         </p>
         <p>
           in 2025 we are able to launch a completely overhauled and redesigned
