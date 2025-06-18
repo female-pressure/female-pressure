@@ -49,33 +49,10 @@
   }
 }
 
-.infoBubble {
-  position: relative;
-  cursor: help;
-}
-
 .infoIcon {
   font-size: 16px;
   color: #00ffc5;
   fill: #00ffc5;
-}
-
-.tooltip {
-  visibility: hidden;
-  position: absolute;
-  max-width: 400px;
-  width: 400px;
-  top: 100%;
-  right: 0;
-  background: #00ffc5;
-  color: #000;
-  padding: 15px;
-  white-space: pre-wrap;
-  z-index: 15;
-}
-
-.infoBubble:hover .tooltip {
-  visibility: visible;
 }
 
 .addableField {

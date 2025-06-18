@@ -14,34 +14,17 @@ import AddableField from "@/app/components/form/AddableField"
 import LocationSearchField from "@/app/components/form/LocationSearchField"
 import FilterTree from "@/app/components/search/FilterTree"
 import SubmitButton from "@/app/components/form/SubmitButton"
+import InfoBubble from "./InfoBubble"
 import PrivacySelector from "./PrivacySelector"
 
 import clearSymbol from "../../../../public/symbols/clearSymbol.svg"
-import infoSymbol from "../../../../public/symbols/infoSymbol.svg"
 import copySymbol from "../../../../public/symbols/copySymbol.svg"
 import xSymbol from "../../../../public/symbols/xSymbol.svg"
-import pageStyles from "./page.module.scss"
 import styles from "./ProfileSettingsForm.module.scss"
 import formStyles from "../../styles/form.module.scss"
 import searchStyles from "@/app/components/search/search.module.scss"
 
-type discloseLevel = "private" | "members" | "public"
-
-interface InfoBubbleProps {
-  text: string
-}
-
-const InfoBubble = ({ text }: InfoBubbleProps) => {
-  return (
-    <div className={pageStyles.infoBubble}>
-      <Image src={infoSymbol} alt="info" width={16} height={16} />
-      <div
-        className={pageStyles.tooltip}
-        dangerouslySetInnerHTML={{ __html: text }}
-      />
-    </div>
-  )
-}
+type DiscloseLevel = "private" | "members" | "public"
 
 interface ProfileSettingsFormProps {
   email: string
@@ -112,7 +95,7 @@ const ProfileSettingsForm = ({
     if (errors[name]) setErrors({ ...errors, [name]: "" })
   }
 
-  const handleDiscloseChange = (name: string, value: discloseLevel) => {
+  const handleDiscloseChange = (name: string, value: DiscloseLevel) => {
     setFormData({
       ...formData,
       disclose: { ...formData.disclose, [name]: value },
@@ -191,7 +174,7 @@ const ProfileSettingsForm = ({
             <label htmlFor="display_name" className={styles.labelTop}>
               display / artist name*
             </label>
-            <InfoBubble text="This is your public display name" />
+            <InfoBubble>This is your public display name</InfoBubble>
           </div>
           <input
             type="text"
@@ -220,10 +203,16 @@ const ProfileSettingsForm = ({
             <label htmlFor="email" className={styles.labelTop}>
               email*
             </label>
-            <InfoBubble
-              text="this is the email associated with your account. if you want to change it, please go to your account settings.<br /><br />you can choose whether you want to disclose your email address to other members [default setting], or only to the admins [private],
-or whether to show it publicly in the contact section of your public profile."
-            />
+            <InfoBubble>
+              this is the email associated with your account. if you want to
+              change it, please go to your account settings.
+              <br />
+              <br />
+              you can choose whether you want to disclose your email address to
+              other members [default setting], or only to the admins [private],
+              or whether to show it publicly in the contact section of your
+              public profile."
+            </InfoBubble>
           </div>
           <p style={{ fontWeight: "bold" }}>{formData.email}</p>
           <PrivacySelector
@@ -235,7 +224,7 @@ or whether to show it publicly in the contact section of your public profile."
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
             <label className={styles.labelTop}>aliases</label>
-            <InfoBubble text="Add your artist aliases" />
+            <InfoBubble>Add your artist aliases" </InfoBubble>
           </div>
           <AddableField
             values={formData.aliases}
@@ -246,7 +235,7 @@ or whether to show it publicly in the contact section of your public profile."
 
           <div className={styles.labelGroup}>
             <label className={styles.labelTop}>in band</label>
-            <InfoBubble text="bands you are part of" />
+            <InfoBubble>bands you are part of</InfoBubble>
           </div>
           <AddableField
             values={formData.bands}
@@ -260,7 +249,7 @@ or whether to show it publicly in the contact section of your public profile."
             <label htmlFor="location" className={styles.labelTop}>
               location*
             </label>
-            <InfoBubble text="Your main location (city, country, etc.)" />
+            <InfoBubble>Your main location (city, country, etc.)" </InfoBubble>
           </div>
           <LocationSearchField
             ref={locationRef}
@@ -304,7 +293,7 @@ or whether to show it publicly in the contact section of your public profile."
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
             <label className={styles.labelTop}>work fields*</label>
-            <InfoBubble text="add your work fields" />
+            <InfoBubble>add your work fields</InfoBubble>
           </div>
           <FilterTree
             title="work field"
@@ -348,7 +337,7 @@ or whether to show it publicly in the contact section of your public profile."
 
           <div className={styles.labelGroup}>
             <label className={styles.labelTop}>music genres</label>
-            <InfoBubble text="Add your music genres" />
+            <InfoBubble>Add your music genres</InfoBubble>
           </div>
           <FilterTree
             title="music genre"
@@ -392,7 +381,7 @@ or whether to show it publicly in the contact section of your public profile."
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
             <label className={styles.labelTop}>affiliation</label>
-            <InfoBubble text="Add your affiliations" />
+            <InfoBubble>Add your affiliations</InfoBubble>
           </div>
           <AddableField
             values={formData.affiliations}
@@ -406,7 +395,7 @@ or whether to show it publicly in the contact section of your public profile."
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
             <label className={styles.labelTop}>booking contact</label>
-            <InfoBubble text="Add your booking contact details" />
+            <InfoBubble>Add your booking contact details</InfoBubble>
           </div>
           {/* TODO: If bookingContact becomes an array, use AddableField here. For now, leave as is or implement as needed. */}
         </div>
@@ -414,7 +403,7 @@ or whether to show it publicly in the contact section of your public profile."
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
             <label className={styles.labelTop}>web links*</label>
-            <InfoBubble text="Add your web links" />
+            <InfoBubble>Add your web links</InfoBubble>
           </div>
           <AddableField
             values={formData.links.map((link) => link.url)}
@@ -434,7 +423,10 @@ or whether to show it publicly in the contact section of your public profile."
             <label htmlFor="first_name" className={styles.labelTop}>
               first name*
             </label>
-            <InfoBubble text="this is your primary listing name. changing your display name will also change your profile link." />
+            <InfoBubble>
+              this is your primary listing name. changing your display name will
+              also change your profile link.
+            </InfoBubble>
           </div>
           <input
             type="text"
@@ -455,7 +447,7 @@ or whether to show it publicly in the contact section of your public profile."
             <label htmlFor="last_name" className={styles.labelTop}>
               last name*
             </label>
-            <InfoBubble text="Your last name" />
+            <InfoBubble>Your last name</InfoBubble>
           </div>
           <input
             type="text"
@@ -476,7 +468,7 @@ or whether to show it publicly in the contact section of your public profile."
             <label htmlFor="nickname" className={styles.labelTop}>
               nickname
             </label>
-            <InfoBubble text="Your nickname or alias" />
+            <InfoBubble>Your nickname or alias" </InfoBubble>
           </div>
           <input
             type="text"
@@ -498,7 +490,7 @@ or whether to show it publicly in the contact section of your public profile."
             <label htmlFor="pronouns" className={styles.labelTop}>
               pronouns
             </label>
-            <InfoBubble text="Your preferred pronouns" />
+            <InfoBubble>Your preferred pronouns</InfoBubble>
           </div>
           <input
             type="text"
@@ -530,7 +522,7 @@ or whether to show it publicly in the contact section of your public profile."
             <label htmlFor="phone" className={styles.labelTop}>
               phone number
             </label>
-            <InfoBubble text="Your contact phone number" />
+            <InfoBubble>Your contact phone number</InfoBubble>
           </div>
           <input
             type="tel"
@@ -552,7 +544,7 @@ or whether to show it publicly in the contact section of your public profile."
             <label htmlFor="blurb" className={styles.labelTop}>
               blurb
             </label>
-            <InfoBubble text="A short message about yourself" />
+            <InfoBubble>A short message about yourself</InfoBubble>
           </div>
           <textarea
             id="blurb"
