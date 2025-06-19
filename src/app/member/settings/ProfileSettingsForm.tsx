@@ -1,6 +1,6 @@
 "use client"
 
-import type { WorkFields, Locations, Genres } from "@/interfaces/models/search"
+import type { WorkFields, Genres } from "@/interfaces/models/search"
 import type { Member } from "@/interfaces/models/members"
 
 import classnames from "classnames"
@@ -30,14 +30,15 @@ interface ProfileSettingsFormProps {
   email: string
   profile: Member
   availableGenres: Genres
+  availablePronouns: string[]
   availableWorkFields: WorkFields
-  availableLocations: Locations
 }
 
 const ProfileSettingsForm = ({
   email,
   profile,
   availableGenres,
+  availablePronouns,
   availableWorkFields,
 }: ProfileSettingsFormProps) => {
   const [formData, setFormData] = useState({

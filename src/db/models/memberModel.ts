@@ -134,36 +134,12 @@ const fetchMemberByEmail = async function (
   return result[0] as Member
 }
 
-const updateMemberProfile = async function (
-  member_id: string,
-  profile: Member
-): Promise<Member | null> {
+const getPronouns = async function () {
   const query = `
-    UPDATE members
-       SET first_name = $1
-         , last_name = $2
-         , nickname = $3
-         , phone = $4
-         , pronouns = $5
-         , blurb = $6
-         , year_deceased = $7
-         , special_gender = $8
-         , gender_explain = $9
-    WHERE member_id = $10
-   `
-  const data = [
-    profile.firstName,
-    profile.lastName,
-    profile.nickname,
-    profile.phone,
-    profile.pronouns,
-    profile.blurb,
-    profile.yearDeceased,
-    profile.specialGender,
-    profile.genderExplain,
-    member_id,
-  ]
-  runUpdateQuery(query, data)
+      SELECT pronoun
+        FROM pronoun_catalog
+  `
+  return await runQuery(query)
 }
 
 const getMember = async function (memberId: string): Promise<Member | null> {
@@ -385,5 +361,6 @@ export {
   getMemberProfileData,
   followMember,
   getMember,
+  getPronouns,
   unfollowMember,
 }

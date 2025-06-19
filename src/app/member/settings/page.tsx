@@ -3,12 +3,8 @@
 import React from "react"
 import { auth } from "../../auth"
 import ProfileSettingsForm from "./ProfileSettingsForm"
-import {
-  getLocations,
-  getWorkFields,
-  getGenres,
-} from "../../../db/models/searchModel"
-import { fetchMemberByEmail } from "../../../db/models/memberModel"
+import { getWorkFields, getGenres } from "../../../db/models/searchModel"
+import { fetchMemberByEmail, getPronouns } from "../../../db/models/memberModel"
 
 const MemberSettingsPage = async () => {
   const session = await auth()
@@ -20,9 +16,9 @@ const MemberSettingsPage = async () => {
     return null
   }
 
-  const availableLocations = await getLocations()
   const availableWorkFields = await getWorkFields()
   const availableGenres = await getGenres()
+  const availablePronouns = await getPronouns()
 
   return (
     <>
@@ -30,9 +26,9 @@ const MemberSettingsPage = async () => {
       <ProfileSettingsForm
         email={session.user.email}
         profile={member}
-        availableLocations={availableLocations}
         availableWorkFields={availableWorkFields}
         availableGenres={availableGenres}
+        availablePronouns={availablePronouns}
       />
     </>
   )
