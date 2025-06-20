@@ -13,6 +13,7 @@ import { updateProfile } from "./actions"
 import AddableField from "@/app/components/form/AddableField"
 import LocationSearchField from "@/app/components/form/LocationSearchField"
 import FilterTree from "@/app/components/search/FilterTree"
+import Select from "@/app/components/form/Select"
 import SubmitButton from "@/app/components/form/SubmitButton"
 import InfoBubble from "./InfoBubble"
 import PrivacySelector from "./PrivacySelector"
@@ -27,32 +28,27 @@ import searchStyles from "@/app/components/search/search.module.scss"
 type DiscloseLevel = "private" | "members" | "public"
 
 interface ProfileSettingsFormProps {
-  email: string
   profile: Member
   availableGenres: Genres
   availablePronouns: string[]
   availableWorkFields: WorkFields
 }
 
+const profileDefaults = {
+  affiliations: [],
+  aliases: [],
+  bands: [],
+  genres: [],
+  locations: [],
+}
+
 const ProfileSettingsForm = ({
-  email,
   profile,
   availableGenres,
   availablePronouns,
   availableWorkFields,
 }: ProfileSettingsFormProps) => {
-  const [formData, setFormData] = useState({
-    ...profile,
-    email: email,
-    slug: profile.slug,
-    aliases: profile.aliases || [],
-    bands: profile.bands || [],
-    locations: profile.locations || [],
-    workfields: profile.workfields || [],
-    genres: profile.genres || [],
-    affiliations: profile.affiliations || [],
-    links: profile.links || [],
-  })
+  const [formData, setFormData] = useState({ ...profile, ...profileDefaults })
   const [errors, setErrors] = useState<{ [key: string]: string }>({})
   const [locationDropdownOpen, setLocationDropdownOpen] = useState(true)
   const locationRef = useRef<HTMLDivElement>(null)
@@ -493,12 +489,10 @@ const ProfileSettingsForm = ({
             </label>
             <InfoBubble>Your preferred pronouns</InfoBubble>
           </div>
-          <input
-            type="text"
-            id="pronouns"
-            name="pronouns"
-            value={formData.pronouns || ""}
-            onChange={handleChange}
+          <Select
+            selected={formData.pronouns}
+            onChange={(pronouns) => setFormData({ ...formData, pronouns })}
+            options={availablePronouns.map((p) => ({ label: p, value: p }))}
             className={formStyles.input}
             placeholder="select your pronouns"
           />

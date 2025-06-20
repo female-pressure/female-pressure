@@ -137,9 +137,10 @@ const fetchMemberByEmail = async function (
 const getPronouns = async function () {
   const query = `
       SELECT pronoun
-        FROM pronoun_catalog
+        FROM pronouns_catalog
   `
-  return await runQuery(query)
+  const result = await runQuery<{ pronoun: string }>(query)
+  return result.map((r) => r.pronoun)
 }
 
 const getMember = async function (memberId: string): Promise<Member | null> {

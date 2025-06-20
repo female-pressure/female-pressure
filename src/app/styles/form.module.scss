@@ -5,7 +5,8 @@
   padding: 10px;
   font-size: 14px;
   margin-bottom: 20px;
-  border: 2px solid #00ffc5;
+  border: 2px solid colors.$main;
+  background-color: colors.$white;
   color: #888;
 
   &::placeholder {
