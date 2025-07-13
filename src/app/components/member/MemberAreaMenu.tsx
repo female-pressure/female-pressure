@@ -22,13 +22,13 @@ interface MenuItem {
 const UserMenu = ({ isAdmin, profileUrl, setOpen }: Props) => {
   const menuItems = (profileUrl: string): MenuItem[] => [
     {
-      action: "member/settings",
+      action: "member/profile-settings",
       name: "Profile settings",
       hoverColor: "#4D9BAF",
       adminOnly: false,
     },
     {
-      action: "member/settings",
+      action: "member/account-settings",
       name: "Account settings",
       hoverColor: "#6AB4BF",
       adminOnly: false,
