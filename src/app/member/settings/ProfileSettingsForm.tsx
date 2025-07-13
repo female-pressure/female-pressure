@@ -21,6 +21,8 @@ import PrivacySelector from "./PrivacySelector"
 import clearSymbol from "../../../../public/symbols/clearSymbol.svg"
 import copySymbol from "../../../../public/symbols/copySymbol.svg"
 import xSymbol from "../../../../public/symbols/xSymbol.svg"
+import addSymbol from "../../../../public/symbols/addSymbol.svg"
+
 import styles from "./ProfileSettingsForm.module.scss"
 import formStyles from "../../styles/form.module.scss"
 import searchStyles from "@/app/components/search/search.module.scss"
@@ -48,7 +50,7 @@ const ProfileSettingsForm = ({
   availablePronouns,
   availableWorkFields,
 }: ProfileSettingsFormProps) => {
-  const [formData, setFormData] = useState({ ...profile, ...profileDefaults })
+  const [formData, setFormData] = useState<Member>({ ...profile, ...profileDefaults });
   const [errors, setErrors] = useState<{ [key: string]: string }>({})
   const [locationDropdownOpen, setLocationDropdownOpen] = useState(true)
   const locationRef = useRef<HTMLDivElement>(null)
@@ -57,6 +59,17 @@ const ProfileSettingsForm = ({
     success?: boolean
     error?: string
   }>({})
+  // Booking contact state
+  const [bookingContacts, setBookingContacts] = useState<
+    Array<{
+      region: string
+      agent: string
+      contact: string
+    }>
+  >([{ region: "", agent: "", contact: "" }])
+
+  // Web link input state
+  const [currentWebLink, setCurrentWebLink] = useState("")
 
   const [workFieldsOpen, setWorkFieldsOpen] = useState(false)
   const [genresOpen, setGenresOpen] = useState(false)
@@ -64,6 +77,42 @@ const ProfileSettingsForm = ({
   const [selectedGenres, setSelectedGenres] = useState<string[]>([])
 
   const { pending } = useFormStatus()
+
+  const detectServiceFromUrl = (url: string): string => {
+    const urlLower = url.toLowerCase()
+    if (urlLower.includes("soundcloud.com")) return "soundcloud"
+    if (urlLower.includes("bandcamp.com")) return "bandcamp"
+    if (urlLower.includes("spotify.com")) return "spotify"
+    if (urlLower.includes("youtube.com") || urlLower.includes("youtu.be"))
+      return "youtube"
+    if (urlLower.includes("facebook.com")) return "facebook"
+    if (urlLower.includes("instagram.com")) return "instagram"
+    if (urlLower.includes("twitter.com") || urlLower.includes("x.com"))
+      return "x"
+    if (urlLower.includes("tiktok.com")) return "tiktok"
+    if (urlLower.includes("linkedin.com")) return "linkedin"
+    if (urlLower.includes("github.com")) return "github"
+    if (urlLower.includes("vimeo.com")) return "vimeo"
+    if (urlLower.includes("mixcloud.com")) return "mixcloud"
+    if (urlLower.includes("discogs.com")) return "discogs"
+    if (urlLower.includes("beatport.com")) return "beatport"
+    if (urlLower.includes("resonate.is")) return "resonate.is"
+    if (urlLower.includes("hearthis.at")) return "hearthis"
+    if (urlLower.includes("myspace.com")) return "myspace"
+    if (urlLower.includes("tumblr.com")) return "tumblr"
+    if (urlLower.includes("twitch.tv")) return "twitch"
+    if (urlLower.includes("reddit.com")) return "reddit"
+    if (urlLower.includes("flickr.com")) return "flickr"
+    if (urlLower.includes("wordpress.com")) return "wordpress"
+    if (urlLower.includes("blogspot.com")) return "blogspot"
+    if (urlLower.includes("paper.li")) return "paper.li"
+    if (urlLower.includes("linktree.com")) return "linktree"
+    if (urlLower.includes("buymusic.club")) return "buymusic.club"
+    if (urlLower.includes("currents.fm")) return "currents.fm"
+    if (urlLower.includes("residentadvisor.net")) return "residentadvisor"
+    if (urlLower.includes("ra.co")) return "ra"
+    return "web"
+  }
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -97,6 +146,56 @@ const ProfileSettingsForm = ({
       ...formData,
       disclose: { ...formData.disclose, [name]: value },
     })
+  }
+
+  const handleBookingContactChange = (
+    index: number,
+    field: "region" | "agent" | "contact",
+    value: string
+  ) => {
+    const newContacts = [...bookingContacts]
+    newContacts[index] = { ...newContacts[index], [field]: value }
+    setBookingContacts(newContacts)
+  }
+
+  const handleBookingContactBlur = (index: number) => {
+    const contact = bookingContacts[index]
+    // If this is the last contact group and all fields are filled, add a new one (max 3)
+    if (
+      index === bookingContacts.length - 1 &&
+      contact.region &&
+      contact.agent &&
+      contact.contact &&
+      bookingContacts.length < 3
+    ) {
+      setBookingContacts([
+        ...bookingContacts,
+        { region: "", agent: "", contact: "" },
+      ])
+    }
+  }
+
+  const handleBookingContactKeyDown = (
+    index: number,
+    e: React.KeyboardEvent<HTMLInputElement>
+  ) => {
+    if (e.key === "Enter") {
+      e.preventDefault()
+      const contact = bookingContacts[index]
+      // If this is the last contact group and all fields are filled, add a new one (max 3)
+      if (
+        index === bookingContacts.length - 1 &&
+        contact.region &&
+        contact.agent &&
+        contact.contact &&
+        bookingContacts.length < 3
+      ) {
+        setBookingContacts([
+          ...bookingContacts,
+          { region: "", agent: "", contact: "" },
+        ])
+      }
+    }
   }
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -392,9 +491,51 @@ const ProfileSettingsForm = ({
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
             <label className={styles.labelTop}>booking contact</label>
-            <InfoBubble>Add your booking contact details</InfoBubble>
+            <InfoBubble text="Add your booking contact details" />
           </div>
-          {/* TODO: If bookingContact becomes an array, use AddableField here. For now, leave as is or implement as needed. */}
+          {bookingContacts.map((contact, index) => (
+            <div
+              key={index}
+              className={styles.bookingContactGroup}
+              style={{
+                marginBottom: index < bookingContacts.length - 1 ? "10px" : "0",
+              }}
+            >
+              <input
+                type="text"
+                value={contact.region}
+                onChange={(e) =>
+                  handleBookingContactChange(index, "region", e.target.value)
+                }
+                onBlur={() => handleBookingContactBlur(index)}
+                onKeyDown={(e) => handleBookingContactKeyDown(index, e)}
+                className={formStyles.input}
+                placeholder="insert region"
+              />
+              <input
+                type="text"
+                value={contact.agent}
+                onChange={(e) =>
+                  handleBookingContactChange(index, "agent", e.target.value)
+                }
+                onBlur={() => handleBookingContactBlur(index)}
+                onKeyDown={(e) => handleBookingContactKeyDown(index, e)}
+                className={formStyles.input}
+                placeholder="insert name of agent or agency*"
+              />
+              <input
+                type="text"
+                value={contact.contact}
+                onChange={(e) =>
+                  handleBookingContactChange(index, "contact", e.target.value)
+                }
+                onBlur={() => handleBookingContactBlur(index)}
+                onKeyDown={(e) => handleBookingContactKeyDown(index, e)}
+                className={formStyles.input}
+                placeholder="insert booking email or web link*"
+              />
+            </div>
+          ))}
         </div>
 
         <div className={styles.formGroup}>
@@ -402,17 +543,142 @@ const ProfileSettingsForm = ({
             <label className={styles.labelTop}>web links*</label>
             <InfoBubble>Add your web links</InfoBubble>
           </div>
-          <AddableField
-            values={formData.links.map((link) => link.url)}
-            onChange={(values) =>
-              setFormData({
-                ...formData,
-                links: values.map((url) => ({ url, service: "custom" })),
-              })
-            }
-            placeholder="web link"
-            maxFields={Infinity}
-          />
+          <div
+            className={styles.addableField}
+            style={{ display: "flex", flexDirection: "column", gap: "10px" }}
+          >
+            {formData.links.map((link, index) => (
+              <div key={index} className={styles.locationInputContainer}>
+                <input
+                  type="text"
+                  value={link.url}
+                  onChange={(e) => {
+                    const newLinks = [...formData.links]
+                    const service = detectServiceFromUrl(e.target.value)
+                    newLinks[index] = { url: e.target.value, service }
+                    setFormData({ ...formData, links: newLinks })
+                  }}
+                  placeholder="web link"
+                  className={`${styles.inputWithIcon} ${formStyles.input}`}
+                  style={{ paddingLeft: "40px" }}
+                />
+                <Image
+                  src={`/icons/${link.service || detectServiceFromUrl(link.url)}.svg`}
+                  alt={`${link.service || detectServiceFromUrl(link.url)} icon`}
+                  width={18}
+                  height={18}
+                  className={styles.inputIcon}
+                  style={{
+                    position: "absolute",
+                    left: "12px",
+                    top: "50%",
+                    transform: "translateY(-50%)",
+                    pointerEvents: "none",
+                    filter:
+                      "invert(57%) sepia(45%) saturate(565%) hue-rotate(118deg) brightness(104%) contrast(89%)",
+                  }}
+                />
+                <Image
+                  src={xSymbol}
+                  alt="clear"
+                  width={19}
+                  height={19}
+                  onClick={() => {
+                    const newLinks = formData.links.filter(
+                      (_, i) => i !== index
+                    )
+                    setFormData({ ...formData, links: newLinks })
+                  }}
+                  className={styles.inputIcon}
+                />
+              </div>
+            ))}
+            <div className={styles.locationInputContainer}>
+              <input
+                type="text"
+                value={currentWebLink}
+                onChange={(e) => {
+                  setCurrentWebLink(e.target.value)
+                }}
+                placeholder="add web link"
+                className={`${formStyles.input} ${styles.inputWithIcon}`}
+                style={{ paddingLeft: "40px" }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault()
+                    const value = e.currentTarget.value.trim()
+                    if (
+                      value &&
+                      !formData.links.some((link) => link.url === value)
+                    ) {
+                      const service = detectServiceFromUrl(value)
+                      setFormData({
+                        ...formData,
+                        links: [...formData.links, { url: value, service }],
+                      })
+                      setCurrentWebLink("")
+                    }
+                  }
+                }}
+                onBlur={(e) => {
+                  const value = e.target.value.trim()
+                  if (
+                    value &&
+                    !formData.links.some((link) => link.url === value)
+                  ) {
+                    const service = detectServiceFromUrl(value)
+                    setFormData({
+                      ...formData,
+                      links: [...formData.links, { url: value, service }],
+                    })
+                    setCurrentWebLink("")
+                  }
+                }}
+              />
+              <Image
+                src={`/icons/${detectServiceFromUrl(currentWebLink)}.svg`}
+                alt={`${detectServiceFromUrl(currentWebLink)} icon`}
+                width={18}
+                height={18}
+                className={styles.inputIcon}
+                style={{
+                  position: "absolute",
+                  left: "12px",
+                  top: "50%",
+                  transform: "translateY(-50%)",
+                  pointerEvents: "none",
+                  filter:
+                    "invert(57%) sepia(45%) saturate(565%) hue-rotate(118deg) brightness(104%) contrast(89%)",
+                }}
+              />
+              <Image
+                src={addSymbol}
+                alt="add"
+                width={18}
+                height={18}
+                className={styles.inputIcon}
+                onClick={(e) => {
+                  const input = e.currentTarget.parentElement?.querySelector(
+                    "input"
+                  ) as HTMLInputElement
+                  if (input) {
+                    const value = input.value.trim()
+                    if (
+                      value &&
+                      !formData.links.some((link) => link.url === value)
+                    ) {
+                      const service = detectServiceFromUrl(value)
+                      setFormData({
+                        ...formData,
+                        links: [...formData.links, { url: value, service }],
+                      })
+                      input.value = ""
+                    }
+                  }
+                }}
+              />
+            </div>
+          </div>
         </div>
 
         <div className={styles.formGroup}>
