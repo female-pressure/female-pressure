@@ -10,6 +10,8 @@ import styles from "./search.module.scss"
 
 interface Props {
   title: "music genre" | "work field"
+  header?: React.ReactNode // optional custom header
+  zIndex?: number // optional zIndex for dropdown
   isOpen: boolean
   toggleOpen: () => void
   isParentSelectable: boolean
@@ -90,9 +92,12 @@ const FilterTree = (props: Props) => {
       : displayedFilters[parentGenre]
 
   return (
-    <div className={styles.dropdownWrapper}>
+    <div
+      className={styles.dropdownWrapper}
+      style={props.zIndex !== undefined ? { zIndex: props.zIndex } : undefined}
+    >
       <div className={styles.topDropdownWrapper} onClick={props.toggleOpen}>
-        {props.title}
+        {props.header ?? <b>{props.title}</b>}
         <Image
           className={`${styles.arrow} ${props.isOpen ? styles.rotated180 : ""}`}
           src={arrowDownIcon}

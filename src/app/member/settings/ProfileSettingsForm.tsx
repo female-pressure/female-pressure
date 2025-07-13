@@ -443,6 +443,18 @@ const ProfileSettingsForm = ({
           </div>
           <FilterTree
             title="work field"
+            header={
+              <span
+                style={{
+                  fontSize: "14px",
+                  color: "#3BC0A3",
+                  fontWeight: "normal",
+                }}
+              >
+                choose max. 12 work fields
+              </span>
+            }
+            zIndex={10}
             isOpen={workFieldsOpen}
             toggleOpen={() => setWorkFieldsOpen(!workFieldsOpen)}
             isParentSelectable={true}
@@ -489,6 +501,18 @@ const ProfileSettingsForm = ({
           </div>
           <FilterTree
             title="music genre"
+            header={
+              <span
+                style={{
+                  fontSize: "14px",
+                  color: "#3BC0A3",
+                  fontWeight: "normal",
+                }}
+              >
+                choose max. 12 music genres
+              </span>
+            }
+            zIndex={9}
             isOpen={genresOpen}
             toggleOpen={() => setGenresOpen(!genresOpen)}
             isParentSelectable={true}
