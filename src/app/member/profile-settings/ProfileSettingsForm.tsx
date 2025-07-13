@@ -15,7 +15,7 @@ import LocationSearchField from "@/app/components/form/LocationSearchField"
 import FilterTree from "@/app/components/search/FilterTree"
 import Select from "@/app/components/form/Select"
 import SubmitButton from "@/app/components/form/SubmitButton"
-import InfoBubble from "./InfoBubble"
+import InfoBubble from "../../components/member/InfoBubble"
 import PrivacySelector from "./PrivacySelector"
 
 import clearSymbol from "../../../../public/symbols/clearSymbol.svg"
