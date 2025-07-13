@@ -237,8 +237,6 @@ const ProfileSettingsForm = ({
     if (formData.disclose)
       formDataObj.append("disclose", JSON.stringify(formData.disclose))
 
-    console.log("formDataObj", formDataObj)
-
     try {
       const result = await updateProfile(formDataObj)
       setFormState({ success: result.success })
@@ -683,7 +681,6 @@ const ProfileSettingsForm = ({
               const iconName = availableIcons.includes(detectedService)
                 ? detectedService
                 : "web"
-              console.log("Weblink icon for", link.url, ":", iconName)
               return (
                 <div
                   key={index}
