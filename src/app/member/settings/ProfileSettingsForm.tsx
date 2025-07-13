@@ -50,7 +50,10 @@ const ProfileSettingsForm = ({
   availablePronouns,
   availableWorkFields,
 }: ProfileSettingsFormProps) => {
-  const [formData, setFormData] = useState<Member>({ ...profile, ...profileDefaults });
+  const [formData, setFormData] = useState<Member>({
+    ...profile,
+    ...profileDefaults,
+  })
   const [errors, setErrors] = useState<{ [key: string]: string }>({})
   const [locationDropdownOpen, setLocationDropdownOpen] = useState(true)
   const locationRef = useRef<HTMLDivElement>(null)
@@ -270,7 +273,10 @@ const ProfileSettingsForm = ({
             <label htmlFor="display_name" className={styles.labelTop}>
               display / artist name*
             </label>
-            <InfoBubble>This is your public display name</InfoBubble>
+            <InfoBubble>
+              this is your primary listing name. changing your display name will
+              also change your profile link.
+            </InfoBubble>
           </div>
           <input
             type="text"
@@ -301,13 +307,10 @@ const ProfileSettingsForm = ({
             </label>
             <InfoBubble>
               this is the email associated with your account. if you want to
-              change it, please go to your account settings.
-              <br />
-              <br />
-              you can choose whether you want to disclose your email address to
-              other members [default setting], or only to the admins [private],
-              or whether to show it publicly in the contact section of your
-              public profile."
+              change it, please go to your account settings. you can choose
+              whether you want to disclose your email address to other members
+              [default setting], or only to the admins [private], or whether to
+              show it publicly in the contact section of your public profile.
             </InfoBubble>
           </div>
           <p style={{ fontWeight: "bold" }}>{formData.email}</p>
@@ -320,7 +323,7 @@ const ProfileSettingsForm = ({
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
             <label className={styles.labelTop}>aliases</label>
-            <InfoBubble>Add your artist aliases" </InfoBubble>
+            <InfoBubble>you can add up to 3 aliases.</InfoBubble>
           </div>
           <AddableField
             values={formData.aliases}
@@ -331,7 +334,10 @@ const ProfileSettingsForm = ({
 
           <div className={styles.labelGroup}>
             <label className={styles.labelTop}>in band</label>
-            <InfoBubble>bands you are part of</InfoBubble>
+            <InfoBubble>
+              if you are part of a band or performance group, you can add up to
+              3 group names here.
+            </InfoBubble>
           </div>
           <AddableField
             values={formData.bands}
@@ -345,7 +351,10 @@ const ProfileSettingsForm = ({
             <label htmlFor="location" className={styles.labelTop}>
               location*
             </label>
-            <InfoBubble>Your main location (city, country, etc.)" </InfoBubble>
+            <InfoBubble>
+              the first location is where you are primarily based at. you must
+              have at least one location.
+            </InfoBubble>
           </div>
           <LocationSearchField
             ref={locationRef}
@@ -389,7 +398,10 @@ const ProfileSettingsForm = ({
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
             <label className={styles.labelTop}>work fields*</label>
-            <InfoBubble>add your work fields</InfoBubble>
+            <InfoBubble>
+              you can add up to 12 work fields to your profile and you must have
+              at least one.
+            </InfoBubble>
           </div>
           <FilterTree
             title="work field"
@@ -433,7 +445,9 @@ const ProfileSettingsForm = ({
 
           <div className={styles.labelGroup}>
             <label className={styles.labelTop}>music genres</label>
-            <InfoBubble>Add your music genres</InfoBubble>
+            <InfoBubble>
+              you can add up to 12 music genres to your profile.
+            </InfoBubble>
           </div>
           <FilterTree
             title="music genre"
@@ -477,7 +491,10 @@ const ProfileSettingsForm = ({
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
             <label className={styles.labelTop}>affiliation</label>
-            <InfoBubble>Add your affiliations</InfoBubble>
+            <InfoBubble>
+              you can add up to two affiliations to your name, e.g. a crew or
+              collective you are part of, a record label, an agency etc.
+            </InfoBubble>
           </div>
           <AddableField
             values={formData.affiliations}
@@ -491,7 +508,7 @@ const ProfileSettingsForm = ({
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
             <label className={styles.labelTop}>booking contact</label>
-            <InfoBubble text="Add your booking contact details" />
+            <InfoBubble>you can add up to two booking contacts.</InfoBubble>
           </div>
           {bookingContacts.map((contact, index) => (
             <div
@@ -541,7 +558,10 @@ const ProfileSettingsForm = ({
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
             <label className={styles.labelTop}>web links*</label>
-            <InfoBubble>Add your web links</InfoBubble>
+            <InfoBubble>
+              you can add up to 16 web links to your profile. please note: if
+              you don't add any link, your email address must be public!
+            </InfoBubble>
           </div>
           <div
             className={styles.addableField}
@@ -687,8 +707,9 @@ const ProfileSettingsForm = ({
               first name*
             </label>
             <InfoBubble>
-              this is your primary listing name. changing your display name will
-              also change your profile link.
+              you can choose whether you want to disclose your first name to
+              other members [default setting], or only to the admins [private],
+              or whether to show it publicly.
             </InfoBubble>
           </div>
           <input
@@ -710,7 +731,11 @@ const ProfileSettingsForm = ({
             <label htmlFor="last_name" className={styles.labelTop}>
               last name*
             </label>
-            <InfoBubble>Your last name</InfoBubble>
+            <InfoBubble>
+              you can choose whether you want to disclose your last name to
+              other members, or only to the admins [private, default setting],
+              or whether to show it publicly.
+            </InfoBubble>
           </div>
           <input
             type="text"
@@ -731,7 +756,11 @@ const ProfileSettingsForm = ({
             <label htmlFor="nickname" className={styles.labelTop}>
               nickname
             </label>
-            <InfoBubble>Your nickname or alias" </InfoBubble>
+            <InfoBubble>
+              you can choose whether you want to disclose your nickname to other
+              members [default setting], or only to the admins [private], or
+              whether to show it publicly.
+            </InfoBubble>
           </div>
           <input
             type="text"
@@ -753,7 +782,18 @@ const ProfileSettingsForm = ({
             <label htmlFor="pronouns" className={styles.labelTop}>
               pronouns
             </label>
-            <InfoBubble>Your preferred pronouns</InfoBubble>
+            <InfoBubble>
+              you can select the pronouns you want other people to use when they
+              talk or write about you.
+              <br />
+              <br />
+              if none of the pronouns above fit you, please specify them here.
+              <br />
+              <br />
+              you can choose whether you want to disclose your pronouns to other
+              members [default setting], or only to the admins [private], or
+              whether to show them publicly.
+            </InfoBubble>
           </div>
           <Select
             selected={formData.pronouns}
@@ -783,7 +823,10 @@ const ProfileSettingsForm = ({
             <label htmlFor="phone" className={styles.labelTop}>
               phone number
             </label>
-            <InfoBubble>Your contact phone number</InfoBubble>
+            <InfoBubble>
+              you can choose whether you want to disclose your phone number to
+              other members [default setting], or only to the admins [private].
+            </InfoBubble>
           </div>
           <input
             type="tel"
@@ -805,7 +848,11 @@ const ProfileSettingsForm = ({
             <label htmlFor="blurb" className={styles.labelTop}>
               blurb
             </label>
-            <InfoBubble>A short message about yourself</InfoBubble>
+            <InfoBubble>
+              you can choose whether you want to disclose the blurb to other
+              members [default setting], or only to the admins [private], or
+              whether to show it publicly.
+            </InfoBubble>
           </div>
           <textarea
             id="blurb"
@@ -835,7 +882,7 @@ const ProfileSettingsForm = ({
 
         <SubmitButton
           disabled={pending}
-          value={pending ? "saving..." : "save changes"}
+          value={pending ? "saving" : "save changes"}
           className={styles.submitButton}
         />
       </form>
