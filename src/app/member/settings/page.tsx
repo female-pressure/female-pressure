@@ -24,7 +24,6 @@ const MemberSettingsPage = async () => {
     <>
       <h1>profile settings</h1>
       <ProfileSettingsForm
-        email={session.user.email}
         profile={member}
         availableWorkFields={availableWorkFields}
         availableGenres={availableGenres}

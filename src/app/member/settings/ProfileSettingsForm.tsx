@@ -201,6 +201,7 @@ const ProfileSettingsForm = ({
     }
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
 
@@ -240,6 +241,7 @@ const ProfileSettingsForm = ({
     try {
       const result = await updateProfile(formDataObj)
       setFormState({ success: result.success })
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
     } catch (error) {
       setFormState({ error: "Failed to update profile" })
     }
