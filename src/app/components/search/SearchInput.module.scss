@@ -2,6 +2,7 @@
   display: flex;
   align-items: center;
   width: 100%;
+  padding-bottom: 4px;
 }
 
 .searchInput {
@@ -13,7 +14,6 @@
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
-  padding-bottom: 8px;
 
   &::placeholder {
     color: #3bc0a3;
@@ -29,5 +29,4 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  padding-bottom: 8px;
 }
