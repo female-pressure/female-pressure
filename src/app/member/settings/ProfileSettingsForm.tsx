@@ -163,13 +163,13 @@ const ProfileSettingsForm = ({
 
   const handleBookingContactBlur = (index: number) => {
     const contact = bookingContacts[index]
-    // If this is the last contact group and all fields are filled, add a new one (max 3)
+    // If this is the last contact group and all fields are filled, add a new one (max 2)
     if (
       index === bookingContacts.length - 1 &&
       contact.region &&
       contact.agent &&
       contact.contact &&
-      bookingContacts.length < 3
+      bookingContacts.length < 2
     ) {
       setBookingContacts([
         ...bookingContacts,
@@ -185,13 +185,13 @@ const ProfileSettingsForm = ({
     if (e.key === "Enter") {
       e.preventDefault()
       const contact = bookingContacts[index]
-      // If this is the last contact group and all fields are filled, add a new one (max 3)
+      // If this is the last contact group and all fields are filled, add a new one (max 2)
       if (
         index === bookingContacts.length - 1 &&
         contact.region &&
         contact.agent &&
         contact.contact &&
-        bookingContacts.length < 3
+        bookingContacts.length < 2
       ) {
         setBookingContacts([
           ...bookingContacts,
@@ -265,6 +265,43 @@ const ProfileSettingsForm = ({
     }
   }
 
+  const availableIcons = [
+    "soundcloud",
+    "bandcamp",
+    "spotify",
+    "youtube",
+    "facebook",
+    "instagram",
+    "x",
+    "tiktok",
+    "linkedin",
+    "github",
+    "vimeo",
+    "mixcloud",
+    "discogs",
+    "beatport",
+    "resonate.is",
+    "hearthis",
+    "myspace",
+    "tumblr",
+    "twitch",
+    "reddit",
+    "flickr",
+    "wordpress",
+    "blogspot",
+    "paper.li",
+    "linktree",
+    "buymusic.club",
+    "currents.fm",
+    "residentadvisor",
+    "ra",
+    "web",
+  ]
+  const detectedCurrentService = detectServiceFromUrl(currentWebLink)
+  const currentIconName = availableIcons.includes(detectedCurrentService)
+    ? detectedCurrentService
+    : "web"
+
   return (
     <div className={styles.memberSettings}>
       <form onSubmit={handleSubmit} className={formStyles.formWrapper}>
@@ -307,10 +344,11 @@ const ProfileSettingsForm = ({
             </label>
             <InfoBubble>
               this is the email associated with your account. if you want to
-              change it, please go to your account settings. you can choose
-              whether you want to disclose your email address to other members
-              [default setting], or only to the admins [private], or whether to
-              show it publicly in the contact section of your public profile.
+              change it, please go to your account settings. <br />
+              you can choose whether you want to disclose your email address to
+              other members [default setting], or only to the admins [private],
+              or whether to show it publicly in the contact section of your
+              public profile.
             </InfoBubble>
           </div>
           <p style={{ fontWeight: "bold" }}>{formData.email}</p>
@@ -510,49 +548,121 @@ const ProfileSettingsForm = ({
             <label className={styles.labelTop}>booking contact</label>
             <InfoBubble>you can add up to two booking contacts.</InfoBubble>
           </div>
-          {bookingContacts.map((contact, index) => (
-            <div
-              key={index}
-              className={styles.bookingContactGroup}
-              style={{
-                marginBottom: index < bookingContacts.length - 1 ? "10px" : "0",
-              }}
-            >
-              <input
-                type="text"
-                value={contact.region}
-                onChange={(e) =>
-                  handleBookingContactChange(index, "region", e.target.value)
-                }
-                onBlur={() => handleBookingContactBlur(index)}
-                onKeyDown={(e) => handleBookingContactKeyDown(index, e)}
-                className={formStyles.input}
-                placeholder="insert region"
-              />
-              <input
-                type="text"
-                value={contact.agent}
-                onChange={(e) =>
-                  handleBookingContactChange(index, "agent", e.target.value)
-                }
-                onBlur={() => handleBookingContactBlur(index)}
-                onKeyDown={(e) => handleBookingContactKeyDown(index, e)}
-                className={formStyles.input}
-                placeholder="insert name of agent or agency*"
-              />
-              <input
-                type="text"
-                value={contact.contact}
-                onChange={(e) =>
-                  handleBookingContactChange(index, "contact", e.target.value)
-                }
-                onBlur={() => handleBookingContactBlur(index)}
-                onKeyDown={(e) => handleBookingContactKeyDown(index, e)}
-                className={formStyles.input}
-                placeholder="insert booking email or web link*"
-              />
-            </div>
-          ))}
+          {bookingContacts.map((contact, index) => {
+            const groupFilled =
+              contact.region && contact.agent && contact.contact
+            // Only show X for the first group if it's filled and there is more than one group
+            // Only show X for the second group if it's filled
+            const showX =
+              bookingContacts.length > 1 &&
+              groupFilled &&
+              (index === 0 || (index === 1 && groupFilled))
+            return (
+              <div
+                key={index}
+                className={styles.bookingContactGroup}
+                style={{
+                  marginBottom:
+                    index < bookingContacts.length - 1 ? "20px" : "0",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "10px",
+                }}
+              >
+                <div style={{ position: "relative" }}>
+                  <input
+                    type="text"
+                    value={contact.region}
+                    onChange={(e) =>
+                      handleBookingContactChange(
+                        index,
+                        "region",
+                        e.target.value
+                      )
+                    }
+                    onBlur={() => handleBookingContactBlur(index)}
+                    onKeyDown={(e) => handleBookingContactKeyDown(index, e)}
+                    className={`${formStyles.input} ${styles.inputWithIcon} ${styles.bookingInput}`}
+                    placeholder="insert region"
+                  />
+                  {/* X symbol inside region input, only if group is fully filled and more than one group, and for second group only if it's filled */}
+                  {showX && (
+                    <Image
+                      src={xSymbol}
+                      alt="delete"
+                      width={18}
+                      height={18}
+                      className={styles.inputIcon}
+                      onClick={() => {
+                        setBookingContacts(
+                          bookingContacts.filter((_, i) => i !== index)
+                        )
+                      }}
+                    />
+                  )}
+                </div>
+                <input
+                  type="text"
+                  value={contact.agent}
+                  onChange={(e) =>
+                    handleBookingContactChange(index, "agent", e.target.value)
+                  }
+                  onBlur={() => handleBookingContactBlur(index)}
+                  onKeyDown={(e) => handleBookingContactKeyDown(index, e)}
+                  className={`${formStyles.input} ${styles.bookingInput}`}
+                  placeholder="insert name of agent or agency*"
+                />
+                <div style={{ position: "relative" }}>
+                  <input
+                    type="text"
+                    value={contact.contact}
+                    onChange={(e) =>
+                      handleBookingContactChange(
+                        index,
+                        "contact",
+                        e.target.value
+                      )
+                    }
+                    onBlur={(e) => {
+                      handleBookingContactBlur(index)
+                      // Auto-add new group if this is the last group, all fields are filled, and less than 2 groups
+                      if (
+                        index === bookingContacts.length - 1 &&
+                        contact.region &&
+                        contact.agent &&
+                        e.target.value &&
+                        bookingContacts.length < 2
+                      ) {
+                        setBookingContacts([
+                          ...bookingContacts,
+                          { region: "", agent: "", contact: "" },
+                        ])
+                      }
+                    }}
+                    onKeyDown={(e) => handleBookingContactKeyDown(index, e)}
+                    className={`${formStyles.input} ${styles.inputWithIcon} ${styles.bookingInput}`}
+                    placeholder="insert booking email or web link*"
+                  />
+                  {/* AddSymbol inside contact input, for each group, as long as there are fewer than 2 groups */}
+                  {bookingContacts.length < 2 && (
+                    <Image
+                      src={addSymbol}
+                      alt="add"
+                      width={18}
+                      height={18}
+                      className={styles.inputIcon}
+                      onClick={() => {
+                        setBookingContacts([
+                          ...bookingContacts,
+                          { region: "", agent: "", contact: "" },
+                        ])
+                      }}
+                    />
+                  )}
+                </div>
+              </div>
+            )
+          })}
         </div>
 
         <div className={styles.formGroup}>
@@ -567,53 +677,63 @@ const ProfileSettingsForm = ({
             className={styles.addableField}
             style={{ display: "flex", flexDirection: "column", gap: "10px" }}
           >
-            {formData.links.map((link, index) => (
-              <div key={index} className={styles.locationInputContainer}>
-                <input
-                  type="text"
-                  value={link.url}
-                  onChange={(e) => {
-                    const newLinks = [...formData.links]
-                    const service = detectServiceFromUrl(e.target.value)
-                    newLinks[index] = { url: e.target.value, service }
-                    setFormData({ ...formData, links: newLinks })
-                  }}
-                  placeholder="web link"
-                  className={`${styles.inputWithIcon} ${formStyles.input}`}
-                  style={{ paddingLeft: "40px" }}
-                />
-                <Image
-                  src={`/icons/${link.service || detectServiceFromUrl(link.url)}.svg`}
-                  alt={`${link.service || detectServiceFromUrl(link.url)} icon`}
-                  width={18}
-                  height={18}
-                  className={styles.inputIcon}
-                  style={{
-                    position: "absolute",
-                    left: "12px",
-                    top: "50%",
-                    transform: "translateY(-50%)",
-                    pointerEvents: "none",
-                    filter:
-                      "invert(57%) sepia(45%) saturate(565%) hue-rotate(118deg) brightness(104%) contrast(89%)",
-                  }}
-                />
-                <Image
-                  src={xSymbol}
-                  alt="clear"
-                  width={19}
-                  height={19}
-                  onClick={() => {
-                    const newLinks = formData.links.filter(
-                      (_, i) => i !== index
-                    )
-                    setFormData({ ...formData, links: newLinks })
-                  }}
-                  className={styles.inputIcon}
-                />
-              </div>
-            ))}
-            <div className={styles.locationInputContainer}>
+            {formData.links.map((link, index) => {
+              const detectedService = detectServiceFromUrl(link.url)
+              // List of available icons (from public/icons/)
+              const iconName = availableIcons.includes(detectedService)
+                ? detectedService
+                : "web"
+              console.log("Weblink icon for", link.url, ":", iconName)
+              return (
+                <div
+                  key={index}
+                  className={styles.locationInputContainer}
+                  style={{ position: "relative" }}
+                >
+                  <Image
+                    src={`/icons/${iconName}.svg`}
+                    alt={`${iconName} icon`}
+                    width={18}
+                    height={18}
+                    className={styles.inputIconLeft}
+                    style={{
+                      filter:
+                        "invert(57%) sepia(45%) saturate(565%) hue-rotate(118deg) brightness(104%) contrast(89%)",
+                    }}
+                  />
+                  <input
+                    type="text"
+                    value={link.url}
+                    onChange={(e) => {
+                      const newLinks = [...formData.links]
+                      const service = detectServiceFromUrl(e.target.value)
+                      newLinks[index] = { url: e.target.value, service }
+                      setFormData({ ...formData, links: newLinks })
+                    }}
+                    placeholder="web link"
+                    className={`${styles.inputWithLeftIcon} ${formStyles.input}`}
+                  />
+
+                  <Image
+                    src={xSymbol}
+                    alt="clear"
+                    width={19}
+                    height={19}
+                    onClick={() => {
+                      const newLinks = formData.links.filter(
+                        (_, i) => i !== index
+                      )
+                      setFormData({ ...formData, links: newLinks })
+                    }}
+                    className={styles.inputIcon}
+                  />
+                </div>
+              )
+            })}
+            <div
+              className={styles.locationInputContainer}
+              style={{ position: "relative" }}
+            >
               <input
                 type="text"
                 value={currentWebLink}
@@ -621,8 +741,7 @@ const ProfileSettingsForm = ({
                   setCurrentWebLink(e.target.value)
                 }}
                 placeholder="add web link"
-                className={`${formStyles.input} ${styles.inputWithIcon}`}
-                style={{ paddingLeft: "40px" }}
+                className={`${formStyles.input} ${styles.inputWithLeftIcon}`}
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {
                     e.preventDefault()
@@ -656,17 +775,12 @@ const ProfileSettingsForm = ({
                 }}
               />
               <Image
-                src={`/icons/${detectServiceFromUrl(currentWebLink)}.svg`}
-                alt={`${detectServiceFromUrl(currentWebLink)} icon`}
+                src={`/icons/${currentIconName}.svg`}
+                alt={`${currentIconName} icon`}
                 width={18}
                 height={18}
-                className={styles.inputIcon}
+                className={styles.inputIconLeft}
                 style={{
-                  position: "absolute",
-                  left: "12px",
-                  top: "50%",
-                  transform: "translateY(-50%)",
-                  pointerEvents: "none",
                   filter:
                     "invert(57%) sepia(45%) saturate(565%) hue-rotate(118deg) brightness(104%) contrast(89%)",
                 }}
@@ -802,7 +916,7 @@ const ProfileSettingsForm = ({
             className={formStyles.input}
             placeholder="select your pronouns"
           />
-          <p style={{ marginBottom: "10px" }}>or</p>
+          <p style={{ marginBottom: "10px", marginTop: "-10px" }}>or</p>
           <input
             type="text"
             id="pronouns"

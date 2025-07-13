@@ -12,12 +12,30 @@
   margin-bottom: 0px !important;
 }
 
+.inputWithLeftIcon {
+  width: 100%;
+  padding-left: 36px; /* space for left icon */
+  margin-bottom: 0px !important;
+}
+
 .inputIcon {
   position: absolute;
   right: 8px;
   top: 50%;
   transform: translateY(-50%);
   cursor: pointer;
+  padding: 0;
+  background: none;
+  display: flex;
+  align-items: center;
+}
+
+.inputIconLeft {
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
   padding: 0;
   background: none;
   display: flex;
@@ -37,12 +55,13 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  margin-bottom: 10px;
 }
 
 .labelTop {
   font-size: 14px;
   font-weight: 400;
-  margin-bottom: 5px;
+  margin-bottom: 0px;
 }
 
 .tagContainer {
@@ -71,4 +90,12 @@
   width: 100%;
   font-weight: 500;
   cursor: pointer;
+}
+
+.bookingInput {
+  margin-bottom: 10px;
+}
+
+.bookingContactGroup .bookingInput:last-of-type {
+  margin-bottom: 0;
 }
