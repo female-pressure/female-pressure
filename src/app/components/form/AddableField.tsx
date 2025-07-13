@@ -93,7 +93,7 @@ const AddableField = ({
             width={18}
             height={18}
             className={styles.inputIcon}
-            style={{ pointerEvents: "none" }}
+            onClick={() => handleAdd(currentInput)}
           />
         </div>
       )}

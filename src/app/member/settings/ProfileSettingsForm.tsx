@@ -390,8 +390,8 @@ const ProfileSettingsForm = ({
               location*
             </label>
             <InfoBubble>
-              the first location is where you are primarily based at. you must
-              have at least one location.
+              the first location is where you are primarily based at. <br />
+              you must have at least one location.
             </InfoBubble>
           </div>
           <LocationSearchField
