@@ -1023,7 +1023,7 @@ const ProfileSettingsForm = ({
             value={formData.blurb || ""}
             onChange={handleChange}
             maxLength={303}
-            style={{ width: "100%", height: "100px", resize: "none" }}
+            style={{ width: "100%", height: "115px", resize: "none", fontFamily: "gravity" }}
             className={formStyles.input}
             placeholder="you can use this text field for a message to other members, as a very short info about you, or as a note to self or to the admins depending on the disclosure you select below. the maximum length is 303 characters including spaces."
           />
