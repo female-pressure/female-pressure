@@ -484,7 +484,7 @@ const ProfileSettingsForm = ({
             zIndex={10}
             isOpen={workFieldsOpen}
             toggleOpen={() => setWorkFieldsOpen(!workFieldsOpen)}
-            isParentSelectable={true}
+            isParentSelectable={false}
             availableFilters={availableWorkFields}
             selectedParents={selectedWorkFields}
             selectedChildren={selectedWorkFields}
