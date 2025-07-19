@@ -69,6 +69,8 @@ const ProfileSettingsForm = ({
   const [errors, setErrors] = useState<{ [key: string]: string }>({})
   const [locationDropdownOpen, setLocationDropdownOpen] = useState(true)
   const locationRef = useRef<HTMLDivElement>(null)
+  const workFieldsRef = useRef<HTMLDivElement>(null)
+  const genresRef = useRef<HTMLDivElement>(null)
 
   const [formState, setFormState] = useState<{
     success?: boolean
@@ -137,8 +139,20 @@ const ProfileSettingsForm = ({
       ) {
         setLocationDropdownOpen(false)
       }
+      if (
+        workFieldsRef.current &&
+        !workFieldsRef.current.contains(event.target as Node)
+      ) {
+        setWorkFieldsOpen(false)
+      }
+      if (
+        genresRef.current &&
+        !genresRef.current.contains(event.target as Node)
+      ) {
+        setGenresOpen(false)
+      }
     }
-    if (locationDropdownOpen) {
+    if (locationDropdownOpen || workFieldsOpen || genresOpen) {
       document.addEventListener("mousedown", handleClickOutside)
     } else {
       document.removeEventListener("mousedown", handleClickOutside)
@@ -146,7 +160,7 @@ const ProfileSettingsForm = ({
     return () => {
       document.removeEventListener("mousedown", handleClickOutside)
     }
-  }, [locationDropdownOpen])
+  }, [locationDropdownOpen, workFieldsOpen, genresOpen])
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -467,31 +481,33 @@ const ProfileSettingsForm = ({
               at least one.
             </InfoBubble>
           </div>
-          <FilterTree
-            title="work field"
-            header={
-              <span
-                style={{
-                  fontSize: "14px",
-                  color: "#3BC0A3",
-                  fontWeight: "normal",
-                  fontStyle:"italic"
-                }}
-              >
-                choose max. 12 work fields
-              </span>
-            }
-            zIndex={10}
-            isOpen={workFieldsOpen}
-            toggleOpen={() => setWorkFieldsOpen(!workFieldsOpen)}
-            isParentSelectable={false}
-            availableFilters={availableWorkFields}
-            selectedParents={selectedWorkFields}
-            selectedChildren={selectedWorkFields}
-            setSelectedParents={handleWorkFieldSelect}
-            setSelectedChildren={handleWorkFieldSelect}
-            resultCount={selectedWorkFields.length}
-          />
+          <div ref={workFieldsRef}>
+            <FilterTree
+              title="work field"
+              header={
+                <span
+                  style={{
+                    fontSize: "14px",
+                    color: "#3BC0A3",
+                    fontWeight: "normal",
+                    fontStyle:"italic"
+                  }}
+                >
+                  choose max. 12 work fields
+                </span>
+              }
+              zIndex={10}
+              isOpen={workFieldsOpen}
+              toggleOpen={() => setWorkFieldsOpen(!workFieldsOpen)}
+              isParentSelectable={false}
+              availableFilters={availableWorkFields}
+              selectedParents={selectedWorkFields}
+              selectedChildren={selectedWorkFields}
+              setSelectedParents={handleWorkFieldSelect}
+              setSelectedChildren={handleWorkFieldSelect}
+              resultCount={selectedWorkFields.length}
+            />
+          </div>
           {selectedWorkFields.length > 0 && (
             <div className={styles.tagContainer}>
               {selectedWorkFields.map((field) => (
@@ -526,31 +542,33 @@ const ProfileSettingsForm = ({
               you can add up to 12 music genres to your profile.
             </InfoBubble>
           </div>
-          <FilterTree
-            title="music genre"
-            header={
-              <span
-                style={{
-                  fontSize: "14px",
-                  color: "#3BC0A3",
-                  fontWeight: "normal",
-                  fontStyle:"italic"
-                }}
-              >
-                choose max. 12 music genres
-              </span>
-            }
-            zIndex={9}
-            isOpen={genresOpen}
-            toggleOpen={() => setGenresOpen(!genresOpen)}
-            isParentSelectable={true}
-            availableFilters={availableGenres}
-            selectedParents={selectedGenres}
-            selectedChildren={selectedGenres}
-            setSelectedParents={handleGenreSelect}
-            setSelectedChildren={handleGenreSelect}
-            resultCount={selectedGenres.length}
-          />
+          <div ref={genresRef}>
+            <FilterTree
+              title="music genre"
+              header={
+                <span
+                  style={{
+                    fontSize: "14px",
+                    color: "#3BC0A3",
+                    fontWeight: "normal",
+                    fontStyle:"italic"
+                  }}
+                >
+                  choose max. 12 music genres
+                </span>
+              }
+              zIndex={9}
+              isOpen={genresOpen}
+              toggleOpen={() => setGenresOpen(!genresOpen)}
+              isParentSelectable={true}
+              availableFilters={availableGenres}
+              selectedParents={selectedGenres}
+              selectedChildren={selectedGenres}
+              setSelectedParents={handleGenreSelect}
+              setSelectedChildren={handleGenreSelect}
+              resultCount={selectedGenres.length}
+            />
+          </div>
           {selectedGenres.length > 0 && (
             <div className={styles.tagContainer}>
               {selectedGenres.map((genre) => (
