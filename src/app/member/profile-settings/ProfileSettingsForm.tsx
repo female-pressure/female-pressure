@@ -2,6 +2,7 @@
 
 import type { WorkFields, Genres } from "@/interfaces/models/search"
 import type { Member } from "@/interfaces/models/members"
+import Link from "next/link"
 
 import classnames from "classnames"
 import React, { useState, useEffect, useRef } from "react"
@@ -341,10 +342,24 @@ const ProfileSettingsForm = ({
               alignItems: "center",
             }}
           >
-            <Image src={copySymbol} alt="copy" width={16} height={16} />
-            <span style={{ marginLeft: "5px" }}>
+            <Image
+              src={copySymbol}
+              alt="copy"
+              width={16}
+              height={16}
+              style={{ cursor: "pointer" }}
+              onClick={() => {
+                const url = `femalepressure.net/p/${formData.slug}`
+                navigator.clipboard.writeText(url)
+              }}
+            />
+            <Link
+              href={`/p/${formData.slug}`}
+              className="clickLink"
+              style={{ marginLeft: "5px" }}
+            >
               femalepressure.net/p/{formData.slug}
-            </span>
+            </Link>
           </p>
         </div>
 
