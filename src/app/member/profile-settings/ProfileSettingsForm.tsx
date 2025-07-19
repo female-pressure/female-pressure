@@ -294,7 +294,7 @@ const ProfileSettingsForm = ({
   }
 
   const handleWorkFieldSelect = (selected: string[]) => {
-    if (selected.length <= maxCatalogLimits.workFields) {
+    if (selected.length <= maxCatalogLimits.work_fields) {
       setSelectedWorkFields(selected)
       setFormData({ ...formData, workfields: selected })
     }
@@ -517,7 +517,7 @@ const ProfileSettingsForm = ({
                     fontStyle: "italic",
                   }}
                 >
-                  choose max. {maxCatalogLimits.workFields} work fields
+                  choose max. {maxCatalogLimits.work_fields} work fields
                 </span>
               }
               zIndex={10}
@@ -744,7 +744,7 @@ const ProfileSettingsForm = ({
                   />
                   {/* AddSymbol inside contact input, for each group, as long as there are fewer than the maximum allowed */}
                   {bookingContacts.length <
-                    maxCatalogLimits.bookingContacts && (
+                    maxCatalogLimits.booking_contacts && (
                     <Image
                       src={addSymbol}
                       alt="add"
