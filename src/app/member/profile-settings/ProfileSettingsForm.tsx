@@ -392,7 +392,7 @@ const ProfileSettingsForm = ({
           <AddableField
             values={formData.aliases}
             onChange={(aliases) => setFormData({ ...formData, aliases })}
-            placeholder="alias"
+            placeholder="add alias name"
           />
           <br />
 
@@ -406,7 +406,7 @@ const ProfileSettingsForm = ({
           <AddableField
             values={formData.bands}
             onChange={(bands) => setFormData({ ...formData, bands })}
-            placeholder="band"
+            placeholder="add band name"
           />
         </div>
 
