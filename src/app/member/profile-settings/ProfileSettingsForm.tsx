@@ -601,8 +601,6 @@ const ProfileSettingsForm = ({
           {bookingContacts.map((contact, index) => {
             const groupFilled =
               contact.region && contact.agent && contact.contact
-            // Only show X for the first group if it's filled and there is more than one group
-            // Only show X for the second group if it's filled
             const showX =
               bookingContacts.length > 1 &&
               groupFilled &&
@@ -633,7 +631,7 @@ const ProfileSettingsForm = ({
                     onBlur={() => handleBookingContactBlur(index)}
                     onKeyDown={(e) => handleBookingContactKeyDown(index, e)}
                     className={`${formStyles.input} ${styles.inputWithIcon} ${styles.bookingInput}`}
-                    placeholder="insert region"
+                    placeholder="insert region or project"
                   />
                   {/* X symbol inside region input, only if group is fully filled and more than one group, and for second group only if it's filled */}
                   {showX && (
