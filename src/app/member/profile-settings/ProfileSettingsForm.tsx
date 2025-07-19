@@ -475,6 +475,7 @@ const ProfileSettingsForm = ({
                   fontSize: "14px",
                   color: "#3BC0A3",
                   fontWeight: "normal",
+                  fontStyle:"italic"
                 }}
               >
                 choose max. 12 work fields
@@ -533,6 +534,7 @@ const ProfileSettingsForm = ({
                   fontSize: "14px",
                   color: "#3BC0A3",
                   fontWeight: "normal",
+                  fontStyle:"italic"
                 }}
               >
                 choose max. 12 music genres
