@@ -42,7 +42,7 @@ const profileDefaults = {
   aliases: [],
   bands: [],
   genres: [],
-  locations: [],
+  location: [],
 }
 
 const ProfileSettingsForm = ({
@@ -51,13 +51,22 @@ const ProfileSettingsForm = ({
   availablePronouns,
   availableWorkFields,
 }: ProfileSettingsFormProps) => {
+  console.log("profile", profile)
+  console.log("profile.aliases", profile.aliases)
+  console.log("profile.bands", profile.bands)
+  console.log("profile.location", profile.location)
+  console.log("profile.workfields", profile.workfields)
+  console.log("profile.genres", profile.genres)
+  console.log("profile.affiliations", profile.affiliations)
+  console.log("profile.links", profile.links)
+
   const [formData, setFormData] = useState<Member>({
     ...profile,
     email: profile.email,
     slug: profile.slug,
     aliases: profile.aliases || [],
     bands: profile.bands || [],
-    locations: profile.locations || [],
+    location: profile.location || [],
     workfields: profile.workfields || [],
     genres: profile.genres || [],
     affiliations: profile.affiliations || [],
@@ -90,8 +99,12 @@ const ProfileSettingsForm = ({
 
   const [workFieldsOpen, setWorkFieldsOpen] = useState(false)
   const [genresOpen, setGenresOpen] = useState(false)
-  const [selectedWorkFields, setSelectedWorkFields] = useState<string[]>([])
-  const [selectedGenres, setSelectedGenres] = useState<string[]>([])
+  const [selectedWorkFields, setSelectedWorkFields] = useState<string[]>(
+    profile.workfields || []
+  )
+  const [selectedGenres, setSelectedGenres] = useState<string[]>(
+    profile.genres || []
+  )
 
   const { pending } = useFormStatus()
 
@@ -251,8 +264,8 @@ const ProfileSettingsForm = ({
       formDataObj.append("aliases", JSON.stringify(formData.aliases))
     if (formData.bands)
       formDataObj.append("bands", JSON.stringify(formData.bands))
-    if (formData.locations)
-      formDataObj.append("location", JSON.stringify(formData.locations))
+    if (formData.location)
+      formDataObj.append("location", JSON.stringify(formData.location))
     if (formData.workfields)
       formDataObj.append("workfields", JSON.stringify(formData.workfields))
     if (formData.genres)
@@ -274,7 +287,7 @@ const ProfileSettingsForm = ({
   }
 
   const setLocations = (locations: Array<{ geo_id: string; name: string }>) => {
-    setFormData({ ...formData, locations })
+    setFormData({ ...formData, location: locations.map((loc) => loc.name) })
   }
 
   const handleWorkFieldSelect = (selected: string[]) => {
@@ -436,23 +449,26 @@ const ProfileSettingsForm = ({
           </div>
           <LocationSearchField
             ref={locationRef}
-            locations={formData.locations}
+            locations={formData.location.map((loc) => ({
+              geo_id: loc,
+              name: loc,
+            }))}
             setLocations={setLocations}
             isDropdownOpen={locationDropdownOpen}
             setIsDropdownOpen={setLocationDropdownOpen}
           />
-          {formData.locations && formData.locations.length > 0 && (
+          {formData.location && formData.location.length > 0 && (
             <div className={styles.tagContainer}>
-              {formData.locations.map(({ geo_id, name }) => (
+              {formData.location.map((location, index) => (
                 <div
-                  key={geo_id}
+                  key={index}
                   className={classnames(
                     searchStyles.tag,
                     searchStyles.locationTag,
                     styles.locationTagPill
                   )}
                 >
-                  <span>{name}</span>
+                  <span>{location}</span>
                   <Image
                     src={xSymbol}
                     alt="clear symbol"
@@ -460,11 +476,12 @@ const ProfileSettingsForm = ({
                     width={15}
                     height={15}
                     onClick={() =>
-                      setLocations(
-                        formData.locations.filter(
-                          (loc) => loc.geo_id !== geo_id
-                        )
-                      )
+                      setFormData({
+                        ...formData,
+                        location: formData.location.filter(
+                          (_, i) => i !== index
+                        ),
+                      })
                     }
                   />
                 </div>
