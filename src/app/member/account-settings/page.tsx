@@ -3,6 +3,7 @@
 import React from "react"
 import { auth } from "../../auth"
 import { fetchMemberByEmail } from "../../../db/models/memberModel"
+import AccountSettingsForm from "./AccountSettingsForm"
 
 const MemberSettingsPage = async () => {
   const session = await auth()

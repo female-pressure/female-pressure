@@ -3,12 +3,27 @@
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 import type { Member } from "@/interfaces/models/members"
 
-export async function updateProfile(formData: FormData) {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const data = Object.fromEntries(formData.entries())
-  // Here you would typically make your API call to update the profile
-  // For now, we'll just simulate a delay
-  await new Promise((resolve) => setTimeout(resolve, 1000))
+export async function updateEmail(formData: FormData) {
+  const email = formData.get("email")
+  // TODO: Implement email update logic
+  if (!email) {
+    return { message: "email is required." }
+  }
+  // Simulate success
+  return { message: "verification link sent to " + email }
+}
 
-  return { success: true }
+export async function changePassword(formData: FormData) {
+  const currentPassword = formData.get("currentPassword")
+  const newPassword = formData.get("newPassword")
+  const confirmPassword = formData.get("confirmPassword")
+  // TODO: Implement password change logic
+  if (!currentPassword || !newPassword || !confirmPassword) {
+    return { message: "all password fields are required." }
+  }
+  if (newPassword !== confirmPassword) {
+    return { message: "passwords do not match." }
+  }
+  // Simulate success
+  return { message: "password changed successfully." }
 }

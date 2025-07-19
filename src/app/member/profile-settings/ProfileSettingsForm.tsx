@@ -52,8 +52,19 @@ const ProfileSettingsForm = ({
 }: ProfileSettingsFormProps) => {
   const [formData, setFormData] = useState<Member>({
     ...profile,
-    ...profileDefaults,
+    email: profile.email,
+    slug: profile.slug,
+    aliases: profile.aliases || [],
+    bands: profile.bands || [],
+    locations: profile.locations || [],
+    workfields: profile.workfields || [],
+    genres: profile.genres || [],
+    affiliations: profile.affiliations || [],
+    links: profile.links || [],
   })
+
+  console.log(profile)
+
   const [errors, setErrors] = useState<{ [key: string]: string }>({})
   const [locationDropdownOpen, setLocationDropdownOpen] = useState(true)
   const locationRef = useRef<HTMLDivElement>(null)
