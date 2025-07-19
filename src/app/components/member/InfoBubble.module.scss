@@ -17,6 +17,10 @@
   padding: 15px;
   white-space: pre-wrap;
   z-index: 15;
+
+  @media (max-width: 480px) {
+    width: calc(100vw - 48px);
+  }
 }
 
 .infoBubble:hover .tooltip {
