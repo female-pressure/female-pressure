@@ -39,14 +39,6 @@ interface ProfileSettingsFormProps {
   maxCatalogLimits: MaxCatalogLimits
 }
 
-const profileDefaults = {
-  affiliations: [],
-  aliases: [],
-  bands: [],
-  genres: [],
-  location: [],
-}
-
 const ProfileSettingsForm = ({
   profile,
   availableGenres,
@@ -54,15 +46,6 @@ const ProfileSettingsForm = ({
   availableWorkFields,
   maxCatalogLimits,
 }: ProfileSettingsFormProps) => {
-  console.log("profile", profile)
-  console.log("profile.aliases", profile.aliases)
-  console.log("profile.bands", profile.bands)
-  console.log("profile.location", profile.location)
-  console.log("profile.workfields", profile.workfields)
-  console.log("profile.genres", profile.genres)
-  console.log("profile.affiliations", profile.affiliations)
-  console.log("profile.links", profile.links)
-
   const [formData, setFormData] = useState<Member>({
     ...profile,
     email: profile.email,
@@ -75,8 +58,6 @@ const ProfileSettingsForm = ({
     affiliations: profile.affiliations || [],
     links: profile.links || [],
   })
-
-  console.log(profile)
 
   const [errors, setErrors] = useState<{ [key: string]: string }>({})
   const [locationDropdownOpen, setLocationDropdownOpen] = useState(true)

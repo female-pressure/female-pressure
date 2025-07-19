@@ -2,10 +2,9 @@
 
 import type { Member } from "@/interfaces/models/members"
 
-import React, { useState, useEffect, useRef } from "react"
+import React from "react"
 
-import Image from "next/image"
-import { useFormState, useFormStatus } from "react-dom"
+import { useFormState } from "react-dom"
 import { updateEmail, changePassword } from "./actions"
 
 import InfoBubble from "../../components/member/InfoBubble"

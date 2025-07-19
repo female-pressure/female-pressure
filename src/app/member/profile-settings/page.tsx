@@ -22,8 +22,6 @@ const MemberSettingsPage = async () => {
   const availablePronouns = await getPronouns()
   const maxCatalogLimits = await getMaxCatalog()
 
-  console.log("maxCatalogLimits", maxCatalogLimits)
-
   return (
     <>
       <h1>profile settings</h1>
