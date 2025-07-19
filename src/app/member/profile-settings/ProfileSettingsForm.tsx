@@ -730,7 +730,7 @@ const ProfileSettingsForm = ({
                         contact.agent &&
                         e.target.value &&
                         bookingContacts.length <
-                          maxCatalogLimits.bookingContacts
+                          maxCatalogLimits.booking_contacts
                       ) {
                         setBookingContacts([
                           ...bookingContacts,
