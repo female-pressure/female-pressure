@@ -2,6 +2,7 @@
 
 import type { WorkFields, Genres } from "@/interfaces/models/search"
 import type { Member } from "@/interfaces/models/members"
+import type { MaxCatalogLimits } from "@/db/models/getMaxCatalogModel"
 import Link from "next/link"
 
 import classnames from "classnames"
@@ -35,6 +36,7 @@ interface ProfileSettingsFormProps {
   availableGenres: Genres
   availablePronouns: string[]
   availableWorkFields: WorkFields
+  maxCatalogLimits: MaxCatalogLimits
 }
 
 const profileDefaults = {
@@ -50,6 +52,7 @@ const ProfileSettingsForm = ({
   availableGenres,
   availablePronouns,
   availableWorkFields,
+  maxCatalogLimits,
 }: ProfileSettingsFormProps) => {
   console.log("profile", profile)
   console.log("profile.aliases", profile.aliases)
@@ -291,14 +294,14 @@ const ProfileSettingsForm = ({
   }
 
   const handleWorkFieldSelect = (selected: string[]) => {
-    if (selected.length <= 12) {
+    if (selected.length <= maxCatalogLimits.workFields) {
       setSelectedWorkFields(selected)
       setFormData({ ...formData, workfields: selected })
     }
   }
 
   const handleGenreSelect = (selected: string[]) => {
-    if (selected.length <= 12) {
+    if (selected.length <= maxCatalogLimits.genres) {
       setSelectedGenres(selected)
       setFormData({ ...formData, genres: selected })
     }
@@ -414,26 +417,30 @@ const ProfileSettingsForm = ({
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
             <label className={styles.labelTop}>aliases</label>
-            <InfoBubble>you can add up to 3 aliases.</InfoBubble>
+            <InfoBubble>
+              you can add up to {maxCatalogLimits.aliases} aliases.
+            </InfoBubble>
           </div>
           <AddableField
             values={formData.aliases}
             onChange={(aliases) => setFormData({ ...formData, aliases })}
             placeholder="add alias name"
+            maxFields={maxCatalogLimits.aliases}
           />
           <br />
 
           <div className={styles.labelGroup}>
             <label className={styles.labelTop}>in band</label>
             <InfoBubble>
-              if you are part of a band or performance group, you can add up to
-              3 group names here.
+              if you are part of a band or performance group, you can add up to{" "}
+              {maxCatalogLimits.bands} group names here.
             </InfoBubble>
           </div>
           <AddableField
             values={formData.bands}
             onChange={(bands) => setFormData({ ...formData, bands })}
             placeholder="add band name"
+            maxFields={maxCatalogLimits.bands}
           />
         </div>
 
@@ -494,8 +501,8 @@ const ProfileSettingsForm = ({
           <div className={styles.labelGroup}>
             <label className={styles.labelTop}>work fields*</label>
             <InfoBubble>
-              you can add up to 12 work fields to your profile and you must have
-              at least one.
+              you can add up to {maxCatalogLimits.work_fields} work fields to
+              your profile and you must have at least one.
             </InfoBubble>
           </div>
           <div ref={workFieldsRef}>
@@ -510,7 +517,7 @@ const ProfileSettingsForm = ({
                     fontStyle: "italic",
                   }}
                 >
-                  choose max. 12 work fields
+                  choose max. {maxCatalogLimits.workFields} work fields
                 </span>
               }
               zIndex={10}
@@ -556,7 +563,8 @@ const ProfileSettingsForm = ({
           <div className={styles.labelGroup}>
             <label className={styles.labelTop}>music genres</label>
             <InfoBubble>
-              you can add up to 12 music genres to your profile.
+              you can add up to {maxCatalogLimits.genres} music genres to your
+              profile.
             </InfoBubble>
           </div>
           <div ref={genresRef}>
@@ -571,7 +579,7 @@ const ProfileSettingsForm = ({
                     fontStyle: "italic",
                   }}
                 >
-                  choose max. 12 music genres
+                  choose max. {maxCatalogLimits.genres} music genres
                 </span>
               }
               zIndex={9}
@@ -617,8 +625,9 @@ const ProfileSettingsForm = ({
           <div className={styles.labelGroup}>
             <label className={styles.labelTop}>affiliation</label>
             <InfoBubble>
-              you can add up to two affiliations to your name, e.g. a crew or
-              collective you are part of, a record label, an agency etc.
+              you can add up to {maxCatalogLimits.affiliations} affiliations to
+              your name, e.g. a crew or collective you are part of, a record
+              label, an agency etc.
             </InfoBubble>
           </div>
           <AddableField
@@ -627,13 +636,17 @@ const ProfileSettingsForm = ({
               setFormData({ ...formData, affiliations })
             }
             placeholder="affiliation"
+            maxFields={maxCatalogLimits.affiliations}
           />
         </div>
 
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
             <label className={styles.labelTop}>booking contact</label>
-            <InfoBubble>you can add up to two booking contacts.</InfoBubble>
+            <InfoBubble>
+              you can add up to {maxCatalogLimits.booking_contacts} booking
+              contacts.
+            </InfoBubble>
           </div>
           {bookingContacts.map((contact, index) => {
             const groupFilled =
@@ -716,7 +729,8 @@ const ProfileSettingsForm = ({
                         contact.region &&
                         contact.agent &&
                         e.target.value &&
-                        bookingContacts.length < 2
+                        bookingContacts.length <
+                          maxCatalogLimits.bookingContacts
                       ) {
                         setBookingContacts([
                           ...bookingContacts,
@@ -728,8 +742,9 @@ const ProfileSettingsForm = ({
                     className={`${formStyles.input} ${styles.inputWithIcon} ${styles.bookingInput}`}
                     placeholder="insert booking email or web link*"
                   />
-                  {/* AddSymbol inside contact input, for each group, as long as there are fewer than 2 groups */}
-                  {bookingContacts.length < 2 && (
+                  {/* AddSymbol inside contact input, for each group, as long as there are fewer than the maximum allowed */}
+                  {bookingContacts.length <
+                    maxCatalogLimits.bookingContacts && (
                     <Image
                       src={addSymbol}
                       alt="add"
@@ -754,8 +769,9 @@ const ProfileSettingsForm = ({
           <div className={styles.labelGroup}>
             <label className={styles.labelTop}>web links*</label>
             <InfoBubble>
-              you can add up to 16 web links to your profile. please note: if
-              you don't add any link, your email address must be public!
+              you can add up to {maxCatalogLimits.links} web links to your
+              profile. please note: if you don't add any link, your email
+              address must be public!
             </InfoBubble>
           </div>
           <div
@@ -814,22 +830,38 @@ const ProfileSettingsForm = ({
                 </div>
               )
             })}
-            <div
-              className={styles.locationInputContainer}
-              style={{ position: "relative" }}
-            >
-              <input
-                type="text"
-                value={currentWebLink}
-                onChange={(e) => {
-                  setCurrentWebLink(e.target.value)
-                }}
-                placeholder="add web link"
-                className={`${formStyles.input} ${styles.inputWithLeftIcon}`}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault()
-                    const value = e.currentTarget.value.trim()
+            {formData.links.length < maxCatalogLimits.links && (
+              <div
+                className={styles.locationInputContainer}
+                style={{ position: "relative" }}
+              >
+                <input
+                  type="text"
+                  value={currentWebLink}
+                  onChange={(e) => {
+                    setCurrentWebLink(e.target.value)
+                  }}
+                  placeholder="add web link"
+                  className={`${formStyles.input} ${styles.inputWithLeftIcon}`}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault()
+                      const value = e.currentTarget.value.trim()
+                      if (
+                        value &&
+                        !formData.links.some((link) => link.url === value)
+                      ) {
+                        const service = detectServiceFromUrl(value)
+                        setFormData({
+                          ...formData,
+                          links: [...formData.links, { url: value, service }],
+                        })
+                        setCurrentWebLink("")
+                      }
+                    }
+                  }}
+                  onBlur={(e) => {
+                    const value = e.target.value.trim()
                     if (
                       value &&
                       !formData.links.some((link) => link.url === value)
@@ -841,61 +873,47 @@ const ProfileSettingsForm = ({
                       })
                       setCurrentWebLink("")
                     }
-                  }
-                }}
-                onBlur={(e) => {
-                  const value = e.target.value.trim()
-                  if (
-                    value &&
-                    !formData.links.some((link) => link.url === value)
-                  ) {
-                    const service = detectServiceFromUrl(value)
-                    setFormData({
-                      ...formData,
-                      links: [...formData.links, { url: value, service }],
-                    })
-                    setCurrentWebLink("")
-                  }
-                }}
-              />
-              <Image
-                src={`/icons/${currentIconName}.svg`}
-                alt={`${currentIconName} icon`}
-                width={18}
-                height={18}
-                className={styles.inputIconLeft}
-                style={{
-                  filter:
-                    "invert(57%) sepia(45%) saturate(565%) hue-rotate(118deg) brightness(104%) contrast(89%)",
-                }}
-              />
-              <Image
-                src={addSymbol}
-                alt="add"
-                width={18}
-                height={18}
-                className={styles.inputIcon}
-                onClick={(e) => {
-                  const input = e.currentTarget.parentElement?.querySelector(
-                    "input"
-                  ) as HTMLInputElement
-                  if (input) {
-                    const value = input.value.trim()
-                    if (
-                      value &&
-                      !formData.links.some((link) => link.url === value)
-                    ) {
-                      const service = detectServiceFromUrl(value)
-                      setFormData({
-                        ...formData,
-                        links: [...formData.links, { url: value, service }],
-                      })
-                      input.value = ""
+                  }}
+                />
+                <Image
+                  src={`/icons/${currentIconName}.svg`}
+                  alt={`${currentIconName} icon`}
+                  width={18}
+                  height={18}
+                  className={styles.inputIconLeft}
+                  style={{
+                    filter:
+                      "invert(57%) sepia(45%) saturate(565%) hue-rotate(118deg) brightness(104%) contrast(89%)",
+                  }}
+                />
+                <Image
+                  src={addSymbol}
+                  alt="add"
+                  width={18}
+                  height={18}
+                  className={styles.inputIcon}
+                  onClick={(e) => {
+                    const input = e.currentTarget.parentElement?.querySelector(
+                      "input"
+                    ) as HTMLInputElement
+                    if (input) {
+                      const value = input.value.trim()
+                      if (
+                        value &&
+                        !formData.links.some((link) => link.url === value)
+                      ) {
+                        const service = detectServiceFromUrl(value)
+                        setFormData({
+                          ...formData,
+                          links: [...formData.links, { url: value, service }],
+                        })
+                        input.value = ""
+                      }
                     }
-                  }
-                }}
-              />
-            </div>
+                  }}
+                />
+              </div>
+            )}
           </div>
         </div>
 

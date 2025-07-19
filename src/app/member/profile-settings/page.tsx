@@ -5,6 +5,7 @@ import { auth } from "../../auth"
 import ProfileSettingsForm from "./ProfileSettingsForm"
 import { getWorkFields, getGenres } from "../../../db/models/searchModel"
 import { fetchMemberByEmail, getPronouns } from "../../../db/models/memberModel"
+import { getMaxCatalog } from "../../../db/models/getMaxCatalogModel"
 
 const MemberSettingsPage = async () => {
   const session = await auth()
@@ -19,6 +20,9 @@ const MemberSettingsPage = async () => {
   const availableWorkFields = await getWorkFields()
   const availableGenres = await getGenres()
   const availablePronouns = await getPronouns()
+  const maxCatalogLimits = await getMaxCatalog()
+
+  console.log("maxCatalogLimits", maxCatalogLimits)
 
   return (
     <>
@@ -28,6 +32,7 @@ const MemberSettingsPage = async () => {
         availableWorkFields={availableWorkFields}
         availableGenres={availableGenres}
         availablePronouns={availablePronouns}
+        maxCatalogLimits={maxCatalogLimits}
       />
     </>
   )
