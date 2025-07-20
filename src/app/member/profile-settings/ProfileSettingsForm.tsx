@@ -20,6 +20,7 @@ import SubmitButton from "@/app/components/form/SubmitButton"
 import InfoBubble from "../../components/member/InfoBubble"
 import PrivacySelector from "./PrivacySelector"
 import FlashMessage from "@/app/components/shared/FlashMessage"
+import ServiceIcon from "@/app/components/p/ServiceIcon"
 
 import clearSymbol from "../../../../public/symbols/clearSymbol.svg"
 import copySymbol from "../../../../public/symbols/copySymbol.svg"
@@ -137,8 +138,6 @@ const ProfileSettingsForm = ({
     if (urlLower.includes("ra.co")) return "ra"
     return "web"
   }
-
-  console.log("profile", profile)
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -305,42 +304,7 @@ const ProfileSettingsForm = ({
     }
   }
 
-  const availableIcons = [
-    "soundcloud",
-    "bandcamp",
-    "spotify",
-    "youtube",
-    "facebook",
-    "instagram",
-    "x",
-    "tiktok",
-    "linkedin",
-    "github",
-    "vimeo",
-    "mixcloud",
-    "discogs",
-    "beatport",
-    "resonate.is",
-    "hearthis",
-    "myspace",
-    "tumblr",
-    "twitch",
-    "reddit",
-    "flickr",
-    "wordpress",
-    "blogspot",
-    "paper.li",
-    "linktree",
-    "buymusic.club",
-    "currents.fm",
-    "residentadvisor",
-    "ra",
-    "web",
-  ]
   const detectedCurrentService = detectServiceFromUrl(currentWebLink)
-  const currentIconName = availableIcons.includes(detectedCurrentService)
-    ? detectedCurrentService
-    : "web"
 
   return (
     <div className={styles.memberSettings}>
@@ -787,28 +751,17 @@ const ProfileSettingsForm = ({
             style={{ display: "flex", flexDirection: "column", gap: "10px" }}
           >
             {formData.links.map((link, index) => {
-              const detectedService = detectServiceFromUrl(link.url)
-              // List of available icons (from public/icons/)
-              const iconName = availableIcons.includes(detectedService)
-                ? detectedService
-                : "web"
+              // Use existing service if available, otherwise detect from URL
+              const service = link.service || detectServiceFromUrl(link.url)
               return (
                 <div
                   key={index}
                   className={styles.locationInputContainer}
                   style={{ position: "relative" }}
                 >
-                  <Image
-                    src={`/icons/${iconName}.svg`}
-                    alt={`${iconName} icon`}
-                    width={18}
-                    height={18}
-                    className={styles.inputIconLeft}
-                    style={{
-                      filter:
-                        "invert(57%) sepia(45%) saturate(565%) hue-rotate(118deg) brightness(104%) contrast(89%)",
-                    }}
-                  />
+                  <div className={styles.inputIconLeft}>
+                    <ServiceIcon service={service} size={18} />
+                  </div>
                   <input
                     type="text"
                     value={link.url}
@@ -883,17 +836,9 @@ const ProfileSettingsForm = ({
                     }
                   }}
                 />
-                <Image
-                  src={`/icons/${currentIconName}.svg`}
-                  alt={`${currentIconName} icon`}
-                  width={18}
-                  height={18}
-                  className={styles.inputIconLeft}
-                  style={{
-                    filter:
-                      "invert(57%) sepia(45%) saturate(565%) hue-rotate(118deg) brightness(104%) contrast(89%)",
-                  }}
-                />
+                <div className={styles.inputIconLeft}>
+                  <ServiceIcon service={detectedCurrentService} size={20} />
+                </div>
                 <Image
                   src={addSymbol}
                   alt="add"
@@ -1104,9 +1049,9 @@ const ProfileSettingsForm = ({
         )}
 
         <FlashMessage
-          message="profile updated successfully! profile updated successfully!profile updated successfully!profile updated successfully!profile updated successfully!profile updated successfully!profile updated successfully!profile updated successfully!profile updated successfully!profile updated successfully!profile updated successfully!profile updated successfully!profile updated successfully!"
+          message="profile updated successfully!"
           isVisible={formState.success}
-          duration={1000}
+          duration={5}
         />
 
         <SubmitButton
