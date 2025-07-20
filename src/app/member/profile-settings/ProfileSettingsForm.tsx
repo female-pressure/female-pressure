@@ -375,7 +375,7 @@ const ProfileSettingsForm = ({
               height={16}
               style={{ cursor: "pointer" }}
               onClick={() => {
-                const url = `femalepressure.net/p/${formData.slug}`
+                const url = `https://femalepressure.net/p/${formData.slug}`
                 navigator.clipboard.writeText(url)
               }}
             />
