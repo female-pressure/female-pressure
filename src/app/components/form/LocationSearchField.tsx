@@ -1,3 +1,6 @@
+import type { Location } from "../../../interfaces/models/search"
+
+import classnames from "classnames"
 import Image from "next/image"
 import { useEffect, useState } from "react"
 import searchIcon from "../../../../public/symbols/searchIcon.svg"
@@ -10,14 +13,14 @@ interface Props {
   setLocations: (locations: Array<{ geo_id: string; name: string }>) => void
   isDropdownOpen: boolean
   setIsDropdownOpen: (isDropdownOpen: boolean) => void
+  placeholder: string
   ref: React.RefObject<HTMLDivElement | null>
 }
 
 const LocationSearchField = (props: Props) => {
   const [term, setTerm] = useState("")
-  const [locations, setLocations] = useState<
-    Array<{ geo_id: string; name: string }>
-  >([])
+  const [locations, setLocations] = useState<Location[]>([])
+  const [activeIndex, setActiveIndex] = useState(0)
 
   const handleLocationSelect = (geo_id: string, name: string) => {
     if (props.locations.map(({ geo_id }) => geo_id).includes(geo_id)) {
@@ -26,6 +29,34 @@ const LocationSearchField = (props: Props) => {
     props.setLocations([...props.locations, { geo_id, name }])
     setLocations([])
     setTerm("")
+  }
+
+  const handleKey = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (locations.length < 1) {
+      return
+    }
+    if (e.key === "Escape") {
+      setTerm("")
+      props.setIsDropdownOpen(false)
+    }
+    if (e.key === "ArrowUp") {
+      if (activeIndex < 1) {
+        return
+      }
+      setActiveIndex(activeIndex - 1)
+    }
+    if (e.key === "ArrowDown") {
+      if (activeIndex > locations.length - 1) {
+        return
+      }
+      setActiveIndex(activeIndex + 1)
+    }
+    if (e.key === "Enter") {
+      handleLocationSelect(
+        locations[activeIndex].geo_id,
+        locations[activeIndex].name
+      )
+    }
   }
 
   const searchLocations = async (term: string) => {
@@ -61,9 +92,10 @@ const LocationSearchField = (props: Props) => {
         value={term}
         onChange={(e) => setTerm(e.target.value)}
         onFocus={() => props.setIsDropdownOpen(true)}
+        onKeyUp={handleKey}
         className={`${formStyles.input} ${styles.inputWithIcon}`}
         autoComplete="off"
-        placeholder="search and select max. 3 cities"
+        placeholder={props.placeholder}
         style={{
           paddingRight: 32,
         }}
@@ -80,13 +112,16 @@ const LocationSearchField = (props: Props) => {
 
       {props.isDropdownOpen && locations.length > 0 && (
         <div className={styles.locationDropdown}>
-          {locations.map(({ geo_id, name }) => (
+          {locations.map(({ geo_id, name, country }, index) => (
             <div
               key={geo_id}
-              className={styles.locationDropdownItem}
+              className={classnames(
+                styles.locationDropdownItem,
+                activeIndex === index && styles.active
+              )}
               onMouseDown={() => handleLocationSelect(geo_id, name)}
             >
-              {name}
+              {name}, {country}
             </div>
           ))}
         </div>

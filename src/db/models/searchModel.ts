@@ -8,7 +8,7 @@ import type {
   Continent,
   Genres,
   WorkFields,
-  Locations,
+  Location,
   Member,
   MemberSearchResult,
   SortOrder,
@@ -83,7 +83,7 @@ FROM (
   return workfields
 }
 
-const getLocations = async (): Promise<Locations> => {
+const getLocations = async (): Promise<{ continents: Continent[] }> => {
   const queryString = `
       WITH cities AS (
               SELECT g.iso2
@@ -429,40 +429,58 @@ const locationFilterJoin = (
       ) lg ON lg.member_id = m.member_id
 `
 
-const findLocationsByTerm = (term: string, limit: number) => {
+const findLocationsByTerm = async (
+  term: string,
+  limit: number
+): Promise<Location[]> => {
+  performance.mark("location-search-started")
   const queryString = `
     SELECT g.geo_id
-         , g.name
-         , g.iso2
-     FROM (
+         , lower(g.name) AS name
+         , lower(g.country) AS country 
+      FROM (
             SELECT gv.geo_id
                  , gv.name
-                 , gv.iso2
+                 , gv.country
                  , gv.population
-             FROM geo.geo_v gv
-            WHERE gv.f_code IN ('PPL', 'PPLA', 'PPLA2', 'PPLA3', 'PPLA4', 'PPLA5', 'PPLC')
-                  AND (
-                    gv.name = $1
-                    OR gv.search_name = $1
-                  )
+              FROM geo.geo_v gv
+             WHERE gv.f_code IN ('PPL', 'PPLA', 'PPLA2', 'PPLA3', 'PPLA4', 'PPLA5', 'PPLC')
+                   AND (
+                     lower(gv.name) = lower($1)
+                     OR gv.search_name = lower($1)
+                   )
 
           UNION
 
             SELECT gv.geo_id
                  , gv.name
-                 , gv.iso2
+                 , gv.country
                  , gv.population
-             FROM geo.geo_v gv
-            WHERE gv.f_code IN ('PPL', 'PPLA', 'PPLA2', 'PPLA3', 'PPLA4', 'PPLA5', 'PPLC')
-                  AND (
-                    gv.name ILIKE $1
-                    OR gv.search_name ILIKE $1
-                  )
-        ) AS g
- ORDER BY g.population DESC
-    LIMIT $2::bigint
-    `
-  return runQuery(queryString, [`${term}%`, `${limit}`])
+              FROM geo.geo_v gv
+             WHERE gv.f_code IN ('PPL', 'PPLA', 'PPLA2', 'PPLA3', 'PPLA4', 'PPLA5', 'PPLC')
+                   AND (
+                     gv.name ILIKE $1 || '%'
+                     OR gv.search_name ILIKE $1 || '%'
+                   )
+         ) AS g
+  ORDER BY g.population DESC
+     LIMIT $2::bigint
+  `
+  performance.mark("location-search-query-start")
+  const result = await runQuery<Location>(queryString, [term, `${limit}`])
+  performance.mark("location-search-query-finished")
+
+  // eslint-disable-next-line no-console
+  console.log(queryString)
+  // eslint-disable-next-line no-console
+  console.log(
+    performance.measure("location-search-query", {
+      start: "location-search-query-start",
+      detail: `findLocationsByTerm ${term}, ${limit}`,
+      end: "location-search-query-finished",
+    })
+  )
+  return result
 }
 
 export {

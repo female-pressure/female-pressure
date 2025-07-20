@@ -1,4 +1,4 @@
-import type { Locations } from "@/interfaces/models/search"
+import type { Continent } from "@/interfaces/models/search"
 
 import { useState } from "react"
 import Image from "next/image"
@@ -14,7 +14,7 @@ interface Props {
   title: "location"
   isOpen: boolean
   toggleOpen: () => void
-  availableLocations: Locations
+  availableLocations: { continents: Continent[] }
   selectedContinents: string[]
   selectedCountries: string[]
   selectedCities: string[]

@@ -1,8 +1,12 @@
 import type {
-  Locations,
+  Continent,
   PageSize,
   SearchState,
 } from "../interfaces/models/search"
+
+type Locations = {
+  continents: Continent[]
+}
 
 const lcPartialMatch = (a: string, b: string): boolean =>
   a.toLowerCase().includes(b.toLowerCase())

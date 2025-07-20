@@ -1,11 +1,11 @@
 "use client"
 
 import type {
+  Continent,
   Genres,
   Member,
   PageSize,
   WorkFields,
-  Locations,
   SortOrder,
 } from "@/interfaces/models/search"
 
@@ -30,7 +30,7 @@ type FilterPanel = "genre" | "work field" | "location"
 interface Props {
   availableGenres: Genres
   availableWorkFields: WorkFields
-  availableLocations: Locations
+  availableLocations: { continents: Continent[] }
 }
 
 const DEFAULT_PAGE_SIZE = 10

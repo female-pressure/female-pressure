@@ -1,4 +1,4 @@
-import type { Locations, PageSize, SortOrder } from "@/interfaces/models/search"
+import type { Continent, PageSize, SortOrder } from "@/interfaces/models/search"
 
 import classnames from "classnames"
 import {
@@ -17,7 +17,7 @@ interface Props {
   total: number
   term: string
   setTerm: (term: string) => void
-  availableLocations: Locations
+  availableLocations: { continents: Continent[] }
   clearAllFilters: () => void
   pageSize: PageSize
   selectedContinents: string[]

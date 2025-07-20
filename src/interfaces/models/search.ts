@@ -11,8 +11,10 @@ interface Continent {
   }>
 }
 
-type Locations = {
-  continents: Continent[]
+interface Location {
+  geo_id: string
+  name: string
+  country: string
 }
 
 interface Member {
@@ -32,7 +34,7 @@ interface Member {
 interface FilterData {
   genres: Genres
   workfields: WorkFields
-  locations: Locations
+  locations: { continents: Continent[] }
 }
 
 type SortOrder = "followed"
@@ -59,7 +61,7 @@ type PageSize = 10 | 25 | 50 | "all"
 
 export type {
   Continent,
-  Locations,
+  Location,
   FilterData,
   Genres,
   Member,
