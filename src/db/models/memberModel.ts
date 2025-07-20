@@ -34,6 +34,8 @@ const fetchMemberByEmail = async function (
          , b.bands
          , f.affiliations
          , l.links
+         , w.workfields
+         , u.genres
          , JSON_BUILD_OBJECT(
             'email', m.disclose_email, 
             'firstName', m.disclose_first_name, 
