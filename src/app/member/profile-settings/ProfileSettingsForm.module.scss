@@ -14,7 +14,7 @@
 
 .inputWithLeftIcon {
   width: 100%;
-  padding-left: 36px; /* space for left icon */
+  padding-left: 40px; /* increased space for left icon */
   margin-bottom: 0px !important;
 }
 
@@ -40,7 +40,10 @@
   background: none;
   display: flex;
   align-items: center;
-  z-index: 1;
+  z-index: 10;
+  width: 20px;
+  height: 20px;
+  justify-content: center;
 }
 
 .formGroup {
@@ -98,4 +101,20 @@
 
 .bookingContactGroup .bookingInput:last-of-type {
   margin-bottom: 0;
+}
+
+.webLinkInputContainer {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+
+  input {
+    position: relative;
+    z-index: 1;
+  }
+
+  .inputIconLeft {
+    z-index: 2;
+  }
 }

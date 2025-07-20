@@ -50,15 +50,26 @@ const ProfileSettingsForm = ({
 }: ProfileSettingsFormProps) => {
   const [formData, setFormData] = useState<Member>({
     ...profile,
-    email: profile.email,
+    email: profile.email || "",
     slug: profile.slug,
+    display_name: profile.display_name || "",
+    first_name: profile.first_name || "",
+    last_name: profile.last_name || "",
+    nickname: profile.nickname || "",
+    phone: profile.phone || "",
+    pronouns: profile.pronouns || "",
+    blurb: profile.blurb || "",
     aliases: profile.aliases || [],
     bands: profile.bands || [],
     location: profile.location || [],
     workfields: profile.workfields || [],
     genres: profile.genres || [],
     affiliations: profile.affiliations || [],
-    links: profile.links || [],
+    links:
+      profile.links?.map((link) => ({
+        url: link.url || "",
+        service: link.service || "web",
+      })) || [],
     booking: profile.booking || [
       { region: "", name: "", email: "", web_link: "", phone: "" },
     ],
@@ -85,7 +96,13 @@ const ProfileSettingsForm = ({
     }>
   >(
     profile.booking && profile.booking.length > 0
-      ? profile.booking
+      ? profile.booking.map((contact) => ({
+          region: contact.region || "",
+          name: contact.name || "",
+          email: contact.email || "",
+          web_link: contact.web_link || "",
+          phone: contact.phone || "",
+        }))
       : [{ region: "", name: "", email: "", web_link: "", phone: "" }]
   )
 
@@ -323,7 +340,7 @@ const ProfileSettingsForm = ({
             type="text"
             id="display_name"
             name="display_name"
-            value={formData.display_name}
+            value={formData.display_name || ""}
             onChange={handleChange}
             className={formStyles.input}
           />
@@ -634,7 +651,7 @@ const ProfileSettingsForm = ({
                 <div style={{ position: "relative" }}>
                   <input
                     type="text"
-                    value={contact.region}
+                    value={contact.region || ""}
                     onChange={(e) =>
                       handleBookingContactChange(
                         index,
@@ -665,7 +682,7 @@ const ProfileSettingsForm = ({
                 </div>
                 <input
                   type="text"
-                  value={contact.name}
+                  value={contact.name || ""}
                   onChange={(e) =>
                     handleBookingContactChange(index, "name", e.target.value)
                   }
@@ -754,17 +771,13 @@ const ProfileSettingsForm = ({
               // Use existing service if available, otherwise detect from URL
               const service = link.service || detectServiceFromUrl(link.url)
               return (
-                <div
-                  key={index}
-                  className={styles.locationInputContainer}
-                  style={{ position: "relative" }}
-                >
+                <div key={index} className={styles.webLinkInputContainer}>
                   <div className={styles.inputIconLeft}>
                     <ServiceIcon service={service} size={18} />
                   </div>
                   <input
                     type="text"
-                    value={link.url}
+                    value={link.url || ""}
                     onChange={(e) => {
                       const newLinks = [...formData.links]
                       const service = detectServiceFromUrl(e.target.value)
@@ -792,10 +805,7 @@ const ProfileSettingsForm = ({
               )
             })}
             {formData.links.length < maxCatalogLimits.links && (
-              <div
-                className={styles.locationInputContainer}
-                style={{ position: "relative" }}
-              >
+              <div className={styles.webLinkInputContainer}>
                 <input
                   type="text"
                   value={currentWebLink}
