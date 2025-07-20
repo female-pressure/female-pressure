@@ -19,6 +19,7 @@ import CustomSelect from "@/app/components/form/CustomSelect"
 import SubmitButton from "@/app/components/form/SubmitButton"
 import InfoBubble from "../../components/member/InfoBubble"
 import PrivacySelector from "./PrivacySelector"
+import FlashMessage from "@/app/components/shared/FlashMessage"
 
 import clearSymbol from "../../../../public/symbols/clearSymbol.svg"
 import copySymbol from "../../../../public/symbols/copySymbol.svg"
@@ -1102,11 +1103,11 @@ const ProfileSettingsForm = ({
           <div className={styles.errorMessage}>{formState.error}</div>
         )}
 
-        {formState.success && (
-          <div className={styles.successMessage}>
-            Profile updated successfully!
-          </div>
-        )}
+        <FlashMessage
+          message="profile updated successfully! profile updated successfully!profile updated successfully!profile updated successfully!profile updated successfully!profile updated successfully!profile updated successfully!profile updated successfully!profile updated successfully!profile updated successfully!profile updated successfully!profile updated successfully!profile updated successfully!"
+          isVisible={formState.success}
+          duration={1000}
+        />
 
         <SubmitButton
           disabled={pending}
