@@ -57,6 +57,9 @@ const ProfileSettingsForm = ({
     genres: profile.genres || [],
     affiliations: profile.affiliations || [],
     links: profile.links || [],
+    booking: profile.booking || [
+      { region: "", name: "", email: "", web_link: "", phone: "" },
+    ],
   })
 
   const [errors, setErrors] = useState<{ [key: string]: string }>({})
@@ -73,10 +76,16 @@ const ProfileSettingsForm = ({
   const [bookingContacts, setBookingContacts] = useState<
     Array<{
       region: string
-      agent: string
-      contact: string
+      name: string
+      email: string | null
+      web_link: string | null
+      phone: string | null
     }>
-  >([{ region: "", agent: "", contact: "" }])
+  >(
+    profile.booking && profile.booking.length > 0
+      ? profile.booking
+      : [{ region: "", name: "", email: "", web_link: "", phone: "" }]
+  )
 
   // Web link input state
   const [currentWebLink, setCurrentWebLink] = useState("")
@@ -128,6 +137,8 @@ const ProfileSettingsForm = ({
     return "web"
   }
 
+  console.log("profile", profile)
+
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (
@@ -176,7 +187,7 @@ const ProfileSettingsForm = ({
 
   const handleBookingContactChange = (
     index: number,
-    field: "region" | "agent" | "contact",
+    field: "region" | "name" | "email" | "web_link" | "phone",
     value: string
   ) => {
     const newContacts = [...bookingContacts]
@@ -190,13 +201,15 @@ const ProfileSettingsForm = ({
     if (
       index === bookingContacts.length - 1 &&
       contact.region &&
-      contact.agent &&
-      contact.contact &&
+      contact.name &&
+      contact.email &&
+      contact.web_link &&
+      contact.phone &&
       bookingContacts.length < 2
     ) {
       setBookingContacts([
         ...bookingContacts,
-        { region: "", agent: "", contact: "" },
+        { region: "", name: "", email: "", web_link: "", phone: "" },
       ])
     }
   }
@@ -212,13 +225,15 @@ const ProfileSettingsForm = ({
       if (
         index === bookingContacts.length - 1 &&
         contact.region &&
-        contact.agent &&
-        contact.contact &&
+        contact.name &&
+        contact.email &&
+        contact.web_link &&
+        contact.phone &&
         bookingContacts.length < 2
       ) {
         setBookingContacts([
           ...bookingContacts,
-          { region: "", agent: "", contact: "" },
+          { region: "", name: "", email: "", web_link: "", phone: "" },
         ])
       }
     }
@@ -632,7 +647,11 @@ const ProfileSettingsForm = ({
           </div>
           {bookingContacts.map((contact, index) => {
             const groupFilled =
-              contact.region && contact.agent && contact.contact
+              contact.region &&
+              contact.name &&
+              contact.email &&
+              contact.web_link &&
+              contact.phone
             const showX =
               bookingContacts.length > 1 &&
               groupFilled &&
@@ -683,9 +702,9 @@ const ProfileSettingsForm = ({
                 </div>
                 <input
                   type="text"
-                  value={contact.agent}
+                  value={contact.name}
                   onChange={(e) =>
-                    handleBookingContactChange(index, "agent", e.target.value)
+                    handleBookingContactChange(index, "name", e.target.value)
                   }
                   onBlur={() => handleBookingContactBlur(index)}
                   onKeyDown={(e) => handleBookingContactKeyDown(index, e)}
@@ -695,13 +714,9 @@ const ProfileSettingsForm = ({
                 <div style={{ position: "relative" }}>
                   <input
                     type="text"
-                    value={contact.contact}
+                    value={contact.email || ""}
                     onChange={(e) =>
-                      handleBookingContactChange(
-                        index,
-                        "contact",
-                        e.target.value
-                      )
+                      handleBookingContactChange(index, "email", e.target.value)
                     }
                     onBlur={(e) => {
                       handleBookingContactBlur(index)
@@ -709,23 +724,29 @@ const ProfileSettingsForm = ({
                       if (
                         index === bookingContacts.length - 1 &&
                         contact.region &&
-                        contact.agent &&
+                        contact.name &&
                         e.target.value &&
                         bookingContacts.length <
                           maxCatalogLimits.booking_contacts
                       ) {
                         setBookingContacts([
                           ...bookingContacts,
-                          { region: "", agent: "", contact: "" },
+                          {
+                            region: "",
+                            name: "",
+                            email: "",
+                            web_link: "",
+                            phone: "",
+                          },
                         ])
                       }
                     }}
                     onKeyDown={(e) => handleBookingContactKeyDown(index, e)}
                     className={`${formStyles.input} ${styles.inputWithIcon} ${styles.bookingInput}`}
-                    placeholder="insert booking email or web link*"
+                    placeholder="insert booking email, phone or web link*"
                   />
                   {/* AddSymbol inside contact input, for each group, as long as there are fewer than the maximum allowed */}
-                  {bookingContacts.length <
+                  {formData.booking.length <
                     maxCatalogLimits.booking_contacts && (
                     <Image
                       src={addSymbol}
@@ -735,8 +756,14 @@ const ProfileSettingsForm = ({
                       className={styles.inputIcon}
                       onClick={() => {
                         setBookingContacts([
-                          ...bookingContacts,
-                          { region: "", agent: "", contact: "" },
+                          ...formData.booking,
+                          {
+                            region: "",
+                            name: "",
+                            email: "",
+                            web_link: "",
+                            phone: "",
+                          },
                         ])
                       }}
                     />
