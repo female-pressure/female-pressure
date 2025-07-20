@@ -193,6 +193,7 @@ const ProfileSettingsForm = ({
     const newContacts = [...bookingContacts]
     newContacts[index] = { ...newContacts[index], [field]: value }
     setBookingContacts(newContacts)
+    setFormData({ ...formData, booking: newContacts })
   }
 
   const handleBookingContactBlur = (index: number) => {
@@ -647,15 +648,12 @@ const ProfileSettingsForm = ({
           </div>
           {bookingContacts.map((contact, index) => {
             const groupFilled =
-              contact.region &&
-              contact.name &&
-              contact.email &&
-              contact.web_link &&
+              contact.region ||
+              contact.name ||
+              contact.email ||
+              contact.web_link ||
               contact.phone
-            const showX =
-              bookingContacts.length > 1 &&
-              groupFilled &&
-              (index === 0 || (index === 1 && groupFilled))
+            const showX = groupFilled
             return (
               <div
                 key={index}
@@ -746,7 +744,7 @@ const ProfileSettingsForm = ({
                     placeholder="insert booking email, phone or web link*"
                   />
                   {/* AddSymbol inside contact input, for each group, as long as there are fewer than the maximum allowed */}
-                  {formData.booking.length <
+                  {bookingContacts.length <
                     maxCatalogLimits.booking_contacts && (
                     <Image
                       src={addSymbol}
@@ -756,7 +754,7 @@ const ProfileSettingsForm = ({
                       className={styles.inputIcon}
                       onClick={() => {
                         setBookingContacts([
-                          ...formData.booking,
+                          ...bookingContacts,
                           {
                             region: "",
                             name: "",
