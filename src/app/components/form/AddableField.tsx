@@ -82,7 +82,7 @@ const AddableField = ({
             type="text"
             value={currentInput}
             onChange={(e) => setCurrentInput(e.target.value)}
-            placeholder={`add ${placeholder}`}
+            placeholder={`${placeholder}`}
             onKeyDown={handleKeyDown}
             onBlur={handleBlur}
             className={`${formStyles.input} ${styles.inputWithIcon}`}
