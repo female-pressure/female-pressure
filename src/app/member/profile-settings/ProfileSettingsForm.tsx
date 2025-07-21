@@ -468,6 +468,9 @@ const ProfileSettingsForm = ({
                   choose max. {maxCatalogLimits.work_fields} work fields
                 </span>
               }
+              isMobileModal={true}
+              selectedCount={selectedWorkFields.length}
+              maxLimit={maxCatalogLimits.work_fields}
               zIndex={10}
               isOpen={workFieldsOpen}
               toggleOpen={() => setWorkFieldsOpen(!workFieldsOpen)}
@@ -530,6 +533,9 @@ const ProfileSettingsForm = ({
                   choose max. {maxCatalogLimits.genres} music genres
                 </span>
               }
+              isMobileModal={true}
+              selectedCount={selectedGenres.length}
+              maxLimit={maxCatalogLimits.genres}
               zIndex={9}
               isOpen={genresOpen}
               toggleOpen={() => setGenresOpen(!genresOpen)}

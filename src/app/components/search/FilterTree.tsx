@@ -21,6 +21,9 @@ interface Props {
   setSelectedParents: (selected: string[]) => void
   setSelectedChildren: (selected: string[]) => void
   resultCount: number
+  isMobileModal?: boolean
+  selectedCount?: number
+  maxLimit?: number
 }
 
 const FilterTree = (props: Props) => {
@@ -119,8 +122,19 @@ const FilterTree = (props: Props) => {
             height={24}
             onClick={props.toggleOpen}
           />
-          <div className={styles.filterTitle}>filter by {props.title}</div>
+          <div className={styles.filterTitle}>
+            {props.isMobileModal
+              ? `edit ${props.title}s`
+              : `filter by ${props.title}`}
+          </div>
         </div>
+        {props.isMobileModal && props.selectedCount && (
+          <div style={{ padding: "10px 0", fontSize: "14px", color: "#666" }}>
+            {props.selectedCount === 0
+              ? `choose max. ${props.maxLimit} ${props.title}s`
+              : `you have selected ${props.selectedCount} out of max. ${props.maxLimit} ${props.title}s`}
+          </div>
+        )}
         <div style={{ borderBottom: "2px solid #3BC0A3" }}>
           <SearchInput
             placeholder={`search for a ${props.title}`}
@@ -154,8 +168,9 @@ const FilterTree = (props: Props) => {
           className={`${styles.showResultsButton}`}
           onClick={props.toggleOpen}
         >
-          show {props.resultCount}{" "}
-          {Number(props.resultCount) === 1 ? "result" : "results"}
+          {props.isMobileModal
+            ? `save ${props.title}s`
+            : `show ${props.resultCount} ${Number(props.resultCount) === 1 ? "result" : "results"}`}
         </div>
       </div>
     </div>
