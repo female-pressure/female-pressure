@@ -257,7 +257,6 @@ const ProfileSettingsForm = ({
     }
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
 

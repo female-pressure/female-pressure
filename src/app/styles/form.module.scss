@@ -1,6 +1,10 @@
 @use "variable.module.scss";
 @use "colors.module.scss";
 
+.formWrapper {
+  max-width: 400px;
+}
+
 .input {
   padding: 10px;
   font-size: 14px;
