@@ -479,7 +479,6 @@ const ProfileSettingsForm = ({
               selectedChildren={selectedWorkFields}
               setSelectedParents={handleWorkFieldSelect}
               setSelectedChildren={handleWorkFieldSelect}
-              resultCount={selectedWorkFields.length}
             />
           </div>
           {selectedWorkFields.length > 0 && (
