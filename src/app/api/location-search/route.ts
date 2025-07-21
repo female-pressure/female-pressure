@@ -18,17 +18,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const locations = await findLocationsByTerm(term, MAX_SEARCH_RESULTS)
-    return Response.json(
-      locations.map((loc: { geo_id: string; name: string; country: string }) =>
-        loc.country === "united states"
-          ? {
-              geo_id: loc.geo_id,
-              name: loc.name.replace(/, (.{2})$/, (v) => v.toUpperCase()),
-              country: loc.country,
-            }
-          : loc
-      )
-    )
+    return Response.json(locations)
   } catch (error) {
     throw error
   }

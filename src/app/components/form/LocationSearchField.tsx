@@ -121,7 +121,7 @@ const LocationSearchField = (props: Props) => {
               )}
               onMouseDown={() => handleLocationSelect(geo_id, name)}
             >
-              {name}, {country}
+              {name} – {country}
             </div>
           ))}
         </div>
