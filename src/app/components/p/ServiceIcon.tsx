@@ -1,4 +1,5 @@
-// components/ServiceIcon.tsx
+"use client"
+
 import { memo } from "react"
 import Image from "next/image"
 import styles from "./ServiceIcon.module.scss"
