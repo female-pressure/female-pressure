@@ -370,6 +370,7 @@ const fetchFollowedMembers = async (
            ON f.being_followed_id = m.member_id
      ${baseJoins}
      WHERE f.follower_id = $1
+  ORDER BY m.slug 
   `
   const filter = [followerId]
   return await runQuery<SearchResultMember>(query, filter)
