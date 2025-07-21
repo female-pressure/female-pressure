@@ -29,19 +29,16 @@ const FilterTree = (props: Props) => {
   const [term, setTerm] = useState<string>("")
   const [openParents, setOpenParents] = useState<string[]>([])
 
-  // Prevent body scroll when mobile modal is open
+  // Toggle body class for scroll prevention
   useEffect(() => {
     if (props.isMobileModal && props.isOpen) {
-      document.body.style.overflow = 'hidden'
-    } else if (props.isMobileModal) {
-      document.body.style.overflow = 'unset'
+      document.body.classList.add("mobile-modal-open")
+    } else {
+      document.body.classList.remove("mobile-modal-open")
     }
-    
-    // Cleanup on unmount
+
     return () => {
-      if (props.isMobileModal) {
-        document.body.style.overflow = 'unset'
-      }
+      document.body.classList.remove("mobile-modal-open")
     }
   }, [props.isMobileModal, props.isOpen])
 
@@ -111,7 +108,7 @@ const FilterTree = (props: Props) => {
 
   return (
     <div
-      className={`${styles.dropdownWrapper} ${props.isMobileModal ? styles.mobileModal : ''}`}
+      className={`${styles.dropdownWrapper} ${props.isMobileModal ? styles.mobileModal : ""} ${props.isMobileModal && props.isOpen ? styles.mobileModalOpen : ""}`}
     >
       <div className={styles.topDropdownWrapper} onClick={props.toggleOpen}>
         {props.header ?? <b>{props.title}</b>}
@@ -141,14 +138,15 @@ const FilterTree = (props: Props) => {
               ? `edit ${props.title}s`
               : `filter by ${props.title}`}
           </div>
+          {props.isMobileModal && props.selectedCount && (
+            <div className={styles.mobileSubHeader}>
+              {props.selectedCount === 0
+                ? `choose max. ${props.maxLimit} ${props.title}s`
+                : `you have selected ${props.selectedCount} out of max. ${props.maxLimit} ${props.title}s`}
+            </div>
+          )}
         </div>
-        {props.isMobileModal && props.selectedCount && (
-          <div style={{ padding: "10px 0", fontSize: "14px", color: "#666" }}>
-            {props.selectedCount === 0
-              ? `choose max. ${props.maxLimit} ${props.title}s`
-              : `you have selected ${props.selectedCount} out of max. ${props.maxLimit} ${props.title}s`}
-          </div>
-        )}
+
         <div style={{ borderBottom: "2px solid #3BC0A3" }}>
           <SearchInput
             placeholder={`search for a ${props.title}`}
