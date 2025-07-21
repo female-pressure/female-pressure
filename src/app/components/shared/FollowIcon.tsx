@@ -19,6 +19,10 @@ const FollowIcon = (props: Props) => {
 
   const handleOnClick = async (ev: React.MouseEvent) => {
     ev.preventDefault()
+    await syncToDatabase()
+  }
+
+  const syncToDatabase = async () => {
     const url = `/api/member-follow/${props.slug}`
     let response
     if (isFollowed) {

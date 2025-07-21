@@ -21,7 +21,7 @@ const SavedProfiles = ({ profiles }: Props) => (
           key={member.slug}
           slug={member.slug}
           member={member}
-          isLoggedIn={false}
+          isLoggedIn={true}
         />
       ))}
     </div>

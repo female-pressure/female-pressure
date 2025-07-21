@@ -365,6 +365,7 @@ const fetchFollowedMembers = async (
 ): Promise<SearchResultMember[]> => {
   const query = `
      ${baseSelect}
+         , true as followed
       FROM members m
       JOIN follows f
            ON f.being_followed_id = m.member_id
