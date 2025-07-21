@@ -1,6 +1,8 @@
 import type { Member, MemberProfileData } from "../../interfaces/models/members"
+import type { Member as SearchResultMember } from "../../interfaces/models/search"
 
 import { runQuery, runUpdateQuery } from "../db"
+import { baseSelect, baseJoins } from "./searchModel"
 
 const consentToGdpr = async function (member_id: string) {
   const query = `
@@ -358,8 +360,24 @@ const unfollowMember = async (followerId: string, memberSlug: string) => {
   return await runUpdateQuery(query, filter)
 }
 
+const fetchFollowedMembers = async (
+  followerId: string
+): Promise<SearchResultMember[]> => {
+  const query = `
+     ${baseSelect}
+      FROM members m
+      JOIN follows f
+           ON f.being_followed_id = m.member_id
+     ${baseJoins}
+     WHERE f.follower_id = $1
+  `
+  const filter = [followerId]
+  return await runQuery<SearchResultMember>(query, filter)
+}
+
 export {
   consentToGdpr,
+  fetchFollowedMembers,
   fetchMemberByEmail,
   getMemberProfileData,
   followMember,

@@ -16,6 +16,7 @@ const FlowNode = ({ children, className, status, title }: Props) => {
   return (
     <div
       className={classnames(
+        styles.container,
         className,
         status === "error" ? styles.error : undefined
       )}

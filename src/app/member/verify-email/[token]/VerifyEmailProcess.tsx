@@ -24,7 +24,7 @@ const ClientComponent = (props: Props) => {
   }
 
   return (
-    <div>
+    <div style={{ maxWidth: "400px" }}>
       <h1>verify email</h1>
       <p className={styles.text}>
         we need to verify your email address first. please add an email

@@ -484,6 +484,8 @@ const findLocationsByTerm = async (
 }
 
 export {
+  baseSelect,
+  baseJoins,
   findMembersByTerm,
   findLocationsByTerm,
   getMemberCount,

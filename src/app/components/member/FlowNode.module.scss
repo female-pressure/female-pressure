@@ -1,5 +1,9 @@
 @use "../../styles/colors.module.scss";
 
+.container {
+  max-width: 400px;
+}
+
 .error {
   color: colors.$error;
   & > h1 {
