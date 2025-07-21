@@ -471,7 +471,6 @@ const ProfileSettingsForm = ({
               isMobileModal={true}
               selectedCount={selectedWorkFields.length}
               maxLimit={maxCatalogLimits.work_fields}
-              zIndex={10}
               isOpen={workFieldsOpen}
               toggleOpen={() => setWorkFieldsOpen(!workFieldsOpen)}
               isParentSelectable={false}
@@ -536,7 +535,6 @@ const ProfileSettingsForm = ({
               isMobileModal={true}
               selectedCount={selectedGenres.length}
               maxLimit={maxCatalogLimits.genres}
-              zIndex={9}
               isOpen={genresOpen}
               toggleOpen={() => setGenresOpen(!genresOpen)}
               isParentSelectable={true}

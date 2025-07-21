@@ -1,6 +1,6 @@
 import type { Genres, WorkFields } from "@/interfaces/models/search"
 
-import { useMemo, useState } from "react"
+import { useMemo, useState, useEffect } from "react"
 import Image from "next/image"
 import SearchInput from "./SearchInput"
 import DropdownField from "./DropdownField"
@@ -11,7 +11,6 @@ import styles from "./search.module.scss"
 interface Props {
   title: "music genre" | "work field"
   header?: React.ReactNode // optional custom header
-  zIndex?: number // optional zIndex for dropdown
   isOpen: boolean
   toggleOpen: () => void
   isParentSelectable: boolean
@@ -29,6 +28,22 @@ interface Props {
 const FilterTree = (props: Props) => {
   const [term, setTerm] = useState<string>("")
   const [openParents, setOpenParents] = useState<string[]>([])
+
+  // Prevent body scroll when mobile modal is open
+  useEffect(() => {
+    if (props.isMobileModal && props.isOpen) {
+      document.body.style.overflow = 'hidden'
+    } else if (props.isMobileModal) {
+      document.body.style.overflow = 'unset'
+    }
+    
+    // Cleanup on unmount
+    return () => {
+      if (props.isMobileModal) {
+        document.body.style.overflow = 'unset'
+      }
+    }
+  }, [props.isMobileModal, props.isOpen])
 
   const handleParentToggle = (parent: string) => {
     setOpenParents((prev) =>
@@ -96,8 +111,7 @@ const FilterTree = (props: Props) => {
 
   return (
     <div
-      className={styles.dropdownWrapper}
-      style={props.zIndex !== undefined ? { zIndex: props.zIndex } : undefined}
+      className={`${styles.dropdownWrapper} ${props.isMobileModal ? styles.mobileModal : ''}`}
     >
       <div className={styles.topDropdownWrapper} onClick={props.toggleOpen}>
         {props.header ?? <b>{props.title}</b>}

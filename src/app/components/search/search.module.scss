@@ -88,6 +88,15 @@
   z-index: 8;
 }
 
+// Mobile modal styling
+.mobileModal {
+  z-index: 1000;
+}
+
+.mobileModal .filterBlock {
+  z-index: 1001 !important;
+}
+
 .dropdownContainer {
   width: 100%;
   overflow-y: auto;
