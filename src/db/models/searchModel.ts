@@ -444,7 +444,7 @@ const findLocationsByTerm = async (
                  , gv.country
                  , gv.population
               FROM geo.geo_v gv
-             WHERE gv.f_code IN ('PPL', 'PPLA', 'PPLA2', 'PPLA3', 'PPLA4', 'PPLA5', 'PPLC')
+             WHERE gv.f_class IN ('P', 'T')
                    AND (
                      lower(gv.name) = lower($1)
                      OR gv.search_name = lower($1)
@@ -457,7 +457,7 @@ const findLocationsByTerm = async (
                  , gv.country
                  , gv.population
               FROM geo.geo_v gv
-             WHERE gv.f_code IN ('PPL', 'PPLA', 'PPLA2', 'PPLA3', 'PPLA4', 'PPLA5', 'PPLC')
+             WHERE gv.f_class IN ('P', 'T')
                    AND (
                      gv.name ILIKE $1 || '%'
                      OR gv.search_name ILIKE $1 || '%'

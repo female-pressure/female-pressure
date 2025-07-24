@@ -1,4 +1,4 @@
-import type { Location } from "../../../interfaces/models/search"
+import type { Location } from "@/interfaces/models/search"
 
 import classnames from "classnames"
 import Image from "next/image"
