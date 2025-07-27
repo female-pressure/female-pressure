@@ -2,7 +2,7 @@ import type { Location } from "@/interfaces/models/search"
 
 import classnames from "classnames"
 import Image from "next/image"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import searchIcon from "../../../../public/symbols/searchIcon.svg"
 
 import styles from "./LocationSearchField.module.scss"
@@ -18,6 +18,7 @@ interface Props {
 }
 
 const LocationSearchField = (props: Props) => {
+  const previousController = useRef<AbortController | null>(null)
   const [term, setTerm] = useState("")
   const [locations, setLocations] = useState<Location[]>([])
   const [activeIndex, setActiveIndex] = useState(0)
@@ -60,16 +61,40 @@ const LocationSearchField = (props: Props) => {
   }
 
   const searchLocations = async (term: string) => {
-    const response = await fetch(`/api/location-search`, {
-      method: "POST",
-      headers: {
-        Accept: "application/json",
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        term,
-      }),
-    })
+    if (previousController.current) {
+      try {
+        previousController.current.abort()
+      } catch (e) {
+        // eslint-disable-next-line no-console
+        console.error(e)
+      }
+    }
+
+    let response
+    const controller = new AbortController()
+    const signal = controller.signal
+    previousController.current = controller
+    try {
+      response = await fetch(`/api/location-search`, {
+        method: "POST",
+        signal,
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          term,
+        }),
+      })
+    } catch (e: unknown) {
+      if (e instanceof Error && e.name === "AbortError") {
+        return
+      }
+      // eslint-disable-next-line no-console
+      console.error(e)
+      return
+    }
+
     if (!response.ok) {
       return
     }

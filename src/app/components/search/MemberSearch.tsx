@@ -249,6 +249,7 @@ const MemberSearch = (props: Props) => {
       // eslint-disable-next-line no-console
       console.error(result.errors)
       // setErrors(result.errors)
+      return
     }
 
     setTotal(result.total)
