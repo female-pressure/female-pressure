@@ -436,33 +436,17 @@ const findLocationsByTerm = async (
   performance.mark("location-search-started")
   const queryString = `
     SELECT g.geo_id
-         , lower(g.name) AS name
-         , lower(g.country) AS country 
-      FROM (
-            SELECT gv.geo_id
-                 , gv.name
-                 , gv.country
-                 , gv.population
-              FROM geo.geo_v gv
-             WHERE gv.f_class IN ('P', 'T')
-                   AND (
-                     lower(gv.name) = lower($1)
-                     OR gv.search_name = lower($1)
-                   )
-
-          UNION
-
-            SELECT gv.geo_id
-                 , gv.name
-                 , gv.country
-                 , gv.population
-              FROM geo.geo_v gv
-             WHERE gv.f_class IN ('P', 'T')
-                   AND (
-                     gv.name ILIKE $1 || '%'
-                     OR gv.search_name ILIKE $1 || '%'
-                   )
-         ) AS g
+         , g.name
+         , g.country
+      FROM geo.geo_v g
+     WHERE (
+             g.f_class IN ('P', 'T')
+             AND g.f_code IN ('ISL', 'PPL', 'PPLA', 'PPLA2', 'PPLA3', 'PPLA4', 'PPLA5', 'PPLC')
+           )
+           AND (
+             g.name ILIKE $1 || '%'
+             OR g.search_name ILIKE $1 || '%'
+           )
   ORDER BY g.population DESC
      LIMIT $2::bigint
   `
