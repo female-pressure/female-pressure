@@ -43,18 +43,19 @@ const getMembersPerCountry = async function (): Promise<
 
 const getGenres = async function (): Promise<Genres> {
   const queryString = `
-SELECT json_object_agg(
+SELECT JSON_OBJECT_AGG(
          parent,
          names
-     ) AS genres
+       ) AS genres
   FROM (
-    SELECT parent, json_agg(name ORDER BY name) AS names
-    FROM fieldsgenres_v
-    WHERE parent IS NOT NULL
-    AND parent != 'music genre'
-    AND path[1] = 'music genre'
-    GROUP BY parent
-) subquery
+          SELECT parent
+              , JSON_AGG(name ORDER BY name) AS names
+           FROM fieldsgenres_v
+          WHERE parent IS NOT NULL
+                AND parent != 'music genre'
+                AND path[1] = 'music genre'
+       GROUP BY parent
+       ) subquery
 `
 
   const result = await runQuery<{ genres: Genres }>(queryString)
@@ -65,17 +66,18 @@ SELECT json_object_agg(
 const getWorkFields = async function (): Promise<WorkFields> {
   const queryString = `
 SELECT json_object_agg(
-    parent,
-    names
-) AS workFields
-FROM (
-    SELECT parent, json_agg(name ORDER BY name) AS names
-    FROM fieldsgenres_v
-    WHERE parent IS NOT NULL
-    AND parent != 'work field'
-    AND path[1] = 'work field'
-    GROUP BY parent
-) subquery;
+          parent,
+          names
+       ) AS workFields
+  FROM (
+        SELECT parent
+             , JSON_AGG(fgv.name ORDER BY fgv.name) AS names
+          FROM fieldsgenres_v fgv
+         WHERE parent IS NOT NULL
+               AND parent != 'work field'
+               AND path[1] = 'work field'
+      GROUP BY parent
+       ) subquery
 `
 
   const result = await runQuery<{ workfields: WorkFields }>(queryString)
