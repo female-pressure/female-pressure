@@ -3,13 +3,13 @@
 import type { WorkFields, Genres } from "@/interfaces/models/search"
 import type { Member } from "@/interfaces/models/members"
 import type { MaxCatalogLimits } from "@/db/models/getMaxCatalogModel"
-import Link from "next/link"
 
 import classnames from "classnames"
 import React, { useState, useEffect, useRef } from "react"
-
 import Image from "next/image"
+import Link from "next/link"
 import { useFormStatus } from "react-dom"
+
 import { updateProfile } from "./actions"
 
 import AddableField from "@/app/components/form/AddableField"
@@ -18,9 +18,9 @@ import FilterTree from "@/app/components/search/FilterTree"
 import CustomSelect from "@/app/components/form/CustomSelect"
 import SubmitButton from "@/app/components/form/SubmitButton"
 import InfoBubble from "../../components/member/InfoBubble"
-import PrivacySelector from "./PrivacySelector"
 import FlashMessage from "@/app/components/shared/FlashMessage"
 import ServiceIcon from "@/app/components/p/ServiceIcon"
+import PrivacySelector from "./PrivacySelector"
 
 import clearSymbol from "../../../../public/symbols/clearSymbol.svg"
 import copySymbol from "../../../../public/symbols/copySymbol.svg"
@@ -48,44 +48,16 @@ const ProfileSettingsForm = ({
   availableWorkFields,
   maxCatalogLimits,
 }: ProfileSettingsFormProps) => {
-  const [formData, setFormData] = useState<Member>({
-    ...profile,
-    email: profile.email || "",
-    slug: profile.slug,
-    display_name: profile.display_name || "",
-    first_name: profile.first_name || "",
-    last_name: profile.last_name || "",
-    nickname: profile.nickname || "",
-    phone: profile.phone || "",
-    pronouns: profile.pronouns || "",
-    blurb: profile.blurb || "",
-    aliases: profile.aliases || [],
-    bands: profile.bands || [],
-    locations: profile.locations || [],
-    workfields: profile.workfields || [],
-    genres: profile.genres || [],
-    affiliations: profile.affiliations || [],
-    links:
-      profile.links?.map((link) => ({
-        url: link.url || "",
-        service: link.service || "web",
-      })) || [],
-    booking: profile.booking || [
-      { region: "", name: "", email: "", web_link: "", phone: "" },
-    ],
-  })
-
+  const [formData, setFormData] = useState<Member>(profile)
   const [errors, setErrors] = useState<{ [key: string]: string }>({})
-  const [locationDropdownOpen, setLocationDropdownOpen] = useState(true)
-  const locationRef = useRef<HTMLDivElement>(null)
-  const workFieldsRef = useRef<HTMLDivElement>(null)
-  const genresRef = useRef<HTMLDivElement>(null)
+  const [locationsOpen, setLocationsOpen] = useState(false)
+  const [workFieldsOpen, setWorkFieldsOpen] = useState(false)
+  const [genresOpen, setGenresOpen] = useState(false)
 
   const [formState, setFormState] = useState<{
     success?: boolean
     error?: string
   }>({})
-  // Booking contact state
   const [bookingContacts, setBookingContacts] = useState<
     Array<{
       region: string
@@ -106,17 +78,17 @@ const ProfileSettingsForm = ({
       : [{ region: "", name: "", email: "", web_link: "", phone: "" }]
   )
 
-  // Web link input state
   const [currentWebLink, setCurrentWebLink] = useState("")
-
-  const [workFieldsOpen, setWorkFieldsOpen] = useState(false)
-  const [genresOpen, setGenresOpen] = useState(false)
   const [selectedWorkFields, setSelectedWorkFields] = useState<string[]>(
     profile.workfields || []
   )
   const [selectedGenres, setSelectedGenres] = useState<string[]>(
     profile.genres || []
   )
+
+  const locationRef = useRef<HTMLDivElement>(null)
+  const workFieldsRef = useRef<HTMLDivElement>(null)
+  const genresRef = useRef<HTMLDivElement>(null)
 
   const { pending } = useFormStatus()
 
@@ -162,7 +134,7 @@ const ProfileSettingsForm = ({
         locationRef.current &&
         !locationRef.current.contains(event.target as Node)
       ) {
-        setLocationDropdownOpen(false)
+        setLocationsOpen(false)
       }
       if (
         workFieldsRef.current &&
@@ -177,7 +149,7 @@ const ProfileSettingsForm = ({
         setGenresOpen(false)
       }
     }
-    if (locationDropdownOpen || workFieldsOpen || genresOpen) {
+    if (locationsOpen || workFieldsOpen || genresOpen) {
       document.addEventListener("mousedown", handleClickOutside)
     } else {
       document.removeEventListener("mousedown", handleClickOutside)
@@ -185,7 +157,7 @@ const ProfileSettingsForm = ({
     return () => {
       document.removeEventListener("mousedown", handleClickOutside)
     }
-  }, [locationDropdownOpen, workFieldsOpen, genresOpen])
+  }, [locationsOpen, workFieldsOpen, genresOpen])
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -400,7 +372,7 @@ const ProfileSettingsForm = ({
             </InfoBubble>
           </div>
           <AddableField
-            values={formData.aliases}
+            values={formData.aliases || []}
             onChange={(aliases) => setFormData({ ...formData, aliases })}
             placeholder="add alias name"
             maxFields={maxCatalogLimits.aliases}
@@ -415,7 +387,7 @@ const ProfileSettingsForm = ({
             </InfoBubble>
           </div>
           <AddableField
-            values={formData.bands}
+            values={formData.bands || []}
             onChange={(bands) => setFormData({ ...formData, bands })}
             placeholder="add band name"
             maxFields={maxCatalogLimits.bands}
@@ -607,7 +579,7 @@ const ProfileSettingsForm = ({
             </InfoBubble>
           </div>
           <AddableField
-            values={formData.affiliations}
+            values={formData.affiliations || []}
             onChange={(affiliations) =>
               setFormData({ ...formData, affiliations })
             }
