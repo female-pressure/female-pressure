@@ -436,7 +436,8 @@ const findLocationsByTerm = async (
   performance.mark("location-search-started")
   const queryString = `
     SELECT g.geo_id
-         , g.name
+         , LOWER(g.name) AS name
+         , g.population
          , g.country
       FROM geo.geo_v g
      WHERE (

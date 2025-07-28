@@ -61,7 +61,7 @@ const ProfileSettingsForm = ({
     blurb: profile.blurb || "",
     aliases: profile.aliases || [],
     bands: profile.bands || [],
-    location: profile.location || [],
+    locations: profile.locations || [],
     workfields: profile.workfields || [],
     genres: profile.genres || [],
     affiliations: profile.affiliations || [],
@@ -280,8 +280,8 @@ const ProfileSettingsForm = ({
       formDataObj.append("aliases", JSON.stringify(formData.aliases))
     if (formData.bands)
       formDataObj.append("bands", JSON.stringify(formData.bands))
-    if (formData.location)
-      formDataObj.append("location", JSON.stringify(formData.location))
+    if (formData.locations)
+      formDataObj.append("location", JSON.stringify(formData.locations))
     if (formData.workfields)
       formDataObj.append("workfields", JSON.stringify(formData.workfields))
     if (formData.genres)
@@ -303,7 +303,7 @@ const ProfileSettingsForm = ({
   }
 
   const setLocations = (locations: Array<{ geo_id: string; name: string }>) => {
-    setFormData({ ...formData, location: locations.map((loc) => loc.name) })
+    setFormData({ ...formData, locations })
   }
 
   const handleWorkFieldSelect = (selected: string[]) => {
@@ -434,18 +434,15 @@ const ProfileSettingsForm = ({
           </div>
           <LocationSearchField
             ref={locationRef}
-            locations={formData.location.map((loc) => ({
-              geo_id: loc,
-              name: loc,
-            }))}
+            locations={formData.locations}
             setLocations={setLocations}
             isDropdownOpen={locationDropdownOpen}
             setIsDropdownOpen={setLocationDropdownOpen}
             placeholder="search and select max. 3 cities"
           />
-          {formData.location && formData.location.length > 0 && (
+          {formData.locations && formData.locations.length > 0 && (
             <div className={styles.tagContainer}>
-              {formData.location.map((location, index) => (
+              {formData.locations.map((location, index) => (
                 <div
                   key={index}
                   className={classnames(
@@ -454,7 +451,7 @@ const ProfileSettingsForm = ({
                     styles.locationTagPill
                   )}
                 >
-                  <span>{location}</span>
+                  <span>{location.name}</span>
                   <Image
                     src={xSymbol}
                     alt="clear symbol"
@@ -464,7 +461,7 @@ const ProfileSettingsForm = ({
                     onClick={() =>
                       setFormData({
                         ...formData,
-                        location: formData.location.filter(
+                        locations: formData.locations.filter(
                           (_, i) => i !== index
                         ),
                       })

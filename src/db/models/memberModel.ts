@@ -31,7 +31,7 @@ const fetchMemberByEmail = async function (
          , m.year_deceased
          , m.special_gender
          , m.gender_explain
-         , g.location
+         , g.locations
          , a.aliases
          , b.bands
          , f.affiliations
@@ -57,9 +57,9 @@ const fetchMemberByEmail = async function (
                   'phone', phone
                 )
               )
-           FROM names
-                WHERE name_type = 'booking_contact'
-                      AND member_id = m.member_id
+               FROM names
+              WHERE name_type = 'booking_contact'
+                    AND member_id = m.member_id
          ) AS booking
       FROM members m
       JOIN names n
@@ -68,9 +68,12 @@ const fetchMemberByEmail = async function (
       JOIN LATERAL (
           SELECT gc.member_id
                , JSON_AGG(
-                   LOWER(g.name) || ' – ' || LOWER(g.country)
-                   ORDER BY gc.rank, g.name
-               ) AS location
+                  JSON_BUILD_OBJECT(
+                    'name', LOWER(g.name),
+                    'geo_id', g.geo_id
+                  )
+                  ORDER BY gc.rank, g.name
+               ) AS locations
             FROM geo_conn gc
             JOIN geo.geo_v g ON g.geo_id = gc.geo_id
            WHERE gc.member_id = m.member_id
