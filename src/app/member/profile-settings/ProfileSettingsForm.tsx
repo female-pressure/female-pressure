@@ -408,8 +408,8 @@ const ProfileSettingsForm = ({
             ref={locationRef}
             locations={formData.locations}
             setLocations={setLocations}
-            isDropdownOpen={locationDropdownOpen}
-            setIsDropdownOpen={setLocationDropdownOpen}
+            isDropdownOpen={locationsOpen}
+            setIsDropdownOpen={setLocationsOpen}
             placeholder="search and select max. 3 cities"
           />
           {formData.locations && formData.locations.length > 0 && (
