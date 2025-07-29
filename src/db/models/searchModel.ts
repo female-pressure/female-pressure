@@ -33,8 +33,10 @@ const getMembersPerCountry = async function (): Promise<
    SELECT g.iso2 as id
         , COUNT(DISTINCT m.member_id) as value
      FROM members m
-     JOIN geo_conn gc ON gc.member_id = m.member_id
-     JOIN geo.geo_v g ON g.geo_id = gc.geo_id
+     JOIN geo_conn gc
+          ON gc.member_id = m.member_id
+     JOIN geo.geo_v g
+          ON g.geo_id = gc.geo_id
     WHERE member_status >= 'member'
  GROUP BY g.iso2
   `
@@ -63,16 +65,22 @@ SELECT JSON_OBJECT_AGG(
   return genres
 }
 
-const getWorkFields = async function (): Promise<WorkFields> {
+const getWorkFields = async function (opts?: {
+  connected: boolean
+}): Promise<WorkFields> {
+  const from = opts?.connected
+    ? "fieldsgenres_v fgv JOIN fieldsgenres_conn ON fieldsgenres_conn.name = fgv.name"
+    : "fieldsgenres_v fgv"
   const queryString = `
+
 SELECT json_object_agg(
           parent,
           names
        ) AS workFields
   FROM (
         SELECT parent
-             , JSON_AGG(fgv.name ORDER BY fgv.name) AS names
-          FROM fieldsgenres_v fgv
+             , JSON_AGG(DISTINCT fgv.name ORDER BY fgv.name) AS names
+          FROM ${from}
          WHERE parent IS NOT NULL
                AND parent != 'work field'
                AND path[1] = 'work field'

@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic"
 const SearchPage = async () => {
   const availableGenres = await getGenres()
   const availableLocations = await getLocations()
-  const availableWorkFields = await getWorkFields()
+  const availableWorkFields = await getWorkFields({ connected: true })
   return (
     <>
       <ScrollToTopOnMount />
