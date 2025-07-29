@@ -447,8 +447,8 @@ const findLocationsByTerm = async (
   const queryString = `
     SELECT g.geo_id
          , LOWER(g.name) AS name
+         , LOWER(g.country) AS country
          , g.population
-         , g.country
       FROM geo.geo_v g
      WHERE (
              g.f_class IN ('P', 'T')
