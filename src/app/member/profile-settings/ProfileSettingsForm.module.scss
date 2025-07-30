@@ -137,3 +137,22 @@
     min-height: 20px;
   }
 }
+
+// FilterTree z-index management for ProfileSettingsForm
+.workFieldsContainer {
+  position: relative;
+
+  // Desktop: ensure work fields dropdown appears above genres
+  @media (min-width: 481px) {
+    z-index: 20;
+  }
+}
+
+.genresContainer {
+  position: relative;
+
+  // Desktop: keep genres below work fields dropdown
+  @media (min-width: 481px) {
+    z-index: 10;
+  }
+}

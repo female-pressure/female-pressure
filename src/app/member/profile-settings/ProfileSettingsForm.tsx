@@ -453,7 +453,7 @@ const ProfileSettingsForm = ({
               your profile and you must have at least one.
             </InfoBubble>
           </div>
-          <div ref={workFieldsRef}>
+          <div ref={workFieldsRef} className={styles.workFieldsContainer}>
             <FilterTree
               title="work field"
               header={
@@ -517,7 +517,7 @@ const ProfileSettingsForm = ({
               profile.
             </InfoBubble>
           </div>
-          <div ref={genresRef}>
+          <div ref={genresRef} className={styles.genresContainer}>
             <FilterTree
               title="music genre"
               header={
