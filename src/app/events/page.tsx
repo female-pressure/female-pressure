@@ -1,10 +1,15 @@
 import React from "react"
 import Link from "next/link"
+import { Metadata } from "next"
 import { getEvents } from "@/db/models/eventsModel"
 import styles from "./events.module.scss"
 import "../globals.scss"
 
 export const dynamic = "force-dynamic"
+
+export const metadata: Metadata = {
+  title: "next events",
+}
 
 const EventsPage = async () => {
   const events = await getEvents()

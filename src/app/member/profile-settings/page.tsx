@@ -1,11 +1,16 @@
 "use server"
 
 import React from "react"
+import { Metadata } from "next"
 import { auth } from "../../auth"
 import ProfileSettingsForm from "./ProfileSettingsForm"
 import { getWorkFields, getGenres } from "../../../db/models/searchModel"
 import { fetchMemberByEmail, getPronouns } from "../../../db/models/memberModel"
 import { getMaxCatalog } from "../../../db/models/getMaxCatalogModel"
+
+export const metadata: Metadata = {
+  title: "profile settings",
+}
 
 const MemberSettingsPage = async () => {
   const session = await auth()

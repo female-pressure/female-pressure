@@ -1,3 +1,4 @@
+import { Metadata } from "next"
 import type VerifyEmailMember from "@/interfaces/VerifyEmailMember"
 
 import { checkVerifyEmailHash } from "@/db/models/authModel"
@@ -6,6 +7,10 @@ import VerifyEmailProcess from "./VerifyEmailProcess"
 import FlowResult from "../../../components/member/FlowResult"
 
 export const dynamic = "force-dynamic"
+
+export const metadata: Metadata = {
+  title: "verify email",
+}
 
 interface Props {
   params: Promise<{ token: string }>

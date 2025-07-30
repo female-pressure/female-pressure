@@ -1,3 +1,4 @@
+import { Metadata } from "next"
 import MemberSearch from "../components/search/MemberSearch"
 import {
   getGenres,
@@ -7,6 +8,10 @@ import {
 import ScrollToTopOnMount from "../components/shared/ScrollToTopOnMount"
 
 export const dynamic = "force-dynamic"
+
+export const metadata: Metadata = {
+  title: "member search",
+}
 
 const SearchPage = async () => {
   const availableGenres = await getGenres()

@@ -2,8 +2,13 @@
 
 import { auth } from "../../auth"
 import { redirect } from "next/navigation"
+import { Metadata } from "next"
 import { fetchFollowedMembers } from "../../../db/models/memberModel"
 import SavedProfiles from "../../components/member/SavedProfiles"
+
+export const metadata: Metadata = {
+  title: "saved profiles",
+}
 
 const MemberSettingsPage = async () => {
   const session = await auth()

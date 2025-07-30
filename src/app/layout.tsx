@@ -33,7 +33,10 @@ const gravity = localFont({
 })
 
 export const metadata: Metadata = {
-  title: "female:pressure",
+  title: {
+    template: "%s : female:pressure",
+    default: "female:pressure",
+  },
   description: "",
 }
 

@@ -3,6 +3,7 @@ import type VerifyEmailMember from "@/interfaces/VerifyEmailMember"
 
 import React from "react"
 import Link from "next/link"
+import { Metadata } from "next"
 import { decryptObject } from "@/lib/crypto"
 import {
   checkVerifyEmailHash,
@@ -16,6 +17,10 @@ import styles from "@/app/components/member/LoginWrapper.module.scss"
 
 interface Props {
   params: Promise<{ token: string }>
+}
+
+export const metadata: Metadata = {
+  title: "vertify email",
 }
 
 const VerifyEmailRedeem = async ({ params }: Props) => {
