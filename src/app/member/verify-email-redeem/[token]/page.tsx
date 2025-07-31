@@ -1,4 +1,3 @@
-"use server"
 import type VerifyEmailMember from "@/interfaces/VerifyEmailMember"
 
 import React from "react"
