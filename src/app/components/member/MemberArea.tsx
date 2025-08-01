@@ -1,7 +1,7 @@
 "use client"
 
 import classnames from "classnames"
-import React, { useRef, memo } from "react"
+import React, { useRef, memo, useEffect } from "react"
 import Image from "next/image"
 import MemberAreaMenu from "./MemberAreaMenu"
 import LoginWrapper from "./LoginWrapper"
@@ -27,7 +27,23 @@ const MemberArea: React.FC<Props> = memo(function MemberArea({
   setOpen,
 }) {
   const dropdownRef = useRef<HTMLDivElement>(null)
+  const handleOutsideClick = (e: MouseEvent) => {
+    if (
+      dropdownRef.current &&
+      !dropdownRef.current.contains(e.target as Node)
+    ) {
+      setOpen(false)
+    }
+  }
 
+  useEffect(() => {
+    document.addEventListener("mousedown", handleOutsideClick)
+
+    // Cleanup function
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick)
+    }
+  }, [])
   return (
     <div className={memberStyles.memberArea} ref={dropdownRef}>
       <div className={memberStyles.buttonWrapper}>
