@@ -357,7 +357,7 @@ const ProfileSettingsForm = ({
               public profile.
             </InfoBubble>
           </div>
-          <p style={{ fontWeight: "bold" }}>{formData.email}</p>
+          <p>{formData.email}</p>
           <PrivacySelector
             value={formData.disclose.email}
             onChange={(value) => handleDiscloseChange("email", value)}
@@ -410,7 +410,7 @@ const ProfileSettingsForm = ({
             setLocations={setLocations}
             isDropdownOpen={locationsOpen}
             setIsDropdownOpen={setLocationsOpen}
-            placeholder="search and select max. 3 cities"
+            placeholder={`search and select max. ${maxCatalogLimits.locations} cities`}
           />
           {formData.locations && formData.locations.length > 0 && (
             <div className={styles.tagContainer}>
