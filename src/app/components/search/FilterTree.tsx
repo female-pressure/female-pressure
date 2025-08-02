@@ -28,6 +28,16 @@ interface Props {
 const FilterTree = (props: Props) => {
   const [term, setTerm] = useState<string>("")
   const [openParents, setOpenParents] = useState<string[]>([])
+  const [initialParents, setInitialParents] = useState<string[]>([])
+  const [initialChildren, setInitialChildren] = useState<string[]>([])
+
+  // Remember initial selection when modal opens
+  useEffect(() => {
+    if (props.isMobileModal && props.isOpen) {
+      setInitialParents([...props.selectedParents])
+      setInitialChildren([...props.selectedChildren])
+    }
+  }, [props.isMobileModal, props.isOpen])
 
   // Toggle body class for scroll prevention
   useEffect(() => {
@@ -41,6 +51,18 @@ const FilterTree = (props: Props) => {
       document.body.classList.remove("mobile-modal-open")
     }
   }, [props.isMobileModal, props.isOpen])
+
+  const handleCancel = () => {
+    // Revert to initial selection
+    props.setSelectedParents(initialParents)
+    props.setSelectedChildren(initialChildren)
+    props.toggleOpen()
+  }
+
+  const handleSave = () => {
+    // Keep current selection and close
+    props.toggleOpen()
+  }
 
   const handleParentToggle = (parent: string) => {
     setOpenParents((prev) =>
@@ -131,7 +153,7 @@ const FilterTree = (props: Props) => {
             alt="Close"
             width={24}
             height={24}
-            onClick={props.toggleOpen}
+            onClick={props.isMobileModal ? handleCancel : props.toggleOpen}
           />
           <div className={styles.filterTitle}>
             {props.isMobileModal
@@ -177,8 +199,14 @@ const FilterTree = (props: Props) => {
           ))}
         </div>
         <div
-          className={`${styles.showResultsButton}`}
-          onClick={props.toggleOpen}
+          className={`${styles.showResultsButton} ${props.isMobileModal && props.selectedCount === 0 ? styles.disabled : ""}`}
+          onClick={
+            props.isMobileModal && props.selectedCount === 0
+              ? undefined
+              : props.isMobileModal
+                ? handleSave
+                : props.toggleOpen
+          }
         >
           {props.isMobileModal
             ? `save ${props.title}s`
