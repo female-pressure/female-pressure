@@ -13,14 +13,32 @@
   }
 }
 
+.addSymbolWrapper {
+  height: 40px;
+  width: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #00ffc5;
+  cursor: pointer;
+
+  img {
+    filter: brightness(0);
+  }
+}
+
 .inputWithIcon {
   padding-right: 32px;
 }
 
 .inputIcon {
   position: absolute;
-  right: 11px;
+  right: 9px;
   top: 50%;
   transform: translateY(-50%);
   cursor: pointer;
+  padding: 0;
+  background: none;
+  display: flex;
+  align-items: center;
 }

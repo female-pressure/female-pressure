@@ -69,8 +69,8 @@ const AddableField = ({
           <Image
             src={clearSymbol}
             alt="clear"
-            width={19}
-            height={19}
+            width={18}
+            height={18}
             onClick={() => handleRemove(index)}
             className={styles.inputIcon}
           />
@@ -87,14 +87,12 @@ const AddableField = ({
             onBlur={handleBlur}
             className={`${formStyles.input} ${styles.inputWithIcon}`}
           />
-          <Image
-            src={addSymbol}
-            alt="add"
-            width={18}
-            height={18}
-            className={styles.inputIcon}
+          <div
+            className={styles.addSymbolWrapper}
             onClick={() => handleAdd(currentInput)}
-          />
+          >
+            <Image src={addSymbol} alt="add" width={18} height={18} />
+          </div>
         </div>
       )}
     </div>
