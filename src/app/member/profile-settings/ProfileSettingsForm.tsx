@@ -307,14 +307,9 @@ const ProfileSettingsForm = ({
               also change your profile link.
             </InfoBubble>
           </div>
-          <input
-            type="text"
-            id="display_name"
-            name="display_name"
-            value={formData.display_name || ""}
-            onChange={handleChange}
-            className={formStyles.input}
-          />
+          <div>
+            <p>{formData.display_name}</p>
+          </div>
           <p
             style={{
               fontWeight: "bold",
