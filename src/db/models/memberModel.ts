@@ -1,7 +1,7 @@
 import type { Member, MemberProfileData } from "../../interfaces/models/members"
 import type { Member as SearchResultMember } from "../../interfaces/models/search"
 
-import { runQuery, runUpdateQuery } from "../db"
+import { pool, runQuery, runUpdateQuery } from "../db"
 import { baseSelect, baseJoins } from "./searchModel"
 
 const consentToGdpr = async function (member_id: string) {
@@ -14,8 +14,8 @@ const consentToGdpr = async function (member_id: string) {
   return await runUpdateQuery(query, filter)
 }
 
-const fetchMemberByEmail = async function (
-  email: string
+const fetchMemberById = async function (
+  memberId: string
 ): Promise<Member | null> {
   const queryString = `
     SELECT m.email
@@ -104,14 +104,14 @@ const fetchMemberByEmail = async function (
           ) a ON a.member_id = m.member_id
  LEFT JOIN (
           SELECT member_id
-              , JSON_AGG(name ORDER BY name) AS bands
+               , JSON_AGG(name ORDER BY name) AS bands
             FROM names
            WHERE name_type = 'band'::name_type
         GROUP BY member_id
           ) b ON b.member_id = m.member_id
  LEFT JOIN (
           SELECT member_id
-              , JSON_AGG(name ORDER BY name) AS affiliations
+               , JSON_AGG(name ORDER BY name) AS affiliations
             FROM names
            WHERE name_type = 'affiliation'::name_type
         GROUP BY member_id
@@ -130,15 +130,122 @@ const fetchMemberByEmail = async function (
         GROUP BY member_id
           ) l ON l.member_id = m.member_id
 
-     WHERE m.email = $1
+     WHERE m.member_id = $1
        AND member_status > 'applicant'
   `
-  const filter = [email]
+  const filter = [memberId]
   const result = await runQuery(queryString, filter)
   if (result.length < 1 || result.length > 1) {
     return null
   }
   return result[0] as Member
+}
+
+const updateMemberProfile = async function (
+  memberId: string,
+  data: Omit<
+    Member,
+    | "display_name"
+    | "member_status"
+    | "slug"
+    | "is_followed"
+    | "year_deceased"
+    | "member_id"
+    | "email"
+    | "special_gender"
+    | "gender_explain"
+  >
+): Promise<Member | null> {
+  const client = await pool.connect()
+  const insertNames = (names: string[], name_type: string) => {
+    const nameInsertQuery = `
+      INSERT INTO names(member_id, name, name_type) 
+           VALUES ($1, UNNEST($2::text[]), $3)
+      `
+    client.query(nameInsertQuery, [memberId, names, name_type])
+  }
+
+  try {
+    await client.query("BEGIN")
+
+    const memberUpdateQuery = `
+      UPDATE members
+         SET first_name = $2
+           , last_name = $3
+           , nickname = $4
+           , phone = $5
+           , pronouns = $6
+           , blurb = $7
+       WHERE member_id = $1
+    `
+    await client.query(memberUpdateQuery, [
+      memberId,
+      data.first_name,
+      data.last_name,
+      data.nickname,
+      data.phone,
+      data.pronouns,
+      data.blurb,
+    ])
+
+    const deleteNamesQuery = `
+      DELETE FROM names
+       WHERE member_id = $1
+         AND name_type IN ('alias', 'band', 'affiliation', 'link')
+    `
+    await client.query(deleteNamesQuery, [memberId])
+
+    if (data.aliases !== null) {
+      insertNames(data.aliases, "alias")
+    }
+
+    if (data.bands !== null) {
+      insertNames(data.bands, "band")
+    }
+
+    if (data.affiliations !== null) {
+      insertNames(data.affiliations, "affiliation")
+    }
+
+    if (data.links !== null) {
+      const linksInsertQuery = `
+        INSERT INTO names(member_id, web_link, name_type)
+             VALUES ($1, UNNEST($2::text[]), $3)
+        ON CONFLICT DO NOTHING
+      `
+      await client.query(linksInsertQuery, [
+        memberId,
+        data.links.map(({ url }) => url),
+        "link",
+      ])
+    }
+
+    const fieldsGenres = [...data.workfields, ...(data.genres ?? [])]
+    const deleteFieldsGenresQuery = `
+      DELETE FROM fieldsgenres_conn
+       WHERE member_id = $1
+             AND name NOT IN (
+               SELECT UNNEST($2::text[])
+             )
+    `
+    await client.query(deleteFieldsGenresQuery, [memberId, fieldsGenres])
+
+    const workFieldsInsertQuery = `
+      INSERT INTO fieldsgenres_conn(member_id, name)
+           VALUES ($1, UNNEST($2::text[]))
+      ON CONFLICT DO NOTHING
+      `
+    await client.query(workFieldsInsertQuery, [memberId, fieldsGenres])
+
+    await client.query("COMMIT")
+  } catch (e) {
+    await client.query("ROLLBACK")
+    throw e
+  } finally {
+    client.release()
+  }
+
+  return fetchMemberById(memberId)
 }
 
 const getPronouns = async function () {
@@ -383,10 +490,11 @@ const fetchFollowedMembers = async (
 export {
   consentToGdpr,
   fetchFollowedMembers,
-  fetchMemberByEmail,
+  fetchMemberById,
   getMemberProfileData,
   followMember,
   getMember,
   getPronouns,
   unfollowMember,
+  updateMemberProfile,
 }

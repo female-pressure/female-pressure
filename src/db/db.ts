@@ -39,4 +39,4 @@ async function runUpdateQuery(
   return queryResult.rowCount
 }
 
-export { runQuery, runUpdateQuery }
+export { pool, runQuery, runUpdateQuery }

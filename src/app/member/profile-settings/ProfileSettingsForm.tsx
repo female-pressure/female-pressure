@@ -8,9 +8,9 @@ import classnames from "classnames"
 import React, { useState, useEffect, useRef } from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { useFormStatus } from "react-dom"
+import { useActionState } from "react"
 
-import { updateProfile } from "./actions"
+import { update } from "./actions"
 
 import AddableField from "@/app/components/form/AddableField"
 import LocationSearchField from "@/app/components/form/LocationSearchField"
@@ -53,11 +53,6 @@ const ProfileSettingsForm = ({
   const [locationsOpen, setLocationsOpen] = useState(false)
   const [workFieldsOpen, setWorkFieldsOpen] = useState(false)
   const [genresOpen, setGenresOpen] = useState(false)
-
-  const [formState, setFormState] = useState<{
-    success?: boolean
-    error?: string
-  }>({})
   const [bookingContacts, setBookingContacts] = useState<
     Array<{
       region: string
@@ -86,11 +81,18 @@ const ProfileSettingsForm = ({
     profile.genres || []
   )
 
+  const updateWithAdditionalData = update.bind(null, formData)
+  const [state, formAction, pending] = useActionState(
+    updateWithAdditionalData,
+    {
+      errors: undefined,
+      success: false,
+    }
+  )
+
   const locationRef = useRef<HTMLDivElement>(null)
   const workFieldsRef = useRef<HTMLDivElement>(null)
   const genresRef = useRef<HTMLDivElement>(null)
-
-  const { pending } = useFormStatus()
 
   const detectServiceFromUrl = (url: string): string => {
     const urlLower = url.toLowerCase()
@@ -229,51 +231,6 @@ const ProfileSettingsForm = ({
     }
   }
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
-
-    const formDataObj = new FormData(e.currentTarget)
-
-    // Add simple fields from the current form data
-    Object.entries(formData).forEach(([key, value]) => {
-      // Skip arrays and objects as we'll handle them separately
-      if (
-        value !== undefined &&
-        value !== null &&
-        !Array.isArray(value) &&
-        typeof value !== "object"
-      ) {
-        formDataObj.append(key, value.toString())
-      }
-    })
-
-    // Add arrays and objects that need to be stringified
-    if (formData.aliases)
-      formDataObj.append("aliases", JSON.stringify(formData.aliases))
-    if (formData.bands)
-      formDataObj.append("bands", JSON.stringify(formData.bands))
-    if (formData.locations)
-      formDataObj.append("location", JSON.stringify(formData.locations))
-    if (formData.workfields)
-      formDataObj.append("workfields", JSON.stringify(formData.workfields))
-    if (formData.genres)
-      formDataObj.append("genres", JSON.stringify(formData.genres))
-    if (formData.affiliations)
-      formDataObj.append("affiliations", JSON.stringify(formData.affiliations))
-    if (formData.links)
-      formDataObj.append("links", JSON.stringify(formData.links))
-    if (formData.disclose)
-      formDataObj.append("disclose", JSON.stringify(formData.disclose))
-
-    try {
-      const result = await updateProfile(formDataObj)
-      setFormState({ success: result.success })
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    } catch (error) {
-      setFormState({ error: "Failed to update profile" })
-    }
-  }
-
   const setLocations = (locations: Array<{ geo_id: string; name: string }>) => {
     setFormData({ ...formData, locations })
   }
@@ -292,11 +249,12 @@ const ProfileSettingsForm = ({
     }
   }
 
-  const detectedCurrentService = detectServiceFromUrl(currentWebLink)
+  const detectedCurrentService =
+    detectServiceFromUrl(currentWebLink) || "weblink"
 
   return (
     <div className={styles.memberSettings}>
-      <form onSubmit={handleSubmit} className={formStyles.formWrapper}>
+      <form action={formAction} className={formStyles.formWrapper}>
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
             <label htmlFor="display_name" className={styles.labelTop}>
@@ -735,7 +693,7 @@ const ProfileSettingsForm = ({
             className={styles.addableField}
             style={{ display: "flex", flexDirection: "column", gap: "10px" }}
           >
-            {formData.links.map((link, index) => {
+            {(formData.links ?? []).map((link, index) => {
               // Use existing service if available, otherwise detect from URL
               const service = link.service || detectServiceFromUrl(link.url)
               return (
@@ -747,10 +705,11 @@ const ProfileSettingsForm = ({
                     type="text"
                     value={link.url || ""}
                     onChange={(e) => {
-                      const newLinks = [...formData.links]
-                      const service = detectServiceFromUrl(e.target.value)
-                      newLinks[index] = { url: e.target.value, service }
-                      setFormData({ ...formData, links: newLinks })
+                      const links = formData.links ?? []
+                      const service =
+                        detectServiceFromUrl(e.target.value) || "weblink"
+                      links[index] = { url: e.target.value, service }
+                      setFormData({ ...formData, links })
                     }}
                     placeholder="web link"
                     className={`${styles.inputWithLeftIcon} ${formStyles.input}`}
@@ -762,89 +721,106 @@ const ProfileSettingsForm = ({
                     width={19}
                     height={19}
                     onClick={() => {
-                      const newLinks = formData.links.filter(
+                      const links = (formData.links ?? []).filter(
                         (_, i) => i !== index
                       )
-                      setFormData({ ...formData, links: newLinks })
+                      setFormData({ ...formData, links })
                     }}
                     className={styles.inputIcon}
                   />
                 </div>
               )
             })}
-            {formData.links.length < maxCatalogLimits.links && (
-              <div className={styles.webLinkInputContainer}>
-                <input
-                  type="text"
-                  value={currentWebLink}
-                  onChange={(e) => {
-                    setCurrentWebLink(e.target.value)
-                  }}
-                  placeholder="add web link"
-                  className={`${formStyles.input} ${styles.inputWithLeftIcon}`}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault()
-                      const value = e.currentTarget.value.trim()
+            {formData.links &&
+              formData.links.length < maxCatalogLimits.links && (
+                <div className={styles.webLinkInputContainer}>
+                  <input
+                    type="text"
+                    value={currentWebLink}
+                    onChange={(e) => {
+                      setCurrentWebLink(e.target.value)
+                    }}
+                    placeholder="add web link"
+                    className={`${formStyles.input} ${styles.inputWithLeftIcon}`}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault()
+                        const value = e.currentTarget.value.trim()
+                        if (
+                          value &&
+                          !(formData.links ?? []).some(
+                            (link) => link.url === value
+                          )
+                        ) {
+                          const service = detectServiceFromUrl(value)
+                          setFormData({
+                            ...formData,
+                            links: [
+                              ...(formData.links ?? []),
+                              { url: value, service },
+                            ],
+                          })
+                          setCurrentWebLink("")
+                        }
+                      }
+                    }}
+                    onBlur={(e) => {
+                      const value = e.target.value.trim()
                       if (
                         value &&
-                        !formData.links.some((link) => link.url === value)
+                        !(formData.links ?? []).some(
+                          (link) => link.url === value
+                        )
                       ) {
                         const service = detectServiceFromUrl(value)
                         setFormData({
                           ...formData,
-                          links: [...formData.links, { url: value, service }],
+                          links: [
+                            ...(formData.links ?? []),
+                            { url: value, service },
+                          ],
                         })
                         setCurrentWebLink("")
                       }
-                    }
-                  }}
-                  onBlur={(e) => {
-                    const value = e.target.value.trim()
-                    if (
-                      value &&
-                      !formData.links.some((link) => link.url === value)
-                    ) {
-                      const service = detectServiceFromUrl(value)
-                      setFormData({
-                        ...formData,
-                        links: [...formData.links, { url: value, service }],
-                      })
-                      setCurrentWebLink("")
-                    }
-                  }}
-                />
-                <div className={styles.inputIconLeft}>
-                  <ServiceIcon service={detectedCurrentService} size={20} />
-                </div>
-                <Image
-                  src={addSymbol}
-                  alt="add"
-                  width={18}
-                  height={18}
-                  className={styles.inputIcon}
-                  onClick={(e) => {
-                    const input = e.currentTarget.parentElement?.querySelector(
-                      "input"
-                    ) as HTMLInputElement
-                    if (input) {
-                      const value = input.value.trim()
-                      if (
-                        value &&
-                        !formData.links.some((link) => link.url === value)
-                      ) {
-                        const service = detectServiceFromUrl(value)
-                        setFormData({
-                          ...formData,
-                          links: [...formData.links, { url: value, service }],
-                        })
-                        input.value = ""
+                    }}
+                  />
+                  <div className={styles.inputIconLeft}>
+                    <ServiceIcon service={detectedCurrentService} size={20} />
+                  </div>
+                  <Image
+                    src={addSymbol}
+                    alt="add"
+                    width={18}
+                    height={18}
+                    className={styles.inputIcon}
+                    onClick={(e) => {
+                      const input =
+                        e.currentTarget.parentElement?.querySelector(
+                          "input"
+                        ) as HTMLInputElement
+                      if (input) {
+                        const value = input.value.trim()
+                        if (
+                          value &&
+                          !(formData.links ?? []).some(
+                            (link) => link.url === value
+                          )
+                        ) {
+                          const service = detectServiceFromUrl(value)
+                          setFormData({
+                            ...formData,
+                            links: [
+                              ...(formData.links ?? []),
+                              { url: value, service },
+                            ],
+                          })
+                          input.value = ""
+                        }
                       }
-                    }
-                  }}
-                />
-              </div>
-            )}
+                    }}
+                  />
+                </div>
+              )}
           </div>
         </div>
 
@@ -1022,13 +998,19 @@ const ProfileSettingsForm = ({
           />
         </div>
 
-        {formState.error && (
-          <div className={styles.errorMessage}>{formState.error}</div>
+        {state.errors && (
+          <div className={styles.errorMessage}>
+            {Object.keys(state.errors).map((key) => (
+              <p>
+                {key + ": " + state.errors[key as keyof typeof state.errors]}
+              </p>
+            ))}
+          </div>
         )}
 
         <FlashMessage
           message="profile updated successfully!"
-          isVisible={formState.success}
+          isVisible={state.success}
           duration={5}
         />
 

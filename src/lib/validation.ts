@@ -4,7 +4,7 @@ import type FormError from "../interfaces/FormError"
 function fromZodError(error: ZodError) {
   const result: FormError = {}
   error.issues.forEach((issue) => {
-    const path = `${issue.path[0]}`
+    const path = `${String(issue.path[0])}`
     if (Array.isArray(result[path])) {
       result[path].push(issue.message)
     } else {

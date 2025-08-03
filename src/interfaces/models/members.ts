@@ -17,15 +17,15 @@ export interface Member {
   special_gender: boolean
   gender_explain: string | null
   locations: Array<{ name: string; geo_id: string }>
-  aliases: string[]
-  bands: string[]
-  affiliations: string[]
+  aliases: string[] | null
+  bands: string[] | null
+  affiliations: string[] | null
   links: Array<{
     url: string
-    service: string
-  }>
-  booking: BookingContact[]
-  genres: string[]
+    service: string | null
+  }> | null
+  booking: BookingContact[] | null
+  genres: string[] | null
   workfields: string[]
   disclose: {
     email: Disclosure
@@ -39,7 +39,7 @@ export interface Member {
 }
 
 export interface BookingContact {
-  region: string
+  region: string | null
   name: string
   email: string | null
   web_link: string | null
