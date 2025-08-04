@@ -206,7 +206,7 @@ const updateMemberProfile = async function (
     const deleteNamesQuery = `
       DELETE FROM names
        WHERE member_id = $1
-         AND name_type IN ('alias', 'band', 'affiliation', 'link')
+         AND name_type IN ('alias', 'band', 'affiliation', 'link', 'booking_contact')
     `
     await client.query(deleteNamesQuery, [memberId])
 
