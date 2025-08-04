@@ -37,9 +37,9 @@ describe("memberProfileSettingsSchema", () => {
 
   it("should accept null values", () => {
     const data = {
-      first_name: "Isabel",
-      last_name: "Ruhland",
-      nickname: "Isa",
+      first_name: "Iris",
+      last_name: "Rheinsberg",
+      nickname: "I",
       phone: null,
       pronouns: "she/her",
       blurb: "",
@@ -52,7 +52,7 @@ describe("memberProfileSettingsSchema", () => {
       booking: null,
       links: [
         {
-          url: "https://seasplash-festival.com/en/artist/2017/selectress-beatroot/",
+          url: "https://seasplash-festival.com/en/artist/2017/beatroot/",
           service: "web",
         },
       ],
@@ -83,7 +83,7 @@ describe("signInSchema", () => {
     expect(result.success).toBe(true)
   })
 
-  it("if it was input with enclosing whitespaces, it should be trimmed", () => {
+  it("if it is enclosed with whitespaces, it should be trimmed", () => {
     const data = {
       email: " test@example.com ",
       password: "password123",
