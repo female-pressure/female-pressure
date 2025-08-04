@@ -3,7 +3,7 @@ import { Metadata } from "next"
 import { auth } from "../../auth"
 import ProfileSettingsForm from "./ProfileSettingsForm"
 import { getWorkFields, getGenres } from "../../../db/models/searchModel"
-import { fetchMemberByEmail, getPronouns } from "../../../db/models/memberModel"
+import { fetchMemberById, getPronouns } from "../../../db/models/memberModel"
 import { getMaxCatalog } from "../../../db/models/getMaxCatalogModel"
 
 export const metadata: Metadata = {
@@ -12,10 +12,10 @@ export const metadata: Metadata = {
 
 const MemberSettingsPage = async () => {
   const session = await auth()
-  if (!session || !session.user || !session.user.email) {
+  if (!session || !session.user || !session.user.memberid) {
     return null
   }
-  const member = await fetchMemberByEmail(session.user.email)
+  const member = await fetchMemberById(session.user.memberid)
   if (!member) {
     return null
   }

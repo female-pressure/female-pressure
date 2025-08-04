@@ -1,14 +1,37 @@
 "use server"
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 import type { Member } from "@/interfaces/models/members"
 
-export async function updateProfile(formData: FormData) {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const data = Object.fromEntries(formData.entries())
-  // Here you would typically make your API call to update the profile
-  // For now, we'll just simulate a delay
-  await new Promise((resolve) => setTimeout(resolve, 1000))
+import { auth } from "@/app/auth"
+import { updateMemberProfile } from "../../../db/models/memberModel"
+import { memberProfileSettingsSchema } from "../../../lib/zod"
 
+export async function update(
+  profileData: Member
+  //prevState: { errors?: Array<string>; success?: string }
+) {
+  const session = await auth()
+  if (!session?.user.memberid) {
+    return { error: "Not logged in" }
+  }
+
+  const memberId = session.user.memberid
+  const validatedFields = memberProfileSettingsSchema.safeParse(profileData)
+
+  // Return early if the form data is invalid
+  if (!validatedFields.success) {
+    return {
+      success: false,
+      errors: validatedFields.error.flatten().fieldErrors,
+    }
+  }
+
+  try {
+    updateMemberProfile(memberId, validatedFields.data)
+  } catch (error: unknown) {
+    // eslint-disable-next-line no-console
+    console.error(error)
+    return { success: false, error: "Error updating profile" }
+  }
   return { success: true }
 }
