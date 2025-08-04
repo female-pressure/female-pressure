@@ -176,6 +176,13 @@ const updateMemberProfile = async function (
            , phone = $5
            , pronouns = $6
            , blurb = $7
+           , disclose_email = $8
+           , disclose_first_name = $9
+           , disclose_last_name = $10
+           , disclose_nickname = $11
+           , disclose_phone = $12
+           , disclose_pronouns = $13
+           , disclose_blurb = $14
        WHERE member_id = $1
     `
     await client.query(memberUpdateQuery, [
@@ -186,6 +193,13 @@ const updateMemberProfile = async function (
       data.phone,
       data.pronouns,
       data.blurb,
+      data.disclose.email,
+      data.disclose.firstName,
+      data.disclose.lastName,
+      data.disclose.nickname,
+      data.disclose.phone,
+      data.disclose.pronouns,
+      data.disclose.blurb,
     ])
 
     const deleteNamesQuery = `
