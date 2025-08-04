@@ -50,7 +50,7 @@ export const memberProfileSettingsSchema = object({
       geo_id: union([number().transform((n) => n.toString()), string()]),
       name: string(),
     })
-  ),
+  ).min(1, "you must have at least one city associated with your profile."),
   workfields: array(string()),
   genres: nullable(array(string())),
   affiliations: nullable(array(string())),

@@ -202,6 +202,7 @@ const updateMemberProfile = async function (
       data.disclose.blurb,
     ])
 
+    // all types of names: aliases, bands, affiliations, links
     const deleteNamesQuery = `
       DELETE FROM names
        WHERE member_id = $1
@@ -234,6 +235,27 @@ const updateMemberProfile = async function (
       ])
     }
 
+    // locations
+    const geo_ids = data.locations.map(({ geo_id }) => geo_id)
+    const deleteLocationsQuery = `
+      DELETE FROM geo_conn
+       WHERE member_id = $1
+             AND geo_id NOT IN (
+               SELECT UNNEST($2::integer[])
+             )
+    `
+    await client.query(deleteLocationsQuery, [memberId, geo_ids])
+
+    if (data.locations !== null) {
+      const locationsInsertQuery = `
+        INSERT INTO geo_conn(member_id, geo_id)
+             VALUES ($1, UNNEST($2::integer[]))
+        ON CONFLICT DO NOTHING
+      `
+      await client.query(locationsInsertQuery, [memberId, geo_ids])
+    }
+
+    // booking contacts
     if (data.booking !== null) {
       const bookingInsertQuery = `
         INSERT INTO names(member_id, email, web_link, phone, name_type)
@@ -255,6 +277,7 @@ const updateMemberProfile = async function (
       ])
     }
 
+    // genres and workfields
     const fieldsGenres = [...data.workfields, ...(data.genres ?? [])]
     const deleteFieldsGenresQuery = `
       DELETE FROM fieldsgenres_conn
