@@ -1,10 +1,9 @@
 import type { Member } from "../../../interfaces/models/search"
 
 import classnames from "classnames"
-import Image from "next/image"
 import SearchResultListRow from "../search/SearchResultListRow"
 import searchStyles from "../search/search.module.scss"
-import sortHeart from "../../../../public/symbols/heart.svg"
+import styles from "./SavedProfiles.module.scss"
 
 interface Props {
   profiles: Member[]
@@ -13,11 +12,15 @@ interface Props {
 const SavedProfiles = ({ profiles }: Props) => (
   <div>
     <div
-      className={classnames(searchStyles.tableHeader, searchStyles.loggedIn)}
+      className={classnames(
+        searchStyles.tableHeader,
+        searchStyles.loggedIn,
+        styles.tableHeader
+      )}
     >
-      <div className={searchStyles.tableCell}>
-        <Image src={sortHeart} alt="heart" />
-      </div>
+      <div
+        className={classnames(searchStyles.tableCell, styles.heartColumnHeader)}
+      ></div>
       <div className={searchStyles.tableCell}>name</div>
       <div className={searchStyles.tableCell}>location</div>
       <div className={searchStyles.tableCell}>work fields</div>
