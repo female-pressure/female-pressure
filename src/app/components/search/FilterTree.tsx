@@ -1,5 +1,6 @@
 import type { Genres, WorkFields } from "@/interfaces/models/search"
 
+import classnames from "classnames"
 import { useMemo, useState, useEffect } from "react"
 import Image from "next/image"
 import SearchInput from "./SearchInput"
@@ -31,9 +32,19 @@ const FilterTree = (props: Props) => {
   const [initialParents, setInitialParents] = useState<string[]>([])
   const [initialChildren, setInitialChildren] = useState<string[]>([])
 
+  useEffect(() => {
+    if (!props.isOpen) {
+      setTerm("")
+    }
+  }, [props.isOpen])
+
   // Remember initial selection when modal opens
   useEffect(() => {
-    if (props.isMobileModal && props.isOpen) {
+    if (!props.isMobileModal) {
+      return
+    }
+
+    if (props.isOpen) {
       setInitialParents([...props.selectedParents])
       setInitialChildren([...props.selectedChildren])
     }
@@ -41,7 +52,11 @@ const FilterTree = (props: Props) => {
 
   // Toggle body class for scroll prevention
   useEffect(() => {
-    if (props.isMobileModal && props.isOpen) {
+    if (!props.isMobileModal) {
+      return
+    }
+
+    if (props.isOpen) {
       document.body.classList.add("mobile-modal-open")
     } else {
       document.body.classList.remove("mobile-modal-open")
@@ -130,7 +145,11 @@ const FilterTree = (props: Props) => {
 
   return (
     <div
-      className={`${styles.dropdownWrapper} ${props.isMobileModal ? styles.mobileModal : ""} ${props.isMobileModal && props.isOpen ? styles.mobileModalOpen : ""}`}
+      className={classnames(
+        styles.dropdownWrapper,
+        props.isMobileModal && styles.mobileModal,
+        props.isMobileModal && props.isOpen && styles.mobileModalOpen
+      )}
     >
       <div className={styles.topDropdownWrapper} onClick={props.toggleOpen}>
         {props.header ?? <b>{props.title}</b>}
@@ -202,7 +221,10 @@ const FilterTree = (props: Props) => {
           ))}
         </div>
         <div
-          className={`${styles.showResultsButton} ${props.isMobileModal && props.selectedCount === 0 ? styles.disabled : ""}`}
+          className={classnames(
+            styles.showResultsButton,
+            props.isMobileModal && props.selectedCount === 0 && styles.disabled
+          )}
           onClick={
             props.isMobileModal && props.selectedCount === 0
               ? undefined

@@ -1,7 +1,8 @@
 import type { Continent } from "@/interfaces/models/search"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import Image from "next/image"
+
 import { filterLocations } from "../../../lib/search"
 import SearchInput from "./SearchInput"
 import DropdownField from "./DropdownField"
@@ -28,6 +29,12 @@ const LocationFilterTree = (props: Props) => {
   const [term, setTerm] = useState<string>("")
   const [openContinents, setOpenContinents] = useState<string[]>([])
   const [openCountries, setOpenCountries] = useState<string[]>([])
+
+  useEffect(() => {
+    if (!props.isOpen) {
+      setTerm("")
+    }
+  }, [props.isOpen])
 
   const handleParentToggle =
     (setOpenParents: typeof setOpenContinents | typeof setOpenCountries) =>
