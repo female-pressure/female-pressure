@@ -1,7 +1,6 @@
-"use server"
-
 import React from "react"
 import Link from "next/link"
+import { Metadata } from "next"
 import { notFound } from "next/navigation"
 import {
   verifyPasswordResetHash,
@@ -13,6 +12,10 @@ import ResetPasswordForm from "../../components/member/ResetPasswordForm"
 
 interface Props {
   searchParams: Promise<{ token: string }>
+}
+
+export const metadata: Metadata = {
+  title: "reset password",
 }
 
 const ResetPasswordPage = async ({ searchParams }: Props) => {

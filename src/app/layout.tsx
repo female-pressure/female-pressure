@@ -33,7 +33,10 @@ const gravity = localFont({
 })
 
 export const metadata: Metadata = {
-  title: "female:pressure",
+  title: {
+    template: "%s : female:pressure",
+    default: "female:pressure",
+  },
   description: "",
 }
 
@@ -51,7 +54,9 @@ export default function RootLayout({
   return (
     <SessionProvider>
       <html lang="en">
-        <link rel="icon" href="/favicon.ico" sizes="any" />
+        <head>
+          <meta name="apple-mobile-web-app-title" content="female:pressure" />
+        </head>
         <body className={gravity.className}>
           <Header />
           <main className="main">{children}</main>

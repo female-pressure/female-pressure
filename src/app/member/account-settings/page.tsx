@@ -1,9 +1,12 @@
-"use server"
-
 import React from "react"
+import { Metadata } from "next"
 import { auth } from "../../auth"
 import { fetchMemberById } from "../../../db/models/memberModel"
 import AccountSettingsForm from "./AccountSettingsForm"
+
+export const metadata: Metadata = {
+  title: "account settings",
+}
 
 const MemberSettingsPage = async () => {
   const session = await auth()

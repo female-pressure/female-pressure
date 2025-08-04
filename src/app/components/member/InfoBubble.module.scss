@@ -25,4 +25,5 @@
 
 .infoBubble:hover .tooltip {
   visibility: visible;
+  z-index: 100;
 }

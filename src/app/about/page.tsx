@@ -1,9 +1,12 @@
 import Link from "next/link"
 import Image from "next/image"
-
+import { Metadata } from "next"
 import "../globals.scss"
 import ScrollToTopOnMount from "../components/shared/ScrollToTopOnMount"
 
+export const metadata: Metadata = {
+  title: "about",
+}
 export default function AboutPage() {
   return (
     <>

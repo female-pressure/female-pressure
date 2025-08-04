@@ -11,15 +11,15 @@ import {
 } from "zod"
 
 export const signInSchema = object({
-  email: string().min(1, "Email or Username is required"),
+  email: string().trim().min(1, "Email or Username is required"),
   password: string().min(1, "Password is required"),
 })
 
 export const verifyEmailSchema = object({
   email: string()
+    .trim()
     .min(1, { message: "email is required" })
-    .email("please enter a valid email address.")
-    .trim(),
+    .email("please enter a valid email address."),
   gdprConsent: boolean().refine(
     (c) => c === true,
     "please confirm that you consent with our GDPR privacy notice."
@@ -29,9 +29,9 @@ export const verifyEmailSchema = object({
 
 export const passwordForgotSchema = object({
   email: string()
+    .trim()
     .min(1, { message: "email can not be empty" })
-    .email("please enter a valid email address.")
-    .trim(),
+    .email("please enter a valid email address."),
 })
 
 type Disclosure = "public" | "members" | "private"

@@ -21,7 +21,7 @@
 
 .inputIcon {
   position: absolute;
-  right: 11px;
+  right: 9px;
   top: 50%;
   transform: translateY(-50%);
   cursor: pointer;
@@ -135,5 +135,24 @@
     height: 20px;
     min-width: 20px;
     min-height: 20px;
+  }
+}
+
+// FilterTree z-index management for ProfileSettingsForm
+.workFieldsContainer {
+  position: relative;
+
+  // Desktop: ensure work fields dropdown appears above genres
+  @media (min-width: 481px) {
+    z-index: 20;
+  }
+}
+
+.genresContainer {
+  position: relative;
+
+  // Desktop: keep genres below work fields dropdown
+  @media (min-width: 481px) {
+    z-index: 10;
   }
 }

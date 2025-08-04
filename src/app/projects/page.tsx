@@ -1,12 +1,17 @@
 import React from "react"
 import Link from "next/link"
 import Image from "next/image"
+import { Metadata } from "next"
 import { getProjects } from "@/db/models/projectsModel"
 import type Project from "../../interfaces/models/projects"
 import styles from "./projects.module.scss"
 import ScrollToTopOnMount from "../components/shared/ScrollToTopOnMount"
 
 export const dynamic = "force-dynamic"
+
+export const metadata: Metadata = {
+  title: "projects",
+}
 
 const ProjectsPage = async () => {
   const projects: Project[] = await getProjects()

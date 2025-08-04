@@ -265,14 +265,9 @@ const ProfileSettingsForm = ({
               also change your profile link.
             </InfoBubble>
           </div>
-          <input
-            type="text"
-            id="display_name"
-            name="display_name"
-            value={formData.display_name || ""}
-            onChange={handleChange}
-            className={formStyles.input}
-          />
+          <div>
+            <p>{formData.display_name}</p>
+          </div>
           <p
             style={{
               fontWeight: "bold",
@@ -315,7 +310,7 @@ const ProfileSettingsForm = ({
               public profile.
             </InfoBubble>
           </div>
-          <p style={{ fontWeight: "bold" }}>{formData.email}</p>
+          <p>{formData.email}</p>
           <PrivacySelector
             value={formData.disclose.email}
             onChange={(value) => handleDiscloseChange("email", value)}
@@ -368,7 +363,7 @@ const ProfileSettingsForm = ({
             setLocations={setLocations}
             isDropdownOpen={locationsOpen}
             setIsDropdownOpen={setLocationsOpen}
-            placeholder="search and select max. 3 cities"
+            placeholder={`search and select max. ${maxCatalogLimits.locations} cities`}
           />
           {formData.locations && formData.locations.length > 0 && (
             <div className={styles.tagContainer}>
@@ -411,7 +406,7 @@ const ProfileSettingsForm = ({
               your profile and you must have at least one.
             </InfoBubble>
           </div>
-          <div ref={workFieldsRef}>
+          <div ref={workFieldsRef} className={styles.workFieldsContainer}>
             <FilterTree
               title="work field"
               header={
@@ -426,7 +421,9 @@ const ProfileSettingsForm = ({
                   choose max. {maxCatalogLimits.work_fields} work fields
                 </span>
               }
-              zIndex={10}
+              isMobileModal={true}
+              selectedCount={selectedWorkFields.length}
+              maxLimit={maxCatalogLimits.work_fields}
               isOpen={workFieldsOpen}
               toggleOpen={() => setWorkFieldsOpen(!workFieldsOpen)}
               isParentSelectable={false}
@@ -473,7 +470,7 @@ const ProfileSettingsForm = ({
               profile.
             </InfoBubble>
           </div>
-          <div ref={genresRef}>
+          <div ref={genresRef} className={styles.genresContainer}>
             <FilterTree
               title="music genre"
               header={
@@ -488,7 +485,9 @@ const ProfileSettingsForm = ({
                   choose max. {maxCatalogLimits.genres} music genres
                 </span>
               }
-              zIndex={9}
+              isMobileModal={true}
+              selectedCount={selectedGenres.length}
+              maxLimit={maxCatalogLimits.genres}
               isOpen={genresOpen}
               toggleOpen={() => setGenresOpen(!genresOpen)}
               isParentSelectable={true}

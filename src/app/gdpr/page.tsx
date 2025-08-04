@@ -1,7 +1,12 @@
 import React from "react"
 import Link from "next/link"
+import { Metadata } from "next"
 import "../globals.scss"
 import ScrollToTopOnMount from "../components/shared/ScrollToTopOnMount"
+
+export const metadata: Metadata = {
+  title: "gdpr privacy notice",
+}
 
 const GDPR: React.FC = () => {
   return (
