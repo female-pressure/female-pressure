@@ -15,6 +15,7 @@ interface Props {
   isOpen: boolean
   toggleOpen: () => void
   isParentSelectable: boolean
+  injectParentAsChildren?: boolean
   availableFilters: Genres | WorkFields
   selectedParents: string[]
   selectedChildren: string[]
@@ -139,7 +140,7 @@ const FilterTree = (props: Props) => {
     [displayedParents, displayedFilters]
   )
   const getChildren = (parentGenre: keyof Genres) =>
-    props.isParentSelectable
+    props.injectParentAsChildren
       ? ([...displayedFilters[parentGenre], parentGenre].sort() as string[])
       : displayedFilters[parentGenre]
 

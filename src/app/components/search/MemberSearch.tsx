@@ -349,6 +349,7 @@ const MemberSearch = (props: Props) => {
           isOpen={openFilterPanels.includes("genre")}
           toggleOpen={() => toggleOpenFilter("genre")}
           isParentSelectable={true}
+          injectParentAsChildren={true}
           selectedParents={selectedGenreCategories.map((x) => x.slice(1, -1))}
           selectedChildren={selectedGenres}
           setSelectedParents={setGenreCategory}
