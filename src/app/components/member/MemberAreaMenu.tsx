@@ -76,13 +76,10 @@ const UserMenu = ({ isAdmin, profileUrl, setOpen }: Props) => {
           >
             <Link
               className={styles.dropdownButton}
-              href={
-                typeof item.action === "string"
-                  ? `/${item.action}`
-                  : window.location
-              }
-              onClick={() => {
+              href={typeof item.action === "string" ? `/${item.action}` : ""}
+              onClick={(e) => {
                 if (typeof item.action === "function") {
+                  e.preventDefault()
                   item.action()
                 }
                 setOpen(false)
