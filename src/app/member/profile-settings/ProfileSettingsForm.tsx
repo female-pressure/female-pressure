@@ -440,7 +440,11 @@ const ProfileSettingsForm = ({
               {selectedWorkFields.map((field) => (
                 <div
                   key={field}
-                  className={`${searchStyles.tag} ${searchStyles.workFieldTag} ${styles.workFieldTagPill}`}
+                  className={classnames(
+                    searchStyles.tag,
+                    searchStyles.workFieldTag,
+                    styles.workFieldTagPill
+                  )}
                 >
                   <span>{field}</span>
                   <Image

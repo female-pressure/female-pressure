@@ -5,10 +5,8 @@
  */
 
 import type {
-  Continent,
   Genres,
   WorkFields,
-  Location,
   Member,
   MemberSearchResult,
   SortOrder,
@@ -57,7 +55,7 @@ SELECT JSON_OBJECT_AGG(
                 AND parent != 'music genre'
                 AND path[1] = 'music genre'
        GROUP BY parent
-       ) subquery
+     ) subquery
 `
 
   const result = await runQuery<{ genres: Genres }>(queryString)
@@ -76,70 +74,24 @@ const getWorkFields = async function (opts?: {
 SELECT json_object_agg(
           parent,
           names
-       ) AS workFields
+     ) AS workFields
   FROM (
         SELECT parent
-             , JSON_AGG(DISTINCT fgv.name ORDER BY fgv.name) AS names
+             , JSON_AGG(
+                  DISTINCT fgv.name
+                  ORDER BY fgv.name
+             ) AS names
           FROM ${from}
          WHERE parent IS NOT NULL
                AND parent != 'work field'
                AND path[1] = 'work field'
       GROUP BY parent
-       ) subquery
+     ) subquery
 `
 
   const result = await runQuery<{ workfields: WorkFields }>(queryString)
   const { workfields } = result[0]
   return workfields
-}
-
-const getLocations = async (): Promise<{ continents: Continent[] }> => {
-  const queryString = `
-      WITH cities AS (
-              SELECT g.iso2
-                   , json_build_object(
-                       'geo_id', CAST(g.geo_id AS TEXT),
-                       'name', LOWER(g.name)
-                     ) AS cities
-                FROM geo.geo g
-                JOIN geo_conn gc ON gc.geo_id = g.geo_id
-            GROUP BY g.iso2, g.geo_id
-            ORDER BY g.name
-           )
-         , countries AS (
-              SELECT cc.iso2
-                   , cc.cont_code AS code
-                   , LOWER(cc.country) AS name
-                   , json_agg(cities) as cities
-                FROM geo.countries cc
-                JOIN cities c ON cc.iso2 = c.iso2
-            GROUP BY cc.iso2
-            ORDER BY cc.country
-           )
-    SELECT cont_code AS code
-         , LOWER(name) AS name
-         , json_agg(countries) AS countries
-      FROM (
-            SELECT ccc.cont_code
-                 , ccc.continent AS name
-                 , json_agg(
-                    json_build_object(
-                      'iso2', cc.iso2,
-                      'name', cc.name,
-                      'cities', cc.cities
-                    )
-                 ) -> 0 AS countries
-              FROM geo.continents ccc
-              JOIN countries cc ON ccc.cont_code = cc.code
-          GROUP BY ccc.cont_code, cc.name
-         ) countries
-  GROUP BY code, name
- `
-  const continents = await runQuery<Continent>(queryString)
-  if (continents.length < 1) {
-    return Promise.reject()
-  }
-  return { continents }
 }
 
 const findMembersByTerm = async function (
@@ -439,53 +391,12 @@ const locationFilterJoin = (
       ) lg ON lg.member_id = m.member_id
 `
 
-const findLocationsByTerm = async (
-  term: string,
-  limit: number
-): Promise<Location[]> => {
-  performance.mark("location-search-started")
-  const queryString = `
-    SELECT g.geo_id
-         , LOWER(g.name) AS name
-         , LOWER(g.country) AS country
-         , g.population
-      FROM geo.geo_v g
-     WHERE (
-             g.f_class IN ('P', 'T')
-             AND g.f_code IN ('ISL', 'PPL', 'PPLA', 'PPLA2', 'PPLA3', 'PPLA4', 'PPLA5', 'PPLC')
-           )
-           AND (
-             g.name ILIKE $1 || '%'
-             OR g.search_name ILIKE $1 || '%'
-           )
-  ORDER BY g.population DESC
-     LIMIT $2::bigint
-  `
-  performance.mark("location-search-query-start")
-  const result = await runQuery<Location>(queryString, [term, `${limit}`])
-  performance.mark("location-search-query-finished")
-
-  // eslint-disable-next-line no-console
-  console.log(queryString)
-  // eslint-disable-next-line no-console
-  console.log(
-    performance.measure("location-search-query", {
-      start: "location-search-query-start",
-      detail: `findLocationsByTerm ${term}, ${limit}`,
-      end: "location-search-query-finished",
-    })
-  )
-  return result
-}
-
 export {
   baseSelect,
   baseJoins,
   findMembersByTerm,
-  findLocationsByTerm,
   getMemberCount,
   getMembersPerCountry,
   getGenres,
-  getLocations,
   getWorkFields,
 }

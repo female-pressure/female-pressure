@@ -1,10 +1,7 @@
 import { Metadata } from "next"
 import MemberSearch from "../components/search/MemberSearch"
-import {
-  getGenres,
-  getLocations,
-  getWorkFields,
-} from "../../db/models/searchModel"
+import { getGenres, getWorkFields } from "../../db/models/searchModel"
+import { getLocations } from "../../db/models/geoModel"
 import ScrollToTopOnMount from "../components/shared/ScrollToTopOnMount"
 
 export const dynamic = "force-dynamic"

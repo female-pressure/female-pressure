@@ -1,7 +1,7 @@
 "use server"
 
 import { NextResponse, NextRequest } from "next/server"
-import { findLocationsByTerm } from "../../../db/models/searchModel"
+import { findLocationsByTerm } from "../../../db/models/geoModel"
 
 interface RequestData {
   term?: string
