@@ -1,4 +1,14 @@
-import { array, boolean, literal, nullable, object, string, url } from "zod"
+import {
+  array,
+  boolean,
+  literal,
+  nullable,
+  number,
+  object,
+  string,
+  union,
+  url,
+} from "zod"
 
 export const signInSchema = object({
   email: string().min(1, "Email or Username is required"),
@@ -35,7 +45,12 @@ export const memberProfileSettingsSchema = object({
   blurb: nullable(string()),
   aliases: nullable(array(string())),
   bands: nullable(array(string())),
-  locations: array(object({ geo_id: string(), name: string() })),
+  locations: array(
+    object({
+      geo_id: union([number().transform((n) => n.toString()), string()]),
+      name: string(),
+    })
+  ),
   workfields: array(string()),
   genres: nullable(array(string())),
   affiliations: nullable(array(string())),

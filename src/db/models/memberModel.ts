@@ -234,6 +234,27 @@ const updateMemberProfile = async function (
       ])
     }
 
+    if (data.booking !== null) {
+      const bookingInsertQuery = `
+        INSERT INTO names(member_id, email, web_link, phone, name_type)
+             VALUES ( $1
+                    , UNNEST($2::text[])
+                    , UNNEST($3::text[])
+                    , UNNEST($4::text[])
+                    , 'booking_contact'
+                  )
+        ON CONFLICT DO NOTHING
+      `
+      await client.query(bookingInsertQuery, [
+        memberId,
+        data.booking.filter(({ name }) => !!name).map(({ email }) => email),
+        data.booking
+          .filter(({ name }) => !!name)
+          .map(({ web_link }) => web_link),
+        data.booking.filter(({ name }) => !!name).map(({ phone }) => phone),
+      ])
+    }
+
     const fieldsGenres = [...data.workfields, ...(data.genres ?? [])]
     const deleteFieldsGenresQuery = `
       DELETE FROM fieldsgenres_conn
