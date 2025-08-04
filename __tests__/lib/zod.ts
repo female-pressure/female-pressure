@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@jest/globals"
-import { memberProfileSettingsSchema } from "../../src/lib/zod"
+import { memberProfileSettingsSchema, signInSchema } from "../../src/lib/zod"
 
 describe("memberProfileSettingsSchema", () => {
   it("should validate a valid form data", () => {
@@ -70,5 +70,26 @@ describe("memberProfileSettingsSchema", () => {
     }
     const result = memberProfileSettingsSchema.safeParse(data)
     expect(result.data?.bands).toBeNull()
+  })
+})
+
+describe("signInSchema", () => {
+  it("should validate a valid email", () => {
+    const data = {
+      email: "test@example.com",
+      password: "password123",
+    }
+    const result = signInSchema.safeParse(data)
+    expect(result.success).toBe(true)
+  })
+
+  it("if it was input with enclosing whitespaces, it should be trimmed", () => {
+    const data = {
+      email: " test@example.com ",
+      password: "password123",
+    }
+    const result = signInSchema.safeParse(data)
+    expect(result.success).toBe(true)
+    expect(result.data?.email).toBe("test@example.com")
   })
 })
