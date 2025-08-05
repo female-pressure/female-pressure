@@ -10,6 +10,8 @@ import {
   url,
 } from "zod"
 
+const e164Regex = /^\+(?:[0-9] ?){6,14}[0-9]$/
+
 export const signInSchema = object({
   email: string().trim().min(1, "Email or Username is required"),
   password: string().min(1, "Password is required"),
@@ -38,11 +40,26 @@ type Disclosure = "public" | "members" | "private"
 const discloseValues: Disclosure[] = ["public", "private", "members"]
 
 export const memberProfileSettingsSchema = object({
-  first_name: string().trim(),
-  last_name: string().trim(),
+  first_name: string()
+    .trim()
+    .min(
+      1,
+      "we need your name. if you don't want to disclose it, please set the value below to private."
+    ),
+  last_name: string()
+    .trim()
+    .min(
+      1,
+      "we need your name. if you don't want to disclose it, please set the value below to private."
+    ),
   nickname: string().trim(),
   pronouns: nullable(string()),
-  blurb: nullable(string()),
+  blurb: nullable(
+    string().max(
+      303,
+      "the maximum length of the blurb is 303 characters including spaces."
+    )
+  ),
   aliases: nullable(array(string())),
   bands: nullable(array(string())),
   locations: array(
@@ -51,22 +68,34 @@ export const memberProfileSettingsSchema = object({
       name: string(),
     })
   ).min(1, "you must have at least one city associated with your profile."),
-  workfields: array(string()),
+  workfields: array(string()).min(1, "please select at least one work field."),
   genres: nullable(array(string())),
   affiliations: nullable(array(string())),
   booking: nullable(
     array(
       object({
         region: nullable(string()),
-        name: string(),
+        name: string().min(1, "please enter the name of your agent or agency."),
         email: nullable(string()),
-        web_link: nullable(string()),
+        web_link: nullable(url()),
         phone: nullable(string()),
       })
     )
   ),
-  links: nullable(array(object({ url: url(), service: nullable(string()) }))),
-  phone: nullable(string()),
+  links: nullable(
+    array(
+      object({
+        url: url("please enter a valid link including http."),
+        service: nullable(string()),
+      })
+    )
+  ),
+  phone: nullable(
+    string().regex(
+      e164Regex,
+      "please start the phone number with a + and the country code. only the plus sign, numbers and blanks are allowed."
+    )
+  ),
   disclose: object({
     email: literal(discloseValues),
     firstName: literal(discloseValues),

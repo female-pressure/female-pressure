@@ -20,7 +20,7 @@ describe("memberProfileSettingsSchema", () => {
       affiliations: ["Musician Association"],
       booking: null,
       links: [{ url: "https://www.example.com", service: "website" }],
-      phone: "1234567890",
+      phone: "+123 456 7890",
       disclose: {
         email: "public",
         firstName: "public",
