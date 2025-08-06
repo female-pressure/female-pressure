@@ -4,13 +4,13 @@ import style from "./FlashMessage.module.scss"
 import xSymbol from "../../../../public/symbols/xSymbol.svg"
 
 interface Props {
-  message: string
+  children: React.ReactNode
   isVisible?: boolean
   duration?: number // Duration in seconds
 }
 
 export default function FlashMessage({
-  message,
+  children,
   isVisible = false,
   duration,
 }: Props) {
@@ -36,7 +36,7 @@ export default function FlashMessage({
 
   return (
     <div className={style.flashMessage}>
-      <span className={style.message}>{message}</span>
+      <span className={style.message}>{children}</span>
       <button className={style.closeButton} aria-label="Close message">
         <Image
           src={xSymbol}

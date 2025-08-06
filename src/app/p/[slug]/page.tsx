@@ -1,10 +1,11 @@
-import { notFound } from "next/navigation"
 import type { Metadata } from "next"
+import type { MemberProfileData } from "../../../interfaces/models/members"
+
+import { notFound } from "next/navigation"
 import { cache } from "react"
 import { auth } from "../../auth"
 import ProfileData from "../../components/p/ProfileData"
 import { getMemberProfileData } from "../../../db/models/memberModel"
-import type { MemberProfileData } from "../../../interfaces/models/members"
 import ScrollToTopOnMount from "@/app/components/shared/ScrollToTopOnMount"
 
 export const dynamic = "force-dynamic"

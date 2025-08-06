@@ -10,9 +10,13 @@ import Image from "next/image"
 import Link from "next/link"
 import { useActionState } from "react"
 
+import { buildUrl } from "@/lib/app"
+import { detectServiceFromUrl } from "@/lib/service"
+
 import { update } from "./actions"
 
 import AddableField from "@/app/components/form/AddableField"
+import InputError from "@/app/components/form/InputError"
 import LocationSearchField from "@/app/components/form/LocationSearchField"
 import FilterTree from "@/app/components/search/FilterTree"
 import CustomSelect from "@/app/components/form/CustomSelect"
@@ -49,7 +53,9 @@ const ProfileSettingsForm = ({
   maxCatalogLimits,
 }: ProfileSettingsFormProps) => {
   const [formData, setFormData] = useState<Member>(profile)
-  const [errors, setErrors] = useState<{ [key: string]: string }>({})
+  const [errors, setErrors] = useState<{ [key: string]: string[] | undefined }>(
+    {}
+  )
   const [locationsOpen, setLocationsOpen] = useState(false)
   const [workFieldsOpen, setWorkFieldsOpen] = useState(false)
   const [genresOpen, setGenresOpen] = useState(false)
@@ -87,6 +93,8 @@ const ProfileSettingsForm = ({
     {
       errors: undefined,
       success: false,
+      profile,
+      error: undefined,
     }
   )
 
@@ -94,41 +102,16 @@ const ProfileSettingsForm = ({
   const workFieldsRef = useRef<HTMLDivElement>(null)
   const genresRef = useRef<HTMLDivElement>(null)
 
-  const detectServiceFromUrl = (url: string): string => {
-    const urlLower = url.toLowerCase()
-    if (urlLower.includes("soundcloud.com")) return "soundcloud"
-    if (urlLower.includes("bandcamp.com")) return "bandcamp"
-    if (urlLower.includes("spotify.com")) return "spotify"
-    if (urlLower.includes("youtube.com") || urlLower.includes("youtu.be"))
-      return "youtube"
-    if (urlLower.includes("facebook.com")) return "facebook"
-    if (urlLower.includes("instagram.com")) return "instagram"
-    if (urlLower.includes("twitter.com") || urlLower.includes("x.com"))
-      return "x"
-    if (urlLower.includes("tiktok.com")) return "tiktok"
-    if (urlLower.includes("linkedin.com")) return "linkedin"
-    if (urlLower.includes("github.com")) return "github"
-    if (urlLower.includes("vimeo.com")) return "vimeo"
-    if (urlLower.includes("mixcloud.com")) return "mixcloud"
-    if (urlLower.includes("discogs.com")) return "discogs"
-    if (urlLower.includes("beatport.com")) return "beatport"
-    if (urlLower.includes("resonate.is")) return "resonate.is"
-    if (urlLower.includes("hearthis.at")) return "hearthis"
-    if (urlLower.includes("myspace.com")) return "myspace"
-    if (urlLower.includes("tumblr.com")) return "tumblr"
-    if (urlLower.includes("twitch.tv")) return "twitch"
-    if (urlLower.includes("reddit.com")) return "reddit"
-    if (urlLower.includes("flickr.com")) return "flickr"
-    if (urlLower.includes("wordpress.com")) return "wordpress"
-    if (urlLower.includes("blogspot.com")) return "blogspot"
-    if (urlLower.includes("paper.li")) return "paper.li"
-    if (urlLower.includes("linktree.com")) return "linktree"
-    if (urlLower.includes("buymusic.club")) return "buymusic.club"
-    if (urlLower.includes("currents.fm")) return "currents.fm"
-    if (urlLower.includes("residentadvisor.net")) return "residentadvisor"
-    if (urlLower.includes("ra.co")) return "ra"
-    return "web"
-  }
+  useEffect(() => {
+    if (state.errors === undefined) {
+      return
+    }
+    setErrors(state.errors)
+  }, [state.errors])
+
+  useEffect(() => {
+    setFormData({ ...formData, ...state.profile })
+  }, [state.profile])
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -161,12 +144,16 @@ const ProfileSettingsForm = ({
     }
   }, [locationsOpen, workFieldsOpen, genresOpen])
 
+  const nullEmptyString = (value: string) => (value === "" ? null : value)
+
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
     const { name, value } = e.target
-    setFormData({ ...formData, [name]: value })
-    if (errors[name]) setErrors({ ...errors, [name]: "" })
+    setFormData({ ...formData, [name]: nullEmptyString(value) })
+    if (errors && errors[name]) {
+      setErrors({ ...errors, [name]: [] })
+    }
   }
 
   const handleDiscloseChange = (name: string, value: DiscloseLevel) => {
@@ -249,8 +236,7 @@ const ProfileSettingsForm = ({
     }
   }
 
-  const detectedCurrentService =
-    detectServiceFromUrl(currentWebLink) || "weblink"
+  const detectedCurrentService = detectServiceFromUrl(currentWebLink)
 
   return (
     <div className={styles.memberSettings}>
@@ -282,7 +268,7 @@ const ProfileSettingsForm = ({
               height={16}
               style={{ cursor: "pointer" }}
               onClick={() => {
-                const url = `https://femalepressure.net/p/${formData.slug}`
+                const url = buildUrl(`p/${formData.slug}`)
                 navigator.clipboard.writeText(url)
               }}
             />
@@ -315,6 +301,7 @@ const ProfileSettingsForm = ({
             value={formData.disclose.email}
             onChange={(value) => handleDiscloseChange("email", value)}
           />
+          {errors?.discloseEmail && <InputError error={errors.discloseEmail} />}
         </div>
 
         <div className={styles.formGroup}>
@@ -330,6 +317,7 @@ const ProfileSettingsForm = ({
             placeholder="add alias name"
             maxFields={maxCatalogLimits.aliases}
           />
+          {errors?.aliases && <InputError error={errors.aliases} />}
           <br />
 
           <div className={styles.labelGroup}>
@@ -345,6 +333,7 @@ const ProfileSettingsForm = ({
             placeholder="add band name"
             maxFields={maxCatalogLimits.bands}
           />
+          {errors?.bands && <InputError error={errors.bands} />}
         </div>
 
         <div className={styles.formGroup}>
@@ -397,6 +386,7 @@ const ProfileSettingsForm = ({
             </div>
           )}
         </div>
+        {errors?.locations && <InputError error={errors.locations} />}
 
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
@@ -464,6 +454,7 @@ const ProfileSettingsForm = ({
               ))}
             </div>
           )}
+          {errors?.workfields && <InputError error={errors.workfields} />}
 
           <br />
 
@@ -528,6 +519,7 @@ const ProfileSettingsForm = ({
               ))}
             </div>
           )}
+          {errors?.genres && <InputError error={errors.genres} />}
         </div>
 
         <div className={styles.formGroup}>
@@ -547,6 +539,7 @@ const ProfileSettingsForm = ({
             placeholder="affiliation"
             maxFields={maxCatalogLimits.affiliations}
           />
+          {errors?.affiliations && <InputError error={errors.affiliations} />}
         </div>
 
         <div className={styles.formGroup}>
@@ -681,6 +674,9 @@ const ProfileSettingsForm = ({
               </div>
             )
           })}
+          {errors?.booking_contacts && (
+            <InputError error={errors.booking_contacts} />
+          )}
         </div>
 
         <div className={styles.formGroup}>
@@ -825,6 +821,7 @@ const ProfileSettingsForm = ({
                 </div>
               )}
           </div>
+          {errors?.links && <InputError error={errors.links} />}
         </div>
 
         <div className={styles.formGroup}>
@@ -846,6 +843,7 @@ const ProfileSettingsForm = ({
             onChange={handleChange}
             className={formStyles.input}
           />
+          {errors?.first_name && <InputError error={errors.first_name} />}
           <PrivacySelector
             value={formData.disclose.firstName}
             onChange={(value) => handleDiscloseChange("firstName", value)}
@@ -871,6 +869,7 @@ const ProfileSettingsForm = ({
             onChange={handleChange}
             className={formStyles.input}
           />
+          {errors?.last_name && <InputError error={errors.last_name} />}
           <PrivacySelector
             value={formData.disclose.lastName}
             onChange={(value) => handleDiscloseChange("lastName", value)}
@@ -897,6 +896,7 @@ const ProfileSettingsForm = ({
             className={formStyles.input}
             placeholder="nickname"
           />
+          {errors?.nickname && <InputError error={errors.nickname} />}
           <PrivacySelector
             value={formData.disclose.nickname}
             onChange={(value) => handleDiscloseChange("nickname", value)}
@@ -938,6 +938,7 @@ const ProfileSettingsForm = ({
             className={formStyles.input}
             placeholder="insert your pronouns"
           />
+          {errors?.pronouns && <InputError error={errors.pronouns} />}
           <PrivacySelector
             value={formData.disclose.pronouns}
             onChange={(value) => handleDiscloseChange("pronouns", value)}
@@ -963,6 +964,7 @@ const ProfileSettingsForm = ({
             className={formStyles.input}
             placeholder="add your phone number"
           />
+          {errors?.phone && <InputError error={errors.phone} />}
           <PrivacySelector
             value={formData.disclose.phone}
             onChange={(value) => handleDiscloseChange("phone", value)}
@@ -995,27 +997,22 @@ const ProfileSettingsForm = ({
             className={formStyles.input}
             placeholder="you can use this text field for a message to other members, as a very short info about you, or as a note to self or to the admins depending on the disclosure you select below. the maximum length is 303 characters including spaces."
           />
+          {errors?.blurb && <InputError error={errors.blurb} />}
           <PrivacySelector
             value={formData.disclose.blurb}
             onChange={(value) => handleDiscloseChange("blurb", value)}
           />
         </div>
 
-        {state.errors && (
-          <div className={styles.errorMessage}>
-            {Object.keys(state.errors).map((key) => (
-              <p>
-                {key + ": " + state.errors[key as keyof typeof state.errors]}
-              </p>
-            ))}
-          </div>
-        )}
+        <FlashMessage isVisible={state.success} duration={5}>
+          profile updated successfully!
+        </FlashMessage>
 
-        <FlashMessage
-          message="profile updated successfully!"
-          isVisible={state.success}
-          duration={5}
-        />
+        <FlashMessage isVisible={!!state.error} duration={5}>
+          profile updated failed!
+          <br />
+          {state.error}
+        </FlashMessage>
 
         <SubmitButton
           disabled={pending}

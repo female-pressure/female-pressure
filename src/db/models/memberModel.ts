@@ -14,9 +14,7 @@ const consentToGdpr = async function (member_id: string) {
   return await runUpdateQuery(query, filter)
 }
 
-const fetchMemberById = async function (
-  memberId: string
-): Promise<Member | null> {
+const fetchMemberById = async function (memberId: string): Promise<Member> {
   const queryString = `
     SELECT m.email
          , m.slug
@@ -136,7 +134,7 @@ const fetchMemberById = async function (
   const filter = [memberId]
   const result = await runQuery(queryString, filter)
   if (result.length < 1 || result.length > 1) {
-    return null
+    throw new Error("Member not found")
   }
   return result[0] as Member
 }
@@ -155,7 +153,7 @@ const updateMemberProfile = async function (
     | "special_gender"
     | "gender_explain"
   >
-): Promise<Member | null> {
+): Promise<Member> {
   const client = await pool.connect()
   const insertNames = (names: string[], name_type: string) => {
     const nameInsertQuery = `
@@ -296,14 +294,14 @@ const updateMemberProfile = async function (
     await client.query(workFieldsInsertQuery, [memberId, fieldsGenres])
 
     await client.query("COMMIT")
-  } catch (e) {
+  } catch (e: unknown) {
     await client.query("ROLLBACK")
     throw e
   } finally {
     client.release()
   }
 
-  return fetchMemberById(memberId)
+  return await fetchMemberById(memberId)
 }
 
 const getPronouns = async function () {
@@ -315,7 +313,7 @@ const getPronouns = async function () {
   return result.map((r) => r.pronoun)
 }
 
-const getMember = async function (memberId: string): Promise<Member | null> {
+const getMember = async function (memberId: string): Promise<Member> {
   const queryString = `
     SELECT email
          , first_name
@@ -328,7 +326,7 @@ const getMember = async function (memberId: string): Promise<Member | null> {
   const filter = [memberId]
   const result = await runQuery(queryString, filter)
   if (result.length < 1 || result.length > 1) {
-    return null
+    throw Error("Member not found")
   }
   return result[0] as Member
 }
@@ -343,7 +341,7 @@ const getMemberProfileData = async function (
   slug: string,
   accessMode: "public" | "member" | "self" = "public",
   memberId: string
-): Promise<MemberProfileData | null> {
+): Promise<MemberProfileData> {
   const disclose =
     accessMode === "member"
       ? "members"
@@ -495,7 +493,7 @@ const getMemberProfileData = async function (
   // eslint-disable-next-line no-console
   console.log("memberProfileData query", Date.now() - time, "ms")
   if (result.length < 1) {
-    return null
+    throw new Error("Member not found")
   }
   return result[0] as MemberProfileData
 }

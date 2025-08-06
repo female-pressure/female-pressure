@@ -52,7 +52,7 @@ export const memberProfileSettingsSchema = object({
       1,
       "we need your name. if you don't want to disclose it, please set the value below to private."
     ),
-  nickname: string().trim(),
+  nickname: nullable(string().trim()),
   pronouns: nullable(string()),
   blurb: nullable(
     string().max(
