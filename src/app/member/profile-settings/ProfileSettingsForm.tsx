@@ -91,10 +91,10 @@ const ProfileSettingsForm = ({
   const [state, formAction, pending] = useActionState(
     updateWithAdditionalData,
     {
+      error: undefined,
       errors: undefined,
       success: false,
       profile,
-      error: undefined,
     }
   )
 
@@ -234,6 +234,23 @@ const ProfileSettingsForm = ({
       setSelectedGenres(selected)
       setFormData({ ...formData, genres: selected })
     }
+  }
+
+  const linkIsDuplicate = (url: string) =>
+    (formData.links ?? []).some((link) => link.url === url)
+
+  const setWebLink = (value: string) => {
+    if (!value) {
+      return
+    }
+    if (linkIsDuplicate(value)) {
+      return
+    }
+    const service = detectServiceFromUrl(value)
+    setFormData({
+      ...formData,
+      links: [...(formData.links ?? []), { url: value, service }],
+    })
   }
 
   const detectedCurrentService = detectServiceFromUrl(currentWebLink)
@@ -744,43 +761,13 @@ const ProfileSettingsForm = ({
                     onKeyDown={(e) => {
                       if (e.key === "Enter") {
                         e.preventDefault()
-                        const value = e.currentTarget.value.trim()
-                        if (
-                          value &&
-                          !(formData.links ?? []).some(
-                            (link) => link.url === value
-                          )
-                        ) {
-                          const service = detectServiceFromUrl(value)
-                          setFormData({
-                            ...formData,
-                            links: [
-                              ...(formData.links ?? []),
-                              { url: value, service },
-                            ],
-                          })
-                          setCurrentWebLink("")
-                        }
+                        setWebLink(e.currentTarget.value.trim())
+                        setCurrentWebLink("")
                       }
                     }}
                     onBlur={(e) => {
-                      const value = e.target.value.trim()
-                      if (
-                        value &&
-                        !(formData.links ?? []).some(
-                          (link) => link.url === value
-                        )
-                      ) {
-                        const service = detectServiceFromUrl(value)
-                        setFormData({
-                          ...formData,
-                          links: [
-                            ...(formData.links ?? []),
-                            { url: value, service },
-                          ],
-                        })
-                        setCurrentWebLink("")
-                      }
+                      setWebLink(e.currentTarget.value.trim())
+                      setCurrentWebLink("")
                     }}
                   />
                   <div className={styles.inputIconLeft}>
@@ -798,23 +785,8 @@ const ProfileSettingsForm = ({
                           "input"
                         ) as HTMLInputElement
                       if (input) {
-                        const value = input.value.trim()
-                        if (
-                          value &&
-                          !(formData.links ?? []).some(
-                            (link) => link.url === value
-                          )
-                        ) {
-                          const service = detectServiceFromUrl(value)
-                          setFormData({
-                            ...formData,
-                            links: [
-                              ...(formData.links ?? []),
-                              { url: value, service },
-                            ],
-                          })
-                          input.value = ""
-                        }
+                        setWebLink(input.value.trim())
+                        input.value = ""
                       }
                     }}
                   />
@@ -1012,6 +984,10 @@ const ProfileSettingsForm = ({
           profile updated failed!
           <br />
           {state.error}
+        </FlashMessage>
+
+        <FlashMessage isVisible={!!state.errors} duration={5}>
+          there were some errors with your form.
         </FlashMessage>
 
         <SubmitButton
