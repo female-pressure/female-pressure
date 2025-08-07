@@ -317,6 +317,9 @@ const ProfileSettingsForm = ({
           <PrivacySelector
             value={formData.disclose.email}
             onChange={(value) => handleDiscloseChange("email", value)}
+            disabled={
+              (formData.links || []).length === 0 ? "private" : undefined
+            }
           />
           {errors?.discloseEmail && <InputError error={errors.discloseEmail} />}
         </div>

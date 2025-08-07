@@ -6,9 +6,14 @@ type PrivacyLevel = "private" | "members" | "public"
 interface PrivacySelectorProps {
   value: PrivacyLevel
   onChange: (value: PrivacyLevel) => void
+  disabled?: PrivacyLevel
 }
 
-const PrivacySelector = ({ value, onChange }: PrivacySelectorProps) => {
+const PrivacySelector = ({
+  disabled,
+  value,
+  onChange,
+}: PrivacySelectorProps) => {
   return (
     <div className={styles.privacySelector}>
       <button
@@ -18,6 +23,7 @@ const PrivacySelector = ({ value, onChange }: PrivacySelectorProps) => {
           value === "private" ? styles.selected : "",
         ].join(" ")}
         onClick={() => onChange("private")}
+        disabled={disabled === "private"}
       >
         private
       </button>
@@ -28,6 +34,7 @@ const PrivacySelector = ({ value, onChange }: PrivacySelectorProps) => {
           value === "members" ? styles.selected : "",
         ].join(" ")}
         onClick={() => onChange("members")}
+        disabled={disabled === "members"}
       >
         members only
       </button>
@@ -38,6 +45,7 @@ const PrivacySelector = ({ value, onChange }: PrivacySelectorProps) => {
           value === "public" ? styles.selected : "",
         ].join(" ")}
         onClick={() => onChange("public")}
+        disabled={disabled === "public"}
       >
         public
       </button>
