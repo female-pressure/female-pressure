@@ -223,6 +223,14 @@ const ProfileSettingsForm = ({
     setErrors(errors)
   }
 
+  const setLinks = (
+    links: Array<{ url: string; service: string | null }> | null
+  ) => {
+    setFormData({ ...formData, links })
+    errors.links = undefined
+    setErrors(errors)
+  }
+
   const removeLocation = (index: number) => {
     setFormData({
       ...formData,
@@ -702,7 +710,7 @@ const ProfileSettingsForm = ({
           </div>
           <WebLinks
             links={formData.links}
-            setLinks={(links) => setFormData({ ...formData, links })}
+            setLinks={setLinks}
             maxLinksLimit={maxCatalogLimits.links}
             hasError={!!errors.links}
           />

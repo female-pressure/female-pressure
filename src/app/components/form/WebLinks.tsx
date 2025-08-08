@@ -21,7 +21,7 @@ interface Props {
 }
 
 const LinkListWidget = (props: Props) => {
-  const [currentLink, setCurrentLink] = useState<string>()
+  const [currentLink, setCurrentLink] = useState("")
 
   const urlValidator = z.url()
   const linkIsDuplicate = (url: string) =>
