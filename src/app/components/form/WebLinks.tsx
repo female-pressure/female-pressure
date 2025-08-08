@@ -1,0 +1,137 @@
+import classnames from "classnames"
+import Image from "next/image"
+import { useState } from "react"
+import z from "zod"
+
+import { detectServiceFromUrl } from "@/lib/service"
+
+import ServiceIcon from "@/app/components/p/ServiceIcon"
+import addSymbol from "../../../../public/symbols/addSymbol.svg"
+import xSymbol from "../../../../public/symbols/xSymbol.svg"
+
+import addableStyles from "./AddableField.module.scss"
+import styles from "./WebLinks.module.scss"
+import formStyles from "../form/Form.module.scss"
+
+interface Props {
+  links: Array<{ url: string; service: string | null }> | null
+  setLinks: (links: Props["links"]) => void
+  maxLinksLimit: number
+  hasError: boolean
+}
+
+const LinkListWidget = (props: Props) => {
+  const [currentLink, setCurrentLink] = useState<string>()
+
+  const urlValidator = z.url()
+  const linkIsDuplicate = (url: string) =>
+    (props.links ?? []).some((link) => link.url === url)
+
+  const setWebLink = (value: string) => {
+    if (!value) {
+      return
+    }
+    if (linkIsDuplicate(value)) {
+      return
+    }
+    const service = detectServiceFromUrl(value)
+    props.setLinks([...(props.links ?? []), { url: value, service }])
+  }
+
+  return (
+    <div
+      className={addableStyles.addableField}
+      style={{ display: "flex", flexDirection: "column", gap: "10px" }}
+    >
+      {(props.links ?? []).map((link, index) => {
+        const service = link.service || detectServiceFromUrl(link.url)
+        return (
+          <div key={index} className={styles.webLinkInputContainer}>
+            <div className={styles.inputIconLeft}>
+              <ServiceIcon service={service} size={18} />
+            </div>
+            <input
+              type="text"
+              value={link.url || ""}
+              onChange={(e) => {
+                const links = props.links ?? []
+                const service =
+                  detectServiceFromUrl(e.target.value) || "weblink"
+                links[index] = { url: e.target.value, service }
+                props.setLinks(links)
+              }}
+              placeholder="web link"
+              className={classnames(
+                styles.inputWithLeftIcon,
+                formStyles.input,
+                props.hasError &&
+                  !urlValidator.safeParse(link.url).success &&
+                  formStyles.inputError
+              )}
+            />
+
+            <Image
+              src={xSymbol}
+              alt="clear"
+              width={19}
+              height={19}
+              onClick={() => {
+                const links = (props.links ?? []).filter((_, i) => i !== index)
+                props.setLinks(links)
+              }}
+              className={styles.inputIconRight}
+            />
+          </div>
+        )
+      })}
+      {props.links && props.links.length < props.maxLinksLimit && (
+        <div className={styles.webLinkInputContainer}>
+          <input
+            type="text"
+            value={currentLink}
+            onChange={(e) => {
+              setCurrentLink(e.target.value)
+            }}
+            placeholder="add web link"
+            className={classnames(formStyles.input, styles.inputWithLeftIcon)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault()
+                setWebLink(e.currentTarget.value.trim())
+                setCurrentLink("")
+              }
+            }}
+            onBlur={(e) => {
+              setWebLink(e.currentTarget.value.trim())
+              setCurrentLink("")
+            }}
+          />
+          <div className={styles.inputIconLeft}>
+            <ServiceIcon
+              service={detectServiceFromUrl(currentLink ?? "")}
+              size={20}
+            />
+          </div>
+          <Image
+            src={addSymbol}
+            alt="add"
+            width={18}
+            height={18}
+            className={styles.inputIconRight}
+            onClick={(e) => {
+              const input = e.currentTarget.parentElement?.querySelector(
+                "input"
+              ) as HTMLInputElement
+              if (input) {
+                setWebLink(input.value.trim())
+                input.value = ""
+              }
+            }}
+          />
+        </div>
+      )}
+    </div>
+  )
+}
+
+export default LinkListWidget

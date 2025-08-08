@@ -19,7 +19,7 @@
   box-sizing: border-box;
 }
 
-.inputIcon {
+.inputIconRight {
   position: absolute;
   z-index: 2;
   right: 9px;
@@ -108,36 +108,6 @@
 
 .bookingContactGroup .bookingInput:last-of-type {
   margin-bottom: 0;
-}
-
-.webLinkInputContainer {
-  position: relative;
-  width: 100%;
-  display: flex;
-  align-items: center;
-
-  input {
-    position: relative;
-    z-index: 1;
-    padding-left: 35px !important;
-    padding-right: 35px !important;
-  }
-
-  .inputIconLeft {
-    z-index: 2;
-    position: absolute;
-    left: 8px;
-    top: 50%;
-    transform: translateY(-50%);
-    pointer-events: none;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 20px;
-    height: 20px;
-    min-width: 20px;
-    min-height: 20px;
-  }
 }
 
 // FilterTree z-index management for ProfileSettingsForm

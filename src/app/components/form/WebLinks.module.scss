@@ -1,0 +1,40 @@
+.webLinkInputContainer {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+
+  input {
+    position: relative;
+    z-index: 1;
+    padding-left: 35px !important;
+    padding-right: 35px !important;
+  }
+}
+
+.inputIconLeft {
+  z-index: 2;
+  position: absolute;
+  top: calc(50% - 20px);
+  left: 8px;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  min-height: 20px;
+}
+
+.inputIconRight {
+  position: absolute;
+  z-index: 2;
+  top: calc(50% - 20px);
+  right: 9px;
+  cursor: pointer;
+  padding: 0;
+  background: none;
+  display: flex;
+  align-items: center;
+}
