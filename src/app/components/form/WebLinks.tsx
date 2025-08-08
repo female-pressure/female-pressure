@@ -1,6 +1,7 @@
 import classnames from "classnames"
 import Image from "next/image"
 import { useState } from "react"
+import z from "zod"
 
 import { detectServiceFromUrl } from "@/lib/service"
 
@@ -22,6 +23,7 @@ interface Props {
 const LinkListWidget = (props: Props) => {
   const [currentLink, setCurrentLink] = useState<string>()
 
+  const urlValidator = z.url()
   const linkIsDuplicate = (url: string) =>
     (props.links ?? []).some((link) => link.url === url)
 
@@ -62,7 +64,9 @@ const LinkListWidget = (props: Props) => {
               className={classnames(
                 styles.inputWithLeftIcon,
                 formStyles.input,
-                props.hasError && formStyles.inputError
+                props.hasError &&
+                  !urlValidator.safeParse(link.url).success &&
+                  formStyles.inputError
               )}
             />
 
