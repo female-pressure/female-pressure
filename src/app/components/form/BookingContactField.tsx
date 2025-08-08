@@ -3,19 +3,33 @@
 import React, { useState, useEffect } from "react"
 import Image from "next/image"
 
-import type { BookingContact } from "@/interfaces/models/members"
-
 import addSymbol from "../../../../public/symbols/addSymbol.svg"
 import xSymbol from "../../../../public/symbols/xSymbol.svg"
 
 import styles from "./BookingContactField.module.scss"
 import formStyles from "../../styles/form.module.scss"
 
+// Local UI type to match `ProfileSettingsForm` state shape exactly
+type Contact = {
+  region: string
+  name: string
+  email: string | null
+  web_link: string | null
+  phone: string | null
+}
+
+const createEmptyContact = (): Contact => ({
+  region: "",
+  name: "",
+  email: null,
+  web_link: null,
+  phone: null,
+})
+
 interface BookingContactFieldProps {
-  value: BookingContact[]
-  onChange: (contacts: BookingContact[]) => void
+  value: Contact[]
+  onChange: (contacts: Contact[]) => void
   maxContacts: number
-  error?: string
 }
 
 type ContactState = "empty" | "ready" | "finalized"
@@ -24,31 +38,25 @@ const BookingContactField: React.FC<BookingContactFieldProps> = ({
   value,
   onChange,
   maxContacts,
-  error,
 }) => {
-  const [contacts, setContacts] = useState<BookingContact[]>(value)
+  const [contacts, setContacts] = useState<Contact[]>(value)
   const [focusedIndex, setFocusedIndex] = useState<number | null>(null)
 
   // Initialize with existing contacts and ensure exactly one empty group if space remains
   useEffect(() => {
-    const initial =
-      value && value.length > 0
-        ? value
-        : [{ region: "", name: "", email: "", web_link: "", phone: "" }]
+    const initial = value && value.length > 0 ? value : [createEmptyContact()]
     setContacts(ensureOneEmptyGroup(initial))
   }, [value])
 
   // Ensure exactly one empty group exists
-  const isEmptyGroup = (contact: BookingContact): boolean =>
+  const isEmptyGroup = (contact: Contact): boolean =>
     !contact.region &&
     !contact.name &&
     !contact.email &&
     !contact.web_link &&
     !contact.phone
 
-  const sanitizeEmptyGroups = (
-    currentContacts: BookingContact[]
-  ): BookingContact[] => {
+  const sanitizeEmptyGroups = (currentContacts: Contact[]): Contact[] => {
     // Keep at most one empty group, do not add if none
     let emptyKept = false
     return currentContacts.filter((c) => {
@@ -61,18 +69,16 @@ const BookingContactField: React.FC<BookingContactFieldProps> = ({
     })
   }
 
-  const ensureOneEmptyGroup = (
-    currentContacts: BookingContact[]
-  ): BookingContact[] => {
+  const ensureOneEmptyGroup = (currentContacts: Contact[]): Contact[] => {
     // If no groups at all, create one empty group
     if (currentContacts.length === 0) {
-      return [{ region: "", name: "", email: "", web_link: "", phone: "" }]
+      return [createEmptyContact()]
     }
     const hasFinalizedGroup = currentContacts.some((contact, i) => {
       const hasRequired =
         contact.name && (contact.email || contact.web_link || contact.phone)
       const isFocused = focusedIndex === i
-      return hasRequired && !isFocused
+      return Boolean(hasRequired) && !isFocused
     })
     const emptyGroups = currentContacts.filter(isEmptyGroup)
 
@@ -82,10 +88,7 @@ const BookingContactField: React.FC<BookingContactFieldProps> = ({
       hasFinalizedGroup &&
       currentContacts.length < maxContacts
     ) {
-      return [
-        ...currentContacts,
-        { region: "", name: "", email: "", web_link: "", phone: "" },
-      ]
+      return [...currentContacts, createEmptyContact()]
     }
 
     // If we have more than one empty group, keep only the first one
@@ -96,10 +99,7 @@ const BookingContactField: React.FC<BookingContactFieldProps> = ({
     return currentContacts
   }
 
-  const getContactState = (
-    contact: BookingContact,
-    index: number
-  ): ContactState => {
+  const getContactState = (contact: Contact, index: number): ContactState => {
     const hasRequiredFields =
       contact.name && (contact.email || contact.web_link || contact.phone)
     const isFocused = focusedIndex === index
@@ -111,12 +111,17 @@ const BookingContactField: React.FC<BookingContactFieldProps> = ({
 
   const handleContactChange = (
     index: number,
-    field: keyof BookingContact,
+    field: keyof Contact,
     value: string
   ) => {
     const newContacts = [...contacts]
-    // Handle null values properly for the BookingContact interface
-    const processedValue = value === "" ? null : value
+    // Keep `region` and `name` as string (never null) to match parent state type
+    const processedValue =
+      field === "region" || field === "name"
+        ? value
+        : value === ""
+          ? null
+          : value
     newContacts[index] = { ...newContacts[index], [field]: processedValue }
 
     const sanitized = sanitizeEmptyGroups(newContacts)
@@ -136,10 +141,7 @@ const BookingContactField: React.FC<BookingContactFieldProps> = ({
     const hasEmpty = current.some(isEmptyGroup)
     let next = current
     if (!hasEmpty && current.length < maxContacts) {
-      next = [
-        ...current,
-        { region: "", name: "", email: "", web_link: "", phone: "" },
-      ]
+      next = [...current, createEmptyContact()]
     }
     setFocusedIndex(null)
     setContacts(next)
@@ -160,62 +162,40 @@ const BookingContactField: React.FC<BookingContactFieldProps> = ({
     setFocusedIndex(index)
   }
 
-  const handleButtonClick = (index: number) => {
-    const contact = contacts[index]
-    const state = getContactState(contact, index)
-
-    if (state === "ready") {
-      // Finalize the current group (adds a single empty group if space remains)
-      finalizeGroup(index)
-    } else if (state === "finalized") {
-      // Clear the finalized group. Ensure we don't remove the last remaining empty group.
-      const newContacts = [...contacts]
-      // If there's only one group and it's finalized, clear it to an empty group, don't remove
-      if (newContacts.length === 1) {
-        newContacts[0] = {
-          region: "",
-          name: "",
-          email: "",
-          web_link: "",
-          phone: "",
-        }
-      } else {
-        newContacts[index] = {
-          region: "",
-          name: "",
-          email: "",
-          web_link: "",
-          phone: "",
-        }
-      }
-      const updatedContacts = ensureOneEmptyGroup(newContacts)
-      setContacts(updatedContacts)
-      onChange(updatedContacts)
+  const clearGroup = (index: number) => {
+    // Reset the target group and normalize list to keep non-empty ones
+    const newContacts = [...contacts]
+    newContacts[index] = createEmptyContact()
+    const nonEmpty = newContacts.filter((c) => !isEmptyGroup(c))
+    let next: Contact[]
+    if (nonEmpty.length === 0) {
+      next = [createEmptyContact()]
+    } else if (nonEmpty.length < maxContacts) {
+      next = [...nonEmpty, createEmptyContact()]
+    } else {
+      next = nonEmpty
     }
+    setContacts(next)
+    onChange(next)
   }
 
-  const clearGroup = (index: number) => {
+  const setExclusiveContactChannel = (
+    index: number,
+    field: "email" | "web_link" | "phone",
+    value: string
+  ) => {
     const newContacts = [...contacts]
-    if (newContacts.length === 1) {
-      newContacts[0] = {
-        region: "",
-        name: "",
-        email: "",
-        web_link: "",
-        phone: "",
-      }
-    } else {
-      newContacts[index] = {
-        region: "",
-        name: "",
-        email: "",
-        web_link: "",
-        phone: "",
-      }
+    const base = {
+      ...newContacts[index],
+      email: null,
+      web_link: null,
+      phone: null,
     }
-    const updatedContacts = ensureOneEmptyGroup(newContacts)
-    setContacts(updatedContacts)
-    onChange(updatedContacts)
+    const processedValue = value === "" ? null : value
+    newContacts[index] = { ...base, [field]: processedValue }
+    const sanitized = sanitizeEmptyGroups(newContacts)
+    setContacts(sanitized)
+    onChange(sanitized)
   }
 
   return (
@@ -281,14 +261,14 @@ const BookingContactField: React.FC<BookingContactFieldProps> = ({
                   // Determine which field to update based on input content
                   const value = e.target.value
                   if (value.includes("@")) {
-                    handleContactChange(index, "email", value)
+                    setExclusiveContactChannel(index, "email", value)
                   } else if (value.includes("http") || value.includes("www")) {
-                    handleContactChange(index, "web_link", value)
+                    setExclusiveContactChannel(index, "web_link", value)
                   } else if (value.match(/^[\+]?[0-9\s\-\(\)]+$/)) {
-                    handleContactChange(index, "phone", value)
+                    setExclusiveContactChannel(index, "phone", value)
                   } else {
                     // Default to email if unclear
-                    handleContactChange(index, "email", value)
+                    setExclusiveContactChannel(index, "email", value)
                   }
                 }}
                 onFocus={() => handleContactFocus(index)}
@@ -343,8 +323,6 @@ const BookingContactField: React.FC<BookingContactFieldProps> = ({
           </div>
         )
       })}
-
-      {error && <div className={formStyles.error}>{error}</div>}
     </div>
   )
 }

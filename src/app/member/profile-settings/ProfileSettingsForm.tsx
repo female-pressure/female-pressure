@@ -588,7 +588,6 @@ const ProfileSettingsForm = ({
             value={bookingContacts}
             onChange={setBookingContacts}
             maxContacts={maxCatalogLimits.booking_contacts}
-            error={errors?.booking_contacts}
           />
           {bookingContacts.map((contact, index) => {
             const groupFilled =
