@@ -25,6 +25,7 @@ import InfoBubble from "../../components/member/InfoBubble"
 import FlashMessage from "@/app/components/shared/FlashMessage"
 import ServiceIcon from "@/app/components/p/ServiceIcon"
 import PrivacySelector from "./PrivacySelector"
+import BookingContactField from "@/app/components/form/BookingContactField"
 
 import clearSymbol from "../../../../public/symbols/clearSymbol.svg"
 import copySymbol from "../../../../public/symbols/copySymbol.svg"
@@ -583,6 +584,12 @@ const ProfileSettingsForm = ({
               contacts.
             </InfoBubble>
           </div>
+          <BookingContactField
+            value={bookingContacts}
+            onChange={setBookingContacts}
+            maxContacts={maxCatalogLimits.booking_contacts}
+            error={errors?.booking_contacts}
+          />
           {bookingContacts.map((contact, index) => {
             const groupFilled =
               contact.region ||

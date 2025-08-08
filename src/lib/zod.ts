@@ -7,7 +7,6 @@ import {
   object,
   string,
   union,
-  url,
 } from "zod"
 
 const e164Regex = /^\+(?:[0-9] ?){6,14}[0-9]$/
@@ -87,7 +86,7 @@ export const memberProfileSettingsSchema = object({
         region: nullable(string()),
         name: string().min(1, "please enter the name of your agent or agency."),
         email: nullable(string()),
-        web_link: nullable(url()),
+        web_link: nullable(string().url()),
         phone: nullable(string()),
       })
     )
@@ -95,7 +94,7 @@ export const memberProfileSettingsSchema = object({
   links: nullable(
     array(
       object({
-        url: url("please enter a valid link including http."),
+        url: string().url("please enter a valid link including http."),
         service: nullable(string()),
       })
     )
