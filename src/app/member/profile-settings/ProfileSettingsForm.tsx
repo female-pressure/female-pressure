@@ -430,7 +430,10 @@ const ProfileSettingsForm = ({
                 <span
                   style={{
                     fontSize: "14px",
-                    color: !!errors?.workfields ? "#f82e65" : "#3BC0A3",
+                    color:
+                      !!errors?.workfields && !workFieldsOpen
+                        ? "#f82e65"
+                        : "#3BC0A3",
                     fontWeight: "normal",
                     fontStyle: "italic",
                   }}

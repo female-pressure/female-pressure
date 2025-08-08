@@ -156,7 +156,7 @@ const FilterTree = (props: Props) => {
       <div
         className={classnames(
           styles.topDropdownWrapper,
-          props.hasError && styles.error
+          props.hasError && !props.isOpen && styles.error
         )}
         onClick={props.toggleOpen}
       >
@@ -174,7 +174,7 @@ const FilterTree = (props: Props) => {
         className={classnames(
           styles.filterBlock,
           props.isOpen && styles.open,
-          props.hasError && styles.error
+          props.hasError && !props.isOpen && styles.error
         )}
       >
         <div className={styles.mobileHeader}>

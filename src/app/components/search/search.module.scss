@@ -839,8 +839,9 @@ filterBlock.error {
 .error {
   border: 2px solid colors.$error;
   border-bottom: 0;
-  color: colors.$error;
-  & > span {
+
+  & > span,
+  b {
     color: colors.$error;
   }
 }
