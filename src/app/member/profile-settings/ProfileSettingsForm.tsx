@@ -11,7 +11,6 @@ import Link from "next/link"
 import { useActionState } from "react"
 
 import { buildUrl } from "@/lib/app"
-import { detectServiceFromUrl } from "@/lib/service"
 
 import { update } from "./actions"
 
@@ -21,11 +20,10 @@ import LocationSearchField from "@/app/components/form/LocationSearchField"
 import FilterTree from "@/app/components/search/FilterTree"
 import CustomSelect from "@/app/components/form/CustomSelect"
 import SubmitButton from "@/app/components/form/SubmitButton"
+import WebLinks from "@/app/components/form/WebLinks"
 import InfoBubble from "../../components/member/InfoBubble"
 import FlashMessage from "@/app/components/shared/FlashMessage"
-import ServiceIcon from "@/app/components/p/ServiceIcon"
 import PrivacySelector from "./PrivacySelector"
-import BookingContactField from "@/app/components/form/BookingContactField"
 
 import clearSymbol from "../../../../public/symbols/clearSymbol.svg"
 import copySymbol from "../../../../public/symbols/copySymbol.svg"
@@ -80,7 +78,6 @@ const ProfileSettingsForm = ({
       : [{ region: "", name: "", email: "", web_link: "", phone: "" }]
   )
 
-  const [currentWebLink, setCurrentWebLink] = useState("")
   const [selectedWorkFields, setSelectedWorkFields] = useState<string[]>(
     profile.workfields || []
   )
@@ -246,25 +243,6 @@ const ProfileSettingsForm = ({
       setFormData({ ...formData, genres: selected })
     }
   }
-
-  const linkIsDuplicate = (url: string) =>
-    (formData.links ?? []).some((link) => link.url === url)
-
-  const setWebLink = (value: string) => {
-    if (!value) {
-      return
-    }
-    if (linkIsDuplicate(value)) {
-      return
-    }
-    const service = detectServiceFromUrl(value)
-    setFormData({
-      ...formData,
-      links: [...(formData.links ?? []), { url: value, service }],
-    })
-  }
-
-  const detectedCurrentService = detectServiceFromUrl(currentWebLink)
 
   return (
     <div className={styles.memberSettings}>
@@ -584,11 +562,6 @@ const ProfileSettingsForm = ({
               contacts.
             </InfoBubble>
           </div>
-          <BookingContactField
-            value={bookingContacts}
-            onChange={setBookingContacts}
-            maxContacts={maxCatalogLimits.booking_contacts}
-          />
           {bookingContacts.map((contact, index) => {
             const groupFilled =
               contact.region ||
@@ -727,101 +700,12 @@ const ProfileSettingsForm = ({
               address must be public!
             </InfoBubble>
           </div>
-          <div
-            className={styles.addableField}
-            style={{ display: "flex", flexDirection: "column", gap: "10px" }}
-          >
-            {(formData.links ?? []).map((link, index) => {
-              // Use existing service if available, otherwise detect from URL
-              const service = link.service || detectServiceFromUrl(link.url)
-              return (
-                <div key={index} className={styles.webLinkInputContainer}>
-                  <div className={styles.inputIconLeft}>
-                    <ServiceIcon service={service} size={18} />
-                  </div>
-                  <input
-                    type="text"
-                    value={link.url || ""}
-                    onChange={(e) => {
-                      const links = formData.links ?? []
-                      const service =
-                        detectServiceFromUrl(e.target.value) || "weblink"
-                      links[index] = { url: e.target.value, service }
-                      setFormData({ ...formData, links })
-                    }}
-                    placeholder="web link"
-                    className={classnames(
-                      styles.inputWithLeftIcon,
-                      formStyles.input,
-                      errors.links && formStyles.inputError
-                    )}
-                  />
-
-                  <Image
-                    src={xSymbol}
-                    alt="clear"
-                    width={19}
-                    height={19}
-                    onClick={() => {
-                      const links = (formData.links ?? []).filter(
-                        (_, i) => i !== index
-                      )
-                      setFormData({ ...formData, links })
-                    }}
-                    className={styles.inputIcon}
-                  />
-                </div>
-              )
-            })}
-            {formData.links &&
-              formData.links.length < maxCatalogLimits.links && (
-                <div className={styles.webLinkInputContainer}>
-                  <input
-                    type="text"
-                    value={currentWebLink}
-                    onChange={(e) => {
-                      setCurrentWebLink(e.target.value)
-                    }}
-                    placeholder="add web link"
-                    className={classnames(
-                      formStyles.input,
-                      styles.inputWithLeftIcon
-                    )}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        e.preventDefault()
-                        setWebLink(e.currentTarget.value.trim())
-                        setCurrentWebLink("")
-                      }
-                    }}
-                    onBlur={(e) => {
-                      setWebLink(e.currentTarget.value.trim())
-                      setCurrentWebLink("")
-                    }}
-                  />
-                  <div className={styles.inputIconLeft}>
-                    <ServiceIcon service={detectedCurrentService} size={20} />
-                  </div>
-                  <Image
-                    src={addSymbol}
-                    alt="add"
-                    width={18}
-                    height={18}
-                    className={styles.inputIcon}
-                    onClick={(e) => {
-                      const input =
-                        e.currentTarget.parentElement?.querySelector(
-                          "input"
-                        ) as HTMLInputElement
-                      if (input) {
-                        setWebLink(input.value.trim())
-                        input.value = ""
-                      }
-                    }}
-                  />
-                </div>
-              )}
-          </div>
+          <WebLinks
+            links={formData.links}
+            setLinks={(links) => setFormData({ ...formData, links })}
+            maxLinksLimit={maxCatalogLimits.links}
+            hasError={!!errors.links}
+          />
           {errors?.links && <InputError error={errors.links} />}
         </div>
 
