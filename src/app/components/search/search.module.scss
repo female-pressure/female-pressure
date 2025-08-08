@@ -67,6 +67,10 @@
   background: white;
 }
 
+filterBlock.error {
+  border-top: 2px solid colors.$error;
+}
+
 .closeButton {
   display: none;
   cursor: pointer;
@@ -829,6 +833,15 @@
     color: #000;
     cursor: pointer;
     box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+  }
+}
+
+.error {
+  border: 2px solid colors.$error;
+  border-bottom: 0;
+  color: colors.$error;
+  & > span {
+    color: colors.$error;
   }
 }
 

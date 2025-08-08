@@ -1,5 +1,6 @@
 "use client"
 
+import classnames from "classnames"
 import React, { useState } from "react"
 import Image from "next/image"
 import clearSymbol from "../../../../public/symbols/xSymbol.svg"
@@ -12,6 +13,7 @@ interface AddableFieldProps {
   onChange: (values: string[]) => void
   placeholder: string
   maxFields?: number
+  hasError?: boolean
 }
 
 const AddableField = ({
@@ -19,6 +21,7 @@ const AddableField = ({
   onChange,
   placeholder,
   maxFields = 3,
+  hasError,
 }: AddableFieldProps) => {
   const [currentInput, setCurrentInput] = useState("")
 
@@ -64,7 +67,11 @@ const AddableField = ({
             value={value}
             onChange={(e) => handleChange(index, e.target.value)}
             placeholder={placeholder}
-            className={`${formStyles.input} ${styles.inputWithIcon}`}
+            className={classnames(
+              formStyles.input,
+              styles.inputWithIcon,
+              hasError && formStyles.inputError
+            )}
           />
           <Image
             src={clearSymbol}

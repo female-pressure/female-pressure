@@ -152,7 +152,8 @@ const ProfileSettingsForm = ({
     const { name, value } = e.target
     setFormData({ ...formData, [name]: nullEmptyString(value) })
     if (errors && errors[name]) {
-      setErrors({ ...errors, [name]: [] })
+      errors[name] = undefined
+      setErrors(errors)
     }
   }
 
@@ -220,6 +221,15 @@ const ProfileSettingsForm = ({
 
   const setLocations = (locations: Array<{ geo_id: string; name: string }>) => {
     setFormData({ ...formData, locations })
+    errors.locations = undefined
+    setErrors(errors)
+  }
+
+  const removeLocation = (index: number) => {
+    setFormData({
+      ...formData,
+      locations: formData.locations.filter((_, i) => i !== index),
+    })
   }
 
   const handleWorkFieldSelect = (selected: string[]) => {
@@ -336,6 +346,7 @@ const ProfileSettingsForm = ({
             onChange={(aliases) => setFormData({ ...formData, aliases })}
             placeholder="add alias name"
             maxFields={maxCatalogLimits.aliases}
+            hasError={!!errors?.aliases}
           />
           {errors?.aliases && <InputError error={errors.aliases} />}
           <br />
@@ -352,6 +363,7 @@ const ProfileSettingsForm = ({
             onChange={(bands) => setFormData({ ...formData, bands })}
             placeholder="add band name"
             maxFields={maxCatalogLimits.bands}
+            hasError={!!errors?.bands}
           />
           {errors?.bands && <InputError error={errors.bands} />}
         </div>
@@ -373,6 +385,8 @@ const ProfileSettingsForm = ({
             isDropdownOpen={locationsOpen}
             setIsDropdownOpen={setLocationsOpen}
             placeholder={`search and select max. ${maxCatalogLimits.locations} cities`}
+            hasError={!!errors?.locations}
+            disabled={formData.locations.length >= 3}
           />
           {formData.locations && formData.locations.length > 0 && (
             <div className={styles.tagContainer}>
@@ -392,14 +406,7 @@ const ProfileSettingsForm = ({
                     className={styles.removeTagButton}
                     width={15}
                     height={15}
-                    onClick={() =>
-                      setFormData({
-                        ...formData,
-                        locations: formData.locations.filter(
-                          (_, i) => i !== index
-                        ),
-                      })
-                    }
+                    onClick={() => removeLocation(index)}
                   />
                 </div>
               ))}
@@ -423,7 +430,7 @@ const ProfileSettingsForm = ({
                 <span
                   style={{
                     fontSize: "14px",
-                    color: "#3BC0A3",
+                    color: !!errors?.workfields ? "#f82e65" : "#3BC0A3",
                     fontWeight: "normal",
                     fontStyle: "italic",
                   }}
@@ -443,6 +450,7 @@ const ProfileSettingsForm = ({
               setSelectedParents={handleWorkFieldSelect}
               setSelectedChildren={handleWorkFieldSelect}
               resultCount={selectedWorkFields.length}
+              hasError={!!errors?.workfields}
             />
           </div>
           {selectedWorkFields.length > 0 && (
@@ -492,7 +500,7 @@ const ProfileSettingsForm = ({
                 <span
                   style={{
                     fontSize: "14px",
-                    color: "#3BC0A3",
+                    color: !!errors?.genres ? "#f82e65" : "#3BC0A3",
                     fontWeight: "normal",
                     fontStyle: "italic",
                   }}
@@ -512,6 +520,7 @@ const ProfileSettingsForm = ({
               setSelectedParents={handleGenreSelect}
               setSelectedChildren={handleGenreSelect}
               resultCount={selectedGenres.length}
+              hasError={!!errors?.genres}
             />
           </div>
           {selectedGenres.length > 0 && (
@@ -558,6 +567,7 @@ const ProfileSettingsForm = ({
             }
             placeholder="affiliation"
             maxFields={maxCatalogLimits.affiliations}
+            hasError={!!errors?.affiliations}
           />
           {errors?.affiliations && <InputError error={errors.affiliations} />}
         </div>
@@ -731,7 +741,11 @@ const ProfileSettingsForm = ({
                       setFormData({ ...formData, links })
                     }}
                     placeholder="web link"
-                    className={`${styles.inputWithLeftIcon} ${formStyles.input}`}
+                    className={classnames(
+                      styles.inputWithLeftIcon,
+                      formStyles.input,
+                      errors.links && formStyles.inputError
+                    )}
                   />
 
                   <Image
@@ -760,7 +774,10 @@ const ProfileSettingsForm = ({
                       setCurrentWebLink(e.target.value)
                     }}
                     placeholder="add web link"
-                    className={`${formStyles.input} ${styles.inputWithLeftIcon}`}
+                    className={classnames(
+                      formStyles.input,
+                      styles.inputWithLeftIcon
+                    )}
                     onKeyDown={(e) => {
                       if (e.key === "Enter") {
                         e.preventDefault()
@@ -816,7 +833,10 @@ const ProfileSettingsForm = ({
             name="first_name"
             value={formData.first_name || ""}
             onChange={handleChange}
-            className={formStyles.input}
+            className={classnames(
+              formStyles.input,
+              errors.first_name && formStyles.inputError
+            )}
           />
           {errors?.first_name && <InputError error={errors.first_name} />}
           <PrivacySelector
@@ -842,7 +862,10 @@ const ProfileSettingsForm = ({
             name="last_name"
             value={formData.last_name || ""}
             onChange={handleChange}
-            className={formStyles.input}
+            className={classnames(
+              formStyles.input,
+              errors.last_name && formStyles.inputError
+            )}
           />
           {errors?.last_name && <InputError error={errors.last_name} />}
           <PrivacySelector
@@ -868,7 +891,10 @@ const ProfileSettingsForm = ({
             name="nickname"
             value={formData.nickname || ""}
             onChange={handleChange}
-            className={formStyles.input}
+            className={classnames(
+              formStyles.input,
+              errors.nickname && formStyles.inputError
+            )}
             placeholder="nickname"
           />
           {errors?.nickname && <InputError error={errors.nickname} />}
@@ -910,7 +936,10 @@ const ProfileSettingsForm = ({
             name="pronouns"
             value={formData.pronouns || ""}
             onChange={handleChange}
-            className={formStyles.input}
+            className={classnames(
+              formStyles.input,
+              errors.pronouns && formStyles.inputError
+            )}
             placeholder="insert your pronouns"
           />
           {errors?.pronouns && <InputError error={errors.pronouns} />}
@@ -936,7 +965,10 @@ const ProfileSettingsForm = ({
             name="phone"
             value={formData.phone || ""}
             onChange={handleChange}
-            className={formStyles.input}
+            className={classnames(
+              formStyles.input,
+              errors?.phone && formStyles.inputError
+            )}
             placeholder="add your phone number"
           />
           {errors?.phone && <InputError error={errors.phone} />}
@@ -969,7 +1001,10 @@ const ProfileSettingsForm = ({
               resize: "none",
               fontFamily: "gravity",
             }}
-            className={formStyles.input}
+            className={classnames(
+              formStyles.input,
+              errors.blurb && formStyles.inputError
+            )}
             placeholder="you can use this text field for a message to other members, as a very short info about you, or as a note to self or to the admins depending on the disclosure you select below. the maximum length is 303 characters including spaces."
           />
           {errors?.blurb && <InputError error={errors.blurb} />}

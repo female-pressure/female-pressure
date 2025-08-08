@@ -15,6 +15,8 @@ interface Props {
   setIsDropdownOpen: (isDropdownOpen: boolean) => void
   placeholder: string
   ref: React.RefObject<HTMLDivElement | null>
+  hasError?: boolean
+  disabled?: boolean
 }
 
 const LocationSearchField = (props: Props) => {
@@ -118,13 +120,14 @@ const LocationSearchField = (props: Props) => {
         onChange={(e) => setTerm(e.target.value)}
         onFocus={() => props.setIsDropdownOpen(true)}
         onKeyUp={handleKey}
-        className={`${formStyles.input} ${styles.inputWithIcon}`}
+        className={classnames(
+          formStyles.input,
+          styles.inputWithIcon,
+          props.hasError && formStyles.inputError
+        )}
         autoComplete="off"
         placeholder={props.placeholder}
-        style={{
-          paddingRight: 32,
-        }}
-        disabled={props.locations.length >= 3}
+        disabled={props.disabled}
       />
       <Image
         src={searchIcon}

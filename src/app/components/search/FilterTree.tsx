@@ -25,6 +25,7 @@ interface Props {
   isMobileModal?: boolean
   selectedCount?: number
   maxLimit?: number
+  hasError?: boolean
 }
 
 const FilterTree = (props: Props) => {
@@ -152,7 +153,13 @@ const FilterTree = (props: Props) => {
         props.isMobileModal && props.isOpen && styles.mobileModalOpen
       )}
     >
-      <div className={styles.topDropdownWrapper} onClick={props.toggleOpen}>
+      <div
+        className={classnames(
+          styles.topDropdownWrapper,
+          props.hasError && styles.error
+        )}
+        onClick={props.toggleOpen}
+      >
         {props.header ?? <b>{props.title}</b>}
         <Image
           className={`${styles.arrow} ${props.isOpen ? styles.rotated180 : ""}`}
@@ -164,7 +171,11 @@ const FilterTree = (props: Props) => {
         />
       </div>
       <div
-        className={`${styles.filterBlock} ${props.isOpen ? styles.open : ""}`}
+        className={classnames(
+          styles.filterBlock,
+          props.isOpen && styles.open,
+          props.hasError && styles.error
+        )}
       >
         <div className={styles.mobileHeader}>
           <Image
