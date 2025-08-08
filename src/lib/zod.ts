@@ -40,13 +40,23 @@ type Disclosure = "public" | "members" | "private"
 const discloseValues: Disclosure[] = ["public", "private", "members"]
 
 export const memberProfileSettingsSchema = object({
-  first_name: string()
+  first_name: string({
+    error: (issue) =>
+      issue.input === undefined || issue.input === null
+        ? "we need your name. if you don't want to disclose it, please set the value below to private."
+        : "not a valid name",
+  })
     .trim()
     .min(
       1,
       "we need your name. if you don't want to disclose it, please set the value below to private."
     ),
-  last_name: string()
+  last_name: string({
+    error: (issue) =>
+      issue.input === undefined || issue.input === null
+        ? "we need your name. if you don't want to disclose it, please set the value below to private."
+        : "not a valid name",
+  })
     .trim()
     .min(
       1,
