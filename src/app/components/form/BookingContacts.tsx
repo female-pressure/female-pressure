@@ -84,7 +84,7 @@ const BookingContacts = (props: Props) => {
 
   const addCurrentContact = () => {
     const { email, web_link, phone } = determineContactType(currentContact)
-    setBookingContacts([
+    props.setBooking([
       ...bookingContacts,
       {
         region: currentContact.region,
@@ -170,7 +170,7 @@ const BookingContacts = (props: Props) => {
               alt="delete"
               width={18}
               height={18}
-              className={styles.inputIcon}
+              className={styles.inputIconRight}
               onClick={() => {
                 setBookingContacts(
                   bookingContacts.filter((_, i) => i !== index)
@@ -180,9 +180,11 @@ const BookingContacts = (props: Props) => {
           </div>
         </div>
       ))}
+
       {/* add new booking contact */}
       {bookingContacts.length < props.maxFields && (
         <>
+          <br />
           <input
             type="text"
             value={currentContact.region || ""}
@@ -217,11 +219,7 @@ const BookingContacts = (props: Props) => {
                   ...{ contact: e.target.value },
                 })
               }
-              className={classnames(
-                formStyles.input,
-                styles.bookingInput,
-                styles.bookingInput
-              )}
+              className={classnames(formStyles.input, styles.bookingInput)}
               placeholder="insert booking email, phone or web link*"
             />
             <Image
@@ -229,7 +227,7 @@ const BookingContacts = (props: Props) => {
               alt="add"
               width={18}
               height={18}
-              className={styles.inputIcon}
+              className={styles.inputIconRight}
               onClick={addCurrentContact}
             />
           </div>

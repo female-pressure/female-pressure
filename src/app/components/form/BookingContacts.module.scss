@@ -11,3 +11,15 @@
 .bookingContactGroup .bookingInput:last-of-type {
   margin-bottom: 0;
 }
+
+.inputIconRight {
+  position: absolute;
+  z-index: 2;
+  right: 9px;
+  top: calc(50% - 15px);
+  cursor: pointer;
+  padding: 0;
+  background: none;
+  display: flex;
+  align-items: center;
+}
