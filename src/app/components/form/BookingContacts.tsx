@@ -18,9 +18,6 @@ interface Props {
 }
 
 const BookingContacts = (props: Props) => {
-  const [bookingContacts, setBookingContacts] = useState<Array<BookingContact>>(
-    props.booking
-  )
   const [currentContact, setCurrentContact] = useState<{
     region: string
     name: string
@@ -32,26 +29,25 @@ const BookingContacts = (props: Props) => {
     field: "region" | "name" | "email" | "web_link" | "phone",
     value: string
   ) => {
-    const newContacts = [...bookingContacts]
+    const newContacts = [...props.booking]
     newContacts[index] = { ...newContacts[index], [field]: value }
-    setBookingContacts(newContacts)
     props.setBooking(newContacts)
   }
 
   const handleBookingContactBlur = (index: number) => {
-    const contact = bookingContacts[index]
+    const contact = props.booking[index]
     // If this is the last contact group and all fields are filled, add a new one (max 2)
     if (
-      index === bookingContacts.length - 1 &&
+      index === props.booking.length - 1 &&
       contact.region &&
       contact.name &&
       contact.email &&
       contact.web_link &&
       contact.phone &&
-      bookingContacts.length < 2
+      props.booking.length < 2
     ) {
-      setBookingContacts([
-        ...bookingContacts,
+      props.setBooking([
+        ...props.booking,
         { region: "", name: "", email: "", web_link: "", phone: "" },
       ])
     }
@@ -63,19 +59,19 @@ const BookingContacts = (props: Props) => {
   ) => {
     if (e.key === "Enter") {
       e.preventDefault()
-      const contact = bookingContacts[index]
+      const contact = props.booking[index]
       // If this is the last contact group and all fields are filled, add a new one (max 2)
       if (
-        index === bookingContacts.length - 1 &&
+        index === props.booking.length - 1 &&
         contact.region &&
         contact.name &&
         contact.email &&
         contact.web_link &&
         contact.phone &&
-        bookingContacts.length < 2
+        props.booking.length < 2
       ) {
-        setBookingContacts([
-          ...bookingContacts,
+        props.setBooking([
+          ...props.booking,
           { region: "", name: "", email: "", web_link: "", phone: "" },
         ])
       }
@@ -85,7 +81,7 @@ const BookingContacts = (props: Props) => {
   const addCurrentContact = () => {
     const { email, web_link, phone } = determineContactType(currentContact)
     props.setBooking([
-      ...bookingContacts,
+      ...props.booking,
       {
         region: currentContact.region,
         name: currentContact.name,
@@ -99,12 +95,12 @@ const BookingContacts = (props: Props) => {
 
   return (
     <div>
-      {bookingContacts.map((contact, index) => (
+      {props.booking.map((contact, index) => (
         <div
           key={index}
           className={styles.bookingContactGroup}
           style={{
-            marginBottom: index < bookingContacts.length - 1 ? "20px" : "0",
+            marginBottom: index < props.booking.length - 1 ? "20px" : "0",
             display: "flex",
             flexDirection: "column",
             gap: "10px",
@@ -139,27 +135,8 @@ const BookingContacts = (props: Props) => {
               onChange={(e) =>
                 handleBookingContactChange(index, "email", e.target.value)
               }
-              onBlur={(e) => {
+              onBlur={() => {
                 handleBookingContactBlur(index)
-                // Auto-add new group if this is the last group, all fields are filled, and less than 2 groups
-                if (
-                  index === bookingContacts.length - 1 &&
-                  contact.region &&
-                  contact.name &&
-                  e.target.value &&
-                  bookingContacts.length < props.maxFields
-                ) {
-                  setBookingContacts([
-                    ...bookingContacts,
-                    {
-                      region: "",
-                      name: "",
-                      email: "",
-                      web_link: "",
-                      phone: "",
-                    },
-                  ])
-                }
               }}
               onKeyDown={(e) => handleBookingContactKeyDown(index, e)}
               className={`${formStyles.input} ${styles.inputWithIcon} ${styles.bookingInput}`}
@@ -172,9 +149,7 @@ const BookingContacts = (props: Props) => {
               height={18}
               className={styles.inputIconRight}
               onClick={() => {
-                setBookingContacts(
-                  bookingContacts.filter((_, i) => i !== index)
-                )
+                props.setBooking(props.booking.filter((_, i) => i !== index))
               }}
             />
           </div>
@@ -182,7 +157,7 @@ const BookingContacts = (props: Props) => {
       ))}
 
       {/* add new booking contact */}
-      {bookingContacts.length < props.maxFields && (
+      {props.booking.length < props.maxFields && (
         <>
           <br />
           <input
