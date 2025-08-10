@@ -26,11 +26,16 @@ const BookingContacts = (props: Props) => {
 
   const handleBookingContactChange = (
     index: number,
-    field: "region" | "name" | "email" | "web_link" | "phone",
+    field: "region" | "name" | "contact",
     value: string
   ) => {
     const newContacts = [...props.booking]
-    newContacts[index] = { ...newContacts[index], [field]: value }
+    if (field === "contact") {
+      const contactFields = determineContactType({ contact: value })
+      newContacts[index] = { ...newContacts[index], ...{ contactFields } }
+    } else {
+      newContacts[index] = { ...newContacts[index], [field]: value }
+    }
     props.setBooking(newContacts)
   }
 
@@ -131,9 +136,9 @@ const BookingContacts = (props: Props) => {
           <div style={{ position: "relative" }}>
             <input
               type="text"
-              value={contact.email || ""}
+              value={contact.email || contact.web_link || contact.phone || ""}
               onChange={(e) =>
-                handleBookingContactChange(index, "email", e.target.value)
+                handleBookingContactChange(index, "contact", e.target.value)
               }
               onBlur={() => {
                 handleBookingContactBlur(index)
