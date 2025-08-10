@@ -1,8 +1,8 @@
 "use client"
 
 import type { WorkFields, Genres } from "@/interfaces/models/search"
-import type { Member } from "@/interfaces/models/members"
-import type { MaxCatalogLimits } from "@/db/models/getMaxCatalogModel"
+import type { BookingContact, Member } from "@/interfaces/models/members"
+import type { MaxCatalogLimits } from "@/interfaces/models/maxCatalog"
 
 import classnames from "classnames"
 import React, { useState, useEffect, useRef } from "react"
@@ -20,6 +20,7 @@ import LocationSearchField from "@/app/components/form/LocationSearchField"
 import FilterTree from "@/app/components/search/FilterTree"
 import CustomSelect from "@/app/components/form/CustomSelect"
 import SubmitButton from "@/app/components/form/SubmitButton"
+import BookingContacts from "@/app/components/form/BookingContacts"
 import WebLinks from "@/app/components/form/WebLinks"
 import InfoBubble from "../../components/member/InfoBubble"
 import FlashMessage from "@/app/components/shared/FlashMessage"
@@ -28,7 +29,6 @@ import PrivacySelector from "./PrivacySelector"
 import clearSymbol from "../../../../public/symbols/clearSymbol.svg"
 import copySymbol from "../../../../public/symbols/copySymbol.svg"
 import xSymbol from "../../../../public/symbols/xSymbol.svg"
-import addSymbol from "../../../../public/symbols/addSymbol.svg"
 
 import styles from "./ProfileSettingsForm.module.scss"
 import formStyles from "../../styles/form.module.scss"
@@ -58,26 +58,6 @@ const ProfileSettingsForm = ({
   const [locationsOpen, setLocationsOpen] = useState(false)
   const [workFieldsOpen, setWorkFieldsOpen] = useState(false)
   const [genresOpen, setGenresOpen] = useState(false)
-  const [bookingContacts, setBookingContacts] = useState<
-    Array<{
-      region: string
-      name: string
-      email: string | null
-      web_link: string | null
-      phone: string | null
-    }>
-  >(
-    profile.booking && profile.booking.length > 0
-      ? profile.booking.map((contact) => ({
-          region: contact.region || "",
-          name: contact.name || "",
-          email: contact.email || "",
-          web_link: contact.web_link || "",
-          phone: contact.phone || "",
-        }))
-      : [{ region: "", name: "", email: "", web_link: "", phone: "" }]
-  )
-
   const [selectedWorkFields, setSelectedWorkFields] = useState<string[]>(
     profile.workfields || []
   )
@@ -162,61 +142,6 @@ const ProfileSettingsForm = ({
     })
   }
 
-  const handleBookingContactChange = (
-    index: number,
-    field: "region" | "name" | "email" | "web_link" | "phone",
-    value: string
-  ) => {
-    const newContacts = [...bookingContacts]
-    newContacts[index] = { ...newContacts[index], [field]: value }
-    setBookingContacts(newContacts)
-    setFormData({ ...formData, booking: newContacts })
-  }
-
-  const handleBookingContactBlur = (index: number) => {
-    const contact = bookingContacts[index]
-    // If this is the last contact group and all fields are filled, add a new one (max 2)
-    if (
-      index === bookingContacts.length - 1 &&
-      contact.region &&
-      contact.name &&
-      contact.email &&
-      contact.web_link &&
-      contact.phone &&
-      bookingContacts.length < 2
-    ) {
-      setBookingContacts([
-        ...bookingContacts,
-        { region: "", name: "", email: "", web_link: "", phone: "" },
-      ])
-    }
-  }
-
-  const handleBookingContactKeyDown = (
-    index: number,
-    e: React.KeyboardEvent<HTMLInputElement>
-  ) => {
-    if (e.key === "Enter") {
-      e.preventDefault()
-      const contact = bookingContacts[index]
-      // If this is the last contact group and all fields are filled, add a new one (max 2)
-      if (
-        index === bookingContacts.length - 1 &&
-        contact.region &&
-        contact.name &&
-        contact.email &&
-        contact.web_link &&
-        contact.phone &&
-        bookingContacts.length < 2
-      ) {
-        setBookingContacts([
-          ...bookingContacts,
-          { region: "", name: "", email: "", web_link: "", phone: "" },
-        ])
-      }
-    }
-  }
-
   const setLocations = (locations: Array<{ geo_id: string; name: string }>) => {
     setFormData({ ...formData, locations })
     errors.locations = undefined
@@ -228,6 +153,12 @@ const ProfileSettingsForm = ({
   ) => {
     setFormData({ ...formData, links })
     errors.links = undefined
+    setErrors(errors)
+  }
+
+  const setBooking = (booking: Array<BookingContact>) => {
+    setFormData({ ...formData, booking })
+    errors.booking = undefined
     setErrors(errors)
   }
 
@@ -570,130 +501,11 @@ const ProfileSettingsForm = ({
               contacts.
             </InfoBubble>
           </div>
-          {bookingContacts.map((contact, index) => {
-            const groupFilled =
-              contact.region ||
-              contact.name ||
-              contact.email ||
-              contact.web_link ||
-              contact.phone
-            const showX = groupFilled
-            return (
-              <div
-                key={index}
-                className={styles.bookingContactGroup}
-                style={{
-                  marginBottom:
-                    index < bookingContacts.length - 1 ? "20px" : "0",
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "10px",
-                }}
-              >
-                <div style={{ position: "relative" }}>
-                  <input
-                    type="text"
-                    value={contact.region || ""}
-                    onChange={(e) =>
-                      handleBookingContactChange(
-                        index,
-                        "region",
-                        e.target.value
-                      )
-                    }
-                    onBlur={() => handleBookingContactBlur(index)}
-                    onKeyDown={(e) => handleBookingContactKeyDown(index, e)}
-                    className={`${formStyles.input} ${styles.inputWithIcon} ${styles.bookingInput}`}
-                    placeholder="insert region or project"
-                  />
-                  {/* X symbol inside region input, only if group is fully filled and more than one group, and for second group only if it's filled */}
-                  {showX && (
-                    <Image
-                      src={xSymbol}
-                      alt="delete"
-                      width={18}
-                      height={18}
-                      className={styles.inputIcon}
-                      onClick={() => {
-                        setBookingContacts(
-                          bookingContacts.filter((_, i) => i !== index)
-                        )
-                      }}
-                    />
-                  )}
-                </div>
-                <input
-                  type="text"
-                  value={contact.name || ""}
-                  onChange={(e) =>
-                    handleBookingContactChange(index, "name", e.target.value)
-                  }
-                  onBlur={() => handleBookingContactBlur(index)}
-                  onKeyDown={(e) => handleBookingContactKeyDown(index, e)}
-                  className={`${formStyles.input} ${styles.bookingInput}`}
-                  placeholder="insert name of agent or agency*"
-                />
-                <div style={{ position: "relative" }}>
-                  <input
-                    type="text"
-                    value={contact.email || ""}
-                    onChange={(e) =>
-                      handleBookingContactChange(index, "email", e.target.value)
-                    }
-                    onBlur={(e) => {
-                      handleBookingContactBlur(index)
-                      // Auto-add new group if this is the last group, all fields are filled, and less than 2 groups
-                      if (
-                        index === bookingContacts.length - 1 &&
-                        contact.region &&
-                        contact.name &&
-                        e.target.value &&
-                        bookingContacts.length <
-                          maxCatalogLimits.booking_contacts
-                      ) {
-                        setBookingContacts([
-                          ...bookingContacts,
-                          {
-                            region: "",
-                            name: "",
-                            email: "",
-                            web_link: "",
-                            phone: "",
-                          },
-                        ])
-                      }
-                    }}
-                    onKeyDown={(e) => handleBookingContactKeyDown(index, e)}
-                    className={`${formStyles.input} ${styles.inputWithIcon} ${styles.bookingInput}`}
-                    placeholder="insert booking email, phone or web link*"
-                  />
-                  {/* AddSymbol inside contact input, for each group, as long as there are fewer than the maximum allowed */}
-                  {bookingContacts.length <
-                    maxCatalogLimits.booking_contacts && (
-                    <Image
-                      src={addSymbol}
-                      alt="add"
-                      width={18}
-                      height={18}
-                      className={styles.inputIcon}
-                      onClick={() => {
-                        setBookingContacts([
-                          ...bookingContacts,
-                          {
-                            region: "",
-                            name: "",
-                            email: "",
-                            web_link: "",
-                            phone: "",
-                          },
-                        ])
-                      }}
-                    />
-                  )}
-                </div>
-              </div>
-            )
-          })}
+          <BookingContacts
+            booking={formData.booking || []}
+            setBooking={setBooking}
+            maxFields={maxCatalogLimits.booking_contacts}
+          />
           {errors?.booking_contacts && (
             <InputError error={errors.booking_contacts} />
           )}
@@ -711,7 +523,7 @@ const ProfileSettingsForm = ({
           <WebLinks
             links={formData.links}
             setLinks={setLinks}
-            maxLinksLimit={maxCatalogLimits.links}
+            maxFields={maxCatalogLimits.links}
             hasError={!!errors.links}
           />
           {errors?.links && <InputError error={errors.links} />}

@@ -1,0 +1,10 @@
+export interface MaxCatalogLimits {
+  aliases: number
+  bands: number
+  affiliations: number
+  links: number
+  booking_contacts: number
+  work_fields: number
+  genres: number
+  locations: number
+}

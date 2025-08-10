@@ -4,7 +4,7 @@ import { auth } from "../../auth"
 import ProfileSettingsForm from "./ProfileSettingsForm"
 import { getWorkFields, getGenres } from "../../../db/models/searchModel"
 import { fetchMemberById, getPronouns } from "../../../db/models/memberModel"
-import { getMaxCatalog } from "../../../db/models/getMaxCatalogModel"
+import { getMaxCatalog } from "../../../db/models/maxCatalogModel"
 
 export const metadata: Metadata = {
   title: "profile settings",

@@ -10,7 +10,7 @@ import {
   url,
 } from "zod"
 
-const e164Regex = /^\+(?:[0-9] ?){6,14}[0-9]$/
+export const e164Regex = /^\+(?:[0-9] ?){6,14}[0-9]$/
 
 export const signInSchema = object({
   email: string().trim().min(1, "Email or Username is required"),

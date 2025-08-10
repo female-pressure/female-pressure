@@ -1,15 +1,6 @@
-import { runQuery } from "../db"
+import type { MaxCatalogLimits } from "../../interfaces/models/maxCatalog"
 
-export interface MaxCatalogLimits {
-  aliases: number
-  bands: number
-  affiliations: number
-  links: number
-  booking_contacts: number
-  work_fields: number
-  genres: number
-  locations: number
-}
+import { runQuery } from "../db"
 
 const getMaxCatalog = async (): Promise<MaxCatalogLimits> => {
   const query = `

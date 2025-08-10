@@ -1,3 +1,27 @@
+import { e164Regex } from "./zod"
+
+const emailRegex =
+  /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
+const webLinkRegex =
+  /https?:\/\/(www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b([-a-zA-Z0-9()@:%_\+.~#?&//=]*)/
+
+const determineContactType = ({
+  contact,
+}: {
+  contact: string
+}): { email: string | null; web_link: string | null; phone: string | null } => {
+  if (emailRegex.test(contact)) {
+    return { email: contact, web_link: null, phone: null }
+  }
+  if (webLinkRegex.test(contact)) {
+    return { email: null, web_link: contact, phone: null }
+  }
+  if (e164Regex.test(contact)) {
+    return { email: null, web_link: null, phone: contact }
+  }
+  return { email: null, web_link: null, phone: null }
+}
+
 const detectServiceFromUrl = (url: string): string => {
   const urlLower = url.toLowerCase()
   if (urlLower.includes("soundcloud.com")) return "soundcloud"
@@ -33,4 +57,4 @@ const detectServiceFromUrl = (url: string): string => {
   return "web"
 }
 
-export { detectServiceFromUrl }
+export { determineContactType, detectServiceFromUrl }

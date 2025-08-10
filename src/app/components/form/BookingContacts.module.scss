@@ -1,0 +1,13 @@
+.inputWithIcon {
+  width: 100%;
+  padding-right: 36px; /* space for icon */
+  margin-bottom: 0px !important;
+}
+
+.bookingInput {
+  margin-bottom: 10px;
+}
+
+.bookingContactGroup .bookingInput:last-of-type {
+  margin-bottom: 0;
+}
