@@ -1,5 +1,8 @@
 import type { Member, MemberProfileData } from "../../interfaces/models/members"
-import type { Member as SearchResultMember } from "../../interfaces/models/search"
+import type {
+  Member as SearchResultMember,
+  SitemapMember,
+} from "../../interfaces/models/search"
 
 import { pool, runQuery, runUpdateQuery } from "../db"
 import { baseSelect, baseJoins } from "./searchModel"
@@ -545,6 +548,28 @@ const fetchFollowedMembers = async (
   return await runQuery<SearchResultMember>(query, filter)
 }
 
+const getSitemapData = async function (): Promise<SitemapMember[]> {
+  const queryString = `
+    SELECT n.name
+         , m.slug
+      FROM members m
+      JOIN names n
+           ON n.member_id = m.member_id
+           AND n.name_type = 'display_name'::name_type
+ 
+     WHERE  member_status > 'applicant'
+  `
+  //const filter = [slug, disclose, memberId]
+  const time = Date.now()
+  const results = await runQuery<SitemapMember>(queryString)
+  // eslint-disable-next-line no-console
+  console.log("getSitemapData query", Date.now() - time, "ms")
+
+  if (results.length < 1) {
+    throw new Error("Members not found")
+  }
+  return results
+}
 export {
   consentToGdpr,
   fetchFollowedMembers,
@@ -555,4 +580,5 @@ export {
   getPronouns,
   unfollowMember,
   updateMemberProfile,
+  getSitemapData,
 }

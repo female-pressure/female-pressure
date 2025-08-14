@@ -57,6 +57,11 @@ interface MemberSearchResult {
   results: Member[]
 }
 
+interface SitemapMember {
+  name: string
+  slug: string
+}
+
 type PageSize = 10 | 25 | 50 | "all"
 
 export type {
@@ -70,4 +75,5 @@ export type {
   WorkFields,
   MemberSearchResult,
   SortOrder,
+  SitemapMember,
 }
