@@ -1,19 +1,29 @@
 import type { MetadataRoute } from "next"
 import { getSitemapData } from "../db/models/memberModel"
-import fs from "fs"
-import path from "path"
 
 const baseUrl = process.env.BASE_URL || "http://localhost:3000"
-const baseDir = "src/app"
-const excludeDirs = ["api", "fonts", "p", "styles", "home"]
+
+const includePages = [
+  "about",
+  "code-of-conduct",
+  "components",
+  "event-guidelines",
+  "events",
+  "faq",
+  "imprint",
+  "gdpr",
+  "interactive-map",
+  "links",
+  "projects",
+  "search",
+  "feedback",
+]
 
 export const dynamic = "force-dynamic"
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const sitemapData = await getSitemapData()
 
-  const fullPath = path.join(process.cwd(), baseDir)
-  const entries = fs.readdirSync(fullPath, { withFileTypes: true })
   const routes: MetadataRoute.Sitemap = [
     {
       url: `${baseUrl}/`,
@@ -23,15 +33,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ]
 
-  entries.forEach((entry) => {
-    if (entry.isDirectory() && !excludeDirs.includes(entry.name)) {
-      routes.push({
-        url: `${baseUrl}/${entry.name}`,
-        lastModified: new Date(),
-        changeFrequency: "weekly",
-        priority: 0.5,
-      })
-    }
+  includePages.forEach((entry) => {
+    routes.push({
+      url: `${baseUrl}/${entry}`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.5,
+    })
   })
 
   sitemapData.forEach((item) => {
