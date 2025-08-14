@@ -497,9 +497,9 @@ const getMemberProfileData = async function (
   const result = await runQuery(queryString, filter)
   // eslint-disable-next-line no-console
   console.log("memberProfileData query", Date.now() - time, "ms")
-  if (result.length < 1) {
-    throw new Error("Member not found")
-  }
+  // if (result.length < 1) {
+  //   throw new Error("Member not found")
+  // }
   return result[0] as MemberProfileData
 }
 

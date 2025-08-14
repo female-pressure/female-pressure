@@ -50,7 +50,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 const ProfilePage = async ({ params }: Props) => {
   const member = await getMemberProfileDataCached({ params })
-  if (member === null) {
+  if (member === null || member === undefined) {
     return notFound()
   }
 
