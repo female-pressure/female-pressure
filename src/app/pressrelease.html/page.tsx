@@ -14,6 +14,7 @@ export default () => {
     <>
       <ScrollToTopOnMount />
       <section className="sectionPressrelease">
+        <h1>call for diversity</h1>
         <div className="centerPressrelease">
           <Link className="clickLink" href="#czech">
             ČEŠTINA
@@ -24,7 +25,7 @@ export default () => {
           </Link>{" "}
           /{" "}
           <Link className="clickLink" href="#greek">
-            ΕΛΛΗΝΙΚA;
+            ΕΛΛΗΝΙΚA
           </Link>{" "}
           /{" "}
           <Link className="clickLink" href="#english">
@@ -38,10 +39,6 @@ export default () => {
           <Link className="clickLink" href="#french">
             FRANÇAIS
           </Link>{" "}
-          {/* /{" "}
-          <Link className="clickLink" href="#hebrew">
-            עִבְרִית
-          </Link>{" "} */}
           /{" "}
           <Link className="clickLink" href="#italian">
             ITALIANO
@@ -805,7 +802,7 @@ export default () => {
             <p>
               <Link
                 className="clickLink"
-                href="./PDFs/femalepressure-statement_GR.pdf"
+                href="./PDFs/femalepressure-statement_EL.pdf"
               >
                 κατεβάστε την δήλωσή μας σε μορφή PDF
               </Link>

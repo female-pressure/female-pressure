@@ -14,18 +14,21 @@ export default () => {
     <>
       <ScrollToTopOnMount />
       <section>
-        <Link
-          href="https://femalepressure.bandcamp.com/album/pussy-riot-freedom-compilation"
-          target="_blank"
-        >
-          <Image
-            unoptimized={true}
-            src="/images/pussyriot/pussyriot.gif"
-            alt="pussy riot"
-            width="206"
-            height="206"
-          />
-        </Link>
+        <p>
+          <Link
+            href="https://femalepressure.bandcamp.com/album/pussy-riot-freedom-compilation"
+            target="_blank"
+          >
+            <Image
+              unoptimized={true}
+              src="/images/pussyriot/pussyriot.gif"
+              alt="pussy riot"
+              width="206"
+              height="206"
+            />
+          </Link>
+        </p>
+        <h1>pussy riot freedom compilation</h1>
         <h2> update dec. 30 </h2>
         <p>
           Following the release of Pussy Riot members{" "}

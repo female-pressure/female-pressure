@@ -16,11 +16,7 @@ export default async () => {
       <section>
         <p>
           {" "}
-          <Link
-            className="clickLink"
-            href="https://femalepressure.bandcamp.com"
-            target="_blank"
-          >
+          <Link href="https://femalepressure.bandcamp.com" target="_blank">
             <Image
               src="/images/rojava/2016-rojava.svg"
               alt="#rojava"
@@ -30,8 +26,9 @@ export default async () => {
             />
           </Link>
         </p>
-        <h1>about</h1>
+        <h1>#rojava</h1>
 
+        <h2>about</h2>
         <p>
           This campaign primarily aims at raising awareness around the
           resistance movement currently taking place in the cantons of #Rojava

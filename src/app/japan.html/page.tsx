@@ -14,86 +14,61 @@ export default () => {
     <>
       <ScrollToTopOnMount />
       <section>
+        <p>
+          <Image
+            unoptimized={true}
+            className="imageStyleSet"
+            src="/images/japan/2009-japan.svg"
+            width="200"
+            height="278"
+            alt="mascot"
+          />
+        </p>
+        <h1>japan tour 2009</h1>
+
         <table>
           <tbody>
             <tr>
-              <td width="20%">
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="http://de-bug.de/mag/7150.html"
-                  target="_blank"
-                >
-                  <Image
-                    unoptimized={true}
-                    className="imageStyleSet"
-                    src="/images/japan/2009-japan.svg"
-                    width="105"
-                    height="143"
-                    alt="mascot"
-                  />
-                </Link>
-              </td>
-
               <td>
-                <h1>female:pressure in japan tour 2009</h1>
-
-                <table>
-                  <tbody>
-                    <tr>
-                      <td>
-                        <span className="colorStyleJapan">oct. 23</span>
-                      </td>
-                      <td>
-                        <span className="colorStyleJapan">osaka</span>
-                      </td>
-                      <td>akaso</td>
-                    </tr>
-
-                    <tr>
-                      <td>
-                        <span className="colorStyleJapan">oct. 24</span>
-                      </td>
-                      <td>
-                        <span className="colorStyleJapan">tokyo</span>
-                      </td>
-                      <td>amate-raxi</td>
-                    </tr>
-
-                    <tr>
-                      <td>
-                        <span className="colorStyleJapan">oct. 31</span>
-                      </td>
-                      <td>
-                        <span className="colorStyleJapan">naha city</span>
-                      </td>
-                      <td>nekketsu shakojo</td>
-                    </tr>
-                  </tbody>
-                </table>
+                <span className="colorStyleJapan">oct. 23</span>
               </td>
-
               <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="/images/japan/ad_japan.gif"
-                  target="_blank"
-                >
-                  <Image
-                    unoptimized={true}
-                    className="imageStyleSet"
-                    src="/images/japan/ad_japan_kl.gif"
-                    width="294"
-                    height="100"
-                    alt="ad japan"
-                  />
-                </Link>
+                <span className="colorStyleJapan">osaka</span>
               </td>
+              <td>akaso</td>
+            </tr>
+
+            <tr>
+              <td>
+                <span className="colorStyleJapan">oct. 24</span>
+              </td>
+              <td>
+                <span className="colorStyleJapan">tokyo</span>
+              </td>
+              <td>amate-raxi</td>
+            </tr>
+            <tr>
+              <td>
+                <span className="colorStyleJapan">oct. 31</span>
+              </td>
+              <td>
+                <span className="colorStyleJapan">naha city</span>
+              </td>
+              <td>nekketsu shakojo</td>
             </tr>
           </tbody>
         </table>
-
+        <br />
+        <Image
+          unoptimized={true}
+          className="imageStyleSet"
+          src="/images/japan/ad_japan.gif"
+          width="717"
+          height="244"
+          alt="ad japan"
+        />
+      </section>
+      <section>
         <br />
 
         <table>
