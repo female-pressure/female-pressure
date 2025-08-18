@@ -46,7 +46,7 @@ export default async () => {
           In May 2005 open:sounds was created as an online production platform
           for the female:pressure community to exchange sounds and remix each
           others' tracks. [{" "}
-          <Link className="clickLink" href="/fempress.html">
+          <Link className="clickLink" href="/about">
             female:pressure
           </Link>{" "}
           is an international database for female* artists in the fields of
