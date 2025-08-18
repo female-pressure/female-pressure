@@ -17,6 +17,16 @@ const includePages = [
   "projects",
   "search",
   "feedback",
+  "japan.html",
+  "rojava.html",
+  "tourgallery.html",
+  "vs.html",
+  "opensounds.html",
+  "credits.html",
+  "dvd.html",
+  "pictures.html",
+  "pussyriot.html",
+  "pressrelease.html",
 ]
 
 export const dynamic = "force-dynamic"
