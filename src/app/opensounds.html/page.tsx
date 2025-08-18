@@ -24,7 +24,9 @@ export default async () => {
           />
         </p>
 
-        <h2> preface </h2>
+        <h1>open:sounds</h1>
+
+        <h2>preface</h2>
 
         <p>
           This project was up and running from 2005 to 2009. At some point, we
@@ -38,7 +40,7 @@ export default async () => {
           the female:pressure community in the future.
         </p>
 
-        <h2> the project </h2>
+        <h2>the project</h2>
 
         <p>
           In May 2005 open:sounds was created as an online production platform
@@ -116,144 +118,212 @@ export default async () => {
         work with both formats:
       </p> */}
 
-        <table>
-          <tbody>
-            <tr>
-              <td>
-                <span>windows</span>
-              </td>
-              <td>
-                <span>unix/linux</span>
-              </td>
-              <td>
-                <span>apple</span>
-              </td>
-            </tr>
-            <tr>
-              <td>
-                winamp 3:{" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.winamp.com/"
-                  target="_blank"
-                >
-                  winamp.com
-                </Link>{" "}
-              </td>
-              <td>
-                xmms:{" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.xmms.org/"
-                  target="_blank"
-                >
-                  xmms.org
-                </Link>{" "}
-              </td>
-              <td>
-                audion:{" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.panic.com/audion/"
-                  target="_blank"
-                >
-                  panic.com/audion
-                </Link>{" "}
-              </td>
-            </tr>
-            <tr>
-              <td>
-                foobar2000:{" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.foobar2000.org/"
-                  target="_blank"
-                >
-                  foobar2000.org
-                </Link>{" "}
-              </td>
-              <td>
-                zinf (formerly freeamp):{" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.zinf.org/"
-                  target="_blank"
-                >
-                  zinf.org
-                </Link>{" "}
-              </td>
-              <td>
-                whamb:{" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.whamb.com/"
-                  target="_blank"
-                >
-                  whamb.com
-                </Link>{" "}
-              </td>
-            </tr>
-            <tr>
-              <td>
-                zinf (formerly freeamp):{" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.zinf.org/"
-                  target="_blank"
-                >
-                  zinf.org
-                </Link>{" "}
-              </td>
-              <td>
-                vlc media player:{" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.videolan.org/vlc/"
-                  target="_blank"
-                >
-                  videolan.org/vlc
-                </Link>{" "}
-              </td>
-              <td>
-                vlc media player:{" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.videolan.org/vlc/"
-                  target="_blank"
-                >
-                  videolan.org/vlc/
-                </Link>{" "}
-              </td>
-            </tr>
-            <tr>
-              <td>
-                vlc media player:{" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.videolan.org/vlc/"
-                  target="_blank"
-                >
-                  videolan.org/vlc
-                </Link>{" "}
-              </td>
-              <td></td>
-              <td>
-                xiph.org: plug in for quicktime / itunes:{" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.xiph.org/quicktime/download.html"
-                  target="_blank"
-                >
-                  xiph.org/quicktime
-                </Link>{" "}
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <h2>the first cd</h2>
 
-        <br />
+        <p>
+          The first results of open:sounds were available on a free CD. All
+          tracks by Vienna based artists. Released in March 2006.
+        </p>
 
-        <h2> the first dvd </h2>
+        <h3>tracklisting cd</h3>
+        <div className="containerOpensounds">
+          <div className="alignLeftOpensounds">
+            01.{" "}
+            <Link
+              className="clickLink"
+              href="https://www.discogs.com/artist/217199-Catarina-Pratter"
+              target="_blank"
+            >
+              Catarina Pratter
+            </Link>{" "}
+            - Let Me Go 3:09
+            <br />
+            02.{" "}
+            <Link
+              className="clickLink"
+              href="https://soundcloud.com/djravissa"
+              target="_blank"
+            >
+              Ravissa
+            </Link>{" "}
+            - Track3 4:24
+            <br />
+            03.{" "}
+            <Link
+              className="clickLink"
+              href="https://www.trost.at/artist-chra.html"
+              target="_blank"
+            >
+              Chra
+            </Link>{" "}
+            - land(of)mine 2:48
+            <br />
+            04.{" "}
+            <Link
+              className="clickLink"
+              href="https://www.play.fm/tibcurl"
+              target="_blank"
+            >
+              Tibcurl
+            </Link>{" "}
+            - Uma 4:08
+            <br />
+            05.{" "}
+            <Link
+              className="clickLink"
+              href="https://www.play.fm/dunja"
+              target="_blank"
+            >
+              Dunja
+            </Link>{" "}
+            - Pirol 8:37
+            <br />
+            06.{" "}
+            <Link
+              className="clickLink"
+              href="https://www.discogs.com/artist/217199-Catarina-Pratter"
+              target="_blank"
+            >
+              Catarina Pratter
+            </Link>{" "}
+            - Give It Up 4:40
+            <br />
+            07.{" "}
+            <Link
+              className="clickLink"
+              href="http://skylla.klingt.org/"
+              target="_blank"
+            >
+              Silly
+            </Link>{" "}
+            - Xylish 5:09
+            <br />
+            08.{" "}
+            <Link
+              className="clickLink"
+              href="https://www.facebook.com/irradiationTEMP"
+              target="_blank"
+            >
+              irradiation
+            </Link>{" "}
+            - wunschtraum nr1 6:06
+            <br />
+            09.{" "}
+            <Link
+              className="clickLink"
+              href="https://shroombab.at/"
+              target="_blank"
+            >
+              Shroombab
+            </Link>{" "}
+            &amp; Terra - Oh Johnny 5:14
+            <br />
+            10.{" "}
+            <Link
+              className="clickLink"
+              href="http://indigo-inc.at/"
+              target="_blank"
+            >
+              Electric Indigo
+            </Link>{" "}
+            feat. Barca Baxant - Dirty Floor / o:s edit 4:53
+            <br />
+            11.{" "}
+            <Link
+              className="clickLink"
+              href="https://soundcloud.com/djravissa"
+              target="_blank"
+            >
+              Ravissa
+            </Link>{" "}
+            &amp;{" "}
+            <Link
+              className="clickLink"
+              href="https://www.play.fm/dunja"
+              target="_blank"
+            >
+              Dunja
+            </Link>{" "}
+            - JF 5:00
+            <br />
+            12.{" "}
+            <Link
+              className="clickLink"
+              href="https://shroombab.at/"
+              target="_blank"
+            >
+              Shroombab
+            </Link>{" "}
+            - Night Owl 4:26
+            <br />
+            13.{" "}
+            <Link
+              className="clickLink"
+              href="https://www.play.fm/dunja"
+              target="_blank"
+            >
+              Dunja
+            </Link>{" "}
+            - 1000 Miles 4:08
+            <br />
+            14.{" "}
+            <Link
+              className="clickLink"
+              href="http://indigo-inc.at/"
+              target="_blank"
+            >
+              Electric Indigo
+            </Link>{" "}
+            - Beautiful Angelica / o:s edit 5:02
+            <br />
+            15. June feat.{" "}
+            <Link
+              className="clickLink"
+              href="https://fm4.orf.at/soundpark/s/suetoyou/main"
+              target="_blank"
+            >
+              Suetoyou
+            </Link>{" "}
+            - No Angel 2:58
+            <br />
+            16.{" "}
+            <Link
+              className="clickLink"
+              href="https://www.discogs.com/artist/217199-Catarina-Pratter"
+              target="_blank"
+            >
+              Catarina Pratter
+            </Link>{" "}
+            - Groove, Bastard! 5:03
+          </div>
+          <div className="alignRightOpensounds">
+            <Image
+              src="/images/dvd/cd_cover.png"
+              width="278"
+              height="249"
+              alt="cd cover"
+              unoptimized={true}
+            />
+          </div>
+        </div>
+        <div className="clearOpensounds">
+          <br />
+          <p>
+            {/* please find the CD press release in{" "}
+          <Link className="clickLink" href="/os_press.html">english</Link> and{" "}
+          <Link className="clickLink" href="/os_press.html#DEUTSCH">german</Link> version including
+          information about the contributing artists.  */}
+            You can see a photo of allmost all the artists contributing to the
+            CD on our{" "}
+            <Link className="clickLink" href="/pictures.html">
+              pictures
+            </Link>{" "}
+            site. (unfortunately, june and suetoyou left a bit too early...)
+          </p>
+          <br />
+        </div>
+
+        <h2>the first dvd</h2>
 
         <p>
           Our next step is to release a free dvd that showcases Vienna based VJs
@@ -290,7 +360,7 @@ export default async () => {
           Viel Vergn&uuml;gen, enjoy !i!i! (Christina Goestl, dvd1 design)
         </p>
 
-        <h6>tracklisting DVD</h6>
+        <h3>tracklisting dvd</h3>
         <div className="containerOpensounds">
           <div className="alignLeftOpensounds">
             01. video:{" "}
@@ -741,212 +811,7 @@ export default async () => {
           <br />
         </div>
 
-        <h2> THE FIRST CD </h2>
-
-        <p>
-          The first results of open:sounds were available on a free CD. All
-          tracks by Vienna based artists. Released in March 2006.
-        </p>
-
-        <h6>tracklisting CD</h6>
-        <div className="containerOpensounds">
-          <div className="alignLeftOpensounds">
-            01.{" "}
-            <Link
-              className="clickLink"
-              href="https://www.discogs.com/artist/217199-Catarina-Pratter"
-              target="_blank"
-            >
-              Catarina Pratter
-            </Link>{" "}
-            - Let Me Go 3:09
-            <br />
-            02.{" "}
-            <Link
-              className="clickLink"
-              href="https://soundcloud.com/djravissa"
-              target="_blank"
-            >
-              Ravissa
-            </Link>{" "}
-            - Track3 4:24
-            <br />
-            03.{" "}
-            <Link
-              className="clickLink"
-              href="https://www.trost.at/artist-chra.html"
-              target="_blank"
-            >
-              Chra
-            </Link>{" "}
-            - land(of)mine 2:48
-            <br />
-            04.{" "}
-            <Link
-              className="clickLink"
-              href="https://www.play.fm/tibcurl"
-              target="_blank"
-            >
-              Tibcurl
-            </Link>{" "}
-            - Uma 4:08
-            <br />
-            05.{" "}
-            <Link
-              className="clickLink"
-              href="https://www.play.fm/dunja"
-              target="_blank"
-            >
-              Dunja
-            </Link>{" "}
-            - Pirol 8:37
-            <br />
-            06.{" "}
-            <Link
-              className="clickLink"
-              href="https://www.discogs.com/artist/217199-Catarina-Pratter"
-              target="_blank"
-            >
-              Catarina Pratter
-            </Link>{" "}
-            - Give It Up 4:40
-            <br />
-            07.{" "}
-            <Link
-              className="clickLink"
-              href="http://skylla.klingt.org/"
-              target="_blank"
-            >
-              Silly
-            </Link>{" "}
-            - Xylish 5:09
-            <br />
-            08.{" "}
-            <Link
-              className="clickLink"
-              href="https://www.facebook.com/irradiationTEMP"
-              target="_blank"
-            >
-              irradiation
-            </Link>{" "}
-            - wunschtraum nr1 6:06
-            <br />
-            09.{" "}
-            <Link
-              className="clickLink"
-              href="https://shroombab.at/"
-              target="_blank"
-            >
-              Shroombab
-            </Link>{" "}
-            &amp; Terra - Oh Johnny 5:14
-            <br />
-            10.{" "}
-            <Link
-              className="clickLink"
-              href="http://indigo-inc.at/"
-              target="_blank"
-            >
-              Electric Indigo
-            </Link>{" "}
-            feat. Barca Baxant - Dirty Floor / o:s edit 4:53
-            <br />
-            11.{" "}
-            <Link
-              className="clickLink"
-              href="https://soundcloud.com/djravissa"
-              target="_blank"
-            >
-              Ravissa
-            </Link>{" "}
-            &amp;{" "}
-            <Link
-              className="clickLink"
-              href="https://www.play.fm/dunja"
-              target="_blank"
-            >
-              Dunja
-            </Link>{" "}
-            - JF 5:00
-            <br />
-            12.{" "}
-            <Link
-              className="clickLink"
-              href="https://shroombab.at/"
-              target="_blank"
-            >
-              Shroombab
-            </Link>{" "}
-            - Night Owl 4:26
-            <br />
-            13.{" "}
-            <Link
-              className="clickLink"
-              href="https://www.play.fm/dunja"
-              target="_blank"
-            >
-              Dunja
-            </Link>{" "}
-            - 1000 Miles 4:08
-            <br />
-            14.{" "}
-            <Link
-              className="clickLink"
-              href="http://indigo-inc.at/"
-              target="_blank"
-            >
-              Electric Indigo
-            </Link>{" "}
-            - Beautiful Angelica / o:s edit 5:02
-            <br />
-            15. June feat.{" "}
-            <Link
-              className="clickLink"
-              href="https://fm4.orf.at/soundpark/s/suetoyou/main"
-              target="_blank"
-            >
-              Suetoyou
-            </Link>{" "}
-            - No Angel 2:58
-            <br />
-            16.{" "}
-            <Link
-              className="clickLink"
-              href="https://www.discogs.com/artist/217199-Catarina-Pratter"
-              target="_blank"
-            >
-              Catarina Pratter
-            </Link>{" "}
-            - Groove, Bastard! 5:03
-          </div>
-          <div className="alignRightOpensounds">
-            <Image
-              src="/images/dvd/cd_cover.png"
-              width="278"
-              height="249"
-              alt="cd cover"
-              unoptimized={true}
-            />
-          </div>
-        </div>
-        <div className="clearOpensounds">
-          <br />
-          <p>
-            {/* please find the CD press release in{" "}
-          <Link className="clickLink" href="/os_press.html">english</Link> and{" "}
-          <Link className="clickLink" href="/os_press.html#DEUTSCH">german</Link> version including
-          information about the contributing artists.  */}
-            You can see a photo of allmost all the artists contributing to the
-            CD on our{" "}
-            <Link className="clickLink" href="/pictures.html">
-              pictures
-            </Link>{" "}
-            site. (unfortunately, june and suetoyou left a bit too early...)
-          </p>
-          <br />
-        </div>
-
-        <h2> OPEN:SOUNDS CREDITS </h2>
+        <h2>open:sounds credits</h2>
 
         <table>
           <tbody>
@@ -1006,26 +871,6 @@ export default async () => {
                   href="MAILTO:chmod@femalepressure.net"
                 >
                   andrea mayr
-                </Link>{" "}
-              </td>
-            </tr>
-
-            <tr>
-              <td> database hosted by</td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.sil.at/"
-                  target="_blank"
-                >
-                  <Image
-                    unoptimized={true}
-                    src="/images/dvd/SILVER_SERVER.gif"
-                    alt="www.sil.at"
-                    width="115"
-                    height="20"
-                  />
                 </Link>{" "}
               </td>
             </tr>
