@@ -19,7 +19,7 @@ export default async () => {
             <Image
               width="200"
               height="200"
-              src="/projects-logos/2008-dvd1.svg"
+              src="/project-logos/2008-dvd1.svg"
               alt="dvd 1"
               unoptimized={true}
             />
