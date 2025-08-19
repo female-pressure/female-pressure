@@ -38,30 +38,26 @@ export const passwordForgotSchema = object({
 
 type Disclosure = "public" | "members" | "private"
 const discloseValues: Disclosure[] = ["public", "private", "members"]
+const nameRequiredErrorMessage =
+  "we need your name. if you don't want to disclose it, please set the value below to private."
 
 export const memberProfileSettingsSchema = object({
   first_name: string({
     error: (issue) =>
       issue.input === undefined || issue.input === null
-        ? "we need your name. if you don't want to disclose it, please set the value below to private."
+        ? nameRequiredErrorMessage
         : "not a valid name",
   })
     .trim()
-    .min(
-      1,
-      "we need your name. if you don't want to disclose it, please set the value below to private."
-    ),
+    .min(1, nameRequiredErrorMessage),
   last_name: string({
     error: (issue) =>
       issue.input === undefined || issue.input === null
-        ? "we need your name. if you don't want to disclose it, please set the value below to private."
+        ? nameRequiredErrorMessage
         : "not a valid name",
   })
     .trim()
-    .min(
-      1,
-      "we need your name. if you don't want to disclose it, please set the value below to private."
-    ),
+    .min(1, nameRequiredErrorMessage),
   nickname: nullable(string().trim()),
   pronouns: nullable(string()),
   blurb: nullable(
@@ -77,7 +73,9 @@ export const memberProfileSettingsSchema = object({
       geo_id: union([number().transform((n) => n.toString()), string()]),
       name: string(),
     })
-  ).min(1, "you must have at least one city associated with your profile."),
+  )
+    .min(1, "you must have at least one city associated with your profile.")
+    .max(3, "you can not have more than three location"),
   workfields: array(string()).min(1, "please select at least one work field."),
   genres: nullable(array(string())),
   affiliations: nullable(array(string())),
