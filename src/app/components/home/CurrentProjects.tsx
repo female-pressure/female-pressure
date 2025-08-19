@@ -44,7 +44,7 @@ const ProjectComponent = ({ data, initialIndex }: Props) => {
       >
         <div className={cardStyles.imageColumn}>
           <Image
-            src={`/projects-logos/${data[counter].img}`}
+            src={`/project-logos/${data[counter].img}`}
             alt={data[counter].project}
             className={cardStyles.image}
             width={110}

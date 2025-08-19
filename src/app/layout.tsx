@@ -12,7 +12,7 @@ import "@fortawesome/fontawesome-svg-core/styles.css" // import Font Awesome CSS
 
 config.autoAddCss = false
 
-import "./globals.scss"
+import "./global.scss"
 import "./page.css"
 import "./styles/variable.module.scss"
 

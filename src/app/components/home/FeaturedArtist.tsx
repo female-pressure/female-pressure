@@ -12,7 +12,7 @@ import HomeBoxHeader from "./HomeBoxHeader"
 import cardStyles from "./FeaturedArtist.module.scss"
 import homeBoxstyles from "./HomeBox.module.scss"
 import arrowRight from "../../../../public/symbols/arrow-right.svg"
-import "../../globals.scss"
+import "../../global.scss"
 
 interface Props {
   data: Artist

@@ -32,7 +32,7 @@ const ProjectsPage = async () => {
           >
             <div className={styles.imageColumn}>
               <Image
-                src={`/projects-logos/${project.img}`}
+                src={`/project-logos/${project.img}`}
                 alt={project.project}
                 className={styles.image}
                 width={110}

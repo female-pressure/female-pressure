@@ -1,5 +1,5 @@
 import ScrollToTopOnMount from "@/app/components/shared/ScrollToTopOnMount"
-import "../globals.scss"
+import "../global.scss"
 import "./vs.scss"
 import { Metadata } from "next"
 import Image from "next/image"

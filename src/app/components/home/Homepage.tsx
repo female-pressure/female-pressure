@@ -12,7 +12,7 @@ import LinkButton from "../navigation/LinkButton"
 import WorldMap from "../map/WorldMap"
 import MemberCount from "../shared/MemberCount"
 
-import "../../globals.scss"
+import "../../global.scss"
 import styles from "./home.module.scss"
 
 export const dynamic = "force-dynamic"
