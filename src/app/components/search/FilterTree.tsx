@@ -197,7 +197,8 @@ const FilterTree = (props: Props) => {
                 you have selected {props.selectedCount} out of max.{" "}
                 {props.maxLimit} {props.title}s.
                 <br />
-                you must select at least 1 {props.title}.
+                {props.selectedCount === 0 &&
+                  `you must select at least 1 ${props.title}.`}
               </p>
             </div>
           )}
