@@ -241,19 +241,19 @@ const updateMemberProfile = async function (
     const deleteLocationsQuery = `
       DELETE FROM geo_conn
        WHERE member_id = $1
-             AND geo_id NOT IN (
-               SELECT UNNEST($2::integer[])
-             )
     `
-    await client.query(deleteLocationsQuery, [memberId, geo_ids])
+    await client.query(deleteLocationsQuery, [memberId])
 
     if (data.locations !== null) {
       const locationsInsertQuery = `
-        INSERT INTO geo_conn(member_id, geo_id)
-             VALUES ($1, UNNEST($2::integer[]))
-        ON CONFLICT DO NOTHING
+        INSERT INTO geo_conn(member_id, geo_id, rank)
+             VALUES ($1, UNNEST($2::integer[]), UNNEST($3::integer[]))
       `
-      await client.query(locationsInsertQuery, [memberId, geo_ids])
+      await client.query(locationsInsertQuery, [
+        memberId,
+        geo_ids,
+        geo_ids.map((_, i) => i + 1),
+      ])
     }
 
     // booking contacts
@@ -285,17 +285,13 @@ const updateMemberProfile = async function (
     const deleteFieldsGenresQuery = `
       DELETE FROM fieldsgenres_conn
        WHERE member_id = $1
-             AND name NOT IN (
-               SELECT UNNEST($2::text[])
-             )
     `
-    await client.query(deleteFieldsGenresQuery, [memberId, fieldsGenres])
+    await client.query(deleteFieldsGenresQuery, [memberId])
 
     const workFieldsInsertQuery = `
       INSERT INTO fieldsgenres_conn(member_id, name)
            VALUES ($1, UNNEST($2::text[]))
-      ON CONFLICT DO NOTHING
-      `
+    `
     await client.query(workFieldsInsertQuery, [memberId, fieldsGenres])
 
     await client.query("COMMIT")
