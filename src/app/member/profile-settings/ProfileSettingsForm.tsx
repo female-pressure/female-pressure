@@ -329,6 +329,9 @@ const ProfileSettingsForm = ({
                     width={15}
                     height={15}
                     onClick={() => removeLocation(index)}
+                    style={{
+                      filter: "brightness(0)",
+                    }}
                   />
                 </div>
               ))}
