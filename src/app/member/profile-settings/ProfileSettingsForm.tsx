@@ -302,7 +302,11 @@ const ProfileSettingsForm = ({
             setLocations={setLocations}
             isDropdownOpen={locationsOpen}
             setIsDropdownOpen={setLocationsOpen}
-            placeholder={`search and select max. ${maxCatalogLimits.locations} cities`}
+            placeholder={
+              formData.locations.length === 0
+                ? "you must select at least 1 location."
+                : `search and select max. ${maxCatalogLimits.locations} cities.`
+            }
             hasError={!!errors?.locations}
             disabled={formData.locations.length >= 3}
           />
