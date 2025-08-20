@@ -129,3 +129,13 @@ ul {
     }
   }
 }
+
+/* Global focus styles for form controls */
+input:focus,
+input:focus-visible,
+textarea:focus,
+textarea:focus-visible,
+select:focus,
+select:focus-visible {
+  outline: none;
+}
