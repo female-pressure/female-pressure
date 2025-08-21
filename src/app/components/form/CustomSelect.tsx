@@ -7,7 +7,7 @@ import styles from "./CustomSelect.module.scss"
 interface Props {
   options: { value: string; label: string }[]
   selected: string | null
-  onChange: (value: string) => void
+  onChange: (value: string | null) => void
   placeholder?: string
   className?: string
 }
@@ -46,7 +46,7 @@ const CustomSelect = ({
   const selectedOption = options.find((option) => option.value === selected)
   const displayValue = selectedOption ? selectedOption.label : placeholder
 
-  const handleOptionClick = (value: string) => {
+  const handleOptionClick = (value: string | null) => {
     onChange(value)
     setIsOpen(false)
   }
@@ -57,7 +57,13 @@ const CustomSelect = ({
         className={classnames(styles.selectTrigger, className)}
         onClick={() => setIsOpen(!isOpen)}
       >
-        <span className={styles.selectValue}>{displayValue}</span>
+        <span
+          className={classnames(styles.selectValue, {
+            [styles.hasValue]: !!selectedOption,
+          })}
+        >
+          {displayValue}
+        </span>
         <Image
           src={dropdownArrow}
           alt="dropdown arrow"
@@ -71,6 +77,17 @@ const CustomSelect = ({
 
       {isOpen && (
         <div className={styles.dropdown}>
+          {placeholder && (
+            <div
+              key="__placeholder__"
+              className={classnames(styles.dropdownItem, {
+                [styles.selected]: selected === null,
+              })}
+              onClick={() => handleOptionClick(null)}
+            >
+              {placeholder}
+            </div>
+          )}
           {options.map(({ value, label }) => (
             <div
               key={value}
