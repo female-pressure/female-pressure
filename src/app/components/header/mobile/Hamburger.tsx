@@ -31,56 +31,53 @@ const Hamburger: React.FC<HamburgerProps> = ({
   isMenuOpen,
   isLoginOpen,
   isLoggedIn,
-}) => {
-  return (
-    <>
-      <div
-        className={`${styles.hamburger} ${isMenuOpen ? styles.open : ""} ${
-          isLoginOpen ? styles.hide : ""
-        }`}
-      >
-        <div className={styles.line}></div>
-        <div className={styles.line}></div>
-        <div className={styles.line}></div>
-      </div>
+}) => (
+  <>
+    <div
+      className={`${styles.hamburger} ${isMenuOpen ? styles.open : ""} ${
+        isLoginOpen ? styles.hide : ""
+      }`}
+    >
+      <div className={styles.line}></div>
+      <div className={styles.line}></div>
+      <div className={styles.line}></div>
+    </div>
 
-      <div
-        className={
-          headerStyles.dropdownWrapper +
-          ` ${isMenuOpen ? headerStyles.open : ""}`
-        }
-      >
-        {dropdownItems.map((item, idx) => (
-          <div
-            key={`${item}-${idx}`}
-            className={`${headerStyles.buttonWrapper} ${headerStyles.addHover} `}
-            style={{
-              backgroundColor: item.bgColor,
-              color: item.color,
-            }}
+    <div
+      className={
+        headerStyles.dropdownWrapper + ` ${isMenuOpen ? headerStyles.open : ""}`
+      }
+    >
+      {dropdownItems.map((item, idx) => (
+        <div
+          key={`${item}-${idx}`}
+          className={`${headerStyles.buttonWrapper} ${headerStyles.addHover} `}
+          style={{
+            backgroundColor: item.bgColor,
+            color: item.color,
+          }}
+        >
+          <Link
+            key={item.id + idx}
+            className={headerStyles.menuButton}
+            href={"/" + item.id}
+            onClick={(ev) => ev.stopPropagation()}
           >
-            <Link
-              key={item.id + idx}
-              className={headerStyles.menuButton}
-              href={"/" + item.id}
-              passHref
+            <span
+              id={item.id}
+              style={{
+                color: item.color,
+              }}
+              className={headerStyles.menuContent}
             >
-              <span
-                id={item.id}
-                style={{
-                  color: item.color,
-                }}
-                className={headerStyles.menuContent}
-              >
-                {item.name}
-              </span>
-            </Link>
-          </div>
-        ))}
-        <JoinButton isLoggedIn={isLoggedIn} />
-      </div>
-    </>
-  )
-}
+              {item.name}
+            </span>
+          </Link>
+        </div>
+      ))}
+      <JoinButton isLoggedIn={isLoggedIn} />
+    </div>
+  </>
+)
 
 export default Hamburger
