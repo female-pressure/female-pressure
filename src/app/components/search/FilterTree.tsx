@@ -194,8 +194,8 @@ const FilterTree = (props: Props) => {
           {props.isMobileModal && (
             <div className={styles.mobileSubHeader}>
               <p style={{ marginBottom: "0px" }}>
-                you have selected {props.selectedCount} out of max.{" "}
-                {props.maxLimit} {props.title}s.
+                you have selected {props.selectedCount} of max. {props.maxLimit}{" "}
+                {props.title}s.
                 <br />
                 {props.selectedCount === 0 &&
                   `you must select at least 1 ${props.title}.`}
