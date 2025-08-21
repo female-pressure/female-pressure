@@ -68,12 +68,7 @@ const ProfileSettingsForm = ({
   const updateWithAdditionalData = update.bind(null, formData)
   const [state, formAction, pending] = useActionState(
     updateWithAdditionalData,
-    {
-      error: undefined,
-      errors: undefined,
-      success: false,
-      profile,
-    }
+    { error: undefined, errors: undefined, success: false, profile }
   )
 
   const locationRef = useRef<HTMLDivElement>(null)
@@ -329,9 +324,7 @@ const ProfileSettingsForm = ({
                     width={15}
                     height={15}
                     onClick={() => removeLocation(index)}
-                    style={{
-                      filter: "brightness(0)",
-                    }}
+                    style={{ filter: "brightness(0)" }}
                   />
                 </div>
               ))}
@@ -648,19 +641,6 @@ const ProfileSettingsForm = ({
             options={availablePronouns.map((p) => ({ label: p, value: p }))}
             className={formStyles.input}
             placeholder="select your pronouns"
-          />
-          <p style={{ marginBottom: "10px", marginTop: "-10px" }}>or</p>
-          <input
-            type="text"
-            id="pronouns"
-            name="pronouns"
-            value={formData.pronouns || ""}
-            onChange={handleChange}
-            className={classnames(
-              formStyles.input,
-              errors.pronouns && formStyles.inputError
-            )}
-            placeholder="insert your pronouns"
           />
           {errors?.pronouns && <InputError error={errors.pronouns} />}
           <PrivacySelector
