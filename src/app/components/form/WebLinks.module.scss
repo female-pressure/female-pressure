@@ -12,10 +12,15 @@
   }
 }
 
+.inputWithLeftIcon {
+  padding-left: 35px !important;
+}
+
 .inputIconLeft {
   z-index: 2;
   position: absolute;
-  top: calc(50% - 20px);
+  top: 50%;
+  transform: translateY(-50%);
   left: 8px;
   pointer-events: none;
   display: flex;

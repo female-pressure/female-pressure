@@ -11,7 +11,7 @@ import xSymbol from "../../../../public/symbols/xSymbol.svg"
 
 import addableStyles from "./AddableField.module.scss"
 import styles from "./WebLinks.module.scss"
-import formStyles from "../form/Form.module.scss"
+import formStyles from "../../styles/form.module.scss"
 
 interface Props {
   links: Array<{ url: string; service: string | null }> | null
@@ -39,53 +39,55 @@ const LinkListWidget = (props: Props) => {
   }
 
   return (
-    <div
-      className={addableStyles.addableField}
-      style={{ display: "flex", flexDirection: "column", gap: "10px" }}
-    >
+    <div className={addableStyles.addableField}>
       {(props.links ?? []).map((link, index) => {
         const service = link.service || detectServiceFromUrl(link.url)
         return (
-          <div key={index} className={styles.webLinkInputContainer}>
-            <div className={styles.inputIconLeft}>
-              <ServiceIcon service={service} size={18} />
-            </div>
+          <div key={index} className={addableStyles.addableInputGroup}>
             <input
               type="text"
               value={link.url || ""}
               onChange={(e) => {
-                const links = props.links ?? []
-                const service =
+                const updatedLinks = [...(props.links ?? [])]
+                const detectedService =
                   detectServiceFromUrl(e.target.value) || "weblink"
-                links[index] = { url: e.target.value, service }
-                props.setLinks(links)
+                updatedLinks[index] = {
+                  url: e.target.value,
+                  service: detectedService,
+                }
+                props.setLinks(updatedLinks)
               }}
               placeholder="web link"
               className={classnames(
-                styles.inputWithLeftIcon,
                 formStyles.input,
+                addableStyles.inputWithIcon,
+                styles.inputWithLeftIcon,
                 props.hasError &&
                   !urlValidator.safeParse(link.url).success &&
                   formStyles.inputError
               )}
             />
-
+            <div className={styles.inputIconLeft}>
+              <ServiceIcon service={service} size={18} />
+            </div>
             <Image
               src={xSymbol}
               alt="clear"
-              width={19}
-              height={19}
+              width={18}
+              height={18}
               onClick={() => {
-                const links = (props.links ?? []).filter((_, i) => i !== index)
-                props.setLinks(links)
+                const updatedLinks = (props.links ?? []).filter(
+                  (_, i) => i !== index
+                )
+                props.setLinks(updatedLinks)
               }}
-              className={styles.inputIconRight}
+              className={addableStyles.inputIcon}
             />
           </div>
         )
       })}
-      {props.links && props.links.length < props.maxFields && (
-        <div className={styles.webLinkInputContainer}>
+      {(props.links ?? []).length < props.maxFields && (
+        <div className={addableStyles.addableInputGroup}>
           <input
             type="text"
             value={currentLink}
@@ -93,7 +95,11 @@ const LinkListWidget = (props: Props) => {
               setCurrentLink(e.target.value)
             }}
             placeholder="add web link"
-            className={classnames(formStyles.input, styles.inputWithLeftIcon)}
+            className={classnames(
+              formStyles.input,
+              addableStyles.inputWithIcon,
+              styles.inputWithLeftIcon
+            )}
             onKeyDown={(e) => {
               if (e.key === "Enter") {
                 e.preventDefault()
@@ -112,22 +118,15 @@ const LinkListWidget = (props: Props) => {
               size={18}
             />
           </div>
-          <Image
-            src={addSymbol}
-            alt="add"
-            width={18}
-            height={18}
-            className={styles.inputIconRight}
-            onClick={(e) => {
-              const input = e.currentTarget.parentElement?.querySelector(
-                "input"
-              ) as HTMLInputElement
-              if (input) {
-                setWebLink(input.value.trim())
-                input.value = ""
-              }
+          <div
+            className={addableStyles.addSymbolWrapper}
+            onClick={() => {
+              setWebLink(currentLink.trim())
+              setCurrentLink("")
             }}
-          />
+          >
+            <Image src={addSymbol} alt="add" width={18} height={18} />
+          </div>
         </div>
       )}
     </div>
