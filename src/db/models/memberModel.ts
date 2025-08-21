@@ -128,9 +128,9 @@ const fetchMemberById = async function (memberId: string): Promise<Member> {
               ) AS links
             FROM names
            WHERE name_type IN ('link', 'display_name')
+                 AND web_link IS NOT NULL
         GROUP BY member_id
           ) l ON l.member_id = m.member_id
-
      WHERE m.member_id = $1
        AND member_status > 'applicant'
   `
@@ -223,16 +223,26 @@ const updateMemberProfile = async function (
       insertNames(data.affiliations, "affiliation")
     }
 
-    if (data.links !== null) {
+    const displayNameWebLink =
+      data.links === null || data.links.length < 1 ? null : data.links[0].url
+    const setDisplayNameWeblinkQuery = `
+      UPDATE names
+         SET web_link = $2
+       WHERE member_id = $1
+         AND name_type = 'display_name'
+    `
+    await client.query(setDisplayNameWeblinkQuery, [
+      memberId,
+      displayNameWebLink,
+    ])
+    if (data.links && data.links.length > 1) {
       const linksInsertQuery = `
         INSERT INTO names(member_id, web_link, name_type)
-             VALUES ($1, UNNEST($2::text[]), $3)
-        ON CONFLICT DO NOTHING
+             VALUES ($1, UNNEST($2::text[]), 'link')
       `
       await client.query(linksInsertQuery, [
         memberId,
-        data.links.map(({ url }) => url),
-        "link",
+        data.links.slice(1).map(({ url }) => url),
       ])
     }
 

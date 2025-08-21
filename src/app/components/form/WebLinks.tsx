@@ -46,15 +46,12 @@ const LinkListWidget = (props: Props) => {
           <div key={index} className={addableStyles.addableInputGroup}>
             <input
               type="text"
-              value={link.url || ""}
+              value={link.url}
               onChange={(e) => {
                 const updatedLinks = [...(props.links ?? [])]
-                const detectedService =
-                  detectServiceFromUrl(e.target.value) || "weblink"
-                updatedLinks[index] = {
-                  url: e.target.value,
-                  service: detectedService,
-                }
+                const url = e.target.value
+                const service = detectServiceFromUrl(e.target.value)
+                updatedLinks[index] = { url, service }
                 props.setLinks(updatedLinks)
               }}
               placeholder="web link"
