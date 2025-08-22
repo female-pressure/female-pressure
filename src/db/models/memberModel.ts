@@ -120,10 +120,10 @@ const fetchMemberById = async function (memberId: string): Promise<Member> {
  LEFT JOIN (
           SELECT member_id
               , JSON_AGG(
-                JSON_BUILD_OBJECT(
-                  'url', web_link,
-                  'service', web_link_sm
-                )
+                  JSON_BUILD_OBJECT(
+                    'url', web_link,
+                    'service', web_link_sm
+                  )
                 ORDER BY name_type, rank, name
               ) AS links
             FROM names
@@ -485,14 +485,15 @@ const getMemberProfileData = async function (
  LEFT JOIN (
           SELECT member_id
               , JSON_AGG(
-                JSON_BUILD_OBJECT(
-                  'url', web_link,
-                  'service', web_link_sm
-                )
+                  JSON_BUILD_OBJECT(
+                    'url', web_link,
+                    'service', web_link_sm
+                  )
                 ORDER BY name_type, rank, name
               ) AS links
             FROM names
            WHERE name_type IN ('link', 'display_name')
+                 AND web_link IS NOT NULL
         GROUP BY member_id
           ) l ON l.member_id = m.member_id
      WHERE slug = $1
