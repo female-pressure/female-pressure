@@ -4,7 +4,7 @@ import { Metadata } from "next"
 import { faqData } from "./faqData"
 import AccordionFAQ from "../components/faq/AccordionFAQ"
 import ScrollToTopOnMount from "@/app/components/shared/ScrollToTopOnMount"
-import "../globals.scss"
+import "../global.scss"
 
 export const metadata: Metadata = {
   title: "frequently asked questions",

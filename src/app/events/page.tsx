@@ -3,7 +3,7 @@ import Link from "next/link"
 import { Metadata } from "next"
 import { getEvents } from "@/db/models/eventsModel"
 import styles from "./events.module.scss"
-import "../globals.scss"
+import "../global.scss"
 
 export const dynamic = "force-dynamic"
 

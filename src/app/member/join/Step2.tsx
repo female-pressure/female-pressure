@@ -4,7 +4,7 @@ import React, { useState } from "react"
 import Link from "next/link"
 import styles from "./styles.module.scss"
 import "../../styles/form.module.scss"
-import "../../globals.scss"
+import "../../global.scss"
 
 interface Step2Props {
   onSubmit: (data: { email: string }) => void

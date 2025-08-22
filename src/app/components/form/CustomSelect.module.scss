@@ -29,6 +29,11 @@
   flex: 1;
   text-align: left;
   color: #3bc0a3;
+
+  &.hasValue {
+    color: #000;
+    font-style: normal;
+  }
 }
 
 .dropdownArrow {
@@ -69,7 +74,7 @@
   }
 
   &.selected {
-    background-color: rgba(59, 192, 163, 0.3);
-    font-weight: 500;
+    font-weight: 700;
+    color: #000;
   }
 }

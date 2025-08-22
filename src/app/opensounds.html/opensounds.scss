@@ -1,0 +1,18 @@
+.alignRightOpensounds {
+  float: right;
+  width: 50%;
+  text-align: right;
+}
+.alignLeftOpensounds {
+  float: left;
+  width: 50%;
+}
+.containerOpensounds {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.clearOpensounds {
+  clear: right;
+}

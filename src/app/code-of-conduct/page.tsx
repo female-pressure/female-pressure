@@ -1,7 +1,7 @@
 import React from "react"
 import Link from "next/link"
 import { Metadata } from "next"
-import "../globals.scss"
+import "../global.scss"
 import ScrollToTopOnMount from "../components/shared/ScrollToTopOnMount"
 
 export const metadata: Metadata = {
@@ -223,7 +223,7 @@ const CodeOfConduct = () => {
           as a harasser to other female:pressure members or the general public.
         </p>
 
-        <h2>4 level notification system</h2>
+        <h3>4 level notification system</h3>
         <p>
           as of april 2024, we have introduced a new check in and warning system
           for members of our network and subscribers of our mailing list. the

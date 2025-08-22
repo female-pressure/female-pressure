@@ -1,9 +1,8 @@
 "use client"
 
-import type { BookingContact } from "@/interfaces/models/members"
+import type { BookingContact, Member } from "@/interfaces/models/members"
 import type { WorkFields, Genres } from "@/interfaces/models/search"
-import type { Member } from "@/interfaces/models/members"
-import type { MaxCatalogLimits } from "@/db/models/getMaxCatalogModel"
+import type { MaxCatalogLimits } from "@/interfaces/models/maxCatalog"
 
 import classnames from "classnames"
 import React, { useState, useEffect, useRef } from "react"
@@ -15,17 +14,18 @@ import { buildUrl } from "@/lib/app"
 
 import { update } from "./actions"
 
-import BookingContactGroupField from "@/app/components/form/BookingContactGroupField"
 import AddableField from "@/app/components/form/AddableField"
+import BookingContactGroupField from "@/app/components/form/BookingContactGroupField"
+import BookingContacts from "@/app/components/form/BookingContacts"
+import CustomSelect from "@/app/components/form/CustomSelect"
+import FilterTree from "@/app/components/search/FilterTree"
+import FlashMessage from "@/app/components/shared/FlashMessage"
+import InfoBubble from "../../components/member/InfoBubble"
 import InputError from "@/app/components/form/InputError"
 import LocationSearchField from "@/app/components/form/LocationSearchField"
-import FilterTree from "@/app/components/search/FilterTree"
-import CustomSelect from "@/app/components/form/CustomSelect"
+import PrivacySelector from "./PrivacySelector"
 import SubmitButton from "@/app/components/form/SubmitButton"
 import WebLinkGroupField from "@/app/components/form/WebLinkGroupField"
-import InfoBubble from "../../components/member/InfoBubble"
-import FlashMessage from "@/app/components/shared/FlashMessage"
-import PrivacySelector from "./PrivacySelector"
 
 import clearSymbol from "../../../../public/symbols/clearSymbol.svg"
 import copySymbol from "../../../../public/symbols/copySymbol.svg"
@@ -69,12 +69,7 @@ const ProfileSettingsForm = ({
   const updateWithAdditionalData = update.bind(null, formData)
   const [state, formAction, pending] = useActionState(
     updateWithAdditionalData,
-    {
-      error: undefined,
-      errors: undefined,
-      success: false,
-      profile,
-    }
+    { error: undefined, errors: undefined, success: false, profile }
   )
 
   const locationRef = useRef<HTMLDivElement>(null)
@@ -146,6 +141,20 @@ const ProfileSettingsForm = ({
   const setLocations = (locations: Array<{ geo_id: string; name: string }>) => {
     setFormData({ ...formData, locations })
     errors.locations = undefined
+    setErrors(errors)
+  }
+
+  const setLinks = (
+    links: Array<{ url: string; service: string | null }> | null
+  ) => {
+    setFormData({ ...formData, links })
+    errors.links = undefined
+    setErrors(errors)
+  }
+
+  const setBooking = (booking: Array<BookingContact>) => {
+    setFormData({ ...formData, booking })
+    errors.booking = undefined
     setErrors(errors)
   }
 
@@ -295,7 +304,11 @@ const ProfileSettingsForm = ({
             setLocations={setLocations}
             isDropdownOpen={locationsOpen}
             setIsDropdownOpen={setLocationsOpen}
-            placeholder={`search and select max. ${maxCatalogLimits.locations} cities`}
+            placeholder={
+              formData.locations.length === 0
+                ? "you must select at least 1 location."
+                : `search and select max. ${maxCatalogLimits.locations} cities.`
+            }
             hasError={!!errors?.locations}
             disabled={formData.locations.length >= 3}
           />
@@ -318,6 +331,7 @@ const ProfileSettingsForm = ({
                     width={15}
                     height={15}
                     onClick={() => removeLocation(index)}
+                    style={{ filter: "brightness(0)" }}
                   />
                 </div>
               ))}
@@ -632,19 +646,6 @@ const ProfileSettingsForm = ({
             options={availablePronouns.map((p) => ({ label: p, value: p }))}
             className={formStyles.input}
             placeholder="select your pronouns"
-          />
-          <p style={{ marginBottom: "10px", marginTop: "-10px" }}>or</p>
-          <input
-            type="text"
-            id="pronouns"
-            name="pronouns"
-            value={formData.pronouns || ""}
-            onChange={handleChange}
-            className={classnames(
-              formStyles.input,
-              errors.pronouns && formStyles.inputError
-            )}
-            placeholder="insert your pronouns"
           />
           {errors?.pronouns && <InputError error={errors.pronouns} />}
           <PrivacySelector

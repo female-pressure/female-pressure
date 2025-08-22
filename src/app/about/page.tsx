@@ -1,7 +1,7 @@
 import Link from "next/link"
 import Image from "next/image"
 import { Metadata } from "next"
-import "../globals.scss"
+import "../global.scss"
 import ScrollToTopOnMount from "../components/shared/ScrollToTopOnMount"
 
 export const metadata: Metadata = {
@@ -117,10 +117,7 @@ export default function AboutPage() {
             visibility
           </Link>{" "}
           tumblr [2015-2019], our{" "}
-          <Link
-            className="clickLink"
-            href="https://www.femalepressure.net/rojava.html"
-          >
+          <Link className="clickLink" href="/rojava.html">
             #rojava awareness & solidarity compilation
           </Link>{" "}
           [2016] and the{" "}

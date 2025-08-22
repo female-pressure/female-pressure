@@ -1,0 +1,64 @@
+import type { MetadataRoute } from "next"
+import { getSitemapData } from "../db/models/memberModel"
+
+const baseUrl = process.env.BASE_URL || "http://localhost:3000"
+
+const includePages = [
+  "about",
+  "code-of-conduct",
+  "components",
+  "event-guidelines",
+  "events",
+  "faq",
+  "imprint",
+  "gdpr",
+  "interactive-map",
+  "links",
+  "projects",
+  "search",
+  "feedback",
+  "japan.html",
+  "rojava.html",
+  "tourgallery.html",
+  "vs.html",
+  "opensounds.html",
+  "credits.html",
+  "dvd.html",
+  "pictures.html",
+  "pussyriot.html",
+  "pressrelease.html",
+]
+
+export const dynamic = "force-dynamic"
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const sitemapData = await getSitemapData()
+
+  const routes: MetadataRoute.Sitemap = [
+    {
+      url: `${baseUrl}/`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.5,
+    },
+  ]
+
+  includePages.forEach((entry) => {
+    routes.push({
+      url: `${baseUrl}/${entry}`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.5,
+    })
+  })
+
+  sitemapData.forEach((item) => {
+    routes.push({
+      url: `${baseUrl}/p/${item.slug}`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.5,
+    })
+  })
+  return routes
+}

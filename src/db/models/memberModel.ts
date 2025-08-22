@@ -1,5 +1,8 @@
 import type { Member, MemberProfileData } from "../../interfaces/models/members"
-import type { Member as SearchResultMember } from "../../interfaces/models/search"
+import type {
+  Member as SearchResultMember,
+  SitemapMember,
+} from "../../interfaces/models/search"
 
 import { pool, runQuery, runUpdateQuery } from "../db"
 import { baseSelect, baseJoins } from "./searchModel"
@@ -117,17 +120,17 @@ const fetchMemberById = async function (memberId: string): Promise<Member> {
  LEFT JOIN (
           SELECT member_id
               , JSON_AGG(
-                JSON_BUILD_OBJECT(
-                  'url', web_link,
-                  'service', web_link_sm
-                )
+                  JSON_BUILD_OBJECT(
+                    'url', web_link,
+                    'service', web_link_sm
+                  )
                 ORDER BY name_type, rank, name
               ) AS links
             FROM names
            WHERE name_type IN ('link', 'display_name')
+                 AND web_link IS NOT NULL
         GROUP BY member_id
           ) l ON l.member_id = m.member_id
-
      WHERE m.member_id = $1
        AND member_status > 'applicant'
   `
@@ -220,16 +223,26 @@ const updateMemberProfile = async function (
       insertNames(data.affiliations, "affiliation")
     }
 
-    if (data.links !== null) {
+    const displayNameWebLink =
+      data.links === null || data.links.length < 1 ? null : data.links[0].url
+    const setDisplayNameWeblinkQuery = `
+      UPDATE names
+         SET web_link = $2
+       WHERE member_id = $1
+         AND name_type = 'display_name'
+    `
+    await client.query(setDisplayNameWeblinkQuery, [
+      memberId,
+      displayNameWebLink,
+    ])
+    if (data.links && data.links.length > 1) {
       const linksInsertQuery = `
         INSERT INTO names(member_id, web_link, name_type)
-             VALUES ($1, UNNEST($2::text[]), $3)
-        ON CONFLICT DO NOTHING
+             VALUES ($1, UNNEST($2::text[]), 'link')
       `
       await client.query(linksInsertQuery, [
         memberId,
-        data.links.map(({ url }) => url),
-        "link",
+        data.links.slice(1).map(({ url }) => url),
       ])
     }
 
@@ -238,19 +251,19 @@ const updateMemberProfile = async function (
     const deleteLocationsQuery = `
       DELETE FROM geo_conn
        WHERE member_id = $1
-             AND geo_id NOT IN (
-               SELECT UNNEST($2::integer[])
-             )
     `
-    await client.query(deleteLocationsQuery, [memberId, geo_ids])
+    await client.query(deleteLocationsQuery, [memberId])
 
     if (data.locations !== null) {
       const locationsInsertQuery = `
-        INSERT INTO geo_conn(member_id, geo_id)
-             VALUES ($1, UNNEST($2::integer[]))
-        ON CONFLICT DO NOTHING
+        INSERT INTO geo_conn(member_id, geo_id, rank)
+             VALUES ($1, UNNEST($2::integer[]), UNNEST($3::integer[]))
       `
-      await client.query(locationsInsertQuery, [memberId, geo_ids])
+      await client.query(locationsInsertQuery, [
+        memberId,
+        geo_ids,
+        geo_ids.map((_, i) => i + 1),
+      ])
     }
 
     // booking contacts
@@ -272,10 +285,9 @@ const updateMemberProfile = async function (
                     , UNNEST($4::text[])
                     , UNNEST($5::text[])
                     , UNNEST($6::text[])
-                  )
-        ON CONFLICT DO NOTHING
+                    )
       `
-      await client.query(bookingInsertQuery, [
+      const values = [
         memberId,
         data.booking.filter(({ name }) => !!name).map(({ region }) => region),
         data.booking.filter(({ name }) => !!name).map(({ name }) => name),
@@ -284,7 +296,8 @@ const updateMemberProfile = async function (
           .filter(({ name }) => !!name)
           .map(({ web_link }) => web_link),
         data.booking.filter(({ name }) => !!name).map(({ phone }) => phone),
-      ])
+      ]
+      await client.query(bookingInsertQuery, [memberId, ...values])
     }
 
     // genres and workfields
@@ -292,17 +305,13 @@ const updateMemberProfile = async function (
     const deleteFieldsGenresQuery = `
       DELETE FROM fieldsgenres_conn
        WHERE member_id = $1
-             AND name NOT IN (
-               SELECT UNNEST($2::text[])
-             )
     `
-    await client.query(deleteFieldsGenresQuery, [memberId, fieldsGenres])
+    await client.query(deleteFieldsGenresQuery, [memberId])
 
     const workFieldsInsertQuery = `
       INSERT INTO fieldsgenres_conn(member_id, name)
            VALUES ($1, UNNEST($2::text[]))
-      ON CONFLICT DO NOTHING
-      `
+    `
     await client.query(workFieldsInsertQuery, [memberId, fieldsGenres])
 
     await client.query("COMMIT")
@@ -486,14 +495,15 @@ const getMemberProfileData = async function (
  LEFT JOIN (
           SELECT member_id
               , JSON_AGG(
-                JSON_BUILD_OBJECT(
-                  'url', web_link,
-                  'service', web_link_sm
-                )
+                  JSON_BUILD_OBJECT(
+                    'url', web_link,
+                    'service', web_link_sm
+                  )
                 ORDER BY name_type, rank, name
               ) AS links
             FROM names
            WHERE name_type IN ('link', 'display_name')
+                 AND web_link IS NOT NULL
         GROUP BY member_id
           ) l ON l.member_id = m.member_id
      WHERE slug = $1
@@ -504,9 +514,9 @@ const getMemberProfileData = async function (
   const result = await runQuery(queryString, filter)
   // eslint-disable-next-line no-console
   console.log("memberProfileData query", Date.now() - time, "ms")
-  if (result.length < 1) {
-    throw new Error("Member not found")
-  }
+  // if (result.length < 1) {
+  //   throw new Error("Member not found")
+  // }
   return result[0] as MemberProfileData
 }
 
@@ -555,6 +565,28 @@ const fetchFollowedMembers = async (
   return await runQuery<SearchResultMember>(query, filter)
 }
 
+const getSitemapData = async function (): Promise<SitemapMember[]> {
+  const queryString = `
+    SELECT n.name
+         , m.slug
+      FROM members m
+      JOIN names n
+           ON n.member_id = m.member_id
+           AND n.name_type = 'display_name'::name_type
+ 
+     WHERE  member_status > 'applicant'
+  `
+  //const filter = [slug, disclose, memberId]
+  const time = Date.now()
+  const results = await runQuery<SitemapMember>(queryString)
+  // eslint-disable-next-line no-console
+  console.log("getSitemapData query", Date.now() - time, "ms")
+
+  if (results.length < 1) {
+    throw new Error("Members not found")
+  }
+  return results
+}
 export {
   consentToGdpr,
   fetchFollowedMembers,
@@ -565,4 +597,5 @@ export {
   getPronouns,
   unfollowMember,
   updateMemberProfile,
+  getSitemapData,
 }
