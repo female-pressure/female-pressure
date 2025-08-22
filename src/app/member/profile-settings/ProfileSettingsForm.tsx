@@ -16,7 +16,6 @@ import { update } from "./actions"
 
 import AddableField from "@/app/components/form/AddableField"
 import BookingContactGroupField from "@/app/components/form/BookingContactGroupField"
-import BookingContacts from "@/app/components/form/BookingContacts"
 import CustomSelect from "@/app/components/form/CustomSelect"
 import FilterTree from "@/app/components/search/FilterTree"
 import FlashMessage from "@/app/components/shared/FlashMessage"
@@ -149,12 +148,6 @@ const ProfileSettingsForm = ({
   ) => {
     setFormData({ ...formData, links })
     errors.links = undefined
-    setErrors(errors)
-  }
-
-  const setBooking = (booking: Array<BookingContact>) => {
-    setFormData({ ...formData, booking })
-    errors.booking = undefined
     setErrors(errors)
   }
 
@@ -527,7 +520,7 @@ const ProfileSettingsForm = ({
           </div>
           <WebLinkGroupField
             links={formData.links}
-            setLinks={(links) => setFormData({ ...formData, links })}
+            setLinks={setLinks}
             maxLinksLimit={maxCatalogLimits.links}
             hasError={!!errors.links}
           />
