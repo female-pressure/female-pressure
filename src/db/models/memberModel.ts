@@ -256,17 +256,19 @@ const updateMemberProfile = async function (
     // booking contacts
     if (data.booking !== null) {
       const bookingInsertQuery = `
-        INSERT INTO names(member_id, email, web_link, phone, name_type)
+        INSERT INTO names(member_id, name_type, name, email, web_link, phone)
              VALUES ( $1
+                    , 'booking_contact'
                     , UNNEST($2::text[])
                     , UNNEST($3::text[])
                     , UNNEST($4::text[])
-                    , 'booking_contact'
+                    , UNNEST($5::text[])
                   )
         ON CONFLICT DO NOTHING
       `
       await client.query(bookingInsertQuery, [
         memberId,
+        data.booking.filter(({ name }) => !!name).map(({ name }) => name),
         data.booking.filter(({ name }) => !!name).map(({ email }) => email),
         data.booking
           .filter(({ name }) => !!name)

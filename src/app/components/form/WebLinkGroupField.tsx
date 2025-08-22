@@ -10,7 +10,7 @@ import addSymbol from "../../../../public/symbols/addSymbol.svg"
 import xSymbol from "../../../../public/symbols/xSymbol.svg"
 
 import addableStyles from "./AddableField.module.scss"
-import styles from "./WebLinks.module.scss"
+import styles from "./WebLinkGroupField.module.scss"
 import formStyles from "../form/Form.module.scss"
 
 interface Props {
