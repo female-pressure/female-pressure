@@ -287,17 +287,16 @@ const updateMemberProfile = async function (
                     , UNNEST($6::text[])
                     )
       `
+      const booking = data.booking.filter(({ name }) => !!name)
       const values = [
         memberId,
-        data.booking.filter(({ name }) => !!name).map(({ region }) => region),
-        data.booking.filter(({ name }) => !!name).map(({ name }) => name),
-        data.booking.filter(({ name }) => !!name).map(({ email }) => email),
-        data.booking
-          .filter(({ name }) => !!name)
-          .map(({ web_link }) => web_link),
-        data.booking.filter(({ name }) => !!name).map(({ phone }) => phone),
+        booking.map(({ region }) => region || null),
+        booking.map(({ name }) => name),
+        booking.map(({ email }) => email),
+        booking.map(({ web_link }) => web_link),
+        booking.map(({ phone }) => phone),
       ]
-      await client.query(bookingInsertQuery, [memberId, ...values])
+      await client.query(bookingInsertQuery, values)
     }
 
     // genres and workfields
