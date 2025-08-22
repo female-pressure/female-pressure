@@ -269,25 +269,34 @@ const updateMemberProfile = async function (
     // booking contacts
     if (data.booking !== null) {
       const bookingInsertQuery = `
-        INSERT INTO names(member_id, name_type, name, email, web_link, phone)
+        INSERT INTO names(
+                      member_id
+                    , name_type
+                    , region_project
+                    , name
+                    , email
+                    , web_link
+                    , phone
+                    )
              VALUES ( $1
                     , 'booking_contact'
                     , UNNEST($2::text[])
                     , UNNEST($3::text[])
                     , UNNEST($4::text[])
                     , UNNEST($5::text[])
-                  )
-        ON CONFLICT DO NOTHING
+                    , UNNEST($6::text[])
+                    )
       `
+      const booking = data.booking.filter(({ name }) => !!name)
       const values = [
-        data.booking.filter(({ name }) => !!name).map(({ name }) => name),
-        data.booking.filter(({ name }) => !!name).map(({ email }) => email),
-        data.booking
-          .filter(({ name }) => !!name)
-          .map(({ web_link }) => web_link),
-        data.booking.filter(({ name }) => !!name).map(({ phone }) => phone),
+        memberId,
+        booking.map(({ region }) => region || null),
+        booking.map(({ name }) => name),
+        booking.map(({ email }) => email),
+        booking.map(({ web_link }) => web_link),
+        booking.map(({ phone }) => phone),
       ]
-      await client.query(bookingInsertQuery, [memberId, ...values])
+      await client.query(bookingInsertQuery, values)
     }
 
     // genres and workfields

@@ -1,7 +1,7 @@
 "use client"
 
-import type { WorkFields, Genres } from "@/interfaces/models/search"
 import type { BookingContact, Member } from "@/interfaces/models/members"
+import type { WorkFields, Genres } from "@/interfaces/models/search"
 import type { MaxCatalogLimits } from "@/interfaces/models/maxCatalog"
 
 import classnames from "classnames"
@@ -15,16 +15,16 @@ import { buildUrl } from "@/lib/app"
 import { update } from "./actions"
 
 import AddableField from "@/app/components/form/AddableField"
+import BookingContactGroupField from "@/app/components/form/BookingContactGroupField"
+import CustomSelect from "@/app/components/form/CustomSelect"
+import FilterTree from "@/app/components/search/FilterTree"
+import FlashMessage from "@/app/components/shared/FlashMessage"
+import InfoBubble from "../../components/member/InfoBubble"
 import InputError from "@/app/components/form/InputError"
 import LocationSearchField from "@/app/components/form/LocationSearchField"
-import FilterTree from "@/app/components/search/FilterTree"
-import CustomSelect from "@/app/components/form/CustomSelect"
-import SubmitButton from "@/app/components/form/SubmitButton"
-import BookingContacts from "@/app/components/form/BookingContacts"
-import WebLinks from "@/app/components/form/WebLinks"
-import InfoBubble from "../../components/member/InfoBubble"
-import FlashMessage from "@/app/components/shared/FlashMessage"
 import PrivacySelector from "./PrivacySelector"
+import SubmitButton from "@/app/components/form/SubmitButton"
+import WebLinkGroupField from "@/app/components/form/WebLinkGroupField"
 
 import clearSymbol from "../../../../public/symbols/clearSymbol.svg"
 import copySymbol from "../../../../public/symbols/copySymbol.svg"
@@ -151,12 +151,6 @@ const ProfileSettingsForm = ({
     setErrors(errors)
   }
 
-  const setBooking = (booking: Array<BookingContact>) => {
-    setFormData({ ...formData, booking })
-    errors.booking = undefined
-    setErrors(errors)
-  }
-
   const removeLocation = (index: number) => {
     setFormData({
       ...formData,
@@ -176,6 +170,12 @@ const ProfileSettingsForm = ({
       setSelectedGenres(selected)
       setFormData({ ...formData, genres: selected })
     }
+  }
+
+  const setBookingContacts = (booking: BookingContact[]) => {
+    setFormData({ ...formData, booking })
+    errors.booking = undefined
+    setErrors(errors)
   }
 
   return (
@@ -501,14 +501,12 @@ const ProfileSettingsForm = ({
               contacts.
             </InfoBubble>
           </div>
-          <BookingContacts
-            booking={formData.booking || []}
-            setBooking={setBooking}
+          <BookingContactGroupField
+            value={formData.booking || []}
+            onChange={setBookingContacts}
             maxFields={maxCatalogLimits.booking_contacts}
           />
-          {errors?.booking_contacts && (
-            <InputError error={errors.booking_contacts} />
-          )}
+          {errors?.booking && <InputError error={errors.booking} />}
         </div>
 
         <div className={styles.formGroup}>
@@ -520,10 +518,10 @@ const ProfileSettingsForm = ({
               address must be public!
             </InfoBubble>
           </div>
-          <WebLinks
+          <WebLinkGroupField
             links={formData.links}
             setLinks={setLinks}
-            maxFields={maxCatalogLimits.links}
+            maxLinksLimit={maxCatalogLimits.links}
             hasError={!!errors.links}
           />
           {errors?.links && <InputError error={errors.links} />}

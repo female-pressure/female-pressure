@@ -102,6 +102,14 @@
   cursor: pointer;
 }
 
+.bookingInput {
+  margin-bottom: 10px;
+}
+
+.bookingContactGroup .bookingInput:last-of-type {
+  margin-bottom: 0;
+}
+
 // FilterTree z-index management for ProfileSettingsForm
 .workFieldsContainer {
   position: relative;

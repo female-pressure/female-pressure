@@ -1,0 +1,54 @@
+.bookingContactField {
+  width: 100%;
+}
+
+.bookingContactGroup {
+  position: relative;
+  width: 100%;
+  background-color: #ebf9f6;
+  padding: 10px 10px 60px 10px;
+}
+
+.bookingInput {
+  margin-bottom: 0 !important;
+
+  &:last-child {
+    margin-bottom: 0 !important;
+  }
+}
+
+// Button states
+.actionButton {
+  height: 40px;
+  width: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+
+  &.disabled {
+    background-color: transparent;
+    cursor: not-allowed;
+
+    img {
+      filter: brightness(0.5);
+    }
+  }
+
+  &.ready {
+    background-color: #00ffc5;
+
+    img {
+      filter: brightness(0);
+    }
+  }
+
+  &.finalized {
+    background-color: transparent;
+
+    img {
+      filter: brightness(0.5);
+    }
+  }
+}
