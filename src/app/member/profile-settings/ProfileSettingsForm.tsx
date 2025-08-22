@@ -162,6 +162,8 @@ const ProfileSettingsForm = ({
     if (selected.length <= maxCatalogLimits.work_fields) {
       setSelectedWorkFields(selected)
       setFormData({ ...formData, workfields: selected })
+      errors.workfields = undefined
+      setErrors(errors)
     }
   }
 
