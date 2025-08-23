@@ -28,7 +28,7 @@ export async function update(
 
   try {
     const result = await updateMemberProfile(memberId, validatedFields.data)
-    return { success: true, errors: undefined, profile: result }
+    return { success: true, profile: result }
   } catch (error: unknown) {
     // eslint-disable-next-line no-console
     console.error(error)

@@ -10,7 +10,8 @@ import Image from "next/image"
 import Link from "next/link"
 import { useActionState } from "react"
 
-import { buildUrl } from "@/lib/app"
+import { buildUrl } from "../../../lib/app"
+import { invalidUrlError } from "../../../lib/zod"
 
 import { update } from "./actions"
 
@@ -521,12 +522,17 @@ const ProfileSettingsForm = ({
             </InfoBubble>
           </div>
           <WebLinkGroupField
-            links={formData.links}
+            links={formData.links ?? []}
             setLinks={setLinks}
             maxFields={maxCatalogLimits.links}
-            hasError={!!errors.links}
+            errors={errors.links}
           />
-          {errors?.links && <InputError error={errors.links} />}
+          {errors?.links && (
+            <InputError
+              /* ignore invalid url errors, they are shown next to each respective field in the web-link group field */
+              error={errors.links.filter((e) => e !== invalidUrlError)}
+            />
+          )}
         </div>
 
         <div className={styles.formGroup}>

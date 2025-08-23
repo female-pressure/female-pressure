@@ -1,10 +1,12 @@
 import classnames from "classnames"
 import Image from "next/image"
-import { useState } from "react"
+import { Fragment, useState } from "react"
 import z from "zod"
 
 import { detectServiceFromUrl } from "@/lib/service"
+import { invalidUrlError } from "../../../lib/zod"
 
+import InputError from "./InputError"
 import ServiceIcon from "@/app/components/p/ServiceIcon"
 import addSymbol from "../../../../public/symbols/addSymbol.svg"
 import xSymbol from "../../../../public/symbols/xSymbol.svg"
@@ -14,10 +16,10 @@ import styles from "./WebLinkGroupField.module.scss"
 import formStyles from "../form/Form.module.scss"
 
 interface Props {
-  links: Array<{ url: string; service: string | null }> | null
+  links: Array<{ url: string; service: string | null }>
   setLinks: (links: Props["links"]) => void
   maxFields: number
-  hasError: boolean
+  errors?: string[]
 }
 
 const LinkListWidget = (props: Props) => {
@@ -45,43 +47,48 @@ const LinkListWidget = (props: Props) => {
     >
       {(props.links ?? []).map((link, index) => {
         const service = link.service || detectServiceFromUrl(link.url)
+        const validationError =
+          props.errors && !urlValidator.safeParse(link.url).success
         return (
-          <div key={index} className={styles.webLinkInputContainer}>
-            <div className={styles.inputIconLeft}>
-              <ServiceIcon service={service} size={18} />
-            </div>
-            <input
-              type="text"
-              value={link.url || ""}
-              onChange={(e) => {
-                const links = props.links ?? []
-                const service =
-                  detectServiceFromUrl(e.target.value) || "weblink"
-                links[index] = { url: e.target.value, service }
-                props.setLinks(links)
-              }}
-              placeholder="web link"
-              className={classnames(
-                styles.inputWithLeftIcon,
-                formStyles.input,
-                props.hasError &&
-                  !urlValidator.safeParse(link.url).success &&
-                  formStyles.inputError
-              )}
-            />
+          <Fragment key={index}>
+            <div key={index} className={styles.webLinkInputContainer}>
+              <div className={styles.inputIconLeft}>
+                <ServiceIcon service={service} size={18} />
+              </div>
+              <input
+                type="text"
+                value={link.url || ""}
+                onChange={(e) => {
+                  const links = props.links ?? []
+                  const service =
+                    detectServiceFromUrl(e.target.value) || "weblink"
+                  links[index] = { url: e.target.value, service }
+                  props.setLinks(links)
+                }}
+                placeholder="web link"
+                className={classnames(
+                  styles.inputWithLeftIcon,
+                  formStyles.input,
+                  validationError && formStyles.inputError
+                )}
+              />
 
-            <Image
-              src={xSymbol}
-              alt="clear"
-              width={19}
-              height={19}
-              onClick={() => {
-                const links = (props.links ?? []).filter((_, i) => i !== index)
-                props.setLinks(links)
-              }}
-              className={styles.inputIconRight}
-            />
-          </div>
+              <Image
+                src={xSymbol}
+                alt="clear"
+                width={19}
+                height={19}
+                onClick={() => {
+                  const links = (props.links ?? []).filter(
+                    (_, i) => i !== index
+                  )
+                  props.setLinks(links)
+                }}
+                className={styles.inputIconRight}
+              />
+            </div>
+            {validationError && <InputError error={invalidUrlError} />}
+          </Fragment>
         )
       })}
       {(props.links ?? []).length < props.maxFields && (

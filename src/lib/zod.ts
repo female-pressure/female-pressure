@@ -10,6 +10,12 @@ import {
   url,
 } from "zod"
 
+type Disclosure = "public" | "members" | "private"
+
+const discloseValues: Disclosure[] = ["public", "private", "members"]
+const nameRequiredErrorMessage =
+  "we need your name. if you don't want to disclose it, please set the value below to private."
+export const invalidUrlError = "please enter a valid link including http."
 export const e164Regex = /^\+(?:[0-9] ?){6,14}[0-9]$/
 
 export const signInSchema = object({
@@ -35,11 +41,6 @@ export const passwordForgotSchema = object({
     .min(1, { message: "email can not be empty" })
     .email("please enter a valid email address."),
 })
-
-type Disclosure = "public" | "members" | "private"
-const discloseValues: Disclosure[] = ["public", "private", "members"]
-const nameRequiredErrorMessage =
-  "we need your name. if you don't want to disclose it, please set the value below to private."
 
 export const memberProfileSettingsSchema = object({
   first_name: string({
@@ -75,7 +76,7 @@ export const memberProfileSettingsSchema = object({
     })
   )
     .min(1, "you must have at least one city associated with your profile.")
-    .max(3, "you can not have more than three location"),
+    .max(3, "you can not have more than three locations."),
   workfields: array(string()).min(1, "please select at least one work field."),
   genres: nullable(array(string())),
   affiliations: nullable(array(string())),
@@ -90,14 +91,12 @@ export const memberProfileSettingsSchema = object({
       })
     )
   ),
-  links: nullable(
-    array(
-      object({
-        url: url("please enter a valid link including http."),
-        service: nullable(string()),
-      })
-    )
-  ),
+  links: array(
+    object({
+      url: url(invalidUrlError),
+      service: nullable(string()),
+    })
+  ).min(1, "please supply at least one link."),
   phone: nullable(
     string().regex(
       e164Regex,
