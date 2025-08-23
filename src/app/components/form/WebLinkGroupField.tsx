@@ -16,7 +16,7 @@ import formStyles from "../form/Form.module.scss"
 interface Props {
   links: Array<{ url: string; service: string | null }> | null
   setLinks: (links: Props["links"]) => void
-  maxLinksLimit: number
+  maxFields: number
   hasError: boolean
 }
 
@@ -84,7 +84,7 @@ const LinkListWidget = (props: Props) => {
           </div>
         )
       })}
-      {props.links && props.links.length < props.maxLinksLimit && (
+      {(props.links ?? []).length < props.maxFields && (
         <div className={styles.webLinkInputContainer}>
           <input
             type="text"

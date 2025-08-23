@@ -523,7 +523,7 @@ const ProfileSettingsForm = ({
           <WebLinkGroupField
             links={formData.links}
             setLinks={setLinks}
-            maxLinksLimit={maxCatalogLimits.links}
+            maxFields={maxCatalogLimits.links}
             hasError={!!errors.links}
           />
           {errors?.links && <InputError error={errors.links} />}
