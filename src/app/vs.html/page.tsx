@@ -24,48 +24,50 @@ export default async () => {
             height="200"
           />
         </p>
-        <h2>die vorspielservice - the corrupt record showcase</h2>
+        <h1>die vorspielservice</h1>
+        <h2>the corrupt record showcase</h2>
         <p>
-          Famous female:pressure DJs play and comment selected records from
-          their illimitable archives live for you. And you can buy any record at
-          a killer price! The most exclusive music service on earth!
+          famous female:pressure djs play and comment selected records from
+          their unfathomable archives live for you. and you can buy any record
+          at a killer price! die vorspielservice - the most exclusive music
+          service on earth!
         </p>
         <p>
-          You are welcome to organize your own
-          <span className="linkStyleVs">die vorspielservice</span> all over the
-          world. Please do not forget to mention{" "}
+          you are welcome to organize your own{" "}
+          <span className="nameStyleVs">die vorspielservice</span> all over the
+          world. please do not forget to mention{" "}
           <Link className="clickLink" href="/">
             femalepressure.net
           </Link>{" "}
           and to feature the weblink!
         </p>
-        <h2>die vorspielservice - die korrupte show-plattenb&ouml;rse</h2>
+        <h2>die korrupte show-plattenb&ouml;rse</h2>
         <p>
-          Ausgesuchte Schallplatten aus den unermesslichen Archiven der
-          renommiertesten female:pressure DJs werden von ihren
-          Eigent&uuml;merinnen pers&ouml;nlich vorgespielt, kommentiert und
-          wechseln zu einem minimalen Ausrufpreis die BesitzerInnen. Die
-          exklusivste Serviceplattenb&ouml;rse der Welt!
+          ausgesuchte schallplatten aus den unermesslichen archiven der
+          renommiertesten female:pressure djs werden von ihren
+          eigent&uuml;merinnen pers&ouml;nlich vorgespielt, kommentiert und
+          wechseln zu einem minimalen ausrufpreis die besitzer:innen. die
+          vorspielservice - die exklusivste serviceplattenb&ouml;rse der welt!
         </p>
         <p>
-          Selbstverst&auml;ndlich kann jede/r ihre eigene
-          <span className="linkStyleVs">die vorspielservice</span> veranstalten
-          - freundliche Erw&auml;hnung von{" "}
+          selbstverst&auml;ndlich kann jede:r ihre eigene{" "}
+          <span className="nameStyleVs">die vorspielservice</span> veranstalten
+          - freundliche erw&auml;hnung von{" "}
           <Link className="clickLink" href="/">
             femalepressure.net
           </Link>{" "}
-          und dem Weblink vorausgesetzt!
+          und verlinkung vorausgesetzt!
         </p>
         <h2>info</h2>
         <p>
           for more information feel free to contact{" "}
           <Link className="clickLink" href="mailto:vs@femalepressure.net">
-            vs AT femalepressure.net
+            vs@femalepressure.net
           </Link>
           .
         </p>
         <p>
-          <span className="linkStyleVs">die vorspielservice</span> has a{" "}
+          <span className="nameStyleVs">die vorspielservice</span> has a{" "}
           <Link
             className="clickLink"
             href="https://www.facebook.com/groups/147874909311"
@@ -76,7 +78,7 @@ export default async () => {
           .
         </p>
         <p>
-          <span className="linkStyleVs">die vorspielservice</span> was invented
+          <span className="nameStyleVs">die vorspielservice</span> was invented
           by{" "}
           <Link
             className="clickLink"
