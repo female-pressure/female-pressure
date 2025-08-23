@@ -87,7 +87,12 @@ const LinkListWidget = (props: Props) => {
                 className={styles.inputIconRight}
               />
             </div>
-            {validationError && <InputError error={invalidUrlError} />}
+            {validationError && (
+              <InputError
+                error={invalidUrlError}
+                style={{ transform: "translateY(-20px)" }}
+              />
+            )}
           </Fragment>
         )
       })}
