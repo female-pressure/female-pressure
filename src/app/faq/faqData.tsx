@@ -165,7 +165,7 @@ const faqData = [
           <p>
             no, our mailing list is a discussion list as described in{" "}
             <Link
-              href="https://en.wikipedia.org/wiki/Mailing_list"
+              href="https://en.wikipedia.org/wiki/Mailing_list#Electronic_mailing_list"
               target="_blank"
               rel="noopener noreferrer"
               className="clickLink"
