@@ -9,8 +9,10 @@ const nextConfig: NextConfig = async (
   phase: NextConfig["phase"],
   { defaultConfig }: NextConfig
 ) => {
+  const config = { ...defaultConfig, turbopack: {} }
   if (phase === PHASE_DEVELOPMENT_SERVER) {
     return {
+      ...config,
       env: {
         APP_SECRET_KEY: process.env.APP_SECRET_KEY,
         BASE_URL: process.env.BASE_URL,
@@ -19,18 +21,20 @@ const nextConfig: NextConfig = async (
   }
   if (phase === PHASE_PRODUCTION_BUILD) {
     return {
+      ...config,
       output: "standalone",
     }
   }
   if (phase === PHASE_PRODUCTION_SERVER) {
     return {
+      ...config,
       env: {
         APP_SECRET_KEY: process.env.APP_SECRET_KEY,
         BASE_URL: process.env.BASE_URL,
       },
     }
   }
-  return defaultConfig
+  return config
 }
 
 export default nextConfig
