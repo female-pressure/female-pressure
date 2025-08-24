@@ -1,3 +1,5 @@
+import type { Route } from "next"
+
 import Link from "next/link"
 import Image from "next/image"
 import { Metadata } from "next"
@@ -224,7 +226,11 @@ export default function AboutPage() {
           <h2>contact</h2>
           <p>
             to get in touch you can use our{" "}
-            <Link className="clickLink" scroll={true} href="/feedback">
+            <Link
+              className="clickLink"
+              scroll={true}
+              href={"/feedback" as Route}
+            >
               feedback
             </Link>{" "}
             form or email us at{" "}
