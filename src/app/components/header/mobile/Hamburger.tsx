@@ -1,3 +1,4 @@
+import classnames from "classnames"
 import React from "react"
 import styles from "./Hamburger.module.scss"
 import headerStyles from "./HeaderMobile.module.scss"
@@ -34,9 +35,11 @@ const Hamburger: React.FC<HamburgerProps> = ({
 }) => (
   <>
     <div
-      className={`${styles.hamburger} ${isMenuOpen ? styles.open : ""} ${
-        isLoginOpen ? styles.hide : ""
-      }`}
+      className={classnames(
+        styles.hamburger,
+        isMenuOpen && styles.open,
+        isLoginOpen && styles.hide
+      )}
     >
       <div className={styles.line}></div>
       <div className={styles.line}></div>
@@ -44,14 +47,18 @@ const Hamburger: React.FC<HamburgerProps> = ({
     </div>
 
     <div
-      className={
-        headerStyles.dropdownWrapper + ` ${isMenuOpen ? headerStyles.open : ""}`
-      }
+      className={classnames(
+        headerStyles.dropdownWrapper,
+        isMenuOpen && headerStyles.open
+      )}
     >
       {dropdownItems.map((item, idx) => (
         <div
           key={`${item}-${idx}`}
-          className={`${headerStyles.buttonWrapper} ${headerStyles.addHover} `}
+          className={classnames(
+            headerStyles.buttonWrapper,
+            headerStyles.addHover
+          )}
           style={{
             backgroundColor: item.bgColor,
             color: item.color,

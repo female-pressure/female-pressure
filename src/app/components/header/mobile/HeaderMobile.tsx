@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState, memo } from "react"
+import React, { useEffect, useState, memo } from "react"
 
 import Hamburger from "./Hamburger"
 import MemberArea from "../../member/MemberArea"
@@ -20,17 +20,26 @@ const HeaderMobile = memo(function HeaderMobile({
   isLoggedIn,
   profileUrl,
 }: Props) {
-  const [activeMenu, setActiveMenu] = useState<"none" | "hamburger" | "member">(
-    "none"
-  )
+  const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const [isMemberAreaOpen, setIsMemberAreaOpen] = useState(false)
 
   const toggleHamburger = () => {
-    setActiveMenu(activeMenu === "hamburger" ? "none" : "hamburger")
+    setIsMenuOpen(!isMenuOpen)
   }
 
   const toggleMember = () => {
-    setActiveMenu(activeMenu === "member" ? "none" : "member")
+    setIsMemberAreaOpen(!isMemberAreaOpen)
   }
+
+  useEffect(() => {
+    // make sure both cannot be open at the same time
+    if (isMenuOpen) {
+      setIsMemberAreaOpen(false)
+    }
+    if (isMemberAreaOpen) {
+      setIsMenuOpen(false)
+    }
+  }, [isMenuOpen, isMemberAreaOpen])
 
   return (
     <div className={headerStyles.header}>
@@ -39,25 +48,25 @@ const HeaderMobile = memo(function HeaderMobile({
         {/* Hamburger menu */}
         <div className={headerStyles.buttonWrapper} onClick={toggleHamburger}>
           <Hamburger
-            isMenuOpen={activeMenu === "hamburger"}
+            isMenuOpen={isMenuOpen}
             isLoggedIn={isLoggedIn}
-            isLoginOpen={activeMenu === "member"}
+            isLoginOpen={isMemberAreaOpen}
           />
         </div>
         {/*F:P logo*/}
         <div className={headerStyles.buttonWrapper}>
-          <FPLogo anythingOpen={activeMenu !== "none"} />
+          <FPLogo anythingOpen={isMenuOpen || isMemberAreaOpen} />
         </div>
         {/* Login button */}
         <div className={headerStyles.buttonWrapper} onClick={toggleMember}>
           <MemberArea
-            hideMenuItem={activeMenu === "hamburger"}
+            hideMenuItem={isMenuOpen}
             isLoggedIn={isLoggedIn}
             isAdmin={!!isAdmin}
             clickMenuItem={toggleMember}
             profileUrl={profileUrl}
-            isOpen={activeMenu === "member"}
-            setOpen={(open) => setActiveMenu(open ? "member" : "none")}
+            isOpen={isMemberAreaOpen}
+            setOpen={setIsMemberAreaOpen}
           />
         </div>
       </div>
