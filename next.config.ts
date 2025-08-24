@@ -9,7 +9,7 @@ const nextConfig: NextConfig = async (
   phase: NextConfig["phase"],
   { defaultConfig }: NextConfig
 ) => {
-  const config = { ...defaultConfig, turbopack: {} }
+  const config = { ...defaultConfig, turbopack: {}, typedRoutes: true }
   if (phase === PHASE_DEVELOPMENT_SERVER) {
     return {
       ...config,
