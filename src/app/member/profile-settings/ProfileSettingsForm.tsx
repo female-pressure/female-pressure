@@ -302,7 +302,7 @@ const ProfileSettingsForm = ({
             setIsDropdownOpen={setLocationsOpen}
             placeholder={
               formData.locations.length === 0
-                ? "you must select at least 1 location."
+                ? "please select at least one location."
                 : `search and select max. ${maxCatalogLimits.locations} cities.`
             }
             hasError={!!errors?.locations}
@@ -359,7 +359,9 @@ const ProfileSettingsForm = ({
                     fontStyle: "italic",
                   }}
                 >
-                  choose max. {maxCatalogLimits.work_fields} work fields
+                  {selectedWorkFields.length === 0
+                    ? `please select at least one work field`
+                    : `choose max. ${maxCatalogLimits.work_fields} work fields`}
                 </span>
               }
               isMobileModal={true}
@@ -429,7 +431,9 @@ const ProfileSettingsForm = ({
                     fontStyle: "italic",
                   }}
                 >
-                  choose max. {maxCatalogLimits.genres} music genres
+                  {selectedGenres.length === 0
+                    ? `please select at least one music genre`
+                    : `choose max. ${maxCatalogLimits.genres} music genres`}
                 </span>
               }
               isMobileModal={true}
