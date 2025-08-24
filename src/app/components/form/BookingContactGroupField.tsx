@@ -35,78 +35,54 @@ const BookingContactField: React.FC<BookingContactFieldProps> = ({
   const [contacts, setContacts] = useState<BookingContact[]>(value)
   const [focusedIndex, setFocusedIndex] = useState<number | null>(null)
 
-  // Initialize with existing contacts and ensure exactly one empty group if space remains
+  // Initialize/sync with existing contacts and conditionally add a trailing empty group
   useEffect(() => {
-    const initial = value.length > 0 ? value : [createEmptyContact()]
-    setContacts(ensureOneEmptyGroup(initial))
-  }, [value])
+    const initial = value.slice(0, maxFields)
+    let next: BookingContact[] =
+      initial.length === 0 ? [createEmptyContact()] : initial
+    // If prefilled and all complete, add exactly one empty group
+    next = AddEmptyGroup(next, focusedIndex)
+    setContacts(next)
+  }, [value, maxFields])
 
-  // Ensure exactly one empty group exists
-  const isEmptyGroup = (contact: BookingContact): boolean =>
+  const isEmpty = (contact: BookingContact): boolean =>
     !contact.region &&
     !contact.name &&
     !contact.email &&
     !contact.web_link &&
     !contact.phone
 
-  const sanitizeEmptyGroups = (
-    currentContacts: BookingContact[]
-  ): BookingContact[] => {
-    // Keep at most one empty group, do not add if none
-    let emptyKept = false
-    return currentContacts.filter((c) => {
-      if (!isEmptyGroup(c)) return true
-      if (!emptyKept) {
-        emptyKept = true
-        return true
-      }
-      return false
-    })
-  }
+  const isComplete = (contact: BookingContact): boolean =>
+    Boolean(
+      contact.name && (contact.email || contact.web_link || contact.phone)
+    )
 
-  const ensureOneEmptyGroup = (
-    currentContacts: BookingContact[]
-  ): BookingContact[] => {
-    // If no groups at all, create one empty group
-    if (currentContacts.length === 0) {
-      return [createEmptyContact()]
-    }
-    const hasFinalizedGroup = currentContacts.some((contact, i) => {
-      const hasRequired =
-        contact.name && (contact.email || contact.web_link || contact.phone)
-      const isFocused = focusedIndex === i
-      return Boolean(hasRequired) && !isFocused
-    })
-    const emptyGroups = currentContacts.filter(isEmptyGroup)
-
-    // Add exactly one empty group ONLY if we already have at least one finalized group
-    if (
-      emptyGroups.length === 0 &&
-      hasFinalizedGroup &&
-      currentContacts.length < maxFields
-    ) {
-      return [...currentContacts, createEmptyContact()]
-    }
-
-    // If we have more than one empty group, keep only the first one
-    if (emptyGroups.length > 1) {
-      return sanitizeEmptyGroups(currentContacts)
-    }
-
-    return currentContacts
-  }
-
-  const getContactState = (
+  const getGroupState = (
     contact: BookingContact,
     index: number
   ): ContactState => {
-    const hasRequiredFields =
-      contact.name && (contact.email || contact.web_link || contact.phone)
-    const isFocused = focusedIndex === index
-
-    if (!hasRequiredFields) return "empty"
-    if (isFocused) return "ready"
+    const complete = isComplete(contact)
+    const focused = focusedIndex === index
+    if (!complete) return "empty"
+    if (focused) return "ready"
     return "finalized"
+  }
+
+  const AddEmptyGroup = (
+    list: BookingContact[],
+    activeIndex: number | null
+  ): BookingContact[] => {
+    const capped = list.slice(0, maxFields)
+    if (capped.length === 0) return [createEmptyContact()]
+    const allFinalized = capped.every(
+      (c, i) => isComplete(c) && i !== activeIndex
+    )
+    const hasCapacity = capped.length < maxFields
+    const lastIsEmpty = isEmpty(capped[capped.length - 1])
+    if (allFinalized && hasCapacity && !lastIsEmpty) {
+      return [...capped, createEmptyContact()]
+    }
+    return capped
   }
 
   const handleContactChange = (
@@ -124,28 +100,20 @@ const BookingContactField: React.FC<BookingContactFieldProps> = ({
           : value
     newContacts[index] = { ...newContacts[index], [field]: processedValue }
 
-    const sanitized = sanitizeEmptyGroups(newContacts)
-    setContacts(sanitized)
-    onChange(sanitized.filter((c) => !isEmptyGroup(c)))
+    setContacts(newContacts)
+    onChange(newContacts.filter((c) => !isEmpty(c)))
   }
 
   const finalizeGroup = (index: number) => {
     const contact = contacts[index]
-    const canBeFinalized =
-      contact.name && (contact.email || contact.web_link || contact.phone)
+    const canBeFinalized = isComplete(contact)
     if (!canBeFinalized) {
       return
     }
-    // Build next state without relying on focusedIndex change timing
-    const current = sanitizeEmptyGroups(contacts)
-    const hasEmpty = current.some(isEmptyGroup)
-    let next = current
-    if (!hasEmpty && current.length < maxFields) {
-      next = [...current, createEmptyContact()]
-    }
     setFocusedIndex(null)
+    const next = AddEmptyGroup(contacts, null)
     setContacts(next)
-    onChange(next.filter((c) => !isEmptyGroup(c)))
+    onChange(next.filter((c) => !isEmpty(c)))
   }
 
   const handleContactBlur = (index: number) => {
@@ -153,7 +121,7 @@ const BookingContactField: React.FC<BookingContactFieldProps> = ({
     const contact = contacts[index]
 
     // If this group is ready to finalize, ensure we have exactly one empty group
-    if (contact.name && (contact.email || contact.web_link || contact.phone)) {
+    if (isComplete(contact)) {
       finalizeGroup(index)
     }
   }
@@ -164,19 +132,12 @@ const BookingContactField: React.FC<BookingContactFieldProps> = ({
 
   const clearGroup = (index: number) => {
     // Reset the target group and normalize list to keep non-empty ones
-    const newContacts = [...contacts]
-    newContacts[index] = createEmptyContact()
-    const nonEmpty = newContacts.filter((c) => !isEmptyGroup(c))
-    let next: BookingContact[]
-    if (nonEmpty.length === 0) {
-      next = [createEmptyContact()]
-    } else if (nonEmpty.length < maxFields) {
-      next = [...nonEmpty, createEmptyContact()]
-    } else {
-      next = nonEmpty
-    }
+    // Remove the target group and rebuild with a single trailing empty row
+    const withoutTarget = contacts.filter((_, i) => i !== index)
+    const nonEmpty = withoutTarget.filter((c) => !isEmpty(c))
+    const next = AddEmptyGroup(nonEmpty, focusedIndex)
     setContacts(next)
-    onChange(next.filter((c) => !isEmptyGroup(c)))
+    onChange(next.filter((c) => !isEmpty(c)))
   }
 
   const setExclusiveContactChannel = (
@@ -193,15 +154,14 @@ const BookingContactField: React.FC<BookingContactFieldProps> = ({
     }
     const processedValue = value === "" ? null : value
     newContacts[index] = { ...base, [field]: processedValue }
-    const sanitized = sanitizeEmptyGroups(newContacts)
-    setContacts(sanitized)
-    onChange(sanitized.filter((c) => !isEmptyGroup(c)))
+    setContacts(newContacts)
+    onChange(newContacts.filter((c) => !isEmpty(c)))
   }
 
   return (
     <div className={styles.bookingContactField}>
       {contacts.map((contact, index) => {
-        const state = getContactState(contact, index)
+        const state = getGroupState(contact, index)
 
         return (
           <div
