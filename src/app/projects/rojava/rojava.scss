@@ -3,3 +3,76 @@
   height: auto;
   max-width: 100%;
 }
+.bandcamp-embed {
+  position: relative;
+  width: 100%;
+  padding-top: 67.43%; // 472 / 700 = ~0.6743
+
+  iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+}
+
+.soundcloud-embed {
+  position: relative;
+  width: 100%;
+  padding-top: 56.25%; // 16:9 ratio, which fits the visual player well
+
+  iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+}
+.picturesGrid {
+  display: grid;
+  gap: 2rem;
+
+  // One column by default (mobile)
+  grid-template-columns: 1fr;
+
+  // Two columns on desktop
+  @media (min-width: 701px) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.figurePictures {
+  // Optional styling for figures
+  margin: 0;
+  font-size: 12px;
+  font-style: italic;
+}
+
+.imageStylePictures {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Responsive video wrapper to maintain aspect ratio */
+.responsiveVideoWrapper {
+  position: relative;
+  padding-bottom: 56.25%; /* 16:9 aspect ratio — change if needed */
+  height: 0;
+  overflow: hidden;
+  width: 100%;
+}
+
+/* Make iframe fill the wrapper */
+.responsiveVideoWrapper iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
