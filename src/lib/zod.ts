@@ -16,6 +16,7 @@ const discloseValues: Disclosure[] = ["public", "private", "members"]
 const nameRequiredErrorMessage =
   "we need your name. if you don't want to disclose it, please set the value below to private."
 export const invalidUrlError = "please enter a valid link including http."
+
 export const e164Regex = /^\+(?:[0-9] ?){6,14}[0-9]$/
 
 export const signInSchema = object({
@@ -105,10 +106,12 @@ export const memberProfileSettingsSchema = object({
     })
   ).min(1, "please provide at least one link."),
   phone: nullable(
-    string().regex(
-      e164Regex,
-      "please start the phone number with a + and the country code. only the plus sign, numbers and blanks are allowed."
-    )
+    string()
+      .trim()
+      .regex(
+        e164Regex,
+        "please start the phone number with a + and the country code. only the plus sign, numbers and blanks are allowed."
+      )
   ),
   disclose: object({
     email: literal(discloseValues),
