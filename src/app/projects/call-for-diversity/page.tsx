@@ -1,12 +1,12 @@
 import ScrollToTopOnMount from "@/app/components/shared/ScrollToTopOnMount"
-import "../global.scss"
+import "../../global.scss"
 import "./pressrelease.scss"
 import { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
 
 export const metadata: Metadata = {
-  title: "#femalepressure",
+  title: "call for diversitye",
 }
 
 export default () => {
@@ -152,13 +152,13 @@ export default () => {
             kolegyně jsou pro nás inspirací a cítíme, že diváci by je také rádi
             uslyšeli hrát a uviděli vystupovat. Výsledky našeho průzkumu
             naleznete zde:{" "}
-            <Link
+            <a
               className="clickLink"
-              href="./PDFs/fempressreport-03-2013.pdf"
+              href="/PDFs/fempressreport-03-2013.pdf"
               target="_blank"
             >
               female:pressure report 03 | 2013
-            </Link>
+            </a>
           </p>
           <p>
             Jako kolektivní seskupení věříme, že je důležité{" "}
@@ -288,12 +288,12 @@ export default () => {
               />
             </Link>
             <p>
-              <Link
+              <a
                 className="clickLink"
-                href="./PDFs/femalepressure-statement_CZ.pdf"
+                href="/PDFs/femalepressure-statement_CZ.pdf"
               >
                 Stáhnout naše prohlášení jako PDF
-              </Link>
+              </a>
             </p>
             <br />
           </div>
@@ -393,13 +393,13 @@ export default () => {
             bei der Arbeit zuzusehen, inspiriert uns und wir glauben, dass ihnen
             auch das Publikum gerne zuhören würde. Die detaillierte Auswertung
             unserer Recherchen ist hier zu finden:{" "}
-            <Link
+            <a
               className="clickLink"
-              href="./PDFs/fempressreport-03-2013.pdf"
+              href="/PDFs/fempressreport-03-2013.pdf"
               target="_blank"
             >
               female:pressure report 03 | 2013
-            </Link>
+            </a>
           </p>
           <p>
             Wir wollen der{" "}
@@ -536,12 +536,12 @@ export default () => {
               />
             </Link>
             <p>
-              <Link
+              <a
                 className="clickLink"
-                href="./PDFs/femalepressure-statement_DE.pdf"
+                href="/PDFs/femalepressure-statement_DE.pdf"
               >
                 Download unseres Statements als PDF
-              </Link>
+              </a>
             </p>
             <br />
           </div>
@@ -649,13 +649,13 @@ export default () => {
             όσο και στο κοινό το οποίο θα πρέπει να έχει την ευκαιρία να τις δει
             και να τις ακούσει να ερμηνεύουν. Παρακαλούμε, όπως διαβάσατε τα
             αποτελέσματα της έως τώρα έρευνάς μας, εδώ:
-            <Link
+            <a
               className="clickLink"
-              href="./PDFs/fempressreport-03-2013.pdf"
+              href="/PDFs/fempressreport-03-2013.pdf"
               target="_blank"
             >
               female:pressure report 03 | 2013
-            </Link>
+            </a>
           </p>
           <p>
             Ως ένα συλλογικό σώμα, πιστεύουμε πως{" "}
@@ -800,12 +800,12 @@ export default () => {
               />
             </Link>
             <p>
-              <Link
+              <a
                 className="clickLink"
-                href="./PDFs/femalepressure-statement_EL.pdf"
+                href="/PDFs/femalepressure-statement_EL.pdf"
               >
                 κατεβάστε την δήλωσή μας σε μορφή PDF
-              </Link>
+              </a>
             </p>
             <br />
           </div>
@@ -906,13 +906,13 @@ export default () => {
             female colleagues inspiring and feel that audiences would also like
             to hear them and see them perform. Please find the results of our
             research so far here:{" "}
-            <Link
+            <a
               className="clickLink"
-              href="./PDFs/fempressreport-03-2013.pdf"
+              href="/PDFs/fempressreport-03-2013.pdf"
               target="_blank"
             >
               female:pressure report 03 | 2013
-            </Link>
+            </a>
           </p>
           <p>
             As a collective body, we believe it is crucial to{" "}
@@ -1044,12 +1044,12 @@ export default () => {
               />
             </Link>
             <p>
-              <Link
+              <a
                 className="clickLink"
-                href="./PDFs/femalepressure-statement_EN.pdf"
+                href="/PDFs/femalepressure-statement_EN.pdf"
               >
                 download our statements as PDF
-              </Link>
+              </a>
             </p>
             <br />
           </div>
@@ -1155,13 +1155,13 @@ export default () => {
             que nuestras colegas son inspiradoras y sentimos que a nuestro
             público también le gustaría escucharlas. Encontrarán los resultados
             de nuestra investigación hasta la fecha aquí:{" "}
-            <Link
+            <a
               className="clickLink"
-              href="./PDFs/fempressreport-03-2013.pdf"
+              href="/PDFs/fempressreport-03-2013.pdf"
               target="_blank"
             >
               female:pressure report 03 | 2013
-            </Link>
+            </a>
           </p>
           <p>
             Como colectivo, creemos que es fundamental{" "}
@@ -1303,12 +1303,12 @@ export default () => {
               />
             </Link>
             <p>
-              <Link
+              <a
                 className="clickLink"
-                href="./PDFs/femalepressure-statement_ES.pdf"
+                href="/PDFs/femalepressure-statement_ES.pdf"
               >
                 descarga nuestra nota de prensa en PDF
-              </Link>
+              </a>
             </p>
             <br />
           </div>
@@ -1418,13 +1418,13 @@ export default () => {
             et nous pensons que le public par ailleurs très mixte, mérite
             d'entendre ces artistes. Veuillez trouver ici les résultats de nos
             recherches que nous avons menées jusqu'à présent:{" "}
-            <Link
+            <a
               className="clickLink"
-              href="./PDFs/fempressreport-03-2013.pdf"
+              href="/PDFs/fempressreport-03-2013.pdf"
               target="_blank"
             >
               female:pressure report 03 | 2013
-            </Link>
+            </a>
           </p>
           <p>
             En tant que collectif, notre point de vue est qu'il est crucial{" "}
@@ -1570,12 +1570,12 @@ export default () => {
               />
             </Link>
             <p>
-              <Link
+              <a
                 className="clickLink"
-                href="./PDFs/femalepressure-statement_FR.pdf"
+                href="/PDFs/femalepressure-statement_FR.pdf"
               >
                 télécharge notre dossier en PDF
-              </Link>
+              </a>
             </p>
             <br />
           </div>
@@ -1677,13 +1677,13 @@ export default () => {
             colleghe lavorare ci ispira quotidianamente e siamo convinte che
             anche il pubblico desidererebbe vederle dal vivo. I risultati della
             nostra ricerca sono disponibili al seguente link:{" "}
-            <Link
+            <a
               className="clickLink"
-              href="./PDFs/fempressreport-03-2013.pdf"
+              href="/PDFs/fempressreport-03-2013.pdf"
               target="_blank"
             >
               female:pressure report 03 | 2013
-            </Link>
+            </a>
           </p>
           <p>
             E’ nostro obiettivo{" "}
@@ -1820,12 +1820,12 @@ export default () => {
               />
             </Link>
             <p>
-              <Link
+              <a
                 className="clickLink"
-                href="./PDFs/femalepressure-statement_IT.pdf"
+                href="/PDFs/femalepressure-statement_IT.pdf"
               >
                 scarica il nostro comunicato in formato PDF
-              </Link>
+              </a>
             </p>
             <br />
           </div>
@@ -1913,13 +1913,13 @@ export default () => {
             多くの人々に紹介したい思いである。
             <br />
             （参考）統計結果：
-            <Link
+            <a
               className="clickLink"
-              href="./PDFs/fempressreport-03-2013.pdf"
+              href="/PDFs/fempressreport-03-2013.pdf"
               target="_blank"
             >
               female:pressure report 03 | 2013
-            </Link>
+            </a>
           </p>
           <p>
             我々は一つの団体として
@@ -2038,12 +2038,12 @@ export default () => {
               />
             </Link>
             <p>
-              <Link
+              <a
                 className="clickLink"
-                href="./PDFs/femalepressure-statement_JP.pdf"
+                href="/PDFs/femalepressure-statement_JP.pdf"
               >
                 声明書のPDFダウンロード
-              </Link>
+              </a>
             </p>
             <br />
           </div>
@@ -2147,13 +2147,13 @@ export default () => {
             że publiczność również chciałaby je usłyszeć i zobaczyć je na
             scenie. Z wynikami naszych dotychczasowych badań można się zapoznać
             tutaj:{" "}
-            <Link
+            <a
               className="clickLink"
-              href="./PDFs/fempressreport-03-2013.pdf"
+              href="/PDFs/fempressreport-03-2013.pdf"
               target="_blank"
             >
               female:pressure report 03 | 2013
-            </Link>
+            </a>
           </p>
           <p>
             Jako kolektyw wierzymy, że{" "}
@@ -2288,12 +2288,12 @@ export default () => {
               />
             </Link>
             <p>
-              <Link
+              <a
                 className="clickLink"
-                href="./PDFs/femalepressure-statement_PL.pdf"
+                href="/PDFs/femalepressure-statement_PL.pdf"
               >
                 Pobierz nasze oświadczenie jako PDF
-              </Link>
+              </a>
             </p>
             <br />
           </div>
@@ -2397,13 +2397,13 @@ export default () => {
             artistas/colegas femininas inspiradoras e sentimos que o público
             também gostará de as ouvir. Podem encontrar os resultados da
             pesquisa realizada até agora neste link:{" "}
-            <Link
+            <a
               className="clickLink"
-              href="./PDFs/fempressreport-03-2013.pdf"
+              href="/PDFs/fempressreport-03-2013.pdf"
               target="_blank"
             >
               female:pressure report 03 | 2013
-            </Link>
+            </a>
           </p>
           <p>
             Como colectivo, sentimos que é fundamental{" "}
@@ -2541,12 +2541,12 @@ export default () => {
               />
             </Link>
             <p>
-              <Link
+              <a
                 className="clickLink"
-                href="./PDFs/femalepressure-statement_PT.pdf"
+                href="/PDFs/femalepressure-statement_PT.pdf"
               >
                 descarregar o nosso comunicado em PDF
-              </Link>
+              </a>
             </p>
             <br />
           </div>

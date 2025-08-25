@@ -9,7 +9,66 @@ const nextConfig: NextConfig = async (
   phase: NextConfig["phase"],
   { defaultConfig }: NextConfig
 ) => {
-  const config = { ...defaultConfig, turbopack: {}, typedRoutes: true }
+  const config = {
+    ...defaultConfig,
+    turbopack: {},
+    typedRoutes: true,
+
+    async redirects() {
+      return [
+        {
+          source: "/japan.html",
+          destination: "/projects/japan-tour",
+          permanent: true,
+        },
+        {
+          source: "/tourgallery.html",
+          destination: "/projects/japan-tour/tourgallery",
+          permanent: true,
+        },
+        {
+          source: "/opensounds.html",
+          destination: "/projects/opensounds",
+          permanent: true,
+        },
+        {
+          source: "/dvd.html",
+          destination: "/projects/dvd1",
+          permanent: true,
+        },
+        {
+          source: "/stills.html",
+          destination: "/projects/dvd/stills",
+          permanent: true,
+        },
+        {
+          source: "/pressrelease.html",
+          destination: "/projects/call-for-diversity",
+          permanent: true,
+        },
+        {
+          source: "/pussyriot.html",
+          destination: "/projects/pussyriot",
+          permanent: true,
+        },
+        {
+          source: "/pictures.html",
+          destination: "/pictures",
+          permanent: true,
+        },
+        {
+          source: "/rojava.html",
+          destination: "/projects/rojava",
+          permanent: true,
+        },
+        {
+          source: "/vs.html",
+          destination: "/projects/die-vorspielservice",
+          permanent: true,
+        },
+      ]
+    },
+  }
   if (phase === PHASE_DEVELOPMENT_SERVER) {
     return {
       ...config,

@@ -1,5 +1,5 @@
 import ScrollToTopOnMount from "@/app/components/shared/ScrollToTopOnMount"
-import "../global.scss"
+import "../../global.scss"
 // import "./dvd.scss"
 import { Metadata } from "next"
 import Image from "next/image"
@@ -15,7 +15,7 @@ export default async () => {
       <ScrollToTopOnMount />
       <section>
         <p>
-          <Link href="/opensounds.html">
+          <Link href="/projects/opensounds">
             <Image
               width="200"
               height="200"
@@ -994,13 +994,13 @@ export default async () => {
 
         <p>
           you can{" "}
-          <Link className="clickLink" href="stills.html">
+          <Link className="clickLink" href="/projects/dvd1/stills">
             <b>download stills</b>
           </Link>{" "}
           of 7 different videos by jade, vj azz, c++, Ni &amp; boesebertha,
           Nowemba, Elektra Bregenz and Ella Esque in 72 dpi and 300 dpi as well
           as the{" "}
-          <Link className="clickLink" href="stills.html">
+          <Link className="clickLink" href="/projects/dvd1/stills">
             <b>dvd1 cover</b>
           </Link>{" "}
           and a collage of 25 video stills.
@@ -1030,7 +1030,11 @@ export default async () => {
 
         <p>
           Our production platform{" "}
-          <Link className="clickLink" href="opensounds.html" target="_blank">
+          <Link
+            className="clickLink"
+            href="/projects/opensounds"
+            target="_blank"
+          >
             open:sounds
           </Link>{" "}
           - implemented in 2005 - provided the basis for the DVD:
@@ -1178,7 +1182,11 @@ export default async () => {
             Verein Stadtimpuls Wien
           </Link>{" "}
           erm&ouml;glichte Produktionsplattform{" "}
-          <Link className="clickLink" href="opensounds.html" target="_blank">
+          <Link
+            className="clickLink"
+            href="/projects/opensounds"
+            target="_blank"
+          >
             open:sounds
           </Link>{" "}
           liefert dazu das Ausgangsmaterial: F&uuml;r die DVD entstanden neue
@@ -2830,7 +2838,7 @@ export default async () => {
           Festivals in &Ouml;sterreich, Ungarn und Spanien.
           <br />
           Seit 2006 geh&ouml;rt Fauna der{" "}
-          <Link className="clickLink" href="fempress.html">
+          <Link className="clickLink" href="/about">
             female:pressure
           </Link>{" "}
           Plattform an, seit 2007 produziert sie selbst Musik in ihrem
@@ -2890,7 +2898,7 @@ export default async () => {
             temp&tilde;records
           </Link>{" "}
           , a label founded by herself, female pressure{" "}
-          <Link className="clickLink" href="opensounds.html">
+          <Link className="clickLink" href="/projects/opensounds">
             open:sounds
           </Link>
           , or on netlabels like{" "}
@@ -2999,7 +3007,7 @@ export default async () => {
             temp&tilde;records
           </Link>{" "}
           , female pressure{" "}
-          <Link className="clickLink" href="opensounds.html">
+          <Link className="clickLink" href="/projects/opensounds">
             open:sounds
           </Link>{" "}
           oder netlabels wie{" "}

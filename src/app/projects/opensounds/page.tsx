@@ -1,5 +1,5 @@
 import ScrollToTopOnMount from "@/app/components/shared/ScrollToTopOnMount"
-import "../global.scss"
+import "../../global.scss"
 import "./opensounds.scss"
 import { Metadata } from "next"
 import Image from "next/image"
@@ -315,7 +315,7 @@ export default async () => {
           information about the contributing artists.  */}
             You can see a photo of allmost all the artists contributing to the
             CD on our{" "}
-            <Link className="clickLink" href="/pictures.html">
+            <Link className="clickLink" href="/pictures">
               pictures
             </Link>{" "}
             site. (unfortunately, june and suetoyou left a bit too early...)
@@ -330,7 +330,7 @@ export default async () => {
           and video artists but this time accentuates the international
           character of female:pressure by using open:sounds music of various
           origin:{" "}
-          <Link className="clickLink" href="/dvd.html">
+          <Link className="clickLink" href="/projects/dvd1">
             <b>female:pressure dvd1</b>
           </Link>{" "}
           . Official release date is march 8, 2008. Physical distribution will
@@ -768,7 +768,7 @@ export default async () => {
           </div>
           <div className="alignRightOpensounds">
             {" "}
-            <Link className="clickLink" href="/dvd.html">
+            <Link className="clickLink" href="/projects/dvd1">
               <Image
                 src="/images/dvd/dvd_cover.png"
                 width="278"
@@ -783,28 +783,28 @@ export default async () => {
           <br />
           <p>
             please find{" "}
-            <Link className="clickLink" href="/dvd.html">
+            <Link className="clickLink" href="/projects/dvd1">
               video preview
             </Link>
             , DVD press release in{" "}
-            <Link className="clickLink" href="/dvd.html#PRESSRELEASE">
+            <Link className="clickLink" href="/projects/dvd1#PRESSRELEASE">
               english
             </Link>{" "}
             and{" "}
-            <Link className="clickLink" href="/dvd.html#PRESSETEXT">
+            <Link className="clickLink" href="/projects/dvd1#PRESSETEXT">
               german
             </Link>
             , detailed{" "}
-            <Link className="clickLink" href="/dvd.html#VIDEOARTISTS">
+            <Link className="clickLink" href="/projects/dvd1#VIDEOARTISTS">
               video artist info
             </Link>
             , detailed{" "}
-            <Link className="clickLink" href="/dvd.html#AUDIOARTISTS">
+            <Link className="clickLink" href="/projects/dvd1#AUDIOARTISTS">
               audio artist info
             </Link>{" "}
             and project credits on{" "}
-            <Link className="clickLink" href="/dvd.html">
-              http://www.femalepressure.net/dvd.html
+            <Link className="clickLink" href="/projects/dvd1">
+              http://www.femalepressure.net/projects/dvd1
             </Link>
             .
           </p>

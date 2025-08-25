@@ -1,5 +1,5 @@
 import ScrollToTopOnMount from "@/app/components/shared/ScrollToTopOnMount"
-import "../global.scss"
+import "../../global.scss"
 import "./japan.scss"
 import { Metadata } from "next"
 import Image from "next/image"
@@ -76,7 +76,10 @@ export default () => {
             <tr>
               <td>
                 <br />{" "}
-                <Link className="clickLink" href="tourgallery.html">
+                <Link
+                  className="clickLink"
+                  href="/projects/japan-tour/tourgallery"
+                >
                   <Image
                     unoptimized={true}
                     className="imageStyleSet"
@@ -86,7 +89,10 @@ export default () => {
                     alt="dresses"
                   />
                 </Link>{" "}
-                <Link className="clickLink" href="tourgallery.html">
+                <Link
+                  className="clickLink"
+                  href="/projects/japan-tour/tourgallery"
+                >
                   <Image
                     unoptimized={true}
                     className="imageStyleSet"
@@ -96,7 +102,10 @@ export default () => {
                     alt="indigo"
                   />
                 </Link>{" "}
-                <Link className="clickLink" href="tourgallery.html">
+                <Link
+                  className="clickLink"
+                  href="/projects/japan-tour/tourgallery"
+                >
                   <Image
                     unoptimized={true}
                     className="imageStyleSet"
@@ -106,7 +115,10 @@ export default () => {
                     alt="jade, c++"
                   />
                 </Link>{" "}
-                <Link className="clickLink" href="tourgallery.html">
+                <Link
+                  className="clickLink"
+                  href="/projects/japan-tour/tourgallery"
+                >
                   <Image
                     unoptimized={true}
                     className="imageStyleSet"
@@ -116,7 +128,10 @@ export default () => {
                     alt="mieko"
                   />
                 </Link>{" "}
-                <Link className="clickLink" href="tourgallery.html">
+                <Link
+                  className="clickLink"
+                  href="/projects/japan-tour/tourgallery"
+                >
                   <Image
                     unoptimized={true}
                     className="imageStyleSet"
@@ -126,7 +141,10 @@ export default () => {
                     alt="mieko"
                   />
                 </Link>{" "}
-                <Link className="clickLink" href="tourgallery.html">
+                <Link
+                  className="clickLink"
+                  href="/projects/japan-tour/tourgallery"
+                >
                   <Image
                     unoptimized={true}
                     className="imageStyleSet"
@@ -136,7 +154,10 @@ export default () => {
                     alt="live"
                   />
                 </Link>{" "}
-                <Link className="clickLink" href="tourgallery.html">
+                <Link
+                  className="clickLink"
+                  href="/projects/japan-tour/tourgallery"
+                >
                   <Image
                     unoptimized={true}
                     className="imageStyleSet"
@@ -146,7 +167,10 @@ export default () => {
                     alt="mayuri"
                   />
                 </Link>{" "}
-                <Link className="clickLink" href="tourgallery.html">
+                <Link
+                  className="clickLink"
+                  href="/projects/japan-tour/tourgallery"
+                >
                   <Image
                     unoptimized={true}
                     className="imageStyleSet"
@@ -156,7 +180,10 @@ export default () => {
                     alt="haruka, etsu"
                   />
                 </Link>{" "}
-                <Link className="clickLink" href="tourgallery.html">
+                <Link
+                  className="clickLink"
+                  href="/projects/japan-tour/tourgallery"
+                >
                   <Image
                     unoptimized={true}
                     className="imageStyleSet"
@@ -166,7 +193,10 @@ export default () => {
                     alt="etsu"
                   />
                 </Link>{" "}
-                <Link className="clickLink" href="tourgallery.html">
+                <Link
+                  className="clickLink"
+                  href="/projects/japan-tour/tourgallery"
+                >
                   <Image
                     unoptimized={true}
                     className="imageStyleSet"
@@ -176,7 +206,10 @@ export default () => {
                     alt="etsu"
                   />
                 </Link>{" "}
-                <Link className="clickLink" href="tourgallery.html">
+                <Link
+                  className="clickLink"
+                  href="/projects/japan-tour/tourgallery"
+                >
                   <Image
                     unoptimized={true}
                     className="imageStyleSet"
@@ -186,7 +219,10 @@ export default () => {
                     alt="sakota haruka"
                   />
                 </Link>{" "}
-                <Link className="clickLink" href="tourgallery.html">
+                <Link
+                  className="clickLink"
+                  href="/projects/japan-tour/tourgallery"
+                >
                   <Image
                     unoptimized={true}
                     className="imageStyleSet"
@@ -196,7 +232,10 @@ export default () => {
                     alt="tokyo"
                   />
                 </Link>{" "}
-                <Link className="clickLink" href="tourgallery.html">
+                <Link
+                  className="clickLink"
+                  href="/projects/japan-tour/tourgallery"
+                >
                   <Image
                     unoptimized={true}
                     className="imageStyleSet"
@@ -206,7 +245,10 @@ export default () => {
                     alt="tokyo"
                   />
                 </Link>{" "}
-                <Link className="clickLink" href="tourgallery.html">
+                <Link
+                  className="clickLink"
+                  href="/projects/japan-tour/tourgallery"
+                >
                   <Image
                     unoptimized={true}
                     className="imageStyleSet"
@@ -216,7 +258,10 @@ export default () => {
                     alt="mayuri, irradiation"
                   />
                 </Link>{" "}
-                <Link className="clickLink" href="tourgallery.html">
+                <Link
+                  className="clickLink"
+                  href="/projects/japan-tour/tourgallery"
+                >
                   <Image
                     unoptimized={true}
                     className="imageStyleSet"
@@ -226,7 +271,10 @@ export default () => {
                     alt="calvin, indigo"
                   />
                 </Link>{" "}
-                <Link className="clickLink" href="tourgallery.html">
+                <Link
+                  className="clickLink"
+                  href="/projects/japan-tour/tourgallery"
+                >
                   <Image
                     unoptimized={true}
                     className="imageStyleSet"
@@ -236,7 +284,10 @@ export default () => {
                     alt="jade, c++"
                   />
                 </Link>{" "}
-                <Link className="clickLink" href="tourgallery.html">
+                <Link
+                  className="clickLink"
+                  href="/projects/japan-tour/tourgallery"
+                >
                   <Image
                     unoptimized={true}
                     className="imageStyleSet"
@@ -246,7 +297,10 @@ export default () => {
                     alt="musubiya"
                   />
                 </Link>{" "}
-                <Link className="clickLink" href="tourgallery.html">
+                <Link
+                  className="clickLink"
+                  href="/projects/japan-tour/tourgallery"
+                >
                   <Image
                     unoptimized={true}
                     className="imageStyleSet"
@@ -256,7 +310,10 @@ export default () => {
                     alt="nekketsu"
                   />
                 </Link>{" "}
-                <Link className="clickLink" href="tourgallery.html">
+                <Link
+                  className="clickLink"
+                  href="/projects/japan-tour/tourgallery"
+                >
                   <Image
                     unoptimized={true}
                     className="imageStyleSet"
@@ -266,7 +323,10 @@ export default () => {
                     alt="visual art"
                   />
                 </Link>{" "}
-                <Link className="clickLink" href="tourgallery.html">
+                <Link
+                  className="clickLink"
+                  href="/projects/japan-tour/tourgallery"
+                >
                   <Image
                     unoptimized={true}
                     className="imageStyleSet"
@@ -276,7 +336,10 @@ export default () => {
                     alt="visual art"
                   />
                 </Link>{" "}
-                <Link className="clickLink" href="tourgallery.html">
+                <Link
+                  className="clickLink"
+                  href="/projects/japan-tour/tourgallery"
+                >
                   <Image
                     unoptimized={true}
                     className="imageStyleSet"
@@ -286,7 +349,10 @@ export default () => {
                     alt="visual art"
                   />
                 </Link>{" "}
-                <Link className="clickLink" href="tourgallery.html">
+                <Link
+                  className="clickLink"
+                  href="/projects/japan-tour/tourgallery"
+                >
                   <Image
                     unoptimized={true}
                     className="imageStyleSet"
@@ -296,7 +362,10 @@ export default () => {
                     alt="fish"
                   />
                 </Link>{" "}
-                <Link className="clickLink" href="tourgallery.html">
+                <Link
+                  className="clickLink"
+                  href="/projects/japan-tour/tourgallery"
+                >
                   <Image
                     unoptimized={true}
                     className="imageStyleSet"
@@ -306,7 +375,10 @@ export default () => {
                     alt="fish"
                   />
                 </Link>{" "}
-                <Link className="clickLink" href="tourgallery.html">
+                <Link
+                  className="clickLink"
+                  href="/projects/japan-tour/tourgallery"
+                >
                   <Image
                     unoptimized={true}
                     className="imageStyleSet"
@@ -316,7 +388,10 @@ export default () => {
                     alt="pickles"
                   />
                 </Link>{" "}
-                <Link className="clickLink" href="tourgallery.html">
+                <Link
+                  className="clickLink"
+                  href="/projects/japan-tour/tourgallery"
+                >
                   <Image
                     unoptimized={true}
                     className="imageStyleSet"
@@ -326,7 +401,10 @@ export default () => {
                     alt="dinner"
                   />
                 </Link>{" "}
-                <Link className="clickLink" href="tourgallery.html">
+                <Link
+                  className="clickLink"
+                  href="/projects/japan-tour/tourgallery"
+                >
                   <Image
                     unoptimized={true}
                     className="imageStyleSet"
@@ -439,10 +517,11 @@ export default () => {
 
               <td align="right" className="textStyleJapan">
                 {" "}
-                <Link
+                <a
                   className="clickLink"
                   href="/images/japan/osaka_front.jpg"
                   target="_blank"
+                  rel="noopener noreferrer"
                 >
                   <Image
                     unoptimized={true}
@@ -452,11 +531,12 @@ export default () => {
                     height="85"
                     alt="flyer front"
                   />
-                </Link>{" "}
-                <Link
+                </a>{" "}
+                <a
                   className="clickLink"
                   href="/images/japan/osaka_back.jpg"
                   target="_blank"
+                  rel="noopener noreferrer"
                 >
                   <Image
                     unoptimized={true}
@@ -466,7 +546,7 @@ export default () => {
                     height="85"
                     alt="flyer back"
                   />
-                </Link>
+                </a>
               </td>
             </tr>
 
@@ -590,10 +670,11 @@ export default () => {
 
               <td align="right" className="textStyleJapan">
                 {" "}
-                <Link
+                <a
                   className="clickLink"
                   href="/images/japan/tokyo_front.gif"
                   target="_blank"
+                  rel="noopener noreferrer"
                 >
                   <Image
                     unoptimized={true}
@@ -603,11 +684,12 @@ export default () => {
                     height="85"
                     alt="flyer front"
                   />
-                </Link>{" "}
-                <Link
+                </a>{" "}
+                <a
                   className="clickLink"
                   href="/images/japan/tokyo_back.gif"
                   target="_blank"
+                  rel="noopener noreferrer"
                 >
                   <Image
                     unoptimized={true}
@@ -617,7 +699,7 @@ export default () => {
                     height="85"
                     alt="flyer back"
                   />
-                </Link>
+                </a>
               </td>
             </tr>
 
@@ -705,10 +787,11 @@ export default () => {
 
               <td align="right" className="textStyleJapan">
                 {" "}
-                <Link
+                <a
                   className="clickLink"
                   href="/images/japan/naha_front.gif"
                   target="_blank"
+                  rel="noopener noreferrer"
                 >
                   <Image
                     unoptimized={true}
@@ -718,11 +801,12 @@ export default () => {
                     height="85"
                     alt="flyer front"
                   />
-                </Link>{" "}
-                <Link
+                </a>{" "}
+                <a
                   className="clickLink"
                   href="/images/japan/naha_back.gif"
                   target="_blank"
+                  rel="noopener noreferrer"
                 >
                   <Image
                     unoptimized={true}
@@ -732,7 +816,7 @@ export default () => {
                     height="85"
                     alt="flyer back"
                   />
-                </Link>
+                </a>
               </td>
             </tr>
           </tbody>
@@ -796,10 +880,11 @@ export default () => {
             <tr>
               <td valign="bottom">
                 {" "}
-                <Link
+                <a
                   className="clickLink"
                   href="/images/japan/anzeige.gif"
                   target="_blank"
+                  rel="noopener noreferrer"
                 >
                   <Image
                     unoptimized={true}
@@ -809,7 +894,7 @@ export default () => {
                     height="275"
                     alt="de:bug"
                   />
-                </Link>
+                </a>
               </td>
 
               <td align="center">

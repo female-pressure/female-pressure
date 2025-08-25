@@ -1,5 +1,5 @@
 import ScrollToTopOnMount from "@/app/components/shared/ScrollToTopOnMount"
-import "../global.scss"
+import "../../global.scss"
 import "./rojava.scss"
 import { Metadata } from "next"
 import Image from "next/image"
@@ -143,12 +143,8 @@ export default async () => {
 
         <p>
           The final publication is planned for International Women's Day on 8
-          March 2016. Deadline for our{" "}
-          <Link className="clickLink" href="#CTM">
-            CTM presentation
-          </Link>{" "}
-          was 20 January 2016. New deadline for a final publication on 8 March
-          is 29 February 2016!
+          March 2016. Deadline for our CTM presentation was 20 January 2016. New
+          deadline for a final publication on 8 March is 29 February 2016!
         </p>
 
         <p>
@@ -265,7 +261,7 @@ export default async () => {
         </p>
         <p>
           {" "}
-          <Link
+          <a
             className="clickLink"
             href="/images/rojava/rojava_4_posters_RGB-2.jpg"
           >
@@ -277,8 +273,8 @@ export default async () => {
               unoptimized={true}
               className="imageStyleRojava"
             />
-          </Link>{" "}
-          <Link
+          </a>{" "}
+          <a
             className="clickLink"
             href="/images/rojava/rojava_4_posters_RGB-4.jpg"
           >
@@ -290,8 +286,8 @@ export default async () => {
               unoptimized={true}
               className="imageStyleRojava"
             />
-          </Link>{" "}
-          <Link
+          </a>{" "}
+          <a
             className="clickLink"
             href="/images/rojava/rojava_4_posters_RGB-3.jpg"
           >
@@ -303,8 +299,8 @@ export default async () => {
               unoptimized={true}
               className="imageStyleRojava"
             />
-          </Link>{" "}
-          <Link
+          </a>{" "}
+          <a
             className="clickLink"
             href="/images/rojava/rojava_4_posters_RGB-1.jpg"
           >
@@ -316,7 +312,7 @@ export default async () => {
               unoptimized={true}
               className="imageStyleRojava"
             />
-          </Link>
+          </a>
         </p>
 
         <h2>press review</h2>

@@ -1,5 +1,5 @@
 import ScrollToTopOnMount from "@/app/components/shared/ScrollToTopOnMount"
-import "../global.scss"
+import "../../global.scss"
 import "./pussyriot.scss"
 import { Metadata } from "next"
 import Image from "next/image"
@@ -1152,7 +1152,7 @@ export default () => {
         <h2> contact </h2>
         <Link
           className="clickLink"
-          href="femalepressure.bandcamp.com"
+          href="https://femalepressure.bandcamp.com"
           target="_blank"
         >
           femalepressure.bandcamp.com
@@ -1170,7 +1170,7 @@ export default () => {
         Click on the image below to download a 300 dpi version:
         <br />
         <br />
-        <Link className="clickLink" href="./images/pussyriotfreedom-300dpi.jpg">
+        <a className="clickLink" href="/images/pussyriotfreedom-300dpi.jpg">
           <Image
             unoptimized={true}
             src="/images/pussyriotfreedom.jpg"
@@ -1178,7 +1178,7 @@ export default () => {
             height="700"
             alt="PUSSY RIOT FREEDOM"
           />
-        </Link>
+        </a>
       </section>
     </>
   )
