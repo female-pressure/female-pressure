@@ -28,7 +28,7 @@ const footerLinks = {
       name: "press review",
       link: "https://femalepressure.wordpress.com/press-review/",
     },
-    { name: "images", page: "/images" },
+    { name: "pictures", page: "/pictures" },
     { name: "event guidelines", page: "/event-guidelines" },
   ],
   links: [
