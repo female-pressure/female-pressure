@@ -1,11 +1,24 @@
-.alignRightOpensounds {
-  float: right;
-  width: 50%;
-  text-align: right;
+.picturesGrid {
+  display: grid;
+  gap: 2rem;
+
+  // One column by default (mobile)
+  grid-template-columns: 1fr;
+
+  // Two columns on desktop
+  @media (min-width: 701px) {
+    grid-template-columns: 1fr 1fr;
+  }
 }
-.alignLeftOpensounds {
-  float: left;
-  width: 50%;
+.figurePictures {
+  margin: 0;
+  font-size: 12px;
+  font-style: italic;
+}
+.imageStylePictures {
+  width: 100%;
+  height: auto;
+  display: block;
 }
 .containerOpensounds {
   width: 100%;
@@ -15,4 +28,7 @@
 }
 .clearOpensounds {
   clear: right;
+}
+.tracklisting {
+  margin-bottom: 0.5em;
 }

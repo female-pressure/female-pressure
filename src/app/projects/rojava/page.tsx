@@ -19,12 +19,12 @@ export default async () => {
           target="_blank"
           style={{
             position: "absolute",
-            top: -5,
+            top: -10,
             right: 10,
           }}
         >
           <Image
-            src="/images/rojava/2016-rojava.svg"
+            src="/project-logos/2016-rojava.svg"
             alt="#rojava"
             width={100}
             height={100}

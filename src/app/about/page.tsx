@@ -44,8 +44,7 @@ export default function AboutPage() {
           simple html list until viennese media artist and open source expert{" "}
           <Link
             className="clickLink"
-            href="http://www.stitchcode.com/"
-            passHref
+            href="https://www.turtlestitch.org/"
             target="_blank"
             rel="noopener noreferrer"
           >
