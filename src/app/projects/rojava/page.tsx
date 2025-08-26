@@ -250,48 +250,48 @@ export default async () => {
           </Link>
           . Click on images for large versions:
         </p>
-        <div className="postersWrapper">
-          {" "}
-          <a href="/images/rojava/rojava_4_posters_RGB-2.jpg">
+
+        <div className="picturesGrid">
+          <figure className="figurePictures">
             <Image
-              src="/images/rojava/rojava_4_posters_RGB-2-s.jpg"
+              src="/images/rojava/rojava_4_posters_RGB-2.jpg"
               alt="#rojava 2"
-              height="283"
-              width="200"
               unoptimized={true}
+              width="1191"
+              height="1684"
               className="imageStyleRojava"
             />
-          </a>{" "}
-          <a href="/images/rojava/rojava_4_posters_RGB-4.jpg">
+          </figure>
+          <figure className="figurePictures">
             <Image
-              src="/images/rojava/rojava_4_posters_RGB-4-s.jpg"
+              src="/images/rojava/rojava_4_posters_RGB-4.jpg"
               alt="#rojava 4"
-              height="283"
-              width="200"
               unoptimized={true}
+              width="1191"
+              height="1684"
               className="imageStyleRojava"
             />
-          </a>{" "}
-          <a href="/images/rojava/rojava_4_posters_RGB-3.jpg">
+          </figure>
+          <figure className="figurePictures">
             <Image
-              src="/images/rojava/rojava_4_posters_RGB-3-s.jpg"
-              alt="#rojava 2"
-              height="283"
-              width="200"
+              src="/images/rojava/rojava_4_posters_RGB-3.jpg"
+              alt="#rojava 3"
               unoptimized={true}
+              width="1191"
+              height="1684"
               className="imageStyleRojava"
             />
-          </a>{" "}
-          <a href="/images/rojava/rojava_4_posters_RGB-1.jpg">
+          </figure>
+          <figure className="figurePictures">
             <Image
-              src="/images/rojava/rojava_4_posters_RGB-1-s.jpg"
-              alt="#rojava 4"
-              height="283"
-              width="200"
+              src="/images/rojava/rojava_4_posters_RGB-1.jpg"
+              alt="#rojava 1"
               unoptimized={true}
+              width="1191"
+              height="1684"
               className="imageStyleRojava"
             />
-          </a>
+          </figure>
         </div>
       </section>
 
