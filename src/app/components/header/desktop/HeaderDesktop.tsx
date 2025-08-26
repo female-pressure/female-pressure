@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import type { Route } from "next"
 
 import JoinButton from "../JoinButton"
 import MemberArea from "../../member/MemberArea"
@@ -80,7 +81,7 @@ const HeaderDesktop = ({ isAdmin, isLoggedIn, profileUrl }: Props) => {
           <Link
             key={item.id + idx}
             className={headerStyles.menuButton}
-            href={"/" + item.id}
+            href={("/" + item.id) as Route}
             passHref
           >
             <span className={headerStyles.menuContent}>{item.name}</span>

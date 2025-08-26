@@ -3,18 +3,30 @@
 import React from "react"
 import Link from "next/link"
 import Image from "next/image"
+import type { Route } from "next"
 
 import styles from "./Footer.module.scss"
 
-const footerLinks = {
+type navItems = {
+  name: string
+  page?: Route | URL
+  link?: Route | URL
+  icon?: string
+}
+interface FooterLinks {
+  siteNav: navItems[]
+  resources: navItems[]
+  links: navItems[]
+}
+const footerLinks: FooterLinks = {
   siteNav: [
-    { name: "search", page: "search" },
-    { name: "projects", page: "projects" },
-    { name: "merch", page: "merch" },
-    { name: "events", page: "events" },
-    { name: "links", page: "links" },
-    { name: "about", page: "about" },
-    { name: "login", page: "login" },
+    { name: "search", page: "/search" },
+    { name: "projects", page: "/projects" },
+    { name: "merch", page: "/merch" },
+    { name: "events", page: "/events" },
+    { name: "links", page: "/links" },
+    { name: "about", page: "/about" },
+    { name: "login", page: "/login" },
   ],
   resources: [
     { name: "interactive map", page: "/interactive-map" },
@@ -101,7 +113,7 @@ const Footer: React.FC = () => {
               <Link
                 scroll={true}
                 className={styles.footerLink}
-                href={`/${item.page}`}
+                href={item.page as Route}
               >
                 {item.name}
               </Link>
@@ -115,7 +127,7 @@ const Footer: React.FC = () => {
             <div key={item.name}>
               <Link
                 className={styles.footerLink}
-                href={`${item.page || item.link}`}
+                href={`${item.page || item.link}` as Route}
                 {...(item.page ? { scroll: true } : {})}
                 target={item.link ? "_blank" : ""}
               >
@@ -131,7 +143,7 @@ const Footer: React.FC = () => {
             <div>
               <Link
                 scroll={true}
-                href="/feedback"
+                href={"/feedback" as Route}
                 className={styles.footerLink}
               >
                 feedback
@@ -149,11 +161,11 @@ const Footer: React.FC = () => {
               <div key={item.name}>
                 <Link
                   className={styles.noHover}
-                  href={`${item.link}`}
+                  href={`${item.link}` as Route}
                   target={item.link ? "_blank" : ""}
                 >
                   <Image
-                    src={item.icon}
+                    src={item.icon as Route}
                     width={24}
                     height={24}
                     alt={`link to ${item.name}`}

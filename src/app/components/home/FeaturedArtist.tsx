@@ -1,7 +1,7 @@
 "use client"
 
 import type Artist from "../../../interfaces/models/artist"
-
+import type { Route } from "next"
 import classnames from "classnames"
 import React, { useState } from "react"
 import { useRouter } from "next/navigation"
@@ -64,7 +64,7 @@ const FeaturedArtist = ({ data }: Props) => {
           homeBoxstyles.homeBoxContent,
           deceased && cardStyles.deceased
         )}
-        onClick={() => router.push(artistUrl)}
+        onClick={() => router.push(artistUrl as Route)}
         title={`see ${randomMember.display_name}'s profile`}
       >
         <div className={cardStyles.artistInfo}>
@@ -90,7 +90,7 @@ const FeaturedArtist = ({ data }: Props) => {
           </p>
         </div>
       </div>
-      <Link href={artistUrl} className={homeBoxstyles.arrowLink}>
+      <Link href={artistUrl as Route} className={homeBoxstyles.arrowLink}>
         see profile <Image src={arrowRight} alt={"forward pointing arrow"} />
       </Link>
     </>

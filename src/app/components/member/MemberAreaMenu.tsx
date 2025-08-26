@@ -1,5 +1,6 @@
 import React from "react"
 import Link from "next/link"
+import type { Route } from "next"
 
 import { signOut } from "next-auth/react"
 
@@ -76,7 +77,11 @@ const UserMenu = ({ isAdmin, profileUrl, setOpen }: Props) => {
           >
             <Link
               className={styles.dropdownButton}
-              href={typeof item.action === "string" ? `/${item.action}` : ""}
+              href={
+                (typeof item.action === "string"
+                  ? `/${item.action}`
+                  : "") as Route
+              }
               onClick={(e) => {
                 if (typeof item.action === "function") {
                   e.preventDefault()

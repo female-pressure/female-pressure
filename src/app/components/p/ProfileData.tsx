@@ -1,5 +1,5 @@
 import type { MemberProfileData } from "../../../interfaces/models/members"
-
+import type { Route } from "next"
 import React, { memo } from "react"
 import Link from "next/link"
 import ServiceIcon from "./ServiceIcon"
@@ -154,7 +154,7 @@ const ProfileData: React.FC<Props> = memo(({ member }) => (
           {member.links.map(({ url, service }, index) => (
             <Link
               key={index}
-              href={url}
+              href={url as Route}
               target="_blank"
               rel="noopener noreferrer"
             >

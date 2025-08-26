@@ -1,7 +1,7 @@
 "use client"
 
 import type Project from "../../../interfaces/models/projects"
-
+import type { Route } from "next"
 import classnames from "classnames"
 import React, { useState } from "react"
 import { useRouter } from "next/navigation"
@@ -26,11 +26,13 @@ const ProjectComponent = ({ data, initialIndex }: Props) => {
   }
 
   const currentProject = data[counter]
-  const isExternal = !currentProject.link.includes("femalepressure.net")
+  const isExternal = !(currentProject.link as string).includes(
+    "femalepressure.net"
+  )
   const handleWidgetClick = () =>
     isExternal
       ? window.open(currentProject.link, "_blank")
-      : router.push(currentProject.link)
+      : router.push(currentProject.link as Route)
 
   return (
     <>

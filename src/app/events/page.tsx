@@ -4,6 +4,7 @@ import { Metadata } from "next"
 import { getEvents } from "@/db/models/eventsModel"
 import styles from "./events.module.scss"
 import "../global.scss"
+import type { Route } from "next"
 
 export const dynamic = "force-dynamic"
 
@@ -28,7 +29,7 @@ const EventsPage = async () => {
                 {item.event} @{" "}
                 <Link
                   className="clickLink"
-                  href={item.loc_link}
+                  href={item.loc_link as Route}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -56,7 +57,7 @@ const EventsPage = async () => {
                 more info at:{" "}
                 <Link
                   className="clickLink"
-                  href={item.info_link}
+                  href={item.info_link as Route}
                   target="_blank"
                   rel="noopener noreferrer"
                 >

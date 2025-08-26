@@ -5,6 +5,7 @@ import headerStyles from "./HeaderMobile.module.scss"
 import "../../../styles/variable.module.scss"
 import Link from "next/link"
 import JoinButton from "../JoinButton"
+import type { Route } from "next"
 
 interface MenuItem {
   id: string
@@ -67,7 +68,7 @@ const Hamburger: React.FC<HamburgerProps> = ({
           <Link
             key={item.id + idx}
             className={headerStyles.menuButton}
-            href={"/" + item.id}
+            href={("/" + item.id) as Route}
             onClick={(ev) => ev.stopPropagation()}
           >
             <span

@@ -6,6 +6,7 @@ import React from "react"
 import { useLayoutEffect } from "react"
 import { useRouter } from "next/navigation"
 import { fillColor } from "@/lib/chart"
+import type { Route } from "next"
 
 import * as am5 from "@amcharts/amcharts5"
 import * as am5map from "@amcharts/amcharts5/map"
@@ -54,7 +55,7 @@ export default function WorldMap(props: Props) {
       am5map.MapChart.new(root, settings)
     )
     const polygonSeries = setupWorldMap(root, chart, opts, (url) =>
-      router.push(url)
+      router.push(url as Route)
     )
 
     root.setThemes([am5themes_animated.new(root)])
