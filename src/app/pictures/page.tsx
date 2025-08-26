@@ -36,6 +36,7 @@ export default () => {
             </Link>
           </figcaption>
         </figure>
+
         <figure className="figurePictures">
           <Image
             className="imageStylePictures"
@@ -62,7 +63,7 @@ export default () => {
             className="imageStylePictures"
             unoptimized={true}
             src="/images/pictures/2016-CTM-Rojava1.jpg"
-            alt="rojave panel 2016"
+            alt="ctm rojave panel 2016"
             width="544"
             height="363"
           />
@@ -85,7 +86,7 @@ export default () => {
             className="imageStylePictures"
             unoptimized={true}
             src="/images/pictures/2016-CTM-Rojava2.jpg"
-            alt="rojava panel 2016"
+            alt="ctm rojava panel 2016"
             width="544"
             height="363"
           />
@@ -124,7 +125,7 @@ export default () => {
             className="imageStylePictures"
             unoptimized={true}
             src="/images/pictures/POSTER-folded-RVB-1.jpg"
-            alt="PERSPECTIVES back"
+            alt="PERSPECTIVES poster back"
             width="544"
             height="770"
           />
@@ -145,7 +146,7 @@ export default () => {
             className="imageStylePictures"
             unoptimized={true}
             src="/images/pictures/POSTER-folded-RVB-2.jpg"
-            alt="PERSPECTIVES front"
+            alt="PERSPECTIVES poster front"
             width="544"
             height="770"
           />
@@ -184,7 +185,7 @@ export default () => {
             className="imageStylePictures"
             unoptimized={true}
             src="/images/pictures/vienna.jpg"
-            alt="open:sounds vienna"
+            alt="open:sounds cd presentation"
             height="538"
             width="695"
           />
@@ -204,7 +205,7 @@ export default () => {
             className="imageStylePictures"
             unoptimized={true}
             src="/images/pictures/hamburg.jpg"
-            alt="the hamburg fraction"
+            alt="f:p hamburg fraction"
             height="566"
             width="404"
           />
@@ -219,9 +220,9 @@ export default () => {
             className="imageStylePictures"
             unoptimized={true}
             src="/images/pictures/2001-titelfoto.jpg"
-            alt="ultraschall"
-            height="209"
-            width="303"
+            alt="groove magazine cover photo 2001"
+            height="1348"
+            width="1000"
           />
           <figcaption>
             eva cazal, electric indigo, cassy, acid maria - groove magazine
@@ -250,8 +251,8 @@ export default () => {
             unoptimized={true}
             src="/images/pictures/ultraschall.jpg"
             alt="ultraschall"
-            height="209"
-            width="303"
+            height="288"
+            width="404"
           />
           <figcaption>
             indigo, acid maria, miss kittin, cassy @ ultraschall, munich, june
@@ -305,7 +306,7 @@ export default () => {
             className="imageStylePictures"
             unoptimized={true}
             src="/images/pictures/u4.jpg"
-            alt="U4"
+            alt="f:p at U4 vienna"
             height="288"
             width="404"
           />
