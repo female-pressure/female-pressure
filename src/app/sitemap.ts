@@ -23,6 +23,8 @@ const includePages = [
   "projects/die-vorspielservice",
   "projects/opensounds",
   "projects/dvd1",
+  "projects/dvd1/stills",
+  "/merch",
   "pictures",
   "projects/rojava",
   "projects/call-for-diversity",

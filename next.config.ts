@@ -38,7 +38,7 @@ const nextConfig: NextConfig = async (
         },
         {
           source: "/stills.html",
-          destination: "/projects/dvd/stills",
+          destination: "/projects/dvd1/stills",
           permanent: true,
         },
         {
