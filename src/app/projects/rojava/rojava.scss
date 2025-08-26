@@ -1,3 +1,6 @@
+a {
+  word-break: break-word;
+}
 .imageStyleRojava {
   margin-right: 5px;
   height: auto;
@@ -6,9 +9,10 @@
 .bandcamp-embed {
   position: relative;
   width: 100%;
-  padding-top: 67.43%; // 472 / 700 = ~0.6743
+  padding-top: 50%;
 
   iframe {
+    max-width: 100%;
     position: absolute;
     top: 0;
     left: 0;
@@ -17,11 +21,10 @@
     border: 0;
   }
 }
-
 .soundcloud-embed {
   position: relative;
   width: 100%;
-  padding-top: 56.25%; // 16:9 ratio, which fits the visual player well
+  padding-top: 50%;
 
   iframe {
     position: absolute;
@@ -55,7 +58,12 @@
 .imageStylePictures {
   width: 100%;
   height: auto;
-  display: block;
+}
+
+.postersWrapper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 /* Responsive video wrapper to maintain aspect ratio */

@@ -13,27 +13,26 @@ export default async () => {
   return (
     <>
       <ScrollToTopOnMount />
-      <section>
-        <div
+      <div style={{ position: "relative" }}>
+        <Link
+          href="https://femalepressure.bandcamp.com/album/music-awareness-solidarity-w-rojava-revolution"
+          target="_blank"
           style={{
-            display: "flex",
-            alignItems: "top",
-            gap: "20px",
+            position: "absolute",
+            top: -5,
+            right: 10,
           }}
         >
-          <h1 style={{ margin: 0 }}>#rojava</h1>
-          <Link
-            href="https://femalepressure.bandcamp.com/album/music-awareness-solidarity-w-rojava-revolution"
-            target="_blank"
-          >
-            <Image
-              src="/images/rojava/2016-rojava.svg"
-              alt="#rojava"
-              width={100}
-              height={100}
-            />
-          </Link>
-        </div>
+          <Image
+            src="/images/rojava/2016-rojava.svg"
+            alt="#rojava"
+            width={100}
+            height={100}
+          />
+        </Link>
+      </div>
+      <h1>#rojava</h1>
+      <section>
         <h2>about</h2>
         <p>
           This campaign primarily aims at raising awareness around the
@@ -67,9 +66,7 @@ export default async () => {
           necessary to activate critical reflection and action, the
           female:pressure network can help activate this.
         </p>
-      </section>
 
-      <section>
         <h2>bandcamp compilation</h2>
         <p>
           For March 8th, 2016 we have selected 12 tracks from the submissions to
@@ -147,9 +144,7 @@ export default async () => {
           broader fields of electronic music and arts.
         </p>
         <p>You never walk alone!</p>
-      </section>
 
-      <section>
         <h2>selected submissions</h2>
         <div className="picturesGrid">
           <div className="responsiveVideoWrapper">
@@ -234,9 +229,7 @@ export default async () => {
           towards freedom every day. This song is a piece of our soul. Hope
           lives in these frequencies.
         </p>
-      </section>
 
-      <section>
         <h2>posters</h2>
         <p>
           Posters by{" "}
@@ -257,7 +250,7 @@ export default async () => {
           </Link>
           . Click on images for large versions:
         </p>
-        <p>
+        <div className="postersWrapper">
           {" "}
           <a href="/images/rojava/rojava_4_posters_RGB-2.jpg">
             <Image
@@ -299,7 +292,7 @@ export default async () => {
               className="imageStyleRojava"
             />
           </a>
-        </p>
+        </div>
       </section>
 
       <section>
@@ -440,7 +433,7 @@ export default async () => {
       </section>
 
       <section>
-        <h2>some background links</h2>
+        <h2>background links</h2>
         <p>
           No Friends [but the mountains]
           <br />{" "}
