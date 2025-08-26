@@ -219,7 +219,7 @@ export default () => {
           <Image
             className="imageStylePictures"
             unoptimized={true}
-            src="/images/pictures/2001-titelfoto.jpg"
+            src="/images/pictures/2001-Titelfoto.jpg"
             alt="groove magazine cover photo 2001"
             height="1348"
             width="1000"
