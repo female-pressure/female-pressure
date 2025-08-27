@@ -1,14 +1,21 @@
 .nameStyleVs {
   color: #33847b;
 }
-.imageStyleVs {
-  margin-right: 5px;
+.picturesGridVs {
+  display: grid;
+  gap: 0.1rem;
+  grid-template-columns: 1fr;
+
+  @media (min-width: 550px) {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  @media (min-width: 1120px) {
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+  }
 }
-.imageContainerVs {
-  width: 100%;
-}
-.captionVs {
-  clear: both;
-  margin-top: -20px;
-  margin-bottom: 20px;
+.fullWidthCaption {
+  margin: 2px;
+  font-size: 14px;
+  font-style: italic;
 }

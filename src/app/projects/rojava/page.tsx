@@ -143,7 +143,7 @@ export default async () => {
         <p>You never walk alone!</p>
 
         <h2>selected submissions</h2>
-        <div className="picturesGrid">
+        <div className="videoGrid">
           <div className="responsiveVideoWrapper">
             <iframe
               src="https://www.youtube.com/embed/4HA43LrjcOA?si=J__KE3ce7U262TWc"
@@ -256,7 +256,7 @@ export default async () => {
               unoptimized={true}
               width="1191"
               height="1684"
-              className="imageStyleRojava"
+              className="imageStylePictures"
             />
           </figure>
           <figure className="figurePictures">
@@ -266,7 +266,7 @@ export default async () => {
               unoptimized={true}
               width="1191"
               height="1684"
-              className="imageStyleRojava"
+              className="imageStylePictures"
             />
           </figure>
           <figure className="figurePictures">
@@ -276,7 +276,7 @@ export default async () => {
               unoptimized={true}
               width="1191"
               height="1684"
-              className="imageStyleRojava"
+              className="imageStylePictures"
             />
           </figure>
           <figure className="figurePictures">
@@ -286,7 +286,7 @@ export default async () => {
               unoptimized={true}
               width="1191"
               height="1684"
-              className="imageStyleRojava"
+              className="imageStylePictures"
             />
           </figure>
         </div>
