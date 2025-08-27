@@ -1,6 +1,6 @@
 import ScrollToTopOnMount from "@/app/components/shared/ScrollToTopOnMount"
 import "../../global.scss"
-// import "./dvd.scss"
+import "./dvd1.scss"
 import { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
@@ -13,1312 +13,1083 @@ export default async () => {
   return (
     <>
       <ScrollToTopOnMount />
+      <div className="titleWrapper">
+        <h1>open:sounds dvd1</h1>
+        <Link
+          href="https://www.youtube.com/playlist?list=PLB46C048B2CC675EE"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <Image
+            src="/project-logos/2008-dvd1.svg"
+            alt="dvd1"
+            width={100}
+            height={100}
+            className="logoImage"
+          />
+        </Link>
+      </div>
+
       <section>
+        <h2>preface</h2>
         <p>
-          <Link href="/projects/opensounds">
-            <Image
-              width="200"
-              height="200"
-              src="/project-logos/2008-dvd1.svg"
-              alt="dvd 1"
-              unoptimized={true}
-            />
-          </Link>
-        </p>
-        <h1>open:sounds dvd 1</h1>
-        <h2> places to get the dvd </h2>
-
-        <p>
-          <span>distributors:</span>
-          <br />
-          worldwide:{" "}
-          <Link
-            className="clickLink"
-            href="http://hardwax.com/"
-            target="_blank"
-          >
-            hardwax
-          </Link>{" "}
-          , berlin. austria:{" "}
-          <Link
-            className="clickLink"
-            href="http://www.trost.at/"
-            target="_blank"
-          >
-            trost
-          </Link>{" "}
-          , vienna.
-        </p>
-
-        <p>
-          <span>retailers in vienna, austria:</span>
-          <br />{" "}
-          <Link
-            className="clickLink"
-            href="http://www.alphaville.at/"
-            target="_blank"
-          >
-            alphaville
-          </Link>{" "}
-          , schleifm&uuml;hlgasse 5, 1040 vienna.{" "}
-          <Link
-            className="clickLink"
-            href="http://www.rave-up.at/"
-            target="_blank"
-          >
-            rave up
-          </Link>{" "}
-          , hofm&uuml;hlgasse 1, 1060 vienna.{" "}
-          <Link
-            className="clickLink"
-            href="http://www.substance-store.com/"
-            target="_blank"
-          >
-            substance
-          </Link>{" "}
-          , westbahnstra&szlig;e 16, 1070 vienna
-        </p>
-
-        <h2> dvd track list </h2>
-        <table width="100%">
-          <tbody>
-            <tr>
-              <td>
-                <span>
-                  no
-                  <br />
-                </span>
-              </td>
-              <td>
-                <span>
-                  video
-                  <br />
-                </span>
-              </td>
-              <td>
-                <span>
-                  music by
-                  <br />
-                </span>
-              </td>
-              <td>
-                <span>
-                  track title
-                  <br />
-                </span>
-              </td>
-              <td>
-                <span>
-                  video by
-                  <br />
-                </span>
-              </td>
-            </tr>
-
-            <tr>
-              <td>01.</td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="https://www.youtube.com/watch?v=aWVlUsN4fzY&list=PLB46C048B2CC675EE&index=1"
-                >
-                  <Image
-                    unoptimized={true}
-                    src="/images/dvd/yt.svg"
-                    width="20"
-                    height="14"
-                    alt="yt"
-                  />
-                </Link>{" "}
-              </td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="https://www.evazulauf.ch/"
-                  target="_blank"
-                >
-                  Mimikry
-                </Link>{" "}
-              </td>
-              <td>Wazzup Remix</td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.astridsteiner.com/"
-                  target="_blank"
-                >
-                  luma
-                </Link>{" "}
-              </td>
-            </tr>
-
-            <tr>
-              <td>02.</td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="https://www.youtube.com/watch?v=nvKpSHwKp-s&list=PLB46C048B2CC675EE&index=2"
-                >
-                  <Image
-                    unoptimized={true}
-                    src="/images/dvd/yt.svg"
-                    width="20"
-                    height="14"
-                    alt="yt"
-                  />
-                </Link>{" "}
-              </td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.xyramat.de/"
-                  target="_blank"
-                >
-                  Xyramat
-                </Link>{" "}
-              </td>
-              <td>Fragen</td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="https://evatronica.photoshelter.com/index"
-                  target="_blank"
-                >
-                  Evatronica
-                </Link>{" "}
-              </td>
-            </tr>
-
-            <tr>
-              <td>03.</td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="https://www.youtube.com/watch?v=TDh0_fmK85Q&list=PLB46C048B2CC675EE&index=3"
-                >
-                  <Image
-                    unoptimized={true}
-                    src="/images/dvd/yt.svg"
-                    width="20"
-                    height="14"
-                    alt="yt"
-                  />
-                </Link>{" "}
-              </td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="https://www.discogs.com/artist/217199-Catarina-Pratter"
-                  target="_blank"
-                >
-                  Catarina Pratter
-                </Link>{" "}
-              </td>
-              <td>I Wanna Be A Machine</td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="https://beatriceboesiger.com/"
-                  target="_blank"
-                >
-                  B&uuml;ro Arbitr&auml;r
-                </Link>{" "}
-              </td>
-            </tr>
-
-            <tr>
-              <td>04.</td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="https://www.youtube.com/watch?v=kZQ1Qg_k3k0&list=PLB46C048B2CC675EE&index=4"
-                >
-                  <Image
-                    unoptimized={true}
-                    src="/images/dvd/yt.svg"
-                    width="20"
-                    height="14"
-                    alt="yt"
-                  />
-                </Link>{" "}
-              </td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.ciodor.de/"
-                  target="_blank"
-                >
-                  Cio D'Or
-                </Link>{" "}
-              </td>
-              <td>
-                Kimono /{" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.myspace.com/mavilous"
-                  target="_blank"
-                >
-                  Mavi's
-                </Link>{" "}
-                Traum Remix
-              </td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.jade-enterprises.at/"
-                  target="_blank"
-                >
-                  jade
-                </Link>{" "}
-              </td>
-            </tr>
-
-            <tr>
-              <td>05.</td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="https://www.youtube.com/watch?v=HuTSiWCoVCI&list=PLB46C048B2CC675EE&index=5"
-                >
-                  <Image
-                    unoptimized={true}
-                    src="/images/dvd/yt.svg"
-                    width="20"
-                    height="14"
-                    alt="yt"
-                  />
-                </Link>{" "}
-              </td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="https://soundcloud.com/fauna"
-                  target="_blank"
-                >
-                  Fauna
-                </Link>{" "}
-              </td>
-              <td>L'Amour De Loin</td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="https://evafischer.org/"
-                  target="_blank"
-                >
-                  e:v/a
-                </Link>{" "}
-                [sound:frame / ei[s]kon:fekt]
-              </td>
-            </tr>
-
-            <tr>
-              <td>06.</td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="https://www.youtube.com/watch?v=VC8O3IJ06fY&list=PLB46C048B2CC675EE&index=6"
-                >
-                  <Image
-                    unoptimized={true}
-                    src="/images/dvd/yt.svg"
-                    width="20"
-                    height="14"
-                    alt="yt"
-                  />
-                </Link>{" "}
-              </td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="https://www.facebook.com/irradiationTEMP"
-                  target="_blank"
-                >
-                  irradiation
-                </Link>{" "}
-              </td>
-              <td>ridin'</td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.jade-enterprises.at/"
-                  target="_blank"
-                >
-                  jade
-                </Link>{" "}
-              </td>
-            </tr>
-
-            <tr>
-              <td>07.</td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="https://www.youtube.com/watch?v=rlBIBxIEt3Y&list=PLB46C048B2CC675EE&index=7"
-                >
-                  <Image
-                    unoptimized={true}
-                    src="/images/dvd/yt.svg"
-                    width="20"
-                    height="14"
-                    alt="yt"
-                  />
-                </Link>{" "}
-              </td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.estroe.com/"
-                  target="_blank"
-                >
-                  Estroe
-                </Link>{" "}
-              </td>
-              <td>Pending Issues</td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="https://www.linkedin.com/in/ursula-feuersinger-1b0a2086/"
-                  target="_blank"
-                >
-                  super u
-                </Link>{" "}
-              </td>
-            </tr>
-
-            <tr>
-              <td>08.</td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="https://www.youtube.com/watch?v=M29G31xRD6k&list=PLB46C048B2CC675EE&index=8"
-                >
-                  <Image
-                    unoptimized={true}
-                    src="/images/dvd/yt.svg"
-                    width="20"
-                    height="14"
-                    alt="yt"
-                  />
-                </Link>{" "}
-              </td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="https://www.facebook.com/irradiationTEMP"
-                  target="_blank"
-                >
-                  irradiation
-                </Link>{" "}
-              </td>
-              <td>
-                ridin' /{" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.indigo-inc.at/"
-                  target="_blank"
-                >
-                  Electric Indigo Remix
-                </Link>{" "}
-              </td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="https://www.facebook.com/vj.azz.zza.jv/"
-                  target="_blank"
-                >
-                  vj azz
-                </Link>{" "}
-              </td>
-            </tr>
-
-            <tr>
-              <td>09.</td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="https://www.youtube.com/watch?v=SLrd5k4OcBk&list=PLB46C048B2CC675EE&index=9"
-                >
-                  <Image
-                    unoptimized={true}
-                    src="/images/dvd/yt.svg"
-                    width="20"
-                    height="14"
-                    alt="yt"
-                  />
-                </Link>{" "}
-              </td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="https://www.trost.at/artist-chra.html"
-                  target="_blank"
-                >
-                  Chra
-                </Link>{" "}
-              </td>
-              <td>Dark Animals</td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.clitoressa.net/"
-                  target="_blank"
-                >
-                  c++
-                </Link>{" "}
-              </td>
-            </tr>
-
-            <tr>
-              <td>10.</td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="https://www.youtube.com/watch?v=Eqmfga18MEk&list=PLB46C048B2CC675EE&index=10"
-                >
-                  <Image
-                    unoptimized={true}
-                    src="/images/dvd/yt.svg"
-                    width="20"
-                    height="14"
-                    alt="yt"
-                  />
-                </Link>{" "}
-              </td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.anginap.com/"
-                  target="_blank"
-                >
-                  Angina P
-                </Link>{" "}
-              </td>
-              <td>Geisteskind</td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.annabertsch.net/"
-                  target="_blank"
-                >
-                  annablume
-                </Link>{" "}
-                [superkitsch]
-              </td>
-            </tr>
-
-            <tr>
-              <td>11.</td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="https://www.youtube.com/watch?v=slQBQHy3ywc&list=PLB46C048B2CC675EE&index=11"
-                >
-                  <Image
-                    unoptimized={true}
-                    src="/images/dvd/yt.svg"
-                    width="20"
-                    height="14"
-                    alt="yt"
-                  />
-                </Link>{" "}
-              </td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="https://www.margaretnoble.com/"
-                  target="_blank"
-                >
-                  Margaret Noble
-                </Link>{" "}
-              </td>
-              <td>Nufon</td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.astridsteiner.com/"
-                  target="_blank"
-                >
-                  luma
-                </Link>{" "}
-              </td>
-            </tr>
-
-            <tr>
-              <td>12.</td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="https://www.youtube.com/watch?v=3Kz4jKa0ulM&list=PLB46C048B2CC675EE&index=12"
-                >
-                  <Image
-                    unoptimized={true}
-                    src="/images/dvd/yt.svg"
-                    width="20"
-                    height="14"
-                    alt="yt"
-                  />
-                </Link>{" "}
-              </td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.badfrench.de/"
-                  target="_blank"
-                >
-                  BadFrench
-                </Link>{" "}
-                [Kiki Moorse]
-              </td>
-              <td>My Parisian Friend</td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.elsaokazaki.com/"
-                  target="_blank"
-                >
-                  Elsa Okazaki
-                </Link>{" "}
-              </td>
-            </tr>
-
-            <tr>
-              <td>13.</td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="https://www.youtube.com/watch?v=9iHW_PQxiVI&list=PLB46C048B2CC675EE&index=13"
-                >
-                  <Image
-                    unoptimized={true}
-                    src="/images/dvd/yt.svg"
-                    width="20"
-                    height="14"
-                    alt="yt"
-                  />
-                </Link>{" "}
-              </td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="https://soundcloud.com/stereonucleose"
-                  target="_blank"
-                >
-                  Stereonucleose
-                </Link>{" "}
-              </td>
-              <td>On The Floor</td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.annabertsch.net/"
-                  target="_blank"
-                >
-                  annablume
-                </Link>{" "}
-                [superkitsch]
-              </td>
-            </tr>
-
-            <tr>
-              <td>14.</td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="https://www.youtube.com/watch?v=fklKg5jVY2o&list=PLB46C048B2CC675EE&index=14"
-                >
-                  <Image
-                    unoptimized={true}
-                    src="/images/dvd/yt.svg"
-                    width="20"
-                    height="14"
-                    alt="yt"
-                  />
-                </Link>{" "}
-              </td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="https://www.facebook.com/ChezDebs/"
-                  target="_blank"
-                >
-                  Chez Debs
-                </Link>{" "}
-              </td>
-              <td>Mind Out!</td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.senf.tv/"
-                  target="_blank"
-                >
-                  Ni
-                </Link>{" "}
-                &amp;{" "}
-                <Link
-                  className="clickLink"
-                  href="https://www.viablethings.net/"
-                  target="_blank"
-                >
-                  boeseberta
-                </Link>{" "}
-              </td>
-            </tr>
-
-            <tr>
-              <td>15.</td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="https://www.youtube.com/watch?v=FrSy-IUevng&list=PLB46C048B2CC675EE&index=15"
-                >
-                  <Image
-                    unoptimized={true}
-                    src="/images/dvd/yt.svg"
-                    width="20"
-                    height="14"
-                    alt="yt"
-                  />
-                </Link>{" "}
-              </td>
-              <td>
-                jenny goes dirty [{" "}
-                <Link
-                  className="clickLink"
-                  href="https://ra.co/dj/jennifercardini"
-                  target="_blank"
-                >
-                  Jennifer Cardini
-                </Link>{" "}
-                ]
-              </td>
-              <td>amoureux solitaires</td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="https://www.4youreye-projection.design/"
-                  target="_blank"
-                >
-                  4youreye
-                </Link>{" "}
-              </td>
-            </tr>
-
-            <tr>
-              <td>16.</td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="https://www.youtube.com/watch?v=lC49Vjhee2Q&list=PLB46C048B2CC675EE&index=16"
-                >
-                  <Image
-                    unoptimized={true}
-                    src="/images/dvd/yt.svg"
-                    width="20"
-                    height="14"
-                    alt="yt"
-                  />
-                </Link>{" "}
-              </td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="https://ra.co/dj/waterlilly"
-                  target="_blank"
-                >
-                  Water Lilly
-                </Link>{" "}
-              </td>
-              <td>Turbulent Tune</td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="https://evatronica.photoshelter.com/"
-                  target="_blank"
-                >
-                  Evatronica
-                </Link>{" "}
-              </td>
-            </tr>
-
-            <tr>
-              <td>17.</td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="https://www.youtube.com/watch?v=5iJwU7IJ2VQ&list=PLB46C048B2CC675EE&index=17"
-                >
-                  <Image
-                    unoptimized={true}
-                    src="/images/dvd/yt.svg"
-                    width="20"
-                    height="14"
-                    alt="yt"
-                  />
-                </Link>{" "}
-              </td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="https://soundcloud.com/carola-pisaturo"
-                  target="_blank"
-                >
-                  Carola Pisaturo
-                </Link>{" "}
-              </td>
-              <td>Come Close</td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.myspace.com/nowemba"
-                  target="_blank"
-                >
-                  Nowemba
-                </Link>{" "}
-              </td>
-            </tr>
-
-            <tr>
-              <td>18.</td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="https://www.youtube.com/watch?v=vzrXU00Vs6k&list=PLB46C048B2CC675EE&index=18"
-                >
-                  <Image
-                    unoptimized={true}
-                    src="/images/dvd/yt.svg"
-                    width="20"
-                    height="14"
-                    alt="yt"
-                  />
-                </Link>{" "}
-              </td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="https://www.facebook.com/rebeccavonkalinowsky"
-                  target="_blank"
-                >
-                  Rebecca v. Kalinowsky
-                </Link>{" "}
-              </td>
-              <td>Hardly / Visual Mix</td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="https://twitter.com/chero55"
-                  target="_blank"
-                >
-                  chero lightning
-                </Link>{" "}
-              </td>
-            </tr>
-
-            <tr>
-              <td>19.</td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="https://www.youtube.com/watch?v=AiQYPfV-6s4&list=PLB46C048B2CC675EE&index=19"
-                >
-                  <Image
-                    unoptimized={true}
-                    src="/images/dvd/yt.svg"
-                    width="20"
-                    height="14"
-                    alt="yt"
-                  />
-                </Link>{" "}
-              </td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="https://soundcloud.com/claramoto"
-                  target="_blank"
-                >
-                  Clara Moto
-                </Link>{" "}
-              </td>
-              <td>Darkling</td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.myspace.com/nowemba"
-                  target="_blank"
-                >
-                  Nowemba
-                </Link>{" "}
-              </td>
-            </tr>
-
-            <tr>
-              <td>20.</td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="https://www.youtube.com/watch?v=O552H6vfc9w&list=PLB46C048B2CC675EE&index=20"
-                >
-                  <Image
-                    unoptimized={true}
-                    src="/images/dvd/yt.svg"
-                    width="20"
-                    height="14"
-                    alt="yt"
-                  />
-                </Link>{" "}
-              </td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="https://www.facebook.com/zoe.xenia.music"
-                  target="_blank"
-                >
-                  Zo&euml;Xenia
-                </Link>{" "}
-              </td>
-              <td>Don't...</td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="https://elektra-bregenz.org/"
-                  target="_blank"
-                >
-                  elektra bregenz
-                </Link>{" "}
-              </td>
-            </tr>
-
-            <tr>
-              <td>21</td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="https://www.youtube.com/watch?v=bRaSAw0-AXE&list=PLB46C048B2CC675EE&index=21"
-                >
-                  <Image
-                    unoptimized={true}
-                    src="/images/dvd/yt.svg"
-                    width="20"
-                    height="14"
-                    alt="yt"
-                  />
-                </Link>{" "}
-              </td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="http://donnamaya.de/"
-                  target="_blank"
-                >
-                  Da Cut
-                </Link>{" "}
-              </td>
-              <td>Foreshadows</td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="https://www.facebook.com/ella.esque"
-                  target="_blank"
-                >
-                  Ella Esque
-                </Link>{" "}
-              </td>
-            </tr>
-          </tbody>
-        </table>
-        <br />
-
-        <h2> stills </h2>
-
-        <p>
-          you can{" "}
-          <Link className="clickLink" href="/projects/dvd1/stills">
-            <b>download stills</b>
-          </Link>{" "}
-          of 7 different videos by jade, vj azz, c++, Ni &amp; boesebertha,
-          Nowemba, Elektra Bregenz and Ella Esque in 72 dpi and 300 dpi as well
-          as the{" "}
-          <Link className="clickLink" href="/projects/dvd1/stills">
-            <b>dvd1 cover</b>
-          </Link>{" "}
-          and a collage of 25 video stills.
-        </p>
-
-        <h2 id="PRESSRELEASE">press release </h2>
-
-        <span>open:sounds presents female:pressure dvd1</span>
-
-        <p>
-          Celebrating the 10 year anniversary of female:pressure, a pioneering
-          project to raise the visibility of female artists in electronic music,
-          and following up on our open:sounds CD [released in 2006] we are proud
-          to present our first DVD: <span>female:pressure dvd1</span>
-        </p>
-
-        <p>
-          From the beginning, VJs [Video Jockeys] and other visual artists have
-          been part of the female:pressure community because they essentially
-          shape the characteristics of almost every realm in electronic music
-          and club culture. Yet, the work of video artists is not being
-          recognized appropriately in this context - this applies both to their
-          payment as to their public perception. To counteract the one-sided
-          focus on DJs and musicians we want to offer &quot;our&quot; visual
-          artists the overdue possibility to present their work adequately.
-        </p>
-
-        <p>
-          Our production platform{" "}
-          <Link
-            className="clickLink"
-            href="/projects/opensounds"
-            target="_blank"
-          >
+          the female:pressure dvd1 was the second release after the cd1 in the
+          wake of our{" "}
+          <Link className="clickLink" href="/projects/opensounds">
             open:sounds
           </Link>{" "}
-          - implemented in 2005 - provided the basis for the DVD:
+          project which we ran from 2005 to 2009.
+        </p>
+        <div className="picturesGrid">
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/dvd/dvd-cover.png"
+              alt="dvd1 cover front"
+              width="500"
+              height="654"
+            />
+            <figcaption>dvd1 cover front</figcaption>
+          </figure>
+          <figure className="figurePictures">
+            <Link
+              href="https://www.youtube.com/playlist?list=PLB46C048B2CC675EE"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Image
+                className="imageStylePictures"
+                unoptimized={true}
+                alt="dvd1 cover back"
+                src="/images/dvd/dvd-cover-back.png"
+                width="500"
+                height="654"
+              />
+            </Link>
+            <figcaption>dvd1 cover back</figcaption>
+          </figure>
+        </div>
+        <br />
+        <h2>dvd1 tracklist & credits</h2>
+        <p>
+          we have a
+          <Link
+            className="clickLink"
+            href="https://www.youtube.com/playlist?list=PLB46C048B2CC675EE"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {" "}
+            youtube playlist
+          </Link>{" "}
+          of all dvd1 videos. here is a list of the single tracks with full
+          credits and a link to each video:
+        </p>
+
+        <div className="tracklisting">
+          01:{" "}
+          <Link
+            href="https://www.youtube.com/watch?v=aWVlUsN4fzY&list=PLB46C048B2CC675EE&index=2"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Image
+              unoptimized={true}
+              src="/images/dvd/yt.svg"
+              width="22"
+              height="16"
+              alt="yt"
+            />
+          </Link>
+          <br />
+          video:{" "}
+          <Link
+            className="clickLink"
+            href="https://www.astridsteiner.com/"
+            target="_blank"
+          >
+            luma
+          </Link>
+          <p className="trackCredits">
+            [thanks to Gleason's Gym Brooklyn, Bian Suzuki]
+          </p>
+          audio:{" "}
+          <Link
+            className="clickLink"
+            href="https://www.evazulauf.ch/web/"
+            target="_blank"
+          >
+            Mimikry
+          </Link>{" "}
+          - Wazzup Remix{" "}
+          <p className="trackCredits">
+            [w&p by Raphaela Kehl, Julia Wacker & Eva Zulauf]
+          </p>
+        </div>
+        <div className="tracklisting">
+          02.{" "}
+          <Link
+            href="https://www.youtube.com/watch?v=nvKpSHwKp-s&list=PLB46C048B2CC675EE&index=3"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Image
+              unoptimized={true}
+              src="/images/dvd/yt.svg"
+              width="22"
+              height="16"
+              alt="yt"
+            />
+          </Link>
+          <br />
+          video:{" "}
+          <Link
+            className="clickLink"
+            href="https://evatronica.photoshelter.com/index"
+            target="_blank"
+          >
+            Evatronica
+          </Link>
+          <br />
+          audio:{" "}
+          <Link
+            className="clickLink"
+            href="http://www.xyramat.de/"
+            target="_blank"
+          >
+            Xyramat
+          </Link>{" "}
+          - Fragen
+          <p className="trackCredits">[w&p by Xyramat]</p>
+        </div>
+        <div className="tracklisting">
+          03.{" "}
+          <Link
+            href="https://www.youtube.com/watch?v=TDh0_fmK85Q&list=PLB46C048B2CC675EE&index=4"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Image
+              unoptimized={true}
+              src="/images/dvd/yt.svg"
+              width="22"
+              height="16"
+              alt="yt"
+            />
+          </Link>
+          <br /> video:{" "}
+          <Link
+            className="clickLink"
+            href="https://beatriceboesiger.com/"
+            target="_blank"
+          >
+            B&uuml;ro Arbitr&auml;r
+          </Link>
+          <br />
+          audio:{" "}
+          <Link
+            className="clickLink"
+            href="https://www.discogs.com/artist/217199-Catarina-Pratter"
+            target="_blank"
+          >
+            Catarina Pratter
+          </Link>{" "}
+          - I Wanna Be A Machine
+          <p className="trackCredits">[w&p by Catarina Pratter]</p>
+        </div>
+        <div className="tracklisting">
+          04.{" "}
+          <Link
+            href="https://www.youtube.com/watch?v=kZQ1Qg_k3k0&list=PLB46C048B2CC675EE&index=5"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Image
+              unoptimized={true}
+              src="/images/dvd/yt.svg"
+              width="22"
+              height="16"
+              alt="yt"
+            />
+          </Link>
+          <br /> video:{" "}
+          <Link
+            className="clickLink"
+            href="http://www.jade-enterprises.at/"
+            target="_blank"
+          >
+            jade
+          </Link>{" "}
+          <br />
+          audio:{" "}
+          <Link
+            className="clickLink"
+            href="http://www.ciodor.de/"
+            target="_blank"
+          >
+            Cio D'Or
+          </Link>{" "}
+          - Kimono /{" "}
+          <Link
+            className="clickLink"
+            href="http://www.myspace.com/mavilous"
+            target="_blank"
+          >
+            Mavi's
+          </Link>{" "}
+          Traum Remix
+          <p className="trackCredits">
+            [w by Cio D'Or, remix & additional production by Mavi, mastered by
+            Emanuel Geller]
+          </p>
+        </div>
+        <div className="tracklisting">
+          05.{" "}
+          <Link
+            href="https://www.youtube.com/watch?v=HuTSiWCoVCI&list=PLB46C048B2CC675EE&index=6"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Image
+              unoptimized={true}
+              src="/images/dvd/yt.svg"
+              width="22"
+              height="16"
+              alt="yt"
+            />
+          </Link>
+          <br /> video:{" "}
+          <Link
+            className="clickLink"
+            href="https://evafischer.org/"
+            target="_blank"
+          >
+            e:v/a
+          </Link>{" "}
+          [sound:frame/ei(s)kon:fekt]
+          <br />
+          audio:{" "}
+          <Link
+            className="clickLink"
+            href="https://soundcloud.com/fauna"
+            target="_blank"
+          >
+            Fauna
+          </Link>{" "}
+          - L'Amour De Loin
+          <p className="trackCredits">[w&p by Fauna & Ken Hayakawa]</p>
+        </div>
+        <div className="tracklisting">
+          06.{" "}
+          <Link
+            href="hhttps://www.youtube.com/watch?v=VC8O3IJ06fY&list=PLB46C048B2CC675EE&index=7"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Image
+              unoptimized={true}
+              src="/images/dvd/yt.svg"
+              width="22"
+              height="16"
+              alt="yt"
+            />
+          </Link>
+          <br /> video:{" "}
+          <Link
+            className="clickLink"
+            href="http://www.jade-enterprises.at/"
+            target="_blank"
+          >
+            jade
+          </Link>
+          <br />
+          audio:{" "}
+          <Link
+            className="clickLink"
+            href="https://www.facebook.com/irradiationTEMP"
+            target="_blank"
+          >
+            irradiation
+          </Link>{" "}
+          - ridin'
+          <p className="trackCredits">
+            [w&p by irradiation, previously released on mirmusic]
+          </p>
+        </div>
+        <div className="tracklisting">
+          07.{" "}
+          <Link
+            href="https://www.youtube.com/watch?v=rlBIBxIEt3Y&list=PLB46C048B2CC675EE&index=8"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Image
+              unoptimized={true}
+              src="/images/dvd/yt.svg"
+              width="22"
+              height="16"
+              alt="yt"
+            />
+          </Link>
+          <br /> video:{" "}
+          <Link
+            className="clickLink"
+            href="https://www.linkedin.com/in/ursula-feuersinger-1b0a2086/"
+            target="_blank"
+          >
+            super u
+          </Link>
+          <br />
+          audio:{" "}
+          <Link
+            className="clickLink"
+            href="http://www.estroe.com/"
+            target="_blank"
+          >
+            Estroe
+          </Link>{" "}
+          - Pending Issues
+          <p className="trackCredits">[w&p by Estroe]</p>
+        </div>
+        <div className="tracklisting">
+          08.{" "}
+          <Link
+            href="https://www.youtube.com/watch?v=M29G31xRD6k&list=PLB46C048B2CC675EE&index=9"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Image
+              unoptimized={true}
+              src="/images/dvd/yt.svg"
+              width="22"
+              height="16"
+              alt="yt"
+            />
+          </Link>
+          <br /> video:{" "}
+          <Link
+            className="clickLink"
+            href="https://www.facebook.com/vj.azz.zza.jv/"
+            target="_blank"
+          >
+            vj azz
+          </Link>
+          <br />
+          audio:{" "}
+          <Link
+            className="clickLink"
+            href="https://www.facebook.com/irradiationTEMP"
+            target="_blank"
+          >
+            irradiation
+          </Link>{" "}
+          - Ridin' /{" "}
+          <Link
+            className="clickLink"
+            href="https://indigo-inc.at/"
+            target="_blank"
+          >
+            Electric Indigo
+          </Link>{" "}
+          Remix
+          <p className="trackCredits">
+            [w by irradiation, remix & additional production by Electric Indigo]
+          </p>
+        </div>
+        <div className="tracklisting">
+          09.{" "}
+          <Link
+            href="https://www.youtube.com/watch?v=SLrd5k4OcBk&list=PLB46C048B2CC675EE&index=10"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Image
+              unoptimized={true}
+              src="/images/dvd/yt.svg"
+              width="22"
+              height="16"
+              alt="yt"
+            />
+          </Link>
+          <br /> video:{" "}
+          <Link
+            className="clickLink"
+            href="http://www.clitoressa.net/"
+            target="_blank"
+          >
+            c++
+          </Link>
+          <br />
+          audio:{" "}
+          <Link
+            className="clickLink"
+            href="https://www.trost.at/artist-chra.html"
+            target="_blank"
+          >
+            Chra
+          </Link>{" "}
+          - Dark Animals
+          <p className="trackCredits">[w&p by Chra]</p>
+        </div>
+        <div className="tracklisting">
+          10.{" "}
+          <Link
+            href="https://www.youtube.com/watch?v=Eqmfga18MEk&list=PLB46C048B2CC675EE&index=11"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Image
+              unoptimized={true}
+              src="/images/dvd/yt.svg"
+              width="22"
+              height="16"
+              alt="yt"
+            />
+          </Link>
+          <br /> video:{" "}
+          <Link
+            className="clickLink"
+            href="http://www.annabertsch.net/"
+            target="_blank"
+          >
+            annablume
+          </Link>{" "}
+          [superkitsch]
+          <br />
+          audio:{" "}
+          <Link
+            className="clickLink"
+            href="http://www.anginap.com/"
+            target="_blank"
+          >
+            Angina P
+          </Link>{" "}
+          - Geisteskind
+          <p className="trackCredits">[w&p by Angina P]</p>
+        </div>
+        <div className="tracklisting">
+          11.{" "}
+          <Link
+            href="https://www.youtube.com/watch?v=slQBQHy3ywc&list=PLB46C048B2CC675EE&index=12"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Image
+              unoptimized={true}
+              src="/images/dvd/yt.svg"
+              width="22"
+              height="16"
+              alt="yt"
+            />
+          </Link>
+          <br /> video:{" "}
+          <Link
+            className="clickLink"
+            href="https://www.astridsteiner.com/"
+            target="_blank"
+          >
+            luma
+          </Link>
+          <br />
+          audio:{" "}
+          <Link
+            className="clickLink"
+            href="https://www.margaretnoble.com/"
+            target="_blank"
+          >
+            Margaret Noble
+          </Link>{" "}
+          - Nufon
+          <p className="trackCredits">[w&p by Margaret Noble]</p>
+        </div>
+        <div className="tracklisting">
+          12.{" "}
+          <Link
+            href="https://www.youtube.com/watch?v=3Kz4jKa0ulM&list=PLB46C048B2CC675EE&index=13"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Image
+              unoptimized={true}
+              src="/images/dvd/yt.svg"
+              width="22"
+              height="16"
+              alt="yt"
+            />
+          </Link>
+          <br /> video:{" "}
+          <Link
+            className="clickLink"
+            href="http://www.elsaokazaki.com/"
+            target="_blank"
+          >
+            Elsa Okazaki
+          </Link>{" "}
+          <br />
+          audio:{" "}
+          <Link
+            className="clickLink"
+            href="http://www.badfrench.de/"
+            target="_blank"
+          >
+            BadFrench
+          </Link>{" "}
+          [Kiki Moorse] - My Parisian Friend
+          <p className="trackCredits">
+            [w&p by Kiki Moorse (Chicks on Speed), Andreas Reihse (Kreidler)]
+          </p>
+        </div>
+        <div className="tracklisting">
+          13.{" "}
+          <Link
+            href="https://www.youtube.com/watch?v=9iHW_PQxiVI&list=PLB46C048B2CC675EE&index=14"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Image
+              unoptimized={true}
+              src="/images/dvd/yt.svg"
+              width="22"
+              height="16"
+              alt="yt"
+            />
+          </Link>
+          <br /> video:{" "}
+          <Link
+            className="clickLink"
+            href="http://www.annabertsch.net/"
+            target="_blank"
+          >
+            annablume
+          </Link>{" "}
+          [superkitsch]
+          <br />
+          audio:{" "}
+          <Link
+            className="clickLink"
+            href="https://soundcloud.com/stereonucleose"
+            target="_blank"
+          >
+            Stereonucleose
+          </Link>{" "}
+          - On The Floor
+          <p className="trackCredits">
+            [w by Electric Indigo, Miruna Boruzescu & Marine Drouan, remix &
+            production by M. Boruzescu & M. Drouan]
+          </p>
+        </div>
+        <div className="tracklisting">
+          14.{" "}
+          <Link
+            href="https://www.youtube.com/watch?v=fklKg5jVY2o&list=PLB46C048B2CC675EE&index=15"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Image
+              unoptimized={true}
+              src="/images/dvd/yt.svg"
+              width="22"
+              height="16"
+              alt="yt"
+            />
+          </Link>
+          <br /> video:{" "}
+          <Link
+            className="clickLink"
+            href="http://www.senf.tv/"
+            target="_blank"
+          >
+            Ni
+          </Link>{" "}
+          &amp;{" "}
+          <Link
+            className="clickLink"
+            href="https://www.viablethings.net/"
+            target="_blank"
+          >
+            boesebertha
+          </Link>
+          <p className="trackCredits">
+            [Jennifer Schwartze [Ni] & Laura Skocek [realAG] feat. Schirin
+            Charlot Schicki Micki]
+          </p>
+          audio:{" "}
+          <Link
+            className="clickLink"
+            href="https://www.facebook.com/ChezDebs/"
+            target="_blank"
+          >
+            Chez Debs
+          </Link>{" "}
+          - Mind Out!
+          <p className="trackCredits">[w&p by Chez Debs]</p>
+        </div>
+        <div className="tracklisting">
+          15.{" "}
+          <Link
+            href="https://www.youtube.com/watch?v=fklKg5jVY2o&list=PLB46C048B2CC675EE&index=15"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Image
+              unoptimized={true}
+              src="/images/dvd/yt.svg"
+              width="22"
+              height="16"
+              alt="yt"
+            />
+          </Link>
+          <br /> video:{" "}
+          <Link
+            className="clickLink"
+            href="https://www.4youreye-projection.design/"
+            target="_blank"
+          >
+            4youreye
+          </Link>
+          <br />
+          audio:{" "}
+          <Link
+            className="clickLink"
+            href="https://ra.co/dj/jennifercardini"
+            target="_blank"
+          >
+            jenny goes dirty
+          </Link>{" "}
+          - amoureux solitaires
+          <p className="trackCredits">
+            [w by Elli et Jacno, produced by henry goes dirty & jennifer
+            cardini, &#9413; kill the dj rcds 2005]
+          </p>
+        </div>
+        <div className="tracklisting">
+          16.{" "}
+          <Link
+            href="https://www.youtube.com/watch?v=lC49Vjhee2Q&list=PLB46C048B2CC675EE&index=17"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Image
+              unoptimized={true}
+              src="/images/dvd/yt.svg"
+              width="22"
+              height="16"
+              alt="yt"
+            />
+          </Link>
+          <br /> video:{" "}
+          <Link
+            className="clickLink"
+            href="https://evatronica.photoshelter.com/"
+            target="_blank"
+          >
+            Evatronica
+          </Link>
+          <br />
+          audio:{" "}
+          <Link
+            className="clickLink"
+            href="https://ra.co/dj/waterlilly"
+            target="_blank"
+          >
+            Water Lilly
+          </Link>{" "}
+          - Turbulent Tune
+          <p className="trackCredits">
+            [w&p by Monica Montesinos & Christophe Polese]
+          </p>
+        </div>
+        <div className="tracklisting">
+          17.{" "}
+          <Link
+            href="https://www.youtube.com/watch?v=5iJwU7IJ2VQ&list=PLB46C048B2CC675EE&index=18"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Image
+              unoptimized={true}
+              src="/images/dvd/yt.svg"
+              width="22"
+              height="16"
+              alt="yt"
+            />
+          </Link>
+          <br /> video:{" "}
+          <Link
+            className="clickLink"
+            href="http://www.myspace.com/nowemba"
+            target="_blank"
+          >
+            Nowemba
+          </Link>
+          <br />
+          audio:{" "}
+          <Link
+            className="clickLink"
+            href="https://soundcloud.com/carola-pisaturo"
+            target="_blank"
+          >
+            Carola Pisaturo
+          </Link>{" "}
+          - Come Close
+          <p className="trackCredits">
+            [w&p by Carola Pisaturo, previously released on Claque Net 2006]
+          </p>
+        </div>
+        <div className="tracklisting">
+          18.{" "}
+          <Link
+            href="https://www.youtube.com/watch?v=vzrXU00Vs6k&list=PLB46C048B2CC675EE&index=19"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Image
+              unoptimized={true}
+              src="/images/dvd/yt.svg"
+              width="22"
+              height="16"
+              alt="yt"
+            />
+          </Link>
+          <br /> video:{" "}
+          <Link
+            className="clickLink"
+            href="https://twitter.com/chero55"
+            target="_blank"
+          >
+            chero lightning
+          </Link>{" "}
+          <br />
+          audio:{" "}
+          <Link
+            className="clickLink"
+            href="https://www.facebook.com/rebeccavonkalinowsky"
+            target="_blank"
+          >
+            Rebecca von Kalinowsky
+          </Link>{" "}
+          - Hardly / Visual Mix
+          <p className="trackCredits">[w&p by Rebecca von Kalinowsky]</p>
+        </div>
+        <div className="tracklisting">
+          19.{" "}
+          <Link
+            href="https://www.youtube.com/watch?v=AiQYPfV-6s4&list=PLB46C048B2CC675EE&index=20"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Image
+              unoptimized={true}
+              src="/images/dvd/yt.svg"
+              width="22"
+              height="16"
+              alt="yt"
+            />
+          </Link>
+          <br /> video:{" "}
+          <Link
+            className="clickLink"
+            href="http://www.myspace.com/nowemba"
+            target="_blank"
+          >
+            Nowemba
+          </Link>
+          <p className="trackCredits">[feat. Melissa Hiebeler]</p>
+          audio:{" "}
+          <Link
+            className="clickLink"
+            href="https://soundcloud.com/claramoto"
+            target="_blank"
+          >
+            Clara Moto
+          </Link>{" "}
+          - Darkling
+          <p className="trackCredits">[w&p by Clara Moto]</p>
+        </div>
+        <div className="tracklisting">
+          20.{" "}
+          <Link
+            href="https://www.youtube.com/watch?v=O552H6vfc9w&list=PLB46C048B2CC675EE&index=21"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Image
+              unoptimized={true}
+              src="/images/dvd/yt.svg"
+              width="22"
+              height="16"
+              alt="yt"
+            />
+          </Link>
+          <br /> video:{" "}
+          <Link
+            className="clickLink"
+            href="https://elektra-bregenz.org/"
+            target="_blank"
+          >
+            elektra bregenz
+          </Link>
+          <p className="trackCredits">
+            [additional photography by Robert Roidl ]
+          </p>
+          audio:{" "}
+          <Link
+            className="clickLink"
+            href="https://www.facebook.com/zoe.xenia.music"
+            target="_blank"
+          >
+            Zo&euml;Xenia
+          </Link>{" "}
+          - Don't...
+          <p className="trackCredits">[w&p by Zo&euml;Xenia]</p>
+        </div>
+        <div className="tracklisting">
+          21.{" "}
+          <Link
+            href="https://www.youtube.com/watch?v=bRaSAw0-AXE&list=PLB46C048B2CC675EE&index=22"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Image
+              unoptimized={true}
+              src="/images/dvd/yt.svg"
+              width="22"
+              height="16"
+              alt="yt"
+            />
+          </Link>
+          <br /> video:{" "}
+          <Link
+            className="clickLink"
+            href="https://www.facebook.com/ella.esque"
+            target="_blank"
+          >
+            Ella Esque
+          </Link>
+          <br />
+          audio:{" "}
+          <Link
+            className="clickLink"
+            href="http://donnamaya.de/"
+            target="_blank"
+          >
+            DJ Da Cut
+          </Link>{" "}
+          - Foreshadows
+          <p className="trackCredits">[w&p by DJ Da Cut]</p>
+        </div>
+        <br />
+        <h2> stills </h2>
+
+        <figure className="figurePictures">
+          <Image
+            className="imageStylePictures"
+            unoptimized={true}
+            src="/images/pictures/2008-dvd1-collage.png"
+            alt="dvd1 stills collage"
+            width="1000"
+            height="750"
+          />
+          <figcaption>collage of selected dvd1 stills</figcaption>
+        </figure>
+        <br />
+        <div className="picturesGrid">
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/stills/06_ridinmix_jade.jpg"
+              alt="video 06: jade"
+              width="3000"
+              height="2400"
+            />
+            <figcaption>still of video 06 by jade</figcaption>
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/stills/08_ridin_vj_azz.jpg"
+              alt="video 08: vj azz"
+              width="3000"
+              height="2400"
+            />
+            <figcaption>still of video 08 by vj azz</figcaption>
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/stills/09_darkanimals_ccc.jpg"
+              alt="video 09: c++"
+              width="3000"
+              height="2400"
+            />
+            <figcaption>still of video 09 by c++</figcaption>
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/stills/15_mindout_ni_laura.jpg"
+              alt="video 15: ni & boeseberta"
+              width="3000"
+              height="2400"
+            />
+            <figcaption>still of video 15 by ni & boeseberta</figcaption>
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/stills/19_darkling_novemba.jpg"
+              alt="video 19: nowemba"
+              width="3000"
+              height="2400"
+            />
+            <figcaption>still of video 19 by nowemba</figcaption>
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/stills/20_elektrabregenz.jpg"
+              alt="video 20: elektra bregenz"
+              width="3000"
+              height="2400"
+            />
+            <figcaption>still of video 20 by elektra bregenz</figcaption>
+          </figure>
+        </div>
+      </section>
+      <section>
+        <h2>press release </h2>
+        <h5>open:sounds presents female:pressure dvd1</h5>
+        <p>
+          celebrating the 10 year anniversary of female:pressure, a pioneering
+          project to raise the visibility of female artists in electronic music,
+          and following up on our open:sounds cd1 [released in 2006] we are
+          proud to present our first dvd, the female:pressure dvd1.
+        </p>
+        <p>
+          from the beginning, vjs [video jockeys] and other visual artists have
+          been part of the female:pressure community because they fundamentally
+          shape the characteristics of almost every aspect of electronic music
+          and club culture. yet, the work of video artists is not being
+          recognized appropriately in this context - this applies both to their
+          payment and to their public recognition. to counteract the one-sided
+          focus on djs and musicians, we want to offer &quot;our&quot; visual
+          artists the overdue possibility to present their work in an adequate
+          way.
+        </p>
+        <p>
+          our production platform{" "}
+          <Link className="clickLink" href="/projects/opensounds">
+            open:sounds
+          </Link>{" "}
+          - implemented in 2005 - provided the basis for the dvd:
           female:pressure musicians made new tracks and remixes of the
           previously existent material available through open:sounds.
         </p>
-
         <p>
-          Thanks to the funding of &quot;{" "}
+          thanks to the funding of &quot;{" "}
           <Link
             className="clickLink"
             href="http://www.stadtimpuls.at/"
             target="_blank"
           >
-            Verein Stadtimpuls Wien
+            verein stadtimpuls wien
           </Link>{" "}
-          &quot; [Vienna City Impulse Association], we were able to invite
-          female:pressure video artists resident in Vienna to create videos for
-          the 21 international tracks compiled from our open:sounds pool. Their
-          works cover the broad spectrum of different methods of visualizing
-          electronic music: from live video mixing to video clips to
+          &quot; [vienna city impulse association], we were able to invite
+          female:pressure video artists who are based in vienna to create videos
+          for the 21 international tracks compiled from our open:sounds pool.
+          their works cover the broad spectrum of different methods of
+          visualizing electronic music: from live video mixing to video clips to
           experimental filmlets and animations.{" "}
           <Link
             className="clickLink"
             href="http://www.clitoressa.net/"
             target="_blank"
           >
-            Christina Goestl
+            christina goestl
           </Link>{" "}
-          's design of the DVD connects the heterogeneous works and creates
-          continuity. Thus, one can view single clips as well as watch the DVD
+          's design of the dvd connects the heterogeneous works and creates
+          continuity. thus, one can view single clips as well as watch the dvd
           in full length.
         </p>
-
         <p>
-          Through free distribution of the whole pressing [3000 copies] and the
+          through free distribution of the whole pressing [3000 copies] and the
           application of{" "}
           <Link
             className="clickLink"
             href="http://creativecommons.org/licenses/by-nc-nd/3.0/"
             target="_blank"
           >
-            Creative Commons Licenses
+            creative commons licenses
           </Link>{" "}
-          [Attribution-Noncommercial-No Derivative Works] for video and audio
+          [attribution-noncommercial-no derivative works] for video and audio
           material, we want to ensure a most widespread non-commercial use,
           increase the presence of female:pressure artists - especially visual
-          artists - and demonstrate networking by contemporary, alternative
-          means. The DVD will be available in selected record stores and online.{" "}
+          artists, and demonstrate networking by contemporary, alternative
+          means. the dvd will be available in selected record stores and online.{" "}
           <Link
             className="clickLink"
             href="http://hardwax.com/"
             target="_blank"
           >
-            Hardwax
+            hard wax
           </Link>{" "}
-          Berlin carries out the physical distribution.
+          berlin carries out the physical distribution.
         </p>
-
+        <h5>release events</h5>
         <p>
-          <span>dates:</span>
-        </p>
-
-        <p>
-          <span>march 8, 2008:</span>{" "}
-          <Link
-            className="clickLink"
-            href="http://www.internationalwomensday.com/"
-            target="_blank"
-          >
-            International Women's Day
-          </Link>{" "}
-          &amp; DVD release date, celebration at{" "}
-          <Link
-            className="clickLink"
-            href="http://www.elektro-g.at/"
-            target="_blank"
-          >
-            Elektro G&ouml;nner
-          </Link>{" "}
-          , Vienna, 8 pm
+          march 8, 2008: international women's day &amp; dvd release date,
+          celebration at elektro g&ouml;nner, vienna, 8 pm
           <br />
-          visuals by Evatronica &amp; super u, music by Missus
+          visuals by evatronica &amp; super u, music by missus
         </p>
-
         <p>
-          <span>march 11, 2008:</span> DVD presentation at{" "}
-          <Link className="clickLink" href="http://www.mak.at/" target="_blank">
-            MAK
+          march 11, 2008: dvd1 presentation at{" "}
+          <Link
+            className="clickLink"
+            href="https://www.mak.at/"
+            target="_blank"
+          >
+            mak
           </Link>{" "}
-          , Vienna, 8 pm
+          , vienna, 8 pm <br />
+          video installation and live visuals by c++ and jade, concerts by
+          margaret noble and chra
         </p>
-
         <p>
-          <span>march 18, 2008:</span> DVD release party at{" "}
-          <Link className="clickLink" href="http://flex.at/" target="_blank">
-            Flex
+          march 18, 2008: dvd1 release party at{" "}
+          <Link className="clickLink" href="https://flex.at/" target="_blank">
+            flex
           </Link>{" "}
-          , Vienna, 10:30 pm
+          , vienna, 10:30 pm
           <br />
-          14 VJs: jade, chero lightning, Ella Esque, e:v/a, annablume,
-          Evatronica, Nowemba, 4youreye, B&uuml;ro Arbitr&auml;r, vj azz,
-          elektra bregenz, Ni &amp; boesebertha, super u<br />
-          3 DJs: Jennifer Cardini [Paris], Fauna [Vienna], Electric Indigo
-          [Vienna]
-          <br />2 live acts: irradiation & Electric Indigo [Vienna], Chez Debs
-          [Copenhagen]
+          14 vjs: jade, chero lightning, ella esque, e:v/a, annablume,
+          evatronica, nowemba, 4youreye, b&uuml;ro arbitr&auml;r, vj azz,
+          elektra bregenz, ni &amp; boesebertha, super u<br />
+          3 djs: jennifer cardini [paris], fauna [vienna], electric indigo
+          [vienna]
+          <br />2 live acts: irradiation & electric indigo [vienna], chez debs
+          [copenhagen]
         </p>
-
-        <h2 id="#PRESSETEXT"> pressetext </h2>
-
-        <span>open:sounds presents female:pressure dvd1</span>
-
-        <p>
-          Zum zehnj&auml;hrigen female:pressure Jubil&auml;um [einem
-          wegweisenden Community-Projekt zur Steigerung der Sichtbarkeit von
-          K&uuml;nstlerinnen im Bereich elektronischer Musik] und als
-          Weiterf&uuml;hrung der 2006 realisierten open:sounds CD stellen wir
-          unsere erste DVD vor:
-          <span>female:pressure dvd1</span>
-        </p>
-
-        <p>
-          Von Anfang an waren VJs [Video Jockeys] und andere bildende
-          K&uuml;nstlerinnen bei female:pressure integriert, da sie in
-          wesentlichem Ausma&szlig; den Charakter nahezu aller Bereiche
-          elektronischer Musik und der Clubkultur pr&auml;gen. Besonders die
-          Arbeit von Videok&uuml;nstlerInnen wird in diesem Zusammenhang oft
-          nicht entsprechend gew&uuml;rdigt - das gilt sowohl f&uuml;r die
-          Wahrnehmung durch die &Ouml;ffentlichkeit als auch f&uuml;r die
-          Bezahlung ihrer T&auml;tigkeit. Um der einseitigen Fokussierung auf
-          DJs und MusikerInnen als Publikumsattraktion entgegenzuwirken und die
-          mediale Pr&auml;senz von VJs zu erh&ouml;hen, wollen wir
-          &quot;unseren&quot; Visualistinnen eine l&auml;ngst
-          &uuml;berf&auml;llige Pr&auml;sentationsm&ouml;glichkeit bieten.
-        </p>
-
-        <p>
-          Unsere 2005 eingef&uuml;hrte, vom{" "}
-          <Link
-            className="clickLink"
-            href="http://www.stadtimpuls.at/"
-            target="_blank"
-          >
-            Verein Stadtimpuls Wien
-          </Link>{" "}
-          erm&ouml;glichte Produktionsplattform{" "}
-          <Link
-            className="clickLink"
-            href="/projects/opensounds"
-            target="_blank"
-          >
-            open:sounds
-          </Link>{" "}
-          liefert dazu das Ausgangsmaterial: F&uuml;r die DVD entstanden neue
-          St&uuml;cke, die female:pressure Musikerinnen &uuml;ber open:sounds
-          zur Verf&uuml;gung stellten, und Remixe aus dem dort vorhandenen
-          Soundmaterial.
-        </p>
-
-        <p>
-          Da auch die DVD vom Verein Stadtimpuls Wien gef&ouml;rdert wurde,
-          konnten wir die in Wien ans&auml;ssigen, auf female:pressure
-          gelisteten Videok&uuml;nstlerinnen auffordern, Videos zu den 21
-          internationalen, aus dem open:sounds Pool kompilierten
-          Musikst&uuml;cken zu gestalten - mit dem Ziel, das Spektrum der
-          verschiedenen Methoden zur Visualisierung elektronischer Musik
-          weitgehend abzudecken: vom Live Video Mixing &uuml;ber Videoclips bis
-          zu experimentellen Kurzfilmen und Animationen. Die Gesamtregie{" "}
-          <Link
-            className="clickLink"
-            href="http://www.clitoressa.net"
-            target="_blank"
-          >
-            Christina Goestls
-          </Link>{" "}
-          verbindet die unterschiedlichen Arbeiten so, dass die modular
-          aufgebaute DVD auch durchlaufend und nicht nur in einzelnen Passagen
-          bzw. Clips zum Einsatz kommen kann.
-        </p>
-
-        <p>
-          Durch die Gratisverteilung der kompletten Auflage [3000 St&uuml;ck]
-          und die Anwendung von{" "}
-          <Link
-            className="clickLink"
-            href="http://creativecommons.org/licenses/by-nc-nd/3.0/deed.de"
-            target="_blank"
-          >
-            Creative Commons Lizenzen
-          </Link>{" "}
-          [Namensnennung-Keine kommerzielle Nutzung-Keine Bearbeitung] auf Bild-
-          und Tonmaterial wollen wir die nichtkommerzielle Nutzung der DVD
-          m&ouml;glichst umfassend gestalten und so eine verst&auml;rkte
-          Pr&auml;senz von female:pressure K&uuml;nstlerinnen - insbesondere von
-          Visualistinnen - schaffen, vernetzte Arbeit mit
-          zeitgem&auml;&szlig;en, alternativen Mitteln demonstrieren. Die DVD
-          wird in ausgew&auml;hlten Plattenl&auml;den und online erh&auml;ltlich
-          sein, in Wien auch bei{" "}
-          <Link
-            className="clickLink"
-            href="http://www.alphaville.at/"
-            target="_blank"
-          >
-            Alphaville
-          </Link>{" "}
-          , der Vertrieb l&auml;uft &uuml;ber{" "}
-          <Link
-            className="clickLink"
-            href="http://hardwax.com/"
-            target="_blank"
-          >
-            Hardwax
-          </Link>{" "}
-          Berlin.
-        </p>
-
-        <p>
-          <span>Termine:</span>
-        </p>
-
-        <p>
-          <span>8. M&auml;rz 2008:</span>{" "}
-          <Link
-            className="clickLink"
-            href="http://www.internationalwomensday.com/"
-            target="_blank"
-          >
-            Internationaler Frauentag
-          </Link>{" "}
-          &amp; DVD Releasedatum, Feier im{" "}
-          <Link
-            className="clickLink"
-            href="http://www.elektro-g.at"
-            target="_blank"
-          >
-            Elektro G&ouml;nner
-          </Link>{" "}
-          , Wien, 20 h<br />
-          Visuals von Evatronica &amp; super u, Musik von Missus
-        </p>
-
-        <p>
-          <span>11. M&auml;rz 2008:</span> DVD Pr&auml;sentation im{" "}
-          <Link className="clickLink" href="http://www.mak.at" target="_blank">
-            MAK
-          </Link>{" "}
-          , Wien, 20 h
-        </p>
-
-        <p>
-          <span>18. M&auml;rz 2008:</span> DVD Releaseparty im{" "}
-          <Link className="clickLink" href="http://flex.at/" target="_blank">
-            Flex
-          </Link>{" "}
-          , Wien, 22:30 h<br />
-          14 VJs: jade, chero lightning, Ella Esque, e:v/a, annablume,
-          Evatronica, Nowemba, 4youreye, B&uuml;ro Arbitr&auml;r, vj azz,
-          elektra bregenz, Ni &amp; boesebertha, super u<br />
-          3 DJs: Jennifer Cardini [Paris], Fauna [Wien], Electric Indigo [Wien]
-          <br />2 live acts: irradiation & Electric Indigo [Wien], Chez Debs
-          [Kopenhagen]
-        </p>
-
-        <h2 id="VIDEOARTISTS"> video artists in alphabetical order </h2>
-
+      </section>
+      <section>
+        <h2>video artists in alphabetical order</h2>
         <p>
           <span>4youreye</span>
-          <br />{" "}
+          <br />
           <Link
             className="clickLink"
             href="http://www.4youreye.at/"
             target="_blank"
           >
             http://www.4youreye.at/
-          </Link>{" "}
-          ,{" "}
-          <Link
-            className="clickLink"
-            href="http://www.myspace.com/4youreye"
-            target="_blank"
-          >
-            http://www.myspace.com/4youreye
-          </Link>{" "}
+          </Link>
           <br />
           [track 14: jenny goes dirty - amoureux solitaires]
           <br />
@@ -1341,17 +1112,16 @@ export default async () => {
           vom Londoner Magazin &quot;DJ Mag&quot; auf Platz f&uuml;nf der
           Listung &quot;Top 20 VJs&quot; gew&auml;hlt.
         </p>
-
         <p>
-          <span>annablume</span> [superkitsch]
-          <br />{" "}
+          <span>annablume [superkitsch]</span>
+          <br />
           <Link
             className="clickLink"
             href="http://www.superkitsch.at/"
             target="_blank"
           >
             http://www.superkitsch.at/
-          </Link>{" "}
+          </Link>
           <br />
           [track 10: Angina P - Geisteskind, track 13: Stereonucleose - On The
           Floor]
@@ -1363,49 +1133,48 @@ export default async () => {
           Objekten bis hin zur Animation abstrakter Elemente kreiert annablume
           ein homogenes, sich langsam entwickelndes Bild. Ihre spezielle
           &Auml;sthetik basiert auf einem ganzheitlichen Eindruck, der sich
-          durch Farbgebung und Materialwahl ergibt.
-          <br /> Als VJane ordnet sie sich der Musik unter, ohne ihre
-          Eigenst&auml;ndigkeit abzugeben. Sie verzichtet auf einen konstanten
-          Wechsel sondern versucht, den Betrachter durch subtile, Sinn gebende
-          Ver&auml;nderungen und Formen in ihren Bann zu ziehen. Dadurch ergeben
-          sich langsam wabernde Farbm&auml;ander und Strukturtransformationen
-          neben thematisch aneinander gesetzten und multipel verwendeten Layern.
-          Das Grundmaterial Fotografie stellt einerseits einen
+          durch Farbgebung und Materialwahl ergibt. Als VJane ordnet sie sich
+          der Musik unter, ohne ihre Eigenst&auml;ndigkeit abzugeben. Sie
+          verzichtet auf einen konstanten Wechsel sondern versucht, den
+          Betrachter durch subtile, Sinn gebende Ver&auml;nderungen und Formen
+          in ihren Bann zu ziehen. Dadurch ergeben sich langsam wabernde
+          Farbm&auml;ander und Strukturtransformationen neben thematisch
+          aneinander gesetzten und multipel verwendeten Layern. Das
+          Grundmaterial Fotografie stellt einerseits einen
           &quot;stop-motion&quot; &auml;hnlichen Rhythmus her, wird andererseits
           in fl&uuml;ssige Animationen weiterverarbeitet und gibt so den alles
           andere als generiert erscheinenden Grundton.
         </p>
-
         <p>
           <span>boesebertha</span>
-          <br />{" "}
+          <br />
           <Link
             className="clickLink"
             href="http://realag.sonance.net/lauraskocek/"
             target="_blank"
           >
             http://realag.sonance.net/lauraskocek/
-          </Link>{" "}
+          </Link>
           <br />
           [track 15: Chez Debs - Mind Out!, together with Ni]
           <br />
           Laura Skocek [aka boesebertha] lives and works in Vienna // first
-          taste of producing live-visuals at the &quot;{" "}
+          taste of producing live-visuals at the &quot;
           <Link
             className="clickLink"
             href="http://realplayer.konsum.net/"
             target="_blank"
           >
             real player seminar '06
-          </Link>{" "}
-          &quot; [{" "}
+          </Link>
+          &quot; [
           <Link
             className="clickLink"
             href="http://www.fluc.at/"
             target="_blank"
           >
             fluc
-          </Link>{" "}
+          </Link>
           , Vienna] - foundation of{" "}
           <Link
             className="clickLink"
@@ -1416,39 +1185,39 @@ export default async () => {
           </Link>{" "}
           [airport games + visuals via live transmission of players' points of
           view at the airport] // works in the field of digital art, video and
-          animation, installations and algorithmic compositions //
-          <br /> recent exhibitions: UN SPACE - paraflows '07 [{" "}
+          animation, installations and algorithmic compositions // recent
+          exhibitions: UN SPACE - paraflows '07 [
           <Link
             className="clickLink"
             href="http://www.mak.at/e/aussenstellen/c_arenberg.htm"
             target="_blank"
           >
             MAK Depot of Contemporary Art
-          </Link>{" "}
+          </Link>
           , Vienna] // [mis]used media [Sterngasse 13, Vienna] // The Essence
-          '06 [{" "}
+          '06 [
           <Link className="clickLink" href="http://www.mak.at/" target="_blank">
             MAK
-          </Link>{" "}
+          </Link>
           , Vienna]
           <br />
           Laura Skocek [aka boesebertha] lebt und arbeitet in Wien // erste
-          live-Visuals produziert f&uuml;r das &quot;{" "}
+          live-Visuals produziert f&uuml;r das &quot;
           <Link
             className="clickLink"
             href="http://realplayer.konsum.net/"
             target="_blank"
           >
             real player seminar '06
-          </Link>{" "}
-          &quot; [{" "}
+          </Link>
+          &quot; [
           <Link
             className="clickLink"
             href="http://www.fluc.at/"
             target="_blank"
           >
             fluc
-          </Link>{" "}
+          </Link>
           , Wien] - Gr&uuml;ndung der{" "}
           <Link
             className="clickLink"
@@ -1460,52 +1229,49 @@ export default async () => {
           [airport games + Visuals in Form der von den Spielern live gesendeten
           Aufzeichnungen vom Flughafen] // Arbeiten im Bereich digitale Kunst,
           Video &amp; Animation, Installationen &amp; algorithmische
-          Kompositionen //
-          <br /> letzte Ausstellungen: UN SPACE - paraflows '07 [{" "}
+          Kompositionen // letzte Ausstellungen: UN SPACE - paraflows '07 [
           <Link
             className="clickLink"
             href="http://www.mak.at/aussenstellen/c_arenberg.htm"
             target="_blank"
           >
             MAK Gegenwartskunstdepot
-          </Link>{" "}
-          , Wien] // [mis]used media [Sterngasse 13, Wien] // The Essence '06 [{" "}
+          </Link>
+          , Wien] // [mis]used media [Sterngasse 13, Wien] // The Essence '06 [
           <Link className="clickLink" href="http://www.mak.at/" target="_blank">
             MAK
-          </Link>{" "}
+          </Link>
           , Wien]
         </p>
-
         <p>
           <span>B&uuml;ro Arbitr&auml;r</span>
-          <br />{" "}
+          <br />
           <Link
             className="clickLink"
             href="http://www.buero-arbitraer.info/"
             target="_blank"
           >
             http://www.buero-arbitraer.info/
-          </Link>{" "}
+          </Link>
           <br />
           [track 03: Catarina Pratter - I Wanna Be A Machine]
         </p>
-
         <p>
           <span>c++</span>
-          <br />{" "}
+          <br />
           <Link
             className="clickLink"
             href="http://www.clitoressa.net/"
             target="_blank"
           >
             http://www.clitoressa.net/
-          </Link>{" "}
+          </Link>
           <br />
           [track 09: Chra - Dark Animals]
           <br />
           Christina Goestl, electronic media artist, creates interactive
           applications and open systems and plays with images [s.EXE
-          interactives, visual sequencer, ars electronica 2001], words [{" "}
+          interactives, visual sequencer, ars electronica 2001], words [
           <Link
             className="clickLink"
             href="http://www.club-ware.net/"
@@ -1520,32 +1286,20 @@ export default async () => {
             target="_blank"
           >
             Boris Kopeinig
-          </Link>{" "}
-          ] and electronic dance music [www.femalepressure.net/dvd.html]. She is
-          a netizen, living in the{" "}
+          </Link>
+          ] and electronic dance music. She is a netizen, living in the{" "}
           <Link
             className="clickLink"
             href="http://en.wikipedia.org/wiki/European_Union"
             target="_blank"
           >
             EU
-          </Link>{" "}
-          , and holding a master of art degree. Base-URL:{" "}
-          <Link
-            className="clickLink"
-            href="http://www.clitoressa.net/"
-            target="_blank"
-          >
-            www.clitoressa.net
-          </Link>{" "}
-          , contact:{" "}
-          <Link className="clickLink" href="mailto:c@clitoressa.net">
-            c[at]clitoressa[dot]net
-          </Link>{" "}
+          </Link>
+          , and holding a master of art degree.
           <br />
           Christina Goestl ist elektronische Medienk&uuml;nstlerin, kreiert
           interaktive Applikationen und offene Systeme, spielt mit Bildern
-          [s.EXE interactives, visual sequencer, ars electronica 2001], Worten [{" "}
+          [s.EXE interactives, visual sequencer, ars electronica 2001], Worten [
           <Link
             className="clickLink"
             href="http://www.club-ware.net/"
@@ -1560,9 +1314,8 @@ export default async () => {
             target="_blank"
           >
             Boris Kopeinig
-          </Link>{" "}
-          ] und elektronischer Tanzmusik [www.femalepressure.net/dvd.html]. Sie
-          ist Netznomadin, lebt in der{" "}
+          </Link>
+          ] und elektronischer Tanzmusik. Sie ist Netznomadin, lebt in der{" "}
           <Link
             className="clickLink"
             href="http://de.wikipedia.org/wiki/Europ&auml;ische_Union"
@@ -1570,20 +1323,8 @@ export default async () => {
           >
             EU
           </Link>{" "}
-          und besitzt einen akademischen Titel. Base-URL:{" "}
-          <Link
-            className="clickLink"
-            href="http://www.clitoressa.net/"
-            target="_blank"
-          >
-            www.clitoressa.net
-          </Link>{" "}
-          , Kontakt:{" "}
-          <Link className="clickLink" href="mailto:c@clitoressa.net">
-            c[at]clitoressa[dot]net
-          </Link>{" "}
+          und besitzt einen akademischen Titel.
         </p>
-
         <p>
           <span>chero lightning</span>
           <br />{" "}
@@ -1606,17 +1347,16 @@ export default async () => {
           einen Abend besteht aus 250 eigenen Animationen und Video-Schnitt.
           Auftritte mit verschiedenen DJs und Bands.
         </p>
-
         <p>
-          <span>e:v/a</span> [sound:frame / ei[s]kon:fekt]
-          <br />{" "}
+          <span>e:v/a [sound:frame / ei[s]kon:fekt]</span>
+          <br />
           <Link
             className="clickLink"
             href="http://www.myspace.com/evaeiskonfekt"
             target="_blank"
           >
             http://www.myspace.com/evaeiskonfekt
-          </Link>{" "}
+          </Link>
           ,{" "}
           <Link
             className="clickLink"
@@ -1624,7 +1364,7 @@ export default async () => {
             target="_blank"
           >
             http://www.soundframe.at/
-          </Link>{" "}
+          </Link>
           <br />
           [track 05: Fauna - L'Amour De Loin]
           <br />
@@ -1634,21 +1374,21 @@ export default async () => {
           vj-career playing live as a member of the vj-collective source in
           january 2006. During that time e:v/a learned a lot concerning
           production and live-visualisation and soon she worked out her very own
-          style. She is permantently seeking for new material, new footage and
+          style. She is permanently seeking for new material, new footage and
           loves figuring out new possibilities of working with camera and
           software. One of the most important things in visualising is good
           music. e:v/a loves visualizing music that she enjoys and her first aim
           is to combine her visuals with the sound as matching as possible.
-          e:v/a is curating and organising &quot;{" "}
+          e:v/a is curating and organising
           <Link
             className="clickLink"
             href="http://www.soundframe.at/"
             target="_blank"
           >
             sound:frame - festival for visualizing electronic music
-          </Link>{" "}
-          &quot;. Therefore she founded &quot;ei[s]kon:fekt. verein zur
-          f&ouml;rderung der audio-visuellen kultur&quot; together with{" "}
+          </Link>
+          . Therefore she founded &quot;ei[s]kon:fekt. verein zur f&ouml;rderung
+          der audio-visuellen kultur&quot; together with{" "}
           <Link
             className="clickLink"
             href="http://www.myspace.com/tongemisch"
@@ -1661,7 +1401,6 @@ export default async () => {
           and musical acts and desires to sensitise a broader audience to the
           amazing quality of audio-visual &quot;space-invasion&quot;.
         </p>
-
         <p>
           <span>elektra bregenz</span>
           <br />{" "}
@@ -1671,7 +1410,7 @@ export default async () => {
             target="_blank"
           >
             http://www.myspace.com/elektrabregenz
-          </Link>{" "}
+          </Link>
           ,{" "}
           <Link
             className="clickLink"
@@ -1679,7 +1418,7 @@ export default async () => {
             target="_blank"
           >
             http://elmea4.fdread.org/
-          </Link>{" "}
+          </Link>
           <br />
           [track 20: Zo&euml;Xenia - Don't...]
           <br />
@@ -1692,38 +1431,36 @@ export default async () => {
           Stil schwer zu beschreiben, weil er so vielf&auml;ltig gestaltet ist,
           dass er in kein Genre passt.
           <br />
-          Born and raised in Vienna Jacqueline Kraus aka Elektra Bregenz
+          Born and raised in Vienna, Jacqueline Kraus aka Elektra Bregenz
           specialised in photography, video and object art in the course of her
           art studies. Collecting records has always been her passion which
           inevitable led to public performances. She plays electronic music as
           her name already indicates. But her style is hard to describe because
           it is so versatile that it doesn't fit into any genre.
         </p>
-
         <p>
           <span>Ella Esque</span>
-          <br />{" "}
+          <br />
           <Link
             className="clickLink"
             href="http://underror.org/"
             target="_blank"
           >
             http://underror.org/
-          </Link>{" "}
+          </Link>
           <br />
           [track 21: DJ Da Cut - Foreshadows]
         </p>
-
         <p>
           <span>Elsa Okazaki</span>
-          <br />{" "}
+          <br />
           <Link
             className="clickLink"
             href="http://www.myspace.com/elsaokazaki"
             target="_blank"
           >
             http://www.myspace.com/elsaokazaki
-          </Link>{" "}
+          </Link>
           ,{" "}
           <Link
             className="clickLink"
@@ -1731,28 +1468,26 @@ export default async () => {
             target="_blank"
           >
             http://www.myspace.com/kegawaclub
-          </Link>{" "}
+          </Link>
           <br />
           [track 12: BadFrench - My Parisian Friend]
           <br />
-          N&eacute;e en 1976 &agrave; Schiltigheim / France, d'origine
+          N&eacute;e en 1976 &agrave; Schiltigheim, France, d'origine
           franco-japonaise, v&eacute;cue &agrave; Amsterdam et Lille et vit
-          depuis 1991 &agrave; Vienne / Autriche.
-          <br />
-          Apr&eacute;s plusieurs ann&eacute;es de travail dans le monde du film
-          et de la publicit&eacute;, se consacre essentiellement &agrave; la
-          cr&eacute;ation visuelle. 2005: admission &agrave; l' &quot;Akademie
-          der Bildende K&uuml;nste&quot; &agrave; Vienne / Autriche [multimedia
-          / fotografie sous les professorats de Peter Kogler, Constanze Ruhm et
-          Matthias Hermann]. Coop&eacute;ration entre autres avec le groupe de
-          Mel Merio &quot;{" "}
+          depuis 1991 &agrave; Vienne, Autriche. Apr&eacute;s plusieurs
+          ann&eacute;es de travail dans le monde du film et de la
+          publicit&eacute;, se consacre essentiellement &agrave; la
+          cr&eacute;ation visuelle. 2005: admission &agrave; l'Akademie der
+          Bildende K&uuml;nste &agrave; Vienne [multimedia / fotografie sous les
+          professorats de Peter Kogler, Constanze Ruhm et Matthias Hermann].
+          Coop&eacute;ration entre autres avec le groupe de Mel Merio &quot;
           <Link
             className="clickLink"
             href="http://www.myspace.com/themenstruationmonsters"
             target="_blank"
           >
             Menstruation Monsters
-          </Link>{" "}
+          </Link>
           &quot; [Visuals / Video]. Depuis 2007: Se sp&eacute;cialise dans la
           photographie [derni&egrave;rement pour la couverture de{" "}
           <Link
@@ -1761,32 +1496,32 @@ export default async () => {
             target="_blank"
           >
             Louie Austen
-          </Link>{" "}
-          ]. Travaille &eacute;galement en tant que DJ et organisatrice [{" "}
+          </Link>
+          ]. Travaille &eacute;galement en tant que DJ et organisatrice [
           <Link
             className="clickLink"
             href="http://www.myspace.com/kegawaclub"
             target="_blank"
           >
             Kegawa Club
-          </Link>{" "}
+          </Link>
           ].
           <br />
-          1976 in Schiltigheim / Frankreich geboren, von franko-japanischer
+          1976 in Schiltigheim, Frankreich geboren, von franko-japanischer
           Herkunft, lebte in Amsterdam und Lille und wohnt seit 1991 in Wien.
           Nach mehreren Jahren Arbeit in der Film- und Werbebranche verschrieb
           sie sich vollst&auml;ndig der visuellen Kunst. 2005: Aufnahme auf der
           Akademie der Bildenden K&uuml;nste [Multimedia / Fotografie unter der
           Professur von Peter Kogler, Constanze Ruhm und Matthias Hermann].
           Gestaltete unter anderem Visuals und Video f&uuml;r die Girl Band
-          &quot;{" "}
+          &quot;
           <Link
             className="clickLink"
             href="http://www.myspace.com/themenstruationmonsters"
             target="_blank"
           >
             Menstruation Monsters
-          </Link>{" "}
+          </Link>
           &quot;. Seit 2007 haupts&auml;chlich im Bereich Fotografie [zuletzt
           Coverfoto f&uuml;r{" "}
           <Link
@@ -1795,28 +1530,27 @@ export default async () => {
             target="_blank"
           >
             Louie Austen
-          </Link>{" "}
-          ] sowie als DJ und als Veranstalterin [{" "}
+          </Link>
+          ], sowie als DJ und als Veranstalterin [
           <Link
             className="clickLink"
             href="http://www.myspace.com/kegawaclub"
             target="_blank"
           >
             Kegawa Club
-          </Link>{" "}
+          </Link>
           ] t&auml;tig.
         </p>
-
         <p>
           <span>Evatronica</span>
-          <br />{" "}
+          <br />
           <Link
             className="clickLink"
             href="http://www.evatronica.com/"
             target="_blank"
           >
             http://www.evatronica.com/
-          </Link>{" "}
+          </Link>
           <br />
           [track 02: Xyramat - Fragen, track 16: Water Lilly - Turbulent Tune]
           <br />
@@ -1831,9 +1565,8 @@ export default async () => {
           interdisziplin&auml;re Zusammenf&uuml;hrung von VJ-ing mit
           Photo-Slideshows. Sie erweckt Bilder, starre Momentaufnahmen oder
           losgel&ouml;ste Eindr&uuml;cke zum Leben. Fotografie als Ausgangsbasis
-          f&uuml;r Bildverschmelzungen.
-          <br /> Derzeit arbeitet sie an mehreren Fotob&uuml;chern und
-          Visualisierungskonzepten.
+          f&uuml;r Bildverschmelzungen. Derzeit arbeitet sie an mehreren
+          Fotob&uuml;chern und Visualisierungskonzepten.
           <br />
           Evatronica alias Eva Schimmer, works as a photo-artist. After working
           as a photo-editor for newspapers and weekly magazines for 4 years, she
@@ -1845,20 +1578,19 @@ export default async () => {
           for the audience. In May 2005 she organised slideshows in club context
           under the title &quot;photography for the masses&quot;: an
           interdisciplinary coalescence of VJ-ing with slideshows under the
-          pseudonym &quot;Evatronica&quot;.
-          <br /> Evatronica is working on several photobooks right now.
+          pseudonym &quot;Evatronica&quot;. Evatronica is working on several
+          photobooks right now.
         </p>
-
         <p>
           <span>jade</span>
-          <br />{" "}
+          <br />
           <Link
             className="clickLink"
             href="http://www.jade-enterprises.at/"
             target="_blank"
           >
             http://www.jade-enterprises.at/
-          </Link>{" "}
+          </Link>
           <br />
           [track 04: Cio D'Or - Kimono / Mavi's Traum Remix, track 06:
           irradiation - ridin']
@@ -1880,9 +1612,8 @@ export default async () => {
             target="_blank"
           >
             MOSZ
-          </Link>{" "}
-          .<br />
-          audiovisual projects / performances with: szely [mosz003], pita
+          </Link>
+          . audiovisual projects / performances with: szely [mosz003], pita
           [mosz007], UNFAIR [= mongobloc = didi bruckmayr, michael strohmann,
           michaela schwentner]
           <br />
@@ -1901,17 +1632,16 @@ export default async () => {
           phonoTaktik.02.vienna [2002], offspace jadengasse vienna [1995/96] -
           music and art events
         </p>
-
         <p>
           <span>luma</span>
-          <br />{" "}
+          <br />
           <Link
             className="clickLink"
-            href="http://www.astridsteiner.com/"
+            href="https://www.astridsteiner.com/"
             target="_blank"
           >
-            http://www.astridsteiner.com/
-          </Link>{" "}
+            https://www.astridsteiner.com/
+          </Link>
           <br />
           [track 01: Mimikry - Wazzup Remix, track 11: Margaret Noble - Nufon]
           <br />
@@ -1933,17 +1663,16 @@ export default async () => {
           landscapes and graphical journeys that harmonize or disharmonize the
           music.&quot; [VMS VJ Label, 2007]
         </p>
-
         <p>
           <span>Ni</span>
-          <br />{" "}
+          <br />
           <Link
             className="clickLink"
             href="http://www.nisignz.com/"
             target="_blank"
           >
             http://www.nisignz.com/
-          </Link>{" "}
+          </Link>
           <br />
           [track 15: Chez Debs - Mind Out!, together with boesebertha]
           <br />
@@ -1961,7 +1690,7 @@ export default async () => {
             target="_blank"
           >
             Senf TV
-          </Link>{" "}
+          </Link>
           , ein Veranstaltungsmagazin f&uuml;r Underground Clubkultur, Kunst und
           Musik auf Wiens offenem Fernsehkanal{" "}
           <Link
@@ -1972,27 +1701,26 @@ export default async () => {
             OKTO
           </Link>{" "}
           . Das Video zu Mind Out! war Anlass f&uuml;r die erstmalige
-          Zusammenarbeit mit Medienk&uuml;nstlerin boesebertha [{" "}
+          Zusammenarbeit mit Medienk&uuml;nstlerin boesebertha [
           <Link
             className="clickLink"
             href="http://realag.sonance.net/lauraskocek/"
             target="_blank"
           >
             Laura Skocek
-          </Link>{" "}
+          </Link>
           ], zuk&uuml;nftige gemeinsame Projekte sind in Planung.
         </p>
-
         <p>
           <span>Nowemba</span>
-          <br />{" "}
+          <br />
           <Link
             className="clickLink"
             href="http://www.myspace.com/nowemba"
             target="_blank"
           >
             http://www.myspace.com/nowemba
-          </Link>{" "}
+          </Link>
           <br />
           [track 17: Carola Pisaturo - Come Close, track 19: Clara Moto -
           Darkling]
@@ -2001,7 +1729,7 @@ export default async () => {
           Fotografieren. Nach eigenen Angaben stellt dies f&uuml;r sie neben der
           Herstellung von bewegten Bildern und deren Symbiose mit elektronischer
           Musik die beste M&ouml;glichkeit dar, ihr kreatives Potential voll
-          auszusch&ouml;pfen. Als Teil der K&uuml;nstler-Labels &quot;{" "}
+          auszusch&ouml;pfen. Als Teil der K&uuml;nstler-Labels{" "}
           <Link
             className="clickLink"
             href="http://www.club7.cc/"
@@ -2009,7 +1737,7 @@ export default async () => {
           >
             Club7
           </Link>{" "}
-          &quot; &amp;{" "}
+          und{" "}
           <Link
             className="clickLink"
             href="http://www.eye-con.tv/"
@@ -2021,7 +1749,6 @@ export default async () => {
           mit eigenen Texten oder f&uuml;hrt verschiedene Medien zu
           tempor&auml;ren Installationen zusammen.
         </p>
-
         <p>
           <span>super u</span>
           <br />
@@ -2047,17 +1774,16 @@ export default async () => {
           super u studierte in Graz und Berlin Media- und Interaction Design und
           arbeitet seit 2007 in Wien.
         </p>
-
         <p>
           <span>vj azz</span>
-          <br />{" "}
+          <br />
           <Link
             className="clickLink"
             href="http://vjazz.pooool.net/"
             target="_blank"
           >
             http://vjazz.pooool.net/
-          </Link>{" "}
+          </Link>
           ,{" "}
           <Link
             className="clickLink"
@@ -2065,42 +1791,44 @@ export default async () => {
             target="_blank"
           >
             http://www.myspace.com/vj_azz
-          </Link>{" "}
+          </Link>
           <br />
           [track 08: irradiation - ridin' / Electric Indigo Remix]
           <br />
           cartoonist. made in taiwan, located in vienna. domestically famous for
           her dark yet colorful animation + &quot;polite&quot; but pushy images.
-          from minimal techno to breakcore, from gypsie big band to punk rock,
+          from minimal techno to breakcore, from gypsy big band to punk rock,
           from funk soul bro to jungle sis... she's open to all good music that
-          moves her feet and her heart!
-          <br />
-          some of the artists she's been visualizing for: amon tobin , mike ladd
-          [usa], lonecatalysts [NYC brooklyn], daelelus [usa], venetian snares
-          [can], jimi tenor [finland], luke vibert [uk], egoexpress [de],
-          justice [fr], uffie and feadz [fr], pantytec [D], baby ford [UK], les
-          cerveaux lents [F], Cheb I Sabbah [usa/algeria], dj smoove [uk],
-          electric indigo [aut], markus kienzl [sofa surfers - aut], total
-          science [uk], stefan goldmann [de], fatima spar and the freedomfries
-          [aut-turk-mon-rus]. &quot;die taiwanesische comiczeichnerin vj azz
-          verwandelt leinw&auml;nde in 3d b&uuml;hnen f&uuml;r ihre abgefahrenen
-          comix, und l&auml;sst genug platz f&uuml;r politische wie
-          sozialkritische inhalte. sensationelle performance!!!&quot; [vj masta
-          &quot;mux&quot;]
+          moves her feet and her heart! some of the artists she's been
+          visualizing for: amon tobin , mike ladd [usa], lonecatalysts [NYC
+          brooklyn], daelelus [usa], venetian snares [can], jimi tenor
+          [finland], luke vibert [uk], egoexpress [de], justice [fr], uffie and
+          feadz [fr], pantytec [D], baby ford [UK], les cerveaux lents [F], Cheb
+          I Sabbah [usa/algeria], dj smoove [uk], electric indigo [aut], markus
+          kienzl [sofa surfers - aut], total science [uk], stefan goldmann [de],
+          fatima spar and the freedomfries [aut-turk-mon-rus].
+          <br />{" "}
+          <em>
+            &quot;die taiwanesische comiczeichnerin vj azz verwandelt
+            leinw&auml;nde in 3d b&uuml;hnen f&uuml;r ihre abgefahrenen comix,
+            und l&auml;sst genug platz f&uuml;r politische wie sozialkritische
+            inhalte. sensationelle performance!!!&quot; [vj masta
+            &quot;mux&quot;]
+          </em>
         </p>
-
-        <h2 id="AUDIOARTISTS"> audio artists in alphabetical order </h2>
-
+      </section>
+      <section>
+        <h2> audio artists in alphabetical order </h2>
         <p>
           <span>Angina P</span>
-          <br />{" "}
+          <br />
           <Link
             className="clickLink"
             href="http://www.anginap.com/"
             target="_blank"
           >
             http://www.anginap.com/
-          </Link>{" "}
+          </Link>
           <br />
           [track 10: Geisteskind]
           <br />
@@ -2124,14 +1852,14 @@ export default async () => {
           shows throughout the world. Additionally, her cinematic style has
           earned her appearances in both the film and video game industries. Her
           credits include the track &quot;Hidden Assault&quot; which has been
-          featured in the DVD version of the Warner Bros' film, &quot;{" "}
+          featured in the DVD version of the Warner Bros' film, &quot;
           <Link
             className="clickLink"
             href="http://www.imdb.com/title/tt0364045/"
             target="_blank"
           >
             Taking Lives
-          </Link>{" "}
+          </Link>
           &quot;, and the History Channel's show, &quot;Air Stealth, Sea
           Stealth, Land Stealth&quot;. She has also composed the soundtrack and
           sound effects for the video game, &quot;SunAge&quot;, released by{" "}
@@ -2141,39 +1869,31 @@ export default async () => {
             target="_blank"
           >
             Lighthouse Interactive
-          </Link>{" "}
+          </Link>
           . Apart from writing and producing her own tracks, Angina P also
           performs live and remixes tracks for fellow musicians. A busy
           up-and-comer, make sure to keep a close eye on her for the future.
           <br />
-          Ausgekl&uuml;gelte Breakbeats und chillige Ambientsounds - den Stil
-          der Wiener One-Woman-Band mag man als Mischung aus gedankenversunkenen
-          Ambient-Elementen, Drum 'n' Bass und New Age verstehen. Originell,
-          tanzbar, und doch stimmungsvoll - sie ist bekannt daf&uuml;r,
-          kontr&auml;re Gem&uuml;tslagen in ein und demselben Track
-          unterzubringen. Aktueller Release: &quot;8 rooms&quot; [{" "}
-          <Link
-            className="clickLink"
-            href="http://www.notochord-recordings.com/"
-            target="_blank"
-          >
-            notochord recordings
-          </Link>{" "}
-          ]
+          <em>
+            &quot;Ausgekl&uuml;gelte Breakbeats und chillige Ambientsounds - den
+            Stil der Wiener One-Woman-Band mag man als Mischung aus
+            gedankenversunkenen Ambient-Elementen, Drum 'n' Bass und New Age
+            verstehen. Originell, tanzbar, und doch stimmungsvoll - sie ist
+            bekannt daf&uuml;r, kontr&auml;re Gem&uuml;tslagen in ein und
+            demselben Track unterzubringen.&quot;
+          </em>
         </p>
-
         <p>
           <span>BadFrench [Kiki Moorse]</span>
-          <br />{" "}
+          <br />
           <Link
             className="clickLink"
             href="http://www.myspace.com/badofrench"
             target="_blank"
           >
             http://www.myspace.com/badofrench
-          </Link>{" "}
+          </Link>
           [track 12: My Parisian Friend]
-          <br />
           <br />
           Kiki Moorse, familiar as founding member of{" "}
           <Link
@@ -2197,7 +1917,7 @@ export default async () => {
           the family home in Schwabing. At 13 she hangs on Leopoldstrasse at
           Cafe Capri with Klaus Lemke and designs her first clothing line for
           Guenther Schmalor's Schwabing boutique. At 15 she designs the costumes
-          for cult movie Der Fan. Some years later, Kiki lives in paris where
+          for cult movie Der Fan. Some years later, Kiki lives in Paris where
           she assists Vogue fashion editors. After two years she returns to
           Munich to become a fashion editor herself with Miss Vogue. During this
           time she travels between Paris, Munich, N.Y., London, Tokyo and L.A.
@@ -2217,17 +1937,16 @@ export default async () => {
           machine, Sonic weekend #2 and #3 [white label music UK], The Tin
           Islands, toffeetronic UK.
         </p>
-
         <p>
           <span>Carola Pisaturo</span>
-          <br />{" "}
+          <br />
           <Link
             className="clickLink"
             href="https://soundcloud.com/carola-pisaturo"
             target="_blank"
           >
             http://www.carolapisaturo.com/
-          </Link>{" "}
+          </Link>
           <br />
           [track 17: Come Close]
           <br />
@@ -2253,34 +1972,32 @@ export default async () => {
             target="_blank"
           >
             claque musique
-          </Link>{" "}
+          </Link>
           .
         </p>
-
         <p>
           <span>Catarina Pratter</span>
-          <br />{" "}
+          <br />
           <Link
             className="clickLink"
             href="http://www.550rondy.com/"
             target="_blank"
           >
             http://www.550rondy.com/
-          </Link>{" "}
+          </Link>
           <br />
           [track 03: I Wanna Be A Machine]
         </p>
-
         <p>
           <span>Chez Debs</span>
-          <br />{" "}
+          <br />
           <Link
             className="clickLink"
             href="http://www.myspace.com/chezdebs"
             target="_blank"
           >
             http://www.myspace.com/chezdebs
-          </Link>{" "}
+          </Link>
           <br />
           [track 15: Mind Out!]
           <br />
@@ -2288,39 +2005,36 @@ export default async () => {
           brings you electro beats with deep bass and melodic synths. The music
           is accompanied by Chez Debs' low-key vocals and high-key staged
           attitude. She often collaborates with different artists to present
-          live shows and to create music videos.
-          <br />
-          Chez Debs has been making electronic music with her laptop and
-          keyboard since some years now. She has performed at different places
-          and venues e.i. at the Norberg festival in Sweden, at the FancyHim
-          club in Tokyo, at Lido in Berlin, and at different locations and clubs
-          in Denmark [for instance in connection with the Copehagen Jazz
-          festival, as a support act for the Canadian band Lesbians on Ecstasy ,
-          Aarhus Festuge, and Culture Box Copenhagen]. Her song
-          &quot;Visitors&quot; has been released on the compilation &quot;The
-          Wired Ones&quot; by Berlin-based record label{" "}
+          live shows and to create music videos. Chez Debs has been making
+          electronic music with her laptop and keyboard since some years now.
+          She has performed at different places and venues e.i. at the Norberg
+          festival in Sweden, at the FancyHim club in Tokyo, at Lido in Berlin,
+          and at different locations and clubs in Denmark [for instance in
+          connection with the Copehagen Jazz festival, as a support act for the
+          Canadian band Lesbians on Ecstasy , Aarhus Festuge, and Culture Box
+          Copenhagen]. Her song &quot;Visitors&quot; has been released on the
+          compilation &quot;The Wired Ones&quot; by Berlin-based record label{" "}
           <Link
             className="clickLink"
             href="http://www.wiredrecords.biz/"
             target="_blank"
           >
             Wired Records
-          </Link>{" "}
+          </Link>
           . In addition, Wired Records plans a Chez Debs EP scheduled this
           spring. Another song [&quot;Chanson pour les pirates&quot;] has been
           released on the Danish compilation &quot;Ornli' syg gadefest&quot;.
         </p>
-
         <p>
           <span>Chra</span>
-          <br />{" "}
+          <br />
           <Link
             className="clickLink"
             href="http://www.myspace.com/chraxtl"
             target="_blank"
           >
             http://www.myspace.com/chraxtl
-          </Link>{" "}
+          </Link>
           <br />
           [track 09: Dark Animals]
           <br />
@@ -2332,7 +2046,7 @@ export default async () => {
           Roadmovie f&uuml;r die Ohren. Thematisch arbeitet CHRA zu
           Landschaften, Territorien, Stille, au&szlig;erordentliche Ereignisse
           und Extremsituationen. Christina Nemec ist Studentin, Autorin, DJane,
-          Musikvermittlerin [{" "}
+          Musikvermittlerin [
           <Link className="clickLink" href="http://o94.at/" target="_blank">
             Radio Orange
           </Link>{" "}
@@ -2343,7 +2057,7 @@ export default async () => {
             target="_blank"
           >
             OKTO-tv
-          </Link>{" "}
+          </Link>
           , diverse Zeitschriften], Musikerin bei der Band:
           ADIEUmopedSALUTrock!! und bei:{" "}
           <Link
@@ -2352,7 +2066,7 @@ export default async () => {
             target="_blank"
           >
             SV DAMENKRAFT
-          </Link>{" "}
+          </Link>
           . Sie arbeitet zur Zeit am Musical:{" "}
           <Link
             className="clickLink"
@@ -2363,17 +2077,16 @@ export default async () => {
           </Link>{" "}
           - eine queere burlesque.
         </p>
-
         <p>
           <span>Cio D'Or</span>
-          <br />{" "}
+          <br />
           <Link
             className="clickLink"
             href="http://www.ciodor.de/"
             target="_blank"
           >
             http://www.ciodor.de/
-          </Link>{" "}
+          </Link>
           <br />
           [original of track 04: Kimono / Mavi's Traum Remix]
           <br />
@@ -2381,81 +2094,78 @@ export default async () => {
           international DJ. Her dj sets arise from an idea, which she develops
           and threads through her set. Emotional, extravagant and charismatic.
           <br />
-          12&quot; Inch Discography: 2007 Cio D'Or - Kimono [{" "}
+          12&quot; Inch Discography: 2007 Cio D'Or - Kimono [
           <Link
             className="clickLink"
             href="http://www.motoguzzirecords.com/"
             target="_blank"
           >
             Motoguzzi
-          </Link>{" "}
-          ], 2006 Cio D'Or &amp; Gabriel Ananda - Lauschgoldengel [{" "}
+          </Link>
+          ], 2006 Cio D'Or &amp; Gabriel Ananda - Lauschgoldengel [
           <Link
             className="clickLink"
             href="http://www.treibstoff.org/"
             target="_blank"
           >
             Treibstoff
-          </Link>{" "}
-          ], 2006 Cio D'Or - Lichtblick [{" "}
+          </Link>
+          ], 2006 Cio D'Or - Lichtblick [
           <Link
             className="clickLink"
             href="http://www.karmarouge.com/"
             target="_blank"
           >
             Karmarouge
-          </Link>{" "}
-          ], 2004 Cio D'Or - Hokuspokus [Treibstoff]
-          <br />
-          Remixes Vinyl: 2008 Juno6 [Cio D'Or Rmx] - Salamis [{" "}
+          </Link>
+          ], 2004 Cio D'Or - Hokuspokus [Treibstoff]; Remixes Vinyl: 2008 Juno6
+          [Cio D'Or Rmx] - Salamis [
           <Link
             className="clickLink"
             href="http://www.broque.de/"
             target="_blank"
           >
             Broque
-          </Link>{" "}
-          ]<br />
-          Compilations &amp; CDs: 2007 Cio D'Or - La petite Geisha /
-          &quot;10Years Treibstoff The Compilation&quot; [{" "}
+          </Link>
+          ]; Compilations &amp; CDs: 2007 Cio D'Or - La petite Geisha /
+          &quot;10Years Treibstoff The Compilation&quot; [
           <Link
             className="clickLink"
             href="http://www.treibstoff.org/"
             target="_blank"
           >
             Treibstoff
-          </Link>{" "}
+          </Link>
           ], 2006 Cio D'Or Remix for Trisomie 21 &quot;Lips in Paradies&quot;
           [Le Maquis], 2005 Cio D'Or - Tol&auml;i &amp; the Coconut /
-          &quot;Bavarious Artists Munich Motorcity&quot; [{" "}
+          &quot;Bavarious Artists Munich Motorcity&quot; [
           <Link
             className="clickLink"
             href="http://www.kurbel.com/"
             target="_blank"
           >
             Kurbel
-          </Link>{" "}
-          ] 2005 Cio D'Or - 4 Men Terror / &quot;Isar Gold&quot; [{" "}
+          </Link>
+          ], 2005 Cio D'Or - 4 Men Terror / &quot;Isar Gold&quot; [
           <Link
             className="clickLink"
             href="http://www.compost-rec.com/"
             target="_blank"
           >
             Compost
-          </Link>{" "}
-          ]
+          </Link>
+          ].
         </p>
-
         <p>
           <span>Clara Moto</span>
-          <br />{" "}
+          <br />
           <Link
             className="clickLink"
             href="http://www.myspace.com/claramoto"
             target="_blank"
           >
             http://www.myspace.com/claramoto
-          </Link>{" "}
+          </Link>
           <br />
           [track 19: Darkling]
           <br />
@@ -2507,20 +2217,19 @@ export default async () => {
             target="_blank"
           >
             Infin&eacute;
-          </Link>{" "}
+          </Link>
           .
         </p>
-
         <p>
           <span>DJ Da Cut</span>
-          <br />{" "}
+          <br />
           <Link
             className="clickLink"
             href="http://www.djdacut.de/"
             target="_blank"
           >
             http://www.djdacut.de/
-          </Link>{" "}
+          </Link>
           ,{" "}
           <Link
             className="clickLink"
@@ -2528,7 +2237,7 @@ export default async () => {
             target="_blank"
           >
             http://www.rudelrecords.de/
-          </Link>{" "}
+          </Link>
           ,{" "}
           <Link
             className="clickLink"
@@ -2536,7 +2245,7 @@ export default async () => {
             target="_blank"
           >
             http://www.myspace.com/djdacut
-          </Link>{" "}
+          </Link>
           <br />
           [track 21: Foreshadows]
           <br />
@@ -2572,17 +2281,16 @@ export default async () => {
           kleine Sounddiamanten eben, die ihrem H&ouml;rer etwas Besonderes
           bieten.
         </p>
-
         <p>
           <span>Electric Indigo</span>
-          <br />{" "}
+          <br />
           <Link
             className="clickLink"
             href="http://www.indigo-inc.at/"
             target="_blank"
           >
             http://www.indigo-inc.at/
-          </Link>{" "}
+          </Link>
           ,{" "}
           <Link
             className="clickLink"
@@ -2590,7 +2298,7 @@ export default async () => {
             target="_blank"
           >
             http://www.myspace.com/electricindigo
-          </Link>{" "}
+          </Link>
           <br />
           [track 08: irradiation - ridin' / Electric Indigo Remix]
           <br />
@@ -2608,15 +2316,15 @@ export default async () => {
             target="_blank"
           >
             Hard Wax
-          </Link>{" "}
-          . In 1998 she initiated{" "}
+          </Link>
+          . In 1998, she initiated{" "}
           <Link
             className="clickLink"
             href="http://www.femalepressure.net/"
             target="_blank"
           >
             female:pressure
-          </Link>{" "}
+          </Link>
           . 2003 Electric Indigo started her own record label{" "}
           <Link
             className="clickLink"
@@ -2633,7 +2341,7 @@ export default async () => {
             target="_blank"
           >
             Mia Zabelka
-          </Link>{" "}
+          </Link>
           ,{" "}
           <Link
             className="clickLink"
@@ -2641,7 +2349,7 @@ export default async () => {
             target="_blank"
           >
             Dorit Chrysler
-          </Link>{" "}
+          </Link>
           ,{" "}
           <Link
             className="clickLink"
@@ -2649,15 +2357,15 @@ export default async () => {
             target="_blank"
           >
             Akemi Takeya
-          </Link>{" "}
-          and{" "}
+          </Link>
+          , and{" "}
           <Link
             className="clickLink"
             href="http://www.piapalme.at/"
             target="_blank"
           >
             Pia Palme
-          </Link>{" "}
+          </Link>
           . Since 2006 she also performs solo live acts for dance floors.
           <br />
           Electric Indigo, DJ und Musikerin, hat in 35 L&auml;ndern Europas,
@@ -2682,7 +2390,7 @@ export default async () => {
             target="_blank"
           >
             female:pressure
-          </Link>{" "}
+          </Link>
           . 2003 startete Electric Indigo ihr Plattenlabel{" "}
           <Link
             className="clickLink"
@@ -2698,7 +2406,7 @@ export default async () => {
             target="_blank"
           >
             Mia Zabelka
-          </Link>{" "}
+          </Link>
           ,{" "}
           <Link
             className="clickLink"
@@ -2706,7 +2414,7 @@ export default async () => {
             target="_blank"
           >
             Dorit Chrysler
-          </Link>{" "}
+          </Link>
           ,{" "}
           <Link
             className="clickLink"
@@ -2723,20 +2431,19 @@ export default async () => {
           >
             Pia Palme
           </Link>{" "}
-          an experimenteller elektronischer Live-Musik. Seit 2006 tritt sie als
-          Solo-Liveact auch dancefloor-kompatibel in Clubs auf.
+          an experimenteller elektronischer Live-Musik. Seit 2006 tritt sie auch
+          als Solo-Liveact dancefloor-kompatibel in Clubs auf.
         </p>
-
         <p>
           <span>Estroe</span>
-          <br />{" "}
+          <br />
           <Link
             className="clickLink"
             href="http://www.estroe.com/"
             target="_blank"
           >
             http://www.estroe.com/
-          </Link>{" "}
+          </Link>
           ,{" "}
           <Link
             className="clickLink"
@@ -2744,7 +2451,7 @@ export default async () => {
             target="_blank"
           >
             http://www.myspace.com/djestroe
-          </Link>{" "}
+          </Link>
           <br />
           [track 07: Pending Issues]
           <br />
@@ -2765,9 +2472,8 @@ export default async () => {
           &quot;harder and more grim&quot;. As an unconscious response to that
           Estroe based her first singles on the early days of Detroit techno,
           the days when Carl Craig, Kenny Larkin and the British group The Black
-          Dog cradled their synthesizers instead of beating them up.
-          <br />
-          In autumn 2006 she launched the web label{" "}
+          Dog cradled their synthesizers instead of beating them up. In autumn
+          2006 she launched the web label{" "}
           <Link
             className="clickLink"
             href="http://www.eevolute.com/"
@@ -2796,17 +2502,16 @@ export default async () => {
           Void and Ben Sims, Estroe is on the verge of international break
           through.
         </p>
-
         <p>
           <span>Fauna</span>
-          <br />{" "}
+          <br />
           <Link
             className="clickLink"
             href="http://www.myspace.com/faunaistok"
             target="_blank"
           >
             http://www.myspace.com/faunaistok
-          </Link>{" "}
+          </Link>
           <br />
           [track 05: L'Amour De Loin]
           <br />
@@ -2819,7 +2524,7 @@ export default async () => {
             target="_blank"
           >
             FLEX
-          </Link>{" "}
+          </Link>
           , begann sie, ihre Freude an Musik auch als DJ umzusetzen. Die ersten
           &ouml;ffentlichen Auftritte absolvierte sie im [alten] FLEXcafe, um
           aber schon bald zu ihrem Lieblingsclub, dem{" "}
@@ -2829,15 +2534,14 @@ export default async () => {
             target="_blank"
           >
             CRAZY
-          </Link>{" "}
+          </Link>
           , in die FLEXhalle zu wechseln. In k&uuml;rzester Zeit eignete sie
           sich die n&ouml;tigen Mixingskills an und begeistert ihr Publikum mit
           ihren klugen und gef&uuml;hlvollen Sets. Sie l&auml;sst sich nicht auf
           ein bestimmtes Genre festlegen, ihr Sound ist soulful, deep und
           effektiv auf den Dancefloors. Es folgten Gigs auf diversen Events und
-          Festivals in &Ouml;sterreich, Ungarn und Spanien.
-          <br />
-          Seit 2006 geh&ouml;rt Fauna der{" "}
+          Festivals in &Ouml;sterreich, Ungarn und Spanien. Seit 2006
+          geh&ouml;rt Fauna der{" "}
           <Link className="clickLink" href="/about">
             female:pressure
           </Link>{" "}
@@ -2871,20 +2575,19 @@ export default async () => {
           &quot; auf{" "}
           <Link className="clickLink" href="http://play.fm/" target="_blank">
             Play FM
-          </Link>{" "}
+          </Link>
           .
         </p>
-
         <p>
           <span>irradiation</span>
-          <br />{" "}
+          <br />
           <Link
             className="clickLink"
             href="http://www.myspace.com/irradiation"
             target="_blank"
           >
             http://www.myspace.com/irradiation
-          </Link>{" "}
+          </Link>
           <br />
           [track 06: ridin']
           <br />
@@ -2896,7 +2599,7 @@ export default async () => {
             target="_blank"
           >
             temp&tilde;records
-          </Link>{" "}
+          </Link>
           , a label founded by herself, female pressure{" "}
           <Link className="clickLink" href="/projects/opensounds">
             open:sounds
@@ -2945,7 +2648,7 @@ export default async () => {
             target="_blank"
           >
             digilog
-          </Link>{" "}
+          </Link>
           ,{" "}
           <Link
             className="clickLink"
@@ -2953,7 +2656,7 @@ export default async () => {
             target="_blank"
           >
             martin stepanek
-          </Link>{" "}
+          </Link>
           , werner puntigam and das fleisch. 2007 saw the birth of irradiation
           feat.{" "}
           <Link
@@ -2962,8 +2665,8 @@ export default async () => {
             target="_blank"
           >
             mieze medusa
-          </Link>{" "}
-          a project crossing borders between techno, hiphop and poetry.{" "}
+          </Link>
+          , a project crossing borders between techno, hiphop and poetry.{" "}
           <Link className="clickLink" href="http://fm4.orf.at" target="_blank">
             fm4
           </Link>{" "}
@@ -2984,7 +2687,7 @@ export default async () => {
             target="_blank"
           >
             temp&tilde; electronic music festival
-          </Link>{" "}
+          </Link>
           , the clubseries temp&tilde;est,{" "}
           <Link
             className="clickLink"
@@ -3005,7 +2708,7 @@ export default async () => {
             target="_blank"
           >
             temp&tilde;records
-          </Link>{" "}
+          </Link>
           , female pressure{" "}
           <Link className="clickLink" href="/projects/opensounds">
             open:sounds
@@ -3048,7 +2751,7 @@ export default async () => {
             target="_blank"
           >
             digilog
-          </Link>{" "}
+          </Link>
           ,{" "}
           <Link
             className="clickLink"
@@ -3056,7 +2759,7 @@ export default async () => {
             target="_blank"
           >
             martin stepanek
-          </Link>{" "}
+          </Link>
           , werner puntigam und das fleisch. 2007 brachte genregrenzen sprengend
           irradiation feat.{" "}
           <Link
@@ -3104,31 +2807,29 @@ export default async () => {
           qualit&auml;ten, zwischen audio- und videokunst auch &uuml;ber die
           grenzen &ouml;sterreichs hinaus steht.
         </p>
-
         <p>
           <span>jenny goes dirty [jennifer cardini]</span>
-          <br />{" "}
+          <br />
           <Link
             className="clickLink"
             href="http://www.jennifercardini.com/"
             target="_blank"
           >
             http://www.jennifercardini.com/
-          </Link>{" "}
+          </Link>
           <br />
           [track 14: amoureux solitaires]
         </p>
-
         <p>
           <span>Margaret Noble</span>
-          <br />{" "}
+          <br />
           <Link
             className="clickLink"
             href="http://www.myspace.com/margaretnoble"
             target="_blank"
           >
             http://www.myspace.com/margaretnoble
-          </Link>{" "}
+          </Link>
           <br />
           [track 11: Nufon]
           <br />
@@ -3147,17 +2848,16 @@ export default async () => {
           exhibited in a variety of film festivals and art openings nationally
           and internationally.
         </p>
-
         <p>
           <span>Mavi</span>
-          <br />{" "}
+          <br />
           <Link
             className="clickLink"
             href="http://www.myspace.com/mavilous"
             target="_blank"
           >
             http://www.myspace.com/mavilous
-          </Link>{" "}
+          </Link>
           <br />
           [track 04: Cio D'Or - Kimono / Mavi's Traum Remix]
           <br />
@@ -3185,7 +2885,7 @@ export default async () => {
             target="_blank"
           >
             audioasyl.net
-          </Link>{" "}
+          </Link>
           . Con el remix del &quot;Kimono&quot; de Cio D'Or, su primer release,
           nos muestra su hacer como productora.
           <br />
@@ -3216,7 +2916,6 @@ export default async () => {
           ihre Seite als Produzentin mit ihrer ersten Ver&ouml;ffentlichung: ihr
           Remix von Cio D'Ors &quot;Kimono&quot;.
         </p>
-
         <p>
           <span>Mimikry</span>
           <br />{" "}
@@ -3234,10 +2933,9 @@ export default async () => {
             target="_blank"
           >
             http://www.myspace.com/grrrrrls
-          </Link>{" "}
+          </Link>
           <br />
           [track 01: Wazzup Remix]
-          <br />
           <br />
           Mimikry sind Raphaela Kehl aka Jones [*1979], Eva Zulauf aka Lilith
           [*1981], Julia Wacker aka Polly [*1982], &uuml;berleben und
@@ -3254,10 +2952,9 @@ export default async () => {
           Frau in der Gesellschaft beschreiten wir stolz und mit Humor. Mimikry
           loves you.
         </p>
-
         <p>
           <span>Rebecca von Kalinowsky</span>
-          <br />{" "}
+          <br />
           <Link
             className="clickLink"
             href="http://www.myspace.com/rebeccavonkalinowsky"
@@ -3272,7 +2969,7 @@ export default async () => {
             target="_blank"
           >
             http://www.rebeccavonkalinowsky.de/
-          </Link>{" "}
+          </Link>
           <br />
           [track 18: Hardly / Visual Mix]
           <br />
@@ -3287,27 +2984,25 @@ export default async () => {
           Veranstalter. 2007 absolvierte sie ihre erste Asien Tour [Boshe Club /
           Jogjakarta, X2 Club / Jakarta], f&uuml;r 2008 ist bereits eine weitere
           geplant. Besondere Aufmerksamkeit verdienen folgende Aspekte ihres
-          Schaffens:
-          <br />{" "}
+          Schaffens:{" "}
           <Link
             className="clickLink"
             href="http://www.gigolorecords.com/"
             target="_blank"
           >
             International Deejay Gigolo
-          </Link>{" "}
+          </Link>
           : diverse Gigolo Nights in Berlin, M&uuml;nchen und Barcelona [Sonar
           Festival], Photoshooting / Interview Vanity Fair [Nr. 34], Track
           &quot;Dance&quot; auf der Gigolo Compilation 10, weitere Produktionen
-          folgen.
-          <br />{" "}
+          folgen.{" "}
           <Link
             className="clickLink"
             href="http://www.roteliebeklub.com/"
             target="_blank"
           >
             ROTE LIEBE
-          </Link>{" "}
+          </Link>
           : Veranstaltungskonzept im{" "}
           <Link
             className="clickLink"
@@ -3324,23 +3019,21 @@ export default async () => {
           >
             Arena
           </Link>{" "}
-          / Berlin, anstehende Labelgr&uuml;ndung 2008
-          <br /> Grafikdesign: Rebecca von Kalinowsky realisiert dar&uuml;ber
-          hinaus mit der K&ouml;lner Agentur BEC-GmbH die komplette visuelle
-          Umsetzung folgender Veranstaltungskonzepte: ROTE LIEBE, Santa Maria,
-          off, female:pressure
+          / Berlin, anstehende Labelgr&uuml;ndung 2008. Grafikdesign: Rebecca
+          von Kalinowsky realisiert dar&uuml;ber hinaus mit der K&ouml;lner
+          Agentur BEC-GmbH die komplette visuelle Umsetzung folgender
+          Veranstaltungskonzepte: ROTE LIEBE, Santa Maria, off, female:pressure.
         </p>
-
         <p>
           <span>Stereonucleose</span>
-          <br />{" "}
+          <br />
           <Link
             className="clickLink"
             href="http://stereonucleose.free.fr/"
             target="_blank"
           >
             http://stereonucleose.free.fr/
-          </Link>{" "}
+          </Link>
           ,{" "}
           <Link
             className="clickLink"
@@ -3348,11 +3041,11 @@ export default async () => {
             target="_blank"
           >
             http://www.myspace.com/lastereonucleose
-          </Link>{" "}
+          </Link>
           <br />
           [track 13: On The Floor]
           <br />
-          Previously{" "}
+          Previously,{" "}
           <Link
             className="clickLink"
             href="http://www.last.fm/music/Marine"
@@ -3423,7 +3116,7 @@ export default async () => {
             target="_blank"
           >
             Hector
-          </Link>{" "}
+          </Link>
           . Il y a peu de temps, elles d&eacute;cident de collaborer et donnent
           naissance &agrave; Stereonucleose. Le nom est un douloureux souvenir
           pour Miruna depuis qu'elle &agrave; eu la mononucl&eacute;ose quand
@@ -3434,17 +3127,16 @@ export default async () => {
           en 2007 &agrave; Bucarest s'installe maitenant &agrave; Berlin,
           &agrave; mi-chemin entre les deux pays d'origine.
         </p>
-
         <p>
           <span>Water Lilly</span>
-          <br />{" "}
+          <br />
           <Link
             className="clickLink"
             href="http://www.waterlilly.ch/"
             target="_blank"
           >
             http://www.waterlilly.ch/
-          </Link>{" "}
+          </Link>
           <br />
           [track 16: Turbulent Tune]
           <br />
@@ -3478,10 +3170,9 @@ export default async () => {
           with Water Lilly for the launch of their new line for woman, the
           T-Touch.
         </p>
-
         <p>
           <span>Xyramat</span>
-          <br />{" "}
+          <br />
           <Link
             className="clickLink"
             href="http://www.xyramat.de/"
@@ -3496,7 +3187,7 @@ export default async () => {
             target="_blank"
           >
             http://www.myspace.com/xyramat
-          </Link>{" "}
+          </Link>
           <br />
           [track 02: Fragen]
           <br />
@@ -3509,30 +3200,28 @@ export default async () => {
           die ihre eigene elektronische Handschrift zu erkennen gaben. Schwer zu
           beschreiben: eckig, kantig, schr&auml;g, sch&ouml;n, gef&uuml;hlsecht
           - zu h&ouml;ren u.a. auf &quot;Konstruktionen&quot;
-          [Dom&amp;Elchklang], &quot;Electronically&quot; [{" "}
+          [Dom&amp;Elchklang], &quot;Electronically&quot; [
           <Link
             className="clickLink"
             href="http://www.block4.com/"
             target="_blank"
           >
             block 4
-          </Link>{" "}
-          ] und &quot;[E]Motion&quot; [{" "}
+          </Link>
+          ] und &quot;[E]Motion&quot; [
           <Link
             className="clickLink"
             href="http://www.tecnonucleo.org/"
             target="_blank"
           >
             TECNONUCLEO
-          </Link>{" "}
+          </Link>
           ]. Xyramat schafft es immer wieder, neue weitere Sph&auml;ren zu
           beschreiten mit der ihr typisch zugeschriebenen Energie und
           Rastlosigkeit, stets darum bem&uuml;ht, den Zauber der Musik und des
-          Klangs einzufangen.
-          <br />
-          Sie konstruierte Kl&auml;nge f&uuml;r die Internet Ausstellung
-          &quot;millennium&quot; von Shahin Charmi, bastelte an Sounds f&uuml;r
-          das Filmprojekt von Karsten Weber &quot;{" "}
+          Klangs einzufangen. Sie konstruierte Kl&auml;nge f&uuml;r die Internet
+          Ausstellung &quot;millennium&quot; von Shahin Charmi, bastelte an
+          Sounds f&uuml;r das Filmprojekt von Karsten Weber &quot;{" "}
           <Link
             className="clickLink"
             href="http://www.filmgruppe-chaos.de/jeux/jeux.html"
@@ -3541,36 +3230,36 @@ export default async () => {
             Faites vos Jeux
           </Link>{" "}
           &quot;, remixte &quot;Vorstoss&quot; von Notstandskomitee, gab einen
-          Track f&uuml;r &quot;{" "}
+          Track f&uuml;r &quot;
           <Link
             className="clickLink"
             href="http://www.ubuibi.org/wtbtn/"
             target="_blank"
           >
             Women take back the Noise
-          </Link>{" "}
-          &quot; oder &quot;{" "}
+          </Link>
+          &quot; oder &quot;
           <Link
             className="clickLink"
             href="http://feedbackanddisaster.net/?category=32"
             target="_blank"
           >
             Too much to fast to true to slow
-          </Link>{" "}
+          </Link>
           &quot; usw.
           <br />
           seit 1998 Xyramat als DJ Black Bunny mit ihrem eigenen wilden Mix
           verschiedener Genres, seit 2001 Member von female pressure, 2002
           Teilnehmerin der Art Genda 2002 in Hamburg [Noise Factory], 2002 -
           2006 Clubbetreiberin der Astra Stube in Hamburg, seit 2007 monatliche
-          Radio Show &quot;{" "}
+          Radio Show &quot;
           <Link
             className="clickLink"
             href="http://www.fsk-hh.org/transmitter/female_pressure_radio_show/"
             target="_blank"
           >
             Female Pressure
-          </Link>{" "}
+          </Link>
           &quot; auf{" "}
           <Link
             className="clickLink"
@@ -3581,17 +3270,16 @@ export default async () => {
           </Link>{" "}
           [Hamburg].
         </p>
-
         <p>
           <span>Zo&euml;Xenia</span>
-          <br />{" "}
+          <br />
           <Link
             className="clickLink"
             href="http://www.zoexenia.com/"
             target="_blank"
           >
             http://www.zoexenia.com/
-          </Link>{" "}
+          </Link>
           ,{" "}
           <Link
             className="clickLink"
@@ -3599,17 +3287,21 @@ export default async () => {
             target="_blank"
           >
             http://www.myspace.com/zoexenia
-          </Link>{" "}
+          </Link>
           <br />
           [track 20: Don't...]
           <br />
           As a producer Zo&euml;Xenia creates a hybrid of rolling bass,
           mysterious soundscapes and funked-up beats. As a singer she uses her
           voice not only as vocal, but instrument itself, keeping her firmly on
-          the avante-garde tip. &quot;I like to improvise and try things with my
-          voice, it's an instrument I carry everywhere; like recording myself
-          having the hiccups, and making some fine rhythms with it.&quot; She
-          made it to the{" "}
+          the avante-garde tip.{" "}
+          <em>
+            &quot;I like to improvise and try things with my voice, it's an
+            instrument I carry everywhere; like recording myself having the
+            hiccups, and making some fine rhythms with it.&quot;
+          </em>
+          <br />
+          She made it to the{" "}
           <Link
             className="clickLink"
             href="http://www.diesel.com/cult/dum/"
@@ -3626,9 +3318,7 @@ export default async () => {
             Grote Prijs van Nederland
           </Link>{" "}
           in 2004 and now performs both as a vocalist and electronic live-act on
-          parties and festivals throughout Europe.
-          <br />
-          Her first EP was released on{" "}
+          parties and festivals throughout Europe. Her first EP was released on{" "}
           <Link
             className="clickLink"
             href="http://www.myspace.com/artminimalberlin"
@@ -3651,7 +3341,7 @@ export default async () => {
             target="_blank"
           >
             Estroe
-          </Link>{" "}
+          </Link>
           .This year she will appear on Connaisseur with a track on the new
           Grand Cru 2008 compilation and with a solo ep. Apart from producing,
           Zo&euml; loves her work as a vocalist.{" "}
@@ -3685,1225 +3375,87 @@ export default async () => {
             target="_blank"
           >
             Marco Bailey
-          </Link>{" "}
-          .<br />
-          Advancing and refining what electronic music can be and collaborating
-          with different artists, are the inspiration for what Zo&euml;Xenia
-          does. Equally important is how she brings that to the dancefloor. On
-          stage she has remarkable presence. With her powerful, soulful voice,
-          and her ability to produce sounds as if from another planet, she
-          weaves together a hypnotic, ecstatic experience for the listener; an
-          exchange of energy that dissolves boundaries, where music becomes a
-          universal language.
-          <br />
-          Zo&euml;Xenia supports{" "}
+          </Link>
+          . Advancing and refining what electronic music can be and
+          collaborating with different artists, are the inspiration for what
+          Zo&euml;Xenia does. Equally important is how she brings that to the
+          dancefloor. On stage she has remarkable presence. With her powerful,
+          soulful voice, and her ability to produce sounds as if from another
+          planet, she weaves together a hypnotic, ecstatic experience for the
+          listener; an exchange of energy that dissolves boundaries, where music
+          becomes a universal language. Zo&euml;Xenia supports{" "}
           <Link
             className="clickLink"
             href="http://www.dance4life.com/"
             target="_blank"
           >
             Dance4life
-          </Link>{" "}
+          </Link>
           , the organisation that devotes itself to inform youth about Aids and
-          HIV prevention by hosting danceparties in more than 10 different
+          HIV prevention by hosting dance parties in more than 10 different
           countries throughout the world, raising money for the Aids foundation.
         </p>
-
+      </section>
+      <section>
         <h2> dvd credits </h2>
-
-        <table>
-          <tbody>
-            <tr>
-              <td> this project is funded by</td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.stadtimpuls.at/"
-                  target="_blank"
-                >
-                  verein stadtimpuls wien
-                </Link>{" "}
-              </td>
-            </tr>
-
-            <tr>
-              <td> dvd design by</td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.clitoressa.net"
-                  target="_blank"
-                >
-                  christina goestl
-                </Link>{" "}
-              </td>
-            </tr>
-
-            <tr>
-              <td> dvd authoring by</td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="http://mmx.at/"
-                  target="_blank"
-                >
-                  regina leibetseder-L&ouml;w
-                </Link>{" "}
-              </td>
-            </tr>
-
-            <tr>
-              <td> cover design by</td>
-              <td>
-                beate schachinger /{" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.visualaffairs.at/"
-                  target="_blank"
-                >
-                  visual affairs
-                </Link>{" "}
-              </td>
-            </tr>
-
-            <tr>
-              <td> compilation audio mastering by</td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="http://myspace.com/cheops_audio"
-                  target="_blank"
-                >
-                  waldo@cheops-audio.com
-                </Link>{" "}
-              </td>
-            </tr>
-
-            <tr>
-              <td> music compilation by</td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.indigo-inc.at/"
-                  target="_blank"
-                >
-                  electric indigo
-                </Link>{" "}
-              </td>
-            </tr>
-
-            <tr>
-              <td> project management</td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.indigo-inc.at/"
-                  target="_blank"
-                >
-                  electric indigo
-                </Link>{" "}
-              </td>
-            </tr>
-
-            <tr>
-              <td> open:sounds concept &amp; design by</td>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="https://twitter.com/turtlestitch"
-                  target="_blank"
-                >
-                  andrea mayr
-                </Link>{" "}
-                &amp; electric indigo
-              </td>
-            </tr>
-          </tbody>
-        </table>
-        <br />
-
-        <h2> detailed video &amp; audio credits </h2>
-
-        <table>
-          <tbody>
-            <tr>
-              <td>
-                <span>
-                  no
-                  <br />
-                  <br />
-                </span>
-              </td>
-              <td>
-                <span>
-                  v/a
-                  <br />
-                  <br />
-                </span>
-              </td>
-              <td>
-                <span>
-                  artist / title
-                  <br />
-                  <br />
-                </span>
-              </td>
-              <td>
-                <span>
-                  city
-                  <br />
-                  <br />
-                </span>
-              </td>
-              <td>
-                <span>
-                  additional info
-                  <br />
-                  <br />
-                </span>
-              </td>
-            </tr>
-
-            <tr>
-              <td>01.</td>
-              <td>video</td>
-              <td>
-                <Link
-                  className="clickLink"
-                  href="http://www.astridsteiner.com/"
-                  target="_blank"
-                >
-                  luma
-                </Link>
-              </td>
-              <td>Vienna</td>
-              <td>thanks to Gleason's Gym Brooklyn, Bian Suzuki</td>
-            </tr>
-            <tr>
-              <td></td>
-              <td>
-                audio
-                <br />
-                <br />
-              </td>
-              <td>
-                <Link
-                  className="clickLink"
-                  href="http://www.mimikry.ch.vu/"
-                  target="_blank"
-                >
-                  Mimikry
-                </Link>{" "}
-                - Wazzup Remix
-                <br />
-                <br />
-              </td>
-              <td>
-                Zurich
-                <br />
-                <br />
-              </td>
-              <td>
-                w &amp; p by Raphaela Kehl, Julia Wacker &amp; Eva Zulauf
-                <br />
-                <br />
-              </td>
-            </tr>
-
-            <tr>
-              <td>02.</td>
-              <td>video</td>
-              <td>
-                <Link
-                  className="clickLink"
-                  href="http://www.evatronica.com/"
-                  target="_blank"
-                >
-                  Evatronica
-                </Link>
-              </td>
-              <td>Vienna</td>
-              <td></td>
-            </tr>
-            <tr>
-              <td></td>
-              <td>
-                audio
-                <br />
-                <br />
-              </td>
-              <td>
-                <Link
-                  className="clickLink"
-                  href="http://www.xyramat.de/"
-                  target="_blank"
-                >
-                  Xyramat
-                </Link>{" "}
-                - Fragen
-                <br />
-                <br />
-              </td>
-              <td>
-                Hamburg
-                <br />
-                <br />
-              </td>
-              <td>
-                w &amp; p by Xyramat
-                <br />
-                <br />
-              </td>
-            </tr>
-
-            <tr>
-              <td>03.</td>
-              <td>video</td>
-              <td>
-                <Link
-                  className="clickLink"
-                  href="http://www.buero-arbitraer.info/"
-                  target="_blank"
-                >
-                  B&uuml;ro Arbitr&auml;r
-                </Link>
-              </td>
-              <td>Vienna</td>
-              <td></td>
-            </tr>
-            <tr>
-              <td></td>
-              <td>
-                audio
-                <br />
-                <br />
-              </td>
-              <td>
-                <Link
-                  className="clickLink"
-                  href="http://www.550rondy.com/"
-                  target="_blank"
-                >
-                  Catarina Pratter
-                </Link>{" "}
-                - I Wanna Be A Machine
-                <br />
-                <br />
-              </td>
-              <td>
-                Vienna
-                <br />
-                <br />
-              </td>
-              <td>
-                w &amp; p Catarina Pratter
-                <br />
-                <br />
-              </td>
-            </tr>
-
-            <tr>
-              <td>04.</td>
-              <td>video</td>
-              <td>
-                <Link
-                  className="clickLink"
-                  href="http://www.jade-enterprises.at/"
-                  target="_blank"
-                >
-                  jade
-                </Link>
-              </td>
-              <td>Vienna</td>
-              <td></td>
-            </tr>
-            <tr>
-              <td></td>
-              <td>
-                audio
-                <br />
-                <br />
-              </td>
-              <td>
-                <Link
-                  className="clickLink"
-                  href="http://www.ciodor.de/"
-                  target="_blank"
-                >
-                  Cio D'Or
-                </Link>{" "}
-                - Kimono /{" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.myspace.com/mavilous"
-                  target="_blank"
-                >
-                  Mavi's
-                </Link>{" "}
-                Traum Remix
-                <br />
-                <br />
-              </td>
-              <td>
-                Cologne
-                <br />
-                <br />
-              </td>
-              <td>
-                w by Cio D'Or, remix &amp; add. production by Mavi, mastered by
-                Emanuel Geller, original track:{" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.motoguzzirecords.com/"
-                  target="_blank"
-                >
-                  Motoguzzi Records
-                </Link>{" "}
-                006
-                <br />
-                <br />
-              </td>
-            </tr>
-
-            <tr>
-              <td>05.</td>
-              <td>video</td>
-              <td>
-                <Link
-                  className="clickLink"
-                  href="http://www.myspace.com/evaeiskonfekt"
-                  target="_blank"
-                >
-                  e:v/a
-                </Link>{" "}
-                [sound:frame / ei(s)kon:fekt]
-              </td>
-              <td>Vienna</td>
-              <td></td>
-            </tr>
-            <tr>
-              <td></td>
-              <td>
-                audio
-                <br />
-                <br />
-              </td>
-              <td>
-                <Link
-                  className="clickLink"
-                  href="http://www.myspace.com/faunaistok"
-                  target="_blank"
-                >
-                  Fauna
-                </Link>{" "}
-                - L'Amour De Loin
-                <br />
-                <br />
-              </td>
-              <td>
-                Vienna
-                <br />
-                <br />
-              </td>
-              <td>
-                w &amp; p by Fauna &amp; Ken Hayakawa
-                <br />
-                <br />
-              </td>
-            </tr>
-
-            <tr>
-              <td>06.</td>
-              <td>video</td>
-              <td>
-                <Link
-                  className="clickLink"
-                  href="http://www.jade-enterprises.at/"
-                  target="_blank"
-                >
-                  jade
-                </Link>
-              </td>
-              <td>Vienna</td>
-              <td></td>
-            </tr>
-            <tr>
-              <td></td>
-              <td>
-                audio
-                <br />
-                <br />
-              </td>
-              <td>
-                <Link
-                  className="clickLink"
-                  href="http://www.myspace.com/irradiation"
-                  target="_blank"
-                >
-                  irradiation
-                </Link>{" "}
-                - ridin'
-                <br />
-                <br />
-              </td>
-              <td>
-                Vienna
-                <br />
-                <br />
-              </td>
-              <td>
-                w &amp; p by irradiation, previously released on &quot;here we
-                are ep&quot; /{" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.mirmusic.de/"
-                  target="_blank"
-                >
-                  mirmusic
-                </Link>
-                <br />
-                <br />
-              </td>
-            </tr>
-
-            <tr>
-              <td>07.</td>
-              <td>video</td>
-              <td>super u</td>
-              <td>Vienna</td>
-              <td></td>
-            </tr>
-            <tr>
-              <td></td>
-              <td>
-                audio
-                <br />
-                <br />
-              </td>
-              <td>
-                <Link
-                  className="clickLink"
-                  href="http://www.estroe.com/"
-                  target="_blank"
-                >
-                  Estroe
-                </Link>{" "}
-                - Pending Issues
-                <br />
-                <br />
-              </td>
-              <td>
-                Amsterdam
-                <br />
-                <br />
-              </td>
-              <td>
-                w &amp; p by Estroe
-                <br />
-                <br />
-              </td>
-            </tr>
-
-            <tr>
-              <td>08.</td>
-              <td>video</td>
-              <td>
-                <Link
-                  className="clickLink"
-                  href="http://www.myspace.com/vj_azz"
-                  target="_blank"
-                >
-                  vj azz
-                </Link>
-              </td>
-              <td>Vienna</td>
-              <td></td>
-            </tr>
-            <tr>
-              <td></td>
-              <td>
-                audio
-                <br />
-                <br />
-              </td>
-              <td>
-                <Link
-                  className="clickLink"
-                  href="http://www.myspace.com/irradiation"
-                  target="_blank"
-                >
-                  irradiation
-                </Link>{" "}
-                - ridin' /{" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.indigo-inc.at/"
-                  target="_blank"
-                >
-                  Electric Indigo
-                </Link>{" "}
-                Remix
-                <br />
-                <br />
-              </td>
-              <td>
-                Vienna
-                <br />
-                <br />
-              </td>
-              <td>
-                w by irradiation, remix &amp; additional production by Electric
-                Indigo
-                <br />
-                <br />
-              </td>
-            </tr>
-
-            <tr>
-              <td>09.</td>
-              <td>video</td>
-              <td>
-                <Link
-                  className="clickLink"
-                  href="http://www.clitoressa.net/"
-                  target="_blank"
-                >
-                  c++
-                </Link>
-              </td>
-              <td>Vienna</td>
-              <td></td>
-            </tr>
-            <tr>
-              <td></td>
-              <td>
-                audio
-                <br />
-                <br />
-              </td>
-              <td>
-                <Link
-                  className="clickLink"
-                  href="http://www.myspace.com/chraxtl"
-                  target="_blank"
-                >
-                  Chra
-                </Link>{" "}
-                - Dark Animals
-                <br />
-                <br />
-              </td>
-              <td>
-                Vienna
-                <br />
-                <br />
-              </td>
-              <td>
-                w &amp; p by Chra
-                <br />
-                <br />
-              </td>
-            </tr>
-
-            <tr>
-              <td>10.</td>
-              <td>video</td>
-              <td>
-                <Link
-                  className="clickLink"
-                  href="http://www.superkitsch.at/"
-                  target="_blank"
-                >
-                  annablume
-                </Link>{" "}
-                [superkitsch]
-              </td>
-              <td>Vienna</td>
-              <td></td>
-            </tr>
-            <tr>
-              <td></td>
-              <td>
-                audio
-                <br />
-                <br />
-              </td>
-              <td>
-                <Link
-                  className="clickLink"
-                  href="http://www.anginap.com/"
-                  target="_blank"
-                >
-                  Angina P
-                </Link>{" "}
-                - Geisteskind
-                <br />
-                <br />
-              </td>
-              <td>
-                Vienna
-                <br />
-                <br />
-              </td>
-              <td>
-                w &amp; p by Angina P<br />
-                <br />
-              </td>
-            </tr>
-
-            <tr>
-              <td>11.</td>
-              <td>video</td>
-              <td>
-                <Link
-                  className="clickLink"
-                  href="http://www.astridsteiner.com/"
-                  target="_blank"
-                >
-                  luma
-                </Link>
-              </td>
-              <td>Vienna</td>
-              <td></td>
-            </tr>
-            <tr>
-              <td></td>
-              <td>
-                audio
-                <br />
-                <br />
-              </td>
-              <td>
-                <Link
-                  className="clickLink"
-                  href="http://www.myspace.com/margaretnoble"
-                  target="_blank"
-                >
-                  Margaret Noble
-                </Link>{" "}
-                - Nufon
-                <br />
-                <br />
-              </td>
-              <td>
-                Los Angeles
-                <br />
-                <br />
-              </td>
-              <td>
-                w &amp; p by Margaret Noble
-                <br />
-                <br />
-              </td>
-            </tr>
-
-            <tr>
-              <td>12.</td>
-              <td>video</td>
-              <td>
-                <Link
-                  className="clickLink"
-                  href="http://www.myspace.com/elsaokazaki"
-                  target="_blank"
-                >
-                  Elsa Okazaki
-                </Link>
-              </td>
-              <td>Vienna</td>
-              <td></td>
-            </tr>
-            <tr>
-              <td></td>
-              <td>
-                audio
-                <br />
-                <br />
-              </td>
-              <td>
-                <Link
-                  className="clickLink"
-                  href="http://www.myspace.com/badofrench"
-                  target="_blank"
-                >
-                  BadFrench
-                </Link>{" "}
-                - My Parisian Friend
-                <br />
-                <br />
-              </td>
-              <td>
-                Berlin
-                <br />
-                <br />
-              </td>
-              <td>
-                w &amp; p by Kiki Moorse (Chicks on Speed), Andreas Reihse
-                (Kreidler)
-                <br />
-                <br />
-              </td>
-            </tr>
-
-            <tr>
-              <td>13.</td>
-              <td>video</td>
-              <td>
-                <Link
-                  className="clickLink"
-                  href="http://www.superkitsch.at/"
-                  target="_blank"
-                >
-                  annablume
-                </Link>{" "}
-                [superkitsch]
-              </td>
-              <td>Vienna</td>
-              <td></td>
-            </tr>
-            <tr>
-              <td></td>
-              <td>
-                audio
-                <br />
-                <br />
-              </td>
-              <td>
-                <Link
-                  className="clickLink"
-                  href="http://stereonucleose.free.fr/"
-                  target="_blank"
-                >
-                  Stereonucleose
-                </Link>{" "}
-                - On The Floor
-                <br />
-                <br />
-              </td>
-              <td>
-                Bucharest
-                <br />
-                <br />
-              </td>
-              <td>
-                w by Electric Indigo (original: Dirty Floor), Miruna Boruzescu
-                &amp; Marine Drouan, remix &amp; production by M. Boruzescu
-                &amp; M. Drouan
-                <br />
-                <br />
-              </td>
-            </tr>
-
-            <tr>
-              <td>14.</td>
-              <td>video</td>
-              <td>
-                <Link
-                  className="clickLink"
-                  href="http://www.nisignz.com/"
-                  target="_blank"
-                >
-                  Ni
-                </Link>{" "}
-                &{" "}
-                <Link
-                  className="clickLink"
-                  href="http://realag.sonance.net/lauraskocek/"
-                  target="_blank"
-                >
-                  boesebertha
-                </Link>
-              </td>
-              <td>Vienna</td>
-              <td>
-                Jennifer Schwartze (Ni) &amp; Laura Skocek (realAG) feat.{" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.myspace.com/schickifickimicki"
-                  target="_blank"
-                >
-                  Schirin Charlot
-                </Link>{" "}
-                Schicki Micki
-              </td>
-            </tr>
-            <tr>
-              <td></td>
-              <td>
-                audio
-                <br />
-                <br />
-              </td>
-              <td>
-                <Link
-                  className="clickLink"
-                  href="http://www.myspace.com/chezdebs"
-                  target="_blank"
-                >
-                  Chez Debs
-                </Link>{" "}
-                - Mind Out!
-                <br />
-                <br />
-              </td>
-              <td>
-                Copenhagen
-                <br />
-                <br />
-              </td>
-              <td>
-                w &amp; p by Chez Debs
-                <br />
-                <br />
-              </td>
-            </tr>
-
-            <tr>
-              <td>15.</td>
-              <td>video</td>
-              <td>
-                <Link
-                  className="clickLink"
-                  href="http://www.4youreye.at/"
-                  target="_blank"
-                >
-                  4youreye
-                </Link>
-              </td>
-              <td>Vienna</td>
-              <td></td>
-            </tr>
-            <tr>
-              <td></td>
-              <td>
-                audio
-                <br />
-                <br />
-              </td>
-              <td>
-                <Link
-                  className="clickLink"
-                  href="http://www.jennifercardini.com/"
-                  target="_blank"
-                >
-                  jenny goes dirty
-                </Link>{" "}
-                - amoureux solitaires
-                <br />
-                <br />
-              </td>
-              <td>
-                Paris
-                <br />
-                <br />
-              </td>
-              <td>
-                w by elli &amp; jacno, produced by henry goes dirty &amp;
-                jennifer cardini, prev. released on{" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.killthedj.com/"
-                  target="_blank"
-                >
-                  kill the dj rcds
-                </Link>
-                , (p) kill the dj rcds 2005
-                <br />
-                <br />
-              </td>
-            </tr>
-
-            <tr>
-              <td>16.</td>
-              <td>video</td>
-              <td>
-                <Link
-                  className="clickLink"
-                  href="http://www.evatronica.com/"
-                  target="_blank"
-                >
-                  Evatronica
-                </Link>
-              </td>
-              <td>Vienna</td>
-              <td></td>
-            </tr>
-            <tr>
-              <td></td>
-              <td>
-                audio
-                <br />
-                <br />
-              </td>
-              <td>
-                <Link
-                  className="clickLink"
-                  href="http://www.waterlilly.ch/"
-                  target="_blank"
-                >
-                  Water Lilly
-                </Link>{" "}
-                - Turbulent Tune
-                <br />
-                <br />
-              </td>
-              <td>
-                Geneva
-                <br />
-                <br />
-              </td>
-              <td>
-                w &amp; p by Monica Montesinos &amp; Christophe Polese
-                <br />
-                <br />
-              </td>
-            </tr>
-
-            <tr>
-              <td>17.</td>
-              <td>video</td>
-              <td>
-                <Link
-                  className="clickLink"
-                  href="http://www.myspace.com/nowemba"
-                  target="_blank"
-                >
-                  Nowemba
-                </Link>
-              </td>
-              <td>Vienna</td>
-              <td></td>
-            </tr>
-            <tr>
-              <td></td>
-              <td>
-                audio
-                <br />
-                <br />
-              </td>
-              <td>
-                <Link
-                  className="clickLink"
-                  href="http://www.carolapisaturo.com/"
-                  target="_blank"
-                >
-                  Carola Pisaturo
-                </Link>{" "}
-                - Come Close
-                <br />
-                <br />
-              </td>
-              <td>
-                Naples
-                <br />
-                <br />
-              </td>
-              <td>
-                w &amp; p by Carola Pisaturo, previously released on{" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.claquemusique.com/"
-                  target="_blank"
-                >
-                  Claque Net
-                </Link>{" "}
-                2006
-                <br />
-                <br />
-              </td>
-            </tr>
-
-            <tr>
-              <td>18.</td>
-              <td>video</td>
-              <td>
-                <Link
-                  className="clickLink"
-                  href="http://www.youtube.com/cherolightning"
-                  target="_blank"
-                >
-                  chero lightning
-                </Link>
-              </td>
-              <td>Vienna</td>
-              <td></td>
-            </tr>
-            <tr>
-              <td></td>
-              <td>
-                audio
-                <br />
-                <br />
-              </td>
-              <td>
-                <Link
-                  className="clickLink"
-                  href="http://www.myspace.com/rebeccavonkalinowsky"
-                  target="_blank"
-                >
-                  Rebecca von Kalinowsky
-                </Link>{" "}
-                - Hardly / Visual Mix
-                <br />
-                <br />
-              </td>
-              <td>
-                Cologne
-                <br />
-                <br />
-              </td>
-              <td>
-                w &amp; p by Rebecca von Kalinowsky
-                <br />
-                <br />
-              </td>
-            </tr>
-
-            <tr>
-              <td>19.</td>
-              <td>video</td>
-              <td>
-                <Link
-                  className="clickLink"
-                  href="http://www.myspace.com/nowemba"
-                  target="_blank"
-                >
-                  Nowemba
-                </Link>
-              </td>
-              <td>Vienna</td>
-              <td>feat. Melissa Hiebeler</td>
-            </tr>
-            <tr>
-              <td></td>
-              <td>
-                audio
-                <br />
-                <br />
-              </td>
-              <td>
-                <Link
-                  className="clickLink"
-                  href="http://www.myspace.com/claramoto"
-                  target="_blank"
-                >
-                  Clara Moto
-                </Link>{" "}
-                - Darkling
-                <br />
-                <br />
-              </td>
-              <td>
-                Graz
-                <br />
-                <br />
-              </td>
-              <td>
-                w &amp; p by Clara Moto
-                <br />
-                <br />
-              </td>
-            </tr>
-
-            <tr>
-              <td>20.</td>
-              <td>video</td>
-              <td>
-                <Link
-                  className="clickLink"
-                  href="http://www.myspace.com/elektrabregenz"
-                  target="_blank"
-                >
-                  elektra bregenz
-                </Link>
-              </td>
-              <td>Vienna</td>
-              <td>additional photography by Robert Roidl </td>
-            </tr>
-            <tr>
-              <td></td>
-              <td>
-                audio
-                <br />
-                <br />
-              </td>
-              <td>
-                <Link
-                  className="clickLink"
-                  href="http://www.zoexenia.com/"
-                  target="_blank"
-                >
-                  Zo&euml;Xenia
-                </Link>{" "}
-                - Don't...
-                <br />
-                <br />
-              </td>
-              <td>
-                Amsterdam
-                <br />
-                <br />
-              </td>
-              <td>
-                w &amp; p by Zo&euml;Xenia
-                <br />
-                <br />
-              </td>
-            </tr>
-
-            <tr>
-              <td>21.</td>
-              <td>video</td>
-              <td>
-                <Link
-                  className="clickLink"
-                  href="http://underror.org/"
-                  target="_blank"
-                >
-                  Ella Esque
-                </Link>
-              </td>
-              <td>Vienna</td>
-              <td></td>
-            </tr>
-            <tr>
-              <td></td>
-              <td>
-                audio
-                <br />
-                <br />
-              </td>
-              <td>
-                <Link
-                  className="clickLink"
-                  href="http://www.djdacut.de/"
-                  target="_blank"
-                >
-                  DJ Da Cut
-                </Link>{" "}
-                - Foreshadows
-                <br />
-                <br />
-              </td>
-              <td>
-                Hamburg
-                <br />
-                <br />
-              </td>
-              <td>
-                w &amp; p by DJ Da Cut
-                <br />
-                <br />
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <p>
+          <Link
+            href="https://turtlestitch.org/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            andrea mayr
+          </Link>
+          : open:sounds concept & design
+          <br />
+          <Link
+            href="https://www.visualaffairs.at/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            beate schachinger / visual affairs
+          </Link>
+          : cover graphic design
+          <br />
+          <Link
+            href="https://www.clitoressa.net/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            christina goestl
+          </Link>
+          : dvd design
+          <br />
+          <Link
+            href="https://indigo-inc.at/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            electric indigo
+          </Link>
+          : project management, music compilation, open:sounds concept & design
+          <br />
+          <Link href="http://mmx.at/" target="_blank" rel="noopener noreferrer">
+            regina leibetseder-löw
+          </Link>
+          : dvd authoring
+          <br />
+          <Link href="mailto:waldo@cheops-audio.com">
+            waldo@cheops-audio.com
+          </Link>
+          : compilation audio mastering
+        </p>
+        <p>
+          this project was funded by{" "}
+          <Link
+            className="clickLink"
+            href="http://www.stadtimpuls.at/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            verein stadtimpuls wien
+          </Link>
+        </p>
       </section>
     </>
   )

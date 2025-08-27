@@ -13,25 +13,22 @@ export default async () => {
   return (
     <>
       <ScrollToTopOnMount />
-      <div style={{ position: "relative" }}>
+      <div className="titleWrapper">
+        <h1>#rojava</h1>
         <Link
           href="https://femalepressure.bandcamp.com/album/music-awareness-solidarity-w-rojava-revolution"
           target="_blank"
-          style={{
-            position: "absolute",
-            top: -10,
-            right: 10,
-          }}
+          rel="noopener noreferrer"
         >
           <Image
             src="/project-logos/2016-rojava.svg"
             alt="#rojava"
             width={100}
             height={100}
+            className="logoImage"
           />
         </Link>
       </div>
-      <h1>#rojava</h1>
       <section>
         <h2>about</h2>
         <p>
@@ -408,7 +405,7 @@ export default async () => {
               unoptimized={true}
               width="544"
               height="363"
-              className="imageStyleRojava"
+              className="imageStylePictures"
             />
             <figcaption>
               Empty Taxi, Angie Balata, AGF, Annie Goh, Leyla Boran, Ipek
@@ -422,7 +419,7 @@ export default async () => {
               width="544"
               height="363"
               unoptimized={true}
-              className="imageStyleRojava"
+              className="imageStylePictures"
             />
             <figcaption>
               Akkamiau, Kritzkom, AGF, Annie Goh, Leyla Boran, Leyla Ahmed @ CTM

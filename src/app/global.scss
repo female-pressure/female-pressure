@@ -123,6 +123,10 @@ ul {
     }
   }
 
+  a {
+    word-break: break-word;
+  }
+
   @media #{breakpoints.$tablet} {
     .mobileHide {
       display: none;
@@ -138,4 +142,51 @@ textarea:focus-visible,
 select:focus,
 select:focus-visible {
   outline: none;
+}
+
+.picturesGrid {
+  display: grid;
+  gap: 2rem;
+  grid-template-columns: 1fr;
+
+  // Two columns on desktop
+  @media (min-width: 701px) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.figurePictures {
+  margin: 0;
+  font-size: 12px;
+  font-style: italic;
+}
+.imageStylePictures {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.tracklisting {
+  margin-bottom: 0.5em;
+}
+.trackCredits {
+  margin: 0;
+  font-size: 14px;
+  font-style: italic;
+}
+
+.titleWrapper {
+  position: relative;
+  margin-bottom: 2.5rem;
+}
+.titleWrapper h1 {
+  margin: 0;
+  padding-right: 110px; // give room for the logo to avoid overlap
+  line-height: 1.2;
+  word-break: break-word;
+}
+.logoImage {
+  width: 100px;
+  height: auto;
+  position: absolute;
+  top: -20px;
+  right: 0px;
 }

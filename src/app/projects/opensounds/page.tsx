@@ -1,6 +1,5 @@
 import ScrollToTopOnMount from "@/app/components/shared/ScrollToTopOnMount"
 import "../../global.scss"
-import "./opensounds.scss"
 import { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
@@ -13,21 +12,16 @@ export default async () => {
   return (
     <>
       <ScrollToTopOnMount />
-
-      <div style={{ position: "relative" }}>
+      <div className="titleWrapper">
+        <h1>open:sounds</h1>
         <Image
           src="/project-logos/2005-opensounds.svg"
           alt="open:sounds"
           width={100}
           height={100}
-          style={{
-            position: "absolute",
-            top: -10,
-            right: 10,
-          }}
+          className="logoImage"
         />
       </div>
-      <h1>open:sounds</h1>
 
       <h2>preface</h2>
       <p>
@@ -102,26 +96,26 @@ export default async () => {
               className="imageStylePictures"
               unoptimized={true}
               src="/images/opensounds/cover.png"
-              alt="cd cover front"
+              alt="cd1 cover front"
               width="500"
               height="435"
             />
-            <figcaption>cd cover front</figcaption>
+            <figcaption>cd1 cover front</figcaption>
           </figure>
           <figure className="figurePictures">
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              alt="cd cover back"
+              alt="cd1 cover back"
               src="/images/opensounds/cover-back.png"
               width="500"
               height="435"
             />
-            <figcaption>cd cover back</figcaption>
+            <figcaption>cd1 cover back</figcaption>
           </figure>
         </div>
         <br />
-        <h3>track listing cd</h3>
+        <h3>track listing cd1</h3>
         01.{" "}
         <Link
           className="clickLink"
@@ -358,22 +352,22 @@ export default async () => {
               className="imageStylePictures"
               unoptimized={true}
               src="/images/dvd/dvd-cover.png"
-              alt="dvd cover front"
+              alt="dvd1 cover front"
               width="500"
               height="654"
             />
-            <figcaption>dvd cover front</figcaption>
+            <figcaption>dvd1 cover front</figcaption>
           </figure>
           <figure className="figurePictures">
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              alt="dvd cover back"
+              alt="dvd1 cover back"
               src="/images/dvd/dvd-cover-back.png"
               width="500"
               height="654"
             />
-            <figcaption>dvd cover back</figcaption>
+            <figcaption>dvd1 cover back</figcaption>
           </figure>
         </div>
         <br />
@@ -829,7 +823,7 @@ export default async () => {
         <br />
         <p>
           please find video links, detailed credits, video and audio artist
-          info, and project credits on our{" "}
+          info, stills, and project credits on our{" "}
           <Link className="clickLink" href="/projects/dvd1">
             dvd1 project page
           </Link>
@@ -846,7 +840,7 @@ export default async () => {
           >
             andrea mayr
           </Link>
-          : idea, concept, design, database
+          : idea, concept, design, database programming
           <br />
           <Link
             className="clickLink"
@@ -857,17 +851,17 @@ export default async () => {
             electric indigo
           </Link>
           : concept, design
-          <br />
+        </p>
+        <p>
+          this project was funded by{" "}
           <Link
             className="clickLink"
-            href="https://www.stadtimpuls.at/"
+            href="http://www.stadtimpuls.at/"
             target="_blank"
             rel="noopener noreferrer"
           >
-            stadtimpuls wien
+            verein stadtimpuls wien
           </Link>
-          : funding
-          <br />
         </p>
       </section>
     </>
