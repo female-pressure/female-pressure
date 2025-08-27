@@ -187,15 +187,15 @@ select:focus-visible {
   width: 100px;
   height: auto;
   position: absolute;
-  top: -20px;
+  top: -30px;
   right: 0;
 }
 @media (max-width: 701px) {
   .logoImage {
     width: 80px;
   }
-  .titleWrapper h1 {
-    padding-right: 100px;
+    .titleWrapper h1 {
+    padding-right: 90px;
   }
 }
 
