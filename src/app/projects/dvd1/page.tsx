@@ -33,8 +33,7 @@ export default async () => {
       <section>
         <h2>preface</h2>
         <p>
-          the female:pressure dvd1 was the second release after the cd1 in the
-          wake of our{" "}
+          the female:pressure dvd1 was the second release in the wake of our{" "}
           <Link className="clickLink" href="/projects/opensounds">
             open:sounds
           </Link>{" "}
@@ -993,7 +992,7 @@ export default async () => {
           previously existent material available through open:sounds.
         </p>
         <p>
-          thanks to the funding of &quot;{" "}
+          thanks to the funding of{" "}
           <Link
             className="clickLink"
             href="http://www.stadtimpuls.at/"
@@ -1001,7 +1000,7 @@ export default async () => {
           >
             verein stadtimpuls wien
           </Link>{" "}
-          &quot; [vienna city impulse association], we were able to invite
+          [vienna city impulse association], we were able to invite
           female:pressure video artists who are based in vienna to create videos
           for the 21 international tracks compiled from our open:sounds pool.
           their works cover the broad spectrum of different methods of
@@ -1044,13 +1043,17 @@ export default async () => {
         </p>
         <h5>release events</h5>
         <p>
-          march 8, 2008: international women's day &amp; dvd release date,
-          celebration at elektro g&ouml;nner, vienna, 8 pm
+          <span>march 8, 2008:</span>
+          <br />
+          international women's day &amp; dvd release date, celebration at
+          elektro g&ouml;nner, vienna, 8 pm
           <br />
           visuals by evatronica &amp; super u, music by missus
         </p>
         <p>
-          march 11, 2008: dvd1 presentation at{" "}
+          <span>march 11, 2008:</span>
+          <br />
+          dvd1 presentation at{" "}
           <Link
             className="clickLink"
             href="https://www.mak.at/"
@@ -1063,7 +1066,9 @@ export default async () => {
           margaret noble and chra
         </p>
         <p>
-          march 18, 2008: dvd1 release party at{" "}
+          <span>march 18, 2008:</span>
+          <br />
+          dvd1 release party at{" "}
           <Link className="clickLink" href="https://flex.at/" target="_blank">
             flex
           </Link>{" "}
@@ -1088,7 +1093,7 @@ export default async () => {
             href="http://www.4youreye.at/"
             target="_blank"
           >
-            http://www.4youreye.at/
+            http://www.4youreye.at
           </Link>
           <br />
           [track 14: jenny goes dirty - amoureux solitaires]
@@ -1120,7 +1125,7 @@ export default async () => {
             href="http://www.superkitsch.at/"
             target="_blank"
           >
-            http://www.superkitsch.at/
+            http://www.superkitsch.at
           </Link>
           <br />
           [track 10: Angina P - Geisteskind, track 13: Stereonucleose - On The
@@ -1153,7 +1158,7 @@ export default async () => {
             href="http://realag.sonance.net/lauraskocek/"
             target="_blank"
           >
-            http://realag.sonance.net/lauraskocek/
+            http://realag.sonance.net/lauraskocek
           </Link>
           <br />
           [track 15: Chez Debs - Mind Out!, together with Ni]
@@ -1251,7 +1256,7 @@ export default async () => {
             href="http://www.buero-arbitraer.info/"
             target="_blank"
           >
-            http://www.buero-arbitraer.info/
+            http://www.buero-arbitraer.info
           </Link>
           <br />
           [track 03: Catarina Pratter - I Wanna Be A Machine]
@@ -1264,7 +1269,7 @@ export default async () => {
             href="http://www.clitoressa.net/"
             target="_blank"
           >
-            http://www.clitoressa.net/
+            http://www.clitoressa.net
           </Link>
           <br />
           [track 09: Chra - Dark Animals]
@@ -1363,7 +1368,7 @@ export default async () => {
             href="http://www.soundframe.at/"
             target="_blank"
           >
-            http://www.soundframe.at/
+            http://www.soundframe.at
           </Link>
           <br />
           [track 05: Fauna - L'Amour De Loin]
@@ -1411,14 +1416,6 @@ export default async () => {
           >
             http://www.myspace.com/elektrabregenz
           </Link>
-          ,{" "}
-          <Link
-            className="clickLink"
-            href="http://elmea4.fdread.org/"
-            target="_blank"
-          >
-            http://elmea4.fdread.org/
-          </Link>
           <br />
           [track 20: Zo&euml;Xenia - Don't...]
           <br />
@@ -1446,7 +1443,7 @@ export default async () => {
             href="http://underror.org/"
             target="_blank"
           >
-            http://underror.org/
+            http://underror.org
           </Link>
           <br />
           [track 21: DJ Da Cut - Foreshadows]
@@ -1456,10 +1453,10 @@ export default async () => {
           <br />
           <Link
             className="clickLink"
-            href="http://www.myspace.com/elsaokazaki"
+            href="https://www.elsaokazaki.com/"
             target="_blank"
           >
-            http://www.myspace.com/elsaokazaki
+            https://www.elsaokazaki.com
           </Link>
           ,{" "}
           <Link
@@ -1546,10 +1543,10 @@ export default async () => {
           <br />
           <Link
             className="clickLink"
-            href="http://www.evatronica.com/"
+            href="https://www.youtube.com/@evatronica"
             target="_blank"
           >
-            http://www.evatronica.com/
+            https://www.youtube.com/@evatronica
           </Link>
           <br />
           [track 02: Xyramat - Fragen, track 16: Water Lilly - Turbulent Tune]
@@ -1589,7 +1586,7 @@ export default async () => {
             href="http://www.jade-enterprises.at/"
             target="_blank"
           >
-            http://www.jade-enterprises.at/
+            http://www.jade-enterprises.at
           </Link>
           <br />
           [track 04: Cio D'Or - Kimono / Mavi's Traum Remix, track 06:
@@ -1640,7 +1637,7 @@ export default async () => {
             href="https://www.astridsteiner.com/"
             target="_blank"
           >
-            https://www.astridsteiner.com/
+            https://www.astridsteiner.com
           </Link>
           <br />
           [track 01: Mimikry - Wazzup Remix, track 11: Margaret Noble - Nufon]
@@ -1671,7 +1668,7 @@ export default async () => {
             href="http://www.nisignz.com/"
             target="_blank"
           >
-            http://www.nisignz.com/
+            http://www.nisignz.com
           </Link>
           <br />
           [track 15: Chez Debs - Mind Out!, together with boesebertha]
@@ -1827,7 +1824,7 @@ export default async () => {
             href="http://www.anginap.com/"
             target="_blank"
           >
-            http://www.anginap.com/
+            http://www.anginap.com
           </Link>
           <br />
           [track 10: Geisteskind]
@@ -1945,7 +1942,7 @@ export default async () => {
             href="https://soundcloud.com/carola-pisaturo"
             target="_blank"
           >
-            http://www.carolapisaturo.com/
+            http://www.carolapisaturo.com
           </Link>
           <br />
           [track 17: Come Close]
@@ -1983,7 +1980,7 @@ export default async () => {
             href="http://www.550rondy.com/"
             target="_blank"
           >
-            http://www.550rondy.com/
+            http://www.550rondy.com
           </Link>
           <br />
           [track 03: I Wanna Be A Machine]
@@ -2085,7 +2082,7 @@ export default async () => {
             href="http://www.ciodor.de/"
             target="_blank"
           >
-            http://www.ciodor.de/
+            http://www.ciodor.de
           </Link>
           <br />
           [original of track 04: Kimono / Mavi's Traum Remix]
@@ -2228,7 +2225,7 @@ export default async () => {
             href="http://www.djdacut.de/"
             target="_blank"
           >
-            http://www.djdacut.de/
+            http://www.djdacut.de
           </Link>
           ,{" "}
           <Link
@@ -2236,7 +2233,7 @@ export default async () => {
             href="http://www.rudelrecords.de/"
             target="_blank"
           >
-            http://www.rudelrecords.de/
+            http://www.rudelrecords.de
           </Link>
           ,{" "}
           <Link
@@ -2286,10 +2283,10 @@ export default async () => {
           <br />
           <Link
             className="clickLink"
-            href="http://www.indigo-inc.at/"
+            href="https://indigo-inc.at/"
             target="_blank"
           >
-            http://www.indigo-inc.at/
+            https://indigo-inc.at
           </Link>
           ,{" "}
           <Link
@@ -2442,7 +2439,7 @@ export default async () => {
             href="http://www.estroe.com/"
             target="_blank"
           >
-            http://www.estroe.com/
+            http://www.estroe.com
           </Link>
           ,{" "}
           <Link
@@ -2924,7 +2921,7 @@ export default async () => {
             href="http://www.mimikry.ch.vu/"
             target="_blank"
           >
-            http://www.mimikry.ch.vu/
+            http://www.mimikry.ch.vu
           </Link>{" "}
           ,{" "}
           <Link
@@ -3032,7 +3029,7 @@ export default async () => {
             href="http://stereonucleose.free.fr/"
             target="_blank"
           >
-            http://stereonucleose.free.fr/
+            http://stereonucleose.free.fr
           </Link>
           ,{" "}
           <Link
@@ -3135,7 +3132,7 @@ export default async () => {
             href="http://www.waterlilly.ch/"
             target="_blank"
           >
-            http://www.waterlilly.ch/
+            http://www.waterlilly.ch
           </Link>
           <br />
           [track 16: Turbulent Tune]
@@ -3178,7 +3175,7 @@ export default async () => {
             href="http://www.xyramat.de/"
             target="_blank"
           >
-            http://www.xyramat.de/
+            http://www.xyramat.de
           </Link>{" "}
           ,{" "}
           <Link
@@ -3278,7 +3275,7 @@ export default async () => {
             href="http://www.zoexenia.com/"
             target="_blank"
           >
-            http://www.zoexenia.com/
+            http://www.zoexenia.com
           </Link>
           ,{" "}
           <Link
