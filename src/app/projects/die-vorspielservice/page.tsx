@@ -79,8 +79,7 @@ export default async () => {
           >
             amina handke
           </Link>
-          .<br />
-          for more information feel free to contact{" "}
+          . for more information feel free to contact{" "}
           <Link className="clickLink" href="mailto:vs@femalepressure.net">
             vs@femalepressure.net
           </Link>
