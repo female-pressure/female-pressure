@@ -182,6 +182,10 @@ select:focus-visible {
   padding-right: 110px;
   line-height: 1.2;
   word-break: break-word;
+
+  @media (max-width: 701px) {
+    padding-right: 90px;
+  }
 }
 .logoImage {
   width: 100px;
@@ -189,14 +193,10 @@ select:focus-visible {
   position: absolute;
   top: -30px;
   right: 0;
-}
-@media (max-width: 701px) {
-  .logoImage {
+
+  @media (max-width: 701px) {
     width: 80px;
   }
-}
-.titleWrapper h1 {
-  padding-right: 90px;
 }
 .videoGrid {
   display: grid;
