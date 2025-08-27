@@ -110,7 +110,7 @@ section {
 
 ul {
   margin-bottom: variable.$small-gap;
-  padding: 5px 0px;
+  padding: 5px 0;
   li {
     display: flex;
     align-items: flex-start;
@@ -188,5 +188,5 @@ select:focus-visible {
   height: auto;
   position: absolute;
   top: -20px;
-  right: 0px;
+  right: 0;
 }
