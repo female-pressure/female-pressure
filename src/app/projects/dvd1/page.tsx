@@ -830,7 +830,7 @@ export default async () => {
             elektra bregenz
           </Link>
           <p className="trackCredits">
-            [additional photography by Robert Roidl ]
+            [additional photography by Robert Roidl]
           </p>
           audio:{" "}
           <Link
