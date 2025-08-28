@@ -35,6 +35,13 @@ export const verifyEmailSchema = object({
   token: string(),
 })
 
+export const verifyEmailOnlySchema = object({
+  email: string()
+    .trim()
+    .min(1, { message: "email is required" })
+    .email("please enter a valid email address."),
+})
+
 export const passwordForgotSchema = object({
   email: string()
     .trim()

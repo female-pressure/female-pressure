@@ -1,0 +1,102 @@
+@use "../styles/variable.module.scss";
+@use "../styles/colors.module.scss";
+@use "../styles/breakpoints.module.scss";
+
+.container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: variable.$large-gap;
+
+  @media #{breakpoints.$tablet} {
+    padding: variable.$mid-gap;
+  }
+
+  h1 {
+    margin-bottom: variable.$mid-gap;
+  }
+}
+
+.description {
+  margin-bottom: variable.$large-gap;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #666;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: variable.$mid-gap;
+}
+
+.input {
+  width: 100%;
+  padding: 12px;
+  font-size: 14px;
+  border: 2px solid #00ffc5;
+  color: #3bc0a3;
+  background: transparent;
+  box-sizing: border-box;
+  display: block;
+
+  &::placeholder {
+    font-style: italic;
+    color: #3bc0a3;
+  }
+
+  &:focus {
+    outline: none;
+    border-color: #00e6b3;
+  }
+}
+
+.textarea {
+  width: 100%;
+  padding: 12px;
+  font-size: 14px;
+  border: 2px solid #00ffc5;
+  color: #3bc0a3;
+  background: transparent;
+  box-sizing: border-box;
+  resize: vertical;
+  min-height: 120px;
+  font-family: inherit;
+  display: block;
+
+  &::placeholder {
+    font-style: italic;
+    color: #3bc0a3;
+  }
+
+  &:focus {
+    outline: none;
+    border-color: #00e6b3;
+  }
+}
+
+.inputError {
+  border-color: colors.$error;
+  color: colors.$error;
+
+  &::placeholder {
+    color: colors.$error;
+  }
+}
+
+.submitButton {
+  align-self: flex-start;
+  min-width: 150px;
+}
+
+.errorMessage {
+  padding: 15px;
+  margin-bottom: variable.$mid-gap;
+  background-color: #f8d7da;
+  border: 1px solid #f5c6cb;
+  color: #721c24;
+  border-radius: 4px;
+
+  p {
+    margin: 0;
+  }
+}
