@@ -312,6 +312,46 @@ export default async () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
+              src="/images/vs/vs13.jpg"
+              width="133"
+              height="200"
+              alt="amina, roz"
+            />
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/vs/vs14.jpg"
+              width="133"
+              height="200"
+              alt="amina, roz"
+            />
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/vs/vs23.jpg"
+              width="133"
+              height="200"
+              alt="screen"
+            />
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/vs/vs19.jpg"
+              width="133"
+              height="200"
+              alt="amina, roz, indigo, irr"
+            />
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
               src="/images/vs/vs17.jpg"
               width="200"
               height="200"
@@ -346,46 +386,6 @@ export default async () => {
               width="300"
               height="200"
               alt="screen, indigo"
-            />
-          </figure>
-          <figure className="figurePictures">
-            <Image
-              className="imageStylePictures"
-              unoptimized={true}
-              src="/images/vs/vs13.jpg"
-              width="133"
-              height="200"
-              alt="amina, roz"
-            />
-          </figure>
-          <figure className="figurePictures">
-            <Image
-              className="imageStylePictures"
-              unoptimized={true}
-              src="/images/vs/vs14.jpg"
-              width="133"
-              height="200"
-              alt="amina, roz"
-            />
-          </figure>
-          <figure className="figurePictures">
-            <Image
-              className="imageStylePictures"
-              unoptimized={true}
-              src="/images/vs/vs19.jpg"
-              width="133"
-              height="200"
-              alt="amina, roz, indigo, irr"
-            />
-          </figure>
-          <figure className="figurePictures">
-            <Image
-              className="imageStylePictures"
-              unoptimized={true}
-              src="/images/vs/vs23.jpg"
-              width="133"
-              height="200"
-              alt="screen"
             />
           </figure>
         </div>
