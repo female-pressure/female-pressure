@@ -37,7 +37,7 @@ export default () => {
           >
             mayuri akama
           </Link>{" "}
-          we were able to pull off three events in three cities with eleven
+          we were able to pull off three events in three cities with twelve
           artists from japan and four from vienna. at this tour we emphasized
           the visual aspects of club culture putting a focus on vjs and
           audiovisual live sets.
@@ -154,6 +154,15 @@ export default () => {
           </Link>
           <br />
           <span className="japanStyle">visual art:</span>{" "}
+          <Link
+            href=" https://www.instagram.com/rielambdoll/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="clickLink"
+          >
+            rie lambdoll
+          </Link>{" "}
+          ,{" "}
           <Link
             href="http://www.jade-enterprises.at/"
             target="_blank"
