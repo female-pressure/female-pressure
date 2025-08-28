@@ -1,20 +1,38 @@
-.colorStyleJapan {
-  color: #333333;
+.logoImageJapan {
+  width: 100px;
+  height: auto;
+  position: absolute;
+  top: -68px;
+  right: 0;
+
+  @media (max-width: 701px) {
+    width: 80px;
+  }
 }
-.textStyleJapan {
-  vertical-align: top;
+.japanDate {
+  color: #12943a;
+  font-weight: bold;
+  line-height: 2rem;
 }
-.text1StyleJapan {
-  text-align: justify;
-}
-.imageStyleSet {
-  margin-right: 5px;
+.japanStyle {
+  color: #12943a;
 }
 
-table {
-  table-layout: fixed;
+.clickLink {
+  &:hover {
+    background-color: #f6ed0e;
+  }
 }
+.picturesGridVs {
+  display: grid;
+  gap: 0.1rem;
+  grid-template-columns: 1fr;
 
-.floorStyleJapan {
-  color: #666666;
+  @media (min-width: 550px) {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  @media (min-width: 1120px) {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
 }

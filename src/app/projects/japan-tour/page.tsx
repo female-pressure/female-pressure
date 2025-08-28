@@ -13,956 +13,821 @@ export default () => {
   return (
     <>
       <ScrollToTopOnMount />
-      <section>
-        <p>
-          <Image
-            unoptimized={true}
-            className="imageStyleSet"
-            src="/images/japan/2009-japan.svg"
-            width="200"
-            height="278"
-            alt="mascot"
-          />
-        </p>
+      <div className="titleWrapper">
         <h1>japan tour 2009</h1>
-
-        <table>
-          <tbody>
-            <tr>
-              <td>
-                <span className="colorStyleJapan">oct. 23</span>
-              </td>
-              <td>
-                <span className="colorStyleJapan">osaka</span>
-              </td>
-              <td>akaso</td>
-            </tr>
-
-            <tr>
-              <td>
-                <span className="colorStyleJapan">oct. 24</span>
-              </td>
-              <td>
-                <span className="colorStyleJapan">tokyo</span>
-              </td>
-              <td>amate-raxi</td>
-            </tr>
-            <tr>
-              <td>
-                <span className="colorStyleJapan">oct. 31</span>
-              </td>
-              <td>
-                <span className="colorStyleJapan">naha city</span>
-              </td>
-              <td>nekketsu shakojo</td>
-            </tr>
-          </tbody>
-        </table>
-        <br />
         <Image
-          unoptimized={true}
-          className="imageStyleSet"
-          src="/images/japan/ad_japan.gif"
-          width="717"
-          height="244"
-          alt="ad japan"
+          src="/project-logos/2009-japan.svg"
+          alt="tour mascot"
+          width={100}
+          height={139}
+          className="logoImageJapan"
         />
+      </div>
+      <section>
+        <h2>background</h2>
+        <p>
+          celebrating the 10th anniversary of our network, we wanted to reflect
+          the global character of female:pressure with a concert tour in japan.
+          in close collaboration with japanese promoter and dj{" "}
+          <Link
+            href="https://ra.co/dj/mayuri"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="clickLink"
+          >
+            mayuri akama
+          </Link>{" "}
+          we were able to pull off three dates in three cities with 11 artists
+          from japan and four from vienna. at this tour we emphasized the visual
+          aspects of club culture showcasing vjs and audiovisual live sets.
+        </p>
+        <p>
+          we were able to present the female:pressure platform in the context of
+          &quot;japan-austria 2009&quot; celebrating 140 years of bilateral
+          diplomatic relations . originating in vienna, austria, female:pressure
+          always intended to cross national and continental borders with its
+          network. this undertaking demonstrated the joy and viability of
+          transnational cooperation and artistic exchange.
+        </p>
+
+        <figure className="figurePictures">
+          <Image
+            className="imageStylePictures"
+            unoptimized={true}
+            src="/images/japan/japan_tour_ad-by_irradiation.png"
+            alt="japan tour ad"
+            width="3000"
+            height="1021"
+          />
+          <figcaption>
+            female:pressure in japan tour advertisement, graphic design by
+            irradiation, background image by c++ &amp; jade
+          </figcaption>
+        </figure>
       </section>
       <section>
-        <br />
-
-        <table>
-          <tbody>
-            <tr>
-              <td>
-                <br />{" "}
-                <Link
-                  className="clickLink"
-                  href="/projects/japan-tour/tourgallery"
-                >
-                  <Image
-                    unoptimized={true}
-                    className="imageStyleSet"
-                    src="/images/japan/r_c++indigoirradiationjadeK.jpg"
-                    width="141"
-                    height="94"
-                    alt="dresses"
-                  />
-                </Link>{" "}
-                <Link
-                  className="clickLink"
-                  href="/projects/japan-tour/tourgallery"
-                >
-                  <Image
-                    unoptimized={true}
-                    className="imageStyleSet"
-                    src="/images/japan/c_indigoKL.jpg"
-                    width="125"
-                    height="94"
-                    alt="indigo"
-                  />
-                </Link>{" "}
-                <Link
-                  className="clickLink"
-                  href="/projects/japan-tour/tourgallery"
-                >
-                  <Image
-                    unoptimized={true}
-                    className="imageStyleSet"
-                    src="/images/japan/j_c++_jadeKL.jpg"
-                    width="125"
-                    height="94"
-                    alt="jade, c++"
-                  />
-                </Link>{" "}
-                <Link
-                  className="clickLink"
-                  href="/projects/japan-tour/tourgallery"
-                >
-                  <Image
-                    unoptimized={true}
-                    className="imageStyleSet"
-                    src="/images/japan/d_miekoKL.jpg"
-                    width="141"
-                    height="94"
-                    alt="mieko"
-                  />
-                </Link>{" "}
-                <Link
-                  className="clickLink"
-                  href="/projects/japan-tour/tourgallery"
-                >
-                  <Image
-                    unoptimized={true}
-                    className="imageStyleSet"
-                    src="/images/japan/d_mieko_irradiation_indigoK.jpg"
-                    width="125"
-                    height="94"
-                    alt="mieko"
-                  />
-                </Link>{" "}
-                <Link
-                  className="clickLink"
-                  href="/projects/japan-tour/tourgallery"
-                >
-                  <Image
-                    unoptimized={true}
-                    className="imageStyleSet"
-                    src="/images/japan/d_live2KL.jpg"
-                    width="141"
-                    height="94"
-                    alt="live"
-                  />
-                </Link>{" "}
-                <Link
-                  className="clickLink"
-                  href="/projects/japan-tour/tourgallery"
-                >
-                  <Image
-                    unoptimized={true}
-                    className="imageStyleSet"
-                    src="/images/japan/d_mayuriKL.jpg"
-                    width="141"
-                    height="94"
-                    alt="mayuri"
-                  />
-                </Link>{" "}
-                <Link
-                  className="clickLink"
-                  href="/projects/japan-tour/tourgallery"
-                >
-                  <Image
-                    unoptimized={true}
-                    className="imageStyleSet"
-                    src="/images/japan/d_haruka_etsuKL.jpg"
-                    width="125"
-                    height="94"
-                    alt="haruka, etsu"
-                  />
-                </Link>{" "}
-                <Link
-                  className="clickLink"
-                  href="/projects/japan-tour/tourgallery"
-                >
-                  <Image
-                    unoptimized={true}
-                    className="imageStyleSet"
-                    src="/images/japan/d_etsuworkKL.jpg"
-                    width="125"
-                    height="94"
-                    alt="etsu"
-                  />
-                </Link>{" "}
-                <Link
-                  className="clickLink"
-                  href="/projects/japan-tour/tourgallery"
-                >
-                  <Image
-                    unoptimized={true}
-                    className="imageStyleSet"
-                    src="/images/japan/d_etsuKL.jpg"
-                    width="62"
-                    height="94"
-                    alt="etsu"
-                  />
-                </Link>{" "}
-                <Link
-                  className="clickLink"
-                  href="/projects/japan-tour/tourgallery"
-                >
-                  <Image
-                    unoptimized={true}
-                    className="imageStyleSet"
-                    src="/images/japan/d_harukaKL.jpg"
-                    width="125"
-                    height="94"
-                    alt="sakota haruka"
-                  />
-                </Link>{" "}
-                <Link
-                  className="clickLink"
-                  href="/projects/japan-tour/tourgallery"
-                >
-                  <Image
-                    unoptimized={true}
-                    className="imageStyleSet"
-                    src="/images/japan/j_tokyometroKL.jpg"
-                    width="125"
-                    height="94"
-                    alt="tokyo"
-                  />
-                </Link>{" "}
-                <Link
-                  className="clickLink"
-                  href="/projects/japan-tour/tourgallery"
-                >
-                  <Image
-                    unoptimized={true}
-                    className="imageStyleSet"
-                    src="/images/japan/c_tokiovonobenKL.jpg"
-                    width="125"
-                    height="94"
-                    alt="tokyo"
-                  />
-                </Link>{" "}
-                <Link
-                  className="clickLink"
-                  href="/projects/japan-tour/tourgallery"
-                >
-                  <Image
-                    unoptimized={true}
-                    className="imageStyleSet"
-                    src="/images/japan/j_beachKL.jpg"
-                    width="125"
-                    height="94"
-                    alt="mayuri, irradiation"
-                  />
-                </Link>{" "}
-                <Link
-                  className="clickLink"
-                  href="/projects/japan-tour/tourgallery"
-                >
-                  <Image
-                    unoptimized={true}
-                    className="imageStyleSet"
-                    src="/images/japan/p_calvin_indigoKL.jpg"
-                    width="125"
-                    height="94"
-                    alt="calvin, indigo"
-                  />
-                </Link>{" "}
-                <Link
-                  className="clickLink"
-                  href="/projects/japan-tour/tourgallery"
-                >
-                  <Image
-                    unoptimized={true}
-                    className="imageStyleSet"
-                    src="/images/japan/m_beachKL.jpg"
-                    width="125"
-                    height="94"
-                    alt="jade, c++"
-                  />
-                </Link>{" "}
-                <Link
-                  className="clickLink"
-                  href="/projects/japan-tour/tourgallery"
-                >
-                  <Image
-                    unoptimized={true}
-                    className="imageStyleSet"
-                    src="/images/japan/s_musubiyaKL.jpg"
-                    width="125"
-                    height="94"
-                    alt="musubiya"
-                  />
-                </Link>{" "}
-                <Link
-                  className="clickLink"
-                  href="/projects/japan-tour/tourgallery"
-                >
-                  <Image
-                    unoptimized={true}
-                    className="imageStyleSet"
-                    src="/images/japan/c_aufbaunahaKL.jpg"
-                    width="125"
-                    height="94"
-                    alt="nekketsu"
-                  />
-                </Link>{" "}
-                <Link
-                  className="clickLink"
-                  href="/projects/japan-tour/tourgallery"
-                >
-                  <Image
-                    unoptimized={true}
-                    className="imageStyleSet"
-                    src="/images/japan/c_visualnaha1KL.jpg"
-                    width="125"
-                    height="94"
-                    alt="visual art"
-                  />
-                </Link>{" "}
-                <Link
-                  className="clickLink"
-                  href="/projects/japan-tour/tourgallery"
-                >
-                  <Image
-                    unoptimized={true}
-                    className="imageStyleSet"
-                    src="/images/japan/c_visualnaha2KL.jpg"
-                    width="125"
-                    height="94"
-                    alt="visual art"
-                  />
-                </Link>{" "}
-                <Link
-                  className="clickLink"
-                  href="/projects/japan-tour/tourgallery"
-                >
-                  <Image
-                    unoptimized={true}
-                    className="imageStyleSet"
-                    src="/images/japan/c_visualnaha3KL.jpg"
-                    width="125"
-                    height="94"
-                    alt="visual art"
-                  />
-                </Link>{" "}
-                <Link
-                  className="clickLink"
-                  href="/projects/japan-tour/tourgallery"
-                >
-                  <Image
-                    unoptimized={true}
-                    className="imageStyleSet"
-                    src="/images/japan/s_gapingfishKL.jpg"
-                    width="125"
-                    height="94"
-                    alt="fish"
-                  />
-                </Link>{" "}
-                <Link
-                  className="clickLink"
-                  href="/projects/japan-tour/tourgallery"
-                >
-                  <Image
-                    unoptimized={true}
-                    className="imageStyleSet"
-                    src="/images/japan/s_suavefishKL.jpg"
-                    width="125"
-                    height="94"
-                    alt="fish"
-                  />
-                </Link>{" "}
-                <Link
-                  className="clickLink"
-                  href="/projects/japan-tour/tourgallery"
-                >
-                  <Image
-                    unoptimized={true}
-                    className="imageStyleSet"
-                    src="/images/japan/s_picklesKL.jpg"
-                    width="125"
-                    height="94"
-                    alt="pickles"
-                  />
-                </Link>{" "}
-                <Link
-                  className="clickLink"
-                  href="/projects/japan-tour/tourgallery"
-                >
-                  <Image
-                    unoptimized={true}
-                    className="imageStyleSet"
-                    src="/images/japan/p_dinnerKL.jpg"
-                    width="125"
-                    height="94"
-                    alt="dinner"
-                  />
-                </Link>{" "}
-                <Link
-                  className="clickLink"
-                  href="/projects/japan-tour/tourgallery"
-                >
-                  <Image
-                    unoptimized={true}
-                    className="imageStyleSet"
-                    src="/images/japan/s_cablesKL.jpg"
-                    width="62"
-                    height="94"
-                    alt="to narita"
-                  />
-                </Link>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-        <br />
-        <br />
-
-        <table width="100%">
-          <tbody>
-            <tr>
-              <td>
-                <span>
-                  line-up october 23, osaka @{" "}
-                  <Link
-                    className="clickLink"
-                    href="https://www.instagram.com/explore/locations/410352197/japan/osaka/club-akaso/"
-                    target="_blank"
-                  >
-                    akaso
-                  </Link>
-                </span>
-              </td>
-            </tr>
-
-            <tr>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.indigo-inc.at/"
-                  target="_blank"
-                >
-                  electric indigo
-                </Link>{" "}
-                &amp;{" "}
-                <Link
-                  className="clickLink"
-                  href="https://www.facebook.com/irradiationtemp"
-                  target="_blank"
-                >
-                  irradiation
-                </Link>{" "}
-                &amp;{" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.cccggg.net/"
-                  target="_blank"
-                >
-                  c++
-                </Link>{" "}
-                &amp;{" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.jade-enterprises.at/"
-                  target="_blank"
-                >
-                  jade
-                </Link>{" "}
-                - live a/v show [vienna]
-                <br />
-                electric indigo - dj [vienna]
-                <br />{" "}
-                <Link
-                  className="clickLink"
-                  href="https://ra.co/dj/mayuri"
-                  target="_blank"
-                >
-                  mayuri
-                </Link>{" "}
-                - dj [tokyo]
-                <br />{" "}
-                <Link
-                  className="clickLink"
-                  href="https://www.residentadvisor.net/dj/yuriogusi/biography"
-                  target="_blank"
-                >
-                  yuri ogusi
-                </Link>{" "}
-                - dj [osaka]
-                <br />{" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.myspace.com/ree_k"
-                  target="_blank"
-                >
-                  ree.k
-                </Link>{" "}
-                - dj [tokyo]
-                <br />
-                ya&Delta;ma - dj [osaka]
-                <br />
-                jade - visual art [vienna]
-                <br />
-                c++ - visual art [vienna]
-                <br />
-                <br />
-                <br />
-              </td>
-
-              <td></td>
-
-              <td align="right" className="textStyleJapan">
-                {" "}
-                <a
-                  className="clickLink"
-                  href="/images/japan/osaka_front.jpg"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <Image
-                    unoptimized={true}
-                    className="imageStyleSet"
-                    src="/images/japan/osaka_frontKL.jpg"
-                    width="120"
-                    height="85"
-                    alt="flyer front"
-                  />
-                </a>{" "}
-                <a
-                  className="clickLink"
-                  href="/images/japan/osaka_back.jpg"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <Image
-                    unoptimized={true}
-                    className="imageStyleSet"
-                    src="/images/japan/osaka_backKL.jpg"
-                    width="120"
-                    height="85"
-                    alt="flyer back"
-                  />
-                </a>
-              </td>
-            </tr>
-
-            <tr>
-              <td>
-                <span>
-                  line-up october 24, tokyo @{" "}
-                  <Link
-                    className="clickLink"
-                    href="http://www.amrax.jp/"
-                    target="_blank"
-                  >
-                    amate-raxi
-                  </Link>
-                </span>
-                <br />
-                open: 23:00 - 06:00, admission: 2000 yen
-                <br />
-              </td>
-            </tr>
-
-            <tr>
-              <td>
-                <span className="floorStyleJapan">main floor:</span>
-                <br />{" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.indigo-inc.at/"
-                  target="_blank"
-                >
-                  electric indigo
-                </Link>{" "}
-                &amp;{" "}
-                <Link
-                  className="clickLink"
-                  href="https://www.facebook.com/irradiationtemp"
-                  target="_blank"
-                >
-                  irradiation
-                </Link>{" "}
-                &amp;{" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.cccggg.net/"
-                  target="_blank"
-                >
-                  c++
-                </Link>{" "}
-                &amp;{" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.jade-enterprises.at/"
-                  target="_blank"
-                >
-                  jade
-                </Link>{" "}
-                - live a/v show [vienna]
-                <br />
-                electric indigo - dj [vienna]
-                <br />{" "}
-                <Link
-                  className="clickLink"
-                  href="https://ra.co/dj/mayuri"
-                  target="_blank"
-                >
-                  mayuri
-                </Link>{" "}
-                - dj [tokyo]
-                <br />{" "}
-                <Link
-                  className="clickLink"
-                  href="https://ra.co/dj/miekosuzuki"
-                  target="_blank"
-                >
-                  mieko
-                </Link>{" "}
-                - dj [berlin / tokyo]
-                <br />{" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.sakotaharuka.com/"
-                  target="_blank"
-                >
-                  sakota haruka
-                </Link>{" "}
-                - vj [tokyo]
-                <br />{" "}
-                <Link
-                  className="clickLink"
-                  href="https://ar.pinterest.com/etsulab"
-                  target="_blank"
-                >
-                  etsu
-                </Link>{" "}
-                - vj [tokyo]
-                <br />
-                <br />
-                <br />
-              </td>
-
-              <td className="textStyleJapan">
-                <span className="floorStyleJapan">2nd floor:</span>
-                <br />
-                irradiation - dj [vienna]
-                <br />{" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.ele-king.net/chart/dj/kaori/"
-                  target="_blank"
-                >
-                  kaori a.k.a. lady something different
-                </Link>{" "}
-                - dj [tokyo]
-                <br />
-                killy - dj [datura, tokyo]
-                <br />
-                kyoko - dj [datura, tokyo]
-                <br />
-                nanae - dj [datura, tokyo]
-              </td>
-
-              <td align="right" className="textStyleJapan">
-                {" "}
-                <a
-                  className="clickLink"
-                  href="/images/japan/tokyo_front.gif"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <Image
-                    unoptimized={true}
-                    className="imageStyleSet"
-                    src="/images/japan/tokyo_front_kl.gif"
-                    width="120"
-                    height="85"
-                    alt="flyer front"
-                  />
-                </a>{" "}
-                <a
-                  className="clickLink"
-                  href="/images/japan/tokyo_back.gif"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <Image
-                    unoptimized={true}
-                    className="imageStyleSet"
-                    src="/images/japan/tokyo_back_kl.gif"
-                    width="120"
-                    height="85"
-                    alt="flyer back"
-                  />
-                </a>
-              </td>
-            </tr>
-
-            <tr>
-              <td>
-                <span>
-                  line-up october 31, naha @{" "}
-                  <Link
-                    className="clickLink"
-                    href="http://nekke2.ti-da.net/d2009-10.html"
-                    target="_blank"
-                  >
-                    nekketsu shakojo
-                  </Link>
-                </span>
-              </td>
-            </tr>
-
-            <tr>
-              <td>
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.indigo-inc.at/"
-                  target="_blank"
-                >
-                  electric indigo
-                </Link>{" "}
-                &amp;{" "}
-                <Link
-                  className="clickLink"
-                  href="https://www.facebook.com/irradiationtemp"
-                  target="_blank"
-                >
-                  irradiation
-                </Link>{" "}
-                &amp;{" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.cccggg.net/"
-                  target="_blank"
-                >
-                  c++
-                </Link>{" "}
-                &amp;{" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.jade-enterprises.at/"
-                  target="_blank"
-                >
-                  jade
-                </Link>{" "}
-                - live a/v show [vienna]
-                <br />
-                electric indigo - dj [vienna]
-                <br />{" "}
-                <Link
-                  className="clickLink"
-                  href="https://ra.co/dj/mayuri"
-                  target="_blank"
-                >
-                  mayuri
-                </Link>{" "}
-                - dj [tokyo]
-                <br />{" "}
-                <Link
-                  className="clickLink"
-                  href="https://ra.co/dj/miekosuzuki"
-                  target="_blank"
-                >
-                  mieko
-                </Link>{" "}
-                - dj [berlin / tokyo]
-                <br />
-                alaki - dj [naha]
-                <br />
-                jade - visual art [vienna]
-                <br />
-                c++ - visual art [vienna]
-                <br />
-                <br />
-              </td>
-
-              <td></td>
-
-              <td align="right" className="textStyleJapan">
-                {" "}
-                <a
-                  className="clickLink"
-                  href="/images/japan/naha_front.gif"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <Image
-                    unoptimized={true}
-                    className="imageStyleSet"
-                    src="/images/japan/naha_frontKL.jpg"
-                    width="85"
-                    height="85"
-                    alt="flyer front"
-                  />
-                </a>{" "}
-                <a
-                  className="clickLink"
-                  href="/images/japan/naha_back.gif"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <Image
-                    unoptimized={true}
-                    className="imageStyleSet"
-                    src="/images/japan/naha_backKL.jpg"
-                    width="85"
-                    height="85"
-                    alt="flyer back"
-                  />
-                </a>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-
-        <p className="text1StyleJapan">
-          when celebrating the 10th anniversary of our international network of
-          women in electronic music we came up with the idea to reflect the
-          global character of female:pressure through a concert tour in japan.
-          at this tour we want to emphasize not only the music but also the
-          visual components of club culture. our goal is to present
-          female:pressure and the platform's background within the
-          &quot;japan-austria 2009&quot; year. originating in vienna, austria,
-          female:pressure intends to further develop networking with asian djs,
-          musicians and visual artists. this undertaking demonstrates the
-          viability of contemporary cooperation crossing national and
-          continental borders.
-        </p>
-
+        <h2>tour dates and lineups</h2>
+        <div className="picturesGrid">
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/japan/flyer-osaka-front.jpg"
+              alt="osaka flyer front"
+              width="1500"
+              height="1059"
+            />
+            <figcaption>osaka flyer front</figcaption>
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              alt="osaka flyer back"
+              src="/images/japan/flyer-osaka-back.jpg"
+              width="1500"
+              height="1059"
+            />
+            <figcaption>osaka flyer back</figcaption>
+          </figure>
+        </div>
         <p>
-          in collaboration with{" "}
+          <span className="japanDate">
+            2009-10-23:{" "}
+            <Link
+              href="https://www.discogs.com/label/2483962-Akaso-Osaka"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="clickLink"
+            >
+              akaso, osaka
+            </Link>
+          </span>
+          <br />
+          <span className="japanStyle">a/v live:</span>{" "}
+          <Link
+            href="https://vimeo.com/femalepressure/videos"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="clickLink"
+          >
+            electric indigo &amp; irradiation &amp; c++ &amp; jade
+          </Link>{" "}
+          [vienna]
+          <br />
+          <span className="japanStyle">djs:</span>{" "}
+          <Link
+            href="https://ra.co/dj/mayuri"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="clickLink"
+          >
+            mayuri
+          </Link>{" "}
+          [tokyo],{" "}
+          <Link
+            href="https://ra.co/dj/yuriogusi"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="clickLink"
+          >
+            yuri ogusi
+          </Link>{" "}
+          [osaka],{" "}
+          <Link
+            href="https://www.discogs.com/artist/82401-Rie-Kurihara"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="clickLink"
+          >
+            ree.k
+          </Link>{" "}
+          [tokyo], yaΔma [osaka],{" "}
+          <Link
+            href="https://indigo-inc.at/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="clickLink"
+          >
+            electric indigo
+          </Link>
+          <br />
+          <span className="japanStyle">visual art:</span>{" "}
+          <Link
+            href="http://www.jade-enterprises.at/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="clickLink"
+          >
+            jade
+          </Link>{" "}
+          ,{" "}
+          <Link
+            href="https://www.cccggg.net/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="clickLink"
+          >
+            c++
+          </Link>
+        </p>
+        <div className="picturesGrid">
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/japan/flyer-tokyo-front.png"
+              alt="tokyo flyer front"
+              width="1500"
+              height="1057"
+            />
+            <figcaption>osaka flyer front</figcaption>
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              alt="tokyo flyer back"
+              src="/images/japan/flyer-tokyo-back.png"
+              width="1500"
+              height="1057"
+            />
+            <figcaption>osaka flyer back</figcaption>
+          </figure>
+        </div>
+        <p>
+          <span className="japanDate">2009-10-23:</span>{" "}
+          <Link
+            href="https://ra.co/clubs/9808"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="clickLink"
+          >
+            amate-raxi, tokyo
+          </Link>
+          <br />
+          <span className="japanStyle">a/v live:</span> electric indigo &amp;
+          irradiation &amp; c++ &amp; jade
+          <br />
+          <span className="japanStyle">djs:</span>{" "}
+          <Link
+            href="https://ra.co/dj/miekosuzuki"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="clickLink"
+          >
+            mieko
+          </Link>{" "}
+          [berlin/tokyo], mayuri,{" "}
+          <Link
+            href="https://www.ele-king.net/chart/dj/kaori/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="clickLink"
+          >
+            kaori aka lady something different
+          </Link>{" "}
+          [tokyo], electric indigo,{" "}
+          <Link
+            href="https://www.facebook.com/irradiationTEMP/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="clickLink"
+          >
+            irradiation
+          </Link>{" "}
+          , killy [datura, tokyo], kyoko [datura, tokyo], nanae [datura, tokyo]
+          <br />
+          <span className="japanStyle">vjs:</span>{" "}
+          <Link
+            href="https://sakotaharuka.myportfolio.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="clickLink"
+          >
+            sakota haruka
+          </Link>{" "}
+          [tokyo],{" "}
+          <Link
+            href="https://ar.pinterest.com/etsulab/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="clickLink"
+          >
+            etsu
+          </Link>{" "}
+          [tokyo]
+        </p>
+        <div className="picturesGrid">
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/japan/flyer-naha-front.jpg"
+              alt="naha flyer front"
+              width="1200"
+              height="1200"
+            />
+            <figcaption>naha flyer front</figcaption>
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              alt="naha flyer back"
+              src="/images/japan/flyer-naha-back.jpg"
+              width="1200"
+              height="1200"
+            />
+            <figcaption>naha flyer back</figcaption>
+          </figure>
+        </div>
+        <p>
+          <span className="japanDate">2009-10-31:</span>{" "}
+          <Link
+            href="https://www.facebook.com/pages/Nekke2/186932274695079"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="clickLink"
+          >
+            nekke2, naha
+          </Link>
+          <br />
+          <span className="japanStyle">a/v live:</span> electric indigo &amp;
+          irradiation &amp; c++ &amp; jade
+          <br />
+          <span className="japanStyle">djs:</span> electric indigo, mieko,
+          mayuri, alaki [naha]
+          <br />
+          <span className="japanStyle">visual art:</span> jade, c++
+        </p>
+        <h2>tour gallery</h2>
+        <div className="picturesGridVs">
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/japan/r_c++indigoirradiationjade.jpg"
+              width={"565"}
+              height={"375"}
+              alt="c++, indigo, irradiation, jade"
+            />
+            <figcaption>
+              c++, electric indigo, irradiation, jade backstage in oska. photo
+              by regina leibetseder-löw
+            </figcaption>
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/japan/c_reek.jpg"
+              width={"500"}
+              height={"375"}
+              alt="ree.k"
+            />
+            <figcaption>
+              ree.k djing at akaso, visual art by jade. photo by christina
+              goestl
+            </figcaption>
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/japan/c_indigo.jpg"
+              width={"500"}
+              height={"375"}
+              alt="electric indigo"
+            />
+            <figcaption>
+              electric indigo djing at akaso, visual art by c++. photo by
+              christina goestl
+            </figcaption>
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/japan/d_vjboothtokyo.jpg"
+              width={"500"}
+              height={"375"}
+              alt="vj booth amate-raxi"
+            />
+            <figcaption>
+              vj booth at amate-raxi with haruka's equipment. photo by daisuke
+              takahashi
+            </figcaption>
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/japan/j_c++_jade.jpg"
+              width={"500"}
+              height={"375"}
+              alt="jade, c++"
+            />
+            <figcaption>
+              jade & c++ right before their performance. photo by michaela
+              schwentner
+            </figcaption>
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/japan/d_mieko_irradiation_indigo.jpg"
+              width={"565"}
+              height={"375"}
+              alt="mieko, irradiation, indigo"
+            />
+            <figcaption>
+              mieko at the end of her set, irradiation & indigo applauding.
+              visuals by etsu.photo by daisuke takahashi
+            </figcaption>
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/japan/d_mieko.jpg"
+              width={"565"}
+              height={"375"}
+              alt="dj mieko"
+            />
+            <figcaption>
+              mieko djing at amate-raxi, visuals by sakota haruka. photo by
+              daisuke takahashi
+            </figcaption>
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/japan/d_live1.jpg"
+              width={"500"}
+              height={"375"}
+              alt="irradiation, indigo live"
+            />
+            <figcaption>
+              irradiation, electric indigo playing live. photo by daisuke
+              takahashi
+            </figcaption>
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/japan/d_live1.jpg"
+              width={"565"}
+              height={"375"}
+              alt="irradiation, electric indigo live"
+            />
+            <figcaption>
+              irradiation, electric indigo playing live. video by jade & c++.
+              photo by daisuke takahashi
+            </figcaption>
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/japan/d_live2.jpg"
+              width={"500"}
+              height={"375"}
+              alt="irradiation, electric indigo live"
+            />
+            <figcaption>
+              irradiation, electric indigo playing live. video by jade & c++.
+              photo by daisuke takahashi
+            </figcaption>
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/japan/d_mayuri.jpg"
+              width={"565"}
+              height={"375"}
+              alt="irradiation, electric indigo live"
+            />
+            <figcaption>
+              mayuri djing at amate-raxi. photo by daisuke takahashi
+            </figcaption>
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/japan/d_haruka_etsu.jpg"
+              width={"500"}
+              height={"375"}
+              alt="sakota haruka, etsu"
+            />
+            <figcaption>
+              sakota haruka & etsu vjing. photo by daisuke takahashi
+            </figcaption>
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/japan/d_etsuwork.jpg"
+              width={"500"}
+              height={"375"}
+              alt="etsu"
+            />
+            <figcaption>
+              etsu choosing her sheets. photo by daisuke takahashi
+            </figcaption>
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/japan/d_etsu.jpg"
+              width={"249"}
+              height={"375"}
+              alt="etsu"
+            />
+            <figcaption>
+              etsu drawing live. photo by daisuke takahashi
+            </figcaption>
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/japan/d_haruka.jpg"
+              width={"500"}
+              height={"375"}
+              alt="sakota haruka"
+            />
+            <figcaption>
+              sakota haruka at work. photo by daisuke takahashi
+            </figcaption>
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/japan/j_tokyometro.jpg"
+              width={"500"}
+              height={"375"}
+              alt="tokyo metro"
+            />
+            <figcaption>sokyo metro. photo by michaela schwentner</figcaption>
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/japan/j_beach.jpg"
+              width={"500"}
+              height={"375"}
+              alt="mayuri, irradiation"
+            />
+            <figcaption>
+              mayuri and irradiation upon arrival on okinawa. photo by michaela
+              schwentner
+            </figcaption>
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/japan/p_calvin_indigo.jpg"
+              width={"500"}
+              height={"375"}
+              alt="calvin, indigo"
+            />
+            <figcaption>
+              calvin, promoter of nekke2, and indigo enjoying the beach. photo
+              by irradiation
+            </figcaption>
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/japan/m_beach.jpg"
+              width={"500"}
+              height={"375"}
+              alt="jade, c++"
+            />
+            <figcaption>
+              jade and c++, a taifun just passed... photo by mayuri akama
+            </figcaption>
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/japan/s_musubiya.jpg"
+              width={"500"}
+              height={"375"}
+              alt="musubiya"
+            />
+            <figcaption>
+              view from our guest house :) musubiya in the north of okinawa.
+              photo by susanne kirchmayr
+            </figcaption>
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/japan/p_mieko_ferry.jpg"
+              width={"500"}
+              height={"375"}
+              alt="mieko"
+            />
+            <figcaption>mieko on the ferry. photo by irradiation</figcaption>
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/japan/c_mayurihiroregimieko.jpg"
+              width={"500"}
+              height={"375"}
+              alt="mayuri, hiro, regi, mieko"
+            />
+            <figcaption>
+              mayuri, hiro, regina, mieko in naha. photo by christina goestl
+            </figcaption>
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/japan/c_aufbaunaha1.jpg"
+              width={"500"}
+              height={"375"}
+              alt="nekke2"
+            />
+            <figcaption>
+              setting up @ nekke2, naha. photo by christina goestl
+            </figcaption>
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/japan/c_aufbaunaha2.jpg"
+              width={"500"}
+              height={"375"}
+              alt="nekke2"
+            />
+            <figcaption>
+              setting up @ nekke2, naha. photo by christina goestl
+            </figcaption>
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/japan/c_visualnaha1.jpg"
+              width={"500"}
+              height={"375"}
+              alt="visual art by c++ & jade"
+            />
+            <figcaption>
+              visual art by c++ & jade. photo by christina goestl
+            </figcaption>
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/japan/c_visualnaha2.jpg"
+              width={"500"}
+              height={"375"}
+              alt="visual art by c++ & jade"
+            />
+            <figcaption>
+              visual art by c++ & jade. photo by christina goestl
+            </figcaption>
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/japan/c_visualnaha3.jpg"
+              width={"500"}
+              height={"375"}
+              alt="visual art by c++ & jade"
+            />
+            <figcaption>
+              visual art by c++ & jade. photo by christina goestl
+            </figcaption>
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/japan/s_gapingfish.jpg"
+              width={"500"}
+              height={"375"}
+              alt="fish market"
+            />
+            <figcaption>market in naha. photo by susanne kirchmayr</figcaption>
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/japan/s_suavefish.jpg"
+              width={"500"}
+              height={"375"}
+              alt="fish market"
+            />
+            <figcaption>marine creature. photo by susanne kirchmayr</figcaption>
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/japan/s_pickles.jpg"
+              width={"500"}
+              height={"375"}
+              alt="okinawa pickles"
+            />
+            <figcaption>
+              okinawa style pickles. photo by susanne kirchmayr
+            </figcaption>
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/japan/p_dinner.jpg"
+              width={"540"}
+              height={"375"}
+              alt="indigo, mieko, calvin, hevi, hiro, mayuri"
+            />
+            <figcaption>
+              indigo, mieko, calvin, hevi, hiro, mayuri after another great
+              dinner. photo by irradiation
+            </figcaption>
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/japan/s_publicclock.jpg"
+              width={"500"}
+              height={"375"}
+              alt="view from narita express"
+            />
+            <figcaption>
+              narita express view. photo by susanne kirchmayr
+            </figcaption>
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/japan/p_fujijama.jpg"
+              width={"500"}
+              height={"375"}
+              alt="view from narita express"
+            />
+            <figcaption>leaving japan. photo by irradiation</figcaption>
+          </figure>
+        </div>
+        <br />
+        <h2>tour documentary</h2>
+        <div className="responsiveVideoWrapper">
+          <iframe
+            src="https://www.youtube.com/embed/a-DjsLntdWA"
+            title="YouTube video player"
+            frameBorder={0}
+          ></iframe>
+        </div>
+      </section>
+      <section>
+        <h2>japan tour credits</h2>
+        <p>
+          <Link
+            className="clickLink"
+            href="https://indigo-inc.at/"
+            target="_blank"
+          >
+            electric indigo
+          </Link>
+          : project management
+          <br />
           <Link
             className="clickLink"
             href="http://www.metamo.info/"
             target="_blank"
+            rel="noopener noreferrer"
           >
             mayuri akama
           </Link>
-          . funded by{" "}
+          : organisation in japan
+          <br />
           <Link
             className="clickLink"
-            href="http://www.stadtimpuls.at/"
+            href="https://www.linkedin.com/in/regina-leibetseder-l%C3%B6w/"
             target="_blank"
+            rel="noopener noreferrer"
           >
-            verein stadtimpuls wien
+            regina leibetseder l&ouml;w
           </Link>
-          .
-        </p>
-        <p>
-          mascot design by{" "}
+          : tour documentary
+          <br />
           <Link
             className="clickLink"
-            href="https://de-bug.de/mag/author/waldt/"
+            href="https://de.wikipedia.org/wiki/Anton_Waldt"
             target="_blank"
           >
             anton waldt
           </Link>
-          ,{" "}
+          : mascot design
+        </p>
+        <p>
+          this project was funded by{" "}
           <Link
             className="clickLink"
-            href="http://de-bug.de/mag/7150.html"
+            href="http://www.stadtimpuls.at/"
             target="_blank"
+            rel="noopener noreferrer"
           >
-            de:bug
+            verein stadtimpuls wien
           </Link>{" "}
-          ad by irradiation (graphics), c++ &amp; jade (motif):
+          with support from{" "}
+          <Link
+            className="clickLink"
+            href="https://www.wien.gv.at/kontakte/ma57/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            ma 57
+          </Link>{" "}
+          and{" "}
+          <Link
+            className="clickLink"
+            href="https://wirtschaftsagentur.at/kreativwirtschaft-und-medien/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            departure
+          </Link>{" "}
+          for the tour documentary.
         </p>
-
-        <table>
-          <tbody>
-            <tr>
-              <td valign="bottom">
-                {" "}
-                <a
-                  className="clickLink"
-                  href="/images/japan/anzeige.gif"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <Image
-                    unoptimized={true}
-                    className="imageStyleSet"
-                    src="/images/japan/anzeige_kl.gif"
-                    width="100"
-                    height="275"
-                    alt="de:bug"
-                  />
-                </a>
-              </td>
-
-              <td align="center">
-                <iframe
-                  width="560"
-                  height="315"
-                  src="https://www.youtube.com/embed/a-DjsLntdWA"
-                  title="YouTube video player"
-                  frameBorder={0}
-                ></iframe>
-              </td>
-
-              <td align="right" valign="bottom">
-                {" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.austria-japan2009.org/"
-                  target="_blank"
-                >
-                  <Image
-                    unoptimized={true}
-                    className="imageStyleSet"
-                    src="/images/japan/j-a.gif"
-                    width="46"
-                    height="40"
-                    alt="japan-austria"
-                  />
-                </Link>{" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.stadtimpuls.at/"
-                  target="_blank"
-                >
-                  <Image
-                    unoptimized={true}
-                    className="imageStyleSet"
-                    src="/images/japan/stadtimpuls_c.gif"
-                    width="76"
-                    height="40"
-                    alt="stadtimpuls"
-                  />
-                </Link>
-                <Image
-                  unoptimized={true}
-                  className="imageStyleSet"
-                  src="/images/japan/wienkultur.gif"
-                  width="81"
-                  height="40"
-                  alt="wienkultur"
-                />{" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.wien.gv.at/menschen/frauen/"
-                  target="_blank"
-                >
-                  <Image
-                    unoptimized={true}
-                    className="imageStyleSet"
-                    src="/images/japan/ma57.gif"
-                    width="108"
-                    height="40"
-                    alt="MA57"
-                  />
-                </Link>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <figure className="figurePictures">
+          <Image
+            className="imageStylePictures"
+            unoptimized={true}
+            src="/images/japan/japan_tour-anzeige.png"
+            alt="japan tour advertisement"
+            width="1000"
+            height="2824"
+          />
+        </figure>
       </section>
     </>
   )

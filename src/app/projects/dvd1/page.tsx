@@ -1043,7 +1043,7 @@ export default async () => {
         </p>
         <h5>release events</h5>
         <p>
-          <span>march 8, 2008:</span>
+          <span className="dvdName">march 8, 2008:</span>
           <br />
           international women's day &amp; dvd release date, celebration at
           elektro g&ouml;nner, vienna, 8 pm
@@ -1051,7 +1051,7 @@ export default async () => {
           visuals by evatronica &amp; super u, music by missus
         </p>
         <p>
-          <span>march 11, 2008:</span>
+          <span className="dvdName">march 11, 2008:</span>
           <br />
           dvd1 presentation at{" "}
           <Link
@@ -1066,7 +1066,7 @@ export default async () => {
           margaret noble and chra
         </p>
         <p>
-          <span>march 18, 2008:</span>
+          <span className="dvdName">march 18, 2008:</span>
           <br />
           dvd1 release party at{" "}
           <Link className="clickLink" href="https://flex.at/" target="_blank">
@@ -1086,7 +1086,7 @@ export default async () => {
       <section>
         <h2>video artists in alphabetical order</h2>
         <p>
-          <span>4youreye</span>
+          <span className="dvdName">4youreye</span>
           <br />
           <Link
             className="clickLink"
@@ -1118,7 +1118,7 @@ export default async () => {
           Listung &quot;Top 20 VJs&quot; gew&auml;hlt.
         </p>
         <p>
-          <span>annablume [superkitsch]</span>
+          <span className="dvdName">annablume [superkitsch]</span>
           <br />
           <Link
             className="clickLink"
@@ -1151,7 +1151,7 @@ export default async () => {
           andere als generiert erscheinenden Grundton.
         </p>
         <p>
-          <span>boesebertha</span>
+          <span className="dvdName">boesebertha</span>
           <br />
           <Link
             className="clickLink"
@@ -1249,7 +1249,7 @@ export default async () => {
           , Wien]
         </p>
         <p>
-          <span>B&uuml;ro Arbitr&auml;r</span>
+          <span className="dvdName">B&uuml;ro Arbitr&auml;r</span>
           <br />
           <Link
             className="clickLink"
@@ -1262,7 +1262,7 @@ export default async () => {
           [track 03: Catarina Pratter - I Wanna Be A Machine]
         </p>
         <p>
-          <span>c++</span>
+          <span className="dvdName">c++</span>
           <br />
           <Link
             className="clickLink"
@@ -1331,7 +1331,7 @@ export default async () => {
           und besitzt einen akademischen Titel.
         </p>
         <p>
-          <span>chero lightning</span>
+          <span className="dvdName">chero lightning</span>
           <br />{" "}
           <Link
             className="clickLink"
@@ -1353,7 +1353,7 @@ export default async () => {
           Auftritte mit verschiedenen DJs und Bands.
         </p>
         <p>
-          <span>e:v/a [sound:frame / ei[s]kon:fekt]</span>
+          <span className="dvdName">e:v/a [sound:frame / ei[s]kon:fekt]</span>
           <br />
           <Link
             className="clickLink"
@@ -1407,7 +1407,7 @@ export default async () => {
           amazing quality of audio-visual &quot;space-invasion&quot;.
         </p>
         <p>
-          <span>elektra bregenz</span>
+          <span className="dvdName">elektra bregenz</span>
           <br />{" "}
           <Link
             className="clickLink"
@@ -1436,7 +1436,7 @@ export default async () => {
           it is so versatile that it doesn't fit into any genre.
         </p>
         <p>
-          <span>Ella Esque</span>
+          <span className="dvdName">Ella Esque</span>
           <br />
           <Link
             className="clickLink"
@@ -1449,7 +1449,7 @@ export default async () => {
           [track 21: DJ Da Cut - Foreshadows]
         </p>
         <p>
-          <span>Elsa Okazaki</span>
+          <span className="dvdName">Elsa Okazaki</span>
           <br />
           <Link
             className="clickLink"
@@ -1539,7 +1539,7 @@ export default async () => {
           ] t&auml;tig.
         </p>
         <p>
-          <span>Evatronica</span>
+          <span className="dvdName">Evatronica</span>
           <br />
           <Link
             className="clickLink"
@@ -1579,7 +1579,7 @@ export default async () => {
           photobooks right now.
         </p>
         <p>
-          <span>jade</span>
+          <span className="dvdName">jade</span>
           <br />
           <Link
             className="clickLink"
@@ -1630,7 +1630,7 @@ export default async () => {
           music and art events
         </p>
         <p>
-          <span>luma</span>
+          <span className="dvdName">luma</span>
           <br />
           <Link
             className="clickLink"
@@ -1661,7 +1661,7 @@ export default async () => {
           music.&quot; [VMS VJ Label, 2007]
         </p>
         <p>
-          <span>Ni</span>
+          <span className="dvdName">Ni</span>
           <br />
           <Link
             className="clickLink"
@@ -1709,7 +1709,7 @@ export default async () => {
           ], zuk&uuml;nftige gemeinsame Projekte sind in Planung.
         </p>
         <p>
-          <span>Nowemba</span>
+          <span className="dvdName">Nowemba</span>
           <br />
           <Link
             className="clickLink"
@@ -1747,7 +1747,7 @@ export default async () => {
           tempor&auml;ren Installationen zusammen.
         </p>
         <p>
-          <span>super u</span>
+          <span className="dvdName">super u</span>
           <br />
           [track 07: Estroe - Pending Issues]
           <br />
@@ -1772,7 +1772,7 @@ export default async () => {
           arbeitet seit 2007 in Wien.
         </p>
         <p>
-          <span>vj azz</span>
+          <span className="dvdName">vj azz</span>
           <br />
           <Link
             className="clickLink"
@@ -1817,7 +1817,7 @@ export default async () => {
       <section>
         <h2> audio artists in alphabetical order </h2>
         <p>
-          <span>Angina P</span>
+          <span className="dvdName">Angina P</span>
           <br />
           <Link
             className="clickLink"
@@ -1881,7 +1881,7 @@ export default async () => {
           </em>
         </p>
         <p>
-          <span>BadFrench [Kiki Moorse]</span>
+          <span className="dvdName">BadFrench [Kiki Moorse]</span>
           <br />
           <Link
             className="clickLink"
@@ -1935,7 +1935,7 @@ export default async () => {
           Islands, toffeetronic UK.
         </p>
         <p>
-          <span>Carola Pisaturo</span>
+          <span className="dvdName">Carola Pisaturo</span>
           <br />
           <Link
             className="clickLink"
@@ -1973,7 +1973,7 @@ export default async () => {
           .
         </p>
         <p>
-          <span>Catarina Pratter</span>
+          <span className="dvdName">Catarina Pratter</span>
           <br />
           <Link
             className="clickLink"
@@ -1986,7 +1986,7 @@ export default async () => {
           [track 03: I Wanna Be A Machine]
         </p>
         <p>
-          <span>Chez Debs</span>
+          <span className="dvdName">Chez Debs</span>
           <br />
           <Link
             className="clickLink"
@@ -2023,7 +2023,7 @@ export default async () => {
           released on the Danish compilation &quot;Ornli' syg gadefest&quot;.
         </p>
         <p>
-          <span>Chra</span>
+          <span className="dvdName">Chra</span>
           <br />
           <Link
             className="clickLink"
@@ -2075,7 +2075,7 @@ export default async () => {
           - eine queere burlesque.
         </p>
         <p>
-          <span>Cio D'Or</span>
+          <span className="dvdName">Cio D'Or</span>
           <br />
           <Link
             className="clickLink"
@@ -2154,7 +2154,7 @@ export default async () => {
           ].
         </p>
         <p>
-          <span>Clara Moto</span>
+          <span className="dvdName">Clara Moto</span>
           <br />
           <Link
             className="clickLink"
@@ -2218,7 +2218,7 @@ export default async () => {
           .
         </p>
         <p>
-          <span>DJ Da Cut</span>
+          <span className="dvdName">DJ Da Cut</span>
           <br />
           <Link
             className="clickLink"
@@ -2279,7 +2279,7 @@ export default async () => {
           bieten.
         </p>
         <p>
-          <span>Electric Indigo</span>
+          <span className="dvdName">Electric Indigo</span>
           <br />
           <Link
             className="clickLink"
@@ -2432,7 +2432,7 @@ export default async () => {
           als Solo-Liveact dancefloor-kompatibel in Clubs auf.
         </p>
         <p>
-          <span>Estroe</span>
+          <span className="dvdName">Estroe</span>
           <br />
           <Link
             className="clickLink"
@@ -2500,7 +2500,7 @@ export default async () => {
           through.
         </p>
         <p>
-          <span>Fauna</span>
+          <span className="dvdName">Fauna</span>
           <br />
           <Link
             className="clickLink"
@@ -2576,7 +2576,7 @@ export default async () => {
           .
         </p>
         <p>
-          <span>irradiation</span>
+          <span className="dvdName">irradiation</span>
           <br />
           <Link
             className="clickLink"
@@ -2805,7 +2805,7 @@ export default async () => {
           grenzen &ouml;sterreichs hinaus steht.
         </p>
         <p>
-          <span>jenny goes dirty [jennifer cardini]</span>
+          <span className="dvdName">jenny goes dirty [jennifer cardini]</span>
           <br />
           <Link
             className="clickLink"
@@ -2818,7 +2818,7 @@ export default async () => {
           [track 14: amoureux solitaires]
         </p>
         <p>
-          <span>Margaret Noble</span>
+          <span className="dvdName">Margaret Noble</span>
           <br />
           <Link
             className="clickLink"
@@ -2846,7 +2846,7 @@ export default async () => {
           and internationally.
         </p>
         <p>
-          <span>Mavi</span>
+          <span className="dvdName">Mavi</span>
           <br />
           <Link
             className="clickLink"
@@ -2914,7 +2914,7 @@ export default async () => {
           Remix von Cio D'Ors &quot;Kimono&quot;.
         </p>
         <p>
-          <span>Mimikry</span>
+          <span className="dvdName">Mimikry</span>
           <br />{" "}
           <Link
             className="clickLink"
@@ -2950,7 +2950,7 @@ export default async () => {
           loves you.
         </p>
         <p>
-          <span>Rebecca von Kalinowsky</span>
+          <span className="dvdName">Rebecca von Kalinowsky</span>
           <br />
           <Link
             className="clickLink"
@@ -3022,7 +3022,7 @@ export default async () => {
           Veranstaltungskonzepte: ROTE LIEBE, Santa Maria, off, female:pressure.
         </p>
         <p>
-          <span>Stereonucleose</span>
+          <span className="dvdName">Stereonucleose</span>
           <br />
           <Link
             className="clickLink"
@@ -3125,7 +3125,7 @@ export default async () => {
           &agrave; mi-chemin entre les deux pays d'origine.
         </p>
         <p>
-          <span>Water Lilly</span>
+          <span className="dvdName">Water Lilly</span>
           <br />
           <Link
             className="clickLink"
@@ -3168,7 +3168,7 @@ export default async () => {
           T-Touch.
         </p>
         <p>
-          <span>Xyramat</span>
+          <span className="dvdName">Xyramat</span>
           <br />
           <Link
             className="clickLink"
@@ -3268,7 +3268,7 @@ export default async () => {
           [Hamburg].
         </p>
         <p>
-          <span>Zo&euml;Xenia</span>
+          <span className="dvdName">Zo&euml;Xenia</span>
           <br />
           <Link
             className="clickLink"

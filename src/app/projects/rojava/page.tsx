@@ -124,7 +124,9 @@ export default async () => {
         <p>Spread and share the cause.</p>
         <p>
           Send an informal email with the link to your submission to:
-          <span>rojava&commat;femalepressure&period;net</span>
+          <Link href="mailto:rojava@femalepressure.net">
+            rojava@femalepressure.net
+          </Link>
         </p>
         <p>
           The final publication is planned for International Women's Day on 8
