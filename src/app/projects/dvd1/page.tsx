@@ -1890,6 +1890,7 @@ export default async () => {
           >
             http://www.myspace.com/badofrench
           </Link>
+          <br />
           [track 12: My Parisian Friend]
           <br />
           Kiki Moorse, familiar as founding member of{" "}
@@ -2809,10 +2810,10 @@ export default async () => {
           <br />
           <Link
             className="clickLink"
-            href="http://www.jennifercardini.com/"
+            href="https://www.instagram.com/jennifercardini/"
             target="_blank"
           >
-            http://www.jennifercardini.com/
+            https://www.instagram.com/jennifercardini
           </Link>
           <br />
           [track 14: amoureux solitaires]
