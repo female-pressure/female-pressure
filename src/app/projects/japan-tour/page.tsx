@@ -27,8 +27,8 @@ export default () => {
         <h2>background</h2>
         <p>
           celebrating the 10th anniversary of our network, we wanted to reflect
-          the global character of female:pressure with a concert tour in japan.
-          in close collaboration with japanese promoter and dj{" "}
+          the global character of female:pressure with a club tour in japan. in
+          close collaboration with japanese promoter, dj, and network member{" "}
           <Link
             href="https://ra.co/dj/mayuri"
             target="_blank"
@@ -37,17 +37,18 @@ export default () => {
           >
             mayuri akama
           </Link>{" "}
-          we were able to pull off three dates in three cities with 11 artists
-          from japan and four from vienna. at this tour we emphasized the visual
-          aspects of club culture showcasing vjs and audiovisual live sets.
+          we were able to pull off three events in three cities with eleven
+          artists from japan and four from vienna. at this tour we emphasized
+          the visual aspects of club culture putting a focus on vjs and
+          audiovisual live sets.
         </p>
         <p>
-          we were able to present the female:pressure platform in the context of
-          &quot;japan-austria 2009&quot; celebrating 140 years of bilateral
-          diplomatic relations . originating in vienna, austria, female:pressure
-          always intended to cross national and continental borders with its
-          network. this undertaking demonstrated the joy and viability of
-          transnational cooperation and artistic exchange.
+          we were invited to present female:pressure in the context of
+          &quot;japan-austria 2009&quot; on the occasion of 140 years of
+          bilateral diplomatic relations. originating from vienna, austria,
+          female:pressure always intended to cross national and continental
+          borders with its network. this undertaking demonstrated the joy and
+          viability of transnational cooperation and artistic exchange.
         </p>
 
         <figure className="figurePictures">
