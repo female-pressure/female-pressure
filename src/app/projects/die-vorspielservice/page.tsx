@@ -85,6 +85,441 @@ export default async () => {
           </Link>
           .
         </p>
+
+        <h2>media</h2>
+        <div className="videoGrid">
+          <div className="responsiveVideoWrapper">
+            <iframe
+              src="https://www.youtube.com/embed/ku6uG9mJKbo"
+              title="YouTube video player"
+              frameBorder={0}
+            ></iframe>
+          </div>
+          <div className="responsiveVideoWrapper">
+            <iframe
+              src="https://www.youtube.com/embed/MSVCGs-ZSkg"
+              title="YouTube video player"
+              frameBorder={0}
+            ></iframe>
+          </div>
+        </div>
+        <br />
+
+        <div className="picturesGridVs">
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/vs/fluc-vs-2017-11-21-1kl.jpg"
+              width={"267"}
+              height={"200"}
+              alt="amina, chra, indigo"
+            />
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/vs/fluc-vs-2017-11-21-2kl.jpg"
+              width={"267"}
+              height={"200"}
+              alt="indigo, amina"
+            />
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/vs/fluc-vs-2017-11-21-3kl.jpg"
+              width={"267"}
+              height={"200"}
+              alt="indigo, amina"
+            />
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/vs/fluc-vs-2017-11-21-4kl.jpg"
+              width={"267"}
+              height={"200"}
+              alt="indigo, amina, jade"
+            />
+          </figure>
+        </div>
+        <figcaption className="fullWidthCaption">
+          die vorspielservice with amina handke, chra and electric indigo @
+          fluc, vienna, november 2017. photos by{" "}
+          <Link
+            className="clickLink"
+            href="https://www.annabreit.com/"
+            target="_blank"
+          >
+            anna breit
+          </Link>
+        </figcaption>
+        <br />
+        <div className="picturesGridVs">
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/vs/Zentrale-vs-2016-12-16-1kl.jpg"
+              width="267"
+              height="200"
+              alt="indigo, amina, jade"
+            />
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/vs/Zentrale-vs-2016-12-16-2kl.jpg"
+              width="267"
+              height="200"
+              alt="indigo, amina"
+            />
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/vs/Zentrale-vs-2016-12-16-3kl.jpg"
+              width="267"
+              height="200"
+              alt="indigo, amina"
+            />
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/vs/Zentrale-vs-2016-12-16-4kl.jpg"
+              width="267"
+              height="200"
+              alt="indigo, amina, jade"
+            />
+          </figure>
+        </div>
+        <figcaption className="fullWidthCaption">
+          die vorspielservice with amina handke, jade and electric indigo @
+          zentrale, vienna, december 2016. photos by{" "}
+          <Link
+            className="clickLink"
+            href="http://zentrale.jetzt/"
+            target="_blank"
+          >
+            zentrale
+          </Link>
+        </figcaption>
+        <br />
+        <div className="picturesGridVs">
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/vs/vs24.jpg"
+              width="226"
+              height="150"
+              alt="amina, chra, irr, roz, indigo"
+            />
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/vs/vs25.jpg"
+              width="226"
+              height="150"
+              alt="amina, chra, irr, indigo"
+            />
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/vs/vs26.jpg"
+              width="226"
+              height="150"
+              alt="amina, chra, irr, indigo"
+            />
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/vs/vs27.jpg"
+              width="226"
+              height="150"
+              alt="amina, chra, roz, irr, indigo"
+            />
+          </figure>
+        </div>
+        <figcaption className="fullWidthCaption">
+          die vorspielservice with amina handke, chra, rosa danner, irradiation
+          and electric indigo @ donaufestival, may 2011. photos by{" "}
+          <Link
+            className="clickLink"
+            href="http://www.facebook.com/donaufestival"
+            target="_blank"
+          >
+            donaufestival
+          </Link>
+        </figcaption>
+        <br />
+        <div className="picturesGridVs">
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/vs/vs12.jpg"
+              width="200"
+              height="200"
+              alt="amina, indigo, roz, irr"
+            />
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/vs/vs15.jpg"
+              width="200"
+              height="200"
+              alt="amina, roz, indigo"
+            />
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/vs/vs21.jpg"
+              width="200"
+              height="200"
+              alt="amina, roz, indigo"
+            />
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/vs/vs22.jpg"
+              width="200"
+              height="200"
+              alt="indigo, amina"
+            />
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/vs/vs17.jpg"
+              width="200"
+              height="200"
+              alt="roz, amina"
+            />
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/vs/vs18.jpg"
+              width="200"
+              height="200"
+              alt="screen, indigo"
+            />
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/vs/vs20.jpg"
+              width="200"
+              height="200"
+              alt="irr"
+            />
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/vs/vs16.jpg"
+              width="300"
+              height="200"
+              alt="screen, indigo"
+            />
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/vs/vs13.jpg"
+              width="133"
+              height="200"
+              alt="amina, roz"
+            />
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/vs/vs14.jpg"
+              width="133"
+              height="200"
+              alt="amina, roz"
+            />
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/vs/vs19.jpg"
+              width="133"
+              height="200"
+              alt="amina, roz, indigo, irr"
+            />
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/vs/vs23.jpg"
+              width="133"
+              height="200"
+              alt="screen"
+            />
+          </figure>
+        </div>
+        <figcaption className="fullWidthCaption">
+          die vorspielservice with amina handke, irradiation, rosa danner,
+          electric indigo @ caf&eacute; publik, november 2010. photos by peter
+          rauchecker
+        </figcaption>
+        <br />
+        <div className="picturesGridVs">
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/vs/vs4.jpg"
+              width="267"
+              height="150"
+              alt="amina"
+            />
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/vs/vs5.jpg"
+              width="267"
+              height="150"
+              alt="irr, indigo, roz, missus, amina"
+            />
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/vs/vs6.jpg"
+              width="267"
+              height="150"
+              alt="screen"
+            />
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/vs/vs7.jpg"
+              width="267"
+              height="150"
+              alt="irr, indigo, roz, missus, buyer"
+            />
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/vs/vs8.jpg"
+              width="267"
+              height="150"
+              alt="roz"
+            />
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/vs/vs9.jpg"
+              width="267"
+              height="150"
+              alt="indigo"
+            />
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/vs/vs10.jpg"
+              width="267"
+              height="150"
+              alt="irr, indigo"
+            />
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/vs/vs11.jpg"
+              width="267"
+              height="150"
+              alt="irr, roz"
+            />
+          </figure>
+        </div>
+        <figcaption className="fullWidthCaption">
+          die vorspielservice with amina handke, irradiation, rosa danner,
+          missus, electric indigo @ rhiz in december 2009. photos by christina
+          goestl
+        </figcaption>
+        <br />
+        <div className="picturesGridVs">
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/vs/vs1.jpg"
+              width="200"
+              height="150"
+              alt="indigo, irr"
+            />
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/vs/vs2.jpg"
+              width="200"
+              height="150"
+              alt="indigo, irr"
+            />
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src="/images/vs/vs3.jpg"
+              width="200"
+              height="150"
+              alt="indigo, irr"
+            />
+          </figure>
+        </div>
+        <figcaption className="fullWidthCaption">
+          die vorspielservice with electric indigo, irradiation and chra @ brut
+          bar in june 2009. photos by amina handke
+        </figcaption>
+        <br />
         <h2>dates</h2>
         <p>
           2017-12-23
@@ -547,440 +982,8 @@ export default async () => {
             electric indigo
           </Link>
         </p>
-        <h2>media</h2>
-        <div className="videoGrid">
-          <div className="responsiveVideoWrapper">
-            <iframe
-              src="https://www.youtube.com/embed/ku6uG9mJKbo"
-              title="YouTube video player"
-              frameBorder={0}
-            ></iframe>
-          </div>
-          <div className="responsiveVideoWrapper">
-            <iframe
-              src="https://www.youtube.com/embed/MSVCGs-ZSkg"
-              title="YouTube video player"
-              frameBorder={0}
-            ></iframe>
-          </div>
-        </div>
-        <br />
-
-        <div className="picturesGridVs">
-          <figure className="figurePictures">
-            <Image
-              className="imageStylePictures"
-              unoptimized={true}
-              src="/images/vs/fluc-vs-2017-11-21-1kl.jpg"
-              width={"267"}
-              height={"200"}
-              alt="amina, chra, indigo"
-            />
-          </figure>
-          <figure className="figurePictures">
-            <Image
-              className="imageStylePictures"
-              unoptimized={true}
-              src="/images/vs/fluc-vs-2017-11-21-2kl.jpg"
-              width={"267"}
-              height={"200"}
-              alt="indigo, amina"
-            />
-          </figure>
-          <figure className="figurePictures">
-            <Image
-              className="imageStylePictures"
-              unoptimized={true}
-              src="/images/vs/fluc-vs-2017-11-21-3kl.jpg"
-              width={"267"}
-              height={"200"}
-              alt="indigo, amina"
-            />
-          </figure>
-          <figure className="figurePictures">
-            <Image
-              className="imageStylePictures"
-              unoptimized={true}
-              src="/images/vs/fluc-vs-2017-11-21-4kl.jpg"
-              width={"267"}
-              height={"200"}
-              alt="indigo, amina, jade"
-            />
-          </figure>
-        </div>
-        <figcaption className="fullWidthCaption">
-          die vorspielservice with amina handke, chra and electric indigo @
-          fluc, vienna, november 2017. photos by{" "}
-          <Link
-            className="clickLink"
-            href="https://www.annabreit.com/"
-            target="_blank"
-          >
-            anna breit
-          </Link>
-        </figcaption>
-        <br />
-        <div className="picturesGridVs">
-          <figure className="figurePictures">
-            <Image
-              className="imageStylePictures"
-              unoptimized={true}
-              src="/images/vs/Zentrale-vs-2016-12-16-1kl.jpg"
-              width="267"
-              height="200"
-              alt="indigo, amina, jade"
-            />
-          </figure>
-          <figure className="figurePictures">
-            <Image
-              className="imageStylePictures"
-              unoptimized={true}
-              src="/images/vs/Zentrale-vs-2016-12-16-2kl.jpg"
-              width="267"
-              height="200"
-              alt="indigo, amina"
-            />
-          </figure>
-          <figure className="figurePictures">
-            <Image
-              className="imageStylePictures"
-              unoptimized={true}
-              src="/images/vs/Zentrale-vs-2016-12-16-3kl.jpg"
-              width="267"
-              height="200"
-              alt="indigo, amina"
-            />
-          </figure>
-          <figure className="figurePictures">
-            <Image
-              className="imageStylePictures"
-              unoptimized={true}
-              src="/images/vs/Zentrale-vs-2016-12-16-4kl.jpg"
-              width="267"
-              height="200"
-              alt="indigo, amina, jade"
-            />
-          </figure>
-        </div>
-        <figcaption className="fullWidthCaption">
-          die vorspielservice with amina handke, jade and electric indigo @
-          zentrale, vienna, december 2016. photos by{" "}
-          <Link
-            className="clickLink"
-            href="http://zentrale.jetzt/"
-            target="_blank"
-          >
-            zentrale
-          </Link>
-        </figcaption>
-        <br />
-        <div className="picturesGridVs">
-          <figure className="figurePictures">
-            <Image
-              className="imageStylePictures"
-              unoptimized={true}
-              src="/images/vs/vs24.jpg"
-              width="226"
-              height="150"
-              alt="amina, chra, irr, roz, indigo"
-            />
-          </figure>
-          <figure className="figurePictures">
-            <Image
-              className="imageStylePictures"
-              unoptimized={true}
-              src="/images/vs/vs25.jpg"
-              width="226"
-              height="150"
-              alt="amina, chra, irr, indigo"
-            />
-          </figure>
-          <figure className="figurePictures">
-            <Image
-              className="imageStylePictures"
-              unoptimized={true}
-              src="/images/vs/vs26.jpg"
-              width="226"
-              height="150"
-              alt="amina, chra, irr, indigo"
-            />
-          </figure>
-          <figure className="figurePictures">
-            <Image
-              className="imageStylePictures"
-              unoptimized={true}
-              src="/images/vs/vs27.jpg"
-              width="226"
-              height="150"
-              alt="amina, chra, roz, irr, indigo"
-            />
-          </figure>
-        </div>
-        <figcaption className="fullWidthCaption">
-          die vorspielservice with amina handke, chra, rosa danner, irradiation
-          and electric indigo @ donaufestival, may 2011. photos by{" "}
-          <Link
-            className="clickLink"
-            href="http://www.facebook.com/donaufestival"
-            target="_blank"
-          >
-            donaufestival
-          </Link>
-        </figcaption>
-        <br />
-        <div className="picturesGridVs">
-          <figure className="figurePictures">
-            <Image
-              className="imageStylePictures"
-              unoptimized={true}
-              src="/images/vs/vs12.jpg"
-              width="200"
-              height="200"
-              alt="amina, indigo, roz, irr"
-            />
-          </figure>
-          <figure className="figurePictures">
-            <Image
-              className="imageStylePictures"
-              unoptimized={true}
-              src="/images/vs/vs15.jpg"
-              width="200"
-              height="200"
-              alt="amina, roz, indigo"
-            />
-          </figure>
-          <figure className="figurePictures">
-            <Image
-              className="imageStylePictures"
-              unoptimized={true}
-              src="/images/vs/vs21.jpg"
-              width="200"
-              height="200"
-              alt="amina, roz, indigo"
-            />
-          </figure>
-          <figure className="figurePictures">
-            <Image
-              className="imageStylePictures"
-              unoptimized={true}
-              src="/images/vs/vs22.jpg"
-              width="200"
-              height="200"
-              alt="indigo, amina"
-            />
-          </figure>
-          <figure className="figurePictures">
-            <Image
-              className="imageStylePictures"
-              unoptimized={true}
-              src="/images/vs/vs17.jpg"
-              width="200"
-              height="200"
-              alt="roz, amina"
-            />
-          </figure>
-          <figure className="figurePictures">
-            <Image
-              className="imageStylePictures"
-              unoptimized={true}
-              src="/images/vs/vs18.jpg"
-              width="200"
-              height="200"
-              alt="screen, indigo"
-            />
-          </figure>
-          <figure className="figurePictures">
-            <Image
-              className="imageStylePictures"
-              unoptimized={true}
-              src="/images/vs/vs20.jpg"
-              width="200"
-              height="200"
-              alt="irr"
-            />
-          </figure>
-          <figure className="figurePictures">
-            <Image
-              className="imageStylePictures"
-              unoptimized={true}
-              src="/images/vs/vs16.jpg"
-              width="300"
-              height="200"
-              alt="screen, indigo"
-            />
-          </figure>
-          <figure className="figurePictures">
-            <Image
-              className="imageStylePictures"
-              unoptimized={true}
-              src="/images/vs/vs13.jpg"
-              width="133"
-              height="200"
-              alt="amina, roz"
-            />
-          </figure>
-          <figure className="figurePictures">
-            <Image
-              className="imageStylePictures"
-              unoptimized={true}
-              src="/images/vs/vs14.jpg"
-              width="133"
-              height="200"
-              alt="amina, roz"
-            />
-          </figure>
-          <figure className="figurePictures">
-            <Image
-              className="imageStylePictures"
-              unoptimized={true}
-              src="/images/vs/vs19.jpg"
-              width="133"
-              height="200"
-              alt="amina, roz, indigo, irr"
-            />
-          </figure>
-          <figure className="figurePictures">
-            <Image
-              className="imageStylePictures"
-              unoptimized={true}
-              src="/images/vs/vs23.jpg"
-              width="133"
-              height="200"
-              alt="screen"
-            />
-          </figure>
-        </div>
-        <figcaption className="fullWidthCaption">
-          die vorspielservice with amina handke, irradiation, rosa danner,
-          electric indigo @ caf&eacute; publik, november 2010. photos by peter
-          rauchecker
-        </figcaption>
-        <br />
-        <div className="picturesGridVs">
-          <figure className="figurePictures">
-            <Image
-              className="imageStylePictures"
-              unoptimized={true}
-              src="/images/vs/vs4.jpg"
-              width="267"
-              height="150"
-              alt="amina"
-            />
-          </figure>
-          <figure className="figurePictures">
-            <Image
-              className="imageStylePictures"
-              unoptimized={true}
-              src="/images/vs/vs5.jpg"
-              width="267"
-              height="150"
-              alt="irr, indigo, roz, missus, amina"
-            />
-          </figure>
-          <figure className="figurePictures">
-            <Image
-              className="imageStylePictures"
-              unoptimized={true}
-              src="/images/vs/vs6.jpg"
-              width="267"
-              height="150"
-              alt="screen"
-            />
-          </figure>
-          <figure className="figurePictures">
-            <Image
-              className="imageStylePictures"
-              unoptimized={true}
-              src="/images/vs/vs7.jpg"
-              width="267"
-              height="150"
-              alt="irr, indigo, roz, missus, buyer"
-            />
-          </figure>
-          <figure className="figurePictures">
-            <Image
-              className="imageStylePictures"
-              unoptimized={true}
-              src="/images/vs/vs8.jpg"
-              width="267"
-              height="150"
-              alt="roz"
-            />
-          </figure>
-          <figure className="figurePictures">
-            <Image
-              className="imageStylePictures"
-              unoptimized={true}
-              src="/images/vs/vs9.jpg"
-              width="267"
-              height="150"
-              alt="indigo"
-            />
-          </figure>
-          <figure className="figurePictures">
-            <Image
-              className="imageStylePictures"
-              unoptimized={true}
-              src="/images/vs/vs10.jpg"
-              width="267"
-              height="150"
-              alt="irr, indigo"
-            />
-          </figure>
-          <figure className="figurePictures">
-            <Image
-              className="imageStylePictures"
-              unoptimized={true}
-              src="/images/vs/vs11.jpg"
-              width="267"
-              height="150"
-              alt="irr, roz"
-            />
-          </figure>
-        </div>
-        <figcaption className="fullWidthCaption">
-          die vorspielservice with amina handke, irradiation, rosa danner,
-          missus, electric indigo @ rhiz in december 2009. photos by christina
-          goestl
-        </figcaption>
-        <br />
-        <div className="picturesGridVs">
-          <figure className="figurePictures">
-            <Image
-              className="imageStylePictures"
-              unoptimized={true}
-              src="/images/vs/vs1.jpg"
-              width="200"
-              height="150"
-              alt="indigo, irr"
-            />
-          </figure>
-          <figure className="figurePictures">
-            <Image
-              className="imageStylePictures"
-              unoptimized={true}
-              src="/images/vs/vs2.jpg"
-              width="200"
-              height="150"
-              alt="indigo, irr"
-            />
-          </figure>
-          <figure className="figurePictures">
-            <Image
-              className="imageStylePictures"
-              unoptimized={true}
-              src="/images/vs/vs3.jpg"
-              width="200"
-              height="150"
-              alt="indigo, irr"
-            />
-          </figure>
-        </div>
-        <figcaption className="fullWidthCaption">
-          die vorspielservice with electric indigo, irradiation and chra @ brut
-          bar in june 2009. photos by amina handke
-        </figcaption>
-        <br />
+      </section>
+      <section>
         <h2>reactions</h2>
         <p>
           <em>yeah, coole Idee ;)</em>
