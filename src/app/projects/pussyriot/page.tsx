@@ -13,29 +13,32 @@ export default () => {
   return (
     <>
       <ScrollToTopOnMount />
-      <section>
-        <p>
-          <Link
-            href="https://femalepressure.bandcamp.com/album/pussy-riot-freedom-compilation"
-            target="_blank"
-          >
-            <Image
-              unoptimized={true}
-              src="/images/pussyriot/pussyriot.gif"
-              alt="pussy riot"
-              width="206"
-              height="206"
-            />
-          </Link>
-        </p>
+      <div className="titleWrapper">
         <h1>pussy riot freedom compilation</h1>
-        <h2> update dec. 30 </h2>
+        <Link
+          href="https://femalepressure.bandcamp.com/album/pussy-riot-freedom-compilation"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <Image
+            unoptimized={true}
+            src="/images/pussyriot/pussyriot.gif"
+            alt="pussy riot freedom"
+            width={100}
+            height={100}
+            className="logoImage"
+          />
+        </Link>
+      </div>
+      <section>
+        <h2>update dec. 30, 2013</h2>
         <p>
           Following the release of Pussy Riot members{" "}
           <Link
             className="clickLink"
             href="http://en.wikipedia.org/wiki/Maria_Alyokhina"
             target="_blank"
+            rel="noopener noreferrer"
           >
             Maria Alyokhina
           </Link>{" "}
@@ -44,6 +47,7 @@ export default () => {
             className="clickLink"
             href="http://en.wikipedia.org/wiki/Nadezhda_Tolokonnikova"
             target="_blank"
+            rel="noopener noreferrer"
           >
             Nadezhda Tolokonnikova
           </Link>
@@ -51,81 +55,69 @@ export default () => {
           at{" "}
           <Link
             className="clickLink"
-            href="http://www.voiceproject.org/"
+            href="http://voiceproject.org/"
             target="_blank"
+            rel="noopener noreferrer"
           >
             The Voice Project
           </Link>
           , that they are still gathering and administrating funds for the
-          future project{" "}
-          <Link
-            className="clickLink"
-            href="http://en.wikipedia.org/wiki/Pussy_Riot"
-            target="_blank"
-          >
-            Pussy Riot
-          </Link>{" "}
-          members are planning to implement in the coming weeks.We will keep you
-          updated about the possible evolution regarding the{" "}
-          <Link
-            className="clickLink"
-            href="https://femalepressure.bandcamp.com/"
-            target="_blank"
-          >
-            funds you are donating
-          </Link>
-          .<br />
-          More information to follow soon.
+          future project Pussy Riot members are planning to implement in the
+          coming weeks.
         </p>
         <p>
-          This is what Hunter Heaney wrote on Dec. 28 2013:
+          Here is what Hunter Heaney wrote on Dec. 28 2013:
           <br />
-          <br />
-          &quot;While we will start to take down public links to the Support
-          Fund, we have just sent around an email yesterday to the women,
-          families and group members stating that we will for now continue to
-          take in the funds that are still coming in and distribute them as we
-          have unless they would like something different done, so far that
-          seems to be the plan. At the time of Nadya's and Masha's release,
-          funds were being distributed 1/3 to Masha's mom, 1/3 to Nadya's dad
-          (they each indicated in writing to us that this is where their
-          portions should go, and then from there funds were used from there for
-          various support and legal purposes) and 1/3 to the Pussy Riot
-          collective.
-          <br />
-          <br />
-          Nadya and Masha are working to set up a new prisoners rights group as
-          you may have read about which will be seeking crowd funding, and we've
-          requested a donation link there to direct people to when it is set up,
-          though it's not yet up and running. This group will likely be separate
-          from Pussy Riot. My suggestions would be to continue to send funds as
-          they are for now until such a time as we get either different
-          instructions from them or the new org is set up, at which time either
-          funds can continue to come to us and we can make the donation there,
-          or the donation button can be changed to go to the new organization if
-          that is possible from their side, or we could simply transfer 100% to
-          the collective to support future activities, but since things are in
-          flux now, perhaps leaving things as they are until things with the
-          newly released women are a bit more flushed out, which should happen
-          fairly quickly I think. In terms of public information for now, I
-          would just say the funds will be used to support Pussy Riot.&quot;
+          <em>
+            &quot;While we will start to take down public links to the Support
+            Fund, we have just sent around an email yesterday to the women,
+            families and group members stating that we will for now continue to
+            take in the funds that are still coming in and distribute them as we
+            have unless they would like something different done, so far that
+            seems to be the plan. At the time of Nadya's and Masha's release,
+            funds were being distributed 1/3 to Masha's mom, 1/3 to Nadya's dad
+            (they each indicated in writing to us that this is where their
+            portions should go, and then from there funds were used from there
+            for various support and legal purposes) and 1/3 to the Pussy Riot
+            collective.
+            <br />
+            <br />
+            Nadya and Masha are working to set up a new prisoners rights group
+            as you may have read about which will be seeking crowd funding, and
+            we've requested a donation link there to direct people to when it is
+            set up, though it's not yet up and running. This group will likely
+            be separate from Pussy Riot. My suggestions would be to continue to
+            send funds as they are for now until such a time as we get either
+            different instructions from them or the new org is set up, at which
+            time either funds can continue to come to us and we can make the
+            donation there, or the donation button can be changed to go to the
+            new organization if that is possible from their side, or we could
+            simply transfer 100% to the collective to support future activities,
+            but since things are in flux now, perhaps leaving things as they are
+            until things with the newly released women are a bit more flushed
+            out, which should happen fairly quickly I think. In terms of public
+            information for now, I would just say the funds will be used to
+            support Pussy Riot.&quot;
+          </em>
         </p>
         <h2> the origin </h2>
         <p>
-          In early November 2013 Antye Greie-Ripatti (aka{" "}
+          In early November 2013 Antye Greie-Ripatti aka{" "}
           <Link
             className="clickLink"
             href="http://www.poemproducer.com/"
             target="_blank"
+            rel="noopener noreferrer"
           >
             AGF
-          </Link>
-          ) expressed her frustration and sadness at the situation in Russia for
+          </Link>{" "}
+          expressed her frustration and sadness at the situation in Russia for
           protesters such as{" "}
           <Link
             className="clickLink"
             href="http://en.wikipedia.org/wiki/Pussy_Riot"
             target="_blank"
+            rel="noopener noreferrer"
           >
             Pussy Riot
           </Link>{" "}
@@ -134,6 +126,7 @@ export default () => {
             className="clickLink"
             href="https://www.greenpeace.org/"
             target="_blank"
+            rel="noopener noreferrer"
           >
             Greenpeace
           </Link>{" "}
@@ -141,58 +134,57 @@ export default () => {
           support of Pussy Riot.
         </p>
         <p>
-          Twenty of us said yes, and Glasgow based member Heidi Stewart (aka{" "}
+          Twenty of us said yes and Glasgow based member Heidi Stewart aka{" "}
           <Link
             className="clickLink"
             href="https://soundcloud.com/a-bad-man"
             target="_blank"
+            rel="noopener noreferrer"
           >
             A BAD MAN
           </Link>{" "}
-          made the first concrete actions. Four weeks and many many emails later
-          we had an international compilation mastered by AGF and artwork by
-          female:pressure members{" "}
+          took the first concrete step to initiate the project. Four weeks and
+          lots of emails later we had an international compilation mastered by
+          AGF and an artwork by female:pressure members{" "}
           <Link
             className="clickLink"
             href="https://www.facebook.com/A-BAD-MAN-112653122162691/"
             target="_blank"
+            rel="noopener noreferrer"
           >
             Heidi Stewart
           </Link>{" "}
-          - drawing, and{" "}
+          [drawing] and{" "}
           <Link
             className="clickLink"
             href="https://vimeo.com/jschuetzill"
             target="_blank"
+            rel="noopener noreferrer"
           >
             Janina Sch&uuml;tz
-          </Link>
-          - graphic design. Some tracks have included tech footnotes by the
-          artist, giving insight into their working methods and kit they use.
-        </p>
-        <h2> the compilation </h2>
-        <p>
-          Across a variety of countries, these electronic music producers of{" "}
-          <Link
-            className="clickLink"
-            href="http://www.femalepressure.net/"
-            target="_blank"
-          >
-            female:pressure
           </Link>{" "}
-          offer their music in solidarity with{" "}
+          [graphic design]. Some musicians included technical footnotes giving
+          insight into their working methods and the equipment they use.
+        </p>
+        <h2>the compilation</h2>
+        <p>
+          Coming from different countries and various backgrounds, 18 electronic
+          music producers from the female:pressure network offer their music in
+          solidarity with{" "}
           <Link
             className="clickLink"
             href="http://en.wikipedia.org/wiki/Pussy_Riot"
             target="_blank"
+            rel="noopener noreferrer"
           >
             Pussy Riot
           </Link>{" "}
-          calling for freedom for imprisoned Pussy Riot members{" "}
+          calling for release of the imprisoned Pussy Riot members{" "}
           <Link
             className="clickLink"
             href="http://en.wikipedia.org/wiki/Nadezhda_Tolokonnikova"
             target="_blank"
+            rel="noopener noreferrer"
           >
             Nadezhda Tolokonnikova
           </Link>{" "}
@@ -201,66 +193,74 @@ export default () => {
             className="clickLink"
             href="http://en.wikipedia.org/wiki/Maria_Alyokhina"
             target="_blank"
+            rel="noopener noreferrer"
           >
             Maria Alyokhina
           </Link>
-          . We have heard that they may be set free, and hope that this effort
+          . We have heard that they may be set free and hope that this effort
           increases exposure for their cause and celebrates their liberation.
+        </p>
+        <p>
+          <Link
+            className="clickLink"
+            href="http://femalepressure.bandcamp.com/album/pussy-riot-freedom-compilation"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            You can find the female:pressure PUSSY RIOT FREEDOM compilation on
+            bandcamp
+          </Link>
+          .
+        </p>
+        <p>
+          You can also find it on{" "}
+          <Link
+            className="clickLink"
+            href="https://music.apple.com/at/album/female-pressure-presents-pussy-riot-freedom-compilation/785451416"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Apple Music
+          </Link>
+          .
         </p>
         <p>
           All money raised from this compilation will be donated directly to{" "}
           <Link
             className="clickLink"
-            href="http://voiceproject.org/pussyriot/"
+            href="http://voiceproject.org/takeaction/pussyriot1937/"
             target="_blank"
+            rel="noopener noreferrer"
           >
             The Voice Project
-          </Link>{" "}
-          who is managing the International Support Fund for Pussy Riot.
-        </p>
-        <p>
-          The Voice Project is managing the international support fund for{" "}
-          <Link
-            className="clickLink"
-            href="http://en.wikipedia.org/wiki/Pussy_Riot"
-            target="_blank"
-          >
-            Pussy Riot
-          </Link>{" "}
-          to aid with legal efforts to secure the freedom of the imprisoned
-          members of the group, to meet the security, care and support needs of
-          Nadya [
-          <Link
-            className="clickLink"
-            href="http://en.wikipedia.org/wiki/Nadezhda_Tolokonnikova"
-            target="_blank"
-          >
-            Nadezhda Tolokonnikova
           </Link>
-          ] and Masha [
+          . They are managing the International Support Fund for Pussy Riot to
+          aid with legal efforts to secure the freedom of the imprisoned members
+          of the group, to meet the security, care and support needs of Nadya
+          [Nadezhda Tolokonnikova] and Masha [Maria Alyokhina] while they are
+          incarcerated in the labor camps, and to care for their young children.
+        </p>
+        <h2>the tracks</h2>
+        <div className="embedTrack">
+          <iframe
+            className="iframePussyRiot"
+            src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=1/transparent=true/"
+          ></iframe>
+        </div>
+        <p className="tracklisting">
+          01. Ice Breaker [Pussy Riot Solid Version] - written &amp; performed
+          by{" "}
           <Link
             className="clickLink"
-            href="http://en.wikipedia.org/wiki/Maria_Alyokhina"
+            href="http://www.poemproducer.com/"
             target="_blank"
+            rel="noopener noreferrer"
           >
-            Maria Alyokhina
-          </Link>
-          ] while they are incarcerated in the labor camps as well as care for
-          their young children.
+            AGF
+          </Link>{" "}
+          [DE/FI]
         </p>
-        <h2> the tracks </h2>
-        <iframe
-          className="iframePussyRiot"
-          src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=1/transparent=true/"
-        ></iframe>
-        <br />
-        <Link
-          className="clickLink"
-          href="http://femalepressure.bandcamp.com/album/pussy-riot-freedom-compilation"
-        >
-          PUSSY RIOT FREEDOM compilation by AGF (DE/FI)
-        </Link>
-        <p>
+        <p className="trackInfo">
           Living in the arctic north I get to observe frozen landscapes a lot,
           it is incredible how versatile ice can break and it makes different
           sounds every time, depending on the way the ice froze, how fast for
@@ -269,79 +269,69 @@ export default () => {
           recorded with a mobile Tascam recorder in Kilpisjarvi, Finland in
           2011. Later I sliced the recordings into the Logic sampler and crashed
           the beat. I dubbed with some bass, vocals and the iPad running iMPC
-          and SAMPLR and SyloSynth. I mastered all tracks tof this compilation
-          with Weiss Outboard Limiter.
-          <br />
-          In German we also have the saying of "Ice breaks" between people,
-          where formerly there was a cold icy mood etc. Ice can break, sometimes
-          it needs an ice breaker. I hope my track miraculously without him
-          noticing melts Putin's heart.
-          <br />
-          Ice Breaker (Pussy Riot Solid Version) - written and performed by{" "}
-          <Link
-            className="clickLink"
-            href="http://www.poemproducer.com/"
-            target="_blank"
-          >
-            AGF
-          </Link>
+          and SAMPLR and SyloSynth. I mastered all tracks of this compilation
+          with Weiss Outboard Limiter. In German we have the saying of &quot;ice
+          breaks&quot; between people, where formerly there was a cold, icy
+          mood. Ice can break, sometimes it needs an ice breaker. I hope my
+          track miraculously, without him noticing melts Putin's heart.
         </p>
-        <iframe
-          className="iframePussyRiot"
-          src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=2/transparent=true/"
-        ></iframe>
-        <br />
-        <Link
-          className="clickLink"
-          href="http://femalepressure.bandcamp.com/album/pussy-riot-freedom-compilation"
-        >
-          PUSSY RIOT FREEDOM compilation by Ipek Ipekcioglu feat. Asia Karajan
-          (TR/CY/DE)
-        </Link>
+        <div className="embedTrack">
+          <iframe
+            className="iframePussyRiot"
+            src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=2/transparent=true/"
+          ></iframe>
+        </div>
         <p>
-          Atonal Resistance - written by{" "}
+          02. Atonal Resistance - written by{" "}
           <Link
             className="clickLink"
-            href="http://www.djipek.com/"
+            href="https://www.djipek.com/"
             target="_blank"
+            rel="noopener noreferrer"
           >
             Ipek Ipekcioglu
           </Link>{" "}
-          / BerlinIstan{" "}
+          feat. Asia Karajan [TR/CY/DE]
         </p>
-        <iframe
-          className="iframePussyRiot"
-          src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=3/transparent=true/"
-        ></iframe>
-        <br />
-        <Link
-          className="clickLink"
-          href="http://femalepressure.bandcamp.com/album/pussy-riot-freedom-compilation"
-        >
-          PUSSY RIOT FREEDOM compilation by Gudrun Gut (DE)
-        </Link>
+        <div className="trackInfo"></div>
+        <div className="embedTrack">
+          <iframe
+            className="iframePussyRiot"
+            src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=3/transparent=true/"
+          ></iframe>
+        </div>
         <p>
-          Mach Mich Gut - written by{" "}
+          03. Mach Mich Gut - written by{" "}
           <Link
             className="clickLink"
             href="http://www.gudrungut.com/"
             target="_blank"
+            rel="noopener noreferrer"
           >
             Gudrun Gut
-          </Link>
+          </Link>{" "}
+          [DE]
         </p>
-        <iframe
-          className="iframePussyRiot"
-          src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=4/transparent=true/"
-        ></iframe>
-        <br />
-        <Link
-          className="clickLink"
-          href="http://femalepressure.bandcamp.com/album/pussy-riot-freedom-compilation"
-        >
-          PUSSY RIOT FREEDOM compilation by SciFiSol (US)
-        </Link>
-        <p>
+        <div className="trackInfo"></div>
+        <div className="embedTrack">
+          <iframe
+            className="iframePussyRiot"
+            src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=4/transparent=true/"
+          ></iframe>
+        </div>
+        <p className="tracklisting">
+          04. Nikki - written by{" "}
+          <Link
+            className="clickLink"
+            href="http://www.scifisol.net/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            SciFiSol
+          </Link>{" "}
+          [US]
+        </p>
+        <p className="trackInfo">
           This song is inspired in part by Videodrome, a film about a television
           programmer who discovers a broadcast signal featuring extreme violence
           and torture. In the film, reality unravels as the programmer discovers
@@ -354,321 +344,282 @@ export default () => {
           did just this, going out on a limb and taking the risks necessary to
           voice their important message that demands equality and highlights the
           importance of it. I support them and applaud them for their courage.
-          <br />
-          Nikki - written by{" "}
-          <Link
-            className="clickLink"
-            href="http://www.scifisol.net/"
-            target="_blank"
-          >
-            SciFiSol
-          </Link>
         </p>
-        <iframe
-          className="iframePussyRiot"
-          src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=5/transparent=true/"
-        ></iframe>
-        <br />
-        <Link
-          className="clickLink"
-          href="http://femalepressure.bandcamp.com/album/pussy-riot-freedom-compilation"
-        >
-          PUSSY RIOT FREEDOM compilation by Olivia Louvel (UK/FR)
-        </Link>
-        <p>
-          The methodology of this track is a combination of Pro-Tools and
-          Ableton Live predominantly using Live's Beat Repeater clashing with
-          the sound of a doll laughing or crying ( seems similar) which I had
-          recorded previously. I chose this track for this compilation for a
-          couple of reasons:
-          <br />
-          first because of the division, the divider, the rupture between
-          mothers and children, the one who divides"You gonna make me cry" and
-          secondly because of the insistent repetitive rhythmic pattern.
-          <br />
-          Eponymous track . The starting point for my album "Doll Divider" was
-          derived from A4 paintings I made by using pages from fashion magazines
-          and painting on top of the photos of the models to create an enhanced
-          vivid distortion. Collectively these paintings are called "Processed
-          Dolls".
-          <br />
-          Doll Divider - produced by{" "}
+        <div className="embedTrack">
+          <iframe
+            className="iframePussyRiot"
+            src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=5/transparent=true/"
+          ></iframe>
+        </div>
+        <p className="tracklisting">
+          05. Doll Divider - produced by{" "}
           <Link
             className="clickLink"
-            href="http://www.olivialouvel.com/"
+            href="https://www.olivialouvel.com/"
             target="_blank"
+            rel="noopener noreferrer"
           >
             Olivia Louvel
-          </Link>
+          </Link>{" "}
+          [UK/FR]
         </p>
-        <iframe
-          className="iframePussyRiot"
-          src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=6/transparent=true/"
-        ></iframe>
-        <br />
-        <Link
-          className="clickLink"
-          href="http://femalepressure.bandcamp.com/album/pussy-riot-freedom-compilation"
-        >
-          PUSSY RIOT FREEDOM compilation by Caro C (UK)
-        </Link>
-        <p>
-          This track came out on my debut album while I was in Berlin. I felt
-          this track hit the spot for what I project to be the intentions of
-          Pussy Riot.
-          <br />
-          For this track I created most of the arrangement and parts using
-          hardware I collected over the years: Boss DR-770 & DR-660 drum
-          machines; Roland SP-202 sampler; Alesis Air synth and vocals.
-          <br />
-          Then I took this live arrangement into the recording studio with
-          Robert Ohm and we added additional production using Cubase.
-          <br />V To The Dub (original wake up mix) - written by{" "}
+        <p className="trackInfo">
+          The methodology of this track is a combination of Pro-Tools and
+          Ableton Live predominantly using Live's Beat Repeater clashing with
+          the sound of a doll laughing or crying [seems similar] which I had
+          recorded previously. I chose this track for this compilation for a
+          couple of reasons: first because of the division, the divider, the
+          rupture between mothers and children, the one who divides &quot;You
+          gonna make me cry&quot; and secondly because of the insistent
+          repetitive rhythmic pattern. Eponymous track. The starting point for
+          my album &quot;Doll Divider&quot; was derived from A4 paintings I made
+          by using pages from fashion magazines and painting on top of the
+          photos of the models to create an enhanced vivid distortion.
+          Collectively these paintings are called &quot;Processed Dolls&quot;.
+        </p>
+        <div className="embedTrack">
+          <iframe
+            className="iframePussyRiot"
+            src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=6/transparent=true/"
+          ></iframe>
+        </div>
+        <p className="tracklisting">
+          06. V To The Dub [original wake up mix] - written by{" "}
           <Link
             className="clickLink"
-            href="http://carocsound.com/"
+            href="https://carosnatch.com/"
             target="_blank"
+            rel="noopener noreferrer"
           >
             Caro C
           </Link>
         </p>
-        <iframe
-          className="iframePussyRiot"
-          src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=7/transparent=true/"
-        ></iframe>
-        <br />
-        <Link
-          className="clickLink"
-          href="http://femalepressure.bandcamp.com/album/pussy-riot-freedom-compilation"
-        >
-          PUSSY RIOT FREEDOM compilation by Skr3amy (FR)
-        </Link>
-        <p>
-          "Keeping You There" is about an insane man keeping a girl against her
-          will. The hardest track I had to do, it took me 3 years. I used Logic
-          in combination with Reason. I recorded the dialogue parts myself in a
+        <p className="trackInfo">
+          This track came out on my debut album while I was in Berlin. I felt
+          this track hit the spot for what I project to be the intentions of
+          Pussy Riot. For this track I created most of the arrangement and parts
+          using hardware I collected over the years: Boss DR-770 & DR-660 drum
+          machines; Roland SP-202 sampler; Alesis Air synth and vocals. Then I
+          took this live arrangement into the recording studio with Robert Ohm
+          and we added additional production using Cubase.
+        </p>
+        <div className="embedTrack">
+          <iframe
+            className="iframePussyRiot"
+            src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=7/transparent=true/"
+          ></iframe>
+        </div>
+        <p className="tracklisting">
+          07. Keeping You There - written &amp; produced by Skr3amy [FR]
+        </p>
+        <p className="trackInfo">
+          This track is about an insane man keeping a girl against her will. The
+          hardest track I had to do, it took me 3 years. I used Logic in
+          combination with Reason. I recorded the dialogue parts myself in a
           bathroom because of natural reverb, it was really interesting. I made
           it a real performance because playing the girl's part was very
-          intense.
-          <br />
-          This was my first attempt to play with gender through voice effects,
-          since I also recorded the man's voices myself.
-          <br />
-          I realized lately this track could also be about the Pussy Riot
-          members and what's happening in Russia, with this mad man sending
-          people to jail for political reasons.
-          <br />
-          Keeping You There - written and produced by Skr3amy
+          intense. This was my first attempt to play with gender through voice
+          effects, since I also recorded the man's voices myself. I realized
+          lately this track could also be about the Pussy Riot members and
+          what's happening in Russia, with this mad man sending people to jail
+          for political reasons.
         </p>
-        <iframe
-          className="iframePussyRiot"
-          src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=8/transparent=true/"
-        ></iframe>
-        <br />
-        <Link
-          className="clickLink"
-          href="http://femalepressure.bandcamp.com/album/pussy-riot-freedom-compilation"
-        >
-          PUSSY RIOT FREEDOM compilation by Anna Bolena (IT/DE) &amp; Lady Maru
-          (IT)
-        </Link>
-        <p>
-          Rivolta - written by{" "}
+        <div className="embedTrack">
+          <iframe
+            className="iframePussyRiot"
+            src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=8/transparent=true/"
+          ></iframe>
+        </div>
+        <p className="tracklisting">
+          08. Rivolta - written by{" "}
           <Link
             className="clickLink"
             href="http://antonellapintus.blogspot.com/"
             target="_blank"
+            rel="noopener noreferrer"
           >
             Anna Bolena
           </Link>{" "}
-          and{" "}
+          [IT/DE] and{" "}
           <Link
             className="clickLink"
             href="https://www.facebook.com/ledi.maru.9"
             target="_blank"
+            rel="noopener noreferrer"
           >
             Lady Maru
-          </Link>
+          </Link>{" "}
+          [IT]
         </p>
-        <iframe
-          className="iframePussyRiot"
-          src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=9/transparent=true/"
-        ></iframe>
-        <br />
-        <Link
-          className="clickLink"
-          href="http://femalepressure.bandcamp.com/album/pussy-riot-freedom-compilation"
-        >
-          PUSSY RIOT FREEDOM compilation by chra (AT)
-        </Link>
-        <p>
-          this track was made partly during a train ride when i was reading the
-          lettercorrespondence between Nadeshda Tolokonnikova and Slavoj Zizek.
-          It was incredible to notice how strong words can be, so i decided to
-          record an instrumental track in order to support this compilation.
-          <br />
-          "Two years of prison for Pussy Riot is our tribute to a destiny that
-          gave us sharp ears, allowing us to sound the note A when everyone else
-          is used to hearing G flat." NT 201302
-          <br />
-          I recorded some train noise w my iphone and used a sine wave program
-          and reaktor gaugear, logic and ableton live.
-          <br />
-          Where is Nadeshda Tolokonnikova? - written by{" "}
+        <p className="trackInfo"></p>
+        <div className="embedTrack">
+          <iframe
+            className="iframePussyRiot"
+            src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=9/transparent=true/"
+          ></iframe>
+        </div>
+        <p className="tracklisting">
+          09. Where is Nadeshda Tolokonnikova? - written by{" "}
           <Link
             className="clickLink"
             href="https://soundcloud.com/chra"
             target="_blank"
+            rel="noopener noreferrer"
           >
             chra
-          </Link>
+          </Link>{" "}
+          [AT]
         </p>
-        <iframe
-          className="iframePussyRiot"
-          src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=10/transparent=true/"
-        ></iframe>
-        <br />
-        <Link
-          className="clickLink"
-          href="http://femalepressure.bandcamp.com/album/pussy-riot-freedom-compilation"
-        >
-          PUSSY RIOT FREEDOM compilation by Sonae (DE)
-        </Link>
-        <p>
-          Entmutigt - written by{" "}
+        <p className="trackInfo">
+          this track was made partly during a train ride when i was reading the
+          letter correspondence between Nadeshda Tolokonnikova and Slavoj Zizek.
+          It was incredible to notice how strong words can be, so i decided to
+          record an instrumental track in order to support this compilation.
+          &quot;Two years of prison for Pussy Riot is our tribute to a destiny
+          that gave us sharp ears, allowing us to sound the note A when everyone
+          else is used to hearing G flat.&quot; [NT 201302] I recorded some
+          train noise with my iphone and used a sine wave program and reaktor
+          gaugear, logic and ableton live.
+        </p>
+        <div className="embedTrack">
+          <iframe
+            className="iframePussyRiot"
+            src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=10/transparent=true/"
+          ></iframe>
+        </div>
+        <p className="tracklisting">
+          10. Entmutigt - written by{" "}
           <Link
             className="clickLink"
             href="https://soundcloud.com/sonae"
             target="_blank"
+            rel="noopener noreferrer"
           >
             Sonae
-          </Link>
+          </Link>{" "}
+          [DE]
         </p>
-        <iframe
-          className="iframePussyRiot"
-          src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=11/transparent=true/"
-        ></iframe>
-        <br />
-        <Link
-          className="clickLink"
-          href="http://femalepressure.bandcamp.com/album/pussy-riot-freedom-compilation"
-        >
-          PUSSY RIOT FREEDOM compilation by Alice Rose (DK/DE)
-        </Link>
-        <p>
-          Letting Go - written by{" "}
+        <p className="trackInfo"></p>
+        <div className="embedTrack">
+          <iframe
+            className="iframePussyRiot"
+            src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=11/transparent=true/"
+          ></iframe>
+        </div>
+        <p className="tracklisting">
+          11. Letting Go - written by{" "}
           <Link
             className="clickLink"
             href="http://www.alicerosemusic.com/"
             target="_blank"
+            rel="noopener noreferrer"
           >
             Alice Rose
-          </Link>
+          </Link>{" "}
+          [DK/DE]
         </p>
-        <iframe
-          className="iframePussyRiot"
-          src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=12/transparent=true/"
-        ></iframe>
-        <br />
-        <Link
-          className="clickLink"
-          href="http://femalepressure.bandcamp.com/album/pussy-riot-freedom-compilation"
-        >
-          PUSSY RIOT FREEDOM compilation by Jennifer Touch (DE)
-        </Link>
-        <p>
-          Fashion - written and produced by{" "}
+        <p className="trackInfo"></p>
+        <div className="embedTrack">
+          <iframe
+            className="iframePussyRiot"
+            src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=12/transparent=true/"
+          ></iframe>
+        </div>
+        <p className="tracklisting">
+          12. Fashion - written &amp; produced by{" "}
           <Link
             className="clickLink"
             href="https://www.facebook.com/touch.jennifer"
             target="_blank"
+            rel="noopener noreferrer"
           >
             Jennifer Touch
-          </Link>
+          </Link>{" "}
+          [DE]
         </p>
-        <iframe
-          className="iframePussyRiot"
-          src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=13/transparent=true/"
-        ></iframe>
-        <br />
-        <Link
-          className="clickLink"
-          href="http://femalepressure.bandcamp.com/album/pussy-riot-freedom-compilation"
-        >
-          PUSSY RIOT FREEDOM compilation by A BAD MAN (UK)
-        </Link>
-        <p>
-          Small Caverns And Bright Machines - written by{" "}
+        <p className="trackInfo"></p>
+        <div className="embedTrack">
+          <iframe
+            className="iframePussyRiot"
+            src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=13/transparent=true/"
+          ></iframe>
+        </div>
+        <p className="tracklisting">
+          13. Small Caverns And Bright Machines - written by{" "}
           <Link
             className="clickLink"
             href="https://soundcloud.com/a-bad-man"
             target="_blank"
+            rel="noopener noreferrer"
           >
             A BAD MAN
-          </Link>
+          </Link>{" "}
+          [UK]
         </p>
-        <iframe
-          className="iframePussyRiot"
-          src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=14/transparent=true/"
-        ></iframe>
-        <br />
-        <Link
-          className="clickLink"
-          href="http://femalepressure.bandcamp.com/album/pussy-riot-freedom-compilation"
-        >
-          PUSSY RIOT FREEDOM compilation by Viy (IT/UK)
-        </Link>
-        <p>
-          This track comes from a rhythm n'noise concept album called "Amoris
-          Vulnus (The Wound Of Love)", dedicated to all victims of rape and
-          abuse. I weave harsh noises and wailing, haunting vocals into a weft
-          of techno beats to create a short-circuit between the enjoyment of the
-          music and the terrifying tragedy it recalls.
-          <br />
-          Cries And Blisters - written by{" "}
+        <p className="trackInfo"></p>
+        <div className="embedTrack">
+          <iframe
+            className="iframePussyRiot"
+            src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=14/transparent=true/"
+          ></iframe>
+        </div>
+        <p className="tracklisting">
+          14. Cries And Blisters - written by{" "}
           <Link
             className="clickLink"
             href="https://soundcloud.com/viy-1"
             target="_blank"
+            rel="noopener noreferrer"
           >
-            Viy
+            Viy{" "}
           </Link>
+          [IT/UK]
         </p>
-        <iframe
-          className="iframePussyRiot"
-          src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=15/transparent=true/"
-        ></iframe>
-        <br />
-        <Link
-          className="clickLink"
-          href="http://femalepressure.bandcamp.com/album/pussy-riot-freedom-compilation"
-        >
-          PUSSY RIOT FREEDOM compilation by Xyramat (DE)
-        </Link>
-        <p>
-          a work with the sound of a door in a prison
-          <br />
-          Open the doors for all pussy riots - written by{" "}
+        <p className="trackInfo">
+          This track comes from a rhythm n' noise concept album called
+          &quot;Amoris Vulnus [The Wound Of Love]&quot;, dedicated to all
+          victims of rape and abuse. I weave harsh noises and wailing, haunting
+          vocals into a weft of techno beats to create a short-circuit between
+          the enjoyment of the music and the terrifying tragedy it recalls.
+        </p>
+        <div className="embedTrack">
+          <iframe
+            className="iframePussyRiot"
+            src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=15/transparent=true/"
+          ></iframe>
+        </div>
+        <p className="tracklisting">
+          15. Open the doors for all pussy riots - written by{" "}
           <Link
             className="clickLink"
             href="https://soundcloud.com/xyramat"
             target="_blank"
+            rel="noopener noreferrer"
           >
             Xyramat
-          </Link>
+          </Link>{" "}
+          [DE]
         </p>
-        <iframe
-          className="iframePussyRiot"
-          src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=16/transparent=true/"
-        ></iframe>
-        <br />
-        <Link
-          className="clickLink"
-          href="http://femalepressure.bandcamp.com/album/pussy-riot-freedom-compilation"
-        >
-          PUSSY RIOT FREEDOM compilation by Vera Bremerton (IT/UK)
-        </Link>
-        <p>
+        <p className="trackInfo">a work with the sound of a door in a prison</p>
+        <div className="embedTrack">
+          <iframe
+            className="iframePussyRiot"
+            src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=16/transparent=true/"
+          ></iframe>
+        </div>
+        <p className="tracklisting">
+          16. New Day - written by{" "}
+          <Link
+            className="clickLink"
+            href="https://www.facebook.com/verabremertonpage"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Vera Bremerton
+          </Link>{" "}
+          [IT/UK]
+        </p>
+        <p className="trackInfo">
           I wrote this track upon hearing the terrible news of Jyoti Singh
           Pandey being gang-raped and left to die in Delhi. Despite the anger
           and the sense of impotence it triggered in me, I wanted to give a
@@ -676,509 +627,357 @@ export default () => {
           lives and happiness. This is why the stanzas sound forlorn and
           desperate, but are then engulfed by the loud, high-pitched and
           strenuous chorus.
-          <br />
-          New Day - written by{" "}
-          <Link
-            className="clickLink"
-            href="https://www.facebook.com/verabremertonpage"
-            target="_blank"
-          >
-            Vera Bremerton
-          </Link>
         </p>
-        <iframe
-          className="iframePussyRiot"
-          src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=17/transparent=true/"
-        ></iframe>
-        <br />
-        <Link
-          className="clickLink"
-          href="http://femalepressure.bandcamp.com/album/pussy-riot-freedom-compilation"
-        >
-          PUSSY RIOT FREEDOM compilation by Electric Indigo (AT)
-        </Link>
-        <p>
-          "Waiting" is a snap-shot of a possibly endless process of
-          deconstruction and disintegration. It is a live take and theoretically
-          could sound different and last much longer. I processed recordings of
-          breaking glasses in various, concurrent ways by means of granular
-          synthesis and spectral interpolation. My favorite tools to do so are
-          Robert Henke's MaxForLive devices{" "}
+        <div className="embedTrack">
+          <iframe
+            className="iframePussyRiot"
+            src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=17/transparent=true/"
+          ></iframe>
+        </div>
+        <p className="tracklisting">
+          17. Waiting - written & produced by{" "}
           <Link
             className="clickLink"
-            href="http://roberthenke.com/technology/granulator.html"
+            href="https://indigo-inc.at/"
             target="_blank"
+            rel="noopener noreferrer"
+          >
+            Electric Indigo
+          </Link>{" "}
+          [AT], December 2013
+        </p>
+        <p className="trackInfo">
+          This track is a snapshot of a possibly endless process of
+          deconstruction and disintegration. It is a live take which could sound
+          differently and last much longer. I layered recordings of breaking
+          glasses processing them by means of granular synthesis and spectral
+          interpolation. My favorite tools to do so are Robert Henke's{" "}
+          <Link
+            className="clickLink"
+            href="https://roberthenke.com/technology/granulator.html"
+            target="_blank"
+            rel="noopener noreferrer"
           >
             Granulator
           </Link>{" "}
           and GrainFreeze and Michael Norris'{" "}
           <Link
             className="clickLink"
-            href="http://www.michaelnorris.info/software/soundmagic-spectral.html"
+            href="https://www.michaelnorris.info/software/soundmagic-spectral"
             target="_blank"
+            rel="noopener noreferrer"
           >
             Spectral DroneMaker
           </Link>
-          .<br />
-          All percussive sounds but the bass drum are made of granulated voices
-          - these female voices are very present but hardly recognizable as
-          such. Sometimes, though, voices seem to be counting... but they cannot
-          proceed, they don't make headway. "Time stretch" takes on a different
-          meaning while the glasses keep cracking.
-          <br />
-          Waiting - written and produced by{" "}
-          <Link
-            className="clickLink"
-            href="http://indigo-inc.at/"
-            target="_blank"
-          >
-            Electric Indigo
-          </Link>
-          , December 2013
+          . All percussive sounds except the bass drum are made of granulated
+          voices. These female voices are present but hardly recognizable as
+          such. Sometimes, though, voices seem to be counting but they cannot
+          proceed, they can't make headway. &quot;Time stretch&quot; takes on a
+          different meaning while the glasses keep cracking.
         </p>
         <h2> press and reviews </h2>
-        2013-12-12 - femmecult -{" "}
-        <Link
-          className="clickLink"
-          href="http://www.femmecult.com/sound/pussy-riot-freedom-compilation/"
-          target="_blank"
-        >
-          PUSSY RIOT FREEDOM COMPILATION
-        </Link>
+        <p className="tracklisting">
+          2013-12-12- femmecult
+          <br />
+          <Link
+            className="clickLink"
+            href="http://www.femmecult.com/sound/pussy-riot-freedom-compilation/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <em>PUSSY RIOT FREEDOM COMPILATION</em>
+          </Link>
+        </p>
+        <p className="tracklisting">
+          2013-12-12 - comfortzone
+          <br />
+          <em>PUSSY RIOT FREEDOM COMPILATION</em>
+        </p>
+        <p className="tracklisting">
+          2013-12-12 - popkontext
+          <br />
+          <em>
+            Netzwerk Female Pressure pr&auml;sentiert Pussy Riot Freedom
+            Compilation
+          </em>
+        </p>
+        <p className="tracklisting">
+          2013-12-12 - the Strangler
+          <br />
+          <em>female:pressure Comp Benefits Imprisoned Pussy Riot Members</em>
+        </p>
+        <p className="tracklisting">
+          2013-12-12 - nowamuzyka
+          <br />
+          <Link
+            className="clickLink"
+            href="http://www.nowamuzyka.pl/2013/12/12/nowa-elektronika-wspiera-pussy-riot/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <em>Nowa elektronika wspiera Pussy Riot</em>
+          </Link>
+        </p>
+        <p className="tracklisting">
+          2013-12-13 - thegirlsare
+          <br />
+          <em>
+            All-female EDM and digital art collective female:pressure have
+            released a new compilation album in aid of Pussy Riot.
+          </em>
+        </p>
+        <p className="tracklisting">
+          2013-12-13 - electronic beats
+          <br />
+          <em>
+            Kanye East for Pussy Riot - &quot;I Know That Pussy Riot Ain't
+            Free&quot;
+          </em>
+        </p>
+        <p className="tracklisting">
+          2013-12-14 - clubbingspain.com
+          <br />
+          <em>Pussy Riot Freedom</em>
+        </p>
+        <p className="tracklisting">
+          2013-12-16 - CAT WERK IMPRINT
+          <br />
+          <em>Pussy Riot Freedom compilation</em>
+        </p>
+        <p className="tracklisting">
+          2013-12-16 - FSK
+          <br />
+          <em>Pussy Riot Freedom Compilation</em>
+        </p>
+        <p className="tracklisting">
+          2013-12-16 - BLN.FM
+          <br />
+          <em>Geballte Techno-Frauen-Power f&uuml;r Pussy Riot</em>
+        </p>
+        <p className="tracklisting">
+          2013-12-17 - WICKED STYLE
+          <br />
+          <Link
+            className="clickLink"
+            href="http://wickedstyle.neural.it/2013/12/femalepressure-pussy-riot-freedom-compilation/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <em>Female:Pressure - Pussy Riot Freedom Compilation</em>
+          </Link>
+        </p>
+        <p className="tracklisting">
+          2013-12-17 - Women's View on News
+          <br />
+          <Link
+            className="clickLink"
+            href="http://www.womensviewsonnews.org/2013/12/supporting-pussy-riot/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <em>Supporting Pussy Riot</em>
+          </Link>
+        </p>
+        <p className="tracklisting">
+          2013-12-18 - BLISSTOPIC
+          <br />
+          <em>RECOPILACI&Oacute;N PUSSY RIOT FREEDOM</em>
+        </p>
+        <p className="tracklisting">
+          2013-12-18 - SIDE-LINE
+          <br />
+          <em>Olivia Louvel featured on 'Pussy Riot Freedom' compilation</em>
+        </p>
+        <p className="tracklisting">
+          2013-12-18 - Amnesty Deutschland
+          <br />
+          <Link
+            className="clickLink"
+            href="http://www.amnesty.de/2013/12/17/pussy-riot-freedom-compilation-veroeffentlicht-am-11-dezember-2013"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <em>
+              PUSSY RIOT FREEDOM Compilation - ver&ouml;ffentlicht am 11.
+              Dezember 2013
+            </em>
+          </Link>
+        </p>
+        <p className="tracklisting">
+          2013-12-18 - KITMONSTERS
+          <br />
+          <Link
+            className="clickLink"
+            href="http://www.kitmonsters.com/blog/pussy-riot-freedom-compilation"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <em>Pussy Riot Freedom Compilation</em>
+          </Link>
+        </p>
+        <p className="tracklisting">
+          2013-12-18 - FM4
+          <br />
+          <Link
+            className="clickLink"
+            href="http://fm4.orf.at/stories/1730212/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <em>Pussy Riot bald frei</em>
+          </Link>
+        </p>
+        <p className="tracklisting">
+          2013-12-18 - SPIN
+          <br />
+          <Link
+            className="clickLink"
+            href="https://www.spin.com/2013/12/pussy-riot-freedom-russian-amnesty-compilation-stream/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <em>Pussy Riot Members to Go Free as Russian Amnesty Passes</em>
+          </Link>
+        </p>
+        <p className="tracklisting">
+          2013-12-19 - BBC, Arts Extra
+          <br />
+          interview with Olivia Louvel at 2'10
+        </p>
+        <p className="tracklisting">
+          2013-12-20 - taz.de
+          <br />
+          <Link
+            className="clickLink"
+            href="https://taz.de/Kuenstlersolidaritaet-mit-Pussy-Riot/!5052278/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <em>
+              K&uuml;nstlersolidarit&auml;t mit Pussy Riot: Noch viel mehr Druck
+            </em>
+          </Link>
+        </p>
+        <p className="tracklisting">2013-12-20 - arte.tv, TRACKS</p>
+        <p className="tracklisting">2014-01-07 - Radio FRO, Fadimat105</p>
         <br />
-        2013-12-12 - comfortzone -{" "}
-        <Link
-          className="clickLink"
-          href="http://www.comfortzonemusic.com/pussy-riot-freedom-compilation"
-          target="_blank"
-        >
-          PUSSY RIOT FREEDOM COMPILATION
-        </Link>
-        <br />
-        2013-12-12 - popkontext -{" "}
-        <Link
-          className="clickLink"
-          href="http://www.popkontext.de/index.php/2013/12/12/netzwerk-female-pressure-prasentiert-pussy-riot-freedom-compilation/"
-          target="_blank"
-        >
-          Netzwerk Female Pressure pr&auml;sentiert Pussy Riot Freedom
-          Compilation
-        </Link>
-        <br />
-        2013-12-12 - the Strangler -{" "}
-        <Link
-          className="clickLink"
-          href="http://lineout.thestranger.com/lineout/archives/2013/12/12/femalepressure-comp-benefits-imprisoned-pussy-riot-members"
-          target="_blank"
-        >
-          female:pressure Comp Benefits Imprisoned Pussy Riot Members
-        </Link>
-        <br />
-        2013-12-12 - nowamuzyka -{" "}
-        <Link
-          className="clickLink"
-          href="http://www.nowamuzyka.pl/2013/12/12/nowa-elektronika-wspiera-pussy-riot/"
-          target="_blank"
-        >
-          Nowa elektronika wspiera Pussy Riot
-        </Link>
-        <br />
-        2013-12-13 - thegirlsare -{" "}
-        <Link
-          className="clickLink"
-          href="http://www.thegirlsare.com/2013/12/13/read-all-about-it-femalepressure/"
-          target="_blank"
-        >
-          All-female EDM and digital art collective female:pressure have
-          released a new compilation album in aid of Pussy Riot.
-        </Link>
-        <br />
-        2013-12-13 - electronic beats -{" "}
-        <Link
-          className="clickLink"
-          href="http://www.electronicbeats.net/en/features/columns/editors-choice/editors-choice-december-13th-2013/"
-          target="_blank"
-        >
-          Kanye East for Pussy Riot - "I Know That Pussy Riot Ain't Free"
-        </Link>
-        <br />
-        2013-12-14 - clubbingspain.com -{" "}
-        <Link
-          className="clickLink"
-          href="http://www.clubbingspain.com/noticias/2013/pussy-riot-freedom.html"
-          target="_blank"
-        >
-          Pussy Riot Freedom
-        </Link>
-        <br />
-        2013-12-16 - CAT WERK IMPRINT -{" "}
-        <Link
-          className="clickLink"
-          href="http://www.catwerkimprint.com/pussy-riot-freedom-compilation/"
-          target="_blank"
-        >
-          Pussy Riot Freedom compilation
-        </Link>
-        <br />
-        2013-12-16 - FSK -{" "}
-        <Link
-          className="clickLink"
-          href="http://www.fsk-hh.org/blog/2013/12/16/pussy_riot_freedom_compilation"
-          target="_blank"
-        >
-          Pussy Riot Freedom Compilation
-        </Link>
-        <br />
-        2013-12-16 - BLN.FM -{" "}
-        <Link
-          className="clickLink"
-          href="http://www.bln.fm/2013/12/geballte-techno-frauen-power-fur-pussy-riot/"
-          target="_blank"
-        >
-          Geballte Techno-Frauen-Power f&uuml;r Pussy Riot
-        </Link>
-        <br />
-        2013-12-17 - WICKED STYLE -{" "}
-        <Link
-          className="clickLink"
-          href="http://wickedstyle.neural.it/2013/12/femalepressure-pussy-riot-freedom-compilation/"
-          target="_blank"
-        >
-          Female:Pressure - Pussy Riot Freedom Compilation
-        </Link>
-        <br />
-        2013-12-17 - Women's View on News -{" "}
-        <Link
-          className="clickLink"
-          href="http://www.womensviewsonnews.org/2013/12/supporting-pussy-riot/"
-          target="_blank"
-        >
-          Supporting Pussy Riot
-        </Link>
-        <br />
-        2013-12-18 - BLISSTOPIC -{" "}
-        <Link
-          className="clickLink"
-          href="http://www.blisstopic.com/index.php/noticias/item/925-recopilacion-pussy-riot-freedom-female-pressure"
-          target="_blank"
-        >
-          RECOPILACI&Oacute;N PUSSY RIOT FREEDOM
-        </Link>
-        <br />
-        2013-12-18 - SIDE-LINE -{" "}
-        <Link
-          className="clickLink"
-          href="http://www.side-line.com/news_comments.php?id=50561_0_2_0_C"
-          target="_blank"
-        >
-          Olivia Louvel featured on 'Pussy Riot Freedom' compilation
-        </Link>
-        <br />
-        2013-12-18 - Amnesty International Deutschland -{" "}
-        <Link
-          className="clickLink"
-          href="http://www.amnesty.de/2013/12/17/pussy-riot-freedom-compilation-veroeffentlicht-am-11-dezember-2013"
-          target="_blank"
-        >
-          PUSSY RIOT FREEDOM COMPILATION - VER&Ouml;FFENTLICHT AM 11. DEZEMBER
-          2013
-        </Link>
-        <br />
-        2013-12-18 - KITMONSTERS -{" "}
-        <Link
-          className="clickLink"
-          href="http://www.kitmonsters.com/blog/pussy-riot-freedom-compilation"
-          target="_blank"
-        >
-          Pussy Riot Freedom Compilation
-        </Link>
-        <br />
-        2013-12-18 - FM4 -{" "}
-        <Link
-          className="clickLink"
-          href="http://fm4.orf.at/stories/1730212/"
-          target="_blank"
-        >
-          Pussy Riot bald frei
-        </Link>
-        <br />
-        2013-12-18 - SPIN -{" "}
-        <Link
-          className="clickLink"
-          href="http://www.spin.com/articles/pussy-riot-freedom-russian-amnesty-compilation-stream/"
-          target="_blank"
-        >
-          Pussy Riot Members to Go Free as Russian Amnesty Passes
-        </Link>
-        <br />
-        2013-12-19 - BBC -{" "}
-        <Link
-          className="clickLink"
-          href="http://www.bbc.co.uk/programmes/b03ls9jt"
-          target="_blank"
-        >
-          Arts Extra
-        </Link>{" "}
-        interview with Olivia Louvel at 2'10
-        <br />
-        2013-12-20 - taz.de -{" "}
-        <Link
-          className="clickLink"
-          href="http://www.taz.de/Kuenstlersolidaritaet-mit-Pussy-Riot/!129753/"
-          target="_blank"
-        >
-          K&uuml;nstlersolidarit&auml;t mit Pussy Riot: Noch viel mehr Druck
-        </Link>
-        <br />
-        2013-12-20 - arte.tv -{" "}
-        <Link
-          className="clickLink"
-          href="http://www.arte.tv/fr/interview-exclusive-des-pussy-riot/7730030.html"
-          target="_blank"
-        >
-          TRACKS [fr]
-        </Link>{" "}
-        &amp;{" "}
-        <Link
-          className="clickLink"
-          href="http://www.arte.tv/de/pussy-riot/7730026,CmC=7730030.html"
-          target="_blank"
-        >
-          TRACKS [de]
-        </Link>
-        <br />
-        2014-01-07 - Radio FRO -{" "}
-        <Link
-          className="clickLink"
-          href="http://dorninger.servus.at/fadimat105_january2014"
-          target="_blank"
-        >
-          Fadimat105
-        </Link>
-        <br />
-        <h2> compilation credits </h2>
-        <table>
-          <tbody>
-            <tr>
-              <td>idea</td>
-              <td>
-                <Link
-                  className="clickLink"
-                  href="http://www.poemproducer.com/"
-                  target="_blank"
-                >
-                  AGF
-                </Link>{" "}
-                &amp;{" "}
-                <Link
-                  className="clickLink"
-                  href="https://www.facebook.com/A-BAD-MAN-112653122162691/"
-                  target="_blank"
-                >
-                  A BAD MAN
-                </Link>
-              </td>
-            </tr>
-
-            <tr>
-              <td>artwork</td>
-              <td>
-                <Link
-                  className="clickLink"
-                  href="https://vimeo.com/jschuetzill"
-                  target="_blank"
-                >
-                  Janina Sch&uuml;tz
-                </Link>{" "}
-                - graphic design &amp;{" "}
-                <Link
-                  className="clickLink"
-                  href="https://www.facebook.com/A-BAD-MAN-112653122162691/"
-                  target="_blank"
-                >
-                  Heidi Stewart
-                </Link>{" "}
-                - drawing
-              </td>
-            </tr>
-
-            <tr>
-              <td>mastering</td>
-              <td>
-                <Link
-                  className="clickLink"
-                  href="http://www.poemproducer.com/"
-                  target="_blank"
-                >
-                  AGF
-                </Link>
-              </td>
-            </tr>
-
-            <tr>
-              <td>track order</td>
-              <td>
-                <Link
-                  className="clickLink"
-                  href="http://www.gudrungut.com/"
-                  target="_blank"
-                >
-                  Gudrun Gut
-                </Link>{" "}
-                &amp;{" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.poemproducer.com/"
-                  target="_blank"
-                >
-                  AGF
-                </Link>
-              </td>
-            </tr>
-
-            <tr>
-              <td>release text</td>
-              <td>
-                <Link
-                  className="clickLink"
-                  href="http://carocsound.com/"
-                  target="_blank"
-                >
-                  Caro C
-                </Link>
-              </td>
-            </tr>
-
-            <tr>
-              <td>compilation title</td>
-              <td>
-                <Link
-                  className="clickLink"
-                  href="http://www.gudrungut.com/"
-                  target="_blank"
-                >
-                  Gudrun Gut
-                </Link>
-              </td>
-            </tr>
-
-            <tr>
-              <td>bandcamp set-up</td>
-              <td>
-                <Link
-                  className="clickLink"
-                  href="http://www.olivialouvel.com/"
-                  target="_blank"
-                >
-                  Olivia Louvel
-                </Link>
-              </td>
-            </tr>
-
-            <tr>
-              <td>contact with The Voice Project</td>
-              <td>
-                <Link
-                  className="clickLink"
-                  href="http://www.olivialouvel.com/"
-                  target="_blank"
-                >
-                  Olivia Louvel
-                </Link>{" "}
-                &amp;{" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.voiceproject.org/"
-                  target="_blank"
-                >
-                  Hunter Heaney
-                </Link>
-              </td>
-            </tr>
-
-            <tr>
-              <td>contact with Amnesty Deutschland</td>
-              <td>
-                <Link
-                  className="clickLink"
-                  href="http://www.djipek.com/"
-                  target="_blank"
-                >
-                  Ipek Ipekcioglu
-                </Link>{" "}
-                &amp;{" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.amnesty.de/"
-                  target="_blank"
-                >
-                  Anna Block
-                </Link>
-              </td>
-            </tr>
-
-            <tr>
-              <td>
-                distribution via{" "}
-                <Link
-                  className="clickLink"
-                  href="https://itunes.apple.com/at/album/id785451416"
-                  target="_blank"
-                >
-                  iTunes
-                </Link>{" "}
-                and other stores
-              </td>
-              <td>
-                <Link
-                  className="clickLink"
-                  href="http://www.morrmusic.com/"
-                  target="_blank"
-                >
-                  Jens Alder
-                </Link>{" "}
-                &amp;{" "}
-                <Link
-                  className="clickLink"
-                  href="http://www.m-enterprise.de/"
-                  target="_blank"
-                >
-                  Gudrun Gut
-                </Link>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <h2>compilation credits</h2>
+        <p>
+          <Link
+            className="clickLink"
+            href="https://www.facebook.com/A-BAD-MAN-112653122162691/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            A BAD MAN
+          </Link>{" "}
+          aka Heidi Stewart: idea, artwork drawing
+          <br />
+          <Link
+            className="clickLink"
+            href="http://www.poemproducer.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            AGF
+          </Link>
+          : idea, mastering, track order
+          <br />
+          <Link
+            className="clickLink"
+            href="http://www.amnesty.de/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Anna Block
+          </Link>
+          : contact at Amnesty Deutschland
+          <br />
+          <Link
+            className="clickLink"
+            href="https://carosnatch.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Caro C
+          </Link>
+          : release text
+          <br />
+          <Link
+            className="clickLink"
+            href="https://www.gudrungut.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Gudrun Gut
+          </Link>
+          : compilation title, track order, distribution via iTunes etc.
+          <br />
+          <Link
+            className="clickLink"
+            href="http://www.voiceproject.org/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Hunter Heaney
+          </Link>
+          : contact at The Voice Project
+          <br />
+          <Link
+            className="clickLink"
+            href="https://www.djipek.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Ipek Ipekcioglu
+          </Link>
+          : liaison with Amnesty Deutschland <br />
+          <Link
+            className="clickLink"
+            href="https://vimeo.com/jschuetzill"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Janina Sch&uuml;tz
+          </Link>
+          : artwork graphic design
+          <br />
+          <Link
+            className="clickLink"
+            href="https://morrmusic.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Jens Alder
+          </Link>
+          : distribution via iTunes and other stores
+          <br />
+          <Link
+            className="clickLink"
+            href="https://www.olivialouvel.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Olivia Louvel
+          </Link>
+          : bandcamp setup, liaison with The Voice Project
+        </p>
         <h2> contact </h2>
-        <Link
-          className="clickLink"
-          href="https://femalepressure.bandcamp.com"
-          target="_blank"
-        >
-          femalepressure.bandcamp.com
-        </Link>
-        <br />
-        <br />
-        For further requests and feedback please contact{" "}
-        <Link className="clickLink" href="mailto:bandcamp@femalepressure.net">
-          bandcamp at femalepressure dot net
-        </Link>
-        .
-        <br />
-        <br />
-        <h2> artwork </h2>
-        Click on the image below to download a 300 dpi version:
-        <br />
-        <br />
-        <a className="clickLink" href="/images/pussyriotfreedom-300dpi.jpg">
-          <Image
-            unoptimized={true}
-            src="/images/pussyriotfreedom.jpg"
-            width="700"
-            height="700"
-            alt="PUSSY RIOT FREEDOM"
-          />
-        </a>
+        <p>
+          For further requests and feedback please contact{" "}
+          <Link className="clickLink" href="mailto:bandcamp@femalepressure.net">
+            bandcamp@femalepressure.net
+          </Link>
+          .<br />
+          <Link
+            className="clickLink"
+            href="https://femalepressure.bandcamp.com"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            femalepressure.bandcamp.com
+          </Link>
+        </p>
       </section>
     </>
   )
