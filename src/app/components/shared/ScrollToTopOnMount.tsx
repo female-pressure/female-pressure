@@ -12,10 +12,12 @@ export default function ScrollToTopOnMount() {
         ? decodeURIComponent(window.location.hash)
         : null
     ) {
+      const el = window.document.querySelector(".main")
+      if (!el) return
+      window.scrollBy(0, parseInt(window.getComputedStyle(el).marginTop) * -1) // Adjust for header height
       return
     }
     window.scrollTo(0, 0)
   }, [pathname])
-
   return null
 }
