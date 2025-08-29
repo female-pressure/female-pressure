@@ -14,8 +14,8 @@ export default () => {
     <>
       <ScrollToTopOnMount />
       <section className="sectionPressrelease">
-        <h1>call for diversity</h1>
         <div className="centerPressrelease">
+          <h1>call for diversity</h1>
           <Link className="clickLink" href="#czech">
             čeština
           </Link>{" "}
