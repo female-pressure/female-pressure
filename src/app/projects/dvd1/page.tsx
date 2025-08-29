@@ -14,7 +14,7 @@ export default async () => {
     <>
       <ScrollToTopOnMount />
       <div className="titleWrapper">
-        <h1>open:sounds dvd1</h1>
+        <h1>dvd1</h1>
         <Link
           href="https://www.youtube.com/playlist?list=PLB46C048B2CC675EE"
           target="_blank"
