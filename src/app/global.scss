@@ -179,9 +179,13 @@ select:focus-visible {
 }
 .titleWrapper h1 {
   margin: 0;
-  padding-right: 70px;
+  padding-right: 110px;
   line-height: 1.2;
   word-break: break-word;
+
+  @media (max-width: 701px) {
+    padding-right: 90px;
+  }
 }
 .logoImage {
   width: 100px;
