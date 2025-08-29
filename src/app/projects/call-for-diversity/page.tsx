@@ -1,6 +1,6 @@
 import ScrollToTopOnMount from "@/app/components/shared/ScrollToTopOnMount"
 import "../../global.scss"
-import "./pressrelease.scss"
+import "./diversity.scss"
 import { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
@@ -17,31 +17,31 @@ export default () => {
         <h1>call for diversity</h1>
         <div className="centerPressrelease">
           <Link className="clickLink" href="#czech">
-            ČEŠTINA
+            čeština
           </Link>{" "}
           /{" "}
           <Link className="clickLink" href="#german">
-            DEUTSCH
+            deutsch
           </Link>{" "}
           /{" "}
           <Link className="clickLink" href="#greek">
-            ΕΛΛΗΝΙΚA
+            ελληνικα
           </Link>{" "}
           /{" "}
           <Link className="clickLink" href="#english">
-            ENGLISH
+            english
           </Link>{" "}
           /{" "}
           <Link className="clickLink" href="#spanish">
-            ESPAÑOL
+            español
           </Link>{" "}
           /
           <Link className="clickLink" href="#french">
-            FRANÇAIS
+            français
           </Link>{" "}
           /{" "}
           <Link className="clickLink" href="#italian">
-            ITALIANO
+            italiano
           </Link>{" "}
           /{" "}
           <Link className="clickLink" href="#japanese">
@@ -49,11 +49,11 @@ export default () => {
           </Link>{" "}
           /{" "}
           <Link className="clickLink" href="#polish">
-            POLSKI
+            polski
           </Link>{" "}
           /{" "}
           <Link className="clickLink" href="#portugese">
-            PORTUGÊS
+            portugês
           </Link>
         </div>
         <br />
@@ -62,7 +62,7 @@ export default () => {
             <p>ČEŠTINA </p>
             <div className="containerPressrelease">
               <Link
-                href="http://femalepressure.wordpress.com/facts/"
+                href="https://femalepressure.wordpress.com/facts-graphic/facts2013/"
                 target="_blank"
               >
                 <Image
@@ -269,15 +269,6 @@ export default () => {
               soundcloud.com/femalepressure
             </Link>
             <br />
-            <Link
-              className="clickLink"
-              href="https://twitter.com/female_pressure"
-              target="_blank"
-            >
-              twitter.com/female_pressure
-            </Link>
-            <br />
-            <br />
             <Link href="/">
               <Image
                 src="/fp-main-logo.svg"
@@ -285,8 +276,10 @@ export default () => {
                 width="200"
                 height="200"
                 alt="female:pressure worldwide"
+                style={{ marginTop: "10px", marginBottom: "10px" }}
               />
             </Link>
+
             <p>
               <a
                 className="clickLink"
@@ -303,7 +296,7 @@ export default () => {
             <p>DEUTSCH </p>
             <div className="containerPressrelease">
               <Link
-                href="http://femalepressure.wordpress.com/facts/"
+                href="https://femalepressure.wordpress.com/facts-graphic/facts2013/"
                 target="_blank"
               >
                 <Image
@@ -517,15 +510,6 @@ export default () => {
               soundcloud.com/femalepressure
             </Link>
             <br />
-            <Link
-              className="clickLink"
-              href="https://twitter.com/female_pressure"
-              target="_blank"
-            >
-              twitter.com/female_pressure
-            </Link>
-            <br />
-            <br />
             <Link href="/">
               <Image
                 src="/fp-main-logo.svg"
@@ -533,6 +517,7 @@ export default () => {
                 width="200"
                 height="200"
                 alt="female:pressure worldwide"
+                style={{ marginTop: "10px", marginBottom: "10px" }}
               />
             </Link>
             <p>
@@ -551,7 +536,7 @@ export default () => {
             <p>ΕΛΛΗΝΙΚA </p>
             <div className="containerPressrelease">
               <Link
-                href="http://femalepressure.wordpress.com/facts/"
+                href="https://femalepressure.wordpress.com/facts-graphic/facts2013/"
                 target="_blank"
               >
                 <Image
@@ -781,15 +766,6 @@ export default () => {
               soundcloud.com/femalepressure
             </Link>
             <br />
-            <Link
-              className="clickLink"
-              href="https://twitter.com/female_pressure"
-              target="_blank"
-            >
-              twitter.com/female_pressure
-            </Link>
-            <br />
-            <br />
             <Link href="/">
               <Image
                 src="/fp-main-logo.svg"
@@ -797,6 +773,7 @@ export default () => {
                 width="200"
                 height="200"
                 alt="female:pressure worldwide"
+                style={{ marginTop: "10px", marginBottom: "10px" }}
               />
             </Link>
             <p>
@@ -815,7 +792,7 @@ export default () => {
             <p>ENGLISH </p>
             <div className="containerPressrelease">
               <Link
-                href="http://femalepressure.wordpress.com/facts/"
+                href="https://femalepressure.wordpress.com/facts-graphic/facts2013/"
                 target="_blank"
               >
                 <Image
@@ -1025,15 +1002,6 @@ export default () => {
               soundcloud.com/femalepressure
             </Link>
             <br />
-            <Link
-              className="clickLink"
-              href="https://twitter.com/female_pressure"
-              target="_blank"
-            >
-              twitter.com/female_pressure
-            </Link>
-            <br />
-            <br />
             <Link href="/">
               <Image
                 src="/fp-main-logo.svg"
@@ -1041,6 +1009,7 @@ export default () => {
                 width="200"
                 height="200"
                 alt="female:pressure worldwide"
+                style={{ marginTop: "10px", marginBottom: "10px" }}
               />
             </Link>
             <p>
@@ -1059,7 +1028,7 @@ export default () => {
             <p>ESPAÑOL </p>
             <div className="containerPressrelease">
               <Link
-                href="http://femalepressure.wordpress.com/facts/"
+                href="https://femalepressure.wordpress.com/facts-graphic/facts2013/"
                 target="_blank"
               >
                 <Image
@@ -1284,15 +1253,6 @@ export default () => {
               soundcloud.com/femalepressure
             </Link>
             <br />
-            <Link
-              className="clickLink"
-              href="https://twitter.com/female_pressure"
-              target="_blank"
-            >
-              twitter.com/female_pressure
-            </Link>
-            <br />
-            <br />
             <Link href="/">
               <Image
                 src="/fp-main-logo.svg"
@@ -1300,6 +1260,7 @@ export default () => {
                 width="200"
                 height="200"
                 alt="female:pressure worldwide"
+                style={{ marginTop: "10px", marginBottom: "10px" }}
               />
             </Link>
             <p>
@@ -1318,7 +1279,7 @@ export default () => {
             <p>FRANÇAIS </p>
             <div className="containerPressrelease">
               <Link
-                href="http://femalepressure.wordpress.com/facts/"
+                href="https://femalepressure.wordpress.com/facts-graphic/facts2013/"
                 target="_blank"
               >
                 <Image
@@ -1551,15 +1512,6 @@ export default () => {
               soundcloud.com/femalepressure
             </Link>
             <br />
-            <Link
-              className="clickLink"
-              href="https://twitter.com/female_pressure"
-              target="_blank"
-            >
-              twitter.com/female_pressure
-            </Link>
-            <br />
-            <br />
             <Link href="/">
               <Image
                 src="/fp-main-logo.svg"
@@ -1567,6 +1519,7 @@ export default () => {
                 width="200"
                 height="200"
                 alt="female:pressure worldwide"
+                style={{ marginTop: "10px", marginBottom: "10px" }}
               />
             </Link>
             <p>
@@ -1585,7 +1538,7 @@ export default () => {
             <p>ITALIANO </p>
             <div className="containerPressrelease">
               <Link
-                href="http://femalepressure.wordpress.com/facts/"
+                href="https://femalepressure.wordpress.com/facts-graphic/facts2013/"
                 target="_blank"
               >
                 <Image
@@ -1801,15 +1754,6 @@ export default () => {
               soundcloud.com/femalepressure
             </Link>
             <br />
-            <Link
-              className="clickLink"
-              href="https://twitter.com/female_pressure"
-              target="_blank"
-            >
-              twitter.com/female_pressure
-            </Link>
-            <br />
-            <br />
             <Link href="/">
               <Image
                 src="/fp-main-logo.svg"
@@ -1817,6 +1761,7 @@ export default () => {
                 width="200"
                 height="200"
                 alt="female:pressure worldwide"
+                style={{ marginTop: "10px", marginBottom: "10px" }}
               />
             </Link>
             <p>
@@ -1835,7 +1780,7 @@ export default () => {
             <p>日本語 </p>
             <div className="containerPressrelease">
               <Link
-                href="http://femalepressure.wordpress.com/facts/"
+                href="https://femalepressure.wordpress.com/facts-graphic/facts2013/"
                 target="_blank"
               >
                 <Image
@@ -2019,15 +1964,6 @@ export default () => {
               soundcloud.com/femalepressure
             </Link>
             <br />
-            <Link
-              className="clickLink"
-              href="https://twitter.com/female_pressure"
-              target="_blank"
-            >
-              twitter.com/female_pressure
-            </Link>
-            <br />
-            <br />
             <Link href="/">
               <Image
                 src="/fp-main-logo.svg"
@@ -2035,6 +1971,7 @@ export default () => {
                 width="200"
                 height="200"
                 alt="female:pressure worldwide"
+                style={{ marginTop: "10px", marginBottom: "10px" }}
               />
             </Link>
             <p>
@@ -2053,7 +1990,7 @@ export default () => {
             <p>POLSKI </p>
             <div className="containerPressrelease">
               <Link
-                href="http://femalepressure.wordpress.com/facts/"
+                href="https://femalepressure.wordpress.com/facts-graphic/facts2013/"
                 target="_blank"
               >
                 <Image
@@ -2269,15 +2206,6 @@ export default () => {
               soundcloud.com/femalepressure
             </Link>
             <br />
-            <Link
-              className="clickLink"
-              href="https://twitter.com/female_pressure"
-              target="_blank"
-            >
-              twitter.com/female_pressure
-            </Link>
-            <br />
-            <br />
             <Link href="/">
               <Image
                 src="/fp-main-logo.svg"
@@ -2285,6 +2213,7 @@ export default () => {
                 width="200"
                 height="200"
                 alt="female:pressure worldwide"
+                style={{ marginTop: "10px", marginBottom: "10px" }}
               />
             </Link>
             <p>
@@ -2303,7 +2232,7 @@ export default () => {
             <p>PORTUGÊS </p>
             <div className="containerPressrelease">
               <Link
-                href="http://femalepressure.wordpress.com/facts/"
+                href="https://femalepressure.wordpress.com/facts-graphic/facts2013/"
                 target="_blank"
               >
                 <Image
@@ -2522,15 +2451,6 @@ export default () => {
               soundcloud.com/femalepressure
             </Link>
             <br />
-            <Link
-              className="clickLink"
-              href="https://twitter.com/female_pressure"
-              target="_blank"
-            >
-              twitter.com/female_pressure
-            </Link>
-            <br />
-            <br />
             <Link href="/">
               <Image
                 src="/fp-main-logo.svg"
@@ -2538,6 +2458,7 @@ export default () => {
                 width="200"
                 height="200"
                 alt="female:pressure worldwide"
+                style={{ marginTop: "10px", marginBottom: "10px" }}
               />
             </Link>
             <p>

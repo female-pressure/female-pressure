@@ -4,26 +4,27 @@
 .dotsPressrelease {
   width: 50px;
   height: auto;
-  margin: 0 5em;
+  margin: 0 0.5em;
 }
 .valignPressrelease {
   margin: 0;
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  -ms-transform: translate(-50%, -50%);
-  transform: translate(-50%, -50%);
+  position: static;
+  transform: none;
 }
 .headlinePressrelease {
   font-size: 1.1em;
   font-style: initial;
   color: #0d9690; /* old logo color */
+  white-space: nowrap;
+  text-align: center;
 }
 .containerPressrelease {
-  height: auto;
-  position: relative;
-  display: block;
+  display: flex;
+  justify-content: center;
+  align-items: center; /* Vertically center all items */
   width: 100%;
+  flex-wrap: nowrap;
+  margin-bottom: 1rem;
 }
 .italicPressrelease {
   font-style: italic;
