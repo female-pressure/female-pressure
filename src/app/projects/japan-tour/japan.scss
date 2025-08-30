@@ -1,12 +1,13 @@
 .logoImageJapan {
-  width: 95px;
+  width: 100px;
   height: auto;
   position: absolute;
-  top: -60px;
+  top: -70px;
   right: 0;
 
   @media (max-width: 701px) {
-    width: 78px;
+    width: 80px;
+    top: -60px;
   }
 }
 .japanDate {
