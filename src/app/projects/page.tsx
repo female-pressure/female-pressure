@@ -35,8 +35,8 @@ const ProjectsPage = async () => {
                 src={`/project-logos/${project.img}`}
                 alt={project.project}
                 className={styles.image}
-                width={110}
-                height={110}
+                width={0}
+                height={0}
               />
             </div>
             <div className={styles.textColumn}>
