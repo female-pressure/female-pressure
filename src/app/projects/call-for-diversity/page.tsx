@@ -279,7 +279,6 @@ export default () => {
                 style={{ marginTop: "10px", marginBottom: "10px" }}
               />
             </Link>
-
             <p>
               <a
                 className="clickLink"
@@ -288,9 +287,10 @@ export default () => {
                 Stáhnout naše prohlášení jako PDF
               </a>
             </p>
-            <br />
           </div>
         </div>
+      </section>
+      <section className="sectionPressrelease">
         <div id="german">
           <div className="centerPressrelease">
             <p>DEUTSCH </p>
@@ -528,9 +528,10 @@ export default () => {
                 Download unseres Statements als PDF
               </a>
             </p>
-            <br />
           </div>
         </div>
+      </section>
+      <section className="sectionPressrelease">
         <div id="greek">
           <div className="centerPressrelease">
             <p>ΕΛΛΗΝΙΚA </p>
@@ -784,9 +785,10 @@ export default () => {
                 κατεβάστε την δήλωσή μας σε μορφή PDF
               </a>
             </p>
-            <br />
           </div>
         </div>
+      </section>
+      <section className="sectionPressrelease">
         <div id="english">
           <div className="centerPressrelease">
             <p>ENGLISH </p>
@@ -1020,9 +1022,10 @@ export default () => {
                 download our statements as PDF
               </a>
             </p>
-            <br />
           </div>
         </div>
+      </section>
+      <section className="sectionPressrelease">
         <div id="spanish">
           <div className="centerPressrelease">
             <p>ESPAÑOL </p>
@@ -1271,9 +1274,10 @@ export default () => {
                 descarga nuestra nota de prensa en PDF
               </a>
             </p>
-            <br />
           </div>
         </div>
+      </section>
+      <section className="sectionPressrelease">
         <div id="french">
           <div className="centerPressrelease">
             <p>FRANÇAIS </p>
@@ -1530,9 +1534,10 @@ export default () => {
                 télécharge notre dossier en PDF
               </a>
             </p>
-            <br />
           </div>
         </div>
+      </section>
+      <section className="sectionPressrelease">
         <div id="italian">
           <div className="centerPressrelease">
             <p>ITALIANO </p>
@@ -1772,9 +1777,10 @@ export default () => {
                 scarica il nostro comunicato in formato PDF
               </a>
             </p>
-            <br />
           </div>
         </div>
+      </section>
+      <section className="sectionPressrelease">
         <div id="japanese">
           <div className="centerPressrelease">
             <p>日本語 </p>
@@ -1982,9 +1988,10 @@ export default () => {
                 声明書のPDFダウンロード
               </a>
             </p>
-            <br />
           </div>
         </div>
+      </section>
+      <section className="sectionPressrelease">
         <div id="polish">
           <div className="centerPressrelease">
             <p>POLSKI </p>
@@ -2224,9 +2231,10 @@ export default () => {
                 Pobierz nasze oświadczenie jako PDF
               </a>
             </p>
-            <br />
           </div>
         </div>
+      </section>
+      <section className="sectionPressrelease">
         <div id="portugese">
           <div className="centerPressrelease">
             <p>PORTUGÊS </p>
@@ -2469,7 +2477,6 @@ export default () => {
                 descarregar o nosso comunicado em PDF
               </a>
             </p>
-            <br />
           </div>
         </div>
       </section>
