@@ -60,10 +60,10 @@ const MemberArea: React.FC<Props> = memo(function MemberArea({
         >
           {isLoggedIn ? (
             <Image
-              src="/symbols/login-symbol.svg"
+              src="/symbols/member-symbol.svg"
               width={30}
               height={30}
-              alt="Login icon"
+              alt="member icon"
             />
           ) : (
             <span className={memberStyles.mobileLogin}>login</span>

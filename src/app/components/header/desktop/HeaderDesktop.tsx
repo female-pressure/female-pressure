@@ -91,7 +91,7 @@ const HeaderDesktop = ({ isAdmin, isLoggedIn, profileUrl }: Props) => {
 
       <div
         key={`login`}
-        className={`${headerStyles.buttonWrapper} ${activeMenuItem === "member" ? headerStyles.menuButtonActive : ""}`}
+        className={`${headerStyles.buttonWrapper} ${activeMenuItem === "member" ? headerStyles.memberAreaButtonActive : ""}`}
         style={{ backgroundColor: "#D8F2F6", cursor: "pointer" }}
       >
         <div>
