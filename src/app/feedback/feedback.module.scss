@@ -2,22 +2,7 @@
 @use "../styles/colors.module.scss";
 @use "../styles/breakpoints.module.scss";
 
-.container {
-  max-width: 800px;
-  margin: 0 auto;
-  padding: variable.$large-gap;
-
-  @media #{breakpoints.$tablet} {
-    padding: variable.$mid-gap;
-  }
-
-  h1 {
-    margin-bottom: variable.$mid-gap;
-  }
-}
-
 .description {
-  margin-bottom: variable.$large-gap;
   font-size: 16px;
   line-height: 1.5;
   color: #666;
@@ -26,15 +11,18 @@
 .form {
   display: flex;
   flex-direction: column;
-  gap: variable.$mid-gap;
+
+  max-width: 400px;
 }
 
 .input {
   width: 100%;
-  padding: 12px;
-  font-size: 14px;
+  padding: 10px;
+  margin-top: 10px;
+  margin-bottom: 40px;
+  font-size: 16px;
   border: 2px solid #00ffc5;
-  color: #3bc0a3;
+  color: #000;
   background: transparent;
   box-sizing: border-box;
   display: block;
@@ -52,11 +40,13 @@
 
 .textarea {
   width: 100%;
-  padding: 12px;
-  font-size: 14px;
+  padding: 10px;
+  margin-top: 10px;
+  background-color: #fff;
+  font-size: 16px;
   border: 2px solid #00ffc5;
-  color: #3bc0a3;
-  background: transparent;
+  color: #000;
+
   box-sizing: border-box;
   resize: vertical;
   min-height: 120px;
@@ -85,7 +75,8 @@
 
 .submitButton {
   align-self: flex-start;
-  min-width: 150px;
+  width: 400px;
+  max-width: 400px;
 }
 
 .errorMessage {

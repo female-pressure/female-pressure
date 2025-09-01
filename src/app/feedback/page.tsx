@@ -128,7 +128,7 @@ const FeedbackPage: React.FC = () => {
   }
 
   return (
-    <section>
+    <section className={styles.container}>
       {submitStatus === "success" && (
         <span>
           <h1>thank you</h1>
