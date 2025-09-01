@@ -120,7 +120,7 @@ export default async () => {
         <p>Spread and share the cause.</p>
         <p>
           Send an informal email with the link to your submission to:
-          <Link href="mailto:rojava@femalepressure.net">
+          <Link href="mailto:rojava@femalepressure.net" className="clickLink">
             rojava@femalepressure.net
           </Link>
         </p>
