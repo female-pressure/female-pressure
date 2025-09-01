@@ -243,8 +243,8 @@ export default () => {
             width="404"
           />
           <figcaption>
-            dorle, indigo, kittin, herbert, ata, danny siciliano, acid maria @
-            sonar 2002
+            dorle, electric indigo, kittin, herbert, ata, danny siciliano, acid
+            maria @ sonar 2002
           </figcaption>
         </figure>
 
@@ -258,8 +258,8 @@ export default () => {
             width="404"
           />
           <figcaption>
-            indigo, acid maria, miss kittin, cassy @ ultraschall, munich, june
-            2001
+            electric indigo, acid maria, miss kittin, cassy @ ultraschall,
+            munich, june 2001
           </figcaption>
         </figure>
 
@@ -314,7 +314,8 @@ export default () => {
             width="404"
           />
           <figcaption>
-            pandora, lighta, dork, shroombab, indigo @ U4 in vienna, 2000
+            pandora, lighta, dork, shroombab, electric indigo @ U4 in vienna,
+            2000
           </figcaption>
         </figure>
         <figure className="figurePictures"></figure>
