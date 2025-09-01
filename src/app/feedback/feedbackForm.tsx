@@ -120,7 +120,7 @@ const FeedbackForm = () => {
     } catch (error) {
       // Log error for debugging
       // eslint-disable-next-line no-console
-      console.error("Error submitting feedback:", error)
+      console.error("error submitting feedback:", error)
       setSubmitStatus("error")
     } finally {
       setIsSubmitting(false)
@@ -134,9 +134,7 @@ const FeedbackForm = () => {
           <span>
             <h1>thank you</h1>
 
-            <p className={styles.description}>
-              your feedback has been sent, thanks for taking the time!
-            </p>
+            <p>your feedback has been sent, thanks for taking the time!</p>
           </span>
         )}
         {submitStatus === "error" && (
@@ -150,11 +148,11 @@ const FeedbackForm = () => {
           <span>
             <h1>feedback</h1>
 
-            <p className={styles.description}>
-              if you have any questions or feedback, we`d love to hear from you!
-            </p>
-
             <form onSubmit={handleSubmit} className={styles.form} noValidate>
+              <p>
+                if you have any questions or feedback, we`d love to hear from
+                you!
+              </p>
               <FormField label="name*" error={errors.name}>
                 <input
                   type="text"
@@ -178,7 +176,7 @@ const FeedbackForm = () => {
                   maxLength={250}
                   value={formData.email}
                   onChange={handleChange}
-                  placeholder="your email address"
+                  placeholder="your email"
                   className={`${styles.input} ${errors.email ? styles.inputError : ""}`}
                   required
                 />
@@ -192,7 +190,7 @@ const FeedbackForm = () => {
                   maxLength={200}
                   value={formData.subject}
                   onChange={handleChange}
-                  placeholder="feedback subject"
+                  placeholder="message subject"
                   className={`${styles.input} ${errors.subject ? styles.inputError : ""}`}
                   required
                 />
@@ -205,7 +203,7 @@ const FeedbackForm = () => {
                   value={formData.message}
                   onChange={handleChange}
                   maxLength={1000}
-                  placeholder="your message or feedback"
+                  placeholder="write us here..."
                   rows={6}
                   className={`${styles.textarea} ${errors.message ? styles.inputError : ""}`}
                   required

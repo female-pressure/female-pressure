@@ -26,7 +26,7 @@ export const signInSchema = object({
 export const verifyEmailSchema = object({
   email: string()
     .trim()
-    .min(1, { message: "email is required" })
+    .min(1, { message: "your email is required." })
     .email("please enter a valid email address."),
   gdprConsent: boolean().refine(
     (c) => c === true,
@@ -38,7 +38,7 @@ export const verifyEmailSchema = object({
 export const verifyEmailOnlySchema = object({
   email: string()
     .trim()
-    .min(1, { message: "email is required" })
+    .min(1, { message: "your email is required." })
     .email("please enter a valid email address."),
 })
 

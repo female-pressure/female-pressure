@@ -7,7 +7,7 @@ export async function updateEmail(formData: FormData) {
   const email = formData.get("email")
   // TODO: Implement email update logic
   if (!email) {
-    return { message: "email is required." }
+    return { message: "your email is required." }
   }
   // Simulate success
   return { message: "verification link sent to " + email }
