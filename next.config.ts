@@ -23,7 +23,7 @@ const nextConfig: NextConfig = async (
         },
         {
           source: "/tourgallery.html",
-          destination: "/projects/japan-tour/tourgallery",
+          destination: "/projects/japan-tour",
           permanent: true,
         },
         {
@@ -38,7 +38,7 @@ const nextConfig: NextConfig = async (
         },
         {
           source: "/stills.html",
-          destination: "/projects/dvd1/stills",
+          destination: "/projects/dvd1",
           permanent: true,
         },
         {
