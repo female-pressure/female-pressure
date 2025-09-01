@@ -23,6 +23,12 @@ const MemberSettingsPage = async () => {
   return (
     <>
       <h1>{profiles.length} saved profiles</h1>
+      {profiles.length === 0 && (
+        <p className="zeroProfilesMessage">
+          start to add member profiles to this page by clicking the heart icon
+          on any profile you like.
+        </p>
+      )}
       <SavedProfiles profiles={profiles} />
     </>
   )
