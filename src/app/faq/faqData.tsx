@@ -799,7 +799,7 @@ const faqData = [
     ],
   },
   {
-    catTitle: "similar projects and third party involvement",
+    catTitle: "similar projects, third party involvement",
     items: [
       {
         question:
@@ -850,8 +850,8 @@ const faqData = [
           "i'd like to form a partnership with female:pressure. do you associate with outside organizations?",
         answer: (
           <p>
-            yes, we occasionally do if we see a mutual benefit. please send your
-            proposal to{" "}
+            yes, we occasionally engage in partnerships if we see a mutual
+            benefit. please send your proposal to{" "}
             <Link href="mailto:info@femalepressure.net" className="clickLink">
               info@femalepressure.net
             </Link>{" "}
