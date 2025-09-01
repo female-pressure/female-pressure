@@ -34,7 +34,7 @@ export default () => {
             href="https://ra.co/dj/mayuri"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLink"
+            className="clickLinkJapan"
           >
             mayuri akama
           </Link>{" "}
@@ -100,7 +100,7 @@ export default () => {
               href="https://www.discogs.com/label/2483962-Akaso-Osaka"
               target="_blank"
               rel="noopener noreferrer"
-              className="clickLink"
+              className="clickLinkJapan"
             >
               akaso, osaka
             </Link>
@@ -111,7 +111,7 @@ export default () => {
             href="https://vimeo.com/femalepressure/videos"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLink"
+            className="clickLinkJapan"
           >
             electric indigo &amp; irradiation &amp; c++ &amp; jade
           </Link>{" "}
@@ -122,7 +122,7 @@ export default () => {
             href="https://ra.co/dj/mayuri"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLink"
+            className="clickLinkJapan"
           >
             mayuri
           </Link>{" "}
@@ -131,7 +131,7 @@ export default () => {
             href="https://ra.co/dj/yuriogusi"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLink"
+            className="clickLinkJapan"
           >
             yuri ogusi
           </Link>{" "}
@@ -140,7 +140,7 @@ export default () => {
             href="https://www.discogs.com/artist/82401-Rie-Kurihara"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLink"
+            className="clickLinkJapan"
           >
             ree.k
           </Link>{" "}
@@ -149,7 +149,7 @@ export default () => {
             href="https://indigo-inc.at/"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLink"
+            className="clickLinkJapan"
           >
             electric indigo
           </Link>
@@ -159,7 +159,7 @@ export default () => {
             href=" https://www.instagram.com/rielambdoll/"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLink"
+            className="clickLinkJapan"
           >
             rie lambdoll
           </Link>{" "}
@@ -168,7 +168,7 @@ export default () => {
             href="http://www.jade-enterprises.at/"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLink"
+            className="clickLinkJapan"
           >
             jade
           </Link>{" "}
@@ -177,7 +177,7 @@ export default () => {
             href="https://www.cccggg.net/"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLink"
+            className="clickLinkJapan"
           >
             c++
           </Link>
@@ -212,7 +212,7 @@ export default () => {
             href="https://ra.co/clubs/9808"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLink"
+            className="clickLinkJapan"
           >
             amate-raxi, tokyo
           </Link>
@@ -225,7 +225,7 @@ export default () => {
             href="https://ra.co/dj/miekosuzuki"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLink"
+            className="clickLinkJapan"
           >
             mieko
           </Link>{" "}
@@ -234,7 +234,7 @@ export default () => {
             href="https://www.ele-king.net/chart/dj/kaori/"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLink"
+            className="clickLinkJapan"
           >
             kaori aka lady something different
           </Link>{" "}
@@ -243,7 +243,7 @@ export default () => {
             href="https://www.facebook.com/irradiationTEMP/"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLink"
+            className="clickLinkJapan"
           >
             irradiation
           </Link>{" "}
@@ -254,7 +254,7 @@ export default () => {
             href="https://sakotaharuka.myportfolio.com/"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLink"
+            className="clickLinkJapan"
           >
             sakota haruka
           </Link>{" "}
@@ -263,7 +263,7 @@ export default () => {
             href="https://ar.pinterest.com/etsulab/"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLink"
+            className="clickLinkJapan"
           >
             etsu
           </Link>{" "}
@@ -299,7 +299,7 @@ export default () => {
             href="https://www.facebook.com/pages/Nekke2/186932274695079"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLink"
+            className="clickLinkJapan"
           >
             nekke2, naha
           </Link>
@@ -762,7 +762,7 @@ export default () => {
         <h2>japan tour credits</h2>
         <p>
           <Link
-            className="clickLink"
+            className="clickLinkJapan"
             href="https://indigo-inc.at/"
             target="_blank"
           >
@@ -771,7 +771,7 @@ export default () => {
           : project management
           <br />
           <Link
-            className="clickLink"
+            className="clickLinkJapan"
             href="http://www.metamo.info/"
             target="_blank"
             rel="noopener noreferrer"
@@ -781,7 +781,7 @@ export default () => {
           : organisation in japan
           <br />
           <Link
-            className="clickLink"
+            className="clickLinkJapan"
             href="https://www.linkedin.com/in/regina-leibetseder-l%C3%B6w/"
             target="_blank"
             rel="noopener noreferrer"
@@ -791,7 +791,7 @@ export default () => {
           : tour documentary
           <br />
           <Link
-            className="clickLink"
+            className="clickLinkJapan"
             href="https://de.wikipedia.org/wiki/Anton_Waldt"
             target="_blank"
           >
@@ -802,7 +802,7 @@ export default () => {
         <p>
           this project was funded by{" "}
           <Link
-            className="clickLink"
+            className="clickLinkJapan"
             href="http://www.stadtimpuls.at/"
             target="_blank"
             rel="noopener noreferrer"
@@ -811,7 +811,7 @@ export default () => {
           </Link>{" "}
           with support from{" "}
           <Link
-            className="clickLink"
+            className="clickLinkJapan"
             href="https://www.wien.gv.at/kontakte/ma57/"
             target="_blank"
             rel="noopener noreferrer"
@@ -820,7 +820,7 @@ export default () => {
           </Link>{" "}
           and{" "}
           <Link
-            className="clickLink"
+            className="clickLinkJapan"
             href="https://wirtschaftsagentur.at/kreativwirtschaft-und-medien/"
             target="_blank"
             rel="noopener noreferrer"
