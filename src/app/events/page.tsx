@@ -3,7 +3,6 @@ import Link from "next/link"
 
 import { getEvents } from "@/db/models/eventsModel"
 import styles from "./events.module.scss"
-import "../global.scss"
 import type { Route } from "next"
 import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
 

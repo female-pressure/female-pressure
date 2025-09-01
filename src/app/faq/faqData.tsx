@@ -1,5 +1,4 @@
 import Link from "next/link"
-import "../global.scss"
 
 //you can write HTML/JSX/TSX in the answer field
 //if you have more than one paragraph, wrap the whole answer between <> and </>, which stands for an "empty container"

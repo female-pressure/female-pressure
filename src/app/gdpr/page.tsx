@@ -1,7 +1,6 @@
 import React from "react"
 import Link from "next/link"
 
-import "../global.scss"
 import ScrollToTopOnMount from "../components/shared/ScrollToTopOnMount"
 import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
 

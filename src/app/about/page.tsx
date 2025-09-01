@@ -3,7 +3,6 @@ import type { Route } from "next"
 import Link from "next/link"
 import Image from "next/image"
 
-import "../global.scss"
 import ScrollToTopOnMount from "../components/shared/ScrollToTopOnMount"
 import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
 
