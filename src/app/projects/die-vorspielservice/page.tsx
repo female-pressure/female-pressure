@@ -14,7 +14,7 @@ export default async () => {
     <>
       <ScrollToTopOnMount />
       <div className="titleWrapper">
-        <h1>die vorspielservice</h1>
+        <h1>die vorspiel&shy;service</h1>
         <Image
           src="/project-logos/2009-vorspielservice.svg"
           alt="open:sounds"
