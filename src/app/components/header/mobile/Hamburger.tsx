@@ -18,6 +18,7 @@ interface HamburgerProps {
   isMenuOpen: boolean
   isLoginOpen: boolean
   isLoggedIn: boolean
+  onCloseMenu: () => void
 }
 
 const dropdownItems: MenuItem[] = [
@@ -33,6 +34,7 @@ const Hamburger: React.FC<HamburgerProps> = ({
   isMenuOpen,
   isLoginOpen,
   isLoggedIn,
+  onCloseMenu,
 }) => (
   <>
     <div
@@ -66,10 +68,13 @@ const Hamburger: React.FC<HamburgerProps> = ({
           }}
         >
           <Link
-            key={item.id + idx}
+            key={item.id}
             className={headerStyles.menuButton}
             href={("/" + item.id) as Route}
-            onClick={(ev) => ev.stopPropagation()}
+            onClick={(ev) => {
+              ev.stopPropagation() // optional
+              onCloseMenu() // closes menu on click
+            }}
           >
             <span
               id={item.id}

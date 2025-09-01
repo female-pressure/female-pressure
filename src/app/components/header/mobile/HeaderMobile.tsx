@@ -23,6 +23,10 @@ const HeaderMobile = memo(function HeaderMobile({
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isMemberAreaOpen, setIsMemberAreaOpen] = useState(false)
 
+  const handleCloseMenu = () => {
+    setIsMenuOpen(false)
+  }
+
   const toggleHamburger = () => {
     setIsMenuOpen(!isMenuOpen)
   }
@@ -51,6 +55,7 @@ const HeaderMobile = memo(function HeaderMobile({
             isMenuOpen={isMenuOpen}
             isLoggedIn={isLoggedIn}
             isLoginOpen={isMemberAreaOpen}
+            onCloseMenu={handleCloseMenu}
           />
         </div>
         {/*F:P logo*/}
