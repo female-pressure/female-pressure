@@ -1,5 +1,5 @@
 "use client"
-
+import ScrollToTopOnMount from "@/app/components/shared/ScrollToTopOnMount"
 import React, { useState } from "react"
 import styles from "./feedback.module.scss"
 import FormField from "@/app/components/form/FormField"
@@ -128,98 +128,101 @@ const FeedbackPage: React.FC = () => {
   }
 
   return (
-    <section className={styles.container}>
-      {submitStatus === "success" && (
-        <span>
-          <h1>thank you</h1>
+    <>
+      <ScrollToTopOnMount />
+      <section className={styles.container}>
+        {submitStatus === "success" && (
+          <span>
+            <h1>thank you</h1>
 
-          <p className={styles.description}>
-            your feedback has been sent, thanks for taking the time!
-          </p>
-        </span>
-      )}
-      {submitStatus === "error" && (
-        <span>
-          <div className={styles.errorMessage}>
-            <p>there was an error sending your feedback. please try again.</p>
-          </div>
-        </span>
-      )}
-      {submitStatus === "idle" && (
-        <span>
-          <h1>feedback</h1>
+            <p className={styles.description}>
+              your feedback has been sent, thanks for taking the time!
+            </p>
+          </span>
+        )}
+        {submitStatus === "error" && (
+          <span>
+            <div className={styles.errorMessage}>
+              <p>there was an error sending your feedback. please try again.</p>
+            </div>
+          </span>
+        )}
+        {submitStatus === "idle" && (
+          <span>
+            <h1>feedback</h1>
 
-          <p className={styles.description}>
-            if you have any questions or feedback, we`d love to hear from you!
-          </p>
+            <p className={styles.description}>
+              if you have any questions or feedback, we`d love to hear from you!
+            </p>
 
-          <form onSubmit={handleSubmit} className={styles.form} noValidate>
-            <FormField label="name*" error={errors.name}>
-              <input
-                type="text"
-                id="name"
-                name="name"
-                maxLength={200}
-                width="100%"
-                value={formData.name}
-                onChange={handleChange}
-                placeholder="your name"
-                className={`${styles.input} ${errors.name ? styles.inputError : ""}`}
-                required
+            <form onSubmit={handleSubmit} className={styles.form} noValidate>
+              <FormField label="name*" error={errors.name}>
+                <input
+                  type="text"
+                  id="name"
+                  name="name"
+                  maxLength={200}
+                  width="100%"
+                  value={formData.name}
+                  onChange={handleChange}
+                  placeholder="your name"
+                  className={`${styles.input} ${errors.name ? styles.inputError : ""}`}
+                  required
+                />
+              </FormField>
+
+              <FormField label="email*" error={errors.email}>
+                <input
+                  type="email"
+                  id="email"
+                  name="email"
+                  maxLength={250}
+                  value={formData.email}
+                  onChange={handleChange}
+                  placeholder="your email address"
+                  className={`${styles.input} ${errors.email ? styles.inputError : ""}`}
+                  required
+                />
+              </FormField>
+
+              <FormField label="subject*" error={errors.subject}>
+                <input
+                  type="text"
+                  id="subject"
+                  name="subject"
+                  maxLength={200}
+                  value={formData.subject}
+                  onChange={handleChange}
+                  placeholder="feedback subject"
+                  className={`${styles.input} ${errors.subject ? styles.inputError : ""}`}
+                  required
+                />
+              </FormField>
+
+              <FormField label="message*" error={errors.message}>
+                <textarea
+                  id="message"
+                  name="message"
+                  value={formData.message}
+                  onChange={handleChange}
+                  maxLength={1000}
+                  placeholder="your message or feedback"
+                  rows={6}
+                  className={`${styles.textarea} ${errors.message ? styles.inputError : ""}`}
+                  required
+                />
+              </FormField>
+
+              <SubmitButton
+                value={isSubmitting ? "sending..." : "send"}
+                disabled={isSubmitting}
+                className={styles.submitButton}
               />
-            </FormField>
-
-            <FormField label="email*" error={errors.email}>
-              <input
-                type="email"
-                id="email"
-                name="email"
-                maxLength={250}
-                value={formData.email}
-                onChange={handleChange}
-                placeholder="your email address"
-                className={`${styles.input} ${errors.email ? styles.inputError : ""}`}
-                required
-              />
-            </FormField>
-
-            <FormField label="subject*" error={errors.subject}>
-              <input
-                type="text"
-                id="subject"
-                name="subject"
-                maxLength={200}
-                value={formData.subject}
-                onChange={handleChange}
-                placeholder="feedback subject"
-                className={`${styles.input} ${errors.subject ? styles.inputError : ""}`}
-                required
-              />
-            </FormField>
-
-            <FormField label="message*" error={errors.message}>
-              <textarea
-                id="message"
-                name="message"
-                value={formData.message}
-                onChange={handleChange}
-                maxLength={1000}
-                placeholder="your message or feedback"
-                rows={6}
-                className={`${styles.textarea} ${errors.message ? styles.inputError : ""}`}
-                required
-              />
-            </FormField>
-
-            <SubmitButton
-              value={isSubmitting ? "sending..." : "send"}
-              disabled={isSubmitting}
-              className={styles.submitButton}
-            />
-          </form>
-        </span>
-      )}
-    </section>
+            </form>
+          </span>
+        )}
+      </section>
+    </>
   )
 }
 
