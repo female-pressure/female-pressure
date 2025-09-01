@@ -1,14 +1,15 @@
-import { Metadata } from "next"
 import MemberSearch from "../components/search/MemberSearch"
 import { getGenres, getWorkFields } from "../../db/models/searchModel"
 import { getLocations } from "../../db/models/geoModel"
 import ScrollToTopOnMount from "../components/shared/ScrollToTopOnMount"
+import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
 
-export const dynamic = "force-dynamic"
-
-export const metadata: Metadata = {
+export const metadata = GenerateMetaData({
   title: "member search",
-}
+  description:
+    "search the female:pressure database of members around the globe.",
+})
+export const dynamic = "force-dynamic"
 
 const SearchPage = async () => {
   const availableGenres = await getGenres()

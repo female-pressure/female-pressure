@@ -2,15 +2,17 @@ import React from "react"
 import { getMemberCount, getMembersPerCountry } from "@/db/models/searchModel"
 import WorldMap from "../components/map/WorldMap"
 import MemberCount from "../components/shared/MemberCount"
-import { Metadata } from "next"
+
 import "../page.module.css"
 import ScrollToTopOnMount from "../components/shared/ScrollToTopOnMount"
+import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
 
-export const dynamic = "force-dynamic"
-
-export const metadata: Metadata = {
+export const metadata = GenerateMetaData({
   title: "interactive map",
-}
+  description:
+    "play with our interactive globe and find members in 90 countries.",
+})
+export const dynamic = "force-dynamic"
 
 export default async function ExplorePage() {
   const memberCount = await getMemberCount()

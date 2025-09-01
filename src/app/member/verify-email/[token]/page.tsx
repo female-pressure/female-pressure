@@ -1,16 +1,15 @@
-import { Metadata } from "next"
 import type VerifyEmailMember from "@/interfaces/VerifyEmailMember"
 
 import { checkVerifyEmailHash } from "@/db/models/authModel"
 import { decryptObject } from "@/lib/crypto"
 import VerifyEmailProcess from "./VerifyEmailProcess"
 import FlowResult from "../../../components/member/FlowResult"
+import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
 
-export const dynamic = "force-dynamic"
-
-export const metadata: Metadata = {
+export const metadata = GenerateMetaData({
   title: "verify email",
-}
+})
+export const dynamic = "force-dynamic"
 
 interface Props {
   params: Promise<{ token: string }>

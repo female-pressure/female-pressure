@@ -1,12 +1,13 @@
 import { auth } from "../../auth"
 import { redirect } from "next/navigation"
-import { Metadata } from "next"
+
 import { fetchFollowedMembers } from "../../../db/models/memberModel"
 import SavedProfiles from "../../components/member/SavedProfiles"
+import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
 
-export const metadata: Metadata = {
+export const metadata = GenerateMetaData({
   title: "saved profiles",
-}
+})
 
 const MemberSettingsPage = async () => {
   const session = await auth()

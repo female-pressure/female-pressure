@@ -1,12 +1,13 @@
 import React from "react"
-import { Metadata } from "next"
+
 import { auth } from "../../auth"
 import { fetchMemberById } from "../../../db/models/memberModel"
 import AccountSettingsForm from "./AccountSettingsForm"
+import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
 
-export const metadata: Metadata = {
+export const metadata = GenerateMetaData({
   title: "account settings",
-}
+})
 
 const MemberSettingsPage = async () => {
   const session = await auth()

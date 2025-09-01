@@ -1,13 +1,14 @@
 import ScrollToTopOnMount from "@/app/components/shared/ScrollToTopOnMount"
 import "../../global.scss"
 import "./rojava.scss"
-import { Metadata } from "next"
+
 import Image from "next/image"
 import Link from "next/link"
+import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
 
-export const metadata: Metadata = {
+export const metadata = GenerateMetaData({
   title: "#rojava",
-}
+})
 
 export default async () => {
   return (

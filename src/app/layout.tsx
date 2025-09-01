@@ -37,7 +37,24 @@ export const metadata: Metadata = {
     template: "%s : female:pressure",
     default: "female:pressure",
   },
-  description: "",
+  description:
+    "female:pressure is a transnational database and network of women, non-binary, transgender and gender fluid people operating in electronic music and visual arts.",
+  openGraph: {
+    title: {
+      template: "%s : female:pressure",
+      default: "female:pressure",
+    },
+    url: `${process.env.BASE_URL || "http://localhost:3000"}/`,
+
+    siteName: "female:pressure",
+    type: "website",
+  },
+  twitter: {
+    title: {
+      template: "%s : female:pressure",
+      default: "female:pressure",
+    },
+  },
 }
 
 export const viewport: Viewport = {

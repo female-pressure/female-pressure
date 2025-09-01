@@ -10,7 +10,11 @@ import ForgotPasswordForm from "../../components/member/ForgotPasswordForm"
 import OldLoginForm from "../../components/member/OldLoginForm"
 import FlowNode from "../../components/member/FlowNode"
 import FlowResult from "../../components/member/FlowResult"
+import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
 
+export const metadata = GenerateMetaData({
+  title: "forgot password",
+})
 enum FlowState {
   Initiated,
   Member,

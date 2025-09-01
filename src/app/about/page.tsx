@@ -2,13 +2,16 @@ import type { Route } from "next"
 
 import Link from "next/link"
 import Image from "next/image"
-import { Metadata } from "next"
+
 import "../global.scss"
 import ScrollToTopOnMount from "../components/shared/ScrollToTopOnMount"
+import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
 
-export const metadata: Metadata = {
+export const metadata = GenerateMetaData({
   title: "about",
-}
+  description: "information about the female:pressure network and database",
+})
+
 export default function AboutPage() {
   return (
     <>

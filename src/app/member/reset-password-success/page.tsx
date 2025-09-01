@@ -1,12 +1,13 @@
 import React from "react"
-import { Metadata } from "next"
+
 import { notFound } from "next/navigation"
 import { auth } from "../../auth"
 import LoginForm from "@/app/components/member/LoginForm"
+import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
 
-export const metadata: Metadata = {
+export const metadata = GenerateMetaData({
   title: "reset password success",
-}
+})
 
 const ResetPasswordSuccess = async () => {
   const session = await auth()

@@ -44,8 +44,20 @@ const getMemberProfileDataCached = async ({
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const member = await getMemberProfileDataCached({ params })
 
+  if (!member?.name) {
+    return {}
+  }
   return {
-    title: member?.name || "member not found",
+    title: member.name,
+    description: `female:pressure page of ${member.name} who does ${member?.workfields.join(", ")} in ${member?.genres.join(", ")}`,
+    keywords: `${member.name}, ${member?.workfields.join(", ")}${member?.genres.join(", ")}`,
+    openGraph: {
+      title: member.name,
+      url: `${process.env.BASE_URL || "http://localhost:3000"}/p/${member.slug}`,
+    },
+    twitter: {
+      title: member.name,
+    },
   }
 }
 const ProfilePage = async ({ params }: Props) => {

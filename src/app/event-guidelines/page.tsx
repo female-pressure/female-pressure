@@ -1,12 +1,14 @@
 import React from "react"
 import Link from "next/link"
-import { Metadata } from "next"
+
 import "../global.scss"
 import ScrollToTopOnMount from "../components/shared/ScrollToTopOnMount"
+import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
 
-export const metadata: Metadata = {
+export const metadata = GenerateMetaData({
   title: "event guidelines",
-}
+  description: "information about organizing female:pressure events",
+})
 
 const EventGuidelines = () => {
   return (

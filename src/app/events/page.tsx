@@ -1,16 +1,17 @@
 import React from "react"
 import Link from "next/link"
-import { Metadata } from "next"
+
 import { getEvents } from "@/db/models/eventsModel"
 import styles from "./events.module.scss"
 import "../global.scss"
 import type { Route } from "next"
+import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
 
-export const dynamic = "force-dynamic"
-
-export const metadata: Metadata = {
+export const metadata = GenerateMetaData({
   title: "next events",
-}
+  description: "next female:pressure dates and info about our events.",
+})
+export const dynamic = "force-dynamic"
 
 const EventsPage = async () => {
   const events = await getEvents()

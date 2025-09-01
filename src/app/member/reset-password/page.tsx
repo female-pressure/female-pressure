@@ -1,6 +1,6 @@
 import React from "react"
 import Link from "next/link"
-import { Metadata } from "next"
+
 import { notFound } from "next/navigation"
 import {
   verifyPasswordResetHash,
@@ -9,13 +9,13 @@ import {
 import FlowNode from "../../components/member/FlowNode"
 import FlowResult from "../../components/member/FlowResult"
 import ResetPasswordForm from "../../components/member/ResetPasswordForm"
+import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
 
+export const metadata = GenerateMetaData({
+  title: "reset password",
+})
 interface Props {
   searchParams: Promise<{ token: string }>
-}
-
-export const metadata: Metadata = {
-  title: "reset password",
 }
 
 const ResetPasswordPage = async ({ searchParams }: Props) => {
