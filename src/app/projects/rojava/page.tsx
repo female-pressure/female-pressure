@@ -78,13 +78,8 @@ export default async () => {
           </Link>
           .
         </p>
-        <div className="bandcamp-embed">
-          <iframe
-            src="https://bandcamp.com/EmbeddedPlayer/album=4146770271/size=large/bgcol=ffffff/linkcol=e99708/artwork=small/transparent=true/"
-            seamless
-            frameBorder="0"
-            allow="autoplay; encrypted-media"
-          ></iframe>
+        <div className="bandcampEmbedRojava">
+          <iframe src="https://bandcamp.com/EmbeddedPlayer/album=4146770271/size=large/bgcol=ffffff/linkcol=e99708/artwork=small/transparent=true/"></iframe>
         </div>
       </section>
 
@@ -167,13 +162,8 @@ export default async () => {
           </div>
         </div>
         <br />
-        <div className="soundcloud-embed">
-          <iframe
-            scrolling="no"
-            frameBorder="no"
-            allow="autoplay"
-            src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/playlists/188185859&color=%23ff5500&auto_play=false&hide_related=false&show_comments=true&show_user=true&show_reposts=false&show_teaser=true"
-          ></iframe>
+        <div className="soundcloudEmbedRojava">
+          <iframe src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/playlists/188185859&color=%23ffd201&auto_play=false&hide_related=false&show_comments=true&show_user=true&show_reposts=false&show_teaser=false"></iframe>
         </div>
         <br />
         <p>From the liner notes of &quot;Women &amp; The Gun&quot;:</p>

@@ -1,10 +1,9 @@
-.bandcamp-embed {
+.bandcampEmbedRojava {
   position: relative;
   width: 100%;
-  padding-top: 50%;
+  height: 540px;
 
   iframe {
-    max-width: 100%;
     position: absolute;
     top: 0;
     left: 0;
@@ -13,10 +12,11 @@
     border: 0;
   }
 }
-.soundcloud-embed {
+
+.soundcloudEmbedRojava {
   position: relative;
   width: 100%;
-  padding-top: 50%;
+  height: 1220px;
 
   iframe {
     position: absolute;
