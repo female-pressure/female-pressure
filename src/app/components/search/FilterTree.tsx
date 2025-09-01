@@ -162,7 +162,11 @@ const FilterTree = (props: Props) => {
       >
         {props.header ?? <b>{props.title}</b>}
         <Image
-          className={`${styles.arrow} ${props.isOpen ? styles.rotated180 : ""}`}
+          className={classnames(
+            styles.arrow,
+            props.isOpen && styles.rotated180,
+            props.hasError && "errorIcon"
+          )}
           src={arrowDownIcon}
           alt="Arrow down icon"
           style={{ width: "18px", height: "10px" }}

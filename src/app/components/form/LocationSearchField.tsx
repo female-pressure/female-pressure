@@ -134,7 +134,7 @@ const LocationSearchField = (props: Props) => {
         alt="search"
         width={18}
         height={18}
-        className={styles.inputIcon}
+        className={classnames(styles.inputIcon, props.hasError && "errorIcon")}
         style={{ pointerEvents: "none" }}
       />
 

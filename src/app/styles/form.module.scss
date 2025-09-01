@@ -83,6 +83,8 @@
   margin-bottom: variable.$mid-gap;
   cursor: pointer;
   font-weight: bold;
+  -webkit-appearance: none;
+  appearance: none;
   &:disabled {
     background-color: gray;
     color: white;

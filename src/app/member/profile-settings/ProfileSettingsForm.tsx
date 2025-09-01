@@ -195,7 +195,7 @@ const ProfileSettingsForm = ({
             </InfoBubble>
           </div>
           <div>
-            <p>{formData.display_name}</p>
+            <p style={{ marginBottom: "10px" }}>{formData.display_name}</p>
           </div>
           <p
             style={{
@@ -361,7 +361,7 @@ const ProfileSettingsForm = ({
                 >
                   {selectedWorkFields.length === 0
                     ? `please select at least one work field`
-                    : `choose max. ${maxCatalogLimits.work_fields} work fields`}
+                    : `you have selected ${selectedWorkFields.length} of ${maxCatalogLimits.work_fields} work fields`}
                 </span>
               }
               isMobileModal={true}
@@ -433,7 +433,7 @@ const ProfileSettingsForm = ({
                 >
                   {selectedGenres.length === 0
                     ? `please select at least one music genre`
-                    : `choose max. ${maxCatalogLimits.genres} music genres`}
+                    : `you have selected ${selectedGenres.length} of ${maxCatalogLimits.genres} music genres`}
                 </span>
               }
               isMobileModal={true}

@@ -52,7 +52,12 @@ const LinkListWidget = (props: Props) => {
         return (
           <Fragment key={index}>
             <div key={index} className={styles.webLinkInputContainer}>
-              <div className={styles.inputIconLeft}>
+              <div
+                className={classnames(
+                  styles.inputIconLeft,
+                  validationError && "errorIcon"
+                )}
+              >
                 <ServiceIcon service={service} size={18} />
               </div>
               <input
@@ -84,7 +89,10 @@ const LinkListWidget = (props: Props) => {
                   )
                   props.setLinks(links)
                 }}
-                className={styles.inputIconRight}
+                className={classnames(
+                  styles.inputIconRight,
+                  validationError && "errorIcon"
+                )}
               />
             </div>
             {validationError && (
@@ -124,12 +132,8 @@ const LinkListWidget = (props: Props) => {
               size={20}
             />
           </div>
-          <Image
-            src={addSymbol}
-            alt="add"
-            width={18}
-            height={18}
-            className={styles.inputIconRight}
+          <div
+            className={addableStyles.addSymbolWrapper}
             onClick={(e) => {
               const input = e.currentTarget.parentElement?.querySelector(
                 "input"
@@ -139,7 +143,9 @@ const LinkListWidget = (props: Props) => {
                 input.value = ""
               }
             }}
-          />
+          >
+            <Image src={addSymbol} alt="add" width={18} height={18} />
+          </div>
         </div>
       )}
     </div>

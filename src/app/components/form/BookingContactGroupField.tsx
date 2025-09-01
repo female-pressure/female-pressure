@@ -254,7 +254,7 @@ const BookingContactField: React.FC<BookingContactFieldProps> = ({
                     ? "transparent"
                     : state === "ready"
                       ? "#00ffc5"
-                      : "#D9D9D9",
+                      : "#e2ecea",
                 cursor:
                   state === "ready" || state === "finalized"
                     ? "pointer"
@@ -276,7 +276,9 @@ const BookingContactField: React.FC<BookingContactFieldProps> = ({
                 height={20}
                 style={{
                   filter:
-                    state === "finalized" ? "brightness(1)" : "brightness(0)",
+                    state === "finalized"
+                      ? "brightness(1)"
+                      : "saturate(0) brightness(1.05)",
                 }}
               />
             </div>
