@@ -243,8 +243,8 @@ export default () => {
             width="404"
           />
           <figcaption>
-            dorle, electric indigo, kittin, herbert, ata, danny siciliano, acid
-            maria @ sonar 2002
+            dorle zenker, electric indigo, miss kittin, herbert, ata, danny
+            siciliano, acid maria @ sonar 2002
           </figcaption>
         </figure>
 
