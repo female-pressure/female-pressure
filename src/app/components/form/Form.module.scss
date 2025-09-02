@@ -52,6 +52,7 @@ form.inputForm {
   padding: 10px;
   border: none;
   background-color: #00ffc5;
+  color: #000;
   cursor: pointer;
   font-size: 16px;
   font-weight: bold;
@@ -61,5 +62,8 @@ form.inputForm {
   &:disabled {
     background-color: gray;
     color: white;
+  }
+  @media (prefers-color-scheme: dark) {
+    color: #000; // <- ENSURE TEXT IS BLACK IN DARK MODE
   }
 }
