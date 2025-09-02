@@ -9,13 +9,13 @@
 .inputWithIcon {
   width: 100%;
   padding-right: 36px; /* space for icon */
-  margin-bottom: 0px !important;
+  margin-bottom: 0 !important;
 }
 
 .inputWithLeftIcon {
   width: 100%;
   padding-left: 35px !important;
-  margin-bottom: 0px !important;
+  margin-bottom: 0 !important;
   box-sizing: border-box;
 }
 
@@ -71,7 +71,7 @@
 .labelTop {
   font-size: 14px;
   font-weight: 400;
-  margin-bottom: 0px;
+  margin-bottom: 0;
 }
 
 .tagContainer {
@@ -133,5 +133,5 @@
   width: 100%;
   height: 300px;
   resize: none;
-  fontfamily: gravity;
+  font-family: gravity;
 }
