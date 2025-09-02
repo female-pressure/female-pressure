@@ -32,7 +32,7 @@
     cursor: not-allowed;
 
     img {
-      filter: brightness(0.5);
+      opacity: 0.1;
     }
   }
 
@@ -40,7 +40,7 @@
     background-color: #00ffc5;
 
     img {
-      filter: brightness(0);
+      filter: none;
     }
   }
 

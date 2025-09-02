@@ -5,6 +5,7 @@ import React, { useState, useEffect } from "react"
 import Image from "next/image"
 
 import addSymbol from "../../../../public/symbols/addSymbol.svg"
+import addSymbolGrey from "../../../../public/symbols/addSymbol-grey.svg"
 import xSymbol from "../../../../public/symbols/xSymbol.svg"
 
 import styles from "./BookingContactGroupField.module.scss"
@@ -270,15 +271,23 @@ const BookingContactField: React.FC<BookingContactFieldProps> = ({
               }}
             >
               <Image
-                src={state === "finalized" ? xSymbol : addSymbol}
+                src={
+                  state === "finalized"
+                    ? xSymbol
+                    : state === "empty"
+                      ? addSymbolGrey
+                      : addSymbol
+                }
                 alt={state === "finalized" ? "clear" : "add"}
                 width={20}
                 height={20}
                 style={{
                   filter:
-                    state === "finalized"
-                      ? "brightness(1)"
-                      : "saturate(0) brightness(1.05)",
+                    state === "empty"
+                      ? "none"
+                      : state === "finalized"
+                        ? "brightness(1)"
+                        : "saturate(0) brightness(1.05)",
                 }}
               />
             </div>
