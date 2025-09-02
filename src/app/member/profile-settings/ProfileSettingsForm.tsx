@@ -709,7 +709,7 @@ const ProfileSettingsForm = ({
             maxLength={303}
             style={{
               width: "100%",
-              height: "145px",
+              height: "165px",
               resize: "none",
               fontFamily: "gravity",
             }}
