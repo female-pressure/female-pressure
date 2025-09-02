@@ -303,7 +303,7 @@ const ProfileSettingsForm = ({
             placeholder={
               formData.locations.length === 0
                 ? "please select at least one location."
-                : `search and select max. ${maxCatalogLimits.locations} cities.`
+                : `search and select max. ${maxCatalogLimits.locations} cities`
             }
             hasError={!!errors?.locations}
             disabled={formData.locations.length >= 3}
@@ -360,8 +360,10 @@ const ProfileSettingsForm = ({
                   }}
                 >
                   {selectedWorkFields.length === 0
-                    ? `please select at least one work field`
-                    : `you have selected ${selectedWorkFields.length} of ${maxCatalogLimits.work_fields} work fields`}
+                    ? `please select at least one work field.`
+                    : workFieldsOpen
+                      ? `you have selected ${selectedWorkFields.length} of ${maxCatalogLimits.work_fields} work fields`
+                      : `choose max. ${maxCatalogLimits.work_fields} work fields`}
                 </span>
               }
               isMobileModal={true}
@@ -431,9 +433,9 @@ const ProfileSettingsForm = ({
                     fontStyle: "italic",
                   }}
                 >
-                  {selectedGenres.length === 0
-                    ? `please select at least one music genre`
-                    : `you have selected ${selectedGenres.length} of ${maxCatalogLimits.genres} music genres`}
+                  {genresOpen
+                    ? `you have selected ${selectedGenres.length} of ${maxCatalogLimits.genres} music genres`
+                    : `choose max. ${maxCatalogLimits.genres} music genres`}
                 </span>
               }
               isMobileModal={true}
