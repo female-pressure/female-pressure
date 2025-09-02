@@ -19,8 +19,8 @@ export const invalidUrlError = "please enter a valid link including http."
 export const e164Regex = /^\+(?:[0-9] ?){6,14}[0-9]$/
 
 export const signInSchema = object({
-  email: string().trim().min(1, "Email or Username is required"),
-  password: string().min(1, "Password is required"),
+  email: string().trim().min(1, "email or username is required"),
+  password: string().min(1, "password is required"),
 })
 
 export const verifyEmailSchema = object({
@@ -45,7 +45,7 @@ export const verifyEmailOnlySchema = object({
 export const passwordForgotSchema = object({
   email: string()
     .trim()
-    .min(1, { message: "email can not be empty" })
+    .min(1, { message: "email cannot be empty" })
     .email("please enter a valid email address."),
 })
 
@@ -83,7 +83,7 @@ export const memberProfileSettingsSchema = object({
     })
   )
     .min(1, "you must have at least one city associated with your profile.")
-    .max(3, "you can not have more than three locations."),
+    .max(3, "you cannot have more than three locations."),
   workfields: array(string()).min(1, "please select at least one work field."),
   genres: nullable(array(string())),
   affiliations: nullable(array(string())),
@@ -103,7 +103,7 @@ export const memberProfileSettingsSchema = object({
       url: url(invalidUrlError),
       service: nullable(string()),
     })
-  ).min(1, "please supply at least one link."),
+  ).min(1, "please provide at least one link."),
   phone: nullable(
     string().regex(
       e164Regex,
