@@ -9,7 +9,7 @@ import addSymbolGrey from "../../../../public/symbols/addSymbol-grey.svg"
 import xSymbol from "../../../../public/symbols/xSymbol.svg"
 
 import styles from "./BookingContactGroupField.module.scss"
-import formStyles from "../../styles/form.module.scss"
+import formStyles from "./Form.module.scss"
 
 // Local UI type to match `ProfileSettingsForm` state shape exactly
 const createEmptyContact = (): BookingContact => ({

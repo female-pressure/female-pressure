@@ -2,8 +2,7 @@ import classnames from "classnames"
 import { useState } from "react"
 import Eye from "../vectors/Eye"
 
-import styles from "../../styles/form.module.scss"
-import formStyles from "../form/Form.module.scss"
+import styles from "../form/Form.module.scss"
 
 interface Props {
   value: string
@@ -26,7 +25,7 @@ export default function Password(props: Props) {
         onChange={onChange}
         placeholder={placeholder}
         required={true}
-        className={classnames(formStyles.input, className)}
+        className={classnames(styles.input, className)}
         onBlur={onBlur}
       />
       <a onClick={() => setIsPasswordVisible(!isPasswordVisible)}>

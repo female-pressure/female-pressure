@@ -2,7 +2,7 @@
 
 import React, { useState } from "react"
 import styles from "./styles.module.scss"
-import formStyles from "../../styles/form.module.scss"
+import formStyles from "@/app/components/form/Form.module.scss"
 import "../../global.scss"
 import Link from "next/link"
 

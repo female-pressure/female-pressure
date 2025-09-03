@@ -1,5 +1,4 @@
 import ScrollToTopOnMount from "@/app/components/shared/ScrollToTopOnMount"
-import "./pictures.scss"
 
 import Image from "next/image"
 import Link from "next/link"

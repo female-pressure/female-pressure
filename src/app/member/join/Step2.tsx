@@ -3,7 +3,7 @@
 import React, { useState } from "react"
 import Link from "next/link"
 import styles from "./styles.module.scss"
-import "../../styles/form.module.scss"
+import "@/app/components/form/Form.module.scss"
 import "../../global.scss"
 
 interface Step2Props {

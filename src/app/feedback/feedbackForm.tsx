@@ -1,7 +1,8 @@
 "use client"
 
 import React, { useState } from "react"
-import styles from "./feedback.module.scss"
+import styles from "@/app/components/form/Form.module.scss"
+//import feedbackStyles from "./feedback.module.scss"
 import FormField from "@/app/components/form/FormField"
 import SubmitButton from "@/app/components/form/SubmitButton"
 import { verifyEmailOnlySchema } from "@/lib/zod"
@@ -129,7 +130,7 @@ const FeedbackForm = () => {
 
   return (
     <>
-      <section className={styles.container}>
+      <section className={styles.formWrapper}>
         {submitStatus === "success" && (
           <span>
             <h1>thank you</h1>
@@ -148,12 +149,19 @@ const FeedbackForm = () => {
           <span>
             <h1>feedback</h1>
 
-            <form onSubmit={handleSubmit} className={styles.form} noValidate>
+            <form
+              onSubmit={handleSubmit}
+              className={styles.inputForm}
+              noValidate
+            >
               <p>
                 if you have any questions or feedback, we`d love to hear from
                 you!
               </p>
-              <FormField label="name*" error={errors.name}>
+              <div className={styles.labelGroup}>
+                <label className={styles.labelTop}>name*</label>
+              </div>
+              <FormField label="" error={errors.name}>
                 <input
                   type="text"
                   id="name"
@@ -167,8 +175,10 @@ const FeedbackForm = () => {
                   required
                 />
               </FormField>
-
-              <FormField label="email*" error={errors.email}>
+              <div className={styles.labelGroup}>
+                <label className={styles.labelTop}>email*</label>
+              </div>
+              <FormField label="" error={errors.email}>
                 <input
                   type="email"
                   id="email"
@@ -181,8 +191,10 @@ const FeedbackForm = () => {
                   required
                 />
               </FormField>
-
-              <FormField label="subject*" error={errors.subject}>
+              <div className={styles.labelGroup}>
+                <label className={styles.labelTop}>subject*</label>
+              </div>
+              <FormField label="" error={errors.subject}>
                 <input
                   type="text"
                   id="subject"
@@ -195,8 +207,10 @@ const FeedbackForm = () => {
                   required
                 />
               </FormField>
-
-              <FormField label="message*" error={errors.message}>
+              <div className={styles.labelGroup}>
+                <label className={styles.labelTop}>message*</label>
+              </div>
+              <FormField label="" error={errors.message}>
                 <textarea
                   id="message"
                   name="message"

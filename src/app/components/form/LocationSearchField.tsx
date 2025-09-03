@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react"
 import searchIcon from "../../../../public/symbols/searchIcon.svg"
 
 import styles from "./LocationSearchField.module.scss"
-import formStyles from "../../styles/form.module.scss"
+import formStyles from "./Form.module.scss"
 
 interface Props {
   locations: Array<{ geo_id: string; name: string }>

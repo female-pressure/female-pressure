@@ -31,8 +31,8 @@ import clearSymbol from "../../../../public/symbols/clearSymbol.svg"
 import copySymbol from "../../../../public/symbols/copySymbol.svg"
 import xSymbol from "../../../../public/symbols/xSymbol.svg"
 
-import styles from "./ProfileSettingsForm.module.scss"
-import formStyles from "../../styles/form.module.scss"
+import styles from "@/app/components/form/Form.module.scss"
+import profileStyles from "./ProfileSettingsForm.module.scss"
 import searchStyles from "@/app/components/search/search.module.scss"
 
 type DiscloseLevel = "private" | "members" | "public"
@@ -182,8 +182,8 @@ const ProfileSettingsForm = ({
   }
 
   return (
-    <div className={styles.memberSettings}>
-      <form action={formAction} className={formStyles.formWrapper}>
+    <div className={profileStyles.memberSettings}>
+      <form action={formAction} className={styles.formWrapper}>
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
             <label htmlFor="display_name" className={styles.labelTop}>
@@ -309,21 +309,21 @@ const ProfileSettingsForm = ({
             disabled={formData.locations.length >= 3}
           />
           {formData.locations && formData.locations.length > 0 && (
-            <div className={styles.tagContainer}>
+            <div className={profileStyles.tagContainer}>
               {formData.locations.map((location, index) => (
                 <div
                   key={index}
                   className={classnames(
                     searchStyles.tag,
                     searchStyles.locationTag,
-                    styles.locationTagPill
+                    profileStyles.locationTagPill
                   )}
                 >
                   <span>{location.name}</span>
                   <Image
                     src={xSymbol}
                     alt="clear symbol"
-                    className={styles.removeTagButton}
+                    className={profileStyles.removeTagButton}
                     width={15}
                     height={15}
                     onClick={() => removeLocation(index)}
@@ -344,7 +344,10 @@ const ProfileSettingsForm = ({
               your profile and you must have at least one.
             </InfoBubble>
           </div>
-          <div ref={workFieldsRef} className={styles.workFieldsContainer}>
+          <div
+            ref={workFieldsRef}
+            className={profileStyles.workFieldsContainer}
+          >
             <FilterTree
               title="work field"
               header={
@@ -382,21 +385,21 @@ const ProfileSettingsForm = ({
             />
           </div>
           {selectedWorkFields.length > 0 && (
-            <div className={styles.tagContainer}>
+            <div className={profileStyles.tagContainer}>
               {selectedWorkFields.map((field) => (
                 <div
                   key={field}
                   className={classnames(
                     searchStyles.tag,
                     searchStyles.workFieldTag,
-                    styles.workFieldTagPill
+                    profileStyles.workFieldTagPill
                   )}
                 >
                   <span>{field}</span>
                   <Image
                     src={clearSymbol}
                     alt="clear symbol"
-                    className={styles.removeTagButton}
+                    className={profileStyles.removeTagButton}
                     width={15}
                     height={15}
                     onClick={() => {
@@ -454,7 +457,7 @@ const ProfileSettingsForm = ({
             />
           </div>
           {selectedGenres.length > 0 && (
-            <div className={styles.tagContainer}>
+            <div className={profileStyles.tagContainer}>
               {selectedGenres.map((genre) => (
                 <div
                   key={genre}
@@ -464,7 +467,7 @@ const ProfileSettingsForm = ({
                   <Image
                     src={clearSymbol}
                     alt="clear symbol"
-                    className={styles.removeTagButton}
+                    className={profileStyles.removeTagButton}
                     width={15}
                     height={15}
                     onClick={() => {
@@ -559,8 +562,8 @@ const ProfileSettingsForm = ({
             value={formData.first_name || ""}
             onChange={handleChange}
             className={classnames(
-              formStyles.input,
-              errors.first_name && formStyles.inputError
+              styles.input,
+              errors.first_name && styles.inputError
             )}
           />
           {errors?.first_name && <InputError error={errors.first_name} />}
@@ -588,8 +591,8 @@ const ProfileSettingsForm = ({
             value={formData.last_name || ""}
             onChange={handleChange}
             className={classnames(
-              formStyles.input,
-              errors.last_name && formStyles.inputError
+              styles.input,
+              errors.last_name && styles.inputError
             )}
           />
           {errors?.last_name && <InputError error={errors.last_name} />}
@@ -617,8 +620,8 @@ const ProfileSettingsForm = ({
             value={formData.nickname || ""}
             onChange={handleChange}
             className={classnames(
-              formStyles.input,
-              errors.nickname && formStyles.inputError
+              styles.input,
+              errors.nickname && styles.inputError
             )}
             placeholder="nickname"
           />
@@ -651,7 +654,7 @@ const ProfileSettingsForm = ({
             selected={formData.pronouns}
             onChange={(pronouns) => setFormData({ ...formData, pronouns })}
             options={availablePronouns.map((p) => ({ label: p, value: p }))}
-            className={formStyles.input}
+            className={styles.input}
             placeholder="select your pronouns"
           />
           {errors?.pronouns && <InputError error={errors.pronouns} />}
@@ -678,8 +681,8 @@ const ProfileSettingsForm = ({
             value={formData.phone || ""}
             onChange={handleChange}
             className={classnames(
-              formStyles.input,
-              errors?.phone && formStyles.inputError
+              styles.input,
+              errors?.phone && styles.inputError
             )}
             placeholder="add your phone number"
           />
@@ -714,8 +717,8 @@ const ProfileSettingsForm = ({
               fontFamily: "gravity",
             }}
             className={classnames(
-              formStyles.input,
-              errors.blurb && formStyles.inputError
+              styles.textarea,
+              errors.blurb && styles.inputError
             )}
             placeholder="you can use this text field for a message to other members, as a very short info about you, or as a note to self or to the admins depending on the disclosure you select below. the maximum length is 303 characters including spaces."
           />

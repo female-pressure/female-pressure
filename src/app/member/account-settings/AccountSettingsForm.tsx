@@ -10,8 +10,7 @@ import { updateEmail, changePassword } from "./actions"
 import InfoBubble from "../../components/member/InfoBubble"
 import SubmitButton from "@/app/components/form/SubmitButton"
 
-import styles from "../profile-settings/ProfileSettingsForm.module.scss"
-import formStyles from "../../styles/form.module.scss"
+import styles from "@/app/components/form/Form.module.scss"
 
 interface AccountSettingsFormProps {
   profile: Member
@@ -38,83 +37,79 @@ const AccountSettingsForm = ({ profile }: AccountSettingsFormProps) => {
   return (
     <>
       {/* Email Form */}
-      <form action={emailAction}>
-        <div className={styles.formGroup}>
-          <div className={styles.labelGroup}>
-            <label htmlFor="email" className={styles.labelTop}>
-              email
-            </label>
-            <InfoBubble>
-              this is the email associated with your account. if you want to
-              change it, please go to your account settings. <br />
-              you can choose whether you want to disclose your email address to
-              other members [default setting], or only to the admins [private],
-              or whether to show it publicly in the contact section of your
-              public profile.
-            </InfoBubble>
-          </div>
-          <p style={{ fontWeight: "bold" }}>{profile.email}</p>
-          <input
-            type="email"
-            id="email"
-            name="email"
-            defaultValue={profile.email ?? ""}
-            className={formStyles.input}
-            placeholder="enter new email address"
-            required
-          />
-          <SubmitButton value="send verification link" />
-          {emailState?.message && <p>{emailState.message}</p>}
+      <form action={emailAction} className={styles.inputForm}>
+        <div className={styles.labelGroup}>
+          <label htmlFor="email" className={styles.labelTop}>
+            email
+          </label>
+          <InfoBubble>
+            this is the email associated with your account. if you want to
+            change it, please go to your account settings. <br />
+            you can choose whether you want to disclose your email address to
+            other members [default setting], or only to the admins [private], or
+            whether to show it publicly in the contact section of your public
+            profile.
+          </InfoBubble>
         </div>
+        <p style={{ fontWeight: "bold" }}>{profile.email}</p>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          defaultValue={profile.email ?? ""}
+          className={styles.input}
+          placeholder="enter new email address"
+          required
+        />
+
+        <SubmitButton value="send verification link" />
+        {emailState?.message && <p>{emailState.message}</p>}
       </form>
 
       {/* Password Form */}
-      <form action={passwordAction}>
-        <div className={styles.formGroup}>
-          <div className={styles.labelGroup}>
-            <label htmlFor="currentPassword" className={styles.labelTop}>
-              current password
-            </label>
-          </div>
-          <input
-            type="password"
-            id="currentPassword"
-            name="currentPassword"
-            className={formStyles.input}
-            placeholder="enter current password"
-            required
-          />
+      <form action={passwordAction} className={styles.inputForm}>
+        <div className={styles.labelGroup}>
+          <label htmlFor="currentPassword" className={styles.labelTop}>
+            current password
+          </label>
         </div>
-        <div className={styles.formGroup}>
-          <div className={styles.labelGroup}>
-            <label htmlFor="newPassword" className={styles.labelTop}>
-              new password
-            </label>
-          </div>
-          <input
-            type="password"
-            id="newPassword"
-            name="newPassword"
-            className={formStyles.input}
-            placeholder="enter new password"
-            required
-          />
+        <input
+          type="password"
+          id="currentPassword"
+          name="currentPassword"
+          className={styles.input}
+          placeholder="enter current password"
+          required
+        />
+
+        <div className={styles.labelGroup}>
+          <label htmlFor="newPassword" className={styles.labelTop}>
+            new password
+          </label>
         </div>
-        <div className={styles.formGroup}>
-          <div className={styles.labelGroup}>
-            <label htmlFor="confirmPassword" className={styles.labelTop}>
-              confirm new password
-            </label>
-          </div>
-          <input
-            type="password"
-            id="confirmPassword"
-            name="confirmPassword"
-            className={formStyles.input}
-            placeholder="confirm new password"
-            required
-          />
+        <input
+          type="password"
+          id="newPassword"
+          name="newPassword"
+          className={styles.input}
+          placeholder="enter new password"
+          required
+        />
+
+        <div className={styles.labelGroup}>
+          <label htmlFor="confirmPassword" className={styles.labelTop}>
+            confirm new password
+          </label>
         </div>
+        <input
+          type="password"
+          id="confirmPassword"
+          name="confirmPassword"
+          className={styles.input}
+          placeholder="confirm new password"
+          required
+        />
+
         <SubmitButton value="change password" />
         {passwordState?.message && <p>{passwordState.message}</p>}
       </form>

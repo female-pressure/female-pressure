@@ -6,7 +6,7 @@ import Image from "next/image"
 import clearSymbol from "../../../../public/symbols/xSymbol.svg"
 import addSymbol from "../../../../public/symbols/addSymbol.svg"
 import styles from "./AddableField.module.scss"
-import formStyles from "../../styles/form.module.scss"
+import formStyles from "./Form.module.scss"
 
 interface AddableFieldProps {
   values: string[]
