@@ -1,0 +1,154 @@
+"use client"
+
+import type { ZodError } from "zod"
+
+import React, { useEffect, useState } from "react"
+import { useRouter } from "next/navigation"
+import { fromZodError } from "../../../lib/validation"
+import { passwordForgotSchema } from "../../../lib/zod"
+import ForgotPasswordForm from "../../components/member/ForgotPasswordForm"
+import OldLoginForm from "../../components/member/OldLoginForm"
+import FlowNode from "../../components/member/FlowNode"
+import FlowResult from "../../components/member/FlowResult"
+
+enum FlowState {
+  Initiated,
+  Member,
+  OldMember,
+  Applicant,
+  Approved,
+  Success,
+}
+
+const emailNotFoundErrors = [
+  "sorry, we cannot find this email address. please try another.",
+  "if you can't remember the email used for your account, please contact info@femalepressure.net for help.",
+]
+const oldLoginNotFoundError = [
+  "sorry, we cannot find this username. please try another.",
+  "if you can't remember the username used for your account, please contact info@femalepressure.net for help.",
+]
+
+const ForgotPasswordClient: React.FC = () => {
+  const [email, setEmail] = useState("")
+  const [errors, setErrors] = useState<string[] | undefined>(undefined)
+  const [flowState, setFlowState] = useState<FlowState | undefined>(undefined)
+  const [oldLogin, setOldLogin] = useState("")
+  const [token, setToken] = useState<string | undefined>(undefined)
+  const router = useRouter()
+
+  useEffect(() => setErrors(undefined), [email, oldLogin])
+
+  async function handleEmailSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+
+    let data
+    try {
+      data = passwordForgotSchema.parse({ email })
+    } catch (e: unknown) {
+      const error = fromZodError(e as ZodError)
+      setErrors(error.email)
+      return
+    }
+
+    const response = await fetch("/api/auth/reset-password-request", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: data.email }),
+    })
+
+    if (response.ok) {
+      const responseData = await response.json()
+      if (responseData.nextState === "success") {
+        setFlowState(FlowState.Success)
+        setEmail(data.email)
+      } else if (responseData.nextState === "old-member") {
+        setFlowState(FlowState.OldMember)
+        setToken(responseData.token)
+      } else if (responseData.nextState === "approved") {
+        setFlowState(FlowState.Approved)
+      } else if (responseData.nextState === "applicant") {
+        setFlowState(FlowState.Applicant)
+      } else {
+        setFlowState(FlowState.Member)
+      }
+    } else {
+      if (response.status === 404) {
+        setErrors(emailNotFoundErrors)
+      } else {
+        const result = await response.json()
+        setErrors(result.errors)
+      }
+    }
+  }
+
+  async function handleOldLoginSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+
+    const response = await fetch("/api/auth/old-login-reset-password-request", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ oldLogin, token }),
+    })
+
+    if (response.ok) {
+      const responseData = await response.json()
+      const { redirectTo } = responseData
+      router.push(redirectTo)
+    } else {
+      if (response.status === 404) {
+        setErrors(oldLoginNotFoundError)
+      } else {
+        const result = await response.json()
+        setErrors(result.errors)
+      }
+    }
+  }
+
+  return flowState === FlowState.Success ? (
+    <FlowResult title="reset link sent">
+      we sent an email to {email} with a link to reset your password. the link
+      will be valid for 15 minutes.
+    </FlowResult>
+  ) : flowState === FlowState.Applicant ? (
+    <FlowResult status="error">
+      please wait for the email from our admins regarding your application.
+    </FlowResult>
+  ) : flowState === FlowState.Approved ? (
+    <FlowResult status="error">
+      please create your account first by clicking the create account link we
+      sent you.
+    </FlowResult>
+  ) : flowState === FlowState.Member ? (
+    <FlowResult status="error">
+      please verify your new email address first by clicking the verification
+      link we sent you or use your old email address.
+    </FlowResult>
+  ) : flowState === FlowState.OldMember && token ? (
+    <FlowNode title="forgot password?">
+      <>
+        <p>please verify your identity by entering your old username.</p>
+        <OldLoginForm
+          oldLogin={oldLogin}
+          setOldLogin={setOldLogin}
+          errors={errors}
+          handleSubmit={handleOldLoginSubmit}
+        />
+      </>
+    </FlowNode>
+  ) : (
+    <FlowNode title="forgot password?">
+      <>
+        <p>we will send a password reset link to your address.</p>
+        <ForgotPasswordForm
+          email={email}
+          setEmail={setEmail}
+          errors={errors}
+          handleSubmit={handleEmailSubmit}
+        />
+      </>
+    </FlowNode>
+  )
+}
+
+export default ForgotPasswordClient
