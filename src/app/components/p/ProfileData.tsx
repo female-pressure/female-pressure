@@ -88,6 +88,33 @@ const ProfileData: React.FC<Props> = memo(({ member }) => (
         </div>
       </div>
     )}
+    {member.links && member.links.length > 0 && (
+      <div className={`${styles.keyValueWrapper} ${styles.links}`}>
+        <div className={styles.key}>links</div>
+        <div className={styles.value}>
+          {member.links.map(({ url, service }, index) => (
+            <Link
+              key={index}
+              href={url as Route}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <ServiceIcon service={service} size={24} />
+            </Link>
+          ))}
+        </div>
+      </div>
+    )}
+    {member.booking && member.booking.length > 0 && (
+      <div className={`${styles.keyValueWrapper} ${styles.booking}`}>
+        <div className={styles.key}>booking</div>
+        <div className={styles.value}>
+          {member.booking.map((contact, index) => (
+            <BookingContact {...contact} key={index} />
+          ))}
+        </div>
+      </div>
+    )}
     {(member.first_name || member.last_name) && (
       <div className={`${styles.keyValueWrapper} ${styles.name}`}>
         <div className={styles.key}>name</div>
@@ -133,34 +160,6 @@ const ProfileData: React.FC<Props> = memo(({ member }) => (
           {member.contact.phone && (
             <div className={styles.contactItem}>{member.contact.phone}</div>
           )}
-        </div>
-      </div>
-    )}
-    {member.booking && member.booking.length > 0 && (
-      <div className={`${styles.keyValueWrapper} ${styles.booking}`}>
-        <div className={styles.key}>booking</div>
-        <div className={styles.value}>
-          {member.booking.map((contact, index) => (
-            <BookingContact {...contact} key={index} />
-          ))}
-        </div>
-      </div>
-    )}
-
-    {member.links && member.links.length > 0 && (
-      <div className={`${styles.keyValueWrapper} ${styles.links}`}>
-        <div className={styles.key}>links</div>
-        <div className={styles.value}>
-          {member.links.map(({ url, service }, index) => (
-            <Link
-              key={index}
-              href={url as Route}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <ServiceIcon service={service} size={24} />
-            </Link>
-          ))}
         </div>
       </div>
     )}
