@@ -279,8 +279,8 @@ const BookingContactField: React.FC<BookingContactFieldProps> = ({
                       : addSymbol
                 }
                 alt={state === "finalized" ? "clear" : "add"}
-                width={20}
-                height={20}
+                width={18}
+                height={18}
                 style={{
                   filter:
                     state === "empty"
