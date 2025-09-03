@@ -85,7 +85,8 @@ form.inputForm {
 // Submit button styles
 // Submit button styles
 .submitButton {
-  width: 270px;
+  width: 100%;
+  max-width: 400px;
   background-color: #00ffc5;
   padding: 10px;
   border: none;
