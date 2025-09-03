@@ -21,13 +21,10 @@ form.inputForm {
 }
 
 // Input field styles
-// Input field styles
 .input {
   padding: 9px;
   font-size: 16px;
   margin-bottom: 20px;
-  border: 2px solid colors.$main;
-  background-color: colors.$white;
   border: 2px solid colors.$main;
   background-color: colors.$white;
   color: black;
@@ -36,7 +33,6 @@ form.inputForm {
   border-radius: 0;
   &::placeholder {
     color: #3bc0a3;
-    font-size: 14px;
     font-size: 14px;
   }
 }
@@ -83,7 +79,6 @@ form.inputForm {
 }
 
 // Submit button styles
-// Submit button styles
 .submitButton {
   width: 100%;
   max-width: 400px;
@@ -92,11 +87,8 @@ form.inputForm {
   border: none;
   margin-top: variable.$mid-gap;
   margin-bottom: variable.$mid-gap;
-  margin-top: variable.$mid-gap;
-  margin-bottom: variable.$mid-gap;
   cursor: pointer;
   font-weight: bold;
-  font-size: 16px;
   font-size: 16px;
   box-shadow: 0 10px 23px 3px rgba(0, 0, 0, 0.08);
   -webkit-appearance: none;
