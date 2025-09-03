@@ -507,22 +507,6 @@ const ProfileSettingsForm = ({
 
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
-            <label className={styles.labelTop}>booking contact</label>
-            <InfoBubble>
-              you can add up to {maxCatalogLimits.booking_contacts} booking
-              contacts.
-            </InfoBubble>
-          </div>
-          <BookingContactGroupField
-            value={formData.booking || []}
-            onChange={setBookingContacts}
-            maxFields={maxCatalogLimits.booking_contacts}
-          />
-          {errors?.booking && <InputError error={errors.booking} />}
-        </div>
-
-        <div className={styles.formGroup}>
-          <div className={styles.labelGroup}>
             <label className={styles.labelTop}>web links*</label>
             <InfoBubble>
               you can add up to {maxCatalogLimits.links} web links to your
@@ -542,6 +526,22 @@ const ProfileSettingsForm = ({
               error={errors.links.filter((e) => e !== invalidUrlError)}
             />
           )}
+        </div>
+
+        <div className={styles.formGroup}>
+          <div className={styles.labelGroup}>
+            <label className={styles.labelTop}>booking contact</label>
+            <InfoBubble>
+              you can add up to {maxCatalogLimits.booking_contacts} booking
+              contacts.
+            </InfoBubble>
+          </div>
+          <BookingContactGroupField
+            value={formData.booking || []}
+            onChange={setBookingContacts}
+            maxFields={maxCatalogLimits.booking_contacts}
+          />
+          {errors?.booking && <InputError error={errors.booking} />}
         </div>
 
         <div className={styles.formGroup}>
