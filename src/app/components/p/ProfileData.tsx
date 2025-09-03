@@ -105,6 +105,16 @@ const ProfileData: React.FC<Props> = memo(({ member }) => (
         </div>
       </div>
     )}
+    {member.affiliations && member.affiliations.length > 0 && (
+      <div className={`${styles.keyValueWrapper} ${styles.affiliations}`}>
+        <div className={styles.key}>affiliations</div>
+        <div className={styles.value}>
+          {member.affiliations.map((affiliation, index) => (
+            <div key={index}>{affiliation}</div>
+          ))}
+        </div>
+      </div>
+    )}
     {member.booking && member.booking.length > 0 && (
       <div className={`${styles.keyValueWrapper} ${styles.booking}`}>
         <div className={styles.key}>booking</div>
@@ -133,16 +143,6 @@ const ProfileData: React.FC<Props> = memo(({ member }) => (
       <div className={`${styles.keyValueWrapper} ${styles.pronouns}`}>
         <div className={styles.key}>pronouns</div>
         <div className={styles.value}>{member.pronouns}</div>
-      </div>
-    )}
-    {member.affiliations && member.affiliations.length > 0 && (
-      <div className={`${styles.keyValueWrapper} ${styles.affiliations}`}>
-        <div className={styles.key}>affiliations</div>
-        <div className={styles.value}>
-          {member.affiliations.map((affiliation, index) => (
-            <div key={index}>{affiliation}</div>
-          ))}
-        </div>
       </div>
     )}
     {(member.contact?.email || member.contact?.phone) && (
