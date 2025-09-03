@@ -100,6 +100,7 @@ form.inputForm {
   box-shadow: 0 10px 23px 3px rgba(0, 0, 0, 0.08);
   -webkit-appearance: none;
   appearance: none;
+  border-radius: 0;
   &:disabled {
     background-color: gray;
     color: white;
