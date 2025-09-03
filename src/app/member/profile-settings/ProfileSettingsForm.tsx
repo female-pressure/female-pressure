@@ -190,8 +190,9 @@ const ProfileSettingsForm = ({
               display / artist name*
             </label>
             <InfoBubble>
-              this is your primary listing name. changing your display name will
-              also change your profile link.
+              this is your primary listing name. if you want to change it,
+              please go to your account settings. changing your display name
+              will also change the link to your public profile.
             </InfoBubble>
           </div>
           <div>
@@ -233,10 +234,11 @@ const ProfileSettingsForm = ({
             <InfoBubble>
               this is the email associated with your account. if you want to
               change it, please go to your account settings. <br />
+              <br />
               you can choose whether you want to disclose your email address to
               other members [default setting], or only to the admins [private],
-              or whether to show it publicly in the contact section of your
-              public profile.
+              or whether to show it in the contact section of your public
+              profile [public].
             </InfoBubble>
           </div>
           <p>{formData.email}</p>
@@ -254,7 +256,9 @@ const ProfileSettingsForm = ({
           <div className={styles.labelGroup}>
             <label className={styles.labelTop}>aliases</label>
             <InfoBubble>
-              you can add up to {maxCatalogLimits.aliases} aliases.
+              you can add up to {maxCatalogLimits.aliases} aliases / other
+              artist names you use. the maximum length of a name is 50
+              characters.
             </InfoBubble>
           </div>
           <AddableField
@@ -268,10 +272,11 @@ const ProfileSettingsForm = ({
           <br />
 
           <div className={styles.labelGroup}>
-            <label className={styles.labelTop}>in band</label>
+            <label className={styles.labelTop}>in bands</label>
             <InfoBubble>
-              if you are part of a band or performance group, you can add up to{" "}
-              {maxCatalogLimits.bands} group names here.
+              you can add up to {maxCatalogLimits.bands} bands or performance
+              groups you are part of. the maximum length of a name is 50
+              characters.
             </InfoBubble>
           </div>
           <AddableField
@@ -290,8 +295,9 @@ const ProfileSettingsForm = ({
               location*
             </label>
             <InfoBubble>
-              the first location is where you are primarily based at. <br />
-              you must have at least one location.
+              you can add up to {maxCatalogLimits.locations} locations and you
+              must have at least one. the first location is where you are
+              primarily based at.
             </InfoBubble>
           </div>
           <LocationSearchField
@@ -486,32 +492,10 @@ const ProfileSettingsForm = ({
 
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
-            <label className={styles.labelTop}>affiliation</label>
-            <InfoBubble>
-              you can add up to {maxCatalogLimits.affiliations} affiliations to
-              your name, e.g. a crew or collective you are part of, a record
-              label, an agency etc.
-            </InfoBubble>
-          </div>
-          <AddableField
-            values={formData.affiliations || []}
-            onChange={(affiliations) =>
-              setFormData({ ...formData, affiliations })
-            }
-            placeholder="affiliation"
-            maxFields={maxCatalogLimits.affiliations}
-            hasError={!!errors?.affiliations}
-          />
-          {errors?.affiliations && <InputError error={errors.affiliations} />}
-        </div>
-
-        <div className={styles.formGroup}>
-          <div className={styles.labelGroup}>
             <label className={styles.labelTop}>web links*</label>
             <InfoBubble>
-              you can add up to {maxCatalogLimits.links} web links to your
-              profile. please note: if you don't add any link, your email
-              address must be public!
+              you can add up to {maxCatalogLimits.links} links to your profile
+              and you must have at least one.
             </InfoBubble>
           </div>
           <WebLinkGroupField
@@ -530,10 +514,34 @@ const ProfileSettingsForm = ({
 
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
+            <label className={styles.labelTop}>affiliations</label>
+            <InfoBubble>
+              you can add up to {maxCatalogLimits.affiliations} affiliations to
+              your name. this can be a crew or collective you are part of, a
+              record label, an agency etc. the maximum length of a name is 50
+              characters.
+            </InfoBubble>
+          </div>
+          <AddableField
+            values={formData.affiliations || []}
+            onChange={(affiliations) =>
+              setFormData({ ...formData, affiliations })
+            }
+            placeholder="affiliation"
+            maxFields={maxCatalogLimits.affiliations}
+            hasError={!!errors?.affiliations}
+          />
+          {errors?.affiliations && <InputError error={errors.affiliations} />}
+        </div>
+
+        <div className={styles.formGroup}>
+          <div className={styles.labelGroup}>
             <label className={styles.labelTop}>booking contact</label>
             <InfoBubble>
               you can add up to {maxCatalogLimits.booking_contacts} booking
-              contacts.
+              contacts for different regions or projects. all booking contacts
+              need a name of the agent or agency and also a link, email address
+              or phone number.
             </InfoBubble>
           </div>
           <BookingContactGroupField
@@ -551,8 +559,9 @@ const ProfileSettingsForm = ({
             </label>
             <InfoBubble>
               you can choose whether you want to disclose your first name to
-              other members [default setting], or only to the admins [private],
-              or whether to show it publicly.
+              other members [default setting], only to the admins [private] or
+              whether to show it on your public profile [public]. the maximum
+              length of a name is 50 characters.
             </InfoBubble>
           </div>
           <input
@@ -580,8 +589,9 @@ const ProfileSettingsForm = ({
             </label>
             <InfoBubble>
               you can choose whether you want to disclose your last name to
-              other members, or only to the admins [private, default setting],
-              or whether to show it publicly.
+              other members, only to the admins [private, default setting] or
+              whether to show it on your public profile [public]. the maximum
+              length of a name is 50 characters.
             </InfoBubble>
           </div>
           <input
@@ -609,8 +619,9 @@ const ProfileSettingsForm = ({
             </label>
             <InfoBubble>
               you can choose whether you want to disclose your nickname to other
-              members [default setting], or only to the admins [private], or
-              whether to show it publicly.
+              members [default setting], only to the admins [private] or whether
+              to show it on your public profile [public]. the maximum length of
+              a name is 50 characters.
             </InfoBubble>
           </div>
           <input
@@ -638,16 +649,12 @@ const ProfileSettingsForm = ({
               pronouns
             </label>
             <InfoBubble>
-              you can select the pronouns you want other people to use when they
-              talk or write about you.
-              <br />
-              <br />
-              if none of the pronouns above fit you, please specify them here.
-              <br />
+              you can select the set of pronouns you want other people to use
+              when they talk or write about you. <br />
               <br />
               you can choose whether you want to disclose your pronouns to other
-              members [default setting], or only to the admins [private], or
-              whether to show them publicly.
+              members [default setting], only to the admins [private] or whether
+              to show them on your public profile [public].
             </InfoBubble>
           </div>
           <CustomSelect
@@ -670,8 +677,13 @@ const ProfileSettingsForm = ({
               phone number
             </label>
             <InfoBubble>
+              please start the phone number with a + and your country code. only
+              numbers, plus signs, and blanks are allowed. <br />
+              <br />
               you can choose whether you want to disclose your phone number to
-              other members [default setting], or only to the admins [private].
+              other members [default setting], only to the admins [private] or
+              whether to show it in the contact section of your public profile
+              [public].
             </InfoBubble>
           </div>
           <input
@@ -699,9 +711,14 @@ const ProfileSettingsForm = ({
               blurb
             </label>
             <InfoBubble>
+              this is a place for a message to other members, a note to self or
+              perhaps a message to the admins. the maximum length is 303
+              characters.
+              <br />
+              <br />
               you can choose whether you want to disclose the blurb to other
-              members [default setting], or only to the admins [private], or
-              whether to show it publicly.
+              members [default setting], only to the admins [private] or whether
+              to show it publicly.
             </InfoBubble>
           </div>
           <textarea
@@ -720,7 +737,8 @@ const ProfileSettingsForm = ({
               styles.textarea,
               errors.blurb && styles.inputError
             )}
-            placeholder="you can use this text field for a message to other members, as a very short info about you, or as a note to self or to the admins depending on the disclosure you select below. the maximum length is 303 characters including spaces."
+            placeholder="you can use this field for a message to other members, as a short info text about you, as a note to self or a message
+            to the admins depending on the disclosure you select below. the maximum length of the blurb is 303 characters including spaces."
           />
           {errors?.blurb && <InputError error={errors.blurb} />}
           <PrivacySelector
