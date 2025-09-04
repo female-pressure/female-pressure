@@ -24,7 +24,7 @@ const LoginWrapper: React.FC<LoginWrapperProps> = ({ setOpen }) => {
           forgot password?
         </Link>
 
-        <hr className={styles.sperator} />
+        <hr className={styles.separator} />
         <div className={styles.joinNetwork} style={{ textAlign: "center" }}>
           <span>not a member yet? </span>
           <Link
