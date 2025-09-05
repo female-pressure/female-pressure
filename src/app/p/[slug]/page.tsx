@@ -49,8 +49,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
   return {
     title: member.name,
-    description: `female:pressure page of ${member.name} who does ${member?.workfields.join(", ")} in ${member?.genres.join(", ")}`,
-    keywords: `${member.name}, ${member?.workfields.join(", ")}${member?.genres.join(", ")}`,
+    description: `female:pressure page of ${member.name} ${member?.workfields ? "who does " : "who works "}${member?.workfields.join(", ")} ${member?.genres ? "in" : ""}${member?.genres ? member?.genres.join(", ") : ""}`,
+    keywords: `${member.name}, ${member?.workfields ? member?.workfields.join(", ") : ""} ${member?.genres ? member?.genres.join(", ") : ""}`,
     openGraph: {
       title: member.name,
       url: `${process.env.BASE_URL || "http://localhost:3000"}/p/${member.slug}`,
