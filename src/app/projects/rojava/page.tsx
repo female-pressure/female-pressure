@@ -98,7 +98,7 @@ export default async () => {
         <p>
           We are calling for participation and submission of works. The work
           must be related and critically deal with the topic of #Rojava;
-          otherwise there are no restrictions. <b>Everybody is welcome!</b>
+          otherwise there are no restrictions. <b>Everybody is welcome!</b>{" "}
           Please submit your works via Internet Archive{" "}
           <Link
             className="clickLink"
@@ -117,10 +117,11 @@ export default async () => {
         </p>
         <p>Spread and share the cause.</p>
         <p>
-          Send an informal email with the link to your submission to:
+          Send an informal email with the link to your submission to:{" "}
           <Link href="mailto:rojava@femalepressure.net" className="clickLink">
             rojava@femalepressure.net
           </Link>
+          .
         </p>
         <p>
           The final publication is planned for International Women's Day on 8
