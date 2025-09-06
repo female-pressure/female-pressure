@@ -98,7 +98,7 @@ export default async () => {
         <p>
           We are calling for participation and submission of works. The work
           must be related and critically deal with the topic of #Rojava;
-          otherwise there are no restrictions. <b>Everybody is welcome!</b>{" "}
+          otherwise there are no restrictions. <b>Everybody is welcome!</b>
           Please submit your works via Internet Archive{" "}
           <Link
             className="clickLink"
