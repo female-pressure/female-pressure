@@ -237,7 +237,7 @@ export default async () => {
           >
             Alessandra Leone
           </Link>
-          . Click on images for large versions:
+          .
         </p>
 
         <div className="picturesGrid">
