@@ -1,15 +1,21 @@
-import ScrollToTopOnMount from "../components/shared/ScrollToTopOnMount"
-import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
+"use client"
 
-export const metadata = GenerateMetaData({
-  title: "login",
-})
+import { useEffect } from "react"
+import ScrollToTopOnMount from "../components/shared/ScrollToTopOnMount"
+import LoginWrapper from "../components/member/LoginWrapper"
+import styles from "./page.module.scss"
 
 export default function loginPage() {
+  useEffect(() => {
+    document.title = "login : female:pressure"
+  }, [])
   return (
     <>
       <ScrollToTopOnMount />
-      <section></section>
+      <h1>login</h1>
+      <div className={styles.loginPageContainer}>
+        <LoginWrapper setOpen={() => {}} />
+      </div>
     </>
   )
 }
