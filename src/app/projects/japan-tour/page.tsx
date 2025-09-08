@@ -312,7 +312,7 @@ export default () => {
           <span className="japanStyle">visual art:</span> jade, c++
         </p>
         <h2>tour gallery</h2>
-        <div className="picturesGridVs">
+        <div className="picturesGridVsJapan">
           <figure className="figurePictures">
             <Image
               className="imageStylePictures"
