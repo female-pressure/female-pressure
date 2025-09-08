@@ -6,11 +6,6 @@
   max-width: 400px;
 }
 
-// Form wrapper and container styles
-.formWrapper {
-  max-width: 400px;
-}
-
 form.inputForm {
   display: flex;
   flex-direction: column;
@@ -40,7 +35,7 @@ form.inputForm {
 .inputError {
   border: 2px solid colors.$error;
   color: colors.$error;
-
+  margin-bottom: 0.5rem;
   &::placeholder {
     color: colors.$error;
   }
@@ -247,13 +242,5 @@ form.inputForm {
   &:focus {
     outline: none;
     border-color: #00e6b3;
-  }
-}
-.inputError {
-  border-color: colors.$error;
-  color: colors.$error;
-  margin-bottom: 0.5rem;
-  &::placeholder {
-    color: colors.$error;
   }
 }
