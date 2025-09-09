@@ -7,6 +7,8 @@ import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
 
 export const metadata = GenerateMetaData({
   title: "die vorspielservice",
+  description:
+    "female:pressure djs present and auction vinyl records from their vast archives.",
 })
 
 export default async () => {

@@ -8,7 +8,7 @@ import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
 
 export const metadata = GenerateMetaData({
   title: "next events",
-  description: "next female:pressure dates and info about our events.",
+  description: "info about the next female:pressure events.",
 })
 export const dynamic = "force-dynamic"
 

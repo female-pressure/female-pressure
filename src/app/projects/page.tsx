@@ -10,7 +10,8 @@ import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
 
 export const metadata = GenerateMetaData({
   title: "projects",
-  description: "the female:pressure network's special projects over the years.",
+  description:
+    "the female:pressure network's special projects over the years, starting in 2005.",
 })
 export const dynamic = "force-dynamic"
 

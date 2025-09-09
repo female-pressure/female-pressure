@@ -5,7 +5,8 @@ import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
 
 export const metadata = GenerateMetaData({
   title: "feedback",
-  description: "send us feedback or a message via this form.",
+  description:
+    "contact female:pressure via our feedback form to share your suggestions, report issues, or ask questions.",
 })
 const FeedbackPage = () => {
   return (

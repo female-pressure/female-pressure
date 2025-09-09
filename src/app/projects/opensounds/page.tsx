@@ -6,6 +6,8 @@ import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
 
 export const metadata = GenerateMetaData({
   title: "open:sounds",
+  description:
+    "from 2005 to 2009, female:pressure ran a music and sound sharing platform for its members using creative commons licences.",
 })
 
 export default async () => {

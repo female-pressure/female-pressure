@@ -7,6 +7,8 @@ import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
 
 export const metadata = GenerateMetaData({
   title: "#rojava",
+  description:
+    "female:pressure members released a compilation in 2016 to raise awareness and support the feminist resistance movement in northern syria.",
 })
 
 export default async () => {

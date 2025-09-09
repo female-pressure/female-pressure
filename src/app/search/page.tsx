@@ -7,7 +7,7 @@ import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
 export const metadata = GenerateMetaData({
   title: "member search",
   description:
-    "search the female:pressure database of members around the globe.",
+    "browse the female:pressure international database of women, transgender and non-binary artists and professionals in electronic music and digital arts.",
 })
 export const dynamic = "force-dynamic"
 

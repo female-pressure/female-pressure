@@ -10,7 +10,7 @@ import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
 export const metadata = GenerateMetaData({
   title: "interactive map",
   description:
-    "play with our interactive globe and find members in 90 countries.",
+    "play with our interactive globe and find female:pressure members in 90 countries around the world.",
 })
 export const dynamic = "force-dynamic"
 

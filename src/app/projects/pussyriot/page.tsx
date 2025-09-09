@@ -6,7 +6,9 @@ import Link from "next/link"
 import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
 
 export const metadata = GenerateMetaData({
-  title: "pussy riot freedom",
+  title: "pussy riot freedom compilation",
+  description:
+    "female:pressure members released a compilation to support the imprisoned members of pussy riot in 2013.",
 })
 
 export default () => {

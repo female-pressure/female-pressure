@@ -5,7 +5,7 @@ import ScrollToTopOnMount from "../components/shared/ScrollToTopOnMount"
 import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
 
 export const metadata = GenerateMetaData({
-  title: "gdpr privacy notice",
+  title: "the female:pressure gdpr privacy notice",
 })
 
 const GDPR: React.FC = () => {

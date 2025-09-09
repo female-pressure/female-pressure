@@ -7,6 +7,8 @@ import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
 
 export const metadata = GenerateMetaData({
   title: "japan tour 2009",
+  description:
+    "female:pressure organized a tour through japan in 2009 focusing on audiovisual performance.",
 })
 
 export default () => {

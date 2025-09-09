@@ -7,6 +7,8 @@ import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
 
 export const metadata = GenerateMetaData({
   title: "call for diversity",
+  description:
+    "the female:pressure network's call for diversity in the electronic music scene from 2013",
 })
 
 export default () => {

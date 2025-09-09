@@ -6,7 +6,8 @@ import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
 
 export const metadata = GenerateMetaData({
   title: "event guidelines",
-  description: "information about organizing female:pressure events",
+  description:
+    "information and guidelines for organizing female:pressure events",
 })
 
 const EventGuidelines = () => {

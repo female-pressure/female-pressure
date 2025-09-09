@@ -7,6 +7,8 @@ import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
 
 export const metadata = GenerateMetaData({
   title: "dvd1",
+  description:
+    "the first female:pressure dvd, released in 2008, highlighted the work of our visual artists.",
 })
 
 export default async () => {

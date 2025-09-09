@@ -1,11 +1,11 @@
 import type { Metadata } from "next"
-import type { MemberProfileData } from "../../../interfaces/models/members"
+import type { MemberProfileData } from "@/interfaces/models/members"
 
 import { notFound } from "next/navigation"
 import { cache } from "react"
 import { auth } from "../../auth"
 import ProfileData from "../../components/p/ProfileData"
-import { getMemberProfileData } from "../../../db/models/memberModel"
+import { getMemberProfileData } from "@/db/models/memberModel"
 import ScrollToTopOnMount from "@/app/components/shared/ScrollToTopOnMount"
 
 export const dynamic = "force-dynamic"
@@ -49,7 +49,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
   return {
     title: member.name,
-    description: `female:pressure page of ${member.name} ${member?.workfields ? "who does " : "who works "}${member?.workfields.join(", ")} ${member?.genres ? "in" : ""}${member?.genres ? member?.genres.join(", ") : ""}`,
+    description: `female:pressure page of ${member?.name ?? "Unknown"}:${member?.workfields?.length ? " " + member.workfields.join(", ") : ""}${member?.genres?.length ? " focused on " + member.genres.join(", ") : ""}${member?.location?.length ? " based in " + member.location.join(", ") : ""}`,
     keywords: `${member.name}, ${member?.workfields ? member?.workfields.join(", ") : ""} ${member?.genres ? member?.genres.join(", ") : ""}`,
     openGraph: {
       title: member.name,
