@@ -67,7 +67,7 @@ const AccountSettingsForm = ({ profile }: AccountSettingsFormProps) => {
       </form>
 
       {/* Password Form */}
-      <form action={passwordAction} className={styles.inputForm}>
+      <form action={passwordAction} className={styles.inputForm} noValidate>
         <div className={styles.labelGroup}>
           <label htmlFor="currentPassword" className={styles.labelTop}>
             current password
