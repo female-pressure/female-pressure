@@ -1,0 +1,50 @@
+import type { MetadataRoute } from "next"
+import fs from "fs"
+import path from "path"
+const baseDir = "src/app/projects"
+const excludeDirs: string[] = []
+const baseUrl = process.env.BASE_URL || "http://localhost:3000"
+
+export async function staticPages(): Promise<MetadataRoute.Sitemap> {
+  const fullPath = path.join(process.cwd(), baseDir)
+  const entries = fs.readdirSync(fullPath, { withFileTypes: true })
+  const routes: MetadataRoute.Sitemap = []
+
+  entries.forEach((entry) => {
+    if (entry.isDirectory() && !excludeDirs.includes(entry.name)) {
+      routes.push({
+        url: `${baseUrl}/projects/${entry.name}`,
+        lastModified: new Date(),
+        changeFrequency: "weekly",
+        priority: 0.5,
+      })
+    }
+  })
+
+  const includePages = [
+    "about",
+    "code-of-conduct",
+    "event-guidelines",
+    "events",
+    "faq",
+    "imprint",
+    "gdpr",
+    "interactive-map",
+    "links",
+    "projects",
+    "search",
+    "feedback",
+    "merch",
+    "pictures",
+  ]
+
+  includePages.forEach((entry) => {
+    routes.push({
+      url: `${baseUrl}/${entry}`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.5,
+    })
+  })
+  return routes
+}
