@@ -1,5 +1,4 @@
-import { auth } from "../../auth"
-import { redirect } from "next/navigation"
+import redirectIfNotLoggedIn from "@/app/components/shared/redirectIfNotLoggedIn"
 
 import { fetchFollowedMembers } from "../../../db/models/memberModel"
 import SavedProfiles from "../../components/member/SavedProfiles"
@@ -10,11 +9,10 @@ export const metadata = GenerateMetaData({
 })
 
 const MemberSettingsPage = async () => {
-  const session = await auth()
-  if (!session || !session.user || !session.user.memberid) {
-    return redirect("/members/login")
+  const { session } = await redirectIfNotLoggedIn()
+  if (!session?.user?.memberid) {
+    return null
   }
-
   const profiles = await fetchFollowedMembers(session.user.memberid)
   if (profiles === null) {
     return null

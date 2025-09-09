@@ -4,7 +4,6 @@ import type { Member } from "@/interfaces/models/members"
 
 import React from "react"
 
-import { useFormState } from "react-dom"
 import { updateEmail, changePassword } from "./actions"
 
 import InfoBubble from "../../components/member/InfoBubble"
@@ -19,14 +18,14 @@ interface AccountSettingsFormProps {
 const initialState = { message: "" }
 
 const AccountSettingsForm = ({ profile }: AccountSettingsFormProps) => {
-  const [emailState, emailAction] = useFormState(
+  const [emailState, emailAction] = React.useActionState(
     async (state: { message: string }, formData: FormData) => {
       const result = await updateEmail(formData)
       return { message: result.message }
     },
     initialState
   )
-  const [passwordState, passwordAction] = useFormState(
+  const [passwordState, passwordAction] = React.useActionState(
     async (state: { message: string }, formData: FormData) => {
       const result = await changePassword(formData)
       return { message: result.message }

@@ -1,8 +1,9 @@
 import React from "react"
-import { auth } from "../../auth"
+import redirectIfNotLoggedIn from "@/app/components/shared/redirectIfNotLoggedIn"
+
 import ProfileSettingsForm from "./ProfileSettingsForm"
 import { getWorkFields, getGenres } from "../../../db/models/searchModel"
-import { fetchMemberById, getPronouns } from "../../../db/models/memberModel"
+import { getPronouns } from "../../../db/models/memberModel"
 import { getMaxCatalog } from "../../../db/models/maxCatalogModel"
 import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
 
@@ -11,14 +12,7 @@ export const metadata = GenerateMetaData({
 })
 
 const MemberSettingsPage = async () => {
-  const session = await auth()
-  if (!session || !session.user || !session.user.memberid) {
-    return null
-  }
-  const member = await fetchMemberById(session.user.memberid)
-  if (!member) {
-    return null
-  }
+  const { member } = await redirectIfNotLoggedIn()
 
   const availableWorkFields = await getWorkFields()
   const availableGenres = await getGenres()

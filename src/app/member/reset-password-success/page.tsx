@@ -1,7 +1,7 @@
 import React from "react"
 
 import { notFound } from "next/navigation"
-import { auth } from "../../auth"
+import redirectIfNotLoggedIn from "@/app/components/shared/redirectIfNotLoggedIn"
 import LoginForm from "@/app/components/member/LoginForm"
 import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
 
@@ -10,7 +10,7 @@ export const metadata = GenerateMetaData({
 })
 
 const ResetPasswordSuccess = async () => {
-  const session = await auth()
+  const { session } = await redirectIfNotLoggedIn()
   if (session && session.user) {
     // in case the user has succesfully logged in and tips the
     // browsers back button
