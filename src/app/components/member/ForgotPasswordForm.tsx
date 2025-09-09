@@ -20,7 +20,7 @@ const ForgotPasswordForm = (props: Props) => {
     errors ? styles.inputError : undefined
   )
   return (
-    <form onSubmit={handleSubmit} className={styles.inputForm}>
+    <form onSubmit={handleSubmit} className={styles.inputForm} noValidate>
       <label htmlFor="email" className={styles.label}>
         email
       </label>

@@ -56,7 +56,7 @@ const ResetPasswordForm = (props: Props) => {
 
   return (
     <div>
-      <form onSubmit={handleSubmit} className={styles.inputForm}>
+      <form onSubmit={handleSubmit} className={styles.inputForm} noValidate>
         <label className={styles.label}>password</label>
         <Password
           value={password}

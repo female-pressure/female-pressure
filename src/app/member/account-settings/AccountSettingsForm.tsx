@@ -37,7 +37,7 @@ const AccountSettingsForm = ({ profile }: AccountSettingsFormProps) => {
   return (
     <>
       {/* Email Form */}
-      <form action={emailAction} className={styles.inputForm}>
+      <form action={emailAction} className={styles.inputForm} noValidate>
         <div className={styles.labelGroup}>
           <label htmlFor="email" className={styles.labelTop}>
             email

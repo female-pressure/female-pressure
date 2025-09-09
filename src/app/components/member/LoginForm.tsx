@@ -52,7 +52,7 @@ const LoginForm = (props: Props) => {
   }
 
   return (
-    <form onSubmit={handleSubmit} className={styles.inputForm}>
+    <form onSubmit={handleSubmit} className={styles.inputForm} noValidate>
       <label htmlFor="email" className={styles.label}>
         {title}
       </label>
