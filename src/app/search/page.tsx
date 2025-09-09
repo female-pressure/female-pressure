@@ -1,6 +1,6 @@
 import MemberSearch from "../components/search/MemberSearch"
-import { getGenres, getWorkFields } from "../../db/models/searchModel"
-import { getLocations } from "../../db/models/geoModel"
+import { getGenres, getWorkFields } from "@/db/models/searchModel"
+import { getLocations } from "@/db/models/geoModel"
 import ScrollToTopOnMount from "../components/shared/ScrollToTopOnMount"
 import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
 
