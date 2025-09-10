@@ -77,32 +77,34 @@ const VerifyEmailForm = (props: Props) => {
   return (
     <div>
       <form onSubmit={handleSubmit} className={styles.inputForm} noValidate>
-        <label htmlFor="email" className={styles.label}>
-          email*
-        </label>
-        <input
-          name="email"
-          type="email"
-          value={email}
-          onChange={handleEmailChange}
-          placeholder="email"
-          required={true}
-          className={classnames(
-            styles.input,
-            emailError ? styles.inputError : undefined
-          )}
-        />
+        <div className={styles.fieldGroup}>
+          <label htmlFor="email" className={styles.label}>
+            email*
+          </label>
+          <input
+            name="email"
+            type="email"
+            value={email}
+            onChange={handleEmailChange}
+            placeholder="email"
+            required={true}
+            className={classnames(
+              styles.input,
+              emailError ? styles.inputError : undefined
+            )}
+          />
 
-        {emailError && <InputError error={emailError} />}
+          {emailError && <InputError error={emailError} />}
+        </div>
+        <div className={styles.fieldGroup}>
+          <GdprCheckbox
+            checked={gdprConsent}
+            onChange={handleGdprCheckboxChange}
+            errorMessage={gdprConsentError ? [] : undefined}
+          />
 
-        <GdprCheckbox
-          checked={gdprConsent}
-          onChange={handleGdprCheckboxChange}
-          errorMessage={gdprConsentError ? [] : undefined}
-        />
-
-        {gdprConsentError && <InputError error={gdprConsentError} />}
-
+          {gdprConsentError && <InputError error={gdprConsentError} />}
+        </div>
         <input
           type="submit"
           className={styles.submitButton}

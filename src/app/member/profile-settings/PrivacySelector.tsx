@@ -36,7 +36,7 @@ const PrivacySelector = ({
         onClick={() => onChange("members")}
         disabled={disabled === "members"}
       >
-        members only
+        members
       </button>
       <button
         type="button"
