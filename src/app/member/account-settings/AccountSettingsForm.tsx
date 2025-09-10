@@ -38,7 +38,7 @@ const AccountSettingsForm = ({ profile }: AccountSettingsFormProps) => {
       {/* Email Form */}
       <form action={emailAction} className={styles.inputForm} noValidate>
         <div className={styles.labelGroup}>
-          <label htmlFor="email" className={styles.labelTop}>
+          <label htmlFor="email" className={styles.label}>
             email
           </label>
           <InfoBubble>
@@ -68,7 +68,7 @@ const AccountSettingsForm = ({ profile }: AccountSettingsFormProps) => {
       {/* Password Form */}
       <form action={passwordAction} className={styles.inputForm} noValidate>
         <div className={styles.labelGroup}>
-          <label htmlFor="currentPassword" className={styles.labelTop}>
+          <label htmlFor="currentPassword" className={styles.label}>
             current password
           </label>
         </div>
@@ -82,7 +82,7 @@ const AccountSettingsForm = ({ profile }: AccountSettingsFormProps) => {
         />
 
         <div className={styles.labelGroup}>
-          <label htmlFor="newPassword" className={styles.labelTop}>
+          <label htmlFor="newPassword" className={styles.label}>
             new password
           </label>
         </div>
@@ -96,7 +96,7 @@ const AccountSettingsForm = ({ profile }: AccountSettingsFormProps) => {
         />
 
         <div className={styles.labelGroup}>
-          <label htmlFor="confirmPassword" className={styles.labelTop}>
+          <label htmlFor="confirmPassword" className={styles.label}>
             confirm new password
           </label>
         </div>

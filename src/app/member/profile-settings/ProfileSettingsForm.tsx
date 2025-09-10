@@ -10,8 +10,8 @@ import Image from "next/image"
 import Link from "next/link"
 import { useActionState } from "react"
 
-import { buildUrl } from "../../../lib/app"
-import { invalidUrlError } from "../../../lib/zod"
+import { buildUrl } from "@/lib/app"
+import { invalidUrlError } from "@/lib/zod"
 
 import { update } from "./actions"
 
@@ -186,7 +186,7 @@ const ProfileSettingsForm = ({
       <form action={formAction} className={styles.formWrapper}>
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
-            <label htmlFor="display_name" className={styles.labelTop}>
+            <label htmlFor="display_name" className={styles.label}>
               display / artist name*
             </label>
             <InfoBubble>
@@ -228,7 +228,7 @@ const ProfileSettingsForm = ({
 
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
-            <label htmlFor="email" className={styles.labelTop}>
+            <label htmlFor="email" className={styles.label}>
               email*
             </label>
             <InfoBubble>
@@ -254,7 +254,7 @@ const ProfileSettingsForm = ({
 
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
-            <label className={styles.labelTop}>aliases</label>
+            <label className={styles.label}>aliases</label>
             <InfoBubble>
               you can add up to {maxCatalogLimits.aliases} aliases / other
               artist names you use. the maximum length of a name is 50
@@ -272,7 +272,7 @@ const ProfileSettingsForm = ({
           <br />
 
           <div className={styles.labelGroup}>
-            <label className={styles.labelTop}>in bands</label>
+            <label className={styles.label}>in bands</label>
             <InfoBubble>
               you can add up to {maxCatalogLimits.bands} bands or performance
               groups you are part of. the maximum length of a name is 50
@@ -291,7 +291,7 @@ const ProfileSettingsForm = ({
 
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
-            <label htmlFor="location" className={styles.labelTop}>
+            <label htmlFor="location" className={styles.label}>
               location*
             </label>
             <InfoBubble>
@@ -344,7 +344,7 @@ const ProfileSettingsForm = ({
 
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
-            <label className={styles.labelTop}>work fields*</label>
+            <label className={styles.label}>work fields*</label>
             <InfoBubble>
               you can add up to {maxCatalogLimits.work_fields} work fields to
               your profile and you must have at least one.
@@ -424,7 +424,7 @@ const ProfileSettingsForm = ({
           <br />
 
           <div className={styles.labelGroup}>
-            <label className={styles.labelTop}>music genres</label>
+            <label className={styles.label}>music genres</label>
             <InfoBubble>
               you can add up to {maxCatalogLimits.genres} music genres to your
               profile.
@@ -492,7 +492,7 @@ const ProfileSettingsForm = ({
 
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
-            <label className={styles.labelTop}>web links*</label>
+            <label className={styles.label}>web links*</label>
             <InfoBubble>
               you can add up to {maxCatalogLimits.links} links to your profile
               and you must have at least one.
@@ -514,7 +514,7 @@ const ProfileSettingsForm = ({
 
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
-            <label className={styles.labelTop}>affiliations</label>
+            <label className={styles.label}>affiliations</label>
             <InfoBubble>
               you can add up to {maxCatalogLimits.affiliations} affiliations to
               your name. this can be a crew or collective you are part of, a
@@ -536,7 +536,7 @@ const ProfileSettingsForm = ({
 
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
-            <label className={styles.labelTop}>booking contact</label>
+            <label className={styles.label}>booking contact</label>
             <InfoBubble>
               you can add up to {maxCatalogLimits.booking_contacts} booking
               contacts for different regions or projects. all booking contacts
@@ -554,7 +554,7 @@ const ProfileSettingsForm = ({
 
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
-            <label htmlFor="first_name" className={styles.labelTop}>
+            <label htmlFor="first_name" className={styles.label}>
               first name*
             </label>
             <InfoBubble>
@@ -584,7 +584,7 @@ const ProfileSettingsForm = ({
           <br />
 
           <div className={styles.labelGroup}>
-            <label htmlFor="last_name" className={styles.labelTop}>
+            <label htmlFor="last_name" className={styles.label}>
               last name*
             </label>
             <InfoBubble>
@@ -614,7 +614,7 @@ const ProfileSettingsForm = ({
           <br />
 
           <div className={styles.labelGroup}>
-            <label htmlFor="nickname" className={styles.labelTop}>
+            <label htmlFor="nickname" className={styles.label}>
               nickname
             </label>
             <InfoBubble>
@@ -645,7 +645,7 @@ const ProfileSettingsForm = ({
 
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
-            <label htmlFor="pronouns" className={styles.labelTop}>
+            <label htmlFor="pronouns" className={styles.label}>
               pronouns
             </label>
             <InfoBubble>
@@ -673,7 +673,7 @@ const ProfileSettingsForm = ({
 
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
-            <label htmlFor="phone" className={styles.labelTop}>
+            <label htmlFor="phone" className={styles.label}>
               phone number
             </label>
             <InfoBubble>
@@ -707,7 +707,7 @@ const ProfileSettingsForm = ({
 
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
-            <label htmlFor="blurb" className={styles.labelTop}>
+            <label htmlFor="blurb" className={styles.label}>
               blurb
             </label>
             <InfoBubble>

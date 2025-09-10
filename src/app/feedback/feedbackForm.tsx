@@ -159,7 +159,7 @@ const FeedbackForm = () => {
                 you!
               </p>
               <div className={styles.labelGroup}>
-                <label className={styles.labelTop}>name*</label>
+                <label className={styles.label}>name*</label>
               </div>
               <FormField label="" error={errors.name}>
                 <input
@@ -176,7 +176,7 @@ const FeedbackForm = () => {
                 />
               </FormField>
               <div className={styles.labelGroup}>
-                <label className={styles.labelTop}>email*</label>
+                <label className={styles.label}>email*</label>
               </div>
               <FormField label="" error={errors.email}>
                 <input
@@ -192,7 +192,7 @@ const FeedbackForm = () => {
                 />
               </FormField>
               <div className={styles.labelGroup}>
-                <label className={styles.labelTop}>subject*</label>
+                <label className={styles.label}>subject*</label>
               </div>
               <FormField label="" error={errors.subject}>
                 <input
@@ -208,7 +208,7 @@ const FeedbackForm = () => {
                 />
               </FormField>
               <div className={styles.labelGroup}>
-                <label className={styles.labelTop}>message*</label>
+                <label className={styles.label}>message*</label>
               </div>
               <FormField label="" error={errors.message}>
                 <textarea

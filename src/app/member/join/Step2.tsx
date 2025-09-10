@@ -81,7 +81,7 @@ const Step2: React.FC<Step2Props> = ({ onSubmit }) => {
       <h1>join female:pressure</h1>
       <div className={styles.formWrapper}>
         <form onSubmit={handleSubmit} noValidate>
-          <label htmlFor="email" className={styles.labelTop}>
+          <label htmlFor="email" className={styles.label}>
             email*
           </label>
           <input
@@ -95,7 +95,7 @@ const Step2: React.FC<Step2Props> = ({ onSubmit }) => {
           />
           {errors.email && <p className={styles.error}>{errors.email}</p>}
 
-          <label htmlFor="firstName" className={styles.labelTop}>
+          <label htmlFor="firstName" className={styles.label}>
             first name*
           </label>
           <input
@@ -111,7 +111,7 @@ const Step2: React.FC<Step2Props> = ({ onSubmit }) => {
             <p className={styles.error}>{errors.firstName}</p>
           )}
 
-          <label htmlFor="lastName" className={styles.labelTop}>
+          <label htmlFor="lastName" className={styles.label}>
             last name*
           </label>
           <input
@@ -125,7 +125,7 @@ const Step2: React.FC<Step2Props> = ({ onSubmit }) => {
           />
           {errors.lastName && <p className={styles.error}>{errors.lastName}</p>}
 
-          <label htmlFor="website" className={styles.labelTop}>
+          <label htmlFor="website" className={styles.label}>
             link*
           </label>
           <input

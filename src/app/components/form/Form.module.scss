@@ -43,15 +43,11 @@ form.inputForm {
 
 // Label styles
 .label {
+  display: block;
   font-weight: normal;
-  margin-bottom: 0.5em;
+  margin-bottom: 0.2rem;
   text-align: left;
   font-size: 14px;
-}
-
-.labelTop {
-  display: block;
-  margin-bottom: 5px;
 }
 
 .labelRight {
@@ -61,6 +57,7 @@ form.inputForm {
 
 // Error styles
 .error {
+  // margin-top: -10px;
   display: block;
   color: colors.$error;
 }

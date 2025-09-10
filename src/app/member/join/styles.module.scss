@@ -1,21 +1,23 @@
 @use "../../styles/colors.module.scss";
 
-.labelTop {
-  display: block;
-  margin-bottom: 5px;
-}
+// we should use the Form.module.scss instead! (susanne)
 
-.labelRight {
-  margin-left: 10px;
-  align-content: center;
-}
+//.label {
+//  display: block;
+//  margin-bottom: 5px;
+//}
+//
+//.labelRight {
+//  margin-left: 10px;
+//  align-content: center;
+//}
 
-.error {
-  margin-top: -10px;
-  display: block;
-  color: colors.$error;
-}
+//.error {
+//  margin-top: -10px;
+//  display: block;
+//  color: colors.$error;
+//}
 
-.radioWrapper {
-  align-content: space-between;
-}
+//.radioWrapper {
+//  align-content: space-between;
+//}
