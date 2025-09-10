@@ -39,6 +39,9 @@ const LinkListWidget = (props: Props) => {
     const service = detectServiceFromUrl(value)
     props.setLinks([...(props.links ?? []), { url: value, service }])
   }
+  const hasLinksError = props.errors?.includes(
+    "please provide at least one link."
+  )
 
   return (
     <div className={addableStyles.addableField}>
@@ -105,7 +108,11 @@ const LinkListWidget = (props: Props) => {
               setCurrentLink(e.target.value)
             }}
             placeholder="add web link"
-            className={classnames(formStyles.input, styles.inputWithLeftIcon)}
+            className={classnames(
+              formStyles.input,
+              styles.inputWithLeftIcon,
+              hasLinksError && formStyles.inputError
+            )}
             onKeyDown={(e) => {
               if (e.key === "Enter") {
                 e.preventDefault()
@@ -118,14 +125,22 @@ const LinkListWidget = (props: Props) => {
               setCurrentLink("")
             }}
           />
-          <div className={styles.inputIconLeft}>
+          <div
+            className={classnames(
+              styles.inputIconLeft,
+              hasLinksError && "errorIcon"
+            )}
+          >
             <ServiceIcon
               service={detectServiceFromUrl(currentLink ?? "")}
               size={20}
             />
           </div>
           <div
-            className={addableStyles.addSymbolWrapper}
+            className={classnames(
+              addableStyles.addSymbolWrapper,
+              hasLinksError && addableStyles.errorState // <-- add conditional class
+            )}
             onClick={(e) => {
               const input = e.currentTarget.parentElement?.querySelector(
                 "input"

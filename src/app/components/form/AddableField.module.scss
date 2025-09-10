@@ -1,3 +1,5 @@
+@import "../../styles/colors";
+
 .addableField {
   display: flex;
   flex-direction: column;
@@ -28,6 +30,14 @@
 
   img {
     filter: brightness(0);
+  }
+}
+
+.errorState {
+  background-color: $error;
+
+  img {
+    filter: invert(1);
   }
 }
 
