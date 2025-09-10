@@ -51,7 +51,7 @@ form.inputForm {
 
 .labelRight {
   margin-left: 10px;
-  align-content: center;
+  align-self: center;
 }
 
 // Error styles
@@ -97,7 +97,7 @@ form.inputForm {
 // Checkbox and radio button styles
 .checkBoxWrapper {
   display: flex;
-  align-items: top;
+  align-items: flex-start;
   margin-bottom: variable.$small-gap;
 
   input[type="checkbox"],
