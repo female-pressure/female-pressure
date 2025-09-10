@@ -4,7 +4,7 @@ import { Fragment, useState } from "react"
 import z from "zod"
 
 import { detectServiceFromUrl } from "@/lib/service"
-import { invalidUrlError } from "../../../lib/zod"
+import { invalidUrlError } from "@/lib/zod"
 
 import InputError from "./InputError"
 import ServiceIcon from "@/app/components/p/ServiceIcon"
