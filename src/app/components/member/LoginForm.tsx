@@ -53,43 +53,45 @@ const LoginForm = (props: Props) => {
 
   return (
     <form onSubmit={handleSubmit} className={styles.inputForm} noValidate>
-      <label htmlFor="email" className={styles.label}>
-        {title}
-      </label>
-      <input
-        name="email"
-        required={true}
-        type={props.acceptsUsername ? "text" : "email"}
-        value={email}
-        onChange={(ev) => setEmail(ev.currentTarget.value)}
-        className={classnames(
-          styles.input,
-          error ? styles.inputError : undefined
-        )}
-        placeholder={title}
-      />
-
-      <label htmlFor="password" className={styles.label}>
-        password
-      </label>
-      <Password
-        value={password}
-        error={!!error}
-        onChange={(ev: React.ChangeEvent<HTMLInputElement>) =>
-          setPassword(ev.currentTarget.value)
-        }
-        className={error ? styles.inputError : undefined}
-        placeholder="password"
-      />
-
-      {error && (
-        <FormError
-          errors={[
-            "username / password combo does not exist. please try again.",
-          ]}
+      <div className={styles.fieldGroup}>
+        <label htmlFor="email" className={styles.label}>
+          {title}
+        </label>
+        <input
+          name="email"
+          required={true}
+          type={props.acceptsUsername ? "text" : "email"}
+          value={email}
+          onChange={(ev) => setEmail(ev.currentTarget.value)}
+          className={classnames(
+            styles.input,
+            error ? styles.inputError : undefined
+          )}
+          placeholder={title}
         />
-      )}
+      </div>
+      <div className={styles.fieldGroup}>
+        <label htmlFor="password" className={styles.label}>
+          password
+        </label>
+        <Password
+          value={password}
+          error={!!error}
+          onChange={(ev: React.ChangeEvent<HTMLInputElement>) =>
+            setPassword(ev.currentTarget.value)
+          }
+          className={error ? styles.inputError : undefined}
+          placeholder="password"
+        />
 
+        {error && (
+          <FormError
+            errors={[
+              "username / password combo does not exist. please try again.",
+            ]}
+          />
+        )}
+      </div>
       <SubmitButton value="log in" />
     </form>
   )

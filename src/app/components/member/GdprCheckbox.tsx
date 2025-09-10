@@ -1,6 +1,5 @@
 import React from "react"
 import Link from "next/link"
-import "../../global.scss"
 import styles from "../form/Form.module.scss"
 
 interface GdprCheckboxProps {
@@ -30,7 +29,9 @@ const GdprCheckbox: React.FC<GdprCheckboxProps> = ({
       />
       <label htmlFor="gdprAgreement" className={styles.labelRight}>
         i agree that my personal data is processed and stored as laid out in the{" "}
-        <Link href="/gdpr">GDPR privacy notice</Link>
+        <Link className="clickLink" href="/gdpr">
+          GDPR privacy notice
+        </Link>
       </label>
     </div>
   )

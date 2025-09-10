@@ -241,7 +241,7 @@ const ProfileSettingsForm = ({
               profile [public].
             </InfoBubble>
           </div>
-          <p>{formData.email}</p>
+          <div>{formData.email}</div>
           <PrivacySelector
             value={formData.disclose.email}
             onChange={(value) => handleDiscloseChange("email", value)}
@@ -269,8 +269,8 @@ const ProfileSettingsForm = ({
             hasError={!!errors?.aliases}
           />
           {errors?.aliases && <InputError error={errors.aliases} />}
-          <br />
-
+        </div>
+        <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
             <label className={styles.label}>in bands</label>
             <InfoBubble>
@@ -705,47 +705,45 @@ const ProfileSettingsForm = ({
           />
         </div>
 
-        <div className={styles.formGroup}>
-          <div className={styles.labelGroup}>
-            <label htmlFor="blurb" className={styles.label}>
-              blurb
-            </label>
-            <InfoBubble>
-              this is a place for a message to other members, a note to self or
-              perhaps a message to the admins. the maximum length is 303
-              characters.
-              <br />
-              <br />
-              you can choose whether you want to disclose the blurb to other
-              members [default setting], only to the admins [private] or whether
-              to show it publicly.
-            </InfoBubble>
-          </div>
-          <textarea
-            id="blurb"
-            name="blurb"
-            value={formData.blurb || ""}
-            onChange={handleChange}
-            maxLength={303}
-            style={{
-              width: "100%",
-              height: "165px",
-              resize: "none",
-              fontFamily: "gravity",
-            }}
-            className={classnames(
-              styles.textarea,
-              errors.blurb && styles.inputError
-            )}
-            placeholder="you can use this field for a message to other members, as a short info text about you, as a note to self or a message
-            to the admins depending on the disclosure you select below. the maximum length of the blurb is 303 characters including spaces."
-          />
-          {errors?.blurb && <InputError error={errors.blurb} />}
-          <PrivacySelector
-            value={formData.disclose.blurb}
-            onChange={(value) => handleDiscloseChange("blurb", value)}
-          />
+        <div className={styles.labelGroup}>
+          <label htmlFor="blurb" className={styles.label}>
+            blurb
+          </label>
+          <InfoBubble>
+            this is a place for a message to other members, a note to self or
+            perhaps a message to the admins. the maximum length is 303
+            characters.
+            <br />
+            <br />
+            you can choose whether you want to disclose the blurb to other
+            members [default setting], only to the admins [private] or whether
+            to show it publicly.
+          </InfoBubble>
         </div>
+        <textarea
+          id="blurb"
+          name="blurb"
+          value={formData.blurb || ""}
+          onChange={handleChange}
+          maxLength={303}
+          style={{
+            width: "100%",
+            height: "165px",
+            resize: "none",
+            fontFamily: "gravity",
+          }}
+          className={classnames(
+            styles.textarea,
+            errors.blurb && styles.inputError
+          )}
+          placeholder="you can use this field for a message to other members, as a short info text about you, as a note to self or a message
+            to the admins depending on the disclosure you select below. the maximum length of the blurb is 303 characters including spaces."
+        />
+        {errors?.blurb && <InputError error={errors.blurb} />}
+        <PrivacySelector
+          value={formData.disclose.blurb}
+          onChange={(value) => handleDiscloseChange("blurb", value)}
+        />
 
         <FlashMessage isVisible={state.success} duration={5}>
           profile updated successfully!

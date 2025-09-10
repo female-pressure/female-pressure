@@ -9,7 +9,7 @@ interface Props {
 const FormError = ({ errors }: Props) => (
   <div className={style.formError}>
     {errors.map((e, i) => (
-      <p key={i}>{e}</p>
+      <div key={i}>{e}</div>
     ))}
   </div>
 )

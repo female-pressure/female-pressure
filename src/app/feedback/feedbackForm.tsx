@@ -157,71 +157,79 @@ const FeedbackForm = () => {
                 if you have any questions or feedback, we`d love to hear from
                 you!
               </p>
-              <div className={styles.labelGroup}>
-                <label className={styles.label}>name*</label>
+              <div className={styles.fieldGroup}>
+                <div className={styles.labelGroup}>
+                  <label className={styles.label}>name*</label>
+                </div>
+                <FormField label="" error={errors.name}>
+                  <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    maxLength={200}
+                    width="100%"
+                    value={formData.name}
+                    onChange={handleChange}
+                    placeholder="your name"
+                    className={`${styles.input} ${errors.name ? styles.inputError : ""}`}
+                    required
+                  />
+                </FormField>
               </div>
-              <FormField label="" error={errors.name}>
-                <input
-                  type="text"
-                  id="name"
-                  name="name"
-                  maxLength={200}
-                  width="100%"
-                  value={formData.name}
-                  onChange={handleChange}
-                  placeholder="your name"
-                  className={`${styles.input} ${errors.name ? styles.inputError : ""}`}
-                  required
-                />
-              </FormField>
-              <div className={styles.labelGroup}>
-                <label className={styles.label}>email*</label>
+              <div className={styles.fieldGroup}>
+                <div className={styles.labelGroup}>
+                  <label className={styles.label}>email*</label>
+                </div>
+                <FormField label="" error={errors.email}>
+                  <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    maxLength={250}
+                    value={formData.email}
+                    onChange={handleChange}
+                    placeholder="your email"
+                    className={`${styles.input} ${errors.email ? styles.inputError : ""}`}
+                    required
+                  />
+                </FormField>
               </div>
-              <FormField label="" error={errors.email}>
-                <input
-                  type="email"
-                  id="email"
-                  name="email"
-                  maxLength={250}
-                  value={formData.email}
-                  onChange={handleChange}
-                  placeholder="your email"
-                  className={`${styles.input} ${errors.email ? styles.inputError : ""}`}
-                  required
-                />
-              </FormField>
-              <div className={styles.labelGroup}>
-                <label className={styles.label}>subject*</label>
+              <div className={styles.fieldGroup}>
+                <div className={styles.labelGroup}>
+                  <label className={styles.label}>subject*</label>
+                </div>
+                <FormField label="" error={errors.subject}>
+                  <input
+                    type="text"
+                    id="subject"
+                    name="subject"
+                    maxLength={200}
+                    value={formData.subject}
+                    onChange={handleChange}
+                    placeholder="message subject"
+                    className={`${styles.input} ${errors.subject ? styles.inputError : ""}`}
+                    required
+                  />
+                </FormField>
               </div>
-              <FormField label="" error={errors.subject}>
-                <input
-                  type="text"
-                  id="subject"
-                  name="subject"
-                  maxLength={200}
-                  value={formData.subject}
-                  onChange={handleChange}
-                  placeholder="message subject"
-                  className={`${styles.input} ${errors.subject ? styles.inputError : ""}`}
-                  required
-                />
-              </FormField>
-              <div className={styles.labelGroup}>
-                <label className={styles.label}>message*</label>
+              <div className={styles.fieldGroup}>
+                <div className={styles.labelGroup}>
+                  <label className={styles.label}>message*</label>
+                </div>
+                <FormField label="" error={errors.message}>
+                  <textarea
+                    id="message"
+                    name="message"
+                    value={formData.message}
+                    onChange={handleChange}
+                    maxLength={1000}
+                    placeholder="write us here..."
+                    rows={6}
+                    className={`${styles.textarea} ${errors.message ? styles.inputError : ""}`}
+                    required
+                  />
+                </FormField>
               </div>
-              <FormField label="" error={errors.message}>
-                <textarea
-                  id="message"
-                  name="message"
-                  value={formData.message}
-                  onChange={handleChange}
-                  maxLength={1000}
-                  placeholder="write us here..."
-                  rows={6}
-                  className={`${styles.textarea} ${errors.message ? styles.inputError : ""}`}
-                  required
-                />
-              </FormField>
 
               <SubmitButton
                 value={isSubmitting ? "sending..." : "send"}

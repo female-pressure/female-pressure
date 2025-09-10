@@ -2,13 +2,15 @@
 @use "./styles/colors.module.scss";
 @use "./styles/mixins.module.sass";
 @use "./styles/variable.module.scss";
+@import "./styles/colors";
+@import "./styles/variable";
 
 :root {
-  --max-width: variable.$page-max-width;
+  --max-width: $page-max-width;
   --font: @include font-face;
   --foreground-rgb: 0, 0, 0;
   --background-start-rgb: white;
-  --background-end-rgb: colors.$footer;
+  --background-end-rgb: $footer;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -66,31 +68,31 @@ h1 {
   font-size: 36px;
   font-weight: 400;
   color: #3bc0a3;
-  margin-bottom: variable.$mid-gap;
+  margin-bottom: $mid-gap;
 }
 
 h2 {
   font-size: 26px;
   font-weight: 400;
-  margin-bottom: variable.$small-gap;
+  margin-bottom: $small-gap;
 }
 
 h3 {
   font-size: 20px;
   font-weight: 400;
-  margin-bottom: variable.$small-gap;
+  margin-bottom: $small-gap;
 }
 
 h4 {
   font-size: 18px;
   font-weight: 400;
-  margin-bottom: variable.$small-gap;
+  margin-bottom: $small-gap;
 }
 
 h5 {
   font-size: 16px;
   font-weight: bold;
-  margin-bottom: variable.$small-gap;
+  margin-bottom: $small-gap;
 }
 
 ::placeholder {
@@ -102,15 +104,15 @@ p {
   font-size: 16px;
   line-height: 22px;
   font-weight: 100;
-  margin-bottom: variable.$small-gap;
+  margin-bottom: $small-gap;
 }
 
 section {
-  margin-bottom: variable.$mid-gap;
+  margin-bottom: $mid-gap;
 }
 
 ul {
-  margin-bottom: variable.$small-gap;
+  margin-bottom: $small-gap;
   padding: 5px 0;
   li {
     display: flex;
@@ -229,4 +231,13 @@ select:focus-visible {
 .errorIcon {
   filter: brightness(0) saturate(100%) invert(40%) sepia(82%) saturate(5814%)
     hue-rotate(326deg) brightness(99%) contrast(95%);
+}
+
+[class*="textarea"][class*="inputError"] {
+  border-color: $error !important;
+  color: $error !important;
+
+  &::placeholder {
+    color: $error !important;
+  }
 }

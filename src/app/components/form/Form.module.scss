@@ -1,5 +1,7 @@
 @use "../../styles/variable.module.scss";
 @use "../../styles/colors.module.scss";
+@import "../../styles/colors";
+@import "../../styles/variable";
 
 // Form wrapper and container styles
 .formWrapper {
@@ -12,31 +14,31 @@ form.inputForm {
 }
 
 .text {
-  margin-bottom: variable.$mid-gap;
+  margin-bottom: $mid-gap;
 }
 
 // Input field styles
 .input {
   padding: 9px;
   font-size: 16px;
-  margin-bottom: 20px;
-  border: 2px solid colors.$main;
-  background-color: colors.$white;
+  border: 2px solid $main;
+  background-color: $white;
   color: black;
   width: 100%;
   max-width: 400px;
   border-radius: 0;
   &::placeholder {
-    color: #3bc0a3;
+    color: $menu3;
     font-size: 14px;
   }
 }
 
 .inputError {
-  border: 2px solid colors.$error;
-  color: colors.$error;
+  border: 2px solid $error;
+  color: $error;
+  margin-bottom: 0;
   &::placeholder {
-    color: colors.$error;
+    color: $error;
   }
 }
 
@@ -44,7 +46,7 @@ form.inputForm {
 .label {
   display: block;
   font-weight: normal;
-  margin-bottom: 0;
+  margin-bottom: 0.5rem;
   text-align: left;
   font-size: 14px;
 }
@@ -57,28 +59,30 @@ form.inputForm {
 // Error styles
 .error {
   display: block;
-  color: colors.$error;
-  margin: 0;
+  color: $error;
 }
 
 .formError {
-  color: colors.$error;
+  color: $error;
+  margin-top: 0.5rem;
 }
 
 .errorMessage {
-  color: colors.$error;
+  color: $error;
   margin-top: 0.5rem;
-  margin-bottom: 0.5rem;
+  margin-bottom: $small-gap;
 }
 
 // Submit button styles
 .submitButton {
   width: 100%;
   max-width: 400px;
-  background-color: #00ffc5;
+  background-color: $main;
   padding: 10px;
   border: none;
-  margin-bottom: variable.$small-gap;
+  margin-top: $mid-gap;
+  margin-bottom: $small-gap;
+
   cursor: pointer;
   font-weight: bold;
   font-size: 16px;
@@ -99,7 +103,6 @@ form.inputForm {
 .checkBoxWrapper {
   display: flex;
   align-items: flex-start;
-  margin-bottom: variable.$small-gap;
 
   input[type="checkbox"],
   input[type="radio"] {
@@ -109,11 +112,11 @@ form.inputForm {
     flex: none;
     width: 30px;
     height: 30px;
-    border: 2px solid #00ffc5;
+    border: 2px solid $main;
     position: relative;
     cursor: pointer;
     &.error {
-      border: 2px solid colors.$error;
+      border: 2px solid $error;
     }
 
     &:checked::after {
@@ -156,15 +159,18 @@ form.inputForm {
   }
 }
 
+.fieldGroup {
+  margin-top: $small-gap;
+}
+
 // Form group styles (for profile settings and account settings)
 .formGroup {
-  margin-bottom: variable.$mid-gap;
+  margin-bottom: $mid-gap;
 }
 
 .labelGroup {
   display: flex;
   align-items: flex-start;
-  margin-bottom: 0.5em;
 }
 
 // Input with icon styles (for profile settings)
@@ -223,10 +229,9 @@ form.inputForm {
   width: 100%;
   max-width: 400px;
   padding: 10px;
-  margin-bottom: 20px;
   background-color: #fff;
   font-size: 16px;
-  border: 2px solid #00ffc5;
+  border: 2px solid $main;
   color: #000;
 
   height: 165px;
@@ -234,7 +239,7 @@ form.inputForm {
   font-family: gravity;
   &::placeholder {
     font-style: italic;
-    color: #3bc0a3;
+    color: $menu3;
   }
 
   &:focus {

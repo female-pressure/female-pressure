@@ -3,8 +3,8 @@
 import classnames from "classnames"
 import React, { useState } from "react"
 import { ZodError } from "zod"
-import { verifyEmailSchema } from "../../../lib/zod"
-import { fromZodError } from "../../../lib/validation"
+import { verifyEmailSchema } from "@/lib/zod"
+import { fromZodError } from "@/lib/validation"
 import InputError from "../form/InputError"
 import GdprCheckbox from "./GdprCheckbox"
 
@@ -78,7 +78,7 @@ const VerifyEmailForm = (props: Props) => {
     <div>
       <form onSubmit={handleSubmit} className={styles.inputForm} noValidate>
         <label htmlFor="email" className={styles.label}>
-          email
+          email*
         </label>
         <input
           name="email"
