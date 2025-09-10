@@ -1,6 +1,6 @@
 import classnames from "classnames"
 import Image from "next/image"
-import { Fragment, useState } from "react"
+import { useState } from "react"
 import z from "zod"
 
 import { detectServiceFromUrl } from "@/lib/service"
@@ -23,7 +23,7 @@ interface Props {
 }
 
 const LinkListWidget = (props: Props) => {
-  const [currentLink, setCurrentLink] = useState<string>()
+  const [currentLink, setCurrentLink] = useState<string>("")
 
   const urlValidator = z.url()
   const linkIsDuplicate = (url: string) =>
@@ -41,17 +41,14 @@ const LinkListWidget = (props: Props) => {
   }
 
   return (
-    <div
-      className={addableStyles.addableField}
-      style={{ display: "flex", flexDirection: "column", gap: "10px" }}
-    >
+    <div className={addableStyles.addableField}>
       {(props.links ?? []).map((link, index) => {
         const service = link.service || detectServiceFromUrl(link.url)
         const validationError =
           props.errors && !urlValidator.safeParse(link.url).success
         return (
-          <Fragment key={index}>
-            <div key={index} className={styles.webLinkInputContainer}>
+          <div key={index} className={styles.webLinkFieldUnit}>
+            <div className={styles.webLinkInputContainer}>
               <div
                 className={classnames(
                   styles.inputIconLeft,
@@ -95,13 +92,8 @@ const LinkListWidget = (props: Props) => {
                 )}
               />
             </div>
-            {validationError && (
-              <InputError
-                error={invalidUrlError}
-                style={{ transform: "translateY(-20px)" }}
-              />
-            )}
-          </Fragment>
+            {validationError && <InputError error={invalidUrlError} />}
+          </div>
         )
       })}
       {(props.links ?? []).length < props.maxFields && (

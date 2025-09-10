@@ -35,7 +35,6 @@ form.inputForm {
 .inputError {
   border: 2px solid colors.$error;
   color: colors.$error;
-  margin-bottom: 0.5rem;
   &::placeholder {
     color: colors.$error;
   }
@@ -57,9 +56,9 @@ form.inputForm {
 
 // Error styles
 .error {
-  // margin-top: -10px;
   display: block;
   color: colors.$error;
+  margin: 0;
 }
 
 .formError {
@@ -68,6 +67,7 @@ form.inputForm {
 
 .errorMessage {
   color: colors.$error;
+  margin-bottom: 0.5rem;
 }
 
 // Submit button styles

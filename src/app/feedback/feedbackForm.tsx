@@ -2,7 +2,6 @@
 
 import React, { useState } from "react"
 import styles from "@/app/components/form/Form.module.scss"
-//import feedbackStyles from "./feedback.module.scss"
 import FormField from "@/app/components/form/FormField"
 import SubmitButton from "@/app/components/form/SubmitButton"
 import { verifyEmailOnlySchema } from "@/lib/zod"
