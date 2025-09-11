@@ -9,7 +9,7 @@ import styles from "../form/Form.module.scss"
 interface Props {
   oldLogin: string
   setOldLogin: (oldLogin: string) => void
-  errors?: string[]
+  errors?: React.ReactNode[]
   handleSubmit: (ev: React.FormEvent<HTMLFormElement>) => void
 }
 

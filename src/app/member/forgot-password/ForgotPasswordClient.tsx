@@ -4,8 +4,8 @@ import type { ZodError } from "zod"
 
 import React, { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import { fromZodError } from "../../../lib/validation"
-import { passwordForgotSchema } from "../../../lib/zod"
+import { fromZodError } from "@/lib/validation"
+import { passwordForgotSchema } from "@/lib/zod"
 import ForgotPasswordForm from "../../components/member/ForgotPasswordForm"
 import OldLoginForm from "../../components/member/OldLoginForm"
 import FlowNode from "../../components/member/FlowNode"
@@ -21,17 +21,34 @@ enum FlowState {
 }
 
 const emailNotFoundErrors = [
-  "sorry, we cannot find this email address. please try another.",
-  "if you can't remember the email used for your account, please contact info@femalepressure.net for help.",
+  <>
+    sorry, we cannot find this email address. please try another.
+    <br />
+    <br />
+    if you can't remember the email used for your account, please contact{" "}
+    <a href="mailto:info@femalepressure.net" className="errorLink">
+      info@femalepressure.net
+    </a>{" "}
+    for help.
+  </>,
 ]
+
 const oldLoginNotFoundError = [
-  "sorry, we cannot find this username. please try another.",
-  "if you can't remember the username used for your account, please contact info@femalepressure.net for help.",
+  <>
+    sorry, we cannot find this username. please try another.
+    <br />
+    <br />
+    if you can't remember the username used for your account, please contact{" "}
+    <a href="mailto:info@femalepressure.net" className="errorLink">
+      info@femalepressure.net
+    </a>{" "}
+    for help.
+  </>,
 ]
 
 const ForgotPasswordClient: React.FC = () => {
   const [email, setEmail] = useState("")
-  const [errors, setErrors] = useState<string[] | undefined>(undefined)
+  const [errors, setErrors] = useState<React.ReactNode[] | undefined>(undefined)
   const [flowState, setFlowState] = useState<FlowState | undefined>(undefined)
   const [oldLogin, setOldLogin] = useState("")
   const [token, setToken] = useState<string | undefined>(undefined)

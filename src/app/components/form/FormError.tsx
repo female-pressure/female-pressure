@@ -1,6 +1,6 @@
 import style from "./Form.module.scss"
 
-type FormErrorMessage = string
+type FormErrorMessage = React.ReactNode
 
 interface Props {
   errors: FormErrorMessage[]

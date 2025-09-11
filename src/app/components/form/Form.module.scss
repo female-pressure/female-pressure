@@ -1,7 +1,5 @@
-@use "../../styles/variable.module.scss";
-@use "../../styles/colors.module.scss";
-@import "../../styles/colors";
-@import "../../styles/variable";
+@use "../../styles/variable.module" as variable;
+@use "../../styles/colors.module" as colors;
 
 // Form wrapper and container styles
 .formWrapper {
@@ -14,31 +12,31 @@ form.inputForm {
 }
 
 .text {
-  margin-bottom: $mid-gap;
+  margin-bottom: variable.$mid-gap;
 }
 
 // Input field styles
 .input {
   padding: 9px;
   font-size: 16px;
-  border: 2px solid $main;
-  background-color: $white;
+  border: 2px solid colors.$main;
+  background-color: colors.$white;
   color: black;
   width: 100%;
   max-width: 400px;
   border-radius: 0;
   &::placeholder {
-    color: $menu3;
+    color: variable.$menu3;
     font-size: 14px;
   }
 }
 
 .inputError {
-  border: 2px solid $error;
-  color: $error;
+  border: 2px solid colors.$error;
+  color: colors.$error;
   margin-bottom: 0;
   &::placeholder {
-    color: $error;
+    color: colors.$error;
   }
 }
 
@@ -59,29 +57,29 @@ form.inputForm {
 // Error styles
 .error {
   display: block;
-  color: $error;
+  color: colors.$error;
 }
 
 .formError {
-  color: $error;
+  color: colors.$error;
   margin-top: 0.5rem;
 }
 
 .errorMessage {
-  color: $error;
+  color: colors.$error;
   margin-top: 0.5rem;
-  margin-bottom: $small-gap;
+  margin-bottom: variable.$small-gap;
 }
 
 // Submit button styles
 .submitButton {
   width: 100%;
   max-width: 400px;
-  background-color: $main;
+  background-color: colors.$main;
   padding: 10px;
   border: none;
-  margin-top: $mid-gap;
-  margin-bottom: $small-gap;
+  margin-top: variable.$mid-gap;
+  margin-bottom: variable.$small-gap;
 
   cursor: pointer;
   font-weight: bold;
@@ -112,11 +110,11 @@ form.inputForm {
     flex: none;
     width: 30px;
     height: 30px;
-    border: 2px solid $main;
+    border: 2px solid colors.$main;
     position: relative;
     cursor: pointer;
     &.error {
-      border: 2px solid $error;
+      border: 2px solid colors.$error;
     }
 
     &:checked::after {
@@ -160,12 +158,12 @@ form.inputForm {
 }
 
 .fieldGroup {
-  margin-top: $small-gap;
+  margin-top: variable.$small-gap;
 }
 
 // Form group styles (for profile settings and account settings)
 .formGroup {
-  margin-bottom: $mid-gap;
+  margin-bottom: variable.$mid-gap;
 }
 
 .labelGroup {
@@ -231,7 +229,7 @@ form.inputForm {
   padding: 10px;
   background-color: #fff;
   font-size: 16px;
-  border: 2px solid $main;
+  border: 2px solid colors.$main;
   color: #000;
 
   height: 165px;
@@ -239,7 +237,7 @@ form.inputForm {
   font-family: gravity;
   &::placeholder {
     font-style: italic;
-    color: $menu3;
+    color: variable.$menu3;
   }
 
   &:focus {

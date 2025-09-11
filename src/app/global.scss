@@ -1,17 +1,15 @@
-@use "./styles/breakpoints.module.scss";
-@use "./styles/colors.module.scss";
-@use "./styles/mixins.module.sass";
-@use "./styles/variable.module.scss";
-@import "./styles/colors";
-@import "./styles/variable";
+@use "./styles/breakpoints.module.scss" as breakpoints;
+@use "./styles/colors.module.scss" as colors;
+@use "./styles/mixins.module.scss" as mixins;
+@use "./styles/variable.module.scss" as variable;
 
 :root {
-  --max-width: $page-max-width;
-  --font: @include font-face;
+  --max-width: variable.$page-max-width;
   --foreground-rgb: 0, 0, 0;
   --background-start-rgb: white;
-  --background-end-rgb: $footer;
+  --background-end-rgb: colors.$footer;
 }
+//@include font-face;
 
 @media (prefers-color-scheme: dark) {
   :root {
@@ -39,7 +37,6 @@ body {
 
 a {
   @include mixins.link;
-  word-break: break-word;
 }
 
 b {
@@ -68,31 +65,31 @@ h1 {
   font-size: 36px;
   font-weight: 400;
   color: #3bc0a3;
-  margin-bottom: $mid-gap;
+  margin-bottom: variable.$mid-gap;
 }
 
 h2 {
   font-size: 26px;
   font-weight: 400;
-  margin-bottom: $small-gap;
+  margin-bottom: variable.$small-gap;
 }
 
 h3 {
   font-size: 20px;
   font-weight: 400;
-  margin-bottom: $small-gap;
+  margin-bottom: variable.$small-gap;
 }
 
 h4 {
   font-size: 18px;
   font-weight: 400;
-  margin-bottom: $small-gap;
+  margin-bottom: variable.$small-gap;
 }
 
 h5 {
   font-size: 16px;
   font-weight: bold;
-  margin-bottom: $small-gap;
+  margin-bottom: variable.$small-gap;
 }
 
 ::placeholder {
@@ -104,15 +101,15 @@ p {
   font-size: 16px;
   line-height: 22px;
   font-weight: 100;
-  margin-bottom: $small-gap;
+  margin-bottom: variable.$small-gap;
 }
 
 section {
-  margin-bottom: $mid-gap;
+  margin-bottom: variable.$mid-gap;
 }
 
 ul {
-  margin-bottom: $small-gap;
+  margin-bottom: variable.$small-gap;
   padding: 5px 0;
   li {
     display: flex;
@@ -233,11 +230,15 @@ select:focus-visible {
     hue-rotate(326deg) brightness(99%) contrast(95%);
 }
 
+.errorLink {
+  @include mixins.error-link;
+}
+
 [class*="textarea"][class*="inputError"] {
-  border-color: $error !important;
-  color: $error !important;
+  border-color: colors.$error !important;
+  color: colors.$error !important;
 
   &::placeholder {
-    color: $error !important;
+    color: colors.$error !important;
   }
 }
