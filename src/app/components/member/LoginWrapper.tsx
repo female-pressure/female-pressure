@@ -13,23 +13,25 @@ const LoginWrapper: React.FC<LoginWrapperProps> = ({ setOpen }) => {
     <div className="auth-dropdown" style={{ padding: "5% 10% 5% 10%" }}>
       <div className={styles.formWrapper}>
         <LoginForm acceptsUsername={true} />
-        <Link
-          href="/member/forgot-password"
-          className={styles.forgotPassword}
-          onClick={(e) => {
-            e.stopPropagation()
-            setOpen(false)
-          }}
-        >
-          forgot password?
-        </Link>
+        <div className={styles.forgotPassword}>
+          <Link
+            href="/member/forgot-password"
+            className="clickLink"
+            onClick={(e) => {
+              e.stopPropagation()
+              setOpen(false)
+            }}
+          >
+            forgot password?
+          </Link>
+        </div>
 
         <hr className={styles.separator} />
         <div className={styles.joinNetwork} style={{ textAlign: "center" }}>
           <span>not a member yet? </span>
           <Link
             href="/member/join"
-            className={styles.joinLink}
+            className="clickLink"
             onClick={(e) => {
               e.stopPropagation()
               setOpen(false)
