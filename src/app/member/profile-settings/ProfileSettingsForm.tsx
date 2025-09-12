@@ -746,11 +746,11 @@ const ProfileSettingsForm = ({
         />
 
         <FlashMessage isVisible={state.success} duration={5}>
-          profile updated successfully!
+          profile updated successfully
         </FlashMessage>
 
         <FlashMessage isVisible={!!state.error} duration={5}>
-          profile updated failed!
+          profile update failed!
           <br />
           {state.error}
         </FlashMessage>

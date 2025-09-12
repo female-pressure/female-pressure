@@ -87,11 +87,9 @@ form.inputForm {
   box-shadow: 0 10px 23px 3px rgba(0, 0, 0, 0.08);
   -webkit-appearance: none;
   appearance: none;
+  color: black;
   border-radius: 0;
-  &:disabled {
-    background-color: gray;
-    color: white;
-  }
+
   @media (prefers-color-scheme: dark) {
     color: #000;
   }
