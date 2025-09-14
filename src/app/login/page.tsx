@@ -1,15 +1,13 @@
 "use client"
 
 import { useSession, signOut } from "next-auth/react"
-import { useRouter } from "next/navigation"
 import ScrollToTopOnMount from "../components/shared/ScrollToTopOnMount"
 import LoginWrapper from "../components/member/LoginWrapper"
 import SubmitButton from "../components/form/SubmitButton"
 import styles from "./page.module.scss"
 
 export default function loginPage() {
-  const { data: session, status } = useSession()
-  const router = useRouter()
+  const { status } = useSession()
   const isLoggedIn = status === "authenticated"
 
   const handleLogout = async () => {

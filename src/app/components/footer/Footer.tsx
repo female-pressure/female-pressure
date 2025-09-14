@@ -104,7 +104,7 @@ const footerLinks: FooterLinks = {
 }
 
 const Footer: React.FC = () => {
-  const { data: session, status } = useSession()
+  const { status } = useSession()
   const isLoggedIn = status === "authenticated"
 
   const handleLogout = async () => {
