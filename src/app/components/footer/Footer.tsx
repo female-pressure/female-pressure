@@ -4,6 +4,7 @@ import React from "react"
 import Link from "next/link"
 import Image from "next/image"
 import type { Route } from "next"
+import { useSession, signOut } from "next-auth/react"
 
 import styles from "./Footer.module.scss"
 
@@ -103,6 +104,13 @@ const footerLinks: FooterLinks = {
 }
 
 const Footer: React.FC = () => {
+  const { data: session, status } = useSession()
+  const isLoggedIn = status === "authenticated"
+
+  const handleLogout = async () => {
+    await signOut({ callbackUrl: "/login" })
+  }
+
   return (
     <footer className={styles.footer}>
       <div className={styles.links}>
@@ -110,13 +118,23 @@ const Footer: React.FC = () => {
           <div className={styles.linkHeading}>site navigation</div>
           {footerLinks.siteNav.map((item) => (
             <div key={item.name}>
-              <Link
-                scroll={true}
-                className={styles.footerLink}
-                href={item.page as Route}
-              >
-                {item.name}
-              </Link>
+              {item.name === "login" && isLoggedIn ? (
+                <Link
+                  href={"/login"}
+                  onClick={handleLogout}
+                  className={styles.footerLink}
+                >
+                  logout
+                </Link>
+              ) : (
+                <Link
+                  scroll={true}
+                  className={styles.footerLink}
+                  href={item.page as Route}
+                >
+                  {item.name}
+                </Link>
+              )}
             </div>
           ))}
         </div>
