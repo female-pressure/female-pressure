@@ -2,8 +2,13 @@
 
 import React, { useState } from "react"
 import Link from "next/link"
-import styles from "./styles.module.scss"
-import "@/app/components/form/Form.module.scss"
+import { ZodError } from "zod"
+import styles from "@/app/components/form/Form.module.scss"
+import localStyles from "./styles.module.scss"
+import InputError from "@/app/components/form/InputError"
+import SubmitButton from "@/app/components/form/SubmitButton"
+import { joinFormSchema } from "@/lib/zod"
+import { fromZodError } from "@/lib/validation"
 import "../../global.scss"
 
 interface Step2Props {
@@ -43,27 +48,48 @@ const Step2: React.FC<Step2Props> = ({ onSubmit }) => {
         [name]: value,
       })
     }
+
+    // Clear error for this field when user starts typing
+    if (errors[name]) {
+      setErrors((prev) => ({
+        ...prev,
+        [name]: "",
+      }))
+    }
+
+    // Clear the either/or validation error when user fills either website or joinMotive
+    if (
+      (name === "website" || name === "joinMotive") &&
+      (errors.website || errors.joinMotive)
+    ) {
+      setErrors((prev) => ({
+        ...prev,
+        website: "",
+        joinMotive: "",
+      }))
+    }
   }
 
   const validateForm = () => {
-    const newErrors: { [key: string]: string } = {}
+    try {
+      joinFormSchema.parse(formData)
+      setErrors({})
+      return true
+    } catch (error) {
+      if (error instanceof ZodError) {
+        const formError = fromZodError(error)
+        const newErrors: { [key: string]: string } = {}
 
-    if (!formData.email) newErrors.email = "please fill in your email address."
-    if (!formData.firstName)
-      newErrors.firstName = "please fill in your first name."
-    if (!formData.lastName)
-      newErrors.lastName = "please fill in your last name."
-    if (!formData.website) newErrors.website = "please add a link to your work."
-    if (!formData.genderQuestion)
-      newErrors.genderQuestion = "please answer the question."
-    if (formData.genderQuestion === "no" && !formData.genderDetail) {
-      newErrors.genderDetail = "please give some details."
+        Object.entries(formError).forEach(([key, messages]) => {
+          if (Array.isArray(messages) && messages.length > 0) {
+            newErrors[key] = messages[0]
+          }
+        })
+
+        setErrors(newErrors)
+      }
+      return false
     }
-    if (!formData.gdprAgreement)
-      newErrors.gdprAgreement = "please agree to the GDPR privacy notice."
-
-    setErrors(newErrors)
-    return Object.keys(newErrors).length === 0
   }
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -77,13 +103,15 @@ const Step2: React.FC<Step2Props> = ({ onSubmit }) => {
   }
 
   return (
-    <section>
+    <div className={localStyles.joinStep}>
       <h1>join female:pressure</h1>
-      <div className={styles.formWrapper}>
-        <form onSubmit={handleSubmit} noValidate>
-          <label htmlFor="email" className={styles.label}>
-            email*
-          </label>
+      <form onSubmit={handleSubmit} className={styles.formWrapper} noValidate>
+        <div className={styles.formGroup}>
+          <div className={styles.labelGroup}>
+            <label htmlFor="email" className={styles.label}>
+              email*
+            </label>
+          </div>
           <input
             type="email"
             id="email"
@@ -91,13 +119,17 @@ const Step2: React.FC<Step2Props> = ({ onSubmit }) => {
             value={formData.email}
             onChange={handleChange}
             placeholder="email"
-            className={styles.input}
+            className={`${styles.input} ${errors.email ? styles.inputError : ""}`}
           />
-          {errors.email && <p className={styles.error}>{errors.email}</p>}
+          {errors.email && <InputError error={errors.email} />}
+        </div>
 
-          <label htmlFor="firstName" className={styles.label}>
-            first name*
-          </label>
+        <div className={styles.formGroup}>
+          <div className={styles.labelGroup}>
+            <label htmlFor="firstName" className={styles.label}>
+              first name*
+            </label>
+          </div>
           <input
             type="text"
             id="firstName"
@@ -105,15 +137,17 @@ const Step2: React.FC<Step2Props> = ({ onSubmit }) => {
             value={formData.firstName}
             onChange={handleChange}
             placeholder="first name"
-            className={styles.input}
+            className={`${styles.input} ${errors.firstName ? styles.inputError : ""}`}
           />
-          {errors.firstName && (
-            <p className={styles.error}>{errors.firstName}</p>
-          )}
+          {errors.firstName && <InputError error={errors.firstName} />}
+        </div>
 
-          <label htmlFor="lastName" className={styles.label}>
-            last name*
-          </label>
+        <div className={styles.formGroup}>
+          <div className={styles.labelGroup}>
+            <label htmlFor="lastName" className={styles.label}>
+              last name*
+            </label>
+          </div>
           <input
             type="text"
             id="lastName"
@@ -121,13 +155,17 @@ const Step2: React.FC<Step2Props> = ({ onSubmit }) => {
             value={formData.lastName}
             onChange={handleChange}
             placeholder="last name"
-            className={styles.input}
+            className={`${styles.input} ${errors.lastName ? styles.inputError : ""}`}
           />
-          {errors.lastName && <p className={styles.error}>{errors.lastName}</p>}
+          {errors.lastName && <InputError error={errors.lastName} />}
+        </div>
 
-          <label htmlFor="website" className={styles.label}>
-            link*
-          </label>
+        <div className={styles.formGroup}>
+          <div className={styles.labelGroup}>
+            <label htmlFor="website" className={styles.label}>
+              link to your work
+            </label>
+          </div>
           <input
             type="url"
             id="website"
@@ -135,76 +173,88 @@ const Step2: React.FC<Step2Props> = ({ onSubmit }) => {
             value={formData.website}
             onChange={handleChange}
             placeholder="url"
-            className={styles.input}
+            className={`${styles.input} ${errors.website ? styles.inputError : ""}`}
           />
+          {errors.website && <InputError error={errors.website} />}
+        </div>
 
-          <p>
-            if you don't have a link to your work, please explain why you want
-            to join the network:
-          </p>
+        <p>
+          if you don't have a link to your work, please explain why you want to
+          join the network:
+        </p>
 
+        <div className={styles.formGroup}>
           <input
             type="text"
             id="joinMotive"
             name="joinMotive"
-            value={formData.website}
+            value={formData.joinMotive}
             onChange={handleChange}
             placeholder="motive to join"
-            className={styles.input}
+            className={`${styles.input} ${errors.joinMotive ? styles.inputError : ""}`}
           />
+          {errors.joinMotive && <InputError error={errors.joinMotive} />}
+        </div>
 
-          <p>
-            are you a woman, AFAB, transgender, transfeminine, transmasculine,
-            intersex [+gender optional], genderqueer, gender nonconforming,
-            a-gender or/and non-binary? <sup>1</sup>
-          </p>
-          <div>
-            <div className={styles.checkBoxWrapper}>
-              <input
-                type="radio"
-                id="genderQuestionYes"
-                name="genderQuestion"
-                value="yes"
-                checked={formData.genderQuestion === "yes"}
-                onChange={handleChange}
-                className={styles.customCheckbox}
-              />
-              <p className={styles.labelRight}>yes</p>
-              <input
-                type="radio"
-                id="genderQuestionNo"
-                name="genderQuestion"
-                value="no"
-                checked={formData.genderQuestion === "no"}
-                onChange={handleChange}
-                className={styles.customCheckbox}
-                style={{ marginLeft: "40px" }}
-              />
-              <p className={styles.labelRight}>no</p>
-            </div>
-            {errors.genderQuestion && (
-              <p className={styles.error}>{errors.genderQuestion}</p>
-            )}
-
-            {formData.genderQuestion === "no" && (
-              <>
-                <p>if no, please detail</p>
-                <input
-                  type="text"
-                  id="genderDetail"
-                  name="genderDetail"
-                  value={formData.genderDetail}
-                  onChange={handleChange}
-                  placeholder="answer"
-                  className={styles.input}
-                />
-                {errors.genderDetail && (
-                  <p className={styles.error}>{errors.genderDetail}</p>
-                )}
-              </>
-            )}
+        <div className={styles.formGroup}>
+          <div className={styles.labelGroup}>
+            <p>
+              are you a woman, AFAB, transgender, transfeminine, transmasculine,
+              intersex [+gender optional], genderqueer, gender nonconforming,
+              a-gender or/and non-binary? <sup>1</sup>
+            </p>
           </div>
+          <div className={styles.checkBoxWrapper}>
+            <input
+              type="radio"
+              id="genderQuestionYes"
+              name="genderQuestion"
+              value="yes"
+              checked={formData.genderQuestion === "yes"}
+              onChange={handleChange}
+              className={localStyles.customCheckbox}
+            />
+            <label htmlFor="genderQuestionYes" className={styles.labelRight}>
+              yes
+            </label>
+            <input
+              type="radio"
+              id="genderQuestionNo"
+              name="genderQuestion"
+              value="no"
+              checked={formData.genderQuestion === "no"}
+              onChange={handleChange}
+              className={localStyles.customCheckbox}
+              style={{ marginLeft: "40px" }}
+            />
+            <label htmlFor="genderQuestionNo" className={styles.labelRight}>
+              no
+            </label>
+          </div>
+          {errors.genderQuestion && (
+            <InputError error={errors.genderQuestion} />
+          )}
+        </div>
 
+        {formData.genderQuestion === "no" && (
+          <div className={styles.formGroup}>
+            <div className={styles.labelGroup}>
+              <label className={styles.label}>if no, please detail</label>
+            </div>
+            <input
+              type="text"
+              id="genderDetail"
+              name="genderDetail"
+              value={formData.genderDetail}
+              onChange={handleChange}
+              placeholder="answer"
+              className={`${styles.input} ${errors.genderDetail ? styles.inputError : ""}`}
+            />
+            {errors.genderDetail && <InputError error={errors.genderDetail} />}
+          </div>
+        )}
+
+        <div className={styles.formGroup}>
           <div className={styles.checkBoxWrapper}>
             <input
               type="checkbox"
@@ -212,13 +262,15 @@ const Step2: React.FC<Step2Props> = ({ onSubmit }) => {
               name="mailingList"
               checked={formData.mailingList}
               onChange={handleChange}
-              className={styles.customCheckbox}
+              className={localStyles.customCheckbox}
             />
-            <p className={styles.labelRight}>
+            <label htmlFor="mailingList" className={styles.labelRight}>
               i want to subscribe to the mailing list <sup>2</sup>
-            </p>
+            </label>
           </div>
+        </div>
 
+        <div className={styles.formGroup} style={{ marginBottom: "0" }}>
           <div className={styles.checkBoxWrapper}>
             <input
               type="checkbox"
@@ -226,34 +278,39 @@ const Step2: React.FC<Step2Props> = ({ onSubmit }) => {
               name="gdprAgreement"
               checked={formData.gdprAgreement}
               onChange={handleChange}
-              className={styles.customCheckbox}
+              className={`${localStyles.customCheckbox} ${errors.gdprAgreement ? styles.error : ""}`}
             />
-            <p className={styles.labelRight}>
+            <label htmlFor="gdprAgreement" className={styles.labelRight}>
               i agree that my personal data is processed and stored as laid out
-              in the <Link href="/gdpr">GDPR privacy notice</Link>
-            </p>
+              in the{" "}
+              <Link href="/gdpr" className="clickLink">
+                GDPR privacy notice
+              </Link>
+            </label>
           </div>
-          {errors.gdprAgreement && (
-            <p className={styles.error}>{errors.gdprAgreement}</p>
-          )}
+          {errors.gdprAgreement && <InputError error={errors.gdprAgreement} />}
+        </div>
 
-          <button type="submit" className={styles.submitButton}>
-            request to join
-          </button>
-        </form>
+        <SubmitButton value="request to join" />
+      </form>
+
+      <div style={{ marginTop: "20px" }}>
         <p>
           <sup>1</sup> the growing strength in diversity within the network is a
           constant catalyst for evolution in our language. if you feel that the
-          terms used are insufficient, please support us and contact
-          info@femalepressure.net with suggestions on how we can change the
-          wording for greater inclusivity.
+          terms used are insufficient, please support us and contact{" "}
+          <Link className="clickLink" href="mailto:info@femalepressure.net">
+            info@femalepressure.net
+          </Link>{" "}
+          with suggestions on how we can change the wording for greater
+          inclusivity.
         </p>
         <p>
           <sup>2</sup> the mailing list is a tool for information, enhanced
           communication, and discussion amongst female:pressure members.
         </p>
       </div>
-    </section>
+    </div>
   )
 }
 

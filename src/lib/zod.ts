@@ -120,3 +120,77 @@ export const memberProfileSettingsSchema = object({
     nickname: literal(discloseValues),
   }),
 })
+
+export const joinFormSchema = object({
+  email: string()
+    .trim()
+    .min(1, "please fill in your email address.")
+    .email("please enter a valid email address."),
+  firstName: string().trim().min(1, "please fill in your first name."),
+  lastName: string().trim().min(1, "please fill in your last name."),
+  website: string()
+    .trim()
+    .optional()
+    .refine((value) => {
+      // If empty, it's valid (since it's optional)
+      if (!value || value.trim().length === 0) {
+        return true
+      }
+      // If not empty, validate it's a proper URL
+      try {
+        new URL(value)
+        return true
+      } catch {
+        return false
+      }
+    }, "please enter a valid url."),
+  joinMotive: string().trim().optional(),
+  genderQuestion: string().min(1, "please answer the question."),
+  genderDetail: string().trim().optional(),
+  mailingList: boolean(),
+  gdprAgreement: boolean().refine(
+    (value) => value === true,
+    "please agree to the GDPR privacy notice."
+  ),
+})
+  .refine(
+    (data) => {
+      // Either website or joinMotive must be provided
+      const hasWebsite = data.website && data.website.trim().length > 0
+      const hasJoinMotive = data.joinMotive && data.joinMotive.trim().length > 0
+
+      if (!hasWebsite && !hasJoinMotive) {
+        return false
+      }
+      return true
+    },
+    {
+      message:
+        "please provide either a link to your work or explain why you want to join the network.",
+      path: ["website"],
+    }
+  )
+  .refine(
+    (data) => {
+      // If gender question is "no", genderDetail is required
+      if (data.genderQuestion === "no" && !data.genderDetail?.trim()) {
+        return false
+      }
+      return true
+    },
+    {
+      message: "please give some details.",
+      path: ["genderDetail"],
+    }
+  )
+
+export const joinStep1Schema = object({
+  acceptedFAQ: boolean().refine(
+    (value) => value === true,
+    "please confirm that you read the faq."
+  ),
+  acceptedCodeOfConduct: boolean().refine(
+    (value) => value === true,
+    "please confirm that you read the code of conduct."
+  ),
+})
