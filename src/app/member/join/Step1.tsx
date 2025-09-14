@@ -1,8 +1,10 @@
 "use client"
 
 import React, { useState } from "react"
-import styles from "./styles.module.scss"
-import formStyles from "@/app/components/form/Form.module.scss"
+import styles from "@/app/components/form/Form.module.scss"
+import localStyles from "./Step1.module.scss"
+import InputError from "@/app/components/form/InputError"
+import SubmitButton from "@/app/components/form/SubmitButton"
 import "../../global.scss"
 import Link from "next/link"
 
@@ -15,15 +17,17 @@ const Step1: React.FC<Step1Props> = ({ onNext }) => {
   const [acceptedCodeOfConduct, setAcceptedCodeOfConduct] = useState(false)
   const [errors, setErrors] = useState<{ [key: string]: string }>({})
 
-  const handleChangeFAQ = () => {
-    setAcceptedFAQ(!acceptedFAQ)
+  const handleChangeFAQ = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setAcceptedFAQ(e.target.checked)
     if (errors.faq) {
       setErrors((prev) => ({ ...prev, faq: "" }))
     }
   }
 
-  const handleChangeCodeOfConduct = () => {
-    setAcceptedCodeOfConduct(!acceptedCodeOfConduct)
+  const handleChangeCodeOfConduct = (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    setAcceptedCodeOfConduct(e.target.checked)
     if (errors.codeOfConduct) {
       setErrors((prev) => ({ ...prev, codeOfConduct: "" }))
     }
@@ -39,7 +43,8 @@ const Step1: React.FC<Step1Props> = ({ onNext }) => {
     return Object.keys(newErrors).length === 0
   }
 
-  const handleNext = () => {
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
     if (validateForm()) {
       onNext() // Trigger the next step from the parent
     }
@@ -49,9 +54,9 @@ const Step1: React.FC<Step1Props> = ({ onNext }) => {
     <div>
       <section>
         <h1>join female:pressure</h1>
-        <div>
-          <p>
-            1. please read our{" "}
+        <ol className={localStyles.list}>
+          <li>
+            please read our{" "}
             <Link href="/faq" className="clickLink">
               faq
             </Link>{" "}
@@ -60,50 +65,62 @@ const Step1: React.FC<Step1Props> = ({ onNext }) => {
               code of conduct
             </Link>{" "}
             before joining.
-          </p>
-          <p>2. fill out the form next and submit your application.</p>
-          <p>3. verify your email address.</p>
-          <p>4. your request will be reviewed by our team.</p>
-          <p>
-            5. upon acceptance, you will receive an email with a link to create
+          </li>
+          <li>fill out the form next and submit your application.</li>
+          <li>verify your email address.</li>
+          <li>your request will be reviewed by our team.</li>
+          <li>
+            upon acceptance, you will receive an email with a link to create
             your account and customize your profile.
-          </p>
-        </div>
-        <div className={formStyles.formWrapper}>
-          <form>
-            <div className={formStyles.checkBoxWrapper}>
-              <input
-                type="checkbox"
-                id="faq"
-                checked={acceptedFAQ}
-                onChange={handleChangeFAQ}
-              />
-              <p className={styles.labelRight}>i have read the faq *</p>
+          </li>
+        </ol>
+        <div className={styles.formWrapper}>
+          <form onSubmit={handleSubmit} className={styles.inputForm} noValidate>
+            <div className={styles.fieldGroup}>
+              <div className={styles.checkBoxWrapper}>
+                <input
+                  type="checkbox"
+                  id="faq"
+                  name="faq"
+                  checked={acceptedFAQ}
+                  onChange={handleChangeFAQ}
+                  className={errors.faq ? styles.error : ""}
+                />
+                <label htmlFor="faq" className={styles.labelRight}>
+                  i have read the{" "}
+                  <Link href="/faq" className="clickLink">
+                    faq
+                  </Link>
+                  *
+                </label>
+              </div>
+              {errors.faq && <InputError error={errors.faq} />}
             </div>
-            {errors.faq && <p className={formStyles.error}>{errors.faq}</p>}
 
-            <div className={formStyles.checkBoxWrapper}>
-              <input
-                type="checkbox"
-                id="codeOfConduct"
-                checked={acceptedCodeOfConduct}
-                onChange={handleChangeCodeOfConduct}
-              />
-              <p className={formStyles.labelRight}>
-                i have read the code of conduct *
-              </p>
+            <div className={styles.fieldGroup}>
+              <div className={styles.checkBoxWrapper}>
+                <input
+                  type="checkbox"
+                  id="codeOfConduct"
+                  name="codeOfConduct"
+                  checked={acceptedCodeOfConduct}
+                  onChange={handleChangeCodeOfConduct}
+                  className={errors.codeOfConduct ? styles.error : ""}
+                />
+                <label htmlFor="codeOfConduct" className={styles.labelRight}>
+                  i have read the{" "}
+                  <Link href="/code-of-conduct" className="clickLink">
+                    code of conduct
+                  </Link>
+                  *
+                </label>
+              </div>
+              {errors.codeOfConduct && (
+                <InputError error={errors.codeOfConduct} />
+              )}
             </div>
-            {errors.codeOfConduct && (
-              <p className={formStyles.error}>{errors.codeOfConduct}</p>
-            )}
 
-            <button
-              type="button"
-              className={formStyles.submitButton}
-              onClick={handleNext}
-            >
-              next
-            </button>
+            <SubmitButton value="next" />
           </form>
         </div>
       </section>
