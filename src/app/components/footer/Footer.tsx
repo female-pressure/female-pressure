@@ -3,8 +3,8 @@
 import React from "react"
 import Link from "next/link"
 import Image from "next/image"
-import type { Route } from "next"
 import { useSession, signOut } from "next-auth/react"
+import type { Route } from "next"
 
 import styles from "./Footer.module.scss"
 
@@ -120,7 +120,7 @@ const Footer: React.FC = () => {
             <div key={item.name}>
               {item.name === "login" && isLoggedIn ? (
                 <Link
-                  href={"/login"}
+                  href={"/"}
                   onClick={handleLogout}
                   className={styles.footerLink}
                 >
