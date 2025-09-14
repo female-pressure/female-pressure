@@ -22,7 +22,7 @@ export default function loginPage() {
         <ScrollToTopOnMount />
         <h1>login</h1>
         <div className={styles.loginPageContainer}>
-          <p>You are already logged in.</p>
+          <p style={{ marginBottom: "0px" }}>you are already logged in.</p>
           <div onClick={handleLogout}>
             <SubmitButton value="log out" />
           </div>
