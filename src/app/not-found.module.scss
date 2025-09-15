@@ -7,11 +7,61 @@
 }
 
 .eyes {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  width: fit-content;
-  margin: variable.$large-gap auto auto auto;
-  grid-column-gap: variable.$mid-gap;
+  display: flex;
+  justify-content: center;
+  gap: variable.$mid-gap;
+  margin-top: variable.$large-gap;
+}
+
+.eyeContainer {
+  position: relative;
+  width: 300px;
+  height: 300px;
+}
+
+.mirrored {
+  transform: scaleX(-1); // horizontal flip
+}
+
+.circle {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.centerVertically {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.lightBlue {
+  width: 300px;
+  height: 300px;
+  background-color: #daeeed;
+  top: 0;
+  left: 0;
+  z-index: 1;
+}
+
+.yellow {
+  width: 125px;
+  height: 125px;
+  background-color: #ffcd02;
+  left: calc(100% - 125px);
+  z-index: 2;
+  transform: translateY(-50%);
+  transform-origin: right center;
+  animation: scaleYellow 3s steps(22, jump-end) forwards;
+}
+
+.green {
+  width: 94px;
+  height: 94px;
+  background-color: #35ce50;
+  left: calc(100% - 94px);
+  z-index: 3;
+  transform: translateY(-50%);
+  transform-origin: right center;
+  animation: scaleGreen 3s steps(22, jump-end) forwards;
 }
 
 .center {
@@ -24,13 +74,223 @@
   background-color: variable.$mint;
 }
 
-@media #{breakpoints.$mobile} {
-  .eye {
-    width: calc(100vw / 2 - 40px);
-    height: auto;
-  }
+$not-found-mobile: "(max-width: 700px)";
+
+@media #{$not-found-mobile} {
   .eyes {
-    grid-column-gap: variable.$small-gap;
-    margin: variable.$small-gap auto auto auto;
+    flex-direction: row;
+    justify-content: center;
+    gap: variable.$small-gap;
+    margin-top: variable.$small-gap;
+  }
+
+  .eyeContainer {
+    width: 40vw;
+    height: 40vw;
+    max-width: 180px;
+    max-height: 180px;
+  }
+
+  .lightBlue {
+    width: 100%;
+    height: 100%;
+  }
+
+  .yellow {
+    width: calc(125 / 300 * 100%);
+    height: calc(125 / 300 * 100%);
+    left: auto;
+    right: 0;
+  }
+
+  .green {
+    width: calc(94 / 300 * 100%);
+    height: calc(94 / 300 * 100%);
+    left: auto;
+    right: 0;
+  }
+}
+
+// ========== Keyframes ==========
+
+@keyframes scaleYellow {
+  0%,
+  5% {
+    transform: translateY(-50%) scale(1.37);
+  }
+  5.01%,
+  10% {
+    transform: translateY(-50%) scale(1.18);
+  }
+  10.01%,
+  15% {
+    transform: translateY(-50%) scale(1.16);
+  }
+  15.01%,
+  20% {
+    transform: translateY(-50%) scale(1.2);
+  }
+  20.01%,
+  25% {
+    transform: translateY(-50%) scale(1.07);
+  }
+  25.01%,
+  30% {
+    transform: translateY(-50%) scale(0.86);
+  }
+  30.01%,
+  35% {
+    transform: translateY(-50%) scale(0.86);
+  }
+  35.01%,
+  40% {
+    transform: translateY(-50%) scale(1);
+  }
+  40.01%,
+  45% {
+    transform: translateY(-50%) scale(0);
+  }
+  45.01%,
+  50% {
+    transform: translateY(-50%) scale(0.97);
+  }
+  50.01%,
+  55% {
+    transform: translateY(-50%) scale(0.8);
+  }
+  55.01%,
+  60% {
+    transform: translateY(-50%) scale(0.84);
+  }
+  60.01%,
+  64% {
+    transform: translateY(-50%) scale(1.15);
+  }
+  64.01%,
+  68% {
+    transform: translateY(-50%) scale(0.82);
+  }
+  68.01%,
+  72% {
+    transform: translateY(-50%) scale(0.89);
+  }
+  72.01%,
+  76% {
+    transform: translateY(-50%) scale(0.72);
+  }
+  76.01%,
+  80% {
+    transform: translateY(-50%) scale(0.7);
+  }
+  80.01%,
+  84% {
+    transform: translateY(-50%) scale(0.7);
+  }
+  84.01%,
+  88% {
+    transform: translateY(-50%) scale(0);
+  }
+  88.01%,
+  92% {
+    transform: translateY(-50%) scale(0);
+  }
+  92.01%,
+  96% {
+    transform: translateY(-50%) scale(0.94);
+  }
+  96.01%,
+  100% {
+    transform: translateY(-50%) scale(1);
+  }
+}
+
+@keyframes scaleGreen {
+  0%,
+  5% {
+    transform: translateY(-50%) scale(1.6);
+  }
+  5.01%,
+  10% {
+    transform: translateY(-50%) scale(1.33);
+  }
+  10.01%,
+  15% {
+    transform: translateY(-50%) scale(1.51);
+  }
+  15.01%,
+  20% {
+    transform: translateY(-50%) scale(1.09);
+  }
+  20.01%,
+  25% {
+    transform: translateY(-50%) scale(1.17);
+  }
+  25.01%,
+  30% {
+    transform: translateY(-50%) scale(1.01);
+  }
+  30.01%,
+  35% {
+    transform: translateY(-50%) scale(0.98);
+  }
+  35.01%,
+  40% {
+    transform: translateY(-50%) scale(0.85);
+  }
+  40.01%,
+  45% {
+    transform: translateY(-50%) scale(0.82);
+  }
+  45.01%,
+  50% {
+    transform: translateY(-50%) scale(0.79);
+  }
+  50.01%,
+  55% {
+    transform: translateY(-50%) scale(0.78);
+  }
+  55.01%,
+  60% {
+    transform: translateY(-50%) scale(0.79);
+  }
+  60.01%,
+  64% {
+    transform: translateY(-50%) scale(0.72);
+  }
+  64.01%,
+  68% {
+    transform: translateY(-50%) scale(0.73);
+  }
+  68.01%,
+  72% {
+    transform: translateY(-50%) scale(0.59);
+  }
+  72.01%,
+  76% {
+    transform: translateY(-50%) scale(0.59);
+  }
+  76.01%,
+  80% {
+    transform: translateY(-50%) scale(0.61);
+  }
+  80.01%,
+  84% {
+    transform: translateY(-50%) scale(0.43);
+  }
+  84.01%,
+  88% {
+    transform: translateY(-50%) scale(0.39);
+  }
+  88.01%,
+  92% {
+    transform: translateY(-50%) scale(0);
+  }
+  92.01%,
+  96% {
+    transform: translateY(-50%) scale(0.9);
+  }
+  96.01%,
+  100% {
+    transform: translateY(-50%) scale(1);
   }
 }

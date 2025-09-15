@@ -1,5 +1,4 @@
 import Link from "next/link"
-import Image from "next/image"
 import { Metadata } from "next"
 
 import style from "./not-found.module.scss"
@@ -14,22 +13,28 @@ export default function NotFound() {
     <section className={style.notFoundPage}>
       <ScrollToTopOnMount />
       <div className={style.eyes}>
-        <Image
-          src="/images/2013-FACTS-dots-L.gif"
-          width={300}
-          height={300}
-          alt="( o)"
-          className={style.eye}
-          unoptimized={true}
-        />
-        <Image
-          src="/images/2013-FACTS-dots-R.gif"
-          width={300}
-          height={300}
-          alt="(o )"
-          className={style.eye}
-          unoptimized={true}
-        />
+        <div className={style.eye}>
+          <div className={style.eyeContainer}>
+            <div className={`${style.circle} ${style.lightBlue}`}></div>
+            <div
+              className={`${style.circle} ${style.yellow} ${style.centerVertically}`}
+            ></div>
+            <div
+              className={`${style.circle} ${style.green} ${style.centerVertically}`}
+            ></div>
+          </div>
+        </div>
+        <div className={`${style.eye} ${style.mirrored}`}>
+          <div className={style.eyeContainer}>
+            <div className={`${style.circle} ${style.lightBlue}`}></div>
+            <div
+              className={`${style.circle} ${style.yellow} ${style.centerVertically}`}
+            ></div>
+            <div
+              className={`${style.circle} ${style.green} ${style.centerVertically}`}
+            ></div>
+          </div>
+        </div>
       </div>
       <div className={style.center}>
         sorry, we can{"'"}t find the requested page
