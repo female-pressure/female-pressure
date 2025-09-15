@@ -13,7 +13,7 @@
   display: block;
   padding: 10px;
   border: 2px solid variable.$mint;
-  margin-bottom: 0px;
+  margin-bottom: 0;
   &:hover {
     background-color: variable.$mint;
   }
@@ -32,7 +32,7 @@
 
   div p {
     align-content: center;
-    margin-bottom: 0px;
+    margin-bottom: 0;
     border-bottom: 1px solid variable.$mint;
     padding-left: 10px;
     padding-top: 8px;
