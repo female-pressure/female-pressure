@@ -1,0 +1,31 @@
+.reviewJournal {
+  clear: both;
+  font-weight: bold;
+  float: left;
+}
+.reviewLink {
+}
+.reviewArticle {
+  font-weight: normal;
+
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+  display: block;
+}
+
+.reviewDate {
+  float: left;
+}
+.reviewAuthor {
+  float: left;
+}
+.reviewList {
+}
+.reviewItem {
+  display: block;
+  margin-bottom: 2rem;
+}
+.reviewSubline {
+  float: left;
+}
