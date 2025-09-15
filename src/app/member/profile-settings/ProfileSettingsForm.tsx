@@ -339,8 +339,8 @@ const ProfileSettingsForm = ({
               ))}
             </div>
           )}
+          {errors?.locations && <InputError error={errors.locations} />}
         </div>
-        {errors?.locations && <InputError error={errors.locations} />}
 
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
