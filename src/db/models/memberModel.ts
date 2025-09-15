@@ -26,6 +26,7 @@ const fetchMemberById = async function (memberId: string): Promise<Member> {
          , m.first_name
          , m.last_name
          , m.nickname
+        , COALESCE(m.nickname, m.first_name) AS greeting_name
          , m.phone
          , m.pronouns
          , m.blurb
@@ -339,6 +340,7 @@ const getMember = async function (memberId: string): Promise<Member> {
          , first_name
          , last_name
          , nickname
+         , COALESCE(nickname, first_name) AS greeting_name
       FROM members
      WHERE member_id = $1
        AND member_status > 'applicant'

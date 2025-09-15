@@ -10,6 +10,7 @@ export interface Member {
   first_name: string | null
   last_name: string | null
   nickname: string | null
+  greeting_name?: string | null
   phone: string | null
   pronouns: string | null
   blurb: string | null

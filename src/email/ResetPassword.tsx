@@ -3,7 +3,7 @@ import footer from "./footer"
 
 const ResetPassword = (resetPasswordLink: string): Email => ({
   subject: "reset your password",
-  body: `dear ,
+  body: `hi,
   
 we received a request to have your password reset for femalepressure.net.
 

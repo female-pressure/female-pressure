@@ -1,9 +1,9 @@
 import type Email from "@/interfaces/Email"
 import footer from "./footer"
 
-const VerifyEmail = (firstName: string, verifyEmailUrl: string): Email => ({
+const VerifyEmail = (greeting_name: string, verifyEmailUrl: string): Email => ({
   subject: "verify your email address",
-  body: `dear ${firstName},
+  body: `dear ${greeting_name},
 
 we need to verify your email address before you can access your account on femalepressure.net.
 
