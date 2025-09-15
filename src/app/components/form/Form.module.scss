@@ -1,5 +1,4 @@
 @use "../../styles/variable.module" as variable;
-@use "../../styles/colors.module" as colors;
 
 // Form wrapper and container styles
 .formWrapper {
@@ -19,24 +18,24 @@ form.inputForm {
 .input {
   padding: 9px;
   font-size: 16px;
-  border: 2px solid colors.$main;
-  background-color: colors.$white;
+  border: 2px solid variable.$mint;
+  background-color: variable.$white;
   color: black;
   width: 100%;
   max-width: 400px;
   border-radius: 0;
   &::placeholder {
-    color: variable.$menu3;
+    color: variable.$teal;
     font-size: 14px;
   }
 }
 
 .inputError {
-  border: 2px solid colors.$error;
-  color: colors.$error;
+  border: 2px solid variable.$error;
+  color: variable.$error;
   margin-bottom: 0;
   &::placeholder {
-    color: colors.$error;
+    color: variable.$error;
   }
 }
 
@@ -57,16 +56,16 @@ form.inputForm {
 // Error styles
 .error {
   display: block;
-  color: colors.$error;
+  color: variable.$error;
 }
 
 .formError {
-  color: colors.$error;
+  color: variable.$error;
   margin-top: 0.5rem;
 }
 
 .errorMessage {
-  color: colors.$error;
+  color: variable.$error;
   margin-top: 10px;
   margin-bottom: variable.$small-gap;
 }
@@ -75,7 +74,7 @@ form.inputForm {
 .submitButton {
   width: 100%;
   max-width: 400px;
-  background-color: colors.$main;
+  background-color: variable.$mint;
   padding: 10px;
   border: none;
   margin-top: variable.$mid-gap;
@@ -108,11 +107,11 @@ form.inputForm {
     flex: none;
     width: 30px;
     height: 30px;
-    border: 2px solid colors.$main;
+    border: 2px solid variable.$mint;
     position: relative;
     cursor: pointer;
     &.error {
-      border: 2px solid colors.$error;
+      border: 2px solid variable.$error;
     }
 
     &:checked::after {
@@ -225,9 +224,9 @@ form.inputForm {
   width: 100%;
   max-width: 400px;
   padding: 10px;
-  background-color: #fff;
+  background-color: white;
   font-size: 16px;
-  border: 2px solid colors.$main;
+  border: 2px solid variable.$mint;
   color: #000;
 
   height: 165px;
@@ -235,7 +234,7 @@ form.inputForm {
   font-family: gravity;
   &::placeholder {
     font-style: italic;
-    color: variable.$menu3;
+    color: variable.$teal;
   }
 
   &:focus {

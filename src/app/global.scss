@@ -1,5 +1,4 @@
 @use "./styles/breakpoints.module.scss" as breakpoints;
-@use "./styles/colors.module.scss" as colors;
 @use "./styles/mixins.module.scss" as mixins;
 @use "./styles/variable.module.scss" as variable;
 
@@ -7,9 +6,8 @@
   --max-width: variable.$page-max-width;
   --foreground-rgb: 0, 0, 0;
   --background-start-rgb: white;
-  --background-end-rgb: colors.$footer;
+  --background-end-rgb: variable.$footer;
 }
-//@include font-face;
 
 @media (prefers-color-scheme: dark) {
   :root {
@@ -36,13 +34,11 @@ body {
 }
 
 a {
-  @include mixins.link;
-}
-
-b {
+  color: black;
+  text-decoration: none;
   font-weight: bold;
+  word-break: break-word;
 }
-
 .clickLink {
   color: black;
   font-weight: bold;
@@ -50,10 +46,32 @@ b {
   transition:
     color 0.3s,
     background-color 0.3s;
-
   &:hover {
     background-color: #00ffc5;
   }
+}
+.footer-link {
+  color: black;
+  text-decoration: none;
+  &:hover {
+    background-color: #d8f2f6;
+    color: black;
+    text-decoration: none;
+  }
+}
+.errorLink {
+  color: variable.$error;
+  text-decoration: none;
+  font-weight: bold;
+  word-break: break-word;
+  &:hover {
+    color: black;
+    text-decoration: none;
+  }
+}
+
+b {
+  font-weight: bold;
 }
 
 .deceased *:not([class*="key"]) {
@@ -230,15 +248,11 @@ select:focus-visible {
     hue-rotate(326deg) brightness(99%) contrast(95%);
 }
 
-.errorLink {
-  @include mixins.error-link;
-}
-
 [class*="textarea"][class*="inputError"] {
-  border-color: colors.$error !important;
-  color: colors.$error !important;
+  border-color: variable.$error !important;
+  color: variable.$error !important;
 
   &::placeholder {
-    color: colors.$error !important;
+    color: variable.$error !important;
   }
 }

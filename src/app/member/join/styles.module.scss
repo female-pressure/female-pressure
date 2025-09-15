@@ -1,5 +1,4 @@
 @use "../../styles/variable.module" as variable;
-@use "../../styles/colors.module" as colors;
 
 // Join step container (similar to ProfileSettingsForm.memberSettings)
 .joinStep {
@@ -31,12 +30,12 @@
   flex: none;
   width: 30px;
   height: 30px;
-  border: 2px solid colors.$main;
+  border: 2px solid variable.$mint;
   position: relative;
   cursor: pointer;
 
   &.error {
-    border: 2px solid colors.$error;
+    border: 2px solid variable.$error;
   }
 
   &:checked::after {
@@ -59,7 +58,7 @@
 .footnotes {
   margin-top: variable.$mid-gap;
   font-size: 14px;
-  color: variable.$menu3;
+  color: variable.$teal;
 }
 
 // Step3 specific styles

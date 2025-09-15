@@ -1,4 +1,4 @@
-@use "../../styles/colors.module" as colors;
+@use "../../styles/variable.module" as variable;
 
 .addableField {
   display: flex;
@@ -25,7 +25,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: colors.$main;
+  background-color: variable.$mint;
   cursor: pointer;
 
   img {
@@ -34,7 +34,7 @@
 }
 
 .errorState {
-  background-color: colors.$error;
+  background-color: variable.$error;
 
   img {
     filter: invert(1);

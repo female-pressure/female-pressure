@@ -1,16 +1,16 @@
-@use "../../styles/colors.module.scss";
+@use "../../styles/variable.module" as variable;
 
 .container {
   max-width: 400px;
 }
 
 .error {
-  color: colors.$error;
+  color: variable.$error;
   & > h1 {
-    color: colors.$error;
+    color: variable.$error;
   }
   & p,
   & a {
-    color: colors.$error;
+    color: variable.$error;
   }
 }

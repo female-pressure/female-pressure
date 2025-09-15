@@ -1,39 +1,13 @@
-@use "./colors.module.scss" as colors;
 @use "./variable.module.scss" as variable;
 
-@mixin link {
-  color: black;
-  text-decoration: none;
-  font-weight: bold;
-  word-break: break-word;
-}
-@mixin error-link {
-  color: colors.$error;
-  text-decoration: none;
-  font-weight: bold;
-  word-break: break-word;
-  &:hover {
-    color: black;
-    text-decoration: none;
-  }
-}
-@mixin footer-link {
-  color: black;
-  text-decoration: none;
-  &:hover {
-    background-color: #d8f2f6;
-    color: black;
-    text-decoration: none;
-  }
-}
 @mixin background-gradient {
-  background-image: linear-gradient(white, colors.$footer);
+  background-image: linear-gradient(white, variable.$footer);
   background-size: 100vw 650px;
   background-repeat: no-repeat;
   background-position: bottom;
 }
 @mixin background-gradient-home {
-  background-image: linear-gradient(white, colors.$footer);
+  background-image: linear-gradient(white, variable.$footer);
   background-size:
     100vw calc(100vh - 300px),
     100vw 650px;
@@ -42,32 +16,18 @@
     center top 50px,
     bottom;
 }
-@mixin card-button {
-  box-sizing: border-box;
-  border: none;
-  outline: 2px solid colors.$blueBoxBorder;
-  box-shadow:
-    0 2.4px 6.8px rgba(0, 0, 0, 0.016),
-    0 19px 54px rgba(0, 0, 0, 0.05);
-  color: black;
-  &:hover {
-    box-shadow:
-      0 2.3px 3.4px rgba(0, 0, 0, 0.106),
-      0 18px 27px rgba(0, 0, 0, 0.12);
-    outline: 4px solid #3effc5;
-  }
-}
-@mixin button {
-  background-color: $main;
-  border: 2px solid $main;
-  padding: 5px 25px;
-  border-radius: 0;
-  color: black;
-  box-shadow: 0 10px 23px 13px rgba(0, 0, 0, 0.13);
-  font-family: variable.$font-bold !important;
-  &:hover {
-    border: 2px solid #00ffc5;
-    color: #1fdbb7;
-    background-color: white;
-  }
-}
+
+//@mixin button {
+//  background-color: $main;
+//  border: 2px solid $main;
+//  padding: 5px 25px;
+//  border-radius: 0;
+//  color: black;
+//  box-shadow: 0 10px 23px 13px rgba(0, 0, 0, 0.13);
+//  font-family: variable.$font-bold !important;
+//  &:hover {
+//    border: 2px solid #00ffc5;
+//    color: #1fdbb7;
+//    background-color: white;
+//  }
+//}

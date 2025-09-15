@@ -1,6 +1,5 @@
-@use "./styles/breakpoints.module.scss";
-@use "./styles/colors.module.scss";
-@use "./styles/variable.module.scss";
+@use "./styles/breakpoints.module.scss" as breakpoints;
+@use "./styles/variable.module.scss" as variable;
 
 .notFoundPage {
   display: grid;
@@ -22,7 +21,7 @@
 }
 
 .link:hover {
-  background-color: colors.$main;
+  background-color: variable.$mint;
 }
 
 @media #{breakpoints.$mobile} {

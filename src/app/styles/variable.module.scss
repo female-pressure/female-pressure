@@ -1,23 +1,46 @@
-@use "colors.module.scss";
-
 $font-main: "Gravity", sans-serif;
 $font-bold: "Gravity Bold", sans-serif;
 $font-regular: "Gravity Regular", sans-serif;
 
-//menu color scheme;
-$menu1: #89c7c6;
-$menu2: #409fad;
-$menu3: #3bc0a3;
-$menu4: #00fe77;
-$menu5: #00ffc5;
-$menu6: #00fffd;
-$menu7: #d8f2f6;
+// main color scheme:
+
+$green-grey: #89c7c6;
+$ocean: #409fad;
+$teal: #3bc0a3;
+$bright-green: #00fe77;
+$mint: #00ffc5;
+$turquoise: #00fffd;
+$pale-blue: #d8f2f6;
+$green: #4be18d;
+$limegreen: #adff29;
+
+$footer: #54f54c;
+$main: #00ffc5; // is the same as mint above
+$error: #f82e65;
+$white: #fff;
+$black: #000;
+$gray: #666;
+$alias: #1cd0cf; // perhaps replace it with a main color from above??
+
+// menu color scheme;
+$menu1: $green-grey;
+$menu2: $ocean;
+$menu3: $teal;
+$menu4: $bright-green;
+$menu5: $mint;
+$menu6: $turquoise;
+$menu7: $pale-blue;
+$menu8: $green;
+$menu9: $limegreen;
 $menuItems: (
   "search": $menu2,
   "projects": $menu3,
   "events": $menu4,
   "links": $menu5,
   "about": $menu6,
+  "login": $menu7,
+  "merch": $menu8,
+  "future": $menu9,
 );
 
 .menu1 {
