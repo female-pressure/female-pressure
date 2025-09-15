@@ -21,18 +21,20 @@ const ForgotPasswordForm = (props: Props) => {
   )
   return (
     <form onSubmit={handleSubmit} className={styles.inputForm} noValidate>
-      <label htmlFor="email" className={styles.label}>
-        email
-      </label>
-      <input
-        name="email"
-        type="email"
-        value={email}
-        onChange={(ev) => setEmail(ev.target.value)}
-        placeholder="email"
-        required={true}
-        className={inputStyle}
-      />
+      <div className={styles.fieldGroup}>
+        <label htmlFor="email" className={styles.label}>
+          email
+        </label>
+        <input
+          name="email"
+          type="email"
+          value={email}
+          onChange={(ev) => setEmail(ev.target.value)}
+          placeholder="email"
+          required={true}
+          className={inputStyle}
+        />
+      </div>
 
       {errors && <FormError errors={errors} />}
 
