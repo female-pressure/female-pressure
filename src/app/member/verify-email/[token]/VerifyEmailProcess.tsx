@@ -3,7 +3,6 @@
 import React, { useState } from "react"
 import VerifyEmailForm from "../../../components/member/VerifyEmailForm"
 import FlowResult from "../../../components/member/FlowResult"
-import styles from "../../../components/form/Form.module.scss"
 
 interface Props {
   token: string
@@ -26,7 +25,7 @@ const ClientComponent = (props: Props) => {
   return (
     <div style={{ maxWidth: "400px" }}>
       <h1>verify email</h1>
-      <p className={styles.text}>
+      <p>
         we need to verify your email address first. please add an email
         associated with your account. we will send a verification link to your
         address.
