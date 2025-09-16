@@ -748,18 +748,17 @@ const ProfileSettingsForm = ({
           value={formData.disclose.blurb}
           onChange={(value) => handleDiscloseChange("blurb", value)}
         />
-
-        <FlashMessage isVisible={state.success} duration={5}>
+        <FlashMessage isVisible={state.success}>
           profile updated successfully
         </FlashMessage>
 
-        <FlashMessage isVisible={!!state.error} variant="error" duration={5}>
+        <FlashMessage isVisible={!!state.error} variant="error">
           profile update failed!
           <br />
           {state.error}
         </FlashMessage>
 
-        <FlashMessage isVisible={!!state.errors} variant="error" duration={5}>
+        <FlashMessage isVisible={!!state.errors} variant="error">
           there were some errors with your form
         </FlashMessage>
 

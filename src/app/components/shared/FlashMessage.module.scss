@@ -11,11 +11,18 @@
   font-size: 14px;
   box-sizing: border-box;
   position: fixed;
-  top: 10%;
+  top: 140px;
   z-index: 9999;
   width: 400px;
-  max-width: 88vw;
   min-height: 50px;
+}
+
+@media (max-width: 480px) {
+  .flashMessage {
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: 90vw;
+  }
 }
 
 .errorFlashMessage {
