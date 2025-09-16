@@ -18,14 +18,17 @@ export async function POST(req: NextRequest) {
     const result = await verifyOldLoginMember(decrypted.memberId, data.oldLogin)
     if (result.length === 0) {
       return NextResponse.json(
-        { errors: "sorry, we cannot find this username. please try another." },
+        {
+          errors:
+            'sorry, we cannot find this username. please try another. if you can’t remember the username used for your account, please contact <a href="mailto:info@femalepressure.net" class="errorLink">info@femalepressure.net</> for help.',
+        },
         { status: 404 }
       )
     }
     if (result.length > 1) {
       // this should never happen
       return NextResponse.json(
-        { errors: "multiple records founds for your request" },
+        { errors: "multiple records founds for your request." },
         { status: 500 }
       )
     }
