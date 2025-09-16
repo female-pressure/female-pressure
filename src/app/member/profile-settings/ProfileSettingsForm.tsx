@@ -753,14 +753,14 @@ const ProfileSettingsForm = ({
           profile updated successfully
         </FlashMessage>
 
-        <FlashMessage isVisible={!!state.error} duration={5}>
+        <FlashMessage isVisible={!!state.error} variant="error" duration={5}>
           profile update failed!
           <br />
           {state.error}
         </FlashMessage>
 
-        <FlashMessage isVisible={!!state.errors} duration={5}>
-          there were some errors with your form.
+        <FlashMessage isVisible={!!state.errors} variant="error" duration={5}>
+          there were some errors with your form
         </FlashMessage>
 
         <SubmitButton

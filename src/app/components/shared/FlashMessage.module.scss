@@ -1,21 +1,26 @@
+@use "../../styles/variable.module" as variable;
+
 .flashMessage {
-  background-color: #00ffc5;
-  border-radius: 0;
+  background-color: variable.$mint;
+  color: black;
   padding: 10px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   font-weight: normal;
   font-size: 14px;
   box-sizing: border-box;
   position: fixed;
   top: 10%;
-  left: 50%;
-  transform: translateX(-50%);
   z-index: 9999;
-  width: 330px;
-  max-width: 80vw;
+  width: 400px;
+  max-width: 88vw;
   min-height: 50px;
+}
+
+.errorFlashMessage {
+  background-color: variable.$error;
+  color: white;
 }
 
 .message {
@@ -28,23 +33,23 @@
   margin-right: 10px;
 }
 
-.closeButton {
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 0;
-  display: flex;
-  min-width: 16px;
-  height: 16px;
-  flex-shrink: 0;
-  align-self: flex-start;
-  padding-top: 3px;
-
-  &:focus {
-    outline: none;
-  }
-
-  img {
-    filter: brightness(0);
-  }
-}
+//.closeButton {
+//  background: none;
+//  border: none;
+//  cursor: pointer;
+//  padding: 0;
+//  display: flex;
+//  min-width: 16px;
+//  height: 16px;
+//  flex-shrink: 0;
+//  align-self: flex-start;
+//  padding-top: 3px;
+//
+//  &:focus {
+//    outline: none;
+//  }
+//
+//  img {
+//    filter: brightness(0);
+//  }
+//}
