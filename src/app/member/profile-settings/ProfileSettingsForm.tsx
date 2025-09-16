@@ -739,6 +739,10 @@ const ProfileSettingsForm = ({
           placeholder="you can use this field for a message to other members, as a short info text about you, as a note to self or a message
             to the admins depending on the disclosure you select below. the maximum length of the blurb is 303 characters including spaces."
         />
+
+        <div className={styles.characterCounter}>
+          {formData.blurb?.length || 0}/303
+        </div>
         {errors?.blurb && <InputError error={errors.blurb} />}
         <PrivacySelector
           value={formData.disclose.blurb}

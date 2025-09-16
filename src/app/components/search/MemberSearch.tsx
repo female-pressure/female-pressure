@@ -12,10 +12,7 @@ import type {
 import { useState, useEffect, useMemo, useRef } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useSession } from "next-auth/react"
-import {
-  encodeSearchParameters,
-  parseSearchParameters,
-} from "../../../lib/search"
+import { encodeSearchParameters, parseSearchParameters } from "@/lib/search"
 import FilterTree from "./FilterTree"
 import LocationFilterTree from "./LocationFilterTree"
 import SearchInput from "./SearchInput"

@@ -238,3 +238,11 @@ form.inputForm {
     border-color: #00e6b3;
   }
 }
+
+.characterCounter {
+  text-align: right;
+  font-size: 14px;
+  font-style: italic;
+  margin-top: 2px;
+  color: variable.$teal;
+}
