@@ -219,7 +219,7 @@ const Step2: React.FC<Step2Props> = ({ onSubmit }) => {
         {formData.genderQuestion === "no" && (
           <div className={styles.fieldGroup}>
             <div className={styles.labelGroup}>
-              <label className={styles.label}>if no, please detail</label>
+              <label className={styles.label}>if no, please detail:</label>
             </div>
             <input
               type="text"
