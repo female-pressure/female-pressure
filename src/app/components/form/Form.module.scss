@@ -251,9 +251,10 @@ form.inputForm {
   font-style: italic;
   margin-top: 2px;
   color: variable.$teal;
+  padding-right: 2px;
   margin-bottom: -6px;
 }
 
-.characterCounterError {
-  color: variable.$error;
-}
+//.characterCounterError {
+//  color: variable.$error;
+//}
