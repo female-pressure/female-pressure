@@ -9,6 +9,7 @@ import SubmitButton from "@/app/components/form/SubmitButton"
 import { joinStep1Schema } from "@/lib/zod"
 import { fromZodError } from "@/lib/validation"
 import Link from "next/link"
+import ScrollToTopOnMount from "@/app/components/shared/ScrollToTopOnMount"
 
 interface Step1Props {
   onNext: () => void
@@ -72,6 +73,7 @@ const Step1: React.FC<Step1Props> = ({ onNext }) => {
 
   return (
     <>
+      <ScrollToTopOnMount />
       <h1>join female:pressure</h1>
       <div className={styles.formWrapper}>
         <ol className={localStyles.list}>

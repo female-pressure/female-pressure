@@ -5,6 +5,7 @@ import { decryptObject } from "@/lib/crypto"
 import VerifyEmailProcess from "./VerifyEmailProcess"
 import FlowResult from "../../../components/member/FlowResult"
 import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
+import ScrollToTopOnMount from "@/app/components/shared/ScrollToTopOnMount"
 
 export const metadata = GenerateMetaData({
   title: "verify email",
@@ -53,10 +54,13 @@ const VerifyEmail = async ({ params }: Props) => {
   }
 
   return (
-    <VerifyEmailProcess
-      token={token}
-      suggestedEmail={result.email_tobe || ""}
-    />
+    <>
+      <ScrollToTopOnMount />
+      <VerifyEmailProcess
+        token={token}
+        suggestedEmail={result.email_tobe || ""}
+      />
+    </>
   )
 }
 

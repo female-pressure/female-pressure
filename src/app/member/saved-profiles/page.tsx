@@ -3,6 +3,7 @@ import redirectIfNotLoggedIn from "@/app/components/shared/redirectIfNotLoggedIn
 import { fetchFollowedMembers } from "../../../db/models/memberModel"
 import SavedProfiles from "../../components/member/SavedProfiles"
 import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
+import ScrollToTopOnMount from "@/app/components/shared/ScrollToTopOnMount"
 
 export const metadata = GenerateMetaData({
   title: "saved profiles",
@@ -20,6 +21,7 @@ const MemberSettingsPage = async () => {
 
   return (
     <>
+      <ScrollToTopOnMount />
       <h1>{profiles.length} saved profiles</h1>
       {profiles.length === 0 && (
         <p className="zeroProfilesMessage">

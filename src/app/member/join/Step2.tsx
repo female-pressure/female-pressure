@@ -8,6 +8,8 @@ import InputError from "@/app/components/form/InputError"
 import SubmitButton from "@/app/components/form/SubmitButton"
 import { joinFormSchema } from "@/lib/zod"
 import { fromZodError } from "@/lib/validation"
+import ScrollToTopOnMount from "@/app/components/shared/ScrollToTopOnMount"
+import FlashMessage from "@/app/components/shared/FlashMessage"
 
 interface Step2Props {
   onSubmit: (data: { email: string }) => void
@@ -102,6 +104,7 @@ const Step2: React.FC<Step2Props> = ({ onSubmit }) => {
 
   return (
     <div className={styles.formWrapper}>
+      <ScrollToTopOnMount />
       <h1>join female:pressure</h1>
       <form onSubmit={handleSubmit} className={styles.formWrapper} noValidate>
         <div className={styles.fieldGroup}>
@@ -286,6 +289,12 @@ const Step2: React.FC<Step2Props> = ({ onSubmit }) => {
 
           {errors.gdprAgreement && <InputError error={errors.gdprAgreement} />}
         </div>
+        <FlashMessage
+          isVisible={Object.keys(errors).length > 0}
+          variant="error"
+        >
+          there were some errors with your form
+        </FlashMessage>
         <SubmitButton value="request to join" />
       </form>
 

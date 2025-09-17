@@ -107,6 +107,7 @@ form.inputForm {
     width: 30px;
     height: 30px;
     border: 2px solid variable.$mint;
+    border-radius: 0;
     position: relative;
     cursor: pointer;
     &.error {
@@ -140,6 +141,7 @@ form.inputForm {
 // Password field styles
 .passwordField {
   display: flex;
+  border-radius: 0;
   & > input {
     width: 100%;
     padding-right: 40px;
@@ -226,6 +228,7 @@ form.inputForm {
   background-color: white;
   font-size: 16px;
   border: 2px solid variable.$mint;
+  border-radius: 0;
   color: #000;
   height: 200px;
   resize: none;

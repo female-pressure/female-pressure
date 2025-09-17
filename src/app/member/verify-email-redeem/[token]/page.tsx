@@ -11,6 +11,7 @@ import {
 import FlowNode from "@/app/components/member/FlowNode"
 import FlowResult from "@/app/components/member/FlowResult"
 import LoginForm from "@/app/components/member/LoginForm"
+import ScrollToTopOnMount from "@/app/components/shared/ScrollToTopOnMount"
 
 import styles from "@/app/components/member/LoginWrapper.module.scss"
 import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
@@ -95,14 +96,17 @@ const VerifyEmailRedeem = async ({ params }: Props) => {
   }
 
   return (
-    <FlowNode className={styles.formWrapper}>
-      <h1>email verified</h1>
-      <p>please only use your email address for future logins.</p>
-      <LoginForm redirectTo="/" acceptsUsername={false} />
-      <Link href="/member/forgot-password" className={styles.forgotPassword}>
-        forgot password?
-      </Link>
-    </FlowNode>
+    <>
+      <ScrollToTopOnMount />
+      <FlowNode className={styles.formWrapper}>
+        <h1>email verified</h1>
+        <p>please only use your email address for future logins.</p>
+        <LoginForm redirectTo="/" acceptsUsername={false} />
+        <Link href="/member/forgot-password" className={styles.forgotPassword}>
+          forgot password?
+        </Link>
+      </FlowNode>
+    </>
   )
 }
 

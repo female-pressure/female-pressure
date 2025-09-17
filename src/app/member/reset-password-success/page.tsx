@@ -3,6 +3,7 @@ import React from "react"
 import { notFound } from "next/navigation"
 import { auth } from "../../auth"
 import LoginForm from "@/app/components/member/LoginForm"
+import ScrollToTopOnMount from "@/app/components/shared/ScrollToTopOnMount"
 import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
 
 export const metadata = GenerateMetaData({
@@ -19,6 +20,7 @@ const ResetPasswordSuccess = async () => {
 
   return (
     <section>
+      <ScrollToTopOnMount />
       <h1>login</h1>
       <p>new password saved. you can now login.</p>
       <LoginForm redirectTo="/" acceptsUsername={false} />

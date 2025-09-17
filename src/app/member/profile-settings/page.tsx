@@ -2,9 +2,11 @@ import React from "react"
 import redirectIfNotLoggedIn from "@/app/components/shared/redirectIfNotLoggedIn"
 
 import ProfileSettingsForm from "./ProfileSettingsForm"
-import { getWorkFields, getGenres } from "../../../db/models/searchModel"
-import { getPronouns } from "../../../db/models/memberModel"
-import { getMaxCatalog } from "../../../db/models/maxCatalogModel"
+import { getWorkFields, getGenres } from "@/db/models/searchModel"
+import { getPronouns } from "@/db/models/memberModel"
+import { getMaxCatalog } from "@/db/models/maxCatalogModel"
+import ScrollToTopOnMount from "@/app/components/shared/ScrollToTopOnMount"
+
 import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
 
 export const metadata = GenerateMetaData({
@@ -21,6 +23,7 @@ const MemberSettingsPage = async () => {
 
   return (
     <>
+      <ScrollToTopOnMount />
       <h1>profile settings</h1>
       <ProfileSettingsForm
         profile={member}

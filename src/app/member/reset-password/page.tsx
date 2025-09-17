@@ -9,6 +9,7 @@ import {
 import FlowNode from "../../components/member/FlowNode"
 import FlowResult from "../../components/member/FlowResult"
 import ResetPasswordForm from "../../components/member/ResetPasswordForm"
+import ScrollToTopOnMount from "@/app/components/shared/ScrollToTopOnMount"
 import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
 
 export const metadata = GenerateMetaData({
@@ -54,11 +55,14 @@ const ResetPasswordPage = async ({ searchParams }: Props) => {
   }
 
   return (
-    <FlowNode>
-      <h1>reset password</h1>
-      <p style={{ marginBottom: "40px" }}>enter a new password:</p>
-      <ResetPasswordForm token={token} />
-    </FlowNode>
+    <>
+      <ScrollToTopOnMount />
+      <FlowNode>
+        <h1>reset password</h1>
+        <p style={{ marginBottom: "40px" }}>enter a new password:</p>
+        <ResetPasswordForm token={token} />
+      </FlowNode>
+    </>
   )
 }
 
