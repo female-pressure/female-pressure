@@ -1,6 +1,6 @@
 import redirectIfNotLoggedIn from "@/app/components/shared/redirectIfNotLoggedIn"
 
-import { fetchFollowedMembers } from "../../../db/models/memberModel"
+import { fetchFollowedMembers } from "@/db/models/memberModel"
 import SavedProfiles from "../../components/member/SavedProfiles"
 import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
 import ScrollToTopOnMount from "@/app/components/shared/ScrollToTopOnMount"
