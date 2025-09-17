@@ -224,8 +224,7 @@ form.inputForm {
   font-size: 16px;
   border: 2px solid variable.$mint;
   color: #000;
-
-  height: 165px;
+  height: 200px;
   resize: none;
   font-family: gravity;
   &::placeholder {
@@ -239,10 +238,22 @@ form.inputForm {
   }
 }
 
+//.textareaWrapper {
+//  position: relative;
+//}
+
 .characterCounter {
+  //position: absolute;
+  //bottom: 4px;
+  //right: 8px;
   text-align: right;
   font-size: 14px;
   font-style: italic;
   margin-top: 2px;
   color: variable.$teal;
+  margin-bottom: -6px;
+}
+
+.characterCounterError {
+  color: variable.$error;
 }

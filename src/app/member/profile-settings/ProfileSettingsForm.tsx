@@ -726,12 +726,6 @@ const ProfileSettingsForm = ({
           value={formData.blurb || ""}
           onChange={handleChange}
           maxLength={303}
-          style={{
-            width: "100%",
-            height: "165px",
-            resize: "none",
-            fontFamily: "gravity",
-          }}
           className={classnames(
             styles.textarea,
             errors.blurb && styles.inputError
@@ -739,7 +733,6 @@ const ProfileSettingsForm = ({
           placeholder="you can use this field for a message to other members, as a short info text about you, as a note to self or a message
             to the admins depending on the disclosure you select below. the maximum length is 303 characters."
         />
-
         <div className={styles.characterCounter}>
           {formData.blurb?.length || 0}/303
         </div>
