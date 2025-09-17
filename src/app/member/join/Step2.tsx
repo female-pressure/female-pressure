@@ -177,22 +177,6 @@ const Step2: React.FC<Step2Props> = ({ onSubmit }) => {
         </div>
 
         <div className={styles.fieldGroup}>
-          <div style={{ marginBottom: "0.5rem" }}>
-            if you like, please let us know why you want to join the network:
-          </div>
-          <input
-            type="text"
-            id="joinMotive"
-            name="joinMotive"
-            value={formData.joinMotive}
-            onChange={handleChange}
-            placeholder="motive to join"
-            className={`${styles.input} ${errors.joinMotive ? styles.inputError : ""}`}
-          />
-          {errors.joinMotive && <InputError error={errors.joinMotive} />}
-        </div>
-
-        <div className={styles.fieldGroup}>
           <div className={styles.labelGroup}>
             <p>
               are you a woman, AFAB, transgender, transfeminine, transmasculine,
@@ -251,6 +235,22 @@ const Step2: React.FC<Step2Props> = ({ onSubmit }) => {
         )}
 
         <div className={styles.fieldGroup}>
+          <div style={{ marginBottom: "0.5rem" }}>
+            you can let us know why you want to join the network:
+          </div>
+          <input
+            type="text"
+            id="joinMotive"
+            name="joinMotive"
+            value={formData.joinMotive}
+            onChange={handleChange}
+            placeholder="motive to join"
+            className={`${styles.input} ${errors.joinMotive ? styles.inputError : ""}`}
+          />
+          {errors.joinMotive && <InputError error={errors.joinMotive} />}
+        </div>
+
+        <div className={styles.fieldGroup}>
           <div className={styles.checkBoxWrapper}>
             <input
               type="checkbox"
@@ -260,10 +260,11 @@ const Step2: React.FC<Step2Props> = ({ onSubmit }) => {
               onChange={handleChange}
             />
             <label htmlFor="mailingList" className={styles.labelRight}>
-              i want to subscribe to the mailing list <sup>2</sup>
+              i would like to subscribe to the mailing list.<sup>2</sup>
             </label>
           </div>
         </div>
+
         <div className={styles.fieldGroup}>
           <div className={styles.checkBoxWrapper}>
             <input
@@ -278,7 +279,7 @@ const Step2: React.FC<Step2Props> = ({ onSubmit }) => {
               i agree that my personal data is processed and stored as laid out
               in the{" "}
               <Link href="/gdpr" className="clickLink">
-                GDPR privacy notice
+                GDPR privacy notice.
               </Link>
             </label>
           </div>
@@ -299,8 +300,8 @@ const Step2: React.FC<Step2Props> = ({ onSubmit }) => {
         inclusivity.
       </div>
       <div className={styles.footnote}>
-        <sup>2</sup> the mailing list is a tool for information, enhanced
-        communication, and discussion amongst female:pressure members.
+        <sup>2</sup> the mailing list is our main tool for communication,
+        information, and discussion amongst network members.
       </div>
     </div>
   )
