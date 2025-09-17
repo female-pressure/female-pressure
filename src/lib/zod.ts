@@ -143,9 +143,12 @@ export const joinFormSchema = object({
       } catch {
         return false
       }
-    }, "please enter a valid url."),
+    }, "please enter a valid link."),
   joinMotive: string().trim().optional(),
-  genderQuestion: string().min(1, "please answer the question."),
+  genderQuestion: string().min(
+    1,
+    "please answer the question by checking the yes or no box."
+  ),
   genderDetail: string().trim().optional(),
   mailingList: boolean(),
   gdprAgreement: boolean().refine(
@@ -159,10 +162,7 @@ export const joinFormSchema = object({
       const hasWebsite = data.website && data.website.trim().length > 0
       const hasJoinMotive = data.joinMotive && data.joinMotive.trim().length > 0
 
-      if (!hasWebsite && !hasJoinMotive) {
-        return false
-      }
-      return true
+      return !(!hasWebsite && !hasJoinMotive)
     },
     {
       message: "please provide a link to your work.",
@@ -172,13 +172,10 @@ export const joinFormSchema = object({
   .refine(
     (data) => {
       // If gender question is "no", genderDetail is required
-      if (data.genderQuestion === "no" && !data.genderDetail?.trim()) {
-        return false
-      }
-      return true
+      return !(data.genderQuestion === "no" && !data.genderDetail?.trim())
     },
     {
-      message: "please give some details.",
+      message: "please provide some details about your response.",
       path: ["genderDetail"],
     }
   )
