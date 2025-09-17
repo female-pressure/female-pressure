@@ -65,6 +65,9 @@ form.inputForm {
   margin-top: 10px;
   margin-bottom: variable.$small-gap;
 }
+.errorMessage h1 {
+  color: variable.$error;
+}
 
 // Submit button styles
 .submitButton {

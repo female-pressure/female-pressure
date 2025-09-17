@@ -129,13 +129,13 @@ const FeedbackForm = () => {
       {submitStatus === "success" && (
         <span>
           <h1>thank you</h1>
-
           <p>your feedback has been sent, thanks for taking the time!</p>
         </span>
       )}
       {submitStatus === "error" && (
         <span>
           <div className={styles.errorMessage}>
+            <h1>feedback</h1>
             <p>there was an error sending your feedback. please try again.</p>
           </div>
         </span>
@@ -143,7 +143,6 @@ const FeedbackForm = () => {
       {submitStatus === "idle" && (
         <span>
           <h1>feedback</h1>
-
           <form onSubmit={handleSubmit} className={styles.inputForm} noValidate>
             <p>
               if you have any questions or feedback, we`d love to hear from you!
