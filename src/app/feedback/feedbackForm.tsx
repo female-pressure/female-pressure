@@ -150,29 +150,27 @@ const FeedbackForm = () => {
             </p>
 
             {/* Name field */}
-            <div className={styles.fieldGroup}>
-              <div className={styles.labelGroup}>
-                <label htmlFor="name" className={styles.label}>
-                  name*
-                </label>
-              </div>
-              <input
-                type="text"
-                id="name"
-                name="name"
-                maxLength={200}
-                value={formData.name}
-                onChange={handleChange}
-                placeholder="your name"
-                className={`${styles.input} ${
-                  errors.name ? styles.inputError : ""
-                }`}
-                required
-              />
-              {errors.name && (
-                <div className={styles.formError}>{errors.name}</div>
-              )}
+            <div className={styles.labelGroup}>
+              <label htmlFor="name" className={styles.label}>
+                name*
+              </label>
             </div>
+            <input
+              type="text"
+              id="name"
+              name="name"
+              maxLength={200}
+              value={formData.name}
+              onChange={handleChange}
+              placeholder="your name"
+              className={`${styles.input} ${
+                errors.name ? styles.inputError : ""
+              }`}
+              required
+            />
+            {errors.name && (
+              <div className={styles.formError}>{errors.name}</div>
+            )}
 
             {/* Email field */}
             <div className={styles.fieldGroup}>
