@@ -4,7 +4,6 @@ import React, { useState } from "react"
 import Link from "next/link"
 import { ZodError } from "zod"
 import styles from "@/app/components/form/Form.module.scss"
-import localStyles from "./styles.module.scss"
 import InputError from "@/app/components/form/InputError"
 import SubmitButton from "@/app/components/form/SubmitButton"
 import { joinFormSchema } from "@/lib/zod"
@@ -198,7 +197,7 @@ const Step2: React.FC<Step2Props> = ({ onSubmit }) => {
             <p>
               are you a woman, AFAB, transgender, transfeminine, transmasculine,
               intersex [+gender optional], genderqueer, gender nonconforming,
-              a-gender or/and non-binary? <sup>1</sup>
+              a-gender or/and non-binary?*<sup>1</sup>
             </p>
           </div>
           <div className={styles.checkBoxWrapper}>
@@ -209,7 +208,7 @@ const Step2: React.FC<Step2Props> = ({ onSubmit }) => {
               value="yes"
               checked={formData.genderQuestion === "yes"}
               onChange={handleChange}
-              className={localStyles.customCheckbox}
+              className={errors.genderQuestion ? styles.error : ""}
             />
             <label htmlFor="genderQuestionYes" className={styles.labelRight}>
               yes
@@ -221,7 +220,7 @@ const Step2: React.FC<Step2Props> = ({ onSubmit }) => {
               value="no"
               checked={formData.genderQuestion === "no"}
               onChange={handleChange}
-              className={localStyles.customCheckbox}
+              className={errors.genderQuestion ? styles.error : ""}
               style={{ marginLeft: "40px" }}
             />
             <label htmlFor="genderQuestionNo" className={styles.labelRight}>
@@ -259,7 +258,6 @@ const Step2: React.FC<Step2Props> = ({ onSubmit }) => {
               name="mailingList"
               checked={formData.mailingList}
               onChange={handleChange}
-              className={localStyles.customCheckbox}
             />
             <label htmlFor="mailingList" className={styles.labelRight}>
               i want to subscribe to the mailing list <sup>2</sup>
@@ -274,7 +272,7 @@ const Step2: React.FC<Step2Props> = ({ onSubmit }) => {
               name="gdprAgreement"
               checked={formData.gdprAgreement}
               onChange={handleChange}
-              className={`${localStyles.customCheckbox} ${errors.gdprAgreement ? styles.error : ""}`}
+              className={errors.gdprAgreement ? styles.error : ""}
             />
             <label htmlFor="gdprAgreement" className={styles.labelRight}>
               i agree that my personal data is processed and stored as laid out

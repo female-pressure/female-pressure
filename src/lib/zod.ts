@@ -165,8 +165,7 @@ export const joinFormSchema = object({
       return true
     },
     {
-      message:
-        "please provide either a link to your work or explain why you want to join the network.",
+      message: "please provide a link to your work.",
       path: ["website"],
     }
   )
