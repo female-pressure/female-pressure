@@ -9,7 +9,6 @@ import InputError from "@/app/components/form/InputError"
 import SubmitButton from "@/app/components/form/SubmitButton"
 import { joinFormSchema } from "@/lib/zod"
 import { fromZodError } from "@/lib/validation"
-import "../../global.scss"
 
 interface Step2Props {
   onSubmit: (data: { email: string }) => void
@@ -103,10 +102,10 @@ const Step2: React.FC<Step2Props> = ({ onSubmit }) => {
   }
 
   return (
-    <div className={localStyles.joinStep}>
+    <div className={styles.formWrapper}>
       <h1>join female:pressure</h1>
       <form onSubmit={handleSubmit} className={styles.formWrapper} noValidate>
-        <div className={styles.formGroup}>
+        <div className={styles.fieldGroup}>
           <div className={styles.labelGroup}>
             <label htmlFor="email" className={styles.label}>
               email*
@@ -124,7 +123,7 @@ const Step2: React.FC<Step2Props> = ({ onSubmit }) => {
           {errors.email && <InputError error={errors.email} />}
         </div>
 
-        <div className={styles.formGroup}>
+        <div className={styles.fieldGroup}>
           <div className={styles.labelGroup}>
             <label htmlFor="firstName" className={styles.label}>
               first name*
@@ -142,7 +141,7 @@ const Step2: React.FC<Step2Props> = ({ onSubmit }) => {
           {errors.firstName && <InputError error={errors.firstName} />}
         </div>
 
-        <div className={styles.formGroup}>
+        <div className={styles.fieldGroup}>
           <div className={styles.labelGroup}>
             <label htmlFor="lastName" className={styles.label}>
               last name*
@@ -160,10 +159,10 @@ const Step2: React.FC<Step2Props> = ({ onSubmit }) => {
           {errors.lastName && <InputError error={errors.lastName} />}
         </div>
 
-        <div className={styles.formGroup}>
+        <div className={styles.fieldGroup}>
           <div className={styles.labelGroup}>
             <label htmlFor="website" className={styles.label}>
-              link to your work
+              link*
             </label>
           </div>
           <input
@@ -178,12 +177,10 @@ const Step2: React.FC<Step2Props> = ({ onSubmit }) => {
           {errors.website && <InputError error={errors.website} />}
         </div>
 
-        <p>
-          if you don't have a link to your work, please explain why you want to
-          join the network:
-        </p>
-
-        <div className={styles.formGroup}>
+        <div className={styles.fieldGroup}>
+          <div style={{ marginBottom: "0.5rem" }}>
+            if you like, please let us know why you want to join the network:
+          </div>
           <input
             type="text"
             id="joinMotive"
@@ -196,7 +193,7 @@ const Step2: React.FC<Step2Props> = ({ onSubmit }) => {
           {errors.joinMotive && <InputError error={errors.joinMotive} />}
         </div>
 
-        <div className={styles.formGroup}>
+        <div className={styles.fieldGroup}>
           <div className={styles.labelGroup}>
             <p>
               are you a woman, AFAB, transgender, transfeminine, transmasculine,
@@ -237,7 +234,7 @@ const Step2: React.FC<Step2Props> = ({ onSubmit }) => {
         </div>
 
         {formData.genderQuestion === "no" && (
-          <div className={styles.formGroup}>
+          <div className={styles.fieldGroup}>
             <div className={styles.labelGroup}>
               <label className={styles.label}>if no, please detail</label>
             </div>
@@ -254,7 +251,7 @@ const Step2: React.FC<Step2Props> = ({ onSubmit }) => {
           </div>
         )}
 
-        <div className={styles.formGroup}>
+        <div className={styles.fieldGroup}>
           <div className={styles.checkBoxWrapper}>
             <input
               type="checkbox"
@@ -269,8 +266,7 @@ const Step2: React.FC<Step2Props> = ({ onSubmit }) => {
             </label>
           </div>
         </div>
-
-        <div className={styles.formGroup} style={{ marginBottom: "0" }}>
+        <div className={styles.fieldGroup}>
           <div className={styles.checkBoxWrapper}>
             <input
               type="checkbox"
@@ -288,27 +284,25 @@ const Step2: React.FC<Step2Props> = ({ onSubmit }) => {
               </Link>
             </label>
           </div>
+
           {errors.gdprAgreement && <InputError error={errors.gdprAgreement} />}
         </div>
-
         <SubmitButton value="request to join" />
       </form>
 
-      <div style={{ marginTop: "20px" }}>
-        <p>
-          <sup>1</sup> the growing strength in diversity within the network is a
-          constant catalyst for evolution in our language. if you feel that the
-          terms used are insufficient, please support us and contact{" "}
-          <Link className="clickLink" href="mailto:info@femalepressure.net">
-            info@femalepressure.net
-          </Link>{" "}
-          with suggestions on how we can change the wording for greater
-          inclusivity.
-        </p>
-        <p>
-          <sup>2</sup> the mailing list is a tool for information, enhanced
-          communication, and discussion amongst female:pressure members.
-        </p>
+      <div className={styles.footnote}>
+        <sup>1</sup> the growing strength in diversity within the network is a
+        constant catalyst for evolution in our language. if you feel that the
+        terms used are insufficient, please support us and contact{" "}
+        <Link className="clickLink" href="mailto:info@femalepressure.net">
+          info@femalepressure.net
+        </Link>{" "}
+        with suggestions on how we can change the wording for greater
+        inclusivity.
+      </div>
+      <div className={styles.footnote}>
+        <sup>2</sup> the mailing list is a tool for information, enhanced
+        communication, and discussion amongst female:pressure members.
       </div>
     </div>
   )

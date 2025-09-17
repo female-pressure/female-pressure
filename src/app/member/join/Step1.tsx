@@ -8,7 +8,6 @@ import InputError from "@/app/components/form/InputError"
 import SubmitButton from "@/app/components/form/SubmitButton"
 import { joinStep1Schema } from "@/lib/zod"
 import { fromZodError } from "@/lib/validation"
-import "../../global.scss"
 import Link from "next/link"
 
 interface Step1Props {
@@ -72,78 +71,88 @@ const Step1: React.FC<Step1Props> = ({ onNext }) => {
   }
 
   return (
-    <div className={localStyles.joinStep}>
+    <>
       <h1>join female:pressure</h1>
-
-      <div className={localStyles.instructions}>
+      <div className={styles.formWrapper}>
         <ol className={localStyles.list}>
           <li>
-            please read our{" "}
-            <Link href="/faq" className="clickLink">
-              faq
-            </Link>{" "}
-            and{" "}
-            <Link href="/code-of-conduct" className="clickLink">
-              code of conduct
-            </Link>{" "}
-            before joining.
-          </li>
-          <li>fill out the form next and submit your application.</li>
-          <li>verify your email address.</li>
-          <li>your request will be reviewed by our team.</li>
-          <li>
-            upon acceptance, you will receive an email with a link to create
-            your account and customize your profile.
-          </li>
-        </ol>
-      </div>
-
-      <form onSubmit={handleSubmit} className={styles.formWrapper} noValidate>
-        <div className={styles.formGroup}>
-          <div className={styles.checkBoxWrapper}>
-            <input
-              type="checkbox"
-              id="faq"
-              name="faq"
-              checked={acceptedFAQ}
-              onChange={handleChangeFAQ}
-              className={errors.faq ? styles.error : ""}
-            />
-            <label htmlFor="faq" className={styles.labelRight}>
-              i have read the{" "}
+            <p>
+              please read our{" "}
               <Link href="/faq" className="clickLink">
                 faq
-              </Link>
-              *
-            </label>
-          </div>
-          {errors.faq && <InputError error={errors.faq} />}
-        </div>
-
-        <div className={styles.formGroup}>
-          <div className={styles.checkBoxWrapper}>
-            <input
-              type="checkbox"
-              id="codeOfConduct"
-              name="codeOfConduct"
-              checked={acceptedCodeOfConduct}
-              onChange={handleChangeCodeOfConduct}
-              className={errors.codeOfConduct ? styles.error : ""}
-            />
-            <label htmlFor="codeOfConduct" className={styles.labelRight}>
-              i have read the{" "}
+              </Link>{" "}
+              and{" "}
               <Link href="/code-of-conduct" className="clickLink">
                 code of conduct
-              </Link>
-              *
-            </label>
-          </div>
-          {errors.codeOfConduct && <InputError error={errors.codeOfConduct} />}
-        </div>
+              </Link>{" "}
+              before joining.
+            </p>
+          </li>
+          <li>
+            <p>fill out the form next and submit your application.</p>
+          </li>
+          <li>
+            <p>verify your email address.</p>
+          </li>
+          <li>
+            <p>your request will be reviewed by our team.</p>
+          </li>
+          <li>
+            <p>
+              upon acceptance, you will receive an email with a link to create
+              your account and customize your profile.
+            </p>
+          </li>
+        </ol>
 
-        <SubmitButton value="next" />
-      </form>
-    </div>
+        <form onSubmit={handleSubmit} noValidate>
+          <div style={{ marginTop: "40px" }}>
+            <div className={styles.checkBoxWrapper}>
+              <input
+                type="checkbox"
+                id="faq"
+                name="faq"
+                checked={acceptedFAQ}
+                onChange={handleChangeFAQ}
+                className={errors.faq ? styles.error : ""}
+              />
+              <label htmlFor="faq" className={styles.labelRight}>
+                i have read the{" "}
+                <Link href="/faq" className="clickLink">
+                  faq
+                </Link>
+                *
+              </label>
+            </div>
+            {errors.faq && <InputError error={errors.faq} />}
+          </div>
+
+          <div className={styles.fieldGroup}>
+            <div className={styles.checkBoxWrapper}>
+              <input
+                type="checkbox"
+                id="codeOfConduct"
+                name="codeOfConduct"
+                checked={acceptedCodeOfConduct}
+                onChange={handleChangeCodeOfConduct}
+                className={errors.codeOfConduct ? styles.error : ""}
+              />
+              <label htmlFor="codeOfConduct" className={styles.labelRight}>
+                i have read the{" "}
+                <Link href="/code-of-conduct" className="clickLink">
+                  code of conduct
+                </Link>
+                *
+              </label>
+            </div>
+            {errors.codeOfConduct && (
+              <InputError error={errors.codeOfConduct} />
+            )}
+          </div>
+          <SubmitButton value="next" />
+        </form>
+      </div>
+    </>
   )
 }
 

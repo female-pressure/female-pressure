@@ -126,6 +126,12 @@ section {
   margin-bottom: variable.$mid-gap;
 }
 
+sup {
+  font-size: 12px;
+  vertical-align: super;
+  line-height: 0;
+}
+
 ul {
   margin-bottom: variable.$small-gap;
   padding: 5px 0;

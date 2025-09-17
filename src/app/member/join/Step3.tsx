@@ -1,4 +1,5 @@
 import React from "react"
+import styles from "@/app/components/form/Form.module.scss"
 import localStyles from "./styles.module.scss"
 
 interface Step3Props {
@@ -7,7 +8,7 @@ interface Step3Props {
 
 const Step3: React.FC<Step3Props> = ({ email }) => {
   return (
-    <div className={localStyles.joinStep}>
+    <div className={styles.formWrapper}>
       <h1>verify email</h1>
       <div className={localStyles.verificationMessage}>
         <p>to complete your application, please verify your email address.</p>
