@@ -3,9 +3,10 @@ import "./dvd1.scss"
 
 import Image from "next/image"
 import Link from "next/link"
+import type { Metadata } from "next"
 import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
 
-export const metadata = GenerateMetaData({
+export const metadata: Metadata = GenerateMetaData({
   title: "dvd1",
   description:
     "the first female:pressure dvd, released in 2008, highlighted the work of our visual artists.",

@@ -6,10 +6,10 @@ import { getWorkFields, getGenres } from "@/db/models/searchModel"
 import { getPronouns } from "@/db/models/memberModel"
 import { getMaxCatalog } from "@/db/models/maxCatalogModel"
 import ScrollToTopOnMount from "@/app/components/shared/ScrollToTopOnMount"
-
+import type { Metadata } from "next"
 import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
 
-export const metadata = GenerateMetaData({
+export const metadata: Metadata = GenerateMetaData({
   title: "profile settings",
 })
 

@@ -1,8 +1,8 @@
-@use "../../styles/breakpoints.module.scss";
-@use "../../styles/variable.module.scss" as v;
+@use "../../styles/breakpoints.module.scss" as breakpoints;
+@use "../../styles/variable.module.scss" as variable;
 
 .footer {
-  margin: v.$mid-gap 0 v.$mid-gap 0;
+  margin: variable.$mid-gap 0 variable.$mid-gap 0;
   width: 100%;
   display: flex;
   flex-direction: column;
@@ -12,10 +12,9 @@
 
 .links {
   width: 68vw;
-  margin: auto;
   display: flex;
   flex-wrap: wrap;
-  margin-bottom: v.$mid-gap;
+  margin: auto auto variable.$mid-gap;
   @media #{breakpoints.$desktop} {
     width: calc(1400px / 7 * 5);
   }
@@ -23,7 +22,7 @@
 
 .linkBlock {
   width: 33%;
-  margin-top: v.$small-gap;
+  margin-top: variable.$small-gap;
   min-width: 140px;
 }
 
@@ -42,7 +41,7 @@
 .linkHeading {
   font-weight: bold;
   font-size: 16px;
-  margin-bottom: v.$small-gap;
+  margin-bottom: variable.$small-gap;
 }
 
 .footerLink {
@@ -51,14 +50,14 @@
   text-transform: lowercase;
   margin-bottom: 0.4em;
   &:hover {
-    background-color: #d8f2f6;
+    background-color: variable.$pale-blue;
     transition: background-color 0.1s ease-in-out;
   }
 }
 
 .hoverLink {
   &:hover {
-    background-color: #d8f2f6;
+    background-color: variable.$pale-blue;
     transition: background-color 0.1s ease-in-out;
   }
 }
@@ -76,13 +75,13 @@
   display: grid;
   grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1fr;
   row-gap: 20px;
-  margin-top: v.$mid-gap;
+  margin-top: variable.$mid-gap;
 }
 
 .logoContainer {
   width: 100%;
-  padding-top: v.$small-gap;
-  padding-bottom: v.$small-gap;
+  padding-top: variable.$small-gap;
+  padding-bottom: variable.$small-gap;
   display: flex;
   flex-direction: row;
   column-gap: 1em;
@@ -100,7 +99,7 @@
     width: 100%;
     margin-left: 20px;
     margin-top: 40px;
-    row-gap: v.$mid-gap;
+    row-gap: variable.$mid-gap;
   }
 
   .iconContainer {

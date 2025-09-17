@@ -8,17 +8,19 @@ import type { Route } from "next"
 
 import styles from "./Footer.module.scss"
 
-type navItems = {
+type NavItem = {
   name: string
   page?: Route | URL
-  link?: Route | URL
+  link?: Route | string
   icon?: string
 }
+
 interface FooterLinks {
-  siteNav: navItems[]
-  resources: navItems[]
-  links: navItems[]
+  siteNav: NavItem[]
+  resources: NavItem[]
+  links: NavItem[]
 }
+
 const footerLinks: FooterLinks = {
   siteNav: [
     { name: "search", page: "/search" },
@@ -108,7 +110,7 @@ const Footer: React.FC = () => {
   const isLoggedIn = status === "authenticated"
 
   const handleLogout = async () => {
-    await signOut({ callbackUrl: "/login" })
+    await signOut({ redirect: true, callbackUrl: "/login" })
   }
 
   return (
@@ -120,7 +122,7 @@ const Footer: React.FC = () => {
             <div key={item.name}>
               {item.name === "login" && isLoggedIn ? (
                 <Link
-                  href={"/"}
+                  href="/"
                   onClick={handleLogout}
                   className={styles.footerLink}
                 >
@@ -128,7 +130,7 @@ const Footer: React.FC = () => {
                 </Link>
               ) : (
                 <Link
-                  scroll={true}
+                  scroll
                   className={styles.footerLink}
                   href={item.page as Route}
                 >
@@ -141,54 +143,68 @@ const Footer: React.FC = () => {
 
         <div className={styles.linkBlock}>
           <div className={styles.linkHeading}>resources</div>
-          {footerLinks.resources.map((item) => (
-            <div key={item.name}>
-              <Link
-                className={styles.footerLink}
-                href={`${item.page || item.link}` as Route}
-                {...(item.page ? { scroll: true } : {})}
-                target={item.link ? "_blank" : ""}
-              >
-                {item.name}
-              </Link>
-            </div>
-          ))}
+          {footerLinks.resources.map((item) => {
+            const href = (item.page ?? item.link)?.toString()
+            const isExternal = typeof item.link === "string"
+
+            if (!href) return null
+
+            return (
+              <div key={item.name}>
+                {isExternal ? (
+                  <a
+                    href={href}
+                    className={styles.footerLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {item.name}
+                  </a>
+                ) : (
+                  <Link
+                    scroll
+                    className={styles.footerLink}
+                    href={href as Route}
+                  >
+                    {item.name}
+                  </Link>
+                )}
+              </div>
+            )
+          })}
         </div>
 
         <div className={styles.linkBlock}>
           <div>
             <div className={styles.linkHeading}>get in touch</div>
             <div>
-              <Link
-                scroll={true}
-                href={"/feedback" as Route}
-                className={styles.footerLink}
-              >
+              <Link scroll href="/feedback" className={styles.footerLink}>
                 feedback
               </Link>
             </div>
-            <Link
+            <a
               href="mailto:info@femalepressure.net"
               className={styles.footerLink}
             >
               info@femalepressure.net
-            </Link>
+            </a>
           </div>
           <div className={styles.iconContainer}>
             {footerLinks.links.map((item) => (
               <div key={item.name}>
-                <Link
+                <a
                   className={styles.noHover}
-                  href={`${item.link}` as Route}
-                  target={item.link ? "_blank" : ""}
+                  href={item.link?.toString()}
+                  target="_blank"
+                  rel="noopener noreferrer"
                 >
                   <Image
-                    src={item.icon as Route}
+                    src={item.icon as string}
                     width={24}
                     height={24}
                     alt={`link to ${item.name}`}
                   />
-                </Link>
+                </a>
               </div>
             ))}
           </div>
@@ -197,14 +213,14 @@ const Footer: React.FC = () => {
 
       <div className={styles.logoContainer}>
         <Image
-          src={`/fp-main-logo.svg`}
+          src="/fp-main-logo.svg"
           width={50}
           height={50}
-          alt={`female:pressure logo`}
+          alt="female:pressure logo"
         />
         <div className={styles.copyrightText}>
-          © {new Date().getFullYear()} female:pressure -{" "}
-          <Link scroll={true} className={styles.hoverLink} href={`/gdpr`}>
+          © {new Date().getFullYear()} female:pressure —{" "}
+          <Link scroll className={styles.hoverLink} href="/gdpr">
             GDPR
           </Link>
         </div>

@@ -12,11 +12,12 @@ import FlowNode from "@/app/components/member/FlowNode"
 import FlowResult from "@/app/components/member/FlowResult"
 import LoginForm from "@/app/components/member/LoginForm"
 import ScrollToTopOnMount from "@/app/components/shared/ScrollToTopOnMount"
-
-import styles from "@/app/components/member/LoginWrapper.module.scss"
+import type { Metadata } from "next"
 import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
 
-export const metadata = GenerateMetaData({
+import styles from "@/app/components/member/LoginWrapper.module.scss"
+
+export const metadata: Metadata = GenerateMetaData({
   title: "vertify email",
 })
 interface Props {

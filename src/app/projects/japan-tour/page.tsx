@@ -3,9 +3,10 @@ import "./japan.scss"
 
 import Image from "next/image"
 import Link from "next/link"
+import type { Metadata } from "next"
 import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
 
-export const metadata = GenerateMetaData({
+export const metadata: Metadata = GenerateMetaData({
   title: "japan tour 2009",
   description:
     "female:pressure organized a tour through japan in 2009 focusing on audiovisual performance.",

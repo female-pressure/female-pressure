@@ -4,9 +4,10 @@ import { notFound } from "next/navigation"
 import { auth } from "../../auth"
 import LoginForm from "@/app/components/member/LoginForm"
 import ScrollToTopOnMount from "@/app/components/shared/ScrollToTopOnMount"
+import type { Metadata } from "next"
 import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
 
-export const metadata = GenerateMetaData({
+export const metadata: Metadata = GenerateMetaData({
   title: "reset password success",
 })
 

@@ -4,9 +4,10 @@ import Link from "next/link"
 import { getEvents } from "@/db/models/eventsModel"
 import styles from "./events.module.scss"
 import type { Route } from "next"
+import type { Metadata } from "next"
 import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
 
-export const metadata = GenerateMetaData({
+export const metadata: Metadata = GenerateMetaData({
   title: "next events",
   description: "info about the next female:pressure events.",
 })

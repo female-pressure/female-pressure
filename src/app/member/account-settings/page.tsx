@@ -3,9 +3,10 @@ import redirectIfNotLoggedIn from "@/app/components/shared/redirectIfNotLoggedIn
 
 import AccountSettingsForm from "./AccountSettingsForm"
 import ScrollToTopOnMount from "@/app/components/shared/ScrollToTopOnMount"
+import type { Metadata } from "next"
 import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
 
-export const metadata = GenerateMetaData({
+export const metadata: Metadata = GenerateMetaData({
   title: "account settings",
 })
 

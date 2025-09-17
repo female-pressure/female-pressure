@@ -5,9 +5,10 @@ import MemberCount from "../components/shared/MemberCount"
 
 import "../page.module.css"
 import ScrollToTopOnMount from "../components/shared/ScrollToTopOnMount"
+import type { Metadata } from "next"
 import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
 
-export const metadata = GenerateMetaData({
+export const metadata: Metadata = GenerateMetaData({
   title: "interactive map",
   description:
     "play with our interactive globe and find female:pressure members in 90 countries around the world.",

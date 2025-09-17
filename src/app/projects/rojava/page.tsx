@@ -1,11 +1,11 @@
 import ScrollToTopOnMount from "@/app/components/shared/ScrollToTopOnMount"
-import "./rojava.scss"
-
 import Image from "next/image"
 import Link from "next/link"
+import type { Metadata } from "next"
 import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
+import "./rojava.scss"
 
-export const metadata = GenerateMetaData({
+export const metadata: Metadata = GenerateMetaData({
   title: "#rojava",
   description:
     "female:pressure members released a compilation in 2016 to raise awareness and support the feminist resistance movement in northern syria.",

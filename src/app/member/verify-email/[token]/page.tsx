@@ -4,10 +4,11 @@ import { checkVerifyEmailHash } from "@/db/models/authModel"
 import { decryptObject } from "@/lib/crypto"
 import VerifyEmailProcess from "./VerifyEmailProcess"
 import FlowResult from "../../../components/member/FlowResult"
+import type { Metadata } from "next"
 import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
 import ScrollToTopOnMount from "@/app/components/shared/ScrollToTopOnMount"
 
-export const metadata = GenerateMetaData({
+export const metadata: Metadata = GenerateMetaData({
   title: "verify email",
 })
 export const dynamic = "force-dynamic"

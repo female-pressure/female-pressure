@@ -2,9 +2,10 @@ import MemberSearch from "../components/search/MemberSearch"
 import { getGenres, getWorkFields } from "@/db/models/searchModel"
 import { getLocations } from "@/db/models/geoModel"
 import ScrollToTopOnMount from "../components/shared/ScrollToTopOnMount"
+import type { Metadata } from "next"
 import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
 
-export const metadata = GenerateMetaData({
+export const metadata: Metadata = GenerateMetaData({
   title: "member search",
   description:
     "browse the female:pressure international database of women, transgender and non-binary artists and professionals in electronic music and digital arts.",

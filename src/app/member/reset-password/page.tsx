@@ -10,9 +10,10 @@ import FlowNode from "../../components/member/FlowNode"
 import FlowResult from "../../components/member/FlowResult"
 import ResetPasswordForm from "../../components/member/ResetPasswordForm"
 import ScrollToTopOnMount from "@/app/components/shared/ScrollToTopOnMount"
+import type { Metadata } from "next"
 import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
 
-export const metadata = GenerateMetaData({
+export const metadata: Metadata = GenerateMetaData({
   title: "reset password",
 })
 interface Props {

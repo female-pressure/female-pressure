@@ -2,10 +2,11 @@ import redirectIfNotLoggedIn from "@/app/components/shared/redirectIfNotLoggedIn
 
 import { fetchFollowedMembers } from "@/db/models/memberModel"
 import SavedProfiles from "../../components/member/SavedProfiles"
+import type { Metadata } from "next"
 import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
 import ScrollToTopOnMount from "@/app/components/shared/ScrollToTopOnMount"
 
-export const metadata = GenerateMetaData({
+export const metadata: Metadata = GenerateMetaData({
   title: "saved profiles",
 })
 

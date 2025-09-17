@@ -3,9 +3,10 @@ import "./diversity.scss"
 
 import Image from "next/image"
 import Link from "next/link"
+import type { Metadata } from "next"
 import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
 
-export const metadata = GenerateMetaData({
+export const metadata: Metadata = GenerateMetaData({
   title: "call for diversity",
   description:
     "the female:pressure network's call for diversity in the electronic music scene from 2013",
