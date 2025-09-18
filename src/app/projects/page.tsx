@@ -47,10 +47,17 @@ const ProjectsPage = async () => {
               <div className={styles.imageColumn}>
                 {project.img === "2013-FACTS-dots.gif" ? (
                   // Original AnimatedEye
-                  <AnimatedEye className={styles.dotsProjects} />
+                  <AnimatedEye
+                    className={styles.image}
+                    style={{ width: "110px", height: "110px" }}
+                  />
                 ) : project.img === "2013-FACTS-press_release-dots.gif" ? (
                   // Mirrored AnimatedEye
-                  <AnimatedEye mirrored className={styles.dotsProjects} />
+                  <AnimatedEye
+                    mirrored
+                    className={styles.image}
+                    style={{ width: "110px", height: "110px" }}
+                  />
                 ) : (
                   // All other images
                   <Image
