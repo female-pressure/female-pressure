@@ -5,6 +5,7 @@ import Image from "next/image"
 import Link from "next/link"
 import type { Metadata } from "next"
 import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
+import AnimatedEye from "@/app/components/shared/AnimatedEye"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "call for diversity",
@@ -67,13 +68,7 @@ export default () => {
               href="https://femalepressure.wordpress.com/facts-graphic/facts2013/"
               target="_blank"
             >
-              <Image
-                className="dotsPressrelease"
-                src="/images/pressrelease/dots.gif"
-                alt="facts"
-                width="50"
-                height="50"
-              />
+              <AnimatedEye className="dotsPressrelease" />
             </Link>
             <div className="valignPressrelease">
               <span className="headlinePressrelease">#femalepressure</span>{" "}
@@ -82,13 +77,7 @@ export default () => {
               href="http://femalepressure.wordpress.com/facts-graphic/"
               target="_blank"
             >
-              <Image
-                className="dotsPressrelease"
-                src="/images/pressrelease/dots-180deg.gif"
-                alt="facts"
-                width="50"
-                height="50"
-              />
+              <AnimatedEye className="dotsPressrelease mirrored" />
             </Link>
           </div>
           <p>
@@ -293,13 +282,7 @@ export default () => {
               href="https://femalepressure.wordpress.com/facts-graphic/facts2013/"
               target="_blank"
             >
-              <Image
-                className="dotsPressrelease"
-                src="/images/pressrelease/dots.gif"
-                alt="facts"
-                width="50"
-                height="50"
-              />
+              <AnimatedEye className="dotsPressrelease" />
             </Link>
             <div className="valignPressrelease">
               <span className="headlinePressrelease">#femalepressure</span>{" "}
@@ -308,13 +291,7 @@ export default () => {
               href="http://femalepressure.wordpress.com/facts-graphic/"
               target="_blank"
             >
-              <Image
-                className="dotsPressrelease"
-                src="/images/pressrelease/dots-180deg.gif"
-                alt="facts"
-                width="50"
-                height="50"
-              />
+              <AnimatedEye className="dotsPressrelease mirrored" />
             </Link>
           </div>
           <p>
@@ -524,13 +501,7 @@ export default () => {
               href="https://femalepressure.wordpress.com/facts-graphic/facts2013/"
               target="_blank"
             >
-              <Image
-                className="dotsPressrelease"
-                src="/images/pressrelease/dots.gif"
-                alt="facts"
-                width="50"
-                height="50"
-              />
+              <AnimatedEye className="dotsPressrelease" />
             </Link>
             <div className="valignPressrelease">
               <span className="headlinePressrelease">#femalepressure</span>{" "}
@@ -539,13 +510,7 @@ export default () => {
               href="http://femalepressure.wordpress.com/facts-graphic/"
               target="_blank"
             >
-              <Image
-                className="dotsPressrelease"
-                src="/images/pressrelease/dots-180deg.gif"
-                alt="facts"
-                width="50"
-                height="50"
-              />
+              <AnimatedEye className="dotsPressrelease mirrored" />
             </Link>
           </div>
           <p>
@@ -774,13 +739,7 @@ export default () => {
               href="https://femalepressure.wordpress.com/facts-graphic/facts2013/"
               target="_blank"
             >
-              <Image
-                className="dotsPressrelease"
-                src="/images/pressrelease/dots.gif"
-                alt="facts"
-                width="50"
-                height="50"
-              />
+              <AnimatedEye className="dotsPressrelease" />
             </Link>
             <div className="valignPressrelease">
               <span className="headlinePressrelease">#femalepressure</span>{" "}
@@ -789,13 +748,7 @@ export default () => {
               href="http://femalepressure.wordpress.com/facts-graphic/"
               target="_blank"
             >
-              <Image
-                className="dotsPressrelease"
-                src="/images/pressrelease/dots-180deg.gif"
-                alt="facts"
-                width="50"
-                height="50"
-              />
+              <AnimatedEye className="dotsPressrelease mirrored" />
             </Link>
           </div>
           <p>
@@ -1003,13 +956,7 @@ export default () => {
               href="https://femalepressure.wordpress.com/facts-graphic/facts2013/"
               target="_blank"
             >
-              <Image
-                className="dotsPressrelease"
-                src="/images/pressrelease/dots.gif"
-                alt="facts"
-                width="50"
-                height="50"
-              />
+              <AnimatedEye className="dotsPressrelease" />
             </Link>
             <div className="valignPressrelease">
               <span className="headlinePressrelease">#femalepressure</span>{" "}
@@ -1018,13 +965,7 @@ export default () => {
               href="http://femalepressure.wordpress.com/facts-graphic/"
               target="_blank"
             >
-              <Image
-                className="dotsPressrelease"
-                src="/images/pressrelease/dots-180deg.gif"
-                alt="facts"
-                width="50"
-                height="50"
-              />
+              <AnimatedEye className="dotsPressrelease mirrored" />
             </Link>
           </div>
           <p>
@@ -1250,13 +1191,7 @@ export default () => {
               href="https://femalepressure.wordpress.com/facts-graphic/facts2013/"
               target="_blank"
             >
-              <Image
-                className="dotsPressrelease"
-                src="/images/pressrelease/dots.gif"
-                alt="facts"
-                width="50"
-                height="50"
-              />
+              <AnimatedEye className="dotsPressrelease" />
             </Link>
             <div className="valignPressrelease">
               <span className="headlinePressrelease">#femalepressure</span>{" "}
@@ -1265,13 +1200,7 @@ export default () => {
               href="http://femalepressure.wordpress.com/facts-graphic/"
               target="_blank"
             >
-              <Image
-                className="dotsPressrelease"
-                src="/images/pressrelease/dots-180deg.gif"
-                alt="facts"
-                width="50"
-                height="50"
-              />
+              <AnimatedEye className="dotsPressrelease mirrored" />
             </Link>
           </div>
           <p>
@@ -1503,13 +1432,7 @@ export default () => {
               href="https://femalepressure.wordpress.com/facts-graphic/facts2013/"
               target="_blank"
             >
-              <Image
-                className="dotsPressrelease"
-                src="/images/pressrelease/dots.gif"
-                alt="facts"
-                width="50"
-                height="50"
-              />
+              <AnimatedEye className="dotsPressrelease" />
             </Link>
             <div className="valignPressrelease">
               <span className="headlinePressrelease">#femalepressure</span>{" "}
@@ -1518,13 +1441,7 @@ export default () => {
               href="http://femalepressure.wordpress.com/facts-graphic/"
               target="_blank"
             >
-              <Image
-                className="dotsPressrelease"
-                src="/images/pressrelease/dots-180deg.gif"
-                alt="facts"
-                width="50"
-                height="50"
-              />
+              <AnimatedEye className="dotsPressrelease mirrored" />
             </Link>
           </div>
           <p>
@@ -1741,13 +1658,7 @@ export default () => {
               href="https://femalepressure.wordpress.com/facts-graphic/facts2013/"
               target="_blank"
             >
-              <Image
-                className="dotsPressrelease"
-                src="/images/pressrelease/dots.gif"
-                alt="facts"
-                width="50"
-                height="50"
-              />
+              <AnimatedEye className="dotsPressrelease" />
             </Link>
             <div className="valignPressrelease">
               <span className="headlinePressrelease">#femalepressure</span>{" "}
@@ -1756,13 +1667,7 @@ export default () => {
               href="http://femalepressure.wordpress.com/facts-graphic/"
               target="_blank"
             >
-              <Image
-                className="dotsPressrelease"
-                src="/images/pressrelease/dots-180deg.gif"
-                alt="facts"
-                width="50"
-                height="50"
-              />
+              <AnimatedEye className="dotsPressrelease mirrored" />
             </Link>
           </div>
           <p>
@@ -1949,13 +1854,7 @@ export default () => {
               href="https://femalepressure.wordpress.com/facts-graphic/facts2013/"
               target="_blank"
             >
-              <Image
-                className="dotsPressrelease"
-                src="/images/pressrelease/dots.gif"
-                alt="facts"
-                width="50"
-                height="50"
-              />
+              <AnimatedEye className="dotsPressrelease" />
             </Link>
             <div className="valignPressrelease">
               <span className="headlinePressrelease">#femalepressure</span>{" "}
@@ -1964,13 +1863,7 @@ export default () => {
               href="http://femalepressure.wordpress.com/facts-graphic/"
               target="_blank"
             >
-              <Image
-                className="dotsPressrelease"
-                src="/images/pressrelease/dots-180deg.gif"
-                alt="facts"
-                width="50"
-                height="50"
-              />
+              <AnimatedEye className="dotsPressrelease mirrored" />
             </Link>
           </div>
           <p>
@@ -2183,13 +2076,7 @@ export default () => {
               href="https://femalepressure.wordpress.com/facts-graphic/facts2013/"
               target="_blank"
             >
-              <Image
-                className="dotsPressrelease"
-                src="/images/pressrelease/dots.gif"
-                alt="facts"
-                width="50"
-                height="50"
-              />
+              <AnimatedEye className="dotsPressrelease" />
             </Link>
             <div className="valignPressrelease">
               <span className="headlinePressrelease">#femalepressure</span>{" "}
@@ -2198,13 +2085,7 @@ export default () => {
               href="http://femalepressure.wordpress.com/facts-graphic/"
               target="_blank"
             >
-              <Image
-                className="dotsPressrelease"
-                src="/images/pressrelease/dots-180deg.gif"
-                alt="facts"
-                width="50"
-                height="50"
-              />
+              <AnimatedEye className="dotsPressrelease mirrored" />
             </Link>
           </div>
           <p>

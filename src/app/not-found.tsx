@@ -1,8 +1,9 @@
 import Link from "next/link"
 import { Metadata } from "next"
 
-import style from "./not-found.module.scss"
 import ScrollToTopOnMount from "./components/shared/ScrollToTopOnMount"
+import AnimatedEye from "./components/shared/AnimatedEye"
+import styles from "./not-found.module.scss"
 
 export const metadata: Metadata = {
   title: "not found",
@@ -10,37 +11,19 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
-    <section className={style.notFoundPage}>
+    <section className={styles.notFoundPage}>
       <ScrollToTopOnMount />
-      <div className={style.eyes}>
-        <div className={style.eye}>
-          <div className={style.eyeContainer}>
-            <div className={`${style.circle} ${style.lightBlue}`}></div>
-            <div
-              className={`${style.circle} ${style.yellow} ${style.centerVertically}`}
-            ></div>
-            <div
-              className={`${style.circle} ${style.green} ${style.centerVertically}`}
-            ></div>
-          </div>
-        </div>
-        <div className={`${style.eye} ${style.mirrored}`}>
-          <div className={style.eyeContainer}>
-            <div className={`${style.circle} ${style.lightBlue}`}></div>
-            <div
-              className={`${style.circle} ${style.yellow} ${style.centerVertically}`}
-            ></div>
-            <div
-              className={`${style.circle} ${style.green} ${style.centerVertically}`}
-            ></div>
-          </div>
-        </div>
+
+      <div className={styles.eyes}>
+        <AnimatedEye className={styles.eye} />
+        <AnimatedEye className={styles.eye} mirrored />
       </div>
-      <div className={style.center}>
+
+      <div className={styles.center}>
         sorry, we can{"'"}t find the requested page
       </div>
-      <div className={style.center}>
-        <Link href="/" className={style.link}>
+      <div className={styles.center}>
+        <Link href="/" className={styles.link}>
           back to home
         </Link>
       </div>

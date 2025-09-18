@@ -5,6 +5,7 @@ import Image from "next/image"
 import { getProjects } from "@/db/models/projectsModel"
 import type Project from "../../interfaces/models/projects"
 import styles from "./projects.module.scss"
+import AnimatedEye from "../components/shared/AnimatedEye"
 import ScrollToTopOnMount from "../components/shared/ScrollToTopOnMount"
 import type { Metadata } from "next"
 import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
@@ -44,13 +45,22 @@ const ProjectsPage = async () => {
                 : {})}
             >
               <div className={styles.imageColumn}>
-                <Image
-                  src={`/project-logos/${project.img}`}
-                  alt={project.project}
-                  className={styles.image}
-                  width={0}
-                  height={0}
-                />
+                {project.img === "2013-FACTS-dots.gif" ? (
+                  // Original AnimatedEye
+                  <AnimatedEye className={styles.image} />
+                ) : project.img === "2013-FACTS-press_release-dots.gif" ? (
+                  // Mirrored AnimatedEye
+                  <AnimatedEye mirrored className={styles.image} />
+                ) : (
+                  // All other images
+                  <Image
+                    src={`/project-logos/${project.img}`}
+                    alt={project.project}
+                    className={styles.image}
+                    width={0}
+                    height={0}
+                  />
+                )}
               </div>
               <div className={styles.textColumn}>
                 <div className={styles.info}>

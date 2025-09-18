@@ -87,3 +87,9 @@
     width: calc(100vw - 88px);
   }
 }
+.animatedEye {
+}
+
+.mirrored {
+  transform: scaleX(-1);
+}

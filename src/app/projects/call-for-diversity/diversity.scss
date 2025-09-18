@@ -32,3 +32,10 @@
 .sectionPressrelease {
   justify-content: center;
 }
+.dotsPressrelease {
+  width: 50px;
+  height: 50px;
+}
+.mirrored {
+  transform: scaleX(-1);
+}
