@@ -25,6 +25,11 @@
   height: auto;
   margin-right: variable.$small-gap;
   margin-bottom: variable.$small-gap;
+
+  :global(.eyeContainer) {
+    width: 100%;
+    height: auto; // Let aspect-ratio handle the height
+  }
 }
 
 .textColumn {
