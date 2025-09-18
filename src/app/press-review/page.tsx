@@ -2,6 +2,8 @@ import { PressReviewData } from "./pressReviewData"
 import ScrollToTopOnMount from "@/app/components/shared/ScrollToTopOnMount"
 import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
 
+export const dynamic = "force-dynamic"
+
 export const metadata = GenerateMetaData({
   title: "press review",
   description: "NEEDED",

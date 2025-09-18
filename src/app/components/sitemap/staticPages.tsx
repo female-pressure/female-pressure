@@ -36,6 +36,7 @@ export async function staticPages(): Promise<MetadataRoute.Sitemap> {
     "feedback",
     "merch",
     "pictures",
+    "press-review",
   ]
 
   includePages.forEach((entry) => {
