@@ -25,11 +25,16 @@
   height: auto;
   margin-right: variable.$small-gap;
   margin-bottom: variable.$small-gap;
+}
+.dotsProjects {
+  width: 110px;
+  height: 110px;
+  margin-right: variable.$small-gap;
+  margin-bottom: variable.$small-gap;
+}
 
-  :global(.eyeContainer) {
-    width: 100%;
-    height: auto; // Let aspect-ratio handle the height
-  }
+.mirrored {
+  transform: scaleX(-1);
 }
 
 .textColumn {
@@ -91,10 +96,4 @@
     margin-left: -130px;
     width: calc(100vw - 88px);
   }
-}
-.animatedEye {
-}
-
-.mirrored {
-  transform: scaleX(-1);
 }
