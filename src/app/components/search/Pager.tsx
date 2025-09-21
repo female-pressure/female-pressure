@@ -1,4 +1,4 @@
-import { range } from "../../../lib/lists"
+import { range } from "@/lib/lists"
 
 import style from "./search.module.scss"
 
@@ -41,7 +41,7 @@ const Pager = ({ currentPage, pages, setCurrentPage }: Props) => {
           {n + 1}
         </li>
       ))}
-      {currentPage < lastPage ? (
+      {currentPage < pages - 1 ? (
         <li key="forward" onClick={() => clickHandler(currentPage + 1)}>
           &gt;
         </li>

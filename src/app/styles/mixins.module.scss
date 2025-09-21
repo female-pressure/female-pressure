@@ -1,4 +1,4 @@
-@use "./variable.module.scss" as variable;
+@use "variables.module" as variable;
 
 @mixin background-gradient {
   background-image: linear-gradient(white, variable.$footer);

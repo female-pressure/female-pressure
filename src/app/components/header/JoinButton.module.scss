@@ -1,5 +1,5 @@
-@use "../../styles/breakpoints.module";
-@use "../../styles/variable.module";
+@use "../../styles/breakpoints.module" as breakpoints;
+@use "../../styles/variables.module" as variable;
 
 .circle {
   width: 80px;

@@ -4,7 +4,7 @@ import type { Route } from "next"
 
 import { signOut } from "next-auth/react"
 
-import "../../styles/variable.module.scss"
+import "../../styles/variables.module.scss"
 import styles from "./MemberAreaMenu.module.scss"
 
 interface Props {

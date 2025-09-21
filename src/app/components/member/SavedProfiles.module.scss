@@ -1,3 +1,5 @@
+@use "@/app/styles/variables.module" as *;
+
 .heartColumnHeader {
   width: 24px;
   height: 28px;
@@ -5,4 +7,12 @@
 
 .tableHeader {
   border-top: 2px solid #00ffc5;
+}
+
+.pagerWrapper {
+  display: block;
+
+  @media (max-width: $tablet) {
+    display: none; // Hide pager on mobile
+  }
 }

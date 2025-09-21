@@ -1,4 +1,4 @@
-import type { Member } from "../../../interfaces/models/search"
+import type { Member } from "@/interfaces/models/search"
 
 import classnames from "classnames"
 import SearchResultListRow from "../search/SearchResultListRow"
