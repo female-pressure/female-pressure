@@ -1,31 +1,90 @@
-.reviewJournal {
-  clear: both;
+@use "../styles/variables.module.scss" as v;
+
+.pressList {
+  margin-top: -20px;
+}
+
+.pressYearGroup {
+  margin-top: v.$small-gap;
+
+  .pressItem:last-child {
+    border-bottom: 1px solid v.$mint;
+  }
+}
+
+.pressYear {
+  font-size: v.$menu-text;
+  margin-bottom: 1rem;
+  color: v.$ocean;
+}
+
+.pressItem {
+  display: block;
+  text-decoration: none;
+  padding: v.$mini-gap;
+  border-top: 1px solid v.$mint;
+  color: inherit;
+
+  &:hover {
+    background-color: v.$mint;
+  }
+}
+
+.pressDate {
   font-weight: bold;
-  float: left;
+  color: v.$ocean;
 }
-.reviewLink {
+
+.pressMedium {
+  font-weight: bold;
 }
-.reviewArticle {
+
+.pressArticle {
   font-weight: normal;
-
-  text-overflow: ellipsis;
-  overflow: hidden;
-  white-space: nowrap;
-  display: block;
+  word-break: break-word;
+  display: inline;
 }
 
-.reviewDate {
-  float: left;
+.pressSubline {
+  font-weight: normal;
+  margin-top: 0.5rem;
 }
-.reviewAuthor {
-  float: left;
+
+.pressAuthor {
+  font-size: 14px;
+  font-style: italic;
 }
-.reviewList {
+
+a.pressItem {
+  cursor: pointer;
 }
-.reviewItem {
-  display: block;
-  margin-bottom: 2rem;
-}
-.reviewSubline {
-  float: left;
+
+.pressFilter {
+  margin-bottom: v.$small-gap;
+
+  span {
+    margin-right: 4px;
+    color: v.$ocean;
+    font-size: 14px;
+  }
+
+  button {
+    margin-right: v.$mini-gap;
+    margin-bottom: 4px;
+    padding: 2px 4px;
+    border: 0 solid v.$mint;
+    background: transparent;
+    cursor: pointer;
+    font-size: 14px;
+
+    &:hover {
+      background-color: v.$mint;
+      color: black;
+    }
+
+    &.active {
+      background-color: v.$mint;
+      color: black;
+    }
+  }
 }
