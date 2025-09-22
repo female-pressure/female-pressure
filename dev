@@ -1,12 +1,11 @@
 #!/usr/bin/env bash
 
-set -e
+set -e -o pipefail
 
 export COMPOSE_FILE=.devcontainer/docker-compose.yml
 export ERROR=2
 
 project_root=$(dirname "$0")
-dumpfile="$(find db -iname "*.sql" | sort -r | head -n 1 | xargs basename)"
 
 
 main() {
@@ -27,7 +26,12 @@ main() {
             rebuild "$2"
             ;;
         seed)
-             seed "${2:-$dumpfile}"
+            local dumpfile
+            if [ ! 0 == "$(find db -iname "*.sql" | wc -l)" ]
+            then
+                dumpfile="$(find db -iname "*.sql" | sort -r | head -n 1 | xargs basename)"
+            fi
+            seed "${2:-$dumpfile}"
             ;;
         test)
             shift 1
@@ -49,7 +53,6 @@ Usage: $0 <command> [<subcommand>|<argument>]
 Commands:
 
     setup     Setup the dev container before first use
-              Requires a docker-compose installation
     seed      Load data into the local postgres database
               Requires ssh access to the production server
     start     Start containers
@@ -99,6 +102,12 @@ seed() {
             error 'please set environment variables DATABASE_HOST, DATABASE_PORT and DATABASE_USER'
             error 'to enable the connection to the server hosting the database dumps.'
             exit $ERROR
+        fi
+
+        if [ -z "$dumpfile" ]
+        then
+            info 'no dumpfile specified. trying to find the latest dump for you...'
+            dumpfile=$(run_remote ls -t test/postgres/dumps | head -n 1)
         fi
 
         info "Downloading database dump $dumpfile from $PRODUCTION_HOST"
@@ -169,9 +178,9 @@ rebuild() {
 
     if [ -z "$container" ];
     then
-        docker-compose up -d --no-deps --build
+        docker compose up -d --no-deps --build
     else
-        docker-compose up -d --no-deps --build "$container"
+        docker compose up -d --no-deps --build "$container"
     fi
 }
 
@@ -184,11 +193,11 @@ psql() {
 }
 
 start() {
-    docker-compose up -d
+    docker compose up -d
 }
 
 stop() {
-    docker-compose down
+    docker compose down
 }
 
 sync() {
@@ -201,6 +210,13 @@ sync() {
 run() {
     docker compose exec app "$@"
 }
+
+run_remote() {
+    local command="$*"
+
+    ssh "$PRODUCTION_HOST" -l "$PRODUCTION_USER" -p "$PRODUCTION_PORT" "$command"
+}
+
 
 missing_argument_error() {
     error "Missing required argument <$1>"
