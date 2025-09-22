@@ -1,12 +1,12 @@
-@use "../../styles/breakpoints.module.scss" as breakpoints;
-@use "../../styles/variables.module" as variable;
+@use "../../styles/breakpoints.module.scss" as b;
+@use "../../styles/variables.module.scss" as v;
 
 .homeContainer {
   position: relative;
   z-index: 2;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  row-gap: variable.$mid-gap;
+  row-gap: v.$mid-gap;
   column-gap: 30px;
 }
 
@@ -14,7 +14,7 @@
   grid-column: 1 / -1;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  column-gap: variable.$mid-gap;
+  column-gap: v.$mid-gap;
   justify-content: center;
   padding-top: 40px;
   width: 66%;
@@ -40,15 +40,15 @@
   display: none;
 }
 
-@media #{breakpoints.$tablet} {
+@media #{b.$tablet} {
   .homeContainer {
     grid-template-columns: 1fr;
-    row-gap: variable.$mid-gap;
+    row-gap: v.$mid-gap;
   }
 
   .buttonContainer {
     grid-template-columns: 1fr;
-    row-gap: variable.$small-gap;
+    row-gap: v.$small-gap;
     width: 100%;
   }
 

@@ -1,19 +1,19 @@
-@use "../../styles/breakpoints.module.scss" as breakpoints;
-@use "../../styles/variables.module" as variable;
+@use "../../styles/breakpoints.module.scss" as b;
+@use "../../styles/variables.module.scss" as v;
 
 .loginText {
-  margin-bottom: variable.$mid-gap;
+  margin-bottom: v.$mid-gap;
 }
 
 .loginError {
-  margin-top: variable.$small-gap;
-  color: variable.$error;
-  font-size: variable.$small-text;
+  margin-top: v.$small-gap;
+  color: v.$error;
+  font-size: v.$small-text;
   text-align: left;
 }
 
-@media #{breakpoints.$mobile} {
+@media #{b.$mobile} {
   .loginError {
-    font-size: variable.$medium-text;
+    font-size: v.$medium-text;
   }
 }

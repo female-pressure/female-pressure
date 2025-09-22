@@ -1,5 +1,5 @@
-@use "../styles/variables.module" as variable;
-@use "../styles/breakpoints.module.scss" as breakpoints;
+@use "../styles/breakpoints.module.scss" as b;
+@use "../styles/variables.module.scss" as v;
 
 .homeContainer {
   position: relative;
@@ -7,7 +7,7 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   grid-template-rows: auto 1fr;
-  row-gap: $mid-gap;
+  row-gap: v.$mid-gap;
   column-gap: 30px;
 }
 
@@ -22,9 +22,9 @@
   width: 100%;
   min-height: 270px;
   padding: 20px 15px;
-  color: #3bc0a3;
+  color: v.$teal;
   background-color: white;
-  border: 2px #00ffc5 solid;
+  border: 2px v.$mint solid;
 }
 
 .cardWrapper {
@@ -44,25 +44,25 @@
   display: none;
 }
 
-@media #{breakpoints.$tablet} {
+@media #{b.$tablet} {
   .homeContainer {
     grid-template-columns: 1fr;
-    row-gap: variable.$mid-gap;
+    row-gap: v.$mid-gap;
   }
 
   .buttonContainer {
     grid-template-columns: 1fr;
-    margin-top: variable.$mid-gap;
-    row-gap: variable.$small-gap;
+    margin-top: v.$mid-gap;
+    row-gap: v.$small-gap;
   }
 
   .homeBox {
     display: flex;
     width: 100%;
     padding: 20px 15px;
-    color: #3bc0a3;
+    color: v.$teal;
     background-color: white;
-    border: 2px #00ffc5 solid;
+    border: 2px v.$mint solid;
   }
 
   .empty {

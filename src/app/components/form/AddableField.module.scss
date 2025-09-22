@@ -1,4 +1,4 @@
-@use "../../styles/variables.module" as variable;
+@use "../../styles/variables.module.scss" as v;
 
 .addableField {
   display: flex;
@@ -25,7 +25,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: variable.$mint;
+  background-color: v.$mint;
   cursor: pointer;
 
   img {
@@ -34,7 +34,7 @@
 }
 
 .errorState {
-  background-color: variable.$error;
+  background-color: v.$error;
 
   img {
     filter: invert(1);

@@ -1,4 +1,4 @@
-@use "@/app/styles/variables.module" as *;
+@use "../../styles/variables.module.scss" as v;
 
 .heartColumnHeader {
   width: 24px;
@@ -6,13 +6,13 @@
 }
 
 .tableHeader {
-  border-top: 2px solid #00ffc5;
+  border-top: 2px solid v.$mint;
 }
 
 .pagerWrapper {
   display: block;
 
-  @media (max-width: $tablet) {
+  @media (max-width: v.$tablet) {
     display: none; // Hide pager on mobile
   }
 }

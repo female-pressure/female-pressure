@@ -1,11 +1,12 @@
-@use "../../styles/breakpoints.module.scss";
+@use "../../styles/breakpoints.module.scss" as b;
+@use "../../styles/variables.module.scss" as v;
 
 .homeBox {
   width: 100%;
   padding: 20px 15px;
   color: black;
   background-color: white;
-  border: 2px #00ffc5 solid;
+  border: 2px v.$mint solid;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.233);
   overflow: hidden;
   display: flex;
@@ -21,7 +22,7 @@
 
 .homeBoxHeader {
   align-items: center;
-  color: #3bc0a3;
+  color: v.$teal;
   display: flex;
   font-size: 18px;
   justify-content: space-between;
@@ -33,7 +34,7 @@
 
 .arrowLink {
   font-size: 16px;
-  color: #00ffc5;
+  color: v.$mint;
   display: flex;
   align-items: center;
   text-decoration: none;
@@ -43,7 +44,7 @@
   font-weight: 400;
 }
 
-@media #{breakpoints.$tablet} {
+@media #{b.$tablet} {
   .homeBox {
     padding: 20px 15px;
     background-color: white;

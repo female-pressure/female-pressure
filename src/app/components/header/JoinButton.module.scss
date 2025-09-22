@@ -1,5 +1,5 @@
-@use "../../styles/breakpoints.module" as breakpoints;
-@use "../../styles/variables.module" as variable;
+@use "../../styles/breakpoints.module.scss" as b;
+@use "../../styles/variables.module.scss" as v;
 
 .circle {
   width: 80px;
@@ -12,7 +12,7 @@
   margin: auto;
   cursor: pointer;
   border-radius: 50%;
-  background: #19fe77;
+  background: v.$bright-green;
   text-align: center;
 }
 
@@ -20,8 +20,8 @@
   color: black;
   margin: auto;
   line-height: 78px;
-  font-family: variable.$font-bold;
-  font-size: variable.$menu-text;
+  font-family: v.$font-bold;
+  font-size: v.$menu-text;
   text-transform: lowercase;
   font-weight: bold;
   &:hover {
@@ -29,7 +29,7 @@
   }
 }
 
-@media #{breakpoints.$tablet} {
+@media #{b.$tablet} {
   .circle {
     position: relative;
     top: 0;

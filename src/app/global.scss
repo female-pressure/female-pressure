@@ -1,12 +1,12 @@
-@use "./styles/breakpoints.module.scss" as breakpoints;
+@use "./styles/breakpoints.module.scss" as b;
 @use "./styles/mixins.module.scss" as mixins;
-@use "styles/variables.module" as variable;
+@use "styles/variables.module" as v;
 
 :root {
-  --max-width: variable.$page-max-width;
+  --max-width: v.$page-max-width;
   --foreground-rgb: 0, 0, 0;
   --background-start-rgb: white;
-  --background-end-rgb: variable.$footer;
+  --background-end-rgb: v.$footer;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -47,20 +47,20 @@ a {
     color 0.3s,
     background-color 0.3s;
   &:hover {
-    background-color: #00ffc5;
+    background-color: v.$mint;
   }
 }
 .footer-link {
   color: black;
   text-decoration: none;
   &:hover {
-    background-color: #d8f2f6;
+    background-color: v.$pale-blue;
     color: black;
     text-decoration: none;
   }
 }
 .errorLink {
-  color: variable.$error;
+  color: v.$error;
   text-decoration: none;
   font-weight: bold;
   word-break: break-word;
@@ -82,32 +82,32 @@ b {
 h1 {
   font-size: 36px;
   font-weight: 400;
-  color: #3bc0a3;
-  margin-bottom: variable.$mid-gap;
+  color: v.$teal;
+  margin-bottom: v.$mid-gap;
 }
 
 h2 {
   font-size: 26px;
   font-weight: 400;
-  margin-bottom: variable.$small-gap;
+  margin-bottom: v.$small-gap;
 }
 
 h3 {
   font-size: 20px;
   font-weight: 400;
-  margin-bottom: variable.$small-gap;
+  margin-bottom: v.$small-gap;
 }
 
 h4 {
   font-size: 18px;
   font-weight: 400;
-  margin-bottom: variable.$small-gap;
+  margin-bottom: v.$small-gap;
 }
 
 h5 {
   font-size: 16px;
   font-weight: bold;
-  margin-bottom: variable.$small-gap;
+  margin-bottom: v.$small-gap;
 }
 
 ::placeholder {
@@ -119,11 +119,11 @@ p {
   font-size: 16px;
   line-height: 22px;
   font-weight: 100;
-  margin-bottom: variable.$small-gap;
+  margin-bottom: v.$small-gap;
 }
 
 section {
-  margin-bottom: variable.$mid-gap;
+  margin-bottom: v.$mid-gap;
 }
 
 sup {
@@ -133,7 +133,7 @@ sup {
 }
 
 ul {
-  margin-bottom: variable.$small-gap;
+  margin-bottom: v.$small-gap;
   padding: 5px 0;
   li {
     display: flex;
@@ -142,12 +142,12 @@ ul {
 
     &::before {
       content: "●";
-      color: #3bc0a3;
+      color: v.$teal;
       margin-right: 10px;
     }
   }
 
-  @media #{breakpoints.$tablet} {
+  @media #{b.$tablet} {
     .mobileHide {
       display: none;
     }
@@ -255,10 +255,10 @@ select:focus-visible {
 }
 
 [class*="textarea"][class*="inputError"] {
-  border-color: variable.$error !important;
-  color: variable.$error !important;
+  border-color: v.$error !important;
+  color: v.$error !important;
 
   &::placeholder {
-    color: variable.$error !important;
+    color: v.$error !important;
   }
 }

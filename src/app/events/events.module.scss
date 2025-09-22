@@ -1,4 +1,5 @@
-@use "../styles/breakpoints.module.scss";
+@use "../styles/breakpoints.module.scss" as b;
+@use "../styles/variables.module.scss" as v;
 
 .eventItem {
   display: flex;
@@ -6,13 +7,13 @@
   padding: 15px;
   column-gap: 40px;
   &:first-child {
-    border-top: 2px solid #00ffc5;
+    border-top: 2px solid v.$mint;
   }
-  border-bottom: 2px solid #00ffc5;
+  border-bottom: 2px solid v.$mint;
 }
 
 .eventDate {
-  color: #3bc0a3;
+  color: v.$teal;
   font-size: 18px;
   text-align: center;
   width: 110px;
@@ -39,7 +40,7 @@
   margin-bottom: 0px;
 }
 
-@media #{breakpoints.$tablet} {
+@media #{b.$tablet} {
   .eventItem {
     flex-direction: column;
   }
@@ -72,7 +73,7 @@
   }
 }
 
-@media #{breakpoints.$mobile} {
+@media #{b.$mobile} {
   .eventItem {
     flex-direction: column;
     padding: 15px 0px 15px 10px;

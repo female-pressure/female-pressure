@@ -1,5 +1,5 @@
-@use "../../styles/breakpoints.module.scss" as breakpoints;
-@use "../../styles/variables.module" as v;
+@use "../../styles/breakpoints.module.scss" as b;
+@use "../../styles/variables.module.scss" as v;
 
 .memberArea {
   height: 100%;
@@ -20,7 +20,7 @@
 .dropdownWrapper {
   display: flex;
   flex-direction: column;
-  background-color: #d8f2f6;
+  background-color: v.$pale-blue;
   position: absolute;
   right: 0;
   top: 60px;
@@ -66,8 +66,9 @@
     background-color: var(--hover-color);
     font-weight: bold;
   }
-  transition: font-weight 0.3s;
-  transition: background-color 0.3s;
+  transition:
+    font-weight 0.3s ease,
+    background-color 0.3s ease;
 }
 
 .dropdownText {
@@ -100,7 +101,7 @@
   text-transform: lowercase;
 }
 
-@media #{breakpoints.$tablet} {
+@media #{b.$tablet} {
   .dropdownWrapper {
     display: flex;
     flex-direction: column;

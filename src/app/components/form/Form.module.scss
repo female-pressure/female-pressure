@@ -1,4 +1,4 @@
-@use "../../styles/variables.module" as variable;
+@use "../../styles/variables.module.scss" as v;
 
 // Form wrapper and container styles
 .formWrapper {
@@ -14,24 +14,24 @@ form.inputForm {
 .input {
   padding: 9px;
   font-size: 16px;
-  border: 2px solid variable.$mint;
-  background-color: variable.$white;
+  border: 2px solid v.$mint;
+  background-color: v.$white;
   color: black;
   width: 100%;
   max-width: 400px;
   border-radius: 0;
   &::placeholder {
-    color: variable.$teal;
+    color: v.$teal;
     font-size: 14px;
   }
 }
 
 .inputError {
-  border: 2px solid variable.$error;
-  color: variable.$error;
+  border: 2px solid v.$error;
+  color: v.$error;
   margin-bottom: 0;
   &::placeholder {
-    color: variable.$error;
+    color: v.$error;
   }
 }
 
@@ -52,32 +52,32 @@ form.inputForm {
 // Error styles
 .error {
   display: block;
-  color: variable.$error;
+  color: v.$error;
 }
 
 .formError {
-  color: variable.$error;
+  color: v.$error;
   margin-top: 0.5rem;
 }
 
 .errorMessage {
-  color: variable.$error;
+  color: v.$error;
   margin-top: 10px;
-  margin-bottom: variable.$small-gap;
+  margin-bottom: v.$small-gap;
 }
 .errorMessage h1 {
-  color: variable.$error;
+  color: v.$error;
 }
 
 // Submit button styles
 .submitButton {
   width: 100%;
   max-width: 400px;
-  background-color: variable.$mint;
+  background-color: v.$mint;
   padding: 10px;
   border: none;
-  margin-top: variable.$mid-gap;
-  margin-bottom: variable.$small-gap;
+  margin-top: v.$mid-gap;
+  margin-bottom: v.$small-gap;
 
   cursor: pointer;
   font-weight: bold;
@@ -106,12 +106,12 @@ form.inputForm {
     flex: none;
     width: 30px;
     height: 30px;
-    border: 2px solid variable.$mint;
+    border: 2px solid v.$mint;
     border-radius: 0;
     position: relative;
     cursor: pointer;
     &.error {
-      border: 2px solid variable.$error;
+      border: 2px solid v.$error;
     }
 
     &:checked::after {
@@ -156,12 +156,12 @@ form.inputForm {
 }
 
 .fieldGroup {
-  margin-top: variable.$small-gap;
+  margin-top: v.$small-gap;
 }
 
 // Form group styles (for profile settings and account settings)
 .formGroup {
-  margin-bottom: variable.$mid-gap;
+  margin-bottom: v.$mid-gap;
 }
 
 .labelGroup {
@@ -227,7 +227,7 @@ form.inputForm {
   padding: 10px;
   background-color: white;
   font-size: 16px;
-  border: 2px solid variable.$mint;
+  border: 2px solid v.$mint;
   border-radius: 0;
   color: #000;
   height: 200px;
@@ -235,7 +235,7 @@ form.inputForm {
   font-family: gravity;
   &::placeholder {
     font-style: italic;
-    color: variable.$teal;
+    color: v.$teal;
   }
 
   &:focus {
@@ -247,7 +247,7 @@ form.inputForm {
 .footnote {
   font-size: 14px;
   font-style: italic;
-  margin-top: variable.$small-gap;
+  margin-top: v.$small-gap;
 }
 
 //.textareaWrapper {
@@ -262,7 +262,7 @@ form.inputForm {
   font-size: 14px;
   font-style: italic;
   margin-top: 2px;
-  color: variable.$teal;
+  color: v.$teal;
   padding-right: 2px;
   margin-bottom: -6px;
 }

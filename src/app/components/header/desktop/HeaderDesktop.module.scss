@@ -1,5 +1,5 @@
-@use "../../../styles/breakpoints.module" as breakpoints;
-@use "../../../styles/variables.module" as variable;
+@use "../../../styles/breakpoints.module.scss" as b;
+@use "../../../styles/variables.module.scss" as v;
 
 .header {
   display: flex;
@@ -35,7 +35,7 @@
   position: relative;
   transition: opacity 0.1s ease-in-out;
   color: black;
-  font-size: variable.$menu-text;
+  font-size: v.$menu-text;
   text-transform: lowercase;
   font-weight: bold;
   &:hover {
@@ -89,13 +89,13 @@
   }
 }
 
-@media #{breakpoints.$tablet} {
+@media #{b.$tablet} {
   .logo {
     width: 80px;
   }
 
   .buttonWrapper {
-    font-size: variable.$menu-text;
+    font-size: v.$menu-text;
     height: 100%;
   }
 

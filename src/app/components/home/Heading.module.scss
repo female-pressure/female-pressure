@@ -1,4 +1,4 @@
-@use "../../styles/breakpoints.module.scss";
+@use "../../styles/breakpoints.module.scss" as b;
 
 .heading {
   h1 {
@@ -15,7 +15,7 @@
   }
 }
 
-@media #{breakpoints.$tablet} {
+@media #{b.$tablet} {
   .heading h4 {
     display: none;
   }

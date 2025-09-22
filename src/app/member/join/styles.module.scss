@@ -1,4 +1,4 @@
-@use "../../styles/variables.module" as variable;
+@use "../../styles/variables.module.scss" as v;
 
 //// Instructions section
 //.instructions {
@@ -25,12 +25,12 @@
 //  flex: none;
 //  width: 30px;
 //  height: 30px;
-//  border: 2px solid variable.$mint;
+//  border: 2px solid v.$mint;
 //  position: relative;
 //  cursor: pointer;
 //
 //  &.error {
-//    border: 2px solid variable.$error;
+//    border: 2px solid v.$error;
 //  }
 //
 //  &:checked::after {
@@ -51,5 +51,5 @@
 
 // Step3 specific styles
 //.verificationMessage {
-//  margin-bottom: variable.$mid-gap;
+//  margin-bottom: v.$mid-gap;
 //}

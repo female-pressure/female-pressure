@@ -1,3 +1,5 @@
+@use "../../styles/variables.module.scss" as v;
+
 .centerPressrelease {
   text-align: center;
 }
@@ -14,7 +16,7 @@
 .headlinePressrelease {
   font-size: 1.1em;
   font-style: initial;
-  color: #0d9690; /* old logo color */
+  color: v.$old-logo;
   white-space: nowrap;
   text-align: center;
 }

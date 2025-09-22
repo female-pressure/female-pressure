@@ -1,13 +1,13 @@
-@use "variables.module" as variable;
+@use "variables.module.scss" as v;
 
 @mixin background-gradient {
-  background-image: linear-gradient(white, variable.$footer);
+  background-image: linear-gradient(white, v.$footer);
   background-size: 100vw 650px;
   background-repeat: no-repeat;
   background-position: bottom;
 }
 @mixin background-gradient-home {
-  background-image: linear-gradient(white, variable.$footer);
+  background-image: linear-gradient(white, v.$footer);
   background-size:
     100vw calc(100vh - 300px),
     100vw 650px;

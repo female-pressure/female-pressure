@@ -1,17 +1,17 @@
-@use "./styles/breakpoints.module.scss" as breakpoints;
-@use "styles/variables.module" as variable;
+@use "./styles/breakpoints.module.scss" as b;
+@use "styles/variables.module.scss" as v;
 
 .notFoundPage {
   display: grid;
-  grid-row-gap: variable.$mid-gap;
+  grid-row-gap: v.$mid-gap;
 }
 
 .eyes {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: variable.$mid-gap;
-  margin-top: variable.$large-gap;
+  gap: v.$mid-gap;
+  margin-top: v.$large-gap;
 }
 
 .eye {
@@ -26,15 +26,15 @@
 }
 
 .link:hover {
-  background-color: variable.$mint;
+  background-color: v.$mint;
 }
 
 $not-found-mobile: "(max-width: 700px)";
 
 @media #{$not-found-mobile} {
   .eyes {
-    gap: variable.$small-gap;
-    margin-top: variable.$small-gap;
+    gap: v.$small-gap;
+    margin-top: v.$small-gap;
   }
 
   .eye {

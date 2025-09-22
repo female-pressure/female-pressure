@@ -1,11 +1,11 @@
-@use "../../styles/breakpoints.module.scss" as breakpoints;
-@use "../../styles/variables.module" as variable;
+@use "../../styles/breakpoints.module.scss" as b;
+@use "../../styles/variables.module.scss" as v;
 
 .cardStack {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   column-gap: 30px;
-  row-gap: variable.$mid-gap;
+  row-gap: v.$mid-gap;
 }
 
 .cardWrapper {
@@ -19,7 +19,7 @@
   display: block;
   width: 110px;
   height: auto;
-  margin-right: variable.$small-gap;
+  margin-right: v.$small-gap;
 }
 
 .imageColumn {
@@ -38,7 +38,7 @@
 .info {
   display: flex;
   flex-direction: column;
-  margin-bottom: variable.$small-gap;
+  margin-bottom: v.$small-gap;
 }
 
 .title {
@@ -99,11 +99,11 @@
   .description {
     grid-column: 1 / span 2;
     grid-row: 2;
-    margin-top: variable.$small-gap;
+    margin-top: v.$small-gap;
   }
 }
 
-@media #{breakpoints.$mobile} {
+@media #{b.$mobile} {
   .cardStack {
     grid-template-columns: 1fr;
   }
