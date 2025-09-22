@@ -1,6 +1,5 @@
 import ScrollToTopOnMount from "@/app/components/shared/ScrollToTopOnMount"
 import "./japan.scss"
-
 import Image from "next/image"
 import Link from "next/link"
 import type { Metadata } from "next"
@@ -393,7 +392,7 @@ export default () => {
               src="/images/japan/d_mieko_irradiation_indigo.jpg"
               width={"565"}
               height={"375"}
-              alt="mieko, irradiation, indigo"
+              alt="mieko, irradiation, electric indigo"
             />
             <figcaption>
               mieko at the end of her set, irradiation & indigo applauding.
@@ -421,7 +420,7 @@ export default () => {
               src="/images/japan/d_live1.jpg"
               width={"500"}
               height={"375"}
-              alt="irradiation, indigo live"
+              alt="irradiation, electric indigo live"
             />
             <figcaption>
               irradiation, electric indigo playing live. photo by daisuke
@@ -463,7 +462,7 @@ export default () => {
               src="/images/japan/d_mayuri.jpg"
               width={"565"}
               height={"375"}
-              alt="irradiation, electric indigo live"
+              alt="mayuri"
             />
             <figcaption>
               mayuri djing at amate-raxi. photo by daisuke takahashi
@@ -502,7 +501,7 @@ export default () => {
               src="/images/japan/d_etsu.jpg"
               width={"249"}
               height={"375"}
-              alt="etsu"
+              alt="etsu drawing live"
             />
             <figcaption>
               etsu drawing live. photo by daisuke takahashi
@@ -530,7 +529,7 @@ export default () => {
               height={"375"}
               alt="tokyo metro"
             />
-            <figcaption>sokyo metro. photo by michaela schwentner</figcaption>
+            <figcaption>tokyo metro. photo by michaela schwentner</figcaption>
           </figure>
           <figure className="figurePictures">
             <Image
@@ -553,7 +552,7 @@ export default () => {
               src="/images/japan/p_calvin_indigo.jpg"
               width={"500"}
               height={"375"}
-              alt="calvin, indigo"
+              alt="calvin, electric indigo"
             />
             <figcaption>
               calvin, promoter of nekke2, and indigo enjoying the beach. photo
@@ -618,7 +617,7 @@ export default () => {
               src="/images/japan/c_aufbaunaha1.jpg"
               width={"500"}
               height={"375"}
-              alt="nekke2"
+              alt="setup at nekke2"
             />
             <figcaption>
               setting up @ nekke2, naha. photo by christina goestl
@@ -631,7 +630,7 @@ export default () => {
               src="/images/japan/c_aufbaunaha2.jpg"
               width={"500"}
               height={"375"}
-              alt="nekke2"
+              alt="setup at nekke2"
             />
             <figcaption>
               setting up @ nekke2, naha. photo by christina goestl
@@ -745,7 +744,7 @@ export default () => {
               src="/images/japan/p_fujijama.jpg"
               width={"500"}
               height={"375"}
-              alt="view from narita express"
+              alt="fujiyama"
             />
             <figcaption>leaving japan. photo by irradiation</figcaption>
           </figure>
@@ -755,7 +754,7 @@ export default () => {
         <div className="responsiveVideoWrapper">
           <iframe
             src="https://www.youtube.com/embed/a-DjsLntdWA"
-            title="YouTube video player"
+            title="youtube video: female:pressure japan tour documentary"
             frameBorder={0}
           ></iframe>
         </div>

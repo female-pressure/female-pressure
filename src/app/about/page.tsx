@@ -179,7 +179,7 @@ export default function AboutPage() {
           >
             electric indigo
           </Link>
-          : general concept & content
+          : general concept & content, frontend programming
           <br />
           <Link
             className="clickLink"

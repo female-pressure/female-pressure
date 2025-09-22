@@ -18,7 +18,7 @@ export default async () => {
         <h1>open:sounds</h1>
         <Image
           src="/project-logos/2005-opensounds.svg"
-          alt="open:sounds"
+          alt="open:sounds logo"
           width={100}
           height={100}
           className="logoImage"
@@ -45,7 +45,7 @@ export default async () => {
         tracks. under the terms of a liberal creative commons license{" "}
         <Link
           className="clickLink"
-          href="http://creativecommons.org/licenses/by-nc-sa/2.0/"
+          href="https://creativecommons.org/licenses/by-nc-sa/2.0/"
           target="_blank"
         >
           attribution-noncommercial-share alike
@@ -76,7 +76,7 @@ export default async () => {
         restrictive creative commons' music sharing license{" "}
         <Link
           className="clickLink"
-          href="http://creativecommons.org/licenses/by-nc-nd/3.0/"
+          href="https://creativecommons.org/licenses/by-nc-nd/3.0/"
           target="_blank"
         >
           attribution-noncommercial-no derivative works 3.0 unported
@@ -292,7 +292,7 @@ export default async () => {
             className="imageStylePictures"
             unoptimized={true}
             src="/images/pictures/vienna.jpg"
-            alt="cd presentation"
+            alt="cd presentation group photo at elektro gönner, vienna, 2006"
             width="695"
             height="538"
           />
@@ -323,7 +323,7 @@ export default async () => {
           through{" "}
           <Link
             className="clickLink"
-            href="http://www.hardwax.com/"
+            href="https://hardwax.com/"
             target="_blank"
           >
             hard wax
@@ -858,7 +858,7 @@ export default async () => {
           this project was funded by{" "}
           <Link
             className="clickLink"
-            href="http://www.stadtimpuls.at/"
+            href="https://www.stadtimpuls.at/"
             target="_blank"
             rel="noopener noreferrer"
           >

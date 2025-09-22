@@ -24,7 +24,7 @@ export default async () => {
         >
           <Image
             src="/project-logos/2016-rojava.svg"
-            alt="#rojava"
+            alt="#rojava logo"
             width={100}
             height={100}
             className="logoImage"
@@ -81,7 +81,10 @@ export default async () => {
           .
         </p>
         <div className="bandcampEmbedRojava">
-          <iframe src="https://bandcamp.com/EmbeddedPlayer/album=4146770271/size=large/bgcol=ffffff/linkcol=e99708/artwork=small/transparent=true/"></iframe>
+          <iframe
+            src="https://bandcamp.com/EmbeddedPlayer/album=4146770271/size=large/bgcol=ffffff/linkcol=e99708/artwork=small/transparent=true/"
+            title="bandcamp music player: pussy riot freedom-compilation: nikki by scifisol"
+          ></iframe>
         </div>
       </section>
 
@@ -100,8 +103,8 @@ export default async () => {
         <p>
           We are calling for participation and submission of works. The work
           must be related and critically deal with the topic of #Rojava;
-          otherwise there are no restrictions. <b>Everybody is welcome!</b>{" "}
-          Please submit your works via Internet Archive{" "}
+          otherwise there are no restrictions. Everybody is welcome! Please
+          submit your works via{" "}
           <Link
             className="clickLink"
             href="https://archive.org"
@@ -146,7 +149,7 @@ export default async () => {
           <div className="responsiveVideoWrapper">
             <iframe
               src="https://www.youtube.com/embed/4HA43LrjcOA?si=J__KE3ce7U262TWc"
-              title="YouTube video player"
+              title="youtube video player: shengal by adir jan"
               frameBorder="0"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               referrerPolicy="strict-origin-when-cross-origin"
@@ -156,16 +159,19 @@ export default async () => {
           <div className="responsiveVideoWrapper">
             <iframe
               src="https://player.vimeo.com/video/154703866?portrait=0"
+              title="vimeo video player: afraid of women by olivia louvel"
               frameBorder="0"
               allow="autoplay; fullscreen; picture-in-picture"
               allowFullScreen
-              title="Vimeo video player"
             ></iframe>
           </div>
         </div>
         <br />
         <div className="soundcloudEmbedRojava">
-          <iframe src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/playlists/188185859&color=%23ffd201&auto_play=false&hide_related=false&show_comments=true&show_user=true&show_reposts=false&show_teaser=false"></iframe>
+          <iframe
+            src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/playlists/188185859&color=%23ffd201&auto_play=false&hide_related=false&show_comments=true&show_user=true&show_reposts=false&show_teaser=false"
+            title="soundcloud music player: #rojava - music, awareness & solidarity playlist"
+          ></iframe>
         </div>
         <br />
         <p>From the liner notes of &quot;Women &amp; The Gun&quot;:</p>
@@ -226,7 +232,7 @@ export default async () => {
           Posters by{" "}
           <Link
             className="clickLink"
-            href="http://www.marinedrouan.eu"
+            href="https://marinedrouan.eu/"
             target="_blank"
           >
             Marine Drouan
@@ -234,7 +240,7 @@ export default async () => {
           , female:pressure #Rojava logo by{" "}
           <Link
             className="clickLink"
-            href="http://www.alessandraleone.com"
+            href="https://alessandraleone.com/"
             target="_blank"
           >
             Alessandra Leone
@@ -246,7 +252,7 @@ export default async () => {
           <figure className="figurePictures">
             <Image
               src="/images/rojava/rojava_4_posters_RGB-2.jpg"
-              alt="#rojava 2"
+              alt="#rojava poster 2"
               unoptimized={true}
               width="1191"
               height="1684"
@@ -256,7 +262,7 @@ export default async () => {
           <figure className="figurePictures">
             <Image
               src="/images/rojava/rojava_4_posters_RGB-4.jpg"
-              alt="#rojava 4"
+              alt="#rojava poster 4"
               unoptimized={true}
               width="1191"
               height="1684"
@@ -266,7 +272,7 @@ export default async () => {
           <figure className="figurePictures">
             <Image
               src="/images/rojava/rojava_4_posters_RGB-3.jpg"
-              alt="#rojava 3"
+              alt="#rojava poster 3"
               unoptimized={true}
               width="1191"
               height="1684"
@@ -276,7 +282,7 @@ export default async () => {
           <figure className="figurePictures">
             <Image
               src="/images/rojava/rojava_4_posters_RGB-1.jpg"
-              alt="#rojava 1"
+              alt="#rojava poster 1"
               unoptimized={true}
               width="1191"
               height="1684"
@@ -293,7 +299,7 @@ export default async () => {
           We presented our #Rojava project at{" "}
           <Link
             className="clickLink"
-            href="https://archive2013-2020.ctm-festival.de/festival2016/calendar/2016/02/06/femalepressure-music-awareness-for-the-rojava-revolution/"
+            href="https://archive2013-2020.ctm-festival.de/festival2016/calendar/2016/02/06/event/tx_cal_phpicalendar/femalepressure-music-awareness-for-the-rojava-revolution/"
             target="_blank"
           >
             CTM Festival
@@ -395,7 +401,7 @@ export default async () => {
           <figure className="figurePictures">
             <Image
               src="/images/rojava/2016-CTM-Rojava1.jpg"
-              alt="ctm 2016 rojava"
+              alt="ctm 2016 rojava panel group photo"
               unoptimized={true}
               width="544"
               height="363"
@@ -409,7 +415,7 @@ export default async () => {
           <figure className="figurePictures">
             <Image
               src="/images/rojava/2016-CTM-Rojava2.jpg"
-              alt="ctm 2016 rojav"
+              alt="ctm 2016 rojava panel group photo"
               width="544"
               height="363"
               unoptimized={true}

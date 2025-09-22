@@ -16,7 +16,7 @@ const PressReviewData = async () => {
           className={styles.reviewItem}
         >
           <span className={styles.reviewJournal}>
-            {item.journal} ({item.iso2})&nbsp;
+            {item.journal} [{item.iso2}]&nbsp;
           </span>
           {item.art_link && (
             <Link

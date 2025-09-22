@@ -1,6 +1,5 @@
 import ScrollToTopOnMount from "@/app/components/shared/ScrollToTopOnMount"
 import "./dvd1.scss"
-
 import Image from "next/image"
 import Link from "next/link"
 import type { Metadata } from "next"
@@ -25,7 +24,7 @@ export default async () => {
         >
           <Image
             src="/project-logos/2008-dvd1.svg"
-            alt="dvd1"
+            alt="dvd1 logo"
             width={100}
             height={100}
             className="logoImage"
@@ -40,7 +39,9 @@ export default async () => {
           <Link className="clickLink" href="/projects/opensounds">
             open:sounds
           </Link>{" "}
-          project which we ran from 2005 to 2009.
+          project which we ran from 2005 to 2009. while all video links are
+          up-to-date, artist links are from 2008 and might not work anymore.
+          anymore.
         </p>
         <div className="picturesGrid">
           <figure className="figurePictures">
@@ -902,7 +903,7 @@ export default async () => {
               className="imageStylePictures"
               unoptimized={true}
               src="/images/stills/06_ridinmix_jade.jpg"
-              alt="video 06: jade"
+              alt="screenshot video 06: jade"
               width="3000"
               height="2400"
             />
@@ -913,7 +914,7 @@ export default async () => {
               className="imageStylePictures"
               unoptimized={true}
               src="/images/stills/08_ridin_vj_azz.jpg"
-              alt="video 08: vj azz"
+              alt="screenshot video 08: vj azz"
               width="3000"
               height="2400"
             />
@@ -924,7 +925,7 @@ export default async () => {
               className="imageStylePictures"
               unoptimized={true}
               src="/images/stills/09_darkanimals_ccc.jpg"
-              alt="video 09: c++"
+              alt="screenshot video 09: c++"
               width="3000"
               height="2400"
             />
@@ -935,7 +936,7 @@ export default async () => {
               className="imageStylePictures"
               unoptimized={true}
               src="/images/stills/15_mindout_ni_laura.jpg"
-              alt="video 15: ni & boeseberta"
+              alt="screenshot video 15: ni & boeseberta"
               width="3000"
               height="2400"
             />
@@ -946,7 +947,7 @@ export default async () => {
               className="imageStylePictures"
               unoptimized={true}
               src="/images/stills/19_darkling_novemba.jpg"
-              alt="video 19: nowemba"
+              alt="screenshot video 19: nowemba"
               width="3000"
               height="2400"
             />
@@ -957,7 +958,7 @@ export default async () => {
               className="imageStylePictures"
               unoptimized={true}
               src="/images/stills/20_elektrabregenz.jpg"
-              alt="video 20: elektra bregenz"
+              alt="screenshot video 20: elektra bregenz"
               width="3000"
               height="2400"
             />
@@ -998,7 +999,7 @@ export default async () => {
           thanks to the funding of{" "}
           <Link
             className="clickLink"
-            href="http://www.stadtimpuls.at/"
+            href="https://www.stadtimpuls.at/"
             target="_blank"
           >
             verein stadtimpuls wien
@@ -1011,7 +1012,7 @@ export default async () => {
           experimental filmlets and animations.{" "}
           <Link
             className="clickLink"
-            href="http://www.clitoressa.net/"
+            href="https://www.clitoressa.net/"
             target="_blank"
           >
             christina goestl
@@ -1037,7 +1038,7 @@ export default async () => {
           means. the dvd will be available in selected record stores and online.{" "}
           <Link
             className="clickLink"
-            href="http://hardwax.com/"
+            href="https://hardwax.com/"
             target="_blank"
           >
             hard wax
@@ -3450,7 +3451,7 @@ export default async () => {
           this project was funded by{" "}
           <Link
             className="clickLink"
-            href="http://www.stadtimpuls.at/"
+            href="https://www.stadtimpuls.at/"
             target="_blank"
             rel="noopener noreferrer"
           >

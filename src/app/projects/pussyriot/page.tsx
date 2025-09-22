@@ -1,6 +1,5 @@
 import ScrollToTopOnMount from "@/app/components/shared/ScrollToTopOnMount"
 import "./pussyriot.scss"
-
 import Image from "next/image"
 import Link from "next/link"
 import type { Metadata } from "next"
@@ -26,7 +25,7 @@ export default () => {
           <Image
             unoptimized={true}
             src="/images/pussyriot/pussyriot.gif"
-            alt="pussy riot freedom"
+            alt="pussy riot freedom logo"
             width={100}
             height={100}
             className="logoImage"
@@ -204,19 +203,16 @@ export default () => {
           increases exposure for their cause and celebrates their liberation.
         </p>
         <p>
+          You can find the{" "}
           <Link
             className="clickLink"
             href="http://femalepressure.bandcamp.com/album/pussy-riot-freedom-compilation"
             target="_blank"
             rel="noopener noreferrer"
           >
-            You can find the female:pressure PUSSY RIOT FREEDOM compilation on
-            bandcamp
-          </Link>
-          .
-        </p>
-        <p>
-          You can also find it on{" "}
+            PUSSY RIOT FREEDOM compilation
+          </Link>{" "}
+          on bandcamp. You can also find it on{" "}
           <Link
             className="clickLink"
             href="https://music.apple.com/at/album/female-pressure-presents-pussy-riot-freedom-compilation/785451416"
@@ -248,6 +244,7 @@ export default () => {
           <iframe
             className="iframePussyRiot"
             src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=1/transparent=true/"
+            title="bandcamp music player: pussy riot freedom-compilation: ice breaker by agf"
           ></iframe>
         </div>
         <p className="tracklisting">
@@ -282,6 +279,7 @@ export default () => {
           <iframe
             className="iframePussyRiot"
             src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=2/transparent=true/"
+            title="bandcamp music player: pussy riot freedom-compilation: atonal restistance by ipek ipekcioglu"
           ></iframe>
         </div>
         <p>
@@ -301,6 +299,7 @@ export default () => {
           <iframe
             className="iframePussyRiot"
             src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=3/transparent=true/"
+            title="bandcamp music player: pussy riot freedom-compilation: mach mich gut by gudrun gut"
           ></iframe>
         </div>
         <p>
@@ -320,6 +319,7 @@ export default () => {
           <iframe
             className="iframePussyRiot"
             src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=4/transparent=true/"
+            title="bandcamp music player: pussy riot freedom-compilation: nikki by scifisol"
           ></iframe>
         </div>
         <p className="tracklisting">
@@ -352,6 +352,7 @@ export default () => {
           <iframe
             className="iframePussyRiot"
             src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=5/transparent=true/"
+            title="bandcamp music player: pussy riot freedom-compilation: doll divider by olivia louvel"
           ></iframe>
         </div>
         <p className="tracklisting">
@@ -384,6 +385,7 @@ export default () => {
           <iframe
             className="iframePussyRiot"
             src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=6/transparent=true/"
+            title="bandcamp music player: pussy riot freedom-compilation: v to the dub by caro c"
           ></iframe>
         </div>
         <p className="tracklisting">
@@ -410,6 +412,7 @@ export default () => {
           <iframe
             className="iframePussyRiot"
             src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=7/transparent=true/"
+            title="bandcamp music player: pussy riot freedom-compilation: keeping you there by scr3amy"
           ></iframe>
         </div>
         <p className="tracklisting">
@@ -431,6 +434,7 @@ export default () => {
           <iframe
             className="iframePussyRiot"
             src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=8/transparent=true/"
+            title="bandcamp music player: pussy riot freedom-compilation: rivolta by anna bolena & lady maru"
           ></iframe>
         </div>
         <p className="tracklisting">
@@ -459,6 +463,7 @@ export default () => {
           <iframe
             className="iframePussyRiot"
             src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=9/transparent=true/"
+            title="bandcamp music player: pussy riot freedom-compilation: where is nadeshda tolokonnikova? by chra"
           ></iframe>
         </div>
         <p className="tracklisting">
@@ -488,6 +493,7 @@ export default () => {
           <iframe
             className="iframePussyRiot"
             src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=10/transparent=true/"
+            title="bandcamp music player: pussy riot freedom-compilation: entmutigt by sonae"
           ></iframe>
         </div>
         <p className="tracklisting">
@@ -507,6 +513,7 @@ export default () => {
           <iframe
             className="iframePussyRiot"
             src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=11/transparent=true/"
+            title="bandcamp music player: pussy riot freedom-compilation: letting go by alice rose"
           ></iframe>
         </div>
         <p className="tracklisting">
@@ -526,6 +533,7 @@ export default () => {
           <iframe
             className="iframePussyRiot"
             src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=12/transparent=true/"
+            title="bandcamp music player: pussy riot freedom-compilation: fashion by jennifer touch"
           ></iframe>
         </div>
         <p className="tracklisting">
@@ -545,6 +553,7 @@ export default () => {
           <iframe
             className="iframePussyRiot"
             src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=13/transparent=true/"
+            title="bandcamp music player: pussy riot freedom-compilation: small caverns and bright machines by a bad man"
           ></iframe>
         </div>
         <p className="tracklisting">
@@ -564,6 +573,7 @@ export default () => {
           <iframe
             className="iframePussyRiot"
             src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=14/transparent=true/"
+            title="bandcamp music player: pussy riot freedom-compilation: cries and blisters by viy"
           ></iframe>
         </div>
         <p className="tracklisting">
@@ -589,6 +599,7 @@ export default () => {
           <iframe
             className="iframePussyRiot"
             src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=15/transparent=true/"
+            title="bandcamp music player: pussy riot freedom-compilation: open the doors for all pussy riots by xyramat"
           ></iframe>
         </div>
         <p className="tracklisting">
@@ -608,6 +619,7 @@ export default () => {
           <iframe
             className="iframePussyRiot"
             src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=16/transparent=true/"
+            title="bandcamp music player: pussy riot freedom-compilation: new day by vera bremerton"
           ></iframe>
         </div>
         <p className="tracklisting">
@@ -635,6 +647,7 @@ export default () => {
           <iframe
             className="iframePussyRiot"
             src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=17/transparent=true/"
+            title="bandcamp music player: pussy riot freedom-compilation: waiting by electric indigo"
           ></iframe>
         </div>
         <p className="tracklisting">

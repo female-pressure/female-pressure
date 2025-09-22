@@ -1,6 +1,5 @@
 import ScrollToTopOnMount from "@/app/components/shared/ScrollToTopOnMount"
 import "./vs.scss"
-
 import Image from "next/image"
 import Link from "next/link"
 import type { Metadata } from "next"
@@ -20,7 +19,7 @@ export default async () => {
         <h1>die vorspiel&shy;service</h1>
         <Image
           src="/project-logos/2009-vorspielservice.svg"
-          alt="open:sounds"
+          alt="die vorspielservice logo"
           width={100}
           height={100}
           className="logoImage"
@@ -75,11 +74,7 @@ export default async () => {
           .<br />
           <span className="nameStyleVs">die vorspielservice</span> was invented
           by{" "}
-          <Link
-            className="clickLink"
-            href="http://www.amina.at/"
-            target="_blank"
-          >
+          <Link className="clickLink" href="https://amina.at/" target="_blank">
             amina handke
           </Link>
           . for more information feel free to contact{" "}
@@ -94,14 +89,14 @@ export default async () => {
           <div className="responsiveVideoWrapper">
             <iframe
               src="https://www.youtube.com/embed/ku6uG9mJKbo"
-              title="YouTube video player"
+              title="youtube video: female:pressure presents: die vorspielservice"
               frameBorder={0}
             ></iframe>
           </div>
           <div className="responsiveVideoWrapper">
             <iframe
               src="https://www.youtube.com/embed/MSVCGs-ZSkg"
-              title="YouTube video player"
+              title="youtube video: die vorspielservice at café publik, st. pölten"
               frameBorder={0}
             ></iframe>
           </div>
@@ -116,7 +111,7 @@ export default async () => {
               src="/images/vs/fluc-vs-2017-11-21-1kl.jpg"
               width={"267"}
               height={"200"}
-              alt="amina, chra, indigo"
+              alt="amina, indigo, chra"
             />
           </figure>
           <figure className="figurePictures">
@@ -126,7 +121,7 @@ export default async () => {
               src="/images/vs/fluc-vs-2017-11-21-2kl.jpg"
               width={"267"}
               height={"200"}
-              alt="indigo, amina"
+              alt="amina, indigo, chra"
             />
           </figure>
           <figure className="figurePictures">
@@ -136,7 +131,7 @@ export default async () => {
               src="/images/vs/fluc-vs-2017-11-21-3kl.jpg"
               width={"267"}
               height={"200"}
-              alt="indigo, amina"
+              alt="amina, chra, indigo"
             />
           </figure>
           <figure className="figurePictures">
@@ -146,7 +141,7 @@ export default async () => {
               src="/images/vs/fluc-vs-2017-11-21-4kl.jpg"
               width={"267"}
               height={"200"}
-              alt="indigo, amina, jade"
+              alt="amina, indigo, chra"
             />
           </figure>
         </div>
@@ -224,7 +219,7 @@ export default async () => {
               src="/images/vs/vs24.jpg"
               width="226"
               height="150"
-              alt="amina, chra, irr, roz, indigo"
+              alt="amina handke, irradiation, electric indigo"
             />
           </figure>
           <figure className="figurePictures">
@@ -234,7 +229,7 @@ export default async () => {
               src="/images/vs/vs25.jpg"
               width="226"
               height="150"
-              alt="amina, chra, irr, indigo"
+              alt="amina handke, chra, irradiation, electric indigo"
             />
           </figure>
           <figure className="figurePictures">
@@ -244,7 +239,7 @@ export default async () => {
               src="/images/vs/vs26.jpg"
               width="226"
               height="150"
-              alt="amina, chra, irr, indigo"
+              alt="amina handke, chra, irradiation, electric indigo"
             />
           </figure>
           <figure className="figurePictures">
@@ -254,7 +249,7 @@ export default async () => {
               src="/images/vs/vs27.jpg"
               width="226"
               height="150"
-              alt="amina, chra, roz, irr, indigo"
+              alt="amina handke, chra, rosa danner, irradiation, electric indigo"
             />
           </figure>
         </div>
@@ -278,7 +273,7 @@ export default async () => {
               src="/images/vs/vs12.jpg"
               width="200"
               height="200"
-              alt="amina, indigo, roz, irr"
+              alt="amina, indigo, roz, irradiation"
             />
           </figure>
           <figure className="figurePictures">
@@ -338,7 +333,7 @@ export default async () => {
               src="/images/vs/vs23.jpg"
               width="133"
               height="200"
-              alt="screen"
+              alt="album cover projection"
             />
           </figure>
           <figure className="figurePictures">
@@ -368,7 +363,7 @@ export default async () => {
               src="/images/vs/vs18.jpg"
               width="200"
               height="200"
-              alt="screen, indigo"
+              alt="buyer, amina"
             />
           </figure>
           <figure className="figurePictures">
@@ -378,7 +373,7 @@ export default async () => {
               src="/images/vs/vs20.jpg"
               width="200"
               height="200"
-              alt="irr"
+              alt="irradiation"
             />
           </figure>
           <figure className="figurePictures">
@@ -388,7 +383,7 @@ export default async () => {
               src="/images/vs/vs16.jpg"
               width="300"
               height="200"
-              alt="screen, indigo"
+              alt="indigo signing a record"
             />
           </figure>
         </div>
@@ -416,7 +411,7 @@ export default async () => {
               src="/images/vs/vs5.jpg"
               width="267"
               height="150"
-              alt="irr, indigo, roz, missus, amina"
+              alt="irradiation, indigo, roz, missus, amina"
             />
           </figure>
           <figure className="figurePictures">
@@ -426,7 +421,7 @@ export default async () => {
               src="/images/vs/vs6.jpg"
               width="267"
               height="150"
-              alt="screen"
+              alt="screen projection"
             />
           </figure>
           <figure className="figurePictures">
@@ -436,7 +431,7 @@ export default async () => {
               src="/images/vs/vs7.jpg"
               width="267"
               height="150"
-              alt="irr, indigo, roz, missus, buyer"
+              alt="irradiation, indigo, roz, missus, buyer"
             />
           </figure>
           <figure className="figurePictures">
@@ -466,7 +461,7 @@ export default async () => {
               src="/images/vs/vs10.jpg"
               width="267"
               height="150"
-              alt="irr, indigo"
+              alt="irradiation, indigo"
             />
           </figure>
           <figure className="figurePictures">
@@ -476,7 +471,7 @@ export default async () => {
               src="/images/vs/vs11.jpg"
               width="267"
               height="150"
-              alt="irr, roz"
+              alt="irradiation, roz"
             />
           </figure>
         </div>
@@ -504,7 +499,7 @@ export default async () => {
               src="/images/vs/vs2.jpg"
               width="200"
               height="150"
-              alt="indigo, irr"
+              alt="electric indigo, irradiation"
             />
           </figure>
           <figure className="figurePictures">
@@ -514,7 +509,7 @@ export default async () => {
               src="/images/vs/vs3.jpg"
               width="200"
               height="150"
-              alt="indigo, irr"
+              alt="electric indigo, irradiation"
             />
           </figure>
         </div>
@@ -533,17 +528,13 @@ export default async () => {
           , vienna / austria
           <br />
           with{" "}
-          <Link
-            className="clickLink"
-            href="http://www.amina.at/"
-            target="_blank"
-          >
+          <Link className="clickLink" href="https://amina.at/" target="_blank">
             amina
           </Link>{" "}
           &amp;{" "}
           <Link
             className="clickLink"
-            href="http://indigo-inc.at/"
+            href="https://indigo-inc.at/"
             target="_blank"
           >
             electric indigo
@@ -554,7 +545,7 @@ export default async () => {
           <br />
           <Link
             className="clickLink"
-            href="http://www.fluc.at/"
+            href="https://www.fluc.at/"
             target="_blank"
           >
             fluc
@@ -562,17 +553,13 @@ export default async () => {
           , vienna / austria
           <br />
           with{" "}
-          <Link
-            className="clickLink"
-            href="http://www.amina.at/"
-            target="_blank"
-          >
+          <Link className="clickLink" href="https://amina.at/" target="_blank">
             amina
           </Link>
           ,{" "}
           <Link
             className="clickLink"
-            href="https://www.facebook.com/xchrax"
+            href="https://www.trost.at/artist-chra.html"
             target="_blank"
           >
             chra
@@ -580,7 +567,7 @@ export default async () => {
           &amp;{" "}
           <Link
             className="clickLink"
-            href="http://indigo-inc.at/"
+            href="https://indigo-inc.at/"
             target="_blank"
           >
             electric indigo
@@ -589,23 +576,19 @@ export default async () => {
         <p>
           2017-02-28
           <br />
-          <Link className="clickLink" href="http://werk-x.at/" target="_blank">
+          <Link className="clickLink" href="https://werk-x.at/" target="_blank">
             werk x
           </Link>
           , vienna / austria
           <br />
           with{" "}
-          <Link
-            className="clickLink"
-            href="http://www.amina.at/"
-            target="_blank"
-          >
+          <Link className="clickLink" href="https://amina.at/" target="_blank">
             amina
           </Link>{" "}
           &amp;{" "}
           <Link
             className="clickLink"
-            href="https://www.facebook.com/xchrax"
+            href="https://www.trost.at/artist-chra.html"
             target="_blank"
           >
             chra
@@ -624,17 +607,13 @@ export default async () => {
           , vienna / austria
           <br />
           with{" "}
-          <Link
-            className="clickLink"
-            href="http://www.amina.at/"
-            target="_blank"
-          >
+          <Link className="clickLink" href="https://amina.at/" target="_blank">
             amina
           </Link>
           ,{" "}
           <Link
             className="clickLink"
-            href="http://indigo-inc.at/"
+            href="https://indigo-inc.at/"
             target="_blank"
           >
             electric indigo
@@ -661,17 +640,13 @@ export default async () => {
           , krems / austria
           <br />
           with{" "}
-          <Link
-            className="clickLink"
-            href="http://www.amina.at/"
-            target="_blank"
-          >
+          <Link className="clickLink" href="https://amina.at/" target="_blank">
             amina
           </Link>
           ,{" "}
           <Link
             className="clickLink"
-            href="http://www.miezemedusa.com/"
+            href="https://www.miezemedusa.com/"
             target="_blank"
           >
             mieze medusa
@@ -679,7 +654,7 @@ export default async () => {
           ,{" "}
           <Link
             className="clickLink"
-            href="http://www.myspace.com/laminadyz"
+            href="https://popfest.at/05/23/laminadyz/"
             target="_blank"
           >
             rosa danner
@@ -695,7 +670,7 @@ export default async () => {
           ,{" "}
           <Link
             className="clickLink"
-            href="https://www.facebook.com/xchrax"
+            href="https://www.trost.at/artist-chra.html"
             target="_blank"
           >
             chra
@@ -712,70 +687,18 @@ export default async () => {
         <p>
           2010-11-28
           <br />
+          diversity disco @{" "}
           <Link
             className="clickLink"
-            href="http://okto.tv/programm/"
-            target="_blank"
-          >
-            diversity disco{" "}
-          </Link>
-          @{" "}
-          <Link
-            className="clickLink"
-            href="http://okto.tv/webstream/"
+            href="https://www.okto.tv/"
             target="_blank"
           >
             okto.tv
           </Link>
           <br />
-          with{" "}
-          <Link
-            className="clickLink"
-            href="https://www.facebook.com/xchrax"
-            target="_blank"
-          >
-            chra
-          </Link>
-          ,{" "}
-          <Link
-            className="clickLink"
-            href="http://www.amina.at/"
-            target="_blank"
-          >
-            amina
-          </Link>
-          , dj willy m,{" "}
-          <Link
-            className="clickLink"
-            href="http://www.myspace.com/adrafago"
-            target="_blank"
-          >
-            adrafago
-          </Link>
-          ; karaoke by mehmet keser,{" "}
-          <Link
-            className="clickLink"
-            href="http://www.ghettomanlive.com/"
-            target="_blank"
-          >
-            ghettoman
-          </Link>
-          , vesna &amp; ljubisa dimitrijevic,{" "}
-          <Link
-            className="clickLink"
-            href="http://www.myspace.com/aerowdynamic"
-            target="_blank"
-          >
-            admc
-          </Link>
-          ; moderated by{" "}
-          <Link
-            className="clickLink"
-            href="http://indigo-inc.at/"
-            target="_blank"
-          >
-            electric indigo
-          </Link>
+          with chra, amina, dj willy m, adrafago; karaoke by mehmet keser,
+          ghettoman, admc, vesna &amp; ljubisa dimitrijevic; moderated by
+          electric indigo
         </p>
         <p>
           2010-11-12
@@ -790,11 +713,7 @@ export default async () => {
           , st. p&ouml;lten / austria
           <br />
           with{" "}
-          <Link
-            className="clickLink"
-            href="http://www.amina.at/"
-            target="_blank"
-          >
+          <Link className="clickLink" href="https://amina.at/" target="_blank">
             amina
           </Link>
           ,{" "}
@@ -808,7 +727,7 @@ export default async () => {
           ,{" "}
           <Link
             className="clickLink"
-            href="http://indigo-inc.at/"
+            href="https://indigo-inc.at/"
             target="_blank"
           >
             electric indigo
@@ -816,7 +735,7 @@ export default async () => {
           &amp;{" "}
           <Link
             className="clickLink"
-            href="http://www.myspace.com/laminadyz"
+            href="https://popfest.at/05/23/laminadyz/"
             target="_blank"
           >
             rosa danner
@@ -831,17 +750,13 @@ export default async () => {
           , vienna / austria
           <br />
           with{" "}
-          <Link
-            className="clickLink"
-            href="http://www.amina.at/"
-            target="_blank"
-          >
+          <Link className="clickLink" href="https://amina.at/" target="_blank">
             amina
           </Link>
           ,{" "}
           <Link
             className="clickLink"
-            href="http://www.miezemedusa.com/"
+            href="https://www.miezemedusa.com/"
             target="_blank"
           >
             mieze medusa
@@ -857,7 +772,7 @@ export default async () => {
           ,{" "}
           <Link
             className="clickLink"
-            href="http://www.myspace.com/laminadyz"
+            href="https://popfest.at/05/23/laminadyz/"
             target="_blank"
           >
             rosa danner
@@ -865,7 +780,7 @@ export default async () => {
           ,{" "}
           <Link
             className="clickLink"
-            href="http://www.indigo-inc.at"
+            href="https://indigo-inc.at/"
             target="_blank"
           >
             electric indigo
@@ -873,7 +788,7 @@ export default async () => {
           ,{" "}
           <Link
             className="clickLink"
-            href="https://www.play.fm/missus"
+            href="https://soundcloud.com/missus-sc"
             target="_blank"
           >
             missus
@@ -900,17 +815,13 @@ export default async () => {
           , vienna / austria
           <br />
           with{" "}
-          <Link
-            className="clickLink"
-            href="http://www.amina.at/"
-            target="_blank"
-          >
+          <Link className="clickLink" href="https://amina.at/" target="_blank">
             amina
           </Link>
           ,{" "}
           <Link
             className="clickLink"
-            href="https://www.facebook.com/xchrax"
+            href="https://www.trost.at/artist-chra.html"
             target="_blank"
           >
             chra
@@ -926,7 +837,7 @@ export default async () => {
           ,{" "}
           <Link
             className="clickLink"
-            href="http://indigo-inc.at/"
+            href="https://indigo-inc.at/"
             target="_blank"
           >
             electric indigo
@@ -934,7 +845,7 @@ export default async () => {
           &amp;{" "}
           <Link
             className="clickLink"
-            href="http://www.miezemedusa.com/"
+            href="https://www.miezemedusa.com/"
             target="_blank"
           >
             mieze medusa
@@ -953,17 +864,13 @@ export default async () => {
           , vienna / austria
           <br />
           with{" "}
-          <Link
-            className="clickLink"
-            href="http://www.amina.at/"
-            target="_blank"
-          >
+          <Link className="clickLink" href="https://amina.at//" target="_blank">
             amina
           </Link>
           ,{" "}
           <Link
             className="clickLink"
-            href="https://www.facebook.com/xchrax"
+            href="https://www.trost.at/artist-chra.html"
             target="_blank"
           >
             chra
@@ -979,7 +886,7 @@ export default async () => {
           &amp;{" "}
           <Link
             className="clickLink"
-            href="http://indigo-inc.at/"
+            href="https://indigo-inc.at/"
             target="_blank"
           >
             electric indigo

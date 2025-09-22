@@ -5,7 +5,6 @@ import Link from "next/link"
 import Image from "next/image"
 import { useSession, signOut } from "next-auth/react"
 import type { Route } from "next"
-
 import styles from "./Footer.module.scss"
 
 type NavItem = {
