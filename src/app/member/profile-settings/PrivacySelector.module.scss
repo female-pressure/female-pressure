@@ -1,15 +1,17 @@
+@use "../../styles/variables.module.scss" as v;
+
 .privacySelector {
   display: flex;
-  margin-top: 10px;
+  margin-top: v.$mini-gap;
   width: 100%;
 }
 
 .privacyButton {
   padding: 10px 8px;
-  border: 2px solid #d8f2f6;
+  border: 2px solid v.$pale-blue;
   background: white;
   cursor: pointer;
-  color: #3bc0a3;
+  color: v.$teal;
   font-size: 14px;
   font-weight: 400;
   transition: all 0.2s ease;
@@ -34,7 +36,7 @@
 }
 
 .selected {
-  background: #d8f2f6;
+  background: v.$pale-blue;
   color: #000;
   z-index: 1;
 }

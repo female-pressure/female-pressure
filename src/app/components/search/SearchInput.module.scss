@@ -1,3 +1,5 @@
+@use "../../styles/variables.module.scss" as v;
+
 .searchInputContainer {
   display: flex;
   align-items: center;
@@ -16,7 +18,7 @@
   text-overflow: ellipsis;
 
   &::placeholder {
-    color: #3bc0a3;
+    color: v.$teal;
     font-style: italic;
     white-space: nowrap;
     overflow: hidden;

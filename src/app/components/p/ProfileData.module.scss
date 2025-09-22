@@ -25,8 +25,8 @@
 }
 
 .followDeceased {
-  fill: v.$gray;
-  stroke: v.$gray;
+  fill: v.$deceased;
+  stroke: v.$deceased;
 }
 
 .yearDeceased {
@@ -35,7 +35,7 @@
 }
 
 .key {
-  color: #3bc0a3;
+  color: v.$teal;
   font-weight: 400;
   font-size: 16px;
   white-space: nowrap;

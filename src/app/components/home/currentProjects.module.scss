@@ -47,7 +47,7 @@
 }
 
 .years {
-  color: #3bc0a3;
+  color: v.$teal;
   font-weight: 100;
   margin-top: -10px;
   margin-bottom: 0;
@@ -61,7 +61,7 @@
 
 .seeProject {
   font-size: 16px;
-  color: #00ffc5;
+  color: v.$mint;
   display: flex;
   align-items: center;
   text-decoration: none;

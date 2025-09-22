@@ -76,7 +76,7 @@ b {
 
 .deceased *:not([class*="key"]) {
   font-style: italic !important;
-  color: #666666 !important;
+  color: v.$deceased !important;
 }
 
 h1 {
