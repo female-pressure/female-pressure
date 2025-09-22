@@ -10,9 +10,8 @@ import Image from "next/image"
 import HomeBoxHeader from "./HomeBoxHeader"
 
 import cardStyles from "./FeaturedArtist.module.scss"
-import homeBoxstyles from "./HomeBox.module.scss"
+import homeBoxStyles from "./HomeBox.module.scss"
 import arrowRight from "../../../../public/symbols/arrow-right.svg"
-import "../../global.scss"
 
 interface Props {
   data: Artist
@@ -61,7 +60,7 @@ const FeaturedArtist = ({ data }: Props) => {
       <HomeBoxHeader title="randomly featured artist" onClick={handleClick} />
       <div
         className={classnames(
-          homeBoxstyles.homeBoxContent,
+          homeBoxStyles.homeBoxContent,
           deceased && cardStyles.deceased
         )}
         onClick={() => router.push(artistUrl as Route)}
@@ -69,7 +68,7 @@ const FeaturedArtist = ({ data }: Props) => {
       >
         <div className={cardStyles.artistInfo}>
           <h3 className={cardStyles.title}>{randomMember.display_name}</h3>
-          <p style={{ fontStyle: "normal" }}>
+          <p className={cardStyles.location}>
             {randomMember.location.toLowerCase()}
           </p>
         </div>
@@ -90,7 +89,7 @@ const FeaturedArtist = ({ data }: Props) => {
           </p>
         </div>
       </div>
-      <Link href={artistUrl as Route} className={homeBoxstyles.arrowLink}>
+      <Link href={artistUrl as Route} className={homeBoxStyles.arrowLink}>
         see profile <Image src={arrowRight} alt={"forward pointing arrow"} />
       </Link>
     </>
