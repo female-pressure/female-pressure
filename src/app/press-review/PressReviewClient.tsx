@@ -46,12 +46,12 @@ export default function PressReviewClient({ items }: Props) {
   return (
     <>
       <div className={styles.pressFilter}>
-        <span>filter by year:</span>
+        {/*<span>filter by year:</span>*/}
         <button
           onClick={() => setSelectedYear(null)}
           className={!selectedYear ? styles.active : ""}
         >
-          all
+          all years
         </button>
         {years.map((year) => (
           <button
