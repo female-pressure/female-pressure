@@ -220,6 +220,7 @@ const ProfileSettingsForm = ({
               href={`/p/${formData.slug}`}
               className="clickLink"
               style={{ marginLeft: "5px" }}
+              title={`femalepressure.net/p/${formData.slug}`}
             >
               femalepressure.net/p/{formData.slug}
             </Link>

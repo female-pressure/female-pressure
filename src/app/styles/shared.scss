@@ -1,0 +1,26 @@
+@keyframes pulseCopy {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.2); // or 1.4 depending on your preference
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.copyIcon {
+  cursor: pointer;
+  width: 16px;
+  height: 16px;
+  transition: transform 0.2s ease;
+  transform-origin: left center;
+}
+
+.copied {
+  animation: pulseCopy 0.6s ease;
+}

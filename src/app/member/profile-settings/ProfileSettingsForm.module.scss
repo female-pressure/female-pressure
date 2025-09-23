@@ -19,36 +19,8 @@
   box-sizing: border-box;
 }
 
-.inputIconRight {
-  position: absolute;
-  z-index: 2;
-  right: 9px;
-  top: 50%;
-  transform: translateY(-50%);
-  cursor: pointer;
-  padding: 0;
-  background: none;
-  display: flex;
-  align-items: center;
-}
-
 .inputIconLeft {
-  position: absolute;
-  left: 8px;
-  top: 50%;
-  transform: translateY(-50%);
-  pointer-events: none;
-  padding: 0;
-  background: none;
-  display: flex;
-  align-items: center;
-  z-index: 10;
-  width: 20px;
-  height: 20px;
-  justify-content: center;
-  min-width: 20px;
-  min-height: 20px;
-  background-color: transparent;
+  background: transparent;
   border: none;
   outline: none;
 }
