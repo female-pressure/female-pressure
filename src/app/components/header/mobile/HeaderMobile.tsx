@@ -65,7 +65,7 @@ const HeaderMobile = memo(function HeaderMobile({
           <MemberArea
             hideMenuItem={isMenuOpen}
             isLoggedIn={isLoggedIn}
-            isAdmin={!!isAdmin}
+            isAdmin={isAdmin}
             clickMenuItem={toggleMember}
             isOpen={isMemberAreaOpen}
             setOpen={setIsMemberAreaOpen}

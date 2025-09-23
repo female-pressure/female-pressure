@@ -1,4 +1,4 @@
-import type { MemberProfileData } from "../../../interfaces/models/members"
+import type { MemberProfileData } from "@/interfaces/models/members"
 import type { Route } from "next"
 import React, { memo } from "react"
 import Link from "next/link"

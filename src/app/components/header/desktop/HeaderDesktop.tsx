@@ -96,7 +96,7 @@ const HeaderDesktop = ({ isAdmin, isLoggedIn }: Props) => {
         <div>
           <MemberArea
             isLoggedIn={isLoggedIn}
-            isAdmin={!!isAdmin}
+            isAdmin={isAdmin}
             isOpen={isMemberOpen}
             setOpen={setIsMemberOpen}
           />
