@@ -1,5 +1,8 @@
 @use "../../styles/variables.module.scss" as v;
 
+.profileWrapper {
+  margin-top: v.$mini-gap;
+}
 .tabWrapper {
   position: relative;
   width: 100%;
@@ -7,38 +10,6 @@
   margin-bottom: v.$mini-gap;
 }
 
-.bubbleWrapper {
-  position: absolute;
-  right: 0;
-  top: calc(-1 * 12px);
-}
-
-.urlCopyWrapper {
-  display: flex;
-  align-items: center;
-  font-weight: bold;
-  margin-bottom: -4px;
-  width: 100%;
-  max-width: 100%;
-  min-width: 0; // <-- essential for flexbox shrinking and ellipsis
-  overflow: hidden; // <-- hides overflow
-  position: relative; // <-- might help with stacking and boundaries
-}
-
-.urlLink {
-  margin-left: 5px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  display: inline-block;
-  min-width: 0; // <-- crucial for ellipsis in flex context
-  max-width: calc(100% - 40px); // space for copy icon
-}
-
-.copyIcon {
-  cursor: pointer;
-  width: 16px;
-  height: 16px;
-  transition: transform 0.2s ease;
-  transform-origin: left center;
+.intro {
+  margin-bottom: v.$mini-gap;
 }
