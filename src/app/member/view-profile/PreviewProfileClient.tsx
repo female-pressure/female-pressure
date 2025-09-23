@@ -6,7 +6,7 @@ import ProfileData from "@/app/components/p/ProfileData"
 import ScrollToTopOnMount from "@/app/components/shared/ScrollToTopOnMount"
 import InfoBubble from "@/app/components/member/InfoBubble"
 import type { MemberProfileData } from "@/interfaces/models/members"
-import styles from "./PreviewProfile.module.scss"
+import styles from "./ViewProfile.module.scss"
 import copySymbol from "../../../../public/symbols/copySymbol.svg"
 import Image from "next/image"
 import { buildUrl } from "@/lib/app"
@@ -71,7 +71,7 @@ export default function PreviewProfileClient({ slug, initialData }: Props) {
         <PrivacySelector value={accessMode} onChange={setAccessMode} />
         <div className={styles.bubbleWrapper}>
           <InfoBubble>
-            choose to preview your profile as seen by the admins and yourself
+            choose to view your profile as seen by the admins and yourself
             [private], other members [members], or public visitors [public].
           </InfoBubble>
         </div>

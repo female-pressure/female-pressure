@@ -40,7 +40,7 @@ const UserMenu = ({ isAdmin, setOpen }: Props) => {
       adminOnly: false,
     },
     {
-      action: "member/profile-preview",
+      action: "member/view-profile",
       name: "View your profile",
       hoverColor: "#A0D4DC",
       adminOnly: false,
