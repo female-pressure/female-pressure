@@ -16,7 +16,6 @@ import "../../../styles/variables.module.scss"
 interface Props {
   isLoggedIn: boolean
   isAdmin: boolean
-  profileUrl: string
 }
 
 interface MenuItem {
@@ -33,7 +32,7 @@ const menuItems: MenuItem[] = [
   { id: "about", name: "About", color: "#00FFFD" },
 ]
 
-const HeaderDesktop = ({ isAdmin, isLoggedIn, profileUrl }: Props) => {
+const HeaderDesktop = ({ isAdmin, isLoggedIn }: Props) => {
   const pathname = usePathname()
   const initialPath = pathname.split("/")[1] // Get the first word after the initial "/"
   const [activeMenuItem, setActiveMenuItem] = useState<string | undefined>(
@@ -98,7 +97,6 @@ const HeaderDesktop = ({ isAdmin, isLoggedIn, profileUrl }: Props) => {
           <MemberArea
             isLoggedIn={isLoggedIn}
             isAdmin={!!isAdmin}
-            profileUrl={profileUrl}
             isOpen={isMemberOpen}
             setOpen={setIsMemberOpen}
           />

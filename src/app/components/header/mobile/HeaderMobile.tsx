@@ -12,13 +12,11 @@ import "../../../styles/variables.module.scss"
 interface Props {
   isLoggedIn: boolean
   isAdmin: boolean
-  profileUrl: string
 }
 
 const HeaderMobile = memo(function HeaderMobile({
   isAdmin,
   isLoggedIn,
-  profileUrl,
 }: Props) {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isMemberAreaOpen, setIsMemberAreaOpen] = useState(false)
@@ -69,7 +67,6 @@ const HeaderMobile = memo(function HeaderMobile({
             isLoggedIn={isLoggedIn}
             isAdmin={!!isAdmin}
             clickMenuItem={toggleMember}
-            profileUrl={profileUrl}
             isOpen={isMemberAreaOpen}
             setOpen={setIsMemberAreaOpen}
           />

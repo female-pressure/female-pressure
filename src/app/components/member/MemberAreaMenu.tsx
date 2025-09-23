@@ -9,19 +9,18 @@ import styles from "./MemberAreaMenu.module.scss"
 
 interface Props {
   isAdmin: boolean
-  profileUrl: string
   setOpen: (open: boolean) => void
 }
 
-interface MenuItem {
-  action: string | (() => void)
-  name: string
-  hoverColor: string
-  adminOnly: boolean
-}
+const UserMenu = ({ isAdmin, setOpen }: Props) => {
+  interface MenuItem {
+    action: string | (() => void)
+    name: string
+    hoverColor: string
+    adminOnly: boolean
+  }
 
-const UserMenu = ({ isAdmin, profileUrl, setOpen }: Props) => {
-  const menuItems = (profileUrl: string): MenuItem[] => [
+  const menuItems = (): MenuItem[] => [
     {
       action: "member/profile-settings",
       name: "Profile settings",
@@ -41,7 +40,7 @@ const UserMenu = ({ isAdmin, profileUrl, setOpen }: Props) => {
       adminOnly: false,
     },
     {
-      action: profileUrl,
+      action: "member/profile-preview",
       name: "View your profile",
       hoverColor: "#A0D4DC",
       adminOnly: false,
@@ -62,7 +61,7 @@ const UserMenu = ({ isAdmin, profileUrl, setOpen }: Props) => {
 
   return (
     <menu>
-      {menuItems(profileUrl)
+      {menuItems()
         .filter(({ adminOnly }) => !adminOnly || (adminOnly && isAdmin))
         .map((item, idx) => (
           <div

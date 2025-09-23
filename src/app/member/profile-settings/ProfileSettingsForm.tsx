@@ -559,7 +559,7 @@ const ProfileSettingsForm = ({
             </label>
             <InfoBubble>
               you can choose whether you want to disclose your first name to
-              other members [default setting], only to the admins [private] or
+              other members [default setting], only to the admins [private], or
               whether to show it on your public profile [public]. the maximum
               length of a name is 50 characters.
             </InfoBubble>
@@ -589,7 +589,7 @@ const ProfileSettingsForm = ({
             </label>
             <InfoBubble>
               you can choose whether you want to disclose your last name to
-              other members, only to the admins [private, default setting] or
+              other members, only to the admins [private, default setting], or
               whether to show it on your public profile [public]. the maximum
               length of a name is 50 characters.
             </InfoBubble>
@@ -619,9 +619,9 @@ const ProfileSettingsForm = ({
             </label>
             <InfoBubble>
               you can choose whether you want to disclose your nickname to other
-              members [default setting], only to the admins [private] or whether
-              to show it on your public profile [public]. the maximum length of
-              a name is 50 characters.
+              members [default setting], only to the admins [private], or
+              whether to show it on your public profile [public]. the maximum
+              length of a name is 50 characters.
             </InfoBubble>
           </div>
           <input
@@ -653,8 +653,8 @@ const ProfileSettingsForm = ({
               when they talk or write about you. <br />
               <br />
               you can choose whether you want to disclose your pronouns to other
-              members [default setting], only to the admins [private] or whether
-              to show them on your public profile [public].
+              members [default setting], only to the admins [private], or
+              whether to show them on your public profile [public].
             </InfoBubble>
           </div>
           <CustomSelect
@@ -681,7 +681,7 @@ const ProfileSettingsForm = ({
               numbers, plus signs, and blanks are allowed. <br />
               <br />
               you can choose whether you want to disclose your phone number to
-              other members [default setting], only to the admins [private] or
+              other members [default setting], only to the admins [private], or
               whether to show it in the contact section of your public profile
               [public].
             </InfoBubble>
@@ -716,7 +716,7 @@ const ProfileSettingsForm = ({
             <br />
             <br />
             you can choose whether you want to disclose the blurb to other
-            members [default setting], only to the admins [private] or whether
+            members [default setting], only to the admins [private], or whether
             to show it publicly.
           </InfoBubble>
         </div>

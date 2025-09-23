@@ -16,7 +16,6 @@ const Header: React.FC = () => {
   const isLoggedIn = status === "authenticated"
   const isAdmin =
     data?.user?.role === "admin" || data?.user?.role === "superadmin"
-  const profileUrl = data?.user ? `p/${data.user.slug}` : ""
 
   useEffect(() => {
     const handleResize = () => {
@@ -32,17 +31,9 @@ const Header: React.FC = () => {
   }, [])
 
   return isMobile === undefined ? null : isMobile ? (
-    <HeaderMobile
-      isLoggedIn={isLoggedIn}
-      isAdmin={isAdmin}
-      profileUrl={profileUrl}
-    />
+    <HeaderMobile isLoggedIn={isLoggedIn} isAdmin={isAdmin} />
   ) : (
-    <HeaderDesktop
-      isLoggedIn={isLoggedIn}
-      isAdmin={isAdmin}
-      profileUrl={profileUrl}
-    />
+    <HeaderDesktop isLoggedIn={isLoggedIn} isAdmin={isAdmin} />
   )
 }
 

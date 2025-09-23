@@ -1,0 +1,14 @@
+@use "../../styles/variables.module.scss" as v;
+
+.tabWrapper {
+  position: relative;
+  width: 100%;
+  margin-left: 0;
+  margin-bottom: v.$mini-gap;
+}
+
+.bubbleWrapper {
+  position: absolute;
+  right: 0;
+  top: calc(-1 * 12px);
+}

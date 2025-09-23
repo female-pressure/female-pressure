@@ -10,14 +10,15 @@ import styles from "./ProfileData.module.scss"
 
 type Props = {
   member: MemberProfileData
+  compact?: boolean
 }
 
-const ProfileData: React.FC<Props> = memo(({ member }) => (
+const ProfileData: React.FC<Props> = memo(({ member, compact }) => (
   <div
     className={`${styles.profileContainer} ${member.year_deceased ? "deceased" : ""}`}
   >
     <div className={styles.nameContainer}>
-      <h1>
+      <h1 style={{ marginBottom: compact ? "20px" : "40px" }}>
         {member.name}{" "}
         {member.year_deceased && (
           <div className={styles.yearDeceased}>

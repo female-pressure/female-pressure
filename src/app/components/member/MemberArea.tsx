@@ -12,7 +12,6 @@ interface Props {
   isLoggedIn: boolean
   hideMenuItem?: boolean
   clickMenuItem?: () => void
-  profileUrl: string
   isOpen: boolean
   setOpen: (open: boolean) => void
 }
@@ -22,7 +21,6 @@ const MemberArea: React.FC<Props> = memo(function MemberArea({
   isLoggedIn,
   hideMenuItem,
   clickMenuItem,
-  profileUrl,
   isOpen,
   setOpen,
 }) {
@@ -77,11 +75,7 @@ const MemberArea: React.FC<Props> = memo(function MemberArea({
         onClick={(e) => e.stopPropagation()}
       >
         {isLoggedIn ? (
-          <MemberAreaMenu
-            isAdmin={isAdmin}
-            profileUrl={profileUrl}
-            setOpen={setOpen}
-          />
+          <MemberAreaMenu isAdmin={isAdmin} setOpen={setOpen} />
         ) : (
           <LoginWrapper setOpen={setOpen} />
         )}
