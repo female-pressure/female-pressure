@@ -2,6 +2,8 @@
 
 .profileWrapper {
   margin-top: v.$mini-gap;
+  min-height: 300px; // or however tall your profile usually is
+  position: relative;
 }
 .tabWrapper {
   position: relative;
@@ -12,4 +14,18 @@
 
 .intro {
   margin-bottom: v.$mini-gap;
+}
+
+.spinnerContainer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  min-height: 300px; // match profileWrapper if needed
+}
+
+.errorMessage {
+  color: v.$error;
+  margin-top: v.$small-gap;
+  text-align: center;
 }

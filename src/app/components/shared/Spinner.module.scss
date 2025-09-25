@@ -3,8 +3,8 @@ $yellow-dot: #ffcd02;
 $green-dot: #35ce50;
 
 .spinner {
-  width: 60px;
-  height: 60px;
+  width: 3em;
+  height: 3em;
   position: relative;
   border-radius: 50%;
   background: $spinner-bg;
@@ -14,10 +14,10 @@ $green-dot: #35ce50;
     content: "";
     position: absolute;
     left: 0;
-    bottom: 20px;
+    bottom: 1em;
     background: $yellow-dot;
-    width: 30px;
-    height: 30px;
+    width: 1.5em;
+    height: 1.5em;
     border-radius: 50%;
     animation: scale 1.2s ease-in infinite alternate;
     z-index: 0;
@@ -27,10 +27,10 @@ $green-dot: #35ce50;
     content: "";
     position: absolute;
     left: 0;
-    bottom: 20px;
+    bottom: 1em;
     background: $green-dot;
-    width: 20px;
-    height: 20px;
+    width: 1em;
+    height: 1em;
     border-radius: 50%;
     animation: scale 1s ease-in infinite alternate;
     z-index: 1;
@@ -45,6 +45,20 @@ $green-dot: #35ce50;
 
 @keyframes scale {
   100% {
-    transform: scale(0.8) translateY(4px);
+    transform: scale(0.8) translateY(0.2em);
+  }
+}
+
+.spinner {
+  &.small {
+    font-size: 1rem;
+  }
+
+  &.medium {
+    font-size: 2rem;
+  }
+
+  &.large {
+    font-size: 4rem;
   }
 }

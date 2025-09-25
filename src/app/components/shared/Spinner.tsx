@@ -1,9 +1,17 @@
 import React from "react"
 import styles from "./Spinner.module.scss"
 
-const Spinner: React.FC = () => {
+type SpinnerProps = {
+  size?: "small" | "medium" | "large"
+}
+
+const Spinner: React.FC<SpinnerProps> = ({ size = "medium" }) => {
   return (
-    <div className={styles.spinner} aria-label="Loading" role="status"></div>
+    <div
+      className={`${styles.spinner} ${styles[size]}`}
+      aria-label="Loading"
+      role="status"
+    />
   )
 }
 

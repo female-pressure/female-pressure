@@ -1,7 +1,7 @@
 import { auth } from "@/app/auth"
 import { getMemberProfileData } from "@/db/models/memberModel"
 import { redirect } from "next/navigation"
-import PreviewProfileClient from "./PreviewProfileClient"
+import ViewProfileClient from "./ViewProfileClient"
 
 export default async function MyProfilePreviewPage() {
   const session = await auth()
@@ -23,5 +23,5 @@ export default async function MyProfilePreviewPage() {
 
   const memberData = await getMemberProfileData(memberSlug, "member", memberId)
 
-  return <PreviewProfileClient slug={memberSlug} initialData={memberData} />
+  return <ViewProfileClient slug={memberSlug} initialData={memberData} />
 }
