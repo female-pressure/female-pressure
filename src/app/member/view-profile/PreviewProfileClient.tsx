@@ -20,13 +20,10 @@ export default function PreviewProfileClient({ slug, initialData }: Props) {
   const [accessMode, setAccessMode] = useState<AccessMode>("members")
 
   useEffect(() => {
-    if (accessMode === "members") {
-      setProfileData(initialData)
-      return
-    }
     const fetchData = async () => {
       const res = await fetch(
-        `/api/profile-preview?slug=${slug}&access=${accessMode}`
+        `/api/profile-preview?slug=${slug}&access=${accessMode}`,
+        { cache: "no-store" } // Optional: bypass cache if needed
       )
       if (!res.ok) {
         // Optional: handle fetch error here
@@ -35,8 +32,9 @@ export default function PreviewProfileClient({ slug, initialData }: Props) {
       const data = await res.json()
       setProfileData(data)
     }
+
     fetchData()
-  }, [accessMode, slug, initialData])
+  }, [accessMode, slug])
 
   return (
     <>
