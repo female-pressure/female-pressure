@@ -1,4 +1,4 @@
-import type { BookingContact } from "../../../interfaces/models/members"
+import type { BookingContact } from "@/interfaces/models/members"
 import styles from "./BookingContact.module.scss"
 
 const BookingContact = ({

@@ -99,6 +99,7 @@ const ProfileData: React.FC<Props> = memo(({ member, compact }) => (
               href={url as Route}
               target="_blank"
               rel="noopener noreferrer"
+              title={url}
             >
               <ServiceIcon service={service} size={24} />
             </Link>
