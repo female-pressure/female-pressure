@@ -21,6 +21,7 @@ interface Props {
 
 const LocationSearchField = (props: Props) => {
   const previousController = useRef<AbortController | null>(null)
+  const activeIndexRef = useRef<HTMLDivElement | null>(null)
   const [term, setTerm] = useState("")
   const [locations, setLocations] = useState<Location[]>([])
   const [activeIndex, setActiveIndex] = useState(0)
@@ -38,18 +39,21 @@ const LocationSearchField = (props: Props) => {
     if (locations.length < 1) {
       return
     }
+
+    e.preventDefault()
+
     if (e.key === "Escape") {
       setTerm("")
       props.setIsDropdownOpen(false)
     }
     if (e.key === "ArrowUp") {
-      if (activeIndex < 1) {
+      if (activeIndex <= 1) {
         return
       }
       setActiveIndex(activeIndex - 1)
     }
     if (e.key === "ArrowDown") {
-      if (activeIndex > locations.length - 1) {
+      if (activeIndex >= locations.length - 1) {
         return
       }
       setActiveIndex(activeIndex + 1)
@@ -110,6 +114,17 @@ const LocationSearchField = (props: Props) => {
     searchLocations(term)
   }, [term])
 
+  useEffect(() => {
+    if (!activeIndex || !activeIndexRef.current) {
+      return
+    }
+    activeIndexRef.current.scrollIntoView({
+      behavior: "smooth",
+      block: "nearest",
+      inline: "start",
+    })
+  }, [activeIndex])
+
   return (
     <div className={styles.locationInputContainer} ref={props.ref}>
       <input
@@ -142,12 +157,14 @@ const LocationSearchField = (props: Props) => {
         <div className={styles.locationDropdown}>
           {locations.map(({ geo_id, name, country }, index) => (
             <div
+              ref={activeIndex === index ? activeIndexRef : null}
               key={geo_id}
               className={classnames(
                 styles.locationDropdownItem,
                 activeIndex === index && styles.active
               )}
               onMouseDown={() => handleLocationSelect(geo_id, name)}
+              onMouseOver={() => setActiveIndex(index)}
             >
               {name} – {country}
             </div>
