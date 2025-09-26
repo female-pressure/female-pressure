@@ -57,21 +57,39 @@ const findLocationsByTerm = async (
 ): Promise<Location[]> => {
   performance.mark("location-search-started")
   const queryString = `
+    WITH p AS (
       SELECT g.geo_id
            , LOWER(g.name) AS name
            , LOWER(
                CASE
-                 WHEN COUNT(*) OVER (partition by g.name, g.country) > 1
-                 THEN CONCAT(g.country, ', ', g.state_admin)
-                 ELSE g.country
+                 WHEN COUNT(*) OVER (PARTITION bY LOWER(g.name), g.country) > 1
+                 THEN LOWER(
+                   CONCAT(g.country, ', ', g.state_admin)
+                 )
+                 ELSE LOWER(g.country)
                END
            ) AS country
+           , MAX(population) OVER (
+              PARTITION BY LOWER(name), country, state_admin
+           ) AS max_population
            , g.population
         FROM geo.geo_v AS g
-       WHERE f_class in('P', 'T')
+       WHERE f_class IN('P', 'T')
              AND search_name LIKE geo.lt_unaccent($1) || '%'
-    ORDER BY g.population DESC
-       LIMIT $2::bigint
+    )
+    SELECT ANY_VALUE(geo_id) as geo_id
+         , name
+         , country
+         , population
+      FROM p
+     WHERE population = max_population
+  GROUP BY name
+         , country
+         , population
+  ORDER BY population DESC
+         , name
+         , country
+     LIMIT $2::bigint
   `
   performance.mark("location-search-query-start")
   const result = await runQuery<Location>(queryString, [term, `${limit}`])
