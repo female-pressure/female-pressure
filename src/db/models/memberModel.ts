@@ -26,7 +26,7 @@ const fetchMemberById = async function (memberId: string): Promise<Member> {
          , m.first_name
          , m.last_name
          , m.nickname
-        , COALESCE(m.nickname, m.first_name) AS greeting_name
+         , COALESCE(m.nickname, m.first_name) AS greeting_name
          , m.phone
          , m.pronouns
          , m.blurb
@@ -574,8 +574,7 @@ const getSitemapData = async function (): Promise<SitemapMember[]> {
       JOIN names n
            ON n.member_id = m.member_id
            AND n.name_type = 'display_name'::name_type
- 
-     WHERE  member_status > 'applicant'
+     WHERE member_status > 'applicant'
   `
   //const filter = [slug, disclose, memberId]
   const time = Date.now()

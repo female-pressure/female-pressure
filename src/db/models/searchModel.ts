@@ -219,7 +219,7 @@ const searchSubselect = (dollar: number) => `
               JOIN names n
                    ON n.member_id = m.member_id
                    AND n.name_type = 'display_name'::name_type
-             WHERE n.name ILIKE '%' || $${dollar} || '%'
+             WHERE n.search_name LIKE '%' || geo.lt_unaccent($${dollar}) || '%'
                    AND m.member_status > 'applicant'
 
              UNION
@@ -235,7 +235,7 @@ const searchSubselect = (dollar: number) => `
                        n.name_type = 'alias'::name_type
                        OR n.name_type = 'band'::name_type
                    )
-             WHERE n.name ILIKE '%' || $${dollar} || '%'
+             WHERE n.search_name LIKE '%' || geo.lt_unaccent($${dollar}) || '%'
                    AND m.member_status > 'applicant'
 
              UNION
@@ -249,8 +249,7 @@ const searchSubselect = (dollar: number) => `
                    ON gc.member_id = m.member_id
               JOIN geo.geo_v g on g.geo_id = gc.geo_id
              WHERE (
-                      g.name ILIKE '%' || $${dollar} || '%'
-                      OR g.search_name ILIKE '%' || $${dollar} || '%'
+                      g.search_name LIKE '%' || geo.lt_unaccent($${dollar}) || '%'
                       OR g.country ILIKE  '%' || $${dollar} || '%'
                       OR g.continent ILIKE  '%' || $${dollar} || '%'
                    )
