@@ -77,13 +77,14 @@ const findLocationsByTerm = async (
        WHERE f_class IN('P', 'T')
              AND search_name LIKE geo.lt_unaccent($1) || '%'
     )
-    SELECT ANY_VALUE(geo_id) as geo_id
+    SELECT MAX(geo_id) AS geo_id
          , name
          , country
          , population
       FROM p
      WHERE population = max_population
-  GROUP BY name
+  GROUP BY geo_id
+         , name
          , country
          , population
   ORDER BY population DESC
