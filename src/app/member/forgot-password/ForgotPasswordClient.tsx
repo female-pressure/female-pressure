@@ -20,31 +20,36 @@ enum FlowState {
   Success,
 }
 
-const emailNotFoundErrors = [
-  <>
-    sorry, we cannot find this email address. please try another.
-    <br />
-    <br />
-    if you can't remember the email used for your account, please contact{" "}
-    <a href="mailto:info@femalepressure.net" className="errorLink">
-      info@femalepressure.net
-    </a>{" "}
-    for help.
-  </>,
-]
-
-const oldLoginNotFoundError = [
-  <>
-    sorry, we cannot find this username. please try another.
-    <br />
-    <br />
-    if you can't remember the username used for your account, please contact{" "}
-    <a href="mailto:info@femalepressure.net" className="errorLink">
-      info@femalepressure.net
-    </a>{" "}
-    for help.
-  </>,
-]
+const errorMessages: Record<string, React.ReactNode> = {
+  email_not_found: (
+    <>
+      sorry, we cannot find this email address. please try another.
+      <br />
+      <br />
+      if you can't remember the email used for your account, please contact{" "}
+      <a href="mailto:info@femalepressure.net" className="errorLink">
+        info@femalepressure.net
+      </a>{" "}
+      for help.
+    </>
+  ),
+  old_login_not_found: (
+    <>
+      sorry, we cannot find this username. please try another.
+      <br />
+      <br />
+      if you can't remember the username used for your account, please contact{" "}
+      <a href="mailto:info@femalepressure.net" className="errorLink">
+        info@femalepressure.net
+      </a>{" "}
+      for help.
+    </>
+  ),
+  invalid_token: "invalid token. please start the process again.",
+  multiple_records_found: "multiple records found for your request.",
+  internal_server_error:
+    "an unexpected error occurred. please try again later.",
+}
 
 const ForgotPasswordClient: React.FC = () => {
   const [email, setEmail] = useState("")
@@ -74,27 +79,29 @@ const ForgotPasswordClient: React.FC = () => {
       body: JSON.stringify({ email: data.email }),
     })
 
+    const result = await response.json()
+
     if (response.ok) {
-      const responseData = await response.json()
-      if (responseData.nextState === "success") {
+      if (result.nextState === "success") {
         setFlowState(FlowState.Success)
         setEmail(data.email)
-      } else if (responseData.nextState === "old-member") {
+      } else if (result.nextState === "old-member") {
         setFlowState(FlowState.OldMember)
-        setToken(responseData.token)
-      } else if (responseData.nextState === "approved") {
+        setToken(result.token)
+      } else if (result.nextState === "approved") {
         setFlowState(FlowState.Approved)
-      } else if (responseData.nextState === "applicant") {
+      } else if (result.nextState === "applicant") {
         setFlowState(FlowState.Applicant)
       } else {
         setFlowState(FlowState.Member)
       }
     } else {
-      if (response.status === 404) {
-        setErrors(emailNotFoundErrors)
+      if (result.errors) {
+        setErrors(
+          result.errors.map((code: string) => errorMessages[code] || code)
+        )
       } else {
-        const result = await response.json()
-        setErrors(result.errors)
+        setErrors(["unknown error"])
       }
     }
   }
@@ -108,17 +115,21 @@ const ForgotPasswordClient: React.FC = () => {
       body: JSON.stringify({ oldLogin, token }),
     })
 
-    if (response.ok) {
-      const responseData = await response.json()
-      const { redirectTo } = responseData
-      router.push(redirectTo)
+    const result = await response.json()
+
+    if (response.ok && result.redirectTo) {
+      router.push(result.redirectTo)
+      return
+    }
+
+    if (Array.isArray(result.errors)) {
+      setErrors(
+        result.errors.map((code: string) => errorMessages[code] || code)
+      )
+    } else if (typeof result.errors === "string") {
+      setErrors([errorMessages[result.errors] || result.errors])
     } else {
-      if (response.status === 404) {
-        setErrors(oldLoginNotFoundError)
-      } else {
-        const result = await response.json()
-        setErrors(result.errors)
-      }
+      setErrors(["an unknown error occurred."])
     }
   }
 
