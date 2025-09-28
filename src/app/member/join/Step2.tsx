@@ -224,12 +224,13 @@ const Step2: React.FC<Step2Props> = ({
             <div className={styles.labelGroup}>
               <label className={styles.label}>if no, please detail:</label>
             </div>
-            <input
-              type="text"
+            <textarea
               id="genderDetail"
               name="genderDetail"
               value={formData.genderDetail}
               onChange={handleChange}
+              maxLength={303}
+              style={{ height: "180px" }}
               placeholder="answer"
               className={`${styles.input} ${allErrors.genderDetail ? styles.inputError : ""}`}
             />
@@ -243,13 +244,14 @@ const Step2: React.FC<Step2Props> = ({
           <div style={{ marginBottom: "0.5rem" }}>
             you can let us know why you want to join the network:
           </div>
-          <input
-            type="text"
+          <textarea
             id="joinMotive"
             name="joinMotive"
             value={formData.joinMotive}
             onChange={handleChange}
             placeholder="motive to join"
+            maxLength={303}
+            style={{ height: "180px" }}
             className={`${styles.input} ${allErrors.joinMotive ? styles.inputError : ""}`}
           />
           {allErrors.joinMotive && <InputError error={allErrors.joinMotive} />}
