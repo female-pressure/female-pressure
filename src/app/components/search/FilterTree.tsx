@@ -178,7 +178,9 @@ const FilterTree = (props: Props) => {
         className={classnames(
           styles.filterBlock,
           props.isOpen && styles.open,
-          props.hasError && !props.isOpen && styles.error
+          props.hasError && !props.isOpen && styles.error,
+          styles.workFieldsHigh,
+          styles.musicGenresLow
         )}
       >
         <div className={styles.mobileHeader}>

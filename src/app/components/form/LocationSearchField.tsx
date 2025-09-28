@@ -165,7 +165,9 @@ const LocationSearchField = (props: Props) => {
       />
 
       {props.isDropdownOpen && locations.length > 0 && (
-        <div className={styles.locationDropdown}>
+        <div
+          className={classnames(styles.locationDropdown, styles.locationHigh)}
+        >
           {locations.map(({ geo_id, name, country }, index) => (
             <div
               ref={activeIndex === index ? activeIndexRef : null}

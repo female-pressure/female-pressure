@@ -80,8 +80,9 @@
   align-self: flex-end;
 }
 
+//this 3 blocks are targeting the MemberSearch filters only
 .filtersWrapper > div:nth-child(1) .filterBlock {
-  z-index: 10;
+  z-index: 15;
 }
 
 .filtersWrapper > div:nth-child(2) .filterBlock {
@@ -894,4 +895,13 @@
     font-weight: normal;
     align-self: flex-start;
   }
+}
+
+// Custom z-index classes for ProfileSettingsForm - higher than mobile modal
+.workFieldsHigh {
+  z-index: 19;
+}
+
+.musicGenresLow {
+  z-index: 18;
 }
