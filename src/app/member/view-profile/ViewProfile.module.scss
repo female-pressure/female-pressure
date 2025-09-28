@@ -2,18 +2,28 @@
 
 .profileWrapper {
   margin-top: v.$mini-gap;
-  min-height: 300px; // or however tall your profile usually is
+  min-height: 300px;
   position: relative;
 }
 .tabWrapper {
   position: relative;
   width: 100%;
   margin-left: 0;
-  margin-bottom: v.$mini-gap;
+  margin-bottom: v.$small-gap;
+
+  @media (min-width: 600px) {
+    max-width: 600px;
+  }
 }
 
 .intro {
+  width: 100%;
+  margin-left: 0;
   margin-bottom: v.$mini-gap;
+
+  @media (min-width: 600px) {
+    max-width: 600px;
+  }
 }
 
 .spinnerContainer {
