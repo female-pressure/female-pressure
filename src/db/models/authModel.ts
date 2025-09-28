@@ -224,6 +224,19 @@ const redeemVerifyEmailHash = async function (token: string) {
   return await runUpdateQuery(query, filter)
 }
 
+const checkEmailExists = async function (email: string): Promise<boolean> {
+  const query = `
+    SELECT COUNT(*) as count
+      FROM members
+     WHERE (email = $1 OR email_tobe = $1)
+       AND member_status > 'applicant'
+  `
+  const filter = [email]
+  const result = await runQuery<{ count: string }>(query, filter)
+  const count = parseInt(result[0]?.count || "0")
+  return count > 0
+}
+
 export {
   login,
   checkVerifyEmailHash,
@@ -235,5 +248,6 @@ export {
   verifyPasswordResetHash,
   redeemVerifyEmailHash,
   resetPassword,
+  checkEmailExists,
   AuthenticationFailure,
 }

@@ -154,17 +154,16 @@ export const joinFormSchema = object({
     (value) => value === true,
     "please agree to the GDPR privacy notice."
   ),
-})
-  .refine(
-    (data) => {
-      // If gender question is "no", genderDetail is required
-      return !(data.genderQuestion === "no" && !data.genderDetail?.trim())
-    },
-    {
-      message: "please provide some details about your response.",
-      path: ["genderDetail"],
-    }
-  )
+}).refine(
+  (data) => {
+    // If gender question is "no", genderDetail is required
+    return !(data.genderQuestion === "no" && !data.genderDetail?.trim())
+  },
+  {
+    message: "please provide some details about your response.",
+    path: ["genderDetail"],
+  }
+)
 
 export const joinStep1Schema = object({
   acceptedFAQ: boolean().refine(
