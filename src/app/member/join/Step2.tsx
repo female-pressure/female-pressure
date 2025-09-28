@@ -57,17 +57,6 @@ const Step2: React.FC<Step2Props> = ({ onSubmit }) => {
       }))
     }
 
-    // Clear the either/or validation error when user fills either website or joinMotive
-    if (
-      (name === "website" || name === "joinMotive") &&
-      (errors.website || errors.joinMotive)
-    ) {
-      setErrors((prev) => ({
-        ...prev,
-        website: "",
-        joinMotive: "",
-      }))
-    }
   }
 
   const validateForm = () => {

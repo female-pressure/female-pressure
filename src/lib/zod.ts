@@ -133,13 +133,9 @@ export const joinFormSchema = object({
   lastName: string().trim().min(1, "please fill in your last name."),
   website: string()
     .trim()
-    .optional()
+    .min(1, "please provide a link to your work.")
     .refine((value) => {
-      // If empty, it's valid (since it's optional)
-      if (!value || value.trim().length === 0) {
-        return true
-      }
-      // If not empty, validate it's a proper URL
+      // Validate it's a proper URL
       try {
         new URL(value)
         return true
@@ -159,19 +155,6 @@ export const joinFormSchema = object({
     "please agree to the GDPR privacy notice."
   ),
 })
-  .refine(
-    (data) => {
-      // Either website or joinMotive must be provided
-      const hasWebsite = data.website && data.website.trim().length > 0
-      const hasJoinMotive = data.joinMotive && data.joinMotive.trim().length > 0
-
-      return !(!hasWebsite && !hasJoinMotive)
-    },
-    {
-      message: "please provide a link to your work.",
-      path: ["website"],
-    }
-  )
   .refine(
     (data) => {
       // If gender question is "no", genderDetail is required
