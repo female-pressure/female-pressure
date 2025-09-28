@@ -6,11 +6,10 @@ import { ZodError } from "zod"
 
 export async function submitJoinForm(formData: unknown) {
   // First, try to validate the form data
-  let validatedData: any = null
-  let clientErrors: { [key: string]: string } = {}
+  const clientErrors: { [key: string]: string } = {}
 
   try {
-    validatedData = joinFormSchema.parse(formData)
+    joinFormSchema.parse(formData)
   } catch (error) {
     if (error instanceof ZodError) {
       const fieldErrors = error.flatten().fieldErrors
@@ -24,10 +23,10 @@ export async function submitJoinForm(formData: unknown) {
   }
 
   // Extract email from form data (even if validation failed)
-  const email = (formData as any)?.email
+  const email = (formData as Record<string, unknown>)?.email as string
 
   // Check for duplicate email regardless of other validation errors
-  let serverErrors: { [key: string]: string } = {}
+  const serverErrors: { [key: string]: string } = {}
   if (email) {
     const emailExists = await checkEmailExists(email)
 

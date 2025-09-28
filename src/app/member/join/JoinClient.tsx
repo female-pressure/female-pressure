@@ -32,7 +32,7 @@ const JoinClient: React.FC = () => {
         setServerErrors(result.errors || {})
         // Stay on step 2 to show errors
       }
-    } catch (error) {
+    } catch {
       setServerErrors({
         general: "An unexpected error occurred. Please try again.",
       })
