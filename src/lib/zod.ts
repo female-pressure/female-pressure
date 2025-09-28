@@ -135,9 +135,28 @@ export const joinFormSchema = object({
     .trim()
     .min(1, "please provide a link to your work.")
     .refine((value) => {
-      // Validate it's a proper URL
+      // Validate it's a proper URL with valid domain
       try {
-        new URL(value)
+        const url = new URL(value)
+        const hostname = url.hostname
+
+        // Check if hostname has at least one dot (indicating a TLD)
+        if (!hostname.includes(".")) {
+          return false
+        }
+
+        // Check if the part after the last dot is at least 2 characters (valid TLD)
+        const parts = hostname.split(".")
+        const tld = parts[parts.length - 1]
+        if (tld.length < 2) {
+          return false
+        }
+
+        // Check if hostname doesn't start or end with dots
+        if (hostname.startsWith(".") || hostname.endsWith(".")) {
+          return false
+        }
+
         return true
       } catch {
         return false
