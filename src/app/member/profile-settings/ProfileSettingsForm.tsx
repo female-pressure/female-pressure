@@ -181,6 +181,15 @@ const ProfileSettingsForm = ({
     setErrors(errors)
   }
 
+  const [flashKey, setFlashKey] = useState(0)
+
+  useEffect(() => {
+    // re-trigger flash messages even if it's the same outcome
+    if (state.success || state.error || state.errors) {
+      setFlashKey((prev) => prev + 1)
+    }
+  }, [state.success, state.error, state.errors])
+
   return (
     <div className={profileStyles.memberSettings}>
       <form action={formAction} className={styles.formWrapper}>
@@ -746,17 +755,25 @@ const ProfileSettingsForm = ({
           value={formData.disclose.blurb}
           onChange={(value) => handleDiscloseChange("blurb", value)}
         />
-        <FlashMessage isVisible={state.success}>
+        <FlashMessage key={`success-${flashKey}`} isVisible={state.success}>
           profile updated successfully
         </FlashMessage>
 
-        <FlashMessage isVisible={!!state.error} variant="error">
+        <FlashMessage
+          key={`error-${flashKey}`}
+          isVisible={!!state.error}
+          variant="error"
+        >
           profile update failed!
           <br />
           {state.error}
         </FlashMessage>
 
-        <FlashMessage isVisible={!!state.errors} variant="error">
+        <FlashMessage
+          key={`errors-${flashKey}`}
+          isVisible={!!state.errors}
+          variant="error"
+        >
           there were some errors with your form
         </FlashMessage>
 

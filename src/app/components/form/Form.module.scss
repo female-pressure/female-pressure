@@ -26,13 +26,6 @@ form.inputForm {
   }
 }
 
-.asterisk {
-  font-family: "Inter", "Roboto", "Open Sans", sans-serif;
-  margin-left: 4px;
-  font-size: 16px;
-  line-height: 1;
-}
-
 .inputError {
   border: 2px solid v.$error;
   color: v.$error;
@@ -49,6 +42,13 @@ form.inputForm {
   margin-bottom: 0.5rem;
   text-align: left;
   font-size: 14px;
+}
+
+.asterisk {
+  font-family: "Inter", "Roboto", "Open Sans", sans-serif;
+  margin-left: 4px;
+  font-size: 16px;
+  line-height: 1;
 }
 
 .labelError {
@@ -290,14 +290,7 @@ form.inputForm {
   margin-top: v.$small-gap;
 }
 
-//.textareaWrapper {
-//  position: relative;
-//}
-
 .characterCounter {
-  //position: absolute;
-  //bottom: 4px;
-  //right: 8px;
   text-align: right;
   font-size: 14px;
   font-style: italic;
@@ -306,7 +299,3 @@ form.inputForm {
   padding-right: 2px;
   margin-bottom: -6px;
 }
-
-//.characterCounterError {
-//  color: variable.$error;
-//}
