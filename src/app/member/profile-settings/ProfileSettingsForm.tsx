@@ -187,7 +187,7 @@ const ProfileSettingsForm = ({
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
             <label htmlFor="display_name" className={styles.label}>
-              display / artist name*
+              display / artist name<span className={styles.asterisk}>*</span>
             </label>
             <InfoBubble>
               this is your primary listing name. if you want to change it,
@@ -230,7 +230,7 @@ const ProfileSettingsForm = ({
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
             <label htmlFor="email" className={styles.label}>
-              email*
+              email<span className={styles.asterisk}>*</span>
             </label>
             <InfoBubble>
               this is the email associated with your account. if you want to
@@ -293,7 +293,7 @@ const ProfileSettingsForm = ({
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
             <label htmlFor="location" className={styles.label}>
-              location*
+              location<span className={styles.asterisk}>*</span>
             </label>
             <InfoBubble>
               you can add up to {maxCatalogLimits.locations} locations and you
@@ -345,7 +345,9 @@ const ProfileSettingsForm = ({
 
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
-            <label className={styles.label}>work fields*</label>
+            <label className={styles.label}>
+              work fields<span className={styles.asterisk}>*</span>
+            </label>
             <InfoBubble>
               you can add up to {maxCatalogLimits.work_fields} work fields to
               your profile and you must have at least one.
@@ -493,7 +495,9 @@ const ProfileSettingsForm = ({
 
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
-            <label className={styles.label}>web links*</label>
+            <label className={styles.label}>
+              web links<span className={styles.asterisk}>*</span>
+            </label>
             <InfoBubble>
               you can add up to {maxCatalogLimits.links} links to your profile
               and you must have at least one.
@@ -556,7 +560,7 @@ const ProfileSettingsForm = ({
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
             <label htmlFor="first_name" className={styles.label}>
-              first name*
+              first name<span className={styles.asterisk}>*</span>
             </label>
             <InfoBubble>
               you can choose whether you want to disclose your first name to
@@ -586,7 +590,7 @@ const ProfileSettingsForm = ({
 
           <div className={styles.labelGroup}>
             <label htmlFor="last_name" className={styles.label}>
-              last name*
+              last name<span className={styles.asterisk}>*</span>
             </label>
             <InfoBubble>
               you can choose whether you want to disclose your last name to

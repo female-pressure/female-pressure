@@ -110,7 +110,7 @@ const Step2: React.FC<Step2Props> = ({
         <div className={styles.fieldGroup}>
           <div className={styles.labelGroup}>
             <label htmlFor="email" className={styles.label}>
-              email*
+              email<span className={styles.asterisk}>*</span>
             </label>
           </div>
           <input
@@ -128,7 +128,7 @@ const Step2: React.FC<Step2Props> = ({
         <div className={styles.fieldGroup}>
           <div className={styles.labelGroup}>
             <label htmlFor="firstName" className={styles.label}>
-              first name*
+              first name<span className={styles.asterisk}>*</span>
             </label>
           </div>
           <input
@@ -146,7 +146,7 @@ const Step2: React.FC<Step2Props> = ({
         <div className={styles.fieldGroup}>
           <div className={styles.labelGroup}>
             <label htmlFor="lastName" className={styles.label}>
-              last name*
+              last name<span className={styles.asterisk}>*</span>
             </label>
           </div>
           <input
@@ -164,7 +164,7 @@ const Step2: React.FC<Step2Props> = ({
         <div className={styles.fieldGroup}>
           <div className={styles.labelGroup}>
             <label htmlFor="website" className={styles.label}>
-              link*
+              link<span className={styles.asterisk}>*</span>
             </label>
           </div>
           <input
@@ -184,7 +184,8 @@ const Step2: React.FC<Step2Props> = ({
             <p>
               are you a woman, AFAB, transgender, transfeminine, transmasculine,
               intersex [+gender optional], genderqueer, gender nonconforming,
-              a-gender or/and non-binary?*<sup>1</sup>
+              a-gender or/and non-binary?
+              <span className={styles.asterisk}>*</span> <sup>1</sup>
             </p>
           </div>
           <div className={styles.checkBoxWrapper}>
@@ -222,7 +223,9 @@ const Step2: React.FC<Step2Props> = ({
         {formData.genderQuestion === "no" && (
           <div className={styles.fieldGroup}>
             <div className={styles.labelGroup}>
-              <label className={styles.label}>if no, please detail:</label>
+              <label className={styles.label}>
+                if no, please detail<span className={styles.asterisk}>*</span>
+              </label>
             </div>
             <textarea
               id="genderDetail"
@@ -240,8 +243,10 @@ const Step2: React.FC<Step2Props> = ({
         )}
 
         <div className={styles.fieldGroup}>
-          <div style={{ marginBottom: "0.5rem" }}>
-            why do you want to be part of this network?
+          <div className={styles.labelGroup}>
+            <label className={styles.label}>
+              why do you want to join of this network?
+            </label>
           </div>
           <textarea
             id="joinMotive"
@@ -266,7 +271,7 @@ const Step2: React.FC<Step2Props> = ({
               onChange={handleChange}
             />
             <label htmlFor="mailingList" className={styles.labelRight}>
-              i would like to subscribe to the mailing list.<sup>2</sup>
+              i would like to subscribe to the mailing list <sup>2</sup>
             </label>
           </div>
         </div>
@@ -285,8 +290,9 @@ const Step2: React.FC<Step2Props> = ({
               i agree that my personal data is processed and stored as laid out
               in the{" "}
               <Link href="/gdpr" className="clickLink">
-                GDPR privacy notice.
+                GDPR privacy notice
               </Link>
+              <span className={styles.asterisk}>*</span>
             </label>
           </div>
 

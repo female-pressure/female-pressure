@@ -26,6 +26,13 @@ form.inputForm {
   }
 }
 
+.asterisk {
+  font-family: "Inter", "Roboto", "Open Sans", sans-serif;
+  margin-left: 4px;
+  font-size: 16px;
+  line-height: 1;
+}
+
 .inputError {
   border: 2px solid v.$error;
   color: v.$error;

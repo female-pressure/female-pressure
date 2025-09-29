@@ -123,7 +123,7 @@ const Step1: React.FC<Step1Props> = ({ onNext }) => {
                 <Link href="/faq" className="clickLink">
                   faq
                 </Link>
-                *
+                <span className={styles.asterisk}>*</span>
               </label>
             </div>
             {errors.faq && <InputError error={errors.faq} />}
@@ -144,7 +144,7 @@ const Step1: React.FC<Step1Props> = ({ onNext }) => {
                 <Link href="/code-of-conduct" className="clickLink">
                   code of conduct
                 </Link>
-                *
+                <span className={styles.asterisk}>*</span>
               </label>
             </div>
             {errors.codeOfConduct && (

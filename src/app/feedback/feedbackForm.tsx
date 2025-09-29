@@ -151,7 +151,7 @@ const FeedbackForm = () => {
             {/* Name field */}
             <div className={styles.labelGroup}>
               <label htmlFor="name" className={styles.label}>
-                name*
+                name<span className={styles.asterisk}>*</span>
               </label>
             </div>
             <input
@@ -175,7 +175,7 @@ const FeedbackForm = () => {
             <div className={styles.fieldGroup}>
               <div className={styles.labelGroup}>
                 <label htmlFor="email" className={styles.label}>
-                  email*
+                  email<span className={styles.asterisk}>*</span>
                 </label>
               </div>
               <input
@@ -200,7 +200,7 @@ const FeedbackForm = () => {
             <div className={styles.fieldGroup}>
               <div className={styles.labelGroup}>
                 <label htmlFor="subject" className={styles.label}>
-                  subject*
+                  subject<span className={styles.asterisk}>*</span>
                 </label>
               </div>
               <input
@@ -225,7 +225,7 @@ const FeedbackForm = () => {
             <div className={styles.fieldGroup}>
               <div className={styles.labelGroup}>
                 <label htmlFor="message" className={styles.label}>
-                  message*
+                  message<span className={styles.asterisk}>*</span>
                 </label>
               </div>
               <textarea
