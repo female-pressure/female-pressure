@@ -749,6 +749,7 @@ const ProfileSettingsForm = ({
         />
         <div
           aria-live="polite"
+          style={{ marginBottom: "-8px" }}
           className={classnames(
             styles.characterCounter,
             formData.blurb?.length === 303 &&

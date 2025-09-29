@@ -10,6 +10,7 @@ import { joinFormSchema } from "@/lib/zod"
 import { fromZodError } from "@/lib/validation"
 import ScrollToTopOnMount from "@/app/components/shared/ScrollToTopOnMount"
 import FlashMessage from "@/app/components/shared/FlashMessage"
+import classnames from "classnames"
 
 interface Step2Props {
   onSubmit: (data: { email: string }) => void
@@ -90,6 +91,8 @@ const Step2: React.FC<Step2Props> = ({
       return false
     }
   }
+
+  const maxLength = 500
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -232,10 +235,21 @@ const Step2: React.FC<Step2Props> = ({
               name="genderDetail"
               value={formData.genderDetail}
               onChange={handleChange}
-              maxLength={303}
+              maxLength={maxLength}
+              style={{ height: "250px" }}
               placeholder="details about your response..."
               className={`${styles.textarea} ${allErrors.genderDetail ? styles.inputError : ""}`}
             />
+            <div
+              className={classnames(
+                styles.characterCounter,
+                formData.genderDetail.length === maxLength &&
+                  styles.characterCounterLimitReached
+              )}
+              aria-live="polite"
+            >
+              {formData.genderDetail.length}/{maxLength}
+            </div>
             {allErrors.genderDetail && (
               <InputError error={allErrors.genderDetail} />
             )}
@@ -254,10 +268,20 @@ const Step2: React.FC<Step2Props> = ({
             value={formData.joinMotive}
             onChange={handleChange}
             placeholder="your motivation..."
-            maxLength={303}
-            style={{ height: "180px" }}
+            maxLength={maxLength}
+            style={{ height: "250px" }}
             className={`${styles.textarea} ${allErrors.joinMotive ? styles.inputError : ""}`}
           />
+          <div
+            className={classnames(
+              styles.characterCounter,
+              formData.joinMotive.length === maxLength &&
+                styles.characterCounterLimitReached
+            )}
+            aria-live="polite"
+          >
+            {formData.joinMotive.length}/{maxLength}
+          </div>
           {allErrors.joinMotive && <InputError error={allErrors.joinMotive} />}
         </div>
 
