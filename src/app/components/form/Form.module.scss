@@ -72,6 +72,7 @@ form.inputForm {
   color: v.$error;
   margin-top: 10px;
   margin-bottom: v.$small-gap;
+  white-space: pre-line;
 }
 .errorMessage h1 {
   color: v.$error;

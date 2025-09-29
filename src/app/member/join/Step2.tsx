@@ -230,9 +230,8 @@ const Step2: React.FC<Step2Props> = ({
               value={formData.genderDetail}
               onChange={handleChange}
               maxLength={303}
-              style={{ height: "180px" }}
-              placeholder="answer"
-              className={`${styles.input} ${allErrors.genderDetail ? styles.inputError : ""}`}
+              placeholder="details about your response..."
+              className={`${styles.textarea} ${allErrors.genderDetail ? styles.inputError : ""}`}
             />
             {allErrors.genderDetail && (
               <InputError error={allErrors.genderDetail} />
@@ -242,17 +241,17 @@ const Step2: React.FC<Step2Props> = ({
 
         <div className={styles.fieldGroup}>
           <div style={{ marginBottom: "0.5rem" }}>
-            you can let us know why you want to join the network:
+            why do you want to be part of this network?
           </div>
           <textarea
             id="joinMotive"
             name="joinMotive"
             value={formData.joinMotive}
             onChange={handleChange}
-            placeholder="motive to join"
+            placeholder="your motivation..."
             maxLength={303}
             style={{ height: "180px" }}
-            className={`${styles.input} ${allErrors.joinMotive ? styles.inputError : ""}`}
+            className={`${styles.textarea} ${allErrors.joinMotive ? styles.inputError : ""}`}
           />
           {allErrors.joinMotive && <InputError error={allErrors.joinMotive} />}
         </div>

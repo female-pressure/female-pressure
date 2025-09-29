@@ -32,7 +32,7 @@ export async function submitJoinForm(formData: unknown) {
 
     if (emailExists) {
       serverErrors.email =
-        "sorry, this email is already associated with a member account. please double check, perhaps you already have an entry in our database. if not, please choose a different address."
+        "this email is already linked to a member account.\nplease check if you’ve joined before. if not, try using a different email address."
     }
   }
 
@@ -44,7 +44,7 @@ export async function submitJoinForm(formData: unknown) {
     return {
       success: false,
       errors: allErrors,
-      message: "Please correct the errors below.",
+      message: "please correct the errors below.",
     }
   }
 
@@ -54,6 +54,6 @@ export async function submitJoinForm(formData: unknown) {
   return {
     success: true,
     message:
-      "Application submitted successfully. Please check your email for verification.",
+      "application submitted successfully. please check your email for verification.",
   }
 }
