@@ -59,6 +59,10 @@ const ForgotPasswordClient: React.FC = () => {
   const [token, setToken] = useState<string | undefined>(undefined)
   const router = useRouter()
 
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [flowState])
+
   useEffect(() => setErrors(undefined), [email, oldLogin])
 
   async function handleEmailSubmit(event: React.FormEvent<HTMLFormElement>) {
