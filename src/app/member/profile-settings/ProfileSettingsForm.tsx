@@ -747,7 +747,14 @@ const ProfileSettingsForm = ({
           placeholder="you can use this field for a message to other members, as a short info text about you, as a note to self or a message
             to the admins depending on the disclosure you select below. the maximum length is 303 characters."
         />
-        <div className={styles.characterCounter}>
+        <div
+          aria-live="polite"
+          className={classnames(
+            styles.characterCounter,
+            formData.blurb?.length === 303 &&
+              styles.characterCounterLimitReached
+          )}
+        >
           {formData.blurb?.length || 0}/303
         </div>
         {errors?.blurb && <InputError error={errors.blurb} />}

@@ -299,3 +299,8 @@ form.inputForm {
   padding-right: 2px;
   margin-bottom: -6px;
 }
+
+.characterCounterLimitReached {
+  color: v.$error;
+  font-weight: bold;
+}
