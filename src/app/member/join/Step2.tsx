@@ -94,12 +94,12 @@ const Step2: React.FC<Step2Props> = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
 
-    // Always run client-side validation to show field errors
-    validateForm()
+    const isValid = validateForm()
 
-    // Always call onSubmit to check for server-side errors (like duplicate email)
-    // This way we can show both client and server errors together
-    onSubmit(formData)
+    // Only submit to server if client-side validation passes
+    if (isValid) {
+      onSubmit(formData)
+    }
   }
 
   return (
@@ -301,7 +301,14 @@ const Step2: React.FC<Step2Props> = ({
           )}
         </div>
         <FlashMessage
-          isVisible={Object.keys(allErrors).length > 0}
+          key={
+            Object.keys(errors).sort().join(",") +
+            Object.keys(serverErrors).sort().join(",")
+          }
+          isVisible={
+            Object.keys(errors).length > 0 ||
+            Object.keys(serverErrors).length > 0
+          }
           variant="error"
         >
           there were some errors with your form
