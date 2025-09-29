@@ -59,6 +59,13 @@ const ForgotPasswordClient: React.FC = () => {
   const [token, setToken] = useState<string | undefined>(undefined)
   const router = useRouter()
 
+  // scroll to top when flow state or errors change
+  useEffect(() => {
+    if (errors && errors.length > 0) {
+      window.scrollTo(0, 0)
+    }
+  }, [errors])
+
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [flowState])
