@@ -1,15 +1,22 @@
 import Image from "next/image"
 import infoSymbol from "../../../../public/symbols/infoSymbol.svg"
+import infoWarning from "../../../../public/symbols/infoWarning.svg"
 import styles from "./InfoBubble.module.scss"
 
 interface Props {
   children: React.ReactNode
+  warning?: boolean
 }
 
-const InfoBubble = ({ children }: Props) => {
+const InfoBubble = ({ children, warning }: Props) => {
   return (
     <div className={styles.infoBubble}>
-      <Image src={infoSymbol} alt="info" width={16} height={16} />
+      <Image
+        src={warning ? infoWarning : infoSymbol}
+        alt={warning ? "warning" : "info"}
+        width={16}
+        height={16}
+      />
       <div className={styles.tooltip}>{children}</div>
     </div>
   )

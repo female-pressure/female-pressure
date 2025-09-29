@@ -11,15 +11,24 @@ interface Props {
   error: boolean
   className?: string
   placeholder: string
+  name?: string
 }
 
 export default function Password(props: Props) {
-  const { className, value, error, onChange, onBlur, placeholder } = props
+  const {
+    className,
+    value,
+    error,
+    onChange,
+    onBlur,
+    placeholder,
+    name = "password",
+  } = props
   const [isPasswordVisible, setIsPasswordVisible] = useState(false)
   return (
     <span className={styles.passwordField}>
       <input
-        name="password"
+        name={name}
         type={isPasswordVisible ? "text" : "password"}
         value={value}
         onChange={onChange}

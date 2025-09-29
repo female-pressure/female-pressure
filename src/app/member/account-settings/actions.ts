@@ -27,3 +27,19 @@ export async function changePassword(formData: FormData) {
   // Simulate success
   return { message: "password changed successfully." }
 }
+
+export async function subscribeToMailingList(formData: FormData) {
+  const email = formData.get("email")
+  // TODO: Implement mailing list subscription logic
+  if (!email) {
+    return { message: "email address is required." }
+  }
+  // Simulate success
+  return { message: "successfully subscribed to our mailing list." }
+}
+
+export async function deleteAccount() {
+  // TODO: Implement account deletion logic
+  // Simulate success
+  return { message: "account deletion request submitted." }
+}

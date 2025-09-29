@@ -44,6 +44,14 @@ form.inputForm {
   font-size: 14px;
 }
 
+.labelError {
+  display: block;
+  font-weight: normal;
+  text-align: left;
+  font-size: 14px;
+  color: v.$error;
+}
+
 .labelRight {
   margin-left: 10px;
   align-self: center;
@@ -87,6 +95,12 @@ form.inputForm {
   appearance: none;
   color: black;
   border-radius: 0;
+
+  &.submitDelete {
+    border: 2px solid v.$error;
+    background-color: white;
+    color: black;
+  }
 
   @media (prefers-color-scheme: dark) {
     color: #000;
@@ -147,6 +161,24 @@ form.inputForm {
     padding-right: 40px;
   }
   & > input + a {
+    display: block;
+    position: relative;
+    right: 40px;
+    width: 0;
+    height: 40px;
+  }
+  // For password display (text instead of input)
+  & > .passwordText {
+    width: 100%;
+    padding-right: 40px;
+    font-family: inherit;
+    font-size: inherit;
+    line-height: 1.5;
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+  }
+  & > .passwordText + a {
     display: block;
     position: relative;
     right: 40px;
