@@ -83,8 +83,7 @@ const findLocationsByTerm = async (
          , population
       FROM p
      WHERE population = max_population
-  GROUP BY geo_id
-         , name
+  GROUP BY name
          , country
          , population
   ORDER BY population DESC
