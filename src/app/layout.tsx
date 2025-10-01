@@ -30,6 +30,7 @@ const gravity = localFont({
     },
   ],
   display: "swap",
+  fallback: ["Helvetica", "Arial", "sans-serif"],
 })
 
 export const metadata: Metadata = {

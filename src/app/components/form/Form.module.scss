@@ -25,8 +25,8 @@ form.inputForm {
     font-size: 14px;
   }
   &:focus {
-    outline: 1px solid v.$focus;
-    border-color: v.$focus;
+    outline: 1px solid v.$mint;
+    //border-color: v.$focus;
   }
 }
 
@@ -140,8 +140,8 @@ form.inputForm {
       border: 2px solid v.$error;
     }
     &:focus {
-      outline: 1px solid v.$focus;
-      border-color: v.$focus;
+      outline: 1px solid v.$mint;
+      //border-color: v.$focus;
     }
 
     &:checked::after {
@@ -187,8 +187,6 @@ form.inputForm {
   & > .passwordText {
     width: 100%;
     padding-right: 40px;
-    font-family: inherit;
-    font-size: inherit;
     line-height: 1.5;
     min-height: 40px;
     display: flex;
@@ -280,15 +278,13 @@ form.inputForm {
   color: #000;
   height: 200px;
   resize: none;
-  font-family: gravity, sans-serif;
   &::placeholder {
     font-style: italic;
     color: v.$teal;
   }
-
   &:focus {
-    outline: 1px solid v.$focus;
-    border-color: v.$focus;
+    outline: 1px solid v.$mint;
+    //border-color: v.$focus;
   }
 }
 

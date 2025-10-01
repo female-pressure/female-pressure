@@ -38,7 +38,7 @@ const faqData = [
         answer: (
           <p>
             please click on the{" "}
-            <Link scroll={true} href="/member/join" className="clickLink">
+            <Link scroll={true} href="/join" className="clickLink">
               join button
             </Link>{" "}
             and fill out the application form. our admin team will then review
@@ -74,7 +74,7 @@ const faqData = [
         answer: (
           <p>
             please tell them to fill out the application form using the{" "}
-            <Link scroll={true} href="/member/join" className="clickLink">
+            <Link scroll={true} href="/join" className="clickLink">
               join button
             </Link>
             . we only list people who explicitly want to be included in the
@@ -91,7 +91,7 @@ const faqData = [
             the database on femalepressure.net is not connected with any of our
             social media outlets [e.g. a facebook group]. if you want to be
             listed on our website, please click on the{" "}
-            <Link scroll={true} href="/member/join" className="clickLink">
+            <Link scroll={true} href="/join" className="clickLink">
               join button
             </Link>{" "}
             and fill out the application form.

@@ -20,11 +20,6 @@
   font-size: 14px;
   font-style: italic;
   color: v.$teal;
-
-  &:focus {
-    outline: none;
-    border-color: v.$mint;
-  }
 }
 
 .selectValue {
@@ -56,10 +51,10 @@
   top: 100%;
   left: 0;
   right: 0;
-  background: v.$pale-blue;
+  background: v.$dropdown-background;
   box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
   z-index: 20;
-  border: 1px solid v.$teal;
+  border: 1px solid v.$mint;
   color: v.$teal;
   border-top: none;
   border-radius: 0;

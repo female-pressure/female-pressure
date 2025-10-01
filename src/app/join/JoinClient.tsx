@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import ScrollToTopOnMount from "../../components/shared/ScrollToTopOnMount"
+import ScrollToTopOnMount from "../components/shared/ScrollToTopOnMount"
 import Step1 from "./Step1"
 import Step2 from "./Step2"
 import Step3 from "./Step3"
@@ -34,7 +34,7 @@ const JoinClient: React.FC = () => {
       }
     } catch {
       setServerErrors({
-        general: "An unexpected error occurred. Please try again.",
+        general: "an unexpected error occurred. please try again.",
       })
       // Stay on step 2 to show errors
     } finally {

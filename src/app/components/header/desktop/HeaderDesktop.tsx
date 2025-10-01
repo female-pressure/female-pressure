@@ -11,7 +11,6 @@ import MemberArea from "../../member/MemberArea"
 
 import fpLogo from "../../../../../public/fp-main-logo.svg"
 import headerStyles from "./HeaderDesktop.module.scss"
-import "../../../styles/variables.module.scss"
 
 interface Props {
   isLoggedIn: boolean
@@ -21,15 +20,14 @@ interface Props {
 interface MenuItem {
   id: string
   name: string
-  color: string
 }
 
 const menuItems: MenuItem[] = [
-  { id: "search", name: "Search", color: "#409FAD" },
-  { id: "projects", name: "Projects", color: "#3BC0A3" },
-  { id: "events", name: "Events", color: "#00FE77" },
-  { id: "links", name: "Links", color: "#00FFC5" },
-  { id: "about", name: "About", color: "#00FFFD" },
+  { id: "search", name: "search" },
+  { id: "projects", name: "projects" },
+  { id: "events", name: "events" },
+  { id: "links", name: "links" },
+  { id: "about", name: "about" },
 ]
 
 const HeaderDesktop = ({ isAdmin, isLoggedIn }: Props) => {
@@ -54,7 +52,7 @@ const HeaderDesktop = ({ isAdmin, isLoggedIn }: Props) => {
         key={`home`}
         className={`${headerStyles.buttonWrapper} ${activeMenuItem === "home" ? headerStyles.menuButtonActive : ""}`}
         onClick={() => handleMenuClick("home")}
-        style={{ backgroundColor: `#89C7C6` }}
+        style={{ backgroundColor: "var(--menu-home)" }}
       >
         <Link
           key={"home 1"}
@@ -74,7 +72,7 @@ const HeaderDesktop = ({ isAdmin, isLoggedIn }: Props) => {
         <div
           key={`${item}-${idx}`}
           className={`${headerStyles.buttonWrapper} ${activeMenuItem === item.id ? headerStyles.menuButtonActive : ""}`}
-          style={{ backgroundColor: item.color }}
+          style={{ backgroundColor: `var(--menu-${item.id})` }}
           onClick={() => handleMenuClick(item.id)}
         >
           <Link
@@ -91,7 +89,7 @@ const HeaderDesktop = ({ isAdmin, isLoggedIn }: Props) => {
       <div
         key={`login`}
         className={`${headerStyles.buttonWrapper} ${activeMenuItem === "member" ? headerStyles.memberAreaButtonActive : ""}`}
-        style={{ backgroundColor: "#D8F2F6", cursor: "pointer" }}
+        style={{ backgroundColor: "var(--menu-login)", cursor: "pointer" }}
       >
         <div>
           <MemberArea

@@ -1,7 +1,3 @@
-$font-main: "Gravity", sans-serif;
-$font-bold: "Gravity Bold", sans-serif;
-$font-regular: "Gravity Regular", sans-serif;
-
 // main color scheme:
 
 $green-grey: #89c7c6;
@@ -22,7 +18,8 @@ $white: #fff;
 $black: #000;
 $deceased: #666;
 $alias: #1cd0cf; // perhaps replace it with a main color from above??
-$focus: #00e6b3;
+$focus: #00e6b3; // perhaps not needed
+$dropdown-background: #ecf9f6;
 
 // menu color scheme;
 $menu1: $green-grey;
@@ -34,44 +31,6 @@ $menu6: $turquoise;
 $menu7: $pale-blue;
 $menu8: $green;
 $menu9: $limegreen;
-$menuItems: (
-  "search": $menu2,
-  "projects": $menu3,
-  "events": $menu4,
-  "links": $menu5,
-  "about": $menu6,
-  "login": $menu7,
-  "merch": $menu8,
-  "future": $menu9,
-);
-
-.menu1 {
-  background-color: $menu1;
-}
-
-.menu2 {
-  background-color: $menu2;
-}
-
-.menu3 {
-  background-color: $menu3;
-}
-
-.menu4 {
-  background-color: $menu4;
-}
-
-.menu5 {
-  background-color: $menu5;
-}
-
-.menu6 {
-  background-color: $menu6;
-}
-
-.menu7 {
-  background-color: $menu7;
-}
 
 $page-max-width: 1400px;
 

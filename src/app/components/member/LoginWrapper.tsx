@@ -31,7 +31,7 @@ const LoginWrapper: React.FC<LoginWrapperProps> = ({ setOpen, redirectTo }) => {
         <div className={styles.joinNetwork} style={{ textAlign: "center" }}>
           <span>not a member yet? </span>
           <Link
-            href="/member/join"
+            href="/join"
             className="clickLink"
             onClick={(e) => {
               e.stopPropagation()

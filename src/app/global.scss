@@ -7,6 +7,17 @@
   --foreground-rgb: 0, 0, 0;
   --background-start-rgb: white;
   --background-end-rgb: v.$footer;
+  --menu-home: #89c7c6;
+  --menu-home-mobile: #077377;
+  --menu-home-mobile-text: white;
+  --menu-search: #409fad;
+  --menu-projects: #3bc0a3;
+  --menu-events: #00fe77;
+  --menu-links: #00ffc5;
+  --menu-about: #00fffd;
+  --menu-login: #d8f2f6;
+  --menu-merch: #00ff99;
+  --menu-future: #a3fee2;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -31,6 +42,14 @@ body {
 body {
   color: rgb(var(--foreground-rgb));
   @include mixins.background-gradient;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  outline: none;
 }
 
 a {
@@ -154,15 +173,15 @@ ul {
   }
 }
 
-/* Global focus styles for form controls */
-input:focus,
-input:focus-visible,
-textarea:focus,
-textarea:focus-visible,
-select:focus,
-select:focus-visible {
-  outline: none;
-}
+///* Global focus styles for form controls */
+//input:focus,
+//input:focus-visible,
+//textarea:focus,
+//textarea:focus-visible,
+//select:focus,
+//select:focus-visible {
+//  outline: none;
+//}
 
 .picturesGrid {
   display: grid;
