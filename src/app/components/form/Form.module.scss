@@ -280,7 +280,7 @@ form.inputForm {
   color: #000;
   height: 200px;
   resize: none;
-  font-family: gravity;
+  font-family: gravity, sans-serif; ;
   &::placeholder {
     font-style: italic;
     color: v.$teal;
