@@ -9,6 +9,7 @@ import type { Route } from "next"
 interface MenuItem {
   id: string
   name: string
+  path: string
 }
 
 interface HamburgerProps {
@@ -19,12 +20,12 @@ interface HamburgerProps {
 }
 
 const dropdownItems: MenuItem[] = [
-  { id: "home-mobile", name: "home" },
-  { id: "search", name: "search" },
-  { id: "projects", name: "projects" },
-  { id: "events", name: "events" },
-  { id: "links", name: "links" },
-  { id: "about", name: "about" },
+  { id: "home-mobile", name: "home", path: "home" },
+  { id: "search", name: "search", path: "search" },
+  { id: "projects", name: "projects", path: "projects" },
+  { id: "events", name: "events", path: "events" },
+  { id: "links", name: "links", path: "links" },
+  { id: "about", name: "about", path: "about" },
 ]
 
 const Hamburger: React.FC<HamburgerProps> = ({
@@ -52,9 +53,9 @@ const Hamburger: React.FC<HamburgerProps> = ({
         isMenuOpen && headerStyles.open
       )}
     >
-      {dropdownItems.map((item, idx) => (
+      {dropdownItems.map((item) => (
         <div
-          key={`${item}-${idx}`}
+          key={item.id}
           className={classnames(
             headerStyles.buttonWrapper,
             headerStyles.addHover
@@ -67,7 +68,7 @@ const Hamburger: React.FC<HamburgerProps> = ({
           <Link
             key={item.id}
             className={headerStyles.menuButton}
-            href={("/" + item.id) as Route}
+            href={("/" + item.path) as Route}
             onClick={(ev) => {
               ev.stopPropagation()
               onCloseMenu()
