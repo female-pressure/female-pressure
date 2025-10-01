@@ -12,7 +12,7 @@ import Password from "./Password"
 import styles from "../form/Form.module.scss"
 
 const MINIMUM_REQUIRED_PASSWORD_LENGTH = 8
-const PASSWORD_LENGTH_REDIRECT_TARGET = "/member/settings"
+const PASSWORD_LENGTH_REDIRECT_TARGET = "/member/account-settings"
 
 interface Props {
   redirectTo?: string
