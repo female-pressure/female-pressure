@@ -24,6 +24,10 @@ form.inputForm {
     color: v.$teal;
     font-size: 14px;
   }
+  &:focus {
+    outline: 1px solid v.$focus;
+    border-color: v.$focus;
+  }
 }
 
 .inputError {
@@ -134,6 +138,10 @@ form.inputForm {
     cursor: pointer;
     &.error {
       border: 2px solid v.$error;
+    }
+    &:focus {
+      outline: 1px solid v.$focus;
+      border-color: v.$focus;
     }
 
     &:checked::after {
@@ -279,8 +287,8 @@ form.inputForm {
   }
 
   &:focus {
-    outline: none;
-    border-color: #00e6b3;
+    outline: 1px solid v.$focus;
+    border-color: v.$focus;
   }
 }
 
