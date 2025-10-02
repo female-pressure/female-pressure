@@ -161,7 +161,7 @@ export const joinFormSchema = object({
       } catch {
         return false
       }
-    }, "please enter a valid link."),
+    }, "please enter a valid link including http."),
   joinMotive: string().trim().optional(),
   genderQuestion: string().min(
     1,

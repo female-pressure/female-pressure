@@ -94,15 +94,23 @@ const Step2: React.FC<Step2Props> = ({
 
   const maxLength = 500
 
+  const [showFlash, setShowFlash] = useState(false)
+
+  const [submitAttempt, setSubmitAttempt] = useState(0)
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
 
     const isValid = validateForm()
 
-    // Only submit to server if client-side validation passes
-    if (isValid) {
-      onSubmit(formData)
+    if (!isValid) {
+      setShowFlash(true)
+      setSubmitAttempt((prev) => prev + 1) // Force flash message re-render
+      return
     }
+
+    setShowFlash(false)
+    onSubmit(formData)
   }
 
   return (
@@ -325,13 +333,11 @@ const Step2: React.FC<Step2Props> = ({
           )}
         </div>
         <FlashMessage
-          key={
-            Object.keys(errors).sort().join(",") +
-            Object.keys(serverErrors).sort().join(",")
-          }
+          key={`flash-${submitAttempt}`}
           isVisible={
-            Object.keys(errors).length > 0 ||
-            Object.keys(serverErrors).length > 0
+            showFlash &&
+            (Object.keys(errors).length > 0 ||
+              Object.keys(serverErrors).length > 0)
           }
           variant="error"
         >
