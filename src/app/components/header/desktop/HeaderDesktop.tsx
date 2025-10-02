@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState, useEffect } from "react"
+import React, { useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -32,26 +32,16 @@ const menuItems: MenuItem[] = [
 
 const HeaderDesktop = ({ isAdmin, isLoggedIn }: Props) => {
   const pathname = usePathname()
-  const initialPath = pathname.split("/")[1] // Get the first word after the initial "/"
-  const [activeMenuItem, setActiveMenuItem] = useState<string | undefined>(
-    initialPath
-  )
+  // Derive activeMenuItem directly from pathname
+  const activeMenuItem = pathname === "/" ? "home" : pathname.split("/")[1]
+
   const [isMemberOpen, setIsMemberOpen] = useState(false)
-
-  useEffect(() => {
-    setActiveMenuItem(initialPath)
-  }, [initialPath])
-
-  const handleMenuClick = (menuItemId: string) => {
-    setActiveMenuItem(menuItemId)
-  }
 
   return (
     <div className={headerStyles.header}>
       <div
         key={`home`}
         className={`${headerStyles.buttonWrapper} ${activeMenuItem === "home" ? headerStyles.menuButtonActive : ""}`}
-        onClick={() => handleMenuClick("home")}
         style={{ backgroundColor: "var(--menu-home)" }}
       >
         <Link
@@ -60,11 +50,13 @@ const HeaderDesktop = ({ isAdmin, isLoggedIn }: Props) => {
           href={"/"}
           passHref
         >
-          <Image
-            src={fpLogo}
-            className={headerStyles.logo}
-            alt={"female pressure logo"}
-          />
+          <div className={headerStyles.menuButtonContent}>
+            <Image
+              src={fpLogo}
+              className={headerStyles.logo}
+              alt={"female pressure logo"}
+            />
+          </div>
         </Link>
       </div>
 
@@ -73,7 +65,6 @@ const HeaderDesktop = ({ isAdmin, isLoggedIn }: Props) => {
           key={`${item}-${idx}`}
           className={`${headerStyles.buttonWrapper} ${activeMenuItem === item.id ? headerStyles.menuButtonActive : ""}`}
           style={{ backgroundColor: `var(--menu-${item.id})` }}
-          onClick={() => handleMenuClick(item.id)}
         >
           <Link
             key={item.id + idx}
@@ -81,7 +72,9 @@ const HeaderDesktop = ({ isAdmin, isLoggedIn }: Props) => {
             href={("/" + item.id) as Route}
             passHref
           >
-            <span className={headerStyles.menuContent}>{item.name}</span>
+            <div className={headerStyles.menuButtonContent}>
+              <span className={headerStyles.menuContent}>{item.name}</span>
+            </div>
           </Link>
         </div>
       ))}
