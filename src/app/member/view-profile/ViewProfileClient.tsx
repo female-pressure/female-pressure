@@ -69,7 +69,7 @@ export default function ViewProfileClient({ slug, initialData }: Props) {
     <>
       <ScrollToTopOnMount />
       <h1>view your profile</h1>
-      <div className={styles["intro"]}>
+      <div className={styles.intro}>
         use the tabs below to see how{" "}
         <Link
           href={`/p/${slug}`}

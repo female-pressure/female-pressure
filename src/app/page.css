@@ -5,8 +5,7 @@
   max-width: calc(1400px / 7 * 5);
   /* footer height + top-margins + slack */
   min-height: calc(100vh - 364px - 150px - 20px);
-  margin: auto;
-  margin-top: 150px;
+  margin: 150px auto auto;
 }
 
 .description {
