@@ -64,7 +64,6 @@ const FeaturedArtist = ({ data }: Props) => {
           deceased && cardStyles.deceased
         )}
         onClick={() => router.push(artistUrl as Route)}
-        title={`see ${randomMember.display_name}'s profile`}
       >
         <div className={cardStyles.artistInfo}>
           <h3 className={cardStyles.title}>{randomMember.display_name}</h3>

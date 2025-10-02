@@ -8,7 +8,7 @@ import { useRouter } from "next/navigation"
 import Link from "next/link"
 import Image from "next/image"
 import HomeBoxHeader from "./HomeBoxHeader"
-import cardStyles from "./currentProjects.module.scss"
+import cardStyles from "./CurrentProject.module.scss"
 import homeBoxstyles from "./HomeBox.module.scss"
 import arrowRight from "../../../../public/symbols/arrow-right.svg"
 
