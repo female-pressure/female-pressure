@@ -153,11 +153,7 @@ export const joinFormSchema = object({
         }
 
         // Check if hostname doesn't start or end with dots
-        if (hostname.startsWith(".") || hostname.endsWith(".")) {
-          return false
-        }
-
-        return true
+        return !(hostname.startsWith(".") || hostname.endsWith("."))
       } catch {
         return false
       }
