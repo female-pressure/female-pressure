@@ -28,7 +28,7 @@ const footerLinks: FooterLinks = {
     { name: "events", page: "/events" },
     { name: "links", page: "/links" },
     { name: "about", page: "/about" },
-    { name: "login", page: "/login" },
+    { name: "login", page: "/member/login" },
   ],
   resources: [
     { name: "interactive map", page: "/interactive-map" },
@@ -106,7 +106,7 @@ const Footer: React.FC = () => {
   const isLoggedIn = status === "authenticated"
 
   const handleLogout = async () => {
-    await signOut({ redirect: true, callbackUrl: "/login" })
+    await signOut({ redirectTo: "/member/login" })
   }
 
   return (

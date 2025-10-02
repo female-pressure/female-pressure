@@ -1,9 +1,9 @@
 "use client"
 
 import { useSession, signOut } from "next-auth/react"
-import ScrollToTopOnMount from "../components/shared/ScrollToTopOnMount"
-import LoginWrapper from "../components/member/LoginWrapper"
-import SubmitButton from "../components/form/SubmitButton"
+import ScrollToTopOnMount from "../../components/shared/ScrollToTopOnMount"
+import LoginWrapper from "../../components/member/LoginWrapper"
+import SubmitButton from "../../components/form/SubmitButton"
 import styles from "./page.module.scss"
 
 export default function loginPage() {
@@ -11,7 +11,7 @@ export default function loginPage() {
   const isLoggedIn = status === "authenticated"
 
   const handleLogout = async () => {
-    await signOut({ callbackUrl: "/login" })
+    await signOut({ redirectTo: "/member/login" })
   }
 
   if (isLoggedIn) {
