@@ -317,9 +317,11 @@ const ProfileSettingsForm = ({
             isDropdownOpen={locationsOpen}
             setIsDropdownOpen={setLocationsOpen}
             placeholder={
-              formData.locations.length === 0
-                ? "please select at least one location."
-                : `search and select max. ${maxCatalogLimits.locations} cities`
+              formData.locations.length >= maxCatalogLimits.locations
+                ? "maximum number of locations reached"
+                : formData.locations.length === 0
+                  ? "please select at least one location."
+                  : `search and select max. ${maxCatalogLimits.locations} cities`
             }
             hasError={!!errors?.locations}
             disabled={formData.locations.length >= 3}
@@ -380,11 +382,13 @@ const ProfileSettingsForm = ({
                     fontStyle: "italic",
                   }}
                 >
-                  {selectedWorkFields.length === 0
-                    ? `please select at least one work field.`
-                    : workFieldsOpen
-                      ? `you have selected ${selectedWorkFields.length} of ${maxCatalogLimits.work_fields} work fields`
-                      : `choose max. ${maxCatalogLimits.work_fields} work fields`}
+                  {workFieldsOpen
+                    ? `you have selected ${selectedWorkFields.length} of ${maxCatalogLimits.work_fields} work fields`
+                    : selectedWorkFields.length >= maxCatalogLimits.work_fields
+                      ? "maximum number of work fields reached"
+                      : selectedWorkFields.length === 0
+                        ? "please select at least one work field."
+                        : `choose max. ${maxCatalogLimits.work_fields} work fields`}
                 </span>
               }
               isMobileModal={true}
@@ -456,7 +460,9 @@ const ProfileSettingsForm = ({
                 >
                   {genresOpen
                     ? `you have selected ${selectedGenres.length} of ${maxCatalogLimits.genres} music genres`
-                    : `choose max. ${maxCatalogLimits.genres} music genres`}
+                    : selectedGenres.length >= maxCatalogLimits.genres
+                      ? "maximum number of music genres reached"
+                      : `choose max. ${maxCatalogLimits.genres} music genres`}
                 </span>
               }
               isMobileModal={true}
