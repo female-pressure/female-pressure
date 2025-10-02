@@ -74,6 +74,18 @@
   padding-bottom: 5px;
 }
 
+.joinButtonWrapper {
+  position: absolute;
+  width: 80px;
+  height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  z-index: 1;
+  /* left and top are controlled inline in React */
+}
+
 .memberAreaButtonActive {
   height: 65px;
   padding-bottom: 5px;

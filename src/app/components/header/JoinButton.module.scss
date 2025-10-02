@@ -14,6 +14,11 @@
   border-radius: 50%;
   background: v.$bright-green;
   text-align: center;
+  transition: box-shadow 0.3s ease;
+
+  &:hover {
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  }
 }
 
 .circle > span {
@@ -21,9 +26,10 @@
   margin: auto;
   line-height: 78px;
   font-size: v.$menu-text;
-  &:hover {
-    font-size: 20px;
-  }
+}
+
+.circle:hover > span {
+  font-size: 20px;
 }
 
 @media #{b.$tablet} {

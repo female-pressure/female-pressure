@@ -1,5 +1,12 @@
+@use "../../styles/breakpoints.module.scss" as b;
+
 .memberCount {
   font-size: 20px;
   font-weight: normal;
   margin-bottom: 0;
+
+  // Desktop only
+  @media screen and (min-width: b.$tablet) {
+    margin-left: 20px;
+  }
 }
