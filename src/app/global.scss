@@ -1,6 +1,22 @@
 @use "./styles/breakpoints.module.scss" as b;
-@use "./styles/mixins.module.scss" as mixins;
 @use "styles/variables.module" as v;
+
+@mixin background-gradient {
+  background-image: linear-gradient(white, v.$footer);
+  background-size: 100vw 650px;
+  background-repeat: no-repeat;
+  background-position: bottom;
+}
+@mixin background-gradient-home {
+  background-image: linear-gradient(white, v.$footer);
+  background-size:
+    100vw calc(100vh - 300px),
+    100vw 650px;
+  background-repeat: no-repeat, no-repeat;
+  background-position:
+    center top 50px,
+    bottom;
+}
 
 :root {
   --max-width: v.$page-max-width;
@@ -41,7 +57,7 @@ body {
 
 body {
   color: rgb(var(--foreground-rgb));
-  @include mixins.background-gradient;
+  @include background-gradient;
 }
 
 button,
@@ -172,16 +188,6 @@ ul {
     }
   }
 }
-
-///* Global focus styles for form controls */
-//input:focus,
-//input:focus-visible,
-//textarea:focus,
-//textarea:focus-visible,
-//select:focus,
-//select:focus-visible {
-//  outline: none;
-//}
 
 .picturesGrid {
   display: grid;
