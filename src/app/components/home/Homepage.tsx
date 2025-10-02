@@ -5,7 +5,7 @@ import CurrentProject from "./CurrentProject"
 import FeaturedArtist from "./FeaturedArtist"
 import Heading from "./Heading"
 import HomeBox from "./HomeBox"
-import LinkButton from "../navigation/LinkButton"
+import LinkButton from "./LinkButton"
 import WorldMap from "../map/WorldMap"
 import MemberCount from "../shared/MemberCount"
 

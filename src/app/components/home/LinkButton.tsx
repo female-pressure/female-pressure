@@ -3,9 +3,15 @@ import Link from "next/link"
 import styles from "./LinkButton.module.scss"
 import type { Route } from "next"
 
-const LinkButton = (props: { href: string; children: React.ReactNode }) => (
-  <Link href={props.href as Route} className={styles.linkButton}>
-    {props.children}
+const LinkButton = ({
+  href,
+  children,
+}: {
+  href: string
+  children: React.ReactNode
+}) => (
+  <Link href={href as Route} className={styles.linkButton}>
+    {children}
   </Link>
 )
 
