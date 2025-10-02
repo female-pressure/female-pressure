@@ -1,12 +1,11 @@
-@use "../../styles/breakpoints.module.scss" as b;
+@use "../../styles/variables.module.scss" as v;
 
 .memberCount {
   font-size: 20px;
   font-weight: normal;
   margin-bottom: 0;
 
-  // Desktop only
-  @media screen and (min-width: b.$tablet) {
+  @media screen and (min-width: #{v.$tablet}) {
     margin-left: 20px;
   }
 }
