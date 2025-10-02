@@ -17,6 +17,9 @@
   align-items: flex-start;
   padding: calc(#{v.$small-gap} + 6px) v.$small-gap v.$small-gap;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.233);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 
   &:hover {
     transform: scale(0.995);

@@ -42,12 +42,10 @@ const HeaderDesktop = ({ isAdmin, isLoggedIn }: Props) => {
     function updatePosition() {
       if (loginTabRef.current) {
         const rect = loginTabRef.current.getBoundingClientRect()
-        const headerRect =
-          loginTabRef.current.offsetParent?.getBoundingClientRect()
-        if (!headerRect) return
 
-        const leftRelativeToHeader = rect.left - headerRect.left
-        setJoinBtnPos({ left: leftRelativeToHeader, width: rect.width })
+        const centerX = rect.left + rect.width / 2
+
+        setJoinBtnPos({ left: centerX - 40, width: rect.width }) // 40 = radius
       }
     }
 
@@ -119,13 +117,11 @@ const HeaderDesktop = ({ isAdmin, isLoggedIn }: Props) => {
         />
       </div>
 
-      {/* Join button absolutely positioned */}
       {!isLoggedIn && (
         <div
           className={headerStyles.joinButtonWrapper}
           style={{
-            left: joinBtnPos.left + joinBtnPos.width / 2 - 40, // 40 is half the join button's width (80px)
-            top: -50, // position below header height
+            left: joinBtnPos.left,
           }}
         >
           <JoinButton isLoggedIn={isLoggedIn} />

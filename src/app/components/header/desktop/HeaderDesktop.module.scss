@@ -75,7 +75,8 @@
 }
 
 .joinButtonWrapper {
-  position: absolute;
+  position: fixed;
+  top: calc(100px);
   width: 80px;
   height: 80px;
   display: flex;
@@ -83,7 +84,7 @@
   justify-content: center;
   pointer-events: auto;
   z-index: 1;
-  /* left and top are controlled inline in React */
+  /* left is controlled inline in React */
 }
 
 .memberAreaButtonActive {

@@ -4,28 +4,30 @@
 .circle {
   width: 80px;
   height: 80px;
-  display: inline-block;
-  position: absolute;
-  top: 250%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  margin: auto;
-  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   border-radius: 50%;
   background: v.$bright-green;
+  cursor: pointer;
   text-align: center;
-  transition: box-shadow 0.3s ease;
+  margin: 0;
+  padding: 0;
+  position: relative;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 
   &:hover {
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    transform: scale(1.01);
   }
 }
 
 .circle > span {
   color: black;
-  margin: auto;
-  line-height: 78px;
   font-size: v.$menu-text;
+  line-height: normal; // Optional: remove if unnecessary
 }
 
 .circle:hover > span {

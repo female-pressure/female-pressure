@@ -84,7 +84,9 @@ const Hamburger: React.FC<HamburgerProps> = ({
           </Link>
         </div>
       ))}
-      <JoinButton isLoggedIn={isLoggedIn} />
+      <div className={styles.joinButtonWrapperMobile}>
+        <JoinButton isLoggedIn={isLoggedIn} />
+      </div>
     </div>
   </>
 )
