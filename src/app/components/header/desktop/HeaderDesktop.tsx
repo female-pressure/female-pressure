@@ -117,7 +117,7 @@ const HeaderDesktop = ({ isAdmin, isLoggedIn }: Props) => {
         />
       </div>
 
-      {!isLoggedIn && (
+      {!isLoggedIn && joinBtnPos.left !== 0 && (
         <div
           className={headerStyles.joinButtonWrapper}
           style={{
