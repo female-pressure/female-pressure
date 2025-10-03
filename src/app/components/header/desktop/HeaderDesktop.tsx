@@ -36,7 +36,10 @@ const HeaderDesktop = ({ isAdmin, isLoggedIn }: Props) => {
 
   const [isMemberOpen, setIsMemberOpen] = useState(false)
   const loginTabRef = useRef<HTMLDivElement>(null)
-  const [joinBtnPos, setJoinBtnPos] = useState({ left: 0, width: 0 })
+  const [joinButtonPosition, setJoinButtonPosition] = useState<{
+    left: number
+    width: number
+  } | null>(null)
 
   useEffect(() => {
     function updatePosition() {
@@ -45,7 +48,7 @@ const HeaderDesktop = ({ isAdmin, isLoggedIn }: Props) => {
 
         const centerX = rect.left + rect.width / 2
 
-        setJoinBtnPos({ left: centerX - 40, width: rect.width }) // 40 = radius
+        setJoinButtonPosition({ left: centerX - 40, width: rect.width }) // 40 = radius
       }
     }
 
@@ -117,11 +120,11 @@ const HeaderDesktop = ({ isAdmin, isLoggedIn }: Props) => {
         />
       </div>
 
-      {!isLoggedIn && joinBtnPos.left !== 0 && (
+      {!isLoggedIn && joinButtonPosition && (
         <div
           className={headerStyles.joinButtonWrapper}
           style={{
-            left: joinBtnPos.left,
+            left: joinButtonPosition.left,
           }}
         >
           <JoinButton isLoggedIn={isLoggedIn} />
