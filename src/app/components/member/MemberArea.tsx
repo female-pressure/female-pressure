@@ -82,6 +82,7 @@ const MemberArea: React.FC<MemberAreaProps> = memo(function MemberArea({
       <div
         className={classnames(styles.dropdownWrapper, {
           [styles.open]: isOpen,
+          [styles.loggedIn]: isLoggedIn,
         })}
         onClick={(e) => e.stopPropagation()}
       >
