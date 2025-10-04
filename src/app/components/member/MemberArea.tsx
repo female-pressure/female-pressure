@@ -48,7 +48,8 @@ const MemberArea: React.FC<MemberAreaProps> = memo(function MemberArea({
   return (
     <div
       className={classnames(styles.memberArea, {
-        [styles.isOpen]: isOpen, // enables .isOpen class
+        [styles.isOpen]: isOpen,
+        [styles.hide]: hideMenuItem,
       })}
       ref={dropdownRef}
     >
