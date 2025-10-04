@@ -4,78 +4,30 @@
 .memberArea {
   height: 100%;
   width: 100%;
+
   .menuButton {
     width: 100%;
     height: 100%;
     display: flex;
-    justify-content: center;
+    justify-content: flex-end;
     align-items: center;
-  }
-}
-
-.hide {
-  opacity: 0;
-}
-
-.dropdownWrapper {
-  display: flex;
-  flex-direction: column;
-  background-color: v.$pale-blue;
-  position: absolute;
-  right: 0;
-  top: 60px;
-  z-index: 5;
-  overflow: hidden;
-  width: 180%;
-  min-width: 300px;
-  max-height: 0; /* Initially hide the dropdown */
-  transition: max-height 0.3s ease-in-out;
-  box-shadow: 0 7px 5px -2px rgba(0, 0, 0, 0.1);
-}
-
-.loginSymbol {
-  margin: auto;
-  z-index: 99;
-}
-
-.login {
-  position: absolute;
-  right: 37px;
-}
-
-.open {
-  max-height: 50vh;
-}
-
-.dropdownButtonWrapper {
-  display: flex;
-  width: 100%;
-  justify-content: center;
-  position: relative;
-}
-
-.dropdownButton {
-  width: 100%;
-  height: 60px;
-  display: block;
-  text-align: right;
-  align-content: center;
-  font-weight: normal;
-  line-height: inherit;
-  &:hover {
-    background-color: var(--hover-color);
+    padding-right: 0;
+    font-size: v.$menu-text;
     font-weight: bold;
-  }
-  transition:
-    font-weight 0.3s ease,
-    background-color 0.3s ease;
-}
+    cursor: pointer;
+    transition: font-size 0.1s ease-in-out;
 
-.dropdownText {
-  text-transform: lowercase;
-  position: relative;
-  right: 5.3vw;
-  width: 100%;
+    @media #{b.$tablet} {
+      padding-right: 24px;
+      text-align: end;
+    }
+
+    @media #{b.$desktop} {
+      &:hover {
+        font-size: 20px;
+      }
+    }
+  }
 }
 
 .buttonWrapper {
@@ -86,30 +38,80 @@
   align-items: center;
 }
 
-.menuButton {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  padding-right: 0;
-}
-
-.mobileLogin {
-  font-size: v.$menu-text;
+.loginText {
   font-weight: bold;
-  text-transform: lowercase;
+  width: 100%;
+  text-align: center;
+
+  @media #{b.$tablet} {
+    text-align: right;
+  }
 }
 
-@media #{b.$tablet} {
-  .dropdownWrapper {
+// Show member icon always on desktop, only when closed on tablet/mobile
+.memberIcon {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 0 auto;
+
+  @media #{b.$tablet} {
+    justify-content: flex-end;
+    width: 35px;
+    height: 35px;
+    margin: 0;
+  }
+}
+
+// Tablet/mobile: hide when open
+.isOpen .memberIcon {
+  @media #{b.$tablet} {
+    display: none;
+  }
+}
+
+// Show X icon only when open on tablet/mobile
+.closeIcon {
+  display: none;
+  width: 35px;
+  height: 35px;
+  filter: brightness(0);
+
+  @media #{b.$tablet} {
+    justify-content: center;
+    align-items: center;
+  }
+}
+
+// Show X only when open on tablet/mobile
+.isOpen .closeIcon {
+  @media #{b.$tablet} {
     display: flex;
-    flex-direction: column;
-    background-color: #d8f2f6;
+  }
+}
+
+.dropdownWrapper {
+  display: flex;
+  flex-direction: column;
+  background-color: v.$pale-blue;
+  position: absolute;
+  right: 0;
+  top: 60px;
+  z-index: 5;
+  overflow-y: auto;
+  overflow-x: hidden;
+  width: max-content;
+  min-width: 287px;
+  max-width: 100vw;
+  max-height: 0;
+  transition: max-height 0.3s ease-in-out;
+  box-shadow: 0 7px 5px -2px rgba(0, 0, 0, 0.1);
+
+  @media #{b.$tablet} {
     position: fixed;
     top: 75px;
     width: 100%;
-    height: 100vh;
+    height: 100%;
     max-height: 100vh;
     z-index: 20;
     transform: translateX(100%);
@@ -118,30 +120,19 @@
       display 0.3s ease-out;
   }
 
-  .open {
+  @media #{b.$mobile} {
+    top: 75px;
+    width: 100vw;
+    height: calc(100vh - 75px);
+    transform: translateX(100%);
+  }
+}
+
+.open {
+  max-height: 50vh;
+
+  @media #{b.$tablet} {
     transform: translateX(0%);
-  }
-
-  .login {
-    position: absolute;
-    right: 37px;
-  }
-
-  .memberArea {
-    width: 100%;
-    .menuButton {
-      text-align: end;
-      padding-right: 24px;
-      justify-content: flex-end;
-    }
-  }
-
-  .mobileLogin {
-    text-align: end;
-    width: 100%;
-    display: block;
-    padding-right: 24px;
-    position: absolute;
-    right: 0;
+    max-height: none;
   }
 }

@@ -26,7 +26,6 @@ form.inputForm {
   }
   &:focus {
     outline: 1px solid v.$mint;
-    //border-color: v.$focus;
   }
 }
 
@@ -141,7 +140,6 @@ form.inputForm {
     }
     &:focus {
       outline: 1px solid v.$mint;
-      //border-color: v.$focus;
     }
 
     &:checked::after {
@@ -284,7 +282,6 @@ form.inputForm {
   }
   &:focus {
     outline: 1px solid v.$mint;
-    //border-color: v.$focus;
   }
 }
 

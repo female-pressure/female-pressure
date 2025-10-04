@@ -1,13 +1,16 @@
 "use client"
 
-import classnames from "classnames"
 import React, { useRef, memo, useEffect } from "react"
 import Image from "next/image"
+import classnames from "classnames"
+
+import CloseIcon from "./CloseIcon"
 import MemberAreaMenu from "./MemberAreaMenu"
 import LoginWrapper from "./LoginWrapper"
-import memberStyles from "./MemberArea.module.scss"
 
-interface Props {
+import styles from "./MemberArea.module.scss"
+
+interface MemberAreaProps {
   isAdmin: boolean
   isLoggedIn: boolean
   hideMenuItem?: boolean
@@ -16,7 +19,7 @@ interface Props {
   setOpen: (open: boolean) => void
 }
 
-const MemberArea: React.FC<Props> = memo(function MemberArea({
+const MemberArea: React.FC<MemberAreaProps> = memo(function MemberArea({
   isAdmin,
   isLoggedIn,
   hideMenuItem,
@@ -25,6 +28,7 @@ const MemberArea: React.FC<Props> = memo(function MemberArea({
   setOpen,
 }) {
   const dropdownRef = useRef<HTMLDivElement>(null)
+
   const handleOutsideClick = (e: MouseEvent) => {
     if (
       dropdownRef.current &&
@@ -36,42 +40,48 @@ const MemberArea: React.FC<Props> = memo(function MemberArea({
 
   useEffect(() => {
     document.addEventListener("mousedown", handleOutsideClick)
-
-    // Cleanup function
     return () => {
       document.removeEventListener("mousedown", handleOutsideClick)
     }
-  }, [])
+  }, [setOpen])
+
   return (
-    <div className={memberStyles.memberArea} ref={dropdownRef}>
-      <div className={memberStyles.buttonWrapper}>
+    <div
+      className={classnames(styles.memberArea, {
+        [styles.isOpen]: isOpen, // enables .isOpen class
+      })}
+      ref={dropdownRef}
+    >
+      <div className={styles.buttonWrapper}>
         <div
           onClick={(e) => {
             e.stopPropagation()
             clickMenuItem?.()
             setOpen(!isOpen)
           }}
-          className={classnames(
-            memberStyles.menuButton,
-            hideMenuItem ? memberStyles.hide : undefined
-          )}
+          className={classnames(styles.menuButton, hideMenuItem && styles.hide)}
         >
           {isLoggedIn ? (
-            <Image
-              src="/symbols/member-symbol.svg"
-              width={30}
-              height={30}
-              alt="member icon"
-            />
+            <>
+              <Image
+                className={styles.memberIcon}
+                src="/symbols/member-symbol.svg"
+                width={30}
+                height={30}
+                alt="Member icon"
+              />
+              {isOpen && <CloseIcon className={styles.closeIcon} />}
+            </>
           ) : (
-            <span className={memberStyles.mobileLogin}>login</span>
+            <span className={styles.loginText}>login</span>
           )}
         </div>
       </div>
+
       <div
-        className={
-          memberStyles.dropdownWrapper + (isOpen ? ` ${memberStyles.open}` : "")
-        }
+        className={classnames(styles.dropdownWrapper, {
+          [styles.open]: isOpen,
+        })}
         onClick={(e) => e.stopPropagation()}
       >
         {isLoggedIn ? (

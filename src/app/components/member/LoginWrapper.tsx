@@ -11,7 +11,7 @@ interface LoginWrapperProps {
 
 const LoginWrapper: React.FC<LoginWrapperProps> = ({ setOpen, redirectTo }) => {
   return (
-    <div className="auth-dropdown" style={{ padding: "5% 10% 5% 10%" }}>
+    <div className="auth-dropdown" style={{ padding: "20px 40px 40px 40px" }}>
       <div className={styles.formWrapper}>
         <LoginForm acceptsUsername={true} redirectTo={redirectTo} />
         <div className={styles.forgotPassword}>

@@ -4,7 +4,7 @@ import { useSession, signOut } from "next-auth/react"
 import ScrollToTopOnMount from "../../components/shared/ScrollToTopOnMount"
 import LoginWrapper from "../../components/member/LoginWrapper"
 import SubmitButton from "../../components/form/SubmitButton"
-import styles from "./page.module.scss"
+import styles from "./LoginPage.module.scss"
 
 export default function loginPage() {
   const { status } = useSession()

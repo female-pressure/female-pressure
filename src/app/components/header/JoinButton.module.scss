@@ -27,7 +27,7 @@
 .circle > span {
   color: black;
   font-size: v.$menu-text;
-  line-height: normal; // Optional: remove if unnecessary
+  transition: font-size 0.1s ease-in-out;
 }
 
 .circle:hover > span {

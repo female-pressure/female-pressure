@@ -1,0 +1,19 @@
+@use "../../styles/breakpoints.module.scss" as b;
+@use "../../styles/variables.module.scss" as v;
+
+.loginPageContainer {
+  :global(.auth-dropdown) {
+    padding: 0 !important;
+
+    @media #{b.$tablet} {
+      display: block !important;
+      text-align: left !important;
+    }
+  }
+
+  :global(.auth-dropdown .separator),
+  :global(.auth-dropdown hr) {
+    background-color: v.$mint !important;
+    width: 400px !important;
+  }
+}

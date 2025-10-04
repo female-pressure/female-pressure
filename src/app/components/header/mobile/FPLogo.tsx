@@ -15,6 +15,8 @@ const FPLogo: React.FC<FPLogoProps> = ({ anythingOpen }) => {
       <Link className={headerStyles.menuButton} href={"/"}>
         <Image
           src={fpLogo}
+          width={100}
+          height={100}
           className={
             headerStyles.logo + ` ${anythingOpen ? headerStyles.logoHide : ""}`
           }

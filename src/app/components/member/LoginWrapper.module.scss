@@ -1,5 +1,13 @@
+@use "../../styles/breakpoints.module.scss" as b;
+@use "../../styles/variables.module.scss" as v;
+
 .formWrapper {
   max-width: 400px;
+}
+
+.joinNetwork {
+  text-align: center;
+  white-space: nowrap;
 }
 
 .joinLink {
@@ -10,14 +18,25 @@
 
 .separator {
   border: none;
+  width: 280px;
   height: 2px;
   background-color: #fff;
   margin: 20px 0;
+
+  @media #{b.$tablet} {
+    width: 400px;
+  }
 }
 
 .forgotPassword {
   text-align: center;
   display: block;
-  // cursor: pointer;
-  // text-decoration: none;
+}
+
+@media #{b.$tablet} {
+  :global(.auth-dropdown) {
+    display: flex;
+    justify-content: center;
+    height: 100vh;
+  }
 }
