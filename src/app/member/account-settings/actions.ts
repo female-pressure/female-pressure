@@ -3,6 +3,16 @@
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 import type { Member } from "@/interfaces/models/members"
 
+export async function updateDisplayName(formData: FormData) {
+  const displayName = formData.get("displayName")
+  // TODO: Implement display name update logic
+  if (!displayName) {
+    return { message: "display name is required." }
+  }
+  // Simulate success
+  return { message: "display name changed successfully." }
+}
+
 export async function updateEmail(formData: FormData) {
   const email = formData.get("email")
   // TODO: Implement email update logic

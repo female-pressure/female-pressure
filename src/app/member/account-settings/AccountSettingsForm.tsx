@@ -4,8 +4,12 @@ import type { Member } from "@/interfaces/models/members"
 
 import React from "react"
 import Link from "next/link"
+import Image from "next/image"
+
+import { buildUrl } from "@/lib/app"
 
 import {
+  updateDisplayName,
   updateEmail,
   changePassword,
   subscribeToMailingList,
@@ -16,6 +20,8 @@ import InfoBubble from "../../components/member/InfoBubble"
 import SubmitButton from "@/app/components/form/SubmitButton"
 import PasswordDisplay from "@/app/components/member/PasswordDisplay"
 import Password from "@/app/components/member/Password"
+
+import copySymbol from "../../../../public/symbols/copySymbol.svg"
 
 import styles from "@/app/components/form/Form.module.scss"
 
@@ -29,6 +35,13 @@ const AccountSettingsForm = ({ profile }: AccountSettingsFormProps) => {
   const [newPassword, setNewPassword] = React.useState("")
   const [confirmPassword, setConfirmPassword] = React.useState("")
 
+  const [displayNameState, displayNameAction] = React.useActionState(
+    async (state: { message: string }, formData: FormData) => {
+      const result = await updateDisplayName(formData)
+      return { message: result.message ?? state.message }
+    },
+    initialState
+  )
   const [emailState, emailAction] = React.useActionState(
     async (state: { message: string }, formData: FormData) => {
       const result = await updateEmail(formData)
@@ -60,6 +73,87 @@ const AccountSettingsForm = ({ profile }: AccountSettingsFormProps) => {
 
   return (
     <>
+      {/* Display Name Form */}
+      <form
+        action={displayNameAction}
+        className={styles.formWrapper}
+        noValidate
+      >
+        <div className={styles.labelGroup}>
+          <label htmlFor="display_name" className={styles.label}>
+            display / artist name
+          </label>
+          <InfoBubble>
+            this is your primary listing name. if you want to change it, please
+            use the form below. changing your display name will also change the
+            link to your public profile.
+          </InfoBubble>
+        </div>
+        <div>
+          <p style={{ marginBottom: "10px", fontWeight: "bold" }}>
+            {profile.display_name}
+          </p>
+        </div>
+        <div className={styles.labelGroup}>
+          <label htmlFor="displayName" className={styles.label}>
+            change display / artist name
+          </label>
+          <InfoBubble></InfoBubble>
+        </div>
+        <input
+          type="text"
+          id="displayName"
+          name="displayName"
+          defaultValue={profile.display_name ?? ""}
+          className={styles.input}
+          placeholder="enter new display / artist name"
+        />
+        <SubmitButton
+          value="preview new profile url"
+          style={{ marginTop: 10 }}
+        />
+        <p
+          style={{
+            fontWeight: "bold",
+            display: "flex",
+            alignItems: "center",
+            marginTop: "0px",
+          }}
+        >
+          <Image
+            src={copySymbol}
+            alt="copy"
+            width={16}
+            height={16}
+            style={{ cursor: "pointer" }}
+            onClick={() => {
+              const url = buildUrl(`p/${profile.slug}`)
+              navigator.clipboard.writeText(url)
+            }}
+          />
+          <Link
+            href={`/p/${profile.slug}`}
+            className="clickLink"
+            style={{ marginLeft: "5px" }}
+            title={`femalepressure.net/p/${profile.slug}`}
+          >
+            femalepressure.net/p/{profile.slug}
+          </Link>
+        </p>
+        <div className={styles.formGroup}>
+          <div className={styles.labelGroup}>
+            <InfoBubble warning></InfoBubble>
+          </div>
+
+          <SubmitButton
+            value="change display / artist name"
+            className={styles.submitDelete}
+            style={{ marginTop: 10 }}
+          />
+          {displayNameState?.message && <p>{displayNameState.message}</p>}
+        </div>
+      </form>
+
       {/* Email Form */}
       <form action={emailAction} className={styles.formWrapper} noValidate>
         <div className={styles.labelGroup}>
@@ -80,6 +174,7 @@ const AccountSettingsForm = ({ profile }: AccountSettingsFormProps) => {
           <label htmlFor="email" className={styles.label}>
             change email address
           </label>
+          <InfoBubble></InfoBubble>
         </div>
         <input
           type="email"
@@ -153,6 +248,7 @@ const AccountSettingsForm = ({ profile }: AccountSettingsFormProps) => {
             <label htmlFor="mailingListEmail" className={styles.label}>
               mailing list
             </label>
+            <InfoBubble></InfoBubble>
           </div>
           <input
             type="email"
@@ -170,7 +266,7 @@ const AccountSettingsForm = ({ profile }: AccountSettingsFormProps) => {
           {mailingListState?.message && <p>{mailingListState.message}</p>}
         </div>
       </form>
-      <p style={{ marginBottom: "40px" }}>
+      <p style={{ marginBottom: "40px", maxWidth: "400px" }}>
         members are welcome to join our{" "}
         <Link
           href="https:/placeholder"
@@ -203,7 +299,7 @@ const AccountSettingsForm = ({ profile }: AccountSettingsFormProps) => {
           <SubmitButton
             value="delete account"
             className={styles.submitDelete}
-            style={{ marginTop: 20 }}
+            style={{ marginTop: 10 }}
           />
           {deleteAccountState?.message && <p>{deleteAccountState.message}</p>}
         </div>
