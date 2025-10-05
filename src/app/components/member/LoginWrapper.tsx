@@ -7,11 +7,18 @@ import styles from "./LoginWrapper.module.scss"
 interface LoginWrapperProps {
   setOpen: (open: boolean) => void
   redirectTo?: string
+  noPadding?: boolean
 }
 
-const LoginWrapper: React.FC<LoginWrapperProps> = ({ setOpen, redirectTo }) => {
+const LoginWrapper: React.FC<LoginWrapperProps> = ({
+  setOpen,
+  redirectTo,
+  noPadding,
+}) => {
   return (
-    <div className="auth-dropdown" style={{ padding: "20px 40px 40px 40px" }}>
+    <div
+      className={`${styles.authDropdown} ${noPadding ? styles.noPadding : ""}`}
+    >
       <div className={styles.formWrapper}>
         <LoginForm acceptsUsername={true} redirectTo={redirectTo} />
         <div className={styles.forgotPassword}>

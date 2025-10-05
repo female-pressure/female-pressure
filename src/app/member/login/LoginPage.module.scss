@@ -11,9 +11,9 @@
     }
   }
 
-  :global(.auth-dropdown .separator),
-  :global(.auth-dropdown hr) {
+  :global(.separator),
+  :global(hr) {
     background-color: v.$mint !important;
-    width: 400px !important;
+    max-width: 400px !important;
   }
 }
