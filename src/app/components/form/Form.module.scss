@@ -110,11 +110,7 @@ form.inputForm {
   &.submitDelete {
     border: 2px solid v.$error;
     background-color: white;
-    color: black;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    color: #000;
+    color: v.$error;
   }
 }
 

@@ -626,7 +626,6 @@
       font-style: normal !important;
     }
 
-    // Allow error colors to show through on mobile
     &.error {
       border: 2px solid v.$error;
       border-bottom: 2px solid v.$error;
