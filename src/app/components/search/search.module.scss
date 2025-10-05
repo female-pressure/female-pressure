@@ -625,6 +625,16 @@
       font-weight: bold !important;
       font-style: normal !important;
     }
+
+    // Allow error colors to show through on mobile
+    &.error {
+      border: 2px solid v.$error;
+      border-bottom: 2px solid v.$error;
+
+      > span {
+        color: v.$error !important;
+      }
+    }
   }
 
   .tableRow:hover {
