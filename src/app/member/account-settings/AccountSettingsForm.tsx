@@ -84,9 +84,9 @@ const AccountSettingsForm = ({ profile }: AccountSettingsFormProps) => {
             display / artist name
           </label>
           <InfoBubble>
-            this is your primary listing name. if you want to change it, please
-            use the form below. changing your display name will also change the
-            link to your public profile.
+            this is your primary listing name. please be aware that changing
+            your display name will also change your profile link. you can change
+            your display name only every 6 months!
           </InfoBubble>
         </div>
         <div>
@@ -98,7 +98,10 @@ const AccountSettingsForm = ({ profile }: AccountSettingsFormProps) => {
           <label htmlFor="displayName" className={styles.label}>
             change display / artist name
           </label>
-          <InfoBubble></InfoBubble>
+          <InfoBubble>
+            you can enter a new display name here. click on the preview button
+            below to see what your new profile link would look like.
+          </InfoBubble>
         </div>
         <input
           type="text"
@@ -142,7 +145,10 @@ const AccountSettingsForm = ({ profile }: AccountSettingsFormProps) => {
         </p>
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
-            <InfoBubble warning></InfoBubble>
+            <InfoBubble warning>
+              please keep in mind that you can change your display name only
+              every 6 months!
+            </InfoBubble>
           </div>
 
           <SubmitButton
@@ -174,7 +180,10 @@ const AccountSettingsForm = ({ profile }: AccountSettingsFormProps) => {
           <label htmlFor="email" className={styles.label}>
             change email address
           </label>
-          <InfoBubble></InfoBubble>
+          <InfoBubble>
+            you can enter a new address here. we will send a verification link
+            to the new address.
+          </InfoBubble>
         </div>
         <input
           type="email"
@@ -248,7 +257,11 @@ const AccountSettingsForm = ({ profile }: AccountSettingsFormProps) => {
             <label htmlFor="mailingListEmail" className={styles.label}>
               mailing list
             </label>
-            <InfoBubble></InfoBubble>
+            <InfoBubble>
+              if you have not yet subscribed our mailing list you can initiate
+              your subscription here. an admin will get a notification and
+              subscribe you.
+            </InfoBubble>
           </div>
           <input
             type="email"
