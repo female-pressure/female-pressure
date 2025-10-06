@@ -6,8 +6,6 @@ import React from "react"
 import Link from "next/link"
 import Image from "next/image"
 
-import { buildUrl } from "@/lib/app"
-
 import {
   updateDisplayName,
   updateEmail,
@@ -138,7 +136,7 @@ const AccountSettingsForm = ({ profile }: AccountSettingsFormProps) => {
             height={16}
             style={{ cursor: "pointer" }}
             onClick={() => {
-              const url = buildUrl(`p/${profile.slug}`)
+              const url = `https://femalepressure.net/p/${profile.slug}`
               navigator.clipboard.writeText(url)
             }}
           />

@@ -17,7 +17,11 @@ const InfoBubble = ({ children, warning }: Props) => {
         width={16}
         height={16}
       />
-      <div className={styles.tooltip}>{children}</div>
+      <div
+        className={`${styles.tooltip}${warning ? ` ${styles.warning}` : ""}`}
+      >
+        {children}
+      </div>
     </div>
   )
 }
