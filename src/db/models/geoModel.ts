@@ -75,7 +75,7 @@ const findLocationsByTerm = async (
            , g.population
         FROM geo.geo_v AS g
        WHERE f_class IN('P', 'T')
-             AND search_name LIKE geo.lt_unaccent($1) || '%'
+             AND search_name LIKE lt_unaccent($1) || '%'
     )
     SELECT MAX(geo_id) AS geo_id
          , name
