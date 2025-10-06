@@ -14,7 +14,9 @@ interface HamburgerProps {
   onCloseMenu: () => void
 }
 
-const menuItems: MenuItem[] = getMenuItems(true)
+const menuItems: MenuItem[] = getMenuItems(true).filter(
+  (item) => item.id !== "login"
+)
 
 {
   menuItems.map((item) => <span>{item.label}</span>)
