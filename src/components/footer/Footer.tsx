@@ -23,11 +23,12 @@ interface FooterLinks {
 const footerLinks: FooterLinks = {
   siteNav: [
     { name: "search", page: "/search" },
-    { name: "merch", page: "/interactive-globe" },
+    { name: "interactive globe", page: "/interactive-globe" },
     { name: "projects", page: "/projects" },
     { name: "events", page: "/events" },
     { name: "links", page: "/links" },
     { name: "about", page: "/about" },
+    { name: "join", page: "/join" },
   ],
   resources: [
     { name: "code of conduct", page: "/code-of-conduct" },
