@@ -7,10 +7,10 @@ export async function updateDisplayName(formData: FormData) {
   const displayName = formData.get("displayName")
   // TODO: Implement display name update logic
   if (!displayName) {
-    return { message: "display name is required." }
+    return { message: "display name is required.", success: false }
   }
   // Simulate success
-  return { message: "display name changed successfully." }
+  return { message: "display name changed successfully.", success: true }
 }
 
 export async function updateEmail(formData: FormData) {
@@ -51,5 +51,5 @@ export async function subscribeToMailingList(formData: FormData) {
 export async function deleteAccount() {
   // TODO: Implement account deletion logic
   // Simulate success
-  return { message: "account deletion request submitted." }
+  return { message: "account deletion request submitted.", success: true }
 }

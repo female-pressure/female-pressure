@@ -34,6 +34,10 @@ const initialState = { message: "" }
 const AccountSettingsForm = ({ profile }: AccountSettingsFormProps) => {
   const [newPassword, setNewPassword] = React.useState("")
   const [confirmPassword, setConfirmPassword] = React.useState("")
+  const [showDisplayNameConfirmation, setShowDisplayNameConfirmation] =
+    React.useState(false)
+  const [showDeleteAccountConfirmation, setShowDeleteAccountConfirmation] =
+    React.useState(false)
 
   const [displayNameState, displayNameAction] = React.useActionState(
     async (state: { message: string }, formData: FormData) => {
@@ -66,6 +70,10 @@ const AccountSettingsForm = ({ profile }: AccountSettingsFormProps) => {
   const [deleteAccountState, deleteAccountAction] = React.useActionState(
     async (state: { message: string }) => {
       const result = await deleteAccount()
+      // Reset confirmation state after successful submission
+      if (result.success) {
+        setShowDeleteAccountConfirmation(false)
+      }
       return { message: result.message ?? state.message }
     },
     initialState
@@ -144,18 +152,54 @@ const AccountSettingsForm = ({ profile }: AccountSettingsFormProps) => {
           </Link>
         </p>
         <div className={styles.formGroup}>
-          <div className={styles.labelGroup}>
-            <InfoBubble warning>
-              please keep in mind that you can change your display name only
-              every 6 months!
-            </InfoBubble>
-          </div>
+          {!showDisplayNameConfirmation ? (
+            <>
+              <div className={styles.labelGroup}>
+                <InfoBubble warning>
+                  please keep in mind that you can change your display name only
+                  every 6 months!
+                </InfoBubble>
+              </div>
 
-          <SubmitButton
-            value="change display / artist name"
-            className={styles.submitDelete}
-            style={{ marginTop: 10 }}
-          />
+              <button
+                type="button"
+                className={`${styles.submitButton} ${styles.submitDelete}`}
+                style={{ marginTop: 10 }}
+                onClick={() => setShowDisplayNameConfirmation(true)}
+              >
+                change display / artist name
+              </button>
+            </>
+          ) : (
+            <>
+              <label
+                className={styles.labelError}
+                style={{ marginBottom: "10px" }}
+              >
+                confirm change
+              </label>
+              <label
+                className={styles.labelError}
+                style={{ marginBottom: "20px" }}
+              >
+                please keep in mind that you can change your display name only
+                every 6 months!
+              </label>
+              <SubmitButton
+                value="yes, change my display name"
+                className={styles.submitDelete}
+                style={{ marginTop: 0, flex: 1 }}
+              />
+              <button
+                type="button"
+                className={styles.submitButton}
+                style={{ marginTop: 0, flex: 1 }}
+                onClick={() => setShowDisplayNameConfirmation(false)}
+              >
+                no, don't change
+              </button>
+            </>
+          )}
           {displayNameState?.message && <p>{displayNameState.message}</p>}
         </div>
       </form>
@@ -291,6 +335,7 @@ const AccountSettingsForm = ({ profile }: AccountSettingsFormProps) => {
         </Link>
         .
       </p>
+
       {/* Delete Account Form */}
       <form
         action={deleteAccountAction}
@@ -298,22 +343,58 @@ const AccountSettingsForm = ({ profile }: AccountSettingsFormProps) => {
         noValidate
       >
         <div className={styles.formGroup}>
-          <div className={styles.labelGroup}>
-            <label htmlFor="deleteAccount" className={styles.labelError}>
-              delete account
-            </label>
-            <InfoBubble warning>
-              if you wish to leave female:pressure, you can delete your account
-              here. please note that this will also delete your profile on the
-              website.
-            </InfoBubble>
-          </div>
+          {!showDeleteAccountConfirmation ? (
+            <>
+              <div className={styles.labelGroup}>
+                <label htmlFor="deleteAccount" className={styles.labelError}>
+                  delete account
+                </label>
+                <InfoBubble warning>
+                  if you wish to leave female:pressure, you can delete your
+                  account here. please note that this will also delete your
+                  profile on the website.
+                </InfoBubble>
+              </div>
 
-          <SubmitButton
-            value="delete account"
-            className={styles.submitDelete}
-            style={{ marginTop: 10 }}
-          />
+              <button
+                type="button"
+                className={`${styles.submitButton} ${styles.submitDelete}`}
+                style={{ marginTop: 10 }}
+                onClick={() => setShowDeleteAccountConfirmation(true)}
+              >
+                delete account
+              </button>
+            </>
+          ) : (
+            <>
+              <label
+                className={styles.labelError}
+                style={{ marginBottom: "10px" }}
+              >
+                confirm deletion
+              </label>
+              <label
+                className={styles.labelError}
+                style={{ marginBottom: "20px" }}
+              >
+                are you sure that you want to delete your account? this will
+                also delete your profile on the website.
+              </label>
+              <SubmitButton
+                value="yes, delete my account"
+                className={styles.submitDelete}
+                style={{ marginTop: 0, flex: 1 }}
+              />
+              <button
+                type="button"
+                className={styles.submitButton}
+                style={{ marginTop: 0, flex: 1 }}
+                onClick={() => setShowDeleteAccountConfirmation(false)}
+              >
+                no, don't delete
+              </button>
+            </>
+          )}
           {deleteAccountState?.message && <p>{deleteAccountState.message}</p>}
         </div>
       </form>
