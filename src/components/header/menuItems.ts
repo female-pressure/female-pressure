@@ -16,7 +16,7 @@ const getMenuItems = (forMobile: boolean): MenuItem[] => [
   {
     id: "map",
     label: "globe",
-    path: "interactive-map",
+    path: "interactive-globe",
     color: "#3BC0A3",
   },
   { id: "projects", label: "projects", path: "projects", color: "#4BE18D" },

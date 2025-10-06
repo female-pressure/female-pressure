@@ -13,7 +13,7 @@ import * as am5map from "@amcharts/amcharts5/map"
 import geodata from "@amcharts/amcharts5-geodata/worldLow"
 import am5themes_animated from "@amcharts/amcharts5/themes/Animated"
 
-import styles from "./WorldMap.module.scss"
+import styles from "./Globe.module.scss"
 
 interface DataContext {
   id: string
@@ -37,7 +37,7 @@ const maxHeight = "450px"
 const hoverColor = am5.color(0xadff29)
 const backgroundColor = am5.color(0xf0f0f0)
 
-export default function WorldMap(props: Props) {
+export default function Globe(props: Props) {
   const { data, opts } = props
   const height = opts && opts.height ? opts.height : undefined
   const router = useRouter()

@@ -6,7 +6,7 @@ import FeaturedArtist from "./FeaturedArtist"
 import Heading from "./Heading"
 import HomeBox from "./HomeBox"
 import LinkButton from "./LinkButton"
-import WorldMap from "../map/WorldMap"
+import Globe from "../map/Globe"
 import MemberCount from "../shared/MemberCount"
 
 import styles from "./home.module.scss"
@@ -39,7 +39,7 @@ export default async function Home() {
         <div className={styles.homeContainer}>
           <div className={styles.buttonContainer}>
             <LinkButton href="/search">member search</LinkButton>
-            <LinkButton href="/interactive-map">interactive globe</LinkButton>
+            <LinkButton href="/interactive-globe">interactive globe</LinkButton>
           </div>
           <HomeBox>
             <FeaturedArtist data={randomMember} />
@@ -59,7 +59,7 @@ export default async function Home() {
       </section>
       <div className={styles.mapContainer}>
         <div>
-          <WorldMap data={mapData} opts={mapOpts} />
+          <Globe data={mapData} opts={mapOpts} />
         </div>
       </div>
     </>
