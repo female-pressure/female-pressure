@@ -1,0 +1,33 @@
+@use "../../styles/variables.module.scss" as v;
+
+.mapWrapper {
+  display: flex;
+  min-height: 450px;
+  position: relative;
+  overflow: hidden;
+  justify-content: center;
+  align-items: center;
+
+  @media (min-width: #{v.$tablet}) {
+    min-height: 620px;
+  }
+}
+
+.exploreText {
+  margin-top: v.$mid-gap;
+}
+
+.mapContainer > canvas {
+  display: block; /* removes inline spacing below */
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0;
+  padding: 0;
+  vertical-align: top; /* just in case */
+  box-sizing: border-box;
+}
+
+.mapWrapper,
+.mapContainer {
+  overflow: hidden; /* clip any extra canvas rendering */
+}

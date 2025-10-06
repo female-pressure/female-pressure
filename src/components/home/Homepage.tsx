@@ -6,7 +6,7 @@ import FeaturedArtist from "./FeaturedArtist"
 import Heading from "./Heading"
 import HomeBox from "./HomeBox"
 import LinkButton from "./LinkButton"
-import Globe from "../map/Globe"
+import GlobeHome from "../globe/GlobeHomeWrapper"
 import MemberCount from "../shared/MemberCount"
 
 import styles from "./home.module.scss"
@@ -59,7 +59,7 @@ export default async function Home() {
       </section>
       <div className={styles.mapContainer}>
         <div>
-          <Globe data={mapData} opts={mapOpts} />
+          <GlobeHome data={mapData} {...mapOpts} />
         </div>
       </div>
     </>

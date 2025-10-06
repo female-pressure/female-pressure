@@ -1,7 +1,8 @@
 import React from "react"
 import { getMemberCount, getMembersPerCountry } from "@/db/models/searchModel"
-import Globe from "@/components/map/Globe"
+import Globe from "@/components/globe/GlobeClient"
 import MemberCount from "@/components/shared/MemberCount"
+import styles from "./interactive.module.scss"
 
 import "../page.module.css"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
@@ -21,15 +22,17 @@ export default async function ExplorePage() {
   return (
     <>
       <ScrollToTopOnMount />
-      <h1>interactive map</h1>
+      <h1>interactive globe</h1>
       <MemberCount memberCount={memberCount} />
-      <Globe data={data} />
-      <p style={{ marginTop: "40px" }}>
+      <div className={styles.mapWrapper}>
+        <Globe data={data} />
+      </div>
+      <div className={styles.exploreText}>
         explore our members around the world! you can zoom in and out, turn the
         globe, and see how many f:p members reside in a country by moving the
         mouse over the map. on click you will get a list of the members from a
         specific country.
-      </p>
+      </div>
     </>
   )
 }
