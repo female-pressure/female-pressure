@@ -1,7 +1,5 @@
 "use client"
 
-import type { ZodError } from "zod"
-
 import React, { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { fromZodError } from "@/lib/validation"
@@ -10,6 +8,8 @@ import ForgotPasswordForm from "@/components/member/ForgotPasswordForm"
 import OldLoginForm from "@/components/member/OldLoginForm"
 import FlowNode from "@/components/member/FlowNode"
 import FlowResult from "@/components/member/FlowResult"
+
+import type { ZodError } from "zod"
 
 enum FlowState {
   Initiated,

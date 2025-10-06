@@ -3,7 +3,7 @@
 import React, { useState } from "react"
 import styles from "@/components/form/Form.module.scss"
 import SubmitButton from "@/components/form/SubmitButton"
-import { verifyEmailOnlySchema } from "@/lib/zod"
+import { feedbackFormSchema } from "@/lib/zod"
 import { ZodError } from "zod"
 import { fromZodError } from "@/lib/validation"
 import classnames from "classnames"
@@ -47,38 +47,23 @@ const FeedbackForm = () => {
   }
 
   const validateForm = (): boolean => {
-    const newErrors: { [key: string]: string } = {}
-
-    const name = formData.name.trim().substring(0, 200)
-    const email = formData.email.trim().substring(0, 250)
-    const subject = formData.subject.trim().substring(0, 200)
-    const message = formData.message.trim().substring(0, 1000)
-
-    if (!name) {
-      newErrors.name = "please enter your name."
-    }
-
     try {
-      verifyEmailOnlySchema.parse({ email })
+      feedbackFormSchema.parse(formData)
+      setErrors({})
+      return true
     } catch (error) {
       if (error instanceof ZodError) {
-        const formError = fromZodError(error)
-        newErrors.email = formError.email[0]
+        const fieldErrors = fromZodError(error)
+        const singleErrors: { [key: string]: string } = {}
+        for (const key in fieldErrors) {
+          if (fieldErrors[key]?.length > 0) {
+            singleErrors[key] = fieldErrors[key][0]
+          }
+        }
+        setErrors(singleErrors)
       }
+      return false
     }
-
-    if (!subject) {
-      newErrors.subject = "please enter a subject."
-    }
-
-    if (!message) {
-      newErrors.message = "please enter your message."
-    } else if (message.length < 10) {
-      newErrors.message = "please enter a message with at least 10 characters."
-    }
-
-    setErrors(newErrors)
-    return Object.keys(newErrors).length === 0
   }
 
   const handleSubmit = async (e: React.FormEvent) => {

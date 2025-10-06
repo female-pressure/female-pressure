@@ -46,7 +46,7 @@ export const verifyEmailOnlySchema = object({
 export const passwordForgotSchema = object({
   email: string()
     .trim()
-    .min(1, { message: "email cannot be empty" })
+    .min(1, { message: "your email is required." })
     .email("please enter a valid email address."),
 })
 
@@ -110,7 +110,7 @@ export const memberProfileSettingsSchema = object({
       .trim()
       .regex(
         e164Regex,
-        "please start the phone number with a + and the country code. only the plus sign, numbers and blanks are allowed."
+        "please start the phone number with the + and the country code. only plus sign, numbers and spaces are allowed."
       )
   ),
   disclose: object({
@@ -127,10 +127,10 @@ export const memberProfileSettingsSchema = object({
 export const joinFormSchema = object({
   email: string()
     .trim()
-    .min(1, "please fill in your email address.")
+    .min(1, "please provide your email address.")
     .email("please enter a valid email address."),
-  firstName: string().trim().min(1, "please fill in your first name."),
-  lastName: string().trim().min(1, "please fill in your last name."),
+  firstName: string().trim().min(1, "please provide your first name."),
+  lastName: string().trim().min(1, "please provide your last name."),
   website: string()
     .trim()
     .min(1, "please provide a link to your work.")
@@ -189,4 +189,22 @@ export const joinStep1Schema = object({
     (value) => value === true,
     "please confirm that you read the code of conduct."
   ),
+})
+
+export const feedbackFormSchema = object({
+  name: string().trim().min(1, { message: "please enter your name." }).max(200),
+  email: string()
+    .trim()
+    .min(1, { message: "your email is required." })
+    .email({ message: "please enter a valid email address." })
+    .max(250, {
+      message: "the email address cannot be longer than 250 characters.",
+    }),
+  subject: string()
+    .trim()
+    .min(1, { message: "please enter a subject." })
+    .max(200, { message: "the subject cannot be longer than 200 characters." }),
+  message: string().trim().min(10, {
+    message: "please enter a message with at least 10 characters.",
+  }),
 })

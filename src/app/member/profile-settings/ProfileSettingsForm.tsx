@@ -697,8 +697,8 @@ const ProfileSettingsForm = ({
               phone number
             </label>
             <InfoBubble>
-              please start the phone number with a + and your country code. only
-              numbers, plus signs, and blanks are allowed. <br />
+              please start the phone number with the + and your country code.
+              only the plus sign, numbers, and spaces are allowed. <br />
               <br />
               you can choose whether you want to disclose your phone number to
               other members [default setting], only to the admins [private], or
