@@ -324,7 +324,7 @@ const AccountSettingsForm = ({ profile }: AccountSettingsFormProps) => {
       <p style={{ marginBottom: "40px", maxWidth: "400px" }}>
         members are welcome to join our{" "}
         <Link
-          href="https:/placeholder"
+          href="https://discord.gg/vUP6rxYUTH"
           target="_blank"
           rel="noopener noreferrer"
           className="clickLink"

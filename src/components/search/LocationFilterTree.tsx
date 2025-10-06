@@ -3,7 +3,7 @@ import type { Continent } from "@/interfaces/models/search"
 import { useEffect, useState } from "react"
 import Image from "next/image"
 
-import { filterLocations } from "../../lib/search"
+import { filterLocations } from "@/lib/search"
 import SearchInput from "./SearchInput"
 import DropdownField from "./DropdownField"
 import RecursiveDropdownField from "./RecursiveDropdownField"

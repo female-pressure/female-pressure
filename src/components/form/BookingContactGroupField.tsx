@@ -225,7 +225,7 @@ const BookingContactField: React.FC<BookingContactFieldProps> = ({
                     setExclusiveContactChannel(index, "email", value)
                   } else if (value.includes("http") || value.includes("www")) {
                     setExclusiveContactChannel(index, "web_link", value)
-                  } else if (value.match(/^[\+]?[0-9\s\-\(\)]+$/)) {
+                  } else if (value.match(/^[+]?[0-9\s\-()]+$/)) {
                     setExclusiveContactChannel(index, "phone", value)
                   } else {
                     // Default to email if unclear

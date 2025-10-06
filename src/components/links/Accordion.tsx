@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useState } from "react"
-import type { Link } from "../../interfaces/models/content"
+import type { Link } from "@/interfaces/models/content"
 import type Category from "../../interfaces/models/content"
 import styles from "../../app/links/links.module.scss"
 

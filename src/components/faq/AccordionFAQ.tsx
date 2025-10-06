@@ -1,6 +1,6 @@
 "use client"
 
-import type { FAQItem } from "../../interfaces/models/faq"
+import type { FAQItem } from "@/interfaces/models/faq"
 import type Category from "../../interfaces/models/faq"
 
 import React, { useState } from "react"

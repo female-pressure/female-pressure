@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next"
-import { getSitemapData } from "../db/models/memberModel"
+import { getSitemapData } from "@/db/models/memberModel"
 import { staticPages } from "@/components/sitemap/staticPages"
 const baseUrl = process.env.BASE_URL || "http://localhost:3000"
 

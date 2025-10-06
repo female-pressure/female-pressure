@@ -1,7 +1,7 @@
 import type { Continent, PageSize, SortOrder } from "@/interfaces/models/search"
 
 import classnames from "classnames"
-import { getCityName, getCountryName, getContinentName } from "../../lib/search"
+import { getCityName, getCountryName, getContinentName } from "@/lib/search"
 import PageSizeSelector from "./PageSizeSelector"
 
 import clearSymbol from "../../../public/symbols/clearSymbol.svg"
