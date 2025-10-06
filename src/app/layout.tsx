@@ -19,12 +19,12 @@ import "./styles/variables.module.scss"
 const gravity = localFont({
   src: [
     {
-      path: "./fonts/gravity-regular/Gravity-Regular.woff2",
+      path: "../../public/fonts/gravity-regular/Gravity-Regular.woff2",
       weight: "400",
       style: "normal",
     },
     {
-      path: "./fonts/gravity-bold/Gravity-Bold.woff2",
+      path: "../../public/fonts/gravity-bold/Gravity-Bold.woff2",
       weight: "600",
       style: "bold",
     },
