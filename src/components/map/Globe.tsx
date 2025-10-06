@@ -161,26 +161,26 @@ function setupWorldMap(
     strokeOpacity: opts.graticuleTransparency,
   })
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  let animation: any
+  let animation: unknown
+
   if (opts.delayAnimation) {
-    setTimeout(() => startAnimation(chart, animation), 3000)
+    setTimeout(() => startAnimation(chart), 3000)
   } else {
-    startAnimation(chart, animation)
+    startAnimation(chart)
   }
 
   chart.events.on("click", function () {
-    if (animation) {
-      animation.stop()
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    if (animation && typeof (animation as any).stop === "function") {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      ;(animation as any).stop()
     }
   })
-
   return polygonSeries
 }
 
-function startAnimation(chart: am5map.MapChart, animation: unknown) {
-  // eslint-disable-next-line
-  animation = chart.animate({
+function startAnimation(chart: am5map.MapChart): unknown {
+  return chart.animate({
     key: "rotationX",
     to: 260,
     duration: 50_000,
