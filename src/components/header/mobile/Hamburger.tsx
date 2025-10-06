@@ -5,12 +5,7 @@ import headerStyles from "./HeaderMobile.module.scss"
 import Link from "next/link"
 import JoinButton from "../JoinButton"
 import type { Route } from "next"
-
-interface MenuItem {
-  id: string
-  name: string
-  path: string
-}
+import { getMenuItems, type MenuItem } from "../menuItems"
 
 interface HamburgerProps {
   isMenuOpen: boolean
@@ -19,14 +14,11 @@ interface HamburgerProps {
   onCloseMenu: () => void
 }
 
-const dropdownItems: MenuItem[] = [
-  { id: "home-mobile", name: "home", path: "home" },
-  { id: "search", name: "search", path: "search" },
-  { id: "projects", name: "projects", path: "projects" },
-  { id: "events", name: "events", path: "events" },
-  { id: "links", name: "links", path: "links" },
-  { id: "about", name: "about", path: "about" },
-]
+const menuItems: MenuItem[] = getMenuItems(true)
+
+{
+  menuItems.map((item) => <span>{item.label}</span>)
+}
 
 const Hamburger: React.FC<HamburgerProps> = ({
   isMenuOpen,
@@ -53,7 +45,7 @@ const Hamburger: React.FC<HamburgerProps> = ({
         isMenuOpen && headerStyles.open
       )}
     >
-      {dropdownItems.map((item) => (
+      {menuItems.map((item) => (
         <div
           key={item.id}
           className={classnames(
@@ -61,8 +53,7 @@ const Hamburger: React.FC<HamburgerProps> = ({
             headerStyles.addHover
           )}
           style={{
-            backgroundColor: `var(--menu-${item.id})`,
-            color: `var(--menu-${item.id}-text, black)`,
+            backgroundColor: item.color,
           }}
         >
           <Link
@@ -77,9 +68,9 @@ const Hamburger: React.FC<HamburgerProps> = ({
             <span
               id={item.id}
               className={headerStyles.menuContent}
-              style={{ color: `var(--menu-${item.id}-text, black)` }}
+              style={{ color: item.id === "home-mobile" ? "#fff" : "#000" }}
             >
-              {item.name}
+              {item.label}
             </span>
           </Link>
         </div>

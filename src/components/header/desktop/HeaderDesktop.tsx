@@ -5,6 +5,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import type { Route } from "next"
+import { getMenuItems, type MenuItem } from "../menuItems"
 
 import JoinButton from "../JoinButton"
 import MemberArea from "../../member/MemberArea"
@@ -17,18 +18,14 @@ interface Props {
   isAdmin: boolean
 }
 
-interface MenuItem {
-  id: string
-  name: string
+const menuItems: MenuItem[] = getMenuItems(false)
+
+{
+  menuItems.map((item) => <span>{item.label}</span>)
 }
 
-const menuItems: MenuItem[] = [
-  { id: "search", name: "search" },
-  { id: "projects", name: "projects" },
-  { id: "events", name: "events" },
-  { id: "links", name: "links" },
-  { id: "about", name: "about" },
-]
+const homeItem = menuItems.find((item) => item.id === "home")
+const loginItem = menuItems.find((item) => item.id === "login")
 
 const HeaderDesktop = ({ isAdmin, isLoggedIn }: Props) => {
   const pathname = usePathname()
@@ -63,7 +60,7 @@ const HeaderDesktop = ({ isAdmin, isLoggedIn }: Props) => {
       <div
         key={`home`}
         className={`${headerStyles.buttonWrapper} ${activeMenuItem === "home" ? headerStyles.menuButtonActive : ""}`}
-        style={{ backgroundColor: "var(--menu-home)" }}
+        style={{ backgroundColor: homeItem?.color }}
       >
         <Link
           key={"home-link"}
@@ -81,25 +78,26 @@ const HeaderDesktop = ({ isAdmin, isLoggedIn }: Props) => {
         </Link>
       </div>
 
-      {/* Other menu items */}
-      {menuItems.map((item, idx) => (
-        <div
-          key={`${item.id}-${idx}`}
-          className={`${headerStyles.buttonWrapper} ${activeMenuItem === item.id ? headerStyles.menuButtonActive : ""}`}
-          style={{ backgroundColor: `var(--menu-${item.id})` }}
-        >
-          <Link
-            key={item.id + idx}
-            className={headerStyles.menuButton}
-            href={("/" + item.id) as Route}
-            passHref
+      {menuItems
+        .filter((item) => item.id !== "home" && item.id !== "login") // exclude home & login
+        .map((item, idx) => (
+          <div
+            key={`${item.id}-${idx}`}
+            className={`${headerStyles.buttonWrapper} ${activeMenuItem === item.id ? headerStyles.menuButtonActive : ""}`}
+            style={{ backgroundColor: item.color }}
           >
-            <div className={headerStyles.menuButtonContent}>
-              <span className={headerStyles.menuContent}>{item.name}</span>
-            </div>
-          </Link>
-        </div>
-      ))}
+            <Link
+              key={item.id + idx}
+              className={headerStyles.menuButton}
+              href={("/" + item.path) as Route}
+              passHref
+            >
+              <div className={headerStyles.menuButtonContent}>
+                <span className={headerStyles.menuContent}>{item.label}</span>
+              </div>
+            </Link>
+          </div>
+        ))}
 
       {/* Login tab with ref */}
       <div
@@ -107,7 +105,7 @@ const HeaderDesktop = ({ isAdmin, isLoggedIn }: Props) => {
         ref={loginTabRef}
         className={`${headerStyles.buttonWrapper} ${activeMenuItem === "member" ? headerStyles.memberAreaButtonActive : ""}`}
         style={{
-          backgroundColor: "var(--menu-login)",
+          backgroundColor: loginItem?.color,
           cursor: "pointer",
           position: "relative",
         }}
