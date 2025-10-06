@@ -6,7 +6,7 @@ import FeaturedArtist from "./FeaturedArtist"
 import Heading from "./Heading"
 import HomeBox from "./HomeBox"
 import LinkButton from "./LinkButton"
-import GlobeHome from "../globe/GlobeHomeWrapper"
+import GlobeHome from "../globe/GlobeHome"
 import MemberCount from "../shared/MemberCount"
 
 import styles from "./home.module.scss"

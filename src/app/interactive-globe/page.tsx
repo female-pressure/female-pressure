@@ -1,6 +1,6 @@
 import React from "react"
 import { getMemberCount, getMembersPerCountry } from "@/db/models/searchModel"
-import Globe from "@/components/globe/GlobeClient"
+import Globe from "@/components/globe/Globe"
 import MemberCount from "@/components/shared/MemberCount"
 import styles from "./interactive.module.scss"
 
