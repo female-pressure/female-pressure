@@ -1,0 +1,55 @@
+@use "../../styles/breakpoints.module" as b;
+@use "../../styles/variables.module" as v;
+
+.authDropdown {
+  padding: 20px 30px 40px 30px;
+
+  @media #{b.$tablet} {
+    display: flex;
+    justify-content: center;
+    height: 100vh;
+  }
+
+  &.noPadding {
+    @media #{b.$tablet} {
+      display: block !important;
+      justify-content: flex-start !important;
+      height: auto !important;
+    }
+  }
+}
+
+.noPadding {
+  padding: 0 !important;
+}
+
+.formWrapper {
+  max-width: 400px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.joinNetwork {
+  text-align: center;
+  white-space: nowrap;
+}
+
+.joinLink {
+  font-size: 16px;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.separator {
+  border: none;
+  width: 100%;
+  min-width: 300px;
+  height: 2px;
+  background-color: #fff;
+  margin: 20px auto;
+}
+
+.forgotPassword {
+  text-align: center;
+  display: block;
+}

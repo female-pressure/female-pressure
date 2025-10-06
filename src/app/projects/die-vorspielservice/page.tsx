@@ -1,9 +1,9 @@
-import ScrollToTopOnMount from "@/app/components/shared/ScrollToTopOnMount"
+import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import "./vs.scss"
 import Image from "next/image"
 import Link from "next/link"
 import type { Metadata } from "next"
-import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
+import GenerateMetaData from "@/components/shared/GenerateMetaData"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "die vorspielservice",

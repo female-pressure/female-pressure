@@ -1,0 +1,19 @@
+@use "../../styles/breakpoints.module" as b;
+@use "../../styles/variables.module" as v;
+
+.loginText {
+  margin-bottom: v.$mid-gap;
+}
+
+.loginError {
+  margin-top: v.$small-gap;
+  color: v.$error;
+  font-size: v.$small-text;
+  text-align: left;
+}
+
+@media #{b.$mobile} {
+  .loginError {
+    font-size: v.$medium-text;
+  }
+}

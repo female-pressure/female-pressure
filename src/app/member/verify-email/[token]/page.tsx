@@ -3,10 +3,10 @@ import type VerifyEmailMember from "@/interfaces/VerifyEmailMember"
 import { checkVerifyEmailHash } from "@/db/models/authModel"
 import { decryptObject } from "@/lib/crypto"
 import VerifyEmailProcess from "./VerifyEmailProcess"
-import FlowResult from "../../../components/member/FlowResult"
+import FlowResult from "@/components/member/FlowResult"
 import type { Metadata } from "next"
-import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
-import ScrollToTopOnMount from "@/app/components/shared/ScrollToTopOnMount"
+import GenerateMetaData from "@/components/shared/GenerateMetaData"
+import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "verify email",

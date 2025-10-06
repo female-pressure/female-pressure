@@ -2,14 +2,14 @@
 
 import React, { useState } from "react"
 import { ZodError } from "zod"
-import styles from "@/app/components/form/Form.module.scss"
+import styles from "@/components/form/Form.module.scss"
 import localStyles from "./styles.module.scss"
-import InputError from "@/app/components/form/InputError"
-import SubmitButton from "@/app/components/form/SubmitButton"
+import InputError from "@/components/form/InputError"
+import SubmitButton from "@/components/form/SubmitButton"
 import { joinStep1Schema } from "@/lib/zod"
 import { fromZodError } from "@/lib/validation"
 import Link from "next/link"
-import ScrollToTopOnMount from "@/app/components/shared/ScrollToTopOnMount"
+import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 
 interface Step1Props {
   onNext: () => void

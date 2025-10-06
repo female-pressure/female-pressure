@@ -1,0 +1,915 @@
+@use "../../styles/variables.module" as v;
+
+.searchWrapper {
+  display: flex;
+  flex-direction: column;
+}
+
+.topSearch {
+  width: 100%;
+  border: 2px solid v.$mint;
+  background: white;
+  margin-bottom: 20px;
+  padding: 8px 10px;
+  height: 40px;
+}
+
+.filtersWrapper {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+}
+
+.topDropdownWrapper {
+  display: flex;
+  padding: 8px 10px;
+  justify-content: space-between;
+  align-items: center;
+  background: white;
+  font-weight: bold;
+  font-size: 16px;
+  border: 2px solid v.$mint;
+  height: 40px;
+  cursor: pointer;
+}
+
+.dropdownWrapper {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  min-width: 300px;
+  width: 100%;
+}
+
+.filterBlock {
+  display: flex;
+  flex-direction: column;
+  padding: 0 10px 0 10px;
+  border: 2px solid v.$mint;
+  border-top: none;
+  background: white;
+  margin-top: -2px;
+  max-height: 0;
+  overflow: hidden;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  z-index: 20;
+  transition:
+    max-height 0.5s ease,
+    padding 0.8s ease;
+}
+
+.filterBlock.open {
+  padding: 10px 10px 20px 10px;
+  max-height: 500px;
+  background: white;
+}
+
+.filterBlock.error {
+  border-top: 2px solid v.$error;
+}
+
+.closeButton {
+  display: none;
+  cursor: pointer;
+  width: 25px;
+  height: 25px;
+  z-index: 101;
+  align-self: flex-end;
+}
+
+//this 3 blocks are targeting the MemberSearch filters only
+.filtersWrapper > div:nth-child(1) .filterBlock {
+  z-index: 15;
+}
+
+.filtersWrapper > div:nth-child(2) .filterBlock {
+  z-index: 9;
+}
+
+.filtersWrapper > div:nth-child(3) .filterBlock {
+  z-index: 8;
+}
+
+// Work fields filter block should be higher than music genres on desktop
+@media (min-width: 481px) {
+  .filtersWrapper > div:nth-child(2) .filterBlock {
+    z-index: 11;
+  }
+}
+
+// Mobile modal styling
+
+.dropdownContainer {
+  width: 100%;
+  overflow-y: auto;
+  margin-top: 10px;
+}
+
+.parentContainer,
+.childContainer {
+  display: flex;
+  align-items: center;
+}
+
+.recursiveChildContainer {
+  display: block;
+  transition: opacity 0.5s ease-in-out;
+  margin-left: 50px;
+}
+
+.selectionBox {
+  -webkit-appearance: initial;
+  appearance: initial;
+  display: flex;
+  width: 15px;
+  height: 15px;
+  border: 1px solid v.$mint;
+  margin-left: 10px;
+  cursor: pointer;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+}
+
+.selectedMark {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+}
+
+.genreItem {
+  font-size: 14px;
+  cursor: pointer;
+  padding: 5px 0;
+  margin-left: 10px;
+}
+
+.arrow {
+  cursor: pointer;
+  width: 20px;
+  height: 20px;
+  margin-right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.5s ease;
+}
+
+.arrow.rotated {
+  transform: rotate(90deg);
+}
+
+.arrow.rotated180 {
+  transform: rotate(-180deg);
+}
+
+.dropdown {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.5s ease;
+}
+
+.dropdown.open {
+  max-height: 100%;
+}
+
+.childContainer {
+  transition: opacity 0.5s ease-in-out;
+  margin-left: 20px;
+}
+
+.genreChildContainer {
+  margin-left: 45px;
+}
+
+.tableContainer {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.4;
+  width: 100%;
+}
+
+.tableHeader {
+  font-weight: bold;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-bottom: 2px solid v.$mint;
+
+  &.loggedIn {
+    grid-template-columns: 45px repeat(4, 1fr);
+  }
+}
+
+.tableBody {
+  display: flex;
+  flex-direction: column;
+}
+
+.tableRow {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-bottom: 2px solid v.$mint;
+  transition:
+    background-color 0.1s ease,
+    color 0.1s ease;
+  text-decoration: none;
+  font-weight: normal;
+
+  &.loggedIn {
+    grid-template-columns: 45px repeat(4, 1fr);
+  }
+}
+
+.tableCell {
+  padding: 10px;
+  text-align: left;
+  text-transform: lowercase;
+  min-width: 0;
+
+  .workfields {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .musicgenres {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.heart {
+  display: none;
+  padding: 10px;
+  justify-content: center;
+  align-items: flex-start;
+  cursor: pointer;
+  height: 1.2em;
+  overflow: visible;
+
+  &.loggedIn {
+    display: flex;
+  }
+
+  img {
+    width: 28px;
+    height: 24px;
+    position: relative;
+    top: -2px;
+  }
+}
+
+.locations {
+  * {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-wrap: nowrap;
+  }
+  div:not(:first-child) {
+    font-size: 14px;
+  }
+}
+
+.deceased {
+  font-weight: 400;
+  color: v.$deceased !important;
+
+  .names {
+    font-style: italic;
+  }
+}
+
+.memberName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-wrap: nowrap;
+  display: block;
+  font-weight: bold;
+}
+
+.bands * {
+  color: v.$ocean;
+  font-weight: 400;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-wrap: nowrap;
+}
+
+.aliases * {
+  color: v.$alias;
+  font-weight: 400;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-wrap: nowrap;
+}
+
+.noResults {
+  padding: 20px;
+  text-align: center;
+  font-style: italic;
+}
+
+.tagWrapper {
+  margin: 1px 2px 1px 0;
+}
+
+.fieldCell {
+  background-color: #00ffc580;
+}
+
+.genreCell {
+  background-color: #00fffd80;
+}
+
+.searchStatus {
+  margin-top: 30px;
+  display: grid;
+  grid-template-columns: auto 115px 85px;
+  grid-gap: 10px;
+  column-gap: 20px;
+  font-size: 16px;
+  border-bottom: 2px solid v.$mint;
+  padding-bottom: 20px;
+  align-items: baseline;
+  width: 100%;
+}
+
+.topRow {
+  display: contents;
+  position: relative;
+  left: -10px;
+}
+
+.bottomRow {
+  display: none;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 2px solid v.$mint;
+  border-bottom: 2px solid v.$mint;
+  width: 100%;
+
+  img {
+    display: none;
+  }
+
+  .clearButton {
+    left: 0;
+    align-self: flex-end;
+    margin-left: auto;
+  }
+}
+
+.clearButton {
+  display: flex;
+  justify-content: end;
+  border: 0;
+  font-size: 16px;
+  font-weight: bold;
+  background: transparent;
+  white-space: nowrap;
+  color: black;
+  cursor: pointer;
+  position: relative;
+  left: -10px;
+}
+
+.pageSizeContainer {
+  display: flex;
+  justify-content: end;
+  white-space: nowrap;
+  position: relative;
+  left: -10px;
+}
+
+.pager {
+  display: flex;
+  gap: 10px;
+  list-style: none;
+  margin-left: auto;
+  margin-right: auto;
+  margin-top: 15px;
+  width: fit-content;
+  & > li {
+    min-width: 12px;
+    cursor: pointer;
+    color: v.$teal;
+    &.active {
+      color: black;
+    }
+  }
+}
+
+.pageSizeSelector {
+  width: 40px;
+}
+
+.pillContainer {
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  width: 100%;
+  flex-wrap: wrap;
+  grid-row: 2;
+  grid-column: 1/4;
+}
+
+.tagLine {
+  display: flex;
+  font-size: 16px;
+  text-wrap: nowrap;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.tag {
+  display: flex;
+  align-items: center;
+  padding: 5px;
+  font-size: 14px;
+  font-weight: 400;
+  white-space: nowrap;
+  width: auto;
+  height: 26px;
+  span {
+    margin-top: -2px;
+  }
+}
+
+.textTag {
+  border: 1px solid v.$mint;
+}
+
+.genreTag {
+  background-color: #00ffff80;
+}
+
+.workFieldTag {
+  background-color: #00ffc380;
+}
+
+.locationTag {
+  background-color: v.$pale-blue;
+}
+
+.removeTagButton {
+  margin-left: 5px;
+  height: 15px;
+  width: 15px;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.pageSizeSelector {
+  position: relative;
+  display: inline-block;
+}
+
+.selectorButton {
+  cursor: pointer;
+  width: 100px;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  margin-left: 5px;
+}
+
+.dropdownList {
+  position: absolute;
+  top: 20px;
+  left: 10px;
+  display: flex;
+  flex-direction: column;
+  row-gap: 10px;
+  background: v.$pale-blue;
+  width: 50px;
+  padding: 10px;
+  margin: 5px 0;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  z-index: 10;
+}
+
+.dropdownItem {
+  cursor: pointer;
+  transition: background 0.2s;
+  color: v.$teal;
+  font-weight: 800;
+  font-size: 16px;
+}
+
+.selectedSize {
+  color: black;
+}
+
+.showResultsButton {
+  display: none;
+}
+
+.filterTitle {
+  display: none;
+  font-size: 30pt;
+  color: v.$teal;
+  font-weight: normal;
+  align-self: flex-start;
+  margin-top: 20px;
+  letter-spacing: -2%;
+}
+
+.mobileHeader {
+  display: none;
+  flex-direction: column;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.showAllPagesBtn {
+  display: none;
+}
+
+@media (min-width: 880px) and (max-width: 1280px) {
+  .filtersWrapper {
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  .filtersWrapper > div:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1281px) {
+  .filtersWrapper {
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .filtersWrapper {
+    gap: 10px;
+  }
+
+  .filterBlock {
+    position: fixed;
+    top: 0;
+    min-height: 100vh;
+    max-height: unset;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    margin: 0;
+    border: none;
+    background: white;
+    padding: 0;
+    transform: translateY(-100%);
+    transition: transform 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .filtersWrapper > div:nth-child(1) .filterBlock {
+    z-index: 100;
+    background-color: white;
+  }
+
+  .filtersWrapper > div:nth-child(2) .filterBlock {
+    z-index: 100;
+    background-color: white;
+  }
+
+  .filtersWrapper > div:nth-child(3) .filterBlock {
+    z-index: 100;
+    background-color: white;
+  }
+
+  .filterBlock.open {
+    transform: translateY(0);
+    padding: 20px 20px 100px 20px;
+  }
+
+  .dropdownContainer {
+    margin-top: 20px;
+    height: auto;
+    overflow-y: visible;
+  }
+
+  .mobileHeader {
+    display: flex;
+  }
+
+  .filterTitle {
+    display: flex;
+    font-size: 36px;
+    color: v.$teal;
+    margin-bottom: 20px;
+    font-weight: normal;
+    align-self: flex-start;
+  }
+
+  .closeButton {
+    display: flex;
+    align-self: flex-end;
+  }
+
+  .topDropdownWrapper {
+    position: relative;
+    z-index: 99;
+    > span {
+      color: black !important;
+      font-weight: bold !important;
+      font-style: normal !important;
+    }
+
+    &.error {
+      border: 2px solid v.$error;
+      border-bottom: 2px solid v.$error;
+
+      > span {
+        color: v.$error !important;
+      }
+    }
+  }
+
+  .tableRow:hover {
+    background-color: transparent;
+    color: inherit;
+
+    * {
+      color: inherit !important;
+    }
+  }
+
+  .showResultsButton {
+    // display: block; overwritten by next display declaration
+    margin-top: 20px;
+    height: 40px;
+    background-color: v.$mint;
+    padding: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: bold;
+    color: #000;
+    cursor: pointer;
+  }
+
+  .showResultsButton.disabled {
+    background-color: #d9d9d9;
+    color: black;
+    cursor: not-allowed;
+  }
+
+  .searchStatus {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .topRow {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 10px;
+    align-items: flex-start;
+    left: 0;
+    .clearButton {
+      display: none;
+    }
+  }
+
+  .bottomRow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-top: 2px solid v.$mint;
+    border-bottom: 2px solid v.$mint;
+    width: 100%;
+
+    img {
+      display: block;
+      align-self: flex-start;
+      height: 25px;
+    }
+    .clearButton {
+      left: 0;
+      align-self: center;
+    }
+  }
+
+  .mobileModal .filterBlock {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    max-height: 100vh !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    overflow-y: auto !important;
+    z-index: 9999 !important;
+  }
+
+  // Hide dropdown wrapper when modal is open
+  .mobileModalOpen .topDropdownWrapper {
+    display: none !important;
+  }
+
+  // Mobile modal sub header styling
+  .mobileSubHeader {
+    padding: 10px 0;
+    font-size: 14px;
+    color: black;
+    margin-top: -20px;
+  }
+
+  // Prevent body scroll when mobile modal is open
+  body.mobile-modal-open {
+    overflow: hidden !important;
+    position: fixed !important;
+    width: 100% !important;
+  }
+
+  .totalResults {
+    font-size: 16px;
+    white-space: nowrap;
+    margin-right: 10px;
+    padding-top: 2px;
+  }
+
+  .pillContainer {
+    grid-row: auto;
+    grid-column: auto;
+  }
+
+  .clearButton {
+    justify-content: flex-start;
+    color: #000;
+  }
+
+  .tableHeader {
+    display: none;
+  }
+
+  .tableRow {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 10px 0;
+
+    &.loggedIn {
+      grid-template-columns: 35px 1fr;
+    }
+  }
+
+  .tableCell {
+    width: 100%;
+    padding: 0;
+
+    .tableRow:not(.loggedIn) & {
+      grid-column: 1;
+    }
+
+    .tableRow.loggedIn & {
+      &:first-child {
+        grid-column: 1;
+        grid-row: 1;
+      }
+
+      &:not(:first-child) {
+        grid-column: 2;
+      }
+    }
+
+    .aliases:empty,
+    .bands:empty {
+      display: none;
+    }
+  }
+
+  .heart {
+    width: 28px;
+    height: 1.2em;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    overflow: visible;
+
+    img {
+      width: 28px;
+      height: 24px;
+      position: relative;
+      top: -2px;
+    }
+  }
+
+  .pageSizeContainer {
+    display: none;
+  }
+
+  .topDropdownWrapper > .arrow {
+    margin-right: -3px;
+    transform: rotate(-90deg);
+  }
+
+  .topDropdownWrapper > .arrow.rotated180 {
+    transform: rotate(-90deg);
+  }
+
+  .pager {
+    display: none;
+  }
+
+  .showAllPagesBtn {
+    display: flex;
+    width: 100%;
+    height: 40px;
+    justify-content: center;
+    align-items: center;
+    margin-top: 20px;
+    margin-bottom: 20px;
+    font-size: 16px;
+    font-weight: bold;
+    background-color: v.$mint;
+    color: #000;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+  }
+}
+
+.error {
+  border: 2px solid v.$error;
+  border-bottom: 0;
+
+  & > span,
+  b {
+    color: v.$error;
+  }
+}
+
+@media (min-width: 481px) {
+  .tableRow:hover {
+    background-color: v.$mint;
+    color: #000;
+    * {
+      color: #000 !important;
+      background-color: transparent;
+    }
+    svg path {
+      fill: v.$white;
+    }
+  }
+
+  .bands * {
+    color: v.$ocean;
+    font-weight: 400;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-wrap: nowrap;
+  }
+
+  .aliases * {
+    color: v.$alias;
+    font-weight: 400;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-wrap: nowrap;
+  }
+}
+
+@media screen and (max-width: 480px) {
+  .closeButton {
+    display: flex !important;
+    align-self: flex-end;
+  }
+
+  .filterTitle {
+    display: flex !important;
+    font-size: 36px;
+    color: v.$teal;
+    margin-bottom: 20px;
+    font-weight: normal;
+    align-self: flex-start;
+  }
+}
+
+// Custom z-index classes for ProfileSettingsForm - higher than mobile modal
+.workFieldsHigh {
+  z-index: 19;
+}
+
+.musicGenresLow {
+  z-index: 18;
+}

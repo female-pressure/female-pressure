@@ -1,0 +1,264 @@
+import type { Genres, WorkFields } from "@/interfaces/models/search"
+
+import classnames from "classnames"
+import { useMemo, useState, useEffect } from "react"
+import Image from "next/image"
+import SearchInput from "./SearchInput"
+import DropdownField from "./DropdownField"
+import arrowDownIcon from "../../../public/symbols/arrow-down.svg"
+import closeIcon from "../../../public/symbols/xSymbol.svg"
+import styles from "./search.module.scss"
+
+interface Props {
+  title: "music genre" | "work field"
+  header?: React.ReactNode // optional custom header
+  isOpen: boolean
+  toggleOpen: () => void
+  isParentSelectable: boolean
+  injectParentAsChildren?: boolean
+  availableFilters: Genres | WorkFields
+  selectedParents: string[]
+  selectedChildren: string[]
+  setSelectedParents: (selected: string[]) => void
+  setSelectedChildren: (selected: string[]) => void
+  resultCount: number
+  isMobileModal?: boolean
+  selectedCount?: number
+  maxLimit?: number
+  hasError?: boolean
+}
+
+const FilterTree = (props: Props) => {
+  const [term, setTerm] = useState<string>("")
+  const [openParents, setOpenParents] = useState<string[]>([])
+  const [initialParents, setInitialParents] = useState<string[]>([])
+  const [initialChildren, setInitialChildren] = useState<string[]>([])
+
+  useEffect(() => {
+    if (!props.isOpen) {
+      setTerm("")
+    }
+  }, [props.isOpen])
+
+  // Remember initial selection when modal opens
+  useEffect(() => {
+    if (!props.isMobileModal) {
+      return
+    }
+
+    if (props.isOpen) {
+      setInitialParents([...props.selectedParents])
+      setInitialChildren([...props.selectedChildren])
+    }
+  }, [props.isMobileModal, props.isOpen])
+
+  // Toggle body class for scroll prevention
+  useEffect(() => {
+    if (!props.isMobileModal) {
+      return
+    }
+
+    if (props.isOpen) {
+      document.body.classList.add("mobile-modal-open")
+    } else {
+      document.body.classList.remove("mobile-modal-open")
+    }
+
+    return () => {
+      document.body.classList.remove("mobile-modal-open")
+    }
+  }, [props.isMobileModal, props.isOpen])
+
+  const handleCancel = () => {
+    // Revert to initial selection
+    props.setSelectedParents(initialParents)
+    props.setSelectedChildren(initialChildren)
+    props.toggleOpen()
+  }
+
+  const handleSave = () => {
+    // Keep current selection and close
+    props.toggleOpen()
+  }
+
+  const handleParentToggle = (parent: string) => {
+    setOpenParents((prev) =>
+      prev.includes(parent)
+        ? prev.filter((p) => p !== parent)
+        : [...prev, parent]
+    )
+  }
+
+  const handleParentSelectBoxClick = (item: string) => {
+    if (!props.isParentSelectable) {
+      return
+    }
+    const selectedParents = props.selectedParents.includes(item)
+      ? props.selectedParents.filter((p) => p !== item)
+      : [...props.selectedParents, item]
+    props.setSelectedParents(selectedParents)
+  }
+
+  const handleChildSelectBoxClick = (subGenre: string) => {
+    const selectedChildren = props.selectedChildren.includes(subGenre)
+      ? props.selectedChildren.filter((p) => p !== subGenre)
+      : [...props.selectedChildren, subGenre]
+    props.setSelectedChildren(selectedChildren)
+  }
+
+  const filterDropdown = (
+    data: Record<string, string[]>,
+    term: string
+  ): Record<string, string[]> => {
+    if (!term) return data
+    const filtered: Props["availableFilters"] = {}
+    for (const [key, values] of Object.entries(data)) {
+      if (
+        key.toLowerCase().includes(term.toLowerCase()) ||
+        values.some((value) => value.toLowerCase().includes(term.toLowerCase()))
+      ) {
+        filtered[key] = values.filter((value) =>
+          value.toLowerCase().includes(term.toLowerCase())
+        )
+      }
+    }
+    return filtered
+  }
+  const displayedFilters = filterDropdown(props.availableFilters, term)
+  const displayedParents = Object.keys(displayedFilters)
+
+  const parentsWithSelectedChildren = useMemo(
+    () =>
+      displayedParents.reduce(
+        (acc, parentGenre) => {
+          acc[parentGenre] = displayedFilters[parentGenre].some((child) =>
+            props.selectedChildren.includes(child)
+          )
+          return acc
+        },
+        {} as Record<string, boolean>
+      ),
+    [displayedParents, displayedFilters]
+  )
+  const getChildren = (parentGenre: keyof Genres) =>
+    props.injectParentAsChildren
+      ? ([...displayedFilters[parentGenre], parentGenre].sort() as string[])
+      : displayedFilters[parentGenre]
+
+  return (
+    <div
+      className={classnames(
+        styles.dropdownWrapper,
+        props.isMobileModal && styles.mobileModal,
+        props.isMobileModal && props.isOpen && styles.mobileModalOpen
+      )}
+    >
+      <div
+        className={classnames(
+          styles.topDropdownWrapper,
+          props.hasError && !props.isOpen && styles.error
+        )}
+        onClick={props.toggleOpen}
+      >
+        {props.header ?? <b>{props.title}</b>}
+        <Image
+          className={classnames(
+            styles.arrow,
+            props.isOpen && styles.rotated180,
+            props.hasError && "errorIcon"
+          )}
+          src={arrowDownIcon}
+          alt="Arrow down icon"
+          style={{ width: "18px", height: "10px" }}
+          width={18}
+          height={10}
+        />
+      </div>
+      <div
+        className={classnames(
+          styles.filterBlock,
+          props.isOpen && styles.open,
+          props.hasError && !props.isOpen && styles.error,
+          styles.workFieldsHigh,
+          styles.musicGenresLow
+        )}
+      >
+        <div className={styles.mobileHeader}>
+          <Image
+            className={styles.closeButton}
+            src={closeIcon}
+            alt="Close"
+            width={24}
+            height={24}
+            onClick={props.isMobileModal ? handleCancel : props.toggleOpen}
+          />
+          <div className={styles.filterTitle}>
+            {props.isMobileModal
+              ? `edit ${props.title}s`
+              : `filter by ${props.title}`}
+          </div>
+          {props.isMobileModal && (
+            <div className={styles.mobileSubHeader}>
+              <p style={{ marginBottom: "0px" }}>
+                you have selected {props.selectedCount} of max. {props.maxLimit}{" "}
+                {props.title}s.
+                <br />
+                {props.selectedCount === 0 &&
+                  `you must select at least 1 ${props.title}.`}
+              </p>
+            </div>
+          )}
+        </div>
+
+        <div style={{ borderBottom: "2px solid #3BC0A3" }}>
+          <SearchInput
+            placeholder={`search for a ${props.title}`}
+            value={term}
+            onChange={setTerm}
+            type="embedded"
+          />
+        </div>
+        <div className={styles.dropdownContainer}>
+          {displayedParents.map((parentGenre) => (
+            <DropdownField
+              key={parentGenre}
+              parent={parentGenre}
+              children={getChildren(parentGenre)}
+              isParentSelectable={props.isParentSelectable}
+              isSelectedParent={props.selectedParents.includes(parentGenre)}
+              isOpen={openParents.includes(parentGenre) || term.length > 0}
+              hasSelectedChildren={
+                parentsWithSelectedChildren[parentGenre] ||
+                (props.isParentSelectable &&
+                  props.selectedChildren.includes(parentGenre))
+              }
+              selectedChildren={props.selectedChildren}
+              onParentSelect={handleParentSelectBoxClick}
+              onChildSelect={handleChildSelectBoxClick}
+              onParentToggle={handleParentToggle}
+            />
+          ))}
+        </div>
+        <div
+          className={classnames(
+            styles.showResultsButton,
+            props.isMobileModal && props.selectedCount === 0 && styles.disabled
+          )}
+          onClick={
+            props.isMobileModal && props.selectedCount === 0
+              ? undefined
+              : props.isMobileModal
+                ? handleSave
+                : props.toggleOpen
+          }
+        >
+          {props.isMobileModal
+            ? `save ${props.title}s`
+            : `show ${props.resultCount} ${Number(props.resultCount) === 1 ? "result" : "results"}`}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export default FilterTree

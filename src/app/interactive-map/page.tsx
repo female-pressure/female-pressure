@@ -1,12 +1,12 @@
 import React from "react"
 import { getMemberCount, getMembersPerCountry } from "@/db/models/searchModel"
-import WorldMap from "../components/map/WorldMap"
-import MemberCount from "../components/shared/MemberCount"
+import WorldMap from "@/components/map/WorldMap"
+import MemberCount from "@/components/shared/MemberCount"
 
 import "../page.module.css"
-import ScrollToTopOnMount from "../components/shared/ScrollToTopOnMount"
+import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import type { Metadata } from "next"
-import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
+import GenerateMetaData from "@/components/shared/GenerateMetaData"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "interactive map",

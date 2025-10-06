@@ -2,9 +2,9 @@
 
 import React, { useState, useEffect } from "react"
 import PrivacySelector from "@/app/member/profile-settings/PrivacySelector"
-import ProfileData from "@/app/components/p/ProfileData"
-import ScrollToTopOnMount from "@/app/components/shared/ScrollToTopOnMount"
-import Spinner from "@/app/components/shared/Spinner"
+import ProfileData from "@/components/p/ProfileData"
+import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
+import Spinner from "@/components/shared/Spinner"
 import type { MemberProfileData } from "@/interfaces/models/members"
 import styles from "./ViewProfile.module.scss"
 import Link from "next/link"

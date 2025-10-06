@@ -1,0 +1,38 @@
+@import "../../styles/variables.module";
+
+.infoBubble {
+  position: relative;
+  height: 16px;
+  width: 16px;
+  cursor: help;
+  margin-left: auto;
+}
+
+.tooltip {
+  visibility: hidden;
+  position: absolute;
+  max-width: 400px;
+  width: 400px;
+  top: 100%;
+  right: 0;
+  background: #00ffc5;
+  color: #000;
+  padding: 15px;
+  white-space: pre-wrap;
+  z-index: 15;
+
+  &.warning {
+    background: #fff;
+    color: $error;
+    border: 2px solid $error;
+  }
+
+  @media (max-width: 480px) {
+    width: calc(100vw - 48px);
+  }
+}
+
+.infoBubble:hover .tooltip {
+  visibility: visible;
+  z-index: 100;
+}

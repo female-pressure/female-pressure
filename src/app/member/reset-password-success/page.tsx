@@ -2,10 +2,10 @@ import React from "react"
 
 import { notFound } from "next/navigation"
 import { auth } from "../../auth"
-import LoginForm from "@/app/components/member/LoginForm"
-import ScrollToTopOnMount from "@/app/components/shared/ScrollToTopOnMount"
+import LoginForm from "@/components/member/LoginForm"
+import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import type { Metadata } from "next"
-import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
+import GenerateMetaData from "@/components/shared/GenerateMetaData"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "reset password success",

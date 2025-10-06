@@ -4,17 +4,17 @@ import { SessionProvider } from "next-auth/react"
 import "@fortawesome/fontawesome-svg-core/styles.css" // import Font Awesome CSS
 import { config } from "@fortawesome/fontawesome-svg-core"
 
-import Header from "./components/header/Header"
-import Footer from "./components/footer/Footer"
+import Header from "@/components/header/Header"
+import Footer from "@/components/footer/Footer"
 
 import localFont from "next/font/local"
 import "@fortawesome/fontawesome-svg-core/styles.css" // import Font Awesome CSS
 
 config.autoAddCss = false
 
-import "./global.scss"
+import "@/styles/global.scss"
 import "./page.css"
-import "./styles/variables.module.scss"
+import "@/styles/variables.module.scss"
 
 const gravity = localFont({
   src: [

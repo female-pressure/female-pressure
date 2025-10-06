@@ -1,0 +1,302 @@
+@use "../../styles/variables.module" as v;
+
+// Form wrapper and container styles
+.formWrapper {
+  max-width: 400px;
+}
+
+form.inputForm {
+  display: flex;
+  flex-direction: column;
+}
+
+// Input field styles
+.input {
+  padding: 9px;
+  font-size: 16px;
+  border: 2px solid v.$mint;
+  background-color: v.$white;
+  color: black;
+  width: 100%;
+  max-width: 400px;
+  border-radius: 0;
+  &::placeholder {
+    color: v.$teal;
+    font-size: 14px;
+  }
+  &:focus {
+    outline: 1px solid v.$mint;
+  }
+}
+
+.inputError {
+  border: 2px solid v.$error;
+  color: v.$error;
+  margin-bottom: 0;
+  &::placeholder {
+    color: v.$error;
+  }
+}
+
+// Label styles
+.label {
+  display: block;
+  font-weight: normal;
+  margin-bottom: 0.5rem;
+  text-align: left;
+  font-size: 14px;
+}
+
+.asterisk {
+  font-family: "Inter", "Roboto", "Open Sans", sans-serif;
+  margin-left: 4px;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.labelError {
+  display: block;
+  font-weight: normal;
+  text-align: left;
+  font-size: 14px;
+  color: v.$error;
+}
+
+.labelRight {
+  margin-left: 10px;
+  align-self: center;
+}
+
+// Error styles
+.error {
+  display: block;
+  color: v.$error;
+}
+
+.formError {
+  color: v.$error;
+  margin-top: 0.5rem;
+}
+
+.errorMessage {
+  color: v.$error;
+  margin-top: 10px;
+  margin-bottom: v.$small-gap;
+  white-space: pre-line;
+}
+.errorMessage h1 {
+  color: v.$error;
+}
+
+// Submit button styles
+.submitButton {
+  width: 100%;
+  max-width: 400px;
+  background-color: v.$mint;
+  padding: 10px;
+  border: none;
+  margin-top: v.$mid-gap;
+  margin-bottom: v.$small-gap;
+
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 16px;
+  box-shadow: 0 10px 23px 3px rgba(0, 0, 0, 0.08);
+  -webkit-appearance: none;
+  appearance: none;
+  color: black;
+  border-radius: 0;
+
+  &.submitDelete {
+    border: 2px solid v.$error;
+    background-color: white;
+    color: v.$error;
+  }
+}
+
+// Checkbox and radio button styles
+.checkBoxWrapper {
+  display: flex;
+  align-items: flex-start;
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    flex: none;
+    width: 30px;
+    height: 30px;
+    border: 2px solid v.$mint;
+    border-radius: 0;
+    position: relative;
+    cursor: pointer;
+    &.error {
+      border: 2px solid v.$error;
+    }
+    &:focus {
+      outline: 1px solid v.$mint;
+    }
+
+    &:checked::after {
+      content: "X";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      color: black;
+    }
+  }
+  p {
+    margin-bottom: 0;
+  }
+}
+
+.radioWrapper {
+  align-content: space-between;
+}
+
+// Password field styles
+.passwordField {
+  display: flex;
+  border-radius: 0;
+  & > input {
+    width: 100%;
+    padding-right: 40px;
+  }
+  & > input + a {
+    display: block;
+    position: relative;
+    right: 40px;
+    width: 0;
+    height: 40px;
+  }
+  // For password display (text instead of input)
+  & > .passwordText {
+    width: 100%;
+    padding-right: 40px;
+    line-height: 1.5;
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+  }
+  & > .passwordText + a {
+    display: block;
+    position: relative;
+    right: 40px;
+    width: 0;
+    height: 40px;
+  }
+}
+
+.fieldGroup {
+  margin-top: v.$small-gap;
+}
+
+// Form group styles (for profile settings and account settings)
+.formGroup {
+  margin-bottom: v.$mid-gap;
+}
+
+.labelGroup {
+  display: flex;
+  align-items: flex-start;
+}
+
+// Input with icon styles (for profile settings)
+.addableInputGroup {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.inputWithIcon {
+  width: 100%;
+  padding-right: 36px;
+  margin-bottom: 0 !important;
+}
+
+.inputWithLeftIcon {
+  width: 100%;
+  padding-left: 35px !important;
+  margin-bottom: 0 !important;
+  box-sizing: border-box;
+}
+
+.inputIconRight {
+  position: absolute;
+  z-index: 2;
+  right: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+  padding: 0;
+  background: none;
+  display: flex;
+  align-items: center;
+}
+
+.inputIconLeft {
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  padding: 0;
+  background: none;
+  display: flex;
+  align-items: center;
+  z-index: 10;
+  width: 20px;
+  height: 20px;
+  justify-content: center;
+  min-width: 20px;
+  min-height: 20px;
+}
+.textarea {
+  width: 100%;
+  max-width: 400px;
+  padding: 10px;
+  background-color: white;
+  font-size: 16px;
+  border: 2px solid v.$mint;
+  border-radius: 0;
+  color: #000;
+  height: 200px;
+  resize: none;
+  &::placeholder {
+    font-style: italic;
+    color: v.$teal;
+  }
+  &:focus {
+    outline: 1px solid v.$mint;
+  }
+}
+
+.footnote {
+  font-size: 14px;
+  font-style: italic;
+  margin-top: v.$small-gap;
+}
+
+.characterCounter {
+  text-align: right;
+  font-size: 14px;
+  font-style: italic;
+  margin-top: 2px;
+  color: v.$teal;
+  padding-right: 2px;
+  margin-bottom: -20px;
+}
+
+.characterCounterLimitReached {
+  color: v.$error;
+}

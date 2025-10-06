@@ -1,10 +1,10 @@
 "use client"
 
 import { useState } from "react"
-import SavedProfiles from "../../components/member/SavedProfiles"
-import ScrollToTopOnMount from "@/app/components/shared/ScrollToTopOnMount"
-import Pager from "@/app/components/search/Pager"
-import styles from "@/app/components/member/SavedProfiles.module.scss"
+import SavedProfiles from "@/components/member/SavedProfiles"
+import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
+import Pager from "@/components/search/Pager"
+import styles from "@/components/member/SavedProfiles.module.scss"
 import { useIsMobile } from "@/hooks/useIsMobile"
 import type { Member } from "@/interfaces/models/search"
 

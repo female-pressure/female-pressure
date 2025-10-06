@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next"
 import { getSitemapData } from "../db/models/memberModel"
-import { staticPages } from "./components/sitemap/staticPages"
+import { staticPages } from "@/components/sitemap/staticPages"
 const baseUrl = process.env.BASE_URL || "http://localhost:3000"
 
 export const revalidate = 3600 // revalidate at most every hour

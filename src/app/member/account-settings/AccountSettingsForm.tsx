@@ -14,14 +14,14 @@ import {
   deleteAccount,
 } from "./actions"
 
-import InfoBubble from "../../components/member/InfoBubble"
-import SubmitButton from "@/app/components/form/SubmitButton"
-import PasswordDisplay from "@/app/components/member/PasswordDisplay"
-import Password from "@/app/components/member/Password"
+import InfoBubble from "@/components/member/InfoBubble"
+import SubmitButton from "@/components/form/SubmitButton"
+import PasswordDisplay from "@/components/member/PasswordDisplay"
+import Password from "@/components/member/Password"
 
 import copySymbol from "../../../../public/symbols/copySymbol.svg"
 
-import styles from "@/app/components/form/Form.module.scss"
+import styles from "@/components/form/Form.module.scss"
 
 interface AccountSettingsFormProps {
   profile: Member

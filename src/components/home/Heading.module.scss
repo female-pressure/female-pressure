@@ -1,0 +1,22 @@
+@use "../../styles/breakpoints.module" as b;
+
+.heading {
+  h1 {
+    margin-bottom: 0;
+  }
+  h2 {
+    font-size: 18px;
+    margin-bottom: 0;
+  }
+  & > div {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+@media #{b.$tablet} {
+  .heading h4 {
+    display: none;
+  }
+}

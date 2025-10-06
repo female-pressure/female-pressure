@@ -1,0 +1,50 @@
+@use "../../styles/variables.module" as v;
+
+.artistInfo {
+  height: 110px;
+  align-content: center;
+  margin-bottom: v.$mini-gap;
+}
+
+.title {
+  margin-bottom: 0;
+  font-weight: bold;
+}
+
+.artistName {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 5px;
+}
+
+.genreTag {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.fieldTag {
+  display: inline-block;
+}
+
+.deceased {
+  color: v.$deceased !important;
+
+  .title {
+    font-style: italic;
+    font-weight: 400 !important;
+  }
+
+  .fieldTag,
+  .genreTag,
+  .location {
+    font-style: italic;
+    color: v.$deceased !important;
+  }
+}
+
+@media screen and (max-width: 1024px) {
+  .artistInfo {
+    height: 86px;
+  }
+}

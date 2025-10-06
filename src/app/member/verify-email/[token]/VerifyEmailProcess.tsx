@@ -1,8 +1,8 @@
 "use client"
 
 import React, { useState } from "react"
-import VerifyEmailForm from "../../../components/member/VerifyEmailForm"
-import FlowResult from "../../../components/member/FlowResult"
+import VerifyEmailForm from "@/components/member/VerifyEmailForm"
+import FlowResult from "@/components/member/FlowResult"
 
 interface Props {
   token: string

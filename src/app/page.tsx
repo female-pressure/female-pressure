@@ -1,4 +1,4 @@
-import Homepage from "./components/home/Homepage"
+import Homepage from "@/components/home/Homepage"
 
 export const dynamic = "force-dynamic"
 

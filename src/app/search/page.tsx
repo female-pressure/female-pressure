@@ -1,9 +1,9 @@
-import MemberSearch from "../components/search/MemberSearch"
+import MemberSearch from "@/components/search/MemberSearch"
 import { getGenres, getWorkFields } from "@/db/models/searchModel"
 import { getLocations } from "@/db/models/geoModel"
-import ScrollToTopOnMount from "../components/shared/ScrollToTopOnMount"
+import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import type { Metadata } from "next"
-import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
+import GenerateMetaData from "@/components/shared/GenerateMetaData"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "member search",

@@ -1,5 +1,5 @@
-import Homepage from "../components/home/Homepage"
-import ScrollToTopOnMount from "../components/shared/ScrollToTopOnMount"
+import Homepage from "@/components/home/Homepage"
+import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 
 export const dynamic = "force-dynamic"
 

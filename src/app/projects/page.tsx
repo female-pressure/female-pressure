@@ -5,10 +5,10 @@ import Image from "next/image"
 import { getProjects } from "@/db/models/projectsModel"
 import type Project from "../../interfaces/models/projects"
 import styles from "./projects.module.scss"
-import AnimatedEye from "../components/shared/AnimatedEye"
-import ScrollToTopOnMount from "../components/shared/ScrollToTopOnMount"
+import AnimatedEye from "@/components/shared/AnimatedEye"
+import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import type { Metadata } from "next"
-import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
+import GenerateMetaData from "@/components/shared/GenerateMetaData"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "projects",

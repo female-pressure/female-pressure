@@ -1,11 +1,11 @@
-import ScrollToTopOnMount from "@/app/components/shared/ScrollToTopOnMount"
+import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import "./diversity.scss"
 
 import Image from "next/image"
 import Link from "next/link"
 import type { Metadata } from "next"
-import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
-import AnimatedEye from "@/app/components/shared/AnimatedEye"
+import GenerateMetaData from "@/components/shared/GenerateMetaData"
+import AnimatedEye from "@/components/shared/AnimatedEye"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "call for diversity",

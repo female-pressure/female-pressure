@@ -1,0 +1,18 @@
+@use "../../styles/variables.module" as v;
+
+.heartColumnHeader {
+  width: 24px;
+  height: 28px;
+}
+
+.tableHeader {
+  border-top: 2px solid v.$mint;
+}
+
+.pagerWrapper {
+  display: block;
+
+  @media (max-width: v.$tablet) {
+    display: none; // Hide pager on mobile
+  }
+}

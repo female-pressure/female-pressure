@@ -1,8 +1,8 @@
 "use client"
 
 import React, { useState } from "react"
-import styles from "@/app/components/form/Form.module.scss"
-import SubmitButton from "@/app/components/form/SubmitButton"
+import styles from "@/components/form/Form.module.scss"
+import SubmitButton from "@/components/form/SubmitButton"
 import { verifyEmailOnlySchema } from "@/lib/zod"
 import { ZodError } from "zod"
 import { fromZodError } from "@/lib/validation"

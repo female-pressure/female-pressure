@@ -1,10 +1,10 @@
 import type Category from "../../interfaces/models/faq"
 
 import { faqData } from "./faqData"
-import AccordionFAQ from "../components/faq/AccordionFAQ"
-import ScrollToTopOnMount from "@/app/components/shared/ScrollToTopOnMount"
+import AccordionFAQ from "@/components/faq/AccordionFAQ"
+import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import type { Metadata } from "next"
-import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
+import GenerateMetaData from "@/components/shared/GenerateMetaData"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "frequently asked questions",

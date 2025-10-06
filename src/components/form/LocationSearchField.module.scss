@@ -1,0 +1,54 @@
+@use "../../styles/variables.module" as v;
+
+.locationInputContainer {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  width: 100%;
+}
+
+.inputWithIcon {
+  width: 100%;
+  padding-right: 30px; /* space for icon */
+  margin-bottom: 0 !important;
+}
+
+.inputIcon {
+  position: absolute;
+  right: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+  padding: 0;
+  background: none;
+  display: flex;
+  align-items: center;
+}
+
+.locationDropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  background: v.$dropdown-background;
+  border: 1px solid v.$mint;
+  max-height: 200px;
+  overflow-y: auto;
+  box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
+}
+
+.locationDropdownItem {
+  padding: 8px;
+  cursor: pointer;
+  color: v.$teal;
+  &.active {
+    color: black;
+    font-weight: bold;
+  }
+}
+
+// Custom z-index for ProfileSettingsForm location dropdown
+.locationHigh {
+  z-index: 150;
+}

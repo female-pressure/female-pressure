@@ -1,6 +1,6 @@
 import React from "react"
-import styles from "@/app/components/form/Form.module.scss"
-import ScrollToTopOnMount from "@/app/components/shared/ScrollToTopOnMount"
+import styles from "@/components/form/Form.module.scss"
+import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 
 interface Step3Props {
   email: string // Email address from Step 2

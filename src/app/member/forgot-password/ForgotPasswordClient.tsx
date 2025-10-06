@@ -6,10 +6,10 @@ import React, { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { fromZodError } from "@/lib/validation"
 import { passwordForgotSchema } from "@/lib/zod"
-import ForgotPasswordForm from "../../components/member/ForgotPasswordForm"
-import OldLoginForm from "../../components/member/OldLoginForm"
-import FlowNode from "../../components/member/FlowNode"
-import FlowResult from "../../components/member/FlowResult"
+import ForgotPasswordForm from "@/components/member/ForgotPasswordForm"
+import OldLoginForm from "@/components/member/OldLoginForm"
+import FlowNode from "@/components/member/FlowNode"
+import FlowResult from "@/components/member/FlowResult"
 
 enum FlowState {
   Initiated,

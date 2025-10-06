@@ -1,0 +1,34 @@
+@use "../../styles/variables.module" as v;
+
+.searchInputContainer {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding-bottom: 4px;
+}
+
+.searchInput {
+  flex: 1;
+  border: none;
+  outline: none;
+  font-size: 16px;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  &::placeholder {
+    color: v.$teal;
+    font-style: italic;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.iconContainer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}

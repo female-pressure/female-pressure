@@ -2,10 +2,10 @@ import React from "react"
 
 import { linkPageItems } from "@/db/models/contentModel"
 import type Category from "../../interfaces/models/content"
-import Accordion from "../components/links/Accordion"
-import ScrollToTopOnMount from "../components/shared/ScrollToTopOnMount"
+import Accordion from "@/components/links/Accordion"
+import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import type { Metadata } from "next"
-import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
+import GenerateMetaData from "@/components/shared/GenerateMetaData"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "links",

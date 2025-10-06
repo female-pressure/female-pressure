@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import GenerateMetaData from "@/app/components/shared/GenerateMetaData"
+import GenerateMetaData from "@/components/shared/GenerateMetaData"
 import JoinClient from "./JoinClient"
 
 export const metadata: Metadata = GenerateMetaData({

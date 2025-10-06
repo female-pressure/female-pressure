@@ -1,0 +1,141 @@
+@use "../../styles/breakpoints.module" as b;
+@use "../../styles/variables.module" as v;
+
+.footer {
+  margin: v.$mid-gap 0 v.$mid-gap 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  z-index: 2;
+}
+
+.links {
+  width: 68vw;
+  display: flex;
+  flex-wrap: wrap;
+  margin: auto auto v.$mid-gap;
+  @media #{b.$desktop} {
+    width: calc(1400px / 7 * 5);
+  }
+}
+
+.linkBlock {
+  width: 33%;
+  margin-top: v.$small-gap;
+  min-width: 140px;
+}
+
+.navigation {
+  width: 33%;
+}
+
+.resources {
+  width: 33%;
+}
+
+.getInTouch {
+  width: 33%;
+}
+
+.linkHeading {
+  font-weight: bold;
+  font-size: 16px;
+  margin-bottom: v.$small-gap;
+}
+
+.footerLink {
+  font-weight: normal !important;
+  font-size: 14px;
+  text-transform: lowercase;
+  margin-bottom: 0.4em;
+  &:hover {
+    background-color: v.$pale-blue;
+    transition: background-color 0.1s ease-in-out;
+  }
+}
+
+.hoverLink {
+  &:hover {
+    background-color: v.$pale-blue;
+    transition: background-color 0.1s ease-in-out;
+  }
+}
+
+.noHover {
+  font-weight: normal !important;
+  font-size: 14px;
+  text-transform: lowercase;
+  margin-bottom: 0.4em;
+}
+
+.iconContainer {
+  width: 100%;
+  max-width: 230px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1fr;
+  row-gap: 20px;
+  margin-top: v.$mid-gap;
+}
+
+.logoContainer {
+  width: 100%;
+  padding-top: v.$small-gap;
+  padding-bottom: v.$small-gap;
+  display: flex;
+  flex-direction: row;
+  column-gap: 1em;
+  grid-column: span 3;
+  justify-content: center;
+  align-items: center;
+}
+
+.copyrightText {
+  font-size: 12px;
+}
+
+@media #{b.$tablet} {
+  .links {
+    width: 100%;
+    margin-left: 20px;
+    margin-top: 40px;
+    row-gap: v.$mid-gap;
+  }
+
+  .iconContainer {
+    width: 100%;
+    max-width: none;
+    display: flex;
+    row-gap: 20px;
+    margin-top: 40px;
+    flex-wrap: wrap;
+    column-gap: 30px;
+    justify-content: flex-start;
+  }
+
+  .linkBlock {
+    margin-top: 0;
+    margin-bottom: 0;
+    width: 50%;
+  }
+
+  .navigation {
+    width: 50%;
+  }
+
+  .resources {
+    width: 50%;
+  }
+
+  .getInTouch {
+    width: 100%;
+  }
+
+  .iconContainer {
+    width: calc(100vw - 48px);
+  }
+
+  .copyrightText {
+    font-size: 12px;
+  }
+}

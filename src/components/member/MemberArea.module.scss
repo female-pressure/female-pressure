@@ -1,0 +1,154 @@
+@use "../../styles/breakpoints.module" as b;
+@use "../../styles/variables.module" as v;
+
+.memberArea {
+  height: 100%;
+  width: 100%;
+
+  .menuButton {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    padding-right: 0;
+    font-size: v.$menu-text;
+    font-weight: bold;
+    cursor: pointer;
+    transition: font-size 0.2s ease-in-out;
+
+    @media #{b.$tablet} {
+      padding-right: 24px;
+      text-align: end;
+    }
+
+    @media #{b.$desktop} {
+      &:hover {
+        font-size: 20px;
+      }
+    }
+  }
+
+  @media #{b.$desktop} {
+    .menuButton:hover .memberIcon {
+      transform: scale(1.111);
+    }
+  }
+}
+
+.buttonWrapper {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.loginText {
+  font-weight: bold;
+  width: 100%;
+  text-align: center;
+
+  @media #{b.$tablet} {
+    text-align: right;
+  }
+}
+
+// Show member icon always on desktop, only when closed on tablet/mobile
+.memberIcon {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 0 auto;
+  transition: transform 0.2s ease-in-out;
+  transform-origin: center;
+
+  @media #{b.$tablet} {
+    justify-content: flex-end;
+    width: 35px;
+    height: 35px;
+    margin: 0;
+  }
+}
+
+// Tablet/mobile: hide when open
+.isOpen .memberIcon {
+  @media #{b.$tablet} {
+    display: none;
+  }
+}
+
+// Show X icon only when open on tablet/mobile
+.closeIcon {
+  display: none;
+  width: 35px;
+  height: 35px;
+  filter: brightness(0);
+
+  @media #{b.$tablet} {
+    justify-content: center;
+    align-items: center;
+  }
+}
+
+// Show X only when open on tablet/mobile
+.isOpen .closeIcon {
+  @media #{b.$tablet} {
+    display: flex;
+  }
+}
+
+.dropdownWrapper {
+  display: flex;
+  flex-direction: column;
+  background-color: v.$pale-blue;
+  position: absolute;
+  right: 0;
+  top: 60px;
+  z-index: 5;
+  overflow-y: auto;
+  overflow-x: hidden;
+  width: max-content;
+  min-width: 287px;
+  max-width: 100vw;
+  max-height: 0;
+  transition: max-height 0.2s ease-in-out;
+  box-shadow: 0 7px 5px -2px rgba(0, 0, 0, 0.1);
+
+  @media #{b.$tablet} {
+    position: fixed;
+    top: 75px;
+    width: 100%;
+    height: 100%;
+    max-height: 100vh;
+    z-index: 20;
+    transform: translateX(100%);
+    transition:
+      transform 0.3s ease-out,
+      display 0.3s ease-out;
+  }
+
+  @media #{b.$mobile} {
+    top: 75px;
+    width: 100vw;
+    height: calc(100vh - 75px);
+    transform: translateX(100%);
+  }
+}
+
+.open {
+  max-height: 80vh;
+
+  @media #{b.$tablet} {
+    transform: translateX(0%);
+    max-height: none;
+  }
+}
+
+.hide {
+  display: none;
+}
+
+.loggedIn {
+  background-color: white;
+}

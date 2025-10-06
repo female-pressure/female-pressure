@@ -1,0 +1,16 @@
+@use "../../styles/variables.module" as v;
+
+.container {
+  max-width: 400px;
+}
+
+.error {
+  color: v.$error;
+  & > h1 {
+    color: v.$error;
+  }
+  & p,
+  & a {
+    color: v.$error;
+  }
+}

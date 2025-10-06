@@ -3,13 +3,13 @@
 import React, { useState } from "react"
 import Link from "next/link"
 import { ZodError } from "zod"
-import styles from "@/app/components/form/Form.module.scss"
-import InputError from "@/app/components/form/InputError"
-import SubmitButton from "@/app/components/form/SubmitButton"
+import styles from "@/components/form/Form.module.scss"
+import InputError from "@/components/form/InputError"
+import SubmitButton from "@/components/form/SubmitButton"
 import { joinFormSchema } from "@/lib/zod"
 import { fromZodError } from "@/lib/validation"
-import ScrollToTopOnMount from "@/app/components/shared/ScrollToTopOnMount"
-import FlashMessage from "@/app/components/shared/FlashMessage"
+import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
+import FlashMessage from "@/components/shared/FlashMessage"
 import classnames from "classnames"
 
 interface Step2Props {

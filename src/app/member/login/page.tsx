@@ -1,9 +1,9 @@
 "use client"
 
 import { useSession, signOut } from "next-auth/react"
-import ScrollToTopOnMount from "../../components/shared/ScrollToTopOnMount"
-import LoginWrapper from "../../components/member/LoginWrapper"
-import SubmitButton from "../../components/form/SubmitButton"
+import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
+import LoginWrapper from "@/components/member/LoginWrapper"
+import SubmitButton from "@/components/form/SubmitButton"
 import styles from "./LoginPage.module.scss"
 
 export default function loginPage() {

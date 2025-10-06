@@ -1,8 +1,8 @@
 import Link from "next/link"
 import { Metadata } from "next"
 
-import ScrollToTopOnMount from "./components/shared/ScrollToTopOnMount"
-import AnimatedEye from "./components/shared/AnimatedEye"
+import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
+import AnimatedEye from "@/components/shared/AnimatedEye"
 import styles from "./not-found.module.scss"
 
 export const metadata: Metadata = {
