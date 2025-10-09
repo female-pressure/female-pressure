@@ -11,21 +11,27 @@ interface Props {
 
 const SavedProfiles = ({ profiles }: Props) => (
   <div>
-    <div
-      className={classnames(
-        searchStyles.tableHeader,
-        searchStyles.loggedIn,
-        styles.tableHeader
-      )}
-    >
+    {profiles.length > 0 && (
       <div
-        className={classnames(searchStyles.tableCell, styles.heartColumnHeader)}
-      ></div>
-      <div className={searchStyles.tableCell}>name</div>
-      <div className={searchStyles.tableCell}>location</div>
-      <div className={searchStyles.tableCell}>work fields</div>
-      <div className={searchStyles.tableCell}>music genres</div>
-    </div>
+        className={classnames(
+          searchStyles.tableHeader,
+          searchStyles.loggedIn,
+          styles.tableHeader
+        )}
+      >
+        <div
+          className={classnames(
+            searchStyles.tableCell,
+            styles.heartColumnHeader
+          )}
+        ></div>
+        <div className={searchStyles.tableCell}>name</div>
+        <div className={searchStyles.tableCell}>location</div>
+        <div className={searchStyles.tableCell}>work fields</div>
+        <div className={searchStyles.tableCell}>music genres</div>
+      </div>
+    )}
+
     <div className={searchStyles.tableBody}>
       {profiles.map((member) => (
         <SearchResultListRow

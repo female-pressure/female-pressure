@@ -28,11 +28,13 @@ const SavedProfilesPage = ({ profiles }: Props) => {
   return (
     <>
       <ScrollToTopOnMount />
-      <h1>{profiles.length} saved profiles</h1>
+      <h1>
+        {profiles.length} saved {profiles.length === 1 ? "profile" : "profiles"}
+      </h1>
       {profiles.length === 0 && (
-        <p className="zeroProfilesMessage">
-          start to add member profiles to this page by clicking the heart icon
-          on any profile you like.
+        <p>
+          click the heart icon on any member profile to save it here for easy
+          access.
         </p>
       )}
       <SavedProfiles profiles={currentProfiles} />

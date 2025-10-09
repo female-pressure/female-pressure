@@ -2,6 +2,7 @@
   "name": "female-pressure",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "build": "next build --turbopack",
     "check-format": "npx prettier -c src/",
