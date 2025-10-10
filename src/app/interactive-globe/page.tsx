@@ -4,7 +4,6 @@ import Globe from "@/components/globe/Globe"
 import MemberCount from "@/components/shared/MemberCount"
 import styles from "./interactive.module.scss"
 
-import "../page.module.css"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import type { Metadata } from "next"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"

@@ -1,6 +1,23 @@
 @use "breakpoints.module" as b;
 @use "variables.module" as v;
 
+.main {
+  display: flex;
+  flex-direction: column;
+  width: calc(95vw / 7 * 5);
+  max-width: calc(1400px / 7 * 5);
+  /* footer height + top-margins + slack */
+  min-height: calc(100vh - 364px - 150px - 20px);
+  margin: 150px auto auto;
+}
+
+@media #{b.$mobile} {
+  .main {
+    width: 100%;
+    padding-inline: v.$container-padding;
+  }
+}
+
 @mixin background-gradient {
   background-image: linear-gradient(white, v.$footer);
   background-size: 100vw 650px;
@@ -27,6 +44,7 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
+    // TODO: Define dark mode colors here
   }
 }
 
@@ -74,7 +92,7 @@ a {
     background-color: v.$mint;
   }
 }
-.footer-link {
+.footerLink {
   color: black;
   text-decoration: none;
   &:hover {
@@ -99,8 +117,8 @@ b {
 }
 
 .deceased *:not([class*="key"]) {
-  font-style: italic !important;
-  color: v.$deceased !important;
+  font-style: italic;
+  color: v.$deceased;
 }
 
 h1 {
@@ -264,10 +282,10 @@ ul {
 }
 
 [class*="textarea"][class*="inputError"] {
-  border-color: v.$error !important;
-  color: v.$error !important;
+  border-color: v.$error;
+  color: v.$error;
 
   &::placeholder {
-    color: v.$error !important;
+    color: v.$error;
   }
 }

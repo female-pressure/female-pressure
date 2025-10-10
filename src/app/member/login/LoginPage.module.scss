@@ -1,5 +1,5 @@
-@use "../../../styles/breakpoints.module.scss" as b;
-@use "../../../styles/variables.module.scss" as v;
+@use "../../../styles/breakpoints.module" as b;
+@use "../../../styles/variables.module" as v;
 
 .loginPageContainer {
   :global(.auth-dropdown) {
