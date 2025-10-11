@@ -18,13 +18,6 @@ export default async function Home() {
   const randomMember = await getRandomMember()
   const memberCount = await getMemberCount()
   const mapData = await getMembersPerCountry()
-  const mapOpts = {
-    delayAnimation: false,
-    userInteraction: false,
-    initialZoomLevel: 2,
-    graticuleTransparency: 0.05,
-    height: "800px",
-  }
   const initialProjectIndex = Math.floor(Math.random() * currentProjects.length)
 
   return (
@@ -59,7 +52,7 @@ export default async function Home() {
       </section>
       <div className={styles.mapContainer}>
         <div>
-          <GlobeHome data={mapData} {...mapOpts} />
+          <GlobeHome data={mapData} />
         </div>
       </div>
     </>

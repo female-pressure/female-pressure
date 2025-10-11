@@ -1,15 +1,27 @@
 @use "../../styles/variables.module" as v;
 
 .mapContainer {
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  will-change: transform;
   width: 100%;
-  /* the width for height here is intentional to base calculations on a square patch */
-  height: calc(100vw + 80px);
   position: relative;
   z-index: 1;
 }
 
-@media screen and (min-width: #{v.$tablet}) {
-  .mapContainer {
+.homeGlobe {
+  min-height: 450px;
+
+  @media screen and (min-width: #{v.$tablet}) {
+    min-height: 800px;
+  }
+}
+
+.interactiveGlobe {
+  /* the width for height here is intentional to base calculations on a square patch */
+  height: calc(100vw + 80px);
+
+  @media screen and (min-width: #{v.$tablet}) {
     min-height: 620px;
     height: unset;
     z-index: 1;

@@ -30,7 +30,7 @@
 .mapContainer > div {
   z-index: -1;
   position: absolute;
-  top: 214px;
+  top: 220px;
   left: 2.5vw;
   width: 95vw;
   opacity: 75%;
@@ -82,5 +82,11 @@
       margin-left: -150vw;
       margin-right: -150vw;
     }
+  }
+}
+
+@media screen and (max-width: 767px) {
+  .mapContainer > div {
+    top: 230px; // moves the globe down by 20px on mobile
   }
 }

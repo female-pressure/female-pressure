@@ -11,7 +11,7 @@
   margin: 150px auto auto;
 }
 
-@media #{b.$mobile} {
+@media #{b.$tablet} {
   .main {
     width: 100%;
     padding-inline: v.$container-padding;

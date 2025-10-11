@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useLayoutEffect, useRef, useState, useEffect } from "react"
+import React, { useEffect, useRef } from "react"
 import * as am5 from "@amcharts/amcharts5"
 import * as am5map from "@amcharts/amcharts5/map"
 import am5themes_animated from "@amcharts/amcharts5/themes/Animated"
@@ -16,28 +16,36 @@ interface Props {
   graticuleTransparency?: number
 }
 
-const defaultMaxHeight = "450px"
 const backgroundColor = am5.color(0xf0f0f0)
 
 export default function GlobeHome({
   data,
-  height,
-  initialZoomLevel = 2,
-  graticuleTransparency = 0.05,
+  height = "800px", // Default height is now centralized here
+  initialZoomLevel,
+  graticuleTransparency,
 }: Props) {
   const chartRef = useRef<HTMLDivElement | null>(null)
-  const [visible, setVisible] = useState(false)
+  const rootRef = useRef<am5.Root | null>(null)
+  const polygonSeriesRef = useRef<am5map.MapPolygonSeries | undefined>(
+    undefined
+  )
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     if (!chartRef.current) return
 
+    // Use internal defaults if props are undefined
+    const resolvedZoomLevel = initialZoomLevel ?? 2
+    const resolvedGraticuleOpacity = graticuleTransparency ?? 0.05
+
     const root = am5.Root.new(chartRef.current)
+    rootRef.current = root
+
     root.setThemes([am5themes_animated.new(root)])
 
     const chart = root.container.children.push(
       am5map.MapChart.new(root, {
         projection: am5map.geoOrthographic(),
-        homeZoomLevel: initialZoomLevel,
+        homeZoomLevel: resolvedZoomLevel,
         rotationY: -20,
         rotationX: -100,
         panX: "none",
@@ -55,12 +63,11 @@ export default function GlobeHome({
         fill: backgroundColor,
       })
     )
+    polygonSeriesRef.current = polygonSeries
 
     polygonSeries.mapPolygons.template.setAll({
       interactive: false,
     })
-
-    polygonSeries.data.setAll(data)
 
     polygonSeries.set("heatRules", [
       {
@@ -79,31 +86,36 @@ export default function GlobeHome({
 
     graticuleSeries.mapLines.template.setAll({
       stroke: am5.color(0x000000),
-      strokeOpacity: graticuleTransparency,
+      strokeOpacity: resolvedGraticuleOpacity,
     })
 
     chart.animate({
       key: "rotationX",
-      from: -100,
-      to: 260,
+      from: -95,
+      to: 265,
       duration: 50_000,
       loops: Infinity,
     })
 
     return () => {
       root.dispose()
+      rootRef.current = null
+      polygonSeriesRef.current = undefined
     }
-  }, [data, initialZoomLevel, graticuleTransparency])
+  }, [initialZoomLevel, graticuleTransparency])
 
+  // Efficient data update without chart reinitialization
   useEffect(() => {
-    setVisible(true)
-  }, [])
+    if (polygonSeriesRef.current) {
+      polygonSeriesRef.current.data.setAll(data)
+    }
+  }, [data])
 
   return (
     <div
       ref={chartRef}
-      className={`${styles.mapContainer} ${visible ? styles.visible : ""}`}
-      style={height ? { minHeight: height } : { maxHeight: defaultMaxHeight }}
+      className={`${styles.mapContainer} ${styles.homeGlobe}`}
+      style={{ minHeight: height }}
     />
   )
 }
