@@ -10,11 +10,7 @@
 }
 
 .homeGlobe {
-  min-height: 450px;
-
-  @media screen and (min-width: #{v.$tablet}) {
-    min-height: 800px;
-  }
+  min-height: 800px;
 }
 
 .interactiveGlobe {

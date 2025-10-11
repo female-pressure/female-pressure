@@ -33,7 +33,7 @@
   top: 220px;
   left: 2.5vw;
   width: 95vw;
-  opacity: 75%;
+  opacity: 0.75;
 }
 
 .mobileShow {
@@ -85,8 +85,13 @@
   }
 }
 
-@media screen and (max-width: 767px) {
+@media #{b.$mobile} {
+  .mapContainer {
+    height: calc(100vh + 230px); /* extra space for offset */
+  }
+
   .mapContainer > div {
-    top: 230px; // moves the globe down by 20px on mobile
+    margin-top: 10px;
+    height: 100vh; /* fill viewport height */
   }
 }
