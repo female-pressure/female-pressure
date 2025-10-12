@@ -40,8 +40,8 @@ export default async function InteractiveGlobePage() {
 
       <div className={styles.exploreText}>
         explore our members around the world! you can rotate and zoom the globe
-        to see how many f:p members are in each country. tap or click on a
-        country to view a list of its members.
+        to see how many female:pressure members live in each country. tap or
+        click on a country to view a list of its members.
       </div>
     </>
   )
