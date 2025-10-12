@@ -15,7 +15,7 @@ export const metadata: Metadata = GenerateMetaData({
 })
 export const dynamic = "force-dynamic"
 
-export default async function ExplorePage() {
+export default async function InteractiveGlobePage() {
   const memberCount = await getMemberCount()
   const data = await getMembersPerCountry()
   return (
