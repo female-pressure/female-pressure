@@ -35,7 +35,6 @@ type AnimationHandle = {
   stop: () => void
 }
 
-const maxHeight = "450px"
 const hoverColor = am5.color(0xadff29)
 const backgroundColor = am5.color(0xf0f0f0)
 
@@ -76,8 +75,7 @@ export default function Globe(props: Props) {
   return (
     <div
       ref={chartRef}
-      className={styles.mapContainer}
-      style={height === undefined ? { maxHeight } : { minHeight: height }}
+      className={`${styles.mapContainer} ${height === "interactiveGlobe" ? styles.interactiveGlobe : ""}`}
     />
   )
 }

@@ -14,7 +14,7 @@ import {
   deleteAccount,
 } from "./actions"
 
-import InfoBubble from "@/components/member/InfoBubble"
+import InfoBubble from "@/components/shared/InfoBubble"
 import SubmitButton from "@/components/form/SubmitButton"
 import PasswordDisplay from "@/components/member/PasswordDisplay"
 import Password from "@/components/member/Password"

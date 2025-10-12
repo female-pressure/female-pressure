@@ -1,9 +1,17 @@
 @use "../../styles/variables.module" as v;
 
+.headerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+}
+
 .mapWrapper {
   display: flex;
   min-height: 450px;
   position: relative;
+  margin-bottom: #{v.$mid-gap};
   overflow: hidden;
   justify-content: center;
   align-items: center;
@@ -11,23 +19,36 @@
   @media (min-width: #{v.$tablet}) {
     min-height: 620px;
   }
+
+  @media (max-width: #{v.$tablet}) {
+    margin-bottom: -30px;
+    top: -40px;
+  }
 }
 
 .exploreText {
-  margin-top: v.$mid-gap;
-}
+  max-width: 600px;
 
-.mapContainer > canvas {
-  display: block; /* removes inline spacing below */
-  width: 100% !important;
-  height: 100% !important;
-  margin: 0;
-  padding: 0;
-  vertical-align: top; /* just in case */
-  box-sizing: border-box;
+  @media (max-width: #{v.$tablet}) {
+    margin-top: v.$small-gap;
+  }
 }
 
 .mapWrapper,
 .mapContainer {
   overflow: hidden; /* clip any extra canvas rendering */
+}
+
+.mapSection {
+  display: flex;
+  flex-direction: column;
+
+  @media (min-width: #{v.$tablet}) {
+    flex-direction: column;
+  }
+
+  /* Reverse order on mobile */
+  @media (max-width: #{v.$tablet}) {
+    flex-direction: column-reverse;
+  }
 }

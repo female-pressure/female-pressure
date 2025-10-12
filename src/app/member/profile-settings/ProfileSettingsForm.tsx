@@ -20,7 +20,7 @@ import BookingContactGroupField from "@/components/form/BookingContactGroupField
 import CustomSelect from "@/components/form/CustomSelect"
 import FilterTree from "@/components/search/FilterTree"
 import FlashMessage from "@/components/shared/FlashMessage"
-import InfoBubble from "@/components/member/InfoBubble"
+import InfoBubble from "@/components/shared/InfoBubble"
 import InputError from "@/components/form/InputError"
 import LocationSearchField from "@/components/form/LocationSearchField"
 import PrivacySelector from "./PrivacySelector"

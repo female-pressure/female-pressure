@@ -22,15 +22,26 @@ export default async function ExplorePage() {
     <>
       <ScrollToTopOnMount />
       <h1>interactive globe</h1>
-      <MemberCount memberCount={memberCount} />
-      <div className={styles.mapWrapper}>
-        <Globe data={data} />
+      <div className={styles["mapSection"]}>
+        <MemberCount memberCount={memberCount} />
+        <div className={styles.mapWrapper}>
+          <Globe
+            data={data}
+            opts={{
+              delayAnimation: true,
+              userInteraction: true,
+              initialZoomLevel: 1,
+              graticuleTransparency: 0.07,
+              height: "interactiveGlobe",
+            }}
+          />
+        </div>
       </div>
+
       <div className={styles.exploreText}>
-        explore our members around the world! you can zoom in and out, turn the
-        globe, and see how many f:p members reside in a country by moving the
-        mouse over the map. on click you will get a list of the members from a
-        specific country.
+        explore our members around the world! you can rotate and zoom the globe
+        to see how many f:p members are in each country. tap or click on a
+        country to view a list of its members.
       </div>
     </>
   )
