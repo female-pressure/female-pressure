@@ -12,7 +12,7 @@ export async function update(
 ) {
   const session = await auth()
   if (!session?.user.memberid) {
-    return { error: "Not logged in" }
+    return { error: "not logged in" }
   }
 
   const memberId = session.user.memberid

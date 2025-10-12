@@ -91,8 +91,8 @@ export default function GlobeHome({
 
     chart.animate({
       key: "rotationX",
-      from: -95,
-      to: 265,
+      from: -100,
+      to: 260,
       duration: 50_000,
       loops: Infinity,
     })

@@ -179,8 +179,8 @@ function setupWorldMap(
 function startAnimation(chart: am5map.MapChart): AnimationHandle {
   return chart.animate({
     key: "rotationX",
-    from: -95,
-    to: 265,
+    from: -100,
+    to: 260,
     duration: 50_000,
     loops: Infinity,
   }) as unknown as AnimationHandle
