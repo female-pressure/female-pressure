@@ -158,7 +158,7 @@ export default async () => {
           audio:{" "}
           <Link
             className="clickLink"
-            href="http://www.xyramat.de/"
+            href="https://www.xyramat.de/"
             target="_blank"
           >
             Xyramat
@@ -228,7 +228,7 @@ export default async () => {
           audio:{" "}
           <Link
             className="clickLink"
-            href="http://www.ciodor.de/"
+            href="https://www.ciodor.de/"
             target="_blank"
           >
             Cio D'Or
@@ -236,7 +236,7 @@ export default async () => {
           - Kimono /{" "}
           <Link
             className="clickLink"
-            href="http://www.myspace.com/mavilous"
+            href="https://myspace.com/mavilous"
             target="_blank"
           >
             Mavi's
@@ -418,7 +418,7 @@ export default async () => {
           <br /> video:{" "}
           <Link
             className="clickLink"
-            href="http://www.clitoressa.net/"
+            href="https://www.clitoressa.net/"
             target="_blank"
           >
             c++
@@ -463,7 +463,7 @@ export default async () => {
           audio:{" "}
           <Link
             className="clickLink"
-            href="http://www.anginap.com/"
+            href="https://www.anginap.com/"
             target="_blank"
           >
             Angina P
@@ -524,7 +524,7 @@ export default async () => {
           <br /> video:{" "}
           <Link
             className="clickLink"
-            href="http://www.elsaokazaki.com/"
+            href="https://www.elsaokazaki.com/"
             target="_blank"
           >
             Elsa Okazaki
@@ -600,7 +600,7 @@ export default async () => {
           <br /> video:{" "}
           <Link
             className="clickLink"
-            href="http://www.senf.tv/"
+            href="https://www.senf.tv/"
             target="_blank"
           >
             Ni
@@ -721,7 +721,7 @@ export default async () => {
           <br /> video:{" "}
           <Link
             className="clickLink"
-            href="http://www.myspace.com/nowemba"
+            href="https://myspace.com/nowemba"
             target="_blank"
           >
             Nowemba
@@ -793,7 +793,7 @@ export default async () => {
           <br /> video:{" "}
           <Link
             className="clickLink"
-            href="http://www.myspace.com/nowemba"
+            href="https://myspace.com/nowemba"
             target="_blank"
           >
             Nowemba
@@ -874,7 +874,7 @@ export default async () => {
           audio:{" "}
           <Link
             className="clickLink"
-            href="http://donnamaya.de/"
+            href="https://donnamaya.de/"
             target="_blank"
           >
             DJ Da Cut
@@ -1026,7 +1026,7 @@ export default async () => {
           application of{" "}
           <Link
             className="clickLink"
-            href="http://creativecommons.org/licenses/by-nc-nd/3.0/"
+            href="https://creativecommons.org/licenses/by-nc-nd/3.0/"
             target="_blank"
           >
             creative commons licenses
@@ -1094,10 +1094,10 @@ export default async () => {
           <br />
           <Link
             className="clickLink"
-            href="http://www.4youreye.at/"
+            href="https://www.4youreye-projection.design/"
             target="_blank"
           >
-            http://www.4youreye.at
+            https://www.4youreye-projection.design
           </Link>
           <br />
           [track 14: jenny goes dirty - amoureux solitaires]
@@ -1105,15 +1105,8 @@ export default async () => {
           Visualistin / VJ unter dem Namen &quot;4youreye&quot; seit 2002
           t&auml;tig. Arbeitet auf den Gebieten Live Visuals, Projektionsdesign
           und VJ-Art. Zahlreiche internationale Auftritte in Europa und Asien.
-          Sie ist Mitbegr&uuml;nderin des VJ-Networks{" "}
-          <Link
-            className="clickLink"
-            href="http://www.eye-con.tv/"
-            target="_blank"
-          >
-            eye|con.tv
-          </Link>{" "}
-          und der eye|con VJ-Academy. Co-Veranstalterin des VJ-Festivals
+          Sie ist Mitbegr&uuml;nderin des VJ-Networks eye|con.tv und der eye|con
+          VJ-Academy. Co-Veranstalterin des VJ-Festivals
           &quot;ContactEurope&quot; und dem Wiener VisualistInnen Event
           &quot;equaleyes&quot;. Zust&auml;ndig f&uuml;r das Booking des
           UrbanArtformFestivals. Member der Houztekk Crew seit 2005. Neue
@@ -1124,13 +1117,7 @@ export default async () => {
         <p>
           <span className="dvdName">annablume [superkitsch]</span>
           <br />
-          <Link
-            className="clickLink"
-            href="http://www.superkitsch.at/"
-            target="_blank"
-          >
-            http://www.superkitsch.at
-          </Link>
+          http://www.superkitsch.at
           <br />
           [track 10: Angina P - Geisteskind, track 13: Stereonucleose - On The
           Floor]
@@ -1159,109 +1146,38 @@ export default async () => {
           <br />
           <Link
             className="clickLink"
-            href="http://realag.sonance.net/lauraskocek/"
+            href="https://www.viablethings.net/"
             target="_blank"
           >
-            http://realag.sonance.net/lauraskocek
+            https://www.viablethings.net
           </Link>
           <br />
           [track 15: Chez Debs - Mind Out!, together with Ni]
           <br />
           Laura Skocek [aka boesebertha] lives and works in Vienna // first
-          taste of producing live-visuals at the &quot;
-          <Link
-            className="clickLink"
-            href="http://realplayer.konsum.net/"
-            target="_blank"
-          >
-            real player seminar '06
-          </Link>
-          &quot; [
-          <Link
-            className="clickLink"
-            href="http://www.fluc.at/"
-            target="_blank"
-          >
-            fluc
-          </Link>
-          , Vienna] - foundation of{" "}
-          <Link
-            className="clickLink"
-            href="http://realag.sonance.net/"
-            target="_blank"
-          >
-            realAG
-          </Link>{" "}
-          [airport games + visuals via live transmission of players' points of
-          view at the airport] // works in the field of digital art, video and
-          animation, installations and algorithmic compositions // recent
-          exhibitions: UN SPACE - paraflows '07 [
-          <Link
-            className="clickLink"
-            href="http://www.mak.at/e/aussenstellen/c_arenberg.htm"
-            target="_blank"
-          >
-            MAK Depot of Contemporary Art
-          </Link>
-          , Vienna] // [mis]used media [Sterngasse 13, Vienna] // The Essence
-          '06 [
-          <Link className="clickLink" href="http://www.mak.at/" target="_blank">
-            MAK
-          </Link>
-          , Vienna]
+          taste of producing live-visuals at the &quot;real player seminar
+          '06&quot; [fluc, Vienna] - foundation of realAG [airport games +
+          visuals via live transmission of players' points of view at the
+          airport] // works in the field of digital art, video and animation,
+          installations and algorithmic compositions // recent exhibitions: UN
+          SPACE - paraflows '07 [MAK Depot of Contemporary Art, Vienna] //
+          [mis]used media [Sterngasse 13, Vienna] // The Essence '06 [MAK,
+          Vienna]
           <br />
           Laura Skocek [aka boesebertha] lebt und arbeitet in Wien // erste
-          live-Visuals produziert f&uuml;r das &quot;
-          <Link
-            className="clickLink"
-            href="http://realplayer.konsum.net/"
-            target="_blank"
-          >
-            real player seminar '06
-          </Link>
-          &quot; [
-          <Link
-            className="clickLink"
-            href="http://www.fluc.at/"
-            target="_blank"
-          >
-            fluc
-          </Link>
-          , Wien] - Gr&uuml;ndung der{" "}
-          <Link
-            className="clickLink"
-            href="http://realag.sonance.net/"
-            target="_blank"
-          >
-            realAG
-          </Link>{" "}
-          [airport games + Visuals in Form der von den Spielern live gesendeten
-          Aufzeichnungen vom Flughafen] // Arbeiten im Bereich digitale Kunst,
-          Video &amp; Animation, Installationen &amp; algorithmische
-          Kompositionen // letzte Ausstellungen: UN SPACE - paraflows '07 [
-          <Link
-            className="clickLink"
-            href="http://www.mak.at/aussenstellen/c_arenberg.htm"
-            target="_blank"
-          >
-            MAK Gegenwartskunstdepot
-          </Link>
-          , Wien] // [mis]used media [Sterngasse 13, Wien] // The Essence '06 [
-          <Link className="clickLink" href="http://www.mak.at/" target="_blank">
-            MAK
-          </Link>
-          , Wien]
+          live-Visuals produziert f&uuml;r das &quot;real player seminar
+          '06&quot; [fluc, Wien] - Gr&uuml;ndung der realAG [airport games +
+          Visuals in Form der von den Spielern live gesendeten Aufzeichnungen
+          vom Flughafen] // Arbeiten im Bereich digitale Kunst, Video &amp;
+          Animation, Installationen &amp; algorithmische Kompositionen // letzte
+          Ausstellungen: UN SPACE - paraflows '07 [MAK Gegenwartskunstdepot,
+          Wien] // [mis]used media [Sterngasse 13, Wien] // The Essence '06
+          [MAK, Wien]
         </p>
         <p>
           <span className="dvdName">B&uuml;ro Arbitr&auml;r</span>
           <br />
-          <Link
-            className="clickLink"
-            href="http://www.buero-arbitraer.info/"
-            target="_blank"
-          >
-            http://www.buero-arbitraer.info
-          </Link>
+          http://www.buero-arbitraer.info
           <br />
           [track 03: Catarina Pratter - I Wanna Be A Machine]
         </p>
@@ -1270,25 +1186,18 @@ export default async () => {
           <br />
           <Link
             className="clickLink"
-            href="http://www.clitoressa.net/"
+            href="https://www.clitoressa.net/"
             target="_blank"
           >
-            http://www.clitoressa.net
+            https://www.clitoressa.net
           </Link>
           <br />
           [track 09: Chra - Dark Animals]
           <br />
           Christina Goestl, electronic media artist, creates interactive
           applications and open systems and plays with images [s.EXE
-          interactives, visual sequencer, ars electronica 2001], words [
-          <Link
-            className="clickLink"
-            href="http://www.club-ware.net/"
-            target="_blank"
-          >
-            www.club-ware.net
-          </Link>{" "}
-          - together with{" "}
+          interactives, visual sequencer, ars electronica 2001], words
+          [www.club-ware.net - together with{" "}
           <Link
             className="clickLink"
             href="http://boris.kopeinig.net/"
@@ -1299,7 +1208,7 @@ export default async () => {
           ] and electronic dance music. She is a netizen, living in the{" "}
           <Link
             className="clickLink"
-            href="http://en.wikipedia.org/wiki/European_Union"
+            href="https://en.wikipedia.org/wiki/European_Union"
             target="_blank"
           >
             EU
@@ -1308,15 +1217,8 @@ export default async () => {
           <br />
           Christina Goestl ist elektronische Medienk&uuml;nstlerin, kreiert
           interaktive Applikationen und offene Systeme, spielt mit Bildern
-          [s.EXE interactives, visual sequencer, ars electronica 2001], Worten [
-          <Link
-            className="clickLink"
-            href="http://www.club-ware.net/"
-            target="_blank"
-          >
-            www.club-ware.net
-          </Link>{" "}
-          - gemeinsam mit{" "}
+          [s.EXE interactives, visual sequencer, ars electronica 2001], Worten
+          [www.club-ware.net - gemeinsam mit{" "}
           <Link
             className="clickLink"
             href="http://boris.kopeinig.net/"
@@ -1327,7 +1229,7 @@ export default async () => {
           ] und elektronischer Tanzmusik. Sie ist Netznomadin, lebt in der{" "}
           <Link
             className="clickLink"
-            href="http://de.wikipedia.org/wiki/Europ&auml;ische_Union"
+            href="https://de.wikipedia.org/wiki/Europ%C3%A4ische_Union"
             target="_blank"
           >
             EU
@@ -1336,14 +1238,8 @@ export default async () => {
         </p>
         <p>
           <span className="dvdName">chero lightning</span>
-          <br />{" "}
-          <Link
-            className="clickLink"
-            href="http://www.youtube.com/cherolightning"
-            target="_blank"
-          >
-            http://www.youtube.com/cherolightning
-          </Link>{" "}
+          <br />
+          http://www.youtube.com/cherolightning
           <br />
           [track 18: Rebecca von Kalinowsky - Hardly / Visual Mix]
           <br />
@@ -1361,18 +1257,10 @@ export default async () => {
           <br />
           <Link
             className="clickLink"
-            href="http://www.myspace.com/evaeiskonfekt"
+            href="https://soundframe.at/"
             target="_blank"
           >
-            http://www.myspace.com/evaeiskonfekt
-          </Link>
-          ,{" "}
-          <Link
-            className="clickLink"
-            href="http://www.soundframe.at/"
-            target="_blank"
-          >
-            http://www.soundframe.at
+            https://soundframe.at
           </Link>
           <br />
           [track 05: Fauna - L'Amour De Loin]
@@ -1388,37 +1276,24 @@ export default async () => {
           software. One of the most important things in visualising is good
           music. e:v/a loves visualizing music that she enjoys and her first aim
           is to combine her visuals with the sound as matching as possible.
-          e:v/a is curating and organising
-          <Link
-            className="clickLink"
-            href="http://www.soundframe.at/"
-            target="_blank"
-          >
-            sound:frame - festival for visualizing electronic music
-          </Link>
-          . Therefore she founded &quot;ei[s]kon:fekt. verein zur f&ouml;rderung
-          der audio-visuellen kultur&quot; together with{" "}
-          <Link
-            className="clickLink"
-            href="http://www.myspace.com/tongemisch"
-            target="_blank"
-          >
-            romana kleewein
-          </Link>{" "}
-          in october 2006. With the realisation of sound:frame she aims at
-          equating sound and picture. She is trying to connect visual artists
-          and musical acts and desires to sensitise a broader audience to the
-          amazing quality of audio-visual &quot;space-invasion&quot;.
+          e:v/a is curating and organising sound:frame - festival for
+          visualizing electronic music. Therefore she founded
+          &quot;ei[s]kon:fekt. verein zur f&ouml;rderung der audio-visuellen
+          kultur&quot; together with romana kleewein in october 2006. With the
+          realisation of sound:frame she aims at equating sound and picture. She
+          is trying to connect visual artists and musical acts and desires to
+          sensitise a broader audience to the amazing quality of audio-visual
+          &quot;space-invasion&quot;.
         </p>
         <p>
           <span className="dvdName">elektra bregenz</span>
           <br />{" "}
           <Link
             className="clickLink"
-            href="http://www.myspace.com/elektrabregenz"
+            href="https://myspace.com/elektrabregenz"
             target="_blank"
           >
-            http://www.myspace.com/elektrabregenz
+            https://myspace.com/elektrabregenz
           </Link>
           <br />
           [track 20: Zo&euml;Xenia - Don't...]
@@ -1442,13 +1317,7 @@ export default async () => {
         <p>
           <span className="dvdName">Ella Esque</span>
           <br />
-          <Link
-            className="clickLink"
-            href="http://underror.org/"
-            target="_blank"
-          >
-            http://underror.org
-          </Link>
+          http://underror.org
           <br />
           [track 21: DJ Da Cut - Foreshadows]
         </p>
@@ -1465,10 +1334,10 @@ export default async () => {
           ,{" "}
           <Link
             className="clickLink"
-            href="http://www.myspace.com/kegawaclub"
+            href="https://myspace.com/kegawaclub"
             target="_blank"
           >
-            http://www.myspace.com/kegawaclub
+            https://myspace.com/kegawaclub
           </Link>
           <br />
           [track 12: BadFrench - My Parisian Friend]
@@ -1484,24 +1353,17 @@ export default async () => {
           Coop&eacute;ration entre autres avec le groupe de Mel Merio &quot;
           <Link
             className="clickLink"
-            href="http://www.myspace.com/themenstruationmonsters"
+            href="https://myspace.com/themenstruationmonsters"
             target="_blank"
           >
             Menstruation Monsters
           </Link>
           &quot; [Visuals / Video]. Depuis 2007: Se sp&eacute;cialise dans la
-          photographie [derni&egrave;rement pour la couverture de{" "}
+          photographie [derni&egrave;rement pour la couverture de Louie Austen].
+          Travaille &eacute;galement en tant que DJ et organisatrice [
           <Link
             className="clickLink"
-            href="http://www.louie-austen.com/"
-            target="_blank"
-          >
-            Louie Austen
-          </Link>
-          ]. Travaille &eacute;galement en tant que DJ et organisatrice [
-          <Link
-            className="clickLink"
-            href="http://www.myspace.com/kegawaclub"
+            href="https://myspace.com/kegawaclub"
             target="_blank"
           >
             Kegawa Club
@@ -1518,24 +1380,17 @@ export default async () => {
           &quot;
           <Link
             className="clickLink"
-            href="http://www.myspace.com/themenstruationmonsters"
+            href="https://myspace.com/themenstruationmonsters"
             target="_blank"
           >
             Menstruation Monsters
           </Link>
           &quot;. Seit 2007 haupts&auml;chlich im Bereich Fotografie [zuletzt
-          Coverfoto f&uuml;r{" "}
+          Coverfoto f&uuml;r Louie Austen], sowie als DJ und als Veranstalterin
+          [
           <Link
             className="clickLink"
-            href="http://www.louie-austen.com/"
-            target="_blank"
-          >
-            Louie Austen
-          </Link>
-          ], sowie als DJ und als Veranstalterin [
-          <Link
-            className="clickLink"
-            href="http://www.myspace.com/kegawaclub"
+            href="https://myspace.com/kegawaclub"
             target="_blank"
           >
             Kegawa Club
@@ -1599,11 +1454,7 @@ export default async () => {
           michaela schwentner, born 1970, currently living and working in vienna
           and linz, austria. video artist. teaching at kunstuniversit&auml;t
           linz. promoter and curator at{" "}
-          <Link
-            className="clickLink"
-            href="http://www.rhiz.org"
-            target="_blank"
-          >
+          <Link className="clickLink" href="https://rhiz.wien/" target="_blank">
             rhiz
           </Link>{" "}
           vienna. co-director of{" "}
@@ -1667,13 +1518,7 @@ export default async () => {
         <p>
           <span className="dvdName">Ni</span>
           <br />
-          <Link
-            className="clickLink"
-            href="http://www.nisignz.com/"
-            target="_blank"
-          >
-            http://www.nisignz.com
-          </Link>
+          http://www.nisignz.com
           <br />
           [track 15: Chez Debs - Mind Out!, together with boesebertha]
           <br />
@@ -1687,7 +1532,7 @@ export default async () => {
           das Projekt{" "}
           <Link
             className="clickLink"
-            href="http://www.senf.tv/"
+            href="https://www.senf.tv/"
             target="_blank"
           >
             Senf TV
@@ -1696,7 +1541,7 @@ export default async () => {
           Musik auf Wiens offenem Fernsehkanal{" "}
           <Link
             className="clickLink"
-            href="http://www.okto.tv/"
+            href="https://www.okto.tv/"
             target="_blank"
           >
             OKTO
@@ -1705,7 +1550,7 @@ export default async () => {
           Zusammenarbeit mit Medienk&uuml;nstlerin boesebertha [
           <Link
             className="clickLink"
-            href="http://realag.sonance.net/lauraskocek/"
+            href="https://www.viablethings.net/"
             target="_blank"
           >
             Laura Skocek
@@ -1717,10 +1562,10 @@ export default async () => {
           <br />
           <Link
             className="clickLink"
-            href="http://www.myspace.com/nowemba"
+            href="https://myspace.com/nowemba"
             target="_blank"
           >
-            http://www.myspace.com/nowemba
+            https://myspace.com/nowemba
           </Link>
           <br />
           [track 17: Carola Pisaturo - Come Close, track 19: Clara Moto -
@@ -1730,24 +1575,9 @@ export default async () => {
           Fotografieren. Nach eigenen Angaben stellt dies f&uuml;r sie neben der
           Herstellung von bewegten Bildern und deren Symbiose mit elektronischer
           Musik die beste M&ouml;glichkeit dar, ihr kreatives Potential voll
-          auszusch&ouml;pfen. Als Teil der K&uuml;nstler-Labels{" "}
-          <Link
-            className="clickLink"
-            href="http://www.club7.cc/"
-            target="_blank"
-          >
-            Club7
-          </Link>{" "}
-          und{" "}
-          <Link
-            className="clickLink"
-            href="http://www.eye-con.tv/"
-            target="_blank"
-          >
-            eye|con
-          </Link>{" "}
-          ist sie f&uuml;r ihren eigenen Stil bekannt: So kombiniert sie Bilder
-          mit eigenen Texten oder f&uuml;hrt verschiedene Medien zu
+          auszusch&ouml;pfen. Als Teil der K&uuml;nstler-Labels Club7 und
+          eye|con ist sie f&uuml;r ihren eigenen Stil bekannt: So kombiniert sie
+          Bilder mit eigenen Texten oder f&uuml;hrt verschiedene Medien zu
           tempor&auml;ren Installationen zusammen.
         </p>
         <p>
@@ -1780,18 +1610,18 @@ export default async () => {
           <br />
           <Link
             className="clickLink"
-            href="http://vjazz.pooool.net/"
+            href="https://www.youtube.com/user/vjazz"
             target="_blank"
           >
-            http://vjazz.pooool.net/
+            https://www.youtube.com/user/vjazz
           </Link>
           ,{" "}
           <Link
             className="clickLink"
-            href="http://www.myspace.com/vj_azz"
+            href="https://soundcloud.com/vj-azz"
             target="_blank"
           >
-            http://www.myspace.com/vj_azz
+            https://soundcloud.com/vj-azz
           </Link>
           <br />
           [track 08: irradiation - ridin' / Electric Indigo Remix]
@@ -1825,10 +1655,10 @@ export default async () => {
           <br />
           <Link
             className="clickLink"
-            href="http://www.anginap.com/"
+            href="https://www.anginap.com/"
             target="_blank"
           >
-            http://www.anginap.com
+            https://www.anginap.com
           </Link>
           <br />
           [track 10: Geisteskind]
@@ -1840,40 +1670,27 @@ export default async () => {
           abrasive, complex, and emotionally charged. While persistently raw and
           moody, the music maintains a sense of pureness and digs deep into her
           psyche. Angina P has previously appeared on a number on compilation
-          CDs and on-line releases. Her songs on{" "}
+          CDs and on-line releases. Her songs on mp3.com have reached number 1
+          in their respective genres and have over 370,000 downloads. She has
+          been aired on many radio stations and syndicated shows throughout the
+          world. Additionally, her cinematic style has earned her appearances in
+          both the film and video game industries. Her credits include the track
+          &quot;Hidden Assault&quot; which has been featured in the DVD version
+          of the Warner Bros' film, &quot;
           <Link
             className="clickLink"
-            href="http://www.mp3.com/"
-            target="_blank"
-          >
-            mp3.com
-          </Link>{" "}
-          have reached number 1 in their respective genres and have over 370,000
-          downloads. She has been aired on many radio stations and syndicated
-          shows throughout the world. Additionally, her cinematic style has
-          earned her appearances in both the film and video game industries. Her
-          credits include the track &quot;Hidden Assault&quot; which has been
-          featured in the DVD version of the Warner Bros' film, &quot;
-          <Link
-            className="clickLink"
-            href="http://www.imdb.com/title/tt0364045/"
+            href="https://www.imdb.com/title/tt0364045/"
             target="_blank"
           >
             Taking Lives
           </Link>
           &quot;, and the History Channel's show, &quot;Air Stealth, Sea
           Stealth, Land Stealth&quot;. She has also composed the soundtrack and
-          sound effects for the video game, &quot;SunAge&quot;, released by{" "}
-          <Link
-            className="clickLink"
-            href="http://www.lighthouse-interactive.com/"
-            target="_blank"
-          >
-            Lighthouse Interactive
-          </Link>
-          . Apart from writing and producing her own tracks, Angina P also
-          performs live and remixes tracks for fellow musicians. A busy
-          up-and-comer, make sure to keep a close eye on her for the future.
+          sound effects for the video game, &quot;SunAge&quot;, released by
+          Lighthouse Interactive. Apart from writing and producing her own
+          tracks, Angina P also performs live and remixes tracks for fellow
+          musicians. A busy up-and-comer, make sure to keep a close eye on her
+          for the future.
           <br />
           <em>
             &quot;Ausgekl&uuml;gelte Breakbeats und chillige Ambientsounds - den
@@ -1889,10 +1706,10 @@ export default async () => {
           <br />
           <Link
             className="clickLink"
-            href="http://www.myspace.com/badofrench"
+            href="https://myspace.com/badofrench"
             target="_blank"
           >
-            http://www.myspace.com/badofrench
+            https://myspace.com/badofrench
           </Link>
           <br />
           [track 12: My Parisian Friend]
@@ -1900,7 +1717,7 @@ export default async () => {
           Kiki Moorse, familiar as founding member of{" "}
           <Link
             className="clickLink"
-            href="http://www.chicksonspeed.com/"
+            href="https://en.wikipedia.org/wiki/Chicks_on_Speed"
             target="_blank"
           >
             Chicks on Speed
@@ -1927,14 +1744,7 @@ export default async () => {
           Harpers Bazaar, Cosmopolitan, does styling. 1997 she meets Melissa and
           Alex and they decide to work together on a mutual project. 2000 Berlin
           becomes her new home. Since 2003 she has DJed as part of COS DJ team +
-          solo. 2007 she starts the music project BadFrench with{" "}
-          <Link
-            className="clickLink"
-            href="http://www.discogs.com/artist/Andreas+Reihse"
-            target="_blank"
-          >
-            Andreas Reihse
-          </Link>{" "}
+          solo. 2007 she starts the music project BadFrench with Andreas Reihse
           and participates in numerous LP projects: DR Teslas Earthquake
           machine, Sonic weekend #2 and #3 [white label music UK], The Tin
           Islands, toffeetronic UK.
@@ -1947,7 +1757,7 @@ export default async () => {
             href="https://soundcloud.com/carola-pisaturo"
             target="_blank"
           >
-            http://www.carolapisaturo.com
+            https://soundcloud.com/carola-pisaturo
           </Link>
           <br />
           [track 17: Come Close]
@@ -1959,33 +1769,17 @@ export default async () => {
           where she lays her hat - which quickly appreciates how she translates
           all the energy a sight for sore eyes has to maintain in order to stay
           afloat the machismo-machines into thriving kindness. Carola Pisaturo
-          is co-founder of{" "}
-          <Link
-            className="clickLink"
-            href="http://www.titbitmusic.com/"
-            target="_blank"
-          >
-            titbit music
-          </Link>{" "}
-          and runs{" "}
-          <Link
-            className="clickLink"
-            href="http://www.claquemusique.com/"
-            target="_blank"
-          >
-            claque musique
-          </Link>
-          .
+          is co-founder of titbit music and runs claque musique.
         </p>
         <p>
           <span className="dvdName">Catarina Pratter</span>
           <br />
           <Link
             className="clickLink"
-            href="http://www.550rondy.com/"
+            href="https://www.discogs.com/artist/7438-550-Rondy"
             target="_blank"
           >
-            http://www.550rondy.com
+            https://www.discogs.com/artist/7438-550-Rondy
           </Link>
           <br />
           [track 03: I Wanna Be A Machine]
@@ -1995,10 +1789,10 @@ export default async () => {
           <br />
           <Link
             className="clickLink"
-            href="http://www.myspace.com/chezdebs"
+            href="https://myspace.com/chezdebs"
             target="_blank"
           >
-            http://www.myspace.com/chezdebs
+            https://myspace.com/chezdebs
           </Link>
           <br />
           [track 15: Mind Out!]
@@ -2015,27 +1809,21 @@ export default async () => {
           connection with the Copehagen Jazz festival, as a support act for the
           Canadian band Lesbians on Ecstasy , Aarhus Festuge, and Culture Box
           Copenhagen]. Her song &quot;Visitors&quot; has been released on the
-          compilation &quot;The Wired Ones&quot; by Berlin-based record label{" "}
-          <Link
-            className="clickLink"
-            href="http://www.wiredrecords.biz/"
-            target="_blank"
-          >
-            Wired Records
-          </Link>
-          . In addition, Wired Records plans a Chez Debs EP scheduled this
-          spring. Another song [&quot;Chanson pour les pirates&quot;] has been
-          released on the Danish compilation &quot;Ornli' syg gadefest&quot;.
+          compilation &quot;The Wired Ones&quot; by Berlin-based record label
+          Wired Records. In addition, Wired Records plans a Chez Debs EP
+          scheduled this spring. Another song [&quot;Chanson pour les
+          pirates&quot;] has been released on the Danish compilation
+          &quot;Ornli' syg gadefest&quot;.
         </p>
         <p>
           <span className="dvdName">Chra</span>
           <br />
           <Link
             className="clickLink"
-            href="http://www.myspace.com/chraxtl"
+            href="https://myspace.com/chraxtl"
             target="_blank"
           >
-            http://www.myspace.com/chraxtl
+            https://myspace.com/chraxtl
           </Link>
           <br />
           [track 09: Dark Animals]
@@ -2049,13 +1837,13 @@ export default async () => {
           Landschaften, Territorien, Stille, au&szlig;erordentliche Ereignisse
           und Extremsituationen. Christina Nemec ist Studentin, Autorin, DJane,
           Musikvermittlerin [
-          <Link className="clickLink" href="http://o94.at/" target="_blank">
+          <Link className="clickLink" href="https://o94.at/" target="_blank">
             Radio Orange
           </Link>{" "}
           - Wien,{" "}
           <Link
             className="clickLink"
-            href="http://www.okto.tv/"
+            href="https://www.okto.tv/"
             target="_blank"
           >
             OKTO-tv
@@ -2064,30 +1852,23 @@ export default async () => {
           ADIEUmopedSALUTrock!! und bei:{" "}
           <Link
             className="clickLink"
-            href="http://www.myspace.com/svdamenkraft"
+            href="https://myspace.com/svdamenkraft"
             target="_blank"
           >
             SV DAMENKRAFT
           </Link>
-          . Sie arbeitet zur Zeit am Musical:{" "}
-          <Link
-            className="clickLink"
-            href="https://brut-wien.at/de/Kuenstler-innen/Daschner-Katrina"
-            target="_blank"
-          >
-            ORLANDING THE DOMINANT
-          </Link>{" "}
-          - eine queere burlesque.
+          . Sie arbeitet zur Zeit am Musical: ORLANDING THE DOMINANT - eine
+          queere burlesque.
         </p>
         <p>
           <span className="dvdName">Cio D'Or</span>
           <br />
           <Link
             className="clickLink"
-            href="http://www.ciodor.de/"
+            href="https://www.ciodor.de/"
             target="_blank"
           >
-            http://www.ciodor.de
+            https://www.ciodor.de
           </Link>
           <br />
           [original of track 04: Kimono / Mavi's Traum Remix]
@@ -2096,77 +1877,26 @@ export default async () => {
           international DJ. Her dj sets arise from an idea, which she develops
           and threads through her set. Emotional, extravagant and charismatic.
           <br />
-          12&quot; Inch Discography: 2007 Cio D'Or - Kimono [
-          <Link
-            className="clickLink"
-            href="http://www.motoguzzirecords.com/"
-            target="_blank"
-          >
-            Motoguzzi
-          </Link>
-          ], 2006 Cio D'Or &amp; Gabriel Ananda - Lauschgoldengel [
-          <Link
-            className="clickLink"
-            href="http://www.treibstoff.org/"
-            target="_blank"
-          >
-            Treibstoff
-          </Link>
-          ], 2006 Cio D'Or - Lichtblick [
-          <Link
-            className="clickLink"
-            href="http://www.karmarouge.com/"
-            target="_blank"
-          >
-            Karmarouge
-          </Link>
-          ], 2004 Cio D'Or - Hokuspokus [Treibstoff]; Remixes Vinyl: 2008 Juno6
-          [Cio D'Or Rmx] - Salamis [
-          <Link
-            className="clickLink"
-            href="http://www.broque.de/"
-            target="_blank"
-          >
-            Broque
-          </Link>
-          ]; Compilations &amp; CDs: 2007 Cio D'Or - La petite Geisha /
-          &quot;10Years Treibstoff The Compilation&quot; [
-          <Link
-            className="clickLink"
-            href="http://www.treibstoff.org/"
-            target="_blank"
-          >
-            Treibstoff
-          </Link>
-          ], 2006 Cio D'Or Remix for Trisomie 21 &quot;Lips in Paradies&quot;
-          [Le Maquis], 2005 Cio D'Or - Tol&auml;i &amp; the Coconut /
-          &quot;Bavarious Artists Munich Motorcity&quot; [
-          <Link
-            className="clickLink"
-            href="http://www.kurbel.com/"
-            target="_blank"
-          >
-            Kurbel
-          </Link>
-          ], 2005 Cio D'Or - 4 Men Terror / &quot;Isar Gold&quot; [
-          <Link
-            className="clickLink"
-            href="http://www.compost-rec.com/"
-            target="_blank"
-          >
-            Compost
-          </Link>
-          ].
+          12&quot; Inch Discography: 2007 Cio D'Or - Kimono [Motoguzzi], 2006
+          Cio D'Or &amp; Gabriel Ananda - Lauschgoldengel [Treibstoff], 2006 Cio
+          D'Or - Lichtblick [Karmarouge], 2004 Cio D'Or - Hokuspokus
+          [Treibstoff]; Remixes Vinyl: 2008 Juno6 [Cio D'Or Rmx] - Salamis
+          [Broque]; Compilations &amp; CDs: 2007 Cio D'Or - La petite Geisha /
+          &quot;10Years Treibstoff The Compilation&quot; [Treibstoff], 2006 Cio
+          D'Or Remix for Trisomie 21 &quot;Lips in Paradies&quot; [Le Maquis],
+          2005 Cio D'Or - Tol&auml;i &amp; the Coconut / &quot;Bavarious Artists
+          Munich Motorcity&quot; [Kurbel], 2005 Cio D'Or - 4 Men Terror /
+          &quot;Isar Gold&quot; [Compost].
         </p>
         <p>
           <span className="dvdName">Clara Moto</span>
           <br />
           <Link
             className="clickLink"
-            href="http://www.myspace.com/claramoto"
+            href="https://ra.co/dj/claramoto"
             target="_blank"
           >
-            http://www.myspace.com/claramoto
+            https://ra.co/dj/claramoto
           </Link>
           <br />
           [track 19: Darkling]
@@ -2174,38 +1904,16 @@ export default async () => {
           Clara Moto started spinning records in 2004, and has been a producer
           and live-act since 2005. After a childhood lit up by classic piano
           studies, she now stands up as one of the new faces of the Austrian
-          electronic scene, having set with a couple of friends her own label{" "}
+          electronic scene, having set with a couple of friends her own label
+          Houseverbot and in organizing the reputable Birds parties at the{" "}
           <Link
             className="clickLink"
-            href="http://www.myspace.com/houseverbot"
-            target="_blank"
-          >
-            Houseverbot
-          </Link>{" "}
-          and in organizing the reputable Birds parties at the{" "}
-          <Link
-            className="clickLink"
-            href="http://postgarage.at/"
+            href="https://www.postgarage.at/"
             target="_blank"
           >
             Postgarage
           </Link>{" "}
-          in Graz. Discovered at the latest editions of{" "}
-          <Link
-            className="clickLink"
-            href="http://www.sonar.es/"
-            target="_blank"
-          >
-            Sonar
-          </Link>{" "}
-          and{" "}
-          <Link
-            className="clickLink"
-            href="http://www.montreuxjazz.com/"
-            target="_blank"
-          >
-            Montreux
-          </Link>{" "}
+          in Graz. Discovered at the latest editions of Sonar and Montreux
           festivals, Clara cultivates an uncommon elegance on the fringes of
           minimal, microhouse and electronica through her Live-, Dj-sets and her
           productions. She has been invited to many parties in Graz, Vienna,
@@ -2215,7 +1923,7 @@ export default async () => {
           &quot;Glove Affair&quot; has been released on the French Label{" "}
           <Link
             className="clickLink"
-            href="http://www.infine-music.com/"
+            href="https://infine-music.com/"
             target="_blank"
           >
             Infin&eacute;
@@ -2225,28 +1933,13 @@ export default async () => {
         <p>
           <span className="dvdName">DJ Da Cut</span>
           <br />
+          http://www.djdacut.de ,{" "}
           <Link
             className="clickLink"
-            href="http://www.djdacut.de/"
+            href="https://www.discogs.com/label/103617-Rudel-Records"
             target="_blank"
           >
-            http://www.djdacut.de
-          </Link>
-          ,{" "}
-          <Link
-            className="clickLink"
-            href="http://www.rudelrecords.de/"
-            target="_blank"
-          >
-            http://www.rudelrecords.de
-          </Link>
-          ,{" "}
-          <Link
-            className="clickLink"
-            href="http://www.myspace.com/djdacut"
-            target="_blank"
-          >
-            http://www.myspace.com/djdacut
+            https://www.discogs.com/label/103617-Rudel-Records
           </Link>
           <br />
           [track 21: Foreshadows]
@@ -2296,10 +1989,10 @@ export default async () => {
           ,{" "}
           <Link
             className="clickLink"
-            href="http://www.myspace.com/electricindigo"
+            href="https://myspace.com/electricindigo"
             target="_blank"
           >
-            http://www.myspace.com/electricindigo
+            https://myspace.com/electricindigo
           </Link>
           <br />
           [track 08: irradiation - ridin' / Electric Indigo Remix]
@@ -2314,7 +2007,7 @@ export default async () => {
           record dealer{" "}
           <Link
             className="clickLink"
-            href="http://hardwax.com/"
+            href="https://hardwax.com/"
             target="_blank"
           >
             Hard Wax
@@ -2322,24 +2015,17 @@ export default async () => {
           . In 1998, she initiated{" "}
           <Link
             className="clickLink"
-            href="http://www.femalepressure.net/"
+            href="https://www.femalepressure.net/"
             target="_blank"
           >
             female:pressure
           </Link>
-          . 2003 Electric Indigo started her own record label{" "}
-          <Link
-            className="clickLink"
-            href="http://www.indigo-inc.at/indigoinc.html"
-            target="_blank"
-          >
-            indigo:inc
-          </Link>{" "}
+          . 2003 Electric Indigo started her own record label indigo:inc
           recordings. Since 2004 she has been working on experimental electronic
           live projects with musicians like{" "}
           <Link
             className="clickLink"
-            href="http://kunstradio.at/BIOS/zabelkabio.html"
+            href="https://www.miazabelka.com/"
             target="_blank"
           >
             Mia Zabelka
@@ -2347,7 +2033,7 @@ export default async () => {
           ,{" "}
           <Link
             className="clickLink"
-            href="http://www.doritchrysler.com/"
+            href="https://www.doritchrysler.com/"
             target="_blank"
           >
             Dorit Chrysler
@@ -2355,7 +2041,7 @@ export default async () => {
           ,{" "}
           <Link
             className="clickLink"
-            href="http://www.imeka.net/"
+            href="https://akemitakeya.com/"
             target="_blank"
           >
             Akemi Takeya
@@ -2363,7 +2049,7 @@ export default async () => {
           , and{" "}
           <Link
             className="clickLink"
-            href="http://www.piapalme.at/"
+            href="https://piapalme.at/"
             target="_blank"
           >
             Pia Palme
@@ -2378,7 +2064,7 @@ export default async () => {
           dort im legend&auml;ren{" "}
           <Link
             className="clickLink"
-            href="http://hardwax.com/"
+            href="https://hardwax.com/"
             target="_blank"
           >
             Hard Wax
@@ -2388,23 +2074,16 @@ export default async () => {
           Internet - ausgeweitet hat. 1998 begann sie mit dem Aufbau von{" "}
           <Link
             className="clickLink"
-            href="http://www.femalepressure.net/"
+            href="https://www.femalepressure.net/"
             target="_blank"
           >
             female:pressure
           </Link>
-          . 2003 startete Electric Indigo ihr Plattenlabel{" "}
-          <Link
-            className="clickLink"
-            href="http://www.indigo-inc.at/indigoinc.html"
-            target="_blank"
-          >
-            indigo:inc
-          </Link>{" "}
+          . 2003 startete Electric Indigo ihr Plattenlabel indigo:inc
           recordings. Seit 2004 arbeitet sie mit Musikerinnen wie{" "}
           <Link
             className="clickLink"
-            href="http://kunstradio.at/BIOS/zabelkabio.html"
+            href="https://www.miazabelka.com/"
             target="_blank"
           >
             Mia Zabelka
@@ -2412,7 +2091,7 @@ export default async () => {
           ,{" "}
           <Link
             className="clickLink"
-            href="http://www.doritchrysler.com/"
+            href="https://www.doritchrysler.com/"
             target="_blank"
           >
             Dorit Chrysler
@@ -2420,7 +2099,7 @@ export default async () => {
           ,{" "}
           <Link
             className="clickLink"
-            href="http://www.imeka.net/"
+            href="https://akemitakeya.com/"
             target="_blank"
           >
             Akemi Takeya
@@ -2428,7 +2107,7 @@ export default async () => {
           und{" "}
           <Link
             className="clickLink"
-            href="http://www.piapalme.at/"
+            href="https://piapalme.at/"
             target="_blank"
           >
             Pia Palme
@@ -2449,10 +2128,10 @@ export default async () => {
           ,{" "}
           <Link
             className="clickLink"
-            href="http://www.myspace.com/djestroe"
+            href="https://myspace.com/djestroe"
             target="_blank"
           >
-            http://www.myspace.com/djestroe
+            https://myspace.com/djestroe
           </Link>
           <br />
           [track 07: Pending Issues]
@@ -2475,120 +2154,51 @@ export default async () => {
           Estroe based her first singles on the early days of Detroit techno,
           the days when Carl Craig, Kenny Larkin and the British group The Black
           Dog cradled their synthesizers instead of beating them up. In autumn
-          2006 she launched the web label{" "}
-          <Link
-            className="clickLink"
-            href="http://www.eevolute.com/"
-            target="_blank"
-          >
-            EevoNext
-          </Link>{" "}
-          which she manages along with Stefan 'Terrace' Robbers and Klaas-Jan
-          'The Moderator' Jongsma. With the release of &quot;Driven&quot; on{" "}
-          <Link
-            className="clickLink"
-            href="http://www.connaisseur-recordings.com/"
-            target="_blank"
-          >
-            Connaisseur Superieur
-          </Link>{" "}
-          [2007] and &quot;Bellisimore&quot; on the Scottish{" "}
-          <Link
-            className="clickLink"
-            href="http://www.seventhsignrecordings.com/"
-            target="_blank"
-          >
-            7th Sign
-          </Link>{" "}
-          label [2006], in which she is supported by Laurent Garnier, Funk d
-          Void and Ben Sims, Estroe is on the verge of international break
-          through.
+          2006 she launched the web label EevoNext which she manages along with
+          Stefan 'Terrace' Robbers and Klaas-Jan 'The Moderator' Jongsma. With
+          the release of &quot;Driven&quot; on Connaisseur Superieur [2007] and
+          &quot;Bellisimore&quot; on the Scottish 7th Sign label [2006], in
+          which she is supported by Laurent Garnier, Funk d Void and Ben Sims,
+          Estroe is on the verge of international break through.
         </p>
         <p>
           <span className="dvdName">Fauna</span>
           <br />
-          <Link
-            className="clickLink"
-            href="http://www.myspace.com/faunaistok"
-            target="_blank"
-          >
-            http://www.myspace.com/faunaistok
-          </Link>
+          http://www.myspace.com/faunaistok
           <br />
           [track 05: L'Amour De Loin]
           <br />
           Geboren in Teheran, aufgewachsen in Wien, lernte Rana Farahani schon
           fr&uuml;h, Klavier zu spielen. 2004, nach ein paar Jahren als
           Stammgast im{" "}
-          <Link
-            className="clickLink"
-            href="http://www.flex.at/"
-            target="_blank"
-          >
+          <Link className="clickLink" href="https://flex.at/" target="_blank">
             FLEX
           </Link>
           , begann sie, ihre Freude an Musik auch als DJ umzusetzen. Die ersten
           &ouml;ffentlichen Auftritte absolvierte sie im [alten] FLEXcafe, um
-          aber schon bald zu ihrem Lieblingsclub, dem{" "}
-          <Link
-            className="clickLink"
-            href="http://www.flex.at/index.php?id=588"
-            target="_blank"
-          >
-            CRAZY
-          </Link>
-          , in die FLEXhalle zu wechseln. In k&uuml;rzester Zeit eignete sie
-          sich die n&ouml;tigen Mixingskills an und begeistert ihr Publikum mit
-          ihren klugen und gef&uuml;hlvollen Sets. Sie l&auml;sst sich nicht auf
-          ein bestimmtes Genre festlegen, ihr Sound ist soulful, deep und
-          effektiv auf den Dancefloors. Es folgten Gigs auf diversen Events und
-          Festivals in &Ouml;sterreich, Ungarn und Spanien. Seit 2006
-          geh&ouml;rt Fauna der{" "}
-          <Link className="clickLink" href="/about">
-            female:pressure
-          </Link>{" "}
-          Plattform an, seit 2007 produziert sie selbst Musik in ihrem
-          Homestudio - &quot;L'Amour De Loin&quot; ist ihre erste
-          Ver&ouml;ffentlichung - und sie ist auch Teil des{" "}
-          <Link
-            className="clickLink"
-            href="http://www.flex.at/index.php?id=505"
-            target="_blank"
-          >
-            FLEXSchallplatten
-          </Link>{" "}
+          aber schon bald zu ihrem Lieblingsclub, dem CRAZY, in die FLEXhalle zu
+          wechseln. In k&uuml;rzester Zeit eignete sie sich die n&ouml;tigen
+          Mixingskills an und begeistert ihr Publikum mit ihren klugen und
+          gef&uuml;hlvollen Sets. Sie l&auml;sst sich nicht auf ein bestimmtes
+          Genre festlegen, ihr Sound ist soulful, deep und effektiv auf den
+          Dancefloors. Es folgten Gigs auf diversen Events und Festivals in
+          &Ouml;sterreich, Ungarn und Spanien. Seit 2006 geh&ouml;rt Fauna der
+          female:pressure Plattform an, seit 2007 produziert sie selbst Musik in
+          ihrem Homestudio - &quot;L'Amour De Loin&quot; ist ihre erste
+          Ver&ouml;ffentlichung - und sie ist auch Teil des FLEXSchallplatten
           Kollektivs, auf dessen Label f&uuml;r 2008 eine EP von ihr geplant
-          ist. Gemeinsam mit{" "}
-          <Link
-            className="clickLink"
-            href="http://www.myspace.com/crazysonja"
-            target="_blank"
-          >
-            Crazy Sonic
-          </Link>{" "}
-          gestaltet sie gelegentlich die monatliche Radioshow &quot;{" "}
-          <Link
-            className="clickLink"
-            href="http://play.fm/playfm_series.php?se_id=296"
-            target="_blank"
-          >
-            Crazy Hour
-          </Link>{" "}
-          &quot; auf{" "}
-          <Link className="clickLink" href="http://play.fm/" target="_blank">
-            Play FM
-          </Link>
-          .
+          ist. Gemeinsam mit Crazy Sonic gestaltet sie gelegentlich die
+          monatliche Radioshow &quot;Crazy Hour&quot; auf Play FM.
         </p>
         <p>
           <span className="dvdName">irradiation</span>
           <br />
           <Link
             className="clickLink"
-            href="http://www.myspace.com/irradiation"
+            href="https://myspace.com/irradiation"
             target="_blank"
           >
-            http://www.myspace.com/irradiation
+            https://myspace.com/irradiation
           </Link>
           <br />
           [track 06: ridin']
@@ -2606,83 +2216,24 @@ export default async () => {
           <Link className="clickLink" href="/projects/opensounds">
             open:sounds
           </Link>
-          , or on netlabels like{" "}
+          , or on netlabels like mir music and kreatur so far. AV-Cooperations
+          started in 2002 with mingo.tv and led from 2003 on to live
+          performances with visualist stefan kushima in clubs from london to
+          istambul. further live musical cooperations featured digilog, martin
+          stepanek, werner puntigam and das fleisch. 2007 saw the birth of
+          irradiation feat.{" "}
           <Link
             className="clickLink"
-            href="http://www.mirmusic.de/"
-            target="_blank"
-          >
-            mir music
-          </Link>{" "}
-          and{" "}
-          <Link
-            className="clickLink"
-            href="http://www.kreatur-musik.net/"
-            target="_blank"
-          >
-            kreatur
-          </Link>{" "}
-          so far. AV-Cooperations started in 2002 with{" "}
-          <Link className="clickLink" href="http://mingo.tv/" target="_blank">
-            mingo.tv
-          </Link>{" "}
-          and{" "}
-          <Link
-            className="clickLink"
-            href="http://www.myspace.com/vjled"
-            target="_blank"
-          >
-            led
-          </Link>{" "}
-          from 2003 on to live performances with visualist{" "}
-          <Link
-            className="clickLink"
-            href="http://www.backlab.at/kushima/"
-            target="_blank"
-          >
-            stefan kushima
-          </Link>{" "}
-          in clubs from london to istambul. further live musical cooperations
-          featured{" "}
-          <Link
-            className="clickLink"
-            href="http://www.myspace.com/digilogurl"
-            target="_blank"
-          >
-            digilog
-          </Link>
-          ,{" "}
-          <Link
-            className="clickLink"
-            href="http://www.550rondy.com/"
-            target="_blank"
-          >
-            martin stepanek
-          </Link>
-          , werner puntigam and das fleisch. 2007 saw the birth of irradiation
-          feat.{" "}
-          <Link
-            className="clickLink"
-            href="http://www.miezemedusa.com/"
+            href="https://www.miezemedusa.com/"
             target="_blank"
           >
             mieze medusa
           </Link>
-          , a project crossing borders between techno, hiphop and poetry.{" "}
-          <Link className="clickLink" href="http://fm4.orf.at" target="_blank">
-            fm4
-          </Link>{" "}
-          soundselection 17 proudly presents their first hit and{" "}
-          <Link
-            className="clickLink"
-            href="http://www.soundframe.at/"
-            target="_blank"
-          >
-            soundframe festival
-          </Link>{" "}
-          2008 celebrated their live talents. irradiation is well respected in
-          austria's electronic music scene for her integrative qualities. [co-]
-          organizing{" "}
+          , a project crossing borders between techno, hiphop and poetry. fm4
+          soundselection 17 proudly presents their first hit and soundframe
+          festival 2008 celebrated their live talents. irradiation is well
+          respected in austria's electronic music scene for her integrative
+          qualities. [co-] organizing{" "}
           <Link
             className="clickLink"
             href="http://www.temp-records.net/festival2007/"
@@ -2690,16 +2241,8 @@ export default async () => {
           >
             temp&tilde; electronic music festival
           </Link>
-          , the clubseries temp&tilde;est,{" "}
-          <Link
-            className="clickLink"
-            href="http://www.temp-records.net/"
-            target="_blank"
-          >
-            temp&tilde;eriert
-          </Link>{" "}
-          and klick! irradiation links the audio and visual domain beyond
-          austrian borders.
+          , the clubseries temp&tilde;est, temp&tilde;eriert and klick!
+          irradiation links the audio and visual domain beyond austrian borders.
           <br />
           irradiation steht seit 1990 f&uuml;r elektronische musik voll dunkler
           sinnlichkeit mit kickendem fundament. als produzentin von releases auf
@@ -2715,76 +2258,24 @@ export default async () => {
           <Link className="clickLink" href="/projects/opensounds">
             open:sounds
           </Link>{" "}
-          oder netlabels wie{" "}
+          oder netlabels wie mir music oder kreatur beeindruckte sie in den
+          letzten jahren. was 2002 als av-kooperation mit mingo.tv begann,
+          setzte sie ab 2003 live in &auml;sthethischer verschmelzung mit
+          visualist stefan kushima in klubs von barcelona bis istambul um.
+          weitere kooperationen zwischen analog und digital erfolgten mit
+          digilog, martin stepanek, werner puntigam und das fleisch. 2007
+          brachte genregrenzen sprengend irradiation feat.{" "}
           <Link
             className="clickLink"
-            href="http://www.mirmusic.de/"
-            target="_blank"
-          >
-            mir music
-          </Link>{" "}
-          oder{" "}
-          <Link
-            className="clickLink"
-            href="http://www.kreatur-musik.net/"
-            target="_blank"
-          >
-            kreatur
-          </Link>{" "}
-          beeindruckte sie in den letzten jahren. was 2002 als av-kooperation
-          mit{" "}
-          <Link className="clickLink" href="http://mingo.tv/" target="_blank">
-            mingo.tv
-          </Link>{" "}
-          begann, setzte sie ab 2003 live in &auml;sthethischer verschmelzung
-          mit visualist{" "}
-          <Link
-            className="clickLink"
-            href="http://www.backlab.at/kushima/"
-            target="_blank"
-          >
-            stefan kushima
-          </Link>{" "}
-          in klubs von barcelona bis istambul um. weitere kooperationen zwischen
-          analog und digital erfolgten mit{" "}
-          <Link
-            className="clickLink"
-            href="http://www.myspace.com/digilogurl"
-            target="_blank"
-          >
-            digilog
-          </Link>
-          ,{" "}
-          <Link
-            className="clickLink"
-            href="http://www.550rondy.com/"
-            target="_blank"
-          >
-            martin stepanek
-          </Link>
-          , werner puntigam und das fleisch. 2007 brachte genregrenzen sprengend
-          irradiation feat.{" "}
-          <Link
-            className="clickLink"
-            href="http://www.miezemedusa.com/"
+            href="https://www.miezemedusa.com/"
             target="_blank"
           >
             mieze medusa
           </Link>{" "}
           hervor. die verschmelzung von elektronischer clubmusik mit hiphop und
-          poetry wurde mit einem release auf der{" "}
-          <Link className="clickLink" href="http://fm4.orf.at/" target="_blank">
-            fm4
-          </Link>{" "}
-          soundselection 17 gew&uuml;rdigt und live am{" "}
-          <Link
-            className="clickLink"
-            href="http://www.soundframe.at/"
-            target="_blank"
-          >
-            soundframe festival
-          </Link>{" "}
-          2008 gefeiert. nebenbei machte sie sich auch als veranstalterin des{" "}
+          poetry wurde mit einem release auf der fm4 soundselection 17
+          gew&uuml;rdigt und live am soundframe festival 2008 gefeiert. nebenbei
+          machte sie sich auch als veranstalterin des{" "}
           <Link
             className="clickLink"
             href="http://www.temp-records.net/festival2007/"
@@ -2792,22 +2283,11 @@ export default async () => {
           >
             temp&tilde; electronic music festivals
           </Link>{" "}
-          und der klubreihen{" "}
-          <Link
-            className="clickLink"
-            href="http://www.temp-records.net/"
-            target="_blank"
-          >
-            temp&tilde;eriert
-          </Link>{" "}
-          im{" "}
-          <Link className="clickLink" href="http://rhiz.org/" target="_blank">
-            rhiz
-          </Link>{" "}
-          und temp&tilde;est im brut oder als co-veranstalterin der klick!-reihe
-          einen namen, der damit auch f&uuml;r ihre integrativen
-          qualit&auml;ten, zwischen audio- und videokunst auch &uuml;ber die
-          grenzen &ouml;sterreichs hinaus steht.
+          und der klubreihen temp&tilde;eriert im rhiz und temp&tilde;est im
+          brut oder als co-veranstalterin der klick!-reihe einen namen, der
+          damit auch f&uuml;r ihre integrativen qualit&auml;ten, zwischen audio-
+          und videokunst auch &uuml;ber die grenzen &ouml;sterreichs hinaus
+          steht.
         </p>
         <p>
           <span className="dvdName">jenny goes dirty [jennifer cardini]</span>
@@ -2827,10 +2307,10 @@ export default async () => {
           <br />
           <Link
             className="clickLink"
-            href="http://www.myspace.com/margaretnoble"
+            href="https://www.margaretnoble.com/"
             target="_blank"
           >
-            http://www.myspace.com/margaretnoble
+            https://www.margaretnoble.com/
           </Link>
           <br />
           [track 11: Nufon]
@@ -2855,10 +2335,10 @@ export default async () => {
           <br />
           <Link
             className="clickLink"
-            href="http://www.myspace.com/mavilous"
+            href="https://myspace.com/mavilous"
             target="_blank"
           >
-            http://www.myspace.com/mavilous
+            https://myspace.com/mavilous
           </Link>
           <br />
           [track 04: Cio D'Or - Kimono / Mavi's Traum Remix]
@@ -2872,24 +2352,9 @@ export default async () => {
           por el minimaltechno. Tras cinco anhos en Alemania su esp&iacute;ritu
           aventurero necesitaba un cambio de aires. Desde hace dos meses vive la
           gallega en Zurich, desde donde nos manda cada primer miercoles del mes
-          una postal sonora en directo tras los platos con su programa{" "}
-          <Link
-            className="clickLink"
-            href="http://audioasyl.net/artist_show.php?broadcast_id=122"
-            target="_blank"
-          >
-            Lusco e Fusco
-          </Link>{" "}
-          en{" "}
-          <Link
-            className="clickLink"
-            href="http://audioasyl.net/"
-            target="_blank"
-          >
-            audioasyl.net
-          </Link>
-          . Con el remix del &quot;Kimono&quot; de Cio D'Or, su primer release,
-          nos muestra su hacer como productora.
+          una postal sonora en directo tras los platos con su programa Lusco e
+          Fusco en audioasyl.net. Con el remix del &quot;Kimono&quot; de Cio
+          D'Or, su primer release, nos muestra su hacer como productora.
           <br />
           Mavi wuchs an der K&uuml;ste Galiziens, am Ende der Welt auf. Nachdem
           sie ihre Kindheit lang dem Rauschen der Wellen lauschte, studierte sie
@@ -2898,43 +2363,28 @@ export default async () => {
           dem Minimaltechno. Nach 5 Jahren war's dann Zeit f&uuml;r eine
           Luftver&auml;nderung. Seit kurzem lebt und produziert Mavi am
           Z&uuml;richsee und schickt uns jeden ersten Mittwoch des Monats mit
-          ihrer Livesendung{" "}
-          <Link
-            className="clickLink"
-            href="http://audioasyl.net/artist_show.php?broadcast_id=122"
-            target="_blank"
-          >
-            Lusco e Fusco
-          </Link>{" "}
-          auf{" "}
-          <Link
-            className="clickLink"
-            href="http://audioasyl.net/"
-            target="_blank"
-          >
-            audioasyl.net
-          </Link>{" "}
-          eine elektronische Postkarte vom Plattenteller zu. Nun zeigt sie uns
-          ihre Seite als Produzentin mit ihrer ersten Ver&ouml;ffentlichung: ihr
-          Remix von Cio D'Ors &quot;Kimono&quot;.
+          ihrer Livesendung Lusco e Fusco auf audioasyl.net eine elektronische
+          Postkarte vom Plattenteller zu. Nun zeigt sie uns ihre Seite als
+          Produzentin mit ihrer ersten Ver&ouml;ffentlichung: ihr Remix von Cio
+          D'Ors &quot;Kimono&quot;.
         </p>
         <p>
           <span className="dvdName">Mimikry</span>
           <br />{" "}
           <Link
             className="clickLink"
-            href="http://www.mimikry.ch.vu/"
+            href="https://mx3.ch/mimikry"
             target="_blank"
           >
-            http://www.mimikry.ch.vu
+            https://mx3.ch/mimikry
           </Link>{" "}
           ,{" "}
           <Link
             className="clickLink"
-            href="http://www.myspace.com/grrrrrls"
+            href="https://myspace.com/grrrrrls"
             target="_blank"
           >
-            http://www.myspace.com/grrrrrls
+            https://myspace.com/grrrrrls
           </Link>
           <br />
           [track 01: Wazzup Remix]
@@ -2959,19 +2409,11 @@ export default async () => {
           <br />
           <Link
             className="clickLink"
-            href="http://www.myspace.com/rebeccavonkalinowsky"
+            href="https://ra.co/dj/rebeccavonkalinowsky"
             target="_blank"
           >
-            http://www.myspace.com/rebeccavonkalinowsky
+            https://ra.co/dj/rebeccavonkalinowsky
           </Link>{" "}
-          ,{" "}
-          <Link
-            className="clickLink"
-            href="http://www.rebeccavonkalinowsky.de/"
-            target="_blank"
-          >
-            http://www.rebeccavonkalinowsky.de/
-          </Link>
           <br />
           [track 18: Hardly / Visual Mix]
           <br />
@@ -2986,44 +2428,14 @@ export default async () => {
           Veranstalter. 2007 absolvierte sie ihre erste Asien Tour [Boshe Club /
           Jogjakarta, X2 Club / Jakarta], f&uuml;r 2008 ist bereits eine weitere
           geplant. Besondere Aufmerksamkeit verdienen folgende Aspekte ihres
-          Schaffens:{" "}
-          <Link
-            className="clickLink"
-            href="http://www.gigolorecords.com/"
-            target="_blank"
-          >
-            International Deejay Gigolo
-          </Link>
-          : diverse Gigolo Nights in Berlin, M&uuml;nchen und Barcelona [Sonar
-          Festival], Photoshooting / Interview Vanity Fair [Nr. 34], Track
-          &quot;Dance&quot; auf der Gigolo Compilation 10, weitere Produktionen
-          folgen.{" "}
-          <Link
-            className="clickLink"
-            href="http://www.roteliebeklub.com/"
-            target="_blank"
-          >
-            ROTE LIEBE
-          </Link>
-          : Veranstaltungskonzept im{" "}
-          <Link
-            className="clickLink"
-            href="http://www.subway-der-club.de/"
-            target="_blank"
-          >
-            Subway
-          </Link>{" "}
-          / K&ouml;ln und in der{" "}
-          <Link
-            className="clickLink"
-            href="http://www.arena-berlin.de/"
-            target="_blank"
-          >
-            Arena
-          </Link>{" "}
-          / Berlin, anstehende Labelgr&uuml;ndung 2008. Grafikdesign: Rebecca
-          von Kalinowsky realisiert dar&uuml;ber hinaus mit der K&ouml;lner
-          Agentur BEC-GmbH die komplette visuelle Umsetzung folgender
+          Schaffens: International Deejay Gigolo: diverse Gigolo Nights in
+          Berlin, M&uuml;nchen und Barcelona [Sonar Festival], Photoshooting /
+          Interview Vanity Fair [Nr. 34], Track &quot;Dance&quot; auf der Gigolo
+          Compilation 10, weitere Produktionen folgen. ROTE LIEBE:
+          Veranstaltungskonzept im Subway / K&ouml;ln und in der Arena / Berlin,
+          anstehende Labelgr&uuml;ndung 2008. Grafikdesign: Rebecca von
+          Kalinowsky realisiert dar&uuml;ber hinaus mit der K&ouml;lner Agentur
+          BEC-GmbH die komplette visuelle Umsetzung folgender
           Veranstaltungskonzepte: ROTE LIEBE, Santa Maria, off, female:pressure.
         </p>
         <p>
@@ -3039,10 +2451,10 @@ export default async () => {
           ,{" "}
           <Link
             className="clickLink"
-            href="http://www.myspace.com/lastereonucleose"
+            href="https://soundcloud.com/stereonucleose"
             target="_blank"
           >
-            http://www.myspace.com/lastereonucleose
+            https://soundcloud.com/stereonucleose
           </Link>
           <br />
           [track 13: On The Floor]
@@ -3050,7 +2462,7 @@ export default async () => {
           Previously,{" "}
           <Link
             className="clickLink"
-            href="http://www.last.fm/music/Marine"
+            href="https://www.last.fm/music/Marine"
             target="_blank"
           >
             Marine
@@ -3058,7 +2470,7 @@ export default async () => {
           was working on her{" "}
           <Link
             className="clickLink"
-            href="http://www.myspace.com/mixher"
+            href="https://myspace.com/mixher"
             target="_blank"
           >
             Mixher
@@ -3066,7 +2478,7 @@ export default async () => {
           project and{" "}
           <Link
             className="clickLink"
-            href="http://www.last.fm/music/Miruna"
+            href="https://www.last.fm/music/Miruna"
             target="_blank"
           >
             Miruna
@@ -3074,7 +2486,7 @@ export default async () => {
           at the{" "}
           <Link
             className="clickLink"
-            href="http://www.myspace.com/robothector"
+            href="https://myspace.com/robothector"
             target="_blank"
           >
             Hector
@@ -3090,7 +2502,7 @@ export default async () => {
           Pr&eacute;c&eacute;dement{" "}
           <Link
             className="clickLink"
-            href="http://www.last.fm/music/Marine"
+            href="https://www.last.fm/music/Marine"
             target="_blank"
           >
             Marine
@@ -3098,7 +2510,7 @@ export default async () => {
           travaillait seule sur le projet{" "}
           <Link
             className="clickLink"
-            href="http://www.myspace.com/mixher"
+            href="https://myspace.com/mixher"
             target="_blank"
           >
             Mixher
@@ -3106,7 +2518,7 @@ export default async () => {
           et{" "}
           <Link
             className="clickLink"
-            href="http://www.last.fm/music/Miruna"
+            href="https://www.last.fm/music/Miruna"
             target="_blank"
           >
             Miruna
@@ -3114,7 +2526,7 @@ export default async () => {
           sur le projet de groupe{" "}
           <Link
             className="clickLink"
-            href="http://www.myspace.com/robothector"
+            href="https://myspace.com/robothector"
             target="_blank"
           >
             Hector
@@ -3134,10 +2546,10 @@ export default async () => {
           <br />
           <Link
             className="clickLink"
-            href="http://www.waterlilly.ch/"
+            href="https://ra.co/dj/waterlilly"
             target="_blank"
           >
-            http://www.waterlilly.ch
+            https://ra.co/dj/waterlilly
           </Link>
           <br />
           [track 16: Turbulent Tune]
@@ -3145,51 +2557,28 @@ export default async () => {
           Water Lilly is one of the main figures representing the Swiss electro
           scene today. Behind the decks since 96 and producing from 99 she
           materializes a subtle mixture of analogue atmospheric sounds with a
-          pumpy dancefloor feeling. After six EP's released on{" "}
-          <Link
-            className="clickLink"
-            href="http://www.mentalgroove.ch/"
-            target="_blank"
-          >
-            Mental Groove
-          </Link>{" "}
-          and{" "}
-          <Link
-            className="clickLink"
-            href="http://www.lasergun-records.com/"
-            target="_blank"
-          >
-            Lasergun
-          </Link>{" "}
-          records, she delivered her debut album called &quot;Sputnika&quot;.
-          Working on many different projects Water Lilly likes to collaborate
-          with other artists and medias being for instance part of the
-          soundratck of two movies from the French Director Xavier Giannoli,
-          like 2006 year's Cannes official selection movie: &quot;Quand
-          j'&egrave;tais chanteur&quot; with Gerard Depardieu. Water Lilly also
-          mixed the Street Parade Underground compilation CD 2006 released on
-          EMI. As well as the famous Swiss brand of watches TISSOT collaborated
-          with Water Lilly for the launch of their new line for woman, the
-          T-Touch.
+          pumpy dancefloor feeling. After six EP's released on Mental Groove and
+          Lasergun records, she delivered her debut album called
+          &quot;Sputnika&quot;. Working on many different projects Water Lilly
+          likes to collaborate with other artists and medias being for instance
+          part of the soundratck of two movies from the French Director Xavier
+          Giannoli, like 2006 year's Cannes official selection movie:
+          &quot;Quand j'&egrave;tais chanteur&quot; with Gerard Depardieu. Water
+          Lilly also mixed the Street Parade Underground compilation CD 2006
+          released on EMI. As well as the famous Swiss brand of watches TISSOT
+          collaborated with Water Lilly for the launch of their new line for
+          woman, the T-Touch.
         </p>
         <p>
           <span className="dvdName">Xyramat</span>
           <br />
           <Link
             className="clickLink"
-            href="http://www.xyramat.de/"
+            href="https://www.xyramat.de/"
             target="_blank"
           >
-            http://www.xyramat.de
+            https://www.xyramat.de/
           </Link>{" "}
-          ,{" "}
-          <Link
-            className="clickLink"
-            href="http://www.myspace.com/xyramat"
-            target="_blank"
-          >
-            http://www.myspace.com/xyramat
-          </Link>
           <br />
           [track 02: Fragen]
           <br />
@@ -3202,70 +2591,33 @@ export default async () => {
           die ihre eigene elektronische Handschrift zu erkennen gaben. Schwer zu
           beschreiben: eckig, kantig, schr&auml;g, sch&ouml;n, gef&uuml;hlsecht
           - zu h&ouml;ren u.a. auf &quot;Konstruktionen&quot;
-          [Dom&amp;Elchklang], &quot;Electronically&quot; [
+          [Dom&amp;Elchklang], &quot;Electronically&quot; [block 4] und
+          &quot;[E]Motion&quot; [TECNONUCLEO]. Xyramat schafft es immer wieder,
+          neue weitere Sph&auml;ren zu beschreiten mit der ihr typisch
+          zugeschriebenen Energie und Rastlosigkeit, stets darum bem&uuml;ht,
+          den Zauber der Musik und des Klangs einzufangen. Sie konstruierte
+          Kl&auml;nge f&uuml;r die Internet Ausstellung &quot;millennium&quot;
+          von Shahin Charmi, bastelte an Sounds f&uuml;r das Filmprojekt von
+          Karsten Weber &quot;{" "}
           <Link
             className="clickLink"
-            href="http://www.block4.com/"
-            target="_blank"
-          >
-            block 4
-          </Link>
-          ] und &quot;[E]Motion&quot; [
-          <Link
-            className="clickLink"
-            href="http://www.tecnonucleo.org/"
-            target="_blank"
-          >
-            TECNONUCLEO
-          </Link>
-          ]. Xyramat schafft es immer wieder, neue weitere Sph&auml;ren zu
-          beschreiten mit der ihr typisch zugeschriebenen Energie und
-          Rastlosigkeit, stets darum bem&uuml;ht, den Zauber der Musik und des
-          Klangs einzufangen. Sie konstruierte Kl&auml;nge f&uuml;r die Internet
-          Ausstellung &quot;millennium&quot; von Shahin Charmi, bastelte an
-          Sounds f&uuml;r das Filmprojekt von Karsten Weber &quot;{" "}
-          <Link
-            className="clickLink"
-            href="http://www.filmgruppe-chaos.de/jeux/jeux.html"
+            href="https://vimeo.com/65468540"
             target="_blank"
           >
             Faites vos Jeux
           </Link>{" "}
           &quot;, remixte &quot;Vorstoss&quot; von Notstandskomitee, gab einen
-          Track f&uuml;r &quot;
-          <Link
-            className="clickLink"
-            href="http://www.ubuibi.org/wtbtn/"
-            target="_blank"
-          >
-            Women take back the Noise
-          </Link>
-          &quot; oder &quot;
-          <Link
-            className="clickLink"
-            href="http://feedbackanddisaster.net/?category=32"
-            target="_blank"
-          >
-            Too much to fast to true to slow
-          </Link>
-          &quot; usw.
+          Track f&uuml;r &quot;Women take back the Noise&quot; oder &quot;Too
+          much to fast to true to slow&quot; usw.
           <br />
           seit 1998 Xyramat als DJ Black Bunny mit ihrem eigenen wilden Mix
           verschiedener Genres, seit 2001 Member von female pressure, 2002
           Teilnehmerin der Art Genda 2002 in Hamburg [Noise Factory], 2002 -
           2006 Clubbetreiberin der Astra Stube in Hamburg, seit 2007 monatliche
-          Radio Show &quot;
+          Radio Show &quot;Female Pressure&quot; auf{" "}
           <Link
             className="clickLink"
-            href="http://www.fsk-hh.org/transmitter/female_pressure_radio_show/"
-            target="_blank"
-          >
-            Female Pressure
-          </Link>
-          &quot; auf{" "}
-          <Link
-            className="clickLink"
-            href="http://www.fsk-hh.org/"
+            href="https://www.fsk-hh.org/"
             target="_blank"
           >
             FSK
@@ -3277,18 +2629,10 @@ export default async () => {
           <br />
           <Link
             className="clickLink"
-            href="http://www.zoexenia.com/"
+            href="https://www.zoexenia.com/"
             target="_blank"
           >
-            http://www.zoexenia.com
-          </Link>
-          ,{" "}
-          <Link
-            className="clickLink"
-            href="http://www.myspace.com/zoexenia"
-            target="_blank"
-          >
-            http://www.myspace.com/zoexenia
+            https://www.zoexenia.com/
           </Link>
           <br />
           [track 20: Don't...]
@@ -3303,40 +2647,12 @@ export default async () => {
             hiccups, and making some fine rhythms with it.&quot;
           </em>
           <br />
-          She made it to the{" "}
-          <Link
-            className="clickLink"
-            href="http://www.diesel.com/cult/dum/"
-            target="_blank"
-          >
-            Diesel-U-Music
-          </Link>{" "}
-          Benelux finals in 2003, was a selected finalist at{" "}
-          <Link
-            className="clickLink"
-            href="http://groteprijsvan.nl/"
-            target="_blank"
-          >
-            Grote Prijs van Nederland
-          </Link>{" "}
-          in 2004 and now performs both as a vocalist and electronic live-act on
-          parties and festivals throughout Europe. Her first EP was released on{" "}
-          <Link
-            className="clickLink"
-            href="http://www.myspace.com/artminimalberlin"
-            target="_blank"
-          >
-            ArtMiniMal
-          </Link>{" "}
-          in Spring 2007, October 2007 she appeared on{" "}
-          <Link
-            className="clickLink"
-            href="http://www.connaisseur-recordings.com/"
-            target="_blank"
-          >
-            Connaisseur
-          </Link>{" "}
-          with the 'Sweet Dreams ep', a producers battle beween her and collegue{" "}
+          She made it to the Diesel-U-Music Benelux finals in 2003, was a
+          selected finalist at Grote Prijs van Nederland in 2004 and now
+          performs both as a vocalist and electronic live-act on parties and
+          festivals throughout Europe. Her first EP was released on ArtMiniMal
+          in Spring 2007, October 2007 she appeared on Connaisseur with the
+          'Sweet Dreams ep', a producers battle beween her and collegue{" "}
           <Link
             className="clickLink"
             href="http://www.estroe.com/"
@@ -3346,55 +2662,19 @@ export default async () => {
           </Link>
           .This year she will appear on Connaisseur with a track on the new
           Grand Cru 2008 compilation and with a solo ep. Apart from producing,
-          Zo&euml; loves her work as a vocalist.{" "}
-          <Link
-            className="clickLink"
-            href="http://www.pacha.com/"
-            target="_blank"
-          >
-            Pacha recordings
-          </Link>{" "}
-          invited her to come to Ibiza and record vocals for{" "}
-          <Link
-            className="clickLink"
-            href="http://www.richardgrey.net/"
-            target="_blank"
-          >
-            Richard Grey
-          </Link>{" "}
-          and she recently did vocals &amp; lyrics for the new albums from{" "}
-          <Link
-            className="clickLink"
-            href="http://www.myspace.com/dubtaylortigerskinkorsakow"
-            target="_blank"
-          >
-            Dub Taylor
-          </Link>{" "}
-          and{" "}
-          <Link
-            className="clickLink"
-            href="http://www.marcobailey.com/"
-            target="_blank"
-          >
-            Marco Bailey
-          </Link>
-          . Advancing and refining what electronic music can be and
+          Zo&euml; loves her work as a vocalist. Pacha Recordings invited her to
+          come to Ibiza and record vocals for Richard Grey and she recently did
+          vocals &amp; lyrics for the new albums from Dub Taylor and Marco
+          Bailey. Advancing and refining what electronic music can be and
           collaborating with different artists, are the inspiration for what
           Zo&euml;Xenia does. Equally important is how she brings that to the
           dancefloor. On stage she has remarkable presence. With her powerful,
           soulful voice, and her ability to produce sounds as if from another
           planet, she weaves together a hypnotic, ecstatic experience for the
           listener; an exchange of energy that dissolves boundaries, where music
-          becomes a universal language. Zo&euml;Xenia supports{" "}
-          <Link
-            className="clickLink"
-            href="http://www.dance4life.com/"
-            target="_blank"
-          >
-            Dance4life
-          </Link>
-          , the organisation that devotes itself to inform youth about Aids and
-          HIV prevention by hosting dance parties in more than 10 different
+          becomes a universal language. Zo&euml;Xenia supports Dance4life, the
+          organisation that devotes itself to inform youth about Aids and HIV
+          prevention by hosting dance parties in more than 10 different
           countries throughout the world, raising money for the Aids foundation.
         </p>
       </section>

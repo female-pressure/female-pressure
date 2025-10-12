@@ -183,7 +183,7 @@ export default function AboutPage() {
           <br />
           <Link
             className="clickLink"
-            href="http://marinedrouan.eu/"
+            href="https://marinedrouan.eu/"
             target="_blank"
             rel="noopener noreferrer"
           >

@@ -16,9 +16,6 @@ db/*.pem
 # local env files
 .envrc
 
-# testing
-/coverage
-
 # next.js
 /.next/
 /out/

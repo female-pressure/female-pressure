@@ -30,14 +30,6 @@
   width: 33%;
 }
 
-.resources {
-  width: 33%;
-}
-
-.getInTouch {
-  width: 33%;
-}
-
 .linkHeading {
   font-weight: bold;
   font-size: 16px;
@@ -47,7 +39,6 @@
 .footerLink {
   font-weight: normal !important;
   font-size: 14px;
-  text-transform: lowercase;
   margin-bottom: 0.4em;
   &:hover {
     background-color: v.$pale-blue;
@@ -65,7 +56,6 @@
 .noHover {
   font-weight: normal !important;
   font-size: 14px;
-  text-transform: lowercase;
   margin-bottom: 0.4em;
 }
 
@@ -121,14 +111,6 @@
 
   .navigation {
     width: 50%;
-  }
-
-  .resources {
-    width: 50%;
-  }
-
-  .getInTouch {
-    width: 100%;
   }
 
   .iconContainer {

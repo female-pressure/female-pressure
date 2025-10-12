@@ -81,6 +81,7 @@ a {
   font-weight: bold;
   word-break: break-word;
 }
+
 .clickLink {
   color: black;
   font-weight: bold;
@@ -92,15 +93,7 @@ a {
     background-color: v.$mint;
   }
 }
-.footerLink {
-  color: black;
-  text-decoration: none;
-  &:hover {
-    background-color: v.$pale-blue;
-    color: black;
-    text-decoration: none;
-  }
-}
+
 .errorLink {
   color: v.$error;
   text-decoration: none;
@@ -186,12 +179,6 @@ ul {
       content: "●";
       color: v.$teal;
       margin-right: 10px;
-    }
-  }
-
-  @media #{b.$tablet} {
-    .mobileHide {
-      display: none;
     }
   }
 }

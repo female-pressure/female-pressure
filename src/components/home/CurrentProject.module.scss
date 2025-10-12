@@ -1,13 +1,6 @@
 @use "../../styles/breakpoints.module" as b;
 @use "../../styles/variables.module" as v;
 
-.cardStack {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  column-gap: 30px;
-  row-gap: v.$mid-gap;
-}
-
 .cardWrapper {
   width: 100%;
   display: grid;
@@ -59,23 +52,7 @@
   margin-top: -30px;
 }
 
-.seeProject {
-  font-size: 16px;
-  color: v.$mint;
-  display: flex;
-  align-items: center;
-  text-decoration: none;
-  gap: 10px;
-  margin-top: auto;
-  align-self: flex-end;
-  font-weight: 400;
-}
-
 @media screen and (max-width: 1024px) {
-  .cardStack {
-    grid-template-columns: 1fr;
-  }
-
   .cardWrapper {
     display: grid;
     grid-template-columns: auto 1fr;
@@ -100,11 +77,5 @@
     grid-column: 1 / span 2;
     grid-row: 2;
     margin-top: v.$small-gap;
-  }
-}
-
-@media #{b.$mobile} {
-  .cardStack {
-    grid-template-columns: 1fr;
   }
 }

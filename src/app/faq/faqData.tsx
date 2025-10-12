@@ -770,7 +770,7 @@ const faqData = [
           <p>
             there is none. running costs are covered by the founder{" "}
             <Link
-              href="http://indigo-inc.at"
+              href="https://indigo-inc.at/"
               target="_blank"
               rel="noopener noreferrer"
               className="clickLink"

@@ -1,12 +1,5 @@
 @use "../../styles/variables.module" as v;
 
-.headerRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  position: relative;
-}
-
 .mapWrapper {
   display: flex;
   min-height: 450px;
@@ -34,8 +27,7 @@
   }
 }
 
-.mapWrapper,
-.mapContainer {
+.mapWrapper {
   overflow: hidden; /* clip any extra canvas rendering */
 }
 

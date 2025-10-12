@@ -627,8 +627,7 @@
     }
 
     &.error {
-      border: 2px solid v.$error;
-      border-bottom: 2px solid v.$error;
+      border: 2px solid;
 
       > span {
         color: v.$error !important;
