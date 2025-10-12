@@ -22,7 +22,7 @@ export default async function InteractiveGlobePage() {
     <>
       <ScrollToTopOnMount />
       <h1>interactive globe</h1>
-      <div className={styles["mapSection"]}>
+      <div className={styles.mapSection}>
         <MemberCount memberCount={memberCount} />
         <div className={styles.mapWrapper}>
           <Globe
