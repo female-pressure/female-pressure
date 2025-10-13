@@ -30,10 +30,21 @@ const Header: React.FC = () => {
     }
   }, [])
 
-  return isMobile === undefined ? null : isMobile ? (
-    <HeaderMobile isLoggedIn={isLoggedIn} isAdmin={isAdmin} />
+  // Don't render anything until we know if mobile or desktop
+  if (isMobile === undefined) return null
+
+  return isMobile ? (
+    <HeaderMobile
+      isLoggedIn={isLoggedIn}
+      isAdmin={isAdmin}
+      isLoading={status === "loading"}
+    />
   ) : (
-    <HeaderDesktop isLoggedIn={isLoggedIn} isAdmin={isAdmin} />
+    <HeaderDesktop
+      isLoggedIn={isLoggedIn}
+      isAdmin={isAdmin}
+      isLoading={status === "loading"}
+    />
   )
 }
 

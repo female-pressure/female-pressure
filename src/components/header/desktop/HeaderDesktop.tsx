@@ -16,18 +16,15 @@ import headerStyles from "./HeaderDesktop.module.scss"
 interface Props {
   isLoggedIn: boolean
   isAdmin: boolean
+  isLoading: boolean
 }
 
 const menuItems: MenuItem[] = getMenuItems(false)
 
-{
-  menuItems.map((item) => <span>{item.label}</span>)
-}
-
 const homeItem = menuItems.find((item) => item.id === "home")
 const loginItem = menuItems.find((item) => item.id === "login")
 
-const HeaderDesktop = ({ isAdmin, isLoggedIn }: Props) => {
+const HeaderDesktop = ({ isAdmin, isLoggedIn, isLoading }: Props) => {
   const pathname = usePathname()
   const activeMenuItem = pathname === "/" ? "home" : pathname.split("/")[1]
 
@@ -42,10 +39,8 @@ const HeaderDesktop = ({ isAdmin, isLoggedIn }: Props) => {
     function updatePosition() {
       if (loginTabRef.current) {
         const rect = loginTabRef.current.getBoundingClientRect()
-
         const centerX = rect.left + rect.width / 2
-
-        setJoinButtonPosition({ left: centerX - 40, width: rect.width }) // 40 = radius
+        setJoinButtonPosition({ left: centerX - 40, width: rect.width }) // 40 = radius of JoinButton
       }
     }
 
@@ -59,7 +54,9 @@ const HeaderDesktop = ({ isAdmin, isLoggedIn }: Props) => {
       {/* Home tab with logo */}
       <div
         key={`home`}
-        className={`${headerStyles.buttonWrapper} ${activeMenuItem === "home" ? headerStyles.menuButtonActive : ""}`}
+        className={`${headerStyles.buttonWrapper} ${
+          activeMenuItem === "home" ? headerStyles.menuButtonActive : ""
+        }`}
         style={{ backgroundColor: homeItem?.color }}
       >
         <Link
@@ -83,7 +80,9 @@ const HeaderDesktop = ({ isAdmin, isLoggedIn }: Props) => {
         .map((item, idx) => (
           <div
             key={`${item.id}-${idx}`}
-            className={`${headerStyles.buttonWrapper} ${activeMenuItem === item.id ? headerStyles.menuButtonActive : ""}`}
+            className={`${headerStyles.buttonWrapper} ${
+              activeMenuItem === item.id ? headerStyles.menuButtonActive : ""
+            }`}
             style={{ backgroundColor: item.color }}
           >
             <Link
@@ -103,29 +102,36 @@ const HeaderDesktop = ({ isAdmin, isLoggedIn }: Props) => {
       <div
         key={`login`}
         ref={loginTabRef}
-        className={`${headerStyles.buttonWrapper} ${activeMenuItem === "member" ? headerStyles.memberAreaButtonActive : ""}`}
+        className={`${headerStyles.buttonWrapper} ${
+          activeMenuItem === "member" ? headerStyles.memberAreaButtonActive : ""
+        }`}
         style={{
           backgroundColor: loginItem?.color,
           cursor: "pointer",
           position: "relative",
         }}
       >
-        <MemberArea
-          isLoggedIn={isLoggedIn}
-          isAdmin={isAdmin}
-          isOpen={isMemberOpen}
-          setOpen={setIsMemberOpen}
-        />
+        {isLoading ? (
+          <div className={`${headerStyles.loginPlaceholder}`} />
+        ) : (
+          <MemberArea
+            isLoggedIn={isLoggedIn}
+            isAdmin={isAdmin}
+            isOpen={isMemberOpen}
+            setOpen={setIsMemberOpen}
+          />
+        )}
       </div>
 
-      {!isLoggedIn && joinButtonPosition && (
+      {/* Join button below login tab, only if logged out and not loading */}
+      {!isLoggedIn && !isLoading && joinButtonPosition && (
         <div
           className={headerStyles.joinButtonWrapper}
           style={{
             left: joinButtonPosition.left,
           }}
         >
-          <JoinButton isLoggedIn={isLoggedIn} />
+          <JoinButton isLoggedIn={false} />
         </div>
       )}
     </div>

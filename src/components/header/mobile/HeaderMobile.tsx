@@ -7,16 +7,17 @@ import MemberArea from "../../member/MemberArea"
 
 import FPLogo from "./FPLogo"
 import headerStyles from "./HeaderMobile.module.scss"
-import "@/styles/variables.module.scss"
 
 interface Props {
   isLoggedIn: boolean
   isAdmin: boolean
+  isLoading: boolean
 }
 
 const HeaderMobile = memo(function HeaderMobile({
   isAdmin,
   isLoggedIn,
+  isLoading,
 }: Props) {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isMemberAreaOpen, setIsMemberAreaOpen] = useState(false)
@@ -34,7 +35,7 @@ const HeaderMobile = memo(function HeaderMobile({
   }
 
   useEffect(() => {
-    // make sure both cannot be open at the same time
+    // Ensure only one of menu or member area is open at a time
     if (isMenuOpen) {
       setIsMemberAreaOpen(false)
     }
@@ -45,7 +46,6 @@ const HeaderMobile = memo(function HeaderMobile({
 
   return (
     <div className={headerStyles.header}>
-      {/* Mobile header menu */}
       <div className={headerStyles.menuWrapper}>
         {/* Hamburger menu */}
         <div className={headerStyles.buttonWrapper} onClick={toggleHamburger}>
@@ -56,20 +56,24 @@ const HeaderMobile = memo(function HeaderMobile({
             onCloseMenu={handleCloseMenu}
           />
         </div>
-        {/*F:P logo*/}
+
+        {/* F:P Logo */}
         <div className={headerStyles.buttonWrapper}>
           <FPLogo anythingOpen={isMenuOpen || isMemberAreaOpen} />
         </div>
-        {/* Login button */}
+
+        {/* Render MemberArea only when session is ready (not loading) */}
         <div className={headerStyles.buttonWrapper} onClick={toggleMember}>
-          <MemberArea
-            hideMenuItem={isMenuOpen}
-            isLoggedIn={isLoggedIn}
-            isAdmin={isAdmin}
-            clickMenuItem={toggleMember}
-            isOpen={isMemberAreaOpen}
-            setOpen={setIsMemberAreaOpen}
-          />
+          {!isLoading && (
+            <MemberArea
+              hideMenuItem={isMenuOpen}
+              isLoggedIn={isLoggedIn}
+              isAdmin={isAdmin}
+              clickMenuItem={toggleMember}
+              isOpen={isMemberAreaOpen}
+              setOpen={setIsMemberAreaOpen}
+            />
+          )}
         </div>
       </div>
     </div>

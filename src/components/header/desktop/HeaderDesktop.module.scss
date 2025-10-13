@@ -94,6 +94,13 @@
   height: 100%; /* or auto depending on layout */
 }
 
+.loginPlaceholder {
+  width: 100%;
+  height: v.$header-desktop-height;
+  background-color: v.$pale-blue;
+  border-radius: 0;
+}
+
 .logo {
   width: 140px;
   height: auto;
