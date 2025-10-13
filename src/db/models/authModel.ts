@@ -226,15 +226,14 @@ const redeemVerifyEmailHash = async function (token: string) {
 
 const checkEmailExists = async function (email: string): Promise<boolean> {
   const query = `
-    SELECT COUNT(*) as count
+    SELECT email
       FROM members
-     WHERE (email = $1 OR email_tobe = $1)
-       AND member_status > 'applicant'
+     WHERE email = $1
+           OR email_tobe = $1
   `
   const filter = [email]
   const result = await runQuery<{ count: string }>(query, filter)
-  const count = parseInt(result[0]?.count || "0")
-  return count > 0
+  return result.length > 0
 }
 
 export {
