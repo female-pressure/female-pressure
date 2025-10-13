@@ -81,7 +81,7 @@ const MemberSearch = (props: Props) => {
     ...selectedGenres,
   ]
   const activeSearch =
-    term ||
+    term.length >= 2 ||
     selectedGenres.length > 0 ||
     selectedGenreCategories.length > 0 ||
     selectedWorkFields.length > 0 ||
