@@ -51,7 +51,7 @@ const Hamburger: React.FC<HamburgerProps> = ({
         <div
           key={item.id}
           className={classnames(
-            headerStyles.buttonWrapper,
+            headerStyles.menuItemWrapper,
             headerStyles.addHover
           )}
           style={{

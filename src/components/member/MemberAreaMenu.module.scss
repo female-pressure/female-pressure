@@ -1,4 +1,5 @@
 @use "../../styles/breakpoints.module" as b;
+@use "../../styles/variables.module" as v;
 
 .dropdownButtonWrapper {
   display: flex;
@@ -9,7 +10,7 @@
 
 .dropdownButton {
   width: 100%;
-  height: 60px;
+  height: v.$header-desktop-height;
   display: block;
   text-align: center;
   align-content: center;
@@ -46,7 +47,7 @@
 .logoutButton {
   all: unset; /* Remove browser default button styles */
   width: 100%;
-  height: 60px;
+  height: v.$header-desktop-height;
   display: block;
   text-align: center;
   font-weight: normal;
@@ -66,7 +67,7 @@
 @media #{b.$tablet} {
   .dropdownButton,
   .logoutButton {
-    height: 75px;
+    height: v.$menu-item-mobile-height;
     font-weight: bold;
     background-color: var(--hover-color);
     padding: 0;
