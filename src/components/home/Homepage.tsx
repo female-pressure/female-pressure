@@ -1,6 +1,7 @@
 import { getCurrentProjects } from "@/db/models/projectsModel"
 import { getRandomMember } from "@/db/models/randomMemberModel"
 import { getMemberCount, getMembersPerCountry } from "@/db/models/searchModel"
+
 import CurrentProject from "./CurrentProject"
 import FeaturedArtist from "./FeaturedArtist"
 import Heading from "./Heading"
@@ -8,6 +9,7 @@ import HomeBox from "./HomeBox"
 import LinkButton from "./LinkButton"
 import GlobeHome from "../globe/GlobeHome"
 import MemberCount from "../shared/MemberCount"
+import HomeClientWrapper from "./HomeClientWrapper" // 👈 New client-only component
 
 import styles from "./home.module.scss"
 
@@ -34,22 +36,30 @@ export default async function Home() {
             <LinkButton href="/search">member search</LinkButton>
             <LinkButton href="/interactive-globe">interactive globe</LinkButton>
           </div>
+
           <HomeBox>
             <FeaturedArtist data={randomMember} />
           </HomeBox>
+
           <HomeBox>
             <CurrentProject
               data={currentProjects}
               initialIndex={initialProjectIndex}
             />
           </HomeBox>
+
           <MemberCount
             memberCount={memberCount}
             className={styles.mobileShow}
           />
+
+          {/* ✅ Only visible on mobile and if user is NOT logged in */}
+          <HomeClientWrapper />
         </div>
+
         <div className={styles.empty}></div>
       </section>
+
       <div className={styles.mapContainer}>
         <div>
           <GlobeHome data={mapData} />
