@@ -42,12 +42,6 @@
   --background-end-rgb: v.$footer;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    // TODO: Define dark mode colors here
-  }
-}
-
 * {
   box-sizing: border-box;
   padding: 0;
