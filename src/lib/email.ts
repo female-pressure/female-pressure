@@ -2,7 +2,7 @@ import type Email from "@/interfaces/Email"
 
 import { createTransport, type TransportOptions } from "nodemailer"
 
-const from = "machine@femalepressure.net"
+const from = '"female:pressure notifications" <machine@femalepressure.net>'
 
 async function sendMail(to: string, email: Email) {
   const { subject, body, footer } = email
