@@ -90,14 +90,40 @@ const AccountSettingsForm = ({ profile }: AccountSettingsFormProps) => {
             display / artist name
           </label>
           <InfoBubble>
-            this is your primary listing name. please be aware that changing
-            your display name will also change your profile link. you can change
-            your display name only every 6 months!
+            your current display name and profile url are shown here.
           </InfoBubble>
         </div>
         <div>
           <p style={{ marginBottom: "10px", fontWeight: "bold" }}>
             {profile.display_name}
+          </p>
+          <p
+            style={{
+              fontWeight: "bold",
+              display: "flex",
+              alignItems: "center",
+              marginTop: "0px",
+            }}
+          >
+            <Image
+              src={copySymbol}
+              alt="copy"
+              width={16}
+              height={16}
+              style={{ cursor: "pointer" }}
+              onClick={() => {
+                const url = `https://femalepressure.net/p/${profile.slug}`
+                navigator.clipboard.writeText(url)
+              }}
+            />
+            <Link
+              href={`/p/${profile.slug}`}
+              className="clickLink"
+              style={{ marginLeft: "5px" }}
+              title={`femalepressure.net/p/${profile.slug}`}
+            >
+              femalepressure.net/p/{profile.slug}
+            </Link>
           </p>
         </div>
         <div className={styles.labelGroup}>
@@ -105,15 +131,16 @@ const AccountSettingsForm = ({ profile }: AccountSettingsFormProps) => {
             change display / artist name
           </label>
           <InfoBubble>
-            you can enter a new display name here. click on the preview button
-            below to see what your new profile link would look like.
+            you can enter a new display name here. changing it will also update
+            your profile link. click the preview button below to see your new
+            profile url.
+            <br />
           </InfoBubble>
         </div>
         <input
           type="text"
           id="displayName"
           name="displayName"
-          defaultValue={profile.display_name ?? ""}
           className={styles.input}
           placeholder="enter new display / artist name"
         />
@@ -121,41 +148,13 @@ const AccountSettingsForm = ({ profile }: AccountSettingsFormProps) => {
           value="preview new profile url"
           style={{ marginTop: 10 }}
         />
-        <p
-          style={{
-            fontWeight: "bold",
-            display: "flex",
-            alignItems: "center",
-            marginTop: "0px",
-          }}
-        >
-          <Image
-            src={copySymbol}
-            alt="copy"
-            width={16}
-            height={16}
-            style={{ cursor: "pointer" }}
-            onClick={() => {
-              const url = `https://femalepressure.net/p/${profile.slug}`
-              navigator.clipboard.writeText(url)
-            }}
-          />
-          <Link
-            href={`/p/${profile.slug}`}
-            className="clickLink"
-            style={{ marginLeft: "5px" }}
-            title={`femalepressure.net/p/${profile.slug}`}
-          >
-            femalepressure.net/p/{profile.slug}
-          </Link>
-        </p>
         <div className={styles.formGroup}>
           {!showDisplayNameConfirmation ? (
             <>
               <div className={styles.labelGroup}>
                 <InfoBubble warning>
                   please keep in mind that you can change your display name only
-                  every 6 months!
+                  once every 6 months!
                 </InfoBubble>
               </div>
 
@@ -209,12 +208,7 @@ const AccountSettingsForm = ({ profile }: AccountSettingsFormProps) => {
             email
           </label>
           <InfoBubble>
-            this is the email associated with your account. if you want to
-            change it, please go to your account settings. <br />
-            you can choose whether you want to disclose your email address to
-            other members [default setting], or only to the admins [private], or
-            whether to show it publicly in the contact section of your public
-            profile.
+            this is the primary email associated with your account.
           </InfoBubble>
         </div>
         <p style={{ fontWeight: "bold" }}>{profile.email}</p>
@@ -223,8 +217,9 @@ const AccountSettingsForm = ({ profile }: AccountSettingsFormProps) => {
             change email address
           </label>
           <InfoBubble>
-            you can enter a new address here. we will send a verification link
-            to the new address.
+            change your primary email here. we’ll send a verification link to
+            the new address — your email won’t be updated until you confirm by
+            clicking the link.
           </InfoBubble>
         </div>
         <input
@@ -300,9 +295,10 @@ const AccountSettingsForm = ({ profile }: AccountSettingsFormProps) => {
               mailing list
             </label>
             <InfoBubble>
-              if you have not yet subscribed our mailing list you can initiate
-              your subscription here. an admin will get a notification and
-              subscribe you.
+              if you wish to subscribe to our mailing list, please enter your
+              email below and click the subscribe button. an admin will be
+              notified, and you’ll receive a confirmation email you must approve
+              to complete your subscription.
             </InfoBubble>
           </div>
           <input
