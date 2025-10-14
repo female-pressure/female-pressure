@@ -217,16 +217,15 @@ const AccountSettingsForm = ({ profile }: AccountSettingsFormProps) => {
             change email address
           </label>
           <InfoBubble>
-            change your primary email here. we’ll send a verification link to
-            the new address — your email won’t be updated until you confirm by
-            clicking the link.
+            we will send a verification link to the new address entered below.
+            your primary email won’t be updated until you confirm by clicking
+            the link.
           </InfoBubble>
         </div>
         <input
           type="email"
           id="email"
           name="email"
-          defaultValue={profile.email ?? ""}
           className={styles.input}
           placeholder="enter new email address"
           required
