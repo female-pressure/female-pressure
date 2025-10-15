@@ -1,4 +1,4 @@
-@import "../../styles/variables.module";
+@use "../../styles/variables.module" as v;
 
 .infoBubble {
   position: relative;
@@ -13,18 +13,19 @@
   position: absolute;
   max-width: 400px;
   width: 400px;
-  top: 100%;
+  top: calc(100% + 6px);
   right: 0;
-  background: #00ffc5;
+  background: v.$mint;
   color: #000;
+  box-shadow: 0 8px 20px 2px rgba(0, 0, 0, 0.15);
   padding: 15px;
   white-space: pre-wrap;
   z-index: 15;
 
   &.warning {
     background: #fff;
-    color: $error;
-    border: 2px solid $error;
+    color: v.$error;
+    border: 1px solid v.$error;
   }
 
   @media (max-width: 480px) {

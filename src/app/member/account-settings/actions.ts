@@ -48,8 +48,15 @@ export async function subscribeToMailingList(formData: FormData) {
   return { message: "successfully subscribed to our mailing list." }
 }
 
-export async function deleteAccount() {
-  // TODO: Implement account deletion logic
+export async function deleteAccount(motive?: string) {
+  void motive
+  // TODO: Retrieve current user ID/session
+
+  // TODO: Save leave_motive to the members table for the current user
+  // Example: await db.members.update({ where: { id: userId }, data: { leave_motive: motive ?? null } })
+
+  // TODO: Implement actual account deletion or deactivation logic here
+
   // Simulate success
   return { message: "account deletion request submitted.", success: true }
 }

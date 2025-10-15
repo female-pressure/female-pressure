@@ -222,7 +222,7 @@ const ProfileSettingsForm = ({
               style={{ cursor: "pointer" }}
               onClick={() => {
                 const url = buildUrl(`p/${formData.slug}`)
-                navigator.clipboard.writeText(url)
+                void navigator.clipboard.writeText(url)
               }}
             />
             <Link

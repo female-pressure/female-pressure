@@ -97,15 +97,19 @@ form.inputForm {
   border: none;
   margin-top: v.$mid-gap;
   margin-bottom: v.$small-gap;
-
   cursor: pointer;
   font-weight: bold;
   font-size: 16px;
-  box-shadow: 0 10px 23px 3px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 4px 10px 1px rgba(0, 0, 0, 0.1);
   -webkit-appearance: none;
   appearance: none;
   color: black;
   border-radius: 0;
+
+  &:active {
+    box-shadow: 0 2px 5px 0.5px rgba(0, 0, 0, 0.1);
+    transform: translateY(1px);
+  }
 
   &.submitDelete {
     border: 2px solid v.$error;
@@ -269,7 +273,7 @@ form.inputForm {
   font-size: 16px;
   border: 2px solid v.$mint;
   border-radius: 0;
-  color: #000;
+  color: black;
   height: 200px;
   resize: none;
   &::placeholder {
@@ -278,6 +282,19 @@ form.inputForm {
   }
   &:focus {
     outline: 1px solid v.$mint;
+  }
+
+  &.delete {
+    border: 1px solid v.$error;
+    color: black;
+
+    &::placeholder {
+      color: v.$error;
+    }
+
+    &:focus {
+      outline-color: v.$error;
+    }
   }
 }
 
@@ -295,6 +312,10 @@ form.inputForm {
   color: v.$teal;
   padding-right: 2px;
   margin-bottom: -20px;
+
+  &.delete {
+    color: black;
+  }
 }
 
 .characterCounterLimitReached {

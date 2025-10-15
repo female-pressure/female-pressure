@@ -10,7 +10,7 @@
   max-width: 400px;
   align-content: center;
   border-radius: 0;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.233);
+  box-shadow: 0 4px 10px 1px rgba(0, 0, 0, 0.23);
   text-align: center;
   text-decoration: none;
   cursor: pointer;
@@ -20,6 +20,6 @@
 
   &:hover {
     transform: scale(0.995);
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.233);
+    box-shadow: 0 2px 5px 0.5px rgba(0, 0, 0, 0.23);
   }
 }
