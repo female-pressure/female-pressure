@@ -30,6 +30,7 @@ const initialState = { message: "" }
 const MINIMUM_REQUIRED_PASSWORD_LENGTH = 8
 
 const AccountSettingsForm = ({ profile }: AccountSettingsFormProps) => {
+  const [previewSlug, setPreviewSlug] = React.useState<string | null>(null)
   const [currentPassword, setCurrentPassword] = React.useState("")
   const [newPassword, setNewPassword] = React.useState("")
   const [confirmPassword, setConfirmPassword] = React.useState("")
@@ -39,9 +40,33 @@ const AccountSettingsForm = ({ profile }: AccountSettingsFormProps) => {
     React.useState(false)
   const [leaveMotive, setLeaveMotive] = React.useState("")
 
+  // temporary fake preview slug generator
+  function fakePreviewSlug(displayName: string): string {
+    return displayName
+      .trim()
+      .toLowerCase()
+      .replace(/\s+/g, "-")
+      .replace(/[^a-z0-9-]/g, "")
+  }
+
+  // handler for preview button
+  const handlePreview = () => {
+    const input = document.getElementById("displayName") as HTMLInputElement
+    if (input && input.value.trim()) {
+      const slug = fakePreviewSlug(input.value)
+      setPreviewSlug(slug)
+    } else {
+      setPreviewSlug(null)
+    }
+  }
+
   const [displayNameState, displayNameAction] = React.useActionState(
     async (state: { message: string }, formData: FormData) => {
       const result = await updateDisplayName(formData)
+      if (result.success) {
+        setShowDisplayNameConfirmation(false)
+        setPreviewSlug(null) // optional: also clear the preview
+      }
       return { message: result.message ?? state.message }
     },
     initialState
@@ -170,10 +195,26 @@ const AccountSettingsForm = ({ profile }: AccountSettingsFormProps) => {
             className={styles.input}
             placeholder="enter new display / artist name"
           />
-          <SubmitButton
-            value="preview new profile url"
+          <button
+            type="button"
+            className={styles.submitButton}
             style={{ marginTop: 20, marginBottom: 10 }}
-          />
+            onClick={handlePreview}
+          >
+            preview new profile url
+          </button>
+          {previewSlug && (
+            <p
+              style={{
+                marginTop: "0px",
+                marginBottom: "15px",
+                display: "flex",
+                alignItems: "center",
+              }}
+            >
+              femalepressure.net/p/{previewSlug}
+            </p>
+          )}
           {!showDisplayNameConfirmation ? (
             <>
               <button
@@ -209,7 +250,10 @@ const AccountSettingsForm = ({ profile }: AccountSettingsFormProps) => {
                 type="button"
                 className={styles.submitButton}
                 style={{ marginTop: 0, flex: 1 }}
-                onClick={() => setShowDisplayNameConfirmation(false)}
+                onClick={() => {
+                  setShowDisplayNameConfirmation(false)
+                  setPreviewSlug(null)
+                }}
               >
                 no, don't change
               </button>
@@ -236,9 +280,11 @@ const AccountSettingsForm = ({ profile }: AccountSettingsFormProps) => {
               change email address
             </label>
             <InfoBubble>
-              we will send a verification link to the new address entered below.
+              we will send a verification link to the new address.
+              <br />
+              <br />
               your primary email won’t be updated until you confirm by clicking
-              the link.
+              the link in our email.
             </InfoBubble>
           </div>
           <input
