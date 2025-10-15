@@ -400,20 +400,20 @@ const AccountSettingsForm = ({ profile }: AccountSettingsFormProps) => {
             style={{ marginTop: 20 }}
           />
           {mailingListState?.message && <p>{mailingListState.message}</p>}
+          <p style={{ marginBottom: "40px", maxWidth: "400px" }}>
+            female:pressure members are also welcome to join our{" "}
+            <Link
+              href="https://discord.gg/vUP6rxYUTH"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="clickLink"
+            >
+              discord community server
+            </Link>
+            .
+          </p>
         </div>
       </form>
-      <p style={{ marginBottom: "40px", maxWidth: "400px" }}>
-        female:pressure members are also welcome to join our{" "}
-        <Link
-          href="https://discord.gg/vUP6rxYUTH"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="clickLink"
-        >
-          discord community server
-        </Link>
-        .
-      </p>
 
       {/* Delete Account Form */}
       <form

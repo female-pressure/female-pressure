@@ -45,7 +45,7 @@ export async function subscribeToMailingList(formData: FormData) {
     return { message: "email address is required." }
   }
   // Simulate success
-  return { message: "successfully subscribed to our mailing list." }
+  return { message: "subscription request sent to the admins." }
 }
 
 export async function deleteAccount(motive?: string) {
