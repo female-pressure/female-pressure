@@ -64,7 +64,7 @@ const AccountSettingsForm = ({ profile }: AccountSettingsFormProps) => {
   }
 
   const handleCopyUrl = () => {
-    const url = buildUrl(`/p/${profile.slug}`)
+    const url = buildUrl(`p/${profile.slug}`)
     void navigator.clipboard.writeText(url)
     setCopied(true)
     setTimeout(() => setCopied(false), 200)

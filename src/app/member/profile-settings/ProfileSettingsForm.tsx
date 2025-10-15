@@ -59,7 +59,7 @@ const ProfileSettingsForm = ({
   const [copied, setCopied] = useState(false) // <-- add this
 
   const handleCopyUrl = () => {
-    const url = buildUrl(`/p/${profile.slug}`)
+    const url = buildUrl(`p/${profile.slug}`)
     void navigator.clipboard.writeText(url)
     setCopied(true)
     setTimeout(() => setCopied(false), 200)
