@@ -380,7 +380,7 @@ const AccountSettingsForm = ({ profile }: AccountSettingsFormProps) => {
             </label>
             <InfoBubble>
               if you wish to subscribe to our mailing list, please enter your
-              subscription email and click the button below.
+              subscription address and click the button below.
               <br /> <br />
               within a few days, you'll receive a confirmation email, which you
               must approve to complete your subscription.
