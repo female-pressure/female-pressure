@@ -191,8 +191,8 @@ const AccountSettingsForm = ({ profile }: AccountSettingsFormProps) => {
               click the preview button below to see your new profile url.
               <br />
               <br />
-              please keep in mind that you can change your display name only
-              once every 6 months.
+              please note that you can change your display name only once every
+              6 months.
             </InfoBubble>
           </div>
           <input
@@ -246,7 +246,7 @@ const AccountSettingsForm = ({ profile }: AccountSettingsFormProps) => {
                 style={{ marginBottom: "20px" }}
               >
                 please keep in mind that you can change your display name only
-                every 6 months!
+                once every 6 months!
               </label>
               <SubmitButton
                 value="yes, change my display name"
