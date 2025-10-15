@@ -334,9 +334,10 @@ const AccountSettingsForm = ({ profile }: AccountSettingsFormProps) => {
             </label>
             <InfoBubble>
               if you wish to subscribe to our mailing list, please enter your
-              email below and click the subscribe button. an admin will be
-              notified, and you’ll receive a confirmation email you must approve
-              to complete your subscription.
+              subscription email and click the button below.
+              <br /> <br />
+              within a few days, you'll receive a confirmation email, which you
+              must approve to complete your subscription.
             </InfoBubble>
           </div>
           <input
