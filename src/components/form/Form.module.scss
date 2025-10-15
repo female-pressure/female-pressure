@@ -33,8 +33,13 @@ form.inputForm {
   border: 2px solid v.$error;
   color: v.$error;
   margin-bottom: 0;
+
   &::placeholder {
     color: v.$error;
+  }
+
+  &:focus {
+    outline: 1px solid v.$error;
   }
 }
 

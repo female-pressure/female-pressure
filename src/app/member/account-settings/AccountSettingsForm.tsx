@@ -157,6 +157,10 @@ const AccountSettingsForm = ({ profile }: AccountSettingsFormProps) => {
             <InfoBubble>
               changing your display name will also update your profile link.
               click the preview button below to see your new profile url.
+              <br />
+              <br />
+              please keep in mind that you can change your display name only
+              once every 6 months.
             </InfoBubble>
           </div>
           <input
@@ -168,17 +172,10 @@ const AccountSettingsForm = ({ profile }: AccountSettingsFormProps) => {
           />
           <SubmitButton
             value="preview new profile url"
-            style={{ marginTop: 10 }}
+            style={{ marginTop: 20, marginBottom: 10 }}
           />
           {!showDisplayNameConfirmation ? (
             <>
-              <div className={styles.labelGroup}>
-                <InfoBubble warning>
-                  please keep in mind that you can change your display name only
-                  once every 6 months!
-                </InfoBubble>
-              </div>
-
               <button
                 type="button"
                 className={`${styles.submitButton} ${styles.submitDelete}`}
