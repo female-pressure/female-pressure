@@ -148,7 +148,7 @@ const AccountSettingsForm = ({ profile }: AccountSettingsFormProps) => {
               display / artist name
             </label>
             <InfoBubble>
-              this is your current display name and profile url.
+              these are your current display name and your profile url.
             </InfoBubble>
           </div>
           <div>
