@@ -56,6 +56,14 @@ const ProfileSettingsForm = ({
   const [errors, setErrors] = useState<{ [key: string]: string[] | undefined }>(
     {}
   )
+  const [copied, setCopied] = useState(false) // <-- add this
+
+  const handleCopyUrl = () => {
+    const url = buildUrl(`/p/${profile.slug}`)
+    void navigator.clipboard.writeText(url)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 200)
+  }
   const [locationsOpen, setLocationsOpen] = useState(false)
   const [workFieldsOpen, setWorkFieldsOpen] = useState(false)
   const [genresOpen, setGenresOpen] = useState(false)
@@ -220,18 +228,16 @@ const ProfileSettingsForm = ({
               width={16}
               height={16}
               style={{ cursor: "pointer" }}
-              onClick={() => {
-                const url = buildUrl(`p/${formData.slug}`)
-                void navigator.clipboard.writeText(url)
-              }}
+              onClick={handleCopyUrl}
+              className={`${styles.copyIcon} ${copied ? styles.iconCopied : ""}`}
             />
             <Link
-              href={`/p/${formData.slug}`}
+              href={`/p/${profile.slug}`}
               className="clickLink"
               style={{ marginLeft: "5px" }}
-              title={`femalepressure.net/p/${formData.slug}`}
+              title={`femalepressure.net/p/${profile.slug}`}
             >
-              femalepressure.net/p/{formData.slug}
+              femalepressure.net/p/{profile.slug}
             </Link>
           </p>
         </div>

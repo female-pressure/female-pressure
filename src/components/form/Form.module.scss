@@ -326,3 +326,18 @@ form.inputForm {
 .characterCounterLimitReached {
   color: v.$error;
 }
+
+.copyIcon {
+  transition:
+    transform 0.1s ease,
+    filter 0.1s ease;
+
+  &:hover {
+    transform: scale(1.1);
+  }
+
+  &.iconCopied {
+    transform: scale(1.2);
+    filter: brightness(1.5);
+  }
+}

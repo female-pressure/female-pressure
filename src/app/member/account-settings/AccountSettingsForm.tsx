@@ -22,6 +22,8 @@ import copySymbol from "../../../../public/symbols/copySymbol.svg"
 import styles from "@/components/form/Form.module.scss"
 import classnames from "classnames"
 
+import { buildUrl } from "@/lib/app"
+
 interface AccountSettingsFormProps {
   profile: Member
 }
@@ -39,6 +41,7 @@ const AccountSettingsForm = ({ profile }: AccountSettingsFormProps) => {
   const [showDeleteAccountConfirmation, setShowDeleteAccountConfirmation] =
     React.useState(false)
   const [leaveMotive, setLeaveMotive] = React.useState("")
+  const [copied, setCopied] = React.useState(false)
 
   // temporary fake preview slug generator
   function fakePreviewSlug(displayName: string): string {
@@ -60,12 +63,19 @@ const AccountSettingsForm = ({ profile }: AccountSettingsFormProps) => {
     }
   }
 
+  const handleCopyUrl = () => {
+    const url = buildUrl(`/p/${profile.slug}`)
+    void navigator.clipboard.writeText(url)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 200)
+  }
+
   const [displayNameState, displayNameAction] = React.useActionState(
     async (state: { message: string }, formData: FormData) => {
       const result = await updateDisplayName(formData)
       if (result.success) {
         setShowDisplayNameConfirmation(false)
-        setPreviewSlug(null) // optional: also clear the preview
+        setPreviewSlug(null)
       }
       return { message: result.message ?? state.message }
     },
@@ -116,7 +126,6 @@ const AccountSettingsForm = ({ profile }: AccountSettingsFormProps) => {
     async (state: { message: string }, formData: FormData) => {
       const motive = formData.get("leaveMotive") as string | null
       const result = await deleteAccount(motive ?? "")
-      // Reset confirmation state after successful submission
       if (result.success) {
         setShowDeleteAccountConfirmation(false)
       }
@@ -160,10 +169,8 @@ const AccountSettingsForm = ({ profile }: AccountSettingsFormProps) => {
                 width={16}
                 height={16}
                 style={{ cursor: "pointer" }}
-                onClick={() => {
-                  const url = `https://femalepressure.net/p/${profile.slug}`
-                  void navigator.clipboard.writeText(url)
-                }}
+                onClick={handleCopyUrl}
+                className={`${styles.copyIcon} ${copied ? styles.iconCopied : ""}`}
               />
               <Link
                 href={`/p/${profile.slug}`}
