@@ -566,6 +566,14 @@ const fetchFollowedMembers = async (
   return await runQuery<SearchResultMember>(query, filter)
 }
 
+const getSlugPreview = async (displayName: string): Promise<string> => {
+  const query = `
+    SELECT * FROM slug_preview($1)
+  `
+  const result = await runQuery<string>(query, [displayName])
+  return result[0]
+}
+
 const getSitemapData = async function (): Promise<SitemapMember[]> {
   const queryString = `
     SELECT n.name
@@ -591,11 +599,12 @@ export {
   consentToGdpr,
   fetchFollowedMembers,
   fetchMemberById,
-  getMemberProfileData,
   followMember,
   getMember,
+  getMemberProfileData,
   getPronouns,
+  getSitemapData,
+  getSlugPreview,
   unfollowMember,
   updateMemberProfile,
-  getSitemapData,
 }

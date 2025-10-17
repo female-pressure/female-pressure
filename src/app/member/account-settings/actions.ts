@@ -7,14 +7,19 @@ import {
   updateCurrentPassword,
 } from "../../../db/models/authModel"
 
-export async function updateDisplayName(formData: FormData) {
+export async function updateDisplayName(state: unknown, formData: FormData) {
+  const session = await auth()
+  if (!session?.user.memberid) {
+    return { error: "Not logged in" }
+  }
+
   const displayName = formData.get("displayName")
   // TODO: Implement display name update logic
   if (!displayName) {
-    return { message: "display name is required.", success: false }
+    return { errors: [{ displayName: "display name is required." }] }
   }
   // Simulate success
-  return { message: "display name changed successfully.", success: true }
+  return { success: true }
 }
 
 export async function updateEmail(formData: FormData) {
