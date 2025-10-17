@@ -1,7 +1,11 @@
 "use server"
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-import type { Member } from "@/interfaces/models/members"
+import { auth } from "../../../app/auth"
+import { changePasswordSchema } from "../../../lib/zod"
+import {
+  checkCurrentPassword,
+  updateCurrentPassword,
+} from "../../../db/models/authModel"
 
 export async function updateDisplayName(formData: FormData) {
   const displayName = formData.get("displayName")
@@ -14,6 +18,11 @@ export async function updateDisplayName(formData: FormData) {
 }
 
 export async function updateEmail(formData: FormData) {
+  const session = await auth()
+  if (!session?.user.memberid) {
+    return { error: "Not logged in" }
+  }
+
   const email = formData.get("email")
   // TODO: Implement email update logic
   if (!email) {
@@ -23,19 +32,47 @@ export async function updateEmail(formData: FormData) {
   return { message: "verification link sent to " + email }
 }
 
-export async function changePassword(formData: FormData) {
-  const currentPassword = formData.get("currentPassword")
-  const newPassword = formData.get("newPassword")
-  const confirmPassword = formData.get("confirmPassword")
-  // TODO: Implement password change logic
-  if (!currentPassword || !newPassword || !confirmPassword) {
-    return { message: "all password fields are required." }
+export async function changePassword(state: unknown, formData: FormData) {
+  const session = await auth()
+  if (!session?.user.memberid) {
+    return { error: "Not logged in" }
   }
-  if (newPassword !== confirmPassword) {
-    return { message: "passwords do not match." }
+
+  const memberId = session.user.memberid
+  const validatedFields = changePasswordSchema.safeParse(
+    Object.fromEntries(formData)
+  )
+
+  if (!validatedFields.success) {
+    return {
+      success: false,
+      errors: validatedFields.error.flatten().fieldErrors,
+    }
   }
-  // Simulate success
-  return { message: "password changed successfully." }
+
+  const { currentPassword, newPassword } = validatedFields.data
+
+  const currentPasswordCheck = await checkCurrentPassword(
+    memberId,
+    currentPassword
+  )
+  if (!currentPasswordCheck) {
+    return {
+      success: false,
+      errors: { currentPassword: ["current password is not correct."] },
+    }
+  }
+
+  if (await updateCurrentPassword(memberId, currentPassword, newPassword)) {
+    return {
+      success: true,
+    }
+  }
+
+  return {
+    success: false,
+    error: "password could not be updated.",
+  }
 }
 
 export async function subscribeToMailingList(formData: FormData) {

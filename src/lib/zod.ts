@@ -208,3 +208,12 @@ export const feedbackFormSchema = object({
     message: "please enter a message with at least 10 characters.",
   }),
 })
+
+export const changePasswordSchema = object({
+  currentPassword: string(),
+  newPassword: string().min(8, "minimum password length is 8 characters."),
+  confirmPassword: string(),
+}).refine(
+  ({ newPassword, confirmPassword }) => newPassword === confirmPassword,
+  { message: "passwords don't match", path: ["confirmPassword"] }
+)

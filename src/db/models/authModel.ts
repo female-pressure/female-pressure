@@ -224,6 +224,36 @@ const redeemVerifyEmailHash = async function (token: string) {
   return await runUpdateQuery(query, filter)
 }
 
+const checkCurrentPassword = async function (
+  memberId: string,
+  currentPassword: string
+): Promise<boolean> {
+  const query = `
+    SELECT member_id
+      FROM members
+     WHERE member_id = $1
+           AND pw_hash = fp_admin.crypt($2, pw_hash)
+  `
+  const filter = [memberId, currentPassword]
+  const result = await runQuery<{ member_id: number }>(query, filter)
+  return result.length > 0
+}
+
+const updateCurrentPassword = async function (
+  memberId: string,
+  currentPassword: string,
+  newPassword: string
+) {
+  const query = `
+    UPDATE members
+       SET pw_hash = fp_admin.crypt($3, pw_hash)
+     WHERE member_id = $1
+           AND pw_hash = fp_admin.crypt($2, pw_hash)
+  `
+  const data = [memberId, currentPassword, newPassword]
+  return await runUpdateQuery(query, data)
+}
+
 const checkEmailExists = async function (email: string): Promise<boolean> {
   const query = `
     SELECT email
@@ -238,6 +268,8 @@ const checkEmailExists = async function (email: string): Promise<boolean> {
 
 export {
   login,
+  checkCurrentPassword,
+  checkEmailExists,
   checkVerifyEmailHash,
   createPasswordResetHash,
   createVerifyEmailHash,
@@ -247,6 +279,6 @@ export {
   verifyPasswordResetHash,
   redeemVerifyEmailHash,
   resetPassword,
-  checkEmailExists,
+  updateCurrentPassword,
   AuthenticationFailure,
 }

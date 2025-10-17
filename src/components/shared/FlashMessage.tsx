@@ -1,13 +1,12 @@
 import { useEffect, useState, useRef } from "react"
 import style from "./FlashMessage.module.scss"
-// import xSymbol from "../../../../public/symbols/xSymbol.svg"
-// import Image from "next/image"
 
 interface Props {
   children: React.ReactNode
   isVisible?: boolean
   duration?: number // Duration in seconds
   variant?: "success" | "error"
+  callback?: () => void
 }
 
 export default function FlashMessage({
@@ -15,18 +14,24 @@ export default function FlashMessage({
   isVisible = false,
   duration = 3,
   variant = "success",
+  callback,
 }: Props) {
-  const [shouldShow, setShouldShow] = useState(isVisible)
+  const [show, setShow] = useState(isVisible)
   const messageRef = useRef<HTMLDivElement>(null)
 
+  function dismiss() {
+    setShow(false)
+    if (callback) {
+      callback()
+    }
+  }
+
   useEffect(() => {
-    setShouldShow(isVisible)
+    setShow(isVisible)
 
     let timer: NodeJS.Timeout
     if (isVisible) {
-      timer = setTimeout(() => {
-        setShouldShow(false)
-      }, duration * 1000)
+      timer = setTimeout(dismiss, duration * 1000)
     }
 
     const handleClickOutside = (event: MouseEvent) => {
@@ -34,7 +39,7 @@ export default function FlashMessage({
         messageRef.current &&
         !messageRef.current.contains(event.target as Node)
       ) {
-        setShouldShow(false)
+        dismiss()
       }
     }
 
@@ -46,7 +51,9 @@ export default function FlashMessage({
     }
   }, [isVisible, duration])
 
-  if (!shouldShow) return null
+  if (!show) {
+    return null
+  }
 
   return (
     <div

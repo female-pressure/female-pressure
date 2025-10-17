@@ -1,5 +1,9 @@
 import { describe, expect, it } from "@jest/globals"
-import { memberProfileSettingsSchema, signInSchema } from "../../src/lib/zod"
+import {
+  changePasswordSchema,
+  memberProfileSettingsSchema,
+  signInSchema,
+} from "../../src/lib/zod"
 
 describe("memberProfileSettingsSchema", () => {
   it("should validate a valid form data", () => {
@@ -91,5 +95,17 @@ describe("signInSchema", () => {
     const result = signInSchema.safeParse(data)
     expect(result.success).toBe(true)
     expect(result.data?.email).toBe("test@example.com")
+  })
+})
+
+describe("changePasswordSchema", () => {
+  it("should have a matching confirmation", () => {
+    const data = {
+      currentPassword: "12345678",
+      newPassword: "12345678",
+      confirmPassword: "12345678",
+    }
+    const result = changePasswordSchema.safeParse(data)
+    expect(result.success).toBe(true)
   })
 })

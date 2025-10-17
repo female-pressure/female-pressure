@@ -2,40 +2,36 @@
 
 import type { Member } from "@/interfaces/models/members"
 
-import React from "react"
+import classnames from "classnames"
+import React, { useActionState } from "react"
 import Link from "next/link"
 import Image from "next/image"
 
 import {
   updateDisplayName,
   updateEmail,
-  changePassword,
   subscribeToMailingList,
   deleteAccount,
 } from "./actions"
 
-import InfoBubble from "@/components/shared/InfoBubble"
-import SubmitButton from "@/components/form/SubmitButton"
-import Password from "@/components/member/Password"
+import InfoBubble from "../../../components/shared/InfoBubble"
+import SubmitButton from "../../../components/form/SubmitButton"
+import PasswordChangeForm from "./PasswordChangeForm"
 
 import copySymbol from "../../../../public/symbols/copySymbol.svg"
-import styles from "@/components/form/Form.module.scss"
-import classnames from "classnames"
+
+import styles from "../../../components/form/Form.module.scss"
 
 import { buildUrl } from "@/lib/app"
 
-interface AccountSettingsFormProps {
+interface Props {
   profile: Member
 }
 
 const initialState = { message: "" }
-const MINIMUM_REQUIRED_PASSWORD_LENGTH = 8
 
-const AccountSettingsForm = ({ profile }: AccountSettingsFormProps) => {
+const AccountSettingsForm = ({ profile }: Props) => {
   const [previewSlug, setPreviewSlug] = React.useState<string | null>(null)
-  const [currentPassword, setCurrentPassword] = React.useState("")
-  const [newPassword, setNewPassword] = React.useState("")
-  const [confirmPassword, setConfirmPassword] = React.useState("")
   const [showDisplayNameConfirmation, setShowDisplayNameConfirmation] =
     React.useState(false)
   const [showDeleteAccountConfirmation, setShowDeleteAccountConfirmation] =
@@ -70,7 +66,7 @@ const AccountSettingsForm = ({ profile }: AccountSettingsFormProps) => {
     setTimeout(() => setCopied(false), 200)
   }
 
-  const [displayNameState, displayNameAction] = React.useActionState(
+  const [displayNameState, displayNameAction] = useActionState(
     async (state: { message: string }, formData: FormData) => {
       const result = await updateDisplayName(formData)
       if (result.success) {
@@ -81,34 +77,9 @@ const AccountSettingsForm = ({ profile }: AccountSettingsFormProps) => {
     },
     initialState
   )
-
-  const [emailState, emailAction] = React.useActionState(
+  const [emailState, emailAction] = useActionState(
     async (state: { message: string }, formData: FormData) => {
       const result = await updateEmail(formData)
-      return { message: result.message ?? state.message }
-    },
-    initialState
-  )
-
-  const [passwordState, passwordAction] = React.useActionState(
-    async (state: { message: string }, formData: FormData) => {
-      const newPassword = formData.get("newPassword") as string
-      const confirmPassword = formData.get("confirmPassword") as string
-      const currentPassword = formData.get("currentPassword") as string
-
-      if (!currentPassword) {
-        return { message: "please enter your current password." }
-      }
-      if (newPassword.length < MINIMUM_REQUIRED_PASSWORD_LENGTH) {
-        return {
-          message: `your new password must be at least ${MINIMUM_REQUIRED_PASSWORD_LENGTH} characters long.`,
-        }
-      }
-      if (newPassword !== confirmPassword) {
-        return { message: "new password and confirmation do not match." }
-      }
-
-      const result = await changePassword(formData)
       return { message: result.message ?? state.message }
     },
     initialState
@@ -311,68 +282,7 @@ const AccountSettingsForm = ({ profile }: AccountSettingsFormProps) => {
         </div>
       </form>
 
-      {/* Password Change Form */}
-      <form action={passwordAction} className={styles.formWrapper} noValidate>
-        <div className={styles.formGroup}>
-          <div className={styles.labelGroup}>
-            <label htmlFor="currentPassword" className={styles.label}>
-              current password
-            </label>
-            <InfoBubble>
-              for your security, please enter your current password before
-              creating a new one.
-            </InfoBubble>
-          </div>
-          <Password
-            value={currentPassword}
-            error={!!passwordState?.message}
-            onChange={(e) => setCurrentPassword(e.target.value)}
-            placeholder="enter current password"
-            name="currentPassword"
-          />
-          {passwordState?.message && (
-            <p className={styles.labelError} style={{ marginTop: "5px" }}>
-              {passwordState.message}
-            </p>
-          )}
-
-          <br />
-
-          <div className={styles.labelGroup}>
-            <label htmlFor="newPassword" className={styles.label}>
-              new password
-            </label>
-            <InfoBubble>
-              your new password must be at least 8 characters long.
-            </InfoBubble>
-          </div>
-          <Password
-            value={newPassword}
-            error={!!passwordState?.message}
-            onChange={(e) => setNewPassword(e.target.value)}
-            placeholder="enter new password"
-            name="newPassword"
-          />
-
-          <br />
-
-          <div className={styles.labelGroup}>
-            <label htmlFor="confirmPassword" className={styles.label}>
-              confirm new password
-            </label>
-          </div>
-          <Password
-            value={confirmPassword}
-            error={!!passwordState?.message}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-            placeholder="confirm new password"
-            name="confirmPassword"
-          />
-
-          <SubmitButton value="change password" style={{ marginTop: 20 }} />
-          {passwordState?.message && <p>{passwordState.message}</p>}
-        </div>
-      </form>
+      <PasswordChangeForm />
 
       {/* Mailing List Form */}
       <form

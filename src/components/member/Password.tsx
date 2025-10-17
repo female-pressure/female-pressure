@@ -34,7 +34,11 @@ export default function Password(props: Props) {
         onChange={onChange}
         placeholder={placeholder}
         required={true}
-        className={classnames(styles.input, className)}
+        className={classnames(
+          styles.input,
+          className,
+          error && styles.inputError
+        )}
         onBlur={onBlur}
       />
       <a onClick={() => setIsPasswordVisible(!isPasswordVisible)}>
