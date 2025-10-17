@@ -337,7 +337,7 @@ form.inputForm {
   }
 
   &.iconCopied {
-    transform: scale(1.2);
-    filter: brightness(1.5);
+    transform: scale(1) translateY(1px);
+    filter: brightness(0.9);
   }
 }
