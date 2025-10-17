@@ -568,10 +568,10 @@ const fetchFollowedMembers = async (
 
 const getSlugPreview = async (displayName: string): Promise<string> => {
   const query = `
-    SELECT * FROM slug_preview($1)
+    SELECT slug FROM slug_preview($1)
   `
-  const result = await runQuery<string>(query, [displayName])
-  return result[0]
+  const result = await runQuery<{ slug: string }>(query, [displayName])
+  return result[0].slug
 }
 
 const getSitemapData = async function (): Promise<SitemapMember[]> {
