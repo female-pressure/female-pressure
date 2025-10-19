@@ -133,7 +133,7 @@ const DisplayNameForm = ({ profile }: Props) => {
           <>
             <button
               type="button"
-              className={`${styles.submitButton} ${styles.submitDelete}`}
+              className={`${styles.submitButton} ${styles.warning}`}
               style={{ marginTop: 10 }}
               onClick={() => setShowDisplayNameConfirmation(true)}
             >
@@ -157,7 +157,7 @@ const DisplayNameForm = ({ profile }: Props) => {
             </label>
             <SubmitButton
               value="yes, change my display name"
-              className={styles.submitDelete}
+              className={styles.warning}
               style={{ marginTop: 0, flex: 1 }}
             />
             <button

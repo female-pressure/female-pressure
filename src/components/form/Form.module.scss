@@ -116,10 +116,16 @@ form.inputForm {
     transform: translateY(1px);
   }
 
-  &.submitDelete {
+  &.warning {
     border: 2px solid v.$error;
     background-color: white;
     color: v.$error;
+  }
+
+  &.delete {
+    border: 2px solid v.$error;
+    background-color: v.$error;
+    color: white;
   }
 }
 
@@ -289,7 +295,7 @@ form.inputForm {
     outline: 1px solid v.$mint;
   }
 
-  &.delete {
+  &.leave {
     border: 1px solid v.$error;
     color: black;
 

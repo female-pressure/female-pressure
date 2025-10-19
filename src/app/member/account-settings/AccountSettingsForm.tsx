@@ -172,7 +172,7 @@ const AccountSettingsForm = ({ profile }: Props) => {
 
               <button
                 type="button"
-                className={`${styles.submitButton} ${styles.submitDelete}`}
+                className={`${styles.submitButton} ${styles.warning}`}
                 style={{ marginTop: 10 }}
                 onClick={() => setShowDeleteAccountConfirmation(true)}
               >
@@ -204,7 +204,7 @@ const AccountSettingsForm = ({ profile }: Props) => {
                 onChange={(e) => setLeaveMotive(e.target.value)}
                 maxLength={1500}
                 style={{ height: "400px" }}
-                className={classnames(styles.textarea, styles.delete)}
+                className={classnames(styles.textarea, styles.leave)}
                 placeholder="share your thoughts here [optional]..."
               />
               <div
@@ -221,7 +221,7 @@ const AccountSettingsForm = ({ profile }: Props) => {
               </div>
               <SubmitButton
                 value="yes, delete my account"
-                className={styles.submitDelete}
+                className={styles.delete}
                 style={{ marginTop: "10px", flex: 1 }}
               />
               <button
