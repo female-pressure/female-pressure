@@ -5,6 +5,7 @@ import {
   nullable,
   number,
   object,
+  regexes,
   string,
   union,
   url,
@@ -94,14 +95,26 @@ export const memberProfileSettingsSchema = object({
         region: nullable(string()),
         name: string().min(1, "please enter the name of your agent or agency."),
         email: nullable(string()),
-        web_link: nullable(url()),
+        web_link: nullable(
+          url({
+            protocol: /^https?$/,
+            hostname: regexes.domain,
+            message: invalidUrlError,
+            normalize: true,
+          })
+        ),
         phone: nullable(string()),
       })
     )
   ),
   links: array(
     object({
-      url: url(invalidUrlError),
+      url: url({
+        protocol: /^https?$/,
+        hostname: regexes.domain,
+        message: invalidUrlError,
+        normalize: true,
+      }),
       service: nullable(string()),
     })
   ).min(1, "please provide at least one link."),
