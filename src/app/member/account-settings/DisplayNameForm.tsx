@@ -4,7 +4,7 @@ import { startTransition, useActionState, useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
 
-import { buildUrl } from "../../../lib/app"
+import { buildUrl } from "@/lib/app"
 
 import InfoBubble from "../../../components/shared/InfoBubble"
 import SubmitButton from "../../../components/form/SubmitButton"
