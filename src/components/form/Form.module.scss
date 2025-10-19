@@ -321,10 +321,10 @@ form.inputForm {
   &.delete {
     color: black;
   }
-}
 
-.characterCounterLimitReached {
-  color: v.$error;
+  &.characterCounterLimitReached {
+    color: v.$error;
+  }
 }
 
 .copyIcon {

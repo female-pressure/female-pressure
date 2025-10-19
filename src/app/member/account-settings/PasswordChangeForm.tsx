@@ -4,7 +4,7 @@ import FlashMessage from "../../../components/shared/FlashMessage"
 import InputError from "../../../components/form/InputError"
 import Password from "../../../components/member/Password"
 import SubmitButton from "../../../components/form/SubmitButton"
-import { useResettableActionState } from "../../../hooks/action"
+import { useResettableActionState } from "@/hooks/action"
 
 import { changePassword } from "./actions"
 
@@ -112,6 +112,7 @@ const PasswordChangeForm = () => {
         <SubmitButton
           value="change password"
           disabled={pending}
+          style={{ marginTop: 20 }}
           className={styles.submitButton}
         />
       </div>
