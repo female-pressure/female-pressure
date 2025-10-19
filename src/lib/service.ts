@@ -5,21 +5,19 @@ const emailRegex =
 const webLinkRegex =
   /https?:\/\/(www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b([-a-zA-Z0-9()@:%_\+.~#?&//=]*)/
 
-const determineContactType = ({
-  contact,
-}: {
+const determineContactType = (
   contact: string
-}): { email: string | null; web_link: string | null; phone: string | null } => {
+): { email: string | null; web_link: string | null; phone: string | null } => {
   if (emailRegex.test(contact)) {
     return { email: contact, web_link: null, phone: null }
-  }
-  if (webLinkRegex.test(contact)) {
-    return { email: null, web_link: contact, phone: null }
   }
   if (e164Regex.test(contact)) {
     return { email: null, web_link: null, phone: contact }
   }
-  return { email: null, web_link: null, phone: null }
+  if (webLinkRegex.test(contact)) {
+    return { email: null, web_link: contact, phone: null }
+  }
+  return { email: null, web_link: contact, phone: null }
 }
 
 const detectServiceFromUrl = (url: string): string => {

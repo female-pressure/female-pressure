@@ -1,8 +1,10 @@
 "use client"
+
 import type { BookingContact } from "@/interfaces/models/members"
 
 import React, { useState, useEffect } from "react"
 import Image from "next/image"
+import { determineContactType } from "../../lib/service"
 
 import addSymbol from "../../../public/symbols/addSymbol.svg"
 import addSymbolGrey from "../../../public/symbols/addSymbolGrey.svg"
@@ -36,7 +38,8 @@ const BookingContactField: React.FC<BookingContactFieldProps> = ({
   const [contacts, setContacts] = useState<BookingContact[]>(value)
   const [focusedIndex, setFocusedIndex] = useState<number | null>(null)
 
-  // Initialize/sync with existing contacts and conditionally add a trailing empty group
+  // initialize with existing contacts or an empty group if no contacts
+  // exist yet
   useEffect(() => {
     const initial = value.slice(0, maxFields)
     let next: BookingContact[] =
@@ -64,8 +67,12 @@ const BookingContactField: React.FC<BookingContactFieldProps> = ({
   ): ContactState => {
     const complete = isComplete(contact)
     const focused = focusedIndex === index
-    if (!complete) return "empty"
-    if (focused) return "ready"
+    if (!complete) {
+      return "empty"
+    }
+    if (focused) {
+      return "ready"
+    }
     return "finalized"
   }
 
@@ -92,7 +99,7 @@ const BookingContactField: React.FC<BookingContactFieldProps> = ({
     value: string
   ) => {
     const newContacts = [...contacts]
-    // Keep `region` and `name` as string (never null) to match parent state type
+    // keep `region` and `name` as string (never null) to match parent state type
     const processedValue =
       field === "region" || field === "name"
         ? value
@@ -141,23 +148,14 @@ const BookingContactField: React.FC<BookingContactFieldProps> = ({
     onChange(next.filter((c) => !isEmpty(c)))
   }
 
-  const setExclusiveContactChannel = (
-    index: number,
-    field: "email" | "web_link" | "phone",
-    value: string
-  ) => {
-    const newContacts = [...contacts]
-    const base = {
-      ...newContacts[index],
-      email: null,
-      web_link: null,
-      phone: null,
+  const getContactChangeHandler =
+    (index: number) => (e: React.ChangeEvent<HTMLInputElement>) => {
+      const value = e.target.value
+      const contacts_ = [...contacts]
+      contacts_[index] = { ...contacts[index], ...determineContactType(value) }
+      setContacts(contacts_)
+      onChange(contacts_.filter((c) => !isEmpty(c)))
     }
-    const processedValue = value === "" ? null : value
-    newContacts[index] = { ...base, [field]: processedValue }
-    setContacts(newContacts)
-    onChange(newContacts.filter((c) => !isEmpty(c)))
-  }
 
   return (
     <div className={styles.bookingContactField}>
@@ -218,20 +216,7 @@ const BookingContactField: React.FC<BookingContactFieldProps> = ({
                     finalizeGroup(index)
                   }
                 }}
-                onChange={(e) => {
-                  // Determine which field to update based on input content
-                  const value = e.target.value
-                  if (value.includes("@")) {
-                    setExclusiveContactChannel(index, "email", value)
-                  } else if (value.includes("http") || value.includes("www")) {
-                    setExclusiveContactChannel(index, "web_link", value)
-                  } else if (value.match(/^[+]?[0-9\s\-()]+$/)) {
-                    setExclusiveContactChannel(index, "phone", value)
-                  } else {
-                    // Default to email if unclear
-                    setExclusiveContactChannel(index, "email", value)
-                  }
-                }}
+                onChange={getContactChangeHandler(index)}
                 onFocus={() => handleContactFocus(index)}
                 onBlur={() => handleContactBlur(index)}
                 className={`${formStyles.input} ${styles.bookingInput}`}
