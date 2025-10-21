@@ -79,14 +79,7 @@ const DisplayNameForm = ({ profile }: Props) => {
           preview new profile url
         </button>
         {previewSlug && (
-          <p
-            style={{
-              marginTop: "0px",
-              marginBottom: "20px",
-              display: "flex",
-              alignItems: "center",
-            }}
-          >
+          <p className={styles.slugPreview}>
             femalepressure.net/p/{previewSlug}
           </p>
         )}
@@ -94,11 +87,8 @@ const DisplayNameForm = ({ profile }: Props) => {
           <>
             <button
               type="button"
-              className={classNames(
-                styles.submitButton,
-                styles.warning,
-                styles.noTopMargin
-              )}
+              className={classNames(styles.submitButton, styles.warning)}
+              style={{ marginTop: 10 }}
               onClick={() => setShowDisplayNameConfirmation(true)}
             >
               change display / artist name
@@ -119,7 +109,10 @@ const DisplayNameForm = ({ profile }: Props) => {
             />
             <button
               type="button"
-              className={classNames(styles.submitButton, styles.noTopMargin)}
+              className={classNames(
+                styles.submitButton,
+                styles.accountSettings
+              )}
               onClick={() => {
                 setShowDisplayNameConfirmation(false)
                 setPreviewSlug(null)

@@ -135,7 +135,7 @@ const AccountSettingsForm = ({ profile }: Props) => {
             className={styles.accountSettings}
           />
           {mailingListState?.message && <p>{mailingListState.message}</p>}
-          <p style={{ marginBottom: "40px", maxWidth: "400px" }}>
+          <p className={styles.discordInvite}>
             female:pressure members are also welcome to join our{" "}
             <Link
               href="https://discord.gg/vUP6rxYUTH"
@@ -177,7 +177,7 @@ const AccountSettingsForm = ({ profile }: Props) => {
               <button
                 type="button"
                 className={classnames(styles.submitButton, styles.warning)}
-                style={{ marginTop: 10 }}
+                style={{ marginTop: 0 }}
                 onClick={() => setShowDeleteAccountConfirmation(true)}
               >
                 delete account
@@ -185,9 +185,17 @@ const AccountSettingsForm = ({ profile }: Props) => {
             </>
           ) : (
             <>
-              <label className={classnames(styles.label, styles.error)}>
-                confirm deletion
-              </label>
+              <div className={styles.labelGroup}>
+                <label className={classnames(styles.label, styles.error)}>
+                  confirm deletion
+                </label>
+                <InfoBubble warning>
+                  we’d be sorry to see you go. if you wish to leave
+                  female:pressure, you can delete your account here. please note
+                  that this will also permanently remove your profile from the
+                  website.
+                </InfoBubble>
+              </div>
               <label className={classnames(styles.label, styles.warningText)}>
                 are you sure that you want to delete your account? this will
                 permanently delete your profile from the website.
@@ -222,7 +230,11 @@ const AccountSettingsForm = ({ profile }: Props) => {
               />
               <button
                 type="button"
-                className={classNames(styles.submitButton, styles.noTopMargin)}
+                className={classNames(
+                  styles.submitButton,
+                  styles.accountSettings
+                )}
+                style={{ marginTop: 10 }}
                 onClick={() => setShowDeleteAccountConfirmation(false)}
               >
                 no, don't delete
