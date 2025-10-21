@@ -12,7 +12,7 @@ interface Props {
 export default function FlashMessage({
   children,
   isVisible = false,
-  duration = 3,
+  duration = 4,
   variant = "success",
   callback,
 }: Props) {
