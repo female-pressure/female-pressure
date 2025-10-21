@@ -107,7 +107,6 @@ form.inputForm {
   font-weight: bold;
   font-size: 16px;
   box-shadow: 0 4px 10px 1px rgba(0, 0, 0, 0.1);
-  -webkit-appearance: none;
   appearance: none;
   color: black;
   border-radius: 0;
@@ -145,8 +144,6 @@ form.inputForm {
 
   input[type="checkbox"],
   input[type="radio"] {
-    -webkit-appearance: none;
-    -moz-appearance: none;
     appearance: none;
     flex: none;
     width: 30px;
