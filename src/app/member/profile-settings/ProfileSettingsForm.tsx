@@ -7,10 +7,8 @@ import type { MaxCatalogLimits } from "@/interfaces/models/maxCatalog"
 import classnames from "classnames"
 import React, { useState, useEffect, useRef } from "react"
 import Image from "next/image"
-import Link from "next/link"
 import { useActionState } from "react"
 
-import { buildUrl } from "@/lib/app"
 import { invalidUrlError } from "@/lib/zod"
 
 import { update } from "./actions"
@@ -26,9 +24,9 @@ import LocationSearchField from "@/components/form/LocationSearchField"
 import PrivacySelector from "./PrivacySelector"
 import SubmitButton from "@/components/form/SubmitButton"
 import WebLinkGroupField from "@/components/form/WebLinkGroupField"
+import ProfileUrlCopy from "@/components/shared/ProfileUrlCopy"
 
 import clearSymbol from "../../../../public/symbols/clearSymbol.svg"
-import copySymbol from "../../../../public/symbols/copySymbol.svg"
 import xSymbol from "../../../../public/symbols/xSymbol.svg"
 
 import styles from "@/components/form/Form.module.scss"
@@ -56,14 +54,7 @@ const ProfileSettingsForm = ({
   const [errors, setErrors] = useState<{ [key: string]: string[] | undefined }>(
     {}
   )
-  const [copied, setCopied] = useState(false) // <-- add this
 
-  const handleCopyUrl = () => {
-    const url = buildUrl(`p/${profile.slug}`)
-    void navigator.clipboard.writeText(url)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 200)
-  }
   const [locationsOpen, setLocationsOpen] = useState(false)
   const [workFieldsOpen, setWorkFieldsOpen] = useState(false)
   const [genresOpen, setGenresOpen] = useState(false)
@@ -213,33 +204,9 @@ const ProfileSettingsForm = ({
             </InfoBubble>
           </div>
           <div>
-            <p style={{ marginBottom: "10px" }}>{formData.display_name}</p>
+            <p className={styles.displayNameText}>{profile.display_name}</p>
+            <ProfileUrlCopy slug={profile.slug} />
           </div>
-          <p
-            style={{
-              fontWeight: "bold",
-              display: "flex",
-              alignItems: "center",
-            }}
-          >
-            <Image
-              src={copySymbol}
-              alt="copy"
-              width={16}
-              height={16}
-              style={{ cursor: "pointer" }}
-              onClick={handleCopyUrl}
-              className={`${styles.copyIcon} ${copied ? styles.iconCopied : ""}`}
-            />
-            <Link
-              href={`/p/${profile.slug}`}
-              className="clickLink"
-              style={{ marginLeft: "5px" }}
-              title={`femalepressure.net/p/${profile.slug}`}
-            >
-              femalepressure.net/p/{profile.slug}
-            </Link>
-          </p>
         </div>
 
         <div className={styles.formGroup}>

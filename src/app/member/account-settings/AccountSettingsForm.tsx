@@ -14,6 +14,7 @@ import DisplayNameForm from "./DisplayNameForm"
 import PasswordChangeForm from "./PasswordChangeForm"
 
 import styles from "../../../components/form/Form.module.scss"
+import classNames from "classnames"
 
 interface Props {
   profile: Member
@@ -93,7 +94,7 @@ const AccountSettingsForm = ({ profile }: Props) => {
 
           <SubmitButton
             value="send verification link"
-            style={{ marginTop: 20 }}
+            className={styles.accountSettings}
           />
           {emailState?.message && <p>{emailState.message}</p>}
         </div>
@@ -107,7 +108,7 @@ const AccountSettingsForm = ({ profile }: Props) => {
         className={styles.formWrapper}
         noValidate
       >
-        <div className={styles.formGroup} style={{ marginBottom: "20px" }}>
+        <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
             <label htmlFor="mailingListEmail" className={styles.label}>
               mailing list
@@ -131,7 +132,7 @@ const AccountSettingsForm = ({ profile }: Props) => {
 
           <SubmitButton
             value="subscribe to our mailing list"
-            style={{ marginTop: 20 }}
+            className={styles.accountSettings}
           />
           {mailingListState?.message && <p>{mailingListState.message}</p>}
           <p style={{ marginBottom: "40px", maxWidth: "400px" }}>
@@ -159,7 +160,10 @@ const AccountSettingsForm = ({ profile }: Props) => {
           {!showDeleteAccountConfirmation ? (
             <>
               <div className={styles.labelGroup}>
-                <label htmlFor="deleteAccount" className={styles.labelError}>
+                <label
+                  htmlFor="deleteAccount"
+                  className={classnames(styles.label, styles.error)}
+                >
                   delete account
                 </label>
                 <InfoBubble warning>
@@ -172,7 +176,7 @@ const AccountSettingsForm = ({ profile }: Props) => {
 
               <button
                 type="button"
-                className={`${styles.submitButton} ${styles.warning}`}
+                className={classnames(styles.submitButton, styles.warning)}
                 style={{ marginTop: 10 }}
                 onClick={() => setShowDeleteAccountConfirmation(true)}
               >
@@ -181,21 +185,15 @@ const AccountSettingsForm = ({ profile }: Props) => {
             </>
           ) : (
             <>
-              <label
-                className={styles.labelError}
-                style={{ marginBottom: "10px" }}
-              >
+              <label className={classnames(styles.label, styles.error)}>
                 confirm deletion
               </label>
-              <label
-                className={styles.labelError}
-                style={{ marginBottom: "10px" }}
-              >
+              <label className={classnames(styles.label, styles.warningText)}>
                 are you sure that you want to delete your account? this will
-                also permanently delete your profile on the website.
-                <br /> <br />
-                if you’d like, please tell us why you’re leaving so we can
-                improve.
+                permanently delete your profile from the website.
+              </label>
+              <label className={classnames(styles.label, styles.error)}>
+                please tell us why you’re leaving so we can improve:
               </label>
               <textarea
                 id="leaveMotive"
@@ -209,7 +207,6 @@ const AccountSettingsForm = ({ profile }: Props) => {
               />
               <div
                 aria-live="polite"
-                style={{ marginBottom: "-8px" }}
                 className={classnames(
                   styles.characterCounter,
                   styles.delete,
@@ -221,13 +218,11 @@ const AccountSettingsForm = ({ profile }: Props) => {
               </div>
               <SubmitButton
                 value="yes, delete my account"
-                className={styles.delete}
-                style={{ marginTop: "10px", flex: 1 }}
+                className={classNames(styles.delete, styles.accountSettings)}
               />
               <button
                 type="button"
-                className={styles.submitButton}
-                style={{ marginTop: 0, flex: 1 }}
+                className={classNames(styles.submitButton, styles.noTopMargin)}
                 onClick={() => setShowDeleteAccountConfirmation(false)}
               >
                 no, don't delete

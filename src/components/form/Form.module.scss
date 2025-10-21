@@ -50,6 +50,15 @@ form.inputForm {
   margin-bottom: 0.5rem;
   text-align: left;
   font-size: 14px;
+
+  &.error {
+    color: v.$error;
+  }
+
+  &.warningText {
+    color: v.$error;
+    margin-bottom: v.$small-gap;
+  }
 }
 
 .asterisk {
@@ -57,14 +66,6 @@ form.inputForm {
   margin-left: 4px;
   font-size: 16px;
   line-height: 1;
-}
-
-.labelError {
-  display: block;
-  font-weight: normal;
-  text-align: left;
-  font-size: 14px;
-  color: v.$error;
 }
 
 .labelRight {
@@ -116,6 +117,10 @@ form.inputForm {
     transform: translateY(1px);
   }
 
+  &.accountSettings {
+    margin-top: v.$small-gap;
+  }
+
   &.warning {
     border: 2px solid v.$error;
     background-color: white;
@@ -126,6 +131,10 @@ form.inputForm {
     border: 2px solid v.$error;
     background-color: v.$error;
     color: white;
+  }
+
+  &.noTopMargin {
+    margin-top: 0;
   }
 }
 
@@ -309,6 +318,12 @@ form.inputForm {
   }
 }
 
+// character & text styles
+.displayNameText {
+  margin-bottom: v.$mini-gap;
+  font-weight: bold;
+}
+
 .footnote {
   font-size: 14px;
   font-style: italic;
@@ -330,6 +345,22 @@ form.inputForm {
 
   &.characterCounterLimitReached {
     color: v.$error;
+  }
+}
+
+//Profile URL and copy icon styles
+.profileUrlWrapper {
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  margin-bottom: v.$small-gap;
+
+  a {
+    margin-left: 5px;
+  }
+
+  img {
+    cursor: pointer;
   }
 }
 

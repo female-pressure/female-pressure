@@ -1,19 +1,16 @@
 import type { Member } from "@/interfaces/models/members"
 
 import { startTransition, useActionState, useState } from "react"
-import Image from "next/image"
-import Link from "next/link"
-
-import { buildUrl } from "@/lib/app"
+import classNames from "classnames"
 
 import InfoBubble from "../../../components/shared/InfoBubble"
 import SubmitButton from "../../../components/form/SubmitButton"
+import ProfileUrlCopy from "@/components/shared/ProfileUrlCopy"
 
 import { updateDisplayName } from "./actions"
 import { slugPreview } from "./slugPreview"
 
 import styles from "../../../components/form/Form.module.scss"
-import copySymbol from "../../../../public/symbols/copySymbol.svg"
 
 interface Props {
   profile: Member
@@ -24,7 +21,6 @@ const DisplayNameForm = ({ profile }: Props) => {
   const [previewSlug, setPreviewSlug] = useState<string | null>(null)
   const [showDisplayNameConfirmation, setShowDisplayNameConfirmation] =
     useState(false)
-  const [copied, setCopied] = useState(false)
 
   const [state, action] = useActionState(updateDisplayName, {
     error: undefined,
@@ -39,13 +35,6 @@ const DisplayNameForm = ({ profile }: Props) => {
     })
   }
 
-  const handleCopyUrl = () => {
-    const url = buildUrl(`p/${profile.slug}`)
-    navigator.clipboard.writeText(url)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 200)
-  }
-
   return (
     <form action={action} className={styles.formWrapper} noValidate>
       <div className={styles.formGroup}>
@@ -58,35 +47,8 @@ const DisplayNameForm = ({ profile }: Props) => {
           </InfoBubble>
         </div>
         <div>
-          <p style={{ marginBottom: "10px", fontWeight: "bold" }}>
-            {profile.display_name}
-          </p>
-          <p
-            style={{
-              fontWeight: "bold",
-              display: "flex",
-              alignItems: "center",
-              marginTop: "0px",
-            }}
-          >
-            <Image
-              src={copySymbol}
-              alt="copy"
-              width={16}
-              height={16}
-              style={{ cursor: "pointer" }}
-              onClick={handleCopyUrl}
-              className={`${styles.copyIcon} ${copied ? styles.iconCopied : ""}`}
-            />
-            <Link
-              href={`/p/${profile.slug}`}
-              className="clickLink"
-              style={{ marginLeft: "5px" }}
-              title={`femalepressure.net/p/${profile.slug}`}
-            >
-              femalepressure.net/p/{profile.slug}
-            </Link>
-          </p>
+          <p className={styles.displayNameText}>{profile.display_name}</p>
+          <ProfileUrlCopy slug={profile.slug} />
         </div>
         <div className={styles.labelGroup}>
           <label htmlFor="displayName" className={styles.label}>
@@ -111,8 +73,7 @@ const DisplayNameForm = ({ profile }: Props) => {
         />
         <button
           type="button"
-          className={styles.submitButton}
-          style={{ marginTop: 20, marginBottom: 10 }}
+          className={classNames(styles.submitButton, styles.accountSettings)}
           onClick={handlePreviewSlug}
         >
           preview new profile url
@@ -121,7 +82,7 @@ const DisplayNameForm = ({ profile }: Props) => {
           <p
             style={{
               marginTop: "0px",
-              marginBottom: "15px",
+              marginBottom: "20px",
               display: "flex",
               alignItems: "center",
             }}
@@ -133,8 +94,11 @@ const DisplayNameForm = ({ profile }: Props) => {
           <>
             <button
               type="button"
-              className={`${styles.submitButton} ${styles.warning}`}
-              style={{ marginTop: 10 }}
+              className={classNames(
+                styles.submitButton,
+                styles.warning,
+                styles.noTopMargin
+              )}
               onClick={() => setShowDisplayNameConfirmation(true)}
             >
               change display / artist name
@@ -142,28 +106,20 @@ const DisplayNameForm = ({ profile }: Props) => {
           </>
         ) : (
           <>
-            <label
-              className={styles.labelError}
-              style={{ marginBottom: "10px" }}
-            >
+            <label className={classNames(styles.label, styles.error)}>
               confirm change
             </label>
-            <label
-              className={styles.labelError}
-              style={{ marginBottom: "20px" }}
-            >
+            <label className={classNames(styles.label, styles.warningText)}>
               please keep in mind that you can change your display name only
               once every 6 months!
             </label>
             <SubmitButton
               value="yes, change my display name"
-              className={styles.warning}
-              style={{ marginTop: 0, flex: 1 }}
+              className={classNames(styles.warning, styles.noTopMargin)}
             />
             <button
               type="button"
-              className={styles.submitButton}
-              style={{ marginTop: 0, flex: 1 }}
+              className={classNames(styles.submitButton, styles.noTopMargin)}
               onClick={() => {
                 setShowDisplayNameConfirmation(false)
                 setPreviewSlug(null)
