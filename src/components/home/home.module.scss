@@ -20,13 +20,15 @@
   width: 66%;
 }
 
-.mapContainer > div {
-  z-index: -1;
-  position: absolute;
-  top: 220px;
-  left: 2.5vw;
-  width: 95vw;
-  opacity: 0.75;
+.mapContainer {
+  & > div {
+    z-index: -1;
+    position: absolute;
+    top: 220px;
+    left: 2.5vw;
+    width: 95vw;
+    opacity: 0.75;
+  }
 }
 
 .mobileShow {
@@ -37,11 +39,21 @@
   display: none;
   justify-content: center;
   margin-top: -20px;
+}
 
-  @media (max-width: 880px) {
-    display: flex;
+// ------------------------------
+// Tablet-ish range (max-width: 1200px)
+// ------------------------------
+
+@media (max-width: 1300px) {
+  .buttonContainer {
+    width: 75%;
   }
 }
+
+// ------------------------------
+// Tablet breakpoint (<= 880px)
+// ------------------------------
 
 @media #{b.$tablet} {
   .homeContainer {
@@ -67,6 +79,10 @@
     display: block;
   }
 
+  .mobileJoinButton {
+    display: flex;
+  }
+
   .mapContainer {
     position: absolute;
     top: 0;
@@ -74,6 +90,7 @@
     width: 100vw;
     height: 100vh;
     overflow: clip;
+
     & > div {
       width: calc(3 * 100vw);
       left: 50%;
@@ -86,11 +103,11 @@
 
 @media #{b.$mobile} {
   .mapContainer {
-    height: calc(100vh + 230px); /* extra space for offset */
-  }
+    height: calc(100vh + 230px); // extra space for offset
 
-  .mapContainer > div {
-    margin-top: 30px;
-    height: 100vh; /* fill viewport height */
+    & > div {
+      margin-top: 30px;
+      height: 100vh;
+    }
   }
 }

@@ -2,10 +2,8 @@
 @use "../../styles/variables.module" as v;
 
 .cardWrapper {
-  width: 100%;
   display: grid;
   grid-template-columns: auto 1fr;
-  color: black;
 }
 
 .image {
@@ -13,11 +11,6 @@
   width: 110px;
   height: auto;
   margin-right: v.$small-gap;
-}
-
-.imageColumn {
-  grid-column: 1;
-  grid-row: 1;
 }
 
 .textColumn {
@@ -35,14 +28,12 @@
 }
 
 .title {
-  margin-bottom: 10px;
   font-weight: bold;
+  margin-bottom: 4px;
 }
 
 .years {
   color: v.$teal;
-  font-weight: 100;
-  margin-top: -10px;
   margin-bottom: 0;
 }
 
@@ -52,20 +43,13 @@
   margin-top: -30px;
 }
 
-@media screen and (max-width: 1024px) {
+@media screen and (max-width: 1200px) {
   .cardWrapper {
-    display: grid;
-    grid-template-columns: auto 1fr;
     grid-template-rows: auto auto;
   }
 
-  .imageColumn {
-    grid-column: 1;
-    grid-row: 1;
-  }
-
   .image {
-    width: 86px;
+    width: 100px;
   }
 
   .textColumn {

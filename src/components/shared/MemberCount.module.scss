@@ -1,7 +1,8 @@
 @use "../../styles/variables.module" as v;
 
 .memberCount {
-  font-size: 20px;
+  font-size: 18px;
   font-weight: normal;
   margin-bottom: 0;
+  margin-left: v.$small-gap;
 }

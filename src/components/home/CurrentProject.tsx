@@ -9,7 +9,7 @@ import Link from "next/link"
 import Image from "next/image"
 import HomeBoxHeader from "./HomeBoxHeader"
 import cardStyles from "./CurrentProject.module.scss"
-import homeBoxstyles from "./HomeBox.module.scss"
+import homeBoxStyles from "./HomeBox.module.scss"
 import arrowRight from "../../../public/symbols/arrow-right.svg"
 
 interface Props {
@@ -40,11 +40,11 @@ const ProjectComponent = ({ data, initialIndex }: Props) => {
       <div
         className={classnames(
           cardStyles.cardWrapper,
-          homeBoxstyles.homeBoxContent
+          homeBoxStyles.homeBoxContent
         )}
         onClick={handleWidgetClick}
       >
-        <div className={cardStyles.imageColumn}>
+        <div>
           <Image
             src={`/project-logos/${data[counter].img}`}
             alt={data[counter].project}
@@ -66,14 +66,14 @@ const ProjectComponent = ({ data, initialIndex }: Props) => {
       {isExternal ? (
         <Link
           href={currentProject.link}
-          className={homeBoxstyles.arrowLink}
+          className={homeBoxStyles.arrowLink}
           target="_blank"
           rel="noopener noreferrer"
         >
           see project <Image src={arrowRight} alt="forward pointing arrow" />
         </Link>
       ) : (
-        <Link href={currentProject.link} className={homeBoxstyles.arrowLink}>
+        <Link href={currentProject.link} className={homeBoxStyles.arrowLink}>
           see project <Image src={arrowRight} alt="forward pointing arrow" />
         </Link>
       )}

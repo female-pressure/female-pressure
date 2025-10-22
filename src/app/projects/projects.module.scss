@@ -9,14 +9,14 @@
 }
 
 .cardWrapper {
-  background-color: white;
-  border: 1px solid v.$mint;
+  display: grid;
+  grid-template-columns: auto 1fr;
   width: 100%;
-  display: flex;
-  flex-direction: row;
-  align-items: flex-start;
   padding: calc(#{v.$small-gap} + 6px) v.$small-gap v.$small-gap;
   box-shadow: 0 4px 10px 0 rgba(0, 0, 0, 0.23);
+  color: black;
+  background-color: white;
+  border: 1px solid v.$mint;
   transition:
     transform 0.2s ease,
     box-shadow 0.2s ease;
@@ -28,16 +28,18 @@
 }
 
 .image {
+  display: block;
   width: 110px;
   height: auto;
   margin-right: v.$small-gap;
-  margin-bottom: v.$small-gap;
 }
 
 .textColumn {
+  grid-column: 2;
+  grid-row: 1;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
 }
 
 .info {
@@ -47,50 +49,55 @@
 }
 
 .title {
-  margin-bottom: v.$mini-gap;
+  margin-bottom: 4px;
+}
+
+.hyphenate {
+  hyphens: auto;
 }
 
 .years {
   color: v.$teal;
-  font-weight: 100;
-  margin-top: -10px;
   margin-bottom: 0;
 }
 
 .description {
-  margin-top: 0;
-}
+  grid-column: 2;
+  grid-row: 2;
+  margin-top: -40px;
+  margin-bottom: v.$small-gap;
 
-@media #{b.$tablet} {
-  .cardStack {
-    grid-template-columns: 1fr;
+  p {
+    margin: 0;
   }
 }
 
-@media #{b.$tablet} {
-  .cardStack {
-    grid-template-columns: 1fr;
-  }
-
+@media screen and (max-width: 1200px) {
   .cardWrapper {
-    flex-direction: row;
-  }
-
-  .info {
-    display: flex;
-    height: 110px;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
+    grid-template-rows: auto auto;
+    padding: v.$small-gap;
   }
 
   .image {
-    height: 110px;
+    width: 100px;
+  }
+
+  .textColumn {
+    grid-column: 2;
+    grid-row: 1;
+    justify-content: center;
   }
 
   .description {
-    flex-grow: 1;
-    margin-left: -130px;
-    width: calc(100vw - 88px);
+    grid-column: 1 / span 2;
+    grid-row: 2;
+    margin-top: v.$small-gap;
+    margin-bottom: v.$mini-gap;
+  }
+}
+
+@media #{b.$tablet} {
+  .cardStack {
+    grid-template-columns: 1fr;
   }
 }

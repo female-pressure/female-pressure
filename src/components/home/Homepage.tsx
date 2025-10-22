@@ -9,7 +9,7 @@ import HomeBox from "./HomeBox"
 import LinkButton from "./LinkButton"
 import GlobeHome from "../globe/GlobeHome"
 import MemberCount from "../shared/MemberCount"
-import HomeClientWrapper from "./HomeClientWrapper" // 👈 New client-only component
+import HomeClientWrapper from "./HomeClientWrapper" // New client-only component
 
 import styles from "./home.module.scss"
 
@@ -53,7 +53,7 @@ export default async function Home() {
             className={styles.mobileShow}
           />
 
-          {/* ✅ Only visible on mobile and if user is NOT logged in */}
+          {/* Only visible on mobile and if user is NOT logged in */}
           <HomeClientWrapper />
         </div>
 

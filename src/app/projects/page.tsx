@@ -4,11 +4,12 @@ import Image from "next/image"
 
 import { getProjects } from "@/db/models/projectsModel"
 import type Project from "../../interfaces/models/projects"
-import styles from "./projects.module.scss"
 import AnimatedEye from "@/components/shared/AnimatedEye"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import type { Metadata } from "next"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
+
+import styles from "./projects.module.scss"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "projects",
@@ -46,18 +47,9 @@ const ProjectsPage = async () => {
             >
               <div className={styles.imageColumn}>
                 {project.img === "2013-FACTS-dots.gif" ? (
-                  // Original AnimatedEye
-                  <AnimatedEye
-                    className={styles.image}
-                    style={{ width: "110px", height: "110px" }}
-                  />
+                  <AnimatedEye className={styles.image} />
                 ) : project.img === "2013-FACTS-press_release-dots.gif" ? (
-                  // Mirrored AnimatedEye
-                  <AnimatedEye
-                    mirrored
-                    className={styles.image}
-                    style={{ width: "110px", height: "110px" }}
-                  />
+                  <AnimatedEye mirrored className={styles.image} />
                 ) : (
                   // All other images
                   <Image
@@ -71,11 +63,24 @@ const ProjectsPage = async () => {
               </div>
               <div className={styles.textColumn}>
                 <div className={styles.info}>
-                  <h3 className={styles.title}>{project.project}</h3>
+                  <h3
+                    className={`${styles.title} ${
+                      project.project
+                        .toLowerCase()
+                        .includes("die vorspielservice")
+                        ? styles.hyphenate
+                        : ""
+                    }`}
+                  >
+                    {project.project.toLowerCase() === "die vorspielservice"
+                      ? "die vorspiel\u00ADservice"
+                      : project.project}
+                  </h3>
                   <p className={styles.years}>{project.year}</p>
                 </div>
-
-                <p className={styles.description}>{project.description}</p>
+              </div>
+              <div className={styles.description}>
+                <p>{project.description}</p>
               </div>
             </Link>
           )
