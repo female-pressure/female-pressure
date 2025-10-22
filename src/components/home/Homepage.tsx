@@ -10,6 +10,7 @@ import LinkButton from "./LinkButton"
 import GlobeHome from "../globe/GlobeHome"
 import MemberCount from "../shared/MemberCount"
 import HomeClientWrapper from "./HomeClientWrapper" // New client-only component
+import classNames from "classnames"
 
 import styles from "./home.module.scss"
 
@@ -28,7 +29,7 @@ export default async function Home() {
         <Heading>
           <MemberCount
             memberCount={memberCount}
-            className={styles.mobileHide}
+            className={classNames(styles.mobileHide, styles.memberCountDesktop)}
           />
         </Heading>
         <div className={styles.homeContainer}>
