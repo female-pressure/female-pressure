@@ -17,7 +17,8 @@ const ClientComponent = (props: Props) => {
     return (
       <FlowResult title="email sent">
         we sent an email to {emailSentTo} with a link to verify your email
-        address. the link will be valid for 60 minutes.
+        address. the link will be valid for 60 minutes. if it doesn’t arrive
+        shortly, please check your spam or junk folder.
       </FlowResult>
     )
   }
@@ -28,7 +29,8 @@ const ClientComponent = (props: Props) => {
       <p>
         we need to verify your email address first. please add an email
         associated with your account. we will send a verification link to your
-        address.
+        address. if it won’t arrive shortly, please check your spam or junk
+        folder.
       </p>
       <VerifyEmailForm
         token={token}

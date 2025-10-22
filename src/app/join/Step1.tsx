@@ -102,7 +102,8 @@ const Step1: React.FC<Step1Props> = ({ onNext }) => {
           <li>
             <p>
               upon acceptance, you will receive an email with a link to create
-              your account and customize your profile.
+              your account and customize your profile. if you don't see the
+              email within a week, please also check your spam or junk folder.
             </p>
           </li>
         </ol>

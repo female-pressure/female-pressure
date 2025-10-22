@@ -147,21 +147,25 @@ const ForgotPasswordClient: React.FC = () => {
   return flowState === FlowState.Success ? (
     <FlowResult title="reset link sent">
       we sent an email to {email} with a link to reset your password. the link
-      will be valid for 15 minutes.
+      will be valid for 15 minutes. if it doesn’t arrive shortly, please check
+      your spam or junk folder.
     </FlowResult>
   ) : flowState === FlowState.Applicant ? (
     <FlowResult status="error">
-      please wait for the email from our admins regarding your application.
+      please wait for the email from our admins regarding your application. if
+      you don't see the email, please check your spam or junk folder.
     </FlowResult>
   ) : flowState === FlowState.Approved ? (
     <FlowResult status="error">
       please create your account first by clicking the create account link we
-      sent you.
+      sent you. if you don't see the email, please check your spam or junk
+      folder.
     </FlowResult>
   ) : flowState === FlowState.Member ? (
     <FlowResult status="error">
       please verify your new email address first by clicking the verification
-      link we sent you or use your old email address.
+      link we sent you or use your old email address. if you don't see the
+      email, please check your spam or junk folder.
     </FlowResult>
   ) : flowState === FlowState.OldMember && token ? (
     <FlowNode title="forgot password?">
@@ -178,7 +182,10 @@ const ForgotPasswordClient: React.FC = () => {
   ) : (
     <FlowNode title="forgot password?">
       <>
-        <p>we will send a password reset link to your address.</p>
+        <p>
+          we will send a password reset link to your address. if it won’t arrive
+          shortly, please check your spam or junk folder.
+        </p>
         <ForgotPasswordForm
           email={email}
           setEmail={setEmail}
