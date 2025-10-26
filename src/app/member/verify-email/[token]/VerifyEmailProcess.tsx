@@ -16,8 +16,8 @@ const ClientComponent = (props: Props) => {
   if (emailSentTo) {
     return (
       <FlowResult title="email sent">
-        we sent an email to {emailSentTo} with a link to verify your email
-        address. the link will be valid for 60 minutes.
+        we sent an email to <b>{emailSentTo}</b> with a link to verify your
+        email address. the link will be valid for 60 minutes.
         <br />
         <br />
         if it doesn’t arrive shortly, please check your spam or junk folder.
