@@ -55,14 +55,24 @@ export default function AboutPage() {
           </Link>{" "}
           programmed the first database in 2001. growing from about 180 listed
           artists in 19 countries back then, female:pressure can now be proud of
-          including over 3150 members in 90 countries [june 2025].
+          including over 3180 members in 90 countries [june 2025].
         </p>
         <p>
-          in 2025 we are able to launch a completely overhauled and redesigned
-          website and database with a much quicker search, direct links to
-          search results and member profiles, a web form for new members to join
-          the network, and a playful, interactive world map to explore our
-          network.
+          in 2024, we received the{" "}
+          <Link
+            className="clickLink"
+            href="https://www.keychange.eu/award-winners-2/female-pressure"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            keychange inspiration award
+          </Link>{" "}
+          recognizing our impactful collaborations, enabling inclusivity on a
+          global scale. 2026 we will finally be able to launch a completely
+          overhauled and redesigned website and database with a much quicker
+          search, direct links to search results and member profiles, a web form
+          for new members to join the network, and a playful, interactive world
+          map to explore our network.
         </p>
 
         <p>
