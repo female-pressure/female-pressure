@@ -106,10 +106,10 @@ export async function POST(req: NextRequest) {
       })
     }
 
-    const verifyEmailUrl = buildUrl(`member/verify-email-redeem/${token}`)
+    const verifyEmailLink = buildUrl(`member/verify-email-redeem/${token}`)
     const verifyEmailEmail = VerifyEmailEmail(
       member.greeting_name || "member",
-      verifyEmailUrl
+      verifyEmailLink
     )
     try {
       sendMail(email, verifyEmailEmail)
