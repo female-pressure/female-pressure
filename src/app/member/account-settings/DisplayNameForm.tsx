@@ -55,12 +55,11 @@ const DisplayNameForm = ({ profile }: Props) => {
             change display / artist name
           </label>
           <InfoBubble>
-            changing your display name will also update your profile link. click
-            the preview button below to see your new profile url.
+            changing your display name may also update your profile url. click
+            below to preview it.
             <br />
             <br />
-            please note that you can change your display name only once every 6
-            months.
+            you can update your profile url only once every 6 months.
           </InfoBubble>
         </div>
         <input
@@ -100,8 +99,8 @@ const DisplayNameForm = ({ profile }: Props) => {
               confirm change
             </label>
             <label className={classNames(styles.label, styles.warningText)}>
-              please keep in mind that you can change your display name only
-              once every 6 months!
+              please keep in mind that you can change your profile url only once
+              every 6 months!
             </label>
             <SubmitButton
               value="yes, change my display name"
