@@ -1,8 +1,8 @@
 @use "../../styles/variables.module" as v;
 
 .flashMessage {
-  background-color: v.$mint;
-  color: black;
+  background-color: v.$logo;
+  color: white;
   box-shadow: 0 8px 20px 2px rgba(0, 0, 0, 0.15);
   padding: 10px;
   display: flex;
