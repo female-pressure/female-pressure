@@ -45,7 +45,9 @@ const LoginForm = (props: Props) => {
         checkPasswordLength &&
         password.length < MINIMUM_REQUIRED_PASSWORD_LENGTH
           ? PASSWORD_LENGTH_REDIRECT_TARGET
-          : props.redirectTo || result || "/"
+          : props.redirectTo || result.endsWith("/login")
+            ? "/"
+            : result
     } else {
       setError(await response.json())
     }

@@ -34,7 +34,7 @@ export default function loginPage() {
       <ScrollToTopOnMount />
       <h1>login</h1>
       <div className={styles.loginPageContainer}>
-        <LoginWrapper setOpen={() => {}} redirectTo="/" noPadding />
+        <LoginWrapper noPadding />
       </div>
     </>
   )
