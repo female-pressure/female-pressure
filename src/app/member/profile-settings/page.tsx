@@ -1,13 +1,14 @@
+import type { Metadata } from "next"
+
 import React from "react"
 import redirectIfNotLoggedIn from "@/components/shared/redirectIfNotLoggedIn"
-
+import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
+import GenerateMetaData from "@/components/shared/GenerateMetaData"
 import ProfileSettingsForm from "./ProfileSettingsForm"
+
 import { getWorkFields, getGenres } from "@/db/models/searchModel"
 import { getPronouns } from "@/db/models/memberModel"
 import { getMaxCatalog } from "@/db/models/maxCatalogModel"
-import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
-import type { Metadata } from "next"
-import GenerateMetaData from "@/components/shared/GenerateMetaData"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "profile settings",

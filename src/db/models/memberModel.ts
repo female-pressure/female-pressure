@@ -58,6 +58,7 @@ const fetchMemberById = async function (memberId: string): Promise<Member> {
                   'web_link', web_link,
                   'phone', phone
                 )
+                ORDER BY rank, name
               )
                FROM names
               WHERE name_type = 'booking_contact'
@@ -83,7 +84,7 @@ const fetchMemberById = async function (memberId: string): Promise<Member> {
            ) g ON g.member_id = m.member_id
  LEFT JOIN (
           SELECT c.member_id
-               , JSON_AGG(c.name ORDER BY c.name) as workfields
+               , JSON_AGG(c.name ORDER BY c.importance, c.name) AS workfields
             FROM fieldsgenres_conn c
             JOIN fieldsgenres_v f ON f.name = c.name
            WHERE f.path[1] = 'work field'
@@ -91,7 +92,7 @@ const fetchMemberById = async function (memberId: string): Promise<Member> {
            ) w ON w.member_id = m.member_id
  LEFT JOIN (
           SELECT c.member_id
-               , JSONB_AGG(c.name ORDER BY c.name) as genres
+               , JSONB_AGG(c.name ORDER BY c.importance, c.name) AS genres
             FROM fieldsgenres_conn c
             JOIN fieldsgenres_v f ON f.name = c.name
            WHERE f.path[1] = 'music genre'
@@ -99,21 +100,21 @@ const fetchMemberById = async function (memberId: string): Promise<Member> {
           ) u ON u.member_id = m.member_id
  LEFT JOIN (
           SELECT member_id
-               , JSON_AGG(name ORDER BY name) AS aliases
+               , JSON_AGG(name ORDER BY rank, name) AS aliases
             FROM names
            WHERE name_type = 'alias'::name_type
         GROUP BY member_id
           ) a ON a.member_id = m.member_id
  LEFT JOIN (
           SELECT member_id
-               , JSON_AGG(name ORDER BY name) AS bands
+               , JSON_AGG(name ORDER BY rank, name) AS bands
             FROM names
            WHERE name_type = 'band'::name_type
         GROUP BY member_id
           ) b ON b.member_id = m.member_id
  LEFT JOIN (
           SELECT member_id
-               , JSON_AGG(name ORDER BY name) AS affiliations
+               , JSON_AGG(name ORDER BY rank, name) AS affiliations
             FROM names
            WHERE name_type = 'affiliation'::name_type
         GROUP BY member_id
@@ -429,7 +430,7 @@ const getMemberProfileData = async function (
                           'email', email,
                           'web_link', web_link,
                           'phone', phone
-                        )
+                        ) ORDER BY rank, name
                       )
                  FROM names
                 WHERE name_type = 'booking_contact'
@@ -458,7 +459,7 @@ const getMemberProfileData = async function (
            ) g ON g.member_id = m.member_id
  LEFT JOIN (
           SELECT c.member_id
-               , JSON_AGG(c.name ORDER BY c.name) as workfields
+               , JSON_AGG(c.name ORDER BY c.importance, c.name) as workfields
             FROM fieldsgenres_conn c
             JOIN fieldsgenres_v f ON f.name = c.name
            WHERE f.path[1] = 'work field'
@@ -466,7 +467,7 @@ const getMemberProfileData = async function (
            ) w ON w.member_id = m.member_id
  LEFT JOIN (
           SELECT c.member_id
-               , JSONB_AGG(c.name ORDER BY c.name) as genres
+               , JSONB_AGG(c.name ORDER BY c.importance, c.name) as genres
             FROM fieldsgenres_conn c
             JOIN fieldsgenres_v f ON f.name = c.name
            WHERE f.path[1] = 'music genre'
@@ -474,21 +475,21 @@ const getMemberProfileData = async function (
           ) u ON u.member_id = m.member_id
  LEFT JOIN (
           SELECT member_id
-               , JSON_AGG(name ORDER BY name) AS aliases
+               , JSON_AGG(name ORDER BY rank, name) AS aliases
             FROM names
            WHERE name_type = 'alias'::name_type
         GROUP BY member_id
           ) a ON a.member_id = m.member_id
  LEFT JOIN (
           SELECT member_id
-              , JSON_AGG(name ORDER BY name) AS bands
+              , JSON_AGG(name ORDER BY rank, name) AS bands
             FROM names
            WHERE name_type = 'band'::name_type
         GROUP BY member_id
           ) b ON b.member_id = m.member_id
  LEFT JOIN (
           SELECT member_id
-              , JSON_AGG(name ORDER BY name) AS affiliations
+              , JSON_AGG(name ORDER BY rank, name) AS affiliations
             FROM names
            WHERE name_type = 'affiliation'::name_type
         GROUP BY member_id
@@ -584,7 +585,6 @@ const getSitemapData = async function (): Promise<SitemapMember[]> {
            AND n.name_type = 'display_name'::name_type
      WHERE member_status > 'applicant'
   `
-  //const filter = [slug, disclose, memberId]
   const time = Date.now()
   const results = await runQuery<SitemapMember>(queryString)
   // eslint-disable-next-line no-console
