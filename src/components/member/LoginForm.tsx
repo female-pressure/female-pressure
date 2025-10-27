@@ -87,7 +87,7 @@ const LoginForm = (props: Props) => {
         {error && (
           <FormError
             errors={[
-              "username / password combo does not exist. please try again.",
+              "username / password combo does not exist. \nplease try again.",
             ]}
           />
         )}
