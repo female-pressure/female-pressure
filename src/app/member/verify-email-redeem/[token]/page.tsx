@@ -101,7 +101,7 @@ const VerifyEmailRedeem = async ({ params }: Props) => {
       <ScrollToTopOnMount />
       <FlowNode className={styles.formWrapper}>
         <h1>email verified</h1>
-        <p>please only use your email address for future logins.</p>
+        <p>please only use this email address for future logins.</p>
         <LoginForm redirectTo="/" acceptsUsername={false} />
         <Link href="/member/forgot-password" className={styles.forgotPassword}>
           forgot password?
