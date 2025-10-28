@@ -273,12 +273,7 @@ ul {
 
 /* === Firefox & WebKit Autofill Fix === */
 
-/* Stylelint disables for unknown properties and pseudo-classes */
 /* stylelint-disable property-no-unknown, selector-pseudo-class-no-unknown */
-
-// WebStorm/IntelliJ inspection suppressions
-// noinspection CssUnknownProperty
-// noinspection CssUnknownPseudoClass
 
 /* Firefox autofill */
 input:-moz-autofill,
@@ -306,5 +301,4 @@ select:-webkit-autofill {
   caret-color: rgb(var(--foreground-rgb)) !important;
 }
 
-/* Re-enable Stylelint rules for the rest of the file */
 /* stylelint-enable property-no-unknown, selector-pseudo-class-no-unknown */
