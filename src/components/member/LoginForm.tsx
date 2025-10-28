@@ -17,6 +17,7 @@ const PASSWORD_LENGTH_REDIRECT_TARGET = "/member/account-settings"
 interface Props {
   redirectTo?: string
   acceptsUsername: boolean
+  showLineBreak?: boolean
 }
 
 const LoginForm = (props: Props) => {
@@ -91,6 +92,7 @@ const LoginForm = (props: Props) => {
             errors={[
               "username / password combo does not exist. \nplease try again.",
             ]}
+            showLineBreak={props.showLineBreak}
           />
         )}
       </div>

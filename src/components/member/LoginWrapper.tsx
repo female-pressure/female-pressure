@@ -9,14 +9,24 @@ interface Props {
   setOpen?: (open: boolean) => void
   redirectTo?: string
   noPadding?: boolean
+  showLineBreak?: boolean
 }
 
-const LoginWrapper = ({ setOpen, redirectTo, noPadding }: Props) => (
+const LoginWrapper = ({
+  setOpen,
+  redirectTo,
+  noPadding,
+  showLineBreak,
+}: Props) => (
   <div
     className={classnames(styles.authDropdown, noPadding && styles.noPadding)}
   >
     <div className={styles.formWrapper}>
-      <LoginForm acceptsUsername={true} redirectTo={redirectTo} />
+      <LoginForm
+        acceptsUsername={true}
+        redirectTo={redirectTo}
+        showLineBreak={showLineBreak}
+      />
       <div className={styles.forgotPassword}>
         <Link
           href="/member/forgot-password"
