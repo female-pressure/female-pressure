@@ -18,9 +18,10 @@ const getMemberProfileDataCachedHelper = cache(
   async (
     slug: string,
     accessMode: "public" | "member" | "self" | undefined,
-    memberId: string
+    memberId: string,
+    role: "member" | "admin" | "superadmin"
   ): Promise<MemberProfileData | null> => {
-    return await getMemberProfileData(slug, accessMode, memberId)
+    return await getMemberProfileData(slug, accessMode, memberId, role)
   }
 )
 
@@ -38,7 +39,14 @@ const getMemberProfileDataCached = async ({
   const memberId = session?.user.memberid
     ? session.user.memberid.toString()
     : ""
-  return await getMemberProfileDataCachedHelper(slug, accessMode, memberId)
+  const role: "member" | "admin" | "superadmin" =
+    session?.user?.role ?? "member"
+  return await getMemberProfileDataCachedHelper(
+    slug,
+    accessMode,
+    memberId,
+    role
+  )
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

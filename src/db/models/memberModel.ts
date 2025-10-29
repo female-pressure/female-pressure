@@ -363,13 +363,14 @@ const getMember = async function (memberId: string): Promise<Member> {
 const getMemberProfileData = async function (
   slug: string,
   accessMode: "public" | "member" | "self" = "public",
-  memberId: string
+  memberId: string,
+  role: "member" | "admin" | "superadmin" = "member"
 ): Promise<MemberProfileData> {
   const disclose =
-    accessMode === "member"
-      ? "members"
-      : accessMode === "self"
-        ? "private"
+    accessMode === "self" || role === "admin" || role === "superadmin"
+      ? "private"
+      : accessMode === "member"
+        ? "members"
         : "public"
 
   const queryString = `

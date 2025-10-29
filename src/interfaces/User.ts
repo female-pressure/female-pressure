@@ -11,11 +11,5 @@ interface User {
   slug: string
 }
 
-interface UserSettings {
-  displayName: string
-  nickname: string
-  discloseEmail: boolean
-}
-
-export type { UserSettings, Role }
+export type { Role }
 export default User
