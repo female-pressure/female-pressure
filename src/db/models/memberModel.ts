@@ -1,4 +1,4 @@
-import type { Member, MemberProfileData } from "../../interfaces/models/members"
+import type { Member, MemberProfileData } from "@/interfaces/models/members"
 import type {
   Member as SearchResultMember,
   SitemapMember,
