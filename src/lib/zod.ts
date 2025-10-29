@@ -123,7 +123,7 @@ export const memberProfileSettingsSchema = object({
       .trim()
       .regex(
         e164Regex,
-        "please start the phone number with the + and the country code. only plus sign, numbers and spaces are allowed."
+        "please start with + and country code. only +, digits, and spaces are allowed."
       )
   ),
   disclose: object({
