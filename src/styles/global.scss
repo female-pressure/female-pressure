@@ -1,5 +1,3 @@
-/*noinspection CssInvalidPseudoSelector */
-
 @use "breakpoints.module" as b;
 @use "variables.module" as v;
 
@@ -276,9 +274,11 @@ ul {
 /* === Firefox & WebKit Autofill Fix === */
 
 /* stylelint-disable selector-pseudo-class-no-unknown, property-no-unknown */
-
+/*noinspection CssInvalidPseudoSelector */
 input:-moz-autofill,
+  /*noinspection CssInvalidPseudoSelector */
 textarea:-moz-autofill,
+  /*noinspection CssInvalidPseudoSelector */
 select:-moz-autofill {
   box-shadow: 0 0 0 1000px white inset !important; /* or v.$footer if dark */
   -moz-text-fill-color: rgb(var(--foreground-rgb)) !important;
@@ -287,7 +287,9 @@ select:-moz-autofill {
 }
 
 /* Firefox placeholder fix */
+/*noinspection CssInvalidPseudoSelector */
 input:-moz-placeholder-shown,
+  /*noinspection CssInvalidPseudoSelector */
 textarea:-moz-placeholder-shown {
   color: v.$teal !important;
   opacity: 1 !important;
