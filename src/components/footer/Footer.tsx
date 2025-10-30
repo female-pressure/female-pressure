@@ -28,9 +28,10 @@ const footerLinks: FooterLinks = {
     { name: "events", page: "/events" },
     { name: "links", page: "/links" },
     { name: "about", page: "/about" },
-    { name: "join", page: "/join" },
+    { name: "login", page: "/member/login" },
   ],
   resources: [
+    { name: "join", page: "/join" },
     { name: "code of conduct", page: "/code-of-conduct" },
     { name: "faq", page: "/faq" },
     {
@@ -40,7 +41,6 @@ const footerLinks: FooterLinks = {
     { name: "press review", page: "/press-review" },
     { name: "pictures", page: "/pictures" },
     { name: "event guidelines", page: "/event-guidelines" },
-    { name: "login", page: "/member/login" },
   ],
   links: [
     {
