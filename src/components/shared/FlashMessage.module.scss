@@ -13,9 +13,20 @@
   box-sizing: border-box;
   position: fixed;
   top: 140px;
+  right: calc(
+    (100vw - min(1400px, 100% - #{v.$container-padding} * 2)) / 2 +
+      (min(1400px, 100% - #{v.$container-padding} * 2) / 8)
+  );
   z-index: 9999;
   width: 400px;
   min-height: 50px;
+}
+
+@media (max-width: 1024px) {
+  .flashMessage {
+    right: calc((100vw - min(1400px, 100% - #{v.$container-padding}* 2)) / 2);
+    max-width: 90vw;
+  }
 }
 
 @media (max-width: 480px) {
@@ -40,24 +51,3 @@
   line-height: 1.4;
   margin-right: 10px;
 }
-
-//.closeButton {
-//  background: none;
-//  border: none;
-//  cursor: pointer;
-//  padding: 0;
-//  display: flex;
-//  min-width: 16px;
-//  height: 16px;
-//  flex-shrink: 0;
-//  align-self: flex-start;
-//  padding-top: 3px;
-//
-//  &:focus {
-//    outline: none;
-//  }
-//
-//  img {
-//    filter: brightness(0);
-//  }
-//}

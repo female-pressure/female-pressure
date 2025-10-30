@@ -4,8 +4,8 @@
 .main {
   display: flex;
   flex-direction: column;
-  width: calc(95vw / 7 * 5);
-  max-width: calc(1400px / 7 * 5);
+  width: calc((100% - #{v.$container-padding} * 2) / 8 * 6);
+  max-width: calc(1400px / 8 * 6);
   /* footer height + top-margins + slack */
   min-height: calc(100vh - 364px - 150px - 20px);
   margin: 150px auto auto;
