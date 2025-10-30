@@ -275,38 +275,17 @@ ul {
 
 /* stylelint-disable selector-pseudo-class-no-unknown, property-no-unknown */
 
-/*noinspection CssInvalidPseudoSelector */
-input:-moz-autofill {
-  box-shadow: 0 0 0 1000px white inset !important;
-  -moz-text-fill-color: rgb(var(--foreground-rgb)) !important;
-  caret-color: rgb(var(--foreground-rgb)) !important;
-  transition: background-color 9999s ease-in-out 0s;
-}
-
-/*noinspection CssInvalidPseudoSelector */
-textarea:-moz-autofill {
-  box-shadow: 0 0 0 1000px white inset !important;
-  -moz-text-fill-color: rgb(var(--foreground-rgb)) !important;
-  caret-color: rgb(var(--foreground-rgb)) !important;
-  transition: background-color 9999s ease-in-out 0s;
-}
-
-/*noinspection CssInvalidPseudoSelector */
+input:-moz-autofill,
+textarea:-moz-autofill,
 select:-moz-autofill {
-  box-shadow: 0 0 0 1000px white inset !important;
+  box-shadow: 0 0 0 1000px white inset !important; /* or v.$footer if dark */
   -moz-text-fill-color: rgb(var(--foreground-rgb)) !important;
   caret-color: rgb(var(--foreground-rgb)) !important;
-  transition: background-color 9999s ease-in-out 0s;
+  transition: background-color 9999s ease-in-out 0s; /* override yellow autofill */
 }
 
 /* Firefox placeholder fix */
-/*noinspection CssInvalidPseudoSelector */
-input:-moz-placeholder-shown {
-  color: v.$teal !important;
-  opacity: 1 !important;
-}
-
-/*noinspection CssInvalidPseudoSelector */
+input:-moz-placeholder-shown,
 textarea:-moz-placeholder-shown {
   color: v.$teal !important;
   opacity: 1 !important;
@@ -322,5 +301,4 @@ select:-webkit-autofill {
 }
 
 /* stylelint-enable selector-pseudo-class-no-unknown, property-no-unknown */
-
 
