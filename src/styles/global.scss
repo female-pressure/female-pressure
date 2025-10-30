@@ -1,3 +1,5 @@
+/*noinspection CssInvalidPseudoSelector */
+
 @use "breakpoints.module" as b;
 @use "variables.module" as v;
 
@@ -274,7 +276,6 @@ ul {
 /* === Firefox & WebKit Autofill Fix === */
 
 /* stylelint-disable selector-pseudo-class-no-unknown, property-no-unknown */
-/*noinspection CssInvalidPseudoSelector */
 
 input:-moz-autofill,
 textarea:-moz-autofill,
