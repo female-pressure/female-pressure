@@ -273,20 +273,25 @@ ul {
 
 /* === Firefox & WebKit Autofill Fix === */
 
-/* stylelint-disable property-no-unknown, selector-pseudo-class-no-unknown */
 
 /* Firefox autofill */
+/* stylelint-disable-next-line selector-pseudo-class-no-unknown */
 input:-moz-autofill,
+  /* stylelint-disable-next-line selector-pseudo-class-no-unknown */
 textarea:-moz-autofill,
+  /* stylelint-disable-next-line selector-pseudo-class-no-unknown */
 select:-moz-autofill {
   box-shadow: 0 0 0 1000px white inset !important; /* or v.$footer if dark */
+  /* stylelint-disable-next-line selector-pseudo-class-no-unknown */
   -moz-text-fill-color: rgb(var(--foreground-rgb)) !important;
   caret-color: rgb(var(--foreground-rgb)) !important;
   transition: background-color 9999s ease-in-out 0s; /* override yellow autofill */
 }
 
 /* Firefox placeholder fix */
+/* stylelint-disable-next-line selector-pseudo-class-no-unknown */
 input:-moz-placeholder-shown,
+  /* stylelint-disable-next-line selector-pseudo-class-no-unknown */
 textarea:-moz-placeholder-shown {
   color: v.$teal !important;
   opacity: 1 !important;
@@ -300,5 +305,3 @@ select:-webkit-autofill {
   -webkit-text-fill-color: rgb(var(--foreground-rgb)) !important;
   caret-color: rgb(var(--foreground-rgb)) !important;
 }
-
-/* stylelint-enable property-no-unknown, selector-pseudo-class-no-unknown */
