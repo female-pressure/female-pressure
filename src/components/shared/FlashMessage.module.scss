@@ -14,30 +14,30 @@
   position: fixed;
   top: 140px;
   right: calc(
-    (100vw - min(1400px, 100% - #{v.$container-padding} * 2)) / 2 +
-      (min(1400px, 100% - #{v.$container-padding} * 2) / 8)
+    (100vw - min(1400px, 95vw)) / 2 +
+      (min(1400px, 95vw) * (#{v.$columns} - #{v.$columns - 1}) / #{v.$columns})
   );
   z-index: 9999;
   width: 400px;
   min-height: 50px;
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1050px) {
   .flashMessage {
     right: calc((100vw - min(1400px, 100% - #{v.$container-padding}* 2)) / 2);
     max-width: 90vw;
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: #{v.$tablet}) {
   .flashMessage {
     left: 50%;
+    right: auto;
     transform: translateX(-50%);
     max-width: 90vw;
   }
 }
-
-.errorFlashMessage {
+. .errorFlashMessage {
   background-color: v.$error;
   color: white;
 }
