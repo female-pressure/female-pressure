@@ -274,7 +274,7 @@ ul {
 /* === Firefox & WebKit Autofill Fix === */
 
 /* stylelint-disable selector-pseudo-class-no-unknown, property-no-unknown */
-
+/*noinspection CssInvalidPseudoSelector */
 input:-moz-autofill,
 textarea:-moz-autofill,
 select:-moz-autofill {
