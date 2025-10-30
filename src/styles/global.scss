@@ -273,9 +273,8 @@ ul {
 
 /* === Firefox & WebKit Autofill Fix === */
 
-/* stylelint-disable selector-pseudo-class-no-unknown */
+/* stylelint-disable selector-pseudo-class-no-unknown, property-no-unknown */
 
-/* Firefox autofill */
 input:-moz-autofill,
 textarea:-moz-autofill,
 select:-moz-autofill {
@@ -301,4 +300,5 @@ select:-webkit-autofill {
   caret-color: rgb(var(--foreground-rgb)) !important;
 }
 
-/* stylelint-enable selector-pseudo-class-no-unknown */
+/* stylelint-enable selector-pseudo-class-no-unknown, property-no-unknown */
+
