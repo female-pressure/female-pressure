@@ -38,6 +38,14 @@ export function useAm5Globe(opts: GlobeOptions) {
     })
   )
 
+  // Fine-tune zoom & pan behavior
+  if (opts.interactive) {
+    chart.setAll({
+      wheelY: "zoom",
+      wheelSensitivity: 0.3, // lower = less aggressive zoom
+    })
+  }
+
   // Polygon series (countries)
   const polygonSeries = chart.series.push(
     am5map.MapPolygonSeries.new(root, {
@@ -61,6 +69,9 @@ export function useAm5Globe(opts: GlobeOptions) {
     },
   ])
 
+  // Animation reference
+  let rotationAnimation: ReturnType<typeof chart.animate> | undefined
+
   // Interactive behavior
   if (opts.interactive && opts.onCountryClick) {
     const hoverColor = am5.color(0xadff29)
@@ -79,9 +90,12 @@ export function useAm5Globe(opts: GlobeOptions) {
       const dataContext = target.dataItem?.dataContext as
         | CountryData
         | undefined
-      if (dataContext?.id) opts.onCountryClick!(dataContext.id)
+      if (dataContext?.id && dataContext.value !== undefined) {
+        rotationAnimation?.stop()
+        opts.onCountryClick!(dataContext.id)
+      }
     })
-  }
+  } // ✅ <-- this brace was missing in your code!
 
   // Set country data
   polygonSeries.data.setAll(opts.data)
@@ -96,14 +110,16 @@ export function useAm5Globe(opts: GlobeOptions) {
   })
 
   // Rotation animation
-  const startRotation = () =>
-    chart.animate({
+  const startRotation = () => {
+    rotationAnimation = chart.animate({
       key: "rotationX",
       from: -100,
-      to: 260,
-      duration: 50_000,
+      to: 259.9,
+      duration: 30000,
       loops: Infinity,
+      easing: am5.ease.linear,
     })
+  }
 
   if (opts.delayAnimation) {
     setTimeout(startRotation, 3000)
@@ -111,7 +127,7 @@ export function useAm5Globe(opts: GlobeOptions) {
     startRotation()
   }
 
-  // Cleanup function
+  // Cleanup
   const dispose = () => {
     root.dispose()
   }
