@@ -25,6 +25,7 @@ import PrivacySelector from "./PrivacySelector"
 import SubmitButton from "@/components/form/SubmitButton"
 import WebLinkGroupField from "@/components/form/WebLinkGroupField"
 import ProfileUrlCopy from "@/components/shared/ProfileUrlCopy"
+import CharacterCounter from "@/components/form/CharacterCounter"
 
 import clearSymbol from "../../../../public/symbols/clearSymbol.svg"
 import xSymbol from "../../../../public/symbols/xSymbol.svg"
@@ -726,17 +727,13 @@ const ProfileSettingsForm = ({
           )}
           placeholder="write something you’d like to share…"
         />
-        <div
-          aria-live="polite"
+        <CharacterCounter
+          currentLength={formData.blurb?.length || 0}
+          maxLength={303}
+          className={styles.characterCounter}
           style={{ marginBottom: "-8px" }}
-          className={classnames(
-            styles.characterCounter,
-            formData.blurb?.length === 303 &&
-              styles.characterCounterLimitReached
-          )}
-        >
-          {formData.blurb?.length || 0}/303
-        </div>
+        />
+
         {errors?.blurb && <InputError error={errors.blurb} />}
         <PrivacySelector
           value={formData.disclose.blurb}

@@ -10,6 +10,8 @@ import { updateEmail, subscribeToMailingList, deleteAccount } from "./actions"
 
 import InfoBubble from "../../../components/shared/InfoBubble"
 import SubmitButton from "../../../components/form/SubmitButton"
+import CharacterCounter from "@/components/form/CharacterCounter"
+
 import DisplayNameForm from "./DisplayNameForm"
 import PasswordChangeForm from "./PasswordChangeForm"
 
@@ -213,17 +215,11 @@ const AccountSettingsForm = ({ profile }: Props) => {
                 className={classnames(styles.textarea, styles.leave)}
                 placeholder="share your thoughts here [optional]..."
               />
-              <div
-                aria-live="polite"
-                className={classnames(
-                  styles.characterCounter,
-                  styles.delete,
-                  leaveMotive.length === 1500 &&
-                    styles.characterCounterLimitReached
-                )}
-              >
-                {leaveMotive.length}/1500
-              </div>
+              <CharacterCounter
+                currentLength={leaveMotive.length}
+                maxLength={1500}
+                className={classnames(styles.delete)} // keep your custom delete style
+              />
               <SubmitButton
                 value="yes, delete my account"
                 className={classNames(styles.delete, styles.accountSettings)}

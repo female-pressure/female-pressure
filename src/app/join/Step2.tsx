@@ -10,7 +10,7 @@ import { joinFormSchema } from "@/lib/zod"
 import { fromZodError } from "@/lib/validation"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import FlashMessage from "@/components/shared/FlashMessage"
-import classnames from "classnames"
+import CharacterCounter from "@/components/form/CharacterCounter"
 
 interface Step2Props {
   onSubmit: (data: { email: string }) => void
@@ -248,16 +248,11 @@ const Step2: React.FC<Step2Props> = ({
               placeholder="details about your response..."
               className={`${styles.textarea} ${allErrors.genderDetail ? styles.inputError : ""}`}
             />
-            <div
-              className={classnames(
-                styles.characterCounter,
-                formData.genderDetail.length === maxLength &&
-                  styles.characterCounterLimitReached
-              )}
-              aria-live="polite"
-            >
-              {formData.genderDetail.length}/{maxLength}
-            </div>
+            <CharacterCounter
+              currentLength={formData.genderDetail.length}
+              maxLength={maxLength}
+              error={allErrors.genderDetail}
+            />
             {allErrors.genderDetail && (
               <InputError error={allErrors.genderDetail} />
             )}
@@ -280,16 +275,11 @@ const Step2: React.FC<Step2Props> = ({
             style={{ height: "250px" }}
             className={`${styles.textarea} ${allErrors.joinMotive ? styles.inputError : ""}`}
           />
-          <div
-            className={classnames(
-              styles.characterCounter,
-              formData.joinMotive.length === maxLength &&
-                styles.characterCounterLimitReached
-            )}
-            aria-live="polite"
-          >
-            {formData.joinMotive.length}/{maxLength}
-          </div>
+          <CharacterCounter
+            currentLength={formData.genderDetail.length}
+            maxLength={maxLength}
+            error={allErrors.genderDetail}
+          />
           {allErrors.joinMotive && <InputError error={allErrors.joinMotive} />}
         </div>
 

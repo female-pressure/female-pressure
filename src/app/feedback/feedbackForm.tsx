@@ -6,7 +6,7 @@ import SubmitButton from "@/components/form/SubmitButton"
 import { feedbackFormSchema } from "@/lib/zod"
 import { ZodError } from "zod"
 import { fromZodError } from "@/lib/validation"
-import classnames from "classnames"
+import CharacterCounter from "@/components/form/CharacterCounter"
 
 interface FeedbackFormData {
   name: string
@@ -228,16 +228,11 @@ const FeedbackForm = () => {
                 required
               />
               {!errors.message && (
-                <div
-                  aria-live="polite"
-                  className={classnames(
-                    styles.characterCounter,
-                    formData.message?.length === 1000 &&
-                      styles.characterCounterLimitReached
-                  )}
-                >
-                  {formData.message?.length || 0}/1000
-                </div>
+                <CharacterCounter
+                  currentLength={formData.message.length}
+                  maxLength={1000}
+                  error={errors.message}
+                />
               )}
               {errors.message && (
                 <div className={styles.formError}>{errors.message}</div>
