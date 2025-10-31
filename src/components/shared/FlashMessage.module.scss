@@ -22,13 +22,6 @@
   min-height: 50px;
 }
 
-@media (max-width: 1050px) {
-  .flashMessage {
-    right: calc((100vw - min(1400px, 100% - #{v.$container-padding}* 2)) / 2);
-    max-width: 90vw;
-  }
-}
-
 @media (max-width: #{v.$tablet}) {
   .flashMessage {
     left: 50%;
