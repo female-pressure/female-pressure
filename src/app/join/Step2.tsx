@@ -191,7 +191,7 @@ const Step2: React.FC<Step2Props> = ({
             </label>
             <InfoBubble>
               please share your website or a social media profile. make sure it
-              starts with https://.
+              starts with http or https.
             </InfoBubble>
           </div>
           <input
