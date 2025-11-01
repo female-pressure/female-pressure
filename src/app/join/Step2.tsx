@@ -11,6 +11,7 @@ import { fromZodError } from "@/lib/validation"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import FlashMessage from "@/components/shared/FlashMessage"
 import CharacterCounter from "@/components/form/CharacterCounter"
+import InfoBubble from "@/components/shared/InfoBubble"
 
 interface Step2Props {
   onSubmit: (data: { email: string }) => void
@@ -123,6 +124,9 @@ const Step2: React.FC<Step2Props> = ({
             <label htmlFor="email" className={styles.label}>
               email<span className={styles.asterisk}>*</span>
             </label>
+            <InfoBubble>
+              please enter the email you’d like to use for your account.
+            </InfoBubble>
           </div>
           <input
             type="email"
@@ -141,6 +145,10 @@ const Step2: React.FC<Step2Props> = ({
             <label htmlFor="firstName" className={styles.label}>
               first name<span className={styles.asterisk}>*</span>
             </label>
+            <InfoBubble>
+              please provide your first name. we need it for greetings and admin
+              records.
+            </InfoBubble>
           </div>
           <input
             type="text"
@@ -159,6 +167,10 @@ const Step2: React.FC<Step2Props> = ({
             <label htmlFor="lastName" className={styles.label}>
               last name<span className={styles.asterisk}>*</span>
             </label>
+            <InfoBubble>
+              please provide your last name. it’s used internally by admins
+              only.
+            </InfoBubble>
           </div>
           <input
             type="text"
@@ -177,6 +189,10 @@ const Step2: React.FC<Step2Props> = ({
             <label htmlFor="website" className={styles.label}>
               link<span className={styles.asterisk}>*</span>
             </label>
+            <InfoBubble>
+              please share your website or a social media profile. make sure it
+              starts with https://.
+            </InfoBubble>
           </div>
           <input
             type="url"
@@ -184,7 +200,7 @@ const Step2: React.FC<Step2Props> = ({
             name="website"
             value={formData.website}
             onChange={handleChange}
-            placeholder="url"
+            placeholder="http://example.com"
             className={`${styles.input} ${allErrors.website ? styles.inputError : ""}`}
           />
           {allErrors.website && <InputError error={allErrors.website} />}
@@ -270,7 +286,7 @@ const Step2: React.FC<Step2Props> = ({
             name="joinMotive"
             value={formData.joinMotive}
             onChange={handleChange}
-            placeholder="your motivation..."
+            placeholder="your motivation [optional]..."
             maxLength={maxLength}
             style={{ height: "250px" }}
             className={`${styles.textarea} ${allErrors.joinMotive ? styles.inputError : ""}`}
