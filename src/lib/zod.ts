@@ -66,7 +66,11 @@ export const memberProfileSettingsSchema = object({
         : "not a valid name",
   })
     .trim()
-    .min(1, nameRequiredErrorMessage),
+    .min(1, nameRequiredErrorMessage)
+    .max(
+      50,
+      "the maximum length of first name is 50 characters including spaces."
+    ),
   last_name: string({
     error: (issue) =>
       issue.input === undefined || issue.input === null
@@ -74,8 +78,19 @@ export const memberProfileSettingsSchema = object({
         : "not a valid name",
   })
     .trim()
-    .min(1, nameRequiredErrorMessage),
-  nickname: nullable(string().trim()),
+    .min(1, nameRequiredErrorMessage)
+    .max(
+      50,
+      "the maximum length of last name is 50 characters including spaces."
+    ),
+  nickname: nullable(
+    string()
+      .trim()
+      .max(
+        50,
+        "the maximum length of nickname is 50 characters including spaces."
+      )
+  ),
   pronouns: nullable(string()),
   blurb: nullable(
     string().max(
@@ -83,8 +98,22 @@ export const memberProfileSettingsSchema = object({
       "the maximum length of the blurb is 303 characters including spaces."
     )
   ),
-  aliases: nullable(array(string())),
-  bands: nullable(array(string())),
+  aliases: nullable(
+    array(
+      string().max(
+        50,
+        "the maximum length of alias is 50 characters including spaces."
+      )
+    )
+  ),
+  bands: nullable(
+    array(
+      string().max(
+        50,
+        "the maximum length of band name is 50 characters including spaces."
+      )
+    )
+  ),
   locations: array(
     object({
       geo_id: union([number().transform((n) => n.toString()), string()]),
@@ -95,12 +124,29 @@ export const memberProfileSettingsSchema = object({
     .max(3, "you cannot have more than three locations."),
   workfields: array(string()).min(1, "please select at least one work field."),
   genres: nullable(array(string())),
-  affiliations: nullable(array(string())),
+  affiliations: nullable(
+    array(
+      string().max(
+        50,
+        "the maximum length of affiliation is 50 characters including spaces."
+      )
+    )
+  ),
   booking: nullable(
     array(
       object({
-        region: nullable(string()),
-        name: string().min(1, "please enter the name of your agent or agency."),
+        region: nullable(
+          string().max(
+            50,
+            "the maximum length of region/project is 50 characters including spaces."
+          )
+        ),
+        name: string()
+          .min(1, "please enter the name of your agent or agency.")
+          .max(
+            50,
+            "the maximum length of booking contact name is 50 characters including spaces."
+          ),
         email: nullable(string()),
         web_link: nullable(urlValidator),
         phone: nullable(string()),
@@ -137,8 +183,20 @@ export const joinFormSchema = object({
     .trim()
     .min(1, "please provide your email address.")
     .email("please enter a valid email address."),
-  firstName: string().trim().min(1, "please provide your first name."),
-  lastName: string().trim().min(1, "please provide your last name."),
+  firstName: string()
+    .trim()
+    .min(1, "please provide your first name.")
+    .max(
+      50,
+      "the maximum length of first name is 50 characters including spaces."
+    ),
+  lastName: string()
+    .trim()
+    .min(1, "please provide your last name.")
+    .max(
+      50,
+      "the maximum length of last name is 50 characters including spaces."
+    ),
   website: urlValidator,
   joinMotive: string().trim().optional(),
   genderQuestion: string().min(
