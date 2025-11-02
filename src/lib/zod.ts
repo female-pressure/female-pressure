@@ -20,6 +20,13 @@ export const invalidUrlError = "please enter a valid link including http."
 
 export const e164Regex = /^\+(?:[0-9] ?){6,14}[0-9]$/
 
+export const urlValidator = url({
+  protocol: /^https?$/,
+  hostname: regexes.domain,
+  message: invalidUrlError,
+  normalize: true,
+})
+
 export const signInSchema = object({
   email: string().trim().min(1, "email or username is required"),
   password: string().min(1, "password is required"),
@@ -95,26 +102,14 @@ export const memberProfileSettingsSchema = object({
         region: nullable(string()),
         name: string().min(1, "please enter the name of your agent or agency."),
         email: nullable(string()),
-        web_link: nullable(
-          url({
-            protocol: /^https?$/,
-            hostname: regexes.domain,
-            message: invalidUrlError,
-            normalize: true,
-          })
-        ),
+        web_link: nullable(urlValidator),
         phone: nullable(string()),
       })
     )
   ),
   links: array(
     object({
-      url: url({
-        protocol: /^https?$/,
-        hostname: regexes.domain,
-        message: invalidUrlError,
-        normalize: true,
-      }),
+      url: urlValidator,
       service: nullable(string()),
     })
   ).min(1, "please provide at least one link."),
@@ -144,12 +139,7 @@ export const joinFormSchema = object({
     .email("please enter a valid email address."),
   firstName: string().trim().min(1, "please provide your first name."),
   lastName: string().trim().min(1, "please provide your last name."),
-  website: url({
-    protocol: /^https?$/,
-    hostname: regexes.domain,
-    message: invalidUrlError,
-    normalize: true,
-  }),
+  website: urlValidator,
   joinMotive: string().trim().optional(),
   genderQuestion: string().min(
     1,

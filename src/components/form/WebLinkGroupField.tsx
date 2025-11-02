@@ -1,10 +1,9 @@
 import classnames from "classnames"
 import Image from "next/image"
 import { useState } from "react"
-import { regexes, url as zodUrl } from "zod"
 
 import { detectServiceFromUrl } from "@/lib/service"
-import { invalidUrlError } from "@/lib/zod"
+import { invalidUrlError, urlValidator } from "@/lib/zod"
 
 import InputError from "./InputError"
 import ServiceIcon from "@/components/p/ServiceIcon"
@@ -24,21 +23,37 @@ interface Props {
 
 const LinkListWidget = (props: Props) => {
   const [currentLink, setCurrentLink] = useState<string>("")
+  const [currentLinkError, setCurrentLinkError] = useState<string | null>(null)
 
-  const urlValidator = zodUrl({
-    protocol: /^https?$/,
-    hostname: regexes.domain,
-    message: invalidUrlError,
-    normalize: true,
-  })
   const linkIsDuplicate = (url: string) =>
     (props.links ?? []).some((link) => link.url === url)
+
+  const validateCurrentLink = (value: string) => {
+    if (!value.trim()) {
+      setCurrentLinkError(null)
+      return true
+    }
+
+    if (linkIsDuplicate(value)) {
+      setCurrentLinkError("you already added this link.")
+      return false
+    }
+
+    const result = urlValidator.safeParse(value)
+    if (!result.success) {
+      setCurrentLinkError(invalidUrlError)
+      return false
+    }
+
+    setCurrentLinkError(null)
+    return true
+  }
 
   const setWebLink = (value: string) => {
     if (!value) {
       return
     }
-    if (linkIsDuplicate(value)) {
+    if (!validateCurrentLink(value)) {
       return
     }
     const service = detectServiceFromUrl(value)
@@ -105,59 +120,85 @@ const LinkListWidget = (props: Props) => {
         )
       })}
       {(props.links ?? []).length < props.maxFields && (
-        <div className={styles.webLinkInputContainer}>
-          <input
-            type="text"
-            value={currentLink}
-            onChange={(e) => {
-              setCurrentLink(e.target.value)
-            }}
-            placeholder="add web link"
-            className={classnames(
-              formStyles.input,
-              styles.inputWithLeftIcon,
-              hasLinksError && formStyles.inputError
-            )}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.preventDefault()
-                setWebLink(e.currentTarget.value.trim())
-                setCurrentLink("")
-              }
-            }}
-            onBlur={(e) => {
-              setWebLink(e.currentTarget.value.trim())
-              setCurrentLink("")
-            }}
-          />
-          <div
-            className={classnames(
-              styles.inputIconLeft,
-              hasLinksError && "errorIcon"
-            )}
-          >
-            <ServiceIcon
-              service={detectServiceFromUrl(currentLink ?? "")}
-              size={20}
+        <div className={styles.webLinkFieldUnit}>
+          <div className={styles.webLinkInputContainer}>
+            <input
+              type="text"
+              value={currentLink}
+              onChange={(e) => {
+                const value = e.target.value
+                setCurrentLink(value)
+                // Clear error while typing
+                if (currentLinkError) {
+                  setCurrentLinkError(null)
+                }
+              }}
+              placeholder="add web link"
+              className={classnames(
+                formStyles.input,
+                styles.inputWithLeftIcon,
+                (hasLinksError || currentLinkError) && formStyles.inputError
+              )}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault()
+                  const trimmed = e.currentTarget.value.trim()
+                  if (validateCurrentLink(trimmed)) {
+                    setWebLink(trimmed)
+                    setCurrentLink("")
+                    setCurrentLinkError(null)
+                  }
+                }
+              }}
+              onBlur={(e) => {
+                const trimmed = e.currentTarget.value.trim()
+                if (trimmed) {
+                  if (validateCurrentLink(trimmed)) {
+                    setWebLink(trimmed)
+                    setCurrentLink("")
+                    setCurrentLinkError(null)
+                  }
+                  // If validation failed, error is already set by validateCurrentLink
+                } else {
+                  // Clear error if field is empty
+                  setCurrentLinkError(null)
+                }
+              }}
             />
+            <div
+              className={classnames(
+                styles.inputIconLeft,
+                (hasLinksError || currentLinkError) && "errorIcon"
+              )}
+            >
+              <ServiceIcon
+                service={detectServiceFromUrl(currentLink ?? "")}
+                size={20}
+              />
+            </div>
+            <div
+              className={classnames(
+                addableStyles.addSymbolWrapper,
+                (hasLinksError || currentLinkError) && addableStyles.errorState
+              )}
+              onClick={(e) => {
+                const input = e.currentTarget.parentElement?.querySelector(
+                  "input"
+                ) as HTMLInputElement
+                if (input) {
+                  const trimmed = input.value.trim()
+                  if (validateCurrentLink(trimmed)) {
+                    setWebLink(trimmed)
+                    setCurrentLink("")
+                    setCurrentLinkError(null)
+                  }
+                }
+              }}
+            >
+              <Image src={addSymbol} alt="add" width={18} height={18} />
+            </div>
           </div>
-          <div
-            className={classnames(
-              addableStyles.addSymbolWrapper,
-              hasLinksError && addableStyles.errorState // <-- add conditional class
-            )}
-            onClick={(e) => {
-              const input = e.currentTarget.parentElement?.querySelector(
-                "input"
-              ) as HTMLInputElement
-              if (input) {
-                setWebLink(input.value.trim())
-                input.value = ""
-              }
-            }}
-          >
-            <Image src={addSymbol} alt="add" width={18} height={18} />
-          </div>
+          {currentLinkError && <InputError error={currentLinkError} />}
         </div>
       )}
     </div>
