@@ -29,11 +29,23 @@ const AddableField = ({
 }: AddableFieldProps) => {
   const [currentInput, setCurrentInput] = useState("")
   const [localErrors, setLocalErrors] = useState<(string | null)[]>([])
+  const [currentInputError, setCurrentInputError] = useState<string | null>(
+    null
+  )
 
   const handleAdd = (value: string) => {
     if (value.trim() && !values.includes(value.trim())) {
+      // Validate before adding
+      if (onValidate) {
+        const error = onValidate(value.trim())
+        if (error) {
+          setCurrentInputError(error)
+          return // Don't add if validation fails
+        }
+      }
       onChange([...values, value.trim()])
       setCurrentInput("")
+      setCurrentInputError(null)
     }
   }
 
@@ -116,22 +128,39 @@ const AddableField = ({
         </div>
       ))}
       {canAddMore && (
-        <div className={styles.addableInputGroup}>
-          <input
-            type="text"
-            value={currentInput}
-            onChange={(e) => setCurrentInput(e.target.value)}
-            placeholder={`${placeholder}`}
-            onKeyDown={handleKeyDown}
-            onBlur={handleBlur}
-            className={`${formStyles.input} ${styles.inputWithIcon}`}
-          />
-          <div
-            className={styles.addSymbolWrapper}
-            onClick={() => handleAdd(currentInput)}
-          >
-            <Image src={addSymbol} alt="add" width={18} height={18} />
+        <div>
+          <div className={styles.addableInputGroup}>
+            <input
+              type="text"
+              value={currentInput}
+              onChange={(e) => {
+                setCurrentInput(e.target.value)
+                // Clear error when typing
+                if (currentInputError) {
+                  setCurrentInputError(null)
+                }
+              }}
+              placeholder={`${placeholder}`}
+              onKeyDown={handleKeyDown}
+              onBlur={handleBlur}
+              className={classnames(
+                formStyles.input,
+                styles.inputWithIcon,
+                currentInputError && formStyles.inputError
+              )}
+            />
+            <div
+              className={styles.addSymbolWrapper}
+              onClick={() => handleAdd(currentInput)}
+            >
+              <Image src={addSymbol} alt="add" width={18} height={18} />
+            </div>
           </div>
+          {currentInputError && (
+            <p style={{ color: "#f82e65", fontSize: "14px", marginTop: "5px" }}>
+              {currentInputError}
+            </p>
+          )}
         </div>
       )}
     </div>

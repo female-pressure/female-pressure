@@ -135,7 +135,7 @@ const BookingContactField: React.FC<BookingContactFieldProps> = ({
     index: number,
     field: "region" | "name",
     value: string
-  ) => {
+  ): boolean => {
     // Use grouped validators
     const validator =
       field === "region"
@@ -149,7 +149,9 @@ const BookingContactField: React.FC<BookingContactFieldProps> = ({
       newErrors[index][field] =
         result.error.issues[0]?.message || "Invalid value"
       setFieldErrors(newErrors)
+      return false
     }
+    return true
   }
 
   const finalizeGroup = (index: number) => {
@@ -158,6 +160,19 @@ const BookingContactField: React.FC<BookingContactFieldProps> = ({
     if (!canBeFinalized) {
       return
     }
+
+    // Validate region and name before finalizing
+    const regionValid = validateBookingField(
+      index,
+      "region",
+      contact.region || ""
+    )
+    const nameValid = validateBookingField(index, "name", contact.name)
+
+    if (!regionValid || !nameValid) {
+      return // Don't finalize if validation fails
+    }
+
     setFocusedIndex(null)
     const next = AddEmptyGroup(contacts, null)
     setContacts(next)
