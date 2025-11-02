@@ -65,7 +65,7 @@ const AccountSettingsForm = ({ profile }: Props) => {
   return (
     <>
       {noticeType === "short_password" && (
-        <FlashMessage isVisible={true} variant="notice" duration={6}>
+        <FlashMessage isVisible={true} variant="notice">
           your password is too short.
           <br />
           please change it to a minimum length of 8 characters.
