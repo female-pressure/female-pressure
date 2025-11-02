@@ -622,6 +622,7 @@ const ProfileSettingsForm = ({
             type="text"
             id="first_name"
             name="first_name"
+            maxLength={50}
             value={formData.first_name || ""}
             onChange={handleChange}
             onBlur={handleBlur}
