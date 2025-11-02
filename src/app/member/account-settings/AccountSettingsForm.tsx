@@ -3,16 +3,18 @@
 import type { Member } from "@/interfaces/models/members"
 
 import classnames from "classnames"
-import React, { useActionState } from "react"
+import React, { useActionState, useState } from "react"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 
 import { updateEmail, subscribeToMailingList, deleteAccount } from "./actions"
+import { verifyEmailOnlySchema } from "@/lib/zod"
 
 import InfoBubble from "../../../components/shared/InfoBubble"
 import SubmitButton from "../../../components/form/SubmitButton"
 import CharacterCounter from "@/components/form/CharacterCounter"
 import FlashMessage from "@/components/shared/FlashMessage"
+import InputError from "@/components/form/InputError"
 
 import DisplayNameForm from "./DisplayNameForm"
 import PasswordChangeForm from "./PasswordChangeForm"
@@ -30,6 +32,9 @@ const AccountSettingsForm = ({ profile }: Props) => {
   const [showDeleteAccountConfirmation, setShowDeleteAccountConfirmation] =
     React.useState(false)
   const [leaveMotive, setLeaveMotive] = React.useState("")
+  const [errors, setErrors] = useState<{ [key: string]: string[] | undefined }>(
+    {}
+  )
 
   const searchParams = useSearchParams()
   const noticeType = searchParams.get("notice")
@@ -61,6 +66,52 @@ const AccountSettingsForm = ({ profile }: Props) => {
     },
     initialState
   )
+
+  const handleEmailChange = () => {
+    if (errors && errors.email) {
+      errors.email = undefined
+      setErrors({ ...errors })
+    }
+  }
+
+  const handleEmailBlur = (e: React.FocusEvent<HTMLInputElement>) => {
+    const { value } = e.target
+    // Only validate if field has content (empty means user doesn't want to change)
+    if (value.trim()) {
+      const result = verifyEmailOnlySchema.shape.email.safeParse(value)
+      if (!result.success) {
+        setErrors({
+          ...errors,
+          email: [result.error.issues[0]?.message || "Invalid email"],
+        })
+      }
+    }
+  }
+
+  const handleMailingListEmailChange = () => {
+    if (errors && errors.mailingListEmail) {
+      errors.mailingListEmail = undefined
+      setErrors({ ...errors })
+    }
+  }
+
+  const handleMailingListEmailBlur = (
+    e: React.FocusEvent<HTMLInputElement>
+  ) => {
+    const { value } = e.target
+    // Only validate if field has content (empty means user doesn't want to subscribe)
+    if (value.trim()) {
+      const result = verifyEmailOnlySchema.shape.email.safeParse(value)
+      if (!result.success) {
+        setErrors({
+          ...errors,
+          mailingListEmail: [
+            result.error.issues[0]?.message || "Invalid email",
+          ],
+        })
+      }
+    }
+  }
 
   return (
     <>
@@ -102,10 +153,16 @@ const AccountSettingsForm = ({ profile }: Props) => {
             type="email"
             id="email"
             name="email"
-            className={styles.input}
+            className={classnames(
+              styles.input,
+              errors.email && styles.inputError
+            )}
             placeholder="enter new email address"
+            onChange={handleEmailChange}
+            onBlur={handleEmailBlur}
             required
           />
+          {errors?.email && <InputError error={errors.email} />}
 
           <SubmitButton
             value="send verification link"
@@ -140,10 +197,18 @@ const AccountSettingsForm = ({ profile }: Props) => {
             type="email"
             id="mailingListEmail"
             name="email"
-            className={styles.input}
+            className={classnames(
+              styles.input,
+              errors.mailingListEmail && styles.inputError
+            )}
             placeholder="subscription email address"
+            onChange={handleMailingListEmailChange}
+            onBlur={handleMailingListEmailBlur}
             required
           />
+          {errors?.mailingListEmail && (
+            <InputError error={errors.mailingListEmail} />
+          )}
 
           <SubmitButton
             value="subscribe to our mailing list"

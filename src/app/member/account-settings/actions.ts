@@ -1,7 +1,11 @@
 "use server"
 
 import { auth } from "../../../app/auth"
-import { changePasswordSchema } from "../../../lib/zod"
+import {
+  changePasswordSchema,
+  fieldValidators,
+  verifyEmailOnlySchema,
+} from "../../../lib/zod"
 import {
   checkCurrentPassword,
   updateCurrentPassword,
@@ -13,11 +17,21 @@ export async function updateDisplayName(state: unknown, formData: FormData) {
     return { error: "Not logged in" }
   }
 
-  const displayName = formData.get("displayName")
-  // TODO: Implement display name update logic
-  if (!displayName) {
-    return { errors: [{ displayName: "display name is required." }] }
+  const displayName = formData.get("displayName") as string
+
+  // Validate display name
+  const validationResult = fieldValidators.displayName.safeParse(displayName)
+  if (!validationResult.success) {
+    return {
+      errors: {
+        displayName: [
+          validationResult.error.issues[0]?.message || "Invalid display name",
+        ],
+      },
+    }
   }
+
+  // TODO: Implement display name update logic
   // Simulate success
   return { success: true }
 }
@@ -28,11 +42,18 @@ export async function updateEmail(formData: FormData) {
     return { error: "Not logged in" }
   }
 
-  const email = formData.get("email")
-  // TODO: Implement email update logic
-  if (!email) {
-    return { message: "your email is required." }
+  const email = formData.get("email") as string
+
+  // Validate email
+  const validationResult = verifyEmailOnlySchema.shape.email.safeParse(email)
+  if (!validationResult.success) {
+    return {
+      message:
+        validationResult.error.issues[0]?.message || "Invalid email address.",
+    }
   }
+
+  // TODO: Implement email update logic
   // Simulate success
   return { message: "verification link sent to " + email }
 }
@@ -81,11 +102,18 @@ export async function changePassword(state: unknown, formData: FormData) {
 }
 
 export async function subscribeToMailingList(formData: FormData) {
-  const email = formData.get("email")
-  // TODO: Implement mailing list subscription logic
-  if (!email) {
-    return { message: "email address is required." }
+  const email = formData.get("email") as string
+
+  // Validate email
+  const validationResult = verifyEmailOnlySchema.shape.email.safeParse(email)
+  if (!validationResult.success) {
+    return {
+      message:
+        validationResult.error.issues[0]?.message || "Invalid email address.",
+    }
   }
+
+  // TODO: Implement mailing list subscription logic
   // Simulate success
   return { message: "subscription request sent to the admins." }
 }

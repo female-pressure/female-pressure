@@ -57,6 +57,14 @@ export const bookingNameValidator = string()
     "the maximum length of booking contact name is 50 characters including spaces."
   )
 
+export const displayNameValidator = string()
+  .trim()
+  .min(1, "you must have a display name / artist name.")
+  .max(
+    50,
+    "the maximum length of display / artist name is 50 characters including spaces."
+  )
+
 // Group validators for convenient import
 export const fieldValidators = {
   alias: aliasValidator,
@@ -64,6 +72,7 @@ export const fieldValidators = {
   affiliation: affiliationValidator,
   bookingRegion: bookingRegionValidator,
   bookingName: bookingNameValidator,
+  displayName: displayNameValidator,
   url: urlValidator,
 }
 
@@ -85,10 +94,7 @@ export const verifyEmailSchema = object({
 })
 
 export const verifyEmailOnlySchema = object({
-  email: string()
-    .trim()
-    .min(1, { message: "your email is required." })
-    .email("please enter a valid email address."),
+  email: string().trim().email("please enter a valid email address."),
 })
 
 export const passwordForgotSchema = object({
