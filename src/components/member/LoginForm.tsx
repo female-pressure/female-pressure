@@ -45,7 +45,7 @@ const LoginForm = (props: Props) => {
       window.location.href =
         checkPasswordLength &&
         password.length < MINIMUM_REQUIRED_PASSWORD_LENGTH
-          ? PASSWORD_LENGTH_REDIRECT_TARGET
+          ? `${PASSWORD_LENGTH_REDIRECT_TARGET}?notice=short_password`
           : props.redirectTo || result.endsWith("/login")
             ? "/"
             : result

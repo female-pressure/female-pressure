@@ -5,12 +5,14 @@ import type { Member } from "@/interfaces/models/members"
 import classnames from "classnames"
 import React, { useActionState } from "react"
 import Link from "next/link"
+import { useSearchParams } from "next/navigation"
 
 import { updateEmail, subscribeToMailingList, deleteAccount } from "./actions"
 
 import InfoBubble from "../../../components/shared/InfoBubble"
 import SubmitButton from "../../../components/form/SubmitButton"
 import CharacterCounter from "@/components/form/CharacterCounter"
+import FlashMessage from "@/components/shared/FlashMessage"
 
 import DisplayNameForm from "./DisplayNameForm"
 import PasswordChangeForm from "./PasswordChangeForm"
@@ -28,6 +30,9 @@ const AccountSettingsForm = ({ profile }: Props) => {
   const [showDeleteAccountConfirmation, setShowDeleteAccountConfirmation] =
     React.useState(false)
   const [leaveMotive, setLeaveMotive] = React.useState("")
+
+  const searchParams = useSearchParams()
+  const noticeType = searchParams.get("notice")
 
   const [emailState, emailAction] = useActionState(
     async (state: { message: string }, formData: FormData) => {
@@ -59,6 +64,14 @@ const AccountSettingsForm = ({ profile }: Props) => {
 
   return (
     <>
+      {noticeType === "short_password" && (
+        <FlashMessage isVisible={true} variant="notice" duration={6}>
+          your password is too short.
+          <br />
+          please change it to a minimum length of 8 characters.
+        </FlashMessage>
+      )}
+
       <DisplayNameForm profile={profile} />
 
       {/* Email Form */}
