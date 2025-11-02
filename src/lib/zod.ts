@@ -20,12 +20,52 @@ export const invalidUrlError = "please enter a valid link including http."
 
 export const e164Regex = /^\+(?:[0-9] ?){6,14}[0-9]$/
 
+// Reusable validators - single source of truth for validation rules
 export const urlValidator = url({
   protocol: /^https?$/,
   hostname: regexes.domain,
   message: invalidUrlError,
   normalize: true,
 })
+
+export const aliasValidator = string().max(
+  50,
+  "the maximum length of alias is 50 characters including spaces."
+)
+
+export const bandNameValidator = string().max(
+  50,
+  "the maximum length of band name is 50 characters including spaces."
+)
+
+export const affiliationValidator = string().max(
+  50,
+  "the maximum length of affiliation is 50 characters including spaces."
+)
+
+export const bookingRegionValidator = nullable(
+  string().max(
+    50,
+    "the maximum length of region/project is 50 characters including spaces."
+  )
+)
+
+export const bookingNameValidator = string()
+  .min(1, "please enter the name of your agent or agency.")
+  .max(
+    50,
+    "the maximum length of booking contact name is 50 characters including spaces."
+  )
+
+// Group validators for convenient import
+export const fieldValidators = {
+  alias: aliasValidator,
+  bandName: bandNameValidator,
+  affiliation: affiliationValidator,
+  bookingRegion: bookingRegionValidator,
+  bookingName: bookingNameValidator,
+  url: urlValidator,
+}
 
 export const signInSchema = object({
   email: string().trim().min(1, "email or username is required"),
@@ -98,22 +138,8 @@ export const memberProfileSettingsSchema = object({
       "the maximum length of the blurb is 303 characters including spaces."
     )
   ),
-  aliases: nullable(
-    array(
-      string().max(
-        50,
-        "the maximum length of alias is 50 characters including spaces."
-      )
-    )
-  ),
-  bands: nullable(
-    array(
-      string().max(
-        50,
-        "the maximum length of band name is 50 characters including spaces."
-      )
-    )
-  ),
+  aliases: nullable(array(aliasValidator)),
+  bands: nullable(array(bandNameValidator)),
   locations: array(
     object({
       geo_id: union([number().transform((n) => n.toString()), string()]),
@@ -124,29 +150,12 @@ export const memberProfileSettingsSchema = object({
     .max(3, "you cannot have more than three locations."),
   workfields: array(string()).min(1, "please select at least one work field."),
   genres: nullable(array(string())),
-  affiliations: nullable(
-    array(
-      string().max(
-        50,
-        "the maximum length of affiliation is 50 characters including spaces."
-      )
-    )
-  ),
+  affiliations: nullable(array(affiliationValidator)),
   booking: nullable(
     array(
       object({
-        region: nullable(
-          string().max(
-            50,
-            "the maximum length of region/project is 50 characters including spaces."
-          )
-        ),
-        name: string()
-          .min(1, "please enter the name of your agent or agency.")
-          .max(
-            50,
-            "the maximum length of booking contact name is 50 characters including spaces."
-          ),
+        region: bookingRegionValidator,
+        name: bookingNameValidator,
         email: nullable(string()),
         web_link: nullable(urlValidator),
         phone: nullable(string()),

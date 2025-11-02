@@ -9,7 +9,11 @@ import React, { useState, useEffect, useRef } from "react"
 import Image from "next/image"
 import { useActionState } from "react"
 
-import { invalidUrlError } from "@/lib/zod"
+import {
+  invalidUrlError,
+  memberProfileSettingsSchema,
+  fieldValidators,
+} from "@/lib/zod"
 
 import { update } from "./actions"
 
@@ -128,6 +132,41 @@ const ProfileSettingsForm = ({
     if (errors && errors[name]) {
       errors[name] = undefined
       setErrors(errors)
+    }
+  }
+
+  const handleBlur = (
+    e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
+    const { name, value } = e.target
+
+    // Validate based on field name using schema field validators
+    if (name === "first_name") {
+      const result =
+        memberProfileSettingsSchema.shape.first_name.safeParse(value)
+      if (!result.success) {
+        setErrors({
+          ...errors,
+          [name]: [result.error.issues[0]?.message || "Invalid value"],
+        })
+      }
+    } else if (name === "last_name") {
+      const result =
+        memberProfileSettingsSchema.shape.last_name.safeParse(value)
+      if (!result.success) {
+        setErrors({
+          ...errors,
+          [name]: [result.error.issues[0]?.message || "Invalid value"],
+        })
+      }
+    } else if (name === "nickname") {
+      const result = memberProfileSettingsSchema.shape.nickname.safeParse(value)
+      if (!result.success) {
+        setErrors({
+          ...errors,
+          [name]: [result.error.issues[0]?.message || "Invalid value"],
+        })
+      }
     }
   }
 
@@ -251,6 +290,12 @@ const ProfileSettingsForm = ({
             placeholder="add alias name"
             maxFields={maxCatalogLimits.aliases}
             hasError={!!errors?.aliases}
+            onValidate={(value) => {
+              const result = fieldValidators.alias.safeParse(value)
+              return result.success
+                ? null
+                : result.error.issues[0]?.message || "Invalid value"
+            }}
           />
           {errors?.aliases && <InputError error={errors.aliases} />}
         </div>
@@ -269,6 +314,12 @@ const ProfileSettingsForm = ({
             placeholder="add band name"
             maxFields={maxCatalogLimits.bands}
             hasError={!!errors?.bands}
+            onValidate={(value) => {
+              const result = fieldValidators.bandName.safeParse(value)
+              return result.success
+                ? null
+                : result.error.issues[0]?.message || "Invalid value"
+            }}
           />
           {errors?.bands && <InputError error={errors.bands} />}
         </div>
@@ -527,6 +578,12 @@ const ProfileSettingsForm = ({
             placeholder="affiliation"
             maxFields={maxCatalogLimits.affiliations}
             hasError={!!errors?.affiliations}
+            onValidate={(value) => {
+              const result = fieldValidators.affiliation.safeParse(value)
+              return result.success
+                ? null
+                : result.error.issues[0]?.message || "Invalid value"
+            }}
           />
           {errors?.affiliations && <InputError error={errors.affiliations} />}
         </div>
@@ -567,6 +624,7 @@ const ProfileSettingsForm = ({
             name="first_name"
             value={formData.first_name || ""}
             onChange={handleChange}
+            onBlur={handleBlur}
             className={classnames(
               styles.input,
               errors.first_name && styles.inputError
@@ -597,6 +655,7 @@ const ProfileSettingsForm = ({
             name="last_name"
             value={formData.last_name || ""}
             onChange={handleChange}
+            onBlur={handleBlur}
             className={classnames(
               styles.input,
               errors.last_name && styles.inputError
@@ -627,6 +686,7 @@ const ProfileSettingsForm = ({
             name="nickname"
             value={formData.nickname || ""}
             onChange={handleChange}
+            onBlur={handleBlur}
             className={classnames(
               styles.input,
               errors.nickname && styles.inputError

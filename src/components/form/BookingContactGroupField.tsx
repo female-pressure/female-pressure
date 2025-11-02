@@ -5,6 +5,7 @@ import type { BookingContact } from "@/interfaces/models/members"
 import React, { useState, useEffect } from "react"
 import Image from "next/image"
 import { determineContactType } from "../../lib/service"
+import { fieldValidators } from "@/lib/zod"
 
 import addSymbol from "../../../public/symbols/addSymbol.svg"
 import addSymbolGrey from "../../../public/symbols/addSymbolGrey.svg"
@@ -37,6 +38,9 @@ const BookingContactField: React.FC<BookingContactFieldProps> = ({
 }) => {
   const [contacts, setContacts] = useState<BookingContact[]>(value)
   const [focusedIndex, setFocusedIndex] = useState<number | null>(null)
+  const [fieldErrors, setFieldErrors] = useState<{
+    [index: number]: { region?: string; name?: string }
+  }>({})
 
   // initialize with existing contacts or an empty group if no contacts
   // exist yet
@@ -110,6 +114,42 @@ const BookingContactField: React.FC<BookingContactFieldProps> = ({
 
     setContacts(newContacts)
     onChange(newContacts.filter((c) => !isEmpty(c)))
+
+    // Clear field error when typing (only for region and name fields)
+    if (
+      (field === "region" || field === "name") &&
+      fieldErrors[index]?.[field]
+    ) {
+      const newErrors = { ...fieldErrors }
+      if (newErrors[index]) {
+        delete newErrors[index][field]
+        if (Object.keys(newErrors[index]).length === 0) {
+          delete newErrors[index]
+        }
+      }
+      setFieldErrors(newErrors)
+    }
+  }
+
+  const validateBookingField = (
+    index: number,
+    field: "region" | "name",
+    value: string
+  ) => {
+    // Use grouped validators
+    const validator =
+      field === "region"
+        ? fieldValidators.bookingRegion
+        : fieldValidators.bookingName
+    const result = validator.safeParse(value || null)
+
+    if (!result.success) {
+      const newErrors = { ...fieldErrors }
+      if (!newErrors[index]) newErrors[index] = {}
+      newErrors[index][field] =
+        result.error.issues[0]?.message || "Invalid value"
+      setFieldErrors(newErrors)
+    }
   }
 
   const finalizeGroup = (index: number) => {
@@ -173,40 +213,72 @@ const BookingContactField: React.FC<BookingContactFieldProps> = ({
             <div
               style={{ display: "flex", flexDirection: "column", gap: "10px" }}
             >
-              <input
-                type="text"
-                value={contact.region || ""}
-                onChange={(e) =>
-                  handleContactChange(index, "region", e.target.value)
-                }
-                onFocus={() => handleContactFocus(index)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault()
-                    finalizeGroup(index)
+              <div>
+                <input
+                  type="text"
+                  value={contact.region || ""}
+                  onChange={(e) =>
+                    handleContactChange(index, "region", e.target.value)
                   }
-                }}
-                onBlur={() => handleContactBlur(index)}
-                className={`${formStyles.input} ${styles.bookingInput}`}
-                placeholder="insert region or project"
-              />
-              <input
-                type="text"
-                value={contact.name || ""}
-                onChange={(e) =>
-                  handleContactChange(index, "name", e.target.value)
-                }
-                onFocus={() => handleContactFocus(index)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault()
-                    finalizeGroup(index)
+                  onFocus={() => handleContactFocus(index)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault()
+                      finalizeGroup(index)
+                    }
+                  }}
+                  onBlur={(e) => {
+                    validateBookingField(index, "region", e.target.value)
+                    handleContactBlur(index)
+                  }}
+                  className={`${formStyles.input} ${styles.bookingInput} ${fieldErrors[index]?.region ? formStyles.inputError : ""}`}
+                  placeholder="insert region or project"
+                />
+                {fieldErrors[index]?.region && (
+                  <p
+                    style={{
+                      color: "#f82e65",
+                      fontSize: "14px",
+                      marginTop: "5px",
+                    }}
+                  >
+                    {fieldErrors[index].region}
+                  </p>
+                )}
+              </div>
+              <div>
+                <input
+                  type="text"
+                  value={contact.name || ""}
+                  onChange={(e) =>
+                    handleContactChange(index, "name", e.target.value)
                   }
-                }}
-                onBlur={() => handleContactBlur(index)}
-                className={`${formStyles.input} ${styles.bookingInput}`}
-                placeholder="insert name of agent or agency*"
-              />
+                  onFocus={() => handleContactFocus(index)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault()
+                      finalizeGroup(index)
+                    }
+                  }}
+                  onBlur={(e) => {
+                    validateBookingField(index, "name", e.target.value)
+                    handleContactBlur(index)
+                  }}
+                  className={`${formStyles.input} ${styles.bookingInput} ${fieldErrors[index]?.name ? formStyles.inputError : ""}`}
+                  placeholder="insert name of agent or agency*"
+                />
+                {fieldErrors[index]?.name && (
+                  <p
+                    style={{
+                      color: "#f82e65",
+                      fontSize: "14px",
+                      marginTop: "5px",
+                    }}
+                  >
+                    {fieldErrors[index].name}
+                  </p>
+                )}
+              </div>
               <input
                 type="text"
                 value={contact.email || contact.web_link || contact.phone || ""}

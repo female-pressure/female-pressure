@@ -14,6 +14,8 @@ interface AddableFieldProps {
   placeholder: string
   maxFields?: number
   hasError?: boolean
+  onValidate?: (value: string) => string | null
+  fieldErrors?: (string | null)[]
 }
 
 const AddableField = ({
@@ -22,8 +24,11 @@ const AddableField = ({
   placeholder,
   maxFields = 3,
   hasError,
+  onValidate,
+  fieldErrors = [],
 }: AddableFieldProps) => {
   const [currentInput, setCurrentInput] = useState("")
+  const [localErrors, setLocalErrors] = useState<(string | null)[]>([])
 
   const handleAdd = (value: string) => {
     if (value.trim() && !values.includes(value.trim())) {
@@ -36,6 +41,23 @@ const AddableField = ({
     const newValues = [...values]
     newValues[index] = value
     onChange(newValues)
+    // Clear error when typing
+    if (localErrors[index]) {
+      const newErrors = [...localErrors]
+      newErrors[index] = null
+      setLocalErrors(newErrors)
+    }
+  }
+
+  const handleFieldBlur = (index: number, value: string) => {
+    if (onValidate) {
+      const error = onValidate(value)
+      if (error) {
+        const newErrors = [...localErrors]
+        newErrors[index] = error
+        setLocalErrors(newErrors)
+      }
+    }
   }
 
   const handleRemove = (index: number) => {
@@ -58,29 +80,39 @@ const AddableField = ({
 
   const canAddMore = values.length < maxFields
 
+  const displayErrors = fieldErrors.length > 0 ? fieldErrors : localErrors
+
   return (
     <div className={styles.addableField}>
       {values.map((value, index) => (
-        <div key={index} className={styles.addableInputGroup}>
-          <input
-            type="text"
-            value={value}
-            onChange={(e) => handleChange(index, e.target.value)}
-            placeholder={placeholder}
-            className={classnames(
-              formStyles.input,
-              styles.inputWithIcon,
-              hasError && formStyles.inputError
-            )}
-          />
-          <Image
-            src={clearSymbol}
-            alt="clear"
-            width={18}
-            height={18}
-            onClick={() => handleRemove(index)}
-            className={styles.inputIcon}
-          />
+        <div key={index}>
+          <div className={styles.addableInputGroup}>
+            <input
+              type="text"
+              value={value}
+              onChange={(e) => handleChange(index, e.target.value)}
+              onBlur={(e) => handleFieldBlur(index, e.target.value)}
+              placeholder={placeholder}
+              className={classnames(
+                formStyles.input,
+                styles.inputWithIcon,
+                (hasError || displayErrors[index]) && formStyles.inputError
+              )}
+            />
+            <Image
+              src={clearSymbol}
+              alt="clear"
+              width={18}
+              height={18}
+              onClick={() => handleRemove(index)}
+              className={styles.inputIcon}
+            />
+          </div>
+          {displayErrors[index] && (
+            <p style={{ color: "#f82e65", fontSize: "14px", marginTop: "5px" }}>
+              {displayErrors[index]}
+            </p>
+          )}
         </div>
       ))}
       {canAddMore && (
