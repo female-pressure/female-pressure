@@ -1,7 +1,7 @@
 import classnames from "classnames"
 import Image from "next/image"
 import { useState } from "react"
-import z from "zod"
+import { regexes, url as zodUrl } from "zod"
 
 import { detectServiceFromUrl } from "@/lib/service"
 import { invalidUrlError } from "@/lib/zod"
@@ -25,7 +25,12 @@ interface Props {
 const LinkListWidget = (props: Props) => {
   const [currentLink, setCurrentLink] = useState<string>("")
 
-  const urlValidator = z.url()
+  const urlValidator = zodUrl({
+    protocol: /^https?$/,
+    hostname: regexes.domain,
+    message: invalidUrlError,
+    normalize: true,
+  })
   const linkIsDuplicate = (url: string) =>
     (props.links ?? []).some((link) => link.url === url)
 
