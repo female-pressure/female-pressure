@@ -2,9 +2,9 @@
 
 import { getSlugPreview } from "../../../db/models/memberModel"
 
-export async function slugPreview(displayName: string) {
+export async function slugPreview(memberId: number, displayName: string) {
   if (displayName) {
-    return await getSlugPreview(displayName)
+    return await getSlugPreview(memberId, displayName)
   } else {
     return null
   }

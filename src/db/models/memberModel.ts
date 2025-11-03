@@ -568,11 +568,17 @@ const fetchFollowedMembers = async (
   return await runQuery<SearchResultMember>(query, filter)
 }
 
-const getSlugPreview = async (displayName: string): Promise<string> => {
+const getSlugPreview = async (
+  memberId: number,
+  displayName: string
+): Promise<string> => {
   const query = `
-    SELECT slug FROM slug_preview($1)
+    SELECT slug FROM slug_preview($1, $2)
   `
-  const result = await runQuery<{ slug: string }>(query, [displayName])
+  const result = await runQuery<{ slug: string }>(query, [
+    memberId,
+    displayName,
+  ])
   return result[0].slug
 }
 

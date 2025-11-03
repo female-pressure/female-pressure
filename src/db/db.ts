@@ -17,7 +17,7 @@ const pool = new Pool()
  */
 async function runQuery<T>(
   queryText: string,
-  queryValues: (string | string[])[] = []
+  queryValues: (string | number | string[])[] = []
 ): Promise<T[]> {
   const query = { text: queryText, values: queryValues }
   const queryResult = await pool.query(query)

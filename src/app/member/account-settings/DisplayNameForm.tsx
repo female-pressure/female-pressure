@@ -5,12 +5,12 @@ import classNames from "classnames"
 
 import InfoBubble from "../../../components/shared/InfoBubble"
 import SubmitButton from "../../../components/form/SubmitButton"
-import ProfileUrlCopy from "@/components/shared/ProfileUrlCopy"
-import InputError from "@/components/form/InputError"
+import ProfileUrlCopy from "../../../components/shared/ProfileUrlCopy"
+import InputError from "../../../components/form/InputError"
 
 import { updateDisplayName } from "./actions"
 import { slugPreview } from "./slugPreview"
-import { fieldValidators } from "@/lib/zod"
+import { fieldValidators } from "../../../lib/zod"
 
 import styles from "../../../components/form/Form.module.scss"
 
@@ -42,7 +42,7 @@ const DisplayNameForm = ({ profile }: Props) => {
 
   const handlePreviewSlug = () => {
     startTransition(async () => {
-      const preview = await slugPreview(displayName)
+      const preview = await slugPreview(profile.member_id, displayName)
       setPreviewSlug(preview)
     })
   }
