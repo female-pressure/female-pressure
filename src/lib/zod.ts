@@ -87,31 +87,18 @@ export const passwordForgotSchema = object({
 })
 
 export const memberProfileSettingsSchema = object({
-  first_name: string({
-    error: (issue) =>
-      issue.input === undefined || issue.input === null
-        ? nameRequiredErrorMessage
-        : "not a valid name",
-  })
+  first_name: string()
     .trim()
     .min(1, nameRequiredErrorMessage)
     .max(50, MAX_50_MSG),
-  last_name: string({
-    error: (issue) =>
-      issue.input === undefined || issue.input === null
-        ? nameRequiredErrorMessage
-        : "not a valid name",
-  })
+  last_name: string()
     .trim()
     .min(1, nameRequiredErrorMessage)
     .max(50, MAX_50_MSG),
   nickname: nullable(string().trim().max(50, MAX_50_MSG)),
   pronouns: nullable(string()),
   blurb: nullable(
-    string().max(
-      303,
-      "the maximum length of the blurb is 303 characters including spaces."
-    )
+    string().max(303, "the maximum length of the blurb is 303 characters.")
   ),
   aliases: nullable(array(aliasValidator)),
   bands: nullable(array(bandNameValidator)),
@@ -167,20 +154,14 @@ export const joinFormSchema = object({
     .trim()
     .min(1, "please provide your email address.")
     .email("please enter a valid email address."),
-  firstName: string()
+  first_name: string()
     .trim()
     .min(1, "please provide your first name.")
-    .max(
-      50,
-      "the maximum length of first name is 50 characters including spaces."
-    ),
-  lastName: string()
+    .max(50, MAX_50_MSG),
+  last_name: string()
     .trim()
     .min(1, "please provide your last name.")
-    .max(
-      50,
-      "the maximum length of last name is 50 characters including spaces."
-    ),
+    .max(50, MAX_50_MSG),
   website: urlValidator,
   joinMotive: string().trim().optional(),
   genderQuestion: string().min(

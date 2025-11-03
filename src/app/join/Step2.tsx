@@ -28,8 +28,8 @@ const Step2: React.FC<Step2Props> = ({
 }) => {
   const [formData, setFormData] = useState({
     email: "",
-    firstName: "",
-    lastName: "",
+    first_name: "",
+    last_name: "",
     website: "",
     joinMotive: "",
     genderQuestion: "",
@@ -154,19 +154,19 @@ const Step2: React.FC<Step2Props> = ({
           </div>
           <input
             type="text"
-            id="firstName"
-            name="firstName"
-            value={formData.firstName}
+            id="first_name"
+            name="first_name"
+            value={formData.first_name}
             onChange={handleChange}
             placeholder="first name"
-            className={`${styles.input} ${allErrors.firstName ? styles.inputError : ""}`}
+            className={`${styles.input} ${allErrors.first_name ? styles.inputError : ""}`}
           />
-          {allErrors.firstName && <InputError error={allErrors.firstName} />}
+          {allErrors.first_name && <InputError error={allErrors.first_name} />}
         </div>
 
         <div className={styles.fieldGroup}>
           <div className={styles.labelGroup}>
-            <label htmlFor="lastName" className={styles.label}>
+            <label htmlFor="last_name" className={styles.label}>
               last name<span className={styles.asterisk}>*</span>
             </label>
             <InfoBubble>
@@ -176,14 +176,14 @@ const Step2: React.FC<Step2Props> = ({
           </div>
           <input
             type="text"
-            id="lastName"
-            name="lastName"
-            value={formData.lastName}
+            id="last_name"
+            name="last_name"
+            value={formData.last_name}
             onChange={handleChange}
             placeholder="last name"
-            className={`${styles.input} ${allErrors.lastName ? styles.inputError : ""}`}
+            className={`${styles.input} ${allErrors.last_name ? styles.inputError : ""}`}
           />
-          {allErrors.lastName && <InputError error={allErrors.lastName} />}
+          {allErrors.last_name && <InputError error={allErrors.last_name} />}
         </div>
 
         <div className={styles.fieldGroup}>
@@ -294,9 +294,9 @@ const Step2: React.FC<Step2Props> = ({
             className={`${styles.textarea} ${allErrors.joinMotive ? styles.inputError : ""}`}
           />
           <CharacterCounter
-            currentLength={formData.genderDetail.length}
+            currentLength={formData.joinMotive.length}
             maxLength={maxLength}
-            error={allErrors.genderDetail}
+            error={allErrors.joinMotive}
           />
           {allErrors.joinMotive && <InputError error={allErrors.joinMotive} />}
         </div>
