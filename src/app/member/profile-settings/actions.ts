@@ -6,10 +6,7 @@ import { auth } from "@/app/auth"
 import { updateMemberProfile } from "@/db/models/memberModel"
 import { memberProfileSettingsSchema } from "@/lib/zod"
 
-export async function update(
-  profileData: Member
-  //prevState: { errors?: Array<string>; success?: string }
-) {
+export async function update(profileData: Member) {
   const session = await auth()
   if (!session?.user.memberid) {
     return { error: "not logged in" }

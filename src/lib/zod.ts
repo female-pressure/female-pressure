@@ -16,6 +16,8 @@ type Disclosure = "public" | "members" | "private"
 const discloseValues: Disclosure[] = ["public", "private", "members"]
 const nameRequiredErrorMessage =
   "we need your name. if you don't want to disclose it, please set the value below to private."
+export const invalidEmailError = "please enter a valid email address."
+export const invalidPhoneNumberError = "please enter a valid phone number."
 export const invalidUrlError = "please enter a valid link including http."
 
 export const e164Regex = /^\+(?:[0-9] ?){6,14}[0-9]$/
@@ -67,7 +69,7 @@ export const verifyEmailSchema = object({
   email: string()
     .trim()
     .min(1, { message: "your email is required." })
-    .email("please enter a valid email address."),
+    .email(invalidEmailError),
   gdprConsent: boolean().refine(
     (c) => c === true,
     "please confirm that you consent with our GDPR privacy notice."
@@ -76,14 +78,17 @@ export const verifyEmailSchema = object({
 })
 
 export const verifyEmailOnlySchema = object({
-  email: string().trim().email("please enter a valid email address."),
+  email: string()
+    .trim()
+    .min(1, { message: "your email is required." })
+    .email(invalidEmailError),
 })
 
 export const passwordForgotSchema = object({
   email: string()
     .trim()
     .min(1, { message: "your email is required." })
-    .email("please enter a valid email address."),
+    .email(invalidEmailError),
 })
 
 export const memberProfileSettingsSchema = object({
@@ -100,8 +105,9 @@ export const memberProfileSettingsSchema = object({
   blurb: nullable(
     string().max(303, "the maximum length of the blurb is 303 characters.")
   ),
-  aliases: nullable(array(aliasValidator)),
-  bands: nullable(array(bandNameValidator)),
+  aliases: nullable(array(string().trim().max(50, MAX_50_MSG))),
+  affiliations: nullable(array(string().trim().max(50, MAX_50_MSG))),
+  bands: nullable(array(string().trim().max(50, MAX_50_MSG))),
   locations: array(
     object({
       geo_id: union([number().transform((n) => n.toString()), string()]),
@@ -112,15 +118,14 @@ export const memberProfileSettingsSchema = object({
     .max(3, "you cannot have more than three locations."),
   workfields: array(string()).min(1, "please select at least one work field."),
   genres: nullable(array(string())),
-  affiliations: nullable(array(affiliationValidator)),
   booking: nullable(
     array(
       object({
         region: bookingRegionValidator,
         name: bookingNameValidator,
-        email: nullable(string()),
+        email: nullable(string().trim()),
         web_link: nullable(urlValidator),
-        phone: nullable(string()),
+        phone: nullable(string().trim()),
       })
     )
   ),
@@ -201,7 +206,7 @@ export const feedbackFormSchema = object({
   email: string()
     .trim()
     .min(1, { message: "your email is required." })
-    .email({ message: "please enter a valid email address." })
+    .email({ message: invalidEmailError })
     .max(250, {
       message: "the email address cannot be longer than 250 characters.",
     }),

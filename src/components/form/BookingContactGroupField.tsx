@@ -4,8 +4,9 @@ import type { BookingContact } from "@/interfaces/models/members"
 
 import React, { useState, useEffect } from "react"
 import Image from "next/image"
-import { determineContactType } from "../../lib/service"
 import { fieldValidators } from "@/lib/zod"
+import { guessContactType } from "../../lib/service"
+import { validateContact, ValidationError } from "../../lib/validation"
 
 import addSymbol from "../../../public/symbols/addSymbol.svg"
 import addSymbolGrey from "../../../public/symbols/addSymbolGrey.svg"
@@ -23,7 +24,7 @@ const createEmptyContact = (): BookingContact => ({
   phone: null,
 })
 
-interface BookingContactFieldProps {
+interface Props {
   value: BookingContact[]
   onChange: (contacts: BookingContact[]) => void
   maxFields: number
@@ -31,15 +32,11 @@ interface BookingContactFieldProps {
 
 type ContactState = "empty" | "ready" | "finalized"
 
-const BookingContactField: React.FC<BookingContactFieldProps> = ({
-  value,
-  onChange,
-  maxFields,
-}) => {
+const BookingContactField = ({ value, onChange, maxFields }: Props) => {
   const [contacts, setContacts] = useState<BookingContact[]>(value)
   const [focusedIndex, setFocusedIndex] = useState<number | null>(null)
   const [fieldErrors, setFieldErrors] = useState<{
-    [index: number]: { region?: string; name?: string }
+    [index: number]: { region?: string; name?: string; contact?: string }
   }>({})
 
   // initialize with existing contacts or an empty group if no contacts
@@ -61,9 +58,7 @@ const BookingContactField: React.FC<BookingContactFieldProps> = ({
     !contact.phone
 
   const isComplete = (contact: BookingContact): boolean =>
-    Boolean(
-      contact.name && (contact.email || contact.web_link || contact.phone)
-    )
+    !!(contact.name && (contact.email || contact.web_link || contact.phone))
 
   const getGroupState = (
     contact: BookingContact,
@@ -104,13 +99,7 @@ const BookingContactField: React.FC<BookingContactFieldProps> = ({
   ) => {
     const newContacts = [...contacts]
     // keep `region` and `name` as string (never null) to match parent state type
-    const processedValue =
-      field === "region" || field === "name"
-        ? value
-        : value === ""
-          ? null
-          : value
-    newContacts[index] = { ...newContacts[index], [field]: processedValue }
+    newContacts[index] = { ...newContacts[index], [field]: value ?? "" }
 
     setContacts(newContacts)
     onChange(newContacts.filter((c) => !isEmpty(c)))
@@ -173,6 +162,15 @@ const BookingContactField: React.FC<BookingContactFieldProps> = ({
       return // Don't finalize if validation fails
     }
 
+    const result = validateContact(contact)
+    if (result instanceof ValidationError) {
+      setFieldErrors({
+        ...fieldErrors,
+        [index]: { ...fieldErrors[index], contact: result.message },
+      })
+      return
+    }
+    contacts[index] = { ...contact, ...result }
     setFocusedIndex(null)
     const next = AddEmptyGroup(contacts, null)
     setContacts(next)
@@ -203,13 +201,28 @@ const BookingContactField: React.FC<BookingContactFieldProps> = ({
     onChange(next.filter((c) => !isEmpty(c)))
   }
 
+  const getContactFields = (value: string) => {
+    const type = guessContactType(value)
+    switch (type) {
+      case "email":
+        return { email: value, phone: null, web_link: null }
+      case "phone":
+        return { email: null, phone: value, web_link: null }
+      default:
+        return { email: null, phone: null, web_link: value }
+    }
+  }
+
   const getContactChangeHandler =
     (index: number) => (e: React.ChangeEvent<HTMLInputElement>) => {
       const value = e.target.value
-      const contacts_ = [...contacts]
-      contacts_[index] = { ...contacts[index], ...determineContactType(value) }
-      setContacts(contacts_)
-      onChange(contacts_.filter((c) => !isEmpty(c)))
+      contacts[index] = { ...contacts[index], ...getContactFields(value) }
+      setContacts(contacts)
+      onChange(contacts.filter((c) => !isEmpty(c)))
+      setFieldErrors({
+        ...fieldErrors,
+        [index]: { ...fieldErrors[index], contact: undefined },
+      })
     }
 
   return (
@@ -309,6 +322,9 @@ const BookingContactField: React.FC<BookingContactFieldProps> = ({
                 className={`${formStyles.input} ${styles.bookingInput}`}
                 placeholder="insert booking email, phone or web link*"
               />
+              {fieldErrors[index]?.contact && (
+                <p className={formStyles.error}>{fieldErrors[index].contact}</p>
+              )}
             </div>
 
             {/* Add/Clear button */}

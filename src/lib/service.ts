@@ -1,23 +1,12 @@
-import { e164Regex } from "./zod"
-
-const emailRegex =
-  /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
-const webLinkRegex =
-  /https?:\/\/(www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b([-a-zA-Z0-9()@:%_\+.~#?&//=]*)/
-
-const determineContactType = (
-  contact: string
-): { email: string | null; web_link: string | null; phone: string | null } => {
-  if (emailRegex.test(contact)) {
-    return { email: contact, web_link: null, phone: null }
+function guessContactType(contact: string): "email" | "phone" | "web_link" {
+  switch (true) {
+    case contact.indexOf("@") > -1:
+      return "email"
+    case /^[0-9 ()]+$/.test(contact):
+      return "phone"
+    default:
+      return "web_link"
   }
-  if (e164Regex.test(contact)) {
-    return { email: null, web_link: null, phone: contact }
-  }
-  if (webLinkRegex.test(contact)) {
-    return { email: null, web_link: contact, phone: null }
-  }
-  return { email: null, web_link: contact, phone: null }
 }
 
 const detectServiceFromUrl = (url: string): string => {
@@ -86,4 +75,4 @@ const detectServiceFromUrl = (url: string): string => {
   }
 }
 
-export { determineContactType, detectServiceFromUrl }
+export { detectServiceFromUrl, guessContactType }
