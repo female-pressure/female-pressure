@@ -20,6 +20,11 @@ export const invalidUrlError = "please enter a valid link including http."
 
 export const e164Regex = /^\+(?:[0-9] ?){6,14}[0-9]$/
 
+export const MAX_50_MSG =
+  "the maximum length is 50 characters including spaces."
+
+export const stringMax50 = () => string().max(50, MAX_50_MSG)
+
 // Reusable validators - single source of truth for validation rules
 export const urlValidator = url({
   protocol: /^https?$/,
@@ -28,42 +33,20 @@ export const urlValidator = url({
   normalize: true,
 })
 
-export const aliasValidator = string().max(
-  50,
-  "the maximum length of alias is 50 characters including spaces."
-)
+export const aliasValidator = stringMax50()
+export const bandNameValidator = stringMax50()
+export const affiliationValidator = stringMax50()
 
-export const bandNameValidator = string().max(
-  50,
-  "the maximum length of band name is 50 characters including spaces."
-)
-
-export const affiliationValidator = string().max(
-  50,
-  "the maximum length of affiliation is 50 characters including spaces."
-)
-
-export const bookingRegionValidator = nullable(
-  string().max(
-    50,
-    "the maximum length of region/project is 50 characters including spaces."
-  )
-)
+export const bookingRegionValidator = nullable(stringMax50())
 
 export const bookingNameValidator = string()
   .min(1, "please enter the name of your agent or agency.")
-  .max(
-    50,
-    "the maximum length of booking contact name is 50 characters including spaces."
-  )
+  .max(50, MAX_50_MSG)
 
 export const displayNameValidator = string()
   .trim()
   .min(1, "you must have a display name / artist name.")
-  .max(
-    50,
-    "the maximum length of display / artist name is 50 characters including spaces."
-  )
+  .max(50, MAX_50_MSG)
 
 // Group validators for convenient import
 export const fieldValidators = {
@@ -113,10 +96,7 @@ export const memberProfileSettingsSchema = object({
   })
     .trim()
     .min(1, nameRequiredErrorMessage)
-    .max(
-      50,
-      "the maximum length of first name is 50 characters including spaces."
-    ),
+    .max(50, MAX_50_MSG),
   last_name: string({
     error: (issue) =>
       issue.input === undefined || issue.input === null
@@ -125,18 +105,8 @@ export const memberProfileSettingsSchema = object({
   })
     .trim()
     .min(1, nameRequiredErrorMessage)
-    .max(
-      50,
-      "the maximum length of last name is 50 characters including spaces."
-    ),
-  nickname: nullable(
-    string()
-      .trim()
-      .max(
-        50,
-        "the maximum length of nickname is 50 characters including spaces."
-      )
-  ),
+    .max(50, MAX_50_MSG),
+  nickname: nullable(string().trim().max(50, MAX_50_MSG)),
   pronouns: nullable(string()),
   blurb: nullable(
     string().max(
