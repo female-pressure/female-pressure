@@ -234,6 +234,16 @@ form.inputForm {
   align-items: flex-start;
 }
 
+.labelGroupWithInfo {
+  display: flex;
+  align-items: flex-start;
+  margin-top: 30px;
+
+  .checkBoxWrapper {
+    margin-top: v.$mini-gap;
+  }
+}
+
 // Input with icon styles (for profile settings)
 .addableInputGroup {
   position: relative;

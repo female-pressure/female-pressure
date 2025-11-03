@@ -3,7 +3,7 @@
 import React, { useState } from "react"
 import Link from "next/link"
 import { ZodError } from "zod"
-import styles from "@/components/form/Form.module.scss"
+
 import InputError from "@/components/form/InputError"
 import SubmitButton from "@/components/form/SubmitButton"
 import { joinFormSchema } from "@/lib/zod"
@@ -12,6 +12,8 @@ import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import FlashMessage from "@/components/shared/FlashMessage"
 import CharacterCounter from "@/components/form/CharacterCounter"
 import InfoBubble from "@/components/shared/InfoBubble"
+
+import styles from "@/components/form/Form.module.scss"
 
 interface Step2Props {
   onSubmit: (data: { email: string }) => void
@@ -300,17 +302,24 @@ const Step2: React.FC<Step2Props> = ({
         </div>
 
         <div className={styles.fieldGroup}>
-          <div className={styles.checkBoxWrapper}>
-            <input
-              type="checkbox"
-              id="mailingList"
-              name="mailingList"
-              checked={formData.mailingList}
-              onChange={handleChange}
-            />
-            <label htmlFor="mailingList" className={styles.labelRight}>
-              i would like to subscribe to the mailing list <sup>2</sup>
-            </label>
+          <div className={styles.labelGroupWithInfo}>
+            <div className={styles.checkBoxWrapper}>
+              <input
+                type="checkbox"
+                id="mailingList"
+                name="mailingList"
+                checked={formData.mailingList}
+                onChange={handleChange}
+              />
+              <label htmlFor="mailingList" className={styles.labelRight}>
+                i would like to subscribe to the mailing list
+              </label>
+            </div>
+            <InfoBubble>
+              the mailing list is our main space for discussions, updates,
+              opportunities, and announcements among members. you can
+              unsubscribe anytime.
+            </InfoBubble>
           </div>
         </div>
 
@@ -327,7 +336,12 @@ const Step2: React.FC<Step2Props> = ({
             <label htmlFor="gdprAgreement" className={styles.labelRight}>
               i agree that my personal data is processed and stored as laid out
               in the{" "}
-              <Link href="/gdpr" className="clickLink">
+              <Link
+                href="/gdpr"
+                className="clickLink"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 GDPR privacy notice
               </Link>
               <span className={styles.asterisk}>*</span>
@@ -364,10 +378,6 @@ const Step2: React.FC<Step2Props> = ({
         </Link>{" "}
         with suggestions on how we can change the wording for greater
         inclusivity.
-      </div>
-      <div className={styles.footnote}>
-        <sup>2</sup> the mailing list is our main tool for communication,
-        information, and discussion amongst network members.
       </div>
     </div>
   )
