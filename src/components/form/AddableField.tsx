@@ -1,8 +1,11 @@
 "use client"
 
-import classnames from "classnames"
 import React, { useState } from "react"
 import Image from "next/image"
+import classnames from "classnames"
+
+import InputError from "@/components/form/InputError"
+
 import clearSymbol from "../../../public/symbols/xSymbol.svg"
 import addSymbol from "../../../public/symbols/addSymbol.svg"
 import styles from "./AddableField.module.scss"
@@ -35,12 +38,11 @@ const AddableField = ({
 
   const handleAdd = (value: string) => {
     if (value.trim() && !values.includes(value.trim())) {
-      // Validate before adding
       if (onValidate) {
         const error = onValidate(value.trim())
         if (error) {
           setCurrentInputError(error)
-          return // Don't add if validation fails
+          return
         }
       }
       onChange([...values, value.trim()])
@@ -120,11 +122,7 @@ const AddableField = ({
               className={styles.inputIcon}
             />
           </div>
-          {displayErrors[index] && (
-            <p style={{ color: "#f82e65", fontSize: "14px", marginTop: "5px" }}>
-              {displayErrors[index]}
-            </p>
-          )}
+          {displayErrors[index] && <InputError error={displayErrors[index]} />}
         </div>
       ))}
       {canAddMore && (
@@ -150,17 +148,15 @@ const AddableField = ({
               )}
             />
             <div
-              className={styles.addSymbolWrapper}
+              className={classnames(styles.addSymbolWrapper, {
+                [styles.errorState]: currentInputError,
+              })}
               onClick={() => handleAdd(currentInput)}
             >
               <Image src={addSymbol} alt="add" width={18} height={18} />
             </div>
           </div>
-          {currentInputError && (
-            <p style={{ color: "#f82e65", fontSize: "14px", marginTop: "5px" }}>
-              {currentInputError}
-            </p>
-          )}
+          {currentInputError && <InputError error={currentInputError} />}
         </div>
       )}
     </div>

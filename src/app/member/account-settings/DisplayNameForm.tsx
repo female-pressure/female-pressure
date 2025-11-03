@@ -10,7 +10,7 @@ import InputError from "../../../components/form/InputError"
 
 import { updateDisplayName } from "./actions"
 import { slugPreview } from "./slugPreview"
-import { fieldValidators } from "../../../lib/zod"
+import { fieldValidators } from "@/lib/zod"
 
 import styles from "../../../components/form/Form.module.scss"
 

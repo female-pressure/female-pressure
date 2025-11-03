@@ -20,8 +20,7 @@ export const invalidUrlError = "please enter a valid link including http."
 
 export const e164Regex = /^\+(?:[0-9] ?){6,14}[0-9]$/
 
-export const MAX_50_MSG =
-  "the maximum length is 50 characters including spaces."
+export const MAX_50_MSG = "the maximum length is 50 characters."
 
 export const stringMax50 = () => string().max(50, MAX_50_MSG)
 

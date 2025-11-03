@@ -1,26 +1,25 @@
 "use client"
 
-import type { Member } from "@/interfaces/models/members"
-
-import classnames from "classnames"
 import React, { useActionState, useState } from "react"
-import Link from "next/link"
 import { useSearchParams } from "next/navigation"
+import Link from "next/link"
+import classnames from "classnames"
+
+import type { Member } from "@/interfaces/models/members"
+import { verifyEmailOnlySchema } from "@/lib/zod"
 
 import { updateEmail, subscribeToMailingList, deleteAccount } from "./actions"
-import { verifyEmailOnlySchema } from "@/lib/zod"
 
 import InfoBubble from "../../../components/shared/InfoBubble"
 import SubmitButton from "../../../components/form/SubmitButton"
 import CharacterCounter from "@/components/form/CharacterCounter"
-import FlashMessage from "@/components/shared/FlashMessage"
 import InputError from "@/components/form/InputError"
+import FlashMessage from "@/components/shared/FlashMessage"
 
 import DisplayNameForm from "./DisplayNameForm"
 import PasswordChangeForm from "./PasswordChangeForm"
 
 import styles from "../../../components/form/Form.module.scss"
-import classNames from "classnames"
 
 interface Props {
   profile: Member
@@ -300,11 +299,11 @@ const AccountSettingsForm = ({ profile }: Props) => {
               />
               <SubmitButton
                 value="yes, delete my account"
-                className={classNames(styles.delete, styles.accountSettings)}
+                className={classnames(styles.delete, styles.accountSettings)}
               />
               <button
                 type="button"
-                className={classNames(
+                className={classnames(
                   styles.submitButton,
                   styles.accountSettings
                 )}
