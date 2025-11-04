@@ -18,7 +18,6 @@ import xSymbol from "../../../public/symbols/xSymbol.svg"
 import styles from "./BookingContactGroupField.module.scss"
 import formStyles from "./Form.module.scss"
 
-// Local UI type to match `ProfileSettingsForm` state shape exactly
 const createEmptyContact = (): BookingContact => ({
   region: "",
   name: "",
@@ -112,7 +111,6 @@ const BookingContactField = ({
     setContacts(newContacts)
     onChange(newContacts.filter((c) => !isEmpty(c)))
 
-    // Clear field error when typing (only for region and name fields)
     if (
       (field === "region" || field === "name") &&
       fieldErrors[index]?.[field]
@@ -133,18 +131,17 @@ const BookingContactField = ({
     field: "region" | "name",
     value: string
   ): boolean => {
-    // Use grouped validators
     const validator =
       field === "region"
         ? fieldValidators.bookingRegion
         : fieldValidators.bookingName
-    const result = validator.safeParse(value || null)
+
+    const result = validator.safeParse(value ?? "")
 
     if (!result.success) {
       const newErrors = { ...fieldErrors }
       if (!newErrors[index]) newErrors[index] = {}
-      newErrors[index][field] =
-        result.error.issues[0]?.message || "invalid value"
+      newErrors[index][field] = result.error.issues[0]?.message
       setFieldErrors(newErrors)
       return false
     }
@@ -165,28 +162,25 @@ const BookingContactField = ({
     const nameValid = validateBookingField(index, "name", contact.name)
     if (!nameValid) errors.name = fieldErrors[index]?.name
 
-    if (isComplete(contact)) {
-      const result = validateContact(contact)
-      if (result instanceof ValidationError) {
-        errors.contact = result.message
-      } else {
-        contacts[index] = { ...contact, ...result }
-      }
+    const result = validateContact(contact)
+    if (result instanceof ValidationError) {
+      errors.contact = result.message
+    } else {
+      contacts[index] = { ...contact, ...result }
     }
+
     const hasAnyError = Object.keys(errors).length > 0
 
-    // Update state with all errors (if any)
     if (hasAnyError) {
       setFieldErrors((prev) => ({
         ...prev,
         [index]: errors,
       }))
-      // Lift to parent top-level error for red flash
+      // Passing all field errors so that error flash message appears correctly
       setFieldError?.("please fix your booking contacts")
       return
     }
 
-    // If no errors, finalize
     setFocusedIndex(null)
     const next = addEmptyGroup(contacts, null)
     setContacts(next)
