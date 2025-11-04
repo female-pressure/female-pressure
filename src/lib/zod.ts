@@ -22,9 +22,10 @@ export const invalidUrlError = "please enter a valid link including http."
 
 export const e164Regex = /^\+(?:[0-9] ?){6,14}[0-9]$/
 
-export const MAX_50_MSG = "the maximum length is 50 characters."
+const maximumLength50CharactersError = "the maximum length is 50 characters."
 
-export const stringMax50 = () => string().max(50, MAX_50_MSG)
+export const stringMax50 = () =>
+  string().max(50, maximumLength50CharactersError)
 
 // Reusable validators - single source of truth for validation rules
 export const urlValidator = url({
@@ -42,12 +43,12 @@ export const bookingRegionValidator = nullable(stringMax50())
 
 export const bookingNameValidator = string()
   .min(1, "please enter the name of your agent or agency.")
-  .max(50, MAX_50_MSG)
+  .max(50, maximumLength50CharactersError)
 
 export const displayNameValidator = string()
   .trim()
   .min(1, "you must have a display name / artist name.")
-  .max(50, MAX_50_MSG)
+  .max(50, maximumLength50CharactersError)
 
 // Group validators for convenient import
 export const fieldValidators = {
@@ -95,19 +96,25 @@ export const memberProfileSettingsSchema = object({
   first_name: string()
     .trim()
     .min(1, nameRequiredErrorMessage)
-    .max(50, MAX_50_MSG),
+    .max(50, maximumLength50CharactersError),
   last_name: string()
     .trim()
     .min(1, nameRequiredErrorMessage)
-    .max(50, MAX_50_MSG),
-  nickname: nullable(string().trim().max(50, MAX_50_MSG)),
+    .max(50, maximumLength50CharactersError),
+  nickname: nullable(string().trim().max(50, maximumLength50CharactersError)),
   pronouns: nullable(string()),
   blurb: nullable(
     string().max(303, "the maximum length of the blurb is 303 characters.")
   ),
-  aliases: nullable(array(string().trim().max(50, MAX_50_MSG))),
-  affiliations: nullable(array(string().trim().max(50, MAX_50_MSG))),
-  bands: nullable(array(string().trim().max(50, MAX_50_MSG))),
+  aliases: nullable(
+    array(string().trim().max(50, maximumLength50CharactersError))
+  ),
+  affiliations: nullable(
+    array(string().trim().max(50, maximumLength50CharactersError))
+  ),
+  bands: nullable(
+    array(string().trim().max(50, maximumLength50CharactersError))
+  ),
   locations: array(
     object({
       geo_id: union([number().transform((n) => n.toString()), string()]),
@@ -162,11 +169,11 @@ export const joinFormSchema = object({
   first_name: string()
     .trim()
     .min(1, "please provide your first name.")
-    .max(50, MAX_50_MSG),
+    .max(50, maximumLength50CharactersError),
   last_name: string()
     .trim()
     .min(1, "please provide your last name.")
-    .max(50, MAX_50_MSG),
+    .max(50, maximumLength50CharactersError),
   website: urlValidator,
   joinMotive: string().trim().optional(),
   genderQuestion: string().min(
