@@ -18,37 +18,47 @@
 }
 
 // Button states
-.actionButton {
+.buttonWrapper {
+  position: absolute;
+  bottom: 0;
+  right: 0;
   height: 40px;
   width: 40px;
   display: flex;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
   transition: background-color 0.2s ease;
-
-  &.disabled {
-    background-color: transparent;
-    cursor: not-allowed;
-
-    img {
-      opacity: 0.1;
-    }
-  }
+  cursor: default;
 
   &.ready {
     background-color: #00ffc5;
-
-    img {
-      filter: none;
-    }
+    cursor: pointer;
   }
 
   &.finalized {
     background-color: transparent;
+    cursor: pointer;
+  }
 
-    img {
-      filter: brightness(0.5);
+  &.empty {
+    background-color: #e2ecea;
+  }
+
+  img {
+    width: 18px;
+    height: 18px;
+    transition: filter 0.2s ease;
+
+    &.ready {
+      filter: saturate(0) brightness(1.05);
+    }
+
+    &.finalized {
+      filter: brightness(1);
+    }
+
+    &.empty {
+      filter: none;
     }
   }
 }

@@ -92,6 +92,11 @@ form.inputForm {
   margin-bottom: 0;
   white-space: pre-line;
 }
+
+.errorMessage + .errorMessage {
+  margin-top: 4px; // small gap between stacked error messages
+}
+
 .errorMessage h1 {
   color: v.$error;
 }

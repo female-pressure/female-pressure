@@ -5,9 +5,8 @@ import type { WorkFields, Genres } from "@/interfaces/models/search"
 import type { MaxCatalogLimits } from "@/interfaces/models/maxCatalog"
 
 import classnames from "classnames"
-import React, { useState, useEffect, useRef } from "react"
+import { useState, useEffect, useRef, useActionState } from "react"
 import Image from "next/image"
-import { useActionState } from "react"
 
 import {
   invalidUrlError,

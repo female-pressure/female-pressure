@@ -2,11 +2,14 @@
 
 import type { BookingContact } from "@/interfaces/models/members"
 
-import React, { useState, useEffect } from "react"
+import { useState, useEffect } from "react"
 import Image from "next/image"
 import { fieldValidators } from "@/lib/zod"
-import { guessContactType } from "../../lib/service"
-import { validateContact, ValidationError } from "../../lib/validation"
+import { guessContactType } from "@/lib/service"
+import { validateContact, ValidationError } from "@/lib/validation"
+import classnames from "classnames"
+
+import InputError from "@/components/form/InputError"
 
 import addSymbol from "../../../public/symbols/addSymbol.svg"
 import addSymbolGrey from "../../../public/symbols/addSymbolGrey.svg"
@@ -39,14 +42,13 @@ const BookingContactField = ({ value, onChange, maxFields }: Props) => {
     [index: number]: { region?: string; name?: string; contact?: string }
   }>({})
 
-  // initialize with existing contacts or an empty group if no contacts
-  // exist yet
+  // initialize with existing contacts or an empty group if no contacts exist yet
   useEffect(() => {
     const initial = value.slice(0, maxFields)
     let next: BookingContact[] =
       initial.length === 0 ? [createEmptyContact()] : initial
     // If prefilled and all complete, add exactly one empty group
-    next = AddEmptyGroup(next, focusedIndex)
+    next = addEmptyGroup(next, focusedIndex)
     setContacts(next)
   }, [value, maxFields])
 
@@ -75,7 +77,7 @@ const BookingContactField = ({ value, onChange, maxFields }: Props) => {
     return "finalized"
   }
 
-  const AddEmptyGroup = (
+  const addEmptyGroup = (
     list: BookingContact[],
     activeIndex: number | null
   ): BookingContact[] => {
@@ -172,7 +174,7 @@ const BookingContactField = ({ value, onChange, maxFields }: Props) => {
     }
     contacts[index] = { ...contact, ...result }
     setFocusedIndex(null)
-    const next = AddEmptyGroup(contacts, null)
+    const next = addEmptyGroup(contacts, null)
     setContacts(next)
     onChange(next.filter((c) => !isEmpty(c)))
   }
@@ -196,7 +198,7 @@ const BookingContactField = ({ value, onChange, maxFields }: Props) => {
     // Remove the target group and rebuild with a single trailing empty row
     const withoutTarget = contacts.filter((_, i) => i !== index)
     const nonEmpty = withoutTarget.filter((c) => !isEmpty(c))
-    const next = AddEmptyGroup(nonEmpty, focusedIndex)
+    const next = addEmptyGroup(nonEmpty, focusedIndex)
     setContacts(next)
     onChange(next.filter((c) => !isEmpty(c)))
   }
@@ -230,6 +232,18 @@ const BookingContactField = ({ value, onChange, maxFields }: Props) => {
       {contacts.map((contact, index) => {
         const state = getGroupState(contact, index)
 
+        const buttonStateClass = classnames(styles.buttonWrapper, {
+          [styles.ready]: state === "ready",
+          [styles.finalized]: state === "finalized",
+          [styles.empty]: state === "empty",
+        })
+
+        const imageStateClass = classnames({
+          [styles.ready]: state === "ready",
+          [styles.finalized]: state === "finalized",
+          [styles.empty]: state === "empty",
+        })
+
         return (
           <div
             key={index}
@@ -259,19 +273,15 @@ const BookingContactField = ({ value, onChange, maxFields }: Props) => {
                     validateBookingField(index, "region", e.target.value)
                     handleContactBlur(index)
                   }}
-                  className={`${formStyles.input} ${styles.bookingInput} ${fieldErrors[index]?.region ? formStyles.inputError : ""}`}
+                  className={classnames(
+                    formStyles.input,
+                    styles.bookingInput,
+                    fieldErrors[index]?.region && formStyles.inputError
+                  )}
                   placeholder="insert region or project"
                 />
                 {fieldErrors[index]?.region && (
-                  <p
-                    style={{
-                      color: "#f82e65",
-                      fontSize: "14px",
-                      marginTop: "5px",
-                    }}
-                  >
-                    {fieldErrors[index].region}
-                  </p>
+                  <InputError error={fieldErrors[index]?.region} />
                 )}
               </div>
               <div>
@@ -292,63 +302,48 @@ const BookingContactField = ({ value, onChange, maxFields }: Props) => {
                     validateBookingField(index, "name", e.target.value)
                     handleContactBlur(index)
                   }}
-                  className={`${formStyles.input} ${styles.bookingInput} ${fieldErrors[index]?.name ? formStyles.inputError : ""}`}
+                  className={classnames(
+                    formStyles.input,
+                    styles.bookingInput,
+                    fieldErrors[index]?.name && formStyles.inputError
+                  )}
                   placeholder="insert name of agent or agency*"
                 />
                 {fieldErrors[index]?.name && (
-                  <p
-                    style={{
-                      color: "#f82e65",
-                      fontSize: "14px",
-                      marginTop: "5px",
-                    }}
-                  >
-                    {fieldErrors[index].name}
-                  </p>
+                  <InputError error={fieldErrors[index]?.name} />
                 )}
               </div>
-              <input
-                type="text"
-                value={contact.email || contact.web_link || contact.phone || ""}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault()
-                    finalizeGroup(index)
+              <div>
+                <input
+                  type="text"
+                  value={
+                    contact.email || contact.web_link || contact.phone || ""
                   }
-                }}
-                onChange={getContactChangeHandler(index)}
-                onFocus={() => handleContactFocus(index)}
-                onBlur={() => handleContactBlur(index)}
-                className={`${formStyles.input} ${styles.bookingInput}`}
-                placeholder="insert booking email, phone or web link*"
-              />
-              {fieldErrors[index]?.contact && (
-                <p className={formStyles.error}>{fieldErrors[index].contact}</p>
-              )}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault()
+                      finalizeGroup(index)
+                    }
+                  }}
+                  onChange={getContactChangeHandler(index)}
+                  onFocus={() => handleContactFocus(index)}
+                  onBlur={() => handleContactBlur(index)}
+                  className={classnames(
+                    formStyles.input,
+                    styles.bookingInput,
+                    fieldErrors[index]?.contact && formStyles.inputError
+                  )}
+                  placeholder="insert booking email, phone or web link*"
+                />
+                {fieldErrors[index]?.contact && (
+                  <InputError error={fieldErrors[index]?.contact} />
+                )}
+              </div>
             </div>
 
             {/* Add/Clear button */}
             <div
-              style={{
-                position: "absolute",
-                bottom: "0px",
-                right: "0px",
-                height: "40px",
-                width: "40px",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                backgroundColor:
-                  state === "finalized"
-                    ? "transparent"
-                    : state === "ready"
-                      ? "#00ffc5"
-                      : "#e2ecea",
-                cursor:
-                  state === "ready" || state === "finalized"
-                    ? "pointer"
-                    : "default",
-              }}
+              className={buttonStateClass}
               onMouseDown={(e) => {
                 e.preventDefault()
                 if (state === "ready") {
@@ -367,16 +362,9 @@ const BookingContactField = ({ value, onChange, maxFields }: Props) => {
                       : addSymbol
                 }
                 alt={state === "finalized" ? "clear" : "add"}
+                className={imageStateClass}
                 width={18}
                 height={18}
-                style={{
-                  filter:
-                    state === "empty"
-                      ? "none"
-                      : state === "finalized"
-                        ? "brightness(1)"
-                        : "saturate(0) brightness(1.05)",
-                }}
               />
             </div>
           </div>
