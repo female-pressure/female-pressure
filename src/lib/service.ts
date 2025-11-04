@@ -2,7 +2,7 @@ function guessContactType(contact: string): "email" | "phone" | "web_link" {
   switch (true) {
     case contact.indexOf("@") > -1:
       return "email"
-    case /^[0-9 ()]+$/.test(contact):
+    case /^[+0-9 ()]+$/.test(contact):
       return "phone"
     default:
       return "web_link"

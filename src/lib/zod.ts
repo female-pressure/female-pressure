@@ -37,19 +37,27 @@ export const urlValidator = url({
 
 export const phoneValidator = nullable(
   string()
-    .trim()
-    .regex(/^\+[0-9 ]+$/, {
-      message:
-        "please start with + and country code. only +, digits, and spaces are allowed.",
+    .transform((val) => (val?.trim() === "" ? null : val))
+    .superRefine((val, ctx) => {
+      if (!val) return // allow null
+
+      if (!/^\+?[0-9 ]+$/.test(val)) {
+        ctx.addIssue({
+          code: "custom",
+          message:
+            "please start with + and country code (optional), and only use digits and spaces.",
+        })
+        return
+      }
+
+      const digits = val.replace(/\D/g, "")
+      if (digits.length < 8 || digits.length > 15) {
+        ctx.addIssue({
+          code: "custom",
+          message: "please enter a valid phone number with 8–15 digits.",
+        })
+      }
     })
-    .refine(
-      (val) => {
-        if (!val) return true // allow null (optional field)
-        const digits = val.replace(/\D/g, "") // remove all non-digit chars
-        return digits.length >= 8 && digits.length <= 15
-      },
-      { message: "please enter a valid phone number [8-15 digits]." }
-    )
 )
 
 export const aliasValidator = stringMax50()
