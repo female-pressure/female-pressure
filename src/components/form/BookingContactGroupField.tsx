@@ -31,11 +31,17 @@ interface Props {
   value: BookingContact[]
   onChange: (contacts: BookingContact[]) => void
   maxFields: number
+  setFieldError?: (error: string | undefined) => void
 }
 
 type ContactState = "empty" | "ready" | "finalized"
 
-const BookingContactField = ({ value, onChange, maxFields }: Props) => {
+const BookingContactField = ({
+  value,
+  onChange,
+  maxFields,
+  setFieldError,
+}: Props) => {
   const [contacts, setContacts] = useState<BookingContact[]>(value)
   const [focusedIndex, setFocusedIndex] = useState<number | null>(null)
   const [fieldErrors, setFieldErrors] = useState<{
@@ -138,7 +144,7 @@ const BookingContactField = ({ value, onChange, maxFields }: Props) => {
       const newErrors = { ...fieldErrors }
       if (!newErrors[index]) newErrors[index] = {}
       newErrors[index][field] =
-        result.error.issues[0]?.message || "Invalid value"
+        result.error.issues[0]?.message || "invalid value"
       setFieldErrors(newErrors)
       return false
     }
@@ -147,32 +153,40 @@ const BookingContactField = ({ value, onChange, maxFields }: Props) => {
 
   const finalizeGroup = (index: number) => {
     const contact = contacts[index]
-    const canBeFinalized = isComplete(contact)
-    if (!canBeFinalized) {
-      return
-    }
+    const errors: { region?: string; name?: string; contact?: string } = {}
 
-    // Validate region and name before finalizing
     const regionValid = validateBookingField(
       index,
       "region",
       contact.region || ""
     )
+    if (!regionValid) errors.region = fieldErrors[index]?.region
+
     const nameValid = validateBookingField(index, "name", contact.name)
+    if (!nameValid) errors.name = fieldErrors[index]?.name
 
-    if (!regionValid || !nameValid) {
-      return // Don't finalize if validation fails
+    if (isComplete(contact)) {
+      const result = validateContact(contact)
+      if (result instanceof ValidationError) {
+        errors.contact = result.message
+      } else {
+        contacts[index] = { ...contact, ...result }
+      }
     }
+    const hasAnyError = Object.keys(errors).length > 0
 
-    const result = validateContact(contact)
-    if (result instanceof ValidationError) {
-      setFieldErrors({
-        ...fieldErrors,
-        [index]: { ...fieldErrors[index], contact: result.message },
-      })
+    // Update state with all errors (if any)
+    if (hasAnyError) {
+      setFieldErrors((prev) => ({
+        ...prev,
+        [index]: errors,
+      }))
+      // Lift to parent top-level error for red flash
+      setFieldError?.("please fix your booking contacts")
       return
     }
-    contacts[index] = { ...contact, ...result }
+
+    // If no errors, finalize
     setFocusedIndex(null)
     const next = addEmptyGroup(contacts, null)
     setContacts(next)
@@ -183,7 +197,9 @@ const BookingContactField = ({ value, onChange, maxFields }: Props) => {
     setFocusedIndex(null)
     const contact = contacts[index]
 
-    // If this group is ready to finalize, ensure we have exactly one empty group
+    // Validate all fields
+    validateBookingField(index, "region", contact.region || "")
+    validateBookingField(index, "name", contact.name)
     if (isComplete(contact)) {
       finalizeGroup(index)
     }
@@ -218,13 +234,18 @@ const BookingContactField = ({ value, onChange, maxFields }: Props) => {
   const getContactChangeHandler =
     (index: number) => (e: React.ChangeEvent<HTMLInputElement>) => {
       const value = e.target.value
-      contacts[index] = { ...contacts[index], ...getContactFields(value) }
-      setContacts(contacts)
-      onChange(contacts.filter((c) => !isEmpty(c)))
-      setFieldErrors({
-        ...fieldErrors,
-        [index]: { ...fieldErrors[index], contact: undefined },
-      })
+      const newContacts = [...contacts]
+      newContacts[index] = { ...newContacts[index], ...getContactFields(value) }
+      setContacts(newContacts)
+      onChange(newContacts.filter((c) => !isEmpty(c)))
+
+      // Clear only the contact error for this field
+      if (fieldErrors[index]?.contact) {
+        const newErrors = { ...fieldErrors }
+        delete newErrors[index].contact
+        if (Object.keys(newErrors[index]).length === 0) delete newErrors[index]
+        setFieldErrors(newErrors)
+      }
     }
 
   return (
@@ -269,10 +290,7 @@ const BookingContactField = ({ value, onChange, maxFields }: Props) => {
                       finalizeGroup(index)
                     }
                   }}
-                  onBlur={(e) => {
-                    validateBookingField(index, "region", e.target.value)
-                    handleContactBlur(index)
-                  }}
+                  onBlur={() => handleContactBlur(index)}
                   className={classnames(
                     formStyles.input,
                     styles.bookingInput,
@@ -298,10 +316,7 @@ const BookingContactField = ({ value, onChange, maxFields }: Props) => {
                       finalizeGroup(index)
                     }
                   }}
-                  onBlur={(e) => {
-                    validateBookingField(index, "name", e.target.value)
-                    handleContactBlur(index)
-                  }}
+                  onBlur={() => handleContactBlur(index)}
                   className={classnames(
                     formStyles.input,
                     styles.bookingInput,

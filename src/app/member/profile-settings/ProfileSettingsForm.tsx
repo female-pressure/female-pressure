@@ -601,8 +601,13 @@ const ProfileSettingsForm = ({
             value={formData.booking || []}
             onChange={setBookingContacts}
             maxFields={maxCatalogLimits.booking_contacts}
+            setFieldError={(error) =>
+              setErrors((prev) => ({
+                ...prev,
+                booking: error ? [error] : undefined,
+              }))
+            }
           />
-          {errors?.booking && <InputError error={errors.booking} />}
         </div>
 
         <div className={styles.formGroup}>
