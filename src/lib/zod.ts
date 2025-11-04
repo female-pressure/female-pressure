@@ -35,6 +35,23 @@ export const urlValidator = url({
   normalize: true,
 })
 
+export const phoneValidator = nullable(
+  string()
+    .trim()
+    .regex(/^\+[0-9 ]+$/, {
+      message:
+        "please start with + and country code. only +, digits, and spaces are allowed.",
+    })
+    .refine(
+      (val) => {
+        if (!val) return true // allow null (optional field)
+        const digits = val.replace(/\D/g, "") // remove all non-digit chars
+        return digits.length >= 8 && digits.length <= 15
+      },
+      { message: "please enter a valid phone number [8-15 digits]." }
+    )
+)
+
 export const aliasValidator = stringMax50()
 export const bandNameValidator = stringMax50()
 export const affiliationValidator = stringMax50()
@@ -132,7 +149,7 @@ export const memberProfileSettingsSchema = object({
         name: bookingNameValidator,
         email: nullable(string().trim()),
         web_link: nullable(urlValidator),
-        phone: nullable(string().trim()),
+        phone: phoneValidator,
       })
     )
   ),
@@ -142,14 +159,7 @@ export const memberProfileSettingsSchema = object({
       service: nullable(string()),
     })
   ).min(1, "please provide at least one link."),
-  phone: nullable(
-    string()
-      .trim()
-      .regex(
-        e164Regex,
-        "please start with + and country code. only +, digits, and spaces are allowed."
-      )
-  ),
+  phone: phoneValidator,
   disclose: object({
     email: literal(discloseValues),
     firstName: literal(discloseValues),
