@@ -1,6 +1,8 @@
-import style from "./Form.module.scss"
+import type { ReactNode } from "react"
 
-type FormErrorMessage = React.ReactNode
+type FormErrorMessage = ReactNode
+
+import style from "./Form.module.scss"
 
 interface Props {
   errors: FormErrorMessage[]
@@ -8,9 +10,8 @@ interface Props {
 }
 
 const FormError = ({ errors, showLineBreak }: Props) => (
-  <div className={style.formError}>
+  <div className={style.errorMessage}>
     {errors.map((e, i) => {
-      // If it's a string, convert \n → <br /> only if showLineBreak
       if (typeof e === "string") {
         return showLineBreak ? (
           <div

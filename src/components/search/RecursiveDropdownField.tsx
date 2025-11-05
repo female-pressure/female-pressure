@@ -48,7 +48,7 @@ const RecursiveDropdownField = (props: Props) => {
             />
           )}
         </div>
-        {/* Checkbox ) */}
+        {/* Checkbox */}
         <div onClick={() => onParentSelect(id)} className={styles.selectionBox}>
           {isSelectedParent ? (
             <Image

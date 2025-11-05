@@ -154,7 +154,7 @@ const FeedbackForm = () => {
               required
             />
             {errors.name && (
-              <div className={styles.formError}>{errors.name}</div>
+              <div className={styles.errorMessage}>{errors.name}</div>
             )}
 
             {/* Email field */}
@@ -178,7 +178,7 @@ const FeedbackForm = () => {
                 required
               />
               {errors.email && (
-                <div className={styles.formError}>{errors.email}</div>
+                <div className={styles.errorMessage}>{errors.email}</div>
               )}
             </div>
 
@@ -203,7 +203,7 @@ const FeedbackForm = () => {
                 required
               />
               {errors.subject && (
-                <div className={styles.formError}>{errors.subject}</div>
+                <div className={styles.errorMessage}>{errors.subject}</div>
               )}
             </div>
 
@@ -235,7 +235,7 @@ const FeedbackForm = () => {
                 />
               )}
               {errors.message && (
-                <div className={styles.formError}>{errors.message}</div>
+                <div className={styles.errorMessage}>{errors.message}</div>
               )}
             </div>
 

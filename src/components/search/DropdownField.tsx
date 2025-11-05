@@ -60,7 +60,7 @@ const DropdownField: React.FC<DropdownFieldProps> = (
             />
           )}
         </div>
-        {/* Checkbox ) */}
+        {/* Checkbox */}
         {isParentSelectable && (
           <div
             onClick={() => onParentSelect(parentId)}
