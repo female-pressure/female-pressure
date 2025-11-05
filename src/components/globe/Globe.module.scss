@@ -1,9 +1,6 @@
 @use "../../styles/variables.module" as v;
 
 .mapContainer {
-  //transform-style: preserve-3d;
-  //backface-visibility: hidden;
-  //will-change: transform;
   width: 100%;
   position: relative;
   z-index: 1;

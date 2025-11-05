@@ -75,17 +75,39 @@ export function useAm5Globe(opts: GlobeOptions) {
   // Interactive behavior
   if (opts.interactive && opts.onCountryClick) {
     const hoverColor = am5.color(0xadff29)
+
     polygonSeries.mapPolygons.template.setAll({
       interactive: true,
       tooltipHTML:
         '<span style="text-transform: lowercase">{name}</span> {value}',
     })
 
-    polygonSeries.mapPolygons.template.states.create("hover", {
-      fill: hoverColor,
-      opacity: 1.0,
+    // Conditional hover behavior
+    polygonSeries.mapPolygons.template.events.on("pointerover", (ev) => {
+      const polygon = ev.target
+      const data = polygon.dataItem?.dataContext as CountryData | undefined
+
+      if (data?.value) {
+        // Has members → bright hover
+        polygon.set("fill", hoverColor)
+      } else {
+        // No members → pale hover
+        polygon.set("fill", am5.color(0xebffca))
+      }
     })
 
+    polygonSeries.mapPolygons.template.events.on("pointerout", (ev) => {
+      const polygon = ev.target
+      const data = polygon.dataItem?.dataContext as CountryData | undefined
+
+      if (data?.value !== undefined) {
+        polygon.set("fill", fillColor(data.value))
+      } else {
+        polygon.set("fill", am5.color(0xf0f0f0))
+      }
+    })
+
+    // Click only active for countries with members
     polygonSeries.mapPolygons.template.events.on("click", ({ target }) => {
       const dataContext = target.dataItem?.dataContext as
         | CountryData
@@ -95,7 +117,7 @@ export function useAm5Globe(opts: GlobeOptions) {
         opts.onCountryClick!(dataContext.id)
       }
     })
-  } // ✅ <-- this brace was missing in your code!
+  }
 
   // Set country data
   polygonSeries.data.setAll(opts.data)
