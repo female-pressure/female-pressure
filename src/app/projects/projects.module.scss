@@ -63,17 +63,21 @@
 
 .description {
   grid-column: 2;
-  grid-row: 2;
   margin-top: -40px;
   margin-bottom: v.$small-gap;
 
   p {
     margin: 0;
   }
+
+  &.extraPull {
+    margin-top: -80px;
+  }
 }
 
 @media screen and (max-width: 1200px) {
   .cardWrapper {
+    grid-template-columns: auto 1fr;
     grid-template-rows: auto auto;
     padding: v.$small-gap;
   }
@@ -93,6 +97,10 @@
     grid-row: 2;
     margin-top: v.$small-gap;
     margin-bottom: v.$mini-gap;
+
+    &.extraPull {
+      margin-top: v.$small-gap;
+    }
   }
 }
 

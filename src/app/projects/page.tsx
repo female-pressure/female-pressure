@@ -18,7 +18,6 @@ export const metadata: Metadata = GenerateMetaData({
 })
 export const dynamic = "force-dynamic"
 
-// Utility function to detect external links
 const isExternalLink = (url: string): boolean =>
   url.startsWith("http://") || url.startsWith("https://")
 
@@ -32,7 +31,6 @@ const ProjectsPage = async () => {
 
       <div className={styles.cardStack}>
         {projects.map((project, index) => {
-          // Make sure link is treated as a string
           const link = String(project.link)
           const isExternal = isExternalLink(link)
 
@@ -51,7 +49,6 @@ const ProjectsPage = async () => {
                 ) : project.img === "2013-FACTS-press_release-dots.gif" ? (
                   <AnimatedEye mirrored className={styles.image} />
                 ) : (
-                  // All other images
                   <Image
                     src={`/project-logos/${project.img}`}
                     alt={project.project}
@@ -79,7 +76,11 @@ const ProjectsPage = async () => {
                   <p className={styles.years}>{project.year}</p>
                 </div>
               </div>
-              <div className={styles.description}>
+              <div
+                className={`${styles.description} ${
+                  project.project === "japan tour" ? styles.extraPull : ""
+                }`}
+              >
                 <p>{project.description}</p>
               </div>
             </Link>
