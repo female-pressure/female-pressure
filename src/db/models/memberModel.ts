@@ -84,7 +84,7 @@ const fetchMemberById = async function (memberId: string): Promise<Member> {
            ) g ON g.member_id = m.member_id
  LEFT JOIN (
           SELECT c.member_id
-               , JSON_AGG(c.name ORDER BY c.importance, c.name) AS workfields
+               , JSON_AGG(c.name ORDER BY c.rank DESC, c.name) AS workfields
             FROM fieldsgenres_conn c
             JOIN fieldsgenres_v f ON f.name = c.name
            WHERE f.path[1] = 'work field'
@@ -92,7 +92,7 @@ const fetchMemberById = async function (memberId: string): Promise<Member> {
            ) w ON w.member_id = m.member_id
  LEFT JOIN (
           SELECT c.member_id
-               , JSONB_AGG(c.name ORDER BY c.importance, c.name) AS genres
+               , JSONB_AGG(c.name ORDER BY c.rank DESC, c.name) AS genres
             FROM fieldsgenres_conn c
             JOIN fieldsgenres_v f ON f.name = c.name
            WHERE f.path[1] = 'music genre'
@@ -460,7 +460,7 @@ const getMemberProfileData = async function (
            ) g ON g.member_id = m.member_id
  LEFT JOIN (
           SELECT c.member_id
-               , JSON_AGG(c.name ORDER BY c.importance, c.name) as workfields
+               , JSON_AGG(c.name ORDER BY c.rank DESC, c.name) as workfields
             FROM fieldsgenres_conn c
             JOIN fieldsgenres_v f ON f.name = c.name
            WHERE f.path[1] = 'work field'
@@ -468,7 +468,7 @@ const getMemberProfileData = async function (
            ) w ON w.member_id = m.member_id
  LEFT JOIN (
           SELECT c.member_id
-               , JSONB_AGG(c.name ORDER BY c.importance, c.name) as genres
+               , JSONB_AGG(c.name ORDER BY c.rank DESC, c.name) as genres
             FROM fieldsgenres_conn c
             JOIN fieldsgenres_v f ON f.name = c.name
            WHERE f.path[1] = 'music genre'
