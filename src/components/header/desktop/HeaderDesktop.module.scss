@@ -110,6 +110,13 @@
   left: 0;
   right: 0;
   margin-inline: auto;
+  transition: transform 0.2s ease-in-out;
+}
+
+@media #{b.$mid}, #{b.$desktop} {
+  .menuButton:hover .logo {
+    transform: scale(1.033);
+  }
 }
 
 @media #{b.$tablet} {

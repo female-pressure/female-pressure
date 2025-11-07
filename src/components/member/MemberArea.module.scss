@@ -22,14 +22,14 @@
       text-align: end;
     }
 
-    @media #{b.$desktop} {
+    @media #{b.$mid}, #{b.$desktop} {
       &:hover {
         font-size: 20px;
       }
     }
   }
 
-  @media #{b.$desktop} {
+  @media #{b.$mid}, #{b.$desktop} {
     .menuButton:hover .memberIcon {
       transform: scale(1.111);
     }
