@@ -34,6 +34,10 @@
   margin-right: v.$small-gap;
 }
 
+.japanImage {
+  margin-top: -20px;
+}
+
 .textColumn {
   grid-column: 2;
   grid-row: 1;
@@ -71,7 +75,7 @@
   }
 
   &.extraPull {
-    margin-top: -80px;
+    margin-top: -60px;
   }
 }
 

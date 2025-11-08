@@ -18,6 +18,11 @@ export const metadata: Metadata = GenerateMetaData({
 })
 export const dynamic = "force-dynamic"
 
+const AnimatedEyeImages = {
+  FactsDots: "2013-FACTS-dots.gif",
+  DiversityDots: "2013-FACTS-press_release-dots.gif",
+}
+
 const isExternalLink = (url: string): boolean =>
   url.startsWith("http://") || url.startsWith("https://")
 
@@ -44,20 +49,23 @@ const ProjectsPage = async () => {
                 : {})}
             >
               <div className={styles.imageColumn}>
-                {project.img === "2013-FACTS-dots.gif" ? (
+                {project.img === AnimatedEyeImages.FactsDots ? (
                   <AnimatedEye className={styles.image} />
-                ) : project.img === "2013-FACTS-press_release-dots.gif" ? (
+                ) : project.img === AnimatedEyeImages.DiversityDots ? (
                   <AnimatedEye mirrored className={styles.image} />
                 ) : (
                   <Image
                     src={`/project-logos/${project.img}`}
                     alt={project.project}
-                    className={styles.image}
+                    className={`${styles.image} ${
+                      project.img === "2009-japan.svg" ? styles.japanImage : ""
+                    }`}
                     width={0}
                     height={0}
                   />
                 )}
               </div>
+
               <div className={styles.textColumn}>
                 <div className={styles.info}>
                   <h3
