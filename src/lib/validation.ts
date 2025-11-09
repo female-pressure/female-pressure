@@ -1,10 +1,11 @@
 import type { BookingContact } from "@/interfaces/models/members"
-import type { ZodError } from "zod"
+import { ZodError } from "zod"
+import { phoneValidator } from "./zod"
 import type FormError from "../interfaces/FormError"
 
 import { guessContactType } from "./service"
 import {
-  e164Regex,
+  // e164Regex,
   invalidEmailError,
   invalidPhoneNumberError,
   invalidUrlError,
@@ -21,24 +22,33 @@ function validateContact(
   contact: Pick<BookingContact, "email" | "phone" | "web_link">
 ): Pick<BookingContact, "email" | "phone" | "web_link"> | ValidationError {
   const value = contact.email || contact.phone || contact.web_link || ""
-  if (emailRegex.test(value)) {
-    return { email: value, web_link: null, phone: null }
-  }
-  if (e164Regex.test(value)) {
-    return { email: null, web_link: null, phone: value }
-  }
-  if (webLinkRegex.test(value)) {
-    return { email: null, web_link: value, phone: null }
-  }
 
-  const guessed = guessContactType(value)
-  switch (guessed) {
+  const type = guessContactType(value)
+
+  switch (type) {
     case "email":
+      if (emailRegex.test(value)) {
+        return { email: value, phone: null, web_link: null }
+      }
       return new ValidationError(invalidEmailError)
+
     case "phone":
-      return new ValidationError(invalidPhoneNumberError)
+      try {
+        phoneValidator.parse(value)
+        return { email: null, phone: value, web_link: null }
+      } catch (err) {
+        if (err instanceof ZodError) {
+          return new ValidationError(
+            err.issues[0]?.message || invalidPhoneNumberError
+          )
+        }
+        return new ValidationError(invalidPhoneNumberError)
+      }
+
     case "web_link":
-    default:
+      if (webLinkRegex.test(value)) {
+        return { email: null, phone: null, web_link: value }
+      }
       return new ValidationError(invalidUrlError)
   }
 }

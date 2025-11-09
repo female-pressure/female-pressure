@@ -187,13 +187,26 @@ const BookingContactField = ({
     onChange(next.filter((c) => !isEmpty(c)))
   }
 
-  const handleContactBlur = (index: number) => {
+  const handleFieldBlur = (
+    index: number,
+    field: "region" | "name" | "contact"
+  ) => {
     setFocusedIndex(null)
     const contact = contacts[index]
 
-    // Validate all fields
-    validateBookingField(index, "region", contact.region || "")
-    validateBookingField(index, "name", contact.name)
+    if (field === "region" || field === "name") {
+      validateBookingField(index, field, contact[field] || "")
+    } else if (field === "contact") {
+      const value = contact.email || contact.phone || contact.web_link || ""
+      const result = validateContact({ ...contact, ...getContactFields(value) })
+      if (result instanceof ValidationError) {
+        setFieldErrors((prev) => ({
+          ...prev,
+          [index]: { ...(prev[index] || {}), contact: result.message },
+        }))
+      }
+    }
+
     if (isComplete(contact)) {
       finalizeGroup(index)
     }
@@ -284,7 +297,7 @@ const BookingContactField = ({
                       finalizeGroup(index)
                     }
                   }}
-                  onBlur={() => handleContactBlur(index)}
+                  onBlur={() => handleFieldBlur(index, "region")}
                   className={classnames(
                     formStyles.input,
                     styles.bookingInput,
@@ -310,7 +323,7 @@ const BookingContactField = ({
                       finalizeGroup(index)
                     }
                   }}
-                  onBlur={() => handleContactBlur(index)}
+                  onBlur={() => handleFieldBlur(index, "name")}
                   className={classnames(
                     formStyles.input,
                     styles.bookingInput,
@@ -336,7 +349,7 @@ const BookingContactField = ({
                   }}
                   onChange={getContactChangeHandler(index)}
                   onFocus={() => handleContactFocus(index)}
-                  onBlur={() => handleContactBlur(index)}
+                  onBlur={() => handleFieldBlur(index, "contact")}
                   className={classnames(
                     formStyles.input,
                     styles.bookingInput,
