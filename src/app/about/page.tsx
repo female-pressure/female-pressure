@@ -39,6 +39,7 @@ export default function AboutPage() {
             passHref
             target="_blank"
             rel="noopener noreferrer"
+            title="https://indigo-inc.at"
           >
             electric indigo
           </Link>{" "}
@@ -50,6 +51,7 @@ export default function AboutPage() {
             href="https://www.turtlestitch.org/"
             target="_blank"
             rel="noopener noreferrer"
+            title="https://www.turtlestitch.org"
           >
             andrea mayr
           </Link>{" "}
@@ -64,6 +66,7 @@ export default function AboutPage() {
             href="https://www.keychange.eu/award-winners-2/female-pressure"
             target="_blank"
             rel="noopener noreferrer"
+            title="https://www.keychange.eu/award-winners-2/female-pressure"
           >
             keychange inspiration award
           </Link>{" "}
@@ -108,6 +111,7 @@ export default function AboutPage() {
             href="https://femalepressure.wordpress.com/FACTS/"
             target="_blank"
             rel="noopener noreferrer"
+            title="https://femalepressure.wordpress.com/FACTS"
           >
             facts reports
           </Link>{" "}
@@ -117,6 +121,7 @@ export default function AboutPage() {
             href="https://femalepressure.wordpress.com/festival2013/"
             target="_blank"
             rel="noopener noreferrer"
+            title="https://femalepressure.wordpress.com/festival2013"
           >
             {" "}
             perspectives festival{" "}
@@ -127,6 +132,7 @@ export default function AboutPage() {
             href="https://femalepressure.tumblr.com/"
             target="_blank"
             rel="noopener noreferrer"
+            title="https://femalepressure.tumblr.com"
           >
             visibility
           </Link>{" "}
@@ -140,6 +146,7 @@ export default function AboutPage() {
             href="https://femalepressure.wordpress.com/podcast/"
             target="_blank"
             rel="noopener noreferrer"
+            title="https://femalepressure.wordpress.com/podcast"
           >
             female:pressure podcast
           </Link>{" "}
@@ -156,6 +163,7 @@ export default function AboutPage() {
             href="https://www.linkedin.com/in/alexdohm/"
             target="_blank"
             rel="noopener noreferrer"
+            title="https://www.linkedin.com/in/alexdohm"
           >
             alex dohm
           </Link>
@@ -166,6 +174,7 @@ export default function AboutPage() {
             href="https://kirchmayr.biz/"
             target="_blank"
             rel="noopener noreferrer"
+            title="https://kirchmayr.biz"
           >
             andreas kirchmayr
           </Link>
@@ -176,6 +185,7 @@ export default function AboutPage() {
             href="https://www.linkedin.com/in/daniela-putz-44b56843/"
             target="_blank"
             rel="noopener noreferrer"
+            title="https://www.linkedin.com/in/daniela-putz"
           >
             datz
           </Link>
@@ -186,6 +196,7 @@ export default function AboutPage() {
             href="https://indigo-inc.at/"
             target="_blank"
             rel="noopener noreferrer"
+            title="https://indigo-inc.at"
           >
             electric indigo
           </Link>
@@ -196,6 +207,7 @@ export default function AboutPage() {
             href="https://marinedrouan.eu/"
             target="_blank"
             rel="noopener noreferrer"
+            title="https://marinedrouan.eu"
           >
             marine drouan
           </Link>
@@ -206,6 +218,7 @@ export default function AboutPage() {
             href="https://www.linkedin.com/in/mihalypodobni/"
             target="_blank"
             rel="noopener noreferrer"
+            title="https://www.linkedin.com/in/mihalypodobni"
           >
             mihály podobni
           </Link>
@@ -216,6 +229,7 @@ export default function AboutPage() {
             href="https://sansculotte.net/"
             target="_blank"
             rel="noopener noreferrer"
+            title="https://sansculotte.net"
           >
             sandra dollo
           </Link>
@@ -226,10 +240,67 @@ export default function AboutPage() {
             href="https://sansculotte.net/"
             target="_blank"
             rel="noopener noreferrer"
+            title="https://sansculotte.net"
           >
             ulrich berthold
           </Link>
           : backend & frontend programming
+        </p>
+        <p>
+          geodata provided by{" "}
+          <Link
+            className="clickLink"
+            href="https://www.geonames.org/"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.geonames.org"
+          >
+            geonames
+          </Link>{" "}
+          under a{" "}
+          <Link
+            className="clickLink"
+            href="hhttps://creativecommons.org/licenses/by/4.0/"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="creative commons attribution 4.0 international"
+          >
+            cc by 4.0
+          </Link>{" "}
+          license
+          <br />
+          rotating globe provided by{" "}
+          <Link
+            className="clickLink"
+            href="https://www.amcharts.com/javascript-maps/"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.amcharts.com/javascript-maps"
+          >
+            amcharts 5
+          </Link>
+          <br />
+          website hosted in the european union by{" "}
+          <Link
+            className="clickLink"
+            href="https://www.hetzner.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.hetzner.com"
+          >
+            hetzner
+          </Link>
+          <br />
+          mailing list hosted in the european union by{" "}
+          <Link
+            className="clickLink"
+            href="https://mailman3.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="https://mailman3.com"
+          >
+            mailman3.com
+          </Link>
         </p>
       </section>
 
