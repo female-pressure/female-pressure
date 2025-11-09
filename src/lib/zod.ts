@@ -42,7 +42,8 @@ export const phoneValidator = nullable(
     .superRefine((val, ctx) => {
       if (!val) return // allow null
 
-      if (!/^\+\d[0-9 ]{6,14}$/.test(val)) {
+      const formatOk = /^\+[0-9 ]+$/.test(val)
+      if (!formatOk) {
         ctx.addIssue({
           code: "custom",
           message: invalidPhoneNumberError,
