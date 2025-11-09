@@ -17,7 +17,8 @@ const discloseValues: Disclosure[] = ["public", "private", "members"]
 const nameRequiredErrorMessage =
   "we need your name. if you don't want to disclose it, please set the value below to private."
 export const invalidEmailError = "please enter a valid email address."
-export const invalidPhoneNumberError = "please enter a valid phone number."
+export const invalidPhoneNumberError =
+  "please start with + and country code. only +, digits, and spaces are allowed."
 export const invalidUrlError = "please enter a valid link including http."
 
 export const e164Regex = /^\+(?:[0-9] ?){6,14}[0-9]$/
@@ -41,11 +42,10 @@ export const phoneValidator = nullable(
     .superRefine((val, ctx) => {
       if (!val) return // allow null
 
-      if (!/^\+?[0-9 ]+$/.test(val)) {
+      if (!/^\+\d[0-9 ]{6,14}$/.test(val)) {
         ctx.addIssue({
           code: "custom",
-          message:
-            "please start with + and country code (optional), and only use digits and spaces.",
+          message: invalidPhoneNumberError,
         })
         return
       }
