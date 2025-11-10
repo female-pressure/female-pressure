@@ -56,7 +56,11 @@ export async function POST(req: NextRequest) {
     ).toString("base64")
 
     try {
-      const data = verifyEmailSchema.parse({ email, gdprConsent, token })
+      const data = verifyEmailSchema.parse({
+        email,
+        gdprConsent,
+        token,
+      })
       const result = await createVerifyEmailHash(
         memberId,
         randomString,

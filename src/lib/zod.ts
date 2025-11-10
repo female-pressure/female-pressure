@@ -14,28 +14,29 @@ import {
 type Disclosure = "public" | "members" | "private"
 
 const discloseValues: Disclosure[] = ["public", "private", "members"]
-const nameRequiredErrorMessage =
-  "we need your name. if you don't want to disclose it, please set the value below to private."
-export const invalidEmailError = "please enter a valid email address."
-export const invalidPhoneNumberError = "please enter a valid phone number."
-export const invalidUrlError = "please enter a valid link including http."
 
 // export const e164Regex = /^\+(?:[0-9] ?){6,14}[0-9]$/
 
+// error messages
+const nameRequiredErrorMessage =
+  "we need your name. if you don't want to disclose it, please set the value below to private."
+const invalidEmailError = "please enter a valid email address."
+const invalidPhoneNumberError = "please enter a valid phone number."
+const invalidUrlError = "please enter a valid link including http."
 const maximumLength50CharactersError = "the maximum length is 50 characters."
+const stringMax50 = () => string().max(50, maximumLength50CharactersError)
 
-export const stringMax50 = () =>
-  string().max(50, maximumLength50CharactersError)
+export { invalidEmailError, invalidUrlError, invalidPhoneNumberError }
 
-// Reusable validators - single source of truth for validation rules
-export const urlValidator = url({
+// field validators - single source of truth for validation rules
+const urlValidator = url({
   protocol: /^https?$/,
   hostname: regexes.domain,
   message: invalidUrlError,
   normalize: true,
 })
 
-export const phoneValidator = nullable(
+const phoneValidator = nullable(
   string()
     .transform((val) => (val?.trim() === "" ? null : val))
     .superRefine((val, ctx) => {
@@ -61,22 +62,29 @@ export const phoneValidator = nullable(
     })
 )
 
-export const aliasValidator = stringMax50()
-export const bandNameValidator = stringMax50()
-export const affiliationValidator = stringMax50()
+const aliasValidator = stringMax50()
+const bandNameValidator = stringMax50()
+const affiliationValidator = stringMax50()
 
-export const bookingRegionValidator = nullable(stringMax50())
+const bookingRegionValidator = nullable(stringMax50())
 
-export const bookingNameValidator = string()
+const bookingNameValidator = string()
   .min(1, "please enter the name of your agent or agency.")
   .max(50, maximumLength50CharactersError)
 
-export const displayNameValidator = string()
+const displayNameValidator = string()
   .trim()
   .min(1, "you must have a display name / artist name.")
   .max(50, maximumLength50CharactersError)
 
-// Group validators for convenient import
+const emailAddressValidator = string()
+  .trim()
+  .min(1, { message: "your email is required." })
+  .email(invalidEmailError)
+
+export { emailAddressValidator, urlValidator }
+
+// bundled form schemas – tied to specific forms
 export const fieldValidators = {
   alias: aliasValidator,
   bandName: bandNameValidator,
@@ -93,10 +101,7 @@ export const signInSchema = object({
 })
 
 export const verifyEmailSchema = object({
-  email: string()
-    .trim()
-    .min(1, { message: "your email is required." })
-    .email(invalidEmailError),
+  email: emailAddressValidator,
   gdprConsent: boolean().refine(
     (c) => c === true,
     "please confirm that you consent with our GDPR privacy notice."
@@ -104,18 +109,12 @@ export const verifyEmailSchema = object({
   token: string(),
 })
 
-export const verifyEmailOnlySchema = object({
-  email: string()
-    .trim()
-    .min(1, { message: "your email is required." })
-    .email(invalidEmailError),
+export const subscribeToMailingListSchema = object({
+  email: emailAddressValidator,
 })
 
 export const passwordForgotSchema = object({
-  email: string()
-    .trim()
-    .min(1, { message: "your email is required." })
-    .email(invalidEmailError),
+  email: emailAddressValidator,
 })
 
 export const memberProfileSettingsSchema = object({
@@ -229,13 +228,9 @@ export const joinStep1Schema = object({
 
 export const feedbackFormSchema = object({
   name: string().trim().min(1, { message: "please enter your name." }).max(200),
-  email: string()
-    .trim()
-    .min(1, { message: "your email is required." })
-    .email({ message: invalidEmailError })
-    .max(250, {
-      message: "the email address cannot be longer than 250 characters.",
-    }),
+  email: emailAddressValidator.max(250, {
+    message: "the email address cannot be longer than 250 characters.",
+  }),
   subject: string()
     .trim()
     .min(1, { message: "please enter a subject." })

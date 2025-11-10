@@ -17,6 +17,16 @@ const consentToGdpr = async function (member_id: string) {
   return await runUpdateQuery(query, filter)
 }
 
+const setSubscribeToMailinglist = async function (member_id: string) {
+  const query = `
+    UPDATE members
+       SET subscribe_ml = true
+     WHERE member_id = $1 
+  `
+  const filter = [member_id]
+  return await runUpdateQuery(query, filter)
+}
+
 const fetchMemberById = async function (memberId: string): Promise<Member> {
   const queryString = `
     SELECT m.email
@@ -612,6 +622,7 @@ export {
   getPronouns,
   getSitemapData,
   getSlugPreview,
+  setSubscribeToMailinglist,
   unfollowMember,
   updateMemberProfile,
 }

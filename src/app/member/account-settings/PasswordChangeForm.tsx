@@ -1,16 +1,17 @@
+import type { FormErrors } from "."
+
 import { useEffect, useState, startTransition } from "react"
 
 import FlashMessage from "../../../components/shared/FlashMessage"
 import InputError from "../../../components/form/InputError"
 import Password from "../../../components/member/Password"
 import SubmitButton from "../../../components/form/SubmitButton"
-import { useResettableActionState } from "@/hooks/action"
+import { useResettableActionState } from "../../../hooks/action"
 
 import { changePassword } from "./actions"
+import { initState } from "."
 
 import styles from "../../../components/form/Form.module.scss"
-
-type FormErrors = { [key: string]: string[] | undefined }
 
 const PasswordChangeForm = () => {
   const [currentPassword, setCurrentPassword] = useState("")
@@ -19,11 +20,7 @@ const PasswordChangeForm = () => {
   const [errors, setErrors] = useState<FormErrors | undefined>()
   const [state, formAction, pending, reset] = useResettableActionState(
     changePassword,
-    {
-      error: undefined,
-      errors: undefined,
-      success: false,
-    }
+    initState()
   )
 
   useEffect(() => {

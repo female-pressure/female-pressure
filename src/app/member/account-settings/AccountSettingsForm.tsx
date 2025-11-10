@@ -1,23 +1,23 @@
 "use client"
+import type { Member } from "@/interfaces/models/members"
 
 import React, { useActionState, useState } from "react"
 import { useSearchParams } from "next/navigation"
-import Link from "next/link"
 import classnames from "classnames"
 
-import type { Member } from "@/interfaces/models/members"
-import { verifyEmailOnlySchema } from "@/lib/zod"
+import { emailAddressValidator } from "../../../lib/zod"
 
-import { updateEmail, subscribeToMailingList, deleteAccount } from "./actions"
+import { updateEmail, deleteAccount } from "./actions"
 
 import InfoBubble from "../../../components/shared/InfoBubble"
 import SubmitButton from "../../../components/form/SubmitButton"
-import CharacterCounter from "@/components/form/CharacterCounter"
-import InputError from "@/components/form/InputError"
-import FlashMessage from "@/components/shared/FlashMessage"
+import CharacterCounter from "../../../components/form/CharacterCounter"
+import InputError from "../../../components/form/InputError"
+import FlashMessage from "../../../components/shared/FlashMessage"
 
 import DisplayNameForm from "./DisplayNameForm"
 import PasswordChangeForm from "./PasswordChangeForm"
+import MailingListForm from "./MailingListForm"
 
 import styles from "../../../components/form/Form.module.scss"
 
@@ -46,14 +46,6 @@ const AccountSettingsForm = ({ profile }: Props) => {
     initialState
   )
 
-  const [mailingListState, mailingListAction] = React.useActionState(
-    async (state: { message: string }, formData: FormData) => {
-      const result = await subscribeToMailingList(formData)
-      return { message: result.message ?? state.message }
-    },
-    initialState
-  )
-
   const [deleteAccountState, deleteAccountAction] = React.useActionState(
     async (state: { message: string }, formData: FormData) => {
       const motive = formData.get("leaveMotive") as string | null
@@ -77,36 +69,11 @@ const AccountSettingsForm = ({ profile }: Props) => {
     const { value } = e.target
     // Only validate if field has content (empty means user doesn't want to change)
     if (value.trim()) {
-      const result = verifyEmailOnlySchema.shape.email.safeParse(value)
+      const result = emailAddressValidator.safeParse(value)
       if (!result.success) {
         setErrors({
           ...errors,
           email: [result.error.issues[0]?.message || "Invalid email"],
-        })
-      }
-    }
-  }
-
-  const handleMailingListEmailChange = () => {
-    if (errors && errors.mailingListEmail) {
-      errors.mailingListEmail = undefined
-      setErrors({ ...errors })
-    }
-  }
-
-  const handleMailingListEmailBlur = (
-    e: React.FocusEvent<HTMLInputElement>
-  ) => {
-    const { value } = e.target
-    // Only validate if field has content (empty means user doesn't want to subscribe)
-    if (value.trim()) {
-      const result = verifyEmailOnlySchema.shape.email.safeParse(value)
-      if (!result.success) {
-        setErrors({
-          ...errors,
-          mailingListEmail: [
-            result.error.issues[0]?.message || "Invalid email",
-          ],
         })
       }
     }
@@ -173,61 +140,7 @@ const AccountSettingsForm = ({ profile }: Props) => {
 
       <PasswordChangeForm />
 
-      {/* Mailing List Form */}
-      <form
-        action={mailingListAction}
-        className={styles.formWrapper}
-        noValidate
-      >
-        <div className={styles.formGroup}>
-          <div className={styles.labelGroup}>
-            <label htmlFor="mailingListEmail" className={styles.label}>
-              mailing list
-            </label>
-            <InfoBubble>
-              if you wish to subscribe to our mailing list, please enter your
-              subscription address and click the button below.
-              <br /> <br />
-              within a few days, you'll receive a confirmation email, which you
-              must approve to complete your subscription.
-            </InfoBubble>
-          </div>
-          <input
-            type="email"
-            id="mailingListEmail"
-            name="email"
-            className={classnames(
-              styles.input,
-              errors.mailingListEmail && styles.inputError
-            )}
-            placeholder="subscription email address"
-            onChange={handleMailingListEmailChange}
-            onBlur={handleMailingListEmailBlur}
-            required
-          />
-          {errors?.mailingListEmail && (
-            <InputError error={errors.mailingListEmail} />
-          )}
-
-          <SubmitButton
-            value="subscribe to our mailing list"
-            className={styles.accountSettings}
-          />
-          {mailingListState?.message && <p>{mailingListState.message}</p>}
-          <p className={styles.discordInvite}>
-            female:pressure members are also welcome to join our{" "}
-            <Link
-              href="https://discord.gg/vUP6rxYUTH"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="clickLink"
-            >
-              discord community server
-            </Link>
-            .
-          </p>
-        </div>
-      </form>
+      <MailingListForm />
 
       {/* Delete Account Form */}
       <form

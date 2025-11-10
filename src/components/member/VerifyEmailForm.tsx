@@ -29,7 +29,11 @@ const VerifyEmailForm = (props: Props) => {
     let data
     let response
     try {
-      data = verifyEmailSchema.parse({ email, gdprConsent, token })
+      data = verifyEmailSchema.parse({
+        email,
+        gdprConsent,
+        token,
+      })
       response = await fetch("/api/auth/verify-email-request", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

@@ -3,13 +3,15 @@
 import { auth } from "../../../app/auth"
 import {
   changePasswordSchema,
+  emailAddressValidator,
   fieldValidators,
-  verifyEmailOnlySchema,
+  subscribeToMailingListSchema,
 } from "../../../lib/zod"
 import {
   checkCurrentPassword,
   updateCurrentPassword,
 } from "../../../db/models/authModel"
+import { setSubscribeToMailinglist } from "../../../db/models/memberModel"
 
 export async function updateDisplayName(state: unknown, formData: FormData) {
   const session = await auth()
@@ -45,7 +47,7 @@ export async function updateEmail(formData: FormData) {
   const email = formData.get("email") as string
 
   // Validate email
-  const validationResult = verifyEmailOnlySchema.shape.email.safeParse(email)
+  const validationResult = emailAddressValidator.safeParse(email)
   if (!validationResult.success) {
     return {
       message:
@@ -101,21 +103,33 @@ export async function changePassword(state: unknown, formData: FormData) {
   }
 }
 
-export async function subscribeToMailingList(formData: FormData) {
-  const email = formData.get("email") as string
+export async function subscribeToMailingList(
+  state: unknown,
+  formData: FormData
+) {
+  const session = await auth()
+  if (!session?.user.memberid) {
+    return { error: "Not logged in" }
+  }
 
-  // Validate email
-  const validationResult = verifyEmailOnlySchema.shape.email.safeParse(email)
-  if (!validationResult.success) {
+  const memberId = session.user.memberid
+  const result = subscribeToMailingListSchema.safeParse(
+    Object.fromEntries(formData)
+  )
+  if (!result.success) {
+    const errorMessage =
+      result.error.issues[0]?.message || "Invalid email address."
     return {
-      message:
-        validationResult.error.issues[0]?.message || "Invalid email address.",
+      success: false,
+      errors: {
+        email: [errorMessage],
+      },
     }
   }
 
-  // TODO: Implement mailing list subscription logic
-  // Simulate success
-  return { message: "subscription request sent to the admins." }
+  await setSubscribeToMailinglist(memberId)
+
+  return { success: true }
 }
 
 export async function deleteAccount(motive?: string) {
