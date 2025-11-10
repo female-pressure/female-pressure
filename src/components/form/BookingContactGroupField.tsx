@@ -4,7 +4,7 @@ import type { BookingContact } from "@/interfaces/models/members"
 
 import { useState, useEffect } from "react"
 import Image from "next/image"
-import { fieldValidators } from "@/lib/zod"
+import { bookingRegionValidator, bookingNameValidator } from "@/lib/zod"
 import { guessContactType } from "@/lib/service"
 import { validateContact, ValidationError } from "@/lib/validation"
 import classnames from "classnames"
@@ -132,9 +132,7 @@ const BookingContactField = ({
     value: string
   ): boolean => {
     const validator =
-      field === "region"
-        ? fieldValidators.bookingRegion
-        : fieldValidators.bookingName
+      field === "region" ? bookingRegionValidator : bookingNameValidator
 
     const result = validator.safeParse(value ?? "")
 

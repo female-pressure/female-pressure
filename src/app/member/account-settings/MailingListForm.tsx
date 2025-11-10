@@ -1,4 +1,4 @@
-import type { FormErrors } from "."
+import type FormError from "../../../interfaces/FormError"
 
 import classnames from "classnames"
 import { useEffect, useState, startTransition } from "react"
@@ -17,7 +17,7 @@ import { initState } from "."
 import styles from "../../../components/form/Form.module.scss"
 
 const MailingListForm = () => {
-  const [errors, setErrors] = useState<FormErrors | undefined>()
+  const [errors, setErrors] = useState<FormError | undefined>()
   const [state, formAction, pending, reset] = useResettableActionState(
     subscribeToMailingList,
     initState()
@@ -31,7 +31,7 @@ const MailingListForm = () => {
     if (!errors?.email) {
       return
     }
-    setErrors({ email: undefined })
+    setErrors({})
   }
 
   const handleEmailBlur = (e: React.FocusEvent<HTMLInputElement>) => {

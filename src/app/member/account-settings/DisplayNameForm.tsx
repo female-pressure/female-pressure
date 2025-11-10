@@ -10,7 +10,7 @@ import InputError from "../../../components/form/InputError"
 
 import { updateDisplayName } from "./actions"
 import { slugPreview } from "./slugPreview"
-import { fieldValidators } from "@/lib/zod"
+import { displayNameValidator } from "../../../lib/zod"
 
 import styles from "../../../components/form/Form.module.scss"
 
@@ -59,7 +59,7 @@ const DisplayNameForm = ({ profile }: Props) => {
     const { value } = e.target
     // Only validate if field has content (empty means user doesn't want to change)
     if (value.trim()) {
-      const result = fieldValidators.displayName.safeParse(value)
+      const result = displayNameValidator.safeParse(value)
       if (!result.success) {
         setErrors({
           ...errors,

@@ -11,7 +11,7 @@ import Image from "next/image"
 import {
   invalidUrlError,
   memberProfileSettingsSchema,
-  fieldValidators,
+  profileSettingsValidators as fieldValidators,
 } from "@/lib/zod"
 
 import { update } from "./actions"

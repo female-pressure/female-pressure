@@ -7,7 +7,7 @@ import classnames from "classnames"
 import { useState, useEffect, useRef, useActionState, useMemo } from "react"
 import Image from "next/image"
 
-import { createAccountSchema, fieldValidators } from "@/lib/zod"
+import { createAccountSchema, passwordValidator } from "@/lib/zod"
 
 import { createAccount, type CreateAccountResult } from "./actions"
 
@@ -258,7 +258,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
         }
       }
     } else if (name === "password") {
-      const result = fieldValidators.password.safeParse(value)
+      const result = passwordValidator.safeParse(value)
       if (!result.success) {
         setErrors({
           ...errors,

@@ -3,8 +3,8 @@
 import { auth } from "../../../app/auth"
 import {
   changePasswordSchema,
+  displayNameValidator,
   emailAddressValidator,
-  fieldValidators,
   subscribeToMailingListSchema,
 } from "../../../lib/zod"
 import {
@@ -22,7 +22,7 @@ export async function updateDisplayName(state: unknown, formData: FormData) {
   const displayName = formData.get("displayName") as string
 
   // Validate display name
-  const validationResult = fieldValidators.displayName.safeParse(displayName)
+  const validationResult = displayNameValidator.safeParse(displayName)
   if (!validationResult.success) {
     return {
       errors: {

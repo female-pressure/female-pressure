@@ -15,23 +15,15 @@ type Disclosure = "public" | "members" | "private"
 
 const discloseValues: Disclosure[] = ["public", "private", "members"]
 
-// export const e164Regex = /^\+(?:[0-9] ?){6,14}[0-9]$/
-
-// error messages
+// error messages catalog
 const nameRequiredErrorMessage =
   "we need your name. if you don't want to disclose it, please set the value below to private."
 const invalidEmailError = "please enter a valid email address."
 const invalidPhoneNumberError = "please enter a valid phone number."
 const invalidUrlError = "please enter a valid link including http."
 const maximumLength50CharactersError = "the maximum length is 50 characters."
-const stringMax50 = () => string().max(50, maximumLength50CharactersError)
 
-export {
-  invalidEmailError,
-  invalidUrlError,
-  invalidPhoneNumberError,
-  phoneValidator,
-}
+export { invalidEmailError, invalidUrlError, invalidPhoneNumberError }
 
 // field validators - single source of truth for validation rules
 const urlValidator = url({
@@ -66,23 +58,18 @@ const phoneValidator = nullable(
       }
     })
 )
-
-const aliasValidator = stringMax50()
-const bandNameValidator = stringMax50()
-const affiliationValidator = stringMax50()
-
-const bookingRegionValidator = nullable(stringMax50())
-
+const stringMax = (max = 50) =>
+  string().max(max, maximumLength50CharactersError)
+const bookingRegionValidator = nullable(stringMax(50))
 const bookingNameValidator = string()
   .min(1, "please enter the name of your agent or agency.")
   .max(50, maximumLength50CharactersError)
-
 const displayNameValidator = string()
   .trim()
   .min(1, "you must have a display name / artist name.")
   .max(50, maximumLength50CharactersError)
 
-export const passwordValidator = string().min(
+const passwordValidator = string().min(
   8,
   "minimum password length is 8 characters."
 )
@@ -93,20 +80,24 @@ const emailAddressValidator = string()
   .min(1, { message: "your email is required." })
   .email(invalidEmailError)
 
-export { emailAddressValidator, urlValidator }
-
-// bundled form schemas – tied to specific forms
-export const fieldValidators = {
-  alias: aliasValidator,
-  bandName: bandNameValidator,
-  affiliation: affiliationValidator,
-  bookingRegion: bookingRegionValidator,
-  bookingName: bookingNameValidator,
-  displayName: displayNameValidator,
-  url: urlValidator,
-  password: passwordValidator,
+const profileSettingsValidators = {
+  affiliation: stringMax(50),
+  alias: stringMax(50),
+  bandName: stringMax(50),
 }
 
+export {
+  bookingNameValidator,
+  bookingRegionValidator,
+  displayNameValidator,
+  emailAddressValidator,
+  passwordValidator,
+  phoneValidator,
+  profileSettingsValidators,
+  urlValidator,
+}
+
+// bundled form schemas – tied to specific forms
 export const signInSchema = object({
   email: string().trim().min(1, "email or username is required"),
   password: string().min(1, "password is required"),
