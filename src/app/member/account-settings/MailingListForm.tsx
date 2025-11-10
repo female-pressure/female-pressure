@@ -55,11 +55,14 @@ const MailingListForm = () => {
             mailing list
           </label>
           <InfoBubble>
-            if you wish to subscribe to our mailing list, please enter your
-            subscription address and click the button below.
+            the mailing list is our main space for updates, discussions,
+            opportunities, and announcements among members.
             <br /> <br />
-            within a few days, you'll receive a confirmation email, which you
-            must approve to complete your subscription.
+            if you are not subscribed yet and you’d like to join, click the
+            button below.
+            <br /> <br />
+            an admin will add you within a few days, and you’ll receive a
+            welcome email once subscribed. you can unsubscribe anytime.
           </InfoBubble>
         </div>
         <input
@@ -77,7 +80,7 @@ const MailingListForm = () => {
         {errors?.email && <InputError error={errors.email} />}
 
         <SubmitButton
-          value="subscribe to our mailing list"
+          value="request subscription"
           disabled={pending}
           className={styles.accountSettings}
         />
