@@ -26,7 +26,12 @@ const invalidUrlError = "please enter a valid link including http."
 const maximumLength50CharactersError = "the maximum length is 50 characters."
 const stringMax50 = () => string().max(50, maximumLength50CharactersError)
 
-export { invalidEmailError, invalidUrlError, invalidPhoneNumberError }
+export {
+  invalidEmailError,
+  invalidUrlError,
+  invalidPhoneNumberError,
+  phoneValidator,
+}
 
 // field validators - single source of truth for validation rules
 const urlValidator = url({

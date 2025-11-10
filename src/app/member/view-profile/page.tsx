@@ -6,7 +6,7 @@ import ViewProfileClient from "./ViewProfileClient"
 export default async function MyProfilePreviewPage() {
   const session = await auth()
   if (!session?.user) {
-    redirect("/member/login")
+    redirect("/forbidden")
   }
 
   const slug = session.user.slug
@@ -14,7 +14,7 @@ export default async function MyProfilePreviewPage() {
 
   // check both slug and memberid are defined
   if (!slug || !memberid) {
-    redirect("/member/login") // or handle error as you want
+    redirect("/forbidden") // or handle error as you want
   }
 
   // both are strings here
