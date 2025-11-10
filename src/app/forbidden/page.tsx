@@ -12,7 +12,7 @@ export default function AboutPage() {
     <>
       <ScrollToTopOnMount />
       <section>
-        <h1>accesss restricted</h1>
+        <h1>access restricted</h1>
 
         <p>you don't have permission to access this page.</p>
       </section>
