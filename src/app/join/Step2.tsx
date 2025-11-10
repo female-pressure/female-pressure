@@ -316,9 +316,12 @@ const Step2: React.FC<Step2Props> = ({
               </label>
             </div>
             <InfoBubble>
-              the mailing list is our main space for discussions, updates,
-              opportunities, and announcements among members. you can
-              unsubscribe anytime.
+              the mailing list is for members only and includes updates,
+              discussions, opportunities, and announcements.
+              <br /> <br />
+              if your application is approved and you create your account, an
+              admin will add you within a few days. you’ll receive a welcome
+              email once subscribed, and you can unsubscribe anytime.
             </InfoBubble>
           </div>
         </div>
