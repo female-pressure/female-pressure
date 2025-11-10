@@ -14,6 +14,9 @@ const nextConfig: NextConfig = async (
     ...defaultConfig,
     turbopack: {},
     typedRoutes: true,
+    experimental: {
+      authInterrupts: true,
+    },
 
     async redirects() {
       return [

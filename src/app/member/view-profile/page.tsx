@@ -1,12 +1,12 @@
 import { auth } from "@/app/auth"
 import { getMemberProfileData } from "@/db/models/memberModel"
-import { redirect } from "next/navigation"
 import ViewProfileClient from "./ViewProfileClient"
+import { forbidden } from "next/navigation"
 
 export default async function MyProfilePreviewPage() {
   const session = await auth()
   if (!session?.user) {
-    redirect("/forbidden")
+    forbidden()
   }
 
   const slug = session.user.slug
@@ -14,7 +14,7 @@ export default async function MyProfilePreviewPage() {
 
   // check both slug and memberid are defined
   if (!slug || !memberid) {
-    redirect("/forbidden") // or handle error as you want
+    forbidden()
   }
 
   // both are strings here
