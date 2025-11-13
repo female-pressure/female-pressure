@@ -592,9 +592,17 @@ const ProfileSettingsForm = ({
             <label className={styles.label}>booking contact</label>
             <InfoBubble>
               you can add up to {maxCatalogLimits.booking_contacts} booking
-              contacts for different regions or projects. all booking contacts
-              need a name of the agent or agency and also a link, email address
-              or phone number.
+              contacts for different regions or projects.
+              <br />
+              <br />
+              each contact must include the agent or agency name and one of the
+              following: link, email address, or phone number.
+              <br />
+              <br />
+              links must start with http:// or https://.
+              <br />
+              phone numbers must start with + and country code [only + sign,
+              digits, and spaces].
             </InfoBubble>
           </div>
           <BookingContactGroupField
