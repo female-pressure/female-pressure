@@ -32,7 +32,7 @@ export async function submitJoinForm(formData: unknown) {
 
     if (emailExists) {
       serverErrors.email =
-        "this email is already linked to a member account.\nplease check if you’ve joined before. if not, try using a different email address."
+        "sorry, this email is already associated with a member account. please double check, perhaps you already have an entry in our database. if not, please choose a different address."
     }
   }
 

@@ -82,6 +82,12 @@ const displayNameValidator = string()
   .min(1, "you must have a display name / artist name.")
   .max(50, maximumLength50CharactersError)
 
+export const passwordValidator = string().min(
+  8,
+  "minimum password length is 8 characters."
+)
+
+// Group validators for convenient import
 const emailAddressValidator = string()
   .trim()
   .min(1, { message: "your email is required." })
@@ -98,6 +104,7 @@ export const fieldValidators = {
   bookingName: bookingNameValidator,
   displayName: displayNameValidator,
   url: urlValidator,
+  password: passwordValidator,
 }
 
 export const signInSchema = object({
@@ -247,9 +254,47 @@ export const feedbackFormSchema = object({
 
 export const changePasswordSchema = object({
   currentPassword: string(),
-  newPassword: string().min(8, "minimum password length is 8 characters."),
+  newPassword: passwordValidator,
   confirmPassword: string(),
 }).refine(
   ({ newPassword, confirmPassword }) => newPassword === confirmPassword,
   { message: "passwords don't match", path: ["confirmPassword"] }
 )
+
+export const createAccountSchema = object({
+  first_name: string()
+    .trim()
+    .min(1, nameRequiredErrorMessage)
+    .max(50, maximumLength50CharactersError),
+  last_name: string()
+    .trim()
+    .min(1, nameRequiredErrorMessage)
+    .max(50, maximumLength50CharactersError),
+  nickname: nullable(string().trim().max(50, maximumLength50CharactersError)),
+  display_name: displayNameValidator,
+  email: string()
+    .trim()
+    .min(1, "your email is required.")
+    .email(invalidEmailError),
+  password: passwordValidator,
+  confirmPassword: string(),
+  locations: array(
+    object({
+      geo_id: union([number().transform((n) => n.toString()), string()]),
+      name: string(),
+    })
+  )
+    .min(1, "you must have at least one city associated with your profile.")
+    .max(3, "you cannot have more than three locations."),
+  workfields: array(string()).min(1, "please select at least one work field."),
+  genres: nullable(array(string())),
+  disclose: object({
+    email: literal(discloseValues),
+    firstName: literal(discloseValues),
+    lastName: literal(discloseValues),
+    nickname: literal(discloseValues),
+  }),
+}).refine(({ password, confirmPassword }) => password === confirmPassword, {
+  message: "passwords don't match",
+  path: ["confirmPassword"],
+})

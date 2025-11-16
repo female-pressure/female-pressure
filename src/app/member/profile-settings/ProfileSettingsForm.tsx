@@ -5,7 +5,7 @@ import type { WorkFields, Genres } from "@/interfaces/models/search"
 import type { MaxCatalogLimits } from "@/interfaces/models/maxCatalog"
 
 import classnames from "classnames"
-import { useState, useEffect, useRef, useActionState } from "react"
+import { useState, useEffect, useRef, useActionState, useMemo } from "react"
 import Image from "next/image"
 
 import {
@@ -148,6 +148,11 @@ const ProfileSettingsForm = ({
           ...errors,
           [name]: [result.error.issues[0]?.message || "Invalid value"],
         })
+      } else {
+        // Clear error if validation passes
+        const newErrors = { ...errors }
+        delete newErrors[name]
+        setErrors(newErrors)
       }
     } else if (name === "last_name") {
       const result =
@@ -157,6 +162,11 @@ const ProfileSettingsForm = ({
           ...errors,
           [name]: [result.error.issues[0]?.message || "Invalid value"],
         })
+      } else {
+        // Clear error if validation passes
+        const newErrors = { ...errors }
+        delete newErrors[name]
+        setErrors(newErrors)
       }
     } else if (name === "nickname") {
       const result = memberProfileSettingsSchema.shape.nickname.safeParse(value)
@@ -165,6 +175,24 @@ const ProfileSettingsForm = ({
           ...errors,
           [name]: [result.error.issues[0]?.message || "Invalid value"],
         })
+      } else {
+        // Clear error if validation passes
+        const newErrors = { ...errors }
+        delete newErrors[name]
+        setErrors(newErrors)
+      }
+    } else if (name === "phone") {
+      const result = memberProfileSettingsSchema.shape.phone.safeParse(value)
+      if (!result.success) {
+        setErrors({
+          ...errors,
+          [name]: [result.error.issues[0]?.message || "Invalid value"],
+        })
+      } else {
+        // Clear error if validation passes
+        const newErrors = { ...errors }
+        delete newErrors[name]
+        setErrors(newErrors)
       }
     }
   }
@@ -227,6 +255,44 @@ const ProfileSettingsForm = ({
       setFlashKey((prev) => prev + 1)
     }
   }, [state.success, state.error, state.errors])
+
+  const isFormValid = useMemo(() => {
+    const result = memberProfileSettingsSchema.safeParse(formData)
+    return result.success
+  }, [formData])
+
+  // Check if form data has changed from initial state
+  const hasChanges = useMemo(() => {
+    // Compare only the fields that are editable in the form
+    const fieldsToCompare: (keyof Member)[] = [
+      "first_name",
+      "last_name",
+      "nickname",
+      "pronouns",
+      "blurb",
+      "aliases",
+      "affiliations",
+      "bands",
+      "locations",
+      "workfields",
+      "genres",
+      "booking",
+      "links",
+      "phone",
+      "disclose",
+    ]
+
+    for (const field of fieldsToCompare) {
+      const currentValue = formData[field]
+      const initialValue = profile[field]
+
+      if (JSON.stringify(currentValue) !== JSON.stringify(initialValue)) {
+        return true
+      }
+    }
+
+    return false
+  }, [formData, profile])
 
   return (
     <div className={profileStyles.memberSettings}>
@@ -762,6 +828,7 @@ const ProfileSettingsForm = ({
             name="phone"
             value={formData.phone || ""}
             onChange={handleChange}
+            onBlur={handleBlur}
             className={classnames(
               styles.input,
               errors?.phone && styles.inputError
@@ -837,7 +904,7 @@ const ProfileSettingsForm = ({
         </FlashMessage>
 
         <SubmitButton
-          disabled={pending}
+          disabled={pending || !isFormValid || !hasChanges}
           value={pending ? "saving" : "save changes"}
           className={styles.submitButton}
         />

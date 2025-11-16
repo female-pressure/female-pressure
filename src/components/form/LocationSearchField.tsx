@@ -63,16 +63,14 @@ const LocationSearchField = (props: Props) => {
   }
 
   const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (!activeIndex) {
-      return
-    }
-
     if (e.key === "Enter") {
       e.preventDefault()
-      handleLocationSelect(
-        locations[activeIndex].geo_id,
-        locations[activeIndex].name
-      )
+      if (activeIndex && locations[activeIndex]) {
+        handleLocationSelect(
+          locations[activeIndex].geo_id,
+          locations[activeIndex].name
+        )
+      }
     }
   }
 
@@ -146,6 +144,12 @@ const LocationSearchField = (props: Props) => {
         onFocus={() => props.setIsDropdownOpen(true)}
         onKeyUp={handleKeyUp}
         onKeyPress={handleKeyPress}
+        onKeyDown={(e) => {
+          // Prevent form submission on Enter key
+          if (e.key === "Enter") {
+            e.preventDefault()
+          }
+        }}
         className={classnames(
           formStyles.input,
           styles.inputWithIcon,

@@ -118,6 +118,12 @@ form.inputForm {
     transform: translateY(1px);
   }
 
+  &:disabled {
+    background-color: #d9d9d9;
+    color: #000000;
+    cursor: not-allowed;
+  }
+
   &.accountSettings {
     margin-top: v.$small-gap;
     margin-bottom: v.$mini-gap;
