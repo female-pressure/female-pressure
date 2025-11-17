@@ -8,7 +8,15 @@ interface RequestData {
 const MAX_SEARCH_RESULTS = 25
 
 export async function POST(req: NextRequest) {
-  const { term }: RequestData = await req.json()
+  let term: string | undefined
+
+  try {
+    const body: RequestData = await req.json()
+    term = body.term
+  } catch {
+    // If JSON parsing fails, return empty results
+    return NextResponse.json({ results: [] })
+  }
 
   if (!term || term.length < 2) {
     return NextResponse.json({ results: [] })
