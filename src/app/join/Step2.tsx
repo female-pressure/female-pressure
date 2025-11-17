@@ -1,5 +1,4 @@
 "use client"
-
 import React, { useState } from "react"
 import Link from "next/link"
 import { ZodError } from "zod"
@@ -39,8 +38,6 @@ const Step2: React.FC<Step2Props> = ({
   })
 
   const [errors, setErrors] = useState<{ [key: string]: string }>({})
-
-  // Combine client-side and server-side errors
   const allErrors = { ...errors, ...serverErrors }
 
   const handleChange = (
