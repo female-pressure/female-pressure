@@ -9,7 +9,6 @@ import ProfileData from "@/components/p/ProfileData"
 import { getMemberProfileData } from "@/db/models/memberModel"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 
-
 interface Props {
   params: Promise<{ slug: string }>
 }
