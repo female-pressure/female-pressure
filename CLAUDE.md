@@ -6,105 +6,187 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 This project uses a custom `./dev` script for development tasks:
 
-- `./dev` - Start the Next.js development server (equivalent to `yarn dev`)
-- `./dev setup` - Initial setup of dev containers and dependencies
+- `./dev` - Start the Next.js development server with Turbopack (equivalent to `yarn dev`)
+- `./dev setup` - Initial setup of dev containers and dependencies (creates .envrc, builds containers, installs dependencies)
 - `./dev check` - Run format check, linting, typecheck, and tests
 - `./dev test [module]` - Run tests (optionally for a specific module)
-- `./dev build` - Build the application for production
-- `./dev fix` - Format code with prettier
-- `./dev start/stop` - Start/stop docker containers
-- `./dev seed [filename]` - Load database dump from production server
-- `./dev psql` - Access PostgreSQL shell
+- `./dev build` - Build the application for production with Turbopack
+- `./dev fix` - Format code with prettier (alias for `./dev format`)
+- `./dev format` - Format code with prettier
+- `./dev start` - Start docker containers
+- `./dev stop` - Stop docker containers
+- `./dev seed [filename]` - Load database dump from production server (auto-detects latest if not specified)
+- `./dev psql` - Access PostgreSQL shell in the dev container
+- `./dev shell` - Drop into a bash shell in the dev container
+- `./dev sync` - Sync/install JavaScript dependencies in the dev container
+- `./dev rebuild [container]` - Rebuild specific container or all containers
+- `./dev deploy <target>` - Deploy to staging (production deployment via separate script)
 
 ### Direct yarn commands
 
-- `yarn lint` - ESLint with TypeScript and React configs
+- `yarn dev` - Start Next.js development server with Turbopack
+- `yarn build` - Build the application with Turbopack
+- `yarn start` - Start production server
+- `yarn lint` - ESLint with flat config (TypeScript, React, and Next.js rules)
 - `yarn typecheck` - Next.js type generation + TypeScript checking
 - `yarn test` - Jest tests with Next.js configuration
 - `yarn test:watch` - Jest in watch mode
 - `yarn format` - Format code with prettier
-- `yarn check-format` - Check code formatting
+- `yarn check-format` - Check code formatting without making changes
 
 ## Architecture Overview
 
 ### Stack
 
-- **Frontend**: Next.js 15 (App Router) with React 19, TypeScript, SCSS
-- **Backend**: Next.js API routes with NextAuth.js authentication
-- **Database**: PostgreSQL with custom models and triggers
-- **Development**: Docker containers with direnv configuration
+- **Frontend**: Next.js 15.5 (App Router) with React 19, TypeScript, SCSS modules
+- **Backend**: Next.js API routes with NextAuth.js v5 (beta.30) authentication
+- **Database**: PostgreSQL with custom models, typed queries, and triggers
+- **Build Tool**: Turbopack (enabled for both dev and production builds)
+- **Development**: Docker Compose with dev containers and direnv configuration
+- **Validation**: Zod v4 for schemas and form validation
+- **Icons**: Font Awesome via React component library
+- **Charts**: AmCharts5 for interactive world map visualization
 
 ### Project Structure
 
 #### Core Application (`src/app/`)
 
-- **App Router**: Next.js 15 app directory structure
-- **Authentication**: NextAuth.js with credentials provider and JWT sessions
-- **Database Layer**: Custom PostgreSQL connection pool in `src/db/`
-- **Models**: Separated by domain (auth, content, events, geo, members, search)
-- **Components**: Organized by feature areas (header, footer, form, search, member, etc.)
+- **App Router**: Next.js 15.5 app directory with typed routes enabled
+- **Routes**: `/about`, `/code-of-conduct`, `/create-account`, `/event-guidelines`, `/events`, `/faq`, `/feedback`, `/gdpr`, `/home`, `/interactive-globe`, `/join`, `/links`, `/member`, `/merch`, `/p` (profiles), `/pictures`, `/press-review`, `/projects`, `/search`
+- **API Routes** (`src/app/api/`):
+  - `/auth/*` - NextAuth.js authentication endpoints (signin, signout, session, etc.)
+  - `/feedback` - User feedback submission
+  - `/location-search` - Geographic location search
+  - `/member` - Member data endpoints
+  - `/member-follow` - Follow/unfollow functionality
+  - `/member-profile` - Profile management
+  - `/member-search` - Member search with filters
+  - `/profile-preview` - Preview member profiles
+- **Authentication**: NextAuth.js v5 with credentials provider, JWT sessions, and email verification
+- **Database Layer**: Custom PostgreSQL connection pool in `src/db/` with environment-based configuration
+- **Models** (`src/db/models/`): Domain-separated models (authModel, contentModel, eventsModel, geoModel, iconLinksModel, maxCatalogModel, memberModel, pressReviewModel, projectsModel, randomMemberModel, searchModel)
+- **Components** (`src/components/`): Organized by feature (faq, footer, form, globe, header, home, links, member, p, search, shared, sitemap, vectors)
 
 #### Database Integration
 
-- **Connection**: Environment-based configuration (PGHOST, PGUSER, PGDATABASE)
-- **Models**: Located in `src/db/models/` with typed query functions
-- **Custom Triggers**: Uses `update_members` function for data validation
-- **Development**: Database dumps from production loaded via `./dev seed`
+- **Connection**: PostgreSQL connection pool using environment variables (PGHOST, PGUSER, PGDATABASE, PGOPTIONS)
+- **Schema**: Uses `fp_admin` schema (configured via PGOPTIONS)
+- **Password**: Managed via `.pgpass` file and Docker secrets
+- **Query Functions**: Custom typed `runQuery<T>()` and `runUpdateQuery()` functions in `src/db/db.ts`
+- **Models**: Located in `src/db/models/` with domain-specific typed query functions
+- **Custom Triggers**: Uses `update_members` database function for data validation
+- **Development**: Local PostgreSQL in Docker, seeded from production dumps via `./dev seed`
 
 #### Authentication System
 
-- **Provider**: NextAuth.js with custom credentials provider
-- **Session Management**: JWT-based with custom user properties
-- **Email Verification**: Custom flow with encrypted tokens
-- **Member System**: Role-based access (member/admin status)
+- **Provider**: NextAuth.js v5 (beta.30) with custom credentials provider
+- **Session Management**: JWT-based with custom user properties (memberId, role, slug)
+- **Email Verification**: Custom flow with encrypted tokens using crypto utilities
+- **Member System**: Role-based access (member/admin status) with custom callbacks
+- **Experimental Features**: `authInterrupts` enabled for better UX during sign-in flows
+- **Auth Config**: Located in `src/app/auth.ts` with custom sign-in logic in `src/db/models/authModel.ts`
 
 ### Key Conventions
 
 #### Styling
 
-- **SCSS Modules**: Component-specific styles using CSS modules
-- **Global Styles**: `global.scss` and component-specific module files
-- **Typography**: Custom Gravity font loaded via next/font/local
-- **Responsive**: Uses SCSS breakpoints and mixins
+- **SCSS Modules**: Component-specific styles using CSS modules (`.module.scss` files)
+- **Global Styles**: `src/app/global.scss` for global styles and resets
+- **Typography**: Custom Gravity font (regular and bold) loaded via next/font/local from `/public/fonts/`
+- **Responsive**: Uses SCSS breakpoints and mixins for mobile-first design
+- **Structure**: Styles located in `src/styles/` and component-level `.module.scss` files
 
 #### Component Architecture
 
-- **Form Components**: Reusable form fields with validation
-- **Search System**: Complex filtering with location and member search
-- **Member Profile**: Comprehensive profile management and display
-- **Map Integration**: AmCharts5 for interactive world map
+- **Form Components**: Reusable, validated form fields in `src/components/form/` with Zod schemas
+- **Search System**: Complex filtering with location-based search and member filtering
+- **Member Profile**: Comprehensive profile management, preview, and display with follow functionality
+- **Map Integration**: AmCharts5 for interactive world map in `/interactive-globe`
+- **Shared Components**: Common UI elements in `src/components/shared/`
+- **Context**: React Context for global state in `src/context/`
+- **Hooks**: Custom React hooks in `src/hooks/`
 
 #### Database Patterns
 
-- **Typed Queries**: Custom `runQuery<T>` and `runUpdateQuery` functions
-- **Model Separation**: Domain-specific models (memberModel, searchModel, etc.)
-- **Validation**: Zod schemas for form and API validation
-- **Error Handling**: Custom error types for authentication and database operations
+- **Typed Queries**: Custom generic `runQuery<T>()` and `runUpdateQuery()` functions with TypeScript return types
+- **Model Separation**: Domain-specific models with clear responsibilities (11 model files)
+- **Validation**: Zod v4 schemas in `src/lib/zod.ts` for form and API validation
+- **Error Handling**: Custom error types (AuthenticationFailure, etc.) for different error scenarios
+- **Interfaces**: TypeScript interfaces in `src/interfaces/` and `src/interfaces/models/` for type safety
 
 ### Development Environment
 
 #### Docker Setup
 
-- **Dev Containers**: Full development environment in Docker
-- **Database**: Local PostgreSQL instance with production data dumps
-- **Environment**: Managed via direnv with `.envrc` configuration
+- **Compose File**: `.devcontainer/docker-compose.yml` defines two services: `app` and `db`
+- **App Container**: Node.js development environment with workspace mounted at `/workspace`
+- **DB Container**: PostgreSQL with persistent volume (`db-data`) and health checks
+- **Secrets**: Database password managed via Docker secrets (`db/password.txt`)
+- **Environment Variables**: Configured via `.envrc` (managed by direnv) including DATABASE_HOST, DATABASE_PORT, DATABASE_USER, DATABASE_DB, APP_SECRET_KEY, AUTH_SECRET
+- **Networking**: App container depends on healthy database, exposed on port 3000
+- **Data Seeding**: Production dumps stored in `db/` directory, loaded via `./dev seed`
 
 #### Testing
 
-- **Framework**: Jest with Next.js testing configuration
-- **Environment**: jsdom for React component testing
-- **Path Aliases**: `@/` maps to `src/` directory
+- **Framework**: Jest 29 with Next.js testing configuration
+- **Test Environment**: jsdom for React component testing
+- **Configuration**: `jest.config.ts` with Next.js integration via `next/jest`
+- **Test Directory**: `__tests__/` at project root
+- **Path Aliases**: `@/` maps to `src/` directory in both app and tests
+- **Coverage**: V8 coverage provider configured
 
 #### Code Quality
 
-- **ESLint**: TypeScript, React, and Next.js rules with no-console enforcement
-- **Prettier**: Code formatting
-- **TypeScript**: Strict configuration with Next.js type generation
+- **ESLint**: ESLint 9 with flat config format (`eslint.config.js`)
+  - TypeScript ESLint with recommended rules
+  - React plugin with jsx-runtime configuration
+  - Next.js core-web-vitals rules
+  - Custom rule: `no-console: 2` (error level) to prevent console statements
+- **Prettier**: Version 3.0.3 for code formatting (configured via `.prettierrc`)
+- **TypeScript**: Version 5 with strict configuration
+  - Target: ES2015
+  - Module resolution: bundler
+  - Incremental builds enabled
+  - Next.js plugin for typed routes and IDE integration
+  - Custom type roots: `node_modules/@types` and `src/types`
 
 ## Important Notes
 
-- **Database Connection**: Uses PostgreSQL environment variables and .pgpass file
-- **Email System**: Nodemailer integration for verification and password reset
-- **Crypto**: Custom encryption utilities for sensitive data handling
-- **File Structure**: Follows Next.js app directory conventions strictly
-- **Legacy Redirects**: Comprehensive redirect mapping from old HTML structure
+### Configuration & Environment
+
+- **Database Connection**: Uses PostgreSQL environment variables (PGHOST, PGUSER, PGDATABASE, PGOPTIONS) and `.pgpass` file for authentication
+- **Environment Management**: Direnv (`.envrc`) manages environment variables for local development
+- **Secrets**: Sensitive values (APP_SECRET_KEY, AUTH_SECRET, database password) configured via environment variables and Docker secrets
+- **Base URL**: Configured via BASE_URL environment variable for email links and redirects
+
+### Key Features & Utilities
+
+- **Email System**: Nodemailer v7 for email verification and password reset flows
+- **Crypto**: Custom encryption utilities (`src/lib/crypto.ts`) for sensitive data (tokens, member IDs)
+- **Search**: Advanced search functionality with location filtering and geographic queries
+- **Validation**: Centralized Zod schemas in `src/lib/validation.ts` and `src/lib/zod.ts`
+- **Service Layer**: Utility functions in `src/lib/service.ts` for common operations
+
+### Project Conventions
+
+- **File Structure**: Strict adherence to Next.js App Router conventions
+- **Typed Routes**: Enabled via `typedRoutes: true` in Next.config for type-safe navigation
+- **No Console Logs**: ESLint enforces no console statements (error level)
+- **Path Aliases**: Use `@/` prefix for imports from `src/` directory
+- **Legacy Redirects**: Comprehensive redirect mapping in `next.config.ts` for old HTML URLs (.html → new routes)
+
+### Production & Deployment
+
+- **Build Output**: Standalone mode for production builds (`output: "standalone"`)
+- **Turbopack**: Used in both development and production builds for faster compilation
+- **Package Manager**: Yarn 1.22.21 (specified in packageManager field)
+- **Deployment Script**: Separate `./deploy` script for production deployments
+- **Remote Access**: Production server access required for database dumps (configured via PRODUCTION_HOST, PRODUCTION_PORT, PRODUCTION_USER)
+
+### Public Assets
+
+- **Fonts**: Custom Gravity font (regular and bold) in `/public/fonts/`
+- **Images**: Project images, pictures, and media in `/public/images/`
+- **Icons**: SVG icons and symbols in `/public/icons/` and `/public/symbols/`
+- **PDFs**: Documentation and resources in `/public/PDFs/`
+- **Merch**: Merchandise images in `/public/merch/`
