@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation"
 import { fromZodError } from "@/lib/validation"
 import { passwordForgotSchema } from "@/lib/zod"
 import ForgotPasswordForm from "@/components/member/ForgotPasswordForm"
-import OldLoginForm from "@/components/member/OldLoginForm"
+import OldUsernameForm from "@/components/member/OldUsernameForm"
 import FlowNode from "@/components/member/FlowNode"
 import FlowResult from "@/components/member/FlowResult"
 
@@ -177,7 +177,7 @@ const ForgotPasswordClient: React.FC = () => {
     <FlowNode title="forgot password?">
       <>
         <p>please verify your identity by entering your old username.</p>
-        <OldLoginForm
+        <OldUsernameForm
           oldLogin={oldLogin}
           setOldLogin={setOldLogin}
           errors={errors}

@@ -13,7 +13,7 @@ interface Props {
   handleSubmit: (ev: React.FormEvent<HTMLFormElement>) => void
 }
 
-const OldLoginForm = (props: Props) => {
+const OldUsernameForm = (props: Props) => {
   const { oldLogin, setOldLogin, errors, handleSubmit } = props
   const inputStyle = classnames(
     styles.input,
@@ -41,4 +41,4 @@ const OldLoginForm = (props: Props) => {
   )
 }
 
-export default OldLoginForm
+export default OldUsernameForm
