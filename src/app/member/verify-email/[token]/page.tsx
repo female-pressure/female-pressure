@@ -1,3 +1,4 @@
+import { connection } from "next/server"
 import type VerifyEmailMember from "@/interfaces/VerifyEmailMember"
 
 import { checkVerifyEmailHash } from "@/db/models/authModel"
@@ -11,13 +12,13 @@ import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 export const metadata: Metadata = GenerateMetaData({
   title: "verify email",
 })
-export const dynamic = "force-dynamic"
 
 interface Props {
   params: Promise<{ token: string }>
 }
 
 const VerifyEmail = async ({ params }: Props) => {
+  await connection()
   const { token } = await params
 
   let decrypted
@@ -65,4 +66,6 @@ const VerifyEmail = async ({ params }: Props) => {
   )
 }
 
+// MIGRATED: Was export const dynamic = 'force-dynamic' (incompatible with Cache Components)
+// Now using await connection() to opt into dynamic rendering
 export default VerifyEmail

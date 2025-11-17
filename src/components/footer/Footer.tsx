@@ -7,6 +7,10 @@ import { useSession, signOut } from "next-auth/react"
 import type { Route } from "next"
 import styles from "./Footer.module.scss"
 
+// MIGRATED: Moved Date calculation to module scope for Cache Components compatibility
+// Copyright year captured at module load time (updates on redeploy)
+const CURRENT_YEAR = new Date().getFullYear()
+
 type NavItem = {
   name: string
   page?: Route | URL
@@ -215,7 +219,7 @@ const Footer: React.FC = () => {
           alt="female:pressure logo"
         />
         <div className={styles.copyrightText}>
-          © {new Date().getFullYear()} female:pressure —{" "}
+          © {CURRENT_YEAR} female:pressure —{" "}
           <Link scroll className={styles.hoverLink} href="/gdpr">
             GDPR
           </Link>

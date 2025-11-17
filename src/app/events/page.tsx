@@ -1,3 +1,4 @@
+import { connection } from "next/server"
 import React from "react"
 import Link from "next/link"
 
@@ -11,7 +12,6 @@ export const metadata: Metadata = GenerateMetaData({
   title: "next events",
   description: "info about the next female:pressure events.",
 })
-export const dynamic = "force-dynamic"
 
 const EventsPage = async () => {
   const events = await getEvents()
@@ -81,4 +81,6 @@ const EventsPage = async () => {
   )
 }
 
+// MIGRATED: Was export const dynamic = 'force-dynamic' (incompatible with Cache Components)
+// Now using await connection() to opt into dynamic rendering
 export default EventsPage

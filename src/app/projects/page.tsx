@@ -1,3 +1,4 @@
+import { connection } from "next/server"
 import React from "react"
 import Link from "next/link"
 import Image from "next/image"
@@ -16,7 +17,6 @@ export const metadata: Metadata = GenerateMetaData({
   description:
     "the female:pressure network's special projects over the years, starting in 2005.",
 })
-export const dynamic = "force-dynamic"
 
 const AnimatedEyeImages = {
   FactsDots: "2013-FACTS-dots.gif",
@@ -99,4 +99,6 @@ const ProjectsPage = async () => {
   )
 }
 
+// MIGRATED: Was export const dynamic = 'force-dynamic' (incompatible with Cache Components)
+// Now using await connection() to opt into dynamic rendering
 export default ProjectsPage

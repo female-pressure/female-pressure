@@ -1,3 +1,4 @@
+import { connection } from "next/server"
 import type { Metadata } from "next"
 import type { MemberProfileData } from "@/interfaces/models/members"
 
@@ -8,7 +9,6 @@ import ProfileData from "@/components/p/ProfileData"
 import { getMemberProfileData } from "@/db/models/memberModel"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 
-export const dynamic = "force-dynamic"
 
 interface Props {
   params: Promise<{ slug: string }>
@@ -69,6 +69,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 const ProfilePage = async ({ params }: Props) => {
+  await connection()
   const member = await getMemberProfileDataCached({ params })
   if (member === null || member === undefined) {
     return notFound()
@@ -82,4 +83,6 @@ const ProfilePage = async ({ params }: Props) => {
   )
 }
 
+// MIGRATED: Was export const dynamic = 'force-dynamic' (incompatible with Cache Components)
+// Now using await connection() to opt into dynamic rendering
 export default ProfilePage

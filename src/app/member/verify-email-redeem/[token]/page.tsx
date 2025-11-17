@@ -1,3 +1,4 @@
+import { connection } from "next/server"
 import type VerifyEmailMember from "@/interfaces/VerifyEmailMember"
 
 import React from "react"
@@ -25,6 +26,7 @@ interface Props {
 }
 
 const VerifyEmailRedeem = async ({ params }: Props) => {
+  await connection()
   const { token } = await params
   let decrypted
   try {
@@ -111,4 +113,6 @@ const VerifyEmailRedeem = async ({ params }: Props) => {
   )
 }
 
+// MIGRATED: Was export const dynamic = 'force-dynamic' (incompatible with Cache Components)
+// Now using await connection() to opt into dynamic rendering
 export default VerifyEmailRedeem

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next"
 import { SessionProvider } from "next-auth/react"
 import { config } from "@fortawesome/fontawesome-svg-core"
+import { Suspense } from "react"
 
 import Header from "@/components/header/Header"
 import Footer from "@/components/footer/Footer"
@@ -60,6 +61,7 @@ export const viewport: Viewport = {
   maximumScale: 1,
 }
 
+// MIGRATED: Wrapped SessionProvider content in Suspense for Cache Components compatibility
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -69,9 +71,11 @@ export default function RootLayout({
     <SessionProvider>
       <html lang="en">
         <body className={gravity.className}>
-          <Header />
-          <main className="main">{children}</main>
-          <Footer />
+          <Suspense fallback={null}>
+            <Header />
+            <main className="main">{children}</main>
+            <Footer />
+          </Suspense>
         </body>
       </html>
     </SessionProvider>

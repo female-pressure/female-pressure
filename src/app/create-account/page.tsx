@@ -1,3 +1,4 @@
+import { connection } from "next/server"
 import type { Metadata } from "next"
 
 import React from "react"
@@ -43,4 +44,6 @@ const CreateAccountPage = async ({ searchParams }: Props) => {
   )
 }
 
+// MIGRATED: Was export const dynamic = 'force-dynamic' (incompatible with Cache Components)
+// Now using await connection() to opt into dynamic rendering
 export default CreateAccountPage

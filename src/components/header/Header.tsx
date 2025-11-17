@@ -6,8 +6,7 @@ import { useSession } from "next-auth/react"
 import HeaderDesktop from "./desktop/HeaderDesktop"
 import HeaderMobile from "./mobile/HeaderMobile"
 
-export const dynamic = "force-dynamic"
-
+// MIGRATED: Removed export const dynamic = 'force-dynamic' (incompatible with Cache Components)
 const mobileBreakpoint = 880
 
 const Header: React.FC = () => {

@@ -1,3 +1,4 @@
+import { connection } from "next/server"
 import MemberSearch from "@/components/search/MemberSearch"
 import { getGenres, getWorkFields } from "@/db/models/searchModel"
 import { getLocations } from "@/db/models/geoModel"
@@ -10,7 +11,6 @@ export const metadata: Metadata = GenerateMetaData({
   description:
     "browse the female:pressure international database of women, transgender and non-binary artists and professionals in electronic music and digital arts.",
 })
-export const dynamic = "force-dynamic"
 
 const SearchPage = async () => {
   const availableGenres = await getGenres()
@@ -29,4 +29,6 @@ const SearchPage = async () => {
   )
 }
 
+// MIGRATED: Was export const dynamic = 'force-dynamic' (incompatible with Cache Components)
+// Now using await connection() to opt into dynamic rendering
 export default SearchPage

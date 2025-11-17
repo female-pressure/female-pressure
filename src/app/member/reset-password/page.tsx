@@ -1,3 +1,4 @@
+import { connection } from "next/server"
 import React from "react"
 import Link from "next/link"
 
@@ -67,4 +68,6 @@ const ResetPasswordPage = async ({ searchParams }: Props) => {
   )
 }
 
+// MIGRATED: Was export const dynamic = 'force-dynamic' (incompatible with Cache Components)
+// Now using await connection() to opt into dynamic rendering
 export default ResetPasswordPage

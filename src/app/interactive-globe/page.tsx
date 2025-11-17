@@ -1,3 +1,4 @@
+import { connection } from "next/server"
 import React from "react"
 import { getMemberCount, getMembersPerCountry } from "@/db/models/searchModel"
 import Globe from "@/components/globe/Globe"
@@ -13,9 +14,11 @@ export const metadata: Metadata = GenerateMetaData({
   description:
     "play with our interactive globe and find female:pressure members in 90 countries around the world.",
 })
-export const dynamic = "force-dynamic"
 
+// MIGRATED: Was export const dynamic = 'force-dynamic' (incompatible with Cache Components)
+// Now using await connection() to opt into dynamic rendering
 export default async function InteractiveGlobePage() {
+  await connection()
   const memberCount = await getMemberCount()
   const data = await getMembersPerCountry()
   return (

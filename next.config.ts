@@ -11,6 +11,7 @@ export default async (phase: string, { defaultConfig }: { defaultConfig: NextCon
     ...defaultConfig,
     turbopack: {},
     typedRoutes: true,
+    cacheComponents: true, // Enable Cache Components mode
     experimental: {
       authInterrupts: true,
     },

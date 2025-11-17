@@ -1,3 +1,4 @@
+import { connection } from "next/server"
 import React from "react"
 
 import { notFound } from "next/navigation"
@@ -12,6 +13,7 @@ export const metadata: Metadata = GenerateMetaData({
 })
 
 const ResetPasswordSuccess = async () => {
+  await connection()
   const session = await auth()
   if (session && session.user) {
     // in case the user has succesfully logged in and tips the
@@ -29,4 +31,6 @@ const ResetPasswordSuccess = async () => {
   )
 }
 
+// MIGRATED: Was export const dynamic = 'force-dynamic' (incompatible with Cache Components)
+// Now using await connection() to opt into dynamic rendering
 export default ResetPasswordSuccess
