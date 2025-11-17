@@ -6,11 +6,8 @@ import {
   PHASE_PRODUCTION_SERVER,
 } from "next/constants"
 
-const nextConfig: NextConfig = async (
-  phase: NextConfig["phase"],
-  { defaultConfig }: NextConfig
-) => {
-  const config = {
+export default async (phase: string, { defaultConfig }: { defaultConfig: NextConfig }) => {
+  const config: NextConfig = {
     ...defaultConfig,
     turbopack: {},
     typedRoutes: true,
@@ -99,5 +96,3 @@ const nextConfig: NextConfig = async (
   }
   return config
 }
-
-export default nextConfig
