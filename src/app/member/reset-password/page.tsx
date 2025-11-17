@@ -22,6 +22,7 @@ interface Props {
 }
 
 const ResetPasswordPage = async ({ searchParams }: Props) => {
+  await connection()
   const { token } = await searchParams
   if (!token) {
     return notFound()

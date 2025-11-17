@@ -12,6 +12,7 @@ export const metadata: Metadata = GenerateMetaData({
 })
 
 const PressReviewPage = async () => {
+  await connection()
   return (
     <>
       <ScrollToTopOnMount />

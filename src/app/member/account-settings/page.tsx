@@ -12,7 +12,7 @@ export const metadata: Metadata = GenerateMetaData({
 })
 
 const MemberSettingsPage = async () => {
-  await redirectIfNotLoggedIn()
+  await connection()
   const { member } = await redirectIfNotLoggedIn()
 
   return (

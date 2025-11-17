@@ -14,6 +14,7 @@ export const metadata: Metadata = GenerateMetaData({
 })
 
 const EventsPage = async () => {
+  await connection()
   const events = await getEvents()
 
   return (

@@ -14,6 +14,7 @@ export const metadata: Metadata = GenerateMetaData({
 })
 
 const LinksPage = async () => {
+  await connection()
   const categories: Category[] = await linkPageItems()
 
   return (

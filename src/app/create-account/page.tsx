@@ -20,6 +20,7 @@ interface Props {
 }
 
 const CreateAccountPage = async ({ searchParams }: Props) => {
+  await connection()
   await redirectIfNotLoggedIn()
 
   const { email } = await searchParams

@@ -27,6 +27,7 @@ const isExternalLink = (url: string): boolean =>
   url.startsWith("http://") || url.startsWith("https://")
 
 const ProjectsPage = async () => {
+  await connection()
   const projects: Project[] = await getProjects()
 
   return (
