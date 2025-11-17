@@ -1,5 +1,3 @@
-"use server"
-
 import { NextResponse } from "next/server"
 import { getRandomMember } from "@/db/models/randomMemberModel"
 

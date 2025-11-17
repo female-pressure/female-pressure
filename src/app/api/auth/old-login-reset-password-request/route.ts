@@ -1,5 +1,3 @@
-"use server"
-
 import { NextResponse, NextRequest } from "next/server"
 import { decryptObject } from "@/lib/crypto"
 import { verifyOldLoginMember } from "@/db/models/authModel"

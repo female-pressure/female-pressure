@@ -1,5 +1,3 @@
-"use server"
-
 import { NextResponse, NextRequest } from "next/server"
 import { ZodError } from "zod"
 import { signIn } from "@/app/auth"

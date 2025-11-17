@@ -1,5 +1,3 @@
-"use server"
-
 import { NextResponse, NextRequest } from "next/server"
 import { resetPassword } from "@/db/models/authModel"
 

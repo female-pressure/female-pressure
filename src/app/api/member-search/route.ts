@@ -1,5 +1,3 @@
-"use server"
-
 import { NextResponse, NextRequest } from "next/server"
 import { auth } from "../../auth"
 import { findMembersByTerm } from "../../../db/models/searchModel"

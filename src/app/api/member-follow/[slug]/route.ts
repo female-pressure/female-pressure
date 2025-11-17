@@ -1,5 +1,3 @@
-"use server"
-
 import { NextResponse, NextRequest } from "next/server"
 import { notFound } from "next/navigation"
 import { auth } from "../../../auth"

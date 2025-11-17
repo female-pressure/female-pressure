@@ -1,5 +1,3 @@
-"use server"
-
 import { NextResponse, NextRequest } from "next/server"
 import { sendMail } from "@/lib/email"
 import FeedbackEmail from "@/email/FeedbackEmail"

@@ -1,5 +1,3 @@
-"use server"
-
 import type DatabaseError from "@/interfaces/DatabaseError"
 
 import { NextRequest } from "next/server"
