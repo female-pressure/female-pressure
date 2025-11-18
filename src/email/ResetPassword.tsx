@@ -2,19 +2,20 @@ import type Email from "@/interfaces/Email"
 import footer from "./footer"
 
 const ResetPassword = (resetPasswordLink: string): Email => ({
-  subject: "reset your password",
+  subject: "password reset request for femalepressure.net",
   body: `hi,
   
-we received a request to have your password reset for femalepressure.net.
+we received a request to reset your password for femalepressure.net.
 
-you can reset your password by clicking this link:
+you can reset your password by clicking the link below:
 ${resetPasswordLink}
 
-the link will expire in 15 minutes.
+this link will expire in 15 minutes.
 
-if you did not request a password reset or do not want to change your password, please disregard this email!
+if you did not request a password reset or no longer wish to change your password, please ignore this email.
 
-best wishes from your machine@femalepressure.net
+best wishes,
+machine@femalepressure.net
 `,
   footer,
 })

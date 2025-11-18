@@ -10,12 +10,13 @@ const VerifyEmail = (
 
 we need to verify your email address before you can access your account on femalepressure.net.
 
-please verify your address by clicking this link:
+please verify your address by clicking the link below:
 ${verifyEmailLink}
 
-the link will expire in 60 minutes.
+this link will expire in 60 minutes.
 
-best wishes from your machine@femalepressure.net
+best wishes,
+machine@femalepressure.net
 `,
   footer,
 })
