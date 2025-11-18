@@ -1,57 +1,28 @@
 "use client"
 
+import type { ZodError } from "zod"
+
 import React, { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { fromZodError } from "@/lib/validation"
 import { passwordForgotSchema } from "@/lib/zod"
 import ForgotPasswordForm from "@/components/member/ForgotPasswordForm"
-import OldUsernameForm from "@/components/member/OldUsernameForm"
+import LegacyUsernameForm from "@/components/member/LegacyUsernameForm"
 import FlowNode from "@/components/member/FlowNode"
 import FlowResult from "@/components/member/FlowResult"
-
-import type { ZodError } from "zod"
 
 enum FlowState {
   Initiated,
   Member,
-  OldMember,
+  LegacyMember,
   Applicant,
   Approved,
   Success,
 }
 
-const errorMessages: Record<string, React.ReactNode> = {
-  email_not_found: (
-    <>
-      sorry, we cannot find this email address. please try another.
-      <br />
-      <br />
-      if you can't remember the email used for your account, please contact{" "}
-      <a href="mailto:info@femalepressure.net" className="errorLink">
-        info@femalepressure.net
-      </a>{" "}
-      for help.
-    </>
-  ),
-  old_login_not_found: (
-    <>
-      sorry, we cannot find this username. please try another.
-      <br />
-      <br />
-      if you can't remember the username used for your account, please contact{" "}
-      <a href="mailto:info@femalepressure.net" className="errorLink">
-        info@femalepressure.net
-      </a>{" "}
-      for help.
-    </>
-  ),
-  invalid_token: "invalid token. please start the process again.",
-  multiple_records_found: "multiple records found for your request.",
-  internal_server_error:
-    "an unexpected error occurred. please try again later.",
-}
+import errorMessages from "./errorMessages"
 
-const ForgotPasswordClient: React.FC = () => {
+const ForgotPassword = () => {
   const [email, setEmail] = useState("")
   const [errors, setErrors] = useState<React.ReactNode[] | undefined>(undefined)
   const [flowState, setFlowState] = useState<FlowState | undefined>(undefined)
@@ -97,7 +68,7 @@ const ForgotPasswordClient: React.FC = () => {
         setFlowState(FlowState.Success)
         setEmail(data.email)
       } else if (result.nextState === "old-member") {
-        setFlowState(FlowState.OldMember)
+        setFlowState(FlowState.LegacyMember)
         setToken(result.token)
       } else if (result.nextState === "approved") {
         setFlowState(FlowState.Approved)
@@ -173,31 +144,27 @@ const ForgotPasswordClient: React.FC = () => {
       <br />
       if you don't see the email, please check your spam or junk folder.
     </FlowResult>
-  ) : flowState === FlowState.OldMember && token ? (
+  ) : flowState === FlowState.LegacyMember && token ? (
     <FlowNode title="forgot password?">
-      <>
-        <p>please verify your identity by entering your old username.</p>
-        <OldUsernameForm
-          oldLogin={oldLogin}
-          setOldLogin={setOldLogin}
-          errors={errors}
-          handleSubmit={handleOldLoginSubmit}
-        />
-      </>
+      <p>please verify your identity by entering your old username.</p>
+      <LegacyUsernameForm
+        oldLogin={oldLogin}
+        setOldLogin={setOldLogin}
+        errors={errors}
+        handleSubmit={handleOldLoginSubmit}
+      />
     </FlowNode>
   ) : (
     <FlowNode title="forgot password?">
-      <>
-        <p>we will send a password reset link to your address.</p>
-        <ForgotPasswordForm
-          email={email}
-          setEmail={setEmail}
-          errors={errors}
-          handleSubmit={handleEmailSubmit}
-        />
-      </>
+      <p>we will send a password reset link to your address.</p>
+      <ForgotPasswordForm
+        email={email}
+        setEmail={setEmail}
+        errors={errors}
+        handleSubmit={handleEmailSubmit}
+      />
     </FlowNode>
   )
 }
 
-export default ForgotPasswordClient
+export default ForgotPassword
