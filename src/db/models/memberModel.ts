@@ -7,7 +7,7 @@ import type {
 import { pool, runQuery, runUpdateQuery } from "../db"
 import { baseSelect, baseJoins } from "./searchModel"
 
-const consentToGdpr = async function (member_id: string) {
+async function consentToGdpr(member_id: string) {
   const query = `
     UPDATE members
        SET gdpr_consent = true
@@ -17,17 +17,17 @@ const consentToGdpr = async function (member_id: string) {
   return await runUpdateQuery(query, filter)
 }
 
-const setSubscribeToMailinglist = async function (member_id: string) {
+async function setSubscribeToMailinglist(memberId: string) {
   const query = `
     UPDATE members
        SET subscribe_ml = true
      WHERE member_id = $1 
   `
-  const filter = [member_id]
+  const filter = [memberId]
   return await runUpdateQuery(query, filter)
 }
 
-const fetchMemberById = async function (memberId: string): Promise<Member> {
+async function fetchMemberById(memberId: string): Promise<Member> {
   const queryString = `
     SELECT m.email
          , m.slug
@@ -154,7 +154,7 @@ const fetchMemberById = async function (memberId: string): Promise<Member> {
   return result[0] as Member
 }
 
-const updateMemberProfile = async function (
+async function updateMemberProfile(
   memberId: string,
   data: Omit<
     Member,
@@ -336,7 +336,7 @@ const updateMemberProfile = async function (
   return await fetchMemberById(memberId)
 }
 
-const getPronouns = async function () {
+async function getPronouns() {
   const query = `
       SELECT pronoun
         FROM pronouns_catalog
@@ -345,7 +345,7 @@ const getPronouns = async function () {
   return result.map((r) => r.pronoun)
 }
 
-const getMember = async function (memberId: string): Promise<Member> {
+async function getMember(memberId: string): Promise<Member> {
   const queryString = `
     SELECT email
          , first_name
@@ -370,7 +370,7 @@ const getMember = async function (memberId: string): Promise<Member> {
  * The depth of data delivered depends on the relation between the privacy settings of individual
  * fields and the status of the user asking for the data.
  */
-const getMemberProfileData = async function (
+async function getMemberProfileData(
   slug: string,
   accessMode: "public" | "member" | "self" = "public",
   memberId: string,
@@ -592,7 +592,7 @@ const getSlugPreview = async (
   return result[0].slug
 }
 
-const getSitemapData = async function (): Promise<SitemapMember[]> {
+async function getSitemapData(): Promise<SitemapMember[]> {
   const queryString = `
     SELECT n.name
          , m.slug
@@ -612,6 +612,7 @@ const getSitemapData = async function (): Promise<SitemapMember[]> {
   }
   return results
 }
+
 export {
   consentToGdpr,
   fetchFollowedMembers,

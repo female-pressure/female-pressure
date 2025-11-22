@@ -1,12 +1,16 @@
+import type FormError from "@/interfaces/FormError"
 import type { Member } from "@/interfaces/models/members"
 
-import { startTransition, useActionState, useState, useEffect } from "react"
+import { startTransition, useState, useEffect } from "react"
 import classNames from "classnames"
 
 import InfoBubble from "../../../components/shared/InfoBubble"
 import SubmitButton from "../../../components/form/SubmitButton"
 import ProfileUrlCopy from "../../../components/shared/ProfileUrlCopy"
+import FlashMessage from "../../../components/shared/FlashMessage"
+import FormErrorDisplay from "../../../components/form/FormError"
 import InputError from "../../../components/form/InputError"
+import { useResettableActionState } from "../../../hooks/action"
 
 import { updateDisplayName } from "./actions"
 import { slugPreview } from "./slugPreview"
@@ -19,55 +23,81 @@ interface Props {
 }
 
 const DisplayNameForm = ({ profile }: Props) => {
-  const [displayName, setDisplayName] = useState<string>("")
+  const [profileSlug, setProfileSlug] = useState(profile.slug)
+  const [displayName, setDisplayName] = useState<string>(profile.display_name)
+  const [inputDisplayName, setInputDisplayName] = useState<string>("")
   const [previewSlug, setPreviewSlug] = useState<string | null>(null)
-  const [showDisplayNameConfirmation, setShowDisplayNameConfirmation] =
-    useState(false)
-  const [errors, setErrors] = useState<{ [key: string]: string[] | undefined }>(
-    {}
+  const [showConfirmation, setShowConfirmation] = useState(false)
+  const [errors, setErrors] = useState<FormError | undefined>()
+
+  const [state, action, pending, reset] = useResettableActionState(
+    updateDisplayName,
+    {
+      error: undefined,
+      errors: undefined,
+      success: false,
+      profile: { displayName: profile.display_name, slug: profile.slug },
+    }
   )
 
-  const [state, action] = useActionState(updateDisplayName, {
-    error: undefined,
-    errors: undefined,
-    success: false,
-  })
-
-  // Sync server-side errors with local errors state
   useEffect(() => {
     if (state.errors) {
-      setErrors(state.errors as { [key: string]: string[] | undefined })
+      setErrors(state.errors)
+      setShowConfirmation(false)
     }
   }, [state.errors])
 
+  useEffect(() => {
+    setShowConfirmation(false)
+  }, [state.success])
+
+  useEffect(() => {
+    if (!state.profile || !state.profile.slug || !state.profile.displayName) {
+      return
+    }
+    setDisplayName(state.profile.displayName)
+    setProfileSlug(state.profile.slug)
+  }, [state.profile])
+
+  const handleDisplayNameButtonClick = () => {
+    if (!inputDisplayName || inputDisplayName === displayName) {
+      return
+    }
+
+    startTransition(reset)
+    setShowConfirmation(true)
+  }
+
   const handlePreviewSlug = () => {
     startTransition(async () => {
-      const preview = await slugPreview(profile.member_id, displayName)
+      const preview = await slugPreview(profile.member_id, inputDisplayName)
       setPreviewSlug(preview)
     })
   }
 
   const handleDisplayNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setDisplayName(e.target.value)
+    setInputDisplayName(e.target.value)
+    setShowConfirmation(false)
     if (errors && errors.displayName) {
-      errors.displayName = undefined
+      delete errors.displayName
       setErrors({ ...errors })
     }
   }
 
   const handleDisplayNameBlur = (e: React.FocusEvent<HTMLInputElement>) => {
-    const { value } = e.target
-    // Only validate if field has content (empty means user doesn't want to change)
-    if (value.trim()) {
-      const result = displayNameValidator.safeParse(value)
-      if (!result.success) {
-        setErrors({
-          ...errors,
-          displayName: [
-            result.error.issues[0]?.message || "Invalid display name",
-          ],
-        })
-      }
+    const value = e.target.value.trim()
+    if (!value) {
+      return
+    }
+
+    const result = displayNameValidator.safeParse(value)
+    if (!result.success) {
+      setErrors({
+        ...errors,
+        displayName: [
+          result.error.issues[0]?.message || "Invalid display name",
+        ],
+      })
     }
   }
 
@@ -75,16 +105,14 @@ const DisplayNameForm = ({ profile }: Props) => {
     <form action={action} className={styles.formWrapper} noValidate>
       <div className={styles.formGroup}>
         <div className={styles.labelGroup}>
-          <label htmlFor="display_name" className={styles.label}>
-            display / artist name
-          </label>
+          <label className={styles.label}>display / artist name</label>
           <InfoBubble>
             these are your current display name and your profile url.
           </InfoBubble>
         </div>
         <div>
-          <p className={styles.displayNameText}>{profile.display_name}</p>
-          <ProfileUrlCopy slug={profile.slug} />
+          <p className={styles.displayNameText}>{displayName}</p>
+          <ProfileUrlCopy slug={profileSlug} />
         </div>
         <div className={styles.labelGroup}>
           <label htmlFor="displayName" className={styles.label}>
@@ -102,12 +130,12 @@ const DisplayNameForm = ({ profile }: Props) => {
         <input
           type="text"
           name="displayName"
-          value={displayName}
+          value={inputDisplayName}
           onChange={handleDisplayNameChange}
           onBlur={handleDisplayNameBlur}
           className={classNames(
             styles.input,
-            errors.displayName && styles.inputError
+            errors?.displayName && styles.inputError
           )}
           placeholder="enter new display / artist name"
         />
@@ -124,18 +152,7 @@ const DisplayNameForm = ({ profile }: Props) => {
             femalepressure.net/p/{previewSlug}
           </p>
         )}
-        {!showDisplayNameConfirmation ? (
-          <>
-            <button
-              type="button"
-              className={classNames(styles.submitButton, styles.warning)}
-              style={{ marginTop: 10 }}
-              onClick={() => setShowDisplayNameConfirmation(true)}
-            >
-              change display / artist name
-            </button>
-          </>
-        ) : (
+        {showConfirmation ? (
           <>
             <label className={classNames(styles.label, styles.error)}>
               confirm change
@@ -147,6 +164,7 @@ const DisplayNameForm = ({ profile }: Props) => {
             <SubmitButton
               value="yes, change my display name"
               className={classNames(styles.warning, styles.noTopMargin)}
+              disabled={pending}
             />
             <button
               type="button"
@@ -155,15 +173,29 @@ const DisplayNameForm = ({ profile }: Props) => {
                 styles.accountSettings
               )}
               onClick={() => {
-                setShowDisplayNameConfirmation(false)
+                setShowConfirmation(false)
                 setPreviewSlug(null)
               }}
             >
               no, don't change
             </button>
           </>
+        ) : (
+          <button
+            type="button"
+            className={classNames(styles.submitButton, styles.warning)}
+            style={{ marginTop: 10 }}
+            onClick={handleDisplayNameButtonClick}
+          >
+            change display / artist name
+          </button>
         )}
-        {state?.error && <p>{state.error}</p>}
+        {state?.error && (
+          <FormErrorDisplay errors={[state.error]}></FormErrorDisplay>
+        )}
+        <FlashMessage isVisible={state?.success} variant="success">
+          display / artist name updated.
+        </FlashMessage>
       </div>
     </form>
   )

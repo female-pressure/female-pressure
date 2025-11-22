@@ -18,17 +18,17 @@ import { update } from "./actions"
 
 import AddableField from "@/components/form/AddableField"
 import BookingContactGroupField from "@/components/form/BookingContactGroupField"
+import CharacterCounter from "@/components/form/CharacterCounter"
 import CustomSelect from "@/components/form/CustomSelect"
-import FilterTree from "@/components/search/FilterTree"
-import FlashMessage from "@/components/shared/FlashMessage"
-import InfoBubble from "@/components/shared/InfoBubble"
 import InputError from "@/components/form/InputError"
 import LocationSearchField from "@/components/form/LocationSearchField"
-import PrivacySelector from "./PrivacySelector"
 import SubmitButton from "@/components/form/SubmitButton"
 import WebLinkGroupField from "@/components/form/WebLinkGroupField"
+import FilterTree from "@/components/search/FilterTree"
 import ProfileUrlCopy from "@/components/shared/ProfileUrlCopy"
-import CharacterCounter from "@/components/form/CharacterCounter"
+import FlashMessage from "@/components/shared/FlashMessage"
+import InfoBubble from "@/components/shared/InfoBubble"
+import PrivacySelector from "./PrivacySelector"
 
 import clearSymbol from "../../../../public/symbols/clearSymbol.svg"
 import xSymbol from "../../../../public/symbols/xSymbol.svg"
@@ -58,7 +58,6 @@ const ProfileSettingsForm = ({
   const [errors, setErrors] = useState<{ [key: string]: string[] | undefined }>(
     {}
   )
-
   const [locationsOpen, setLocationsOpen] = useState(false)
   const [workFieldsOpen, setWorkFieldsOpen] = useState(false)
   const [genresOpen, setGenresOpen] = useState(false)

@@ -12,30 +12,42 @@ import {
   updateCurrentPassword,
 } from "../../../db/models/authModel"
 import { setSubscribeToMailinglist } from "../../../db/models/memberModel"
+import { BlockedUntilError, setDisplayName } from "../../../db/models/nameModel"
 
 export async function updateDisplayName(state: unknown, formData: FormData) {
   const session = await auth()
   if (!session?.user.memberid) {
-    return { error: "Not logged in" }
+    return { success: false, error: "Not logged in" }
   }
 
-  const displayName = formData.get("displayName") as string
+  const displayName = formData.get("displayName")
+  const memberId = session.user.memberid
+  const { data, error, success } = displayNameValidator.safeParse(displayName)
 
-  // Validate display name
-  const validationResult = displayNameValidator.safeParse(displayName)
-  if (!validationResult.success) {
+  if (!success) {
     return {
+      success: false,
       errors: {
-        displayName: [
-          validationResult.error.issues[0]?.message || "Invalid display name",
-        ],
+        displayName: [error.flatten().fieldErrors],
       },
     }
   }
 
-  // TODO: Implement display name update logic
-  // Simulate success
-  return { success: true }
+  const result = await setDisplayName(memberId, data)
+  if (result.isErr()) {
+    if (result.error instanceof BlockedUntilError) {
+      return {
+        success: false,
+        errors: { displayName: [result.error.message] },
+      }
+    }
+    return {
+      success: false,
+      error: "display name could not be updated.",
+    }
+  }
+
+  return { profile: result.value, errors: undefined, success: true }
 }
 
 export async function updateEmail(formData: FormData) {
@@ -46,12 +58,10 @@ export async function updateEmail(formData: FormData) {
 
   const email = formData.get("email") as string
 
-  // Validate email
-  const validationResult = emailAddressValidator.safeParse(email)
-  if (!validationResult.success) {
+  const result = emailAddressValidator.safeParse(email)
+  if (!result.success) {
     return {
-      message:
-        validationResult.error.issues[0]?.message || "Invalid email address.",
+      message: result.error.issues[0]?.message || "Invalid email address.",
     }
   }
 
@@ -67,18 +77,16 @@ export async function changePassword(state: unknown, formData: FormData) {
   }
 
   const memberId = session.user.memberid
-  const validatedFields = changePasswordSchema.safeParse(
-    Object.fromEntries(formData)
-  )
+  const result = changePasswordSchema.safeParse(Object.fromEntries(formData))
 
-  if (!validatedFields.success) {
+  if (!result.success) {
     return {
       success: false,
-      errors: validatedFields.error.flatten().fieldErrors,
+      errors: result.error.flatten().fieldErrors,
     }
   }
 
-  const { currentPassword, newPassword } = validatedFields.data
+  const { currentPassword, newPassword } = result.data
 
   const currentPasswordCheck = await checkCurrentPassword(
     memberId,

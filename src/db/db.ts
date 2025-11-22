@@ -1,5 +1,11 @@
 import { Pool } from "pg"
 
+class DataBaseError extends Error {
+  constructor(message: string) {
+    super(message)
+  }
+}
+
 /**
  * database connection configuration is pulled from environment.
  * PGHOST, PGUSER, PGDATABASE, PGOPTIONS and the password from
@@ -11,7 +17,7 @@ const pool = new Pool()
 
 /**
  * Runs query based on parameter array provided. DB Driver requires second
- * argument to be array. Returns first set in rows array or 0 if no results
+ * argument to be array.
  * @param {string} queryText query text with substitute parameters
  * @param {array} queryValues array of query parameters
  */
@@ -23,6 +29,20 @@ async function runQuery<T>(
   const queryResult = await pool.query(query)
   return queryResult.rows
 }
+
+/**
+ * Runs the  query. Returns first set in rows array or 0 if no results
+ * @param {string} queryText query text with substitute parameters
+ * @param {array} queryValues array of query parameters
+async function runScalarQuery<T>(
+  queryText: string,
+  queryValues: (string | number | string[])[] = []
+): Promise<T> {
+  const query = { text: queryText, values: queryValues }
+  const queryResult = await pool.query(query)
+  return queryResult.rows[0]
+}
+*/
 
 /**
  * Runs an update query based on parameter array provided.
@@ -39,4 +59,4 @@ async function runUpdateQuery(
   return queryResult.rowCount
 }
 
-export { pool, runQuery, runUpdateQuery }
+export { DataBaseError, pool, runQuery, runUpdateQuery }
