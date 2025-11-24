@@ -19,15 +19,15 @@ async function consentToGdpr(member_id: string) {
 
 async function setSubscribeToMailinglist(memberId: string) {
   const query = `
-    UPDATE members
-       SET subscribe_ml = true
-     WHERE member_id = $1 
+      INSERT INTO ml_requests (member_id)
+      VALUES ($1)
+ ON CONFLICT DO NOTHING
   `
   const filter = [memberId]
   return await runUpdateQuery(query, filter)
 }
 
-async function fetchMemberById(memberId: string): Promise<Member> {
+const fetchMemberById = async function (memberId: string): Promise<Member> {
   const queryString = `
     SELECT m.email
          , m.slug

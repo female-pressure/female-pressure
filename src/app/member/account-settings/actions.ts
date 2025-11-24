@@ -5,7 +5,6 @@ import {
   changePasswordSchema,
   displayNameValidator,
   emailAddressValidator,
-  subscribeToMailingListSchema,
 } from "../../../lib/zod"
 import {
   checkCurrentPassword,
@@ -111,30 +110,13 @@ export async function changePassword(state: unknown, formData: FormData) {
   }
 }
 
-export async function subscribeToMailingList(
-  state: unknown,
-  formData: FormData
-) {
+export async function subscribeToMailingList() {
   const session = await auth()
   if (!session?.user.memberid) {
     return { error: "Not logged in" }
   }
 
   const memberId = session.user.memberid
-  const result = subscribeToMailingListSchema.safeParse(
-    Object.fromEntries(formData)
-  )
-  if (!result.success) {
-    const errorMessage =
-      result.error.issues[0]?.message || "Invalid email address."
-    return {
-      success: false,
-      errors: {
-        email: [errorMessage],
-      },
-    }
-  }
-
   await setSubscribeToMailinglist(memberId)
 
   return { success: true }

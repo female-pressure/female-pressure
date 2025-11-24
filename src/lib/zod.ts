@@ -112,10 +112,6 @@ export const verifyEmailSchema = object({
   token: string(),
 })
 
-export const subscribeToMailingListSchema = object({
-  email: emailAddressValidator,
-})
-
 export const passwordForgotSchema = object({
   email: emailAddressValidator,
 })
