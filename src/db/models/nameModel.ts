@@ -32,16 +32,20 @@ async function setDisplayName(
   displayName: string
 ): Promise<Result<{ displayName: string; slug: string }, Error>> {
   const updateQuery = `
-      SELECT update_settings($1::integer, 'names', 'display_name', $2::text[])
+      SELECT err_type AS code
+           , err_until AS args
+        FROM update_settings($1::integer, 'names', 'display_name', $2::text[])
   `
   const data = [memberId, [displayName]]
-  const result = await runQuery<{ update_settings: string }>(updateQuery, data)
+  const result = await runQuery<{ code: string; args: string }>(
+    updateQuery,
+    data
+  )
   if (!result) {
     return err(new DataBaseError("no result returned from update_settings()"))
   }
 
-  // returns [ { update_settings: '(block_until,,"2026-05-13 12:12:24+00",)' } ]
-  const [code, , args] = result[0].update_settings.slice(1, -1).split(",")
+  const { code, args } = result[0]
   if (code === BlockedUntilError.code) {
     return err(new BlockedUntilError(args))
   }
