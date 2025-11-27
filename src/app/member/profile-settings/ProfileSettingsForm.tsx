@@ -846,14 +846,16 @@ const ProfileSettingsForm = ({
             blurb
           </label>
           <InfoBubble>
-            this is a place for a message to other members, a note to self or
-            perhaps a message to the admins. the maximum length is 303
-            characters.
+            this is a place for a short message or personal note, whether to
+            other members, to the admins, or just to yourself. you may also use
+            it as a brief description on your public profile.
             <br />
             <br />
-            you can choose whether you want to disclose the blurb to other
-            members [default setting], only to the admins [private], or whether
-            to show it publicly.
+            the maximum length is 303 characters.
+            <br />
+            <br />
+            you can choose who can see your blurb: all members [default], only
+            admins [private], or everyone [public].
           </InfoBubble>
         </div>
         <textarea
