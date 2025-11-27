@@ -1,7 +1,7 @@
 import { startTransition } from "react"
 import Link from "next/link"
 
-import { useResettableActionState } from "../../../hooks/action"
+import { useResettableActionState } from "@/hooks/action"
 
 import FlashMessage from "../../../components/shared/FlashMessage"
 import InfoBubble from "../../../components/shared/InfoBubble"
