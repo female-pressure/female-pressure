@@ -134,6 +134,11 @@ form.inputForm {
     margin-bottom: v.$mini-gap;
   }
 
+  &.buttonOnly {
+    margin-top: 0;
+    margin-bottom: v.$mini-gap;
+  }
+
   &.warning {
     border: 2px solid v.$error;
     background-color: white;

@@ -28,17 +28,18 @@ const MailingListForm = () => {
             the mailing list is our main space for updates, discussions,
             opportunities, and announcements among members.
             <br /> <br />
-            if you are not subscribed yet and you’d like to join, click the
-            button below.
+            if you’d like to join, click the button below.
             <br /> <br />
-            an admin will add you within a few days, and you’ll receive a
-            welcome email once subscribed. you can unsubscribe anytime.
+            an admin will add the email associated with your account, and you’ll
+            receive a welcome email once subscribed.
+            <br /> <br />
+            you can unsubscribe anytime.
           </InfoBubble>
         </div>
         <SubmitButton
           value="request subscription"
           disabled={pending}
-          className={styles.accountSettings}
+          className={styles.buttonOnly}
         />
         <p className={styles.discordInvite}>
           female:pressure members are also welcome to join our{" "}
@@ -58,7 +59,7 @@ const MailingListForm = () => {
         isVisible={state.success}
         callback={() => startTransition(reset)}
       >
-        subscription request sent to the admins.
+        subscription request submitted
       </FlashMessage>
     </form>
   )
