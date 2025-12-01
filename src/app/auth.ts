@@ -4,7 +4,7 @@ import type { Role } from "@/interfaces/User"
 import NextAuth from "next-auth"
 import Credentials from "next-auth/providers/credentials"
 import { encryptObject } from "../lib/crypto"
-import { signInSchema } from "../lib/zod"
+import { signInSchema } from "../lib/validation/schemas"
 import { login, AuthenticationFailure } from "../db/models/authModel"
 
 // extending AdapterUser

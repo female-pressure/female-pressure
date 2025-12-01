@@ -14,7 +14,7 @@ import { useResettableActionState } from "../../../hooks/action"
 
 import { updateDisplayName } from "./actions"
 import { slugPreview } from "./slugPreview"
-import { displayNameValidator } from "../../../lib/zod"
+import { displayNameValidator } from "../../../lib/validation/validators"
 
 import styles from "../../../components/form/Form.module.scss"
 

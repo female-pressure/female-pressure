@@ -1,6 +1,6 @@
 "use server"
 
-import { joinFormSchema } from "@/lib/zod"
+import { joinFormSchema } from "@/lib/validation/schemas"
 import { checkEmailExists } from "@/db/models/authModel"
 import { ZodError } from "zod"
 

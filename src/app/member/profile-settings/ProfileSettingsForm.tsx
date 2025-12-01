@@ -11,9 +11,9 @@ import Image from "next/image"
 import {
   aliasMatchesDisplayNameError,
   invalidUrlError,
-  memberProfileSettingsSchema,
-  profileSettingsValidators as fieldValidators,
-} from "@/lib/zod"
+} from "../../../lib/validation/errorMessages"
+import { memberProfileSettingsSchema } from "../../../lib/validation/schemas"
+import { profileSettingsValidators as fieldValidators } from "../../../lib/validation/validators"
 
 import { update } from "./actions"
 

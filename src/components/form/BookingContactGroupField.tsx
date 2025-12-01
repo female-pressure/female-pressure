@@ -2,12 +2,15 @@
 
 import type { BookingContact } from "@/interfaces/models/members"
 
+import classnames from "classnames"
 import { useState, useEffect } from "react"
 import Image from "next/image"
-import { bookingRegionValidator, bookingNameValidator } from "@/lib/zod"
 import { guessContactType } from "@/lib/service"
+import {
+  bookingRegionValidator,
+  bookingNameValidator,
+} from "@/lib/validation/validators"
 import { validateContact, ValidationError } from "@/lib/validation"
-import classnames from "classnames"
 
 import InputError from "@/components/form/InputError"
 

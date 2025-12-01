@@ -5,7 +5,7 @@ import React, { useActionState, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import classnames from "classnames"
 
-import { emailAddressValidator } from "../../../lib/zod"
+import { emailAddressValidator } from "../../../lib/validation/validators"
 
 import { updateEmail, deleteAccount } from "./actions"
 

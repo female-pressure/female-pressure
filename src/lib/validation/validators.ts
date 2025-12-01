@@ -1,0 +1,73 @@
+import { nullable, regexes, string, url } from "zod"
+import {
+  invalidEmailError,
+  invalidUrlError,
+  maximumLength50CharactersError,
+} from "./errorMessages"
+
+// field validators, grouped for convenient import
+const urlValidator = url({
+  protocol: /^https?$/,
+  hostname: regexes.domain,
+  message: invalidUrlError,
+  normalize: true,
+})
+const phoneValidator = nullable(
+  string()
+    .transform((val) => (val?.trim() === "" ? null : val))
+    .superRefine((val, ctx) => {
+      if (!val) return // allow null
+
+      const formatOk = /^\+[0-9 ]+$/.test(val)
+      if (!formatOk) {
+        ctx.addIssue({
+          code: "custom",
+          message:
+            "please start with + and country code. only +, digits, and spaces are allowed.",
+        })
+        return
+      }
+
+      const digits = val.replace(/\D/g, "")
+      if (digits.length < 8 || digits.length > 15) {
+        ctx.addIssue({
+          code: "custom",
+          message: "please enter a valid phone number with 8–15 digits.",
+        })
+      }
+    })
+)
+const stringMax = (max = 50) =>
+  string().max(max, maximumLength50CharactersError)
+const bookingRegionValidator = nullable(stringMax(50))
+const bookingNameValidator = string()
+  .min(1, "please enter the name of your agent or agency.")
+  .max(50, maximumLength50CharactersError)
+const displayNameValidator = string()
+  .trim()
+  .min(1, "you must have a display name / artist name.")
+  .max(50, maximumLength50CharactersError)
+const passwordValidator = string().min(
+  8,
+  "minimum password length is 8 characters."
+)
+const emailAddressValidator = string()
+  .trim()
+  .min(1, { message: "your email is required." })
+  .email(invalidEmailError)
+const profileSettingsValidators = {
+  affiliation: stringMax(50),
+  alias: stringMax(50),
+  bandName: stringMax(50),
+}
+
+export {
+  bookingNameValidator,
+  bookingRegionValidator,
+  displayNameValidator,
+  emailAddressValidator,
+  passwordValidator,
+  phoneValidator,
+  profileSettingsValidators,
+  urlValidator,
+}

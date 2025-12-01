@@ -8,7 +8,7 @@ import { buildUrl } from "@/lib/app"
 import { createRandomString } from "@/lib/auth"
 import { encryptObject, decryptObject } from "@/lib/crypto"
 import { sendMail } from "@/lib/email"
-import { verifyEmailSchema } from "@/lib/zod"
+import { verifyEmailSchema } from "@/lib/validation/schemas"
 import VerifyEmailEmail from "@/email/VerifyEmail"
 
 const VALID_MINUTES = 60

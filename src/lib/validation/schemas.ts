@@ -5,106 +5,28 @@ import {
   nullable,
   number,
   object,
-  regexes,
   string,
   union,
-  url,
 } from "zod"
 
-type Disclosure = "public" | "members" | "private"
-
-const discloseValues: Disclosure[] = ["public", "private", "members"]
-
-// error messages catalog
-const nameRequiredErrorMessage =
-  "we need your name. if you don't want to disclose it, please set the value below to private."
-const invalidEmailError = "please enter a valid email address."
-const invalidPhoneNumberError = "please enter a valid phone number."
-const invalidUrlError = "please enter a valid link including http."
-const maximumLength50CharactersError = "the maximum length is 50 characters."
-const duplicateEntryError = "this value has already been added."
-const aliasMatchesDisplayNameError =
-  "an alias cannot be the same as your display / artist name."
-
-export {
-  invalidEmailError,
-  invalidUrlError,
-  invalidPhoneNumberError,
-  duplicateEntryError,
-  aliasMatchesDisplayNameError,
-}
-
-// field validators - single source of truth for validation rules
-const urlValidator = url({
-  protocol: /^https?$/,
-  hostname: regexes.domain,
-  message: invalidUrlError,
-  normalize: true,
-})
-
-const phoneValidator = nullable(
-  string()
-    .transform((val) => (val?.trim() === "" ? null : val))
-    .superRefine((val, ctx) => {
-      if (!val) return // allow null
-
-      const formatOk = /^\+[0-9 ]+$/.test(val)
-      if (!formatOk) {
-        ctx.addIssue({
-          code: "custom",
-          message:
-            "please start with + and country code. only +, digits, and spaces are allowed.",
-        })
-        return
-      }
-
-      const digits = val.replace(/\D/g, "")
-      if (digits.length < 8 || digits.length > 15) {
-        ctx.addIssue({
-          code: "custom",
-          message: "please enter a valid phone number with 8–15 digits.",
-        })
-      }
-    })
-)
-const stringMax = (max = 50) =>
-  string().max(max, maximumLength50CharactersError)
-const bookingRegionValidator = nullable(stringMax(50))
-const bookingNameValidator = string()
-  .min(1, "please enter the name of your agent or agency.")
-  .max(50, maximumLength50CharactersError)
-const displayNameValidator = string()
-  .trim()
-  .min(1, "you must have a display name / artist name.")
-  .max(50, maximumLength50CharactersError)
-
-const passwordValidator = string().min(
-  8,
-  "minimum password length is 8 characters."
-)
-
-// Group validators for convenient import
-const emailAddressValidator = string()
-  .trim()
-  .min(1, { message: "your email is required." })
-  .email(invalidEmailError)
-
-const profileSettingsValidators = {
-  affiliation: stringMax(50),
-  alias: stringMax(50),
-  bandName: stringMax(50),
-}
-
-export {
+import {
   bookingNameValidator,
   bookingRegionValidator,
   displayNameValidator,
   emailAddressValidator,
   passwordValidator,
   phoneValidator,
-  profileSettingsValidators,
   urlValidator,
-}
+} from "./validators"
+
+import {
+  nameRequiredErrorMessage,
+  maximumLength50CharactersError,
+  invalidEmailError,
+} from "./errorMessages"
+
+type Disclosure = "public" | "members" | "private"
+const discloseValues: Disclosure[] = ["public", "private", "members"]
 
 // bundled form schemas – tied to specific forms
 export const signInSchema = object({

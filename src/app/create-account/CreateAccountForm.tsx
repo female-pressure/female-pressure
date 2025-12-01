@@ -7,7 +7,8 @@ import classnames from "classnames"
 import { useState, useEffect, useRef, useActionState, useMemo } from "react"
 import Image from "next/image"
 
-import { createAccountSchema, passwordValidator } from "@/lib/zod"
+import { createAccountSchema } from "@/lib/validation/schemas"
+import { passwordValidator } from "@/lib/validation/validators"
 
 import { createAccount, type CreateAccountResult } from "./actions"
 

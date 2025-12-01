@@ -3,7 +3,7 @@
 import React, { useState } from "react"
 import styles from "@/components/form/Form.module.scss"
 import SubmitButton from "@/components/form/SubmitButton"
-import { feedbackFormSchema } from "@/lib/zod"
+import { feedbackFormSchema } from "@/lib/validation/schemas"
 import { ZodError } from "zod"
 import { fromZodError } from "@/lib/validation"
 import CharacterCounter from "@/components/form/CharacterCounter"

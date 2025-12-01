@@ -1,11 +1,11 @@
 "use server"
 
 import { auth } from "../../../app/auth"
+import { changePasswordSchema } from "../../../lib/validation/schemas"
 import {
-  changePasswordSchema,
   displayNameValidator,
   emailAddressValidator,
-} from "../../../lib/zod"
+} from "../../../lib/validation/validators"
 import {
   checkCurrentPassword,
   updateCurrentPassword,

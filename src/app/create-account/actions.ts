@@ -1,6 +1,6 @@
 "use server"
 
-import { createAccountSchema } from "@/lib/zod"
+import { createAccountSchema } from "@/lib/validation/schemas"
 import { checkEmailExists } from "@/db/models/authModel"
 import { type z, ZodError } from "zod"
 

@@ -3,7 +3,7 @@ import {
   changePasswordSchema,
   memberProfileSettingsSchema,
   signInSchema,
-} from "../../src/lib/zod"
+} from "../../src/lib/validation/schemas"
 
 describe("memberProfileSettingsSchema", () => {
   it("should validate a valid form data", () => {

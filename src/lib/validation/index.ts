@@ -1,15 +1,15 @@
-import type { BookingContact } from "@/interfaces/models/members"
-import { ZodError } from "zod"
-import { phoneValidator } from "./zod"
-import type FormError from "../interfaces/FormError"
+import type { BookingContact } from "../../interfaces/models/members"
+import type FormError from "../../interfaces/FormError"
 
-import { guessContactType } from "./service"
+import { ZodError } from "zod"
+import { guessContactType } from "../service"
 import {
   // e164Regex,
   invalidEmailError,
   invalidPhoneNumberError,
   invalidUrlError,
-} from "./zod"
+} from "./errorMessages"
+import { phoneValidator } from "./validators"
 
 const emailRegex =
   /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/

@@ -5,7 +5,7 @@ import Image from "next/image"
 import classnames from "classnames"
 
 import InputError from "@/components/form/InputError"
-import { duplicateEntryError } from "@/lib/zod"
+import { duplicateEntryError } from "@/lib/validation/errorMessages"
 
 import clearSymbol from "../../../public/symbols/xSymbol.svg"
 import addSymbol from "../../../public/symbols/addSymbol.svg"

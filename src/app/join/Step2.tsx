@@ -5,7 +5,7 @@ import { ZodError } from "zod"
 
 import InputError from "@/components/form/InputError"
 import SubmitButton from "@/components/form/SubmitButton"
-import { joinFormSchema } from "@/lib/zod"
+import { joinFormSchema } from "@/lib/validation/schemas"
 import { fromZodError } from "@/lib/validation"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import FlashMessage from "@/components/shared/FlashMessage"

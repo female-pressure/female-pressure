@@ -4,7 +4,7 @@ import type { Member } from "@/interfaces/models/members"
 
 import { auth } from "@/app/auth"
 import { updateMemberProfile } from "@/db/models/memberModel"
-import { memberProfileSettingsSchema } from "@/lib/zod"
+import { memberProfileSettingsSchema } from "@/lib/validation/schemas"
 
 export async function update(profileData: Member) {
   const session = await auth()

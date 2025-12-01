@@ -3,7 +3,8 @@ import Image from "next/image"
 import { useState } from "react"
 
 import { detectServiceFromUrl } from "@/lib/service"
-import { invalidUrlError, urlValidator } from "@/lib/zod"
+import { invalidUrlError } from "@/lib/validation/errorMessages"
+import { urlValidator } from "@/lib/validation/validators"
 
 import InputError from "./InputError"
 import ServiceIcon from "@/components/p/ServiceIcon"

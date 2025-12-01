@@ -3,7 +3,7 @@
 import classnames from "classnames"
 import React, { useState } from "react"
 import { ZodError } from "zod"
-import { verifyEmailSchema } from "@/lib/zod"
+import { verifyEmailSchema } from "@/lib/validation/schemas"
 import { fromZodError } from "@/lib/validation"
 import InputError from "../form/InputError"
 import GdprCheckbox from "./GdprCheckbox"
