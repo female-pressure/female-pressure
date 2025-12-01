@@ -11,7 +11,7 @@ const Step3: React.FC<Step3Props> = ({ email }) => {
     <div className={styles.formWrapper}>
       <ScrollToTopOnMount />
       <h1>verify email</h1>
-      <p>to complete your application, please verify your email address.</p>
+      <p>thank you for submitting your join request. to complete your application, please verify your email address.</p>
       <p>
         we sent an email to <b>{email}</b> with a verification link. the link
         will be valid for 60 minutes.
