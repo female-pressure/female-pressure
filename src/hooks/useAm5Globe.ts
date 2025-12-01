@@ -8,17 +8,18 @@ import { fillColor } from "@/lib/chart"
 
 /**
  * Calculate the longitude where it's currently midnight.
- * At UTC 0:00, midnight is at longitude 180° (International Date Line)
- * Midnight moves westward at 15° per hour (360° / 24h)
+ * At UTC 0:00, midnight is at longitude 0° (prime meridian)
+ * At UTC 12:00, midnight is at longitude 180°/-180° (date line)
+ * Midnight moves westward at 15° per hour as Earth rotates eastward
  */
 function getMidnightLongitude(): number {
   const now = new Date()
   const utcHours = now.getUTCHours() + now.getUTCMinutes() / 60
-  // At UTC 0:00, midnight is at 180° (date line)
-  // At UTC 12:00, midnight is at 0° (prime meridian)
-  const midnightLongitude = 180 - utcHours * 15
-  // Already in -180 to 180 range
-  return midnightLongitude
+  // Midnight longitude = -UTC hours * 15° (moves west)
+  // At UTC 0:00 → 0°, at UTC 12:00 → -180°
+  const midnightLongitude = -utcHours * 15
+  // Convert to -180 to 180 range
+  return midnightLongitude < -180 ? midnightLongitude + 360 : midnightLongitude
 }
 
 interface CountryCentroid {
