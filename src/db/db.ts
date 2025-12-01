@@ -1,5 +1,10 @@
 import { Pool } from "pg"
 
+type QueryValues = (
+  | (string | string[] | number | number[] | null)
+  | (string | null)[][]
+)[]
+
 class DataBaseError extends Error {
   constructor(message: string) {
     super(message)
@@ -23,7 +28,7 @@ const pool = new Pool()
  */
 async function runQuery<T>(
   queryText: string,
-  queryValues: (string | number | string[])[] = []
+  queryValues: QueryValues = []
 ): Promise<T[]> {
   const query = { text: queryText, values: queryValues }
   const queryResult = await pool.query(query)
@@ -52,7 +57,7 @@ async function runScalarQuery<T>(
  */
 async function runUpdateQuery(
   queryText: string,
-  queryValues: string[] = []
+  queryValues: QueryValues = []
 ): Promise<number | null> {
   const query = { text: queryText, values: queryValues }
   const queryResult = await pool.query(query)

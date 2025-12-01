@@ -4,8 +4,12 @@ import type {
   SitemapMember,
 } from "../../interfaces/models/search"
 
-import { pool, runQuery, runUpdateQuery } from "../db"
+import { Result, ok, err } from "neverthrow"
+import { runQuery, runUpdateQuery, DataBaseError } from "../db"
 import { baseSelect, baseJoins } from "./searchModel"
+import { updateSettings, UpdateSettingsError } from "./updateSettings"
+
+type MemberUpdateError = UpdateSettingsError | DataBaseError
 
 async function consentToGdpr(member_id: string) {
   const query = `
@@ -168,20 +172,8 @@ async function updateMemberProfile(
     | "special_gender"
     | "gender_explain"
   >
-): Promise<Member> {
-  const client = await pool.connect()
-  const insertNames = (names: string[], name_type: string) => {
-    const nameInsertQuery = `
-      INSERT INTO names(member_id, name, name_type) 
-           VALUES ($1, UNNEST($2::text[]), $3)
-      `
-    client.query(nameInsertQuery, [memberId, names, name_type])
-  }
-
-  try {
-    await client.query("BEGIN")
-
-    const memberUpdateQuery = `
+): Promise<Result<Member, MemberUpdateError[]>> {
+  const memberUpdateQuery = `
       UPDATE members
          SET first_name = $2
            , last_name = $3
@@ -198,142 +190,91 @@ async function updateMemberProfile(
            , disclose_blurb = $14
        WHERE member_id = $1
     `
-    await client.query(memberUpdateQuery, [
-      memberId,
-      data.first_name,
-      data.last_name,
-      data.nickname,
-      data.phone,
-      data.pronouns,
-      data.blurb,
-      data.disclose.email,
-      data.disclose.firstName,
-      data.disclose.lastName,
-      data.disclose.nickname,
-      data.disclose.phone,
-      data.disclose.pronouns,
-      data.disclose.blurb,
-    ])
-
-    // all types of names: aliases, bands, affiliations, links
-    const deleteNamesQuery = `
-      DELETE FROM names
-       WHERE member_id = $1
-         AND name_type IN ('alias', 'band', 'affiliation', 'link', 'booking_contact')
-    `
-    await client.query(deleteNamesQuery, [memberId])
-
-    if (data.aliases !== null) {
-      insertNames(data.aliases, "alias")
-    }
-
-    if (data.bands !== null) {
-      insertNames(data.bands, "band")
-    }
-
-    if (data.affiliations !== null) {
-      insertNames(data.affiliations, "affiliation")
-    }
-
-    const displayNameWebLink =
-      data.links === null || data.links.length < 1 ? null : data.links[0].url
-    const setDisplayNameWeblinkQuery = `
-      UPDATE names
-         SET web_link = $2
-       WHERE member_id = $1
-         AND name_type = 'display_name'
-    `
-    await client.query(setDisplayNameWeblinkQuery, [
-      memberId,
-      displayNameWebLink,
-    ])
-    if (data.links && data.links.length > 1) {
-      const linksInsertQuery = `
-        INSERT INTO names(member_id, web_link, name_type)
-             VALUES ($1, UNNEST($2::text[]), 'link')
-      `
-      await client.query(linksInsertQuery, [
-        memberId,
-        data.links.slice(1).map(({ url }) => url),
-      ])
-    }
-
-    // locations
-    const geo_ids = data.locations.map(({ geo_id }) => geo_id)
-    const deleteLocationsQuery = `
-      DELETE FROM geo_conn
-       WHERE member_id = $1
-    `
-    await client.query(deleteLocationsQuery, [memberId])
-
-    if (data.locations !== null) {
-      const locationsInsertQuery = `
-        INSERT INTO geo_conn(member_id, geo_id, rank)
-             VALUES ($1, UNNEST($2::integer[]), UNNEST($3::integer[]))
-      `
-      await client.query(locationsInsertQuery, [
-        memberId,
-        geo_ids,
-        geo_ids.map((_, i) => i + 1),
-      ])
-    }
-
-    // booking contacts
-    if (data.booking !== null) {
-      const bookingInsertQuery = `
-        INSERT INTO names(
-                      member_id
-                    , name_type
-                    , region_project
-                    , name
-                    , email
-                    , web_link
-                    , phone
-                    )
-             VALUES ( $1
-                    , 'booking_contact'
-                    , UNNEST($2::text[])
-                    , UNNEST($3::text[])
-                    , UNNEST($4::text[])
-                    , UNNEST($5::text[])
-                    , UNNEST($6::text[])
-                    )
-      `
-      const booking = data.booking.filter(({ name }) => !!name)
-      const values = [
-        memberId,
-        booking.map(({ region }) => region || null),
-        booking.map(({ name }) => name),
-        booking.map(({ email }) => email),
-        booking.map(({ web_link }) => web_link),
-        booking.map(({ phone }) => phone),
-      ]
-      await client.query(bookingInsertQuery, values)
-    }
-
-    // genres and workfields
-    const fieldsGenres = [...data.workfields, ...(data.genres ?? [])]
-    const deleteFieldsGenresQuery = `
-      DELETE FROM fieldsgenres_conn
-       WHERE member_id = $1
-    `
-    await client.query(deleteFieldsGenresQuery, [memberId])
-
-    const workFieldsInsertQuery = `
-      INSERT INTO fieldsgenres_conn(member_id, name)
-           VALUES ($1, UNNEST($2::text[]))
-    `
-    await client.query(workFieldsInsertQuery, [memberId, fieldsGenres])
-
-    await client.query("COMMIT")
-  } catch (e: unknown) {
-    await client.query("ROLLBACK")
-    throw e
-  } finally {
-    client.release()
+  const membersResult = await runUpdateQuery(memberUpdateQuery, [
+    memberId,
+    data.first_name,
+    data.last_name,
+    data.nickname,
+    data.phone,
+    data.pronouns,
+    data.blurb,
+    data.disclose.email,
+    data.disclose.firstName,
+    data.disclose.lastName,
+    data.disclose.nickname,
+    data.disclose.phone,
+    data.disclose.pronouns,
+    data.disclose.blurb,
+  ])
+  if (membersResult === null) {
+    return err([new DataBaseError("Member update failed")])
   }
+  const errors: Error[] = []
 
-  return await fetchMemberById(memberId)
+  errors.concat(await updateSettings(memberId, "names", "alias", data.aliases))
+  errors.concat(await updateSettings(memberId, "names", "band", data.bands))
+  errors.concat(
+    await updateSettings(memberId, "names", "affiliation", data.affiliations)
+  )
+  errors.concat(
+    await updateSettings(
+      memberId,
+      "names",
+      "link",
+      (data.links || []).map(({ url }) => url)
+    )
+  )
+  errors.concat(
+    await updateSettings(
+      memberId,
+      "geo_conn",
+      "all",
+      data.locations.map(({ geo_id }) => geo_id)
+    )
+  )
+  errors.concat(
+    await updateSettings(
+      memberId,
+      "fieldsgenres_conn",
+      "work field",
+      data.workfields
+    )
+  )
+  errors.concat(
+    await updateSettings(
+      memberId,
+      "fieldsgenres_conn",
+      "music genre",
+      data.genres
+    )
+  )
+  errors.concat(
+    await updateSettings(
+      memberId,
+      "names",
+      "booking_contact",
+      data.booking && data.booking.length > 1
+        ? data.booking
+            .filter(({ name }) => !!name.trim())
+            .map(({ region, name, email, web_link, phone }) => [
+              name,
+              web_link,
+              email,
+              phone,
+              region,
+            ])
+        : null
+    )
+  )
+
+  const result = await fetchMemberById(memberId)
+  if (result === null) {
+    return err([new DataBaseError("Member not found")])
+  }
+  if (errors.length > 0) {
+    return err(errors)
+  }
+  return ok(result)
 }
 
 async function getPronouns() {

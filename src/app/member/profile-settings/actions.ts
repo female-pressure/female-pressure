@@ -24,8 +24,11 @@ export async function update(profileData: Member) {
   }
 
   try {
-    const profile = await updateMemberProfile(memberId, validatedFields.data)
-    return { success: true, profile }
+    const result = await updateMemberProfile(memberId, validatedFields.data)
+    if (result.isErr()) {
+      return { success: false, error: result.error.map((e) => e.message) }
+    }
+    return { success: true, profile: result.value }
   } catch (error: unknown) {
     // eslint-disable-next-line no-console
     console.error(error)

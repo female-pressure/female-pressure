@@ -1,21 +1,6 @@
 import { Result, ok, err } from "neverthrow"
-
 import { DataBaseError, runQuery } from "../db"
-
-class BlockedUntilError extends Error {
-  public static code = "block_until"
-  public blockedUntil: Date
-
-  constructor(blockedUntil: string) {
-    super()
-    this.blockedUntil = new Date(blockedUntil)
-  }
-
-  public get message(): string {
-    const datestring = this.blockedUntil.toDateString()
-    return `the change would result in a different profile url. your profile url cannot be changed until ${datestring}.`
-  }
-}
+import { BlockedUntilError } from "./updateSettings"
 
 async function getSlug(memberId: string): Promise<{ slug: string }> {
   const query = `
@@ -46,7 +31,7 @@ async function setDisplayName(
   }
 
   const { code, args } = result[0]
-  if (code === BlockedUntilError.code) {
+  if (code === "blocked_until") {
     return err(new BlockedUntilError(args))
   }
 
