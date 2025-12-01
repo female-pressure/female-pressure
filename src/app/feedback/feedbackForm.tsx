@@ -7,6 +7,7 @@ import { feedbackFormSchema } from "@/lib/zod"
 import { ZodError } from "zod"
 import { fromZodError } from "@/lib/validation"
 import CharacterCounter from "@/components/form/CharacterCounter"
+import InputError from "@/components/form/InputError"
 
 interface FeedbackFormData {
   name: string
@@ -153,9 +154,7 @@ const FeedbackForm = () => {
               }`}
               required
             />
-            {errors.name && (
-              <div className={styles.errorMessage}>{errors.name}</div>
-            )}
+            {errors.name && <InputError error={errors.name} />}
 
             {/* Email field */}
             <div className={styles.fieldGroup}>
@@ -177,9 +176,7 @@ const FeedbackForm = () => {
                 }`}
                 required
               />
-              {errors.email && (
-                <div className={styles.errorMessage}>{errors.email}</div>
-              )}
+              {errors.email && <InputError error={errors.email} />}
             </div>
 
             {/* Subject field */}
@@ -202,9 +199,7 @@ const FeedbackForm = () => {
                 }`}
                 required
               />
-              {errors.subject && (
-                <div className={styles.errorMessage}>{errors.subject}</div>
-              )}
+              {errors.subject && <InputError error={errors.subject} />}
             </div>
 
             {/* Message field */}
@@ -234,9 +229,7 @@ const FeedbackForm = () => {
                   error={errors.message}
                 />
               )}
-              {errors.message && (
-                <div className={styles.errorMessage}>{errors.message}</div>
-              )}
+              {errors.message && <InputError error={errors.message} />}
             </div>
 
             <SubmitButton
