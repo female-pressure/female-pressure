@@ -9,6 +9,7 @@ import { useState, useEffect, useRef, useActionState, useMemo } from "react"
 import Image from "next/image"
 
 import {
+  aliasMatchesDisplayNameError,
   invalidUrlError,
   memberProfileSettingsSchema,
   profileSettingsValidators as fieldValidators,
@@ -67,6 +68,13 @@ const ProfileSettingsForm = ({
   const [selectedGenres, setSelectedGenres] = useState<string[]>(
     profile.genres || []
   )
+  const aliasValidator = useMemo(() => {
+    const trimmedDisplayName = profile.display_name?.trim() ?? ""
+    return fieldValidators.alias.refine(
+      (value) => value.trim() !== trimmedDisplayName,
+      { message: aliasMatchesDisplayNameError }
+    )
+  }, [profile.display_name])
 
   const updateWithAdditionalData = update.bind(null, formData)
   const [state, formAction, pending] = useActionState(
@@ -355,7 +363,7 @@ const ProfileSettingsForm = ({
             maxFields={maxCatalogLimits.aliases}
             hasError={!!errors?.aliases}
             onValidate={(value) => {
-              const result = fieldValidators.alias.safeParse(value)
+              const result = aliasValidator.safeParse(value)
               return result.success
                 ? null
                 : result.error.issues[0]?.message || "Invalid value"

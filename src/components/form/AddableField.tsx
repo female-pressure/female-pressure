@@ -5,6 +5,7 @@ import Image from "next/image"
 import classnames from "classnames"
 
 import InputError from "@/components/form/InputError"
+import { duplicateEntryError } from "@/lib/zod"
 
 import clearSymbol from "../../../public/symbols/xSymbol.svg"
 import addSymbol from "../../../public/symbols/addSymbol.svg"
@@ -17,7 +18,10 @@ interface AddableFieldProps {
   placeholder: string
   maxFields?: number
   hasError?: boolean
-  onValidate?: (value: string) => string | null
+  onValidate?: (
+    value: string,
+    context?: { existingValues: string[] }
+  ) => string | null
   fieldErrors?: (string | null)[]
 }
 
@@ -37,18 +41,30 @@ const AddableField = ({
   )
 
   const handleAdd = (value: string) => {
-    if (value.trim() && !values.includes(value.trim())) {
-      if (onValidate) {
-        const error = onValidate(value.trim())
-        if (error) {
-          setCurrentInputError(error)
-          return
-        }
-      }
-      onChange([...values, value.trim()])
-      setCurrentInput("")
-      setCurrentInputError(null)
+    const trimmedValue = value.trim()
+    if (!trimmedValue) {
+      return
     }
+
+    if (values.includes(trimmedValue)) {
+      const duplicateError =
+        onValidate?.(trimmedValue, { existingValues: values }) ||
+        duplicateEntryError
+      setCurrentInputError(duplicateError)
+      return
+    }
+
+    if (onValidate) {
+      const error = onValidate(trimmedValue, { existingValues: values })
+      if (error) {
+        setCurrentInputError(error)
+        return
+      }
+    }
+
+    onChange([...values, trimmedValue])
+    setCurrentInput("")
+    setCurrentInputError(null)
   }
 
   const handleChange = (index: number, value: string) => {

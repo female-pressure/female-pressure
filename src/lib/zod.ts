@@ -22,8 +22,17 @@ const invalidEmailError = "please enter a valid email address."
 const invalidPhoneNumberError = "please enter a valid phone number."
 const invalidUrlError = "please enter a valid link including http."
 const maximumLength50CharactersError = "the maximum length is 50 characters."
+const duplicateEntryError = "this value has already been added."
+const aliasMatchesDisplayNameError =
+  "an alias cannot be the same as your display / artist name."
 
-export { invalidEmailError, invalidUrlError, invalidPhoneNumberError }
+export {
+  invalidEmailError,
+  invalidUrlError,
+  invalidPhoneNumberError,
+  duplicateEntryError,
+  aliasMatchesDisplayNameError,
+}
 
 // field validators - single source of truth for validation rules
 const urlValidator = url({
