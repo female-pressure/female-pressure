@@ -156,7 +156,7 @@ export function useAm5Globe(opts: GlobeOptions) {
   const initialRotationX = nearestCountry
     ? -nearestCountry.longitude
     : -midnightLongitude
-  const initialRotationY = nearestCountry ? -nearestCountry.latitude : -20
+  const initialRotationY = -20
 
   // Create MapChart
   const chart = root.container.children.push(
