@@ -211,10 +211,19 @@ async function updateMemberProfile(
   }
   const errors: Error[] = []
 
-  errors.concat(await updateSettings(memberId, "names", "alias", data.aliases))
-  errors.concat(await updateSettings(memberId, "names", "band", data.bands))
   errors.concat(
-    await updateSettings(memberId, "names", "affiliation", data.affiliations)
+    await updateSettings(memberId, "names", "alias", data.aliases ?? [])
+  )
+  errors.concat(
+    await updateSettings(memberId, "names", "band", data.bands ?? [])
+  )
+  errors.concat(
+    await updateSettings(
+      memberId,
+      "names",
+      "affiliation",
+      data.affiliations ?? []
+    )
   )
   errors.concat(
     await updateSettings(
@@ -237,7 +246,7 @@ async function updateMemberProfile(
       memberId,
       "fieldsgenres_conn",
       "work field",
-      data.workfields
+      data.workfields ?? []
     )
   )
   errors.concat(
@@ -245,7 +254,7 @@ async function updateMemberProfile(
       memberId,
       "fieldsgenres_conn",
       "music genre",
-      data.genres
+      data.genres ?? []
     )
   )
   errors.concat(
@@ -253,17 +262,15 @@ async function updateMemberProfile(
       memberId,
       "names",
       "booking_contact",
-      data.booking && data.booking.length > 1
-        ? data.booking
-            .filter(({ name }) => !!name.trim())
-            .map(({ region, name, email, web_link, phone }) => [
-              name,
-              web_link,
-              email,
-              phone,
-              region,
-            ])
-        : null
+      (data.booking ?? [])
+        .filter(({ name }) => !!name.trim())
+        .map(({ region, name, email, web_link, phone }) => [
+          name,
+          web_link,
+          email,
+          phone,
+          region,
+        ])
     )
   )
 
