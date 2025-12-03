@@ -38,15 +38,16 @@ const phoneValidator = nullable(
     })
 )
 const stringMax = (max = 50) =>
-  string().max(max, maximumLength50CharactersError)
+  string().trim().max(max, maximumLength50CharactersError)
 const bookingRegionValidator = nullable(stringMax(50))
-const bookingNameValidator = string()
-  .min(1, "please enter the name of your agent or agency.")
-  .max(50, maximumLength50CharactersError)
-const displayNameValidator = string()
-  .trim()
-  .min(1, "you must have a display name / artist name.")
-  .max(50, maximumLength50CharactersError)
+const bookingNameValidator = stringMax(50).min(
+  1,
+  "please enter the name of your agent or agency."
+)
+const displayNameValidator = stringMax(50).min(
+  1,
+  "you must have a display name / artist name."
+)
 const passwordValidator = string().min(
   8,
   "minimum password length is 8 characters."
@@ -54,6 +55,7 @@ const passwordValidator = string().min(
 const emailAddressValidator = string()
   .trim()
   .min(1, { message: "your email is required." })
+  .max(320, { message: "email address can not be longer than 320 characters." })
   .email(invalidEmailError)
 const profileSettingsValidators = {
   affiliation: stringMax(50),
