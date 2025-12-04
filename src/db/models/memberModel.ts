@@ -209,56 +209,40 @@ async function updateMemberProfile(
   if (membersResult === null) {
     return err([new DataBaseError("Member update failed")])
   }
-  const errors: Error[] = []
-
-  errors.concat(
-    await updateSettings(memberId, "names", "alias", data.aliases ?? [])
-  )
-  errors.concat(
-    await updateSettings(memberId, "names", "band", data.bands ?? [])
-  )
-  errors.concat(
-    await updateSettings(
+  const errors: Error[] = [
+    ...(await updateSettings(memberId, "names", "alias", data.aliases ?? [])),
+    ...(await updateSettings(memberId, "names", "band", data.bands ?? [])),
+    ...(await updateSettings(
       memberId,
       "names",
       "affiliation",
       data.affiliations ?? []
-    )
-  )
-  errors.concat(
-    await updateSettings(
+    )),
+    ...(await updateSettings(
       memberId,
       "names",
       "link",
       (data.links || []).map(({ url }) => url)
-    )
-  )
-  errors.concat(
-    await updateSettings(
+    )),
+    ...(await updateSettings(
       memberId,
       "geo_conn",
       "all",
       data.locations.map(({ geo_id }) => geo_id)
-    )
-  )
-  errors.concat(
-    await updateSettings(
+    )),
+    ...(await updateSettings(
       memberId,
       "fieldsgenres_conn",
       "work field",
       data.workfields ?? []
-    )
-  )
-  errors.concat(
-    await updateSettings(
+    )),
+    ...(await updateSettings(
       memberId,
       "fieldsgenres_conn",
       "music genre",
       data.genres ?? []
-    )
-  )
-  errors.concat(
-    await updateSettings(
+    )),
+    ...(await updateSettings(
       memberId,
       "names",
       "booking_contact",
@@ -271,15 +255,15 @@ async function updateMemberProfile(
           phone,
           region,
         ])
-    )
-  )
+    )),
+  ]
+  if (errors.length > 0) {
+    return err(errors)
+  }
 
   const result = await fetchMemberById(memberId)
   if (result === null) {
     return err([new DataBaseError("Member not found")])
-  }
-  if (errors.length > 0) {
-    return err(errors)
   }
   return ok(result)
 }

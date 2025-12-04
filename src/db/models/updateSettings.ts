@@ -26,31 +26,37 @@ abstract class UpdateSettingsError extends Error {
 
   constructor(
     code: UpdateSettingsErrorCode,
-    minMax?: number,
-    fieldIndex?: number
+    details?: { minMax?: number; fieldIndex?: number }
   ) {
     super()
     this.code = code
-    this.minMax = minMax
-    this.fieldIndex = fieldIndex
+    this.minMax = details?.minMax
+    this.fieldIndex = details?.fieldIndex
   }
 }
 
 class MinError extends UpdateSettingsError {
   constructor(minMax: number) {
-    super("min", minMax)
+    super("min", { minMax })
   }
 }
 
 class MaxError extends UpdateSettingsError {
   constructor(minMax: number) {
-    super("max", minMax)
+    super("max", { minMax })
   }
 }
 
 class NotUniqueError extends UpdateSettingsError {
-  constructor(fieldIndex: number) {
-    super("not_unique", fieldIndex)
+  constructor(fieldIndex?: number) {
+    super("not_unique", { fieldIndex })
+  }
+}
+
+class AliasDuplicatesDisplayNameError extends UpdateSettingsError {
+  constructor(fieldIndex?: number) {
+    super("not_unique_dn", { fieldIndex })
+    this.message = "alias may not be a duplicate of your display name."
   }
 }
 
@@ -103,18 +109,22 @@ async function updateSettings(
     return [new DataBaseError("no result returned from update_settings()")]
   }
 
-  return result.map((row) => {
-    switch (row.code) {
-      case "min":
-        return new MinError(row.min_max)
-      case "max":
-        return new MaxError(row.min_max)
-      case "not_unique":
-        return new NotUniqueError(row.field_index)
-      default:
-        return new Error("unknown error type")
-    }
-  })
+  return result
+    .filter((row) => row.code !== null)
+    .map((row) => {
+      switch (row.code) {
+        case "min":
+          return new MinError(row.min_max)
+        case "max":
+          return new MaxError(row.min_max)
+        case "not_unique":
+          return new NotUniqueError(row.field_index)
+        case "not_unique_dn":
+          return new AliasDuplicatesDisplayNameError(row.field_index)
+        default:
+          return new Error("unknown error type")
+      }
+    })
 }
 
 export {
