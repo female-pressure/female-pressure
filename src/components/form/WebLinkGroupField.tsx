@@ -22,7 +22,7 @@ interface Props {
   errors?: string[]
 }
 
-const LinkListWidget = (props: Props) => {
+const WebLinkGroupField = (props: Props) => {
   const [currentLink, setCurrentLink] = useState<string>("")
   const [currentLinkError, setCurrentLinkError] = useState<string | null>(null)
 
@@ -69,7 +69,8 @@ const LinkListWidget = (props: Props) => {
       {(props.links ?? []).map((link, index) => {
         const service = link.service || detectServiceFromUrl(link.url)
         const validationError =
-          props.errors && !urlValidator.safeParse(link.url).success
+          props.errors || !urlValidator.safeParse(link.url).success
+
         return (
           <div key={index} className={styles.webLinkFieldUnit}>
             <div className={styles.webLinkInputContainer}>
@@ -206,4 +207,4 @@ const LinkListWidget = (props: Props) => {
   )
 }
 
-export default LinkListWidget
+export default WebLinkGroupField
