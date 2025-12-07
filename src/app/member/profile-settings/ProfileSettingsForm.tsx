@@ -330,7 +330,7 @@ const ProfileSettingsForm = ({
 
     for (const field of fieldsToCompare) {
       const currentValue = formData[field]
-      const initialValue = profile[field]
+      const initialValue = state.profile ? state.profile[field] : profile[field]
 
       if (JSON.stringify(currentValue) !== JSON.stringify(initialValue)) {
         return true
@@ -338,7 +338,7 @@ const ProfileSettingsForm = ({
     }
 
     return false
-  }, [formData, profile])
+  }, [JSON.stringify(formData), JSON.stringify(state.profile), profile])
 
   return (
     <div className={profileStyles.memberSettings}>
