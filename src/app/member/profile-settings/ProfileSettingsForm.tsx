@@ -86,7 +86,7 @@ const ProfileSettingsForm = ({
   }, [profile.display_name])
 
   const updateWithAdditionalData = update.bind(null, formData)
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, isFormPending] = useActionState(
     updateWithAdditionalData,
     { error: undefined, errors: undefined, success: false, profile }
   )
@@ -135,11 +135,17 @@ const ProfileSettingsForm = ({
             ? "success"
             : null
     )
-  }, [JSON.stringify(state)])
+  }, [state])
 
   useEffect(() => {
     setFormData({ ...formData, ...state.profile })
   }, [JSON.stringify(state.profile)])
+
+  useEffect(() => {
+    if (state.errors) {
+      setErrors(state.errors)
+    }
+  }, [JSON.stringify(state.errors)])
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -308,7 +314,7 @@ const ProfileSettingsForm = ({
   }, [formData])
 
   // Check if form data has changed from initial state
-  const hasChanges = useMemo(() => {
+  const hasFormChanged = useMemo(() => {
     // Compare only the fields that are editable in the form
     const fieldsToCompare: (keyof Member)[] = [
       "first_name",
@@ -511,7 +517,7 @@ const ProfileSettingsForm = ({
                   style={{
                     fontSize: "14px",
                     color:
-                      !!errors?.workfields && !workFieldsOpen
+                      errors?.workfields && !workFieldsOpen
                         ? "#f82e65"
                         : "#3BC0A3",
                     fontWeight: "normal",
@@ -939,8 +945,8 @@ const ProfileSettingsForm = ({
         </FlashMessage>
 
         <SubmitButton
-          disabled={pending || !isFormValid || !hasChanges}
-          value={pending ? "saving" : "save changes"}
+          disabled={isFormPending || !isFormValid || !hasFormChanged}
+          value={isFormPending ? "saving" : "save changes"}
           className={styles.submitButton}
         />
       </form>
