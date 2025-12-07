@@ -39,6 +39,7 @@ import profileStyles from "./ProfileSettingsForm.module.scss"
 import searchStyles from "@/components/search/search.module.scss"
 
 type DiscloseLevel = "private" | "members" | "public"
+type FormState = "success" | "validation-error" | "database-error" | null
 
 interface ProfileSettingsFormProps {
   profile: Member
@@ -68,6 +69,12 @@ const ProfileSettingsForm = ({
   const [selectedGenres, setSelectedGenres] = useState<string[]>(
     profile.genres || []
   )
+  const [formState, setFormState] = useState<FormState>(null)
+  const [flashMessage, setFlashMessage] = useState<{
+    message: string
+    variant: "error" | "success"
+  } | null>(null)
+
   const aliasValidator = useMemo(() => {
     const trimmedDisplayName = profile.display_name?.trim() ?? ""
     return fieldValidators.alias.refine(
@@ -87,15 +94,50 @@ const ProfileSettingsForm = ({
   const genresRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (state.errors === undefined) {
-      return
+    switch (formState) {
+      case "success":
+        setFlashMessage({
+          message: "profile updated successfully",
+          variant: "success",
+        })
+        break
+      case "validation-error":
+        setFlashMessage({
+          message: "there were some errors with your form",
+          variant: "error",
+        })
+        break
+      case "database-error":
+        setFlashMessage({
+          message:
+            state.error === undefined
+              ? "error updating your profile"
+              : typeof state.error === "string"
+                ? state.error
+                : state.error.join(", "),
+          variant: "error",
+        })
+        break
+      default:
+        setFlashMessage(null)
     }
-    setErrors(state.errors)
-  }, [state.errors])
+  }, [formState])
+
+  useEffect(() => {
+    setFormState(
+      state.errors
+        ? "validation-error"
+        : state.error
+          ? "database-error"
+          : state.success
+            ? "success"
+            : null
+    )
+  }, [JSON.stringify(state)])
 
   useEffect(() => {
     setFormData({ ...formData, ...state.profile })
-  }, [state.profile])
+  }, [JSON.stringify(state.profile)])
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -135,6 +177,7 @@ const ProfileSettingsForm = ({
   ) => {
     const { name, value } = e.target
     setFormData({ ...formData, [name]: nullEmptyString(value) })
+
     if (errors && errors[name]) {
       errors[name] = undefined
       setErrors(errors)
@@ -254,18 +297,12 @@ const ProfileSettingsForm = ({
     setErrors(errors)
   }
 
-  const [flashKey, setFlashKey] = useState(0)
-
-  useEffect(() => {
-    // re-trigger flash messages even if it's the same outcome
-    if (state.success || state.error || state.errors) {
-      setFlashKey((prev) => prev + 1)
-    }
-  }, [state.success, state.error, state.errors])
-
   const isFormValid = useMemo(() => {
     const result = memberProfileSettingsSchema.safeParse(formData)
-    return result.success
+    return (
+      result.success &&
+      (formData.aliases || []).every((a) => aliasValidator.safeParse(a).success)
+    )
   }, [formData])
 
   // Check if form data has changed from initial state
@@ -890,26 +927,13 @@ const ProfileSettingsForm = ({
           value={formData.disclose.blurb}
           onChange={(value) => handleDiscloseChange("blurb", value)}
         />
-        <FlashMessage key={`success-${flashKey}`} isVisible={state.success}>
-          profile updated successfully
-        </FlashMessage>
 
         <FlashMessage
-          key={`error-${flashKey}`}
-          isVisible={!!state.error}
-          variant="error"
+          isVisible={flashMessage !== null}
+          variant={flashMessage?.variant}
+          callback={() => setFormState(null)}
         >
-          profile update failed!
-          <br />
-          {state.error}
-        </FlashMessage>
-
-        <FlashMessage
-          key={`errors-${flashKey}`}
-          isVisible={!!state.errors}
-          variant="error"
-        >
-          there were some errors with your form
+          {flashMessage?.message}
         </FlashMessage>
 
         <SubmitButton

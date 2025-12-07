@@ -1,3 +1,5 @@
+"use client"
+
 import { useEffect, useState, useRef } from "react"
 import style from "./FlashMessage.module.scss"
 
@@ -18,18 +20,23 @@ export default function FlashMessage({
 }: Props) {
   const [show, setShow] = useState(isVisible)
   const messageRef = useRef<HTMLDivElement>(null)
+  const timerRef = useRef<NodeJS.Timeout | null>(null)
 
   function dismiss() {
     setShow(false)
-    if (callback) callback()
+    if (callback) {
+      callback()
+    }
   }
 
   useEffect(() => {
+    if (timerRef.current) {
+      clearTimeout(timerRef.current)
+    }
     setShow(isVisible)
 
-    let timer: NodeJS.Timeout
     if (isVisible && variant !== "notice" && variant !== "warning") {
-      timer = setTimeout(dismiss, duration * 1000)
+      timerRef.current = setTimeout(dismiss, duration * 1000)
     }
 
     const handleClickOutside = (event: MouseEvent) => {
@@ -44,7 +51,9 @@ export default function FlashMessage({
     document.addEventListener("mousedown", handleClickOutside)
 
     return () => {
-      clearTimeout(timer)
+      if (timerRef.current) {
+        clearTimeout(timerRef.current)
+      }
       document.removeEventListener("mousedown", handleClickOutside)
     }
   }, [isVisible, duration])
