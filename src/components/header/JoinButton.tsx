@@ -1,20 +1,27 @@
+"use client"
+
 import React from "react"
-import styles from "./JoinButton.module.scss"
 import Link from "next/link"
+import { usePathname } from "next/navigation"
+import styles from "./JoinButton.module.scss"
 
 interface Props {
   isLoggedIn: boolean
 }
 
-const JoinButton: React.FC<Props> = ({ isLoggedIn }) => (
-  <>
-    {/*if not logged in, add circle to the menu */}
-    {!isLoggedIn ? (
-      <Link passHref href="/join" className={styles.circle}>
-        <span className={""}>join</span>
-      </Link>
-    ) : null}
-  </>
-)
+const JoinButton: React.FC<Props> = ({ isLoggedIn }) => {
+  const pathname = usePathname()
+  const isJoinFlow = pathname?.startsWith("/join")
+
+  if (isLoggedIn || isJoinFlow) {
+    return null
+  }
+
+  return (
+    <Link passHref href="/join" className={styles.circle}>
+      <span className={""}>join</span>
+    </Link>
+  )
+}
 
 export default JoinButton
