@@ -11,7 +11,8 @@ interface Props {
 
 const JoinButton: React.FC<Props> = ({ isLoggedIn }) => {
   const pathname = usePathname()
-  const isJoinFlow = pathname?.startsWith("/join")
+  const isJoinFlow =
+    pathname?.startsWith("/join") || pathname?.startsWith("/create-account")
 
   if (isLoggedIn || isJoinFlow) {
     return null
