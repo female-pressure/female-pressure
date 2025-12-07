@@ -9,6 +9,7 @@ const maximumLength50CharactersError = "the maximum length is 50 characters."
 const duplicateEntryError = "this value has already been added."
 const aliasMatchesDisplayNameError =
   "an alias cannot be the same as your display / artist name."
+const nonEmptyNameError = "please enter a name."
 
 export {
   aliasMatchesDisplayNameError,
@@ -16,6 +17,7 @@ export {
   invalidEmailError,
   invalidUrlError,
   invalidPhoneNumberError,
-  nameRequiredErrorMessage,
   maximumLength50CharactersError,
+  nameRequiredErrorMessage,
+  nonEmptyNameError,
 }

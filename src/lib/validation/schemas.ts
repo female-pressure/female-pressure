@@ -20,9 +20,10 @@ import {
 } from "./validators"
 
 import {
-  nameRequiredErrorMessage,
-  maximumLength50CharactersError,
   invalidEmailError,
+  maximumLength50CharactersError,
+  nameRequiredErrorMessage,
+  nonEmptyNameError,
 } from "./errorMessages"
 
 type Disclosure = "public" | "members" | "private"
@@ -62,13 +63,28 @@ export const memberProfileSettingsSchema = object({
     string().max(303, "the maximum length of the blurb is 303 characters.")
   ),
   aliases: nullable(
-    array(string().trim().max(50, maximumLength50CharactersError))
+    array(
+      string()
+        .trim()
+        .min(1, nonEmptyNameError)
+        .max(50, maximumLength50CharactersError)
+    )
   ),
   affiliations: nullable(
-    array(string().trim().max(50, maximumLength50CharactersError))
+    array(
+      string()
+        .trim()
+        .min(1, nonEmptyNameError)
+        .max(50, maximumLength50CharactersError)
+    )
   ),
   bands: nullable(
-    array(string().trim().max(50, maximumLength50CharactersError))
+    array(
+      string()
+        .trim()
+        .min(1, nonEmptyNameError)
+        .max(50, maximumLength50CharactersError)
+    )
   ),
   locations: array(
     object({
@@ -87,7 +103,7 @@ export const memberProfileSettingsSchema = object({
         name: bookingNameValidator,
         email: nullable(string().trim()),
         web_link: nullable(urlValidator),
-        phone: phoneValidator,
+        phone: nullable(phoneValidator),
       })
     )
   ),
@@ -97,7 +113,7 @@ export const memberProfileSettingsSchema = object({
       service: nullable(string()),
     })
   ).min(1, "please provide at least one link."),
-  phone: phoneValidator,
+  phone: nullable(phoneValidator),
   disclose: object({
     email: literal(discloseValues),
     firstName: literal(discloseValues),

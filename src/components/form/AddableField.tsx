@@ -80,6 +80,11 @@ const AddableField = ({
   }
 
   const handleFieldBlur = (index: number, value: string) => {
+    if (value.trim() === "") {
+      handleRemove(index)
+      return
+    }
+
     if (onValidate) {
       const error = onValidate(value)
       if (error) {

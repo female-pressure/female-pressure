@@ -11,6 +11,7 @@ import Image from "next/image"
 import {
   aliasMatchesDisplayNameError,
   invalidUrlError,
+  nonEmptyNameError,
 } from "../../../lib/validation/errorMessages"
 import { memberProfileSettingsSchema } from "../../../lib/validation/schemas"
 import { profileSettingsValidators as fieldValidators } from "../../../lib/validation/validators"
@@ -77,10 +78,11 @@ const ProfileSettingsForm = ({
 
   const aliasValidator = useMemo(() => {
     const trimmedDisplayName = profile.display_name?.trim() ?? ""
-    return fieldValidators.alias.refine(
-      (value) => value.trim() !== trimmedDisplayName,
-      { message: aliasMatchesDisplayNameError }
-    )
+    return fieldValidators.alias
+      .refine((value) => value.trim() !== trimmedDisplayName, {
+        message: aliasMatchesDisplayNameError,
+      })
+      .refine((value) => value.trim() !== "", { message: nonEmptyNameError })
   }, [profile.display_name])
 
   const updateWithAdditionalData = update.bind(null, formData)

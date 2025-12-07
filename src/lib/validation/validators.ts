@@ -12,31 +12,30 @@ const urlValidator = url({
   message: invalidUrlError,
   normalize: true,
 })
-const phoneValidator = nullable(
-  string()
-    .transform((val) => (val?.trim() === "" ? null : val))
-    .superRefine((val, ctx) => {
-      if (!val) return // allow null
+const phoneValidator = string()
+  .transform((val) => (val?.trim() === "" ? null : val))
+  .superRefine((val, ctx) => {
+    if (!val) return // allow null
 
-      const formatOk = /^\+[0-9 ]+$/.test(val)
-      if (!formatOk) {
-        ctx.addIssue({
-          code: "custom",
-          message:
-            "please start with + and country code. only +, digits, and spaces are allowed.",
-        })
-        return
-      }
+    const formatOk = /^\+[0-9 ]+$/.test(val)
+    if (!formatOk) {
+      ctx.addIssue({
+        code: "custom",
+        message:
+          "please start with + and country code. only +, digits, and spaces are allowed.",
+      })
+      return
+    }
 
-      const digits = val.replace(/\D/g, "")
-      if (digits.length < 8 || digits.length > 15) {
-        ctx.addIssue({
-          code: "custom",
-          message: "please enter a valid phone number with 8–15 digits.",
-        })
-      }
-    })
-)
+    const digits = val.replace(/\D/g, "")
+    if (digits.length < 8 || digits.length > 15) {
+      ctx.addIssue({
+        code: "custom",
+        message: "please enter a valid phone number with 8–15 digits.",
+      })
+    }
+  })
+
 const stringMax = (max = 50) =>
   string().trim().max(max, maximumLength50CharactersError)
 const bookingRegionValidator = nullable(stringMax(50))
