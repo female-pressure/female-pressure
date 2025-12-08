@@ -9,6 +9,11 @@ import { fromZodError } from "@/lib/validation"
 import CharacterCounter from "@/components/form/CharacterCounter"
 import InputError from "@/components/form/InputError"
 
+type FeedbackField = keyof typeof feedbackFormSchema.shape
+
+const isFeedbackField = (value: string): value is FeedbackField =>
+  value in feedbackFormSchema.shape
+
 interface FeedbackFormData {
   name: string
   email: string
@@ -33,18 +38,50 @@ const FeedbackForm = () => {
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
-    const { name, value } = e.target
+    const { name: fieldName, value } = e.target
     setFormData((prev) => ({
       ...prev,
-      [name]: value,
+      [fieldName]: value,
     }))
 
-    if (errors[name]) {
+    if (isFeedbackField(fieldName)) {
+      setErrors((prev) => {
+        if (!prev[fieldName]) {
+          return prev
+        }
+        const newErrors = { ...prev }
+        delete newErrors[fieldName]
+        return newErrors
+      })
+    }
+  }
+
+  const handleBlur = (
+    e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
+    const { name: fieldName, value } = e.target
+    if (!isFeedbackField(fieldName)) {
+      return
+    }
+
+    const result = feedbackFormSchema.shape[fieldName].safeParse(value)
+    if (!result.success) {
+      const message = result.error.issues[0]?.message
       setErrors((prev) => ({
         ...prev,
-        [name]: "",
+        [fieldName]: message ?? "",
       }))
+      return
     }
+
+    setErrors((prev) => {
+      if (!prev[fieldName]) {
+        return prev
+      }
+      const newErrors = { ...prev }
+      delete newErrors[fieldName]
+      return newErrors
+    })
   }
 
   const validateForm = (): boolean => {
@@ -145,9 +182,9 @@ const FeedbackForm = () => {
               type="text"
               id="name"
               name="name"
-              maxLength={200}
               value={formData.name}
               onChange={handleChange}
+              onBlur={handleBlur}
               placeholder="your name"
               className={`${styles.input} ${
                 errors.name ? styles.inputError : ""
@@ -170,6 +207,7 @@ const FeedbackForm = () => {
                 maxLength={250}
                 value={formData.email}
                 onChange={handleChange}
+                onBlur={handleBlur}
                 placeholder="your email"
                 className={`${styles.input} ${
                   errors.email ? styles.inputError : ""
@@ -193,6 +231,7 @@ const FeedbackForm = () => {
                 maxLength={200}
                 value={formData.subject}
                 onChange={handleChange}
+                onBlur={handleBlur}
                 placeholder="message subject"
                 className={`${styles.input} ${
                   errors.subject ? styles.inputError : ""
@@ -214,7 +253,8 @@ const FeedbackForm = () => {
                 name="message"
                 value={formData.message}
                 onChange={handleChange}
-                maxLength={1000}
+                onBlur={handleBlur}
+                maxLength={2000}
                 placeholder="write us here..."
                 style={{ height: "300px" }}
                 className={`${styles.textarea} ${
@@ -225,7 +265,7 @@ const FeedbackForm = () => {
               {!errors.message && (
                 <CharacterCounter
                   currentLength={formData.message.length}
-                  maxLength={1000}
+                  maxLength={2000}
                   error={errors.message}
                 />
               )}

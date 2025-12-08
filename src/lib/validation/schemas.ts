@@ -173,7 +173,10 @@ export const joinStep1Schema = object({
 })
 
 export const feedbackFormSchema = object({
-  name: string().trim().min(1, { message: "please enter your name." }).max(200),
+  name: string()
+    .trim()
+    .min(1, { message: "please enter your name." })
+    .max(50, { message: "the name cannot be longer than 50 characters." }),
   email: emailAddressValidator.max(250, {
     message: "the email address cannot be longer than 250 characters.",
   }),
