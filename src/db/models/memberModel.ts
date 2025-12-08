@@ -1,3 +1,4 @@
+import type DiscloseLevel from "@/interfaces/DiscloseLevel"
 import type { Member, MemberProfileData } from "@/interfaces/models/members"
 import type {
   Member as SearchResultMember,
@@ -269,13 +270,18 @@ async function updateMemberProfile(
   return ok(result)
 }
 
-async function getPronouns() {
+async function updateDiscloseLevel(
+  memberId: string,
+  name: string,
+  value: DiscloseLevel
+) {
   const query = `
-      SELECT pronoun
-        FROM pronouns_catalog
+    UPDATE members
+       SET disclose_${name} = $2
+     WHERE member_id = $1
   `
-  const result = await runQuery<{ pronoun: string }>(query)
-  return result.map((r) => r.pronoun)
+  const filter = [memberId, value]
+  await runUpdateQuery(query, filter)
 }
 
 async function getMember(memberId: string): Promise<Member> {
@@ -553,10 +559,10 @@ export {
   followMember,
   getMember,
   getMemberProfileData,
-  getPronouns,
   getSitemapData,
   getSlugPreview,
   setSubscribeToMailinglist,
   unfollowMember,
   updateMemberProfile,
+  updateDiscloseLevel,
 }

@@ -1,5 +1,6 @@
 "use client"
 
+import type DiscloseLevel from "@/interfaces/DiscloseLevel"
 import type { WorkFields, Genres } from "@/interfaces/models/search"
 import type { MaxCatalogLimits } from "@/interfaces/models/maxCatalog"
 
@@ -27,8 +28,6 @@ import xSymbol from "../../../public/symbols/xSymbol.svg"
 import styles from "@/components/form/Form.module.scss"
 import profileStyles from "@/app/member/profile-settings/ProfileSettingsForm.module.scss"
 import searchStyles from "@/components/search/search.module.scss"
-
-type DiscloseLevel = "private" | "members" | "public"
 
 interface CreateAccountProps {
   availableGenres: Genres

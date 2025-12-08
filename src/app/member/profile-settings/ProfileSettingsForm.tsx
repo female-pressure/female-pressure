@@ -3,9 +3,10 @@
 import type { BookingContact, Member } from "@/interfaces/models/members"
 import type { WorkFields, Genres } from "@/interfaces/models/search"
 import type { MaxCatalogLimits } from "@/interfaces/models/maxCatalog"
+import type DiscloseLevel from "@/interfaces/DiscloseLevel"
 
 import classnames from "classnames"
-import { useState, useEffect, useRef, useActionState, useMemo } from "react"
+import { startTransition, useState, useEffect, useRef, useMemo } from "react"
 import Image from "next/image"
 
 import {
@@ -16,6 +17,7 @@ import {
 import { memberProfileSettingsSchema } from "../../../lib/validation/schemas"
 import { profileSettingsValidators as fieldValidators } from "../../../lib/validation/validators"
 
+import { useResettableActionState } from "../../../hooks/action"
 import { update } from "./actions"
 
 import AddableField from "@/components/form/AddableField"
@@ -39,8 +41,7 @@ import styles from "@/components/form/Form.module.scss"
 import profileStyles from "./ProfileSettingsForm.module.scss"
 import searchStyles from "@/components/search/search.module.scss"
 
-type DiscloseLevel = "private" | "members" | "public"
-type FormState = "success" | "validation-error" | "database-error" | null
+type FormState = "success" | "validation-error" | "backend-error" | null
 
 interface ProfileSettingsFormProps {
   profile: Member
@@ -87,14 +88,21 @@ const ProfileSettingsForm = ({
   }, [profile.display_name])
 
   const updateWithAdditionalData = update.bind(null, formData)
-  const [state, formAction, isFormPending] = useActionState(
-    updateWithAdditionalData,
-    { error: undefined, errors: undefined, success: false, profile }
-  )
+  const [state, formAction, isFormPending, resetForm] =
+    useResettableActionState(updateWithAdditionalData, {
+      error: undefined,
+      errors: undefined,
+      success: false,
+      profile,
+    })
 
   const locationRef = useRef<HTMLDivElement>(null)
   const workFieldsRef = useRef<HTMLDivElement>(null)
   const genresRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    startTransition(resetForm)
+  }, [])
 
   useEffect(() => {
     switch (formState) {
@@ -110,7 +118,7 @@ const ProfileSettingsForm = ({
           variant: "error",
         })
         break
-      case "database-error":
+      case "backend-error":
         setFlashMessage({
           message:
             state.error === undefined
@@ -131,7 +139,7 @@ const ProfileSettingsForm = ({
       state.errors
         ? "validation-error"
         : state.error
-          ? "database-error"
+          ? "backend-error"
           : state.success
             ? "success"
             : null
@@ -256,11 +264,25 @@ const ProfileSettingsForm = ({
     }
   }
 
-  const handleDiscloseChange = (name: string, value: DiscloseLevel) => {
-    setFormData({
-      ...formData,
-      disclose: { ...formData.disclose, [name]: value },
+  const handleDiscloseChange = async (name: string, value: DiscloseLevel) => {
+    const result = await fetch("/api/member/set-disclose-level", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, value }),
     })
+    if (result.ok) {
+      const reply = await result.json()
+      if (reply.success) {
+        setFormData({
+          ...formData,
+          disclose: { ...formData.disclose, [name]: value },
+        })
+      } else {
+        setErrors({ [name]: reply.error })
+      }
+    } else {
+      setFormState("backend-error")
+    }
   }
 
   const setLocations = (locations: Array<{ geo_id: string; name: string }>) => {

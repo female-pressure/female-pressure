@@ -235,3 +235,27 @@ export const createAccountSchema = object({
   message: "passwords don't match",
   path: ["confirmPassword"],
 })
+
+export const discloseLevelSchema = object({
+  name: literal([
+    "email",
+    "firstName",
+    "lastName",
+    "nickname",
+    "phone",
+    "pronouns",
+    "blurb",
+  ]).transform(
+    (name) =>
+      ({
+        email: "email",
+        firstName: "first_name",
+        lastName: "last_name",
+        nickname: "nickname",
+        phone: "phone",
+        pronouns: "pronouns",
+        blurb: "blurb",
+      })[name]
+  ),
+  value: literal(discloseValues),
+})
