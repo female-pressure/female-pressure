@@ -99,7 +99,7 @@ export const memberProfileSettingsSchema = object({
   booking: nullable(
     array(
       object({
-        region: bookingRegionValidator,
+        region: bookingRegionValidator.transform((v) => (v ? v : null)),
         name: bookingNameValidator,
         email: nullable(string().trim()),
         web_link: nullable(urlValidator),
