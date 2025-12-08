@@ -5,7 +5,6 @@ import Image from "next/image"
 import classnames from "classnames"
 
 import InputError from "@/components/form/InputError"
-import { duplicateEntryError } from "@/lib/validation/errorMessages"
 
 import clearSymbol from "../../../public/symbols/xSymbol.svg"
 import addSymbol from "../../../public/symbols/addSymbol.svg"
@@ -43,14 +42,6 @@ const AddableField = ({
   const handleAdd = (value: string) => {
     const trimmedValue = value.trim()
     if (!trimmedValue) {
-      return
-    }
-
-    if (values.includes(trimmedValue)) {
-      const duplicateError =
-        onValidate?.(trimmedValue, { existingValues: values }) ||
-        duplicateEntryError
-      setCurrentInputError(duplicateError)
       return
     }
 
