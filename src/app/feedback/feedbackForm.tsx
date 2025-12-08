@@ -84,7 +84,7 @@ const FeedbackForm = () => {
     })
   }
 
-  const validateForm = (): boolean => {
+  const validateFormSubmit = (): boolean => {
     try {
       feedbackFormSchema.parse(formData)
       setErrors({})
@@ -107,7 +107,7 @@ const FeedbackForm = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
 
-    if (!validateForm()) {
+    if (!validateFormSubmit()) {
       return
     }
 
