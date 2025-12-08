@@ -8,7 +8,7 @@ import GenerateMetaData from "@/components/shared/GenerateMetaData"
 import CreateAccountForm from "./CreateAccountForm"
 
 import { getWorkFields, getGenres } from "@/db/models/searchModel"
-import { getPronouns } from "@/db/models/memberModel"
+import { getPronouns } from "@/db/models/pronounsCatalogModel"
 import { getMaxCatalog } from "@/db/models/maxCatalogModel"
 
 export const metadata: Metadata = GenerateMetaData({
