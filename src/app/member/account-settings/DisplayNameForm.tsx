@@ -99,6 +99,16 @@ const DisplayNameForm = ({ profile }: Props) => {
         ],
       })
     }
+    if (
+      profile.aliases &&
+      result.data &&
+      profile.aliases.includes(result.data)
+    ) {
+      setErrors({
+        ...errors,
+        displayName: ["this display name is already in your alias list"],
+      })
+    }
   }
 
   return (
@@ -164,7 +174,7 @@ const DisplayNameForm = ({ profile }: Props) => {
             <SubmitButton
               value="yes, change my display name"
               className={classNames(styles.warning, styles.noTopMargin)}
-              disabled={pending}
+              disabled={pending || !!errors?.displayName}
             />
             <button
               type="button"
@@ -186,6 +196,7 @@ const DisplayNameForm = ({ profile }: Props) => {
             className={classNames(styles.submitButton, styles.warning)}
             style={{ marginTop: 10 }}
             onClick={handleDisplayNameButtonClick}
+            disabled={!!errors?.displayName}
           >
             change display / artist name
           </button>
