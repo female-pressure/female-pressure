@@ -78,8 +78,9 @@ const ProfileSettingsForm = ({
 
   const aliasValidator = useMemo(() => {
     const trimmedDisplayName = profile.display_name?.trim() ?? ""
+    const normalizedDisplayName = trimmedDisplayName.toLowerCase()
     return fieldValidators.alias
-      .refine((value) => value.trim() !== trimmedDisplayName, {
+      .refine((value) => value.trim().toLowerCase() !== normalizedDisplayName, {
         message: aliasMatchesDisplayNameError,
       })
       .refine((value) => value.trim() !== "", { message: nonEmptyNameError })
