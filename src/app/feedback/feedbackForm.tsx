@@ -204,7 +204,6 @@ const FeedbackForm = () => {
                 type="email"
                 id="email"
                 name="email"
-                maxLength={250}
                 value={formData.email}
                 onChange={handleChange}
                 onBlur={handleBlur}
@@ -228,7 +227,6 @@ const FeedbackForm = () => {
                 type="text"
                 id="subject"
                 name="subject"
-                maxLength={200}
                 value={formData.subject}
                 onChange={handleChange}
                 onBlur={handleBlur}
