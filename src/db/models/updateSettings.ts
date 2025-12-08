@@ -10,6 +10,7 @@ and the documentation in the sync folder
 
 */
 import { runQuery, DataBaseError } from "../db"
+import { aliasMatchesDisplayNameError } from "../../lib/validation/errorMessages"
 
 type UpdateSettingsErrorCode =
   | "min"
@@ -59,7 +60,7 @@ class NotUniqueError extends UpdateSettingsError {
 class AliasDuplicatesDisplayNameError extends UpdateSettingsError {
   constructor(fieldIndex?: number) {
     super("not_unique_dn", { fieldIndex })
-    this.message = "alias may not be a duplicate of your display name."
+    this.message = aliasMatchesDisplayNameError
   }
 }
 
