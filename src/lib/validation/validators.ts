@@ -22,7 +22,7 @@ const phoneValidator = string()
       ctx.addIssue({
         code: "custom",
         message:
-          "please start with + and country code. only +, digits, and spaces are allowed.",
+          "please start with + and country code and use only +, digits, and spaces",
       })
       return
     }
@@ -31,7 +31,7 @@ const phoneValidator = string()
     if (digits.length < 8 || digits.length > 15) {
       ctx.addIssue({
         code: "custom",
-        message: "please enter a valid phone number with 8–15 digits.",
+        message: "please enter a valid phone number with 8–15 digits",
       })
     }
   })
@@ -41,20 +41,22 @@ const stringMax = (max = 50) =>
 const bookingRegionValidator = nullable(stringMax(50))
 const bookingNameValidator = stringMax(50).min(
   1,
-  "please enter the name of your agent or agency."
+  "please enter the name of your agent or agency"
 )
 const displayNameValidator = stringMax(50).min(
   1,
-  "you must have a display name / artist name."
+  "you must have a display name / artist name"
 )
 const passwordValidator = string().min(
   8,
-  "minimum password length is 8 characters."
+  "minimum password length is 8 characters"
 )
 const emailAddressValidator = string()
   .trim()
   .min(1, { message: "your email is required." })
-  .max(320, { message: "email address can not be longer than 320 characters." })
+  .max(320, {
+    message: "the email address can not be longer than 320 characters",
+  })
   .email(invalidEmailError)
   .superRefine((value, ctx) => {
     const [localPart] = value.split("@")
@@ -62,7 +64,7 @@ const emailAddressValidator = string()
       ctx.addIssue({
         code: "custom",
         message:
-          "the part before the @ sign can not be longer than 64 characters.",
+          "the part before the @ sign can not be longer than 64 characters",
       })
     }
   })
