@@ -62,7 +62,7 @@ const emailAddressValidator = string()
       ctx.addIssue({
         code: "custom",
         message:
-          "the part before th @ sign can not be longer than 64 characters.",
+          "the part before the @ sign can not be longer than 64 characters.",
       })
     }
   })

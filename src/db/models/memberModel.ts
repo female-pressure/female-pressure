@@ -209,6 +209,7 @@ async function updateMemberProfile(
   if (membersResult === null) {
     return err([new DataBaseError("Member update failed")])
   }
+
   const errors: Error[] = [
     ...(await updateSettings(memberId, "names", "alias", data.aliases ?? [])),
     ...(await updateSettings(memberId, "names", "band", data.bands ?? [])),
@@ -222,7 +223,7 @@ async function updateMemberProfile(
       memberId,
       "names",
       "link",
-      (data.links || []).map(({ url }) => url)
+      (data.links || []).map(({ url }) => decodeURI(url))
     )),
     ...(await updateSettings(
       memberId,
@@ -250,7 +251,7 @@ async function updateMemberProfile(
         .filter(({ name }) => !!name.trim())
         .map(({ region, name, email, web_link, phone }) => [
           name,
-          web_link,
+          web_link ? decodeURI(web_link) : null,
           email,
           phone,
           region,
