@@ -56,6 +56,16 @@ const emailAddressValidator = string()
   .min(1, { message: "your email is required." })
   .max(320, { message: "email address can not be longer than 320 characters." })
   .email(invalidEmailError)
+  .superRefine((value, ctx) => {
+    const [localPart] = value.split("@")
+    if (localPart?.length && localPart.length > 64) {
+      ctx.addIssue({
+        code: "custom",
+        message:
+          "the part before th @ sign can not be longer than 64 characters.",
+      })
+    }
+  })
 const profileSettingsValidators = {
   affiliation: stringMax(50),
   alias: stringMax(50),
