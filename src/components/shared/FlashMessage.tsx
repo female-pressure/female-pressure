@@ -14,13 +14,22 @@ interface Props {
 export default function FlashMessage({
   children,
   isVisible = false,
-  duration = 4,
+  duration,
   variant = "success",
   callback,
 }: Props) {
   const [show, setShow] = useState(isVisible)
   const messageRef = useRef<HTMLDivElement>(null)
   const timerRef = useRef<NodeJS.Timeout | null>(null)
+
+  const defaultDurations = {
+    success: 4,
+    error: 7,
+    warning: 5,
+    notice: 0,
+  }
+
+  const durationToUse = duration || defaultDurations[variant]
 
   function dismiss() {
     setShow(false)
@@ -35,8 +44,8 @@ export default function FlashMessage({
     }
     setShow(isVisible)
 
-    if (isVisible && variant !== "notice" && variant !== "warning") {
-      timerRef.current = setTimeout(dismiss, duration * 1000)
+    if (isVisible && durationToUse > 0) {
+      timerRef.current = setTimeout(dismiss, durationToUse * 1000)
     }
 
     const handleClickOutside = (event: MouseEvent) => {
