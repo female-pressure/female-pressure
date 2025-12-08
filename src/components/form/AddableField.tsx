@@ -1,10 +1,11 @@
 "use client"
 
-import React, { useState } from "react"
+import React, { useEffect, useState } from "react"
 import Image from "next/image"
 import classnames from "classnames"
 
 import InputError from "@/components/form/InputError"
+import { duplicateEntryError } from "@/lib/validation/errorMessages"
 
 import clearSymbol from "../../../public/symbols/xSymbol.svg"
 import addSymbol from "../../../public/symbols/addSymbol.svg"
@@ -38,6 +39,57 @@ const AddableField = ({
   const [currentInputError, setCurrentInputError] = useState<string | null>(
     null
   )
+  const [lastEditedIndex, setLastEditedIndex] = useState<number | null>(null)
+
+  const runValidation = (
+    value: string,
+    context?: { currentValues?: string[]; skipIndex?: number }
+  ) => {
+    const trimmedValue = value.trim()
+    if (!trimmedValue) {
+      return null
+    }
+
+    const { currentValues = values, skipIndex } = context || {}
+    const normalizedExisting = currentValues
+      .filter((_, i) => i !== skipIndex)
+      .map((existingValue) => existingValue.trim().toLowerCase())
+      .filter(Boolean)
+    const normalizedValue = trimmedValue.toLowerCase()
+
+    if (normalizedExisting.includes(normalizedValue)) {
+      return duplicateEntryError
+    }
+
+    if (!onValidate) {
+      return null
+    }
+
+    return onValidate(trimmedValue, {
+      existingValues: currentValues
+        .filter((_, i) => i !== skipIndex)
+        .map((existingValue) => existingValue.trim()),
+    })
+  }
+
+  useEffect(() => {
+    const nextErrors = values.map((value, index) => {
+      const error = runValidation(value, {
+        currentValues: values,
+        skipIndex: index,
+      })
+      // Only show duplicate error on the last edited field
+      if (
+        error === duplicateEntryError &&
+        lastEditedIndex !== null &&
+        index !== lastEditedIndex
+      ) {
+        return null
+      }
+      return error
+    })
+    setLocalErrors(nextErrors)
+  }, [values, onValidate, lastEditedIndex])
 
   const handleAdd = (value: string) => {
     const trimmedValue = value.trim()
@@ -45,14 +97,13 @@ const AddableField = ({
       return
     }
 
-    if (onValidate) {
-      const error = onValidate(trimmedValue, { existingValues: values })
-      if (error) {
-        setCurrentInputError(error)
-        return
-      }
+    const error = runValidation(trimmedValue)
+    if (error) {
+      setCurrentInputError(error)
+      return
     }
 
+    setLastEditedIndex(null)
     onChange([...values, trimmedValue])
     setCurrentInput("")
     setCurrentInputError(null)
@@ -61,13 +112,8 @@ const AddableField = ({
   const handleChange = (index: number, value: string) => {
     const newValues = [...values]
     newValues[index] = value
+    setLastEditedIndex(index)
     onChange(newValues)
-    // Clear error when typing
-    if (localErrors[index]) {
-      const newErrors = [...localErrors]
-      newErrors[index] = null
-      setLocalErrors(newErrors)
-    }
   }
 
   const handleFieldBlur = (index: number, value: string) => {
@@ -76,18 +122,12 @@ const AddableField = ({
       return
     }
 
-    if (onValidate) {
-      const error = onValidate(value)
-      if (error) {
-        const newErrors = [...localErrors]
-        newErrors[index] = error
-        setLocalErrors(newErrors)
-      }
-    }
+    setLastEditedIndex(index)
   }
 
   const handleRemove = (index: number) => {
     const newValues = values.filter((_, i) => i !== index)
+    setLastEditedIndex(null)
     onChange(newValues)
   }
 
@@ -106,7 +146,13 @@ const AddableField = ({
 
   const canAddMore = values.length < maxFields
 
-  const displayErrors = fieldErrors.length > 0 ? fieldErrors : localErrors
+  // Merge errors: use parent fieldErrors if present for that index, otherwise use localErrors
+  const displayErrors = values.map((_, index) => {
+    const parentError = fieldErrors[index]
+    const localError = localErrors[index]
+    // Parent errors take precedence only if they exist and are non-null
+    return parentError || localError || null
+  })
 
   return (
     <div className={styles.addableField}>
