@@ -36,20 +36,23 @@ abstract class UpdateSettingsError extends Error {
 }
 
 class MinError extends UpdateSettingsError {
-  constructor(minMax: number) {
+  constructor(fieldName: string, minMax: number) {
     super("min", { minMax })
+    this.message = `${fieldName} length must not be less than ${minMax} characters.`
   }
 }
 
 class MaxError extends UpdateSettingsError {
-  constructor(minMax: number) {
+  constructor(fieldName: string, minMax: number) {
     super("max", { minMax })
+    this.message = `${fieldName} length must not be greater than ${minMax} characters.`
   }
 }
 
 class NotUniqueError extends UpdateSettingsError {
-  constructor(fieldIndex?: number) {
+  constructor(fieldName: string, fieldIndex?: number) {
     super("not_unique", { fieldIndex })
+    this.message = `${fieldName} must be unique.`
   }
 }
 
@@ -114,11 +117,11 @@ async function updateSettings(
     .map((row) => {
       switch (row.code) {
         case "min":
-          return new MinError(row.min_max)
+          return new MinError(nameType, row.min_max)
         case "max":
-          return new MaxError(row.min_max)
+          return new MaxError(nameType, row.min_max)
         case "not_unique":
-          return new NotUniqueError(row.field_index)
+          return new NotUniqueError(nameType, row.field_index)
         case "not_unique_dn":
           return new AliasDuplicatesDisplayNameError(row.field_index)
         default:
