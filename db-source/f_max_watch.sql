@@ -1,0 +1,202 @@
+-- Function: fp_admin.max_watch()
+
+CREATE OR REPLACE FUNCTION fp_admin.max_watch()
+ RETURNS trigger
+ LANGUAGE plpgsql
+AS $function$
+declare
+	/* if no default, the variables are initialized with null */
+	tr_depth integer := pg_trigger_depth();
+	current_cnt smallint;
+	max_cnt smallint;
+	max_type text;
+	old_max_type text;
+	old_slug text;
+	m_status member_status;
+	upd_interval interval;
+	do_nextval boolean;
+	hist_timestamp timestamp with time zone;
+	slug_rec record;
+begin
+	if TG_TABLE_NAME not in('fieldsgenres_conn', 'names', 'geo_conn') then
+		raise exception 'wrong call by trigger on %. only triggers on tables %, % and % expected',
+			TG_TABLE_NAME, 'fieldsgenres_conn', 'names', 'geo_conn';
+	end if;
+	case TG_OP
+		when 'INSERT' then
+			case TG_TABLE_NAME
+				when 'fieldsgenres_conn' then
+					/* set max_type, current_cnt and maximum */
+					select path[1] into max_type from fp_admin.fieldsgenres_v where name = NEW.name;
+					select count(*) into current_cnt
+					from fp_admin.fieldsgenres_conn as f join fp_admin.fieldsgenres_v as v on v.name = f.name
+					where f.member_id = NEW.member_id and v.path[1] = max_type;
+					select maximum into max_cnt
+					from fp_admin.max_catalog where table_name = TG_TABLE_NAME and type = max_type;
+					/* raise exception if current_cnt + 1 > max_cnt */
+					if current_cnt >= max_cnt then
+						raise exception 'maximum of % for % exceeded. insert of % declined (member_id %)',
+							max_cnt, max_type, NEW.name, NEW.member_id;
+					end if;
+				when 'names' then
+					/* a check constraint checks for allowed null / not null values per name_type */ 
+					/* set current_cnt and maximum */
+					select count(*) into current_cnt
+					from fp_admin.names where member_id = NEW.member_id and name_type = NEW.name_type;
+					if NEW.name_type = 'display_name'::name_type then
+						max_cnt := 1;
+					else
+						select maximum into max_cnt
+						from fp_admin.max_catalog where table_name = TG_TABLE_NAME and type = NEW.name_type::text;
+					end if;
+					/* raise exception if current_cnt + 1 > max_cnt */
+					if current_cnt >= max_cnt then	-- if a cnt is null, the expression is evaluated to false
+						raise exception 'maximum of % for % exceeded. insert of % declined (member_id %)',
+							max_cnt, NEW.name_type, coalesce(NEW.name, NEW.web_link_sm), NEW.member_id;
+					end if;
+					/* display_name + slug */
+					if NEW.name_type = 'display_name'::name_type then
+						/* special check: members.member_status = 'applicant' */
+						select member_status into m_status
+						from fp_admin.members where member_id = NEW.member_id;
+						if m_status <> 'applicant'::member_status then
+							raise exception 'insert of display_name only for applicants possible, not for % (member_id %)',
+								m_status::text, NEW.member_id;
+						end if;
+						/* update members.slug_raw and members.slug_cnt (members.slug is the concatenation of those fields)
+							-> the slug is then inserted into hist_attributes by the members.update_members trigger */
+						update fp_admin.members set (slug_raw, slug_cnt) = (p.slug_raw, p.slug_cnt)
+						from fp_admin.slug_preview(NEW.member_id, NEW.name) p
+						where member_id = NEW.member_id
+						returning p.is_sequence into do_nextval;
+						if do_nextval then
+							select nextval('fp_admin.members_slug_raw_seq') into max_cnt; -- max_cnt used as dummy
+						end if;
+						/* insert the display_name into hist_attributes */
+						insert into fp_admin.hist_attributes (member_id, attribute, value)
+						values (NEW.member_id, 'display_name', NEW.name);
+					end if;
+				when 'geo_conn' then
+					/* set current_cnt and maximum - no max_type, only 1 entry in max_catalog */
+					select count(*) into current_cnt
+					from fp_admin.geo_conn where member_id = NEW.member_id;
+					select maximum into max_cnt
+					from fp_admin.max_catalog where table_name = TG_TABLE_NAME;
+					/* raise exception if current_cnt + 1 > max_cnt */
+					if current_cnt >= max_cnt then
+						raise exception 'maximum of % places exceeded. insert of geo_id % declined (member_id %)',
+							max_cnt, NEW.geo_id, NEW.member_id;
+					end if;
+			end case;
+			RETURN NEW;
+		when 'UPDATE' then
+			case TG_TABLE_NAME
+				when 'fieldsgenres_conn' then
+					/* set max_type, old_max_type and eventually current_cnt and maximum */
+					select path[1] into max_type from fp_admin.fieldsgenres_v where name = NEW.name;
+					select path[1] into old_max_type from fp_admin.fieldsgenres_v where name = OLD.name;
+					if max_type <> old_max_type then
+						select count(*) into current_cnt
+						from fp_admin.fieldsgenres_conn as f join fp_admin.fieldsgenres_v as v on v.name = f.name
+						where f.member_id = NEW.member_id and v.path[1] = max_type;
+						select maximum into max_cnt
+						from fp_admin.max_catalog where table_name = TG_TABLE_NAME and type = max_type;
+						/* raise exception if current_cnt + 1 > max_cnt */
+						if current_cnt >= max_cnt then
+							raise exception 'maximum of % for % exceeded. update of % to % declined (member_id %)',
+								max_cnt, max_type, OLD.name, NEW.name, NEW.member_id;
+						end if;
+					end if;
+				when 'names' then
+					/* a check constraint checks for allowed null / not null values per name_type */ 
+					/* set eventually current_cnt and maximum */
+					if NEW.name_type <> OLD.name_type or NEW.member_id <> OLD.member_id then
+						if OLD.name_type = 'display_name' then
+							raise exception '% of type % to type % rejected. % must exist. (member_id: %)',
+								TG_OP, OLD.name_type, NEW.name_type, OLD.name_type, NEW.member_id;
+						end if;
+						select count(*) into current_cnt
+						from fp_admin.names where member_id = NEW.member_id and name_type = NEW.name_type;
+						if NEW.name_type = 'display_name'::name_type then
+							max_cnt := 1;
+						else
+							select maximum into max_cnt
+							from fp_admin.max_catalog where table_name = TG_TABLE_NAME and type = NEW.name_type::text;
+						end if;
+						/* raise exception if current_cnt + 1 > max_cnt */
+						if current_cnt >= max_cnt then	-- if a cnt is null, the expression is evaluated to false
+							raise exception 'maximum of % for % exceeded. update of % to % declined (member_id new %, old %)',
+								max_cnt, NEW.name_type, coalesce(OLD.name, OLD.web_link_sm),
+								coalesce(NEW.name, NEW.web_link_sm), NEW.member_id, OLD.member_id;
+						end if;
+					end if;
+					/* display_name update (a check constraint ensures that the display_name is not null) */
+					if NEW.name_type = 'display_name'::name_type 
+					and OLD.name <> NEW.name then
+						/* get the slug values from slug_preview function */
+						select * into slug_rec from fp_admin.slug_preview(NEW.member_id, NEW.name);
+						/* if a slug update is needed, check if term is kept - if not raise exception */
+						select slug into old_slug from fp_admin.members where member_id = NEW.member_id;
+						if slug_rec.slug <> old_slug then
+							select interval into upd_interval
+							from fp_admin.max_catalog where table_name = 'names' and type = 'slug_update';
+							select max(created) into hist_timestamp
+							from fp_admin.hist_attributes where member_id = NEW.member_id and attribute = 'slug';
+							if hist_timestamp + upd_interval > current_timestamp then
+								raise exception 'no update of display_name due to new slug %. term to wait (%) since last slug update (%) not kept (member_id %)',
+										slug_rec.slug, upd_interval, date_trunc('second', hist_timestamp), NEW.member_id;
+							end if;
+							/* update members.slug_raw and members.slug_cnt - the source for the generated members.slug
+								-> the slug is then inserted into hist_attributes by the members.update_members trigger */
+							update fp_admin.members set (slug_raw, slug_cnt) = (slug_rec.slug_raw, slug_rec.slug_cnt)
+							where member_id = NEW.member_id;
+							if slug_rec.is_sequence then
+								select nextval('fp_admin.members_slug_raw_seq') into max_cnt; -- max_cnt used as dummy
+							end if;
+						end if;
+						/* insert the display_name into hist_attributes */
+						insert into fp_admin.hist_attributes (member_id, attribute, value)
+						values (NEW.member_id, 'display_name', NEW.name);
+					end if;
+				when 'geo_conn' then -- no action, update doesn't hurt
+			end case;
+			RETURN NEW;
+		when 'DELETE' then
+			/* in case of cascaded delete the members record is not visible to the function: tested for before and after triggers */
+			if not exists(select from members where member_id = OLD.member_id) then
+				-- return if the delete was a cascaded delete from members
+				return OLD;
+			elsif (select member_status < 'member'::member_status from members where member_id = OLD.member_id) then
+				-- return if the member_status < member
+				return OLD;
+			end if;
+			/* prevent delete of last display_name, link, work field and location */
+			case TG_TABLE_NAME
+				when 'names' then
+					if OLD.name_type = 'display_name' then
+						raise exception 'member_id %: the display_name cannot be deleted', OLD.member_id;
+					elsif OLD.name_type = 'link' then
+						if (select count(*) from fp_admin.names where member_id = OLD.member_id and name_type = OLD.name_type) = 1 then
+							raise exception 'member_id %: the last link cannot be deleted', OLD.member_id;
+						end if;
+					end if;
+				when 'fieldsgenres_conn' then
+					if (select path[1] = 'work field' from fieldsgenres_v where name = OLD.name) then
+						if (select count(*) from fieldsgenres_conn c join fieldsgenres_v f using(name)
+							where f.path[1] = 'work field' and c.member_id = OLD.member_id) = 1 then
+							raise exception 'member_id %: cannot delete last work field - members with status >= member need at least one work field',
+								OLD.member_id;
+						end if;
+					end if;
+				when 'geo_conn' then
+					if (select count(*) from fp_admin.geo_conn where member_id = OLD.member_id) = 1 then
+						raise exception 'member_id %: cannot delete last location - members with status >= member need at least one location',
+							OLD.member_id;
+					end if;
+			end case;
+			return OLD;
+		when 'TRUNCATE' then
+			raise exception 'function max_watch is not supposed to be called on TRUNCATE';
+	end case;
+end $function$
+

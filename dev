@@ -15,7 +15,7 @@ main() {
     fi
 
     case $1 in
-        build|check|format|fix|psql|setup|shell|start|stop|sync)
+        build|check|format|fix|psql|setup|shell|start|stop|sync|export)
             $1
             ;;
         deploy)
@@ -203,7 +203,9 @@ stop() {
 sync() {
     run yarn install
 }
-
+export() {
+    docker compose -f .devcontainer/docker-compose.yml exec app node /workspace/scripts/export-db-functions.js
+}
 
 # helpers
 
