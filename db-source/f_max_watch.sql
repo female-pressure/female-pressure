@@ -1,4 +1,12 @@
 -- Function: fp_admin.max_watch()
+-- - keeps the maximums defined in table max_catalog (tables names, fieldsgenres_conn, geo_conn)
+-- - kepps the interval(s) defined in table max_catalog (after an update of members.slug the interval must be kept until a new update can happen) 
+-- - prevents the delete of display_name, last work field and last location
+-- - checks update of display_name in combination with a possible update of the slug (which is built from the display_name):
+--     -> prevents the update if it calls for a new slug and the last slug update (see table hist_attributes) is less than max_catalog.interval ago.
+-- - updates members.slug_raw and members.slug_cnt using function slug_preview if a new display_name calls for a new slug.
+-- - inserts the new display_name into table hist_attributes if the display_name can be updated.
+-- is called by before triggers on tables names, fieldsgenres_conn and geo_conn for insert/update/delete, not for truncate
 
 CREATE OR REPLACE FUNCTION fp_admin.max_watch()
  RETURNS trigger

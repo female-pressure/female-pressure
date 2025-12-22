@@ -1,4 +1,5 @@
 -- Function: fp_admin.set_web_link_sm()
+-- on insert or update of names.web_link or brokenlinks.link. if the link matches a media_dom.dom_part, web_link_sm  / link_sm (social media) is set to the media name from the catalog
 
 CREATE OR REPLACE FUNCTION fp_admin.set_web_link_sm()
  RETURNS trigger

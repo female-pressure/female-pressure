@@ -1,4 +1,5 @@
 -- Function: fp_admin.set_okdate()
+-- to be called before update of ok - sets okdate to current date if NEW.ok not null, else to null
 
 CREATE OR REPLACE FUNCTION fp_admin.set_okdate()
  RETURNS trigger

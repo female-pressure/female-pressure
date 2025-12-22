@@ -1,4 +1,13 @@
 -- Function: fp_admin.urldecode_new(url text)
+-- function to decode a http(s) url. the url must not have a user/password part followed by @. There are 2 different decodings:
+-- 1) for the domain part: punycode decoding - see RFC 3492
+-- 	each domain label is decoded seperately. if a label starts with xn-- it's decoded, else it stays untouched
+-- 2) for the path-, query- and fragment part: percent decoding
+-- 	some reserved characters are not %-decoded, because they might be used as data within the path/query/fragment part.
+-- 	these characters are %?#[]!$&'()*+,;=:@/ - as delimiters they are valid as is, as part of data they must be %decoded.
+-- The decoded form should be used to display the url in db queries and in the app.
+-- invoke: select urldecode_new('https://xn--rksmrgs-5wao1o.se/the-sm%C3%B6rg%C3%A5s-we-want%F0%9F%98%9C');
+-- 	-> https://räksmörgås.se/the-smörgås-we-want😜  (after punycode- and percent decoding)
 
 CREATE OR REPLACE FUNCTION fp_admin.urldecode_new(url text)
  RETURNS text

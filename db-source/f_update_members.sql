@@ -1,4 +1,7 @@
 -- Function: fp_admin.update_members()
+-- trigger function to check constraints involving other tables, make automatic updates on fields in members table and inserts to other tables.
+-- - automatic updates on: last_updated if anything changed; approved, member_since, account_hash, account_until on update of member_status; email_verified, pw_hash, year_deceased
+-- - automatic inserts to other tables: on update of slug into hist_attributes, on update of member_status to member and if subscribe_ml is set into ml_requests, on delete into log
 
 CREATE OR REPLACE FUNCTION fp_admin.update_members()
  RETURNS trigger

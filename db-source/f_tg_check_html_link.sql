@@ -1,4 +1,5 @@
 -- Function: fp_admin.tg_check_html_link()
+-- to be called before insert/update of description_html. updates table podcast_err
 
 CREATE OR REPLACE FUNCTION fp_admin.tg_check_html_link()
  RETURNS trigger

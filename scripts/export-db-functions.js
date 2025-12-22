@@ -31,6 +31,17 @@ function writeFile(filename, content) {
   console.log(`Exported: ${filename}`)
 }
 
+/**
+ * Format a description as SQL comments (handles multi-line)
+ */
+function formatDescription(description) {
+  if (!description) return ""
+  return description
+    .split("\n")
+    .map((line) => `-- ${line}`)
+    .join("\n") + "\n"
+}
+
 async function exportAll() {
   const pool = new Pool()
   let totalExported = 0
@@ -58,15 +69,17 @@ async function exportAll() {
         CASE p.prokind
           WHEN 'f' THEN 'function'
           WHEN 'p' THEN 'procedure'
-        END AS kind
+        END AS kind,
+        d.description
       FROM pg_proc p
       JOIN pg_namespace n ON p.pronamespace = n.oid
+      LEFT JOIN pg_description d ON d.objoid = p.oid AND d.classoid = 'pg_proc'::regclass
       WHERE n.nspname = 'fp_admin'
         AND p.prokind IN ('f', 'p')
         AND NOT EXISTS (
-          SELECT 1 FROM pg_depend d
-          JOIN pg_extension e ON d.refobjid = e.oid
-          WHERE d.objid = p.oid AND d.deptype = 'e'
+          SELECT 1 FROM pg_depend dep
+          JOIN pg_extension e ON dep.refobjid = e.oid
+          WHERE dep.objid = p.oid AND dep.deptype = 'e'
         )
       ORDER BY p.prokind, p.proname
     `
@@ -74,7 +87,7 @@ async function exportAll() {
     const functionCounts = {}
 
     for (const row of funcResult.rows) {
-      const { name, definition, args, kind } = row
+      const { name, definition, args, kind, description } = row
 
       // Handle overloaded functions
       if (functionCounts[name] === undefined) {
@@ -87,8 +100,9 @@ async function exportAll() {
       const suffix = functionCounts[name] > 0 ? `_${functionCounts[name]}` : ""
       const filename = `${prefix}${name}${suffix}.sql`
       const kindLabel = kind.charAt(0).toUpperCase() + kind.slice(1)
+      const descComment = formatDescription(description)
 
-      writeFile(filename, `-- ${kindLabel}: fp_admin.${name}(${args})\n\n${definition}\n`)
+      writeFile(filename, `-- ${kindLabel}: fp_admin.${name}(${args})\n${descComment}\n${definition}\n`)
       totalExported++
     }
 
@@ -99,10 +113,12 @@ async function exportAll() {
       SELECT
         t.tgname AS name,
         c.relname AS table_name,
-        pg_get_triggerdef(t.oid, true) AS definition
+        pg_get_triggerdef(t.oid, true) AS definition,
+        d.description
       FROM pg_trigger t
       JOIN pg_class c ON t.tgrelid = c.oid
       JOIN pg_namespace n ON c.relnamespace = n.oid
+      LEFT JOIN pg_description d ON d.objoid = t.oid AND d.classoid = 'pg_trigger'::regclass
       WHERE n.nspname = 'fp_admin'
         AND NOT t.tgisinternal
       ORDER BY t.tgname, c.relname
@@ -111,7 +127,7 @@ async function exportAll() {
     const triggerCounts = {}
 
     for (const row of triggerResult.rows) {
-      const { name, table_name, definition } = row
+      const { name, table_name, definition, description } = row
 
       // Handle triggers with same name on different tables
       const key = name
@@ -123,10 +139,11 @@ async function exportAll() {
 
       const suffix = triggerCounts[key] > 0 ? `_${triggerCounts[key]}` : ""
       const filename = `t_${name}${suffix}.sql`
+      const descComment = formatDescription(description)
 
       writeFile(
         filename,
-        `-- Trigger: ${name} on fp_admin.${table_name}\n\n${definition};\n`
+        `-- Trigger: ${name} on fp_admin.${table_name}\n${descComment}\n${definition};\n`
       )
       totalExported++
     }
@@ -136,21 +153,26 @@ async function exportAll() {
     // ===================
     const viewQuery = `
       SELECT
-        viewname AS name,
-        definition
-      FROM pg_views
-      WHERE schemaname = 'fp_admin'
-      ORDER BY viewname
+        c.relname AS name,
+        pg_get_viewdef(c.oid, true) AS definition,
+        d.description
+      FROM pg_class c
+      JOIN pg_namespace n ON c.relnamespace = n.oid
+      LEFT JOIN pg_description d ON d.objoid = c.oid AND d.objsubid = 0
+      WHERE n.nspname = 'fp_admin'
+        AND c.relkind = 'v'
+      ORDER BY c.relname
     `
     const viewResult = await pool.query(viewQuery)
 
     for (const row of viewResult.rows) {
-      const { name, definition } = row
+      const { name, definition, description } = row
       const filename = `v_${name}.sql`
+      const descComment = formatDescription(description)
 
       writeFile(
         filename,
-        `-- View: fp_admin.${name}\n\nCREATE OR REPLACE VIEW fp_admin.${name} AS\n${definition}\n`
+        `-- View: fp_admin.${name}\n${descComment}\nCREATE OR REPLACE VIEW fp_admin.${name} AS\n${definition}\n`
       )
       totalExported++
     }
@@ -160,21 +182,26 @@ async function exportAll() {
     // ===================
     const matviewQuery = `
       SELECT
-        matviewname AS name,
-        definition
-      FROM pg_matviews
-      WHERE schemaname = 'fp_admin'
-      ORDER BY matviewname
+        c.relname AS name,
+        pg_get_viewdef(c.oid, true) AS definition,
+        d.description
+      FROM pg_class c
+      JOIN pg_namespace n ON c.relnamespace = n.oid
+      LEFT JOIN pg_description d ON d.objoid = c.oid AND d.objsubid = 0
+      WHERE n.nspname = 'fp_admin'
+        AND c.relkind = 'm'
+      ORDER BY c.relname
     `
     const matviewResult = await pool.query(matviewQuery)
 
     for (const row of matviewResult.rows) {
-      const { name, definition } = row
+      const { name, definition, description } = row
       const filename = `mv_${name}.sql`
+      const descComment = formatDescription(description)
 
       writeFile(
         filename,
-        `-- Materialized View: fp_admin.${name}\n\nCREATE MATERIALIZED VIEW fp_admin.${name} AS\n${definition}\n`
+        `-- Materialized View: fp_admin.${name}\n${descComment}\nCREATE MATERIALIZED VIEW fp_admin.${name} AS\n${definition}\n`
       )
       totalExported++
     }
@@ -185,24 +212,27 @@ async function exportAll() {
     const enumQuery = `
       SELECT
         t.typname AS name,
-        string_agg(quote_literal(e.enumlabel), E',\\n  ' ORDER BY e.enumsortorder) AS values_str
+        string_agg(quote_literal(e.enumlabel), E',\\n  ' ORDER BY e.enumsortorder) AS values_str,
+        d.description
       FROM pg_type t
       JOIN pg_namespace n ON t.typnamespace = n.oid
       JOIN pg_enum e ON t.oid = e.enumtypid
+      LEFT JOIN pg_description d ON d.objoid = t.oid AND d.classoid = 'pg_type'::regclass
       WHERE n.nspname = 'fp_admin'
         AND t.typtype = 'e'
-      GROUP BY t.typname
+      GROUP BY t.typname, d.description
       ORDER BY t.typname
     `
     const enumResult = await pool.query(enumQuery)
 
     for (const row of enumResult.rows) {
-      const { name, values_str } = row
+      const { name, values_str, description } = row
       const filename = `e_${name}.sql`
+      const descComment = formatDescription(description)
 
       writeFile(
         filename,
-        `-- Enum: fp_admin.${name}\n\nCREATE TYPE fp_admin.${name} AS ENUM (\n  ${values_str}\n);\n`
+        `-- Enum: fp_admin.${name}\n${descComment}\nCREATE TYPE fp_admin.${name} AS ENUM (\n  ${values_str}\n);\n`
       )
       totalExported++
     }

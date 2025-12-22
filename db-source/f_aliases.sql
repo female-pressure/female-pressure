@@ -1,4 +1,5 @@
 -- Function: fp_admin.aliases()
+-- inserts string_agg and array of all aliases into table hist_attributes on insert/update/delete of any alias record
 
 CREATE OR REPLACE FUNCTION fp_admin.aliases()
  RETURNS trigger

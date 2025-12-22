@@ -1,4 +1,23 @@
 -- Procedure: fp_admin.update_settings(IN p_id integer, IN p_table text, IN p_type text, IN p_arr anyarray)
+-- procedure to update the settings for display_name, alias, band, affiliation, booking_contact, link, work field, music genre, location.
+-- mandatory parameters:
+-- 1) p_id int - the member_id
+-- 2) p_table text - names|fieldsgenres_conn|geo_conn
+-- 3) p_type text - different types per p_table, from max_catalog.type
+-- 	a) names - display_name, alias, band, affiliation, booking_contact, link
+-- 	b) fieldsgenres_conn - work field, music genre
+-- 	c) geo_conn - all
+-- 4) p_arr anyarray - an array of the new values for the given table and type. posible values are
+-- 	a) delete: empty array of the respective data type: table geo_conn array[]::integer[], all other array[]::text[]
+-- 	b) insert/update names, display_name: array[display_name]
+-- 	c) insert/update/delete names, booking_contact: array[[name1, web_link1, email1, phone1, region_project1],[name2, ...], ...]
+-- 		-> the array for booking_contact contains sub-arrays where each must have 5 items. these items may contain null values.
+-- 	d) insert/update/delete names, link: array[web_link1, web_link2, ...]
+-- 	e) insert/update/delete names, any other type: array[name1, name2, ...]
+-- 	f) insert/update/delete fieldsgenres_conn, both types: array[name1, name2, ...]
+-- 	g) insert/update geo_conn, all: array[geo_id1, geo_id2, ...]
+-- checks: IN parameters must meet the description above. names in p_arr for types "work field" and "music genre" must match the type
+-- invocation: call update_settings(p_id, p_table, p_type, p_arr);
 
 CREATE OR REPLACE PROCEDURE fp_admin.update_settings(IN p_id integer, IN p_table text, IN p_type text, IN p_arr anyarray)
  LANGUAGE plpgsql

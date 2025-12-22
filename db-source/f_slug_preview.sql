@@ -1,4 +1,9 @@
 -- Function: fp_admin.slug_preview(member_id integer, display_name text, OUT slug_raw text, OUT slug_cnt smallint, OUT slug text, OUT is_sequence boolean)
+-- returns a record of slug_raw, slug_cnt, slug, is_sequence for a given member_id and display_name
+-- -> is_sequence is true if the slug_raw is a sequence value (like a random number) because no slug_raw could be built (e.g. from '語'), otherwise false
+-- -> to get the result record: select * from slug_preview(member_id, display_name);
+-- -> the field slug is a convenience, as it is the concatenation of slug_raw and slug_cnt
+-- -> this function is also used by trigger function max_watch to update members.slug_raw and members.slug_cnt
 
 CREATE OR REPLACE FUNCTION fp_admin.slug_preview(member_id integer, display_name text, OUT slug_raw text, OUT slug_cnt smallint, OUT slug text, OUT is_sequence boolean)
  RETURNS record

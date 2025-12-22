@@ -1,4 +1,5 @@
 -- Function: fp_admin.lt_unaccent(text)
+-- returns the given text lower case, trimmed and unaccented, using the default dictionary, i.e. äöü -> aou
 
 CREATE OR REPLACE FUNCTION fp_admin.lt_unaccent(text)
  RETURNS text
