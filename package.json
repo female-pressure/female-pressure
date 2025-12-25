@@ -12,7 +12,8 @@
     "start": "next start",
     "test": "jest",
     "test:watch": "jest --watch",
-    "typecheck": "next typegen && npx tsc --project tsconfig.json --noEmit"
+    "typecheck": "next typegen && npx tsc --project tsconfig.json --noEmit",
+    "db-export": "node scripts/export-db-functions.js"
   },
   "dependencies": {
     "@amcharts/amcharts5": "^5.14.3",

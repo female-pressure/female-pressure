@@ -15,7 +15,7 @@ main() {
     fi
 
     case $1 in
-        build|check|format|fix|psql|setup|shell|start|stop|sync|export)
+        build|check|format|fix|psql|setup|shell|start|stop|sync|db-export)
             $1
             ;;
         deploy)
@@ -66,6 +66,8 @@ Commands:
     sync      Sync dependencies in the dev-container
     psql      Drop into a postgres shell in the dev-container
     test      Run tests or one particular test or test-suite
+    db-export Write source code of functions, procedures, types and views
+              currently defined in the database to db-sources/
 EOF
 }
 
@@ -203,8 +205,9 @@ stop() {
 sync() {
     run yarn install
 }
-export() {
-    docker compose -f .devcontainer/docker-compose.yml exec app node /workspace/scripts/export-db-functions.js
+
+db-export() {
+    run yarn db-export
 }
 
 # helpers

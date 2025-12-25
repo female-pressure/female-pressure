@@ -36,10 +36,12 @@ function writeFile(filename, content) {
  */
 function formatDescription(description) {
   if (!description) return ""
-  return description
-    .split("\n")
-    .map((line) => `-- ${line}`)
-    .join("\n") + "\n"
+  return (
+    description
+      .split("\n")
+      .map((line) => `-- ${line}`)
+      .join("\n") + "\n"
+  )
 }
 
 async function exportAll() {
@@ -102,7 +104,10 @@ async function exportAll() {
       const kindLabel = kind.charAt(0).toUpperCase() + kind.slice(1)
       const descComment = formatDescription(description)
 
-      writeFile(filename, `-- ${kindLabel}: fp_admin.${name}(${args})\n${descComment}\n${definition}\n`)
+      writeFile(
+        filename,
+        `-- ${kindLabel}: fp_admin.${name}(${args})\n${descComment}\n${definition}\n`
+      )
       totalExported++
     }
 
@@ -240,7 +245,6 @@ async function exportAll() {
     console.log(`\nExported ${totalExported} objects to ${OUTPUT_DIR}`)
   } catch (error) {
     console.error("Error exporting:", error.message)
-    process.exit(1)
   } finally {
     await pool.end()
   }
