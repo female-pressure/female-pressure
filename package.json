@@ -5,10 +5,10 @@
   "type": "module",
   "scripts": {
     "build": "next build",
-    "check-format": "npx prettier -c src/",
+    "check-format": "npx prettier -c src/ scripts/",
     "dev": "next dev",
-    "format": "npx prettier -w src/",
-    "lint": "eslint src/ __tests__/",
+    "format": "npx prettier -w src/ scripts/",
+    "lint": "eslint src/ __tests__/ scripts/",
     "start": "next start",
     "test": "jest",
     "test:watch": "jest --watch",
