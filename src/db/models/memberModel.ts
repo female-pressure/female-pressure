@@ -8,9 +8,9 @@ import type {
 import { Result, ok, err } from "neverthrow"
 import { runQuery, runUpdateQuery, DataBaseError } from "../db"
 import { baseSelect, baseJoins } from "./searchModel"
-import { updateSettings, UpdateSettingsError } from "./updateSettings"
+import { updateSettings } from "./updateSettings"
 
-type MemberUpdateError = UpdateSettingsError | DataBaseError
+type MemberUpdateError = DataBaseError
 
 async function consentToGdpr(member_id: string) {
   const query = `
@@ -517,20 +517,6 @@ const fetchFollowedMembers = async (
   return await runQuery<SearchResultMember>(query, filter)
 }
 
-const getSlugPreview = async (
-  memberId: number,
-  displayName: string
-): Promise<string> => {
-  const query = `
-    SELECT slug FROM slug_preview($1, $2)
-  `
-  const result = await runQuery<{ slug: string }>(query, [
-    memberId,
-    displayName,
-  ])
-  return result[0].slug
-}
-
 async function getSitemapData(): Promise<SitemapMember[]> {
   const queryString = `
     SELECT n.name
@@ -560,7 +546,6 @@ export {
   getMember,
   getMemberProfileData,
   getSitemapData,
-  getSlugPreview,
   setSubscribeToMailinglist,
   unfollowMember,
   updateMemberProfile,
