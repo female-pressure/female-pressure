@@ -20,10 +20,6 @@ AS $function$
 		labels text[];	-- array of the domain labels -> each to be punycode decoded
 		port text;		-- the optional port including the leading colon, max 5 digits
 		rest text;		-- path, query and fragment part including leading /?#, to be percent decoded, syntax unchecked
-		/* percent decoding constants and variables */
-		-- regex for caseinsensitive match of relevant %encodings, leaving %encondings of [%?#[]!$&''()*+,;=:@/] untouched
-		hexchar_rx constant text := '%(?!(25|3F|23|5B|5D|21|24|26|27|28|29|2A|2B|2C|3B|3D|3A|40|2F))[A-F0-9]{2}';
-		pct_ret text;	-- result of percent decoding
 		/* Punycode constants and variables -> any unicode code point (max 4 byte U+10FFFF) can be casted to integer (32 bit)
 			-> Punicode is an instance of the more general Bootstring algorithm */
 		base constant int := 36;			-- number of distinct symbols for digits
@@ -48,6 +44,9 @@ AS $function$
 		delta int;							-- nr_arr represents non-basic code points in numerical order, as deltas to the previous n
 		numpoints int;						-- number of possible insertion points into the current output (length(string) + 1)
 		k int;								-- used in function to adapt bias (loop variable in step of base = base * (j + 1))
+		/* percent decoding constants and variables */
+		-- regex for caseinsensitive match of relevant %encodings, leaving %encondings of [%?#[]!$&''()*+,;=:@/] untouched
+		hexchar_rx constant text := '%(?!(25|3F|23|5B|5D|21|24|26|27|28|29|2A|2B|2C|3B|3D|3A|40|2F))[A-F0-9]{2}';
 	begin
 		-- split url into parts
 		prot := regexp_substr(url, '(https?://)([^:/?#]+)(:[0-9]{1,5})?(.*)$', 1, 1, 't', 1);
@@ -61,26 +60,6 @@ AS $function$
 			domain !~ '^(?:[a-zA-Z0-9.-]|[^[:ascii:]])+$' then raise exception 'domain contains invalid ascii characters: %', domain;
 		elsif '' = any(labels) then raise exception 'domain labels not properly split with dot: %', domain;
 		elsif array_length(labels, 1) < 2 then raise exception 'domain has less than 2 labels: %', domain;
-		end if;
-		-- percent decode rest
-		-- logic see https://www.postgresql.org/message-id/B6F6FD62F2624C4C9916AC0175D56D880CE1C118@jenmbs01.ad.intershop.net
-		-- the characters [%?#[]!$&''()*+,;=:@/] are not decoded, as they might be part of path/query/fragment data and not used as delimiters
-		if rest is not null then
-			with arrays AS (
-				select
-					-- array with all non encoded parts, prepend with array[''] when the string start is encoded
-					case when rest ~* ('^' || hexchar_rx) then array[''] end 
-					|| regexp_split_to_array(rest, ('(' || hexchar_rx || ')+'), 'i') as plain,
-					-- array with all encoded parts
-					array(select (regexp_matches(rest, ('(?:' || hexchar_rx || ')+'), 'gi'))[1]) as encoded
-			)
-			select string_agg(concat(plain[ind], convert_from(decode(replace(encoded[ind], '%', ''), 'hex'), 'utf8')), '')
-				into pct_ret
-			from (
-				select generate_series(1, array_upper(encoded, 1) + 2) as ind
-				from arrays
-			) as x join arrays on true;
-			rest := coalesce(pct_ret, rest); -- when the string has no encoding;
 		end if;
 		/* punycode decode domain labels - RFC 3492 (and useful: https://en.wikipedia.org/wiki/Punycode?useskin=vector)
 			IDN by IDNA (Internationalizing Domain Names in Applications) standard
@@ -138,7 +117,7 @@ AS $function$
 				-- here the bias is adapted for the next loop
 				delta := i - oldi;
 				numpoints := length(output) + 1;
-				if oldi = 0 then -- the very first delta
+				if oldi = 0 then -- firsttime, the very first delta
 					-- for the first delta the divisor is not 2, but instead a constant called damp.
 					-- This compensates for the fact that the second delta is usually much smaller than the first.
 					delta := delta / damp;
@@ -175,6 +154,16 @@ AS $function$
 			end loop;
 			labels[labelind] := output;
 		end loop;
+		-- percent decode rest
+		-- initial logic see https://www.postgresql.org/message-id/B6F6FD62F2624C4C9916AC0175D56D880CE1C118@jenmbs01.ad.intershop.net
+		-- the characters [%?#[]!$&''()*+,;=:@/] are not decoded, as they might be part of path/query/fragment data and not used as delimiters
+		-- decode just if there is anything to decode -> match caseinsensitive. if rest is null the condition is null = not true
+		if rest ~* hexchar_rx then
+			rest := string_agg(concat(plain, convert_from(decode(replace(encoded[1], '%', ''), 'hex'), 'utf8')), '')
+					from regexp_split_to_table(rest, ('(' || hexchar_rx || ')+'), 'i') with ordinality x (plain, ord)
+					left join regexp_matches(rest, ('(?:' || hexchar_rx || ')+'), 'gi') with ordinality y (encoded, ord)
+					using (ord);
+		end if;
 		-- return result
 		return concat(prot, array_to_string(labels, '.'), port, rest);
 	end;

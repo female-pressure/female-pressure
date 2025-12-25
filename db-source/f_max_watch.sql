@@ -21,9 +21,7 @@ declare
 	old_max_type text;
 	old_slug text;
 	m_status member_status;
-	upd_interval interval;
 	do_nextval boolean;
-	hist_timestamp timestamp with time zone;
 	slug_rec record;
 begin
 	if TG_TABLE_NAME not in('fieldsgenres_conn', 'names', 'geo_conn') then
@@ -141,26 +139,19 @@ begin
 					/* display_name update (a check constraint ensures that the display_name is not null) */
 					if NEW.name_type = 'display_name'::name_type 
 					and OLD.name <> NEW.name then
-						/* get the slug values from slug_preview function */
-						select * into slug_rec from fp_admin.slug_preview(NEW.member_id, NEW.name);
-						/* if a slug update is needed, check if term is kept - if not raise exception */
-						select slug into old_slug from fp_admin.members where member_id = NEW.member_id;
-						if slug_rec.slug <> old_slug then
-							select interval into upd_interval
-							from fp_admin.max_catalog where table_name = 'names' and type = 'slug_update';
-							select max(created) into hist_timestamp
-							from fp_admin.hist_attributes where member_id = NEW.member_id and attribute = 'slug';
-							if hist_timestamp + upd_interval > current_timestamp then
-								raise exception 'no update of display_name due to new slug %. term to wait (%) since last slug update (%) not kept (member_id %)',
-										slug_rec.slug, upd_interval, date_trunc('second', hist_timestamp), NEW.member_id;
-							end if;
-							/* update members.slug_raw and members.slug_cnt - the source for the generated members.slug
-								-> the slug is then inserted into hist_attributes by the members.update_members trigger */
-							update fp_admin.members set (slug_raw, slug_cnt) = (slug_rec.slug_raw, slug_rec.slug_cnt)
-							where member_id = NEW.member_id;
-							if slug_rec.is_sequence then
-								select nextval('fp_admin.members_slug_raw_seq') into max_cnt; -- max_cnt used as dummy
-							end if;
+						/* get the slug values from slug_preview function, including block_until */
+						select * into slug_rec from slug_preview(NEW.member_id, NEW.name);
+						/* raise exception if slug_preview returned a block_until -> logic see slug_preview */
+						if slug_rec.block_until is not null then
+							raise exception 'no update of display_name due to new slug %. update is blocked until % for member_id %',
+									slug_rec.slug, slug_rec.block_until, NEW.member_id;
+						end if;
+						/* update members.slug_raw and members.slug_cnt - the source for the generated members.slug
+							-> the slug is then inserted into hist_attributes by the members.update_members trigger */
+						update fp_admin.members set (slug_raw, slug_cnt) = (slug_rec.slug_raw, slug_rec.slug_cnt)
+						where member_id = NEW.member_id;
+						if slug_rec.is_sequence then
+							select nextval('fp_admin.members_slug_raw_seq') into max_cnt; -- max_cnt used as dummy
 						end if;
 						/* insert the display_name into hist_attributes */
 						insert into fp_admin.hist_attributes (member_id, attribute, value)
