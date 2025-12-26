@@ -81,24 +81,32 @@ const DisplayNameForm = ({ profile }: Props) => {
     setShowConfirmation(true)
   }
 
-  const handlePreviewSlug = () => {
+  const handlePreviewSlug = () =>
     startTransition(async () => {
       const preview = await slugPreview(profile.member_id, inputDisplayName)
       setPreviewSlug(preview)
     })
-  }
 
-  const handleDisplayNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setInputDisplayName(e.target.value)
+  const handleDisplayNameChange = (ev: React.ChangeEvent<HTMLInputElement>) => {
+    setInputDisplayName(ev.target.value)
     setShowConfirmation(false)
+    setPreviewSlug("")
     if (errors && errors.displayName) {
       delete errors.displayName
       setErrors({ ...errors })
     }
   }
 
-  const handleDisplayNameBlur = (e: React.FocusEvent<HTMLInputElement>) => {
-    const value = e.target.value.trim()
+  const handleDisplayNameKeyEvent = (ev: React.KeyboardEvent<HTMLInputElement>) => {
+    if (ev.key === "Enter") {
+      ev.preventDefault()
+      ev.stopPropagation()
+      handlePreviewSlug()
+    }
+  }
+
+  const handleDisplayNameBlur = (ev: React.FocusEvent<HTMLInputElement>) => {
+    const value = ev.target.value.trim()
     if (!value) {
       return
     }
@@ -156,6 +164,7 @@ const DisplayNameForm = ({ profile }: Props) => {
           value={inputDisplayName}
           onChange={handleDisplayNameChange}
           onBlur={handleDisplayNameBlur}
+          onKeyDown={handleDisplayNameKeyEvent}
           className={classNames(
             styles.input,
             errors?.displayName && styles.inputError
