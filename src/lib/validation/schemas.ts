@@ -177,9 +177,7 @@ export const feedbackFormSchema = object({
     .trim()
     .min(1, { message: "please enter your name" })
     .max(50, { message: "the name cannot be longer than 50 characters" }),
-  email: emailAddressValidator.max(250, {
-    message: "the email address cannot be longer than 250 characters",
-  }),
+  email: emailAddressValidator,
   subject: string()
     .trim()
     .min(1, { message: "please enter a subject" })
