@@ -7,7 +7,7 @@ genre, location.
 see the procedures source code in db/sources/p_update_settings or in the
 postgres shell with the command:
 
-  \df+ update_setting
+  \sf+ update_setting
 
 */
 import { runQuery, DataBaseError } from "../db"
@@ -30,11 +30,7 @@ async function updateSettings(
   const query = `CALL update_settings($1::integer, $2, $3, $4::${valueType})`
   let result
   try {
-    result = await runQuery<{
-      code: string
-      min_max: number
-      field_index: number
-    }>(query, [memberId, table, nameType, values])
+    result = await runQuery(query, [memberId, table, nameType, values])
   } catch (error: unknown) {
     return [error as Error]
   }

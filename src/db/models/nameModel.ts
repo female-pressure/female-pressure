@@ -19,9 +19,7 @@ const getSlugPreview = async (
   memberId: string,
   displayName: string
 ): Promise<[string, string | null]> => {
-  const query = `
-    SELECT slug, block_until FROM slug_preview($1, $2)
-  `
+  const query = "SELECT slug, block_until FROM slug_preview($1, $2)"
   const result = await runQuery<{ slug: string; block_until: string | null }>(
     query,
     [memberId, displayName]

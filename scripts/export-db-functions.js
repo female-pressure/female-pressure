@@ -245,6 +245,7 @@ async function exportAll() {
     console.log(`\nExported ${totalExported} objects to ${OUTPUT_DIR}`)
   } catch (error) {
     console.error("Error exporting:", error.message)
+    process.exitCode = 1
   } finally {
     await pool.end()
   }
