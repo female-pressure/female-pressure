@@ -23,8 +23,8 @@ interface Props {
 }
 
 const DisplayNameForm = ({ profile }: Props) => {
-  const [profileSlug, setProfileSlug] = useState(profile.slug)
   const [displayName, setDisplayName] = useState(profile.display_name)
+  const [profileSlug, setProfileSlug] = useState(profile.slug)
   const [inputDisplayName, setInputDisplayName] = useState("")
   const [previewSlug, setPreviewSlug] = useState<string | null>(null)
   const [showConfirmation, setShowConfirmation] = useState(false)
@@ -72,8 +72,14 @@ const DisplayNameForm = ({ profile }: Props) => {
     setProfileSlug(state.profile.slug)
   }, [state.profile])
 
-  const handleDisplayNameButtonClick = () => {
+  async function handleDisplayNameButtonClick() {
     if (!inputDisplayName || inputDisplayName === displayName) {
+      return
+    }
+
+    const [, error] = await slugPreview(profile.member_id, inputDisplayName)
+    if (error) {
+      setErrors({ displayName: [error.message] })
       return
     }
 
@@ -81,13 +87,18 @@ const DisplayNameForm = ({ profile }: Props) => {
     setShowConfirmation(true)
   }
 
-  const handlePreviewSlug = () =>
-    startTransition(async () => {
-      const preview = await slugPreview(profile.member_id, inputDisplayName)
-      setPreviewSlug(preview)
-    })
+  function handlePreviewSlug() {
+    if (!inputDisplayName) {
+      return
+    }
 
-  const handleDisplayNameChange = (ev: React.ChangeEvent<HTMLInputElement>) => {
+    startTransition(async () => {
+      const [slug] = await slugPreview(profile.member_id, inputDisplayName)
+      setPreviewSlug(slug)
+    })
+  }
+
+  function handleDisplayNameChange(ev: React.ChangeEvent<HTMLInputElement>) {
     setInputDisplayName(ev.target.value)
     setShowConfirmation(false)
     setPreviewSlug("")
@@ -97,15 +108,18 @@ const DisplayNameForm = ({ profile }: Props) => {
     }
   }
 
-  const handleDisplayNameKeyEvent = (ev: React.KeyboardEvent<HTMLInputElement>) => {
-    if (ev.key === "Enter") {
-      ev.preventDefault()
-      ev.stopPropagation()
-      handlePreviewSlug()
+  function handleDisplayNameKeyEvent(
+    ev: React.KeyboardEvent<HTMLInputElement>
+  ) {
+    if (ev.key !== "Enter") {
+      return
     }
+    ev.preventDefault()
+    ev.stopPropagation()
+    handlePreviewSlug()
   }
 
-  const handleDisplayNameBlur = (ev: React.FocusEvent<HTMLInputElement>) => {
+  function handleDisplayNameBlur(ev: React.FocusEvent<HTMLInputElement>) {
     const value = ev.target.value.trim()
     if (!value) {
       return
