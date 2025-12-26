@@ -24,8 +24,8 @@ interface Props {
 
 const DisplayNameForm = ({ profile }: Props) => {
   const [profileSlug, setProfileSlug] = useState(profile.slug)
-  const [displayName, setDisplayName] = useState<string>(profile.display_name)
-  const [inputDisplayName, setInputDisplayName] = useState<string>("")
+  const [displayName, setDisplayName] = useState(profile.display_name)
+  const [inputDisplayName, setInputDisplayName] = useState("")
   const [previewSlug, setPreviewSlug] = useState<string | null>(null)
   const [showConfirmation, setShowConfirmation] = useState(false)
   const [errors, setErrors] = useState<FormError | undefined>()
@@ -41,14 +41,27 @@ const DisplayNameForm = ({ profile }: Props) => {
   )
 
   useEffect(() => {
+    setProfileSlug(profile.slug)
+    setDisplayName(profile.display_name)
+    setInputDisplayName("")
+    setPreviewSlug(null)
+    setShowConfirmation(false)
+    setErrors(undefined)
+    startTransition(reset)
+  }, [profile.slug, profile.display_name])
+
+  useEffect(() => {
+    setErrors(state.errors)
     if (state.errors) {
-      setErrors(state.errors)
       setShowConfirmation(false)
     }
   }, [state.errors])
 
   useEffect(() => {
     setShowConfirmation(false)
+    if (state.success) {
+      setInputDisplayName("")
+    }
   }, [state.success])
 
   useEffect(() => {
