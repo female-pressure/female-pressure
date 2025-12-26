@@ -8,6 +8,7 @@ import InputError from "@/components/form/InputError"
 import { duplicateEntryError } from "@/lib/validation/errorMessages"
 
 import clearSymbol from "../../../public/symbols/xSymbol.svg"
+import clearSymbolError from "../../../public/symbols/xSymbolError.svg"
 import addSymbol from "../../../public/symbols/addSymbol.svg"
 import styles from "./AddableField.module.scss"
 import formStyles from "./Form.module.scss"
@@ -172,7 +173,7 @@ const AddableField = ({
               )}
             />
             <Image
-              src={clearSymbol}
+              src={displayErrors[index] ? clearSymbolError : clearSymbol}
               alt="clear"
               width={18}
               height={18}
