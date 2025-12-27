@@ -1,21 +1,20 @@
 "use client"
+
 import type { Member } from "@/interfaces/models/members"
 
-import React, { useActionState, useState } from "react"
+import React from "react"
 import { useSearchParams } from "next/navigation"
 import classnames from "classnames"
 
-import { emailAddressValidator } from "../../../lib/validation/validators"
-
-import { updateEmail, deleteAccount } from "./actions"
+import { deleteAccount } from "./actions"
 
 import InfoBubble from "../../../components/shared/InfoBubble"
 import SubmitButton from "../../../components/form/SubmitButton"
 import CharacterCounter from "../../../components/form/CharacterCounter"
-import InputError from "../../../components/form/InputError"
 import FlashMessage from "../../../components/shared/FlashMessage"
 
 import DisplayNameForm from "./DisplayNameForm"
+import EmailForm from "./EmailForm"
 import PasswordChangeForm from "./PasswordChangeForm"
 import MailingListForm from "./MailingListForm"
 
@@ -28,23 +27,13 @@ interface Props {
 const initialState = { message: "" }
 
 const AccountSettingsForm = ({ profile }: Props) => {
+  const { email = "", greeting_name = "" } = profile
   const [showDeleteAccountConfirmation, setShowDeleteAccountConfirmation] =
     React.useState(false)
   const [leaveMotive, setLeaveMotive] = React.useState("")
-  const [errors, setErrors] = useState<{ [key: string]: string[] | undefined }>(
-    {}
-  )
 
   const searchParams = useSearchParams()
   const noticeType = searchParams.get("notice")
-
-  const [emailState, emailAction] = useActionState(
-    async (state: { message: string }, formData: FormData) => {
-      const result = await updateEmail(formData)
-      return { message: result.message ?? state.message }
-    },
-    initialState
-  )
 
   const [deleteAccountState, deleteAccountAction] = React.useActionState(
     async (state: { message: string }, formData: FormData) => {
@@ -58,27 +47,6 @@ const AccountSettingsForm = ({ profile }: Props) => {
     initialState
   )
 
-  const handleEmailChange = () => {
-    if (errors && errors.email) {
-      errors.email = undefined
-      setErrors({ ...errors })
-    }
-  }
-
-  const handleEmailBlur = (e: React.FocusEvent<HTMLInputElement>) => {
-    const { value } = e.target
-    // Only validate if field has content (empty means user doesn't want to change)
-    if (value.trim()) {
-      const result = emailAddressValidator.safeParse(value)
-      if (!result.success) {
-        setErrors({
-          ...errors,
-          email: [result.error.issues[0]?.message || "Invalid email"],
-        })
-      }
-    }
-  }
-
   return (
     <>
       {noticeType === "short_password" && (
@@ -91,52 +59,9 @@ const AccountSettingsForm = ({ profile }: Props) => {
 
       <DisplayNameForm profile={profile} />
 
-      {/* Email Form */}
-      <form action={emailAction} className={styles.formWrapper} noValidate>
-        <div className={styles.formGroup}>
-          <div className={styles.labelGroup}>
-            <label htmlFor="email" className={styles.label}>
-              email
-            </label>
-            <InfoBubble>
-              this is the primary email associated with your account.
-            </InfoBubble>
-          </div>
-          <p style={{ fontWeight: "bold" }}>{profile.email}</p>
-          <div className={styles.labelGroup}>
-            <label htmlFor="email" className={styles.label}>
-              change email address
-            </label>
-            <InfoBubble>
-              we will send a verification link to the new address.
-              <br />
-              <br />
-              your primary email won’t be updated until you confirm by clicking
-              the link in our email.
-            </InfoBubble>
-          </div>
-          <input
-            type="email"
-            id="email"
-            name="email"
-            className={classnames(
-              styles.input,
-              errors.email && styles.inputError
-            )}
-            placeholder="enter new email address"
-            onChange={handleEmailChange}
-            onBlur={handleEmailBlur}
-            required
-          />
-          {errors?.email && <InputError error={errors.email} />}
-
-          <SubmitButton
-            value="send verification link"
-            className={styles.accountSettings}
-          />
-          {emailState?.message && <p>{emailState.message}</p>}
-        </div>
-      </form>
+      {email && (
+        <EmailForm email={email} greetingName={greeting_name || "member"} />
+      )}
 
       <PasswordChangeForm />
 

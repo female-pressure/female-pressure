@@ -270,7 +270,7 @@ async function updateMemberProfile(
   return ok(result)
 }
 
-async function updateDiscloseLevel(
+async function updateMemberDiscloseLevel(
   memberId: string,
   name: string,
   value: DiscloseLevel
@@ -549,5 +549,5 @@ export {
   setSubscribeToMailinglist,
   unfollowMember,
   updateMemberProfile,
-  updateDiscloseLevel,
+  updateMemberDiscloseLevel,
 }

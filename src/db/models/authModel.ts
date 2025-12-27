@@ -194,9 +194,9 @@ const checkVerifyEmailHash = async function (params: {
 }) {
   const query = `
     SELECT email_verified
-         , email_verify_until - current_timestamp < interval '0 seconds' as expired
-         , email_verify_hash is not null as has_verify_hash
-         , email_verify_hash = crypt($2, email_verify_hash) as matched
+         , email_verify_until - current_timestamp < interval '0 seconds' AS expired
+         , email_verify_hash is not null AS has_verify_hash
+         , email_verify_hash = crypt($2, email_verify_hash) AS matched
          , email_tobe
       FROM members
      WHERE member_id = $1

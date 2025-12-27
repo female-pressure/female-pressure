@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 import { auth } from "@/app/auth"
-import { getMember, updateDiscloseLevel } from "@/db/models/memberModel"
+import { getMember, updateMemberDiscloseLevel } from "@/db/models/memberModel"
 import { discloseLevelSchema } from "@/lib/validation/schemas"
 
 export async function PUT(req: Request) {
@@ -28,7 +28,7 @@ export async function PUT(req: Request) {
     )
   }
   const { name, value } = result.data
-  await updateDiscloseLevel(memberId, name, value)
+  await updateMemberDiscloseLevel(memberId, name, value)
 
   return NextResponse.json({ success: true })
 }

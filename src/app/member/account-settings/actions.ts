@@ -1,17 +1,19 @@
 "use server"
 
 import { auth } from "../../../app/auth"
-import { changePasswordSchema } from "../../../lib/validation/schemas"
-import {
-  displayNameValidator,
-  emailAddressValidator,
-} from "../../../lib/validation/validators"
 import {
   checkCurrentPassword,
   updateCurrentPassword,
 } from "../../../db/models/authModel"
 import { setSubscribeToMailinglist } from "../../../db/models/memberModel"
 import { BlockedUntilError, setDisplayName } from "../../../db/models/nameModel"
+
+import { initiateEmailVerification } from "../../../lib/emailVerification"
+import { changePasswordSchema } from "../../../lib/validation/schemas"
+import {
+  displayNameValidator,
+  emailAddressValidator,
+} from "../../../lib/validation/validators"
 
 export async function updateDisplayName(state: unknown, formData: FormData) {
   const session = await auth()
@@ -49,23 +51,31 @@ export async function updateDisplayName(state: unknown, formData: FormData) {
   return { profile: result.value, errors: undefined, success: true }
 }
 
-export async function updateEmail(formData: FormData) {
+export async function requestEmailChange(formData: FormData) {
   const session = await auth()
   if (!session?.user.memberid) {
     return { error: "Not logged in" }
   }
 
+  const memberId = session.user.memberid
   const email = formData.get("email") as string
+  const greeting_name = formData.get("greeting-name") as string
 
-  const result = emailAddressValidator.safeParse(email)
-  if (!result.success) {
+  const validationResult = emailAddressValidator.safeParse(email)
+  if (!validationResult.success) {
     return {
-      message: result.error.issues[0]?.message || "Invalid email address.",
+      message:
+        validationResult.error.issues[0]?.message || "Invalid email address.",
     }
   }
 
-  // TODO: Implement email update logic
-  // Simulate success
+  const result = await initiateEmailVerification(memberId, email, greeting_name)
+  if (result.isErr()) {
+    return {
+      message: result.error.message,
+    }
+  }
+
   return { message: "verification link sent to " + email }
 }
 

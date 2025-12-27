@@ -1,8 +1,9 @@
-import { connection } from "next/server"
+import type { Metadata } from "next"
 import type VerifyEmailMember from "@/interfaces/VerifyEmailMember"
 
 import React from "react"
 import Link from "next/link"
+import { connection } from "next/server"
 
 import { decryptObject } from "@/lib/crypto"
 import {
@@ -13,14 +14,14 @@ import FlowNode from "@/components/member/FlowNode"
 import FlowResult from "@/components/member/FlowResult"
 import LoginForm from "@/components/member/LoginForm"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
-import type { Metadata } from "next"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
 
 import styles from "@/components/member/LoginWrapper.module.scss"
 
 export const metadata: Metadata = GenerateMetaData({
-  title: "vertify email",
+  title: "verify email",
 })
+
 interface Props {
   params: Promise<{ token: string }>
 }

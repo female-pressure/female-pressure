@@ -1,13 +1,13 @@
-import { connection } from "next/server"
+import type { Metadata } from "next"
 import type VerifyEmailMember from "@/interfaces/VerifyEmailMember"
 
+import { connection } from "next/server"
 import { checkVerifyEmailHash } from "@/db/models/authModel"
 import { decryptObject } from "@/lib/crypto"
-import VerifyEmailProcess from "./VerifyEmailProcess"
 import FlowResult from "@/components/member/FlowResult"
-import type { Metadata } from "next"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
+import VerifyEmailProcess from "./VerifyEmailProcess"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "verify email",
