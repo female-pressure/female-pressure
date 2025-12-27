@@ -1,7 +1,7 @@
 import type DatabaseError from "../interfaces/DatabaseError"
 import type { EmailAddress } from "../interfaces/Email"
 
-import { Result, ResultAsync, err, okAsync, errAsync } from "neverthrow"
+import { Result, ResultAsync, err, ok, okAsync, errAsync } from "neverthrow"
 
 import { createVerifyEmailHash } from "../db/models/authModel"
 import { buildUrl } from "./app"
@@ -25,23 +25,29 @@ export async function initiateEmailVerification(
 ): Promise<Result<void, EmailVerificationError>> {
   const result = await generateToken(memberId, email)
   if (result.isErr()) {
-    return errAsync(new EmailVerificationError(result.error.message))
+    return errAsync(result.error)
   }
 
-  return sendVerificationEmail(email, greetingName, result.value)
+  return sendVerificationEmail(email.toLowerCase(), greetingName, result.value)
 }
 
-async function generateToken(
+export async function generateToken(
   memberId: string,
-  desiredEmail: EmailAddress
+  email: EmailAddress
 ): Promise<Result<EmailVerificationToken, EmailVerificationError>> {
   const randomString = createRandomString(64)
   const token = Buffer.from(encryptObject({ randomString, memberId })).toString(
     "base64"
   )
 
+  const lowerCaseEmail = email.toLowerCase()
   const result = await ResultAsync.fromPromise(
-    createVerifyEmailHash(memberId, randomString, desiredEmail, VALID_MINUTES),
+    createVerifyEmailHash(
+      memberId,
+      randomString,
+      lowerCaseEmail,
+      VALID_MINUTES
+    ),
     handleExceptions
   )
 
@@ -60,21 +66,21 @@ async function generateToken(
   return okAsync(token)
 }
 
-async function sendVerificationEmail(
-  currentEmailAddress: EmailAddress,
+export function sendVerificationEmail(
+  emailAddress: EmailAddress,
   greetingName: string,
   token: EmailVerificationToken
 ) {
   const verifyEmailLink = buildUrl(`member/verify-email-redeem/${token}`)
   const verifyEmailMessage = VerifyEmailEmail(greetingName, verifyEmailLink)
   try {
-    sendMail(currentEmailAddress, verifyEmailMessage)
+    sendMail(emailAddress, verifyEmailMessage)
   } catch (e) {
     // eslint-disable-next-line no-console
     console.error(e)
-    return errAsync(new EmailVerificationError("email could not be sent"))
+    return err(new EmailVerificationError("email could not be sent"))
   }
-  return okAsync()
+  return ok()
 }
 
 function handleExceptions(e: unknown) {

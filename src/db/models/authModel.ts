@@ -218,7 +218,7 @@ const redeemVerifyEmailHash = async function (token: string) {
     UPDATE members
        SET email_verified = current_timestamp
      WHERE email_verify_hash = crypt($1, email_verify_hash)
-       AND member_status > 'applicant'
+           AND member_status > 'applicant'
   `
   const filter = [token]
   return await runUpdateQuery(query, filter)

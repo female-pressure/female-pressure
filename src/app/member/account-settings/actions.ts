@@ -8,7 +8,10 @@ import {
 import { setSubscribeToMailinglist } from "../../../db/models/memberModel"
 import { BlockedUntilError, setDisplayName } from "../../../db/models/nameModel"
 
-import { initiateEmailVerification } from "../../../lib/emailVerification"
+import {
+  generateToken,
+  sendVerificationEmail,
+} from "../../../lib/emailVerification"
 import { changePasswordSchema } from "../../../lib/validation/schemas"
 import {
   displayNameValidator,
@@ -59,20 +62,34 @@ export async function requestEmailChange(formData: FormData) {
 
   const memberId = session.user.memberid
   const email = formData.get("email") as string
-  const greeting_name = formData.get("greeting-name") as string
+  const greetingName = formData.get("greeting-name") as string
 
-  const validationResult = emailAddressValidator.safeParse(email)
-  if (!validationResult.success) {
-    return {
-      message:
-        validationResult.error.issues[0]?.message || "Invalid email address.",
+  {
+    const result = emailAddressValidator.safeParse(email)
+    if (!result.success) {
+      return {
+        message: result.error.issues[0]?.message || "Invalid email address.",
+      }
     }
   }
 
-  const result = await initiateEmailVerification(memberId, email, greeting_name)
-  if (result.isErr()) {
-    return {
-      message: result.error.message,
+  let token
+  {
+    const result = await generateToken(memberId, email)
+    if (result.isErr()) {
+      return {
+        message: result.error.message,
+      }
+    }
+    token = result.value
+  }
+
+  {
+    const result = sendVerificationEmail(email, greetingName, token)
+    if (result.isErr()) {
+      return {
+        message: result.error.message,
+      }
     }
   }
 

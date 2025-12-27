@@ -28,7 +28,9 @@ interface Props {
 
 const VerifyEmailRedeem = async ({ params }: Props) => {
   await connection()
+
   const { token } = await params
+
   let decrypted
   try {
     const decoded = Buffer.from(token, "base64").toString("ascii")
@@ -46,8 +48,8 @@ const VerifyEmailRedeem = async ({ params }: Props) => {
     )
   }
 
-  const checkResult = await checkVerifyEmailHash(decrypted)
-  if (!checkResult) {
+  const result = await checkVerifyEmailHash(decrypted)
+  if (!result) {
     return (
       <FlowResult status="error" title="link invalid">
         sorry, the link you have clicked is invalid.
@@ -55,15 +57,7 @@ const VerifyEmailRedeem = async ({ params }: Props) => {
     )
   }
 
-  if (checkResult.email_verified) {
-    return (
-      <FlowResult title="email verified">
-        the email address has already been verified.
-      </FlowResult>
-    )
-  }
-
-  if (!checkResult.has_verify_hash) {
+  if (!result.has_verify_hash) {
     return (
       <FlowResult status="error" title="link invalid">
         sorry, the link you have clicked is invalid.
@@ -71,7 +65,7 @@ const VerifyEmailRedeem = async ({ params }: Props) => {
     )
   }
 
-  if (!checkResult.matched) {
+  if (!result.matched) {
     return (
       <FlowResult status="error" title="link invalid">
         sorry, the link you have clicked has become invalid. please check your
@@ -81,7 +75,7 @@ const VerifyEmailRedeem = async ({ params }: Props) => {
     )
   }
 
-  if (checkResult.expired) {
+  if (result.expired) {
     return (
       <FlowResult status="error" title="link expired">
         sorry, the link you have clicked has expired. please start the process
@@ -90,11 +84,23 @@ const VerifyEmailRedeem = async ({ params }: Props) => {
     )
   }
 
-  const result = await redeemVerifyEmailHash(decrypted.randomString)
-  if (!result) {
+  try {
+    if (!(await redeemVerifyEmailHash(decrypted.randomString))) {
+      return (
+        <FlowResult status="error" title="database error">
+          sorry, that just did not work. please start the process again.
+        </FlowResult>
+      )
+    }
+  } catch (e: unknown) {
+    const message = (e as Error).message.startsWith(
+      "duplicate key value violates unique constraint"
+    )
+      ? "this email address already exists, please choose another one"
+      : (e as Error).message
     return (
-      <FlowResult status="error" title="database error">
-        sorry, that just did not work. please start the process again.
+      <FlowResult status="error" title="update failed">
+        {message}
       </FlowResult>
     )
   }
