@@ -1,5 +1,7 @@
 "use server"
 
+import type FormError from "../../../interfaces/FormError"
+
 import { auth } from "../../../app/auth"
 import {
   checkCurrentPassword,
@@ -12,6 +14,7 @@ import {
   generateToken,
   sendVerificationEmail,
 } from "../../../lib/emailVerification"
+import { fromZodError } from "../../../lib/validation"
 import { changePasswordSchema } from "../../../lib/validation/schemas"
 import {
   displayNameValidator,
@@ -54,23 +57,30 @@ export async function updateDisplayName(state: unknown, formData: FormData) {
   return { profile: result.value, errors: undefined, success: true }
 }
 
-export async function requestEmailChange(formData: FormData) {
+export async function requestEmailChange(
+  state: { message?: string; errors?: FormError },
+  formData: FormData
+) {
   const session = await auth()
   if (!session?.user.memberid) {
-    return { error: "Not logged in" }
+    return { message: "Not logged in" }
   }
 
   const memberId = session.user.memberid
+  const currentEmail = session.user.email
   const email = formData.get("email") as string
   const greetingName = formData.get("greeting-name") as string
 
-  {
-    const result = emailAddressValidator.safeParse(email)
-    if (!result.success) {
-      return {
-        message: result.error.issues[0]?.message || "Invalid email address.",
-      }
-    }
+  if (
+    currentEmail !== undefined &&
+    currentEmail.toLowerCase() === email.toLowerCase()
+  ) {
+    return { message: "email address is the same as your current one" }
+  }
+
+  const result = emailAddressValidator.safeParse(email)
+  if (!result.success) {
+    return fromZodError(result.error)
   }
 
   let token
@@ -78,7 +88,7 @@ export async function requestEmailChange(formData: FormData) {
     const result = await generateToken(memberId, email)
     if (result.isErr()) {
       return {
-        message: result.error.message,
+        errors: { email: [result.error.message] },
       }
     }
     token = result.value

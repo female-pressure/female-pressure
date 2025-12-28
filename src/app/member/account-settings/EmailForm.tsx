@@ -1,5 +1,7 @@
+import type FormError from "../../../interfaces/FormError"
+
 import classnames from "classnames"
-import { useActionState, useState } from "react"
+import { useActionState, useEffect, useState } from "react"
 import { emailAddressValidator } from "../../../lib/validation/validators"
 
 import InfoBubble from "../../../components/shared/InfoBubble"
@@ -11,31 +13,48 @@ import { requestEmailChange } from "./actions"
 import styles from "../../../components/form/Form.module.scss"
 
 interface Props {
-  email: string
+  currentEmail: string
   greetingName: string
 }
 
-const initialState = { message: "" }
+interface FormState {
+  message?: string
+  errors?: FormError
+}
 
-export default function EmailForm({ email, greetingName }: Props) {
+const initialState: FormState = { message: "" }
+
+export default function EmailForm({ currentEmail, greetingName }: Props) {
+  const [email, setEmail] = useState("")
+  const [message, setMessage] = useState<string | undefined>(undefined)
   const [errors, setErrors] = useState<{ [key: string]: string[] | undefined }>(
     {}
   )
 
-  const [emailState, emailAction] = useActionState(
-    async (state: { message: string }, formData: FormData) => {
-      const result = await requestEmailChange(formData)
-      return { message: result.message ?? state.message }
-    },
+  const [state, emailAction] = useActionState<FormState, FormData>(
+    (state, formData) => requestEmailChange(state, formData),
     initialState
   )
 
-  const handleEmailChange = () => {
+  const handleEmailChange = (ev: React.ChangeEvent<HTMLInputElement>) => {
     if (errors && errors.email) {
       errors.email = undefined
       setErrors({ ...errors })
     }
+    setMessage(undefined)
+    setEmail(ev.currentTarget.value)
   }
+
+  useEffect(() => {
+    if (state.errors === undefined) {
+      return
+    }
+    setErrors(state.errors)
+  }, [state.errors])
+
+  useEffect(() => {
+    setMessage(state.message)
+  }, [state.message])
 
   const handleEmailBlur = (e: React.FocusEvent<HTMLInputElement>) => {
     const value = e.target.value.trim()
@@ -64,7 +83,7 @@ export default function EmailForm({ email, greetingName }: Props) {
             this is the primary email associated with your account.
           </InfoBubble>
         </div>
-        <p style={{ fontWeight: "bold" }}>{email}</p>
+        <p style={{ fontWeight: "bold" }}>{currentEmail}</p>
         <div className={styles.labelGroup}>
           <label htmlFor="email" className={styles.label}>
             change email address
@@ -82,6 +101,7 @@ export default function EmailForm({ email, greetingName }: Props) {
           type="email"
           id="email"
           name="email"
+          value={email}
           className={classnames(
             styles.input,
             errors.email && styles.inputError
@@ -97,7 +117,7 @@ export default function EmailForm({ email, greetingName }: Props) {
           value="send verification link"
           className={styles.accountSettings}
         />
-        {emailState?.message && <p>{emailState.message}</p>}
+        {message && <p>{message}</p>}
       </div>
     </form>
   )

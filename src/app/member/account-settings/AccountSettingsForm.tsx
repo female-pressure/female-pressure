@@ -60,7 +60,10 @@ const AccountSettingsForm = ({ profile }: Props) => {
       <DisplayNameForm profile={profile} />
 
       {email && (
-        <EmailForm email={email} greetingName={greeting_name || "member"} />
+        <EmailForm
+          currentEmail={email}
+          greetingName={greeting_name || "member"}
+        />
       )}
 
       <PasswordChangeForm />
