@@ -79,7 +79,7 @@ const DisplayNameForm = ({ profile }: Props) => {
 
     const [, error] = await slugPreview(profile.member_id, inputDisplayName)
     if (error) {
-      setErrors({ displayName: [error.message] })
+      setErrors(error)
       return
     }
 

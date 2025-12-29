@@ -16,10 +16,10 @@ class BlockedUntilError extends Error {
   }
 }
 
-const getSlugPreview = async (
+async function getSlugPreview(
   memberId: string,
   displayName: string
-): Promise<[string, string | null]> => {
+): Promise<[string, string | null]> {
   const query = "SELECT slug, block_until FROM slug_preview($1, $2)"
   const result = await runQuery<{ slug: string; block_until: string | null }>(
     query,

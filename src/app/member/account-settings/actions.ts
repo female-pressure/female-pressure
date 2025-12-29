@@ -54,7 +54,7 @@ export async function updateDisplayName(state: unknown, formData: FormData) {
     }
   }
 
-  return { profile: result.value, errors: undefined, success: true }
+  return { profile: result.value, success: true }
 }
 
 export async function requestEmailChange(
