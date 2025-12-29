@@ -134,10 +134,7 @@ const BookingContactField = ({
     }
 
     // Preserve other contact errors (e.g. invalid email/url) if present.
-    if (
-      fieldErrors[index]?.contact &&
-      fieldErrors[index]?.contact !== duplicateEntryError
-    ) {
+    if (fieldErrors[index]?.contact && fieldErrors[index]?.contact !== duplicateEntryError) {
       return
     }
 
@@ -255,8 +252,7 @@ const BookingContactField = ({
     if (result instanceof ValidationError) {
       errors.contact = result.message
     } else {
-      // avoid mutating `contacts` in place
-      const nextContacts = [...contacts]
+            const nextContacts = [...contacts]
       nextContacts[index] = { ...contact, ...result }
       setContacts(nextContacts)
     }
