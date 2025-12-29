@@ -9,8 +9,10 @@ import { guessContactType } from "@/lib/service"
 import {
   bookingRegionValidator,
   bookingNameValidator,
+  urlValidator,
 } from "@/lib/validation/validators"
 import { validateContact, ValidationError } from "@/lib/validation"
+import { duplicateEntryError } from "@/lib/validation/errorMessages"
 
 import InputError from "@/components/form/InputError"
 
@@ -46,6 +48,7 @@ const BookingContactField = ({
 }: Props) => {
   const [contacts, setContacts] = useState<BookingContact[]>(value)
   const [focusedIndex, setFocusedIndex] = useState<number | null>(null)
+  const [lastEditedIndex, setLastEditedIndex] = useState<number | null>(null)
   const [fieldErrors, setFieldErrors] = useState<{
     [index: number]: { region?: string; name?: string; contact?: string }
   }>({})
@@ -69,6 +72,81 @@ const BookingContactField = ({
 
   const isComplete = (contact: BookingContact): boolean =>
     !!(contact.name && (contact.email || contact.web_link || contact.phone))
+
+  const normalizeEmail = (val: string | null | undefined) =>
+    (val ?? "").trim().toLowerCase()
+
+  const normalizeWebLink = (val: string | null | undefined) => {
+    const trimmed = (val ?? "").trim()
+    if (!trimmed) return ""
+    const parsed = urlValidator.safeParse(trimmed)
+    return parsed.success ? parsed.data : trimmed.toLowerCase()
+  }
+
+  const normalizePhone = (val: string | null | undefined) =>
+    (val ?? "").trim().replace(/\s+/g, " ")
+
+  // Check only the contact value for duplicates (email / web link / phone).
+  const getContactKey = (contact: BookingContact) => {
+    const email = normalizeEmail(contact.email)
+    if (email) return `email:${email}`
+    const web = normalizeWebLink(contact.web_link)
+    if (web) return `web:${web}`
+    const phone = normalizePhone(contact.phone)
+    if (phone) return `phone:${phone}`
+    return ""
+  }
+
+  const isContactDuplicate = (list: BookingContact[], index: number) => {
+    const key = getContactKey(list[index])
+    if (!key) return false
+    return list.some((c, i) => i !== index && getContactKey(c) === key)
+  }
+
+  const clearDuplicateError = (index: number) => {
+    if (!fieldErrors[index]?.contact) return
+    if (fieldErrors[index]?.contact !== duplicateEntryError) return
+
+    const next = { ...fieldErrors }
+    if (next[index]) {
+      delete next[index].contact
+      if (Object.keys(next[index]).length === 0) {
+        delete next[index]
+      }
+    }
+    setFieldErrors(next)
+  }
+
+  const setDuplicateError = (index: number) => {
+    setFieldErrors((prev) => ({
+      ...prev,
+      [index]: { ...(prev[index] || {}), contact: duplicateEntryError },
+    }))
+  }
+
+  const checkAndSetDuplicatesForIndex = (
+    list: BookingContact[],
+    index: number
+  ) => {
+    // Only show duplicate error on the row being edited (align with web links UX).
+    if (lastEditedIndex !== index) {
+      return
+    }
+
+    // Preserve other contact errors (e.g. invalid email/url) if present.
+    if (
+      fieldErrors[index]?.contact &&
+      fieldErrors[index]?.contact !== duplicateEntryError
+    ) {
+      return
+    }
+
+    if (isContactDuplicate(list, index)) {
+      setDuplicateError(index)
+    } else {
+      clearDuplicateError(index)
+    }
+  }
 
   const getGroupState = (
     contact: BookingContact,
@@ -111,8 +189,18 @@ const BookingContactField = ({
     // keep `region` and `name` as string (never null) to match parent state type
     newContacts[index] = { ...newContacts[index], [field]: value ?? "" }
 
+    if (lastEditedIndex !== index) {
+      // Clear any old "duplicate" marker when the user starts editing a different row.
+      if (lastEditedIndex !== null) {
+        clearDuplicateError(lastEditedIndex)
+      }
+      setLastEditedIndex(index)
+    }
+
     setContacts(newContacts)
     onChange(newContacts.filter((c) => !isEmpty(c)))
+
+    checkAndSetDuplicatesForIndex(newContacts, index)
 
     if (
       (field === "region" || field === "name") &&
@@ -167,7 +255,10 @@ const BookingContactField = ({
     if (result instanceof ValidationError) {
       errors.contact = result.message
     } else {
-      contacts[index] = { ...contact, ...result }
+      // avoid mutating `contacts` in place
+      const nextContacts = [...contacts]
+      nextContacts[index] = { ...contact, ...result }
+      setContacts(nextContacts)
     }
 
     const hasAnyError = Object.keys(errors).length > 0
@@ -246,6 +337,15 @@ const BookingContactField = ({
       newContacts[index] = { ...newContacts[index], ...getContactFields(value) }
       setContacts(newContacts)
       onChange(newContacts.filter((c) => !isEmpty(c)))
+
+      if (lastEditedIndex !== index) {
+        if (lastEditedIndex !== null) {
+          clearDuplicateError(lastEditedIndex)
+        }
+        setLastEditedIndex(index)
+      }
+
+      checkAndSetDuplicatesForIndex(newContacts, index)
 
       // Clear only the contact error for this field
       if (fieldErrors[index]?.contact) {
