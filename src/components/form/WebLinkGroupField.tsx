@@ -3,7 +3,10 @@ import Image from "next/image"
 import { useState } from "react"
 
 import { detectServiceFromUrl } from "@/lib/service"
-import { invalidUrlError } from "@/lib/validation/errorMessages"
+import {
+  duplicateEntryError,
+  invalidUrlError,
+} from "@/lib/validation/errorMessages"
 import { urlValidator } from "@/lib/validation/validators"
 
 import InputError from "./InputError"
@@ -25,9 +28,28 @@ interface Props {
 const WebLinkGroupField = (props: Props) => {
   const [currentLink, setCurrentLink] = useState<string>("")
   const [currentLinkError, setCurrentLinkError] = useState<string | null>(null)
+  const [lastEditedIndex, setLastEditedIndex] = useState<number | null>(null)
 
-  const linkIsDuplicate = (url: string) =>
-    (props.links ?? []).some((link) => link.url === url)
+  const normalizeUrlForCompare = (value: string) => {
+    const trimmed = value.trim()
+    if (!trimmed) return ""
+    const parsed = urlValidator.safeParse(trimmed)
+    return parsed.success ? parsed.data : trimmed.toLowerCase()
+  }
+
+  const links = props.links ?? []
+
+  const isDuplicateUrl = (url: string, skipIndex?: number) => {
+    const normalized = normalizeUrlForCompare(url)
+    if (!normalized) return false
+
+    const existing = links
+      .filter((_, i) => i !== skipIndex)
+      .map((link) => normalizeUrlForCompare(link.url))
+      .filter(Boolean)
+
+    return existing.includes(normalized)
+  }
 
   const validateCurrentLink = (value: string) => {
     if (!value.trim()) {
@@ -35,8 +57,8 @@ const WebLinkGroupField = (props: Props) => {
       return true
     }
 
-    if (linkIsDuplicate(value)) {
-      setCurrentLinkError("you already added this link.")
+    if (isDuplicateUrl(value)) {
+      setCurrentLinkError(duplicateEntryError)
       return false
     }
 
@@ -51,25 +73,40 @@ const WebLinkGroupField = (props: Props) => {
   }
 
   const setWebLink = (value: string) => {
-    if (!value) {
+    const trimmed = value.trim()
+    if (!trimmed) {
       return
     }
-    if (!validateCurrentLink(value)) {
+    if (!validateCurrentLink(trimmed)) {
       return
     }
-    const service = detectServiceFromUrl(value)
-    props.setLinks([...(props.links ?? []), { url: value, service }])
+    const service = detectServiceFromUrl(trimmed)
+    props.setLinks([...(props.links ?? []), { url: trimmed, service }])
   }
-  const hasLinksError = props.errors?.includes(
-    "please provide at least one link."
-  )
+
+  const hasLinksMinError =
+    (props.links ?? []).length === 0 && (props.errors ?? []).length > 0
+
+  const getLinkError = (url: string, index: number) => {
+    const trimmed = url.trim()
+    if (!trimmed) return invalidUrlError
+
+    // Only show duplicate on the field that was just edited.
+    if (lastEditedIndex === index && isDuplicateUrl(trimmed, index)) {
+      return duplicateEntryError
+    }
+
+    const result = urlValidator.safeParse(trimmed)
+    if (!result.success) return invalidUrlError
+
+    return null
+  }
 
   return (
     <div className={addableStyles.addableField}>
-      {(props.links ?? []).map((link, index) => {
+      {links.map((link, index) => {
         const service = link.service || detectServiceFromUrl(link.url)
-        const validationError =
-          props.errors || !urlValidator.safeParse(link.url).success
+        const linkError = getLinkError(link.url || "", index)
 
         return (
           <div key={index} className={styles.webLinkFieldUnit}>
@@ -77,7 +114,7 @@ const WebLinkGroupField = (props: Props) => {
               <div
                 className={classnames(
                   styles.inputIconLeft,
-                  validationError && "errorIcon"
+                  linkError && "errorIcon"
                 )}
               >
                 <ServiceIcon service={service} size={18} />
@@ -86,17 +123,32 @@ const WebLinkGroupField = (props: Props) => {
                 type="text"
                 value={link.url || ""}
                 onChange={(e) => {
-                  const links = props.links ?? []
-                  const service =
-                    detectServiceFromUrl(e.target.value) || "weblink"
-                  links[index] = { url: e.target.value, service }
-                  props.setLinks(links)
+                  setLastEditedIndex(index)
+                  const nextLinks = [...links]
+                  const nextUrl = e.target.value
+                  const nextService = detectServiceFromUrl(nextUrl) || "weblink"
+                  nextLinks[index] = { url: nextUrl, service: nextService }
+                  props.setLinks(nextLinks)
+                }}
+                onBlur={(e) => {
+                  setLastEditedIndex(index)
+                  const trimmed = e.target.value.trim()
+                  if (trimmed === "") {
+                    setLastEditedIndex(null)
+                    props.setLinks(links.filter((_, i) => i !== index))
+                    return
+                  }
+
+                  const nextLinks = [...links]
+                  const nextService = detectServiceFromUrl(trimmed) || "weblink"
+                  nextLinks[index] = { url: trimmed, service: nextService }
+                  props.setLinks(nextLinks)
                 }}
                 placeholder="web link"
                 className={classnames(
                   styles.inputWithLeftIcon,
                   formStyles.input,
-                  validationError && formStyles.inputError
+                  linkError && formStyles.inputError
                 )}
               />
 
@@ -106,18 +158,16 @@ const WebLinkGroupField = (props: Props) => {
                 width={19}
                 height={19}
                 onClick={() => {
-                  const links = (props.links ?? []).filter(
-                    (_, i) => i !== index
-                  )
-                  props.setLinks(links)
+                  setLastEditedIndex(null)
+                  props.setLinks(links.filter((_, i) => i !== index))
                 }}
                 className={classnames(
                   styles.inputIconRight,
-                  validationError && "errorIcon"
+                  linkError && "errorIcon"
                 )}
               />
             </div>
-            {validationError && <InputError error={invalidUrlError} />}
+            {linkError && <InputError error={linkError} />}
           </div>
         )
       })}
@@ -139,7 +189,7 @@ const WebLinkGroupField = (props: Props) => {
               className={classnames(
                 formStyles.input,
                 styles.inputWithLeftIcon,
-                (hasLinksError || currentLinkError) && formStyles.inputError
+                (hasLinksMinError || currentLinkError) && formStyles.inputError
               )}
               onKeyDown={(e) => {
                 if (e.key === "Enter") {
@@ -170,7 +220,7 @@ const WebLinkGroupField = (props: Props) => {
             <div
               className={classnames(
                 styles.inputIconLeft,
-                (hasLinksError || currentLinkError) && "errorIcon"
+                (hasLinksMinError || currentLinkError) && "errorIcon"
               )}
             >
               <ServiceIcon
@@ -181,7 +231,8 @@ const WebLinkGroupField = (props: Props) => {
             <div
               className={classnames(
                 addableStyles.addSymbolWrapper,
-                (hasLinksError || currentLinkError) && addableStyles.errorState
+                (hasLinksMinError || currentLinkError) &&
+                  addableStyles.errorState
               )}
               onClick={(e) => {
                 const input = e.currentTarget.parentElement?.querySelector(
