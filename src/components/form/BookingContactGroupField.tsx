@@ -134,7 +134,10 @@ const BookingContactField = ({
     }
 
     // Preserve other contact errors (e.g. invalid email/url) if present.
-    if (fieldErrors[index]?.contact && fieldErrors[index]?.contact !== duplicateEntryError) {
+    if (
+      fieldErrors[index]?.contact &&
+      fieldErrors[index]?.contact !== duplicateEntryError
+    ) {
       return
     }
 
@@ -143,6 +146,15 @@ const BookingContactField = ({
     } else {
       clearDuplicateError(index)
     }
+  }
+
+  const clearAllErrorsForIndex = (index: number) => {
+    setFieldErrors((prev) => {
+      if (!prev[index]) return prev
+      const next = { ...prev }
+      delete next[index]
+      return next
+    })
   }
 
   const getGroupState = (
@@ -196,6 +208,15 @@ const BookingContactField = ({
 
     setContacts(newContacts)
     onChange(newContacts.filter((c) => !isEmpty(c)))
+
+    // If a group is fully empty, don't keep any errors around for it.
+    if (isEmpty(newContacts[index])) {
+      clearAllErrorsForIndex(index)
+      if (lastEditedIndex === index) {
+        setLastEditedIndex(null)
+      }
+      return
+    }
 
     checkAndSetDuplicatesForIndex(newContacts, index)
 
@@ -252,7 +273,7 @@ const BookingContactField = ({
     if (result instanceof ValidationError) {
       errors.contact = result.message
     } else {
-            const nextContacts = [...contacts]
+      const nextContacts = [...contacts]
       nextContacts[index] = { ...contact, ...result }
       setContacts(nextContacts)
     }
@@ -282,6 +303,15 @@ const BookingContactField = ({
     setFocusedIndex(null)
     const contact = contacts[index]
 
+    // Accidental focus/blur on an empty row shouldn't create sticky errors.
+    if (isEmpty(contact)) {
+      clearAllErrorsForIndex(index)
+      if (lastEditedIndex === index) {
+        setLastEditedIndex(null)
+      }
+      return
+    }
+
     if (field === "region" || field === "name") {
       validateBookingField(index, field, contact[field] || "")
     } else if (field === "contact") {
@@ -302,6 +332,14 @@ const BookingContactField = ({
 
   const handleContactFocus = (index: number) => {
     setFocusedIndex(index)
+
+    // If the user focuses an empty row, clear any stale errors from previous interactions.
+    if (isEmpty(contacts[index])) {
+      clearAllErrorsForIndex(index)
+      if (lastEditedIndex === index) {
+        setLastEditedIndex(null)
+      }
+    }
   }
 
   const clearGroup = (index: number) => {
