@@ -1,5 +1,6 @@
 import { Result, ok, err } from "neverthrow"
 import { DataBaseError, runQuery } from "../db"
+import { isoDateFormat } from "../../lib/date"
 
 class BlockedUntilError extends Error {
   public blockedUntil: Date
@@ -10,8 +11,8 @@ class BlockedUntilError extends Error {
   }
 
   public get message(): string {
-    const datestring = this.blockedUntil.toDateString()
-    return `the change would result in a different profile url. your profile url cannot be changed until after ${datestring}.`
+    const datestring = isoDateFormat(this.blockedUntil)
+    return `the change would result in a different profile url. your profile url cannot be changed until after ${datestring}`
   }
 }
 
