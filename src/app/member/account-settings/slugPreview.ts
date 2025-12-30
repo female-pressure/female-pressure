@@ -10,7 +10,7 @@ export async function slugPreview(
 ): Promise<[string, FormError | null]> {
   const [slug, blockedUntil] = await getSlugPreview(
     memberId.toString(),
-    displayName
+    displayName.trim()
   )
   const error = blockedUntil
     ? { displayName: [new BlockedUntilError(blockedUntil).message] }
