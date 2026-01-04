@@ -1,7 +1,7 @@
 const errorMessages: Record<string, React.ReactNode> = {
   email_not_found: (
     <>
-      sorry, we cannot find this email address. please try another.
+      sorry, we can't find this email address. please try another.
       <br />
       <br />
       if you can't remember the email used for your account, please contact{" "}
@@ -13,7 +13,7 @@ const errorMessages: Record<string, React.ReactNode> = {
   ),
   old_login_not_found: (
     <>
-      sorry, we cannot find this username. please try another.
+      sorry, we can't find this username. please try another.
       <br />
       <br />
       if you can't remember the username used for your account, please contact{" "}

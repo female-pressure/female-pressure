@@ -93,7 +93,7 @@ export const memberProfileSettingsSchema = object({
     })
   )
     .min(1, "you must have at least one city associated with your profile")
-    .max(3, "you cannot have more than three locations"),
+    .max(3, "you can't have more than 3 locations"),
   workfields: array(string()).min(1, "please select at least one work field"),
   genres: nullable(array(string())),
   booking: nullable(
@@ -176,12 +176,12 @@ export const feedbackFormSchema = object({
   name: string()
     .trim()
     .min(1, { message: "please enter your name" })
-    .max(50, { message: "the name cannot be longer than 50 characters" }),
+    .max(50, { message: "the name can't be longer than 50 characters" }),
   email: emailAddressValidator,
   subject: string()
     .trim()
     .min(1, { message: "please enter a subject" })
-    .max(200, { message: "the subject cannot be longer than 200 characters" }),
+    .max(200, { message: "the subject can't be longer than 200 characters" }),
   message: string().trim().min(10, {
     message: "please enter a message with at least 10 characters",
   }),
@@ -220,7 +220,7 @@ export const createAccountSchema = object({
     })
   )
     .min(1, "you must have at least one city associated with your profile")
-    .max(3, "you cannot have more than three locations"),
+    .max(3, "you can't have more than 3 locations"),
   workfields: array(string()).min(1, "please select at least one work field"),
   genres: nullable(array(string())),
   disclose: object({
