@@ -111,15 +111,6 @@ const HeaderDesktop = ({ isAdmin, isLoggedIn, isLoading }: Props) => {
           position: "relative",
         }}
       >
-        {isAdmin && !isLoading && (
-          <Link
-            className={headerStyles.adminPill}
-            href={"/member/admin" as Route}
-            title="Admin area"
-          >
-            admin
-          </Link>
-        )}
         {isLoading ? (
           <div className={`${headerStyles.loginPlaceholder}`} />
         ) : (

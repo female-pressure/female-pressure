@@ -1,8 +1,6 @@
 "use client"
 
 import React, { useEffect, useState, memo } from "react"
-import Link from "next/link"
-import type { Route } from "next"
 
 import Hamburger from "./Hamburger"
 import MemberArea from "../../member/MemberArea"
@@ -49,22 +47,12 @@ const HeaderMobile = memo(function HeaderMobile({
   return (
     <div className={headerStyles.header}>
       <div className={headerStyles.menuWrapper}>
-        {isAdmin && !isLoading && (
-          <Link
-            className={headerStyles.adminPill}
-            href={"/member/admin" as Route}
-            title="Admin area"
-          >
-            admin
-          </Link>
-        )}
         {/* Hamburger menu */}
         <div className={headerStyles.buttonWrapper} onClick={toggleHamburger}>
           <Hamburger
             isMenuOpen={isMenuOpen}
             isLoggedIn={isLoggedIn}
             isLoginOpen={isMemberAreaOpen}
-            isAdmin={isAdmin}
             onCloseMenu={handleCloseMenu}
           />
         </div>
