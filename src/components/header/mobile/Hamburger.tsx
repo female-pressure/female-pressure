@@ -11,24 +11,31 @@ interface HamburgerProps {
   isMenuOpen: boolean
   isLoginOpen: boolean
   isLoggedIn: boolean
+  isAdmin: boolean
   onCloseMenu: () => void
 }
 
-const menuItems: MenuItem[] = getMenuItems(true).filter(
-  (item) => item.id !== "login"
-)
-
-{
-  menuItems.map((item) => <span>{item.label}</span>)
+const adminMenuItem: MenuItem = {
+  id: "admin",
+  label: "admin",
+  path: "member/admin",
+  color: "#F82E65",
 }
 
 const Hamburger: React.FC<HamburgerProps> = ({
   isMenuOpen,
   isLoginOpen,
   isLoggedIn,
+  isAdmin,
   onCloseMenu,
-}) => (
-  <>
+}) => {
+  const menuItems: MenuItem[] = [
+    ...getMenuItems(true).filter((item) => item.id !== "login"),
+    ...(isAdmin ? [adminMenuItem] : []),
+  ]
+
+  return (
+    <>
     <div
       className={classnames(
         styles.hamburger,
@@ -81,7 +88,8 @@ const Hamburger: React.FC<HamburgerProps> = ({
         <JoinButton isLoggedIn={isLoggedIn} />
       </div>
     </div>
-  </>
-)
+    </>
+  )
+}
 
 export default Hamburger

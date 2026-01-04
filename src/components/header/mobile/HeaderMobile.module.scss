@@ -17,6 +17,33 @@
   justify-content: center;
   flex-direction: row;
   background-color: v.$pale-blue;
+  position: relative;
+}
+
+.adminPill {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 110;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background-color: v.$error;
+  color: v.$white;
+  font-weight: bold;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  text-decoration: none;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+
+  &:hover {
+    filter: brightness(1.03);
+  }
 }
 
 .buttonWrapper {
