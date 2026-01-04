@@ -12,7 +12,7 @@ class BlockedUntilError extends Error {
 
   public get message(): string {
     const datestring = isoDateFormat(this.blockedUntil)
-    return `the change would result in a different profile url. your profile url cannot be changed until after ${datestring}.`
+    return `the change would result in a different profile url. your profile url can't be changed until after ${datestring}.`
   }
 }
 
