@@ -29,7 +29,6 @@
 
 .dropdownTextWrapper {
   width: 100%;
-  max-width: 130px; // width to fit the longest member menu word
   margin: 0 auto;
 
   @media #{b.$mobile} {

@@ -33,53 +33,124 @@ interface AdminMenuItem {
   }>
 }
 
-// NOTE: Stub items (you’ll define these later). Keep them minimal for now.
 const menuItems: AdminMenuItem[] = [
   {
     id: "admin",
     label: "",
     path: "member/admin",
-    color: "#6AB4BF",
+    color: "#89C7C6",
   },
   {
-    id: "dashboard",
-    label: "dashboard",
-    path: "member/admin",
-    color: "#88C6CF",
+    id: "info-area",
+    label: "info area",
+    path: "member/admin/info-area",
+    color: "#0083A5",
   },
   {
-    id: "members",
-    label: "members",
-    path: "member/admin/members",
-    color: "#A0D4DC",
+    id: "join-request",
+    label: "join request",
+    path: "member/admin/join-request",
+    color: "#05A1B8",
     dropdownItems: [
       {
-        name: "all members",
-        action: "/member/admin/members" as Route,
-        hoverColor: "#A0D4DC",
+        name: "pending join requests",
+        action: "/member/admin/join-request/pending-join-requests" as Route,
+        hoverColor: "#05A1B8",
       },
       {
-        name: "add member",
-        action: "/member/admin/members/add" as Route,
-        hoverColor: "#88C6CF",
+        name: "pending accounts",
+        action: "/member/admin/join-request/pending-accounts" as Route,
+        hoverColor: "#0083A5",
       },
     ],
   },
   {
-    id: "content",
-    label: "content",
-    path: "member/admin/content",
-    color: "#B8E2E8",
+    id: "member-updates",
+    label: "member updates",
+    path: "member/admin/member-updates",
+    color: "#19B8D0",
     dropdownItems: [
       {
-        name: "reports",
-        action: "/member/admin/content/reports" as Route,
-        hoverColor: "#B8E2E8",
+        name: "mailing list requests",
+        action: "/member/admin/member-updates/mailing-list-requests" as Route,
+        hoverColor: "#19B8D0",
       },
       {
-        name: "broken links",
-        action: "/member/admin/content/broken-links" as Route,
-        hoverColor: "#A0D4DC",
+        name: "deleted profiles",
+        action: "/member/admin/member-updates/deleted-profiles" as Route,
+        hoverColor: "#05A1B8",
+      },
+    ],
+  },
+  {
+    id: "admin-members",
+    label: "admin members",
+    path: "member/admin/admin-members",
+    color: "#00CBEA",
+  },
+  {
+    id: "edit-pages",
+    label: "edit pages",
+    path: "member/admin/edit-pages",
+    color: "#44D6EE",
+    dropdownItems: [
+      {
+        name: "events",
+        action: "/member/admin/edit-pages/events" as Route,
+        hoverColor: "#44D6EE",
+      },
+      {
+        name: "links",
+        action: "/member/admin/edit-pages/links" as Route,
+        hoverColor: "#19B8D0",
+      },
+      {
+        name: "press",
+        action: "/member/admin/edit-pages/press" as Route,
+        hoverColor: "#00CBEA",
+      },
+      {
+        name: "podcast",
+        action: "/member/admin/edit-pages/podcast" as Route,
+        hoverColor: "#05A1B8",
+      },
+      {
+        name: "projects",
+        action: "/member/admin/edit-pages/projects" as Route,
+        hoverColor: "#0083A5",
+      },
+    ],
+  },
+  {
+    id: "edit-catalogs",
+    label: "edit catalogs",
+    path: "member/admin/edit-catalogs",
+    color: "#8EE7F6",
+    dropdownItems: [
+      {
+        name: "work fields",
+        action: "/member/admin/edit-catalogs/work-fields" as Route,
+        hoverColor: "#8EE7F6",
+      },
+      {
+        name: "music genres",
+        action: "/member/admin/edit-catalogs/music-genres" as Route,
+        hoverColor: "#44D6EE",
+      },
+      {
+        name: "pronouns",
+        action: "/member/admin/edit-catalogs/pronouns" as Route,
+        hoverColor: "#19B8D0",
+      },
+      {
+        name: "social media",
+        action: "/member/admin/edit-catalogs/social-media" as Route,
+        hoverColor: "#00CBEA",
+      },
+      {
+        name: "maximums",
+        action: "/member/admin/edit-catalogs/maximums" as Route,
+        hoverColor: "#05A1B8",
       },
     ],
   },
@@ -100,6 +171,7 @@ export default function AdminHeaderDesktop({
   isLoading,
 }: Props) {
   const pathname = usePathname()
+  const adminTextColor = "#fff"
 
   // Admin routes are /member/admin/*, so the "active tab" is the 4th segment.
   // /member/admin         -> admin
@@ -159,11 +231,7 @@ export default function AdminHeaderDesktop({
         }`}
         style={{ backgroundColor: homeItem?.color }}
       >
-        <Link
-          className={headerStyles.menuButton}
-          href={("/" + homeItem?.path) as Route}
-          passHref
-        >
+        <Link className={headerStyles.menuButton} href={"/"} passHref>
           <div className={headerStyles.menuButtonContent}>
             <Image
               src={fpLogo}
@@ -186,10 +254,14 @@ export default function AdminHeaderDesktop({
             ref={openDropdownId === item.id ? openItemRef : undefined}
           >
             {item.dropdownItems ? (
-              <>
+              // NOTE: Wrap the dropdown in an extra element so it isn't a direct child
+              // of `HeaderDesktop.module.scss`'s `.buttonWrapper > div` rule, which would
+              // otherwise force it to `height: 100%` (1-row tall).
+              <div style={{ width: "100%", height: "100%" }}>
                 <button
                   type="button"
                   className={headerStyles.menuButton}
+                  style={{ color: adminTextColor }}
                   onClick={() =>
                     setOpenDropdownId((prev) =>
                       prev === item.id ? null : item.id
@@ -209,27 +281,57 @@ export default function AdminHeaderDesktop({
                     memberAreaStyles.loggedIn,
                     openDropdownId === item.id && memberAreaStyles.open
                   )}
-                  style={{ left: 0, right: "auto" }}
+                  style={{
+                    left: 0,
+                    right: "auto",
+                    overflowY: "hidden",
+                    backgroundColor: item.color,
+                    // Match content height (no 80vh scrolling). 60px == header height.
+                    maxHeight:
+                      openDropdownId === item.id
+                        ? `${item.dropdownItems.length * 60}px`
+                        : undefined,
+                  }}
                 >
-                  <menu>
+                  <menu style={{ width: "100%" }}>
                     {item.dropdownItems.map((dropdownItem, dropdownIdx) => (
                       <div
                         key={`${item.id}-dropdown-${dropdownIdx}`}
                         className={dropdownStyles.dropdownButtonWrapper}
                         style={
                           {
-                            backgroundColor: "#D8F2F6",
+                            backgroundColor: item.color,
                             "--hover-color": dropdownItem.hoverColor,
+                            justifyContent: "stretch",
                           } as React.CSSProperties
                         }
                       >
                         <Link
                           className={dropdownStyles.dropdownButton}
                           href={dropdownItem.action}
+                          style={{
+                            color: adminTextColor,
+                            width: "calc(100% - 70px)",
+                            fontWeight: "normal",
+                            margin: "0 35px",
+                          }}
                           onClick={() => setOpenDropdownId(null)}
                         >
-                          <div className={dropdownStyles.dropdownTextWrapper}>
-                            <span className={dropdownStyles.dropdownText}>
+                          <div
+                            className={dropdownStyles.dropdownTextWrapper}
+                            style={{
+                              width: "100%",
+                              maxWidth: "100%",
+                              margin: 0,
+                              display: "flex",
+                              justifyContent: "flex-start",
+                              alignItems: "center",
+                            }}
+                          >
+                            <span
+                              className={dropdownStyles.dropdownText}
+                              style={{ width: "100%", textAlign: "left" }}
+                            >
                               {dropdownItem.name}
                             </span>
                           </div>
@@ -238,12 +340,13 @@ export default function AdminHeaderDesktop({
                     ))}
                   </menu>
                 </div>
-              </>
+              </div>
             ) : (
               <Link
                 className={headerStyles.menuButton}
                 href={("/" + item.path) as Route}
                 passHref
+                style={{ color: adminTextColor }}
               >
                 <div className={headerStyles.menuButtonContent}>
                   <span className={headerStyles.menuContent}>{item.label}</span>
