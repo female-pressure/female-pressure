@@ -18,6 +18,9 @@ declare
 begin
 	case TG_OP
 		when 'UPDATE' then	-- update only
+			-- -> be aware, that in a before trigger the NEW record's calculated fields (here slug) are NULL
+			-- set the calculated field slug in the NEW record to be able to compare NEW and OLD correctly
+			NEW.slug = concat(NEW.slug_raw, NEW.slug_cnt::text);
 			-- check gdpr_consent: when false, only update of pw_reset_hash and pw_reset_until is allowed,
 			-- only for old_members before their first login when they request a password reset
 			if NEW.gdpr_consent = false and NEW is distinct from OLD then
@@ -72,10 +75,9 @@ begin
 				end if;
 			end if;
 			-- check on update of slug / concat(slug_raw, slug_cnt::text) if term is kept - if not raise exception
-			-- -> be aware, that in a before trigger the NEW record's calculated fields (here slug) are NULL
+			-- -> NEW.slug is already set at the beginning of the UPDATE section
 			-- -> the insert into hist_attributes table see below
-			new_slug := concat(NEW.slug_raw, NEW.slug_cnt::text);
-			if OLD.slug is distinct from new_slug then
+			if OLD.slug is distinct from NEW.slug then
 				select interval into upd_interval
 				from fp_admin.max_catalog where table_name = 'names' and type = 'slug_update';
 				select max(created) into hist_timestamp
@@ -111,7 +113,7 @@ begin
 			end if;
 			-- check new email_tobe is not within email
 			if NEW.email_tobe is not null
-			and NEW.email_tobe <> OLD.email_tobe 
+			and NEW.email_tobe is distinct from OLD.email_tobe 
 			and exists (select from members where email = NEW.email_tobe) then
 				raise exception 'id %: email_tobe exists in column email', NEW.member_id;
 			end if;

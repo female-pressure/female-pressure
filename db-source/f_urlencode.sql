@@ -1,9 +1,11 @@
 -- Function: fp_admin.urlencode(url text)
 -- function to encode a http(s) url. the url must not have a user/password part followed by @. There are 2 different encodings:
 -- 1) for the domain part: punycode encoding - see RFC 3492
--- 	RFC 3492 requires 'nameprep' before encoding a label. amongst others this means to make lower case and do NFKC normalization (Unicode Normalization Form KC - Compatibility Decomposition, followed by Canonical Composition)
--- 	this function does not do any nameprep. when encoding, it relies on a previous proper decoding before storing the url in the db.
 -- 	each domain label is encoded seperately. if a label contains non-ascii character(s) it's encoded, else it stays untouched
+-- 	RFC 3492 requires 'nameprep' before encoding a label. The 2 steps before encoding - see RFC 5891 - are done in this function:
+-- 		a) lower case
+-- 		b) NFKC normalization (Unicode Normalization Form KC - Compatibility Decomposition, followed by Canonical Composition)
+-- 	after nameprep the encoding is done as specified in RFC 3492
 -- 2) for the path-, query- and fragment part: percent encoding - see RFC 3986
 -- 	all characters which do not belong to the allowed set of characters are percent encoded.
 -- 	which characters are allowed see RFC 3986:
@@ -79,10 +81,9 @@ AS $function$
 		elsif array_length(labels, 1) < 2 then raise exception 'domain has less than 2 labels: %', domain;
 		end if;
 		/* punycode encode domain labels - RFC 3492
-			WITHOUT NAMEPREP IN THIS FUNCTION! HERE WE RELY THAT THE DOMAIN WAS PREVIOUSLY DECODED!
 			IDN by IDNA (Internationalizing Domain Names in Applications) standard
 			labels are encoded as ACE (ASCII Compatible Encoding) strings (ACE prefix = 'xn--')
-			when encoded, first nameprep must be done - lower case and NFKC normalized, amongst others 
+			when encoded, first nameprep must be done - lower case and NFKC normalized
 			NFKC: Characters are decomposed by compatibility, then re-composed by canonical equivalence */
 		for labelind in 1 .. array_length(labels, 1) loop
 			continue when labels[labelind] !~ '[^[:ascii:]]'; -- get next label if there is no non-ascii character
@@ -91,6 +92,10 @@ AS $function$
 			delta := 0;
 			bias := initial_bias;
 			input := labels[labelind];
+			-- nameprep: lowercase and NFKC normalization
+			input := lower(input);
+			if input IS NOT NFKC NORMALIZED then input := normalize(input, NFKC);
+			end if;
 			-- copy all basic code points in the input in order to the output
 			output := array_to_string(regexp_split_to_array(input, '[^[:ascii:]]'), '');
 			b := length(output);

@@ -17,8 +17,8 @@ CREATE MATERIALIZED VIEW fp_admin.fieldsgenres_v AS
            FROM fieldsgenres_r r
              JOIN fieldsgenres s ON s.parent = r.name
         )
- SELECT name,
-    parent,
-    connectable,
-    path
+ SELECT fieldsgenres_r.name,
+    fieldsgenres_r.parent,
+    fieldsgenres_r.connectable,
+    fieldsgenres_r.path
    FROM fieldsgenres_r;

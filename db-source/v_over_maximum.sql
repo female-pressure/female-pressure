@@ -43,7 +43,7 @@ CREATE OR REPLACE VIEW fp_admin.over_maximum AS
             names.name_type::text AS type,
             names.name_type::text AS sub_type,
             names.rank,
-            COALESCE(names.name, names.web_link_sm) AS name
+            COALESCE(names.name::text, names.web_link_sm) AS name
            FROM names
         UNION ALL
          SELECT n_1.member_id,

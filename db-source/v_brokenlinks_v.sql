@@ -28,7 +28,7 @@ CREATE OR REPLACE VIEW fp_admin.brokenlinks_v AS
                   WHERE brokenlinks.rundate <= CURRENT_DATE))
           GROUP BY b_1.link, b_1.status, b_1.redir) c ON c.link::text = b.link::text AND c.status = b.status AND c.redir_join = COALESCE(b.redir, ''::text)
      LEFT JOIN ( SELECT n_1.web_link,
-            string_agg(d.name, ' | '::text) AS display_names,
+            string_agg(d.name::text, ' | '::text) AS display_names,
             array_agg(d.member_id) AS member_ids
            FROM names n_1
              JOIN names d ON d.member_id = n_1.member_id AND d.name_type = 'display_name'::name_type
