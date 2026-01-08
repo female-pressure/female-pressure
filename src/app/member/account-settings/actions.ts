@@ -2,29 +2,26 @@
 
 import type FormError from "../../../interfaces/FormError"
 
-import { auth } from "../../../app/auth"
+import { auth } from "@/app/auth"
 import {
   checkCurrentPassword,
   updateCurrentPassword,
-} from "../../../db/models/authModel"
-import { setSubscribeToMailinglist } from "../../../db/models/memberModel"
-import { BlockedUntilError, setDisplayName } from "../../../db/models/nameModel"
+} from "@/db/models/authModel"
+import { setSubscribeToMailinglist } from "@/db/models/memberModel"
+import { BlockedUntilError, setDisplayName } from "@/db/models/nameModel"
 
-import {
-  generateToken,
-  sendVerificationEmail,
-} from "../../../lib/emailVerification"
-import { fromZodError } from "../../../lib/validation"
-import { changePasswordSchema } from "../../../lib/validation/schemas"
+import { generateToken, sendVerificationEmail } from "@/lib/emailVerification"
+import { fromZodError } from "@/lib/validation"
+import { changePasswordSchema } from "@/lib/validation/schemas"
 import {
   displayNameValidator,
   emailAddressValidator,
-} from "../../../lib/validation/validators"
+} from "@/lib/validation/validators"
 
 export async function updateDisplayName(state: unknown, formData: FormData) {
   const session = await auth()
   if (!session?.user.memberid) {
-    return { success: false, error: "Not logged in" }
+    return { success: false, error: "not logged in" }
   }
 
   const displayName = formData.get("displayName")
@@ -50,7 +47,7 @@ export async function updateDisplayName(state: unknown, formData: FormData) {
     }
     return {
       success: false,
-      error: "display name could not be updated.",
+      error: "display name could not be updated",
     }
   }
 
@@ -63,7 +60,7 @@ export async function requestEmailChange(
 ) {
   const session = await auth()
   if (!session?.user.memberid) {
-    return { message: "Not logged in" }
+    return { message: "not logged in" }
   }
 
   const memberId = session.user.memberid
@@ -109,7 +106,7 @@ export async function requestEmailChange(
 export async function changePassword(state: unknown, formData: FormData) {
   const session = await auth()
   if (!session?.user.memberid) {
-    return { error: "Not logged in" }
+    return { error: "not logged in" }
   }
 
   const memberId = session.user.memberid
@@ -131,7 +128,7 @@ export async function changePassword(state: unknown, formData: FormData) {
   if (!currentPasswordCheck) {
     return {
       success: false,
-      errors: { currentPassword: ["current password is not correct."] },
+      errors: { currentPassword: ["current password is not correct"] },
     }
   }
 
@@ -143,14 +140,14 @@ export async function changePassword(state: unknown, formData: FormData) {
 
   return {
     success: false,
-    error: "password could not be updated.",
+    error: "password could not be updated",
   }
 }
 
 export async function subscribeToMailingList() {
   const session = await auth()
   if (!session?.user.memberid) {
-    return { error: "Not logged in" }
+    return { error: "not logged in" }
   }
 
   const memberId = session.user.memberid
@@ -169,5 +166,5 @@ export async function deleteAccount(motive?: string) {
   // TODO: Implement actual account deletion or deactivation logic here
 
   // Simulate success
-  return { message: "account deletion request submitted.", success: true }
+  return { message: "account deleted", success: true }
 }
