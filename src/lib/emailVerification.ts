@@ -90,9 +90,6 @@ function handleExceptions(e: unknown) {
   // db-sources/f_update_members or enter the postgres shell and issue the command:
   // \sf update_members
 
-  // eslint-disable-next-line no-console
-  console.error(e)
-
   if (
     (e as DatabaseError).message.indexOf("email_tobe exists in column email") >
       -1 ||
@@ -106,6 +103,10 @@ function handleExceptions(e: unknown) {
       )
     )
   }
+
+  // eslint-disable-next-line no-console
+  console.error(e)
+
   return err(
     new EmailVerificationError(
       "sorry, there has been a database error. please try again or contact us if the problem persists"

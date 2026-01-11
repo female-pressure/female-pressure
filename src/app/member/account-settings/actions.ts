@@ -72,7 +72,9 @@ export async function requestEmailChange(
     currentEmail !== undefined &&
     currentEmail.toLowerCase() === email.toLowerCase()
   ) {
-    return { message: "email address is the same as your current one" }
+    return {
+      errors: { email: ["email address is the same as your current one"] },
+    }
   }
 
   const result = emailAddressValidator.safeParse(email)
