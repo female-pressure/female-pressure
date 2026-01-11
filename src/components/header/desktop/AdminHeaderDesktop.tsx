@@ -12,6 +12,7 @@ import MemberArea from "../../member/MemberArea"
 
 import fpLogo from "../../../../public/fp-main-logo.svg"
 import headerStyles from "./HeaderDesktop.module.scss"
+import adminStyles from "./AdminHeaderDesktop.module.scss"
 import memberAreaStyles from "../../member/MemberArea.module.scss"
 import dropdownStyles from "../../member/MemberAreaMenu.module.scss"
 
@@ -171,7 +172,12 @@ export default function AdminHeaderDesktop({
   isLoading,
 }: Props) {
   const pathname = usePathname()
-  const adminTextColor = "#fff"
+  const blackTextMenuIds = new Set([
+    "admin-members",
+    "edit-pages",
+    "edit-catalogs",
+    "edit-categories",
+  ])
 
   // Admin routes are /member/admin/*, so the "active tab" is the 4th segment.
   // /member/admin         -> admin
@@ -260,8 +266,12 @@ export default function AdminHeaderDesktop({
               <div style={{ width: "100%", height: "100%" }}>
                 <button
                   type="button"
-                  className={headerStyles.menuButton}
-                  style={{ color: adminTextColor }}
+                  className={classnames(
+                    headerStyles.menuButton,
+                    adminStyles.adminMenuButton,
+                    blackTextMenuIds.has(item.id) &&
+                      adminStyles.adminMenuButtonBlack
+                  )}
                   onClick={() =>
                     setOpenDropdownId((prev) =>
                       prev === item.id ? null : item.id
@@ -279,58 +289,58 @@ export default function AdminHeaderDesktop({
                   className={classnames(
                     memberAreaStyles.dropdownWrapper,
                     memberAreaStyles.loggedIn,
-                    openDropdownId === item.id && memberAreaStyles.open
+                    openDropdownId === item.id && memberAreaStyles.open,
+                    adminStyles.adminDropdownWrapper
                   )}
-                  style={{
-                    left: 0,
-                    right: "auto",
-                    overflowY: "hidden",
-                    backgroundColor: item.color,
-                    // Match content height (no 80vh scrolling). 60px == header height.
-                    maxHeight:
-                      openDropdownId === item.id
-                        ? `${item.dropdownItems.length * 60}px`
-                        : undefined,
-                  }}
+                  style={
+                    {
+                      left: 0,
+                      right: "auto",
+                      // Match content height (no 80vh scrolling). 60px == header height.
+                      maxHeight:
+                        openDropdownId === item.id
+                          ? `${item.dropdownItems.length * 60}px`
+                          : undefined,
+                      "--admin-dropdown-bg": item.color,
+                    } as React.CSSProperties
+                  }
                 >
-                  <menu style={{ width: "100%" }}>
+                  <menu className={adminStyles.adminDropdownMenu}>
                     {item.dropdownItems.map((dropdownItem, dropdownIdx) => (
                       <div
                         key={`${item.id}-dropdown-${dropdownIdx}`}
-                        className={dropdownStyles.dropdownButtonWrapper}
+                        className={classnames(
+                          dropdownStyles.dropdownButtonWrapper,
+                          adminStyles.adminDropdownButtonWrapper
+                        )}
                         style={
                           {
-                            backgroundColor: item.color,
-                            "--hover-color": dropdownItem.hoverColor,
-                            justifyContent: "stretch",
+                            "--hover-color": "#D8F2F6",
+                            "--admin-dropdown-bg": item.color,
                           } as React.CSSProperties
                         }
                       >
                         <Link
-                          className={dropdownStyles.dropdownButton}
+                          className={classnames(
+                            dropdownStyles.dropdownButton,
+                            adminStyles.adminDropdownButton,
+                            blackTextMenuIds.has(item.id) &&
+                              adminStyles.adminDropdownButtonBlack
+                          )}
                           href={dropdownItem.action}
-                          style={{
-                            color: adminTextColor,
-                            width: "calc(100% - 70px)",
-                            fontWeight: "normal",
-                            margin: "0 35px",
-                          }}
                           onClick={() => setOpenDropdownId(null)}
                         >
                           <div
-                            className={dropdownStyles.dropdownTextWrapper}
-                            style={{
-                              width: "100%",
-                              maxWidth: "100%",
-                              margin: 0,
-                              display: "flex",
-                              justifyContent: "flex-start",
-                              alignItems: "center",
-                            }}
+                            className={classnames(
+                              dropdownStyles.dropdownTextWrapper,
+                              adminStyles.adminDropdownTextWrapper
+                            )}
                           >
                             <span
-                              className={dropdownStyles.dropdownText}
-                              style={{ width: "100%", textAlign: "left" }}
+                              className={classnames(
+                                dropdownStyles.dropdownText,
+                                adminStyles.adminDropdownText
+                              )}
                             >
                               {dropdownItem.name}
                             </span>
@@ -343,10 +353,14 @@ export default function AdminHeaderDesktop({
               </div>
             ) : (
               <Link
-                className={headerStyles.menuButton}
+                className={classnames(
+                  headerStyles.menuButton,
+                  adminStyles.adminMenuButton,
+                  blackTextMenuIds.has(item.id) &&
+                    adminStyles.adminMenuButtonBlack
+                )}
                 href={("/" + item.path) as Route}
                 passHref
-                style={{ color: adminTextColor }}
               >
                 <div className={headerStyles.menuButtonContent}>
                   <span className={headerStyles.menuContent}>{item.label}</span>

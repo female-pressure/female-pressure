@@ -1,0 +1,63 @@
+// Admin header overrides.
+// We intentionally reuse the normal header + MemberArea dropdown styles and only
+// override the ones needed for the admin menu.
+
+.adminMenuButton {
+  color: #fff;
+}
+
+.adminMenuButtonBlack {
+  color: #000;
+}
+
+.adminDropdownWrapper {
+  // Base layout/animation comes from MemberArea.module.scss .dropdownWrapper/.open
+  background-color: var(--admin-dropdown-bg);
+  overflow-y: hidden; // content-height dropdown (no scrolling)
+}
+
+.adminDropdownMenu {
+  width: 100%;
+}
+
+.adminDropdownButtonWrapper {
+  width: 100%;
+  justify-content: stretch;
+  background-color: var(--admin-dropdown-bg);
+}
+
+.adminDropdownButton {
+  color: #fff;
+  font-weight: normal;
+  width: 100%;
+  margin: 0;
+  padding: 0 35px;
+
+  // Override MemberAreaMenu defaults (centered / padded)
+  text-align: left;
+  justify-content: flex-start;
+}
+
+.adminDropdownButtonBlack {
+  color: #000;
+}
+
+.adminDropdownButton:hover {
+  background-color: #d8f2f6; // pale blue highlight
+  color: #000; // black text on hover
+  font-weight: normal; // keep regular weight (override base hover bold)
+}
+
+.adminDropdownTextWrapper {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+}
+
+.adminDropdownText {
+  width: 100%;
+  text-align: left;
+}
