@@ -3,9 +3,9 @@ import type { Role } from "@/interfaces/User"
 
 import NextAuth from "next-auth"
 import Credentials from "next-auth/providers/credentials"
-import { encryptObject } from "../lib/crypto"
-import { signInSchema } from "../lib/validation/schemas"
-import { login, AuthenticationFailure } from "../db/models/authModel"
+import { encryptObject } from "@/lib/crypto"
+import { signInSchema } from "@/lib/validation/schemas"
+import { login, AuthenticationFailure } from "@/db/models/authModel"
 
 // extending AdapterUser
 interface SignInUser {
@@ -51,7 +51,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
        *
        * curious shape of user here (AdapterUser?), with lowercased keys:
        * potentially problematic: an 'emailVerified' key exists
-       * already on the default User object refering to next-auth's
+       * already on the default User object referring to next-auth's
        * method of email verification.
        * https://authjs.dev/getting-started/authentication/email
        *

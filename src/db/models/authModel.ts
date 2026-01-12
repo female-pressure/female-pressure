@@ -37,14 +37,13 @@ const loginWithUsername = async function (
   const queryString = `
     SELECT email
          , member_id as memberId
+         , admin_status as adminStatus
          , member_status as memberStatus
          , email_verified as emailVerified
          , CASE
              WHEN admin_status = 'superadmin'
              THEN 'superadmin'
-             WHEN admin_status = 'approval'
-             THEN 'admin'
-              WHEN admin_status = 'tech'
+             WHEN admin_status IS NOT NULL
              THEN 'admin'
              WHEN member_status >= 'member'
              THEN 'member'
@@ -66,14 +65,13 @@ const loginWithEmail = async function (
   const queryString = `
     SELECT email
          , member_id as memberId
+         , admin_status as adminStatus
          , member_status as memberStatus
          , email_verified as emailVerified
          , CASE
              WHEN admin_status = 'superadmin'
-             THEN 'superadmin'
-             WHEN admin_status = 'approval'
              THEN 'admin'
-             WHEN admin_status = 'tech'
+             WHEN admin_status IS NOT NULL
              THEN 'admin'
              WHEN member_status >= 'member'
              THEN 'member'
