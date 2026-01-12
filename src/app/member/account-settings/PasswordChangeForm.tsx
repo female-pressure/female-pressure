@@ -48,7 +48,12 @@ const PasswordChangeForm = () => {
   }
 
   return (
-    <form action={formAction} className={styles.inputForm} noValidate>
+    <form
+      action={formAction}
+      className={styles.inputForm}
+      noValidate
+      autoComplete="off"
+    >
       <div className={styles.formGroup}>
         <div className={styles.labelGroup}>
           <label className={styles.label}>current password</label>
