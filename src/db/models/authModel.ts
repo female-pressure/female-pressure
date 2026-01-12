@@ -70,7 +70,7 @@ const loginWithEmail = async function (
          , email_verified as emailVerified
          , CASE
              WHEN admin_status = 'superadmin'
-             THEN 'admin'
+             THEN 'superadmin'
              WHEN admin_status IS NOT NULL
              THEN 'admin'
              WHEN member_status >= 'member'
