@@ -20,15 +20,18 @@ const { Pool } = pg
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 const OUTPUT_DIR = path.join(__dirname, "..", "db-source")
+const TABLES_DIR = path.join(OUTPUT_DIR, "tables")
 
 /**
  * Write content to a file with LF line endings
  */
-function writeFile(filename, content) {
-  const filepath = path.join(OUTPUT_DIR, filename)
+function writeFile(filename, content, subdir = null) {
+  const dir = subdir ? path.join(OUTPUT_DIR, subdir) : OUTPUT_DIR
+  const filepath = path.join(dir, filename)
   const normalizedContent = content.replace(/\r\n/g, "\n")
   fs.writeFileSync(filepath, normalizedContent)
-  console.log(`Exported: ${filename}`)
+  const displayPath = subdir ? `${subdir}/${filename}` : filename
+  console.log(`Exported: ${displayPath}`)
 }
 
 /**
@@ -42,6 +45,16 @@ function formatDescription(description) {
       .map((line) => `-- ${line}`)
       .join("\n") + "\n"
   )
+}
+
+/**
+ * Escape a string for use as a SQL literal
+ */
+function escapeLiteral(str) {
+  if (str === null || str === undefined) return "NULL"
+  // Escape single quotes by doubling them
+  const escaped = str.replace(/'/g, "''")
+  return `'${escaped}'`
 }
 
 async function exportAll() {
@@ -58,6 +71,17 @@ async function exportAll() {
       }
     } else {
       fs.mkdirSync(OUTPUT_DIR, { recursive: true })
+    }
+
+    // Ensure tables subdirectory exists and is empty
+    if (fs.existsSync(TABLES_DIR)) {
+      for (const file of fs.readdirSync(TABLES_DIR)) {
+        if (file.endsWith(".sql")) {
+          fs.unlinkSync(path.join(TABLES_DIR, file))
+        }
+      }
+    } else {
+      fs.mkdirSync(TABLES_DIR, { recursive: true })
     }
 
     // ===================
@@ -239,6 +263,199 @@ async function exportAll() {
         filename,
         `-- Enum: fp_admin.${name}\n${descComment}\nCREATE TYPE fp_admin.${name} AS ENUM (\n  ${values_str}\n);\n`
       )
+      totalExported++
+    }
+
+    // ===================
+    // Tables
+    // ===================
+    const tablesQuery = `
+      SELECT
+        c.relname AS table_name,
+        d.description
+      FROM pg_class c
+      JOIN pg_namespace n ON c.relnamespace = n.oid
+      LEFT JOIN pg_description d ON d.objoid = c.oid AND d.objsubid = 0
+      WHERE n.nspname = 'fp_admin'
+        AND c.relkind = 'r'
+      ORDER BY c.relname
+    `
+    const tablesResult = await pool.query(tablesQuery)
+
+    for (const tableRow of tablesResult.rows) {
+      const { table_name, description } = tableRow
+      let ddl = `-- Table: fp_admin.${table_name}\n`
+      ddl += formatDescription(description)
+      ddl += "\n"
+
+      // Get columns
+      const columnsQuery = `
+        SELECT
+          a.attname AS column_name,
+          pg_catalog.format_type(a.atttypid, a.atttypmod) AS data_type,
+          a.attnotnull AS not_null,
+          pg_get_expr(ad.adbin, ad.adrelid) AS default_value,
+          col_description(c.oid, a.attnum) AS column_comment
+        FROM pg_attribute a
+        JOIN pg_class c ON a.attrelid = c.oid
+        JOIN pg_namespace n ON c.relnamespace = n.oid
+        LEFT JOIN pg_attrdef ad ON a.attrelid = ad.adrelid AND a.attnum = ad.adnum
+        WHERE n.nspname = 'fp_admin'
+          AND c.relname = $1
+          AND a.attnum > 0
+          AND NOT a.attisdropped
+        ORDER BY a.attnum
+      `
+      const columnsResult = await pool.query(columnsQuery, [table_name])
+
+      ddl += `CREATE TABLE fp_admin.${table_name} (\n`
+      const columnDefs = []
+      for (const col of columnsResult.rows) {
+        let colDef = `  ${col.column_name} ${col.data_type}`
+        if (col.default_value) {
+          colDef += ` DEFAULT ${col.default_value}`
+        }
+        if (col.not_null) {
+          colDef += " NOT NULL"
+        }
+        columnDefs.push(colDef)
+      }
+
+      // Get primary key
+      const pkQuery = `
+        SELECT
+          con.conname AS constraint_name,
+          string_agg(a.attname, ', ' ORDER BY array_position(con.conkey, a.attnum)) AS columns
+        FROM pg_constraint con
+        JOIN pg_class c ON con.conrelid = c.oid
+        JOIN pg_namespace n ON c.relnamespace = n.oid
+        JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum = ANY(con.conkey)
+        WHERE n.nspname = 'fp_admin'
+          AND c.relname = $1
+          AND con.contype = 'p'
+        GROUP BY con.conname
+      `
+      const pkResult = await pool.query(pkQuery, [table_name])
+      for (const pk of pkResult.rows) {
+        columnDefs.push(`  CONSTRAINT ${pk.constraint_name} PRIMARY KEY (${pk.columns})`)
+      }
+
+      // Get unique constraints
+      const uniqueQuery = `
+        SELECT
+          con.conname AS constraint_name,
+          string_agg(a.attname, ', ' ORDER BY array_position(con.conkey, a.attnum)) AS columns
+        FROM pg_constraint con
+        JOIN pg_class c ON con.conrelid = c.oid
+        JOIN pg_namespace n ON c.relnamespace = n.oid
+        JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum = ANY(con.conkey)
+        WHERE n.nspname = 'fp_admin'
+          AND c.relname = $1
+          AND con.contype = 'u'
+        GROUP BY con.conname
+        ORDER BY con.conname
+      `
+      const uniqueResult = await pool.query(uniqueQuery, [table_name])
+      for (const uq of uniqueResult.rows) {
+        columnDefs.push(`  CONSTRAINT ${uq.constraint_name} UNIQUE (${uq.columns})`)
+      }
+
+      // Get check constraints
+      const checkQuery = `
+        SELECT
+          con.conname AS constraint_name,
+          pg_get_constraintdef(con.oid) AS definition
+        FROM pg_constraint con
+        JOIN pg_class c ON con.conrelid = c.oid
+        JOIN pg_namespace n ON c.relnamespace = n.oid
+        WHERE n.nspname = 'fp_admin'
+          AND c.relname = $1
+          AND con.contype = 'c'
+        ORDER BY con.conname
+      `
+      const checkResult = await pool.query(checkQuery, [table_name])
+      for (const chk of checkResult.rows) {
+        columnDefs.push(`  CONSTRAINT ${chk.constraint_name} ${chk.definition}`)
+      }
+
+      ddl += columnDefs.join(",\n")
+      ddl += "\n);\n"
+
+      // Get foreign keys (as separate ALTER TABLE statements)
+      const fkQuery = `
+        SELECT
+          con.conname AS constraint_name,
+          pg_get_constraintdef(con.oid) AS definition
+        FROM pg_constraint con
+        JOIN pg_class c ON con.conrelid = c.oid
+        JOIN pg_namespace n ON c.relnamespace = n.oid
+        WHERE n.nspname = 'fp_admin'
+          AND c.relname = $1
+          AND con.contype = 'f'
+        ORDER BY con.conname
+      `
+      const fkResult = await pool.query(fkQuery, [table_name])
+      for (const fk of fkResult.rows) {
+        ddl += `\nALTER TABLE fp_admin.${table_name}\n  ADD CONSTRAINT ${fk.constraint_name} ${fk.definition};\n`
+      }
+
+      // Get indexes (excluding those created by constraints)
+      const indexQuery = `
+        SELECT
+          i.relname AS index_name,
+          pg_get_indexdef(i.oid) AS definition
+        FROM pg_index idx
+        JOIN pg_class i ON idx.indexrelid = i.oid
+        JOIN pg_class t ON idx.indrelid = t.oid
+        JOIN pg_namespace n ON t.relnamespace = n.oid
+        WHERE n.nspname = 'fp_admin'
+          AND t.relname = $1
+          AND NOT idx.indisprimary
+          AND NOT idx.indisunique
+        ORDER BY i.relname
+      `
+      const indexResult = await pool.query(indexQuery, [table_name])
+      for (const idx of indexResult.rows) {
+        ddl += `\n${idx.definition};\n`
+      }
+
+      // Get unique indexes that are not constraints
+      const uniqueIndexQuery = `
+        SELECT
+          i.relname AS index_name,
+          pg_get_indexdef(i.oid) AS definition
+        FROM pg_index idx
+        JOIN pg_class i ON idx.indexrelid = i.oid
+        JOIN pg_class t ON idx.indrelid = t.oid
+        JOIN pg_namespace n ON t.relnamespace = n.oid
+        LEFT JOIN pg_constraint con ON con.conindid = i.oid
+        WHERE n.nspname = 'fp_admin'
+          AND t.relname = $1
+          AND idx.indisunique
+          AND NOT idx.indisprimary
+          AND con.oid IS NULL
+        ORDER BY i.relname
+      `
+      const uniqueIndexResult = await pool.query(uniqueIndexQuery, [table_name])
+      for (const idx of uniqueIndexResult.rows) {
+        ddl += `\n${idx.definition};\n`
+      }
+
+      // Add column comments
+      for (const col of columnsResult.rows) {
+        if (col.column_comment) {
+          ddl += `\nCOMMENT ON COLUMN fp_admin.${table_name}.${col.column_name} IS ${escapeLiteral(col.column_comment)};`
+        }
+      }
+
+      // Add table comment
+      if (description) {
+        ddl += `\n\nCOMMENT ON TABLE fp_admin.${table_name} IS ${escapeLiteral(description)};`
+      }
+
+      ddl += "\n"
+
+      writeFile(`${table_name}.sql`, ddl, "tables")
       totalExported++
     }
 
