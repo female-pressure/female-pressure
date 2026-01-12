@@ -1,7 +1,7 @@
 export default function AdminEditPagesPodcastPage() {
   return (
     <>
-      <h1>edit pages: podcast</h1>
+      <h1>edit podcast page</h1>
       <p>todo</p>
     </>
   )

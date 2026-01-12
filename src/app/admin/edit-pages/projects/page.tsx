@@ -1,7 +1,7 @@
 export default function AdminEditPagesProjectsPage() {
   return (
     <>
-      <h1>edit pages: projects</h1>
+      <h1>edit projects page</h1>
       <p>todo</p>
     </>
   )

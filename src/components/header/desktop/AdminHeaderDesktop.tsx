@@ -16,11 +16,13 @@ import adminStyles from "./AdminHeaderDesktop.module.scss"
 import memberAreaStyles from "../../member/MemberArea.module.scss"
 import dropdownStyles from "../../member/MemberAreaMenu.module.scss"
 
+export type AdminStatus = "approval" | "admin" | "superadmin"
+
 interface Props {
   isLoggedIn: boolean
-  isAdmin: boolean
-  isSuperadmin: boolean
   isLoading: boolean
+  isAdmin: boolean
+  adminStatus: AdminStatus
 }
 
 interface AdminMenuItem {
@@ -31,128 +33,126 @@ interface AdminMenuItem {
   dropdownItems?: Array<{
     name: string
     action: Route
-    hoverColor: string
   }>
+  minStatus?: AdminStatus // minimum status required to access
+}
+
+const canAccess = (item: AdminMenuItem, status: AdminStatus) => {
+  if (!item.minStatus) return true
+  const levels: AdminStatus[] = ["approval", "admin", "superadmin"]
+  return levels.indexOf(status) >= levels.indexOf(item.minStatus)
 }
 
 const menuItems: AdminMenuItem[] = [
   {
     id: "admin",
     label: "",
-    path: "member/admin",
+    path: "/admin",
     color: "#89C7C6",
   },
   {
     id: "info-area",
     label: "info area",
-    path: "member/admin/info-area",
+    path: "/admin/info-area",
     color: "#0083A5",
+    minStatus: "approval",
   },
   {
     id: "join-request",
     label: "join request",
-    path: "member/admin/join-request",
+    path: "/admin/join-request",
     color: "#05A1B8",
+    minStatus: "approval",
     dropdownItems: [
       {
         name: "pending join requests",
-        action: "/member/admin/join-request/pending-join-requests" as Route,
-        hoverColor: "#05A1B8",
+        action: "/admin/join-request/pending-join-requests" as Route,
       },
       {
         name: "pending accounts",
-        action: "/member/admin/join-request/pending-accounts" as Route,
-        hoverColor: "#0083A5",
+        action: "/admin/join-request/pending-accounts" as Route,
       },
     ],
   },
   {
     id: "member-updates",
     label: "member updates",
-    path: "member/admin/member-updates",
+    path: "/admin/member-updates",
     color: "#19B8D0",
+    minStatus: "admin",
     dropdownItems: [
       {
         name: "mailing list requests",
-        action: "/member/admin/member-updates/mailing-list-requests" as Route,
-        hoverColor: "#19B8D0",
+        action: "/admin/member-updates/mailing-list-requests" as Route,
       },
       {
         name: "deleted profiles",
-        action: "/member/admin/member-updates/deleted-profiles" as Route,
-        hoverColor: "#05A1B8",
+        action: "/admin/member-updates/deleted-profiles" as Route,
       },
     ],
   },
   {
     id: "admin-members",
     label: "admin members",
-    path: "member/admin/admin-members",
+    path: "/admin/admin-members",
     color: "#00CBEA",
+    minStatus: "superadmin",
   },
   {
     id: "edit-pages",
     label: "edit pages",
-    path: "member/admin/edit-pages",
+    path: "/admin/edit-pages",
     color: "#44D6EE",
+    minStatus: "admin",
     dropdownItems: [
       {
         name: "events",
-        action: "/member/admin/edit-pages/events" as Route,
-        hoverColor: "#44D6EE",
+        action: "/admin/edit-pages/events" as Route,
       },
       {
         name: "links",
-        action: "/member/admin/edit-pages/links" as Route,
-        hoverColor: "#19B8D0",
+        action: "/admin/edit-pages/links" as Route,
       },
       {
         name: "press",
-        action: "/member/admin/edit-pages/press" as Route,
-        hoverColor: "#00CBEA",
+        action: "/admin/edit-pages/press" as Route,
       },
       {
         name: "podcast",
-        action: "/member/admin/edit-pages/podcast" as Route,
-        hoverColor: "#05A1B8",
+        action: "/admin/edit-pages/podcast" as Route,
       },
       {
         name: "projects",
-        action: "/member/admin/edit-pages/projects" as Route,
-        hoverColor: "#0083A5",
+        action: "/admin/edit-pages/projects" as Route,
       },
     ],
   },
   {
     id: "edit-catalogs",
     label: "edit catalogs",
-    path: "member/admin/edit-catalogs",
+    path: "/admin/edit-catalogs",
     color: "#8EE7F6",
+    minStatus: "superadmin",
     dropdownItems: [
       {
         name: "work fields",
-        action: "/member/admin/edit-catalogs/work-fields" as Route,
-        hoverColor: "#8EE7F6",
+        action: "/admin/edit-catalogs/work-fields" as Route,
       },
       {
         name: "music genres",
-        action: "/member/admin/edit-catalogs/music-genres" as Route,
-        hoverColor: "#44D6EE",
+        action: "/admin/edit-catalogs/music-genres" as Route,
       },
       {
         name: "pronouns",
-        action: "/member/admin/edit-catalogs/pronouns" as Route,
-        hoverColor: "#19B8D0",
+        action: "/admin/edit-catalogs/pronouns" as Route,
       },
       {
         name: "social media",
-        action: "/member/admin/edit-catalogs/social-media" as Route,
-        hoverColor: "#00CBEA",
+        action: "/admin/edit-catalogs/social-media" as Route,
       },
       {
         name: "maximums",
-        action: "/member/admin/edit-catalogs/maximums" as Route,
-        hoverColor: "#05A1B8",
+        action: "/admin/edit-catalogs/maximums" as Route,
       },
     ],
   },
@@ -168,31 +168,20 @@ const homeItem = menuItems.find((item) => item.id === "admin")
 const loginItem = menuItems.find((item) => item.id === "login")
 
 export default function AdminHeaderDesktop({
-  isAdmin,
-  isSuperadmin,
   isLoggedIn,
   isLoading,
+  isAdmin,
+  adminStatus,
 }: Props) {
   const pathname = usePathname()
-  const lockedBg = "#D9D9D9"
-  const lockedText = "#666666"
-  const lockedMenuIds = new Set([
-    "admin-members",
-    "edit-pages",
-    "edit-catalogs",
-  ])
+  const activeMenuItem =
+    pathname === "/admin" ? "admin" : pathname.split("/")[2] || "admin"
   const blackTextMenuIds = new Set([
     "admin-members",
     "edit-pages",
     "edit-catalogs",
     "edit-categories",
   ])
-
-  // Admin routes are /member/admin/*, so the "active tab" is the 4th segment.
-  // /member/admin         -> admin
-  // /member/admin/members -> members
-  const activeMenuItem =
-    pathname === "/member/admin" ? "admin" : pathname.split("/")[3] || "admin"
 
   const [openDropdownId, setOpenDropdownId] = useState<string | null>(null)
   const openItemRef = useRef<HTMLDivElement>(null)
@@ -238,7 +227,6 @@ export default function AdminHeaderDesktop({
 
   return (
     <div className={headerStyles.header}>
-      {/* "Home" tab with logo (admin root) */}
       <div
         key={`admin-home`}
         className={`${headerStyles.buttonWrapper} ${
@@ -257,56 +245,49 @@ export default function AdminHeaderDesktop({
         </Link>
       </div>
 
+      {/* Admin menu items */}
       {menuItems
         .filter((item) => item.id !== "admin" && item.id !== "login")
-        .map((item, idx) =>
-          (() => {
-            const isLocked = !isSuperadmin && lockedMenuIds.has(item.id)
-            const buttonBg = isLocked ? lockedBg : item.color
-            const buttonTextColor = isLocked
-              ? lockedText
-              : blackTextMenuIds.has(item.id)
-                ? "#000"
-                : "#fff"
+        .map((item, idx) => {
+          const accessible = canAccess(item, adminStatus)
 
-            return (
-              <div
-                key={`${item.id}-${idx}`}
-                className={`${headerStyles.buttonWrapper} ${
-                  activeMenuItem === item.id
-                    ? headerStyles.menuButtonActive
-                    : ""
-                }`}
-                style={{ backgroundColor: buttonBg }}
-                ref={openDropdownId === item.id ? openItemRef : undefined}
-              >
-                {item.dropdownItems ? (
-                  <div style={{ width: "100%", height: "100%" }}>
-                    <button
-                      type="button"
-                      className={classnames(
-                        headerStyles.menuButton,
-                        adminStyles.adminMenuButton,
-                        blackTextMenuIds.has(item.id) &&
-                          adminStyles.adminMenuButtonBlack
-                      )}
-                      style={{ color: buttonTextColor }}
-                      disabled={isLocked}
-                      onClick={() =>
-                        isLocked
-                          ? undefined
-                          : setOpenDropdownId((prev) =>
-                              prev === item.id ? null : item.id
-                            )
-                      }
-                    >
-                      <div className={headerStyles.menuButtonContent}>
-                        <span className={headerStyles.menuContent}>
-                          {item.label}
-                        </span>
-                      </div>
-                    </button>
+          return (
+            <div
+              key={`${item.id}-${idx}`}
+              className={classnames(
+                headerStyles.buttonWrapper,
+                activeMenuItem === item.id && headerStyles.menuButtonActive,
+                !accessible && adminStyles.adminLocked // <-- grey out if locked
+              )}
+              ref={openDropdownId === item.id ? openItemRef : undefined}
+              style={{ backgroundColor: item.color }}
+            >
+              {item.dropdownItems ? (
+                <div style={{ width: "100%", height: "100%" }}>
+                  <button
+                    type="button"
+                    className={classnames(
+                      headerStyles.menuButton,
+                      adminStyles.adminMenuButton,
+                      blackTextMenuIds.has(item.id) &&
+                        adminStyles.adminMenuButtonBlack
+                    )}
+                    onClick={() =>
+                      accessible &&
+                      setOpenDropdownId((prev) =>
+                        prev === item.id ? null : item.id
+                      )
+                    }
+                    disabled={!accessible} // optional: disables hover/focus if locked
+                  >
+                    <div className={headerStyles.menuButtonContent}>
+                      <span className={headerStyles.menuContent}>
+                        {item.label}
+                      </span>
+                    </div>
+                  </button>
 
+                  {accessible && (
                     <div
                       className={classnames(
                         memberAreaStyles.dropdownWrapper,
@@ -314,139 +295,71 @@ export default function AdminHeaderDesktop({
                         openDropdownId === item.id && memberAreaStyles.open,
                         adminStyles.adminDropdownWrapper
                       )}
-                      style={
-                        {
-                          left: 0,
-                          right: "auto",
-                          // Match content height (no 80vh scrolling). 60px == header height.
-                          maxHeight:
-                            openDropdownId === item.id
-                              ? `${item.dropdownItems.length * 60}px`
-                              : undefined,
-                          "--admin-dropdown-bg": isLocked
-                            ? lockedBg
-                            : item.color,
-                        } as React.CSSProperties
-                      }
+                      style={{
+                        left: 0,
+                        right: "auto",
+                        maxHeight:
+                          openDropdownId === item.id
+                            ? `${item.dropdownItems.length * 60}px`
+                            : undefined,
+                        backgroundColor: item.color,
+                      }}
                     >
                       <menu className={adminStyles.adminDropdownMenu}>
                         {item.dropdownItems.map((dropdownItem, dropdownIdx) => (
-                          <div
+                          <Link
                             key={`${item.id}-dropdown-${dropdownIdx}`}
                             className={classnames(
-                              dropdownStyles.dropdownButtonWrapper,
-                              adminStyles.adminDropdownButtonWrapper
+                              dropdownStyles.dropdownButton,
+                              adminStyles.adminDropdownButton,
+                              blackTextMenuIds.has(item.id) &&
+                                adminStyles.adminDropdownButtonBlack
                             )}
-                            style={
-                              {
-                                "--hover-color": "#D8F2F6",
-                                "--admin-dropdown-bg": isLocked
-                                  ? lockedBg
-                                  : item.color,
-                              } as React.CSSProperties
-                            }
+                            href={dropdownItem.action}
+                            onClick={() => setOpenDropdownId(null)}
                           >
-                            {isLocked ? (
+                            <div
+                              className={classnames(
+                                dropdownStyles.dropdownTextWrapper,
+                                adminStyles.adminDropdownTextWrapper
+                              )}
+                            >
                               <span
                                 className={classnames(
-                                  dropdownStyles.dropdownButton,
-                                  adminStyles.adminDropdownButton,
-                                  blackTextMenuIds.has(item.id) &&
-                                    adminStyles.adminDropdownButtonBlack
+                                  dropdownStyles.dropdownText,
+                                  adminStyles.adminDropdownText
                                 )}
-                                style={{
-                                  color: lockedText,
-                                  cursor: "not-allowed",
-                                }}
                               >
-                                <div
-                                  className={classnames(
-                                    dropdownStyles.dropdownTextWrapper,
-                                    adminStyles.adminDropdownTextWrapper
-                                  )}
-                                >
-                                  <span
-                                    className={classnames(
-                                      dropdownStyles.dropdownText,
-                                      adminStyles.adminDropdownText
-                                    )}
-                                  >
-                                    {dropdownItem.name}
-                                  </span>
-                                </div>
+                                {dropdownItem.name}
                               </span>
-                            ) : (
-                              <Link
-                                className={classnames(
-                                  dropdownStyles.dropdownButton,
-                                  adminStyles.adminDropdownButton,
-                                  blackTextMenuIds.has(item.id) &&
-                                    adminStyles.adminDropdownButtonBlack
-                                )}
-                                href={dropdownItem.action}
-                                onClick={() => setOpenDropdownId(null)}
-                              >
-                                <div
-                                  className={classnames(
-                                    dropdownStyles.dropdownTextWrapper,
-                                    adminStyles.adminDropdownTextWrapper
-                                  )}
-                                >
-                                  <span
-                                    className={classnames(
-                                      dropdownStyles.dropdownText,
-                                      adminStyles.adminDropdownText
-                                    )}
-                                  >
-                                    {dropdownItem.name}
-                                  </span>
-                                </div>
-                              </Link>
-                            )}
-                          </div>
+                            </div>
+                          </Link>
                         ))}
                       </menu>
                     </div>
+                  )}
+                </div>
+              ) : (
+                <Link
+                  className={classnames(
+                    headerStyles.menuButton,
+                    adminStyles.adminMenuButton,
+                    blackTextMenuIds.has(item.id) &&
+                      adminStyles.adminMenuButtonBlack
+                  )}
+                  href={item.path as Route}
+                  passHref
+                >
+                  <div className={headerStyles.menuButtonContent}>
+                    <span className={headerStyles.menuContent}>
+                      {item.label}
+                    </span>
                   </div>
-                ) : isLocked ? (
-                  <div
-                    className={classnames(
-                      headerStyles.menuButton,
-                      adminStyles.adminMenuButton,
-                      blackTextMenuIds.has(item.id) &&
-                        adminStyles.adminMenuButtonBlack
-                    )}
-                    style={{ color: lockedText, cursor: "not-allowed" }}
-                  >
-                    <div className={headerStyles.menuButtonContent}>
-                      <span className={headerStyles.menuContent}>
-                        {item.label}
-                      </span>
-                    </div>
-                  </div>
-                ) : (
-                  <Link
-                    className={classnames(
-                      headerStyles.menuButton,
-                      adminStyles.adminMenuButton,
-                      blackTextMenuIds.has(item.id) &&
-                        adminStyles.adminMenuButtonBlack
-                    )}
-                    style={{ color: buttonTextColor }}
-                    href={("/" + item.path) as Route}
-                    passHref
-                  >
-                    <div className={headerStyles.menuButtonContent}>
-                      <span className={headerStyles.menuContent}>
-                        {item.label}
-                      </span>
-                    </div>
-                  </Link>
-                )}
-              </div>
-            )
-          })()
-        )}
+                </Link>
+              )}
+            </div>
+          )
+        })}
 
       {/* Member area tab (same behavior as normal header) */}
       <div

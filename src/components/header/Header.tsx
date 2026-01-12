@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react"
 import { useSession } from "next-auth/react"
 import { usePathname } from "next/navigation"
 
-import AdminHeaderDesktop from "./desktop/AdminHeaderDesktop"
+import AdminHeaderDesktop, { AdminStatus } from "./desktop/AdminHeaderDesktop"
 import HeaderDesktop from "./desktop/HeaderDesktop"
 import HeaderMobile from "./mobile/HeaderMobile"
 
@@ -18,7 +18,6 @@ const Header: React.FC = () => {
   const isLoggedIn = status === "authenticated"
   const isAdmin =
     data?.user?.role === "admin" || data?.user?.role === "superadmin"
-  const isSuperadmin = data?.user?.role === "superadmin"
   const isAdminRoute = pathname.startsWith("/member/admin")
 
   useEffect(() => {
@@ -48,15 +47,15 @@ const Header: React.FC = () => {
       {isAdmin && isAdminRoute ? (
         <AdminHeaderDesktop
           isLoggedIn={isLoggedIn}
-          isAdmin={isAdmin}
-          isSuperadmin={isSuperadmin}
           isLoading={status === "loading"}
+          isAdmin={isAdmin}
+          adminStatus={data?.user?.role as AdminStatus}
         />
       ) : (
         <HeaderDesktop
           isLoggedIn={isLoggedIn}
-          isAdmin={isAdmin}
           isLoading={status === "loading"}
+          isAdmin={isAdmin}
         />
       )}
     </>

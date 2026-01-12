@@ -46,7 +46,7 @@ const UserMenu = ({ isAdmin, setOpen }: Props) => {
       adminOnly: false,
     },
     {
-      action: "/member/admin",
+      action: "/admin" as Route,
       name: "admin area",
       hoverColor: "#B8E2E8",
       adminOnly: true,

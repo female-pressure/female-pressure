@@ -1,17 +1,40 @@
-// Admin header overrides.
-// We intentionally reuse the normal header + MemberArea dropdown styles and only
-// override the ones needed for the admin menu.
+@use "../../../styles/variables.module" as v;
 
 .adminMenuButton {
-  color: #fff;
+  color: white;
+  font-size: v.$medium-text;
+
+  &:hover {
+    font-size: v.$menu-text;
+  }
 }
 
 .adminMenuButtonBlack {
-  color: #000;
+  color: black;
+  font-size: v.$medium-text;
+
+  &:hover {
+    font-size: v.$menu-text;
+  }
+}
+
+.adminLocked {
+  background-color: #d9d9d9 !important;
+
+  &:hover {
+    height: 60px !important; // prevent height animation
+    box-shadow: none !important; // remove shadow
+    padding-bottom: 0 !important; // remove padding-bottom change
+  }
+
+  .adminMenuButton {
+    color: #666666;
+    cursor: not-allowed;
+    font-size: v.$medium-text !important; // fix font-size on hover
+  }
 }
 
 .adminDropdownWrapper {
-  // Base layout/animation comes from MemberArea.module.scss .dropdownWrapper/.open
   background-color: var(--admin-dropdown-bg);
   overflow-y: hidden; // content-height dropdown (no scrolling)
 }
@@ -27,7 +50,7 @@
 }
 
 .adminDropdownButton {
-  color: #fff;
+  color: white;
   font-weight: normal;
   width: 100%;
   margin: 0;
@@ -39,13 +62,12 @@
 }
 
 .adminDropdownButtonBlack {
-  color: #000;
+  color: black;
 }
 
 .adminDropdownButton:hover {
-  background-color: #d8f2f6; // pale blue highlight
-  color: #000; // black text on hover
-  font-weight: normal; // keep regular weight (override base hover bold)
+  background-color: v.$pale-blue;
+  color: black;
 }
 
 .adminDropdownTextWrapper {
