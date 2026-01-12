@@ -337,7 +337,9 @@ async function exportAll() {
       `
       const pkResult = await pool.query(pkQuery, [table_name])
       for (const pk of pkResult.rows) {
-        columnDefs.push(`  CONSTRAINT ${pk.constraint_name} PRIMARY KEY (${pk.columns})`)
+        columnDefs.push(
+          `  CONSTRAINT ${pk.constraint_name} PRIMARY KEY (${pk.columns})`
+        )
       }
 
       // Get unique constraints
@@ -357,7 +359,9 @@ async function exportAll() {
       `
       const uniqueResult = await pool.query(uniqueQuery, [table_name])
       for (const uq of uniqueResult.rows) {
-        columnDefs.push(`  CONSTRAINT ${uq.constraint_name} UNIQUE (${uq.columns})`)
+        columnDefs.push(
+          `  CONSTRAINT ${uq.constraint_name} UNIQUE (${uq.columns})`
+        )
       }
 
       // Get check constraints
