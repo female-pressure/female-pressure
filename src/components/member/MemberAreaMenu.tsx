@@ -45,20 +45,6 @@ const UserMenu = ({ isAdmin, setOpen }: Props) => {
       hoverColor: "#A0D4DC",
       adminOnly: false,
     },
-    ...(process.env.NODE_ENV !== "production" && !isAdmin
-      ? ([
-          {
-            action: () => {
-              document.cookie = "fp_force_admin=true; path=/"
-              setOpen(false)
-              window.location.href = "/member/admin"
-            },
-            name: "enable admin test mode",
-            hoverColor: "#B8E2E8",
-            adminOnly: false,
-          },
-        ] as MenuItem[])
-      : []),
     {
       action: "/member/admin",
       name: "admin area",

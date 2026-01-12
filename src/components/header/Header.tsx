@@ -13,33 +13,19 @@ const mobileBreakpoint = 880
 
 const Header: React.FC = () => {
   const [isMobile, setIsMobile] = useState<boolean | undefined>(undefined)
-  const [forceAdminCookie, setForceAdminCookie] = useState(false)
   const { data, status } = useSession()
   const pathname = usePathname()
   const isLoggedIn = status === "authenticated"
   const isAdmin =
     data?.user?.role === "admin" || data?.user?.role === "superadmin"
-  const forceAdminForTesting =
-    process.env.NODE_ENV !== "production" &&
-    process.env.NEXT_PUBLIC_FORCE_ADMIN_HEADER === "true"
-  const effectiveIsAdmin = isAdmin || forceAdminForTesting || forceAdminCookie
   const isAdminRoute = pathname.startsWith("/member/admin")
 
   useEffect(() => {
-    const readForceAdminCookie = () => {
-      setForceAdminCookie(
-        document.cookie
-          .split("; ")
-          .some((c) => c.startsWith("fp_force_admin=true"))
-      )
-    }
-
     const handleResize = () => {
       setIsMobile(window.innerWidth <= mobileBreakpoint)
     }
 
     handleResize()
-    readForceAdminCookie()
     window.addEventListener("resize", handleResize)
 
     return () => {
@@ -53,21 +39,21 @@ const Header: React.FC = () => {
   return isMobile ? (
     <HeaderMobile
       isLoggedIn={isLoggedIn}
-      isAdmin={effectiveIsAdmin}
+      isAdmin={isAdmin}
       isLoading={status === "loading"}
     />
   ) : (
     <>
-      {effectiveIsAdmin && isAdminRoute ? (
+      {isAdmin && isAdminRoute ? (
         <AdminHeaderDesktop
           isLoggedIn={isLoggedIn}
-          isAdmin={effectiveIsAdmin}
+          isAdmin={isAdmin}
           isLoading={status === "loading"}
         />
       ) : (
         <HeaderDesktop
           isLoggedIn={isLoggedIn}
-          isAdmin={effectiveIsAdmin}
+          isAdmin={isAdmin}
           isLoading={status === "loading"}
         />
       )}
