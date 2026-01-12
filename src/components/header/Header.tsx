@@ -18,6 +18,7 @@ const Header: React.FC = () => {
   const isLoggedIn = status === "authenticated"
   const isAdmin =
     data?.user?.role === "admin" || data?.user?.role === "superadmin"
+  const isSuperadmin = data?.user?.role === "superadmin"
   const isAdminRoute = pathname.startsWith("/member/admin")
 
   useEffect(() => {
@@ -48,6 +49,7 @@ const Header: React.FC = () => {
         <AdminHeaderDesktop
           isLoggedIn={isLoggedIn}
           isAdmin={isAdmin}
+          isSuperadmin={isSuperadmin}
           isLoading={status === "loading"}
         />
       ) : (

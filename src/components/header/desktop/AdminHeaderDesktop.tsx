@@ -19,6 +19,7 @@ import dropdownStyles from "../../member/MemberAreaMenu.module.scss"
 interface Props {
   isLoggedIn: boolean
   isAdmin: boolean
+  isSuperadmin: boolean
   isLoading: boolean
 }
 
@@ -168,10 +169,18 @@ const loginItem = menuItems.find((item) => item.id === "login")
 
 export default function AdminHeaderDesktop({
   isAdmin,
+  isSuperadmin,
   isLoggedIn,
   isLoading,
 }: Props) {
   const pathname = usePathname()
+  const lockedBg = "#D9D9D9"
+  const lockedText = "#666666"
+  const lockedMenuIds = new Set([
+    "admin-members",
+    "edit-pages",
+    "edit-catalogs",
+  ])
   const blackTextMenuIds = new Set([
     "admin-members",
     "edit-pages",
@@ -250,125 +259,194 @@ export default function AdminHeaderDesktop({
 
       {menuItems
         .filter((item) => item.id !== "admin" && item.id !== "login")
-        .map((item, idx) => (
-          <div
-            key={`${item.id}-${idx}`}
-            className={`${headerStyles.buttonWrapper} ${
-              activeMenuItem === item.id ? headerStyles.menuButtonActive : ""
-            }`}
-            style={{ backgroundColor: item.color }}
-            ref={openDropdownId === item.id ? openItemRef : undefined}
-          >
-            {item.dropdownItems ? (
-              // NOTE: Wrap the dropdown in an extra element so it isn't a direct child
-              // of `HeaderDesktop.module.scss`'s `.buttonWrapper > div` rule, which would
-              // otherwise force it to `height: 100%` (1-row tall).
-              <div style={{ width: "100%", height: "100%" }}>
-                <button
-                  type="button"
-                  className={classnames(
-                    headerStyles.menuButton,
-                    adminStyles.adminMenuButton,
-                    blackTextMenuIds.has(item.id) &&
-                      adminStyles.adminMenuButtonBlack
-                  )}
-                  onClick={() =>
-                    setOpenDropdownId((prev) =>
-                      prev === item.id ? null : item.id
-                    )
-                  }
-                >
-                  <div className={headerStyles.menuButtonContent}>
-                    <span className={headerStyles.menuContent}>
-                      {item.label}
-                    </span>
-                  </div>
-                </button>
+        .map((item, idx) =>
+          (() => {
+            const isLocked = !isSuperadmin && lockedMenuIds.has(item.id)
+            const buttonBg = isLocked ? lockedBg : item.color
+            const buttonTextColor = isLocked
+              ? lockedText
+              : blackTextMenuIds.has(item.id)
+                ? "#000"
+                : "#fff"
 
-                <div
-                  className={classnames(
-                    memberAreaStyles.dropdownWrapper,
-                    memberAreaStyles.loggedIn,
-                    openDropdownId === item.id && memberAreaStyles.open,
-                    adminStyles.adminDropdownWrapper
-                  )}
-                  style={
-                    {
-                      left: 0,
-                      right: "auto",
-                      // Match content height (no 80vh scrolling). 60px == header height.
-                      maxHeight:
-                        openDropdownId === item.id
-                          ? `${item.dropdownItems.length * 60}px`
-                          : undefined,
-                      "--admin-dropdown-bg": item.color,
-                    } as React.CSSProperties
-                  }
-                >
-                  <menu className={adminStyles.adminDropdownMenu}>
-                    {item.dropdownItems.map((dropdownItem, dropdownIdx) => (
-                      <div
-                        key={`${item.id}-dropdown-${dropdownIdx}`}
-                        className={classnames(
-                          dropdownStyles.dropdownButtonWrapper,
-                          adminStyles.adminDropdownButtonWrapper
-                        )}
-                        style={
-                          {
-                            "--hover-color": "#D8F2F6",
-                            "--admin-dropdown-bg": item.color,
-                          } as React.CSSProperties
-                        }
-                      >
-                        <Link
-                          className={classnames(
-                            dropdownStyles.dropdownButton,
-                            adminStyles.adminDropdownButton,
-                            blackTextMenuIds.has(item.id) &&
-                              adminStyles.adminDropdownButtonBlack
-                          )}
-                          href={dropdownItem.action}
-                          onClick={() => setOpenDropdownId(null)}
-                        >
-                          <div
-                            className={classnames(
-                              dropdownStyles.dropdownTextWrapper,
-                              adminStyles.adminDropdownTextWrapper
-                            )}
-                          >
-                            <span
-                              className={classnames(
-                                dropdownStyles.dropdownText,
-                                adminStyles.adminDropdownText
-                              )}
-                            >
-                              {dropdownItem.name}
-                            </span>
-                          </div>
-                        </Link>
-                      </div>
-                    ))}
-                  </menu>
-                </div>
-              </div>
-            ) : (
-              <Link
-                className={classnames(
-                  headerStyles.menuButton,
-                  adminStyles.adminMenuButton,
-                  blackTextMenuIds.has(item.id) &&
-                    adminStyles.adminMenuButtonBlack
-                )}
-                href={("/" + item.path) as Route}
-                passHref
+            return (
+              <div
+                key={`${item.id}-${idx}`}
+                className={`${headerStyles.buttonWrapper} ${
+                  activeMenuItem === item.id
+                    ? headerStyles.menuButtonActive
+                    : ""
+                }`}
+                style={{ backgroundColor: buttonBg }}
+                ref={openDropdownId === item.id ? openItemRef : undefined}
               >
-                <div className={headerStyles.menuButtonContent}>
-                  <span className={headerStyles.menuContent}>{item.label}</span>
-                </div>
-              </Link>
-            )}
-          </div>
-        ))}
+                {item.dropdownItems ? (
+                  <div style={{ width: "100%", height: "100%" }}>
+                    <button
+                      type="button"
+                      className={classnames(
+                        headerStyles.menuButton,
+                        adminStyles.adminMenuButton,
+                        blackTextMenuIds.has(item.id) &&
+                          adminStyles.adminMenuButtonBlack
+                      )}
+                      style={{ color: buttonTextColor }}
+                      disabled={isLocked}
+                      onClick={() =>
+                        isLocked
+                          ? undefined
+                          : setOpenDropdownId((prev) =>
+                              prev === item.id ? null : item.id
+                            )
+                      }
+                    >
+                      <div className={headerStyles.menuButtonContent}>
+                        <span className={headerStyles.menuContent}>
+                          {item.label}
+                        </span>
+                      </div>
+                    </button>
+
+                    <div
+                      className={classnames(
+                        memberAreaStyles.dropdownWrapper,
+                        memberAreaStyles.loggedIn,
+                        openDropdownId === item.id && memberAreaStyles.open,
+                        adminStyles.adminDropdownWrapper
+                      )}
+                      style={
+                        {
+                          left: 0,
+                          right: "auto",
+                          // Match content height (no 80vh scrolling). 60px == header height.
+                          maxHeight:
+                            openDropdownId === item.id
+                              ? `${item.dropdownItems.length * 60}px`
+                              : undefined,
+                          "--admin-dropdown-bg": isLocked
+                            ? lockedBg
+                            : item.color,
+                        } as React.CSSProperties
+                      }
+                    >
+                      <menu className={adminStyles.adminDropdownMenu}>
+                        {item.dropdownItems.map((dropdownItem, dropdownIdx) => (
+                          <div
+                            key={`${item.id}-dropdown-${dropdownIdx}`}
+                            className={classnames(
+                              dropdownStyles.dropdownButtonWrapper,
+                              adminStyles.adminDropdownButtonWrapper
+                            )}
+                            style={
+                              {
+                                "--hover-color": "#D8F2F6",
+                                "--admin-dropdown-bg": isLocked
+                                  ? lockedBg
+                                  : item.color,
+                              } as React.CSSProperties
+                            }
+                          >
+                            {isLocked ? (
+                              <span
+                                className={classnames(
+                                  dropdownStyles.dropdownButton,
+                                  adminStyles.adminDropdownButton,
+                                  blackTextMenuIds.has(item.id) &&
+                                    adminStyles.adminDropdownButtonBlack
+                                )}
+                                style={{
+                                  color: lockedText,
+                                  cursor: "not-allowed",
+                                }}
+                              >
+                                <div
+                                  className={classnames(
+                                    dropdownStyles.dropdownTextWrapper,
+                                    adminStyles.adminDropdownTextWrapper
+                                  )}
+                                >
+                                  <span
+                                    className={classnames(
+                                      dropdownStyles.dropdownText,
+                                      adminStyles.adminDropdownText
+                                    )}
+                                  >
+                                    {dropdownItem.name}
+                                  </span>
+                                </div>
+                              </span>
+                            ) : (
+                              <Link
+                                className={classnames(
+                                  dropdownStyles.dropdownButton,
+                                  adminStyles.adminDropdownButton,
+                                  blackTextMenuIds.has(item.id) &&
+                                    adminStyles.adminDropdownButtonBlack
+                                )}
+                                href={dropdownItem.action}
+                                onClick={() => setOpenDropdownId(null)}
+                              >
+                                <div
+                                  className={classnames(
+                                    dropdownStyles.dropdownTextWrapper,
+                                    adminStyles.adminDropdownTextWrapper
+                                  )}
+                                >
+                                  <span
+                                    className={classnames(
+                                      dropdownStyles.dropdownText,
+                                      adminStyles.adminDropdownText
+                                    )}
+                                  >
+                                    {dropdownItem.name}
+                                  </span>
+                                </div>
+                              </Link>
+                            )}
+                          </div>
+                        ))}
+                      </menu>
+                    </div>
+                  </div>
+                ) : isLocked ? (
+                  <div
+                    className={classnames(
+                      headerStyles.menuButton,
+                      adminStyles.adminMenuButton,
+                      blackTextMenuIds.has(item.id) &&
+                        adminStyles.adminMenuButtonBlack
+                    )}
+                    style={{ color: lockedText, cursor: "not-allowed" }}
+                  >
+                    <div className={headerStyles.menuButtonContent}>
+                      <span className={headerStyles.menuContent}>
+                        {item.label}
+                      </span>
+                    </div>
+                  </div>
+                ) : (
+                  <Link
+                    className={classnames(
+                      headerStyles.menuButton,
+                      adminStyles.adminMenuButton,
+                      blackTextMenuIds.has(item.id) &&
+                        adminStyles.adminMenuButtonBlack
+                    )}
+                    style={{ color: buttonTextColor }}
+                    href={("/" + item.path) as Route}
+                    passHref
+                  >
+                    <div className={headerStyles.menuButtonContent}>
+                      <span className={headerStyles.menuContent}>
+                        {item.label}
+                      </span>
+                    </div>
+                  </Link>
+                )}
+              </div>
+            )
+          })()
+        )}
 
       {/* Member area tab (same behavior as normal header) */}
       <div
