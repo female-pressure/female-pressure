@@ -4,9 +4,10 @@ import React, { useState, useEffect } from "react"
 import { useSession } from "next-auth/react"
 import { usePathname } from "next/navigation"
 
-import AdminHeaderDesktop, { AdminStatus } from "./desktop/AdminHeaderDesktop"
+import AdminHeaderDesktop from "./desktop/AdminHeaderDesktop"
 import HeaderDesktop from "./desktop/HeaderDesktop"
 import HeaderMobile from "./mobile/HeaderMobile"
+import type { AdminLevel } from "@/interfaces/AdminLevel"
 
 // MIGRATED: Removed export const dynamic = 'force-dynamic' (incompatible with Cache Components)
 const mobileBreakpoint = 880
@@ -49,7 +50,7 @@ const Header: React.FC = () => {
           isLoggedIn={isLoggedIn}
           isLoading={status === "loading"}
           isAdmin={isAdmin}
-          adminStatus={data?.user?.role as AdminStatus}
+          adminStatus={data?.user?.role as AdminLevel}
         />
       ) : (
         <HeaderDesktop

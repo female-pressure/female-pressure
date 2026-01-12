@@ -1,5 +1,5 @@
 import type User from "@/interfaces/User"
-import type { Role } from "@/interfaces/User"
+import type { Role } from "@/interfaces/Role"
 
 import NextAuth from "next-auth"
 import Credentials from "next-auth/providers/credentials"
@@ -28,8 +28,9 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     async jwt({ token, user }) {
       if (user) {
         token.memberId = user.memberid
-        token.role = user.role
         token.slug = user.slug
+        token.role = user.role ?? null
+        token.adminStatus = user.adminStatus ?? null
       }
       return token
     },
@@ -37,8 +38,17 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       // The return type will match the one returned in `useSession()`
       if (token && session.user) {
         session.user.memberid = token.memberId as string | undefined
-        session.user.role = token.role
         session.user.slug = token.slug as string | undefined
+        session.user.role = token.role as
+          | "member"
+          | "admin"
+          | "superadmin"
+          | null
+        session.user.adminStatus = token.adminStatus as
+          | "approval"
+          | "admin"
+          | "superadmin"
+          | null
       }
       return session
     },

@@ -2,8 +2,7 @@ import { connection } from "next/server"
 import { forbidden } from "next/navigation"
 import AdminHeaderDesktop from "@/components/header/desktop/AdminHeaderDesktop"
 import { auth } from "@/app/auth"
-
-type AdminStatus = "approval" | "admin" | "superadmin"
+import type { AdminLevel } from "@/interfaces/AdminLevel"
 
 export default async function AdminLayout({
   children,
@@ -13,7 +12,7 @@ export default async function AdminLayout({
   await connection()
 
   const session = await auth()
-  const adminStatus = session?.user?.role as AdminStatus | undefined
+  const adminStatus = session?.user?.role as AdminLevel | undefined
 
   if (
     !session?.user ||

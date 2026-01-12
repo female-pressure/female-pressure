@@ -1,15 +1,13 @@
-import AdminStatus from "./AdminStatus"
-import MemberStatus from "./MemberStatus"
-
-type Role = Pick<AdminStatus & MemberStatus, "member" | "admin" | "superadmin">
+import type { Role } from "./Role"
+import type { AdminLevel } from "./AdminLevel"
 
 interface User {
   email: string
   memberId: string | null
   emailVerified: boolean
   role: Role
+  adminLevel: AdminLevel | null
   slug: string
 }
 
-export type { Role }
 export default User

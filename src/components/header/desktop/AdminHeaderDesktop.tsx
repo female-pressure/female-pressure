@@ -10,19 +10,19 @@ import classnames from "classnames"
 import JoinButton from "../JoinButton"
 import MemberArea from "../../member/MemberArea"
 
+import type { AdminLevel } from "@/interfaces/AdminLevel"
+
 import fpLogo from "../../../../public/fp-main-logo.svg"
 import headerStyles from "./HeaderDesktop.module.scss"
 import adminStyles from "./AdminHeaderDesktop.module.scss"
 import memberAreaStyles from "../../member/MemberArea.module.scss"
 import dropdownStyles from "../../member/MemberAreaMenu.module.scss"
 
-export type AdminStatus = "approval" | "admin" | "superadmin"
-
 interface Props {
   isLoggedIn: boolean
   isLoading: boolean
   isAdmin: boolean
-  adminStatus: AdminStatus
+  adminStatus: AdminLevel
 }
 
 interface AdminMenuItem {
@@ -34,12 +34,12 @@ interface AdminMenuItem {
     name: string
     action: Route
   }>
-  minStatus?: AdminStatus // minimum status required to access
+  minStatus?: AdminLevel // minimum status required to access
 }
 
-const canAccess = (item: AdminMenuItem, status: AdminStatus) => {
+const canAccess = (item: AdminMenuItem, status: AdminLevel) => {
   if (!item.minStatus) return true
-  const levels: AdminStatus[] = ["approval", "admin", "superadmin"]
+  const levels: AdminLevel[] = ["approval", "admin", "superadmin"]
   return levels.indexOf(status) >= levels.indexOf(item.minStatus)
 }
 

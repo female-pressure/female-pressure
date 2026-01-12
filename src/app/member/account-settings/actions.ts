@@ -69,7 +69,7 @@ export async function requestEmailChange(
   const greetingName = formData.get("greeting-name") as string
 
   if (
-    currentEmail !== undefined &&
+    typeof currentEmail === "string" &&
     currentEmail.toLowerCase() === email.toLowerCase()
   ) {
     return {
