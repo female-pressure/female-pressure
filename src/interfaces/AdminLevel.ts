@@ -1,3 +1,3 @@
-export const AdminLevels = ["approval", "admin", "superadmin"] as const
+export const AdminLevels = ["approval", "admin", "superadmin"]
 
 export type AdminLevel = (typeof AdminLevels)[number]

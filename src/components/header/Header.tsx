@@ -1,4 +1,5 @@
 "use client"
+import type { AdminLevel } from "@/interfaces/AdminLevel"
 
 import React, { useState, useEffect } from "react"
 import { useSession } from "next-auth/react"
@@ -7,19 +8,18 @@ import { usePathname } from "next/navigation"
 import AdminHeaderDesktop from "./desktop/AdminHeaderDesktop"
 import HeaderDesktop from "./desktop/HeaderDesktop"
 import HeaderMobile from "./mobile/HeaderMobile"
-import type { AdminLevel } from "@/interfaces/AdminLevel"
 
 // MIGRATED: Removed export const dynamic = 'force-dynamic' (incompatible with Cache Components)
 const mobileBreakpoint = 880
 
-const Header: React.FC = () => {
+const Header = () => {
   const [isMobile, setIsMobile] = useState<boolean | undefined>(undefined)
   const { data, status } = useSession()
   const pathname = usePathname()
   const isLoggedIn = status === "authenticated"
   const isAdmin =
     data?.user?.role === "admin" || data?.user?.role === "superadmin"
-  const isAdminRoute = pathname.startsWith("/member/admin")
+  const isAdminRoute = pathname.startsWith("/admin")
 
   useEffect(() => {
     const handleResize = () => {

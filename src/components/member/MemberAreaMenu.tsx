@@ -1,6 +1,7 @@
+import type { Route } from "next"
+
 import React from "react"
 import Link from "next/link"
-import type { Route } from "next"
 
 import { signOut } from "next-auth/react"
 
@@ -52,7 +53,7 @@ const UserMenu = ({ isAdmin, setOpen }: Props) => {
       adminOnly: true,
     },
     {
-      action: () => signOut(), // wrap in function to match () => void
+      action: () => signOut({ callbackUrl: "/member/login" }),
       name: "log out",
       hoverColor: isAdmin ? "#C8ECF2" : "#B8E2E8",
       adminOnly: false,

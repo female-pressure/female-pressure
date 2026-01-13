@@ -12,7 +12,7 @@ export default async function AdminLayout({
   await connection()
 
   const session = await auth()
-  const adminStatus = session?.user?.role as AdminLevel | undefined
+  const adminStatus = session?.user?.role as AdminLevel
 
   if (
     !session?.user ||
