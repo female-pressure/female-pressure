@@ -59,18 +59,18 @@ const menuItems: AdminMenuItem[] = [
   },
   {
     id: "join-request",
-    label: "join request",
-    path: "/admin/join-request",
+    label: "join requests",
+    path: "/admin/join-requests",
     color: "#05A1B8",
     minStatus: "approval",
     dropdownItems: [
       {
         name: "pending join requests",
-        action: "/admin/join-request/pending-join-requests" as Route,
+        action: "/admin/join-requests/pending-join-requests" as Route,
       },
       {
         name: "pending accounts",
-        action: "/admin/join-request/pending-accounts" as Route,
+        action: "/admin/join-requests/pending-accounts" as Route,
       },
     ],
   },
