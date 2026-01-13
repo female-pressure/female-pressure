@@ -6,10 +6,23 @@ import React, { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { fromZodError } from "@/lib/validation"
 import { passwordForgotSchema } from "@/lib/validation/schemas"
+import {
+  invalidTokenError,
+  multipleRecordsFoundError,
+  internalServerError,
+} from "@/lib/validation/errorMessages"
 import ForgotPasswordForm from "@/components/member/ForgotPasswordForm"
 import LegacyUsernameForm from "@/components/member/LegacyUsernameForm"
 import FlowNode from "@/components/member/FlowNode"
 import FlowResult from "@/components/member/FlowResult"
+import UserNotFoundError from "./UserNotFoundError"
+
+type ForgotPasswordErrorCode =
+  | "email-not-found"
+  | "username-not-found"
+  | "multiple-records-found"
+  | "internal-server-error"
+  | "invalid-token"
 
 enum FlowState {
   Initiated,
@@ -20,11 +33,9 @@ enum FlowState {
   Success,
 }
 
-import errorMessages from "./errorMessages"
-
 const ForgotPassword = () => {
   const [email, setEmail] = useState("")
-  const [errors, setErrors] = useState<React.ReactNode[] | undefined>(undefined)
+  const [errors, setErrors] = useState<React.ReactNode[] | undefined>()
   const [flowState, setFlowState] = useState<FlowState | undefined>(undefined)
   const [oldLogin, setOldLogin] = useState("")
   const [token, setToken] = useState<string | undefined>(undefined)
@@ -42,6 +53,21 @@ const ForgotPassword = () => {
   }, [flowState])
 
   useEffect(() => setErrors(undefined), [email, oldLogin])
+
+  function getError(code: ForgotPasswordErrorCode) {
+    switch (code) {
+      case "username-not-found":
+        return <UserNotFoundError mode="username" />
+      case "email-not-found":
+        return <UserNotFoundError mode="email address" />
+      case "invalid-token":
+        return invalidTokenError
+      case "multiple-records-found":
+        return multipleRecordsFoundError
+      case "internal-server-error":
+        return internalServerError
+    }
+  }
 
   async function handleEmailSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -80,7 +106,7 @@ const ForgotPassword = () => {
     } else {
       if (result.errors) {
         setErrors(
-          result.errors.map((code: string) => errorMessages[code] || code)
+          result.errors.map((code: ForgotPasswordErrorCode) => getError(code))
         )
       } else {
         setErrors(["unknown error"])
@@ -104,12 +130,10 @@ const ForgotPassword = () => {
       return
     }
 
-    if (Array.isArray(result.errors)) {
+    if (result.errors) {
       setErrors(
-        result.errors.map((code: string) => errorMessages[code] || code)
+        result.errors.map((code: ForgotPasswordErrorCode) => getError(code))
       )
-    } else if (typeof result.errors === "string") {
-      setErrors([errorMessages[result.errors] || result.errors])
     } else {
       setErrors(["an unknown error occurred."])
     }

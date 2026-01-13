@@ -1,8 +1,8 @@
 "use server"
 
-import type FormError from "../../../interfaces/FormError"
+import type FormError from "@/interfaces/FormError"
 
-import { BlockedUntilError, getSlugPreview } from "../../../db/models/nameModel"
+import { BlockedUntilError, getSlugPreview } from "@/db/models/nameModel"
 
 export async function slugPreview(
   memberId: number,

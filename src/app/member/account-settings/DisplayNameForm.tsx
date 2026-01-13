@@ -4,6 +4,7 @@ import type { Member } from "@/interfaces/models/members"
 import { startTransition, useState, useEffect } from "react"
 import classNames from "classnames"
 
+import { deleteKey } from "../../../lib/object"
 import InfoBubble from "../../../components/shared/InfoBubble"
 import SubmitButton from "../../../components/form/SubmitButton"
 import ProfileUrlCopy from "../../../components/shared/ProfileUrlCopy"
@@ -103,8 +104,7 @@ const DisplayNameForm = ({ profile }: Props) => {
     setShowConfirmation(false)
     setPreviewSlug("")
     if (errors && errors.displayName) {
-      delete errors.displayName
-      setErrors({ ...errors })
+      setErrors(deleteKey(errors, "displayName"))
     }
   }
 

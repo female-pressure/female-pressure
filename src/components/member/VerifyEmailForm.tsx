@@ -42,10 +42,10 @@ const VerifyEmailForm = (props: Props) => {
     } catch (error) {
       if (error instanceof ZodError) {
         const formError = fromZodError(error)
-        if (formError.gdprConsent?.length > 0) {
+        if (formError.gdprConsent && formError.gdprConsent.length > 0) {
           setGdprConsentError(formError.gdprConsent.join("; "))
         }
-        if (formError.email?.length > 0) {
+        if (formError.email && formError.email.length > 0) {
           setEmailError(formError.email.join("; "))
         }
       }

@@ -36,10 +36,10 @@ const loginWithUsername = async function (
 ): Promise<User[]> {
   const queryString = `
     SELECT email
-         , member_id as memberId
-         , admin_status as adminStatus
-         , member_status as memberStatus
-         , email_verified as emailVerified
+         , member_id AS memberId
+         , admin_status AS adminStatus
+         , member_status AS memberStatus
+         , email_verified AS emailVerified
          , CASE
              WHEN admin_status = 'superadmin'
              THEN 'superadmin'
@@ -64,10 +64,10 @@ const loginWithEmail = async function (
 ): Promise<User[]> {
   const queryString = `
     SELECT email
-         , member_id as memberId
-         , admin_status as adminStatus
-         , member_status as memberStatus
-         , email_verified as emailVerified
+         , member_id AS memberId
+         , admin_status AS adminStatus
+         , member_status AS memberStatus
+         , email_verified AS emailVerified
          , CASE
              WHEN admin_status = 'superadmin'
              THEN 'superadmin'

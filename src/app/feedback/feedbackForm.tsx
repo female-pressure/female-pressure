@@ -1,11 +1,14 @@
 "use client"
 
+import type FormError from "@/interfaces/FormError"
+
 import React, { useState } from "react"
+import { deleteKey } from "@/lib/object"
+import { fromZodError } from "@/lib/validation"
 import styles from "@/components/form/Form.module.scss"
 import SubmitButton from "@/components/form/SubmitButton"
 import { feedbackFormSchema } from "@/lib/validation/schemas"
 import { ZodError } from "zod"
-import { fromZodError } from "@/lib/validation"
 import CharacterCounter from "@/components/form/CharacterCounter"
 import InputError from "@/components/form/InputError"
 
@@ -29,7 +32,7 @@ const FeedbackForm = () => {
     message: "",
   })
 
-  const [errors, setErrors] = useState<{ [key: string]: string }>({})
+  const [errors, setErrors] = useState<FormError>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitStatus, setSubmitStatus] = useState<
     "idle" | "success" | "error"
@@ -45,14 +48,7 @@ const FeedbackForm = () => {
     }))
 
     if (isFeedbackField(fieldName)) {
-      setErrors((prev) => {
-        if (!prev[fieldName]) {
-          return prev
-        }
-        const newErrors = { ...prev }
-        delete newErrors[fieldName]
-        return newErrors
-      })
+      setErrors((prev) => (prev[fieldName] ? prev : deleteKey(prev, fieldName)))
     }
   }
 
@@ -67,21 +63,11 @@ const FeedbackForm = () => {
     const result = feedbackFormSchema.shape[fieldName].safeParse(value)
     if (!result.success) {
       const message = result.error.issues[0]?.message
-      setErrors((prev) => ({
-        ...prev,
-        [fieldName]: message ?? "",
-      }))
+      setErrors((prev) => ({ ...prev, [fieldName]: [message] }))
       return
     }
 
-    setErrors((prev) => {
-      if (!prev[fieldName]) {
-        return prev
-      }
-      const newErrors = { ...prev }
-      delete newErrors[fieldName]
-      return newErrors
-    })
+    setErrors((prev) => (prev[fieldName] ? prev : deleteKey(prev, fieldName)))
   }
 
   const validateFormSubmit = (): boolean => {
@@ -92,13 +78,7 @@ const FeedbackForm = () => {
     } catch (error) {
       if (error instanceof ZodError) {
         const fieldErrors = fromZodError(error)
-        const singleErrors: { [key: string]: string } = {}
-        for (const key in fieldErrors) {
-          if (fieldErrors[key]?.length > 0) {
-            singleErrors[key] = fieldErrors[key][0]
-          }
-        }
-        setErrors(singleErrors)
+        setErrors(fieldErrors)
       }
       return false
     }

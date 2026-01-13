@@ -1,6 +1,6 @@
 "use server"
 
-import type FormError from "../../../interfaces/FormError"
+import type FormError from "@/interfaces/FormError"
 
 import { auth } from "@/app/auth"
 import {

@@ -1,5 +1,5 @@
-// error messages catalog
-//
+// error message catalog
+
 const nameRequiredErrorMessage =
   "we need your name. you can set the value below to private if you don't want to disclose it."
 const invalidEmailError = "please enter a valid email address"
@@ -11,6 +11,12 @@ const aliasMatchesDisplayNameError =
   "an alias can't be the same as your display name"
 const nonEmptyNameError = "please enter a name"
 
+const invalidTokenError = "invalid token. please start the process again."
+const multipleRecordsFoundError = "multiple records found for your request."
+
+const internalServerError =
+  "an unexpected error occurred. please try again later."
+
 export {
   aliasMatchesDisplayNameError,
   duplicateEntryError,
@@ -20,4 +26,9 @@ export {
   maximumLength50CharactersError,
   nameRequiredErrorMessage,
   nonEmptyNameError,
+  // forgot password flow
+  invalidTokenError,
+  multipleRecordsFoundError,
+  // general errors
+  internalServerError,
 }

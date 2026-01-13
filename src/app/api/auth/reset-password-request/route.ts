@@ -12,19 +12,16 @@ import ResetPasswordEmail from "@/email/ResetPassword"
 export async function POST(req: NextRequest) {
   try {
     const data: { email: string } = await req.json()
+    const resetPasswordToken = createRandomString(64)
+    const result = await createPasswordResetHash(data.email, resetPasswordToken)
 
-    // Generate token for password reset
-    const token = createRandomString(64)
-    const result = await createPasswordResetHash(data.email, token)
-
-    // If no password reset hash was created
+    // no password reset hash was created
     if (!result) {
       const possibleMember = await lookupWithEmailTobe(data.email)
 
       if (possibleMember.length === 0) {
-        // Email does not exist in DB
         return NextResponse.json(
-          { errors: ["email_not_found"] },
+          { errors: ["email-not-found"] },
           { status: 404 }
         )
       }
@@ -32,26 +29,27 @@ export async function POST(req: NextRequest) {
       const { old_login, member_status, member_id } = possibleMember[0]
 
       if (old_login && member_status === "member") {
-        // Old member flow, send back token
+        // old member legacy username flow, send back token
         const encrypted = encryptObject({ memberId: member_id })
         const token = Buffer.from(encrypted).toString("base64")
         return NextResponse.json({ nextState: "old-member", token })
       }
 
-      // Other member statuses handled here
       return NextResponse.json({ nextState: member_status })
     }
 
     if (result > 1) {
       // Should never happen - multiple records found
       return NextResponse.json(
-        { errors: ["multiple_records_found"] },
+        { errors: ["multiple-records-found"] },
         { status: 500 }
       )
     }
 
     // Build reset password URL and send email
-    const resetPasswordUrl = buildUrl("member/reset-password", { token })
+    const resetPasswordUrl = buildUrl("member/reset-password", {
+      token: resetPasswordToken,
+    })
     const resetPasswordEmail = ResetPasswordEmail(resetPasswordUrl)
     await sendMail(data.email, resetPasswordEmail)
 
@@ -59,7 +57,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ nextState: "success" })
   } catch {
     return NextResponse.json(
-      { errors: ["internal_server_error"] },
+      { errors: ["internal-server-error"] },
       { status: 500 }
     )
   }

@@ -1,7 +1,8 @@
-import type { FormErrors } from "."
+import type FormError from "../../../interfaces/FormError"
 
 import { useEffect, useState, startTransition } from "react"
 
+import { deleteKey } from "../../../lib/object"
 import FlashMessage from "../../../components/shared/FlashMessage"
 import InputError from "../../../components/form/InputError"
 import Password from "../../../components/member/Password"
@@ -17,7 +18,7 @@ const PasswordChangeForm = () => {
   const [currentPassword, setCurrentPassword] = useState("")
   const [newPassword, setNewPassword] = useState("")
   const [confirmPassword, setConfirmPassword] = useState("")
-  const [errors, setErrors] = useState<FormErrors | undefined>()
+  const [errors, setErrors] = useState<FormError | undefined>()
   const [state, formAction, pending, reset] = useResettableActionState(
     changePassword,
     initState()
@@ -34,17 +35,23 @@ const PasswordChangeForm = () => {
 
   function handleCurrentPasswordChange(e: React.ChangeEvent<HTMLInputElement>) {
     setCurrentPassword(e.currentTarget.value)
-    setErrors({ ...errors, currentPassword: undefined })
+    if (errors) {
+      setErrors(deleteKey(errors, "currentPassword"))
+    }
   }
 
   function handleNewPasswordChange(e: React.ChangeEvent<HTMLInputElement>) {
     setNewPassword(e.currentTarget.value)
-    setErrors({ ...errors, newPassword: undefined })
+    if (errors) {
+      setErrors(deleteKey(errors, "newPassword"))
+    }
   }
 
   function handleConfirmPasswordChange(e: React.ChangeEvent<HTMLInputElement>) {
     setConfirmPassword(e.currentTarget.value)
-    setErrors({ ...errors, confirmPassword: undefined })
+    if (errors) {
+      setErrors(deleteKey(errors, "confirmPassword"))
+    }
   }
 
   return (

@@ -2,6 +2,7 @@ import type FormError from "../../../interfaces/FormError"
 
 import classnames from "classnames"
 import { useActionState, useEffect, useState } from "react"
+import { deleteKey } from "../../../lib/object"
 import { emailAddressValidator } from "../../../lib/validation/validators"
 
 import InfoBubble from "../../../components/shared/InfoBubble"
@@ -27,9 +28,7 @@ const initialState: FormState = { message: "" }
 export default function EmailForm({ currentEmail, greetingName }: Props) {
   const [email, setEmail] = useState("")
   const [message, setMessage] = useState<string | undefined>(undefined)
-  const [errors, setErrors] = useState<{ [key: string]: string[] | undefined }>(
-    {}
-  )
+  const [errors, setErrors] = useState<FormError | undefined>()
 
   const [state, emailAction] = useActionState<FormState, FormData>(
     (state, formData) => requestEmailChange(state, formData),
@@ -38,8 +37,7 @@ export default function EmailForm({ currentEmail, greetingName }: Props) {
 
   const handleEmailChange = (ev: React.ChangeEvent<HTMLInputElement>) => {
     if (errors && errors.email) {
-      errors.email = undefined
-      setErrors({ ...errors })
+      setErrors(deleteKey(errors, "email"))
     }
     setMessage(undefined)
     setEmail(ev.currentTarget.value)
@@ -104,7 +102,7 @@ export default function EmailForm({ currentEmail, greetingName }: Props) {
           value={email}
           className={classnames(
             styles.input,
-            errors.email && styles.inputError
+            errors?.email && styles.inputError
           )}
           placeholder="enter new email address"
           onChange={handleEmailChange}

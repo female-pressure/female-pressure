@@ -4,11 +4,13 @@ import type { BookingContact, Member } from "@/interfaces/models/members"
 import type { WorkFields, Genres } from "@/interfaces/models/search"
 import type { MaxCatalogLimits } from "@/interfaces/models/maxCatalog"
 import type DiscloseLevel from "@/interfaces/DiscloseLevel"
+import type FormError from "@/interfaces/FormError"
 
 import classnames from "classnames"
 import { startTransition, useState, useEffect, useRef, useMemo } from "react"
 import Image from "next/image"
 
+import { deleteKey } from "../../../lib/object"
 import {
   aliasMatchesDisplayNameError,
   invalidUrlError,
@@ -59,9 +61,7 @@ const ProfileSettingsForm = ({
   maxCatalogLimits,
 }: ProfileSettingsFormProps) => {
   const [formData, setFormData] = useState<Member>(profile)
-  const [errors, setErrors] = useState<{ [key: string]: string[] | undefined }>(
-    {}
-  )
+  const [errors, setErrors] = useState<FormError>({})
   const [locationsOpen, setLocationsOpen] = useState(false)
   const [workFieldsOpen, setWorkFieldsOpen] = useState(false)
   const [genresOpen, setGenresOpen] = useState(false)
@@ -196,8 +196,7 @@ const ProfileSettingsForm = ({
     setFormData({ ...formData, [name]: nullEmptyString(value) })
 
     if (errors && errors[name]) {
-      errors[name] = undefined
-      setErrors(errors)
+      setErrors(deleteKey(errors, name))
     }
   }
 
@@ -215,11 +214,9 @@ const ProfileSettingsForm = ({
           ...errors,
           [name]: [result.error.issues[0]?.message || "Invalid value"],
         })
-      } else {
-        // Clear error if validation passes
-        const newErrors = { ...errors }
-        delete newErrors[name]
-        setErrors(newErrors)
+      } else if (errors) {
+        // clear error if validation passes
+        setErrors(deleteKey(errors, name))
       }
     } else if (name === "last_name") {
       const result =
@@ -229,11 +226,9 @@ const ProfileSettingsForm = ({
           ...errors,
           [name]: [result.error.issues[0]?.message || "Invalid value"],
         })
-      } else {
-        // Clear error if validation passes
-        const newErrors = { ...errors }
-        delete newErrors[name]
-        setErrors(newErrors)
+      } else if (errors) {
+        // clear error if validation passes
+        setErrors(deleteKey(errors, name))
       }
     } else if (name === "nickname") {
       const result = memberProfileSettingsSchema.shape.nickname.safeParse(value)
@@ -242,11 +237,9 @@ const ProfileSettingsForm = ({
           ...errors,
           [name]: [result.error.issues[0]?.message || "Invalid value"],
         })
-      } else {
-        // Clear error if validation passes
-        const newErrors = { ...errors }
-        delete newErrors[name]
-        setErrors(newErrors)
+      } else if (errors) {
+        // clear error if validation passes
+        setErrors(deleteKey(errors, name))
       }
     } else if (name === "phone") {
       const result = memberProfileSettingsSchema.shape.phone.safeParse(value)
@@ -255,11 +248,9 @@ const ProfileSettingsForm = ({
           ...errors,
           [name]: [result.error.issues[0]?.message || "Invalid value"],
         })
-      } else {
-        // Clear error if validation passes
-        const newErrors = { ...errors }
-        delete newErrors[name]
-        setErrors(newErrors)
+      } else if (errors) {
+        // clear error if validation passes
+        setErrors(deleteKey(errors, name))
       }
     }
   }
@@ -287,16 +278,18 @@ const ProfileSettingsForm = ({
 
   const setLocations = (locations: Array<{ geo_id: string; name: string }>) => {
     setFormData({ ...formData, locations })
-    errors.locations = undefined
-    setErrors(errors)
+    if (errors) {
+      setErrors(deleteKey(errors, "locations"))
+    }
   }
 
   const setLinks = (
     links: Array<{ url: string; service: string | null }> | null
   ) => {
     setFormData({ ...formData, links })
-    errors.links = undefined
-    setErrors(errors)
+    if (errors) {
+      setErrors(deleteKey(errors, "links"))
+    }
   }
 
   const removeLocation = (index: number) => {
@@ -310,22 +303,30 @@ const ProfileSettingsForm = ({
     if (selected.length <= maxCatalogLimits.work_fields) {
       setSelectedWorkFields(selected)
       setFormData({ ...formData, workfields: selected })
-      errors.workfields = undefined
-      setErrors(errors)
+      if (errors) {
+        setErrors(deleteKey(errors, "workfields"))
+      }
     }
   }
 
   const handleGenreSelect = (selected: string[]) => {
-    if (selected.length <= maxCatalogLimits.genres) {
-      setSelectedGenres(selected)
-      setFormData({ ...formData, genres: selected })
+    if (selected.length > maxCatalogLimits.genres) {
+      return
+    }
+
+    setSelectedGenres(selected)
+    setFormData({ ...formData, genres: selected })
+
+    if (errors) {
+      setErrors(deleteKey(errors, "genres"))
     }
   }
 
   const setBookingContacts = (booking: BookingContact[]) => {
     setFormData({ ...formData, booking })
-    errors.booking = undefined
-    setErrors(errors)
+    if (errors) {
+      setErrors(deleteKey(errors, "booking"))
+    }
   }
 
   const isFormValid = useMemo(() => {
@@ -751,10 +752,9 @@ const ProfileSettingsForm = ({
             onChange={setBookingContacts}
             maxFields={maxCatalogLimits.booking_contacts}
             setFieldError={(error) =>
-              setErrors((prev) => ({
-                ...prev,
-                booking: error ? [error] : undefined,
-              }))
+              setErrors((prev) =>
+                error ? { ...prev, booking: [error] } : { ...prev }
+              )
             }
           />
         </div>

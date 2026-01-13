@@ -6,38 +6,37 @@ export async function POST(req: NextRequest) {
   try {
     const data: { oldLogin: string; token: string } = await req.json()
 
-    // Decode the token
     const decoded = Buffer.from(data.token, "base64").toString("ascii")
     const decrypted = decryptObject<{ memberId: string }>(decoded)
 
-    // Invalid token or failed decryption
+    // invalid token or failed decryption
     if (!decrypted) {
-      return NextResponse.json({ errors: ["invalid_token"] }, { status: 400 })
+      return NextResponse.json({ errors: ["invalid-token"] }, { status: 400 })
     }
 
-    // Check member in database
+    // check if there is a member by that legacy username in the database
     const result = await verifyOldLoginMember(decrypted.memberId, data.oldLogin)
 
     if (result.length === 0) {
       return NextResponse.json(
-        { errors: ["old_login_not_found"] },
+        { errors: ["username-not-found"] },
         { status: 404 }
       )
     }
 
     if (result.length > 1) {
       return NextResponse.json(
-        { errors: ["multiple_records_found"] },
+        { errors: ["multiple-records-found"] },
         { status: 500 }
       )
     }
 
-    // All good — redirect to verify-email route
+    // all good — redirect to verify-email route
     const redirectTo = `/member/verify-email/${data.token}`
     return NextResponse.json({ redirectTo })
   } catch {
     return NextResponse.json(
-      { errors: ["internal_server_error"] },
+      { errors: ["internal-server-error"] },
       { status: 500 }
     )
   }
