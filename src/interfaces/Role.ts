@@ -1,1 +1,3 @@
-export type Role = "member" | "admin" | "superadmin"
+import AdminLevel from "./AdminLevel"
+
+export type Role = "member" | AdminLevel
