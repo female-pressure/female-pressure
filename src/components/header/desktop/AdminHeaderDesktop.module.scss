@@ -11,26 +11,21 @@
 
 .adminMenuButtonBlack {
   color: black;
-  font-size: v.$medium-text;
-
-  &:hover {
-    font-size: v.$menu-text;
-  }
 }
 
 .adminLocked {
   background-color: #d9d9d9 !important;
 
   &:hover {
-    height: 60px !important; // prevent height animation
-    box-shadow: none !important; // remove shadow
-    padding-bottom: 0 !important; // remove padding-bottom change
+    height: 60px; // prevent height animation
+    box-shadow: none; // remove shadow
+    padding-bottom: 0; // remove padding-bottom change
   }
 
   .adminMenuButton {
     color: #666666;
     cursor: not-allowed;
-    font-size: v.$medium-text !important; // fix font-size on hover
+    font-size: v.$medium-text; // fix font-size on hover
   }
 }
 
