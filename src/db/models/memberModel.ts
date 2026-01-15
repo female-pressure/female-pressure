@@ -12,14 +12,23 @@ import { updateSettings } from "./updateSettings"
 
 type MemberUpdateError = DataBaseError
 
+interface UpdateableMemberColumns {
+  leave_motive: string
+  first_name: string
+  last_name: string
+  nickname: string
+  phone: string
+  pronouns: string
+  blurb: string
+}
+
 async function consentToGdpr(member_id: string) {
   const query = `
     UPDATE members
        SET gdpr_consent = true
      WHERE member_id = $1 
   `
-  const filter = [member_id]
-  return await runUpdateQuery(query, filter)
+  return await runUpdateQuery(query, [member_id])
 }
 
 async function setSubscribeToMailinglist(memberId: string) {
@@ -28,8 +37,7 @@ async function setSubscribeToMailinglist(memberId: string) {
       VALUES ($1)
  ON CONFLICT DO NOTHING
   `
-  const filter = [memberId]
-  return await runUpdateQuery(query, filter)
+  return await runUpdateQuery(query, [memberId])
 }
 
 const fetchMemberById = async function (memberId: string): Promise<Member> {
@@ -151,8 +159,7 @@ const fetchMemberById = async function (memberId: string): Promise<Member> {
      WHERE m.member_id = $1
        AND member_status > 'applicant'
   `
-  const filter = [memberId]
-  const result = await runQuery(queryString, filter)
+  const result = await runQuery(queryString, [memberId])
   if (result.length < 1 || result.length > 1) {
     throw new Error("Member not found")
   }
@@ -280,8 +287,7 @@ async function updateMemberDiscloseLevel(
        SET disclose_${name} = $2
      WHERE member_id = $1
   `
-  const filter = [memberId, value]
-  await runUpdateQuery(query, filter)
+  await runUpdateQuery(query, [memberId, value])
 }
 
 async function getMember(memberId: string): Promise<Member> {
@@ -295,8 +301,7 @@ async function getMember(memberId: string): Promise<Member> {
      WHERE member_id = $1
        AND member_status > 'applicant'
   `
-  const filter = [memberId]
-  const result = await runQuery(queryString, filter)
+  const result = await runQuery(queryString, [memberId])
   if (result.length < 1 || result.length > 1) {
     throw Error("Member not found")
   }
@@ -461,9 +466,8 @@ async function getMemberProfileData(
      WHERE slug = $1
            AND member_status > 'applicant'
   `
-  const filter = [slug, disclose, memberId]
   const time = Date.now()
-  const result = await runQuery(queryString, filter)
+  const result = await runQuery(queryString, [slug, disclose, memberId])
   // eslint-disable-next-line no-console
   console.log("memberProfileData query", Date.now() - time, "ms")
   // if (result.length < 1) {
@@ -492,9 +496,8 @@ const unfollowMember = async (followerId: string, memberSlug: string) => {
            AND being_followed_id = (
              SELECT member_id
                FROM members
-              WHERE slug=$2
+              WHERE slug = $2
            )
-
   `
   const filter = [followerId, memberSlug]
   return await runUpdateQuery(query, filter)
@@ -538,8 +541,32 @@ async function getSitemapData(): Promise<SitemapMember[]> {
   return results
 }
 
+async function updateMember(
+  memberId: string,
+  data: Partial<UpdateableMemberColumns>
+) {
+  const setColumns = Object.keys(data)
+    .map((k, i) => `${k} = $${i + 2}`)
+    .join(" ")
+  const query = `
+    UPDATE members
+       SET ${setColumns}
+     WHERE member_id = $1
+  `
+  return await runUpdateQuery(query, [memberId, ...Object.values(data)])
+}
+
+async function deleteMember(memberId: string) {
+  const query = `
+    DELETE FROM members
+          WHERE member_id = $1
+  `
+  return await runUpdateQuery(query, [memberId])
+}
+
 export {
   consentToGdpr,
+  deleteMember,
   fetchFollowedMembers,
   fetchMemberById,
   followMember,
@@ -548,6 +575,7 @@ export {
   getSitemapData,
   setSubscribeToMailinglist,
   unfollowMember,
+  updateMember,
   updateMemberProfile,
   updateMemberDiscloseLevel,
 }

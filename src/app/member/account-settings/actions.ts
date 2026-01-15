@@ -7,7 +7,11 @@ import {
   checkCurrentPassword,
   updateCurrentPassword,
 } from "@/db/models/authModel"
-import { setSubscribeToMailinglist } from "@/db/models/memberModel"
+import {
+  deleteMember,
+  setSubscribeToMailinglist,
+  updateMember,
+} from "@/db/models/memberModel"
 import { BlockedUntilError, setDisplayName } from "@/db/models/nameModel"
 
 import { generateToken, sendVerificationEmail } from "@/lib/emailVerification"
@@ -158,15 +162,30 @@ export async function subscribeToMailingList() {
   return { success: true }
 }
 
-export async function deleteAccount(motive?: string) {
-  void motive
-  // TODO: Retrieve current user ID/session
+export async function deleteAccount(state: unknown, formData: FormData) {
+  const session = await auth()
+  if (!session?.user.memberid) {
+    return { error: "not logged in" }
+  }
 
-  // TODO: Save leave_motive to the members table for the current user
-  // Example: await db.members.update({ where: { id: userId }, data: { leave_motive: motive ?? null } })
+  const memberId = session.user.memberid
+  const motive = (formData.get("leaveMotive") as string | null) ?? null
 
-  // TODO: Implement actual account deletion or deactivation logic here
+  if (motive) {
+    const updateResult = await updateMember(memberId, { leave_motive: motive })
+    if (!updateResult) {
+      return {
+        error: "motive could not be stored",
+      }
+    }
+  }
 
-  // Simulate success
-  return { message: "account deleted", success: true }
+  const result = await deleteMember(memberId)
+  if (!result) {
+    return {
+      error: "member could not be deleted",
+    }
+  }
+
+  return { success: true, error: undefined }
 }

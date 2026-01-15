@@ -220,8 +220,7 @@ const redeemVerifyEmailHash = async function (token: string) {
      WHERE email_verify_hash = crypt($1, email_verify_hash)
            AND member_status > 'applicant'
   `
-  const filter = [token]
-  return await runUpdateQuery(query, filter)
+  return await runUpdateQuery(query, [token])
 }
 
 const checkCurrentPassword = async function (
@@ -261,8 +260,7 @@ const checkEmailExists = async function (email: string): Promise<boolean> {
      WHERE email = $1
            OR email_tobe = $1
   `
-  const filter = [email]
-  const result = await runQuery<{ count: string }>(query, filter)
+  const result = await runQuery<{ count: string }>(query, [email])
   return result.length > 0
 }
 
