@@ -1,9 +1,12 @@
 import classnames from "classnames"
 
-import { useActionState, useState } from "react"
+import { startTransition, useEffect, useState } from "react"
+import { signOut } from "next-auth/react"
+import { useResettableActionState } from "../../../hooks/action"
 import InfoBubble from "../../../components/shared/InfoBubble"
 import SubmitButton from "../../../components/form/SubmitButton"
 import CharacterCounter from "../../../components/form/CharacterCounter"
+import FormError from "../../../components/form/FormError"
 import { deleteAccount } from "./actions"
 
 import styles from "../../../components/form/Form.module.scss"
@@ -13,8 +16,30 @@ import { initState } from "."
 export default function DeleteAccountForm() {
   const [showConfirmation, setShowConfirmation] = useState(false)
   const [leaveMotive, setLeaveMotive] = useState("")
+  const [state, action, pending, reset] = useResettableActionState(
+    deleteAccount,
+    initState()
+  )
 
-  const [state, action] = useActionState(deleteAccount, initState())
+  function handleShowConfirmationButtonClick() {
+    setShowConfirmation(true)
+    startTransition(reset)
+  }
+
+  async function destroySession() {
+    await signOut({ redirectTo: "/" })
+  }
+
+  useEffect(() => {
+    if (state.error) {
+      setShowConfirmation(false)
+    }
+    if (state.success) {
+      destroySession()
+    }
+  }, [JSON.stringify(state)])
+
+  useEffect(() => startTransition(reset), [])
 
   return (
     <form action={action} className={styles.formWrapper} noValidate>
@@ -34,16 +59,20 @@ export default function DeleteAccountForm() {
                 that this will also permanently remove your profile from the
                 website.
               </InfoBubble>
+              )
             </div>
 
             <button
               type="button"
+              disabled={pending}
               className={classnames(styles.submitButton, styles.warning)}
               style={{ marginTop: 0 }}
-              onClick={() => setShowConfirmation(true)}
+              onClick={handleShowConfirmationButtonClick}
             >
               delete account
             </button>
+
+            {state?.error && <FormError errors={[state.error]} />}
           </>
         ) : (
           <>
@@ -86,6 +115,7 @@ export default function DeleteAccountForm() {
             />
             <button
               type="button"
+              disabled={pending}
               className={classnames(
                 styles.submitButton,
                 styles.accountSettings
@@ -97,7 +127,6 @@ export default function DeleteAccountForm() {
             </button>
           </>
         )}
-        {state?.error && <p>{state.error}</p>}
       </div>
     </form>
   )

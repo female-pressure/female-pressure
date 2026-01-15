@@ -187,5 +187,5 @@ export async function deleteAccount(state: unknown, formData: FormData) {
     }
   }
 
-  return { success: true, error: undefined }
+  return { success: true }
 }
