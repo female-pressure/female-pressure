@@ -1,16 +1,12 @@
 @use "../../../styles/variables.module" as v;
 
 .adminMenuButton {
-  color: white;
+  color: black;
   font-size: v.$medium-text;
 
   &:hover {
     font-size: v.$menu-text;
   }
-}
-
-.adminMenuButtonBlack {
-  color: black;
 }
 
 .adminLocked {
@@ -24,7 +20,7 @@
 
   .adminMenuButton {
     color: #666666;
-    cursor: not-allowed;
+    cursor: default;
     font-size: v.$medium-text; // fix font-size on hover
   }
 }
@@ -45,7 +41,7 @@
 }
 
 .adminDropdownButton {
-  color: white;
+  color: black;
   font-weight: normal;
   width: 100%;
   margin: 0;
@@ -56,13 +52,8 @@
   justify-content: flex-start;
 }
 
-.adminDropdownButtonBlack {
-  color: black;
-}
-
 .adminDropdownButton:hover {
   background-color: v.$pale-blue;
-  color: black;
 }
 
 .adminDropdownTextWrapper {

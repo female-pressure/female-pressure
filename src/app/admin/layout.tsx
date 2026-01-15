@@ -4,6 +4,8 @@ import AdminHeaderDesktop from "@/components/header/desktop/AdminHeaderDesktop"
 import { auth } from "@/app/auth"
 import type { AdminLevel } from "@/interfaces/AdminLevel"
 
+import styles from "./admin.module.scss"
+
 export default async function AdminLayout({
   children,
 }: {
@@ -25,7 +27,7 @@ export default async function AdminLayout({
   const isLoggedIn = !!session?.user
 
   return (
-    <>
+    <div className={styles.adminLayout}>
       <AdminHeaderDesktop
         isLoggedIn={isLoggedIn}
         isLoading={false}
@@ -33,6 +35,6 @@ export default async function AdminLayout({
         adminStatus={adminStatus!}
       />
       <main>{children}</main>
-    </>
+    </div>
   )
 }

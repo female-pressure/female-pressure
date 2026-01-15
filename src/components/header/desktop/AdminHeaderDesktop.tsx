@@ -92,17 +92,10 @@ const menuItems: AdminMenuItem[] = [
     ],
   },
   {
-    id: "admin-members",
-    label: "admin members",
-    path: "/admin/admin-members",
-    color: "#00CBEA",
-    minStatus: "superadmin",
-  },
-  {
     id: "edit-pages",
     label: "edit pages",
     path: "/admin/edit-pages",
-    color: "#44D6EE",
+    color: "#00CBEA",
     minStatus: "admin",
     dropdownItems: [
       {
@@ -131,7 +124,7 @@ const menuItems: AdminMenuItem[] = [
     id: "edit-catalogs",
     label: "edit catalogs",
     path: "/admin/edit-catalogs",
-    color: "#8EE7F6",
+    color: "#44D6EE",
     minStatus: "superadmin",
     dropdownItems: [
       {
@@ -157,6 +150,13 @@ const menuItems: AdminMenuItem[] = [
     ],
   },
   {
+    id: "admin-members",
+    label: "admin members",
+    path: "/admin/admin-members",
+    color: "#8EE7F6",
+    minStatus: "superadmin",
+  },
+  {
     id: "login",
     label: "member",
     path: "member",
@@ -176,12 +176,6 @@ export default function AdminHeaderDesktop({
   const pathname = usePathname()
   const activeMenuItem =
     pathname === "/admin" ? "admin" : pathname.split("/")[2] || "admin"
-  const blackTextMenuIds = new Set([
-    "admin-members",
-    "edit-pages",
-    "edit-catalogs",
-    "edit-categories",
-  ])
 
   const [openDropdownId, setOpenDropdownId] = useState<string | null>(null)
   const openItemRef = useRef<HTMLDivElement>(null)
@@ -268,9 +262,7 @@ export default function AdminHeaderDesktop({
                     type="button"
                     className={classnames(
                       headerStyles.menuButton,
-                      adminStyles.adminMenuButton,
-                      blackTextMenuIds.has(item.id) &&
-                        adminStyles.adminMenuButtonBlack
+                      adminStyles.adminMenuButton
                     )}
                     onClick={() =>
                       accessible &&
@@ -311,9 +303,7 @@ export default function AdminHeaderDesktop({
                             key={`${item.id}-dropdown-${dropdownIdx}`}
                             className={classnames(
                               dropdownStyles.dropdownButton,
-                              adminStyles.adminDropdownButton,
-                              blackTextMenuIds.has(item.id) &&
-                                adminStyles.adminDropdownButtonBlack
+                              adminStyles.adminDropdownButton
                             )}
                             href={dropdownItem.action}
                             onClick={() => setOpenDropdownId(null)}
@@ -343,9 +333,7 @@ export default function AdminHeaderDesktop({
                 <Link
                   className={classnames(
                     headerStyles.menuButton,
-                    adminStyles.adminMenuButton,
-                    blackTextMenuIds.has(item.id) &&
-                      adminStyles.adminMenuButtonBlack
+                    adminStyles.adminMenuButton
                   )}
                   href={item.path as Route}
                   passHref
