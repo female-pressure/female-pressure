@@ -28,7 +28,6 @@ export default function FlashMessage({
     warning: 5,
     notice: 0,
   }
-
   const durationToUse = duration || defaultDurations[variant]
 
   function dismiss() {
@@ -67,7 +66,9 @@ export default function FlashMessage({
     }
   }, [isVisible, duration])
 
-  if (!show) return null
+  if (!show) {
+    return null
+  }
 
   const variantClass =
     variant === "error"

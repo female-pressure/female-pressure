@@ -1,12 +1,14 @@
 import type { Metadata, Viewport } from "next"
+
 import { SessionProvider } from "next-auth/react"
-import { config } from "@fortawesome/fontawesome-svg-core"
+import localFont from "next/font/local"
 import { Suspense } from "react"
 
+import GlobalFlashMessage from "@/components/GlobalFlashMessage"
 import Header from "@/components/header/Header"
 import Footer from "@/components/footer/Footer"
 
-import localFont from "next/font/local"
+import { config } from "@fortawesome/fontawesome-svg-core"
 import "@fortawesome/fontawesome-svg-core/styles.css"
 
 import "@/styles/global.scss"
@@ -73,6 +75,7 @@ export default function RootLayout({
         <body className={gravity.className}>
           <Suspense fallback={null}>
             <Header />
+            <GlobalFlashMessage />
             <main className="main">{children}</main>
             <Footer />
           </Suspense>

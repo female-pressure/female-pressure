@@ -26,22 +26,22 @@ import AddableField from "@/components/form/AddableField"
 import BookingContactGroupField from "@/components/form/BookingContactGroupField"
 import CharacterCounter from "@/components/form/CharacterCounter"
 import CustomSelect from "@/components/form/CustomSelect"
-import InputError from "@/components/form/InputError"
-import LocationSearchField from "@/components/form/LocationSearchField"
-import SubmitButton from "@/components/form/SubmitButton"
-import WebLinkGroupField from "@/components/form/WebLinkGroupField"
 import FilterTree from "@/components/search/FilterTree"
-import ProfileUrlCopy from "@/components/shared/ProfileUrlCopy"
 import FlashMessage from "@/components/shared/FlashMessage"
 import InfoBubble from "@/components/shared/InfoBubble"
+import InputError from "@/components/form/InputError"
+import LocationSearchField from "@/components/form/LocationSearchField"
+import ProfileUrlCopy from "@/components/shared/ProfileUrlCopy"
+import SubmitButton from "@/components/form/SubmitButton"
+import WebLinkGroupField from "@/components/form/WebLinkGroupField"
 import PrivacySelector from "./PrivacySelector"
 
 import clearSymbol from "../../../../public/symbols/clearSymbol.svg"
 import xSymbol from "../../../../public/symbols/xSymbol.svg"
 
 import styles from "@/components/form/Form.module.scss"
-import profileStyles from "./ProfileSettingsForm.module.scss"
 import searchStyles from "@/components/search/search.module.scss"
+import profileStyles from "./ProfileSettingsForm.module.scss"
 
 type FormState = "success" | "validation-error" | "backend-error" | null
 

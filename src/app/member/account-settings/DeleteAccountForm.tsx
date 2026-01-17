@@ -1,7 +1,8 @@
 import classnames from "classnames"
-
 import { startTransition, useEffect, useState } from "react"
 import { signOut } from "next-auth/react"
+
+import { setGlobalFlashMessage } from "../../../lib/flash"
 import { useResettableActionState } from "../../../hooks/action"
 import InfoBubble from "../../../components/shared/InfoBubble"
 import SubmitButton from "../../../components/form/SubmitButton"
@@ -36,6 +37,7 @@ export default function DeleteAccountForm() {
     }
     if (state.success) {
       destroySession()
+      setGlobalFlashMessage("your account has been deleted")
     }
   }, [JSON.stringify(state)])
 
