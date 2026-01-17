@@ -61,7 +61,6 @@ export default function DeleteAccountForm() {
                 that this will also permanently remove your profile from the
                 website.
               </InfoBubble>
-              )
             </div>
 
             <button
