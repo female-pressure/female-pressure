@@ -87,21 +87,6 @@ export default () => {
           <Image
             className="imageStylePictures"
             unoptimized={true}
-            src="/images/pictures/2016-CTM-Rojava2.jpg"
-            alt="ctm rojava panel 2016"
-            width="544"
-            height="363"
-          />
-          <figcaption>
-            akkamiau, kritzkom, agf, annie goh, leyla boran, leyla ahmed @ ctm
-            #rojava panel in berlin, 2016
-          </figcaption>
-        </figure>
-
-        <figure className="figurePictures">
-          <Image
-            className="imageStylePictures"
-            unoptimized={true}
             src="/images/pictures/2015-femalepressure-tumblr.jpg"
             alt="f:p tumblr"
             width="1445"
@@ -119,8 +104,6 @@ export default () => {
             , 2015
           </figcaption>
         </figure>
-
-        <figure></figure>
 
         <figure className="figurePictures">
           <Image
