@@ -1,7 +1,8 @@
-import { connection } from "next/server"
 import type { Metadata } from "next"
 import type { MemberProfileData } from "@/interfaces/models/members"
+import type { Role } from "@/interfaces/Role"
 
+import { connection } from "next/server"
 import { notFound } from "next/navigation"
 import { cache } from "react"
 import { auth } from "../../auth"
@@ -18,7 +19,7 @@ const getMemberProfileDataCachedHelper = cache(
     slug: string,
     accessMode: "public" | "member" | "self" | undefined,
     memberId: string,
-    role: "member" | "admin" | "superadmin"
+    role: Role
   ): Promise<MemberProfileData | null> => {
     return await getMemberProfileData(slug, accessMode, memberId, role)
   }
@@ -38,8 +39,7 @@ const getMemberProfileDataCached = async ({
   const memberId = session?.user.memberid
     ? session.user.memberid.toString()
     : ""
-  const role: "member" | "admin" | "superadmin" =
-    session?.user?.role ?? "member"
+  const role = session?.user?.role ?? "member"
   return await getMemberProfileDataCachedHelper(
     slug,
     accessMode,

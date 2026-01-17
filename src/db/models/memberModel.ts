@@ -1,5 +1,6 @@
 import type DiscloseLevel from "@/interfaces/DiscloseLevel"
 import type { Member, MemberProfileData } from "@/interfaces/models/members"
+import type { Role } from "@/interfaces/Role"
 import type {
   Member as SearchResultMember,
   SitemapMember,
@@ -318,7 +319,7 @@ async function getMemberProfileData(
   slug: string,
   accessMode: "public" | "member" | "self" = "public",
   memberId: string,
-  role: "member" | "admin" | "superadmin" = "member"
+  role: Role = "member"
 ): Promise<MemberProfileData> {
   const disclose =
     accessMode === "self" || role === "admin" || role === "superadmin"

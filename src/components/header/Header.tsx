@@ -1,5 +1,6 @@
 "use client"
-import type { AdminLevel } from "@/interfaces/AdminLevel"
+
+import type AdminLevel from "@/interfaces/AdminLevel"
 
 import React, { useState, useEffect } from "react"
 import { useSession } from "next-auth/react"
@@ -13,12 +14,11 @@ import HeaderMobile from "./mobile/HeaderMobile"
 const mobileBreakpoint = 880
 
 const Header = () => {
-  const [isMobile, setIsMobile] = useState<boolean | undefined>(undefined)
+  const [isMobile, setIsMobile] = useState<boolean | undefined>()
   const { data, status } = useSession()
   const pathname = usePathname()
   const isLoggedIn = status === "authenticated"
-  const isAdmin =
-    data?.user?.role === "admin" || data?.user?.role === "superadmin"
+  const isAdmin = !!data?.user?.isAdmin
   const isAdminRoute = pathname.startsWith("/admin")
 
   useEffect(() => {
@@ -50,7 +50,7 @@ const Header = () => {
           isLoggedIn={isLoggedIn}
           isLoading={status === "loading"}
           isAdmin={isAdmin}
-          adminStatus={data?.user?.role as AdminLevel}
+          adminLevel={data?.user?.role as AdminLevel}
         />
       ) : (
         <HeaderDesktop

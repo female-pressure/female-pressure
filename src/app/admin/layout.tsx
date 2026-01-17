@@ -1,8 +1,9 @@
+import type AdminLevel from "@/interfaces/AdminLevel"
+
 import { connection } from "next/server"
 import { forbidden } from "next/navigation"
 import AdminHeaderDesktop from "@/components/header/desktop/AdminHeaderDesktop"
 import { auth } from "@/app/auth"
-import type { AdminLevel } from "@/interfaces/AdminLevel"
 
 import styles from "./admin.module.scss"
 
@@ -14,25 +15,22 @@ export default async function AdminLayout({
   await connection()
 
   const session = await auth()
-  const adminStatus = session?.user?.role as AdminLevel
+  const isLoggedIn = !!session?.user
+  const isAdmin = !!session?.user?.isAdmin
 
-  if (
-    !session?.user ||
-    !["approval", "admin", "superadmin"].includes(adminStatus || "")
-  ) {
+  if (!isAdmin) {
     forbidden()
   }
 
-  const isAdmin = !!adminStatus
-  const isLoggedIn = !!session?.user
-
+  // at this point member is excluded and role can only be an admin role
+  const adminLevel = session.user.role as AdminLevel
   return (
     <div className={styles.adminLayout}>
       <AdminHeaderDesktop
         isLoggedIn={isLoggedIn}
         isLoading={false}
         isAdmin={isAdmin}
-        adminStatus={adminStatus!}
+        adminLevel={adminLevel}
       />
       <main>{children}</main>
     </div>

@@ -1,4 +1,5 @@
 "use client"
+import type AdminLevel from "@/interfaces/AdminLevel"
 
 import React, { useEffect, useRef, useState } from "react"
 import Image from "next/image"
@@ -10,8 +11,6 @@ import classnames from "classnames"
 import JoinButton from "../JoinButton"
 import MemberArea from "../../member/MemberArea"
 
-import type { AdminLevel } from "@/interfaces/AdminLevel"
-
 import fpLogo from "../../../../public/fp-main-logo.svg"
 import headerStyles from "./HeaderDesktop.module.scss"
 import adminStyles from "./AdminHeaderDesktop.module.scss"
@@ -22,7 +21,7 @@ interface Props {
   isLoggedIn: boolean
   isLoading: boolean
   isAdmin: boolean
-  adminStatus: AdminLevel
+  adminLevel: AdminLevel
 }
 
 interface AdminMenuItem {
@@ -34,13 +33,17 @@ interface AdminMenuItem {
     name: string
     action: Route
   }>
-  minStatus?: AdminLevel // minimum status required to access
+  minimumRequiredAdminLevel?: AdminLevel
 }
 
 const canAccess = (item: AdminMenuItem, status: AdminLevel) => {
-  if (!item.minStatus) return true
+  if (!item.minimumRequiredAdminLevel) {
+    return true
+  }
   const levels: AdminLevel[] = ["approval", "admin", "superadmin"]
-  return levels.indexOf(status) >= levels.indexOf(item.minStatus)
+  return (
+    levels.indexOf(status) >= levels.indexOf(item.minimumRequiredAdminLevel)
+  )
 }
 
 const menuItems: AdminMenuItem[] = [
@@ -55,14 +58,14 @@ const menuItems: AdminMenuItem[] = [
     label: "info area",
     path: "/admin/info-area",
     color: "#0083A5",
-    minStatus: "approval",
+    minimumRequiredAdminLevel: "approval",
   },
   {
     id: "join-request",
     label: "join requests",
     path: "/admin/join-requests",
     color: "#05A1B8",
-    minStatus: "approval",
+    minimumRequiredAdminLevel: "approval",
     dropdownItems: [
       {
         name: "pending join requests",
@@ -79,7 +82,7 @@ const menuItems: AdminMenuItem[] = [
     label: "member updates",
     path: "/admin/member-updates",
     color: "#19B8D0",
-    minStatus: "admin",
+    minimumRequiredAdminLevel: "admin",
     dropdownItems: [
       {
         name: "mailing list requests",
@@ -92,11 +95,18 @@ const menuItems: AdminMenuItem[] = [
     ],
   },
   {
+    id: "admin-members",
+    label: "admin members",
+    path: "/admin/admin-members",
+    color: "#00CBEA",
+    minimumRequiredAdminLevel: "superadmin",
+  },
+  {
     id: "edit-pages",
     label: "edit pages",
     path: "/admin/edit-pages",
     color: "#00CBEA",
-    minStatus: "admin",
+    minimumRequiredAdminLevel: "admin",
     dropdownItems: [
       {
         name: "events",
@@ -125,7 +135,7 @@ const menuItems: AdminMenuItem[] = [
     label: "edit catalogs",
     path: "/admin/edit-catalogs",
     color: "#44D6EE",
-    minStatus: "superadmin",
+    minimumRequiredAdminLevel: "superadmin",
     dropdownItems: [
       {
         name: "work fields",
@@ -154,7 +164,7 @@ const menuItems: AdminMenuItem[] = [
     label: "admin members",
     path: "/admin/admin-members",
     color: "#8EE7F6",
-    minStatus: "superadmin",
+    minimumRequiredAdminLevel: "superadmin",
   },
   {
     id: "login",
@@ -171,7 +181,7 @@ export default function AdminHeaderDesktop({
   isLoggedIn,
   isLoading,
   isAdmin,
-  adminStatus,
+  adminLevel,
 }: Props) {
   const pathname = usePathname()
   const activeMenuItem =
@@ -243,7 +253,7 @@ export default function AdminHeaderDesktop({
       {menuItems
         .filter((item) => item.id !== "admin" && item.id !== "login")
         .map((item, idx) => {
-          const accessible = canAccess(item, adminStatus)
+          const accessible = canAccess(item, adminLevel)
 
           return (
             <div

@@ -29,8 +29,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       if (user) {
         token.memberId = user.memberid
         token.slug = user.slug
-        token.role = user.role ?? null
-        token.adminStatus = user.adminStatus ?? null
+        token.role = user.role
       }
       return token
     },
@@ -39,16 +38,10 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       if (token && session.user) {
         session.user.memberid = token.memberId as string | undefined
         session.user.slug = token.slug as string | undefined
-        session.user.role = token.role as
-          | "member"
-          | "admin"
-          | "superadmin"
-          | null
-        session.user.adminStatus = token.adminStatus as
-          | "approval"
-          | "admin"
-          | "superadmin"
-          | null
+        session.user.role = token.role as Role
+        session.user.isAdmin = ["approval", "admin", "superadmin"].includes(
+          session.user.role
+        )
       }
       return session
     },
@@ -91,7 +84,6 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         const { email, password } = await signInSchema.parseAsync(credentials)
 
         const user = await login(email, password)
-
         if (!user) {
           throw new AuthenticationFailure(
             "user / password combo does not exist"
