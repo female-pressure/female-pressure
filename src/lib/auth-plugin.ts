@@ -179,6 +179,49 @@ export const fpAuthPlugin = () => {
           })
         }
       ),
+
+      // Custom sign-out endpoint that just clears cookies (no database operation)
+      signOutFp: createAuthEndpoint(
+        "/sign-out/fp",
+        {
+          method: "POST",
+          metadata: {
+            openapi: {
+              summary: "Sign out from female:pressure",
+              description: "Clears session cookies without database operations",
+            },
+          },
+        },
+        async (ctx) => {
+          // Get cookie names from context or use defaults
+          const sessionTokenCookie = ctx.context.authCookies?.sessionToken
+          const sessionDataCookie = ctx.context.authCookies?.sessionData
+
+          const tokenCookieName =
+            sessionTokenCookie?.name || "better-auth.session_token"
+          const dataCookieName =
+            sessionDataCookie?.name || "better-auth.session_data"
+
+          // Clear the session cookies by setting them to empty with immediate expiration
+          ctx.setCookie(tokenCookieName, "", {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "lax",
+            path: "/",
+            maxAge: 0,
+          })
+
+          ctx.setCookie(dataCookieName, "", {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "lax",
+            path: "/",
+            maxAge: 0,
+          })
+
+          return ctx.json({ success: true })
+        }
+      ),
     },
   }
 }

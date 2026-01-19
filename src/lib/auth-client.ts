@@ -24,10 +24,29 @@ export const authClient = createAuthClient({
 // Export individual functions for easier imports
 export const {
   signIn,
-  signOut,
   useSession: useBetterAuthSession,
   getSession,
 } = authClient
+
+// Custom signOut that uses our logout endpoint (avoids database session deletion)
+export async function signOut(options?: { redirectTo?: string }) {
+  try {
+    await fetch("/api/auth/logout", {
+      method: "POST",
+      credentials: "include",
+    })
+
+    // Redirect after sign out
+    if (options?.redirectTo) {
+      window.location.href = options.redirectTo
+    } else {
+      window.location.href = "/"
+    }
+  } catch {
+    // Still redirect even if there's an error
+    window.location.href = options?.redirectTo || "/"
+  }
+}
 
 // Custom useSession hook that matches NextAuth's interface
 export function useSession() {
