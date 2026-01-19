@@ -22,3 +22,6 @@ export const buildUrl = (
 
   return url.toString()
 }
+
+export const onProtectedPage = (urlPath: string) =>
+  urlPath.startsWith("/member") || urlPath.startsWith("/admin")

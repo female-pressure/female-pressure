@@ -1,15 +1,19 @@
 "use client"
+import type { Route } from "next"
 
 import React from "react"
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 import Image from "next/image"
 import { useSession, signOut } from "next-auth/react"
-import type { Route } from "next"
+import { onProtectedPage } from "@/lib/app"
 import styles from "./Footer.module.scss"
 
 // MIGRATED: Moved Date calculation to module scope for Cache Components compatibility
 // Copyright year captured at module load time (updates on redeploy)
 const CURRENT_YEAR = new Date().getFullYear()
+
+type OnNavigateEventHandler = { preventDefault: () => void }
 
 type NavItem = {
   name: string
@@ -105,12 +109,17 @@ const footerLinks: FooterLinks = {
   ],
 }
 
-const Footer: React.FC = () => {
+const Footer = () => {
+  const pathname = usePathname()
   const { status } = useSession()
   const isLoggedIn = status === "authenticated"
-
-  const handleLogout = async () => {
-    await signOut({ redirectTo: "/member/login" })
+  function handleLogout(ev: OnNavigateEventHandler) {
+    ev.preventDefault()
+    if (onProtectedPage(pathname)) {
+      signOut({ callbackUrl: "/member/login" })
+    } else {
+      signOut()
+    }
   }
 
   return (
@@ -123,7 +132,7 @@ const Footer: React.FC = () => {
               {item.name === "login" && isLoggedIn ? (
                 <Link
                   href="/"
-                  onClick={handleLogout}
+                  onNavigate={handleLogout}
                   className={styles.footerLink}
                 >
                   logout
