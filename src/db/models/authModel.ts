@@ -214,6 +214,8 @@ const checkVerifyEmailHash = async function (params: {
 }
 
 const redeemVerifyEmailHash = async function (token: string) {
+  // Note: The update_members database trigger automatically copies
+  // email_tobe to email when email_verified is set
   const query = `
     UPDATE members
        SET email_verified = current_timestamp

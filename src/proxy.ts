@@ -17,6 +17,7 @@ export function proxy(request: NextRequest) {
       "/member/reset-password",
       "/member/reset-password-success",
       "/member/verify-email",
+      "/member/verify-email-redeem",
     ]
 
     const isPublicRoute = publicMemberRoutes.some(
