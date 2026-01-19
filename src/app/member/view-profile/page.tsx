@@ -1,5 +1,5 @@
 import { connection } from "next/server"
-import { auth } from "@/app/auth"
+import { auth } from "@/lib/auth-server"
 import { getMemberProfileData } from "@/db/models/memberModel"
 import ViewProfileClient from "./ViewProfileClient"
 import { forbidden } from "next/navigation"

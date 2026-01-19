@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { auth } from "@/app/auth"
+import { auth } from "@/lib/auth-server"
 import { getMember, updateMemberDiscloseLevel } from "@/db/models/memberModel"
 import { discloseLevelSchema } from "@/lib/validation/schemas"
 

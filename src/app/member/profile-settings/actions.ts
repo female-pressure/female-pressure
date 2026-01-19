@@ -2,7 +2,7 @@
 
 import type { Member } from "@/interfaces/models/members"
 
-import { auth } from "@/app/auth"
+import { auth } from "@/lib/auth-server"
 import { updateMemberProfile } from "@/db/models/memberModel"
 import { memberProfileSettingsSchema } from "@/lib/validation/schemas"
 

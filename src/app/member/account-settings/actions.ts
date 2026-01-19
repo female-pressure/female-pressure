@@ -2,7 +2,7 @@
 
 import type FormError from "@/interfaces/FormError"
 
-import { auth } from "@/app/auth"
+import { auth } from "@/lib/auth-server"
 import {
   checkCurrentPassword,
   updateCurrentPassword,

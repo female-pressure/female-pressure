@@ -1,7 +1,7 @@
 "use client"
 
 import React from "react"
-import { useSession } from "next-auth/react"
+import { useSession } from "@/lib/auth-client"
 import JoinButton from "../header/JoinButton"
 import styles from "./home.module.scss"
 

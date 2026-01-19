@@ -1,5 +1,5 @@
 import { getMemberProfileData } from "@/db/models/memberModel"
-import { auth } from "@/app/auth"
+import { auth } from "@/lib/auth-server"
 import { NextResponse } from "next/server"
 
 export async function GET(req: Request) {

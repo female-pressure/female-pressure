@@ -3,7 +3,7 @@ import type { Route } from "next"
 import React from "react"
 import Link from "next/link"
 
-import { signOut } from "next-auth/react"
+import { signOut } from "@/lib/auth-client"
 
 import "@/styles/variables.module.scss"
 import styles from "./MemberAreaMenu.module.scss"
@@ -53,7 +53,10 @@ const UserMenu = ({ isAdmin, setOpen }: Props) => {
       adminOnly: true,
     },
     {
-      action: () => signOut({ callbackUrl: "/member/login" }),
+      action: async () => {
+        await signOut()
+        window.location.href = "/member/login"
+      },
       name: "log out",
       hoverColor: isAdmin ? "#C8ECF2" : "#B8E2E8",
       adminOnly: false,

@@ -2,7 +2,7 @@ import { connection } from "next/server"
 import React from "react"
 
 import { notFound } from "next/navigation"
-import { auth } from "../../auth"
+import { auth } from "@/lib/auth-server"
 import LoginForm from "@/components/member/LoginForm"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import type { Metadata } from "next"

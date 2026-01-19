@@ -5,7 +5,7 @@ import React from "react"
 import Link from "next/link"
 import { connection } from "next/server"
 
-import { auth } from "@/app/auth"
+import { auth } from "@/lib/auth-server"
 import { decryptObject } from "@/lib/crypto"
 import {
   checkVerifyEmailHash,

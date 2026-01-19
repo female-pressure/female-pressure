@@ -3,7 +3,7 @@
 import React from "react"
 import Link from "next/link"
 import Image from "next/image"
-import { useSession, signOut } from "next-auth/react"
+import { useSession, signOut } from "@/lib/auth-client"
 import type { Route } from "next"
 import styles from "./Footer.module.scss"
 
@@ -110,7 +110,8 @@ const Footer: React.FC = () => {
   const isLoggedIn = status === "authenticated"
 
   const handleLogout = async () => {
-    await signOut({ redirectTo: "/member/login" })
+    await signOut()
+    window.location.href = "/member/login"
   }
 
   return (

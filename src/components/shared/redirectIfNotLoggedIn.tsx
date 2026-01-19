@@ -1,4 +1,4 @@
-import { auth } from "@/app/auth"
+import { auth } from "@/lib/auth-server"
 import { fetchMemberById } from "@/db/models/memberModel"
 import { forbidden } from "next/navigation"
 

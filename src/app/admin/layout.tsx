@@ -3,7 +3,7 @@ import type AdminLevel from "@/interfaces/AdminLevel"
 import { connection } from "next/server"
 import { forbidden } from "next/navigation"
 import AdminHeaderDesktop from "@/components/header/desktop/AdminHeaderDesktop"
-import { auth } from "@/app/auth"
+import { auth } from "@/lib/auth-server"
 
 import styles from "./admin.module.scss"
 
