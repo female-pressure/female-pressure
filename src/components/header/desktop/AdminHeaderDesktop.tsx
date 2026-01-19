@@ -95,13 +95,6 @@ const menuItems: AdminMenuItem[] = [
     ],
   },
   {
-    id: "admin-members",
-    label: "admin members",
-    path: "/admin/admin-members",
-    color: "#00CBEA",
-    minimumRequiredAdminLevel: "superadmin",
-  },
-  {
     id: "edit-pages",
     label: "edit pages",
     path: "/admin/edit-pages",
