@@ -14,7 +14,7 @@ import type {
 
 import { runQuery } from "../db"
 
-const getMemberCount = async function (): Promise<number> {
+async function getMemberCount(): Promise<number> {
   const queryString = `
    SELECT COUNT(*) as member_count
      FROM fp_admin.members
@@ -24,7 +24,7 @@ const getMemberCount = async function (): Promise<number> {
   return result[0].member_count
 }
 
-const getMembersPerCountry = async function (): Promise<
+async function getMembersPerCountry(): Promise<
   Array<{ id: string; value: number }>
 > {
   const queryString = `
@@ -41,7 +41,7 @@ const getMembersPerCountry = async function (): Promise<
   return await runQuery(queryString)
 }
 
-const getGenres = async function (): Promise<Genres> {
+async function getGenres(): Promise<Genres> {
   const queryString = `
 SELECT JSON_OBJECT_AGG(
          parent,
@@ -63,7 +63,7 @@ SELECT JSON_OBJECT_AGG(
   return genres
 }
 
-const getWorkFields = async function (opts?: {
+async function getWorkFields(opts?: {
   connected: boolean
 }): Promise<WorkFields> {
   const from = opts?.connected
@@ -94,7 +94,7 @@ SELECT json_object_agg(
   return workfields
 }
 
-const findMembersByTerm = async function (
+async function findMembersByTerm(
   term: string,
   filters: {
     genreCategory: string[]
