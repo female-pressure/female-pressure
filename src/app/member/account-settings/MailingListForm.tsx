@@ -1,15 +1,14 @@
-import { startTransition } from "react"
 import Link from "next/link"
 
 import { useResettableActionState } from "@/hooks/action"
 
-import FlashMessage from "../../../components/shared/FlashMessage"
-import InfoBubble from "../../../components/shared/InfoBubble"
-import SubmitButton from "../../../components/form/SubmitButton"
+import FormFlash from "@/components/shared/FormFlash"
+import InfoBubble from "@/components/shared/InfoBubble"
+import SubmitButton from "@/components/form/SubmitButton"
 import { subscribeToMailingList } from "./actions"
 import { initState } from "."
 
-import styles from "../../../components/form/Form.module.scss"
+import styles from "@/components/form/Form.module.scss"
 
 const MailingListForm = () => {
   const [state, formAction, pending, reset] = useResettableActionState(
@@ -55,12 +54,13 @@ const MailingListForm = () => {
         </p>
       </div>
 
-      <FlashMessage
-        isVisible={state.success}
-        callback={() => startTransition(reset)}
+      <FormFlash
+        errorMessage={state.error}
+        success={state.success}
+        reset={reset}
       >
         subscription request submitted
-      </FlashMessage>
+      </FormFlash>
     </form>
   )
 }

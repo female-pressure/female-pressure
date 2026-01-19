@@ -2,15 +2,15 @@ import classnames from "classnames"
 import { startTransition, useEffect, useState } from "react"
 import { signOut } from "next-auth/react"
 
-import { setGlobalFlashMessage } from "../../../lib/flash"
-import { useResettableActionState } from "../../../hooks/action"
-import InfoBubble from "../../../components/shared/InfoBubble"
-import SubmitButton from "../../../components/form/SubmitButton"
-import CharacterCounter from "../../../components/form/CharacterCounter"
-import FormError from "../../../components/form/FormError"
+import { setGlobalFlashMessage } from "@/lib/flash"
+import { useResettableActionState } from "@/hooks/action"
+import InfoBubble from "@/components/shared/InfoBubble"
+import SubmitButton from "@/components/form/SubmitButton"
+import CharacterCounter from "@/components/form/CharacterCounter"
+import FormError from "@/components/form/FormError"
 import { deleteAccount } from "./actions"
 
-import styles from "../../../components/form/Form.module.scss"
+import styles from "@/components/form/Form.module.scss"
 
 import { initState } from "."
 
@@ -36,6 +36,9 @@ export default function DeleteAccountForm() {
       setShowConfirmation(false)
     }
     if (state.success) {
+      // since the session is destroyed and the user redirected to the homepage
+      // after their account has been deleted, the flash message is passed
+      // through a cookie, set here and read in the homepage
       destroySession()
       setGlobalFlashMessage("your account has been deleted")
     }

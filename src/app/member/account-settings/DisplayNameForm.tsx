@@ -4,20 +4,19 @@ import type { Member } from "@/interfaces/models/members"
 import { startTransition, useState, useEffect } from "react"
 import classNames from "classnames"
 
-import { deleteKey } from "../../../lib/object"
-import InfoBubble from "../../../components/shared/InfoBubble"
-import SubmitButton from "../../../components/form/SubmitButton"
-import ProfileUrlCopy from "../../../components/shared/ProfileUrlCopy"
-import FlashMessage from "../../../components/shared/FlashMessage"
-import FormErrorDisplay from "../../../components/form/FormError"
-import InputError from "../../../components/form/InputError"
-import { useResettableActionState } from "../../../hooks/action"
+import { deleteKey } from "@/lib/object"
+import InfoBubble from "@/components/shared/InfoBubble"
+import SubmitButton from "@/components/form/SubmitButton"
+import ProfileUrlCopy from "@/components/shared/ProfileUrlCopy"
+import FormFlash from "@/components/shared/FormFlash"
+import InputError from "@/components/form/InputError"
+import { useResettableActionState } from "@/hooks/action"
 
 import { updateDisplayName } from "./actions"
 import { slugPreview } from "./slugPreview"
-import { displayNameValidator } from "../../../lib/validation/validators"
+import { displayNameValidator } from "@/lib/validation/validators"
 
-import styles from "../../../components/form/Form.module.scss"
+import styles from "@/components/form/Form.module.scss"
 
 interface Props {
   profile: Member
@@ -237,12 +236,13 @@ const DisplayNameForm = ({ profile }: Props) => {
             change display / artist name
           </button>
         )}
-        {state?.error && (
-          <FormErrorDisplay errors={[state.error]}></FormErrorDisplay>
-        )}
-        <FlashMessage isVisible={state?.success} variant="success">
+        <FormFlash
+          errorMessage={state?.error}
+          success={state.success}
+          reset={reset}
+        >
           display / artist name updated.
-        </FlashMessage>
+        </FormFlash>
       </div>
     </form>
   )

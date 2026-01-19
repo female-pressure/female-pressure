@@ -1,18 +1,18 @@
-import type FormError from "../../../interfaces/FormError"
+import type FormError from "@/interfaces/FormError"
 
-import { useEffect, useState, startTransition } from "react"
+import { useEffect, useState } from "react"
 
-import { deleteKey } from "../../../lib/object"
-import FlashMessage from "../../../components/shared/FlashMessage"
-import InputError from "../../../components/form/InputError"
-import Password from "../../../components/member/Password"
-import SubmitButton from "../../../components/form/SubmitButton"
-import { useResettableActionState } from "../../../hooks/action"
+import { deleteKey } from "@/lib/object"
+import FormFlash from "@/components/shared/FormFlash"
+import InputError from "@/components/form/InputError"
+import Password from "@/components/member/Password"
+import SubmitButton from "@/components/form/SubmitButton"
+import { useResettableActionState } from "@/hooks/action"
 
 import { changePassword } from "./actions"
 import { initState } from "."
 
-import styles from "../../../components/form/Form.module.scss"
+import styles from "@/components/form/Form.module.scss"
 
 const PasswordChangeForm = () => {
   const [currentPassword, setCurrentPassword] = useState("")
@@ -125,12 +125,13 @@ const PasswordChangeForm = () => {
         />
       </div>
 
-      <FlashMessage
-        isVisible={state.success}
-        callback={() => startTransition(reset)}
+      <FormFlash
+        errorMessage={state.error}
+        success={state.success}
+        reset={reset}
       >
         password updated successfully
-      </FlashMessage>
+      </FormFlash>
     </form>
   )
 }

@@ -1,17 +1,19 @@
-import type FormError from "../../../interfaces/FormError"
+import type FormError from "@/interfaces/FormError"
 
 import classnames from "classnames"
-import { useActionState, useEffect, useState } from "react"
-import { deleteKey } from "../../../lib/object"
-import { emailAddressValidator } from "../../../lib/validation/validators"
+import { useEffect, useState, startTransition } from "react"
+import { useResettableActionState } from "@/hooks/action"
+import { deleteKey } from "@/lib/object"
+import { emailAddressValidator } from "@/lib/validation/validators"
 
-import InfoBubble from "../../../components/shared/InfoBubble"
-import InputError from "../../../components/form/InputError"
-import SubmitButton from "../../../components/form/SubmitButton"
+import FormFlash from "@/components/shared/FormFlash"
+import InfoBubble from "@/components/shared/InfoBubble"
+import InputError from "@/components/form/InputError"
+import SubmitButton from "@/components/form/SubmitButton"
 
 import { requestEmailChange } from "./actions"
 
-import styles from "../../../components/form/Form.module.scss"
+import styles from "@/components/form/Form.module.scss"
 
 interface Props {
   currentEmail: string
@@ -20,20 +22,22 @@ interface Props {
 
 interface FormState {
   message?: string
+  error?: string
   errors?: FormError
+  success?: boolean
 }
 
-const initialState: FormState = { message: "" }
+const initialState: FormState = {}
 
 export default function EmailForm({ currentEmail, greetingName }: Props) {
   const [email, setEmail] = useState("")
   const [message, setMessage] = useState<string | undefined>(undefined)
   const [errors, setErrors] = useState<FormError | undefined>()
 
-  const [state, emailAction] = useActionState<FormState, FormData>(
-    (state, formData) => requestEmailChange(state, formData),
-    initialState
-  )
+  const [state, emailAction, pending, reset] = useResettableActionState<
+    FormState,
+    FormData
+  >(requestEmailChange, initialState)
 
   const handleEmailChange = (ev: React.ChangeEvent<HTMLInputElement>) => {
     if (errors && errors.email) {
@@ -42,6 +46,8 @@ export default function EmailForm({ currentEmail, greetingName }: Props) {
     setMessage(undefined)
     setEmail(ev.currentTarget.value)
   }
+
+  useEffect(() => startTransition(reset), [])
 
   useEffect(() => {
     if (state.errors === undefined) {
@@ -114,8 +120,16 @@ export default function EmailForm({ currentEmail, greetingName }: Props) {
         <SubmitButton
           value="send verification link"
           className={styles.accountSettings}
+          disabled={pending}
         />
-        {message && <p>{message}</p>}
+
+        <FormFlash
+          errorMessage={state?.error}
+          success={state.success}
+          reset={reset}
+        >
+          {message ?? ""}
+        </FormFlash>
       </div>
     </form>
   )
