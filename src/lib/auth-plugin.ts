@@ -9,7 +9,6 @@ import { signJWT } from "better-auth/crypto"
 import { z } from "zod"
 import { login, AuthenticationFailure } from "@/db/models/authModel"
 import { encryptObject } from "@/lib/crypto"
-import type { Role } from "@/interfaces/Role"
 
 // Schema for login credentials (supports both email and legacy username)
 const loginSchema = z.object({
@@ -63,21 +62,13 @@ export const fpAuthPlugin = () => {
           const user = await login(email, password)
 
           if (!user) {
-            throw new AuthenticationFailure("Invalid credentials")
+            throw new AuthenticationFailure("invalid credentials")
           }
 
-          // Handle pg lowercase property names
-          const userAny = user as unknown as Record<string, unknown>
-          const memberId = String(
-            (userAny.memberid as number) ?? (userAny.memberId as number) ?? ""
-          )
-          const userEmail = (userAny.email as string) ?? email
-          const emailVerified = userAny.emailverified ?? userAny.emailVerified
-          const userSlug = (userAny.slug as string) ?? ""
-          const userRole = ((userAny.role as Role) ?? "member") as Role
-          const isAdmin = isAdminRole(userRole)
+          const { memberId, emailVerified, slug, role } = user
+          const isAdmin = isAdminRole(role)
 
-          // Check if email is verified
+          // redirect to verify-email process if email is not verified
           if (!emailVerified) {
             const encrypted = encryptObject({ memberId })
             const token = Buffer.from(encrypted).toString("base64")
@@ -100,17 +91,17 @@ export const fpAuthPlugin = () => {
             expiresAt: expiresAt.toISOString(),
             createdAt: now.toISOString(),
             updatedAt: now.toISOString(),
-            // Additional session fields for JWT
-            memberid: memberId,
-            slug: userSlug,
-            role: userRole,
+            // custom session fields for the fp member schema
+            memberId,
+            slug,
+            role,
             isAdmin,
           }
 
           const userData = {
             id: memberId,
-            email: userEmail,
-            name: userEmail,
+            email: user.email,
+            name: user.email,
             emailVerified: !!emailVerified,
             createdAt: now.toISOString(),
             updatedAt: now.toISOString(),
@@ -171,9 +162,9 @@ export const fpAuthPlugin = () => {
             token: sessionToken,
             user: {
               id: memberId,
-              email: userEmail,
-              slug: userSlug,
-              role: userRole,
+              email,
+              slug,
+              role,
               isAdmin,
             },
           })

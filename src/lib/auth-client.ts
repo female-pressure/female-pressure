@@ -66,12 +66,10 @@ export function useSession() {
       ? {
           user: {
             ...session.data.user,
-            memberid:
-              (session.data.user as CustomUser).memberid ||
-              session.data.user.id,
+            memberid: (session.data.user as CustomUser).memberid,
             slug: (session.data.user as CustomUser).slug,
-            role: (session.data.user as CustomUser).role || "member",
-            isAdmin: (session.data.user as CustomUser).isAdmin || false,
+            role: (session.data.user as CustomUser).role,
+            isAdmin: (session.data.user as CustomUser).isAdmin ?? false,
           },
         }
       : null,
