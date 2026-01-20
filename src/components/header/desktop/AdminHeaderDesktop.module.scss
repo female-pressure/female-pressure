@@ -28,6 +28,11 @@
 .adminDropdownWrapper {
   background-color: var(--admin-dropdown-bg);
   overflow-y: hidden; // content-height dropdown (no scrolling)
+
+  .adminDropdownButton {
+    display: flex;
+    justify-content: flex-start;
+  }
 }
 
 .adminDropdownMenu {
@@ -45,11 +50,8 @@
   font-weight: normal;
   width: 100%;
   margin: 0;
-  padding: 0 35px;
-
-  // Override MemberAreaMenu defaults (centered / padded)
+  padding: 0 40px;
   text-align: left;
-  justify-content: flex-start;
 }
 
 .adminDropdownButton:hover {
