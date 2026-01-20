@@ -29,6 +29,7 @@ const DisplayNameForm = ({ profile }: Props) => {
   const [previewSlug, setPreviewSlug] = useState<string | null>(null)
   const [showConfirmation, setShowConfirmation] = useState(false)
   const [errors, setErrors] = useState<FormError | undefined>()
+  const [notice, setNotice] = useState<string | null>(null)
 
   const [state, action, pending, reset] = useResettableActionState(
     updateDisplayName,
@@ -77,11 +78,15 @@ const DisplayNameForm = ({ profile }: Props) => {
       return
     }
 
-    const [, error] = await slugPreview(profile.member_id, inputDisplayName)
+    const [, error, notice] = await slugPreview(
+      profile.member_id,
+      inputDisplayName
+    )
     if (error) {
       setErrors(error)
       return
     }
+    setNotice(notice)
 
     startTransition(reset)
     setShowConfirmation(true)
@@ -93,8 +98,12 @@ const DisplayNameForm = ({ profile }: Props) => {
     }
 
     startTransition(async () => {
-      const [slug] = await slugPreview(profile.member_id, inputDisplayName)
+      const [slug, , notice] = await slugPreview(
+        profile.member_id,
+        inputDisplayName
+      )
       setPreviewSlug(slug)
+      setNotice(notice)
     })
   }
 
@@ -206,6 +215,11 @@ const DisplayNameForm = ({ profile }: Props) => {
               please keep in mind that you can change your profile url only once
               every 6 months!
             </label>
+            {notice && (
+              <div className={classNames(styles.label, styles.warningText)}>
+                {notice}
+              </div>
+            )}
             <SubmitButton
               value="yes, change my display name"
               className={classNames(styles.warning, styles.noTopMargin)}
