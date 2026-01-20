@@ -27,6 +27,7 @@
 
 .adminDropdownWrapper {
   background-color: var(--admin-dropdown-bg);
+  overflow-y: hidden;
 }
 
 .adminDropdownButton {
