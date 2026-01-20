@@ -29,9 +29,21 @@
   background-color: var(--admin-dropdown-bg);
   overflow-y: hidden; // content-height dropdown (no scrolling)
 
-  .adminDropdownButton {
-    display: flex;
-    justify-content: flex-start;
+  /* Increase specificity for production-safe overrides */
+  .adminDropdownMenu {
+    .adminDropdownButton {
+      display: flex;
+      justify-content: flex-start;
+    }
+
+    .adminDropdownTextWrapper {
+      display: flex;
+      justify-content: flex-start; // left-align flex items
+      align-items: center;
+      width: 100%;
+      max-width: 100%;
+      margin: 0; // overrides MemberAreaMenu margin: 0 auto
+    }
   }
 }
 
@@ -51,23 +63,12 @@
   width: 100%;
   margin: 0;
   padding: 0 40px;
-  text-align: left;
 }
 
 .adminDropdownButton:hover {
   background-color: v.$pale-blue;
 }
 
-.adminDropdownTextWrapper {
-  width: 100%;
-  max-width: 100%;
-  margin: 0;
-  display: flex;
-  justify-content: flex-start;
-  align-items: center;
-}
-
 .adminDropdownText {
   width: 100%;
-  text-align: left;
 }
