@@ -1,4 +1,5 @@
 "use client"
+
 import { useState } from "react"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import Step1 from "./Step1"
@@ -10,9 +11,7 @@ const JoinClient: React.FC = () => {
   const [step, setStep] = useState<number>(1)
   const [form2Data, setForm2Data] = useState({ email: "" })
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [serverErrors, setServerErrors] = useState<{ [key: string]: string }>(
-    {}
-  )
+  const [serverErrors, setServerErrors] = useState<{ [key: string]: string }>()
 
   const handleStep1Submit = () => {
     setStep(2)
@@ -27,8 +26,7 @@ const JoinClient: React.FC = () => {
         setForm2Data(data)
         setStep(3)
       } else {
-        // Handle errors by setting them in state
-        setServerErrors(result.errors || {})
+        setServerErrors(result.error ? { form: result.error } : result.errors)
         // Stay on step 2 to show errors
       }
     } catch {

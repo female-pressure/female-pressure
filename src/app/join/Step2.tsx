@@ -1,26 +1,27 @@
 "use client"
-import React, { useState } from "react"
+import classnames from "classnames"
+import React, { useEffect, useState } from "react"
 import Link from "next/link"
 import { ZodError } from "zod"
 
-import InputError from "@/components/form/InputError"
-import SubmitButton from "@/components/form/SubmitButton"
+import { deleteKey } from "@/lib/object"
 import { joinFormSchema } from "@/lib/validation/schemas"
 import { fromZodError } from "@/lib/validation"
-import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
+import InputError from "@/components/form/InputError"
+import SubmitButton from "@/components/form/SubmitButton"
 import FlashMessage from "@/components/shared/FlashMessage"
 import CharacterCounter from "@/components/form/CharacterCounter"
 import InfoBubble from "@/components/shared/InfoBubble"
 
 import styles from "@/components/form/Form.module.scss"
 
-interface Step2Props {
+interface Props {
   onSubmit: (data: { email: string }) => void
   isSubmitting?: boolean
   serverErrors?: { [key: string]: string }
 }
 
-const Step2: React.FC<Step2Props> = ({
+const Step2: React.FC<Props> = ({
   onSubmit,
   isSubmitting = false,
   serverErrors = {},
@@ -34,11 +35,17 @@ const Step2: React.FC<Step2Props> = ({
     genderQuestion: "",
     genderDetail: "",
     mailingList: false,
-    gdprAgreement: false,
+    gdprConsent: false,
   })
-
   const [errors, setErrors] = useState<{ [key: string]: string }>({})
-  const allErrors = { ...errors, ...serverErrors }
+  const [showFlash, setShowFlash] = useState(false)
+  const [submitAttempt, setSubmitAttempt] = useState(0)
+
+  const maxLength = 500
+
+  useEffect(() => {
+    setErrors({ ...errors, ...serverErrors })
+  }, [JSON.stringify(serverErrors)])
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -59,12 +66,9 @@ const Step2: React.FC<Step2Props> = ({
       })
     }
 
-    // Clear error for this field when user starts typing
-    if (allErrors[name]) {
-      setErrors((prev) => ({
-        ...prev,
-        [name]: "",
-      }))
+    // clear error for this field when user starts typing
+    if (errors[name]) {
+      setErrors(deleteKey(errors, name))
     }
   }
 
@@ -72,7 +76,6 @@ const Step2: React.FC<Step2Props> = ({
     try {
       joinFormSchema.parse(formData)
       setErrors({})
-      // Check if there are any server errors
       const hasServerErrors = Object.keys(serverErrors).length > 0
       return !hasServerErrors
     } catch (error) {
@@ -92,20 +95,12 @@ const Step2: React.FC<Step2Props> = ({
     }
   }
 
-  const maxLength = 500
-
-  const [showFlash, setShowFlash] = useState(false)
-
-  const [submitAttempt, setSubmitAttempt] = useState(0)
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
 
-    const isValid = validateForm()
-
-    if (!isValid) {
+    if (!validateForm()) {
       setShowFlash(true)
-      setSubmitAttempt((prev) => prev + 1) // Force flash message re-render
+      setSubmitAttempt((prev) => prev + 1)
       return
     }
 
@@ -115,7 +110,6 @@ const Step2: React.FC<Step2Props> = ({
 
   return (
     <div className={styles.formWrapper}>
-      <ScrollToTopOnMount />
       <h1>join female:pressure</h1>
       <form onSubmit={handleSubmit} className={styles.formWrapper} noValidate>
         <div className={styles.fieldGroup}>
@@ -134,9 +128,9 @@ const Step2: React.FC<Step2Props> = ({
             value={formData.email}
             onChange={handleChange}
             placeholder="email"
-            className={`${styles.input} ${allErrors.email ? styles.inputError : ""}`}
+            className={`${styles.input} ${errors.email ? styles.inputError : ""}`}
           />
-          {allErrors.email && <InputError error={allErrors.email} />}
+          {errors.email && <InputError error={errors.email} />}
         </div>
 
         <div className={styles.fieldGroup}>
@@ -156,9 +150,12 @@ const Step2: React.FC<Step2Props> = ({
             value={formData.first_name}
             onChange={handleChange}
             placeholder="first name"
-            className={`${styles.input} ${allErrors.first_name ? styles.inputError : ""}`}
+            className={classnames(
+              styles.input,
+              errors.first_name && styles.inputError
+            )}
           />
-          {allErrors.first_name && <InputError error={allErrors.first_name} />}
+          {errors.first_name && <InputError error={errors.first_name} />}
         </div>
 
         <div className={styles.fieldGroup}>
@@ -178,9 +175,12 @@ const Step2: React.FC<Step2Props> = ({
             value={formData.last_name}
             onChange={handleChange}
             placeholder="last name"
-            className={`${styles.input} ${allErrors.last_name ? styles.inputError : ""}`}
+            className={classnames(
+              styles.input,
+              errors.last_name && styles.inputError
+            )}
           />
-          {allErrors.last_name && <InputError error={allErrors.last_name} />}
+          {errors.last_name && <InputError error={errors.last_name} />}
         </div>
 
         <div className={styles.fieldGroup}>
@@ -200,9 +200,12 @@ const Step2: React.FC<Step2Props> = ({
             value={formData.website}
             onChange={handleChange}
             placeholder="http://example.com"
-            className={`${styles.input} ${allErrors.website ? styles.inputError : ""}`}
+            className={classnames(
+              styles.input,
+              errors.website && styles.inputError
+            )}
           />
-          {allErrors.website && <InputError error={allErrors.website} />}
+          {errors.website && <InputError error={errors.website} />}
         </div>
 
         <div className={styles.fieldGroup}>
@@ -222,7 +225,7 @@ const Step2: React.FC<Step2Props> = ({
               value="yes"
               checked={formData.genderQuestion === "yes"}
               onChange={handleChange}
-              className={allErrors.genderQuestion ? styles.error : ""}
+              className={errors.genderQuestion ? styles.error : ""}
             />
             <label htmlFor="genderQuestionYes" className={styles.labelRight}>
               yes
@@ -234,15 +237,15 @@ const Step2: React.FC<Step2Props> = ({
               value="no"
               checked={formData.genderQuestion === "no"}
               onChange={handleChange}
-              className={allErrors.genderQuestion ? styles.error : ""}
+              className={errors.genderQuestion ? styles.error : ""}
               style={{ marginLeft: "40px" }}
             />
             <label htmlFor="genderQuestionNo" className={styles.labelRight}>
               no
             </label>
           </div>
-          {allErrors.genderQuestion && (
-            <InputError error={allErrors.genderQuestion} />
+          {errors.genderQuestion && (
+            <InputError error={errors.genderQuestion} />
           )}
         </div>
 
@@ -261,16 +264,17 @@ const Step2: React.FC<Step2Props> = ({
               maxLength={maxLength}
               style={{ height: "250px" }}
               placeholder="details about your response..."
-              className={`${styles.textarea} ${allErrors.genderDetail ? styles.inputError : ""}`}
+              className={classnames(
+                styles.textarea,
+                errors.genderDetail && styles.inputError
+              )}
             />
             <CharacterCounter
               currentLength={formData.genderDetail.length}
               maxLength={maxLength}
-              error={allErrors.genderDetail}
+              error={errors.genderDetail}
             />
-            {allErrors.genderDetail && (
-              <InputError error={allErrors.genderDetail} />
-            )}
+            {errors.genderDetail && <InputError error={errors.genderDetail} />}
           </div>
         )}
 
@@ -288,14 +292,17 @@ const Step2: React.FC<Step2Props> = ({
             placeholder="your motivation [optional]..."
             maxLength={maxLength}
             style={{ height: "250px" }}
-            className={`${styles.textarea} ${allErrors.joinMotive ? styles.inputError : ""}`}
+            className={classnames(
+              styles.textarea,
+              errors.joinMotive && styles.inputError
+            )}
           />
           <CharacterCounter
             currentLength={formData.joinMotive.length}
             maxLength={maxLength}
-            error={allErrors.joinMotive}
+            error={errors.joinMotive}
           />
-          {allErrors.joinMotive && <InputError error={allErrors.joinMotive} />}
+          {errors.joinMotive && <InputError error={errors.joinMotive} />}
         </div>
 
         <div className={styles.fieldGroup}>
@@ -327,13 +334,13 @@ const Step2: React.FC<Step2Props> = ({
           <div className={styles.checkBoxWrapper}>
             <input
               type="checkbox"
-              id="gdprAgreement"
-              name="gdprAgreement"
-              checked={formData.gdprAgreement}
+              id="gdprConsent"
+              name="gdprConsent"
+              checked={formData.gdprConsent}
               onChange={handleChange}
-              className={allErrors.gdprAgreement ? styles.error : ""}
+              className={errors.gdprConsent ? styles.error : ""}
             />
-            <label htmlFor="gdprAgreement" className={styles.labelRight}>
+            <label htmlFor="gdprConsent" className={styles.labelRight}>
               i agree that my personal data is processed and stored as laid out
               in the{" "}
               <Link
@@ -348,9 +355,7 @@ const Step2: React.FC<Step2Props> = ({
             </label>
           </div>
 
-          {allErrors.gdprAgreement && (
-            <InputError error={allErrors.gdprAgreement} />
-          )}
+          {errors.gdprConsent && <InputError error={errors.gdprConsent} />}
         </div>
         <FlashMessage
           key={`flash-${submitAttempt}`}

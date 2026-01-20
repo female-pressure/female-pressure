@@ -17,11 +17,11 @@ import {
   passwordValidator,
   phoneValidator,
   urlValidator,
+  stringMax,
 } from "./validators"
 
 import {
   invalidEmailError,
-  maximumLength50CharactersError,
   nameRequiredErrorMessage,
   nonEmptyNameError,
 } from "./errorMessages"
@@ -49,43 +49,16 @@ export const passwordForgotSchema = object({
 })
 
 export const memberProfileSettingsSchema = object({
-  first_name: string()
-    .trim()
-    .min(1, nameRequiredErrorMessage)
-    .max(50, maximumLength50CharactersError),
-  last_name: string()
-    .trim()
-    .min(1, nameRequiredErrorMessage)
-    .max(50, maximumLength50CharactersError),
-  nickname: nullable(string().trim().max(50, maximumLength50CharactersError)),
+  first_name: stringMax(50).min(1, nameRequiredErrorMessage),
+  last_name: stringMax(50).min(1, nameRequiredErrorMessage),
+  nickname: nullable(stringMax(50)),
   pronouns: nullable(string()),
   blurb: nullable(
     string().max(303, "the maximum length of the blurb is 303 characters")
   ),
-  aliases: nullable(
-    array(
-      string()
-        .trim()
-        .min(1, nonEmptyNameError)
-        .max(50, maximumLength50CharactersError)
-    )
-  ),
-  affiliations: nullable(
-    array(
-      string()
-        .trim()
-        .min(1, nonEmptyNameError)
-        .max(50, maximumLength50CharactersError)
-    )
-  ),
-  bands: nullable(
-    array(
-      string()
-        .trim()
-        .min(1, nonEmptyNameError)
-        .max(50, maximumLength50CharactersError)
-    )
-  ),
+  aliases: nullable(array(stringMax(50).min(1, nonEmptyNameError))),
+  affiliations: nullable(array(stringMax(50).min(1, nonEmptyNameError))),
+  bands: nullable(array(stringMax(50).min(1, nonEmptyNameError))),
   locations: array(
     object({
       geo_id: union([number().transform((n) => n.toString()), string()]),
@@ -130,14 +103,8 @@ export const joinFormSchema = object({
     .trim()
     .min(1, "please provide your email address")
     .email("please enter a valid email address"),
-  first_name: string()
-    .trim()
-    .min(1, "please provide your first name")
-    .max(50, maximumLength50CharactersError),
-  last_name: string()
-    .trim()
-    .min(1, "please provide your last name")
-    .max(50, maximumLength50CharactersError),
+  first_name: stringMax(50).min(1, "please provide your first name"),
+  last_name: stringMax(50).min(1, "please provide your last name"),
   website: urlValidator,
   joinMotive: string().trim().optional(),
   genderQuestion: string().min(
@@ -146,7 +113,7 @@ export const joinFormSchema = object({
   ),
   genderDetail: string().trim().optional(),
   mailingList: boolean(),
-  gdprAgreement: boolean().refine(
+  gdprConsent: boolean().refine(
     (value) => value === true,
     "please agree to the GDPR privacy notice"
   ),
@@ -197,15 +164,9 @@ export const changePasswordSchema = object({
 )
 
 export const createAccountSchema = object({
-  first_name: string()
-    .trim()
-    .min(1, nameRequiredErrorMessage)
-    .max(50, maximumLength50CharactersError),
-  last_name: string()
-    .trim()
-    .min(1, nameRequiredErrorMessage)
-    .max(50, maximumLength50CharactersError),
-  nickname: nullable(string().trim().max(50, maximumLength50CharactersError)),
+  first_name: stringMax(50).min(1, nameRequiredErrorMessage),
+  last_name: stringMax(50).min(1, nameRequiredErrorMessage),
+  nickname: nullable(stringMax(50)),
   display_name: displayNameValidator,
   email: string()
     .trim()

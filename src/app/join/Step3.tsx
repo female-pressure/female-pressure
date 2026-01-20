@@ -1,15 +1,13 @@
 import React from "react"
 import styles from "@/components/form/Form.module.scss"
-import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 
-interface Step3Props {
-  email: string // Email address from Step 2
+interface Props {
+  email: string
 }
 
-const Step3: React.FC<Step3Props> = ({ email }) => {
+const Step3 = ({ email }: Props) => {
   return (
     <div className={styles.formWrapper}>
-      <ScrollToTopOnMount />
       <h1>verify email</h1>
       <p>
         thank you for submitting your join request. to complete your
