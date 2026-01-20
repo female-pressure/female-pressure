@@ -15,7 +15,6 @@ import fpLogo from "../../../../public/fp-main-logo.svg"
 import headerStyles from "./HeaderDesktop.module.scss"
 import adminStyles from "./AdminHeaderDesktop.module.scss"
 import memberAreaStyles from "../../member/MemberArea.module.scss"
-import dropdownStyles from "../../member/MemberAreaMenu.module.scss"
 
 interface Props {
   isLoggedIn: boolean
@@ -304,28 +303,11 @@ export default function AdminHeaderDesktop({
                         {item.dropdownItems.map((dropdownItem, dropdownIdx) => (
                           <Link
                             key={`${item.id}-dropdown-${dropdownIdx}`}
-                            className={classnames(
-                              dropdownStyles.dropdownButton,
-                              adminStyles.adminDropdownButton
-                            )}
+                            className={adminStyles.adminDropdownButton}
                             href={dropdownItem.action}
                             onClick={() => setOpenDropdownId(null)}
                           >
-                            <div
-                              className={classnames(
-                                dropdownStyles.dropdownTextWrapper,
-                                adminStyles.adminDropdownTextWrapper
-                              )}
-                            >
-                              <span
-                                className={classnames(
-                                  dropdownStyles.dropdownText,
-                                  adminStyles.adminDropdownText
-                                )}
-                              >
-                                {dropdownItem.name}
-                              </span>
-                            </div>
+                            {dropdownItem.name}
                           </Link>
                         ))}
                       </menu>
