@@ -206,6 +206,7 @@ const DisplayNameForm = ({ profile }: Props) => {
             femalepressure.net/p/{previewSlug}
           </p>
         )}
+        {notice && <div style={{ marginBottom: "20px" }}>{notice}</div>}
         {showConfirmation ? (
           <>
             <label className={classNames(styles.label, styles.error)}>
@@ -215,11 +216,6 @@ const DisplayNameForm = ({ profile }: Props) => {
               please keep in mind that you can change your profile url only once
               every 6 months!
             </label>
-            {notice && (
-              <div className={classNames(styles.label, styles.warningText)}>
-                {notice}
-              </div>
-            )}
             <SubmitButton
               value="yes, change my display name"
               className={classNames(styles.warning, styles.noTopMargin)}

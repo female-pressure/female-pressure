@@ -1,3 +1,4 @@
+import classnames from "classnames"
 import Image from "next/image"
 import infoSymbol from "../../../public/symbols/infoSymbol.svg"
 import infoWarning from "../../../public/symbols/infoWarning.svg"
@@ -17,9 +18,7 @@ const InfoBubble = ({ children, warning }: Props) => {
         width={16}
         height={16}
       />
-      <div
-        className={`${styles.tooltip}${warning ? ` ${styles.warning}` : ""}`}
-      >
+      <div className={classnames(styles.tooltip, warning && styles.warning)}>
         {children}
       </div>
     </div>
