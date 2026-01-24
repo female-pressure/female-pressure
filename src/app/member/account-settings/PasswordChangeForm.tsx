@@ -78,8 +78,8 @@ const PasswordChangeForm = () => {
           onChange={handleCurrentPasswordChange}
           error={!!errors?.currentPassword}
           placeholder="enter current password"
-          name="currentPassword"
-          autoComplete="new-password"
+          name="current-password-input"
+          autoComplete="off"
         />
         {errors?.currentPassword && (
           <InputError
@@ -100,7 +100,7 @@ const PasswordChangeForm = () => {
           onChange={handleNewPasswordChange}
           error={!!errors?.newPassword}
           placeholder="enter new password"
-          name="newPassword"
+          name="new-password-input"
           autoComplete="new-password"
         />
         {errors?.newPassword && (
@@ -119,7 +119,7 @@ const PasswordChangeForm = () => {
           onChange={handleConfirmPasswordChange}
           error={!!errors?.confirmPassword}
           placeholder="confirm new password"
-          name="confirmPassword"
+          name="confirm-new-password-input"
           autoComplete="new-password"
         />
         {errors?.confirmPassword && (
