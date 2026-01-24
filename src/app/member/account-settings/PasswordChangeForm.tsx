@@ -54,6 +54,55 @@ const PasswordChangeForm = () => {
     }
   }
 
+  const isFormValid =
+    currentPassword &&
+    newPassword &&
+    confirmPassword &&
+    newPassword === confirmPassword &&
+    newPassword.length >= 8 &&
+    !pending
+
+  useEffect(() => {
+    let newErrors: FormError = { ...errors }
+
+    if (
+      newErrors?.confirmPassword?.[0] === "passwords do not match" &&
+      newPassword === confirmPassword
+    ) {
+      newErrors = deleteKey(newErrors, "confirmPassword")
+    }
+
+    if (newPassword && confirmPassword && newPassword !== confirmPassword) {
+      if (newErrors?.confirmPassword?.[0] !== "passwords do not match") {
+        newErrors = {
+          ...newErrors,
+          confirmPassword: ["passwords do not match"],
+        }
+      }
+    }
+
+    if (newPassword && newPassword.length < 8) {
+      if (
+        newErrors?.newPassword?.[0] !==
+        "new password must be at least 8 characters"
+      ) {
+        newErrors = {
+          ...newErrors,
+          newPassword: ["new password must be at least 8 characters"],
+        }
+      }
+    } else {
+      if (
+        newErrors?.newPassword?.[0] ===
+        "new password must be at least 8 characters"
+      ) {
+        newErrors = deleteKey(newErrors, "newPassword")
+      }
+    }
+
+    setErrors(newErrors)
+  }, [newPassword, confirmPassword])
+
   return (
     <form
       action={formAction}
@@ -131,7 +180,7 @@ const PasswordChangeForm = () => {
 
         <SubmitButton
           value="change password"
-          disabled={pending}
+          disabled={pending || !isFormValid}
           className={styles.accountSettings}
         />
       </div>
