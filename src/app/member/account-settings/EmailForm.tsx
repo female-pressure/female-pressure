@@ -62,7 +62,6 @@ export default function EmailForm({ currentEmail, greetingName }: Props) {
 
   const handleEmailBlur = (e: React.FocusEvent<HTMLInputElement>) => {
     const value = e.target.value.trim()
-    // Only validate if field has content (empty means user doesn't want to change)
     if (!value) {
       return
     }
@@ -75,6 +74,11 @@ export default function EmailForm({ currentEmail, greetingName }: Props) {
       })
     }
   }
+
+  const isFormValid =
+    email.trim() !== "" &&
+    emailAddressValidator.safeParse(email.trim()).success &&
+    !pending
 
   return (
     <form action={emailAction} className={styles.formWrapper} noValidate>
@@ -120,7 +124,7 @@ export default function EmailForm({ currentEmail, greetingName }: Props) {
         <SubmitButton
           value="send verification link"
           className={styles.accountSettings}
-          disabled={pending}
+          disabled={!isFormValid}
         />
 
         <FormFlash
