@@ -1,5 +1,6 @@
 /*
- * Functions to handle interactions between database and application
+ * Functions to handle user authentication interactions between database and
+ * application
  */
 import type User from "../../interfaces/User"
 import type MemberStatus from "../../interfaces/MemberStatus"
@@ -182,7 +183,6 @@ const createVerifyEmailHash = async function (
          , email_verify_hash = crypt($2, gen_salt('bf'))
          , email_verify_until = current_timestamp + ($4 * interval '1 minute')
      WHERE member_id = $1
-       AND member_status > 'applicant'
   `
   const filter = [member_id, token, email, validMinutes.toString()]
   return await runUpdateQuery(query, filter)
@@ -218,7 +218,6 @@ const redeemVerifyEmailHash = async function (token: string) {
     UPDATE members
        SET email_verified = current_timestamp
      WHERE email_verify_hash = crypt($1, email_verify_hash)
-           AND member_status > 'applicant'
   `
   return await runUpdateQuery(query, [token])
 }

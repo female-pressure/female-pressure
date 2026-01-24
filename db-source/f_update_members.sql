@@ -77,7 +77,7 @@ begin
 			-- check on update of slug / concat(slug_raw, slug_cnt::text) if term is kept - if not raise exception
 			-- -> NEW.slug is already set at the beginning of the UPDATE section
 			-- -> the insert into hist_attributes table see below
-			if OLD.slug is distinct from NEW.slug then
+			if OLD.slug is distinct from NEW.slug and NEW.member_status > 'applicant' then
 				select interval into upd_interval
 				from fp_admin.max_catalog where table_name = 'names' and type = 'slug_update';
 				select max(created) into hist_timestamp
@@ -197,11 +197,9 @@ begin
 				raise exception 'id %: New membership must start with status applicant (or admin_only, not %)!', NEW.member_id, NEW.member_status::text;
 			end if;
 			if NEW.email_tobe is null
-			or NEW.email_verify_hash is null
-			or NEW.email_verify_until is null
 			or NEW.first_name is null
 			or NEW.last_name is null then
-				raise exception 'id %: mandatory on insert are email_tobe, email_verify_hash, email_verify_until, first_name, last_name', NEW.member_id;
+				raise exception 'id %: mandatory on insert are email_tobe, first_name, last_name', NEW.member_id;
 			end if;
 			if NEW.email is not null
 			or NEW.email_verified is not null
