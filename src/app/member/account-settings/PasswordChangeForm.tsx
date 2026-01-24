@@ -61,6 +61,14 @@ const PasswordChangeForm = () => {
       noValidate
       autoComplete="off"
     >
+      {/* Hidden dummy field to prevent browser autofill */}
+      <input
+        type="password"
+        name="fakePassword"
+        autoComplete="new-password"
+        style={{ display: "none" }}
+      />
+
       <div className={styles.formGroup}>
         <div className={styles.labelGroup}>
           <label className={styles.label}>current password</label>
@@ -71,6 +79,7 @@ const PasswordChangeForm = () => {
           error={!!errors?.currentPassword}
           placeholder="enter current password"
           name="currentPassword"
+          autoComplete="new-password"
         />
         {errors?.currentPassword && (
           <InputError
@@ -92,6 +101,7 @@ const PasswordChangeForm = () => {
           error={!!errors?.newPassword}
           placeholder="enter new password"
           name="newPassword"
+          autoComplete="new-password"
         />
         {errors?.newPassword && (
           <InputError error={errors.newPassword} style={{ marginBottom: 0 }} />
@@ -110,6 +120,7 @@ const PasswordChangeForm = () => {
           error={!!errors?.confirmPassword}
           placeholder="confirm new password"
           name="confirmPassword"
+          autoComplete="new-password"
         />
         {errors?.confirmPassword && (
           <InputError
