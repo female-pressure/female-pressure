@@ -116,18 +116,31 @@ const VerifyEmailRedeem = async ({ params }: Props) => {
     <>
       {isLoggedIn && <SignOut />}
       <ScrollToTopOnMount />
-      <FlowNode className={styles.formWrapper}>
-        <h1>email verified</h1>
-        <p>
-          {isLoggedIn
-            ? "please log in with your new email address."
-            : "please only use this email address for future logins."}
-        </p>
-        <LoginForm redirectTo="/" acceptsUsername={false} />
-        <Link href="/member/forgot-password" className={styles.forgotPassword}>
-          forgot password?
-        </Link>
-      </FlowNode>
+      {result.member_status === "applicant" ? (
+        <FlowNode className={styles.formWrapper}>
+          <h1>email verified</h1>
+          <h2>thank you for your application</h2>
+          <p>
+            join process continues after admins have reviewed the application
+          </p>
+        </FlowNode>
+      ) : (
+        <FlowNode className={styles.formWrapper}>
+          <h1>email verified</h1>
+          <p>
+            {isLoggedIn
+              ? "please log in with your new email address."
+              : "please only use this email address for future logins."}
+          </p>
+          <LoginForm redirectTo="/" acceptsUsername={false} />
+          <Link
+            href="/member/forgot-password"
+            className={styles.forgotPassword}
+          >
+            forgot password?
+          </Link>
+        </FlowNode>
+      )}
     </>
   )
 }

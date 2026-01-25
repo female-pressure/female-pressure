@@ -13,7 +13,9 @@ if (secret === undefined) {
 
 const salt = crypto.createHash("sha1").update(secret).digest("hex")
 
-function encryptObject(data: { [key: string]: unknown }): string {
+function encryptObject<T extends Record<string, string | number>>(
+  data: T
+): string {
   if (secret === undefined) {
     throw new CryptoMissingValueError("APP_SECRET_KEY secret not set")
   }
@@ -33,7 +35,7 @@ function encryptObject(data: { [key: string]: unknown }): string {
   }
 }
 
-function decryptObject<T extends { [key: string]: unknown }>(
+function decryptObject<T extends Record<string, string | number>>(
   encData: string
 ): T | null {
   if (secret === undefined) {

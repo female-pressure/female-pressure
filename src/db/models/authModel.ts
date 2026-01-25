@@ -4,6 +4,8 @@
  */
 import type User from "../../interfaces/User"
 import type MemberStatus from "../../interfaces/MemberStatus"
+import type VerifyEmailMember from "@/interfaces/VerifyEmailMember"
+
 import { runQuery, runUpdateQuery } from "../db"
 
 class AuthenticationFailure extends Error {
@@ -188,16 +190,14 @@ const createVerifyEmailHash = async function (
   return await runUpdateQuery(query, filter)
 }
 
-const checkVerifyEmailHash = async function (params: {
-  memberId: string
-  randomString: string
-}) {
+const checkVerifyEmailHash = async function (params: VerifyEmailMember) {
   const query = `
     SELECT email_verified
          , email_verify_until - current_timestamp < interval '0 seconds' AS expired
          , email_verify_hash is not null AS has_verify_hash
          , email_verify_hash = crypt($2, email_verify_hash) AS matched
          , email_tobe
+         , member_status
       FROM members
      WHERE member_id = $1
      LIMIT 1
@@ -209,6 +209,7 @@ const checkVerifyEmailHash = async function (params: {
     expired: boolean
     has_verify_hash: boolean
     matched: boolean
+    member_status: MemberStatus
   }>(query, filter)
   return queryOne(result)
 }
