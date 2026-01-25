@@ -68,7 +68,7 @@ async function createMemberApplication(
     last_name,
     joinMotive,
     genderDetail,
-    !!genderQuestion,
+    genderQuestion === "yes",
     gdprConsent,
     mailingList,
   ])
