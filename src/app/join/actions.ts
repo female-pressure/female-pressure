@@ -75,7 +75,8 @@ export async function submitJoinForm(formData: unknown) {
     const result = await initiateEmailVerification(
       memberId,
       email,
-      data!.first_name
+      data!.first_name,
+      "applicant"
     )
     if (result.isErr()) {
       return {

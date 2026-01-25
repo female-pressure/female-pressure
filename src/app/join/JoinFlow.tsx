@@ -13,7 +13,7 @@ type MemberApplication = z.infer<typeof joinFormSchema>
 
 export default function JoinFlow() {
   const [step, setStep] = useState<number>(1)
-  const [form2Data, setForm2Data] = useState({ email: "" })
+  const [email, setEmail] = useState<string>()
   const [pending, setPending] = useState(false)
   const [serverErrors, setServerErrors] = useState<{ [key: string]: string }>()
 
@@ -27,7 +27,7 @@ export default function JoinFlow() {
     try {
       const result = await submitJoinForm(data)
       if (result.success) {
-        setForm2Data(data)
+        setEmail(data.email)
         setStep(3)
       } else {
         setServerErrors(
@@ -57,7 +57,7 @@ export default function JoinFlow() {
             serverErrors={serverErrors}
           />
         )}
-        {step === 3 && <Step3 email={form2Data.email} />}
+        {step === 3 && <Step3 email={email!} />}
       </div>
     </>
   )

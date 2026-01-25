@@ -8,7 +8,10 @@ import { buildUrl } from "./app"
 import { createRandomString } from "./auth"
 import { encryptObject } from "./crypto"
 import { sendMail } from "./email"
-import VerifyEmailEmail from "../email/VerifyEmail"
+import {
+  VerifyMemberEmailFactory,
+  VerifyApplicantEmailFactory,
+} from "../email/VerifyEmail"
 
 const VALID_MINUTES = 60
 
@@ -21,14 +24,21 @@ class CreateVerifyEmailHashError extends EmailVerificationError {}
 export async function initiateEmailVerification(
   memberId: string,
   email: EmailAddress,
-  greetingName: string
+  greetingName: string,
+  memberType: "member" | "applicant" = "member"
 ): Promise<Result<void, EmailVerificationError>> {
   const result = await generateToken(memberId, email)
   if (result.isErr()) {
     return errAsync(result.error)
   }
 
-  return sendVerificationEmail(email.toLowerCase(), greetingName, result.value)
+  const token = result.value
+  return sendVerificationEmail(
+    email.toLowerCase(),
+    greetingName,
+    token,
+    memberType
+  )
 }
 
 export async function generateToken(
@@ -69,10 +79,15 @@ export async function generateToken(
 export function sendVerificationEmail(
   emailAddress: EmailAddress,
   greetingName: string,
-  token: EmailVerificationToken
+  token: EmailVerificationToken,
+  memberType: "member" | "applicant" = "member"
 ) {
   const verifyEmailLink = buildUrl(`member/verify-email-redeem/${token}`)
-  const verifyEmailMessage = VerifyEmailEmail(greetingName, verifyEmailLink)
+  const emailFactory =
+    memberType === "member"
+      ? VerifyMemberEmailFactory
+      : VerifyApplicantEmailFactory
+  const verifyEmailMessage = emailFactory(greetingName, verifyEmailLink)
   try {
     sendMail(emailAddress, verifyEmailMessage)
   } catch (e) {
