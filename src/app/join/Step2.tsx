@@ -1,8 +1,9 @@
 "use client"
+
 import classnames from "classnames"
 import React, { useEffect, useState } from "react"
 import Link from "next/link"
-import { ZodError } from "zod"
+import { ZodError, z } from "zod"
 
 import { deleteKey } from "@/lib/object"
 import { joinFormSchema } from "@/lib/validation/schemas"
@@ -15,17 +16,15 @@ import InfoBubble from "@/components/shared/InfoBubble"
 
 import styles from "@/components/form/Form.module.scss"
 
+type MemberApplication = z.infer<typeof joinFormSchema>
+
 interface Props {
-  onSubmit: (data: { email: string }) => void
-  isSubmitting?: boolean
+  onSubmit: (data: MemberApplication) => void
+  pending: boolean
   serverErrors?: { [key: string]: string }
 }
 
-const Step2: React.FC<Props> = ({
-  onSubmit,
-  isSubmitting = false,
-  serverErrors = {},
-}) => {
+export default function Step2({ onSubmit, pending, serverErrors = {} }: Props) {
   const [formData, setFormData] = useState({
     email: "",
     first_name: "",
@@ -70,26 +69,32 @@ const Step2: React.FC<Props> = ({
     if (errors[name]) {
       setErrors(deleteKey(errors, name))
     }
+
+    // clear form errors
+    if (errors.general) {
+      setErrors(deleteKey(errors, "general"))
+    }
   }
 
   const validateForm = () => {
     try {
       joinFormSchema.parse(formData)
-      setErrors({})
-      const hasServerErrors = Object.keys(serverErrors).length > 0
-      return !hasServerErrors
+      const hasErrors = Object.keys(errors).length > 0
+      return !hasErrors
     } catch (error) {
       if (error instanceof ZodError) {
         const formError = fromZodError(error)
-        const newErrors: { [key: string]: string } = {}
 
-        Object.entries(formError).forEach(([key, messages]) => {
-          if (Array.isArray(messages) && messages.length > 0) {
-            newErrors[key] = messages[0]
-          }
-        })
+        // reduce error messages to one per field by taking the first
+        const errors_ = Object.fromEntries(
+          Object.entries(formError)
+            .filter(
+              ([, messages]) => Array.isArray(messages) && messages.length > 0
+            )
+            .map(([key, messages]) => [key, messages[0]])
+        )
 
-        setErrors(newErrors)
+        setErrors(errors_)
       }
       return false
     }
@@ -369,8 +374,8 @@ const Step2: React.FC<Props> = ({
           there were some errors with your form
         </FlashMessage>
         <SubmitButton
-          value={isSubmitting ? "submitting..." : "request to join"}
-          disabled={isSubmitting}
+          value={pending ? "submitting..." : "request to join"}
+          disabled={pending}
         />
       </form>
 
@@ -387,5 +392,3 @@ const Step2: React.FC<Props> = ({
     </div>
   )
 }
-
-export default Step2

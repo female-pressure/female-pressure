@@ -1,11 +1,12 @@
 import type { Metadata } from "next"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
-import JoinClient from "./JoinClient"
+import JoinFlow from "./JoinFlow"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "join",
 })
 
-export default function JoinPage() {
-  return <JoinClient />
-}
+// JoinFlow is the client component
+const JoinPage = () => <JoinFlow />
+
+export default JoinPage

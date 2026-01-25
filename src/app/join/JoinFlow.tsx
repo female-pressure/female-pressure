@@ -1,32 +1,38 @@
 "use client"
 
+import { z } from "zod"
 import { useState } from "react"
+import { joinFormSchema } from "@/lib/validation/schemas"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import Step1 from "./Step1"
 import Step2 from "./Step2"
 import Step3 from "./Step3"
 import { submitJoinForm } from "./actions"
 
-const JoinClient: React.FC = () => {
+type MemberApplication = z.infer<typeof joinFormSchema>
+
+export default function JoinFlow() {
   const [step, setStep] = useState<number>(1)
   const [form2Data, setForm2Data] = useState({ email: "" })
-  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [pending, setPending] = useState(false)
   const [serverErrors, setServerErrors] = useState<{ [key: string]: string }>()
 
   const handleStep1Submit = () => {
     setStep(2)
   }
 
-  const handleStep2Submit = async (data: { email: string }) => {
-    setIsSubmitting(true)
-    setServerErrors({}) // Clear previous errors
+  const handleStep2Submit = async (data: MemberApplication) => {
+    setPending(true)
+    setServerErrors(undefined) // Clear previous errors
     try {
       const result = await submitJoinForm(data)
       if (result.success) {
         setForm2Data(data)
         setStep(3)
       } else {
-        setServerErrors(result.error ? { form: result.error } : result.errors)
+        setServerErrors(
+          result.error ? { general: result.error } : result.errors
+        )
         // Stay on step 2 to show errors
       }
     } catch {
@@ -35,7 +41,7 @@ const JoinClient: React.FC = () => {
       })
       // Stay on step 2 to show errors
     } finally {
-      setIsSubmitting(false)
+      setPending(false)
     }
   }
 
@@ -47,7 +53,7 @@ const JoinClient: React.FC = () => {
         {step === 2 && (
           <Step2
             onSubmit={handleStep2Submit}
-            isSubmitting={isSubmitting}
+            pending={pending}
             serverErrors={serverErrors}
           />
         )}
@@ -56,5 +62,3 @@ const JoinClient: React.FC = () => {
     </>
   )
 }
-
-export default JoinClient

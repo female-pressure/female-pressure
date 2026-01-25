@@ -27,17 +27,19 @@ export async function submitJoinForm(formData: unknown) {
     }
   }
 
-  // Extract email from form data (even if validation failed)
+  // extract email from form data (even if validation failed)
   const { email } = data!
 
   // Check for duplicate email regardless of other validation errors
+  // if the email itself is invalid, it is not gonna find a duplicate as all
+  // emails in the database will be valid
   const emailExists = await checkEmailExists(email)
   if (emailExists) {
     errors.email =
       "sorry, this email is already associated with a member account. please double check, perhaps you already have an entry in our database. if not, please choose a different address."
   }
 
-  // If there are any errors, return them
+  // if there are any errors, return them now
   if (Object.keys(errors).length > 0) {
     return {
       success: false,
@@ -61,7 +63,7 @@ export async function submitJoinForm(formData: unknown) {
     return { success: false, error: (error as Error).message }
   }
 
-  // how do we deal with a failure in creation of the primary weblink?
+  // how shall we deal with a failure in creation of the primary weblink?
   try {
     await setPrimaryWeblink(memberId, data!.website)
   } catch (error: unknown) {
