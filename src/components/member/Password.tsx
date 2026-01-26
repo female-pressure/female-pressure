@@ -12,6 +12,7 @@ interface Props {
   className?: string
   placeholder: string
   name?: string
+  autoComplete?: string
 }
 
 export default function Password(props: Props) {

@@ -82,5 +82,6 @@ export {
   passwordValidator,
   phoneValidator,
   profileSettingsValidators,
+  stringMax,
   urlValidator,
 }

@@ -64,7 +64,7 @@ export async function requestEmailChange(
 ) {
   const session = await auth()
   if (!session?.user.memberid) {
-    return { message: "not logged in" }
+    return { error: "not logged in" }
   }
 
   const memberId = session.user.memberid
@@ -101,12 +101,12 @@ export async function requestEmailChange(
     const result = sendVerificationEmail(email, greetingName, token)
     if (result.isErr()) {
       return {
-        message: result.error.message,
+        error: result.error.message,
       }
     }
   }
 
-  return { message: "verification link sent to " + email }
+  return { success: true, message: "verification link sent to " + email }
 }
 
 export async function changePassword(state: unknown, formData: FormData) {

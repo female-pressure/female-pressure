@@ -1,5 +1,6 @@
 "use client"
 import type AdminLevel from "@/interfaces/AdminLevel"
+import type AdminMenuItem from "@/interfaces/AdminMenuItem"
 
 import React, { useEffect, useRef, useState } from "react"
 import Image from "next/image"
@@ -15,35 +16,13 @@ import fpLogo from "../../../../public/fp-main-logo.svg"
 import headerStyles from "./HeaderDesktop.module.scss"
 import adminStyles from "./AdminHeaderDesktop.module.scss"
 import memberAreaStyles from "../../member/MemberArea.module.scss"
-import dropdownStyles from "../../member/MemberAreaMenu.module.scss"
+import { canAccess } from "./access"
 
 interface Props {
   isLoggedIn: boolean
   isLoading: boolean
   isAdmin: boolean
   adminLevel: AdminLevel
-}
-
-interface AdminMenuItem {
-  id: string
-  label: string
-  path: string
-  color: string
-  dropdownItems?: Array<{
-    name: string
-    action: Route
-  }>
-  minimumRequiredAdminLevel?: AdminLevel
-}
-
-const canAccess = (item: AdminMenuItem, status: AdminLevel) => {
-  if (!item.minimumRequiredAdminLevel) {
-    return true
-  }
-  const levels: AdminLevel[] = ["approval", "admin", "superadmin"]
-  return (
-    levels.indexOf(status) >= levels.indexOf(item.minimumRequiredAdminLevel)
-  )
 }
 
 const menuItems: AdminMenuItem[] = [
@@ -304,28 +283,11 @@ export default function AdminHeaderDesktop({
                         {item.dropdownItems.map((dropdownItem, dropdownIdx) => (
                           <Link
                             key={`${item.id}-dropdown-${dropdownIdx}`}
-                            className={classnames(
-                              dropdownStyles.dropdownButton,
-                              adminStyles.adminDropdownButton
-                            )}
+                            className={adminStyles.adminDropdownButton}
                             href={dropdownItem.action}
                             onClick={() => setOpenDropdownId(null)}
                           >
-                            <div
-                              className={classnames(
-                                dropdownStyles.dropdownTextWrapper,
-                                adminStyles.adminDropdownTextWrapper
-                              )}
-                            >
-                              <span
-                                className={classnames(
-                                  dropdownStyles.dropdownText,
-                                  adminStyles.adminDropdownText
-                                )}
-                              >
-                                {dropdownItem.name}
-                              </span>
-                            </div>
+                            {dropdownItem.name}
                           </Link>
                         ))}
                       </menu>

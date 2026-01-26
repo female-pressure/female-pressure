@@ -4,20 +4,19 @@ import type { Member } from "@/interfaces/models/members"
 import { startTransition, useState, useEffect } from "react"
 import classNames from "classnames"
 
-import { deleteKey } from "../../../lib/object"
-import InfoBubble from "../../../components/shared/InfoBubble"
-import SubmitButton from "../../../components/form/SubmitButton"
-import ProfileUrlCopy from "../../../components/shared/ProfileUrlCopy"
-import FlashMessage from "../../../components/shared/FlashMessage"
-import FormErrorDisplay from "../../../components/form/FormError"
-import InputError from "../../../components/form/InputError"
-import { useResettableActionState } from "../../../hooks/action"
+import { deleteKey } from "@/lib/object"
+import InfoBubble from "@/components/shared/InfoBubble"
+import SubmitButton from "@/components/form/SubmitButton"
+import ProfileUrlCopy from "@/components/shared/ProfileUrlCopy"
+import FormFlash from "@/components/shared/FormFlash"
+import InputError from "@/components/form/InputError"
+import { useResettableActionState } from "@/hooks/action"
 
 import { updateDisplayName } from "./actions"
 import { slugPreview } from "./slugPreview"
-import { displayNameValidator } from "../../../lib/validation/validators"
+import { displayNameValidator } from "@/lib/validation/validators"
 
-import styles from "../../../components/form/Form.module.scss"
+import styles from "@/components/form/Form.module.scss"
 
 interface Props {
   profile: Member
@@ -30,6 +29,7 @@ const DisplayNameForm = ({ profile }: Props) => {
   const [previewSlug, setPreviewSlug] = useState<string | null>(null)
   const [showConfirmation, setShowConfirmation] = useState(false)
   const [errors, setErrors] = useState<FormError | undefined>()
+  const [notice, setNotice] = useState<string | null>(null)
 
   const [state, action, pending, reset] = useResettableActionState(
     updateDisplayName,
@@ -78,11 +78,15 @@ const DisplayNameForm = ({ profile }: Props) => {
       return
     }
 
-    const [, error] = await slugPreview(profile.member_id, inputDisplayName)
+    const [, error, notice] = await slugPreview(
+      profile.member_id,
+      inputDisplayName
+    )
     if (error) {
       setErrors(error)
       return
     }
+    setNotice(notice)
 
     startTransition(reset)
     setShowConfirmation(true)
@@ -94,8 +98,12 @@ const DisplayNameForm = ({ profile }: Props) => {
     }
 
     startTransition(async () => {
-      const [slug] = await slugPreview(profile.member_id, inputDisplayName)
+      const [slug, , notice] = await slugPreview(
+        profile.member_id,
+        inputDisplayName
+      )
       setPreviewSlug(slug)
+      setNotice(notice)
     })
   }
 
@@ -198,6 +206,7 @@ const DisplayNameForm = ({ profile }: Props) => {
             femalepressure.net/p/{previewSlug}
           </p>
         )}
+        {notice && <div style={{ marginBottom: "20px" }}>{notice}</div>}
         {showConfirmation ? (
           <>
             <label className={classNames(styles.label, styles.error)}>
@@ -237,12 +246,13 @@ const DisplayNameForm = ({ profile }: Props) => {
             change display / artist name
           </button>
         )}
-        {state?.error && (
-          <FormErrorDisplay errors={[state.error]}></FormErrorDisplay>
-        )}
-        <FlashMessage isVisible={state?.success} variant="success">
+        <FormFlash
+          errorMessage={state?.error}
+          success={state.success}
+          reset={reset}
+        >
           display / artist name updated.
-        </FlashMessage>
+        </FormFlash>
       </div>
     </form>
   )

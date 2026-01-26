@@ -1,29 +1,32 @@
 "use client"
 
+import type FormError from "@/interfaces/FormError"
+
 import React, { useState } from "react"
+import Link from "next/link"
 import { ZodError } from "zod"
-import styles from "@/components/form/Form.module.scss"
-import localStyles from "./styles.module.scss"
-import InputError from "@/components/form/InputError"
-import SubmitButton from "@/components/form/SubmitButton"
 import { joinStep1Schema } from "@/lib/validation/schemas"
 import { fromZodError } from "@/lib/validation"
-import Link from "next/link"
-import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
+import { deleteKey } from "@/lib/object"
+import styles from "@/components/form/Form.module.scss"
+import InputError from "@/components/form/InputError"
+import SubmitButton from "@/components/form/SubmitButton"
 
-interface Step1Props {
+import localStyles from "./styles.module.scss"
+
+interface Props {
   onNext: () => void
 }
 
-const Step1: React.FC<Step1Props> = ({ onNext }) => {
+const Step1: React.FC<Props> = ({ onNext }) => {
   const [acceptedFAQ, setAcceptedFAQ] = useState(false)
   const [acceptedCodeOfConduct, setAcceptedCodeOfConduct] = useState(false)
-  const [errors, setErrors] = useState<{ [key: string]: string }>({})
+  const [errors, setErrors] = useState<FormError>({})
 
   const handleChangeFAQ = (e: React.ChangeEvent<HTMLInputElement>) => {
     setAcceptedFAQ(e.target.checked)
-    if (errors.faq) {
-      setErrors((prev) => ({ ...prev, faq: "" }))
+    if (errors.acceptedFAQ) {
+      setErrors((prev) => deleteKey(prev, "acceptedFAQ"))
     }
   }
 
@@ -31,8 +34,8 @@ const Step1: React.FC<Step1Props> = ({ onNext }) => {
     e: React.ChangeEvent<HTMLInputElement>
   ) => {
     setAcceptedCodeOfConduct(e.target.checked)
-    if (errors.codeOfConduct) {
-      setErrors((prev) => ({ ...prev, codeOfConduct: "" }))
+    if (errors.acceptedCodeOfConduct) {
+      setErrors((prev) => deleteKey(prev, "acceptedCodeOfConduct"))
     }
   }
 
@@ -47,18 +50,7 @@ const Step1: React.FC<Step1Props> = ({ onNext }) => {
     } catch (error) {
       if (error instanceof ZodError) {
         const formError = fromZodError(error)
-        const newErrors: { [key: string]: string } = {}
-
-        // Convert array errors to single strings and map field names
-        Object.entries(formError).forEach(([key, messages]) => {
-          if (Array.isArray(messages) && messages.length > 0) {
-            // Map acceptedFAQ to faq and acceptedCodeOfConduct to codeOfConduct
-            const errorKey = key === "acceptedFAQ" ? "faq" : "codeOfConduct"
-            newErrors[errorKey] = messages[0]
-          }
-        })
-
-        setErrors(newErrors)
+        setErrors(formError)
       }
       return false
     }
@@ -67,13 +59,12 @@ const Step1: React.FC<Step1Props> = ({ onNext }) => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     if (validateForm()) {
-      onNext() // Trigger the next step from the parent
+      onNext()
     }
   }
 
   return (
     <>
-      <ScrollToTopOnMount />
       <h1>join female:pressure</h1>
       <div className={styles.formWrapper}>
         <ol className={localStyles.list}>
@@ -127,7 +118,7 @@ const Step1: React.FC<Step1Props> = ({ onNext }) => {
                 <span className={styles.asterisk}>*</span>
               </label>
             </div>
-            {errors.faq && <InputError error={errors.faq} />}
+            {errors.acceptedFAQ && <InputError error={errors.acceptedFAQ[0]} />}
           </div>
 
           <div className={styles.fieldGroup}>
@@ -148,8 +139,8 @@ const Step1: React.FC<Step1Props> = ({ onNext }) => {
                 <span className={styles.asterisk}>*</span>
               </label>
             </div>
-            {errors.codeOfConduct && (
-              <InputError error={errors.codeOfConduct} />
+            {errors.acceptedCodeOfConduct && (
+              <InputError error={errors.acceptedCodeOfConduct[0]} />
             )}
           </div>
           <SubmitButton value="next" />

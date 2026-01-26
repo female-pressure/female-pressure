@@ -19,13 +19,19 @@ class BlockedUntilError extends Error {
 async function getSlugPreview(
   memberId: string,
   displayName: string
-): Promise<[string, string | null]> {
-  const query = "SELECT slug, block_until FROM slug_preview($1, $2)"
-  const result = await runQuery<{ slug: string; block_until: string | null }>(
-    query,
-    [memberId, displayName]
-  )
-  return [result[0].slug, result[0].block_until]
+): Promise<[string, string | null, number | null]> {
+  const query = `
+      SELECT slug
+           , block_until
+           , slug_cnt
+        FROM slug_preview($1, $2)
+  `
+  const result = await runQuery<{
+    slug: string
+    block_until: string | null
+    slug_cnt: number | null
+  }>(query, [memberId, displayName])
+  return [result[0].slug, result[0].block_until, result[0].slug_cnt]
 }
 
 async function setDisplayName(
@@ -40,7 +46,7 @@ async function setDisplayName(
   }
 
   const updateQuery = `
-      CALL update_settings($1::integer, 'names', 'display_name', $2::text[])
+    CALL update_settings($1::integer, 'names', 'display_name', $2::text[])
   `
   const result = await runQuery<{ code: string; args: string }>(
     updateQuery,

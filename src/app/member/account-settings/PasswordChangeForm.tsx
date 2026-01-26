@@ -1,18 +1,18 @@
-import type FormError from "../../../interfaces/FormError"
+import type FormError from "@/interfaces/FormError"
 
-import { useEffect, useState, startTransition } from "react"
+import { useEffect, useState } from "react"
 
-import { deleteKey } from "../../../lib/object"
-import FlashMessage from "../../../components/shared/FlashMessage"
-import InputError from "../../../components/form/InputError"
-import Password from "../../../components/member/Password"
-import SubmitButton from "../../../components/form/SubmitButton"
-import { useResettableActionState } from "../../../hooks/action"
+import { deleteKey } from "@/lib/object"
+import FormFlash from "@/components/shared/FormFlash"
+import InputError from "@/components/form/InputError"
+import Password from "@/components/member/Password"
+import SubmitButton from "@/components/form/SubmitButton"
+import { useResettableActionState } from "@/hooks/action"
 
 import { changePassword } from "./actions"
 import { initState } from "."
 
-import styles from "../../../components/form/Form.module.scss"
+import styles from "@/components/form/Form.module.scss"
 
 const PasswordChangeForm = () => {
   const [currentPassword, setCurrentPassword] = useState("")
@@ -61,6 +61,14 @@ const PasswordChangeForm = () => {
       noValidate
       autoComplete="off"
     >
+      {/* Hidden dummy field to prevent browser autofill */}
+      <input
+        type="password"
+        name="fakePassword"
+        autoComplete="new-password"
+        style={{ display: "none" }}
+      />
+
       <div className={styles.formGroup}>
         <div className={styles.labelGroup}>
           <label className={styles.label}>current password</label>
@@ -70,7 +78,8 @@ const PasswordChangeForm = () => {
           onChange={handleCurrentPasswordChange}
           error={!!errors?.currentPassword}
           placeholder="enter current password"
-          name="currentPassword"
+          name="current-password-input"
+          autoComplete="off"
         />
         {errors?.currentPassword && (
           <InputError
@@ -91,7 +100,8 @@ const PasswordChangeForm = () => {
           onChange={handleNewPasswordChange}
           error={!!errors?.newPassword}
           placeholder="enter new password"
-          name="newPassword"
+          name="new-password-input"
+          autoComplete="new-password"
         />
         {errors?.newPassword && (
           <InputError error={errors.newPassword} style={{ marginBottom: 0 }} />
@@ -109,7 +119,8 @@ const PasswordChangeForm = () => {
           onChange={handleConfirmPasswordChange}
           error={!!errors?.confirmPassword}
           placeholder="confirm new password"
-          name="confirmPassword"
+          name="confirm-new-password-input"
+          autoComplete="new-password"
         />
         {errors?.confirmPassword && (
           <InputError
@@ -125,12 +136,13 @@ const PasswordChangeForm = () => {
         />
       </div>
 
-      <FlashMessage
-        isVisible={state.success}
-        callback={() => startTransition(reset)}
+      <FormFlash
+        errorMessage={state.error}
+        success={state.success}
+        reset={reset}
       >
         password updated successfully
-      </FlashMessage>
+      </FormFlash>
     </form>
   )
 }

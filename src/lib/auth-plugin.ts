@@ -68,6 +68,11 @@ export const fpAuthPlugin = () => {
           const { memberId, emailVerified, slug, role } = user
           const isAdmin = isAdminRole(role)
 
+          // memberId should always exist for authenticated users
+          if (!memberId) {
+            throw new AuthenticationFailure("invalid user record")
+          }
+
           // redirect to verify-email process if email is not verified
           if (!emailVerified) {
             const encrypted = encryptObject({ memberId })

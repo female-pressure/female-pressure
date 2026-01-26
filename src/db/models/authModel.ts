@@ -1,8 +1,11 @@
 /*
- * Functions to handle interactions between database and application
+ * Functions to handle user authentication interactions between database and
+ * application
  */
 import type User from "../../interfaces/User"
 import type MemberStatus from "../../interfaces/MemberStatus"
+import type VerifyEmailMember from "@/interfaces/VerifyEmailMember"
+
 import { runQuery, runUpdateQuery } from "../db"
 
 class AuthenticationFailure extends Error {
@@ -41,10 +44,8 @@ const loginWithUsername = async function (
          , member_status AS "memberStatus"
          , email_verified AS "emailVerified"
          , CASE
-             WHEN admin_status = 'superadmin'
-             THEN 'superadmin'
-             WHEN admin_status IS NOT NULL
-             THEN 'admin'
+             WHEN admin_status >= 'approval'
+             THEN admin_status::text
              WHEN member_status >= 'member'
              THEN 'member'
            END AS role
@@ -69,10 +70,8 @@ const loginWithEmail = async function (
          , member_status AS "memberStatus"
          , email_verified AS "emailVerified"
          , CASE
-             WHEN admin_status = 'superadmin'
-             THEN 'superadmin'
-             WHEN admin_status IS NOT NULL
-             THEN 'admin'
+             WHEN admin_status >= 'approval'
+             THEN admin_status::text
              WHEN member_status >= 'member'
              THEN 'member'
            END AS role
@@ -182,22 +181,19 @@ const createVerifyEmailHash = async function (
          , email_verify_hash = crypt($2, gen_salt('bf'))
          , email_verify_until = current_timestamp + ($4 * interval '1 minute')
      WHERE member_id = $1
-       AND member_status > 'applicant'
   `
   const filter = [member_id, token, email, validMinutes.toString()]
   return await runUpdateQuery(query, filter)
 }
 
-const checkVerifyEmailHash = async function (params: {
-  memberId: string
-  randomString: string
-}) {
+const checkVerifyEmailHash = async function (params: VerifyEmailMember) {
   const query = `
     SELECT email_verified
          , email_verify_until - current_timestamp < interval '0 seconds' AS expired
          , email_verify_hash is not null AS has_verify_hash
          , email_verify_hash = crypt($2, email_verify_hash) AS matched
          , email_tobe
+         , member_status
       FROM members
      WHERE member_id = $1
      LIMIT 1
@@ -209,6 +205,7 @@ const checkVerifyEmailHash = async function (params: {
     expired: boolean
     has_verify_hash: boolean
     matched: boolean
+    member_status: MemberStatus
   }>(query, filter)
   return queryOne(result)
 }
@@ -220,7 +217,6 @@ const redeemVerifyEmailHash = async function (token: string) {
     UPDATE members
        SET email_verified = current_timestamp
      WHERE email_verify_hash = crypt($1, email_verify_hash)
-           AND member_status > 'applicant'
   `
   return await runUpdateQuery(query, [token])
 }

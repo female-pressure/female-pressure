@@ -10,16 +10,16 @@ import classnames from "classnames"
 import { startTransition, useState, useEffect, useRef, useMemo } from "react"
 import Image from "next/image"
 
-import { deleteKey } from "../../../lib/object"
+import { deleteKey } from "@/lib/object"
 import {
   aliasMatchesDisplayNameError,
   invalidUrlError,
   nonEmptyNameError,
-} from "../../../lib/validation/errorMessages"
-import { memberProfileSettingsSchema } from "../../../lib/validation/schemas"
+} from "@/lib/validation/errorMessages"
+import { memberProfileSettingsSchema } from "@/lib/validation/schemas"
 import { profileSettingsValidators as fieldValidators } from "../../../lib/validation/validators"
 
-import { useResettableActionState } from "../../../hooks/action"
+import { useResettableActionState } from "@/hooks/action"
 import { update } from "./actions"
 
 import AddableField from "@/components/form/AddableField"

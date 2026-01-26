@@ -1,9 +1,10 @@
 import type { Route } from "next"
 
-import React from "react"
+import React, { useMemo } from "react"
 import Link from "next/link"
-
+import { usePathname } from "next/navigation"
 import { signOut } from "@/lib/auth-client"
+import { onProtectedPage } from "@/lib/app"
 
 import "@/styles/variables.module.scss"
 import styles from "./MemberAreaMenu.module.scss"
@@ -14,58 +15,56 @@ interface Props {
 }
 
 const UserMenu = ({ isAdmin, setOpen }: Props) => {
-  interface MenuItem {
-    action: Route | (() => void)
-    name: string
-    hoverColor: string
-    adminOnly: boolean
-  }
+  const pathname = usePathname()
+  const handleLogout = onProtectedPage(pathname)
+    ? () => signOut({ redirectTo: "/member/login" })
+    : () => signOut()
 
-  const menuItems = (): MenuItem[] => [
-    {
-      action: "/member/profile-settings",
-      name: "profile settings",
-      hoverColor: "#4D9BAF",
-      adminOnly: false,
-    },
-    {
-      action: "/member/account-settings",
-      name: "account settings",
-      hoverColor: "#6AB4BF",
-      adminOnly: false,
-    },
-    {
-      action: "/member/saved-profiles",
-      name: "saved profiles",
-      hoverColor: "#88C6CF",
-      adminOnly: false,
-    },
-    {
-      action: "/member/view-profile",
-      name: "view your profile",
-      hoverColor: "#A0D4DC",
-      adminOnly: false,
-    },
-    {
-      action: "/admin/info-area" as Route,
-      name: "admin area",
-      hoverColor: "#B8E2E8",
-      adminOnly: true,
-    },
-    {
-      action: async () => {
-        await signOut()
-        window.location.href = "/member/login"
+  const menuItems = useMemo(
+    () => [
+      {
+        action: "/member/profile-settings",
+        name: "profile settings",
+        hoverColor: "#4D9BAF",
+        adminOnly: false,
       },
-      name: "log out",
-      hoverColor: isAdmin ? "#C8ECF2" : "#B8E2E8",
-      adminOnly: false,
-    },
-  ]
+      {
+        action: "/member/account-settings",
+        name: "account settings",
+        hoverColor: "#6AB4BF",
+        adminOnly: false,
+      },
+      {
+        action: "/member/saved-profiles",
+        name: "saved profiles",
+        hoverColor: "#88C6CF",
+        adminOnly: false,
+      },
+      {
+        action: "/member/view-profile",
+        name: "view your profile",
+        hoverColor: "#A0D4DC",
+        adminOnly: false,
+      },
+      {
+        action: "/admin/info-area" as Route,
+        name: "admin area",
+        hoverColor: "#B8E2E8",
+        adminOnly: true,
+      },
+      {
+        action: handleLogout,
+        name: "log out",
+        hoverColor: isAdmin ? "#C8ECF2" : "#B8E2E8",
+        adminOnly: false,
+      },
+    ],
+    [pathname, isAdmin]
+  )
 
   return (
     <menu>
-      {menuItems()
+      {menuItems
         .filter(({ adminOnly }) => !adminOnly || (adminOnly && isAdmin))
         .map((item, idx) =>
           typeof item.action === "function" ? (

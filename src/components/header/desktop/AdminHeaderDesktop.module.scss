@@ -14,58 +14,34 @@
 
   &:hover {
     height: 60px; // prevent height animation
-    box-shadow: none; // remove shadow
+    box-shadow: none;
     padding-bottom: 0; // remove padding-bottom change
   }
 
   .adminMenuButton {
     color: #666666;
     cursor: default;
-    font-size: v.$medium-text; // fix font-size on hover
+    font-size: v.$medium-text; // static font-size on hover
   }
 }
 
 .adminDropdownWrapper {
   background-color: var(--admin-dropdown-bg);
-  overflow-y: hidden; // content-height dropdown (no scrolling)
-}
-
-.adminDropdownMenu {
-  width: 100%;
-}
-
-.adminDropdownButtonWrapper {
-  width: 100%;
-  justify-content: stretch;
-  background-color: var(--admin-dropdown-bg);
+  overflow-y: hidden;
 }
 
 .adminDropdownButton {
-  color: black;
-  font-weight: normal;
+  display: flex;
+  align-items: center;
   width: 100%;
-  margin: 0;
-  padding: 0 35px;
-
-  // Override MemberAreaMenu defaults (centered / padded)
+  min-height: 60px;
+  padding: 0 40px;
   text-align: left;
-  justify-content: flex-start;
+  font-weight: normal;
+  color: black;
 }
 
 .adminDropdownButton:hover {
+  font-weight: bold;
   background-color: v.$pale-blue;
-}
-
-.adminDropdownTextWrapper {
-  width: 100%;
-  max-width: 100%;
-  margin: 0;
-  display: flex;
-  justify-content: flex-start;
-  align-items: center;
-}
-
-.adminDropdownText {
-  width: 100%;
-  text-align: left;
 }
