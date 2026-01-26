@@ -1,6 +1,6 @@
 import type { Route } from "next"
 
-import React, { useMemo } from "react"
+import React, { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { signOut } from "next-auth/react"
@@ -16,9 +16,22 @@ interface Props {
 
 const UserMenu = ({ isAdmin, setOpen }: Props) => {
   const pathname = usePathname()
+  const [isMobile, setIsMobile] = useState(false)
   const handleLogout = onProtectedPage(pathname)
     ? () => signOut({ callbackUrl: "/member/login" })
     : () => signOut()
+
+  useEffect(() => {
+    const mobileQuery = window.matchMedia("(max-width: #{v.$mobile})")
+    const updateIsMobile = () => setIsMobile(mobileQuery.matches)
+
+    updateIsMobile()
+    mobileQuery.addEventListener("change", updateIsMobile)
+
+    return () => {
+      mobileQuery.removeEventListener("change", updateIsMobile)
+    }
+  }, [])
 
   const menuItems = useMemo(
     () => [
@@ -51,6 +64,7 @@ const UserMenu = ({ isAdmin, setOpen }: Props) => {
         name: "admin area",
         hoverColor: "#B8E2E8",
         adminOnly: true,
+        hideOnMobile: true,
       },
       {
         action: handleLogout,
@@ -65,12 +79,18 @@ const UserMenu = ({ isAdmin, setOpen }: Props) => {
   return (
     <menu>
       {menuItems
-        .filter(({ adminOnly }) => !adminOnly || (adminOnly && isAdmin))
+        .filter(
+          ({ adminOnly, hideOnMobile }) =>
+            (!adminOnly || (adminOnly && isAdmin)) &&
+            (!hideOnMobile || !isMobile)
+        )
         .map((item, idx) =>
           typeof item.action === "function" ? (
             <div
               key={`item-${idx}`}
-              className={styles.dropdownButtonWrapper}
+              className={`${styles.dropdownButtonWrapper} ${
+                item.hideOnMobile ? styles.hideOnMobile : ""
+              }`}
               style={
                 {
                   backgroundColor: "#D8F2F6",
@@ -95,7 +115,9 @@ const UserMenu = ({ isAdmin, setOpen }: Props) => {
           ) : (
             <div
               key={`item-${idx}`}
-              className={styles.dropdownButtonWrapper}
+              className={`${styles.dropdownButtonWrapper} ${
+                item.hideOnMobile ? styles.hideOnMobile : ""
+              }`}
               style={
                 {
                   backgroundColor: "#D8F2F6",
