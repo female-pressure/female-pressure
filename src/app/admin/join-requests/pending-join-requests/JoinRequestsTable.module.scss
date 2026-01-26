@@ -1,0 +1,164 @@
+@use "../../../../styles/variables.module" as v;
+
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.tableContainer {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.4;
+  width: 100%;
+}
+
+.tableHeader {
+  font-weight: bold;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(140px, 1fr));
+  border-bottom: 2px solid v.$mint;
+}
+
+.tableBody {
+  display: flex;
+  flex-direction: column;
+}
+
+.tableRow {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(140px, 1fr));
+  border-bottom: 2px solid v.$mint;
+  transition:
+    background-color 0.1s ease,
+    color 0.1s ease;
+  cursor: pointer;
+}
+
+.tableRowSelected {
+  @extend .tableRow;
+  background-color: v.$mint;
+}
+
+.tableCell {
+  padding: 10px;
+  text-align: left;
+  text-transform: lowercase;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-wrap: nowrap;
+}
+
+.checkboxOverride {
+  input[type="checkbox"] {
+    border-color: #000;
+  }
+}
+
+.headerButton {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+  text-transform: lowercase;
+}
+
+.emptyState {
+  padding: 20px;
+  text-align: center;
+  font-style: italic;
+}
+
+.detailPanel {
+  border: 2px solid v.$mint;
+  padding: 20px;
+}
+
+.detailHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+}
+
+.actions button {
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  background: transparent;
+  padding: 6px 12px;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.detailGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.detailLabel {
+  display: block;
+  font-size: 12px;
+  text-transform: lowercase;
+  color: rgba(0, 0, 0, 0.6);
+  margin-bottom: 4px;
+}
+
+.fullWidth {
+  grid-column: 1 / -1;
+}
+
+.detailPlaceholder {
+  margin: 0;
+  color: rgba(0, 0, 0, 0.6);
+}
+
+@media (min-width: 481px) {
+  .tableRow:hover {
+    background-color: v.$mint;
+    color: #000;
+    * {
+      color: #000 !important;
+      background-color: transparent;
+    }
+  }
+}
+
+@media (max-width: 680px) {
+  .tableHeader {
+    display: none;
+  }
+
+  .tableRow,
+  .tableRowSelected {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 10px 0;
+  }
+
+  .tableCell {
+    width: 100%;
+    padding: 0;
+  }
+}
