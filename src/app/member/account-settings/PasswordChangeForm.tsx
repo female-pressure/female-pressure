@@ -1,6 +1,6 @@
-import type FormError from "@/interfaces/FormError"
-
 import { useEffect, useState } from "react"
+
+import type FormError from "@/interfaces/FormError"
 
 import { deleteKey } from "@/lib/object"
 import FormFlash from "@/components/shared/FormFlash"
@@ -14,18 +14,25 @@ import { initState } from "."
 
 import styles from "@/components/form/Form.module.scss"
 
+import { changePasswordSchema } from "@/lib/validation/schemas"
+
+type PasswordField = keyof typeof changePasswordSchema.shape
+
+const isPasswordField = (value: string): value is PasswordField =>
+  value in changePasswordSchema.shape
+
 const PasswordChangeForm = () => {
   const [currentPassword, setCurrentPassword] = useState("")
   const [newPassword, setNewPassword] = useState("")
   const [confirmPassword, setConfirmPassword] = useState("")
-  const [errors, setErrors] = useState<FormError | undefined>()
+  const [errors, setErrors] = useState<FormError>({})
   const [state, formAction, pending, reset] = useResettableActionState(
     changePassword,
     initState()
   )
 
   useEffect(() => {
-    setErrors(state.errors)
+    setErrors(state.errors ?? {})
     if (state.success) {
       setCurrentPassword("")
       setNewPassword("")
@@ -35,73 +42,60 @@ const PasswordChangeForm = () => {
 
   function handleCurrentPasswordChange(e: React.ChangeEvent<HTMLInputElement>) {
     setCurrentPassword(e.currentTarget.value)
-    if (errors) {
-      setErrors(deleteKey(errors, "currentPassword"))
-    }
+    setErrors((prev) => deleteKey(prev, "currentPassword"))
   }
 
   function handleNewPasswordChange(e: React.ChangeEvent<HTMLInputElement>) {
     setNewPassword(e.currentTarget.value)
-    if (errors) {
-      setErrors(deleteKey(errors, "newPassword"))
-    }
+    setErrors((prev) => deleteKey(prev, "newPassword"))
   }
 
   function handleConfirmPasswordChange(e: React.ChangeEvent<HTMLInputElement>) {
     setConfirmPassword(e.currentTarget.value)
-    if (errors) {
-      setErrors(deleteKey(errors, "confirmPassword"))
-    }
+    setErrors((prev) => deleteKey(prev, "confirmPassword"))
   }
 
   const isFormValid =
-    currentPassword &&
-    newPassword &&
-    confirmPassword &&
-    newPassword === confirmPassword &&
-    newPassword.length >= 8 &&
-    !pending
+    changePasswordSchema.safeParse({
+      currentPassword,
+      newPassword,
+      confirmPassword,
+    }).success && Object.keys(errors).length === 0
 
-  useEffect(() => {
-    let newErrors: FormError = { ...errors }
+  const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
+    const { name: fieldName } = e.target
 
-    if (
-      newErrors?.confirmPassword?.[0] === "passwords do not match" &&
-      newPassword === confirmPassword
-    ) {
-      newErrors = deleteKey(newErrors, "confirmPassword")
+    if (!isPasswordField(fieldName)) {
+      return
     }
 
-    if (newPassword && confirmPassword && newPassword !== confirmPassword) {
-      if (newErrors?.confirmPassword?.[0] !== "passwords do not match") {
-        newErrors = {
-          ...newErrors,
-          confirmPassword: ["passwords do not match"],
-        }
+    const result = changePasswordSchema.safeParse({
+      currentPassword,
+      newPassword,
+      confirmPassword,
+    })
+
+    if (!result.success) {
+      const fieldErrors: FormError = {}
+
+      for (const issue of result.error.issues) {
+        const field = issue.path[0] as PasswordField
+        fieldErrors[field] = [issue.message]
       }
+
+      // only set the error for the blurred field
+      if (fieldErrors[fieldName]) {
+        setErrors((prev) => ({
+          ...prev,
+          [fieldName]: fieldErrors[fieldName],
+        }))
+      }
+
+      return
     }
 
-    if (newPassword && newPassword.length < 8) {
-      if (
-        newErrors?.newPassword?.[0] !==
-        "new password must be at least 8 characters"
-      ) {
-        newErrors = {
-          ...newErrors,
-          newPassword: ["new password must be at least 8 characters"],
-        }
-      }
-    } else {
-      if (
-        newErrors?.newPassword?.[0] ===
-        "new password must be at least 8 characters"
-      ) {
-        newErrors = deleteKey(newErrors, "newPassword")
-      }
-    }
-
-    setErrors(newErrors)
-  }, [newPassword, confirmPassword])
+    setErrors((prev) => (prev[fieldName] ? deleteKey(prev, fieldName) : prev))
+  }
 
   return (
     <form
@@ -147,6 +141,7 @@ const PasswordChangeForm = () => {
         <Password
           value={newPassword}
           onChange={handleNewPasswordChange}
+          onBlur={handleBlur}
           error={!!errors?.newPassword}
           placeholder="enter new password"
           name="newPassword"
@@ -166,6 +161,7 @@ const PasswordChangeForm = () => {
         <Password
           value={confirmPassword}
           onChange={handleConfirmPasswordChange}
+          onBlur={handleBlur}
           error={!!errors?.confirmPassword}
           placeholder="confirm new password"
           name="confirmPassword"
