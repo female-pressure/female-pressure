@@ -17,7 +17,9 @@ export async function GET() {
     return NextResponse.json({
       session: {
         userId: session.user.memberid,
-        expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+        expiresAt: new Date(
+          Date.now() + 30 * 24 * 60 * 60 * 1000
+        ).toISOString(),
       },
       user: {
         id: session.user.memberid,
