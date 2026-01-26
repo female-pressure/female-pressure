@@ -1,6 +1,7 @@
 import { headers } from "next/headers"
 import { verifyJWT } from "better-auth/crypto"
 import { isAdminRole } from "@/lib/better-auth"
+import { decryptString } from "@/lib/crypto"
 import type { Role } from "@/interfaces/Role"
 
 export interface SessionUser {
@@ -62,10 +63,16 @@ export async function auth(): Promise<Session | null> {
       return null
     }
 
-    // Parse cookies and get the session_data JWT
+    // Parse cookies and get the encrypted session_data
     const cookies = parseCookies(cookieHeader)
-    const sessionDataJwt = cookies["better-auth.session_data"]
+    const encryptedSessionData = cookies["better-auth.session_data"]
 
+    if (!encryptedSessionData) {
+      return null
+    }
+
+    // Decrypt the session data to get the signed JWT
+    const sessionDataJwt = decryptString(encryptedSessionData)
     if (!sessionDataJwt) {
       return null
     }

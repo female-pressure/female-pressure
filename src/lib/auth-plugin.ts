@@ -8,7 +8,7 @@ import { createAuthEndpoint } from "better-auth/api"
 import { signJWT } from "better-auth/crypto"
 import { z } from "zod"
 import { login, AuthenticationFailure } from "@/db/models/authModel"
-import { encryptObject } from "@/lib/crypto"
+import { encryptObject, encryptString } from "@/lib/crypto"
 
 // Schema for login credentials (supports both email and legacy username)
 const loginSchema = z.object({
@@ -133,6 +133,9 @@ export const fpAuthPlugin = () => {
             expiresIn
           )
 
+          // Encrypt the signed JWT for privacy (JWE-like protection)
+          const encryptedSessionData = encryptString(sessionDataJwt)
+
           // Get cookie names and attributes from context
           const sessionTokenCookie = ctx.context.authCookies?.sessionToken
           const sessionDataCookie = ctx.context.authCookies?.sessionData
@@ -153,8 +156,8 @@ export const fpAuthPlugin = () => {
             ...(sessionTokenCookie?.attributes || {}),
           })
 
-          // Set the session_data cookie (cached session data as JWT)
-          ctx.setCookie(dataCookieName, sessionDataJwt, {
+          // Set the session_data cookie (encrypted signed JWT)
+          ctx.setCookie(dataCookieName, encryptedSessionData, {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",
             sameSite: "lax",

@@ -71,4 +71,52 @@ function decryptObject<T extends Record<string, string | number>>(
   }
 }
 
-export { encryptObject, decryptObject }
+/**
+ * Encrypt a string (used for session JWTs)
+ */
+function encryptString(data: string): string {
+  if (secret === undefined) {
+    throw new CryptoMissingValueError("APP_SECRET_KEY secret not set")
+  }
+  try {
+    const iv = crypto.randomBytes(16)
+    const key = crypto.pbkdf2Sync(secret, salt, rounds, keySize, "sha512")
+    const cipher = crypto.createCipheriv(algorithm, Buffer.from(key), iv)
+    const encryptedData = Buffer.concat([cipher.update(data, "utf8"), cipher.final()])
+    return iv.toString("base64") + ":" + encryptedData.toString("base64")
+  } catch (err) {
+    // eslint-disable-next-line no-console
+    console.error(err)
+    return ""
+  }
+}
+
+/**
+ * Decrypt a string (used for session JWTs)
+ */
+function decryptString(encData: string): string | null {
+  if (secret === undefined) {
+    throw new CryptoMissingValueError("APP_SECRET_KEY secret not set")
+  }
+  if (!encData || typeof encData !== "string") {
+    return null
+  }
+  try {
+    const parts = encData.split(":")
+    const firstPart = parts.shift()
+    if (firstPart === undefined) {
+      return null
+    }
+    const iv = Buffer.from(firstPart, "base64")
+    const encryptedData = Buffer.from(parts.join(":"), "base64")
+    const key = crypto.pbkdf2Sync(secret, salt, rounds, keySize, "sha512")
+    const decipher = crypto.createDecipheriv(algorithm, Buffer.from(key), iv)
+    let decryptedData = decipher.update(encryptedData)
+    decryptedData = Buffer.concat([decryptedData, decipher.final()])
+    return decryptedData.toString("utf8")
+  } catch {
+    return null
+  }
+}
+
+export { encryptObject, decryptObject, encryptString, decryptString }
