@@ -1,8 +1,9 @@
 "use client"
 
-import React, { useMemo, useState } from "react"
+import React, { useEffect, useMemo, useState } from "react"
 import styles from "./JoinRequestsTable.module.scss"
 import formStyles from "@/components/form/Form.module.scss"
+import Pager from "@/components/search/Pager"
 
 type JoinRequest = {
   member_id: number
@@ -26,6 +27,7 @@ type SortKey =
   | "email_verified"
 
 type SortDirection = "asc" | "desc"
+type PageSize = number | "all"
 
 interface Props {
   requests: JoinRequest[]
@@ -66,10 +68,14 @@ const preventToggle = (event: React.SyntheticEvent) => {
   event.preventDefault()
 }
 
+const DEFAULT_PAGE_SIZE = 10
+
 const JoinRequestsTable = ({ requests }: Props) => {
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const [sortKey, setSortKey] = useState<SortKey>("created")
   const [sortDirection, setSortDirection] = useState<SortDirection>("desc")
+  const [pageSize, setPageSize] = useState<PageSize>(DEFAULT_PAGE_SIZE)
+  const [currentPage, setCurrentPage] = useState(0)
 
   const sortedRequests = useMemo(() => {
     const copy = [...requests]
@@ -90,6 +96,30 @@ const JoinRequestsTable = ({ requests }: Props) => {
 
   const selectedRequest =
     sortedRequests.find((request) => request.member_id === selectedId) ?? null
+
+  const pages = useMemo(
+    () =>
+      pageSize === "all" ? 0 : Math.ceil(sortedRequests.length / pageSize),
+    [pageSize, sortedRequests.length]
+  )
+
+  const pagedRequests = useMemo(() => {
+    if (pageSize === "all") {
+      return sortedRequests
+    }
+    const start = currentPage * pageSize
+    return sortedRequests.slice(start, start + pageSize)
+  }, [currentPage, pageSize, sortedRequests])
+
+  useEffect(() => {
+    setCurrentPage(0)
+  }, [sortDirection, sortKey])
+
+  useEffect(() => {
+    if (pages > 0 && currentPage > pages - 1) {
+      setCurrentPage(pages - 1)
+    }
+  }, [currentPage, pages])
 
   const toggleSort = (nextKey: SortKey) => {
     if (nextKey === sortKey) {
@@ -164,12 +194,12 @@ const JoinRequestsTable = ({ requests }: Props) => {
           </div>
         </div>
         <div className={styles.tableBody}>
-          {sortedRequests.length === 0 && (
+          {pagedRequests.length === 0 && (
             <div className={styles.emptyState}>
               no pending applications found
             </div>
           )}
-          {sortedRequests.map((request) => {
+          {pagedRequests.map((request) => {
             const isSelected = request.member_id === selectedId
             return (
               <div
@@ -245,6 +275,27 @@ const JoinRequestsTable = ({ requests }: Props) => {
           })}
         </div>
       </div>
+
+      {pages > 1 && (
+        <div className={styles.pagination}>
+          <Pager
+            pages={pages}
+            currentPage={currentPage}
+            setCurrentPage={setCurrentPage}
+          />
+          {pageSize !== "all" && (
+            <div
+              className={styles.showAllPagesBtn}
+              onClick={() => {
+                setPageSize("all")
+                setCurrentPage(0)
+              }}
+            >
+              show all
+            </div>
+          )}
+        </div>
+      )}
 
       <div className={styles.detailPanel}>
         {selectedRequest ? (
