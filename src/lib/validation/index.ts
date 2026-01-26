@@ -1,4 +1,4 @@
-import type { BookingContact } from "../../interfaces/models/members"
+import type { BookingContact } from "@/interfaces/models/members"
 import type FormError from "../../interfaces/FormError"
 
 import { ZodError } from "zod"

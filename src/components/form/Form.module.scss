@@ -172,6 +172,7 @@ form.inputForm {
     border-radius: 0;
     position: relative;
     cursor: pointer;
+    background-color: v.$white;
     &.error {
       border: 2px solid v.$error;
     }
