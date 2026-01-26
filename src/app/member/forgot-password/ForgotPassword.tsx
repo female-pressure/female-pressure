@@ -149,24 +149,25 @@ const ForgotPassword = () => {
     </FlowResult>
   ) : flowState === FlowState.Applicant ? (
     <FlowResult status="error">
-      please wait for the email from our admins regarding your application. if
-      you don't see the email, please check your spam or junk folder.
+      please wait for an email from our admins regarding your application.
+      <br />
+      <br />
+      check your spam or junk folder if you can’t find the email.
     </FlowResult>
   ) : flowState === FlowState.Approved ? (
     <FlowResult status="error">
-      please create your account first by clicking the create account link we
-      sent you.
+      please create your account first using the link we sent you.
       <br />
       <br />
-      if you don't see the email, please check your spam or junk folder.
+      check your spam or junk folder if you can’t find the email.
     </FlowResult>
   ) : flowState === FlowState.Member ? (
     <FlowResult status="error">
-      please verify your new email address first by clicking the verification
-      link we sent you or use your old email address.
+      please verify your new email address using the link we sent you, or
+      continue with your previous email address.
       <br />
       <br />
-      if you don't see the email, please check your spam or junk folder.
+      check your spam or junk folder if you can’t find the email.
     </FlowResult>
   ) : flowState === FlowState.LegacyMember && token ? (
     <FlowNode title="forgot password?">
