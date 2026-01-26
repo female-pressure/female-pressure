@@ -62,7 +62,7 @@ export function useSession() {
 
   // Transform to match NextAuth's useSession return type
   return {
-    data: session.data
+    data: session.data?.user
       ? {
           user: {
             ...session.data.user,
@@ -75,7 +75,7 @@ export function useSession() {
       : null,
     status: session.isPending
       ? ("loading" as const)
-      : session.data
+      : session.data?.user
         ? ("authenticated" as const)
         : ("unauthenticated" as const),
   }

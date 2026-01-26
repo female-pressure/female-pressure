@@ -65,14 +65,20 @@ export async function auth(): Promise<Session | null> {
 
     // Parse cookies and get the encrypted session_data
     const cookies = parseCookies(cookieHeader)
-    const encryptedSessionData = cookies["better-auth.session_data"]
+    let encryptedSessionData = cookies["better-auth.session_data"]
 
     if (!encryptedSessionData) {
       return null
     }
 
+    // URL decode the cookie value if needed
+    if (encryptedSessionData.includes("%")) {
+      encryptedSessionData = decodeURIComponent(encryptedSessionData)
+    }
+
     // Decrypt the session data to get the signed JWT
     const sessionDataJwt = decryptString(encryptedSessionData)
+
     if (!sessionDataJwt) {
       return null
     }

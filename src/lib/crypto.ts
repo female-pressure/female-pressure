@@ -78,17 +78,14 @@ function encryptString(data: string): string {
   if (secret === undefined) {
     throw new CryptoMissingValueError("APP_SECRET_KEY secret not set")
   }
-  try {
-    const iv = crypto.randomBytes(16)
-    const key = crypto.pbkdf2Sync(secret, salt, rounds, keySize, "sha512")
-    const cipher = crypto.createCipheriv(algorithm, Buffer.from(key), iv)
-    const encryptedData = Buffer.concat([cipher.update(data, "utf8"), cipher.final()])
-    return iv.toString("base64") + ":" + encryptedData.toString("base64")
-  } catch (err) {
-    // eslint-disable-next-line no-console
-    console.error(err)
-    return ""
-  }
+  const iv = crypto.randomBytes(16)
+  const key = crypto.pbkdf2Sync(secret, salt, rounds, keySize, "sha512")
+  const cipher = crypto.createCipheriv(algorithm, Buffer.from(key), iv)
+  const encryptedData = Buffer.concat([
+    cipher.update(data, "utf8"),
+    cipher.final(),
+  ])
+  return iv.toString("base64") + ":" + encryptedData.toString("base64")
 }
 
 /**
