@@ -102,22 +102,31 @@ const createPasswordResetHash = async function (
   return await runUpdateQuery(query, filter)
 }
 
-const lookupWithEmailTobe = async function (
-  emailTobe: string
-): Promise<
-  { member_id: number; old_login: string | null; member_status: MemberStatus }[]
-> {
+/*
+ * Find another possible member for password reset excluded by the
+ * createPasswordHash function to be abe to report meaningfull context
+ * back to the user
+ */
+const findPossibleMemberByEmail = async function (email: string): Promise<{
+  member_id: number
+  old_login: string | null
+  member_status: MemberStatus
+} | null> {
   const queryString = `
     SELECT member_id
          , old_login
          , member_status
       FROM members
      WHERE email_tobe = $1
-       AND member_status > 'applicant'
-       AND old_login IS NOT NULL
+           OR email = $1
   `
-  const filter = [emailTobe]
-  return await runQuery(queryString, filter)
+  const filter = [email]
+  const result = await runQuery<{
+    member_id: number
+    old_login: string | null
+    member_status: MemberStatus
+  }>(queryString, filter)
+  return queryOne(result)
 }
 
 const verifyOldLoginMember = async function (
@@ -268,7 +277,7 @@ export {
   createPasswordResetHash,
   createVerifyEmailHash,
   destroyPasswordResetHash,
-  lookupWithEmailTobe,
+  findPossibleMemberByEmail,
   verifyOldLoginMember,
   verifyPasswordResetHash,
   redeemVerifyEmailHash,

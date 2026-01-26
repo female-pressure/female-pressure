@@ -35,10 +35,10 @@ enum FlowState {
 
 const ForgotPassword = () => {
   const [email, setEmail] = useState("")
-  const [errors, setErrors] = useState<React.ReactNode[] | undefined>()
-  const [flowState, setFlowState] = useState<FlowState | undefined>(undefined)
   const [oldLogin, setOldLogin] = useState("")
-  const [token, setToken] = useState<string | undefined>(undefined)
+  const [errors, setErrors] = useState<React.ReactNode[] | undefined>()
+  const [flowState, setFlowState] = useState<FlowState | undefined>()
+  const [token, setToken] = useState<string | undefined>()
   const router = useRouter()
 
   // scroll to top when flow state or errors change

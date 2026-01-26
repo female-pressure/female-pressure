@@ -1,8 +1,10 @@
+import type { Metadata } from "next"
+
 import { connection } from "next/server"
 import React from "react"
 import Link from "next/link"
-
 import { notFound } from "next/navigation"
+
 import {
   verifyPasswordResetHash,
   destroyPasswordResetHash,
@@ -11,7 +13,6 @@ import FlowNode from "@/components/member/FlowNode"
 import FlowResult from "@/components/member/FlowResult"
 import ResetPasswordForm from "@/components/member/ResetPasswordForm"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
-import type { Metadata } from "next"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
 
 export const metadata: Metadata = GenerateMetaData({
@@ -23,6 +24,7 @@ interface Props {
 
 const ResetPasswordPage = async ({ searchParams }: Props) => {
   await connection()
+
   const { token } = await searchParams
   if (!token) {
     return notFound()
