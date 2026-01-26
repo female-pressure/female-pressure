@@ -30,7 +30,7 @@
   font-weight: bold;
   display: grid;
   grid-template-columns: repeat(6, minmax(140px, 1fr));
-  border-bottom: 2px solid v.$mint;
+  border-bottom: 2px solid #50e0e5;
 }
 
 .tableBody {
@@ -41,7 +41,7 @@
 .tableRow {
   display: grid;
   grid-template-columns: repeat(6, minmax(140px, 1fr));
-  border-bottom: 2px solid v.$mint;
+  border-bottom: 2px solid #50e0e5;
   transition:
     background-color 0.1s ease,
     color 0.1s ease;
@@ -50,7 +50,7 @@
 
 .tableRowSelected {
   @extend .tableRow;
-  background-color: v.$mint;
+  background-color: #50e0e5;
 }
 
 .tableCell {
@@ -146,7 +146,7 @@
 
 @media (min-width: 481px) {
   .tableRow:hover {
-    background-color: v.$mint;
+    background-color: #50e0e5;
     color: #000;
     * {
       color: #000 !important;
