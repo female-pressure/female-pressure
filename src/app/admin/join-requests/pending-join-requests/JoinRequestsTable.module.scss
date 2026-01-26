@@ -29,7 +29,7 @@
 .tableHeader {
   font-weight: bold;
   display: grid;
-  grid-template-columns: repeat(6, minmax(140px, 1fr));
+  grid-template-columns: repeat(7, minmax(140px, 1fr));
   border-bottom: 2px solid #50e0e5;
 }
 
@@ -41,7 +41,7 @@
 
 .tableRow {
   display: grid;
-  grid-template-columns: repeat(6, minmax(140px, 1fr));
+  grid-template-columns: repeat(7, minmax(140px, 1fr));
   border-bottom: 2px solid #50e0e5;
   transition:
     background-color 0.1s ease,
@@ -83,6 +83,10 @@
   text-transform: lowercase;
 }
 
+.headerLabel {
+  text-transform: lowercase;
+}
+
 .emptyState {
   padding: 20px;
   text-align: center;
@@ -99,33 +103,89 @@
   border: 2px solid #50e0e5;
   padding: 20px;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
-}
-
-.detailHeader {
+  min-height: 530px;
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
+  flex-direction: column;
 }
 
-.actions {
-  display: flex;
-  gap: 10px;
-}
-
-.actions button {
-  border: 1px solid rgba(0, 0, 0, 0.2);
-  background: transparent;
-  padding: 6px 12px;
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-
-.detailGrid {
+.detailTopRow {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(3, minmax(200px, 1fr));
   gap: 16px;
-  margin-top: 16px;
+}
+
+.detailTopItem {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.detailDivider {
+  border-bottom: 2px solid #50e0e5;
+  margin: 20px 0;
+}
+
+.detailActionsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  align-items: stretch;
+  flex: 1;
+}
+
+.detailColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+  flex: 1;
+}
+
+.detailTextarea {
+  border: 2px solid v.$mint;
+  padding: 8px;
+  min-height: 0;
+  resize: none;
+  font-size: 14px;
+  flex: 1;
+}
+
+.detailActionButton {
+  border: none;
+  width: 100%;
+  padding: 10px 12px;
+  font-weight: bold;
+  font-size: 16px;
+  box-shadow: 0 4px 10px 1px rgba(0, 0, 0, 0.1);
+  cursor: not-allowed;
+  opacity: 0.7;
+  align-self: stretch;
+  color: #000;
+}
+
+.deferButton {
+  background-color: #666666;
+  color: #ffffff;
+}
+
+.approveButton {
+  background-color: #4be18d;
+  color: #000000;
+}
+
+.approveTextarea {
+  background-color: rgba(75, 225, 141, 0.1);
+  border-color: #4be18d;
+}
+
+.denyButton {
+  background-color: #f82e65;
+  color: #000000;
+}
+
+.denyTextarea {
+  background-color: rgba(248, 46, 101, 0.1);
+  border-color: #f82e65;
 }
 
 .detailLabel {
@@ -134,10 +194,6 @@
   text-transform: lowercase;
   color: rgba(0, 0, 0, 0.6);
   margin-bottom: 4px;
-}
-
-.fullWidth {
-  grid-column: 1 / -1;
 }
 
 .detailPlaceholder {

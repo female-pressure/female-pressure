@@ -12,6 +12,7 @@ type JoinRequest = {
   last_name: string | null
   email: string | null
   email_verified: string | null
+  locked_by: string | null
   special_gender: boolean
   gender_explain: string | null
   join_motive: string | null
@@ -192,6 +193,9 @@ const JoinRequestsTable = ({ requests }: Props) => {
               email verified
             </button>
           </div>
+          <div className={styles.tableCell}>
+            <span className={styles.headerLabel}>locked by</span>
+          </div>
         </div>
         <div className={styles.tableBody}>
           {pagedRequests.length === 0 && (
@@ -274,38 +278,14 @@ const JoinRequestsTable = ({ requests }: Props) => {
                       />
                     </div>
                   </div>
+                <div className={styles.tableCell}>
+                  {request.locked_by ?? "susanne"}
+                </div>
                 </div>
                 {isSelected && (
                   <div className={styles.detailPanel}>
-                    <div className={styles.detailHeader}>
-                      <h2>application details</h2>
-                      <div className={styles.actions}>
-                        <button type="button" disabled>
-                          approve
-                        </button>
-                        <button type="button" disabled>
-                          deny
-                        </button>
-                      </div>
-                    </div>
-                    <div className={styles.detailGrid}>
-                      <div>
-                        <span className={styles.detailLabel}>date created</span>
-                        <span>{formatDate(request.created)}</span>
-                      </div>
-                      <div>
-                        <span className={styles.detailLabel}>member id</span>
-                        <span>{request.member_id}</span>
-                      </div>
-                      <div>
-                        <span className={styles.detailLabel}>first name</span>
-                        <span>{request.first_name ?? "-"}</span>
-                      </div>
-                      <div>
-                        <span className={styles.detailLabel}>last name</span>
-                        <span>{request.last_name ?? "-"}</span>
-                      </div>
-                      <div>
+                    <div className={styles.detailTopRow}>
+                      <div className={styles.detailTopItem}>
                         <span className={styles.detailLabel}>web link</span>
                         {request.web_link ? (
                           <a
@@ -319,65 +299,90 @@ const JoinRequestsTable = ({ requests }: Props) => {
                           <span>-</span>
                         )}
                       </div>
-                      <div>
-                        <span className={styles.detailLabel}>
-                          email address
-                        </span>
+                      <div className={styles.detailTopItem}>
+                        <span className={styles.detailLabel}>email</span>
                         <span>{request.email ?? "-"}</span>
                       </div>
-                      <div>
-                        <span className={styles.detailLabel}>
-                          email verified
-                        </span>
-                        <div
-                          className={`${formStyles.checkBoxWrapper} ${styles.checkboxOverride}`}
-                        >
-                          <input
-                            type="checkbox"
-                            checked={Boolean(request.email_verified)}
-                            readOnly
-                            aria-label="email verified"
-                            onClick={preventToggle}
-                            onKeyDown={(event) => {
-                              if (event.key === " " || event.key === "Enter") {
-                                preventToggle(event)
-                              }
-                            }}
-                          />
-                        </div>
+                      <div className={styles.detailTopItem}>
+                        <span className={styles.detailLabel}>member id</span>
+                        <span>{request.member_id}</span>
                       </div>
-                      <div>
-                        <span className={styles.detailLabel}>
-                          marginalised gender
-                        </span>
-                        <div
-                          className={`${formStyles.checkBoxWrapper} ${styles.checkboxOverride}`}
-                        >
-                          <input
-                            type="checkbox"
-                            checked={request.special_gender}
-                            readOnly
-                            aria-label="gender yes or no"
-                            onClick={preventToggle}
-                            onKeyDown={(event) => {
-                              if (event.key === " " || event.key === "Enter") {
-                                preventToggle(event)
-                              }
-                            }}
-                          />
-                        </div>
-                      </div>
-                      <div>
+                    </div>
+
+                    <div className={styles.detailDivider} />
+
+                    <div className={styles.detailActionsGrid}>
+                      <div className={styles.detailColumn}>
+                        <span className={styles.detailLabel}>join motive</span>
+                        <textarea
+                          className={styles.detailTextarea}
+                          rows={3}
+                          defaultValue={request.join_motive ?? ""}
+                        />
                         <span className={styles.detailLabel}>
                           gender details
                         </span>
-                        <span>{request.gender_explain ?? "-"}</span>
+                        <textarea
+                          className={styles.detailTextarea}
+                          rows={3}
+                          defaultValue={request.gender_explain ?? ""}
+                        />
+                        <button
+                          type="button"
+                          className={`${styles.detailActionButton} ${styles.deferButton}`}
+                          disabled
+                        >
+                          defer
+                        </button>
                       </div>
-                      <div className={styles.fullWidth}>
-                        <span className={styles.detailLabel}>
-                          motive to join
-                        </span>
-                        <span>{request.join_motive ?? "-"}</span>
+                      <div className={styles.detailColumn}>
+                        <span className={styles.detailLabel}>approve</span>
+                        <textarea
+                          className={`${styles.detailTextarea} ${styles.approveTextarea}`}
+                          rows={6}
+                          defaultValue={`dear ${request.first_name ?? ""},
+
+thank you very much for your application - and  welcome to our network!
+
+please create your account using the link below:
+[create account link]
+
+this link will remain valid for 7 days.
+
+once your account is created, you will be able to complete your profile on the female:pressure website.
+
+all the best,
+your f:p admin squad`}
+                        />
+                        <button
+                          type="button"
+                          className={`${styles.detailActionButton} ${styles.approveButton}`}
+                          disabled
+                        >
+                          approve
+                        </button>
+                      </div>
+                      <div className={styles.detailColumn}>
+                        <span className={styles.detailLabel}>deny</span>
+                        <textarea
+                          className={`${styles.detailTextarea} ${styles.denyTextarea}`}
+                          rows={6}
+                          defaultValue={`dear ${request.first_name ?? ""},
+
+thank you for your application! as stated in our description, female:pressure is a network and database dedicated to women, non-binary, transgender, and gender-diverse artists in electronic music. since we focus on addressing gender imbalance, we do not list cis-male artists at this time.
+
+we appreciate your understanding and your support. if you’d like to stay connected with our work, please follow our social channels or join our facebook group. you can find links to our channels in the footer at femalepressure.net.
+
+all the best,
+your f:p admin squad`}
+                        />
+                        <button
+                          type="button"
+                          className={`${styles.detailActionButton} ${styles.denyButton}`}
+                          disabled
+                        >
+                          deny
+                        </button>
                       </div>
                     </div>
                   </div>
