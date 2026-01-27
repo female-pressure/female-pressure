@@ -119,9 +119,10 @@ const VerifyEmailRedeem = async ({ params }: Props) => {
       {result.member_status === "applicant" ? (
         <FlowNode className={styles.formWrapper}>
           <h1>email verified</h1>
-          <h2>thank you for your application</h2>
+          <p>thank you! your application has been received.</p>
           <p>
-            join process continues after admins have reviewed the application
+            our team will review it and contact you by email within the next few
+            days.
           </p>
         </FlowNode>
       ) : (
