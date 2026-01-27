@@ -155,7 +155,17 @@ export default function Step2({ onSubmit, pending, serverErrors = {} }: Props) {
           error={errors.last_name}
           required
         />
-       <InputFieldGroup
+        <InputFieldGroup
+          id="artist_name"
+          name="artistName"
+          type="text"
+          label="artist name"
+          placeholder="artist name"
+          value={formData.artistName}
+          onChange={handleChange}
+          error={errors.artist_name}
+        />
+        <InputFieldGroup
           id="website"
           name="website"
           type="text"

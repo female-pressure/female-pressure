@@ -105,6 +105,7 @@ export const joinFormSchema = object({
     .email("please enter a valid email address"),
   first_name: stringMax(50).min(1, "please provide your first name"),
   last_name: stringMax(50).min(1, "please provide your last name"),
+  artistName: stringMax(50),
   website: urlValidator,
   joinMotive: string().trim().optional(),
   genderQuestion: string().min(
@@ -120,7 +121,7 @@ export const joinFormSchema = object({
 }).refine(
   (data) => {
     // If gender question is "no", genderDetail is required
-    return !(data.genderQuestion === "no" && !data.genderDetail?.trim())
+    return data.genderQuestion === "yes" || !!data.genderDetail?.trim()
   },
   {
     message: "please provide some details about your response",
