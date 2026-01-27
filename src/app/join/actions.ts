@@ -63,12 +63,12 @@ export async function submitJoinForm(formData: unknown) {
     return { success: false, error: (error as Error).message }
   }
 
+  const token = Buffer.from(encryptObject({ randomString, memberId })).toString(
+    "base64"
+  )
   {
-    const token = Buffer.from(
-      encryptObject({ randomString, memberId })
-    ).toString("base64")
     const result = sendVerificationEmail(
-      memberId,
+      email,
       data!.first_name,
       token,
       "applicant"

@@ -123,12 +123,12 @@ async function createMemberRecord(
           $1
         , $2
         , $3
-        , $4
-        , $5
+        , NULLIF($4, '')
+        , NULLIF($5, '')
         , $6
         , $7
         , $8
-        , $9
+        , crypt($9, gen_salt('bf'))
         , current_timestamp + ($10 * interval '1 minute')
         , 'applicant'
       )
@@ -138,13 +138,13 @@ async function createMemberRecord(
     email,
     first_name,
     last_name,
-    joinMotive || null,
-    genderDetail || null,
+    joinMotive,
+    genderDetail,
     genderQuestion === "yes",
     gdprConsent,
     mailingList,
     emailVerificationToken,
-    verificationValidMinutes,
+    verificationValidMinutes.toString(),
   ])
   return result.rows[0].member_id
 }
