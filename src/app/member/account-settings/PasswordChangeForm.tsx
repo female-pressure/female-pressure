@@ -1,13 +1,16 @@
 import { useEffect, useState } from "react"
+import { fromZodError } from "@/lib/validation"
 
 import type FormError from "@/interfaces/FormError"
 
 import { deleteKey } from "@/lib/object"
 import FormFlash from "@/components/shared/FormFlash"
+import InfoBubble from "@/components/shared/InfoBubble"
 import InputError from "@/components/form/InputError"
 import Password from "@/components/member/Password"
 import SubmitButton from "@/components/form/SubmitButton"
 import { useResettableActionState } from "@/hooks/action"
+import classnames from "classnames"
 
 import { changePassword } from "./actions"
 import { initState } from "."
@@ -17,9 +20,6 @@ import styles from "@/components/form/Form.module.scss"
 import { changePasswordSchema } from "@/lib/validation/schemas"
 
 type PasswordField = keyof typeof changePasswordSchema.shape
-
-const isPasswordField = (value: string): value is PasswordField =>
-  value in changePasswordSchema.shape
 
 const PasswordChangeForm = () => {
   const [currentPassword, setCurrentPassword] = useState("")
@@ -63,11 +63,7 @@ const PasswordChangeForm = () => {
     }).success && Object.keys(errors).length === 0
 
   const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
-    const { name: fieldName } = e.target
-
-    if (!isPasswordField(fieldName)) {
-      return
-    }
+    const fieldName = e.target.name as PasswordField
 
     const result = changePasswordSchema.safeParse({
       currentPassword,
@@ -76,14 +72,8 @@ const PasswordChangeForm = () => {
     })
 
     if (!result.success) {
-      const fieldErrors: FormError = {}
+      const fieldErrors = fromZodError(result.error)
 
-      for (const issue of result.error.issues) {
-        const field = issue.path[0] as PasswordField
-        fieldErrors[field] = [issue.message]
-      }
-
-      // only set the error for the blurred field
       if (fieldErrors[fieldName]) {
         setErrors((prev) => ({
           ...prev,
@@ -100,7 +90,7 @@ const PasswordChangeForm = () => {
   return (
     <form
       action={formAction}
-      className={styles.inputForm}
+      className={classnames(styles.inputForm, styles.formWrapper)}
       noValidate
       autoComplete="off"
     >
@@ -115,6 +105,7 @@ const PasswordChangeForm = () => {
       <div className={styles.formGroup}>
         <div className={styles.labelGroup}>
           <label className={styles.label}>current password</label>
+          <InfoBubble>enter your existing password.</InfoBubble>
         </div>
         <Password
           value={currentPassword}
@@ -137,6 +128,7 @@ const PasswordChangeForm = () => {
           <label htmlFor="newPassword" className={styles.label}>
             new password
           </label>
+          <InfoBubble>the minimum password length is 8 characters.</InfoBubble>
         </div>
         <Password
           value={newPassword}
@@ -157,6 +149,7 @@ const PasswordChangeForm = () => {
           <label htmlFor="confirmPassword" className={styles.label}>
             confirm new password
           </label>
+          <InfoBubble>must match the new password exactly.</InfoBubble>
         </div>
         <Password
           value={confirmPassword}
