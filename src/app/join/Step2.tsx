@@ -161,6 +161,7 @@ export default function Step2({ onSubmit, pending, serverErrors = {} }: Props) {
           type="text"
           label="artist name"
           placeholder="artist name"
+          info="if you are an artist, please provide the name you use for your work."
           value={formData.artistName}
           onChange={handleChange}
           error={errors.artist_name}
@@ -251,7 +252,7 @@ export default function Step2({ onSubmit, pending, serverErrors = {} }: Props) {
         <div className={styles.fieldGroup}>
           <div className={styles.labelGroup}>
             <label className={styles.label}>
-              why do you want to join of this network?
+              why are you interested in joining this network?
             </label>
           </div>
           <textarea
