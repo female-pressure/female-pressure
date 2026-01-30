@@ -56,6 +56,16 @@ const LoginForm = (props: Props) => {
 
   return (
     <form onSubmit={handleSubmit} className={styles.inputForm} noValidate>
+      {/* Dummy field to prevent browser autofill */}
+      {props.disableAutofill && (
+        <input
+          type="text"
+          name="fake_email"
+          autoComplete="email"
+          style={{ display: "none" }}
+        />
+      )}
+
       <div className={styles.fieldGroup}>
         <label htmlFor="email" className={styles.label}>
           {title}
