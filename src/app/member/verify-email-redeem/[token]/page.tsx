@@ -133,7 +133,7 @@ const VerifyEmailRedeem = async ({ params }: Props) => {
               ? "please log in with your new email address."
               : "please only use this email address for future logins."}
           </p>
-          <LoginForm redirectTo="/" acceptsUsername={false} />
+          <LoginForm redirectTo="/" acceptsUsername={false} disableAutofill />
           <Link
             href="/member/forgot-password"
             className={styles.forgotPassword}

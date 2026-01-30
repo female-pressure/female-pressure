@@ -33,15 +33,19 @@ form.inputForm {
 
 .inputError {
   border: 2px solid v.$error;
-  color: v.$error;
   margin-bottom: 0;
 
+  color: v.$error;
   &::placeholder {
     color: v.$error;
   }
 
   &:focus {
     outline: 1px solid v.$error;
+  }
+
+  &:-webkit-autofill {
+    -webkit-text-fill-color: v.$error !important;
   }
 }
 

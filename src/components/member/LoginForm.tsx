@@ -1,10 +1,8 @@
 "use client"
 
 import type { FormEvent } from "react"
-
+import React, { useEffect, useState } from "react"
 import classnames from "classnames"
-import React from "react"
-import { useEffect, useState } from "react"
 import FormError from "../form/FormError"
 import SubmitButton from "../form/SubmitButton"
 import Password from "./Password"
@@ -18,12 +16,14 @@ interface Props {
   redirectTo?: string
   acceptsUsername: boolean
   showLineBreak?: boolean
+  disableAutofill?: boolean
 }
 
 const LoginForm = (props: Props) => {
   const [email, setEmail] = useState("")
-  const [error, setError] = useState<string>()
   const [password, setPassword] = useState("")
+  const [error, setError] = useState<string>()
+
   const title = props.acceptsUsername ? "email / username" : "email"
   const checkPasswordLength = email && /\S+@\S+\.\S+/.test(email)
 
@@ -61,8 +61,9 @@ const LoginForm = (props: Props) => {
           {title}
         </label>
         <input
-          name="email"
-          required={true}
+          id="email"
+          name={props.disableAutofill ? "email_no_autofill" : "email"}
+          required
           type={props.acceptsUsername ? "text" : "email"}
           value={email}
           onChange={(ev) => setEmail(ev.currentTarget.value)}
@@ -71,8 +72,16 @@ const LoginForm = (props: Props) => {
             error ? styles.inputError : undefined
           )}
           placeholder={title}
+          autoComplete={
+            props.disableAutofill
+              ? "off"
+              : props.acceptsUsername
+                ? "username"
+                : "email"
+          }
         />
       </div>
+
       <div className={styles.fieldGroup}>
         <label htmlFor="password" className={styles.label}>
           password
