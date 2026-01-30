@@ -1,9 +1,9 @@
 import type DatabaseError from "../interfaces/DatabaseError"
-import type { EmailAddress } from "../interfaces/Email"
+import type { EmailAddress } from "@/interfaces/Email"
 
 import { Result, ResultAsync, err, ok, okAsync, errAsync } from "neverthrow"
 
-import { createVerifyEmailHash } from "../db/models/authModel"
+import { createVerifyEmailHash } from "@/db/models/authModel"
 import { buildUrl } from "./app"
 import { createRandomString } from "./auth"
 import { encryptObject } from "./crypto"
@@ -11,7 +11,7 @@ import { sendMail } from "./email"
 import {
   VerifyMemberEmailFactory,
   VerifyApplicantEmailFactory,
-} from "../email/VerifyEmail"
+} from "@/email/VerifyEmail"
 
 const VALID_MINUTES = 60
 
@@ -114,7 +114,7 @@ function handleExceptions(e: unknown) {
   ) {
     return err(
       new EmailVerificationError(
-        "sorry, this email is already associated with another account. please choose a different address"
+        "sorry, this email is already associated with another account. please choose a different address."
       )
     )
   }
@@ -124,7 +124,7 @@ function handleExceptions(e: unknown) {
 
   return err(
     new EmailVerificationError(
-      "sorry, there has been a database error. please try again or contact us if the problem persists"
+      "sorry, there has been a database error. please try again or contact us if the problem persists."
     )
   )
 }

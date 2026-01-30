@@ -103,7 +103,7 @@ const VerifyEmailRedeem = async ({ params }: Props) => {
     const message = (e as Error).message.startsWith(
       "duplicate key value violates unique constraint"
     )
-      ? "this email address already exists, please choose another one"
+      ? "this email address already exists. please choose another one."
       : (e as Error).message
     return (
       <FlowResult status="error" title="update failed">
