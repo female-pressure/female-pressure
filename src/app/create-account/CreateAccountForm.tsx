@@ -383,10 +383,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
 
   useEffect(() => {
     // re-trigger flash messages even if it's the same outcome, but only if submitted
-    if (
-      hasSubmitted &&
-      (state.success || (!state.success && state.errors))
-    ) {
+    if (hasSubmitted && (state.success || (!state.success && state.errors))) {
       setFlashKey((prev) => prev + 1)
     }
   }, [state, hasSubmitted])
@@ -813,7 +810,8 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
         <FlashMessage
           key={`errors-${flashKey}`}
           isVisible={
-            hasSubmitted && !state.success &&
+            hasSubmitted &&
+            !state.success &&
             Object.keys(state.errors).length > 0
           }
           variant="error"
