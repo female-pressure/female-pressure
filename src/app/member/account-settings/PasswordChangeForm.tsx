@@ -151,9 +151,6 @@ const PasswordChangeForm = () => {
           <label htmlFor="confirmPassword" className={styles.label}>
             confirm new password
           </label>
-          <InfoBubble>
-            re-enter your new password. it must match the password above.
-          </InfoBubble>
         </div>
         <Password
           value={confirmPassword}

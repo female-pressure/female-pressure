@@ -70,7 +70,7 @@ export default function EmailForm({ currentEmail, greetingName }: Props) {
     if (!result.success) {
       setErrors({
         ...errors,
-        email: [result.error.issues[0]?.message || "Invalid email"],
+        email: [result.error.issues[0]?.message || "invalid email"],
       })
     }
   }

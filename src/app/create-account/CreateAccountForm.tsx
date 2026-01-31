@@ -187,7 +187,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
       if (!result.success) {
         setErrors({
           ...errors,
-          [name]: [result.error.issues[0]?.message || "Invalid value"],
+          [name]: [result.error.issues[0]?.message || "invalid value"],
         })
       } else {
         // Clear error if valid
@@ -202,7 +202,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
       if (!result.success) {
         setErrors({
           ...errors,
-          [name]: [result.error.issues[0]?.message || "Invalid value"],
+          [name]: [result.error.issues[0]?.message || "invalid value"],
         })
       } else {
         // Clear error if valid
@@ -217,7 +217,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
       if (!result.success) {
         setErrors({
           ...errors,
-          [name]: [result.error.issues[0]?.message || "Invalid value"],
+          [name]: [result.error.issues[0]?.message || "invalid value"],
         })
       } else {
         // Clear error if valid
@@ -232,7 +232,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
       if (!result.success) {
         setErrors({
           ...errors,
-          [name]: [result.error.issues[0]?.message || "Invalid value"],
+          [name]: [result.error.issues[0]?.message || "invalid value"],
         })
       } else {
         // Clear error if valid
@@ -247,7 +247,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
       if (!result.success) {
         setErrors({
           ...errors,
-          [name]: [result.error.issues[0]?.message || "Invalid value"],
+          [name]: [result.error.issues[0]?.message || "invalid value"],
         })
       } else {
         // Clear error if valid
@@ -262,7 +262,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
       if (!result.success) {
         setErrors({
           ...errors,
-          [name]: [result.error.issues[0]?.message || "Invalid value"],
+          [name]: [result.error.issues[0]?.message || "invalid value"],
         })
       } else {
         // Clear password error if valid

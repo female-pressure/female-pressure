@@ -212,7 +212,7 @@ const ProfileSettingsForm = ({
       if (!result.success) {
         setErrors({
           ...errors,
-          [name]: [result.error.issues[0]?.message || "Invalid value"],
+          [name]: [result.error.issues[0]?.message || "invalid value"],
         })
       } else if (errors) {
         // clear error if validation passes
@@ -224,7 +224,7 @@ const ProfileSettingsForm = ({
       if (!result.success) {
         setErrors({
           ...errors,
-          [name]: [result.error.issues[0]?.message || "Invalid value"],
+          [name]: [result.error.issues[0]?.message || "invalid value"],
         })
       } else if (errors) {
         // clear error if validation passes
@@ -235,18 +235,25 @@ const ProfileSettingsForm = ({
       if (!result.success) {
         setErrors({
           ...errors,
-          [name]: [result.error.issues[0]?.message || "Invalid value"],
+          [name]: [result.error.issues[0]?.message || "invalid value"],
         })
       } else if (errors) {
         // clear error if validation passes
         setErrors(deleteKey(errors, name))
       }
     } else if (name === "phone") {
+      const normalized = normalizePhone(value)
+
+      setFormData((prev) => ({
+        ...prev,
+        phone: nullEmptyString(normalized),
+      }))
+
       const result = memberProfileSettingsSchema.shape.phone.safeParse(value)
       if (!result.success) {
         setErrors({
           ...errors,
-          [name]: [result.error.issues[0]?.message || "Invalid value"],
+          [name]: [result.error.issues[0]?.message || "invalid value"],
         })
       } else if (errors) {
         // clear error if validation passes
@@ -328,6 +335,8 @@ const ProfileSettingsForm = ({
       setErrors(deleteKey(errors, "booking"))
     }
   }
+
+  const normalizePhone = (value: string) => value.trim().replace(/\s+/g, " ")
 
   const isFormValid = useMemo(() => {
     const result = memberProfileSettingsSchema.safeParse(formData)
@@ -435,7 +444,7 @@ const ProfileSettingsForm = ({
               const result = aliasValidator.safeParse(value)
               return result.success
                 ? null
-                : result.error.issues[0]?.message || "Invalid value"
+                : result.error.issues[0]?.message || "invalid value"
             }}
           />
           {errors?.aliases && <InputError error={errors.aliases} />}
@@ -459,7 +468,7 @@ const ProfileSettingsForm = ({
               const result = fieldValidators.bandName.safeParse(value)
               return result.success
                 ? null
-                : result.error.issues[0]?.message || "Invalid value"
+                : result.error.issues[0]?.message || "invalid value"
             }}
           />
           {errors?.bands && <InputError error={errors.bands} />}
@@ -723,7 +732,7 @@ const ProfileSettingsForm = ({
               const result = fieldValidators.affiliation.safeParse(value)
               return result.success
                 ? null
-                : result.error.issues[0]?.message || "Invalid value"
+                : result.error.issues[0]?.message || "invalid value"
             }}
           />
           {errors?.affiliations && <InputError error={errors.affiliations} />}

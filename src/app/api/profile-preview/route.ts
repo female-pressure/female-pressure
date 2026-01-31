@@ -29,7 +29,7 @@ export async function GET(req: Request) {
   // Optional: handle missing memberId
   if (!memberId) {
     return NextResponse.json(
-      { error: "Invalid session user ID" },
+      { error: "invalid session user id" },
       { status: 400 }
     )
   }
