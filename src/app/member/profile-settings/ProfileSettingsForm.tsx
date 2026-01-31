@@ -249,7 +249,8 @@ const ProfileSettingsForm = ({
         phone: nullEmptyString(normalized),
       }))
 
-      const result = memberProfileSettingsSchema.shape.phone.safeParse(value)
+      const result =
+        memberProfileSettingsSchema.shape.phone.safeParse(normalized)
       if (!result.success) {
         setErrors({
           ...errors,
