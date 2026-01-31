@@ -129,7 +129,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
   const genresRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (state.success === false) {
+    if (!state.success) {
       setErrors(state.errors)
     }
   }, [state])
@@ -376,7 +376,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
 
   useEffect(() => {
     // Only set errors if form was actually submitted
-    if (hasSubmitted && state.success === false) {
+    if (hasSubmitted && !state.success) {
       setErrors(state.errors)
     }
   }, [state, hasSubmitted])
@@ -385,7 +385,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
     // re-trigger flash messages even if it's the same outcome, but only if submitted
     if (
       hasSubmitted &&
-      (state.success || (state.success === false && state.errors))
+      (state.success || (!state.success && state.errors))
     ) {
       setFlashKey((prev) => prev + 1)
     }
@@ -813,8 +813,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
         <FlashMessage
           key={`errors-${flashKey}`}
           isVisible={
-            hasSubmitted &&
-            state.success === false &&
+            hasSubmitted && !state.success &&
             Object.keys(state.errors).length > 0
           }
           variant="error"
