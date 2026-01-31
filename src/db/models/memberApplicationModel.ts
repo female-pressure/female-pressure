@@ -1,7 +1,7 @@
 import type { PoolClient } from "pg"
 import { joinFormSchema } from "@/lib/validation/schemas"
 import { z } from "zod"
-import { pool } from "../db"
+import { pool, runQuery, runUpdateQuery } from "../db"
 
 /*
  * https://node-postgres.com/features/transactions
@@ -12,9 +12,46 @@ import { pool } from "../db"
  * will have problems. Do not use transactions with the pool.query method.
  */
 
+const VALID_MINUTES_EMAIL_VERIFICATION = 60
+const VALID_MINUTES_ACCOUNT = 12 * 60
+
 type MemberApplication = z.infer<typeof joinFormSchema>
 
 type MemberId = string
+
+async function createAccountHash(memberId: MemberId, randomString: string) {
+  const query = `
+      UPDATE members
+         SET account_hash = $2
+           , account_until = $3
+       WHERE member_id = $1
+             AND member_status = 'applicant'
+             AND email_verified IS NOT NULL
+      `
+  return await runUpdateQuery(query, [
+    memberId,
+    randomString,
+    VALID_MINUTES_ACCOUNT.toString(),
+  ])
+}
+
+async function checkAccountHash(
+  token: string
+): Promise<{ email: string; display_name: string; expired: boolean }[]> {
+  const query = `
+      SELECT m.email
+           , m.account_until - current_timestamp < interval '0 seconds' AS expired
+           , COALESCE(n.name, '') AS display_name
+        FROM members m
+   LEFT JOIN names n
+             ON n.member_id = m.member_id
+                AND n.name_type = 'display_name'
+       WHERE account_hash = $1
+             AND member_status = 'applicant'
+             AND email_verified IS NOT NULL
+      `
+  return await runQuery(query, [token])
+}
 
 async function createMemberApplication(
   data: MemberApplication,
@@ -93,7 +130,6 @@ async function createMemberRecord(
   data: MemberApplication,
   emailVerificationToken: string
 ) {
-  const verificationValidMinutes = 60
   const {
     email,
     first_name,
@@ -144,9 +180,9 @@ async function createMemberRecord(
     gdprConsent,
     mailingList,
     emailVerificationToken,
-    verificationValidMinutes.toString(),
+    VALID_MINUTES_EMAIL_VERIFICATION.toString(),
   ])
   return result.rows[0].member_id
 }
 
-export { createMemberApplication }
+export { createMemberApplication, checkAccountHash, createAccountHash }

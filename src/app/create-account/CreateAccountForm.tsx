@@ -34,15 +34,17 @@ interface CreateAccountProps {
   availableWorkFields: WorkFields
   availablePronouns: string[]
   maxCatalogLimits: MaxCatalogLimits
-  email?: string
+  token: string
+  email: string
+  display_name: string
 }
 
 interface CreateAccountFormData {
+  token: string
   first_name: string
   last_name: string
   nickname?: string
   display_name: string
-  email: string
   password: string
   confirmPassword: string
   locations: Array<{ geo_id: string; name: string }>
@@ -60,14 +62,16 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
   availableGenres,
   availableWorkFields,
   maxCatalogLimits,
-  email = "placeholderemail@example.com",
+  token,
+  email,
+  display_name,
 }) => {
   const [formData, setFormData] = useState<CreateAccountFormData>({
+    token,
     first_name: "",
     last_name: "",
     nickname: "",
-    display_name: "",
-    email: email,
+    display_name,
     password: "",
     confirmPassword: "",
     locations: [],
@@ -91,26 +95,15 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
   const [selectedWorkFields, setSelectedWorkFields] = useState<string[]>([])
   const [selectedGenres, setSelectedGenres] = useState<string[]>([])
 
-  const getFormDataForSubmission = () => {
-    return {
-      first_name: formData.first_name,
-      last_name: formData.last_name,
-      nickname: formData.nickname || null,
-      display_name: formData.display_name,
-      email: formData.email,
-      password: formData.password,
-      confirmPassword: formData.confirmPassword,
-      locations: formData.locations,
-      workfields: formData.workfields,
-      genres: formData.genres || null,
-      disclose: {
-        email: formData.disclose.email,
-        firstName: formData.disclose.firstName,
-        lastName: formData.disclose.lastName,
-        nickname: formData.disclose.nickname,
-      },
-    }
-  }
+  // set nickname and genres to null, if they are empty
+  // for the database to understand, that these respective records need not be
+  // created
+  const getFormDataForSubmission = () => ({
+    ...formData,
+    nickname: formData.nickname || null,
+    genres: formData.genres || null,
+    token,
+  })
 
   // Bind the function that gets the current formData, not the formData itself
   // This ensures we always get the latest formData when the form is submitted
@@ -123,6 +116,8 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
     errors: {},
     message: "",
   } satisfies CreateAccountResult)
+  const [flashKey, setFlashKey] = useState(0)
+  const [hasSubmitted, setHasSubmitted] = useState(false)
 
   const locationRef = useRef<HTMLDivElement>(null)
   const workFieldsRef = useRef<HTMLDivElement>(null)
@@ -242,21 +237,6 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
           setErrors(newErrors)
         }
       }
-    } else if (name === "email") {
-      const result = createAccountSchema.shape.email.safeParse(value)
-      if (!result.success) {
-        setErrors({
-          ...errors,
-          [name]: [result.error.issues[0]?.message || "invalid value"],
-        })
-      } else {
-        // Clear error if valid
-        if (errors[name]) {
-          const newErrors = { ...errors }
-          delete newErrors[name]
-          setErrors(newErrors)
-        }
-      }
     } else if (name === "password") {
       const result = passwordValidator.safeParse(value)
       if (!result.success) {
@@ -363,9 +343,6 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
       setFormData({ ...formData, genres: selected })
     }
   }
-
-  const [flashKey, setFlashKey] = useState(0)
-  const [hasSubmitted, setHasSubmitted] = useState(false)
 
   // Track when form is submitted by watching pending state
   useEffect(() => {
@@ -752,7 +729,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
             </InfoBubble>
           </div>
           <div>
-            <b>{formData.email}</b>
+            <b>{email}</b>
           </div>
           <PrivacySelector
             value={formData.disclose.email}

@@ -4,14 +4,17 @@ import type { Role } from "@/interfaces/Role"
 import type {
   Member as SearchResultMember,
   SitemapMember,
-} from "../../interfaces/models/search"
+} from "@/interfaces/models/search"
 
+import { z } from "zod"
 import { Result, ok, err } from "neverthrow"
 import { runQuery, runUpdateQuery, DataBaseError } from "../db"
+import { memberProfileSettingsSchema } from "@/lib/validation/schemas"
 import { baseSelect, baseJoins } from "./searchModel"
 import { updateSettings } from "./updateSettings"
 
 type MemberUpdateError = DataBaseError
+type MemberProfileSettingsData = z.infer<typeof memberProfileSettingsSchema>
 
 interface UpdateableMemberColumns {
   leave_motive: string
@@ -169,18 +172,7 @@ const fetchMemberById = async function (memberId: string): Promise<Member> {
 
 async function updateMemberProfile(
   memberId: string,
-  data: Omit<
-    Member,
-    | "display_name"
-    | "member_status"
-    | "slug"
-    | "is_followed"
-    | "year_deceased"
-    | "member_id"
-    | "email"
-    | "special_gender"
-    | "gender_explain"
-  >
+  data: MemberProfileSettingsData
 ): Promise<Result<Member, MemberUpdateError[]>> {
   const memberUpdateQuery = `
       UPDATE members
@@ -216,7 +208,7 @@ async function updateMemberProfile(
     data.disclose.blurb,
   ])
   if (membersResult === null) {
-    return err([new DataBaseError("Member update failed")])
+    return err([new DataBaseError("member update failed")])
   }
 
   const errors: Error[] = [
@@ -273,7 +265,7 @@ async function updateMemberProfile(
 
   const result = await fetchMemberById(memberId)
   if (result === null) {
-    return err([new DataBaseError("Member not found")])
+    return err([new DataBaseError("member not found")])
   }
   return ok(result)
 }

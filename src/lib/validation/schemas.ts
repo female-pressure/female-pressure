@@ -20,11 +20,7 @@ import {
   stringMax,
 } from "./validators"
 
-import {
-  invalidEmailError,
-  nameRequiredErrorMessage,
-  nonEmptyNameError,
-} from "./errorMessages"
+import { nameRequiredErrorMessage, nonEmptyNameError } from "./errorMessages"
 
 type Disclosure = "public" | "members" | "private"
 const discloseValues: Disclosure[] = ["public", "private", "members"]
@@ -166,14 +162,11 @@ export const changePasswordSchema = object({
 )
 
 export const createAccountSchema = object({
+  token: string().min(64),
   first_name: stringMax(50).min(1, nameRequiredErrorMessage),
   last_name: stringMax(50).min(1, nameRequiredErrorMessage),
   nickname: nullable(stringMax(50)),
   display_name: displayNameValidator,
-  email: string()
-    .trim()
-    .min(1, "your email is required")
-    .email(invalidEmailError),
   password: passwordValidator,
   confirmPassword: string(),
   locations: array(

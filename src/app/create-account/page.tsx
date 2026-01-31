@@ -1,8 +1,9 @@
 import { connection } from "next/server"
 import type { Metadata } from "next"
-
+import { notFound } from "next/navigation"
 import React from "react"
-import redirectIfNotLoggedIn from "@/components/shared/redirectIfNotLoggedIn"
+
+import FlowResult from "@/components/member/FlowResult"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
 import CreateAccountForm from "./CreateAccountForm"
@@ -10,21 +11,42 @@ import CreateAccountForm from "./CreateAccountForm"
 import { getWorkFields, getGenres } from "@/db/models/searchModel"
 import { getPronouns } from "@/db/models/pronounsCatalogModel"
 import { getMaxCatalog } from "@/db/models/maxCatalogModel"
+import { checkAccountHash } from "@/db/models/memberApplicationModel"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "create account",
 })
 
 interface Props {
-  searchParams: Promise<{ email?: string }>
+  searchParams: Promise<{ token: string }>
 }
 
 const CreateAccountPage = async ({ searchParams }: Props) => {
   await connection()
-  await redirectIfNotLoggedIn()
 
-  const { email } = await searchParams
+  const { token } = await searchParams
+  if (!token) {
+    return notFound()
+  }
 
+  const results = await checkAccountHash(token)
+  if (results.length === 0) {
+    return (
+      <FlowResult title="link invalid" status="error">
+        sorry, the link you have clicked is invalid.
+      </FlowResult>
+    )
+  }
+
+  const { expired } = results[0]
+  if (expired) {
+    return (
+      <FlowResult title="link expired" status="error">
+        sorry, the link you have clicked has expired.
+      </FlowResult>
+    )
+  }
+  const { email, display_name } = results[0]
   const availableWorkFields = await getWorkFields()
   const availableGenres = await getGenres()
   const availablePronouns = await getPronouns()
@@ -39,7 +61,9 @@ const CreateAccountPage = async ({ searchParams }: Props) => {
         availableGenres={availableGenres}
         availablePronouns={availablePronouns}
         maxCatalogLimits={maxCatalogLimits}
+        token={token}
         email={email}
+        display_name={display_name}
       />
     </>
   )

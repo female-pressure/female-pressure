@@ -103,9 +103,11 @@ const createPasswordResetHash = async function (
 }
 
 /*
- * Find another possible member for password reset excluded by the
- * createPasswordHash function to be abe to report meaningfull context
- * back to the user
+ * Find another possible user for password reset, previously excluded by the
+ * createPasswordHash function, to be able to report meaningfull context
+ * back to the user who requested the password reset.
+ * maybe they weren't a fully qualified member to begin with, but an applicant
+ * or a migrated legacy member
  */
 const findPossibleMemberByEmail = async function (email: string): Promise<{
   member_id: number
@@ -159,7 +161,7 @@ const verifyPasswordResetHash = async function (
   token: string
 ): Promise<{ email: string; expired: boolean; gdpr_consent: boolean }[]> {
   const query = `
-    SELECT pw_reset_until - current_timestamp < interval '0 seconds' as expired
+    SELECT pw_reset_until - current_timestamp < interval '0 seconds' AS expired
       FROM members
      WHERE pw_reset_hash = crypt($1, pw_reset_hash)
   `
