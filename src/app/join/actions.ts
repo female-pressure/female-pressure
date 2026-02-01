@@ -1,11 +1,12 @@
 "use server"
-import { joinFormSchema } from "@/lib/validation/schemas"
-import { sendVerificationEmail } from "@/lib/emailVerification"
-import { createRandomString } from "@/lib/auth"
-import { encryptObject } from "@/lib/crypto"
+import { ZodError } from "zod"
+
 import { checkEmailExists } from "@/db/models/authModel"
 import { createMemberApplication } from "@/db/models/memberApplicationModel"
-import { ZodError } from "zod"
+import { joinFormSchema } from "@/lib/validation/schemas"
+import { createRandomString } from "@/lib/auth"
+import { encryptObject } from "@/lib/crypto"
+import { sendVerificationEmail } from "@/lib/emailVerification"
 
 export async function submitJoinForm(formData: unknown) {
   const errors: { [key: string]: string } = {}
@@ -46,8 +47,12 @@ export async function submitJoinForm(formData: unknown) {
     }
   }
 
+  // create member of status applicant and send an email verification to the new
+  // members email address
+
   let memberId: string
   const randomString = createRandomString(64)
+
   try {
     const result = await createMemberApplication(data!, randomString)
     if (result === null) {
