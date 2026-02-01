@@ -2,5 +2,7 @@
 
 $desktop: "screen and (min-width: #{v.$desktop})";
 $tablet: "screen and (max-width: #{v.$tablet})";
+$small-tablet: "screen and (max-width: #{v.$small-tablet})";
 $mobile: "screen and (max-width: #{v.$mobile})";
+
 $mid: "screen and (min-width: #{v.$tablet + 1}) and (max-width: #{v.$desktop - 1})";

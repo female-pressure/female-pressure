@@ -1,6 +1,8 @@
+@use "@/styles/breakpoints.module" as bp;
+
 .colon {
   display: inline;
-  @media screen and (max-width: 480px) {
+  @media #{bp.$small-tablet} {
     display: none !important;
   }
 }
@@ -12,7 +14,7 @@
 
 .contactInfo {
   display: inline;
-  @media screen and (max-width: 480px) {
+  @media #{bp.$small-tablet} {
     display: block;
   }
 }
