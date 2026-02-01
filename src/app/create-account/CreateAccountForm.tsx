@@ -784,8 +784,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
         </div>
 
         <FlashMessage key={`success-${flashKey}`} isVisible={state.success}>
-          account created successfully. please check your email for
-          verification.
+          account created successfully
         </FlashMessage>
 
         <FlashMessage
@@ -802,8 +801,8 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
 
         <div>
           <p style={{ marginBottom: 0 }}>
-            all information can be updated later in the profile and account
-            settings
+            all information can be updated later in the profile settings and
+            account settings.
           </p>
         </div>
 
