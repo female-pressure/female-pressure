@@ -162,7 +162,7 @@ export const changePasswordSchema = object({
 )
 
 export const createAccountSchema = object({
-  token: string().min(64),
+  token: string(),
   first_name: stringMax(50).min(1, nameRequiredErrorMessage),
   last_name: stringMax(50).min(1, nameRequiredErrorMessage),
   nickname: nullable(stringMax(50)),
