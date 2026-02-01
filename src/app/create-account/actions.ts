@@ -28,7 +28,7 @@ export async function createAccountAction(
     return {
       success: false,
       errors: validatedFields.error.flatten().fieldErrors,
-      message: "please correct the errors below.",
+      message: "please correct the errors below",
     }
   }
 
@@ -45,8 +45,7 @@ export async function createAccountAction(
     }
     return {
       success: true,
-      message:
-        "account created successfully. please check your email for verification.",
+      message: "account created successfully",
     }
   } catch (error: unknown) {
     // eslint-disable-next-line no-console
