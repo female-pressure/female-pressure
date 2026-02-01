@@ -83,7 +83,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
     genres: [],
     disclose: {
       firstName: "members",
-      lastName: "members",
+      lastName: "private",
       nickname: "members",
       email: "members",
     },
