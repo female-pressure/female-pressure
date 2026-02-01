@@ -11,7 +11,7 @@ import Image from "next/image"
 import { createAccountSchema } from "@/lib/validation/schemas"
 import { passwordValidator } from "@/lib/validation/validators"
 
-import { createAccount, type CreateAccountResult } from "./actions"
+import { createAccountAction, type CreateAccountResult } from "./actions"
 
 import FilterTree from "@/components/search/FilterTree"
 import FlashMessage from "@/components/shared/FlashMessage"
@@ -36,6 +36,8 @@ interface CreateAccountProps {
   maxCatalogLimits: MaxCatalogLimits
   token: string
   email: string
+  first_name: string
+  last_name: string
   display_name: string
 }
 
@@ -64,14 +66,16 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
   maxCatalogLimits,
   token,
   email,
+  first_name,
+  last_name,
   display_name,
 }) => {
   const [formData, setFormData] = useState<CreateAccountFormData>({
     token,
-    first_name: "",
-    last_name: "",
-    nickname: "",
+    first_name,
+    last_name,
     display_name,
+    nickname: "",
     password: "",
     confirmPassword: "",
     locations: [],
@@ -109,7 +113,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
   // This ensures we always get the latest formData when the form is submitted
   const createAccountWithData = async (prevState: CreateAccountResult) => {
     const data = getFormDataForSubmission()
-    return await createAccount(prevState, data)
+    return await createAccountAction(prevState, data)
   }
   const [state, formAction, pending] = useActionState(createAccountWithData, {
     success: false,
@@ -370,7 +374,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
     const dataToValidate = getFormDataForSubmission()
     const result = createAccountSchema.safeParse(dataToValidate)
     return result.success
-  }, [formData])
+  }, [JSON.stringify(formData)])
 
   return (
     <div className={styles.formWrapper}>

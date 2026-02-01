@@ -29,8 +29,8 @@ const CreateAccountPage = async ({ searchParams }: Props) => {
     return notFound()
   }
 
-  const results = await checkAccountHash(token)
-  if (results.length === 0) {
+  const result = await checkAccountHash(token)
+  if (result === null) {
     return (
       <FlowResult title="link invalid" status="error">
         sorry, the link you have clicked is invalid.
@@ -38,7 +38,7 @@ const CreateAccountPage = async ({ searchParams }: Props) => {
     )
   }
 
-  const { expired } = results[0]
+  const { expired } = result
   if (expired) {
     return (
       <FlowResult title="link expired" status="error">
@@ -46,7 +46,7 @@ const CreateAccountPage = async ({ searchParams }: Props) => {
       </FlowResult>
     )
   }
-  const { email, display_name } = results[0]
+  const { email, first_name, last_name, display_name } = result
   const availableWorkFields = await getWorkFields()
   const availableGenres = await getGenres()
   const availablePronouns = await getPronouns()
@@ -63,6 +63,8 @@ const CreateAccountPage = async ({ searchParams }: Props) => {
         maxCatalogLimits={maxCatalogLimits}
         token={token}
         email={email}
+        first_name={first_name}
+        last_name={last_name}
         display_name={display_name}
       />
     </>

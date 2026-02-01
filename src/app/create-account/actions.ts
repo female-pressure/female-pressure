@@ -1,5 +1,6 @@
 "use server"
 
+import { createAccount } from "@/db/models/memberApplicationModel"
 import { createAccountSchema } from "@/lib/validation/schemas"
 import { type z } from "zod"
 
@@ -16,7 +17,7 @@ export type CreateAccountResult =
 
 export type CreateAccountFormData = z.input<typeof createAccountSchema>
 
-export async function createAccount(
+export async function createAccountAction(
   prevState: CreateAccountResult,
   formData: CreateAccountFormData
 ): Promise<CreateAccountResult> {
@@ -32,6 +33,16 @@ export async function createAccount(
   }
 
   try {
+    const result = await createAccount(validatedFields.data)
+    if (result.isErr()) {
+      // eslint-disable-next-line no-console
+      console.error(result.error)
+      return {
+        success: false,
+        errors: { form: result.error.map((e) => e.message) },
+        message: "there were errors",
+      }
+    }
     return {
       success: true,
       message:

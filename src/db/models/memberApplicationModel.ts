@@ -1,7 +1,11 @@
 import type { PoolClient } from "pg"
-import { joinFormSchema } from "@/lib/validation/schemas"
+import type { Member } from "@/interfaces/models/members"
+
+import { Result, err } from "neverthrow"
 import { z } from "zod"
-import { pool, runQuery, runUpdateQuery } from "../db"
+import { createAccountSchema, joinFormSchema } from "@/lib/validation/schemas"
+import { pool, fetchOne, runQuery, runUpdateQuery } from "../db"
+import { setupMemberProfile } from "./memberModel"
 
 /*
  * https://node-postgres.com/features/transactions
@@ -16,14 +20,19 @@ const VALID_MINUTES_EMAIL_VERIFICATION = 60
 const VALID_MINUTES_ACCOUNT = 12 * 60
 
 type MemberApplication = z.infer<typeof joinFormSchema>
+type CreateAccountData = z.infer<typeof createAccountSchema>
 
 type MemberId = string
 
-async function createAccountHash(memberId: MemberId, randomString: string) {
+async function approveMemmberApplication(
+  memberId: MemberId,
+  randomString: string
+) {
   const query = `
       UPDATE members
          SET account_hash = $2
            , account_until = $3
+           , member_status = 'approved'
        WHERE member_id = $1
              AND member_status = 'applicant'
              AND email_verified IS NOT NULL
@@ -35,24 +44,33 @@ async function createAccountHash(memberId: MemberId, randomString: string) {
   ])
 }
 
-async function checkAccountHash(
-  token: string
-): Promise<{ email: string; display_name: string; expired: boolean }[]> {
+async function checkAccountHash(token: string): Promise<{
+  email: string
+  first_name: string
+  last_name: string
+  display_name: string
+  expired: boolean
+} | null> {
   const query = `
       SELECT m.email
            , m.account_until - current_timestamp < interval '0 seconds' AS expired
+           , first_name
+           , last_name
            , COALESCE(n.name, '') AS display_name
         FROM members m
-   LEFT JOIN names n
-             ON n.member_id = m.member_id
-                AND n.name_type = 'display_name'
+   LEFT JOIN names n ON n.member_id = m.member_id
+             AND n.name_type = 'display_name'
        WHERE account_hash = $1
-             AND member_status = 'applicant'
+             AND member_status = 'approved'
              AND email_verified IS NOT NULL
       `
-  return await runQuery(query, [token])
+  return fetchOne(await runQuery(query, [token]))
 }
 
+/*
+ * Create the initial member record with the required link and the – at this
+ * stage – optional display_name
+ */
 async function createMemberApplication(
   data: MemberApplication,
   emailVerificationToken: string
@@ -79,6 +97,29 @@ async function createMemberApplication(
   } finally {
     client.release()
   }
+}
+
+async function createAccount(
+  data: CreateAccountData
+): Promise<Result<Member, Error[]>> {
+  const { token, ...memberData } = data
+  const query = `
+     SELECT member_id
+       FROM members m
+      WHERE account_hash = $1
+            AND member_status = 'approved'
+            AND email_verified IS NOT NULL
+  `
+  const queryResult = await runQuery<{
+    member_id: MemberId
+  }>(query, [token])
+
+  const result = await fetchOne(queryResult)
+  if (result === null || result.member_id === null) {
+    return err([new Error("member not found by account_hash")])
+  }
+
+  return await setupMemberProfile(result.member_id, memberData)
 }
 
 async function setPrimaryWeblink(
@@ -185,4 +226,9 @@ async function createMemberRecord(
   return result.rows[0].member_id
 }
 
-export { createMemberApplication, checkAccountHash, createAccountHash }
+export {
+  approveMemmberApplication,
+  createAccount,
+  createMemberApplication,
+  checkAccountHash,
+}
