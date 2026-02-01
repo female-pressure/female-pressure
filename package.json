@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "resolve": ["src"],
+  "resolve": [
+    "src"
+  ],
   "scripts": {
     "build": "next build",
     "check-format": "npx prettier -c src/ scripts/",
@@ -47,6 +49,7 @@
     "@types/react": "19.2.5",
     "@types/react-dom": "19.2.3",
     "@types/ua-parser-js": "^0.7.39",
+    "baseline-browser-mapping": "^2.9.19",
     "eslint": "^9",
     "eslint-config-next": "16.0.3",
     "eslint-plugin-neverthrow": "^1.1.4",
