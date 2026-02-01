@@ -9,11 +9,16 @@ import type {
 import { z } from "zod"
 import { Result, ok, err } from "neverthrow"
 import { runQuery, runUpdateQuery, DataBaseError } from "../db"
-import { memberProfileSettingsSchema } from "@/lib/validation/schemas"
+import {
+  createAccountSchema,
+  memberProfileSettingsSchema,
+} from "@/lib/validation/schemas"
 import { baseSelect, baseJoins } from "./searchModel"
 import { updateSettings } from "./updateSettings"
 
 type MemberUpdateError = DataBaseError
+
+type CreateAccountData = Omit<z.infer<typeof createAccountSchema>, "token">
 type MemberProfileSettingsData = z.infer<typeof memberProfileSettingsSchema>
 
 interface UpdateableMemberColumns {
@@ -30,7 +35,7 @@ async function consentToGdpr(member_id: string) {
   const query = `
     UPDATE members
        SET gdpr_consent = true
-     WHERE member_id = $1 
+     WHERE member_id = $1
   `
   return await runUpdateQuery(query, [member_id])
 }
@@ -68,14 +73,14 @@ const fetchMemberById = async function (memberId: string): Promise<Member> {
          , w.workfields
          , u.genres
          , JSON_BUILD_OBJECT(
-            'email', m.disclose_email, 
-            'firstName', m.disclose_first_name, 
+            'email', m.disclose_email,
+            'firstName', m.disclose_first_name,
             'lastName', m.disclose_last_name,
             'phone', m.disclose_phone,
             'pronouns', m.disclose_pronouns,
             'blurb', m.disclose_blurb,
             'nickname', m.disclose_nickname
-         ) AS disclose 
+         ) AS disclose
          , (
              SELECT JSON_AGG(
                 JSON_BUILD_OBJECT(
@@ -168,6 +173,79 @@ const fetchMemberById = async function (memberId: string): Promise<Member> {
     throw new Error("Member not found")
   }
   return result[0] as Member
+}
+
+/*
+ * Set up the initial member profile from the CreateAccountForm
+ * Has less datapoints than the updateMemberProfile function and requires its
+ * lateral relationships genres, workfields and locations to be set before the
+ * member_status can be advanced to 'member'
+ */
+async function setupMemberProfile(
+  memberId: string,
+  data: CreateAccountData
+): Promise<Result<Member, MemberUpdateError[]>> {
+  const errors: Error[] = [
+    ...(await updateSettings(
+      memberId,
+      "geo_conn",
+      "all",
+      data.locations.map(({ geo_id }) => geo_id)
+    )),
+    ...(await updateSettings(
+      memberId,
+      "fieldsgenres_conn",
+      "work field",
+      data.workfields ?? []
+    )),
+    /*
+     * there is some database bug:
+     * https://linear.app/femalepressure/issue/FEM-962/update-members-on-fieldgenres-fails
+     */
+    ...(await updateSettings(
+      memberId,
+      "fieldsgenres_conn",
+      "music genre",
+      data.genres ?? []
+    )),
+  ]
+  if (errors.length > 0) {
+    return err(errors)
+  }
+
+  const memberUpdateQuery = `
+      UPDATE members
+         SET first_name = $2
+           , last_name = $3
+           , nickname = $4
+           , pw_hash = crypt($5, gen_salt('bf'))
+           , disclose_email = $6
+           , disclose_first_name = $7
+           , disclose_last_name = $8
+           , disclose_nickname = $9
+           , member_status = 'member'
+       WHERE member_id = $1
+    `
+  const membersResult = await runUpdateQuery(memberUpdateQuery, [
+    memberId,
+    data.first_name,
+    data.last_name,
+    data.nickname,
+    data.password,
+    data.disclose.email,
+    data.disclose.firstName,
+    data.disclose.lastName,
+    data.disclose.nickname,
+  ])
+  if (membersResult === null) {
+    return err([new DataBaseError("member update failed")])
+  }
+
+  const result = await fetchMemberById(memberId)
+  if (result === null) {
+    return err([new DataBaseError("member not found")])
+  }
+  return ok(result)
 }
 
 async function updateMemberProfile(
@@ -507,7 +585,7 @@ const fetchFollowedMembers = async (
            ON f.being_followed_id = m.member_id
      ${baseJoins}
      WHERE f.follower_id = $1
-  ORDER BY m.slug 
+  ORDER BY m.slug
   `
   const filter = [followerId]
   return await runQuery<SearchResultMember>(query, filter)
@@ -567,6 +645,7 @@ export {
   getMemberProfileData,
   getSitemapData,
   setSubscribeToMailinglist,
+  setupMemberProfile,
   unfollowMember,
   updateMember,
   updateMemberProfile,
