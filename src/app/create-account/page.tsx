@@ -1,12 +1,14 @@
-import { connection } from "next/server"
 import type { Metadata } from "next"
+import { cookies } from "next/headers"
 import { notFound } from "next/navigation"
+import { connection } from "next/server"
 import React from "react"
 
 import FlowResult from "@/components/member/FlowResult"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
 import CreateAccountForm from "./CreateAccountForm"
+import Welcome from "./Welcome"
 
 import { getWorkFields, getGenres } from "@/db/models/searchModel"
 import { getPronouns } from "@/db/models/pronounsCatalogModel"
@@ -23,10 +25,23 @@ interface Props {
 
 const CreateAccountPage = async ({ searchParams }: Props) => {
   await connection()
+  const cookieStore = await cookies()
 
   const { token } = await searchParams
   if (!token) {
     return notFound()
+  }
+
+  // the welcome cookie is set by the CreateAccountForm when all went down well
+  // and the new member was created.  when the welcome flow-result was
+  // presumably read in the Welcome client-component, the cookie is removed and
+  // the token becomes finally invalid
+  const welcome = cookieStore.get("welcome")
+  if (welcome) {
+    const [checkToken, name] = welcome.value.split("-", 2)
+    if (checkToken === token) {
+      return <Welcome name={name} />
+    }
   }
 
   const result = await checkAccountHash(token)

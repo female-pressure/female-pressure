@@ -5,14 +5,10 @@ import { createAccountSchema } from "@/lib/validation/schemas"
 import { type z } from "zod"
 
 export type CreateAccountResult =
-  | {
-      success: true
-      message: string
-    }
+  | { success: true }
   | {
       success: false
       errors: Record<string, string[]>
-      message: string
     }
 
 export type CreateAccountFormData = z.input<typeof createAccountSchema>
@@ -23,12 +19,17 @@ export async function createAccountAction(
 ): Promise<CreateAccountResult> {
   const validatedFields = createAccountSchema.safeParse(formData)
 
-  // Return early if the form data is invalid
   if (!validatedFields.success) {
     return {
       success: false,
       errors: validatedFields.error.flatten().fieldErrors,
-      message: "please correct the errors below",
+    }
+  }
+
+  if (!validatedFields.data.token) {
+    return {
+      success: false,
+      errors: { general: ["no token provided"] },
     }
   }
 
@@ -40,12 +41,10 @@ export async function createAccountAction(
       return {
         success: false,
         errors: { form: result.error.map((e) => e.message) },
-        message: "there were errors",
       }
     }
     return {
       success: true,
-      message: "account created successfully",
     }
   } catch (error: unknown) {
     // eslint-disable-next-line no-console
@@ -53,7 +52,6 @@ export async function createAccountAction(
     return {
       success: false,
       errors: { general: [(error as Error).message] },
-      message: "unknown error",
     }
   }
 }

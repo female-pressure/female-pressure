@@ -7,6 +7,8 @@ import type { MaxCatalogLimits } from "@/interfaces/models/maxCatalog"
 import classnames from "classnames"
 import { useState, useEffect, useRef, useActionState, useMemo } from "react"
 import Image from "next/image"
+import { useRouter } from "next/navigation"
+import Cookies from "js-cookie"
 
 import { createAccountSchema } from "@/lib/validation/schemas"
 import { passwordValidator } from "@/lib/validation/validators"
@@ -45,13 +47,13 @@ interface CreateAccountFormData {
   token: string
   first_name: string
   last_name: string
-  nickname?: string
+  nickname: string
   display_name: string
   password: string
   confirmPassword: string
   locations: Array<{ geo_id: string; name: string }>
   workfields: string[]
-  genres?: string[]
+  genres: string[]
   disclose: {
     firstName: DiscloseLevel
     lastName: DiscloseLevel
@@ -70,6 +72,8 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
   last_name,
   display_name,
 }) => {
+  const router = useRouter()
+
   const [formData, setFormData] = useState<CreateAccountFormData>({
     token,
     first_name,
@@ -88,16 +92,14 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
       email: "members",
     },
   })
-
-  const [errors, setErrors] = useState<{ [key: string]: string[] | undefined }>(
-    {}
-  )
-
   const [locationsOpen, setLocationsOpen] = useState(false)
   const [workFieldsOpen, setWorkFieldsOpen] = useState(false)
   const [genresOpen, setGenresOpen] = useState(false)
   const [selectedWorkFields, setSelectedWorkFields] = useState<string[]>([])
   const [selectedGenres, setSelectedGenres] = useState<string[]>([])
+  const [errors, setErrors] = useState<{ [key: string]: string[] | undefined }>(
+    {}
+  )
 
   // set nickname and genres to null, if they are empty
   // for the database to understand, that these respective records need not be
@@ -105,7 +107,6 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
   const getFormDataForSubmission = () => ({
     ...formData,
     nickname: formData.nickname || null,
-    genres: formData.genres || null,
     token,
   })
 
@@ -118,7 +119,6 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
   const [state, formAction, pending] = useActionState(createAccountWithData, {
     success: false,
     errors: {},
-    message: "",
   } satisfies CreateAccountResult)
   const [flashKey, setFlashKey] = useState(0)
   const [hasSubmitted, setHasSubmitted] = useState(false)
@@ -128,7 +128,12 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
   const genresRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (!state.success) {
+    if (state.success) {
+      const greetingName = formData.nickname || formData.first_name
+      setErrors({})
+      Cookies.set("welcome", `${token}-${greetingName}`)
+      router.push(`/create-account?token=${token}`)
+    } else {
       setErrors(state.errors)
     }
   }, [state])
@@ -783,20 +788,16 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
           )}
         </div>
 
-        <FlashMessage key={`success-${flashKey}`} isVisible={state.success}>
-          account created successfully
-        </FlashMessage>
-
         <FlashMessage
           key={`errors-${flashKey}`}
           isVisible={
-            hasSubmitted &&
-            !state.success &&
-            Object.keys(state.errors).length > 0
+            hasSubmitted && !state.success && Object.keys(errors).length > 0
           }
           variant="error"
         >
-          there were some errors with your form
+          {errors.general
+            ? errors.general[0]
+            : "there were some errors with your form"}
         </FlashMessage>
 
         <div>
