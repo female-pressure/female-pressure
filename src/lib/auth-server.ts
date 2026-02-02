@@ -1,7 +1,10 @@
 import { headers } from "next/headers"
-import { verifyJWT } from "better-auth/crypto"
 import { getMemberById } from "@/db/models/authModel"
-import { decryptString } from "@/lib/crypto"
+import {
+  getSessionByToken,
+  isSessionExpired,
+  sessionNeedsRefresh,
+} from "@/db/models/sessionModel"
 import { SESSION_COOKIE_NAME, isAdminRole } from "@/lib/auth-plugin"
 import type { Role } from "@/interfaces/Role"
 
@@ -16,7 +19,8 @@ export interface SessionUser {
 
 export interface Session {
   user: SessionUser
-  issuedAt?: string // ISO date string of when session was issued
+  needsRefresh?: boolean // Flag to indicate if cookie should be refreshed
+  sessionToken?: string // Token for refreshing
 }
 
 // Helper to parse cookies from header
@@ -31,16 +35,9 @@ function parseCookies(cookieHeader: string): Record<string, string> {
   return cookies
 }
 
-// JWT payload structure (minimal)
-interface SessionPayload {
-  memberId: string
-  expiresAt: string
-  issuedAt?: string // Added for rolling expiration
-}
-
 /**
  * Get the current session on the server side.
- * Decrypts the session cookie and fetches fresh user data from the database.
+ * Looks up session in database and fetches fresh user data.
  */
 export async function auth(): Promise<Session | null> {
   try {
@@ -51,50 +48,38 @@ export async function auth(): Promise<Session | null> {
       return null
     }
 
-    // Parse cookies and get the session cookie
+    // Parse cookies and get the session token
     const cookies = parseCookies(cookieHeader)
-    let encryptedSession = cookies[SESSION_COOKIE_NAME]
+    const sessionToken = cookies[SESSION_COOKIE_NAME]
 
-    if (!encryptedSession) {
+    if (!sessionToken) {
       return null
     }
 
-    // URL decode the cookie value if needed
-    if (encryptedSession.includes("%")) {
-      encryptedSession = decodeURIComponent(encryptedSession)
-    }
+    // Look up session in database
+    const dbSession = await getSessionByToken(sessionToken)
 
-    // Decrypt the session to get the signed JWT
-    const sessionJwt = decryptString(encryptedSession)
-    if (!sessionJwt) {
-      return null
-    }
-
-    // Verify and decode the JWT
-    const secret = process.env.AUTH_SECRET
-    if (!secret) {
-      return null
-    }
-
-    const payload = await verifyJWT<SessionPayload>(sessionJwt, secret)
-    if (!payload?.memberId || !payload?.expiresAt) {
+    if (!dbSession) {
+      // Session not found in database
       return null
     }
 
     // Check if session is expired
-    const expiresAt = new Date(payload.expiresAt)
-    if (expiresAt < new Date()) {
+    if (isSessionExpired(dbSession)) {
       return null
     }
 
     // Fetch fresh user data from database
-    const member = await getMemberById(payload.memberId)
+    const member = await getMemberById(dbSession.member_id.toString())
     if (!member) {
       // User no longer exists or is deactivated
       return null
     }
 
     const role = (member.role as Role) || "member"
+
+    // Check if session needs refresh (rolling expiration)
+    const needsRefresh = sessionNeedsRefresh(dbSession)
 
     return {
       user: {
@@ -105,7 +90,8 @@ export async function auth(): Promise<Session | null> {
         email: member.email,
         name: member.email,
       },
-      issuedAt: payload.issuedAt,
+      needsRefresh,
+      sessionToken: needsRefresh ? sessionToken : undefined,
     }
   } catch {
     // Session fetch failed, return null

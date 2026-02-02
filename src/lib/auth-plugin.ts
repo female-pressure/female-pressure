@@ -2,20 +2,25 @@
  * Custom Better Auth plugin for female:pressure authentication
  *
  * This plugin authenticates users directly against the members table
- * and creates a single encrypted JWT session cookie.
- * User role/status is checked against the database on every request.
+ * and creates database-backed sessions.
  */
 import { createAuthEndpoint } from "better-auth/api"
-import { signJWT } from "better-auth/crypto"
 import { z } from "zod"
 import { login, AuthenticationFailure } from "@/db/models/authModel"
-import { encryptObject, encryptString } from "@/lib/crypto"
+import {
+  createSession,
+  deleteSession,
+  deleteAllSessionsForMember,
+  deleteExpiredSessions,
+  SESSION_DURATION_MS,
+} from "@/db/models/sessionModel"
+import { encryptObject } from "@/lib/crypto"
 
 // Single session cookie name
-const SESSION_COOKIE_NAME = "fp-session"
+export const SESSION_COOKIE_NAME = "fp-session"
 
-// Session duration: 30 days
-const SESSION_DURATION_SECONDS = 30 * 24 * 60 * 60
+// Session duration in seconds (for cookie maxAge)
+export const SESSION_DURATION_SECONDS = SESSION_DURATION_MS / 1000
 
 // Schema for login credentials (supports both email and legacy username)
 const loginSchema = z.object({
@@ -91,34 +96,19 @@ export const fpAuthPlugin = () => {
             })
           }
 
-          // Get the auth secret
-          const secret = ctx.context.options.secret || process.env.AUTH_SECRET
-          if (!secret) {
-            throw new Error("AUTH_SECRET is not configured")
+          // Create session in database
+          const sessionToken = await createSession(memberId)
+
+          // Probabilistic cleanup: ~5% of logins trigger expired session cleanup
+          if (Math.random() < 0.05) {
+            // Run async, don't wait for it
+            deleteExpiredSessions().catch(() => {
+              // Ignore cleanup errors
+            })
           }
 
-          // Create minimal JWT payload - only memberId, expiry, and issue time
-          // User role/status will be fetched from DB on each request
-          const now = Date.now()
-          const expiresAt = new Date(now + SESSION_DURATION_SECONDS * 1000)
-          const sessionPayload = {
-            memberId,
-            expiresAt: expiresAt.toISOString(),
-            issuedAt: new Date(now).toISOString(),
-          }
-
-          // Sign the session payload as JWT
-          const sessionJwt = await signJWT(
-            sessionPayload,
-            secret,
-            SESSION_DURATION_SECONDS
-          )
-
-          // Encrypt the signed JWT
-          const encryptedSession = encryptString(sessionJwt)
-
-          // Set single session cookie
-          ctx.setCookie(SESSION_COOKIE_NAME, encryptedSession, {
+          // Set session cookie
+          ctx.setCookie(SESSION_COOKIE_NAME, sessionToken, {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",
             sameSite: "lax",
@@ -127,7 +117,7 @@ export const fpAuthPlugin = () => {
           })
 
           return ctx.json({
-            token: memberId,
+            token: sessionToken,
             user: {
               id: memberId,
               email,
@@ -139,7 +129,7 @@ export const fpAuthPlugin = () => {
         }
       ),
 
-      // Custom sign-out endpoint that clears the session cookie
+      // Sign out - delete current session
       signOutFp: createAuthEndpoint(
         "/sign-out/fp",
         {
@@ -147,11 +137,25 @@ export const fpAuthPlugin = () => {
           metadata: {
             openapi: {
               summary: "Sign out from female:pressure",
-              description: "Clears session cookie",
+              description: "Deletes current session from database",
             },
           },
         },
         async (ctx) => {
+          // Get session token from cookie
+          const sessionToken = await ctx.getSignedCookie(
+            SESSION_COOKIE_NAME,
+            ctx.context.options.secret || ""
+          )
+
+          // Try unsigned cookie if signed doesn't work
+          const token = sessionToken || ctx.getCookie(SESSION_COOKIE_NAME)
+
+          if (token) {
+            // Delete session from database
+            await deleteSession(token)
+          }
+
           // Clear the session cookie
           ctx.setCookie(SESSION_COOKIE_NAME, "", {
             httpOnly: true,
@@ -164,25 +168,62 @@ export const fpAuthPlugin = () => {
           return ctx.json({ success: true })
         }
       ),
+
+      // Sign out from all devices - delete all sessions for member
+      signOutAllFp: createAuthEndpoint(
+        "/sign-out-all/fp",
+        {
+          method: "POST",
+          metadata: {
+            openapi: {
+              summary: "Sign out from all devices",
+              description: "Deletes all sessions for the current user",
+            },
+          },
+        },
+        async (ctx) => {
+          // Get session token from cookie
+          const token = ctx.getCookie(SESSION_COOKIE_NAME)
+
+          if (!token) {
+            return ctx.json({ success: false, error: "Not authenticated" })
+          }
+
+          // Import here to avoid circular dependency
+          const { getSessionByToken } = await import("@/db/models/sessionModel")
+
+          // Get current session to find member_id
+          const session = await getSessionByToken(token)
+
+          if (!session) {
+            // Clear invalid cookie
+            ctx.setCookie(SESSION_COOKIE_NAME, "", {
+              httpOnly: true,
+              secure: process.env.NODE_ENV === "production",
+              sameSite: "lax",
+              path: "/",
+              maxAge: 0,
+            })
+            return ctx.json({ success: false, error: "Session not found" })
+          }
+
+          // Delete all sessions for this member
+          const deletedCount = await deleteAllSessionsForMember(
+            session.member_id.toString()
+          )
+
+          // Clear the session cookie
+          ctx.setCookie(SESSION_COOKIE_NAME, "", {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "lax",
+            path: "/",
+            maxAge: 0,
+          })
+
+          return ctx.json({ success: true, deletedSessions: deletedCount })
+        }
+      ),
     },
   }
-}
-
-// Export constants and helpers for use in other modules
-export { SESSION_COOKIE_NAME, SESSION_DURATION_SECONDS }
-
-// Helper to create a new session JWT (for rolling expiration)
-export async function createSessionJwt(
-  memberId: string,
-  secret: string
-): Promise<string> {
-  const now = Date.now()
-  const expiresAt = new Date(now + SESSION_DURATION_SECONDS * 1000)
-  const sessionPayload = {
-    memberId,
-    expiresAt: expiresAt.toISOString(),
-    issuedAt: new Date(now).toISOString(),
-  }
-  const sessionJwt = await signJWT(sessionPayload, secret, SESSION_DURATION_SECONDS)
-  return encryptString(sessionJwt)
 }
