@@ -103,7 +103,7 @@ const VerifyEmailRedeem = async ({ params }: Props) => {
     const message = (e as Error).message.startsWith(
       "duplicate key value violates unique constraint"
     )
-      ? "this email address already exists, please choose another one"
+      ? "this email address already exists. please choose another one."
       : (e as Error).message
     return (
       <FlowResult status="error" title="update failed">
@@ -119,9 +119,10 @@ const VerifyEmailRedeem = async ({ params }: Props) => {
       {result.member_status === "applicant" ? (
         <FlowNode className={styles.formWrapper}>
           <h1>email verified</h1>
-          <h2>thank you for your application</h2>
+          <p>thank you! your application has been received.</p>
           <p>
-            join process continues after admins have reviewed the application
+            our team will review it and contact you by email within the next few
+            days.
           </p>
         </FlowNode>
       ) : (
@@ -132,7 +133,7 @@ const VerifyEmailRedeem = async ({ params }: Props) => {
               ? "please log in with your new email address."
               : "please only use this email address for future logins."}
           </p>
-          <LoginForm redirectTo="/" acceptsUsername={false} />
+          <LoginForm redirectTo="/" acceptsUsername={false} disableAutofill />
           <Link
             href="/member/forgot-password"
             className={styles.forgotPassword}

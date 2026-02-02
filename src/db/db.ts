@@ -64,4 +64,12 @@ async function runUpdateQuery(
   return queryResult.rowCount
 }
 
-export { DataBaseError, pool, runQuery, runUpdateQuery }
+const fetchOne = <T>(result: T[]): Promise<T | null> =>
+  new Promise((resolve) => {
+    if (result.length === 0) {
+      resolve(null)
+    }
+    resolve(result[0])
+  })
+
+export { DataBaseError, pool, fetchOne, runQuery, runUpdateQuery }

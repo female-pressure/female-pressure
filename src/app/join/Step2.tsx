@@ -12,6 +12,7 @@ import InputError from "@/components/form/InputError"
 import SubmitButton from "@/components/form/SubmitButton"
 import FlashMessage from "@/components/shared/FlashMessage"
 import CharacterCounter from "@/components/form/CharacterCounter"
+import InputFieldGroup from "@/components/form/InputFieldGroup"
 import InfoBubble from "@/components/shared/InfoBubble"
 
 import styles from "@/components/form/Form.module.scss"
@@ -29,6 +30,7 @@ export default function Step2({ onSubmit, pending, serverErrors = {} }: Props) {
     email: "",
     first_name: "",
     last_name: "",
+    artistName: "",
     website: "",
     joinMotive: "",
     genderQuestion: "",
@@ -117,101 +119,65 @@ export default function Step2({ onSubmit, pending, serverErrors = {} }: Props) {
     <div className={styles.formWrapper}>
       <h1>join female:pressure</h1>
       <form onSubmit={handleSubmit} className={styles.formWrapper} noValidate>
-        <div className={styles.fieldGroup}>
-          <div className={styles.labelGroup}>
-            <label htmlFor="email" className={styles.label}>
-              email<span className={styles.asterisk}>*</span>
-            </label>
-            <InfoBubble>
-              please enter the email you’d like to use for your account.
-            </InfoBubble>
-          </div>
-          <input
-            type="email"
-            id="email"
-            name="email"
-            value={formData.email}
-            onChange={handleChange}
-            placeholder="email"
-            className={`${styles.input} ${errors.email ? styles.inputError : ""}`}
-          />
-          {errors.email && <InputError error={errors.email} />}
-        </div>
-
-        <div className={styles.fieldGroup}>
-          <div className={styles.labelGroup}>
-            <label htmlFor="firstName" className={styles.label}>
-              first name<span className={styles.asterisk}>*</span>
-            </label>
-            <InfoBubble>
-              please provide your first name. we need it for greetings and admin
-              records.
-            </InfoBubble>
-          </div>
-          <input
-            type="text"
-            id="first_name"
-            name="first_name"
-            value={formData.first_name}
-            onChange={handleChange}
-            placeholder="first name"
-            className={classnames(
-              styles.input,
-              errors.first_name && styles.inputError
-            )}
-          />
-          {errors.first_name && <InputError error={errors.first_name} />}
-        </div>
-
-        <div className={styles.fieldGroup}>
-          <div className={styles.labelGroup}>
-            <label htmlFor="last_name" className={styles.label}>
-              last name<span className={styles.asterisk}>*</span>
-            </label>
-            <InfoBubble>
-              please provide your last name. it’s used internally by admins
-              only.
-            </InfoBubble>
-          </div>
-          <input
-            type="text"
-            id="last_name"
-            name="last_name"
-            value={formData.last_name}
-            onChange={handleChange}
-            placeholder="last name"
-            className={classnames(
-              styles.input,
-              errors.last_name && styles.inputError
-            )}
-          />
-          {errors.last_name && <InputError error={errors.last_name} />}
-        </div>
-
-        <div className={styles.fieldGroup}>
-          <div className={styles.labelGroup}>
-            <label htmlFor="website" className={styles.label}>
-              link<span className={styles.asterisk}>*</span>
-            </label>
-            <InfoBubble>
-              please share your website or a social media profile. make sure it
-              starts with http or https.
-            </InfoBubble>
-          </div>
-          <input
-            type="url"
-            id="website"
-            name="website"
-            value={formData.website}
-            onChange={handleChange}
-            placeholder="http://example.com"
-            className={classnames(
-              styles.input,
-              errors.website && styles.inputError
-            )}
-          />
-          {errors.website && <InputError error={errors.website} />}
-        </div>
+        <InputFieldGroup
+          id="email"
+          name="email"
+          type="email"
+          label="email"
+          placeholder="email"
+          info="please enter the email you’d like to use for your account."
+          value={formData.email}
+          onChange={handleChange}
+          error={errors.email}
+          required
+        />
+        <InputFieldGroup
+          id="first_name"
+          name="first_name"
+          type="text"
+          label="first name"
+          placeholder="first name"
+          info="please provide your first name. we need it for greetings and admin records."
+          value={formData.first_name}
+          onChange={handleChange}
+          error={errors.first_name}
+          required
+        />
+        <InputFieldGroup
+          id="last_name"
+          name="last_name"
+          type="text"
+          label="last name"
+          placeholder="last name"
+          info="please provide your last name. we need it for greetings and admin records."
+          value={formData.last_name}
+          onChange={handleChange}
+          error={errors.last_name}
+          required
+        />
+        <InputFieldGroup
+          id="artist_name"
+          name="artistName"
+          type="text"
+          label="artist name"
+          placeholder="artist name"
+          info="if you are an artist, please provide the name you use for your work."
+          value={formData.artistName}
+          onChange={handleChange}
+          error={errors.artist_name}
+        />
+        <InputFieldGroup
+          id="website"
+          name="website"
+          type="text"
+          label="link"
+          info="please share your website or a social media profile. make sure it starts with http or https."
+          placeholder="website"
+          value={formData.website}
+          onChange={handleChange}
+          error={errors.website}
+          required
+        />
 
         <div className={styles.fieldGroup}>
           <div className={styles.labelGroup}>
@@ -286,7 +252,7 @@ export default function Step2({ onSubmit, pending, serverErrors = {} }: Props) {
         <div className={styles.fieldGroup}>
           <div className={styles.labelGroup}>
             <label className={styles.label}>
-              why do you want to join of this network?
+              why are you interested in joining this network?
             </label>
           </div>
           <textarea

@@ -150,7 +150,7 @@ export default async () => {
             <iframe
               src="https://www.youtube.com/embed/4HA43LrjcOA?si=J__KE3ce7U262TWc"
               title="youtube video player: shengal by adir jan"
-              frameBorder="0"
+              style={{ border: "none" }}
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               referrerPolicy="strict-origin-when-cross-origin"
               allowFullScreen
@@ -160,7 +160,7 @@ export default async () => {
             <iframe
               src="https://player.vimeo.com/video/154703866?portrait=0"
               title="vimeo video player: afraid of women by olivia louvel"
-              frameBorder="0"
+              style={{ border: "none" }}
               allow="autoplay; fullscreen; picture-in-picture"
               allowFullScreen
             ></iframe>
@@ -431,6 +431,28 @@ export default async () => {
 
       <section>
         <h2>background links</h2>
+        <p>
+          Where Do the Kurdish Militias Go From Here?
+          <br />{" "}
+          <Link
+            className="clickLink"
+            href="https://www.truthdig.com/articles/where-do-the-kurdish-militias-go-from-here/"
+            target="_blank"
+          >
+            https://www.truthdig.com/articles/where-do-the-kurdish-militias-go-from-here/
+          </Link>
+        </p>
+        <p>
+          Es geht um die Existenz von Rojava
+          <br />{" "}
+          <Link
+            className="clickLink"
+            href="https://www.freie-radios.net/140566"
+            target="_blank"
+          >
+            https://www.freie-radios.net/140566
+          </Link>
+        </p>
         <p>
           No Friends [but the mountains]
           <br />{" "}

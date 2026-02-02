@@ -1,12 +1,12 @@
 "use server"
-import { joinFormSchema } from "@/lib/validation/schemas"
-import { initiateEmailVerification } from "@/lib/emailVerification"
-import { checkEmailExists } from "@/db/models/authModel"
-import {
-  createMemberApplication,
-  setPrimaryWeblink,
-} from "@/db/models/memberApplicationModel"
 import { ZodError } from "zod"
+
+import { checkEmailExists } from "@/db/models/authModel"
+import { createMemberApplication } from "@/db/models/memberApplicationModel"
+import { joinFormSchema } from "@/lib/validation/schemas"
+import { createRandomString } from "@/lib/auth"
+import { encryptObject } from "@/lib/crypto"
+import { sendVerificationEmail } from "@/lib/emailVerification"
 
 export async function submitJoinForm(formData: unknown) {
   const errors: { [key: string]: string } = {}
@@ -47,9 +47,14 @@ export async function submitJoinForm(formData: unknown) {
     }
   }
 
+  // create member of status applicant and send an email verification to the new
+  // members email address
+
   let memberId: string
+  const randomString = createRandomString(64)
+
   try {
-    const result = await createMemberApplication(data!)
+    const result = await createMemberApplication(data!, randomString)
     if (result === null) {
       return {
         success: false,
@@ -63,19 +68,14 @@ export async function submitJoinForm(formData: unknown) {
     return { success: false, error: (error as Error).message }
   }
 
-  // how shall we deal with a failure in creation of the primary weblink?
-  try {
-    await setPrimaryWeblink(memberId, data!.website)
-  } catch (error: unknown) {
-    // eslint-disable-next-line no-console
-    console.error("primary weblink could not be created", error)
-  }
-
+  const token = Buffer.from(encryptObject({ randomString, memberId })).toString(
+    "base64"
+  )
   {
-    const result = await initiateEmailVerification(
-      memberId,
+    const result = sendVerificationEmail(
       email,
       data!.first_name,
+      token,
       "applicant"
     )
     if (result.isErr()) {

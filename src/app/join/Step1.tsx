@@ -108,7 +108,7 @@ const Step1: React.FC<Props> = ({ onNext }) => {
                 name="faq"
                 checked={acceptedFAQ}
                 onChange={handleChangeFAQ}
-                className={errors.faq ? styles.error : ""}
+                className={errors.acceptedFAQ ? styles.error : ""}
               />
               <label htmlFor="faq" className={styles.labelRight}>
                 i have read the{" "}
@@ -129,7 +129,7 @@ const Step1: React.FC<Props> = ({ onNext }) => {
                 name="codeOfConduct"
                 checked={acceptedCodeOfConduct}
                 onChange={handleChangeCodeOfConduct}
-                className={errors.codeOfConduct ? styles.error : ""}
+                className={errors.acceptedCodeOfConduct ? styles.error : ""}
               />
               <label htmlFor="codeOfConduct" className={styles.labelRight}>
                 i have read the{" "}

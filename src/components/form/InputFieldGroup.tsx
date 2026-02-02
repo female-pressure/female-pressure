@@ -1,0 +1,55 @@
+import classnames from "classnames"
+import React from "react"
+
+import InfoBubble from "@/components/shared/InfoBubble"
+import InputError from "@/components/form/InputError"
+
+import styles from "./Form.module.scss"
+
+interface Props {
+  id?: string
+  type: "text" | "email" | "url"
+  name: string
+  label: string
+  placeholder: string
+  info?: string
+  required?: boolean
+  value: string
+  onChange: (ev: React.ChangeEvent<HTMLInputElement>) => void
+  error?: string
+}
+
+const InputFieldGroup = ({
+  id,
+  type,
+  name,
+  label,
+  placeholder,
+  info,
+  required = false,
+  value,
+  onChange,
+  error,
+}: Props) => (
+  <div className={styles.fieldGroup}>
+    <div className={styles.labelGroup}>
+      <label htmlFor={id} className={styles.label}>
+        {label}
+        {required && <span className={styles.asterisk}>*</span>}
+      </label>
+      {info && <InfoBubble>{info}</InfoBubble>}
+    </div>
+    <input
+      type={type}
+      id={id}
+      name={name}
+      value={value}
+      onChange={onChange}
+      placeholder={placeholder}
+      className={classnames(styles.input, error && styles.inputError)}
+    />
+    {error && <InputError error={error} />}
+  </div>
+)
+
+export default InputFieldGroup

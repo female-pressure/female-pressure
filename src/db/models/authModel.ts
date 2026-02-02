@@ -2,11 +2,13 @@
  * Functions to handle user authentication interactions between database and
  * application
  */
-import type User from "../../interfaces/User"
-import type MemberStatus from "../../interfaces/MemberStatus"
+import type User from "@/interfaces/User"
+import type MemberStatus from "@/interfaces/MemberStatus"
 import type VerifyEmailMember from "@/interfaces/VerifyEmailMember"
 
-import { runQuery, runUpdateQuery } from "../db"
+import { fetchOne, runQuery, runUpdateQuery } from "../db"
+
+type MemberId = string
 
 class AuthenticationFailure extends Error {
   constructor(message: string) {
@@ -14,14 +16,10 @@ class AuthenticationFailure extends Error {
   }
 }
 
-const queryOne = <T>(result: T[]): Promise<T | null> =>
-  new Promise((resolve) => {
-    if (result.length === 0) {
-      resolve(null)
-    }
-    resolve(result[0])
-  })
-
+/*
+ * Try to log a member in with either their email address or – if they are
+ * migrated legacy members – their old_login
+ */
 const login = async function (
   emailOrUsername: string,
   password: string
@@ -30,7 +28,7 @@ const login = async function (
   if (result.length === 0) {
     result = await loginWithUsername(emailOrUsername, password)
   }
-  return queryOne(result)
+  return fetchOne(result)
 }
 
 const loginWithUsername = async function (
@@ -102,26 +100,37 @@ const createPasswordResetHash = async function (
   return await runUpdateQuery(query, filter)
 }
 
-const lookupWithEmailTobe = async function (
-  emailTobe: string
-): Promise<
-  { member_id: number; old_login: string | null; member_status: MemberStatus }[]
-> {
+/*
+ * Find another possible user for password reset, previously excluded by the
+ * createPasswordHash function, to be able to report meaningfull context
+ * back to the user who requested the password reset.
+ * maybe they weren't a fully qualified member to begin with, but an applicant
+ * or a migrated legacy member
+ */
+const findPossibleMemberByEmail = async function (email: string): Promise<{
+  member_id: number
+  old_login: string | null
+  member_status: MemberStatus
+} | null> {
   const queryString = `
     SELECT member_id
          , old_login
          , member_status
       FROM members
      WHERE email_tobe = $1
-       AND member_status > 'applicant'
-       AND old_login IS NOT NULL
+           OR email = $1
   `
-  const filter = [emailTobe]
-  return await runQuery(queryString, filter)
+  const filter = [email]
+  const result = await runQuery<{
+    member_id: number
+    old_login: string | null
+    member_status: MemberStatus
+  }>(queryString, filter)
+  return fetchOne(result)
 }
 
 const verifyOldLoginMember = async function (
-  memberId: string,
+  memberId: MemberId,
   oldLogin: string
 ): Promise<{ member_id: string }[]> {
   const queryString = `
@@ -150,7 +159,7 @@ const verifyPasswordResetHash = async function (
   token: string
 ): Promise<{ email: string; expired: boolean; gdpr_consent: boolean }[]> {
   const query = `
-    SELECT pw_reset_until - current_timestamp < interval '0 seconds' as expired
+    SELECT pw_reset_until - current_timestamp < interval '0 seconds' AS expired
       FROM members
      WHERE pw_reset_hash = crypt($1, pw_reset_hash)
   `
@@ -170,7 +179,7 @@ const resetPassword = async function (token: string, password: string) {
 }
 
 const createVerifyEmailHash = async function (
-  member_id: string,
+  memberId: MemberId,
   token: string,
   email: string,
   validMinutes = 60
@@ -182,7 +191,7 @@ const createVerifyEmailHash = async function (
          , email_verify_until = current_timestamp + ($4 * interval '1 minute')
      WHERE member_id = $1
   `
-  const filter = [member_id, token, email, validMinutes.toString()]
+  const filter = [memberId, token, email, validMinutes.toString()]
   return await runUpdateQuery(query, filter)
 }
 
@@ -207,7 +216,7 @@ const checkVerifyEmailHash = async function (params: VerifyEmailMember) {
     matched: boolean
     member_status: MemberStatus
   }>(query, filter)
-  return queryOne(result)
+  return fetchOne(result)
 }
 
 const redeemVerifyEmailHash = async function (token: string) {
@@ -222,7 +231,7 @@ const redeemVerifyEmailHash = async function (token: string) {
 }
 
 const checkCurrentPassword = async function (
-  memberId: string,
+  memberId: MemberId,
   currentPassword: string
 ): Promise<boolean> {
   const query = `
@@ -237,7 +246,7 @@ const checkCurrentPassword = async function (
 }
 
 const updateCurrentPassword = async function (
-  memberId: string,
+  memberId: MemberId,
   currentPassword: string,
   newPassword: string
 ) {
@@ -270,7 +279,7 @@ export {
   createPasswordResetHash,
   createVerifyEmailHash,
   destroyPasswordResetHash,
-  lookupWithEmailTobe,
+  findPossibleMemberByEmail,
   verifyOldLoginMember,
   verifyPasswordResetHash,
   redeemVerifyEmailHash,

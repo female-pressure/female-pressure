@@ -1,7 +1,7 @@
 import { NextResponse, NextRequest } from "next/server"
 import {
   createPasswordResetHash,
-  lookupWithEmailTobe,
+  findPossibleMemberByEmail,
 } from "@/db/models/authModel"
 import { buildUrl } from "@/lib/app"
 import { createRandomString } from "@/lib/auth"
@@ -17,16 +17,16 @@ export async function POST(req: NextRequest) {
 
     // no password reset hash was created
     if (!result) {
-      const possibleMember = await lookupWithEmailTobe(data.email)
+      const possibleMember = await findPossibleMemberByEmail(data.email)
 
-      if (possibleMember.length === 0) {
+      if (possibleMember === null) {
         return NextResponse.json(
           { errors: ["email-not-found"] },
           { status: 404 }
         )
       }
 
-      const { old_login, member_status, member_id } = possibleMember[0]
+      const { old_login, member_status, member_id } = possibleMember
 
       if (old_login && member_status === "member") {
         // old member legacy username flow, send back token

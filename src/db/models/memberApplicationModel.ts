@@ -1,13 +1,133 @@
-import { joinFormSchema } from "@/lib/validation/schemas"
+import type { PoolClient } from "pg"
+import type { Member } from "@/interfaces/models/members"
+
+import { Result, err } from "neverthrow"
 import { z } from "zod"
-import { pool } from "../db"
+import { createAccountSchema, joinFormSchema } from "@/lib/validation/schemas"
+import { pool, fetchOne, runQuery, runUpdateQuery } from "../db"
+import { setupMemberProfile } from "./memberModel"
+
+/*
+ * https://node-postgres.com/features/transactions
+ *
+ * You must use the same client instance for all statements within a
+ * transaction. PostgreSQL isolates a transaction to individual clients. This
+ * means if you initialize or use transactions with the pool.query method you
+ * will have problems. Do not use transactions with the pool.query method.
+ */
+
+const VALID_MINUTES_EMAIL_VERIFICATION = 60
+const VALID_MINUTES_ACCOUNT = 12 * 60
 
 type MemberApplication = z.infer<typeof joinFormSchema>
+type CreateAccountData = z.infer<typeof createAccountSchema>
 
 type MemberId = string
 
-async function setPrimaryWeblink(memberId: MemberId, url: string) {
-  const setPrimaryWebLinkQuery = `
+async function approveMemmberApplication(
+  memberId: MemberId,
+  randomString: string
+) {
+  const query = `
+      UPDATE members
+         SET account_hash = $2
+           , account_until = $3
+           , member_status = 'approved'
+       WHERE member_id = $1
+             AND member_status = 'applicant'
+             AND email_verified IS NOT NULL
+      `
+  return await runUpdateQuery(query, [
+    memberId,
+    randomString,
+    VALID_MINUTES_ACCOUNT.toString(),
+  ])
+}
+
+async function checkAccountHash(token: string): Promise<{
+  email: string
+  first_name: string
+  last_name: string
+  display_name: string
+  expired: boolean
+} | null> {
+  const query = `
+      SELECT m.email
+           , m.account_until - current_timestamp < interval '0 seconds' AS expired
+           , first_name
+           , last_name
+           , COALESCE(n.name, '') AS display_name
+        FROM members m
+   LEFT JOIN names n ON n.member_id = m.member_id
+             AND n.name_type = 'display_name'
+       WHERE account_hash = $1
+             AND member_status = 'approved'
+             AND email_verified IS NOT NULL
+      `
+  return fetchOne(await runQuery(query, [token]))
+}
+
+/*
+ * Create the initial member record with the required link and the – at this
+ * stage – optional display_name
+ */
+async function createMemberApplication(
+  data: MemberApplication,
+  emailVerificationToken: string
+): Promise<MemberId | null> {
+  const client = await pool.connect()
+  try {
+    await client.query("BEGIN")
+    const memberId = await createMemberRecord(
+      client,
+      data,
+      emailVerificationToken
+    )
+    await setPrimaryWeblink(client, memberId, data.website)
+    if (data.artistName) {
+      await setDisplayName(client, memberId, data.artistName)
+    }
+    await client.query("COMMIT")
+    return memberId
+  } catch (e) {
+    await client.query("ROLLBACK")
+    // eslint-disable-next-line no-console
+    console.error(e)
+    return null
+  } finally {
+    client.release()
+  }
+}
+
+async function createAccount(
+  data: CreateAccountData
+): Promise<Result<Member, Error[]>> {
+  const { token, ...memberData } = data
+  const query = `
+     SELECT member_id
+       FROM members m
+      WHERE account_hash = $1
+            AND member_status = 'approved'
+            AND email_verified IS NOT NULL
+  `
+  const queryResult = await runQuery<{
+    member_id: MemberId
+  }>(query, [token])
+
+  const result = await fetchOne(queryResult)
+  if (result === null || result.member_id === null) {
+    return err([new Error("member not found by account_hash")])
+  }
+
+  return await setupMemberProfile(result.member_id, memberData)
+}
+
+async function setPrimaryWeblink(
+  client: PoolClient,
+  memberId: MemberId,
+  url: string
+) {
+  const query = `
       INSERT INTO names (
           member_id
         , web_link
@@ -21,12 +141,36 @@ async function setPrimaryWeblink(memberId: MemberId, url: string) {
         , 1
       )
   `
-  await pool.query(setPrimaryWebLinkQuery, [memberId, url])
+  await client.query(query, [memberId, url])
 }
 
-async function createMemberApplication(
-  data: MemberApplication
-): Promise<MemberId | null> {
+async function setDisplayName(
+  client: PoolClient,
+  memberId: MemberId,
+  artistName: string
+) {
+  const query = `
+      INSERT INTO names (
+          member_id
+        , name
+        , name_type
+        , rank
+      )
+      VALUES (
+          $1
+        , $2
+        , 'display_name'
+        , 1
+      )
+  `
+  await client.query(query, [memberId, artistName])
+}
+
+async function createMemberRecord(
+  client: PoolClient,
+  data: MemberApplication,
+  emailVerificationToken: string
+) {
   const {
     email,
     first_name,
@@ -37,6 +181,7 @@ async function createMemberApplication(
     genderDetail,
     mailingList,
   } = data
+
   const queryString = `
     INSERT INTO members (
           email_tobe
@@ -47,22 +192,26 @@ async function createMemberApplication(
         , special_gender
         , gdpr_consent
         , subscribe_ml
+        , email_verify_hash
+        , email_verify_until
         , member_status
       )
       VALUES (
           $1
         , $2
         , $3
-        , $4
-        , $5
+        , NULLIF($4, '')
+        , NULLIF($5, '')
         , $6
         , $7
         , $8
+        , crypt($9, gen_salt('bf'))
+        , current_timestamp + ($10 * interval '1 minute')
         , 'applicant'
       )
       RETURNING member_id
   `
-  const result = await pool.query(queryString, [
+  const result = await client.query(queryString, [
     email,
     first_name,
     last_name,
@@ -71,8 +220,15 @@ async function createMemberApplication(
     genderQuestion === "yes",
     gdprConsent,
     mailingList,
+    emailVerificationToken,
+    VALID_MINUTES_EMAIL_VERIFICATION.toString(),
   ])
   return result.rows[0].member_id
 }
 
-export { createMemberApplication, setPrimaryWeblink }
+export {
+  approveMemmberApplication,
+  createAccount,
+  createMemberApplication,
+  checkAccountHash,
+}

@@ -11,7 +11,7 @@ import Image from "next/image"
 import { createAccountSchema } from "@/lib/validation/schemas"
 import { passwordValidator } from "@/lib/validation/validators"
 
-import { createAccount, type CreateAccountResult } from "./actions"
+import { createAccountAction, type CreateAccountResult } from "./actions"
 
 import FilterTree from "@/components/search/FilterTree"
 import FlashMessage from "@/components/shared/FlashMessage"
@@ -34,15 +34,19 @@ interface CreateAccountProps {
   availableWorkFields: WorkFields
   availablePronouns: string[]
   maxCatalogLimits: MaxCatalogLimits
-  email?: string
+  token: string
+  email: string
+  first_name: string
+  last_name: string
+  display_name: string
 }
 
 interface CreateAccountFormData {
+  token: string
   first_name: string
   last_name: string
   nickname?: string
   display_name: string
-  email: string
   password: string
   confirmPassword: string
   locations: Array<{ geo_id: string; name: string }>
@@ -60,14 +64,18 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
   availableGenres,
   availableWorkFields,
   maxCatalogLimits,
-  email = "placeholderemail@example.com",
+  token,
+  email,
+  first_name,
+  last_name,
+  display_name,
 }) => {
   const [formData, setFormData] = useState<CreateAccountFormData>({
-    first_name: "",
-    last_name: "",
+    token,
+    first_name,
+    last_name,
+    display_name,
     nickname: "",
-    display_name: "",
-    email: email,
     password: "",
     confirmPassword: "",
     locations: [],
@@ -75,7 +83,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
     genres: [],
     disclose: {
       firstName: "members",
-      lastName: "members",
+      lastName: "private",
       nickname: "members",
       email: "members",
     },
@@ -91,45 +99,36 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
   const [selectedWorkFields, setSelectedWorkFields] = useState<string[]>([])
   const [selectedGenres, setSelectedGenres] = useState<string[]>([])
 
-  const getFormDataForSubmission = () => {
-    return {
-      first_name: formData.first_name,
-      last_name: formData.last_name,
-      nickname: formData.nickname || null,
-      display_name: formData.display_name,
-      email: formData.email,
-      password: formData.password,
-      confirmPassword: formData.confirmPassword,
-      locations: formData.locations,
-      workfields: formData.workfields,
-      genres: formData.genres || null,
-      disclose: {
-        email: formData.disclose.email,
-        firstName: formData.disclose.firstName,
-        lastName: formData.disclose.lastName,
-        nickname: formData.disclose.nickname,
-      },
-    }
-  }
+  // set nickname and genres to null, if they are empty
+  // for the database to understand, that these respective records need not be
+  // created
+  const getFormDataForSubmission = () => ({
+    ...formData,
+    nickname: formData.nickname || null,
+    genres: formData.genres || null,
+    token,
+  })
 
   // Bind the function that gets the current formData, not the formData itself
   // This ensures we always get the latest formData when the form is submitted
   const createAccountWithData = async (prevState: CreateAccountResult) => {
     const data = getFormDataForSubmission()
-    return await createAccount(prevState, data)
+    return await createAccountAction(prevState, data)
   }
   const [state, formAction, pending] = useActionState(createAccountWithData, {
     success: false,
     errors: {},
     message: "",
   } satisfies CreateAccountResult)
+  const [flashKey, setFlashKey] = useState(0)
+  const [hasSubmitted, setHasSubmitted] = useState(false)
 
   const locationRef = useRef<HTMLDivElement>(null)
   const workFieldsRef = useRef<HTMLDivElement>(null)
   const genresRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (state.success === false) {
+    if (!state.success) {
       setErrors(state.errors)
     }
   }, [state])
@@ -187,7 +186,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
       if (!result.success) {
         setErrors({
           ...errors,
-          [name]: [result.error.issues[0]?.message || "Invalid value"],
+          [name]: [result.error.issues[0]?.message || "invalid value"],
         })
       } else {
         // Clear error if valid
@@ -202,7 +201,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
       if (!result.success) {
         setErrors({
           ...errors,
-          [name]: [result.error.issues[0]?.message || "Invalid value"],
+          [name]: [result.error.issues[0]?.message || "invalid value"],
         })
       } else {
         // Clear error if valid
@@ -217,7 +216,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
       if (!result.success) {
         setErrors({
           ...errors,
-          [name]: [result.error.issues[0]?.message || "Invalid value"],
+          [name]: [result.error.issues[0]?.message || "invalid value"],
         })
       } else {
         // Clear error if valid
@@ -232,22 +231,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
       if (!result.success) {
         setErrors({
           ...errors,
-          [name]: [result.error.issues[0]?.message || "Invalid value"],
-        })
-      } else {
-        // Clear error if valid
-        if (errors[name]) {
-          const newErrors = { ...errors }
-          delete newErrors[name]
-          setErrors(newErrors)
-        }
-      }
-    } else if (name === "email") {
-      const result = createAccountSchema.shape.email.safeParse(value)
-      if (!result.success) {
-        setErrors({
-          ...errors,
-          [name]: [result.error.issues[0]?.message || "Invalid value"],
+          [name]: [result.error.issues[0]?.message || "invalid value"],
         })
       } else {
         // Clear error if valid
@@ -262,7 +246,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
       if (!result.success) {
         setErrors({
           ...errors,
-          [name]: [result.error.issues[0]?.message || "Invalid value"],
+          [name]: [result.error.issues[0]?.message || "invalid value"],
         })
       } else {
         // Clear password error if valid
@@ -364,9 +348,6 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
     }
   }
 
-  const [flashKey, setFlashKey] = useState(0)
-  const [hasSubmitted, setHasSubmitted] = useState(false)
-
   // Track when form is submitted by watching pending state
   useEffect(() => {
     if (pending) {
@@ -376,17 +357,14 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
 
   useEffect(() => {
     // Only set errors if form was actually submitted
-    if (hasSubmitted && state.success === false) {
+    if (hasSubmitted && !state.success) {
       setErrors(state.errors)
     }
   }, [state, hasSubmitted])
 
   useEffect(() => {
     // re-trigger flash messages even if it's the same outcome, but only if submitted
-    if (
-      hasSubmitted &&
-      (state.success || (state.success === false && state.errors))
-    ) {
+    if (hasSubmitted && (state.success || (!state.success && state.errors))) {
       setFlashKey((prev) => prev + 1)
     }
   }, [state, hasSubmitted])
@@ -396,7 +374,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
     const dataToValidate = getFormDataForSubmission()
     const result = createAccountSchema.safeParse(dataToValidate)
     return result.success
-  }, [formData])
+  }, [JSON.stringify(formData)])
 
   return (
     <div className={styles.formWrapper}>
@@ -755,7 +733,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
             </InfoBubble>
           </div>
           <div>
-            <b>{formData.email}</b>
+            <b>{email}</b>
           </div>
           <PrivacySelector
             value={formData.disclose.email}
@@ -806,15 +784,14 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
         </div>
 
         <FlashMessage key={`success-${flashKey}`} isVisible={state.success}>
-          account created successfully. please check your email for
-          verification.
+          account created successfully
         </FlashMessage>
 
         <FlashMessage
           key={`errors-${flashKey}`}
           isVisible={
             hasSubmitted &&
-            state.success === false &&
+            !state.success &&
             Object.keys(state.errors).length > 0
           }
           variant="error"
@@ -824,8 +801,8 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
 
         <div>
           <p style={{ marginBottom: 0 }}>
-            all information can be updated later in the profile and account
-            settings
+            all information can be updated later in the profile settings and
+            account settings.
           </p>
         </div>
 

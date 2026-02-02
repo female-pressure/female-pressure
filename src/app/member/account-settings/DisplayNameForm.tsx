@@ -138,7 +138,7 @@ const DisplayNameForm = ({ profile }: Props) => {
       setErrors({
         ...errors,
         displayName: [
-          result.error.issues[0]?.message || "Invalid display name",
+          result.error.issues[0]?.message || "invalid display name",
         ],
       })
     }

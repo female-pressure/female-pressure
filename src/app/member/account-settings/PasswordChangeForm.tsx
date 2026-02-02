@@ -1,31 +1,38 @@
-import type FormError from "@/interfaces/FormError"
-
 import { useEffect, useState } from "react"
+import { fromZodError } from "@/lib/validation"
+
+import type FormError from "@/interfaces/FormError"
 
 import { deleteKey } from "@/lib/object"
 import FormFlash from "@/components/shared/FormFlash"
+import InfoBubble from "@/components/shared/InfoBubble"
 import InputError from "@/components/form/InputError"
 import Password from "@/components/member/Password"
 import SubmitButton from "@/components/form/SubmitButton"
 import { useResettableActionState } from "@/hooks/action"
+import classnames from "classnames"
 
 import { changePassword } from "./actions"
 import { initState } from "."
 
 import styles from "@/components/form/Form.module.scss"
 
+import { changePasswordSchema } from "@/lib/validation/schemas"
+
+type PasswordField = keyof typeof changePasswordSchema.shape
+
 const PasswordChangeForm = () => {
   const [currentPassword, setCurrentPassword] = useState("")
   const [newPassword, setNewPassword] = useState("")
   const [confirmPassword, setConfirmPassword] = useState("")
-  const [errors, setErrors] = useState<FormError | undefined>()
+  const [errors, setErrors] = useState<FormError>({})
   const [state, formAction, pending, reset] = useResettableActionState(
     changePassword,
     initState()
   )
 
   useEffect(() => {
-    setErrors(state.errors)
+    setErrors(state.errors ?? {})
     if (state.success) {
       setCurrentPassword("")
       setNewPassword("")
@@ -35,29 +42,55 @@ const PasswordChangeForm = () => {
 
   function handleCurrentPasswordChange(e: React.ChangeEvent<HTMLInputElement>) {
     setCurrentPassword(e.currentTarget.value)
-    if (errors) {
-      setErrors(deleteKey(errors, "currentPassword"))
-    }
+    setErrors((prev) => deleteKey(prev, "currentPassword"))
   }
 
   function handleNewPasswordChange(e: React.ChangeEvent<HTMLInputElement>) {
     setNewPassword(e.currentTarget.value)
-    if (errors) {
-      setErrors(deleteKey(errors, "newPassword"))
-    }
+    setErrors((prev) => deleteKey(prev, "newPassword"))
   }
 
   function handleConfirmPasswordChange(e: React.ChangeEvent<HTMLInputElement>) {
     setConfirmPassword(e.currentTarget.value)
-    if (errors) {
-      setErrors(deleteKey(errors, "confirmPassword"))
+    setErrors((prev) => deleteKey(prev, "confirmPassword"))
+  }
+
+  const isFormValid =
+    changePasswordSchema.safeParse({
+      currentPassword,
+      newPassword,
+      confirmPassword,
+    }).success && Object.keys(errors).length === 0
+
+  const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
+    const fieldName = e.target.name as PasswordField
+
+    const result = changePasswordSchema.safeParse({
+      currentPassword,
+      newPassword,
+      confirmPassword,
+    })
+
+    if (!result.success) {
+      const fieldErrors = fromZodError(result.error)
+
+      if (fieldErrors[fieldName]) {
+        setErrors((prev) => ({
+          ...prev,
+          [fieldName]: fieldErrors[fieldName],
+        }))
+      }
+
+      return
     }
+
+    setErrors((prev) => (prev[fieldName] ? deleteKey(prev, fieldName) : prev))
   }
 
   return (
     <form
       action={formAction}
-      className={styles.inputForm}
+      className={classnames(styles.inputForm, styles.formWrapper)}
       noValidate
       autoComplete="off"
     >
@@ -72,13 +105,16 @@ const PasswordChangeForm = () => {
       <div className={styles.formGroup}>
         <div className={styles.labelGroup}>
           <label className={styles.label}>current password</label>
+          <InfoBubble>
+            to change your password, first enter your current password.
+          </InfoBubble>
         </div>
         <Password
           value={currentPassword}
           onChange={handleCurrentPasswordChange}
           error={!!errors?.currentPassword}
           placeholder="enter current password"
-          name="current-password-input"
+          name="currentPassword"
           autoComplete="off"
         />
         {errors?.currentPassword && (
@@ -94,13 +130,15 @@ const PasswordChangeForm = () => {
           <label htmlFor="newPassword" className={styles.label}>
             new password
           </label>
+          <InfoBubble>the minimum password length is 8 characters.</InfoBubble>
         </div>
         <Password
           value={newPassword}
           onChange={handleNewPasswordChange}
+          onBlur={handleBlur}
           error={!!errors?.newPassword}
           placeholder="enter new password"
-          name="new-password-input"
+          name="newPassword"
           autoComplete="new-password"
         />
         {errors?.newPassword && (
@@ -117,9 +155,10 @@ const PasswordChangeForm = () => {
         <Password
           value={confirmPassword}
           onChange={handleConfirmPasswordChange}
+          onBlur={handleBlur}
           error={!!errors?.confirmPassword}
           placeholder="confirm new password"
-          name="confirm-new-password-input"
+          name="confirmPassword"
           autoComplete="new-password"
         />
         {errors?.confirmPassword && (
@@ -131,7 +170,7 @@ const PasswordChangeForm = () => {
 
         <SubmitButton
           value="change password"
-          disabled={pending}
+          disabled={pending || !isFormValid}
           className={styles.accountSettings}
         />
       </div>

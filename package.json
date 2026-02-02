@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "resolve": ["src"],
+  "resolve": [
+    "src"
+  ],
   "scripts": {
     "build": "next build",
     "check-format": "npx prettier -c src/ scripts/",
@@ -28,12 +30,13 @@
     "classnames": "^2.5.1",
     "js-cookie": "^3.0.5",
     "neverthrow": "^8.2.0",
-    "next": "16.0.10",
+    "next": "16.1.5",
+    "next-auth": "^5.0.0-beta.30",
     "nodemailer": "^7.0.11",
     "pg": "^8.11.3",
     "react": "^19.2.3",
     "react-dom": "^19.2.3",
-    "react-server-dom-turbopack": "^19.2.3",
+    "react-server-dom-turbopack": "^19.2.4",
     "sharp": "^0.33.5",
     "ua-parser-js": "^1.0.37",
     "zod": "^4"
@@ -49,6 +52,7 @@
     "@types/react": "19.2.5",
     "@types/react-dom": "19.2.3",
     "@types/ua-parser-js": "^0.7.39",
+    "baseline-browser-mapping": "^2.9.19",
     "eslint": "^9",
     "eslint-config-next": "16.0.3",
     "eslint-plugin-neverthrow": "^1.1.4",

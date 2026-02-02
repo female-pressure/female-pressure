@@ -20,11 +20,7 @@ import {
   stringMax,
 } from "./validators"
 
-import {
-  invalidEmailError,
-  nameRequiredErrorMessage,
-  nonEmptyNameError,
-} from "./errorMessages"
+import { nameRequiredErrorMessage, nonEmptyNameError } from "./errorMessages"
 
 type Disclosure = "public" | "members" | "private"
 const discloseValues: Disclosure[] = ["public", "private", "members"]
@@ -102,9 +98,11 @@ export const joinFormSchema = object({
   email: string()
     .trim()
     .min(1, "please provide your email address")
-    .email("please enter a valid email address"),
+    .email("please enter a valid email address")
+    .toLowerCase(),
   first_name: stringMax(50).min(1, "please provide your first name"),
   last_name: stringMax(50).min(1, "please provide your last name"),
+  artistName: stringMax(50),
   website: urlValidator,
   joinMotive: string().trim().optional(),
   genderQuestion: string().min(
@@ -120,7 +118,7 @@ export const joinFormSchema = object({
 }).refine(
   (data) => {
     // If gender question is "no", genderDetail is required
-    return !(data.genderQuestion === "no" && !data.genderDetail?.trim())
+    return data.genderQuestion === "yes" || !!data.genderDetail?.trim()
   },
   {
     message: "please provide some details about your response",
@@ -164,14 +162,11 @@ export const changePasswordSchema = object({
 )
 
 export const createAccountSchema = object({
+  token: string(),
   first_name: stringMax(50).min(1, nameRequiredErrorMessage),
   last_name: stringMax(50).min(1, nameRequiredErrorMessage),
   nickname: nullable(stringMax(50)),
   display_name: displayNameValidator,
-  email: string()
-    .trim()
-    .min(1, "your email is required")
-    .email(invalidEmailError),
   password: passwordValidator,
   confirmPassword: string(),
   locations: array(

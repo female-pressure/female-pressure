@@ -3,6 +3,7 @@ import {
   changePasswordSchema,
   memberProfileSettingsSchema,
   signInSchema,
+  joinFormSchema,
 } from "../../src/lib/validation/schemas"
 
 describe("memberProfileSettingsSchema", () => {
@@ -107,5 +108,43 @@ describe("changePasswordSchema", () => {
     }
     const result = changePasswordSchema.safeParse(data)
     expect(result.success).toBe(true)
+  })
+})
+
+describe("joinFormSchema", () => {
+  it("should report no error, with gender question set to 'yes', without a gender explanation", () => {
+    const data = {
+      email: "",
+      first_name: "",
+      last_name: "",
+      artistName: "",
+      website: "",
+      joinMotive: "",
+      genderQuestion: "yes",
+      genderDetail: "",
+      mailingList: false,
+      gdprConsent: false,
+    }
+    const result = joinFormSchema.safeParse(data)
+    expect(result.error?.issues.map((i) => i.path[0])).not.toContain(
+      "genderDetail"
+    )
+  })
+
+  it("should report an error, when gender question is 'no' without any gender explanation", () => {
+    const data = {
+      email: "",
+      first_name: "",
+      last_name: "",
+      artistName: "",
+      website: "",
+      joinMotive: "",
+      genderQuestion: "no",
+      genderDetail: "",
+      mailingList: false,
+      gdprConsent: false,
+    }
+    const result = joinFormSchema.safeParse(data)
+    expect(result.error?.issues.map((i) => i.path[0])).toContain("genderDetail")
   })
 })
