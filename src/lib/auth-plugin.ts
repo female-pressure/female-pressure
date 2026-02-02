@@ -2,13 +2,20 @@
  * Custom Better Auth plugin for female:pressure authentication
  *
  * This plugin authenticates users directly against the members table
- * and creates JWT sessions without requiring the account table.
+ * and creates a single encrypted JWT session cookie.
+ * User role/status is checked against the database on every request.
  */
 import { createAuthEndpoint } from "better-auth/api"
 import { signJWT } from "better-auth/crypto"
 import { z } from "zod"
 import { login, AuthenticationFailure } from "@/db/models/authModel"
 import { encryptObject, encryptString } from "@/lib/crypto"
+
+// Single session cookie name
+const SESSION_COOKIE_NAME = "fp-session"
+
+// Session duration: 30 days
+const SESSION_DURATION_SECONDS = 30 * 24 * 60 * 60
 
 // Schema for login credentials (supports both email and legacy username)
 const loginSchema = z.object({
@@ -84,90 +91,43 @@ export const fpAuthPlugin = () => {
             })
           }
 
-          // Create session data
-          const now = new Date()
-          const expiresAt = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000) // 30 days
-          const sessionToken = `fp-${memberId}-${Date.now()}-${Math.random().toString(36).slice(2)}`
-
-          const session = {
-            id: `session-${memberId}-${Date.now()}`,
-            token: sessionToken,
-            userId: memberId,
-            expiresAt: expiresAt.toISOString(),
-            createdAt: now.toISOString(),
-            updatedAt: now.toISOString(),
-            // custom session fields for the fp member schema
-            memberId,
-            slug,
-            role,
-            isAdmin,
-          }
-
-          const userData = {
-            id: memberId,
-            email: user.email,
-            name: user.email,
-            emailVerified: !!emailVerified,
-            createdAt: now.toISOString(),
-            updatedAt: now.toISOString(),
-          }
-
-          // Create JWT payload with session and user data for the session_data cookie
-          const sessionDataPayload = {
-            session,
-            user: userData,
-            updatedAt: Date.now(),
-          }
-
-          // Get the auth secret from context options
+          // Get the auth secret
           const secret = ctx.context.options.secret || process.env.AUTH_SECRET
           if (!secret) {
             throw new Error("AUTH_SECRET is not configured")
           }
 
-          // Sign the session data as a JWT (Better Auth uses signJWT for jwt strategy)
-          const expiresIn = 30 * 24 * 60 * 60 // 30 days in seconds
-          const sessionDataJwt = await signJWT(
-            sessionDataPayload,
+          // Create minimal JWT payload - only memberId, expiry, and issue time
+          // User role/status will be fetched from DB on each request
+          const now = Date.now()
+          const expiresAt = new Date(now + SESSION_DURATION_SECONDS * 1000)
+          const sessionPayload = {
+            memberId,
+            expiresAt: expiresAt.toISOString(),
+            issuedAt: new Date(now).toISOString(),
+          }
+
+          // Sign the session payload as JWT
+          const sessionJwt = await signJWT(
+            sessionPayload,
             secret,
-            expiresIn
+            SESSION_DURATION_SECONDS
           )
 
-          // Encrypt the signed JWT for privacy (JWE-like protection)
-          const encryptedSessionData = encryptString(sessionDataJwt)
+          // Encrypt the signed JWT
+          const encryptedSession = encryptString(sessionJwt)
 
-          // Get cookie names and attributes from context
-          const sessionTokenCookie = ctx.context.authCookies?.sessionToken
-          const sessionDataCookie = ctx.context.authCookies?.sessionData
-
-          // Fallback cookie names if context doesn't provide them
-          const tokenCookieName =
-            sessionTokenCookie?.name || "better-auth.session_token"
-          const dataCookieName =
-            sessionDataCookie?.name || "better-auth.session_data"
-
-          // Set the session_token cookie (the signed session token)
-          await ctx.setSignedCookie(tokenCookieName, sessionToken, secret, {
+          // Set single session cookie
+          ctx.setCookie(SESSION_COOKIE_NAME, encryptedSession, {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",
             sameSite: "lax",
             path: "/",
-            maxAge: expiresIn,
-            ...(sessionTokenCookie?.attributes || {}),
-          })
-
-          // Set the session_data cookie (encrypted signed JWT)
-          ctx.setCookie(dataCookieName, encryptedSessionData, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === "production",
-            sameSite: "lax",
-            path: "/",
-            maxAge: 300, // 5 minutes cache
-            ...(sessionDataCookie?.attributes || {}),
+            maxAge: SESSION_DURATION_SECONDS,
           })
 
           return ctx.json({
-            token: sessionToken,
+            token: memberId,
             user: {
               id: memberId,
               email,
@@ -179,7 +139,7 @@ export const fpAuthPlugin = () => {
         }
       ),
 
-      // Custom sign-out endpoint that just clears cookies (no database operation)
+      // Custom sign-out endpoint that clears the session cookie
       signOutFp: createAuthEndpoint(
         "/sign-out/fp",
         {
@@ -187,30 +147,13 @@ export const fpAuthPlugin = () => {
           metadata: {
             openapi: {
               summary: "Sign out from female:pressure",
-              description: "Clears session cookies without database operations",
+              description: "Clears session cookie",
             },
           },
         },
         async (ctx) => {
-          // Get cookie names from context or use defaults
-          const sessionTokenCookie = ctx.context.authCookies?.sessionToken
-          const sessionDataCookie = ctx.context.authCookies?.sessionData
-
-          const tokenCookieName =
-            sessionTokenCookie?.name || "better-auth.session_token"
-          const dataCookieName =
-            sessionDataCookie?.name || "better-auth.session_data"
-
-          // Clear the session cookies by setting them to empty with immediate expiration
-          ctx.setCookie(tokenCookieName, "", {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === "production",
-            sameSite: "lax",
-            path: "/",
-            maxAge: 0,
-          })
-
-          ctx.setCookie(dataCookieName, "", {
+          // Clear the session cookie
+          ctx.setCookie(SESSION_COOKIE_NAME, "", {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",
             sameSite: "lax",
@@ -223,4 +166,23 @@ export const fpAuthPlugin = () => {
       ),
     },
   }
+}
+
+// Export constants and helpers for use in other modules
+export { SESSION_COOKIE_NAME, SESSION_DURATION_SECONDS }
+
+// Helper to create a new session JWT (for rolling expiration)
+export async function createSessionJwt(
+  memberId: string,
+  secret: string
+): Promise<string> {
+  const now = Date.now()
+  const expiresAt = new Date(now + SESSION_DURATION_SECONDS * 1000)
+  const sessionPayload = {
+    memberId,
+    expiresAt: expiresAt.toISOString(),
+    issuedAt: new Date(now).toISOString(),
+  }
+  const sessionJwt = await signJWT(sessionPayload, secret, SESSION_DURATION_SECONDS)
+  return encryptString(sessionJwt)
 }

@@ -271,6 +271,40 @@ const checkEmailExists = async function (email: string): Promise<boolean> {
   return result.length > 0
 }
 
+/**
+ * Get member by ID for session validation.
+ * Returns current role/status from database on every request.
+ */
+export interface SessionMember {
+  memberId: string
+  email: string
+  slug: string
+  role: string | null
+  isAdmin: boolean
+}
+
+const getMemberById = async function (
+  memberId: string
+): Promise<SessionMember | null> {
+  const query = `
+    SELECT member_id AS "memberId"
+         , email
+         , slug
+         , CASE
+             WHEN admin_status >= 'approval'
+             THEN admin_status::text
+             WHEN member_status >= 'member'
+             THEN 'member'
+           END AS role
+         , admin_status >= 'approval' AS "isAdmin"
+      FROM members
+     WHERE member_id = $1
+       AND member_status > 'applicant'
+  `
+  const result = await runQuery<SessionMember>(query, [memberId])
+  return fetchOne(result)
+}
+
 export {
   login,
   checkCurrentPassword,
@@ -280,6 +314,7 @@ export {
   createVerifyEmailHash,
   destroyPasswordResetHash,
   findPossibleMemberByEmail,
+  getMemberById,
   verifyOldLoginMember,
   verifyPasswordResetHash,
   redeemVerifyEmailHash,

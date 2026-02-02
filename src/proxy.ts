@@ -1,10 +1,13 @@
 import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
 
-// Better Auth proxy - check for session cookie
+// Session cookie name
+const SESSION_COOKIE_NAME = "fp-session"
+
+// Proxy - check for session cookie
 export function proxy(request: NextRequest) {
-  // Check for better-auth session cookie
-  const sessionCookie = request.cookies.get("better-auth.session_token")
+  // Check for session cookie
+  const sessionCookie = request.cookies.get(SESSION_COOKIE_NAME)
 
   const pathname = request.nextUrl.pathname
 

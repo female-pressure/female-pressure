@@ -1,7 +1,8 @@
 import { headers } from "next/headers"
 import { verifyJWT } from "better-auth/crypto"
-import { isAdminRole } from "@/lib/better-auth"
+import { getMemberById } from "@/db/models/authModel"
 import { decryptString } from "@/lib/crypto"
+import { SESSION_COOKIE_NAME, isAdminRole } from "@/lib/auth-plugin"
 import type { Role } from "@/interfaces/Role"
 
 export interface SessionUser {
@@ -15,6 +16,7 @@ export interface SessionUser {
 
 export interface Session {
   user: SessionUser
+  issuedAt?: string // ISO date string of when session was issued
 }
 
 // Helper to parse cookies from header
@@ -29,30 +31,16 @@ function parseCookies(cookieHeader: string): Record<string, string> {
   return cookies
 }
 
-// Session data structure from JWT
-interface SessionData {
-  session: {
-    id: string
-    token: string
-    userId: string
-    memberid: string
-    slug: string
-    role: Role
-    isAdmin: boolean
-    expiresAt: string
-  }
-  user: {
-    id: string
-    email: string
-    name: string
-    emailVerified: boolean
-  }
-  updatedAt: number
+// JWT payload structure (minimal)
+interface SessionPayload {
+  memberId: string
+  expiresAt: string
+  issuedAt?: string // Added for rolling expiration
 }
 
 /**
  * Get the current session on the server side.
- * This function is compatible with the previous NextAuth auth() function.
+ * Decrypts the session cookie and fetches fresh user data from the database.
  */
 export async function auth(): Promise<Session | null> {
   try {
@@ -63,23 +51,22 @@ export async function auth(): Promise<Session | null> {
       return null
     }
 
-    // Parse cookies and get the encrypted session_data
+    // Parse cookies and get the session cookie
     const cookies = parseCookies(cookieHeader)
-    let encryptedSessionData = cookies["better-auth.session_data"]
+    let encryptedSession = cookies[SESSION_COOKIE_NAME]
 
-    if (!encryptedSessionData) {
+    if (!encryptedSession) {
       return null
     }
 
     // URL decode the cookie value if needed
-    if (encryptedSessionData.includes("%")) {
-      encryptedSessionData = decodeURIComponent(encryptedSessionData)
+    if (encryptedSession.includes("%")) {
+      encryptedSession = decodeURIComponent(encryptedSession)
     }
 
-    // Decrypt the session data to get the signed JWT
-    const sessionDataJwt = decryptString(encryptedSessionData)
-
-    if (!sessionDataJwt) {
+    // Decrypt the session to get the signed JWT
+    const sessionJwt = decryptString(encryptedSession)
+    if (!sessionJwt) {
       return null
     }
 
@@ -89,30 +76,36 @@ export async function auth(): Promise<Session | null> {
       return null
     }
 
-    const payload = await verifyJWT<SessionData>(sessionDataJwt, secret)
-
-    if (!payload || !payload.session || !payload.user) {
+    const payload = await verifyJWT<SessionPayload>(sessionJwt, secret)
+    if (!payload?.memberId || !payload?.expiresAt) {
       return null
     }
 
     // Check if session is expired
-    const expiresAt = new Date(payload.session.expiresAt)
+    const expiresAt = new Date(payload.expiresAt)
     if (expiresAt < new Date()) {
       return null
     }
 
-    const { session, user } = payload
-    const role = (session.role as Role) || "member"
+    // Fetch fresh user data from database
+    const member = await getMemberById(payload.memberId)
+    if (!member) {
+      // User no longer exists or is deactivated
+      return null
+    }
+
+    const role = (member.role as Role) || "member"
 
     return {
       user: {
-        memberid: session.memberid || session.userId,
-        slug: session.slug || "",
+        memberid: member.memberId,
+        slug: member.slug,
         role: role,
-        isAdmin: session.isAdmin ?? isAdminRole(role),
-        email: user.email,
-        name: user.name,
+        isAdmin: member.isAdmin ?? isAdminRole(role),
+        email: member.email,
+        name: member.email,
       },
+      issuedAt: payload.issuedAt,
     }
   } catch {
     // Session fetch failed, return null
