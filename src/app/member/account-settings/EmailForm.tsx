@@ -62,23 +62,16 @@ export default function EmailForm({ currentEmail, greetingName }: Props) {
 
   const handleEmailBlur = (e: React.FocusEvent<HTMLInputElement>) => {
     const value = e.target.value.trim()
-    if (!value) {
-      return
-    }
+    if (!value) return
 
     const result = emailAddressValidator.safeParse(value)
     if (!result.success) {
-      setErrors({
-        ...errors,
+      setErrors((prev) => ({
+        ...prev,
         email: [result.error.issues[0]?.message || "invalid email"],
-      })
+      }))
     }
   }
-
-  const isFormValid =
-    email.trim() !== "" &&
-    emailAddressValidator.safeParse(email.trim()).success &&
-    !pending
 
   return (
     <form action={emailAction} className={styles.formWrapper} noValidate>
@@ -122,9 +115,8 @@ export default function EmailForm({ currentEmail, greetingName }: Props) {
         {errors?.email && <InputError error={errors.email} />}
 
         <SubmitButton
-          value="send verification link"
+          value={pending ? "sending…" : "send verification link"}
           className={styles.accountSettings}
-          disabled={!isFormValid}
         />
 
         <FormFlash
