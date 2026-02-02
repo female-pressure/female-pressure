@@ -176,16 +176,23 @@ const fetchMemberById = async function (memberId: string): Promise<Member> {
 }
 
 /*
- * Set up the initial member profile from the CreateAccountForm
- * Has less datapoints than the updateMemberProfile function and requires its
- * lateral relationships genres, workfields and locations to be set before the
- * member_status can be advanced to 'member'
+ * Set up the initial member profile from the CreateAccountForm Has less
+ * datapoints than the updateMemberProfile function and requires its lateral
+ * relationships display_name, genres, workfields and locations to be set before
+ * the member_status can be advanced to 'member'
  */
 async function setupMemberProfile(
   memberId: string,
   data: CreateAccountData
 ): Promise<Result<Member, MemberUpdateError[]>> {
   const errors: Error[] = [
+    /*
+     * there is a database bug:
+     * ubert/fem-969-insert-of-display-name-not-possible-for-approved-member
+     */
+    ...(await updateSettings(memberId, "names", "display_name", [
+      data.display_name,
+    ])),
     ...(await updateSettings(
       memberId,
       "geo_conn",
@@ -198,10 +205,6 @@ async function setupMemberProfile(
       "work field",
       data.workfields ?? []
     )),
-    /*
-     * there is some database bug:
-     * https://linear.app/femalepressure/issue/FEM-962/update-members-on-fieldgenres-fails
-     */
     ...(await updateSettings(
       memberId,
       "fieldsgenres_conn",
