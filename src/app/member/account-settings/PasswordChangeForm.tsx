@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react"
-import { fromZodError } from "@/lib/validation"
 
 import type FormError from "@/interfaces/FormError"
 
@@ -16,10 +15,6 @@ import { changePassword } from "./actions"
 import { initState } from "."
 
 import styles from "@/components/form/Form.module.scss"
-
-import { changePasswordSchema } from "@/lib/validation/schemas"
-
-type PasswordField = keyof typeof changePasswordSchema.shape
 
 const PasswordChangeForm = () => {
   const [currentPassword, setCurrentPassword] = useState("")
@@ -53,38 +48,6 @@ const PasswordChangeForm = () => {
   function handleConfirmPasswordChange(e: React.ChangeEvent<HTMLInputElement>) {
     setConfirmPassword(e.currentTarget.value)
     setErrors((prev) => deleteKey(prev, "confirmPassword"))
-  }
-
-  const isFormValid =
-    changePasswordSchema.safeParse({
-      currentPassword,
-      newPassword,
-      confirmPassword,
-    }).success && Object.keys(errors).length === 0
-
-  const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
-    const fieldName = e.target.name as PasswordField
-
-    const result = changePasswordSchema.safeParse({
-      currentPassword,
-      newPassword,
-      confirmPassword,
-    })
-
-    if (!result.success) {
-      const fieldErrors = fromZodError(result.error)
-
-      if (fieldErrors[fieldName]) {
-        setErrors((prev) => ({
-          ...prev,
-          [fieldName]: fieldErrors[fieldName],
-        }))
-      }
-
-      return
-    }
-
-    setErrors((prev) => (prev[fieldName] ? deleteKey(prev, fieldName) : prev))
   }
 
   return (
@@ -135,7 +98,6 @@ const PasswordChangeForm = () => {
         <Password
           value={newPassword}
           onChange={handleNewPasswordChange}
-          onBlur={handleBlur}
           error={!!errors?.newPassword}
           placeholder="enter new password"
           name="newPassword"
@@ -155,7 +117,6 @@ const PasswordChangeForm = () => {
         <Password
           value={confirmPassword}
           onChange={handleConfirmPasswordChange}
-          onBlur={handleBlur}
           error={!!errors?.confirmPassword}
           placeholder="confirm new password"
           name="confirmPassword"
@@ -169,8 +130,7 @@ const PasswordChangeForm = () => {
         )}
 
         <SubmitButton
-          value="change password"
-          disabled={pending || !isFormValid}
+          value={pending ? "changing…" : "change password"}
           className={styles.accountSettings}
         />
       </div>

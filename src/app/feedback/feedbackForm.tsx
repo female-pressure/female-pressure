@@ -2,7 +2,7 @@
 
 import type FormError from "@/interfaces/FormError"
 
-import React, { useState, useMemo } from "react"
+import React, { useState } from "react"
 import { deleteKey } from "@/lib/object"
 import { fromZodError } from "@/lib/validation"
 import styles from "@/components/form/Form.module.scss"
@@ -87,6 +87,8 @@ const FeedbackForm = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
 
+    if (isSubmitting) return
+
     if (!validateFormSubmit()) {
       return
     }
@@ -127,11 +129,6 @@ const FeedbackForm = () => {
       setIsSubmitting(false)
     }
   }
-
-  const isFormValid = useMemo(() => {
-    const result = feedbackFormSchema.safeParse(formData)
-    return result.success && Object.keys(errors).length === 0
-  }, [formData, errors])
 
   return (
     <div className={styles.formWrapper}>
@@ -257,7 +254,6 @@ const FeedbackForm = () => {
 
             <SubmitButton
               value={isSubmitting ? "sending..." : "send"}
-              disabled={isSubmitting || !isFormValid}
               className={styles.submitButton}
             />
           </form>
