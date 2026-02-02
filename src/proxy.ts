@@ -1,8 +1,6 @@
 import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
-
-// Session cookie name
-const SESSION_COOKIE_NAME = "fp-session"
+import { SESSION_COOKIE_NAME } from "@/lib/auth-plugin"
 
 // Proxy - check for session cookie
 export function proxy(request: NextRequest) {

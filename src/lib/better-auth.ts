@@ -48,12 +48,11 @@ export const auth = betterAuth({
     strategy: "jwt",
     expiresIn: 60 * 60 * 24 * 30, // 30 days
     updateAge: 60 * 60 * 24, // 24 hours
-    // Enable cookie caching so getSession reads from session_data cookie
-    // This is critical for our custom plugin to work
+    // Note: We use custom session handling (fp-session cookie) in auth-plugin.ts
+    // This cookieCache config is for Better Auth's built-in session handling
+    // which we don't use, but keep for compatibility
     cookieCache: {
-      enabled: true,
-      maxAge: 5 * 60, // 5 minutes
-      strategy: "jwt", // Use JWT format for the cached session data
+      enabled: false,
     },
     additionalFields: {
       memberid: {
