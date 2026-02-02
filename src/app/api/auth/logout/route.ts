@@ -1,10 +1,20 @@
 import { NextRequest, NextResponse } from "next/server"
-import { auth } from "@/lib/better-auth"
+import { auth as betterAuth } from "@/lib/better-auth"
+import { auth } from "@/lib/auth-server"
 
 export async function POST(req: NextRequest) {
   try {
+    // Verify user is logged in before logging out
+    const session = await auth()
+    if (!session?.user?.memberid) {
+      return NextResponse.json(
+        { success: false, error: "Not authenticated" },
+        { status: 401 }
+      )
+    }
+
     // Call our custom fp-auth plugin sign-out endpoint
-    const response = await auth.api.signOutFp({
+    const response = await betterAuth.api.signOutFp({
       headers: req.headers,
       asResponse: true,
     })
