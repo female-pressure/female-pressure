@@ -66,7 +66,7 @@ CREATE TABLE fp_admin.members (
 );
 
 ALTER TABLE fp_admin.members
-  ADD CONSTRAINT members_admin_id_fkey FOREIGN KEY (admin_id) REFERENCES members(member_id);
+  ADD CONSTRAINT members_admin_id_fkey FOREIGN KEY (admin_id) REFERENCES members(member_id) ON DELETE SET NULL;
 
 COMMENT ON COLUMN fp_admin.members.member_id IS 'do NOT provide a value at insert (don''t mention in field list or set DEFAULT), let the sequence handle the value!';
 COMMENT ON COLUMN fp_admin.members.email IS 'unique. not migrated, only for verified addresses. without no login possible. only updated by trigger when email_tobe is verified.';
@@ -107,8 +107,10 @@ COMMENT ON COLUMN fp_admin.members.last_updated IS 'timestamp of this records la
 COMMENT ON COLUMN fp_admin.members.created IS 'timestamp of this records insert - usually as applicant. automatically set via default current_timestamp';
 COMMENT ON COLUMN fp_admin.members.approved IS 'timestamp when member_status is updated to approved. set automatically by trigger';
 COMMENT ON COLUMN fp_admin.members.member_since IS 'timestamp when member_status is updated to member. set automatically by trigger - for migrated members set to jan 01 of current year minus 5';
-COMMENT ON COLUMN fp_admin.members.locked IS 'timestamp when an admin chooses to work on a specific applicant (or other future tasks involving a specific member). set by app, unset by app or maintenance.sh';
-COMMENT ON COLUMN fp_admin.members.admin_id IS 'member_id of the admin who has set the last lock (usually to approve or dismiss an applicant) on this record. set by app, checked by trigger (admin_status not null)';
+COMMENT ON COLUMN fp_admin.members.locked IS 'timestamp when an admin chooses to work on a specific applicant (or other future tasks involving a specific member). set by trigger to current_timestamp when admin_id is set, unset by trigger or maintenance.sh when admin_id is set to null';
+COMMENT ON COLUMN fp_admin.members.admin_id IS 'member_id of the admin who has set the last lock (usually to approve or dismiss an applicant) on this record. set by app, unset by app or maintenance.sh.
+checked by trigger: when set - admin_status of the admin_id must not be null; on update of admin_status to null: all admin_ids of this member are set to null as well;
+checked by constraint: on delete of the member with the admin_id all admin_ids of this member_id are set to null (on delete set null)';
 COMMENT ON COLUMN fp_admin.members.gdpr_consent IS 'general data protection regulation: if not checked by user, no insert/update - see trigger update_members.';
 COMMENT ON COLUMN fp_admin.members.special_gender IS 'for applicants only, answer to the gender question. yes - applicant has a special gender. no - an explanation in gender_explain is mandatory. migrated members have yes';
 COMMENT ON COLUMN fp_admin.members.gender_explain IS 'for applicants only. explanation of gender, mandatory if special_gender = no (the answer to the gender question)';

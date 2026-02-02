@@ -116,10 +116,10 @@ begin
 				delete from names
 				where member_id = p_id and name_type = p_type::name_type;
 			when 'fieldsgenres_conn' then
-				delete from fieldsgenres_conn
+				delete from fieldsgenres_conn c
 				using fieldsgenres_v v
 				where member_id = p_id
-				and name = v.name
+				and c.name = v.name
 				and v.path[1] = p_type;
 			when 'geo_conn' then
 				delete from fp_admin.geo_conn

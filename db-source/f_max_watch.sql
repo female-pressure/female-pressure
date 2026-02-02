@@ -33,12 +33,12 @@ begin
 			case TG_TABLE_NAME
 				when 'fieldsgenres_conn' then
 					/* set max_type, current_cnt and maximum */
-					select path[1] into max_type from fp_admin.fieldsgenres_v where name = NEW.name;
+					select path[1] into max_type from fieldsgenres_v where name = NEW.name;
 					select count(*) into current_cnt
-					from fp_admin.fieldsgenres_conn as f join fp_admin.fieldsgenres_v as v on v.name = f.name
+					from fieldsgenres_conn as f join fieldsgenres_v as v on v.name = f.name
 					where f.member_id = NEW.member_id and v.path[1] = max_type;
 					select maximum into max_cnt
-					from fp_admin.max_catalog where table_name = TG_TABLE_NAME and type = max_type;
+					from max_catalog where table_name = TG_TABLE_NAME and type = max_type;
 					/* raise exception if current_cnt + 1 > max_cnt */
 					if current_cnt >= max_cnt then
 						raise exception 'maximum of % for % exceeded. insert of % declined (member_id %)',
@@ -48,12 +48,12 @@ begin
 					/* a check constraint checks for allowed null / not null values per name_type */ 
 					/* set current_cnt and maximum */
 					select count(*) into current_cnt
-					from fp_admin.names where member_id = NEW.member_id and name_type = NEW.name_type;
+					from names where member_id = NEW.member_id and name_type = NEW.name_type;
 					if NEW.name_type = 'display_name'::name_type then
 						max_cnt := 1;
 					else
 						select maximum into max_cnt
-						from fp_admin.max_catalog where table_name = TG_TABLE_NAME and type = NEW.name_type::text;
+						from max_catalog where table_name = TG_TABLE_NAME and type = NEW.name_type::text;
 					end if;
 					/* raise exception if current_cnt + 1 > max_cnt */
 					if current_cnt >= max_cnt then	-- if a cnt is null, the expression is evaluated to false
@@ -64,30 +64,30 @@ begin
 					if NEW.name_type = 'display_name'::name_type then
 						/* special check: members.member_status = 'applicant' */
 						select member_status into m_status
-						from fp_admin.members where member_id = NEW.member_id;
+						from members where member_id = NEW.member_id;
 						if m_status <> 'applicant'::member_status then
 							raise exception 'insert of display_name only for applicants possible, not for % (member_id %)',
 								m_status::text, NEW.member_id;
 						end if;
 						/* update members.slug_raw and members.slug_cnt (members.slug is the concatenation of those fields)
 							-> the slug is then inserted into hist_attributes by the members.update_members trigger */
-						update fp_admin.members set (slug_raw, slug_cnt) = (p.slug_raw, p.slug_cnt)
-						from fp_admin.slug_preview(NEW.member_id, NEW.name) p
+						update members set (slug_raw, slug_cnt) = (p.slug_raw, p.slug_cnt)
+						from slug_preview(NEW.member_id, NEW.name) p
 						where member_id = NEW.member_id
 						returning p.is_sequence into do_nextval;
 						if do_nextval then
-							select nextval('fp_admin.members_slug_raw_seq') into max_cnt; -- max_cnt used as dummy
+							select nextval('members_slug_raw_seq') into max_cnt; -- max_cnt used as dummy
 						end if;
 						/* insert the display_name into hist_attributes */
-						insert into fp_admin.hist_attributes (member_id, attribute, value)
+						insert into hist_attributes (member_id, attribute, value)
 						values (NEW.member_id, 'display_name', NEW.name);
 					end if;
 				when 'geo_conn' then
 					/* set current_cnt and maximum - no max_type, only 1 entry in max_catalog */
 					select count(*) into current_cnt
-					from fp_admin.geo_conn where member_id = NEW.member_id;
+					from geo_conn where member_id = NEW.member_id;
 					select maximum into max_cnt
-					from fp_admin.max_catalog where table_name = TG_TABLE_NAME;
+					from max_catalog where table_name = TG_TABLE_NAME;
 					/* raise exception if current_cnt + 1 > max_cnt */
 					if current_cnt >= max_cnt then
 						raise exception 'maximum of % places exceeded. insert of geo_id % declined (member_id %)',
@@ -99,14 +99,14 @@ begin
 			case TG_TABLE_NAME
 				when 'fieldsgenres_conn' then
 					/* set max_type, old_max_type and eventually current_cnt and maximum */
-					select path[1] into max_type from fp_admin.fieldsgenres_v where name = NEW.name;
-					select path[1] into old_max_type from fp_admin.fieldsgenres_v where name = OLD.name;
+					select path[1] into max_type from fieldsgenres_v where name = NEW.name;
+					select path[1] into old_max_type from fieldsgenres_v where name = OLD.name;
 					if max_type <> old_max_type then
 						select count(*) into current_cnt
-						from fp_admin.fieldsgenres_conn as f join fp_admin.fieldsgenres_v as v on v.name = f.name
+						from fieldsgenres_conn as f join fieldsgenres_v as v on v.name = f.name
 						where f.member_id = NEW.member_id and v.path[1] = max_type;
 						select maximum into max_cnt
-						from fp_admin.max_catalog where table_name = TG_TABLE_NAME and type = max_type;
+						from max_catalog where table_name = TG_TABLE_NAME and type = max_type;
 						/* raise exception if current_cnt + 1 > max_cnt */
 						if current_cnt >= max_cnt then
 							raise exception 'maximum of % for % exceeded. update of % to % declined (member_id %)',
@@ -122,12 +122,12 @@ begin
 								TG_OP, OLD.name_type, NEW.name_type, OLD.name_type, NEW.member_id;
 						end if;
 						select count(*) into current_cnt
-						from fp_admin.names where member_id = NEW.member_id and name_type = NEW.name_type;
+						from names where member_id = NEW.member_id and name_type = NEW.name_type;
 						if NEW.name_type = 'display_name'::name_type then
 							max_cnt := 1;
 						else
 							select maximum into max_cnt
-							from fp_admin.max_catalog where table_name = TG_TABLE_NAME and type = NEW.name_type::text;
+							from max_catalog where table_name = TG_TABLE_NAME and type = NEW.name_type::text;
 						end if;
 						/* raise exception if current_cnt + 1 > max_cnt */
 						if current_cnt >= max_cnt then	-- if a cnt is null, the expression is evaluated to false
@@ -148,13 +148,13 @@ begin
 						end if;
 						/* update members.slug_raw and members.slug_cnt - the source for the generated members.slug
 							-> the slug is then inserted into hist_attributes by the members.update_members trigger */
-						update fp_admin.members set (slug_raw, slug_cnt) = (slug_rec.slug_raw, slug_rec.slug_cnt)
+						update members set (slug_raw, slug_cnt) = (slug_rec.slug_raw, slug_rec.slug_cnt)
 						where member_id = NEW.member_id;
 						if slug_rec.is_sequence then
-							select nextval('fp_admin.members_slug_raw_seq') into max_cnt; -- max_cnt used as dummy
+							select nextval('members_slug_raw_seq') into max_cnt; -- max_cnt used as dummy
 						end if;
 						/* insert the display_name into hist_attributes */
-						insert into fp_admin.hist_attributes (member_id, attribute, value)
+						insert into hist_attributes (member_id, attribute, value)
 						values (NEW.member_id, 'display_name', NEW.name);
 					end if;
 				when 'geo_conn' then -- no action, update doesn't hurt
@@ -175,7 +175,7 @@ begin
 					if OLD.name_type = 'display_name' then
 						raise exception 'member_id %: the display_name cannot be deleted', OLD.member_id;
 					elsif OLD.name_type = 'link' then
-						if (select count(*) from fp_admin.names where member_id = OLD.member_id and name_type = OLD.name_type) = 1 then
+						if (select count(*) from names where member_id = OLD.member_id and name_type = OLD.name_type) = 1 then
 							raise exception 'member_id %: the last link cannot be deleted', OLD.member_id;
 						end if;
 					end if;
@@ -188,7 +188,7 @@ begin
 						end if;
 					end if;
 				when 'geo_conn' then
-					if (select count(*) from fp_admin.geo_conn where member_id = OLD.member_id) = 1 then
+					if (select count(*) from geo_conn where member_id = OLD.member_id) = 1 then
 						raise exception 'member_id %: cannot delete last location - members with status >= member need at least one location',
 							OLD.member_id;
 					end if;
