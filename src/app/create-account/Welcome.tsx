@@ -12,11 +12,11 @@ export default function Welcome({ name }: Props) {
   Cookies.remove("welcome")
   return (
     <FlowResult title="welcome">
-      In our network, {name}, it's great to have you on board!
+      it’s great to have you on board, {name}!
       <br />
       <br />
-      your account has been created. you can now log in and update your
-      settings.
+      your account has been created. you can now log in to explore the network
+      and update your settings.
     </FlowResult>
   )
 }
