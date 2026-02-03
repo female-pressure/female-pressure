@@ -1,5 +1,5 @@
 import type { PoolClient } from "pg"
-import type { Member } from "@/interfaces/models/members"
+import type { Disclosure, Member } from "@/interfaces/models/members"
 
 import { Result, err } from "neverthrow"
 import { z } from "zod"
@@ -46,10 +46,11 @@ async function approveMemmberApplication(
 
 async function checkAccountHash(token: string): Promise<{
   email: string
+  expired: boolean
   first_name: string
   last_name: string
   display_name: string
-  expired: boolean
+  disclose: Omit<Disclosure, "phone" | "pronouns" | "blurb">
 } | null> {
   const query = `
       SELECT m.email
@@ -57,6 +58,12 @@ async function checkAccountHash(token: string): Promise<{
            , first_name
            , last_name
            , COALESCE(n.name, '') AS display_name
+           , JSON_BUILD_OBJECT(
+              'email', m.disclose_email,
+              'firstName', m.disclose_first_name,
+              'lastName', m.disclose_last_name,
+              'nickname', m.disclose_nickname
+         ) AS disclose
         FROM members m
    LEFT JOIN names n ON n.member_id = m.member_id
              AND n.name_type = 'display_name'

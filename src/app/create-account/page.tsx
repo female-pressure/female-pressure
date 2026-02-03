@@ -61,7 +61,7 @@ const CreateAccountPage = async ({ searchParams }: Props) => {
       </FlowResult>
     )
   }
-  const { email, first_name, last_name, display_name } = result
+  const { disclose, email, first_name, last_name, display_name } = result
   const availableWorkFields = await getWorkFields()
   const availableGenres = await getGenres()
   const availablePronouns = await getPronouns()
@@ -81,6 +81,7 @@ const CreateAccountPage = async ({ searchParams }: Props) => {
         first_name={first_name}
         last_name={last_name}
         display_name={display_name}
+        disclose={disclose}
       />
     </>
   )

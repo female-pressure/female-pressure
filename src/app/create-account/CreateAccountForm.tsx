@@ -1,6 +1,7 @@
 "use client"
 
 import type DiscloseLevel from "@/interfaces/DiscloseLevel"
+import type { Disclosure } from "@/interfaces/models/members"
 import type { WorkFields, Genres } from "@/interfaces/models/search"
 import type { MaxCatalogLimits } from "@/interfaces/models/maxCatalog"
 
@@ -41,6 +42,7 @@ interface CreateAccountProps {
   first_name: string
   last_name: string
   display_name: string
+  disclose: Omit<Disclosure, "phone" | "pronouns" | "blurb">
 }
 
 interface CreateAccountFormData {
@@ -65,6 +67,7 @@ interface CreateAccountFormData {
 const CreateAccountForm: React.FC<CreateAccountProps> = ({
   availableGenres,
   availableWorkFields,
+  disclose,
   maxCatalogLimits,
   token,
   email,
@@ -85,12 +88,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
     locations: [],
     workfields: [],
     genres: [],
-    disclose: {
-      firstName: "members",
-      lastName: "private",
-      nickname: "members",
-      email: "members",
-    },
+    disclose,
   })
   const [locationsOpen, setLocationsOpen] = useState(false)
   const [workFieldsOpen, setWorkFieldsOpen] = useState(false)
