@@ -117,26 +117,6 @@ export async function changePassword(state: unknown, formData: FormData) {
 
   const memberId = session.user.memberid
 
-  const fields = {
-    currentPassword: formData.get("currentPassword"),
-    newPassword: formData.get("newPassword"),
-    confirmPassword: formData.get("confirmPassword"),
-  }
-  const emptyErrors: FormError = {}
-
-  for (const [key, value] of Object.entries(fields)) {
-    if (!value || String(value).trim() === "") {
-      emptyErrors[key] = ["please fill out this field"]
-    }
-  }
-
-  if (Object.keys(emptyErrors).length > 0) {
-    return {
-      success: false,
-      errors: emptyErrors,
-    }
-  }
-
   const result = changePasswordSchema.safeParse(Object.fromEntries(formData))
 
   if (!result.success) {

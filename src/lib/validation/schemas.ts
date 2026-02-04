@@ -152,13 +152,41 @@ export const feedbackFormSchema = object({
   }),
 })
 
+const passwordField = string()
+  .trim()
+  .superRefine((val, ctx) => {
+    if (!val) {
+      ctx.addIssue({
+        code: "custom",
+        message: "please fill out this field",
+      })
+      return
+    }
+
+    const result = passwordValidator.safeParse(val)
+    if (!result.success) {
+      result.error.issues.forEach((issue) => {
+        ctx.addIssue({
+          code: "custom", // must be "custom" for TypeScript
+          path: issue.path,
+          message: issue.message,
+        })
+      })
+    }
+  })
+
 export const changePasswordSchema = object({
-  currentPassword: string(),
-  newPassword: passwordValidator,
-  confirmPassword: string(),
+  currentPassword: string().trim().min(1, "please fill out this field"),
+
+  newPassword: passwordField,
+
+  confirmPassword: string().trim().min(1, "please fill out this field"),
 }).refine(
   ({ newPassword, confirmPassword }) => newPassword === confirmPassword,
-  { message: "passwords don't match", path: ["confirmPassword"] }
+  {
+    message: "passwords don't match",
+    path: ["confirmPassword"],
+  }
 )
 
 export const createAccountSchema = object({
