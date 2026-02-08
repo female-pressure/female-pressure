@@ -1,8 +1,8 @@
 import { connection } from "next/server"
 import React from "react"
 
-import { linkPageItems } from "@/db/models/contentModel"
-import type Category from "../../interfaces/models/content"
+import { linkPageItems } from "@/db/models/linksModel"
+import type { Category } from "@/interfaces/models/links"
 import Accordion from "@/components/links/Accordion"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import type { Metadata } from "next"
