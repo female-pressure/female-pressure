@@ -4,14 +4,16 @@ import styles from "./SearchInput.module.scss"
 import searchIcon from "../../../public/symbols/searchIcon.svg"
 import clearIcon from "../../../public/symbols/xSymbol.svg"
 
-type SearchInputProps = {
+type Props = {
   placeholder?: string
+  autoFocus?: boolean
   value: string
   onChange: (value: string) => void
   type: "embedded" | "full-width"
 }
 
-const SearchInput: React.FC<SearchInputProps> = ({
+const SearchInput: React.FC<Props> = ({
+  autoFocus = false,
   placeholder = "Search...",
   value,
   type,
@@ -29,6 +31,7 @@ const SearchInput: React.FC<SearchInputProps> = ({
     <div className={styles.searchInputContainer}>
       <input
         type="text"
+        autoFocus={autoFocus}
         value={value}
         placeholder={placeholder}
         className={styles.searchInput}

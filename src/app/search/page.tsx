@@ -1,9 +1,9 @@
+import type { Metadata } from "next"
 import { connection } from "next/server"
-import MemberSearch from "@/components/search/MemberSearch"
 import { getGenres, getWorkFields } from "@/db/models/searchModel"
 import { getLocations } from "@/db/models/geoModel"
+import MemberSearch from "@/components/search/MemberSearch"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
-import type { Metadata } from "next"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
 
 export const metadata: Metadata = GenerateMetaData({
