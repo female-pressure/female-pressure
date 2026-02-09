@@ -14,10 +14,10 @@
   dependencies:
     "@types/geojson" "^7946.0.8"
 
-"@amcharts/amcharts5@^5.15.5":
-  version "5.15.5"
-  resolved "https://registry.yarnpkg.com/@amcharts/amcharts5/-/amcharts5-5.15.5.tgz#e8cdf7130e2cae3f8fee26f1f862ac23baced900"
-  integrity sha512-SmcQpJLcLrag1RwDEy19ow7iLHlM4bDOqb1+kyI604OIZVplgBQT6577wgaaY8Rkv9/0xjwoTeeQzH7NMeR3lg==
+"@amcharts/amcharts5@^5.15.6":
+  version "5.15.6"
+  resolved "https://registry.yarnpkg.com/@amcharts/amcharts5/-/amcharts5-5.15.6.tgz#bf24e5daa8018acf637f686fd224f03290b6c806"
+  integrity sha512-6gVWngHgkMN+v6dJhZ4XJE3fcHjvD5hyjgyNnfvVE1H0ukmHpfFmhI7cCX0cgy0NRyZc4fwgxDMZsiNA7yYKjA==
   dependencies:
     "@types/d3" "^7.0.0"
     "@types/d3-chord" "^3.0.0"
@@ -1685,10 +1685,17 @@
   resolved "https://registry.npmjs.org/@types/json5/-/json5-0.0.29.tgz"
   integrity sha512-dRLjCWHYg4oaA77cxO64oO+7JwCwnIzkZPdrrC71jQmQtlhM556pwKo5bUzqvZndkVbeFLIIi+9TC40JNF5hNQ==
 
-"@types/node@*", "@types/node@^20.19.30":
+"@types/node@*":
   version "20.19.30"
   resolved "https://registry.yarnpkg.com/@types/node/-/node-20.19.30.tgz#84fa87498ade5cd2b6ba8f8eec01d3b138ca60d0"
   integrity sha512-WJtwWJu7UdlvzEAUm484QNg5eAoq5QR08KDNx7g45Usrs2NtOPiX8ugDqmKdXkyL03rBqU5dYNYVQetEpBHq2g==
+  dependencies:
+    undici-types "~6.21.0"
+
+"@types/node@^20.19.33":
+  version "20.19.33"
+  resolved "https://registry.yarnpkg.com/@types/node/-/node-20.19.33.tgz#ac8364c623b72d43125f0e7dd722bbe968f0c65e"
+  integrity sha512-Rs1bVAIdBs5gbTIKza/tgpMuG1k3U/UMJLWecIMxNdJFDMzcM5LOiLVRYh3PilWEYDIeUDv7bpiHPLPsbydGcw==
   dependencies:
     undici-types "~6.21.0"
 
