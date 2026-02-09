@@ -95,9 +95,6 @@ const JoinRequestsTable = ({ requests }: Props) => {
     return copy
   }, [requests, sortDirection, sortKey])
 
-  const selectedRequest =
-    sortedRequests.find((request) => request.member_id === selectedId) ?? null
-
   const pages = useMemo(
     () =>
       pageSize === "all" ? 0 : Math.ceil(sortedRequests.length / pageSize),
