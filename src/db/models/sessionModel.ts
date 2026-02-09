@@ -16,7 +16,6 @@ const SESSION_DURATION_MS = 30 * 24 * 60 * 60 * 1000
 const REFRESH_THRESHOLD_MS = 24 * 60 * 60 * 1000
 
 export interface DbSession {
-  session_id: number
   member_id: number
   token: string // stored as SHA-256 hash
   expires_at: Date
@@ -50,7 +49,6 @@ export async function createSession(memberId: string): Promise<string> {
   const query = `
     INSERT INTO sessions (member_id, token, expires_at, created_at, updated_at)
     VALUES ($1, $2, $3, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
-    RETURNING session_id
   `
   await runQuery(query, [memberId, tokenHash, expiresAt.toISOString()])
   return token
@@ -64,7 +62,7 @@ export async function getSessionByToken(
 ): Promise<DbSession | null> {
   const tokenHash = hashToken(token)
   const query = `
-    SELECT session_id, member_id, token, expires_at, created_at, updated_at
+    SELECT member_id, token, expires_at, created_at, updated_at
     FROM sessions
     WHERE token = $1
   `
