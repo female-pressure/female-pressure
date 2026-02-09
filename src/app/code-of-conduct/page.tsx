@@ -212,7 +212,7 @@ const CodeOfConduct = () => {
           within the community. participants are reminded by email to stop any
           harassing behavior and are expected to comply immediately. the
           consequences of warnings that the awareness team may issue are
-          detailed above in the four-level warning section. mediation efforts
+          detailed below in the four-level warning section. mediation efforts
           may include gathering relevant information such as statements from the
           harassed person, harasser, any witnesses, and/or relevant documents so
           that the awareness team may comment and take action with a full

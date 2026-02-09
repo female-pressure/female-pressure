@@ -1,6 +1,16 @@
+import type DiscloseLevel from "../DiscloseLevel"
+
 type Restricted<T> = T | null
 
-type Disclosure = "public" | "members" | "private"
+export type Disclosure = {
+  email: DiscloseLevel
+  phone: DiscloseLevel
+  firstName: DiscloseLevel
+  lastName: DiscloseLevel
+  nickname: DiscloseLevel
+  pronouns: DiscloseLevel
+  blurb: DiscloseLevel
+}
 
 export interface Member {
   member_id: number
@@ -28,15 +38,7 @@ export interface Member {
   booking: BookingContact[] | null
   genres: string[] | null
   workfields: string[]
-  disclose: {
-    email: Disclosure
-    phone: Disclosure
-    firstName: Disclosure
-    lastName: Disclosure
-    nickname: Disclosure
-    pronouns: Disclosure
-    blurb: Disclosure
-  }
+  disclose: Disclosure
 }
 
 export interface BookingContact {

@@ -124,7 +124,7 @@ const EventGuidelines = () => {
             className="clickLink"
             target="_blank"
             rel="noopener noreferrer"
-            href="https://sexismfreenight.eu/wp-content/uploads/2022/12/Standards-Sexism-Free-Night.pdf"
+            href="https://www.fsyc.org/wp-content/uploads/Standards-Sexism-Free-Night.pdf"
           >
             sexism free night standards
           </Link>{" "}

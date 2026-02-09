@@ -40,7 +40,7 @@ const menuItems: AdminMenuItem[] = [
     minimumRequiredAdminLevel: "approval",
   },
   {
-    id: "join-request",
+    id: "join-requests",
     label: "join requests",
     path: "/admin/join-requests",
     color: "#05A1B8",

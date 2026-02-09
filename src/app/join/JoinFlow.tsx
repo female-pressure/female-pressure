@@ -1,9 +1,8 @@
 "use client"
 
 import { z } from "zod"
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { joinFormSchema } from "@/lib/validation/schemas"
-import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import Step1 from "./Step1"
 import Step2 from "./Step2"
 import Step3 from "./Step3"
@@ -16,6 +15,10 @@ export default function JoinFlow() {
   const [email, setEmail] = useState<string>()
   const [pending, setPending] = useState(false)
   const [serverErrors, setServerErrors] = useState<{ [key: string]: string }>()
+
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [step])
 
   const handleStep1Submit = () => {
     setStep(2)
@@ -33,13 +36,11 @@ export default function JoinFlow() {
         setServerErrors(
           result.error ? { general: result.error } : result.errors
         )
-        // Stay on step 2 to show errors
       }
     } catch {
       setServerErrors({
         general: "an unexpected error occurred. please try again.",
       })
-      // Stay on step 2 to show errors
     } finally {
       setPending(false)
     }
@@ -47,7 +48,6 @@ export default function JoinFlow() {
 
   return (
     <>
-      <ScrollToTopOnMount />
       <div>
         {step === 1 && <Step1 onNext={handleStep1Submit} />}
         {step === 2 && (

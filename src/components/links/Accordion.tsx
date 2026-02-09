@@ -1,8 +1,7 @@
 "use client"
 
 import React, { useState } from "react"
-import type { Link } from "@/interfaces/models/content"
-import type Category from "../../interfaces/models/content"
+import type { Link, Category } from "@/interfaces/models/links"
 import styles from "../../app/links/links.module.scss"
 
 interface AccordionProps {
@@ -39,7 +38,12 @@ const Accordion: React.FC<AccordionProps> = ({ categories }) => {
           >
             {category.links.map((link: Link, index: number) => (
               <div key={index} className={styles.linkItem}>
-                <a href={link.link} target="_blank" rel="noopener noreferrer">
+                <a
+                  href={link.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={link.link}
+                >
                   <p>
                     {link.link_name}{" "}
                     <span className={styles.linkLanguage}>{link.language}</span>

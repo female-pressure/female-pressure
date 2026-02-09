@@ -1,5 +1,5 @@
 import { runQuery } from "../db"
-import type Category from "../../interfaces/models/content"
+import type { Category } from "@/interfaces/models/links"
 
 const linkPageItems = async (): Promise<Category[]> => {
   const query = `

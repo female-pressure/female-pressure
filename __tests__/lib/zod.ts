@@ -4,7 +4,7 @@ import {
   memberProfileSettingsSchema,
   signInSchema,
   joinFormSchema,
-} from "../../src/lib/validation/schemas"
+} from "@/lib/validation/schemas"
 
 describe("memberProfileSettingsSchema", () => {
   it("should validate a valid form data", () => {

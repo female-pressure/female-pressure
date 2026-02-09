@@ -116,6 +116,7 @@ export async function changePassword(state: unknown, formData: FormData) {
   }
 
   const memberId = session.user.memberid
+
   const result = changePasswordSchema.safeParse(Object.fromEntries(formData))
 
   if (!result.success) {

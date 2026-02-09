@@ -16,10 +16,11 @@ async function updateSettings(
   memberId: string,
   table: "names" | "geo_conn" | "fieldsgenres_conn",
   nameType:
+    | "affiliation"
     | "alias"
     | "band"
-    | "affiliation"
     | "booking_contact"
+    | "display_name"
     | "link"
     | "music genre"
     | "work field"
