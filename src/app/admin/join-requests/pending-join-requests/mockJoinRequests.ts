@@ -165,7 +165,8 @@ export const mockJoinRequests = [
     locked_by: "admin1",
     special_gender: true,
     gender_explain: "genderqueer",
-    join_motive: "I want to join the network to connect with other artists and share resources.",
+    join_motive:
+      "I want to join the network to connect with other artists and share resources.",
     web_link: "https://inessantos.example.com",
   },
 ]

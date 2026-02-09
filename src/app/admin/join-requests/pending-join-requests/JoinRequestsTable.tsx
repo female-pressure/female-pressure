@@ -278,9 +278,9 @@ const JoinRequestsTable = ({ requests }: Props) => {
                       />
                     </div>
                   </div>
-                <div className={styles.tableCell}>
-                  {request.locked_by ?? "susanne"}
-                </div>
+                  <div className={styles.tableCell}>
+                    {request.locked_by ?? "susanne"}
+                  </div>
                 </div>
                 {isSelected && (
                   <div className={styles.detailPanel}>
