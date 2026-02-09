@@ -168,11 +168,11 @@ const verifyPasswordResetHash = async function (
 }
 
 const resetPassword = async function (token: string, password: string) {
-  // TODO check for token expiration
   const query = `
     UPDATE members
        SET pw_hash = crypt($2, gen_salt('bf'))
      WHERE pw_reset_hash = crypt($1, pw_reset_hash)
+       AND pw_reset_until > current_timestamp
   `
   const filter = [token, password]
   return await runUpdateQuery(query, filter)

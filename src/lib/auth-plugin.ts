@@ -143,13 +143,7 @@ export const fpAuthPlugin = () => {
         },
         async (ctx) => {
           // Get session token from cookie
-          const sessionToken = await ctx.getSignedCookie(
-            SESSION_COOKIE_NAME,
-            ctx.context.options.secret || ""
-          )
-
-          // Try unsigned cookie if signed doesn't work
-          const token = sessionToken || ctx.getCookie(SESSION_COOKIE_NAME)
+          const token = ctx.getCookie(SESSION_COOKIE_NAME)
 
           if (token) {
             // Delete session from database

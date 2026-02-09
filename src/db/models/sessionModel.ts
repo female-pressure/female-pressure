@@ -1,5 +1,10 @@
 /**
  * Session model for database-backed sessions
+ *
+ * Session tokens are hashed (SHA-256) before storage in the database.
+ * The raw token is sent to the client in the cookie. On lookup, the
+ * incoming token is hashed and compared against the stored hash.
+ * This protects active sessions if the database is compromised.
  */
 import crypto from "crypto"
 import { fetchOne, runQuery, runUpdateQuery } from "../db"
@@ -13,10 +18,17 @@ const REFRESH_THRESHOLD_MS = 24 * 60 * 60 * 1000
 export interface DbSession {
   session_id: number
   member_id: number
-  token: string
+  token: string // stored as SHA-256 hash
   expires_at: Date
   created_at: Date
   updated_at: Date
+}
+
+/**
+ * Hash a session token with SHA-256 for database storage
+ */
+function hashToken(token: string): string {
+  return crypto.createHash("sha256").update(token).digest("hex")
 }
 
 /**
@@ -27,33 +39,36 @@ export function generateSessionToken(): string {
 }
 
 /**
- * Create a new session in the database
+ * Create a new session in the database.
+ * Returns the raw token (for the cookie). The hash is stored in DB.
  */
 export async function createSession(memberId: string): Promise<string> {
   const token = generateSessionToken()
+  const tokenHash = hashToken(token)
   const expiresAt = new Date(Date.now() + SESSION_DURATION_MS)
 
   const query = `
     INSERT INTO sessions (member_id, token, expires_at, created_at, updated_at)
     VALUES ($1, $2, $3, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
-    RETURNING token
+    RETURNING session_id
   `
-  await runQuery(query, [memberId, token, expiresAt.toISOString()])
+  await runQuery(query, [memberId, tokenHash, expiresAt.toISOString()])
   return token
 }
 
 /**
- * Get session by token
+ * Get session by raw token (hashes it before querying)
  */
 export async function getSessionByToken(
   token: string
 ): Promise<DbSession | null> {
+  const tokenHash = hashToken(token)
   const query = `
     SELECT session_id, member_id, token, expires_at, created_at, updated_at
     FROM sessions
     WHERE token = $1
   `
-  const result = await runQuery<DbSession>(query, [token])
+  const result = await runQuery<DbSession>(query, [tokenHash])
   return fetchOne(result)
 }
 
@@ -67,9 +82,11 @@ export function sessionNeedsRefresh(session: DbSession): boolean {
 }
 
 /**
- * Refresh session - update expires_at and updated_at
+ * Refresh session - update expires_at and updated_at.
+ * Accepts the raw token (hashes before querying).
  */
 export async function refreshSession(token: string): Promise<boolean> {
+  const tokenHash = hashToken(token)
   const expiresAt = new Date(Date.now() + SESSION_DURATION_MS)
 
   const query = `
@@ -77,19 +94,23 @@ export async function refreshSession(token: string): Promise<boolean> {
     SET expires_at = $2, updated_at = CURRENT_TIMESTAMP
     WHERE token = $1
   `
-  const result = await runUpdateQuery(query, [token, expiresAt.toISOString()])
+  const result = await runUpdateQuery(query, [
+    tokenHash,
+    expiresAt.toISOString(),
+  ])
   return (result ?? 0) > 0
 }
 
 /**
- * Delete session by token (logout)
+ * Delete session by raw token (logout)
  */
 export async function deleteSession(token: string): Promise<boolean> {
+  const tokenHash = hashToken(token)
   const query = `
     DELETE FROM sessions
     WHERE token = $1
   `
-  const result = await runUpdateQuery(query, [token])
+  const result = await runUpdateQuery(query, [tokenHash])
   return (result ?? 0) > 0
 }
 

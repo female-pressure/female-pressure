@@ -621,7 +621,7 @@ async function updateMember(
 ) {
   const setColumns = Object.keys(data)
     .map((k, i) => `${k} = $${i + 2}`)
-    .join(" ")
+    .join(", ")
   const query = `
     UPDATE members
        SET ${setColumns}
