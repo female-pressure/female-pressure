@@ -19,7 +19,7 @@
     "db-export": "node scripts/export-db-functions.js"
   },
   "dependencies": {
-    "@amcharts/amcharts5": "^5.15.5",
+    "@amcharts/amcharts5": "^5.15.6",
     "@amcharts/amcharts5-geodata": "^5.1.5",
     "@fortawesome/fontawesome-svg-core": "^6.7.2",
     "@fortawesome/free-solid-svg-icons": "^6.7.2",
@@ -44,7 +44,7 @@
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",
     "@types/js-cookie": "^3.0.6",
-    "@types/node": "^20.19.30",
+    "@types/node": "^20.19.33",
     "@types/nodemailer": "^6.4.22",
     "@types/pg": "^8.16.0",
     "@types/react": "19.2.5",
