@@ -8,8 +8,12 @@ import styles from "./home.module.scss"
 const HomeClientWrapper = () => {
   const { status } = useSession()
 
-  if (status === "loading") return null
-  if (status === "authenticated") return null
+  if (status === "loading") {
+    return null
+  }
+  if (status === "authenticated") {
+    return null
+  }
 
   return (
     <div className={styles.mobileJoinButton}>

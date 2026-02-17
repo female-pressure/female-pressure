@@ -62,7 +62,9 @@ export default function EmailForm({ currentEmail, greetingName }: Props) {
 
   const handleEmailBlur = (e: React.FocusEvent<HTMLInputElement>) => {
     const value = e.target.value.trim()
-    if (!value) return
+    if (!value) {
+      return
+    }
 
     const result = emailAddressValidator.safeParse(value)
     if (!result.success) {

@@ -38,7 +38,9 @@ function getCountryCentroids(
   const centroids: CountryCentroid[] = []
 
   for (const feature of geoJSON.features) {
-    if (!feature.properties?.id) continue
+    if (!feature.properties?.id) {
+      continue
+    }
 
     const coords: number[][] = []
     const geometry = feature.geometry
@@ -56,7 +58,9 @@ function getCountryCentroids(
       }
     }
 
-    if (coords.length === 0) continue
+    if (coords.length === 0) {
+      continue
+    }
 
     // Calculate bounding box center
     let minLon = Infinity,
@@ -93,11 +97,15 @@ function findNearestCountryToMidnight(
   let minDistance = Infinity
 
   for (const centroid of centroids) {
-    if (!countriesWithData.has(centroid.id)) continue
+    if (!countriesWithData.has(centroid.id)) {
+      continue
+    }
 
     // Calculate longitude distance (handle wraparound)
     let lonDiff = Math.abs(centroid.longitude - midnightLongitude)
-    if (lonDiff > 180) lonDiff = 360 - lonDiff
+    if (lonDiff > 180) {
+      lonDiff = 360 - lonDiff
+    }
 
     if (lonDiff < minDistance) {
       minDistance = lonDiff

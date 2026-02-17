@@ -17,7 +17,9 @@ const CharacterCounter: React.FC<CharacterCounterProps> = ({
   className,
   style,
 }) => {
-  if (error) return null // hide counter when there's an error
+  if (error) {
+    return null
+  } // hide counter when there's an error
 
   return (
     <div

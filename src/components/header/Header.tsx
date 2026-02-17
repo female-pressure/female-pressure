@@ -35,7 +35,9 @@ const Header = () => {
   }, [])
 
   // Don't render anything until we know if mobile or desktop
-  if (isMobile === undefined) return null
+  if (isMobile === undefined) {
+    return null
+  }
 
   return isMobile ? (
     <HeaderMobile

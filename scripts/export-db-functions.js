@@ -38,7 +38,9 @@ function writeFile(filename, content, subdir = null) {
  * Format a description as SQL comments (handles multi-line)
  */
 function formatDescription(description) {
-  if (!description) return ""
+  if (!description) {
+    return ""
+  }
   return (
     description
       .split("\n")
@@ -51,7 +53,9 @@ function formatDescription(description) {
  * Escape a string for use as a SQL literal
  */
 function escapeLiteral(str) {
-  if (str === null || str === undefined) return "NULL"
+  if (str === null || str === undefined) {
+    return "NULL"
+  }
   // Escape single quotes by doubling them
   const escaped = str.replace(/'/g, "''")
   return `'${escaped}'`

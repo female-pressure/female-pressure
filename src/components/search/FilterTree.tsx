@@ -110,7 +110,9 @@ const FilterTree = (props: Props) => {
     data: Record<string, string[]>,
     term: string
   ): Record<string, string[]> => {
-    if (!term) return data
+    if (!term) {
+      return data
+    }
     const filtered: Props["availableFilters"] = {}
     for (const [key, values] of Object.entries(data)) {
       if (

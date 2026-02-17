@@ -35,7 +35,9 @@ export default function PressReviewClient({ items }: Props) {
   const groupedByYear: Record<number, PressItem[]> = {}
   for (const item of filteredItems) {
     const year = item.date.getFullYear()
-    if (!groupedByYear[year]) groupedByYear[year] = []
+    if (!groupedByYear[year]) {
+      groupedByYear[year] = []
+    }
     groupedByYear[year].push(item)
   }
 

@@ -156,7 +156,9 @@ const Footer = () => {
             const href = (item.page ?? item.link)?.toString()
             const isExternal = typeof item.link === "string"
 
-            if (!href) return null
+            if (!href) {
+              return null
+            }
 
             return (
               <div key={item.name}>
