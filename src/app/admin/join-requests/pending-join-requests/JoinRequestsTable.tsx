@@ -1,9 +1,11 @@
 "use client"
 
 import React, { useEffect, useMemo, useState } from "react"
+import Image from "next/image"
 import styles from "./JoinRequestsTable.module.scss"
 import formStyles from "@/components/form/Form.module.scss"
 import Pager from "@/components/search/Pager"
+import sortSymbol from "../../../../../public/symbols/sortSymbol.svg"
 
 type JoinRequest = {
   member_id: number
@@ -20,13 +22,7 @@ type JoinRequest = {
   web_link: string | null
 }
 
-type SortKey =
-  | "created"
-  | "first_name"
-  | "last_name"
-  | "artist_name"
-  | "special_gender"
-  | "email_verified"
+type SortKey = "created" | "artist_name" | "special_gender"
 
 type SortDirection = "asc" | "desc"
 type PageSize = number | "all"
@@ -50,16 +46,10 @@ const getSortValue = (request: JoinRequest, key: SortKey) => {
   switch (key) {
     case "created":
       return new Date(request.created).getTime()
-    case "first_name":
-      return request.first_name ?? ""
-    case "last_name":
-      return request.last_name ?? ""
     case "artist_name":
       return request.artist_name ?? ""
     case "special_gender":
       return request.special_gender ? 1 : 0
-    case "email_verified":
-      return request.email_verified ? 1 : 0
     default:
       return ""
   }
@@ -136,59 +126,82 @@ const JoinRequestsTable = ({ requests }: Props) => {
     <div className={styles.wrapper}>
       <div className={styles.tableContainer}>
         <div className={styles.tableHeader}>
-          <div className={styles.tableCell}>
+          <div className={`${styles.tableCell} ${styles.headerCellWithSort}`}>
+            <span className={styles.headerLabel}>date created</span>
             <button
               type="button"
-              onClick={() => toggleSort("created")}
-              className={styles.headerButton}
+              onClick={(e) => {
+                e.stopPropagation()
+                toggleSort("created")
+              }}
+              className={styles.sortIconButton}
+              aria-label="sort by date created"
             >
-              date created
+              <Image
+                src={sortSymbol}
+                alt=""
+                width={16}
+                height={16}
+                className={
+                  sortKey === "created" ? styles.sortIconActive : undefined
+                }
+              />
             </button>
           </div>
           <div className={styles.tableCell}>
+            <span className={styles.headerLabel}>first name</span>
+          </div>
+          <div className={styles.tableCell}>
+            <span className={styles.headerLabel}>last name</span>
+          </div>
+          <div className={`${styles.tableCell} ${styles.headerCellWithSort}`}>
+            <span className={styles.headerLabel}>artist name</span>
             <button
               type="button"
-              onClick={() => toggleSort("first_name")}
-              className={styles.headerButton}
+              onClick={(e) => {
+                e.stopPropagation()
+                toggleSort("artist_name")
+              }}
+              className={styles.sortIconButton}
+              aria-label="sort by artist name"
             >
-              first name
+              <Image
+                src={sortSymbol}
+                alt=""
+                width={16}
+                height={16}
+                className={
+                  sortKey === "artist_name" ? styles.sortIconActive : undefined
+                }
+              />
+            </button>
+          </div>
+          <div className={`${styles.tableCell} ${styles.headerCellWithSort}`}>
+            <span className={styles.headerLabel}>gender</span>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation()
+                toggleSort("special_gender")
+              }}
+              className={styles.sortIconButton}
+              aria-label="sort by gender"
+            >
+              <Image
+                src={sortSymbol}
+                alt=""
+                width={16}
+                height={16}
+                className={
+                  sortKey === "special_gender"
+                    ? styles.sortIconActive
+                    : undefined
+                }
+              />
             </button>
           </div>
           <div className={styles.tableCell}>
-            <button
-              type="button"
-              onClick={() => toggleSort("last_name")}
-              className={styles.headerButton}
-            >
-              last name
-            </button>
-          </div>
-          <div className={styles.tableCell}>
-            <button
-              type="button"
-              onClick={() => toggleSort("artist_name")}
-              className={styles.headerButton}
-            >
-              artist name
-            </button>
-          </div>
-          <div className={styles.tableCell}>
-            <button
-              type="button"
-              onClick={() => toggleSort("special_gender")}
-              className={styles.headerButton}
-            >
-              gender
-            </button>
-          </div>
-          <div className={styles.tableCell}>
-            <button
-              type="button"
-              onClick={() => toggleSort("email_verified")}
-              className={styles.headerButton}
-            >
-              email verified
-            </button>
+            <span className={styles.headerLabel}>email verified</span>
           </div>
           <div className={styles.tableCell}>
             <span className={styles.headerLabel}>locked by</span>
