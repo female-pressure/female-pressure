@@ -256,6 +256,7 @@ const FeedbackForm = () => {
             <SubmitButton
               value={isSubmitting ? "sending..." : "send"}
               className={styles.submitButton}
+              disabled={isSubmitting}
             />
           </form>
         </span>
