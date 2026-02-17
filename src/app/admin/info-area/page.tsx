@@ -3,32 +3,67 @@ import type { Metadata } from "next"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
 import React from "react"
 import styles from "./InfoArea.module.scss"
+import {
+  getAdminInfoMetrics,
+  type TopTaxonomyMetric,
+} from "@/db/models/adminInfoModel"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "admin info area",
   description: "metrics, information, and statistics",
 })
 
-const metrics = [
-  { title: "pending join requests", value: "0" },
-  { title: "pending mailing list requests", value: "0" },
-  { title: "approved members without account", value: "0" },
-  { title: "total number of members", value: "0" },
-  { title: "number of approval admins", value: "0" },
-  { title: "number of admin admins", value: "0" },
-  { title: "number of superadmins", value: "0" },
-  { title: "total number of admins", value: "0" },
-  { title: "number of continents", value: "0" },
-  { title: "number of countries", value: "0" },
-  { title: "number of cities", value: "0" },
-  { title: "number of deceased members", value: "0" },
-  { title: "top 3 work fields", value: "N/A" },
-  { title: "top 3 music genres", value: "N/A" },
-  { title: "countries with the most members", value: "N/A" },
-  { title: "cities with the most members", value: "N/A" },
-]
+export default async function AdminInfoAreaPage() {
+  const infoMetrics = await getAdminInfoMetrics()
+  const metrics: {
+    title: string
+    value: string | TopTaxonomyMetric[]
+  }[] = [
+    {
+      title: "pending join requests",
+      value: `${infoMetrics.pendingJoinRequests}`,
+    },
+    {
+      title: "pending mailing list requests",
+      value: `${infoMetrics.pendingMailingListRequests}`,
+    },
+    {
+      title: "approved members without account",
+      value: `${infoMetrics.approvedMembersWithoutAccount}`,
+    },
+    { title: "total number of members", value: `${infoMetrics.totalMembers}` },
+    {
+      title: "number of approval admins",
+      value: `${infoMetrics.approvalAdmins}`,
+    },
+    { title: "number of admin admins", value: `${infoMetrics.adminAdmins}` },
+    { title: "number of superadmins", value: `${infoMetrics.superadmins}` },
+    { title: "total number of admins", value: `${infoMetrics.totalAdmins}` },
+    { title: "number of continents", value: `${infoMetrics.continents}` },
+    { title: "number of countries", value: `${infoMetrics.countries}` },
+    { title: "number of cities", value: `${infoMetrics.cities}` },
+    {
+      title: "number of deceased members",
+      value: `${infoMetrics.deceasedMembers}`,
+    },
+    {
+      title: "top 3 work fields",
+      value: infoMetrics.topWorkFields,
+    },
+    {
+      title: "top 3 music genres",
+      value: infoMetrics.topMusicGenres,
+    },
+    {
+      title: "countries with the most members",
+      value: infoMetrics.countriesWithMostMembers,
+    },
+    {
+      title: "cities with the most members",
+      value: infoMetrics.citiesWithMostMembers,
+    },
+  ]
 
-export default function AdminInfoAreaPage() {
   return (
     <>
       <ScrollToTopOnMount />
@@ -38,7 +73,20 @@ export default function AdminInfoAreaPage() {
           <article className={styles.card} key={metric.title}>
             <h2 className={styles.title}>{metric.title}</h2>
             <div className={styles.separator} />
-            <p className={styles.value}>{metric.value}</p>
+            {Array.isArray(metric.value) ? (
+              <div className={styles.value}>
+                {metric.value.map((item) => (
+                  <span className={styles.valueRow} key={item.name}>
+                    {item.name}{" "}
+                    <span className={styles.valueCount}>
+                      [{item.memberCount}]
+                    </span>
+                  </span>
+                ))}
+              </div>
+            ) : (
+              <p className={styles.value}>{metric.value}</p>
+            )}
           </article>
         ))}
       </section>
