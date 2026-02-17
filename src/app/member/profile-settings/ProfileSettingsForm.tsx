@@ -23,7 +23,7 @@ import { useResettableActionState } from "@/hooks/action"
 import { update } from "./actions"
 
 import AddableField from "@/components/form/AddableField"
-import BookingContactGroupField from "@/components/form/BookingContactGroupField"
+import BookingContactGroup from "@/components/form/BookingContactGroup"
 import CharacterCounter from "@/components/form/CharacterCounter"
 import CustomSelect from "@/components/form/CustomSelect"
 import FilterTree from "@/components/search/FilterTree"
@@ -757,7 +757,7 @@ const ProfileSettingsForm = ({
               digits, and spaces].
             </InfoBubble>
           </div>
-          <BookingContactGroupField
+          <BookingContactGroup
             value={formData.booking || []}
             onChange={setBookingContacts}
             maxFields={maxCatalogLimits.booking_contacts}
