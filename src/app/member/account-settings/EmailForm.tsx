@@ -119,6 +119,7 @@ export default function EmailForm({ currentEmail, greetingName }: Props) {
         <SubmitButton
           value={pending ? "sending…" : "send verification link"}
           className={styles.accountSettings}
+          disabled={pending}
         />
 
         <FormFlash
