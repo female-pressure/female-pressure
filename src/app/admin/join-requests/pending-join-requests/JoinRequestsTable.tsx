@@ -10,6 +10,7 @@ type JoinRequest = {
   created: string
   first_name: string | null
   last_name: string | null
+  artist_name?: string | null
   email: string | null
   email_verified: string | null
   locked_by: string | null
@@ -23,7 +24,7 @@ type SortKey =
   | "created"
   | "first_name"
   | "last_name"
-  | "web_link"
+  | "artist_name"
   | "special_gender"
   | "email_verified"
 
@@ -53,8 +54,8 @@ const getSortValue = (request: JoinRequest, key: SortKey) => {
       return request.first_name ?? ""
     case "last_name":
       return request.last_name ?? ""
-    case "web_link":
-      return request.web_link ?? ""
+    case "artist_name":
+      return request.artist_name ?? ""
     case "special_gender":
       return request.special_gender ? 1 : 0
     case "email_verified":
@@ -165,10 +166,10 @@ const JoinRequestsTable = ({ requests }: Props) => {
           <div className={styles.tableCell}>
             <button
               type="button"
-              onClick={() => toggleSort("web_link")}
+              onClick={() => toggleSort("artist_name")}
               className={styles.headerButton}
             >
-              web link
+              artist name
             </button>
           </div>
           <div className={styles.tableCell}>
@@ -226,17 +227,7 @@ const JoinRequestsTable = ({ requests }: Props) => {
                     {request.last_name ?? "-"}
                   </div>
                   <div className={styles.tableCell}>
-                    {request.web_link ? (
-                      <a
-                        href={request.web_link}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        {request.web_link}
-                      </a>
-                    ) : (
-                      "-"
-                    )}
+                    {request.artist_name ?? "-"}
                   </div>
                   <div className={styles.tableCell}>
                     <div
