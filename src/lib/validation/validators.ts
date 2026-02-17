@@ -15,7 +15,9 @@ const urlValidator = url({
 const phoneValidator = string()
   .transform((val) => (val?.trim() === "" ? null : val))
   .superRefine((val, ctx) => {
-    if (!val) return // allow null
+    if (!val) {
+      return
+    } // allow null
 
     const formatOk = /^\+[0-9 ]+$/.test(val)
     if (!formatOk) {

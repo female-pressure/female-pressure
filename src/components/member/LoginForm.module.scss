@@ -1,5 +1,10 @@
-@use "../../styles/breakpoints.module" as b;
 @use "../../styles/variables.module" as v;
+@use "../../styles/breakpoints.module" as b;
+
+.errorText {
+  color: v.$error;
+  -webkit-text-fill-color: v.$error;
+}
 
 .loginText {
   margin-bottom: v.$mid-gap;

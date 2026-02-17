@@ -32,7 +32,9 @@ const WebLinkGroupField = (props: Props) => {
 
   const normalizeUrlForCompare = (value: string) => {
     const trimmed = value.trim()
-    if (!trimmed) return ""
+    if (!trimmed) {
+      return ""
+    }
     const parsed = urlValidator.safeParse(trimmed)
     return parsed.success ? parsed.data : trimmed.toLowerCase()
   }
@@ -41,7 +43,9 @@ const WebLinkGroupField = (props: Props) => {
 
   const isDuplicateUrl = (url: string, skipIndex?: number) => {
     const normalized = normalizeUrlForCompare(url)
-    if (!normalized) return false
+    if (!normalized) {
+      return false
+    }
 
     const existing = links
       .filter((_, i) => i !== skipIndex)
@@ -89,7 +93,9 @@ const WebLinkGroupField = (props: Props) => {
 
   const getLinkError = (url: string, index: number) => {
     const trimmed = url.trim()
-    if (!trimmed) return invalidUrlError
+    if (!trimmed) {
+      return invalidUrlError
+    }
 
     // Only show duplicate on the field that was just edited.
     if (lastEditedIndex === index && isDuplicateUrl(trimmed, index)) {
@@ -97,7 +103,9 @@ const WebLinkGroupField = (props: Props) => {
     }
 
     const result = urlValidator.safeParse(trimmed)
-    if (!result.success) return invalidUrlError
+    if (!result.success) {
+      return invalidUrlError
+    }
 
     return null
   }

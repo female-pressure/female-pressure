@@ -33,7 +33,7 @@ const CreateAccountPage = async ({ searchParams }: Props) => {
   }
 
   // the welcome cookie is set by the CreateAccountForm when all went down well
-  // and the new member was created.  when the welcome flow-result was
+  // and the new member was created. when the welcome flow-result was
   // presumably read in the Welcome client-component, the cookie is removed and
   // the token becomes finally invalid
   const welcome = cookieStore.get("welcome")

@@ -87,7 +87,9 @@ const FeedbackForm = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
 
-    if (isSubmitting) return
+    if (isSubmitting) {
+      return
+    }
 
     if (!validateFormSubmit()) {
       return
@@ -121,7 +123,6 @@ const FeedbackForm = () => {
         }
       }
     } catch (error) {
-      // Log error for debugging
       // eslint-disable-next-line no-console
       console.error("error submitting feedback:", error)
       setSubmitStatus("error")

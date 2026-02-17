@@ -41,6 +41,7 @@ export default [
     name: "project-config",
     rules: {
       "no-console": 2,
+      curly: "error",
     },
   },
 ]

@@ -8,6 +8,12 @@
   position: relative;
 }
 
+.hideOnMobile {
+  @media #{b.$mobile} {
+    display: none;
+  }
+}
+
 .dropdownButton {
   width: 100%;
   height: v.$header-desktop-height;

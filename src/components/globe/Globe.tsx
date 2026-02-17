@@ -23,7 +23,9 @@ export default function Globe({ data, opts }: GlobeProps) {
   const router = useRouter()
 
   useEffect(() => {
-    if (!chartRef.current) return
+    if (!chartRef.current) {
+      return
+    }
 
     const { dispose } = useAm5Globe({
       rootElement: chartRef.current,

@@ -78,7 +78,9 @@ const BookingContactField = ({
 
   const normalizeWebLink = (val: string | null | undefined) => {
     const trimmed = (val ?? "").trim()
-    if (!trimmed) return ""
+    if (!trimmed) {
+      return ""
+    }
     const parsed = urlValidator.safeParse(trimmed)
     return parsed.success ? parsed.data : trimmed.toLowerCase()
   }
@@ -89,23 +91,35 @@ const BookingContactField = ({
   // Check only the contact value for duplicates (email / web link / phone).
   const getContactKey = (contact: BookingContact) => {
     const email = normalizeEmail(contact.email)
-    if (email) return `email:${email}`
+    if (email) {
+      return `email:${email}`
+    }
     const web = normalizeWebLink(contact.web_link)
-    if (web) return `web:${web}`
+    if (web) {
+      return `web:${web}`
+    }
     const phone = normalizePhone(contact.phone)
-    if (phone) return `phone:${phone}`
+    if (phone) {
+      return `phone:${phone}`
+    }
     return ""
   }
 
   const isContactDuplicate = (list: BookingContact[], index: number) => {
     const key = getContactKey(list[index])
-    if (!key) return false
+    if (!key) {
+      return false
+    }
     return list.some((c, i) => i !== index && getContactKey(c) === key)
   }
 
   const clearDuplicateError = (index: number) => {
-    if (!fieldErrors[index]?.contact) return
-    if (fieldErrors[index]?.contact !== duplicateEntryError) return
+    if (!fieldErrors[index]?.contact) {
+      return
+    }
+    if (fieldErrors[index]?.contact !== duplicateEntryError) {
+      return
+    }
 
     const next = { ...fieldErrors }
     if (next[index]) {
@@ -150,7 +164,9 @@ const BookingContactField = ({
 
   const clearAllErrorsForIndex = (index: number) => {
     setFieldErrors((prev) => {
-      if (!prev[index]) return prev
+      if (!prev[index]) {
+        return prev
+      }
       const next = { ...prev }
       delete next[index]
       return next
@@ -177,7 +193,9 @@ const BookingContactField = ({
     activeIndex: number | null
   ): BookingContact[] => {
     const capped = list.slice(0, maxFields)
-    if (capped.length === 0) return [createEmptyContact()]
+    if (capped.length === 0) {
+      return [createEmptyContact()]
+    }
     const allFinalized = capped.every(
       (c, i) => isComplete(c) && i !== activeIndex
     )
@@ -247,7 +265,9 @@ const BookingContactField = ({
 
     if (!result.success) {
       const newErrors = { ...fieldErrors }
-      if (!newErrors[index]) newErrors[index] = {}
+      if (!newErrors[index]) {
+        newErrors[index] = {}
+      }
       newErrors[index][field] = result.error.issues[0]?.message
       setFieldErrors(newErrors)
       return false
@@ -264,10 +284,14 @@ const BookingContactField = ({
       "region",
       contact.region || ""
     )
-    if (!regionValid) errors.region = fieldErrors[index]?.region
+    if (!regionValid) {
+      errors.region = fieldErrors[index]?.region
+    }
 
     const nameValid = validateBookingField(index, "name", contact.name)
-    if (!nameValid) errors.name = fieldErrors[index]?.name
+    if (!nameValid) {
+      errors.name = fieldErrors[index]?.name
+    }
 
     const result = validateContact(contact)
     if (result instanceof ValidationError) {
@@ -385,7 +409,9 @@ const BookingContactField = ({
       if (fieldErrors[index]?.contact) {
         const newErrors = { ...fieldErrors }
         delete newErrors[index].contact
-        if (Object.keys(newErrors[index]).length === 0) delete newErrors[index]
+        if (Object.keys(newErrors[index]).length === 0) {
+          delete newErrors[index]
+        }
         setFieldErrors(newErrors)
       }
     }

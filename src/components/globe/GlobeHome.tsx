@@ -22,7 +22,9 @@ export default function GlobeHome({
   const chartRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
-    if (!chartRef.current) return
+    if (!chartRef.current) {
+      return
+    }
 
     const { dispose } = useAm5Globe({
       rootElement: chartRef.current,

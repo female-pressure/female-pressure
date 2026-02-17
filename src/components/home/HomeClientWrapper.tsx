@@ -14,9 +14,15 @@ const HomeClientWrapper = () => {
   }, [])
 
   // Don't render until after hydration to avoid mismatch
-  if (!mounted) return null
-  if (status === "loading") return null
-  if (status === "authenticated") return null
+  if (!mounted) {
+    return null
+  }
+  if (status === "loading") {
+    return null
+  }
+  if (status === "authenticated") {
+    return null
+  }
 
   return (
     <div className={styles.mobileJoinButton}>

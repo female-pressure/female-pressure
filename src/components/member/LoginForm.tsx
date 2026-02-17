@@ -8,6 +8,7 @@ import SubmitButton from "../form/SubmitButton"
 import Password from "./Password"
 
 import styles from "../form/Form.module.scss"
+import loginStyles from "./LoginForm.module.scss"
 
 const MINIMUM_REQUIRED_PASSWORD_LENGTH = 8
 const PASSWORD_LENGTH_REDIRECT_TARGET = "/member/account-settings"
@@ -85,7 +86,8 @@ const LoginForm = (props: Props) => {
           onChange={(ev) => setEmail(ev.currentTarget.value)}
           className={classnames(
             styles.input,
-            error ? styles.inputError : undefined
+            error ? styles.inputError : undefined,
+            error ? loginStyles.errorText : undefined
           )}
           placeholder={title}
           autoComplete={
@@ -108,7 +110,7 @@ const LoginForm = (props: Props) => {
           onChange={(ev: React.ChangeEvent<HTMLInputElement>) =>
             setPassword(ev.currentTarget.value)
           }
-          className={error ? styles.inputError : undefined}
+          className={error ? loginStyles.errorText : undefined}
           placeholder="password"
         />
 
