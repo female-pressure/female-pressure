@@ -24,6 +24,7 @@ jobs:
       APP_SECRET_KEY: ${{ secrets.APP_SECRET_KEY }}
       USER: ${{ github.actor }}
     steps:
+      - uses: actions/checkout@v4
       - name: setup ssh
         run: |
           install --mode=700 -d ~/.ssh
