@@ -30,6 +30,7 @@
   font-weight: bold;
   display: grid;
   grid-template-columns: repeat(7, minmax(140px, 1fr));
+  border-top: 2px solid #50e0e5;
   border-bottom: 2px solid #50e0e5;
 }
 
@@ -54,6 +55,12 @@
   background-color: #50e0e5;
 }
 
+.tableRowLocked {
+  .tableCell {
+    opacity: 0.3;
+  }
+}
+
 .rowGroup {
   position: relative;
 }
@@ -61,11 +68,18 @@
 .tableCell {
   padding: 10px;
   text-align: left;
+  align-content: center;
   text-transform: lowercase;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   text-wrap: nowrap;
+}
+
+.tableCellCenter {
+  display: flex;
+  justify-content: center;
+  margin-left: -20px;
 }
 
 .checkboxOverride {

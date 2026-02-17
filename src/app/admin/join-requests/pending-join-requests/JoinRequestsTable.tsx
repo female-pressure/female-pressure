@@ -218,9 +218,9 @@ const JoinRequestsTable = ({ requests }: Props) => {
             return (
               <div key={request.member_id} className={styles.rowGroup}>
                 <div
-                  className={
+                  className={`${
                     isSelected ? styles.tableRowSelected : styles.tableRow
-                  }
+                  } ${request.locked_by ? styles.tableRowLocked : ""}`.trim()}
                   onClick={() => handleRowSelect(request.member_id)}
                   role="button"
                   tabIndex={0}
@@ -242,7 +242,9 @@ const JoinRequestsTable = ({ requests }: Props) => {
                   <div className={styles.tableCell}>
                     {request.artist_name ?? "-"}
                   </div>
-                  <div className={styles.tableCell}>
+                  <div
+                    className={`${styles.tableCell} ${styles.tableCellCenter}`}
+                  >
                     <div
                       className={`${formStyles.checkBoxWrapper} ${styles.checkboxOverride}`}
                     >
@@ -260,7 +262,9 @@ const JoinRequestsTable = ({ requests }: Props) => {
                       />
                     </div>
                   </div>
-                  <div className={styles.tableCell}>
+                  <div
+                    className={`${styles.tableCell} ${styles.tableCellCenter}`}
+                  >
                     <div
                       className={`${formStyles.checkBoxWrapper} ${styles.checkboxOverride}`}
                     >
@@ -279,7 +283,7 @@ const JoinRequestsTable = ({ requests }: Props) => {
                     </div>
                   </div>
                   <div className={styles.tableCell}>
-                    {request.locked_by ?? "susanne"}
+                    {request.locked_by ?? ""}
                   </div>
                 </div>
                 {isSelected && (
