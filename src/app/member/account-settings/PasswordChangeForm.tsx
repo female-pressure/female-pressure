@@ -132,6 +132,7 @@ const PasswordChangeForm = () => {
         <SubmitButton
           value={pending ? "changing…" : "change password"}
           className={styles.accountSettings}
+          disabled={pending}
         />
       </div>
 
