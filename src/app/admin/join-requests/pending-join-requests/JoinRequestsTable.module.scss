@@ -99,6 +99,12 @@
   }
 }
 
+.checkboxMissing {
+  input[type="checkbox"] {
+    border-color: #ff0033;
+  }
+}
+
 .headerButton {
   background: none;
   border: none;

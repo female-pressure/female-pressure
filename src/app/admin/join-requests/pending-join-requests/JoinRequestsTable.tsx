@@ -18,7 +18,7 @@ type JoinRequest = {
   email: string | null
   email_verified: string | null
   locked_by: string | null
-  special_gender: boolean
+  special_gender: boolean | null
   gender_explain: string | null
   join_motive: string | null
   web_link: string | null
@@ -228,6 +228,11 @@ const JoinRequestsTable = ({ requests }: Props) => {
           )}
           {pagedRequests.map((request) => {
             const isSelected = request.member_id === selectedId
+            const isGenderMissing =
+              request.special_gender === true &&
+              (!request.gender_explain || request.gender_explain.trim() === "")
+            const isEmailVerifiedMissing =
+              request.email_verified === null || request.email_verified === ""
             return (
               <div key={request.member_id} className={styles.rowGroup}>
                 <div
@@ -259,11 +264,13 @@ const JoinRequestsTable = ({ requests }: Props) => {
                     className={`${styles.tableCell} ${styles.tableCellCenter}`}
                   >
                     <div
-                      className={`${formStyles.checkBoxWrapper} ${styles.checkboxOverride}`}
+                      className={`${formStyles.checkBoxWrapper} ${styles.checkboxOverride} ${
+                        isGenderMissing ? styles.checkboxMissing : ""
+                      }`}
                     >
                       <input
                         type="checkbox"
-                        checked={request.special_gender}
+                        checked={Boolean(request.special_gender)}
                         readOnly
                         aria-label="gender yes or no"
                         onClick={preventToggle}
@@ -279,7 +286,9 @@ const JoinRequestsTable = ({ requests }: Props) => {
                     className={`${styles.tableCell} ${styles.tableCellCenter}`}
                   >
                     <div
-                      className={`${formStyles.checkBoxWrapper} ${styles.checkboxOverride}`}
+                      className={`${formStyles.checkBoxWrapper} ${styles.checkboxOverride} ${
+                        isEmailVerifiedMissing ? styles.checkboxMissing : ""
+                      }`}
                     >
                       <input
                         type="checkbox"

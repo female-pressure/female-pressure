@@ -23,7 +23,7 @@ export const mockJoinRequests = [
     email_verified: null,
     locked_by: "susanne",
     special_gender: false,
-    gender_explain: "non-binary, transfeminine",
+    gender_explain: null,
     join_motive: null,
     web_link: "https://marisol.example.com",
   },
