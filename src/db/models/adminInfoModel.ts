@@ -17,11 +17,18 @@ export interface AdminInfoMetrics {
   topMusicGenres: TopTaxonomyMetric[]
   countriesWithMostMembers: TopTaxonomyMetric[]
   citiesWithMostMembers: TopTaxonomyMetric[]
+  joinRequestsByMonth: JoinRequestsPoint[]
+  joinRequestsByDay: JoinRequestsPoint[]
 }
 
 export interface TopTaxonomyMetric {
   name: string
   memberCount: number
+}
+
+export interface JoinRequestsPoint {
+  label: string
+  count: number
 }
 
 interface QueueMetricsRow {
@@ -53,6 +60,10 @@ interface TopTaxonomyMetricsRow {
 interface TopLocationMetricsRow {
   countries_with_most_members: TopTaxonomyMetric[]
   cities_with_most_members: TopTaxonomyMetric[]
+}
+
+interface JoinRequestTrendMetricsRow {
+  join_requests: JoinRequestsPoint[]
 }
 
 async function queryOne<T>(query: string): Promise<T> {
@@ -253,6 +264,78 @@ const getTopLocationMetrics = async (): Promise<TopLocationMetricsRow> => {
   return queryOne<TopLocationMetricsRow>(query)
 }
 
+const getJoinRequestMonthlyTrend = async (): Promise<JoinRequestsPoint[]> => {
+  const query = `
+    WITH month_buckets AS (
+      SELECT DATE_TRUNC('month', current_timestamp) - (n * interval '1 month') AS bucket_start
+        FROM generate_series(11, 0, -1) AS g(n)
+    ),
+    month_counts AS (
+      SELECT mb.bucket_start
+           , EXTRACT(MONTH FROM mb.bucket_start)::int AS month_index
+           , COUNT(m.member_id)::int AS join_requests
+        FROM month_buckets mb
+   LEFT JOIN members m
+          ON m.join_motive IS NOT NULL
+         AND m.created >= mb.bucket_start
+         AND m.created < mb.bucket_start + interval '1 month'
+    GROUP BY mb.bucket_start
+    ORDER BY mb.bucket_start
+    )
+    SELECT COALESCE(
+             (
+               SELECT JSONB_AGG(
+                        JSONB_BUILD_OBJECT(
+                          'label', mc.month_index::text,
+                          'count', mc.join_requests
+                        )
+                        ORDER BY mc.bucket_start DESC
+                      )
+                 FROM month_counts mc
+             ),
+             '[]'::jsonb
+           ) AS join_requests
+  `
+  const result = await queryOne<JoinRequestTrendMetricsRow>(query)
+  return result.join_requests
+}
+
+const getJoinRequestDailyTrend = async (): Promise<JoinRequestsPoint[]> => {
+  const query = `
+    WITH day_buckets AS (
+      SELECT DATE_TRUNC('day', current_timestamp) - (n * interval '1 day') AS bucket_start
+        FROM generate_series(6, 0, -1) AS g(n)
+    ),
+    day_counts AS (
+      SELECT db.bucket_start
+           , EXTRACT(ISODOW FROM db.bucket_start)::int AS day_index
+           , COUNT(m.member_id)::int AS join_requests
+        FROM day_buckets db
+   LEFT JOIN members m
+          ON m.join_motive IS NOT NULL
+         AND m.created >= db.bucket_start
+         AND m.created < db.bucket_start + interval '1 day'
+    GROUP BY db.bucket_start
+    ORDER BY db.bucket_start
+    )
+    SELECT COALESCE(
+             (
+               SELECT JSONB_AGG(
+                        JSONB_BUILD_OBJECT(
+                          'label', dc.day_index::text,
+                          'count', dc.join_requests
+                        )
+                        ORDER BY dc.bucket_start DESC
+                      )
+                 FROM day_counts dc
+             ),
+             '[]'::jsonb
+           ) AS join_requests
+  `
+  const result = await queryOne<JoinRequestTrendMetricsRow>(query)
+  return result.join_requests
+}
+
 async function getAdminInfoMetrics(): Promise<AdminInfoMetrics> {
   const [
     queueMetrics,
@@ -260,12 +343,16 @@ async function getAdminInfoMetrics(): Promise<AdminInfoMetrics> {
     geoCountMetrics,
     topTaxonomyMetrics,
     topLocationMetrics,
+    joinRequestsByMonth,
+    joinRequestsByDay,
   ] = await Promise.all([
     getQueueMetrics(),
     getMemberAdminMetrics(),
     getGeoCountMetrics(),
     getTopTaxonomyMetrics(),
     getTopLocationMetrics(),
+    getJoinRequestMonthlyTrend(),
+    getJoinRequestDailyTrend(),
   ])
 
   return {
@@ -286,6 +373,8 @@ async function getAdminInfoMetrics(): Promise<AdminInfoMetrics> {
     topMusicGenres: topTaxonomyMetrics.top_music_genres,
     countriesWithMostMembers: topLocationMetrics.countries_with_most_members,
     citiesWithMostMembers: topLocationMetrics.cities_with_most_members,
+    joinRequestsByMonth,
+    joinRequestsByDay,
   }
 }
 
