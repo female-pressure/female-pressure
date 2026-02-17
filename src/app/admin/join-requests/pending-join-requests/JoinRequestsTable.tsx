@@ -5,6 +5,8 @@ import Image from "next/image"
 import styles from "./JoinRequestsTable.module.scss"
 import formStyles from "@/components/form/Form.module.scss"
 import Pager from "@/components/search/Pager"
+import PageSizeSelector from "@/components/search/PageSizeSelector"
+import type { PageSize } from "@/interfaces/models/search"
 import sortSymbol from "../../../../../public/symbols/sortSymbol.svg"
 
 type JoinRequest = {
@@ -25,7 +27,6 @@ type JoinRequest = {
 type SortKey = "created" | "artist_name" | "special_gender"
 
 type SortDirection = "asc" | "desc"
-type PageSize = number | "all"
 
 interface Props {
   requests: JoinRequest[]
@@ -122,8 +123,20 @@ const JoinRequestsTable = ({ requests }: Props) => {
     setSelectedId((prev) => (prev === memberId ? null : memberId))
   }
 
+  const handlePageSizeChange = (nextPageSize: PageSize) => {
+    setPageSize(nextPageSize)
+    setCurrentPage(0)
+  }
+
   return (
     <div className={styles.wrapper}>
+      <div className={styles.pageSizeControlRow}>
+        <span className={styles.pageSizeControlLabel}>show</span>
+        <PageSizeSelector
+          pageSize={pageSize}
+          setPageSize={handlePageSizeChange}
+        />
+      </div>
       <div className={styles.tableContainer}>
         <div className={styles.tableHeader}>
           <div className={`${styles.tableCell} ${styles.headerCellWithSort}`}>

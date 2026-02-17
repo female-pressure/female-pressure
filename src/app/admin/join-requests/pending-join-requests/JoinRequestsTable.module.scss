@@ -6,6 +6,17 @@
   gap: 24px;
 }
 
+.pageSizeControlRow {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+}
+
+.pageSizeControlLabel {
+  text-transform: lowercase;
+}
+
 .controls {
   display: flex;
   align-items: center;
@@ -263,6 +274,10 @@
 }
 
 @media (max-width: 680px) {
+  .pageSizeControlRow {
+    justify-content: flex-start;
+  }
+
   .tableHeader {
     display: none;
   }
