@@ -270,7 +270,7 @@ const JoinRequestsTable = ({ requests }: Props) => {
                     >
                       <input
                         type="checkbox"
-                        checked={Boolean(request.special_gender)}
+                        checked={!Boolean(request.special_gender)}
                         readOnly
                         aria-label="gender yes or no"
                         onClick={preventToggle}
