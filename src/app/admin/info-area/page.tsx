@@ -17,20 +17,35 @@ export const metadata: Metadata = GenerateMetaData({
 
 export default async function AdminInfoAreaPage() {
   const infoMetrics = await getAdminInfoMetrics()
-  const currentMonth = new Date().getMonth() + 1
-  const currentIsoDay = ((new Date().getDay() + 6) % 7) + 1
+  const monthLabels = [
+    "jan",
+    "feb",
+    "mar",
+    "apr",
+    "may",
+    "jun",
+    "jul",
+    "aug",
+    "sep",
+    "oct",
+    "nov",
+    "dec",
+  ]
+  const dayLabels = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+  const currentMonthIndex = new Date().getMonth()
+  const currentIsoDayIndex = (new Date().getDay() + 6) % 7
   const monthlyMockCounts = [22, 24, 19, 21, 17, 20, 16, 18, 10, 14, 9, 11]
   const weeklyMockCounts = [6, 2, 5, 3, 4, 1, 2]
 
   const mockMonthlyChartData: JoinRequestsPoint[] = [
     ...monthlyMockCounts.map((count, index) => ({
-      label: `${((currentMonth - 1 - index + 12) % 12) + 1}`,
+      label: monthLabels[(currentMonthIndex - index + 12) % 12],
       count,
     })),
   ]
   const mockWeeklyChartData: JoinRequestsPoint[] = [
     ...weeklyMockCounts.map((count, index) => ({
-      label: `${((currentIsoDay - 1 - index + 7) % 7) + 1}`,
+      label: dayLabels[(currentIsoDayIndex - index + 7) % 7],
       count,
     })),
   ]
