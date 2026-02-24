@@ -20,7 +20,7 @@ const PageSizeSelector = ({ pageSize, setPageSize }: Props) => {
     setIsOpen(false)
   }
 
-  const handleClickOutside = (event: MouseEvent) => {
+  const handleClickOutside = (event: PointerEvent) => {
     if (
       dropdownRef.current &&
       !dropdownRef.current.contains(event.target as Node)
@@ -31,11 +31,15 @@ const PageSizeSelector = ({ pageSize, setPageSize }: Props) => {
 
   // Close dropdown when clicking outside
   useEffect(() => {
-    document.addEventListener("mousedown", handleClickOutside)
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside)
+    if (!isOpen) {
+      return
     }
-  }, [])
+
+    document.addEventListener("pointerdown", handleClickOutside)
+    return () => {
+      document.removeEventListener("pointerdown", handleClickOutside)
+    }
+  }, [isOpen])
 
   return (
     <div className={styles.pageSizeSelector} ref={dropdownRef}>

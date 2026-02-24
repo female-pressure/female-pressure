@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useEffect, useMemo, useState } from "react"
+import React, { useEffect, useMemo, useRef, useState } from "react"
 import Image from "next/image"
 import styles from "./JoinRequestsTable.module.scss"
 import formStyles from "@/components/form/Form.module.scss"
@@ -68,6 +68,7 @@ const JoinRequestsTable = ({ requests }: Props) => {
   const [sortDirection, setSortDirection] = useState<SortDirection>("desc")
   const [pageSize, setPageSize] = useState<PageSize>(DEFAULT_PAGE_SIZE)
   const [currentPage, setCurrentPage] = useState(0)
+  const selectedRowGroupRef = useRef<HTMLDivElement | null>(null)
 
   const sortedRequests = useMemo(() => {
     const copy = [...requests]
@@ -109,6 +110,27 @@ const JoinRequestsTable = ({ requests }: Props) => {
       setCurrentPage(pages - 1)
     }
   }, [currentPage, pages])
+
+  useEffect(() => {
+    if (selectedId === null) {
+      return
+    }
+
+    const handleOutsideClick = (event: MouseEvent) => {
+      if (!selectedRowGroupRef.current) {
+        return
+      }
+
+      if (!selectedRowGroupRef.current.contains(event.target as Node)) {
+        setSelectedId(null)
+      }
+    }
+
+    document.addEventListener("mousedown", handleOutsideClick)
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick)
+    }
+  }, [selectedId])
 
   const toggleSort = (nextKey: SortKey) => {
     if (nextKey === sortKey) {
@@ -234,7 +256,11 @@ const JoinRequestsTable = ({ requests }: Props) => {
             const isEmailVerifiedMissing =
               request.email_verified === null || request.email_verified === ""
             return (
-              <div key={request.member_id} className={styles.rowGroup}>
+              <div
+                key={request.member_id}
+                className={styles.rowGroup}
+                ref={isSelected ? selectedRowGroupRef : undefined}
+              >
                 <div
                   className={`${
                     isSelected ? styles.tableRowSelected : styles.tableRow
