@@ -17,28 +17,22 @@ export const metadata: Metadata = GenerateMetaData({
 
 export default async function AdminInfoAreaPage() {
   const infoMetrics = await getAdminInfoMetrics()
+  const currentMonth = new Date().getMonth() + 1
+  const currentIsoDay = ((new Date().getDay() + 6) % 7) + 1
+  const monthlyMockCounts = [22, 24, 19, 21, 17, 20, 16, 18, 10, 14, 9, 11]
+  const weeklyMockCounts = [6, 2, 5, 3, 4, 1, 2]
+
   const mockMonthlyChartData: JoinRequestsPoint[] = [
-    { label: "1", count: 11 },
-    { label: "2", count: 9 },
-    { label: "3", count: 14 },
-    { label: "4", count: 10 },
-    { label: "5", count: 18 },
-    { label: "6", count: 16 },
-    { label: "7", count: 20 },
-    { label: "8", count: 17 },
-    { label: "9", count: 21 },
-    { label: "10", count: 19 },
-    { label: "11", count: 24 },
-    { label: "12", count: 22 },
+    ...monthlyMockCounts.map((count, index) => ({
+      label: `${((currentMonth - 1 - index + 12) % 12) + 1}`,
+      count,
+    })),
   ]
   const mockWeeklyChartData: JoinRequestsPoint[] = [
-    { label: "1", count: 2 },
-    { label: "2", count: 1 },
-    { label: "3", count: 4 },
-    { label: "4", count: 3 },
-    { label: "5", count: 5 },
-    { label: "6", count: 2 },
-    { label: "7", count: 6 },
+    ...weeklyMockCounts.map((count, index) => ({
+      label: `${((currentIsoDay - 1 - index + 7) % 7) + 1}`,
+      count,
+    })),
   ]
   const metrics: {
     title: string
@@ -119,7 +113,7 @@ export default async function AdminInfoAreaPage() {
       <section className={styles.grid}>
         {metrics.map((metric) => (
           <article
-            className={`${styles.card} ${metric.halfWidth ? styles.halfWidth : ""}`}
+            className={`${styles.card} ${metric.halfWidth ? styles.halfWidth : ""} ${metric.chartData ? styles.noHoverCard : ""}`}
             key={metric.title}
           >
             <h2 className={styles.title}>{metric.title}</h2>

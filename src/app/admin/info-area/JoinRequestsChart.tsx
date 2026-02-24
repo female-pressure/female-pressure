@@ -33,6 +33,8 @@ export default function JoinRequestsChart({
         panY: false,
         wheelX: "none",
         wheelY: "none",
+        pinchZoomX: false,
+        pinchZoomY: false,
       })
     )
 
@@ -74,26 +76,26 @@ export default function JoinRequestsChart({
           valueYField: "count",
         })
       )
+      const primaryBarColor = am5.color(0x0083a5)
+      const secondaryBarColor = am5.color(0x50e0e5)
       columnSeries.columns.template.setAll({
-        fill: am5.color(0x0083a5),
-        stroke: am5.color(0x0083a5),
+        templateField: "columnSettings",
         width: am5.percent(55),
         cornerRadiusTL: 4,
         cornerRadiusTR: 4,
+        tooltipText: "",
+        interactive: false,
       })
-      columnSeries.bullets.push(() =>
-        am5.Bullet.new(root, {
-          locationY: 0,
-          sprite: am5.Label.new(root, {
-            text: "{valueY}",
-            centerX: am5.percent(50),
-            centerY: am5.percent(100),
-            populateText: true,
-            fill: am5.color(0x000000),
-          }),
-        })
+      columnSeries.columns.template.states.create("hover", {})
+      columnSeries.data.setAll(
+        data.map((item, index) => ({
+          ...item,
+          columnSettings: {
+            fill: index % 2 === 0 ? secondaryBarColor : primaryBarColor,
+            stroke: index % 2 === 0 ? secondaryBarColor : primaryBarColor,
+          },
+        }))
       )
-      columnSeries.data.setAll(data)
       columnSeries.appear(700)
     } else {
       const lineSeries = chart.series.push(
@@ -107,25 +109,23 @@ export default function JoinRequestsChart({
           fill: am5.color(0x0083a5),
         })
       )
-      lineSeries.strokes.template.setAll({ strokeWidth: 2.5 })
+      lineSeries.strokes.template.setAll({
+        strokeWidth: 2.5,
+        interactive: false,
+      })
+      lineSeries.strokes.template.states.create("hover", {
+        stroke: am5.color(0x0083a5),
+        strokeWidth: 2.5,
+      })
+      lineSeries.setAll({ tooltip: undefined })
       lineSeries.bullets.push(() =>
         am5.Bullet.new(root, {
           sprite: am5.Circle.new(root, {
             radius: 4,
             fill: am5.color(0x0083a5),
             stroke: am5.color(0x0083a5),
-          }),
-        })
-      )
-      lineSeries.bullets.push(() =>
-        am5.Bullet.new(root, {
-          locationY: 0,
-          sprite: am5.Label.new(root, {
-            text: "{valueY}",
-            centerX: am5.percent(50),
-            centerY: am5.percent(100),
-            populateText: true,
-            fill: am5.color(0x000000),
+            tooltipText: "",
+            interactive: false,
           }),
         })
       )
