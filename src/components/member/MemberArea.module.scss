@@ -106,7 +106,7 @@
   right: 0;
   top: v.$header-desktop-height;
   z-index: 5;
-  overflow-y: auto;
+  overflow-y: hidden;
   overflow-x: hidden;
   width: max-content;
   min-width: 287px;
@@ -114,6 +114,12 @@
   max-height: 0;
   transition: max-height 0.2s ease-in-out;
   box-shadow: 0 7px 5px -2px rgba(0, 0, 0, 0.1);
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
 
   &.loginDropdown {
     @media #{b.$desktop} {
