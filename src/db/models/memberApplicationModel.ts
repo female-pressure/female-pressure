@@ -274,6 +274,7 @@ async function fetchJoinRequests(): Promise<JoinRequest[]> {
            ON m.member_id = ann.member_id
  LEFT JOIN admin_name an
            ON m.admin_id = an.member_id
+           AND m.locked IS NOT NULL
      WHERE member_status = 'applicant'
   `
   return await runQuery(queryString)
