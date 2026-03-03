@@ -276,6 +276,7 @@ async function fetchJoinRequests(): Promise<JoinRequest[]> {
            ON m.admin_id = an.member_id
            AND m.locked IS NOT NULL
      WHERE member_status = 'applicant'
+  ORDER BY created DESC 
   `
   return await runQuery(queryString)
 }
