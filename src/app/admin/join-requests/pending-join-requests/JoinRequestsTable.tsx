@@ -2,7 +2,6 @@
 
 import type { PageSize } from "@/interfaces/models/search"
 import type { JoinRequest } from "@/interfaces/models/memberApplication"
-
 import React, { useEffect, useMemo, useRef, useState } from "react"
 import Image from "next/image"
 import Pager from "@/components/search/Pager"
@@ -242,7 +241,9 @@ const JoinRequestsTable = ({ requests }: Props) => {
             return (
               <div
                 key={request.member_id}
-                className={styles.rowGroup}
+                className={`${styles.rowGroup} ${
+                  isSelected ? styles.rowGroupSelected : ""
+                }`}
                 ref={isSelected ? selectedRowGroupRef : undefined}
               >
                 <div
@@ -393,7 +394,10 @@ your f:p admin squad`}
                         <button
                           type="button"
                           className={`${styles.detailActionButton} ${styles.approveButton}`}
-                          disabled
+                          disabled={
+                            !request.email_verified ||
+                            request.email_verified === ""
+                          }
                         >
                           approve
                         </button>
@@ -415,7 +419,6 @@ your f:p admin squad`}
                         <button
                           type="button"
                           className={`${styles.detailActionButton} ${styles.denyButton}`}
-                          disabled
                         >
                           deny
                         </button>

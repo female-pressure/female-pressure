@@ -4,6 +4,7 @@
   display: flex;
   flex-direction: column;
   gap: 24px;
+  padding-bottom: 24px;
 }
 
 .pageSizeControlRow {
@@ -74,6 +75,10 @@
 
 .rowGroup {
   position: relative;
+}
+
+.rowGroupSelected {
+  z-index: 40;
 }
 
 .tableCell {
@@ -198,7 +203,7 @@
 }
 
 .detailTextarea {
-  border: 2px solid v.$mint;
+  border: 2px solid #000;
   padding: 8px;
   min-height: 0;
   resize: none;
@@ -217,6 +222,13 @@
   opacity: 0.7;
   align-self: stretch;
   color: #000;
+
+  &:disabled {
+    background-color: #d9d9d9 !important;
+    color: #000000;
+    cursor: not-allowed;
+    opacity: 1;
+  }
 }
 
 .deferButton {
