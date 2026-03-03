@@ -1,5 +1,6 @@
 import type { PoolClient } from "pg"
 import type { Disclosure, Member } from "@/interfaces/models/members"
+import type { JoinRequest } from "@/interfaces/models/memberApplication"
 
 import { Result, err } from "neverthrow"
 import { z } from "zod"
@@ -233,9 +234,55 @@ async function createMemberRecord(
   return result.rows[0].member_id
 }
 
+async function fetchJoinRequests(): Promise<JoinRequest[]> {
+  const queryString = `
+      WITH web_link_name AS (
+            SELECT web_link 
+                 , member_id
+             FROM names
+            WHERE name_type = 'link'
+           ),
+           artist_name_name AS (
+            SELECT name
+                 , member_id
+             FROM names
+            WHERE name_type = 'display_name'
+           ),
+           admin_name AS (
+             SELECT name
+                  , member_id
+               FROM names
+              WHERE name_type = 'display_name'
+           )
+    SELECT m.member_id
+         , email
+         , created
+         , first_name
+         , last_name
+         , email
+         , email_verified
+         , special_gender
+         , gender_explain
+         , join_motive
+         , wln.web_link
+         , ann.name AS artist_name
+         , an.name AS locked_by
+      FROM members m
+      JOIN web_link_name wln
+           ON m.member_id = wln.member_id
+ LEFT JOIN artist_name_name ann
+           ON m.member_id = ann.member_id
+ LEFT JOIN admin_name an
+           ON m.admin_id = an.member_id
+     WHERE member_status = 'applicant'
+  `
+  return await runQuery(queryString)
+}
+
 export {
   approveMemmberApplication,
   createAccount,
   createMemberApplication,
   checkAccountHash,
+  fetchJoinRequests,
 }

@@ -1,28 +1,16 @@
 "use client"
 
+import type { PageSize } from "@/interfaces/models/search"
+import type { JoinRequest } from "@/interfaces/models/memberApplication"
+
 import React, { useEffect, useMemo, useRef, useState } from "react"
 import Image from "next/image"
-import styles from "./JoinRequestsTable.module.scss"
-import formStyles from "@/components/form/Form.module.scss"
 import Pager from "@/components/search/Pager"
 import PageSizeSelector from "@/components/search/PageSizeSelector"
-import type { PageSize } from "@/interfaces/models/search"
-import sortSymbol from "../../../../../public/symbols/sortSymbol.svg"
 
-type JoinRequest = {
-  member_id: number
-  created: string
-  first_name: string | null
-  last_name: string | null
-  artist_name?: string | null
-  email: string | null
-  email_verified: string | null
-  locked_by: string | null
-  special_gender: boolean | null
-  gender_explain: string | null
-  join_motive: string | null
-  web_link: string | null
-}
+import styles from "./JoinRequestsTable.module.scss"
+import formStyles from "@/components/form/Form.module.scss"
+import sortSymbol from "../../../../../public/symbols/sortSymbol.svg"
 
 type SortKey = "created" | "artist_name" | "special_gender"
 
@@ -32,18 +20,16 @@ interface Props {
   requests: JoinRequest[]
 }
 
-const formatDate = (value: string) => {
-  const parsed = new Date(value)
-  if (Number.isNaN(parsed.getTime())) {
-    return value
-  }
-  const year = parsed.getFullYear()
-  const month = String(parsed.getMonth() + 1).padStart(2, "0")
-  const day = String(parsed.getDate()).padStart(2, "0")
+const DEFAULT_PAGE_SIZE = 10
+
+const formatDate = (date: Date) => {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, "0")
+  const day = String(date.getDate()).padStart(2, "0")
   return `${year} - ${month} - ${day}`
 }
 
-const getSortValue = (request: JoinRequest, key: SortKey) => {
+function getSortValue(request: JoinRequest, key: SortKey) {
   switch (key) {
     case "created":
       return new Date(request.created).getTime()
@@ -59,8 +45,6 @@ const getSortValue = (request: JoinRequest, key: SortKey) => {
 const preventToggle = (event: React.SyntheticEvent) => {
   event.preventDefault()
 }
-
-const DEFAULT_PAGE_SIZE = 10
 
 const JoinRequestsTable = ({ requests }: Props) => {
   const [selectedId, setSelectedId] = useState<number | null>(null)

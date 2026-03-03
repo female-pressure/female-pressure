@@ -1,21 +1,23 @@
-import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import type { Metadata } from "next"
-import GenerateMetaData from "@/components/shared/GenerateMetaData"
+
 import React from "react"
+import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
+import GenerateMetaData from "@/components/shared/GenerateMetaData"
 import JoinRequestsTable from "./JoinRequestsTable"
-import { mockJoinRequests } from "./mockJoinRequests"
+import { fetchJoinRequests } from "@/db/models/memberApplicationModel"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "admin join requests",
   description: "admin join requests",
 })
 
-export default function PendingJoinRequestsPage() {
+export default async function PendingJoinRequestsPage() {
+  const joinRequests = await fetchJoinRequests()
   return (
     <>
       <ScrollToTopOnMount />
       <h1>pending join requests</h1>
-      <JoinRequestsTable requests={mockJoinRequests} />
+      <JoinRequestsTable requests={joinRequests} />
     </>
   )
 }
