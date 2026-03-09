@@ -237,7 +237,7 @@ async function createMemberRecord(
 async function fetchJoinRequests(): Promise<JoinRequest[]> {
   const queryString = `
       WITH web_link_name AS (
-            SELECT web_link 
+            SELECT web_link
                  , member_id
              FROM names
             WHERE name_type = 'link'
@@ -276,7 +276,7 @@ async function fetchJoinRequests(): Promise<JoinRequest[]> {
            ON m.admin_id = an.member_id
            AND m.locked IS NOT NULL
      WHERE member_status = 'applicant'
-  ORDER BY created DESC 
+  ORDER BY created DESC
   `
   return await runQuery(queryString)
 }
