@@ -1,0 +1,97 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  min-height: 110px;
+  padding: 10px;
+  background: rgb(0 131 165 / 10%);
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+  color: #000;
+
+  &:hover {
+    background: #0083a5;
+    color: #fff;
+  }
+}
+
+.halfWidth {
+  grid-column: span 2;
+}
+
+.noHoverCard {
+  transition: none;
+
+  &:hover {
+    background: rgb(0 131 165 / 10%);
+    color: #000;
+  }
+
+  .value {
+    color: #000;
+  }
+
+  &:hover .value {
+    color: #000;
+  }
+}
+
+.title {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: lowercase;
+}
+
+.separator {
+  margin: 0.75rem 0;
+  border-top: 1px solid currentColor;
+}
+
+.value {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: #000;
+
+  .card:hover & {
+    color: #fff;
+  }
+}
+
+.card.noHoverCard:hover .value {
+  color: #000;
+}
+
+.valueRow {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.valueCount {
+  font-size: 12px;
+  font-weight: 400;
+}
+
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .halfWidth {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 600px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}

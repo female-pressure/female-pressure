@@ -27,15 +27,16 @@ export default async () => {
 
       <h2>preface</h2>
       <p>
-        this project was up and running from 2005 to 2009. at some point, we
-        would have had to update to another, newer open source basis for
-        administrating the sounds and this turned out to be a lot more
-        intractable than anticipated. apart from that, the interest of the
-        community in open:sounds depended largely on record releases and the
-        repository was only used after calls for contributions to physical
-        releases. so, consequently, we decided to stop this experiment and see
-        if there would be a better, more feasible way to share sounds within the
-        female:pressure community in the future.
+        this project was active from 2005 to 2009. over time, it became clear
+        that continuing would require migrating to a newer open-source platform
+        to manage the sound repository. however, the complexity of this
+        transition proved far greater than anticipated. community engagement
+        with open:sounds was also closely tied to record releases. the
+        repository was primarily accessed in response to specific calls for
+        contributions to physical releases, rather than as an ongoing resource.
+        for these reasons, we decided to end this experiment and see how sound
+        sharing within the female:pressure community might develop in the
+        future.
       </p>
 
       <h2>the project</h2>

@@ -1,65 +1,41 @@
 "use client"
 
-import React, { useEffect, useMemo, useState } from "react"
+import type { PageSize } from "@/interfaces/models/search"
+import type { JoinRequest } from "@/interfaces/models/memberApplication"
+import React, { useEffect, useMemo, useRef, useState } from "react"
+import Image from "next/image"
+import Pager from "@/components/search/Pager"
+import PageSizeSelector from "@/components/search/PageSizeSelector"
+
 import styles from "./JoinRequestsTable.module.scss"
 import formStyles from "@/components/form/Form.module.scss"
-import Pager from "@/components/search/Pager"
+import sortSymbol from "../../../../../public/symbols/sortSymbol.svg"
 
-type JoinRequest = {
-  member_id: number
-  created: string
-  first_name: string | null
-  last_name: string | null
-  email: string | null
-  email_verified: string | null
-  locked_by: string | null
-  special_gender: boolean
-  gender_explain: string | null
-  join_motive: string | null
-  web_link: string | null
-}
-
-type SortKey =
-  | "created"
-  | "first_name"
-  | "last_name"
-  | "web_link"
-  | "special_gender"
-  | "email_verified"
+type SortKey = "created" | "artist_name" | "special_gender"
 
 type SortDirection = "asc" | "desc"
-type PageSize = number | "all"
 
 interface Props {
   requests: JoinRequest[]
 }
 
-const formatDate = (value: string) => {
-  const parsed = new Date(value)
-  if (Number.isNaN(parsed.getTime())) {
-    return value
-  }
-  return parsed.toLocaleDateString("en-GB", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  })
+const DEFAULT_PAGE_SIZE = 10
+
+const formatDate = (date: Date) => {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, "0")
+  const day = String(date.getDate()).padStart(2, "0")
+  return `${year} - ${month} - ${day}`
 }
 
-const getSortValue = (request: JoinRequest, key: SortKey) => {
+function getSortValue(request: JoinRequest, key: SortKey) {
   switch (key) {
     case "created":
       return new Date(request.created).getTime()
-    case "first_name":
-      return request.first_name ?? ""
-    case "last_name":
-      return request.last_name ?? ""
-    case "web_link":
-      return request.web_link ?? ""
+    case "artist_name":
+      return request.artist_name ?? ""
     case "special_gender":
       return request.special_gender ? 1 : 0
-    case "email_verified":
-      return request.email_verified ? 1 : 0
     default:
       return ""
   }
@@ -69,14 +45,13 @@ const preventToggle = (event: React.SyntheticEvent) => {
   event.preventDefault()
 }
 
-const DEFAULT_PAGE_SIZE = 10
-
 const JoinRequestsTable = ({ requests }: Props) => {
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const [sortKey, setSortKey] = useState<SortKey>("created")
-  const [sortDirection, setSortDirection] = useState<SortDirection>("desc")
+  const [sortDirection, setSortDirection] = useState<SortDirection>("asc")
   const [pageSize, setPageSize] = useState<PageSize>(DEFAULT_PAGE_SIZE)
   const [currentPage, setCurrentPage] = useState(0)
+  const selectedRowGroupRef = useRef<HTMLDivElement | null>(null)
 
   const sortedRequests = useMemo(() => {
     const copy = [...requests]
@@ -119,6 +94,27 @@ const JoinRequestsTable = ({ requests }: Props) => {
     }
   }, [currentPage, pages])
 
+  useEffect(() => {
+    if (selectedId === null) {
+      return
+    }
+
+    const handleOutsideClick = (event: MouseEvent) => {
+      if (!selectedRowGroupRef.current) {
+        return
+      }
+
+      if (!selectedRowGroupRef.current.contains(event.target as Node)) {
+        setSelectedId(null)
+      }
+    }
+
+    document.addEventListener("mousedown", handleOutsideClick)
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick)
+    }
+  }, [selectedId])
+
   const toggleSort = (nextKey: SortKey) => {
     if (nextKey === sortKey) {
       setSortDirection((prev) => (prev === "asc" ? "desc" : "asc"))
@@ -132,63 +128,98 @@ const JoinRequestsTable = ({ requests }: Props) => {
     setSelectedId((prev) => (prev === memberId ? null : memberId))
   }
 
+  const handlePageSizeChange = (nextPageSize: PageSize) => {
+    setPageSize(nextPageSize)
+    setCurrentPage(0)
+  }
+
   return (
     <div className={styles.wrapper}>
+      <div className={styles.pageSizeControlRow}>
+        <span className={styles.pageSizeControlLabel}>show</span>
+        <PageSizeSelector
+          pageSize={pageSize}
+          setPageSize={handlePageSizeChange}
+        />
+      </div>
       <div className={styles.tableContainer}>
         <div className={styles.tableHeader}>
-          <div className={styles.tableCell}>
+          <div className={`${styles.tableCell} ${styles.headerCellWithSort}`}>
+            <span className={styles.headerLabel}>date created</span>
             <button
               type="button"
-              onClick={() => toggleSort("created")}
-              className={styles.headerButton}
+              onClick={(e) => {
+                e.stopPropagation()
+                toggleSort("created")
+              }}
+              className={styles.sortIconButton}
+              aria-label="sort by date created"
             >
-              date created
+              <Image
+                src={sortSymbol}
+                alt=""
+                width={16}
+                height={16}
+                className={
+                  sortKey === "created" ? styles.sortIconActive : undefined
+                }
+              />
             </button>
           </div>
           <div className={styles.tableCell}>
+            <span className={styles.headerLabel}>first name</span>
+          </div>
+          <div className={styles.tableCell}>
+            <span className={styles.headerLabel}>last name</span>
+          </div>
+          <div className={`${styles.tableCell} ${styles.headerCellWithSort}`}>
+            <span className={styles.headerLabel}>artist name</span>
             <button
               type="button"
-              onClick={() => toggleSort("first_name")}
-              className={styles.headerButton}
+              onClick={(e) => {
+                e.stopPropagation()
+                toggleSort("artist_name")
+              }}
+              className={styles.sortIconButton}
+              aria-label="sort by artist name"
             >
-              first name
+              <Image
+                src={sortSymbol}
+                alt=""
+                width={16}
+                height={16}
+                className={
+                  sortKey === "artist_name" ? styles.sortIconActive : undefined
+                }
+              />
+            </button>
+          </div>
+          <div className={`${styles.tableCell} ${styles.headerCellWithSort}`}>
+            <span className={styles.headerLabel}>gender</span>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation()
+                toggleSort("special_gender")
+              }}
+              className={styles.sortIconButton}
+              aria-label="sort by gender"
+            >
+              <Image
+                src={sortSymbol}
+                alt=""
+                width={16}
+                height={16}
+                className={
+                  sortKey === "special_gender"
+                    ? styles.sortIconActive
+                    : undefined
+                }
+              />
             </button>
           </div>
           <div className={styles.tableCell}>
-            <button
-              type="button"
-              onClick={() => toggleSort("last_name")}
-              className={styles.headerButton}
-            >
-              last name
-            </button>
-          </div>
-          <div className={styles.tableCell}>
-            <button
-              type="button"
-              onClick={() => toggleSort("web_link")}
-              className={styles.headerButton}
-            >
-              web link
-            </button>
-          </div>
-          <div className={styles.tableCell}>
-            <button
-              type="button"
-              onClick={() => toggleSort("special_gender")}
-              className={styles.headerButton}
-            >
-              gender
-            </button>
-          </div>
-          <div className={styles.tableCell}>
-            <button
-              type="button"
-              onClick={() => toggleSort("email_verified")}
-              className={styles.headerButton}
-            >
-              email verified
-            </button>
+            <span className={styles.headerLabel}>email verified</span>
           </div>
           <div className={styles.tableCell}>
             <span className={styles.headerLabel}>locked by</span>
@@ -202,12 +233,23 @@ const JoinRequestsTable = ({ requests }: Props) => {
           )}
           {pagedRequests.map((request) => {
             const isSelected = request.member_id === selectedId
+            const isGenderMissing =
+              request.special_gender === true &&
+              (!request.gender_explain || request.gender_explain.trim() === "")
+            const isEmailVerifiedMissing =
+              request.email_verified === null || request.email_verified === ""
             return (
-              <div key={request.member_id} className={styles.rowGroup}>
+              <div
+                key={request.member_id}
+                className={`${styles.rowGroup} ${
+                  isSelected ? styles.rowGroupSelected : ""
+                }`}
+                ref={isSelected ? selectedRowGroupRef : undefined}
+              >
                 <div
-                  className={
+                  className={`${
                     isSelected ? styles.tableRowSelected : styles.tableRow
-                  }
+                  } ${request.locked_by ? styles.tableRowLocked : ""}`.trim()}
                   onClick={() => handleRowSelect(request.member_id)}
                   role="button"
                   tabIndex={0}
@@ -227,25 +269,19 @@ const JoinRequestsTable = ({ requests }: Props) => {
                     {request.last_name ?? "-"}
                   </div>
                   <div className={styles.tableCell}>
-                    {request.web_link ? (
-                      <a
-                        href={request.web_link}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        {request.web_link}
-                      </a>
-                    ) : (
-                      "-"
-                    )}
+                    {request.artist_name ?? "-"}
                   </div>
-                  <div className={styles.tableCell}>
+                  <div
+                    className={`${styles.tableCell} ${styles.tableCellCenter}`}
+                  >
                     <div
-                      className={`${formStyles.checkBoxWrapper} ${styles.checkboxOverride}`}
+                      className={`${formStyles.checkBoxWrapper} ${styles.checkboxOverride} ${
+                        isGenderMissing ? styles.checkboxMissing : ""
+                      }`}
                     >
                       <input
                         type="checkbox"
-                        checked={request.special_gender}
+                        checked={Boolean(request.special_gender)}
                         readOnly
                         aria-label="gender yes or no"
                         onClick={preventToggle}
@@ -257,9 +293,13 @@ const JoinRequestsTable = ({ requests }: Props) => {
                       />
                     </div>
                   </div>
-                  <div className={styles.tableCell}>
+                  <div
+                    className={`${styles.tableCell} ${styles.tableCellCenter}`}
+                  >
                     <div
-                      className={`${formStyles.checkBoxWrapper} ${styles.checkboxOverride}`}
+                      className={`${formStyles.checkBoxWrapper} ${styles.checkboxOverride} ${
+                        isEmailVerifiedMissing ? styles.checkboxMissing : ""
+                      }`}
                     >
                       <input
                         type="checkbox"
@@ -276,7 +316,7 @@ const JoinRequestsTable = ({ requests }: Props) => {
                     </div>
                   </div>
                   <div className={styles.tableCell}>
-                    {request.locked_by ?? "susanne"}
+                    {request.locked_by ?? ""}
                   </div>
                 </div>
                 {isSelected && (
@@ -354,7 +394,10 @@ your f:p admin squad`}
                         <button
                           type="button"
                           className={`${styles.detailActionButton} ${styles.approveButton}`}
-                          disabled
+                          disabled={
+                            !request.email_verified ||
+                            request.email_verified === ""
+                          }
                         >
                           approve
                         </button>
@@ -376,7 +419,6 @@ your f:p admin squad`}
                         <button
                           type="button"
                           className={`${styles.detailActionButton} ${styles.denyButton}`}
-                          disabled
                         >
                           deny
                         </button>

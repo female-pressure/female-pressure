@@ -50,20 +50,6 @@
   margin-bottom: 10px;
 }
 
-.locationTagPill {
-  display: inline-flex;
-  align-items: center;
-}
-
-.removeTagButton {
-  margin-left: 5px;
-  height: 15px;
-  width: 15px;
-  font-size: 18px;
-  font-weight: 800;
-  cursor: pointer;
-}
-
 .submitButton {
   width: 100%;
   font-weight: 500;
@@ -76,6 +62,17 @@
 
 .bookingContactGroup .bookingInput:last-of-type {
   margin-bottom: 0;
+}
+
+.filterTreeHeader {
+  font-size: 14px;
+  font-weight: normal;
+  font-style: italic;
+  color: v.$teal;
+}
+
+.filterTreeHeaderError {
+  color: v.$error;
 }
 
 // FilterTree z-index management for ProfileSettingsForm

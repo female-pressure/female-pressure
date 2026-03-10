@@ -4,6 +4,18 @@
   display: flex;
   flex-direction: column;
   gap: 24px;
+  padding-bottom: 24px;
+}
+
+.pageSizeControlRow {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+}
+
+.pageSizeControlLabel {
+  text-transform: lowercase;
 }
 
 .controls {
@@ -30,6 +42,7 @@
   font-weight: bold;
   display: grid;
   grid-template-columns: repeat(7, minmax(140px, 1fr));
+  border-top: 2px solid #50e0e5;
   border-bottom: 2px solid #50e0e5;
 }
 
@@ -54,13 +67,24 @@
   background-color: #50e0e5;
 }
 
+.tableRowLocked {
+  .tableCell {
+    opacity: 0.3;
+  }
+}
+
 .rowGroup {
   position: relative;
+}
+
+.rowGroupSelected {
+  z-index: 40;
 }
 
 .tableCell {
   padding: 10px;
   text-align: left;
+  align-content: center;
   text-transform: lowercase;
   min-width: 0;
   overflow: hidden;
@@ -68,9 +92,21 @@
   text-wrap: nowrap;
 }
 
+.tableCellCenter {
+  display: flex;
+  justify-content: center;
+  margin-left: -20px;
+}
+
 .checkboxOverride {
   input[type="checkbox"] {
     border-color: #000;
+  }
+}
+
+.checkboxMissing {
+  input[type="checkbox"] {
+    border-color: #ff0033;
   }
 }
 
@@ -81,6 +117,31 @@
   font: inherit;
   cursor: pointer;
   text-transform: lowercase;
+}
+
+.headerCellWithSort {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sortIconButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  padding: 2px;
+  cursor: pointer;
+  flex-shrink: 0;
+
+  &:hover {
+    opacity: 0.8;
+  }
+}
+
+.sortIconActive {
+  opacity: 1;
 }
 
 .headerLabel {
@@ -142,7 +203,7 @@
 }
 
 .detailTextarea {
-  border: 2px solid v.$mint;
+  border: 2px solid #000;
   padding: 8px;
   min-height: 0;
   resize: none;
@@ -161,6 +222,13 @@
   opacity: 0.7;
   align-self: stretch;
   color: #000;
+
+  &:disabled {
+    background-color: #d9d9d9 !important;
+    color: #000000;
+    cursor: not-allowed;
+    opacity: 1;
+  }
 }
 
 .deferButton {
@@ -224,6 +292,10 @@
 }
 
 @media (max-width: 680px) {
+  .pageSizeControlRow {
+    justify-content: flex-start;
+  }
+
   .tableHeader {
     display: none;
   }

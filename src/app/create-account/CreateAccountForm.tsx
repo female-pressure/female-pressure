@@ -26,7 +26,6 @@ import SubmitButton from "@/components/form/SubmitButton"
 import Password from "@/components/member/Password"
 
 import clearSymbol from "../../../public/symbols/clearSymbol.svg"
-import xSymbol from "../../../public/symbols/xSymbol.svg"
 
 import styles from "@/components/form/Form.module.scss"
 import profileStyles from "@/app/member/profile-settings/ProfileSettingsForm.module.scss"
@@ -549,13 +548,12 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
                 >
                   <span>{location.name}</span>
                   <Image
-                    src={xSymbol}
+                    src={clearSymbol}
                     alt="clear symbol"
-                    className={profileStyles.removeTagButton}
+                    className={classnames(searchStyles.removeTagButton)}
                     width={15}
                     height={15}
                     onClick={() => removeLocation(index)}
-                    style={{ filter: "brightness(0)" }}
                   />
                 </div>
               ))}
@@ -583,15 +581,12 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
               title="work field"
               header={
                 <span
-                  style={{
-                    fontSize: "14px",
-                    color:
-                      !!errors?.workfields && !workFieldsOpen
-                        ? "#f82e65"
-                        : "#3BC0A3",
-                    fontWeight: "normal",
-                    fontStyle: "italic",
-                  }}
+                  className={classnames(
+                    profileStyles.filterTreeHeader,
+                    !!errors?.workfields &&
+                      !workFieldsOpen &&
+                      profileStyles.filterTreeHeaderError
+                  )}
                 >
                   {workFieldsOpen
                     ? `you have selected ${selectedWorkFields.length} of ${maxCatalogLimits.work_fields} work fields`
@@ -631,7 +626,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
                   <Image
                     src={clearSymbol}
                     alt="clear symbol"
-                    className={profileStyles.removeTagButton}
+                    className={searchStyles.removeTagButton}
                     width={15}
                     height={15}
                     onClick={() => {
@@ -662,12 +657,10 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
               title="music genre"
               header={
                 <span
-                  style={{
-                    fontSize: "14px",
-                    color: !!errors?.genres ? "#f82e65" : "#3BC0A3",
-                    fontWeight: "normal",
-                    fontStyle: "italic",
-                  }}
+                  className={classnames(
+                    profileStyles.filterTreeHeader,
+                    !!errors?.genres && profileStyles.filterTreeHeaderError
+                  )}
                 >
                   {genresOpen
                     ? `you have selected ${selectedGenres.length} of ${maxCatalogLimits.genres} music genres`
@@ -705,7 +698,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
                   <Image
                     src={clearSymbol}
                     alt="clear symbol"
-                    className={profileStyles.removeTagButton}
+                    className={searchStyles.removeTagButton}
                     width={15}
                     height={15}
                     onClick={() => {
@@ -735,9 +728,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
               profile [public].
             </InfoBubble>
           </div>
-          <div>
-            <b>{email}</b>
-          </div>
+          <div>{email}</div>
           <PrivacySelector
             value={formData.disclose.email}
             onChange={(value) => handleDiscloseChange("email", value)}
@@ -751,8 +742,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
               password<span className={styles.asterisk}>*</span>
             </label>
             <InfoBubble>
-              choose a strong password for your account. minimum length is 8
-              characters.
+              the minimum password length is 8 characters.
             </InfoBubble>
           </div>
           <Password
@@ -799,10 +789,10 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
         </FlashMessage>
 
         <div>
-          <p style={{ marginBottom: 0 }}>
+          <div>
             all information can be updated later in the profile settings and
             account settings.
-          </p>
+          </div>
         </div>
 
         <SubmitButton

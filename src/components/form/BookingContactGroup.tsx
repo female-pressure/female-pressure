@@ -20,7 +20,7 @@ import addSymbol from "../../../public/symbols/addSymbol.svg"
 import addSymbolGrey from "../../../public/symbols/addSymbolGrey.svg"
 import xSymbol from "../../../public/symbols/xSymbol.svg"
 
-import styles from "./BookingContactGroupField.module.scss"
+import styles from "./BookingContactGroup.module.scss"
 import formStyles from "./Form.module.scss"
 
 const createEmptyContact = (): BookingContact => ({
@@ -40,7 +40,7 @@ interface Props {
 
 type ContactState = "empty" | "ready" | "finalized"
 
-const BookingContactField = ({
+const BookingContactGroup = ({
   value,
   onChange,
   maxFields,
@@ -51,6 +51,10 @@ const BookingContactField = ({
   const [lastEditedIndex, setLastEditedIndex] = useState<number | null>(null)
   const [fieldErrors, setFieldErrors] = useState<{
     [index: number]: { region?: string; name?: string; contact?: string }
+  }>({})
+
+  const [modifiedRows, setModifiedRows] = useState<{
+    [index: number]: boolean
   }>({})
 
   // initialize with existing contacts or an empty group if no contacts exist yet
@@ -178,13 +182,14 @@ const BookingContactField = ({
     index: number
   ): ContactState => {
     const complete = isComplete(contact)
-    const focused = focusedIndex === index
     if (!complete) {
       return "empty"
     }
-    if (focused) {
+
+    if (modifiedRows[index]) {
       return "ready"
     }
+
     return "finalized"
   }
 
@@ -226,6 +231,8 @@ const BookingContactField = ({
 
     setContacts(newContacts)
     onChange(newContacts.filter((c) => !isEmpty(c)))
+
+    setModifiedRows((prev) => ({ ...prev, [index]: true }))
 
     // If a group is fully empty, don't keep any errors around for it.
     if (isEmpty(newContacts[index])) {
@@ -314,6 +321,12 @@ const BookingContactField = ({
       return
     }
 
+    setModifiedRows((prev) => {
+      const next = { ...prev }
+      delete next[index]
+      return next
+    })
+
     setFocusedIndex(null)
     const next = addEmptyGroup(contacts, null)
     setContacts(next)
@@ -395,6 +408,8 @@ const BookingContactField = ({
       newContacts[index] = { ...newContacts[index], ...getContactFields(value) }
       setContacts(newContacts)
       onChange(newContacts.filter((c) => !isEmpty(c)))
+
+      setModifiedRows((prev) => ({ ...prev, [index]: true }))
 
       if (lastEditedIndex !== index) {
         if (lastEditedIndex !== null) {
@@ -557,4 +572,4 @@ const BookingContactField = ({
   )
 }
 
-export default BookingContactField
+export default BookingContactGroup
