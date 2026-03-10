@@ -86,7 +86,7 @@ export default function EmailForm({ currentEmail, greetingName }: Props) {
             this is the primary email associated with your account.
           </InfoBubble>
         </div>
-        <p style={{ fontWeight: "bold" }}>{currentEmail}</p>
+        <p>{currentEmail}</p>
         <div className={styles.labelGroup}>
           <label htmlFor="email" className={styles.label}>
             change email address

@@ -37,7 +37,6 @@ import WebLinkGroupField from "@/components/form/WebLinkGroupField"
 import PrivacySelector from "./PrivacySelector"
 
 import clearSymbol from "../../../../public/symbols/clearSymbol.svg"
-import xSymbol from "../../../../public/symbols/xSymbol.svg"
 
 import styles from "@/components/form/Form.module.scss"
 import searchStyles from "@/components/search/search.module.scss"
@@ -509,19 +508,17 @@ const ProfileSettingsForm = ({
                   key={index}
                   className={classnames(
                     searchStyles.tag,
-                    searchStyles.locationTag,
-                    profileStyles.locationTagPill
+                    searchStyles.locationTag
                   )}
                 >
                   <span>{location.name}</span>
                   <Image
-                    src={xSymbol}
+                    src={clearSymbol}
                     alt="clear symbol"
-                    className={profileStyles.removeTagButton}
+                    className={classnames(searchStyles.removeTagButton)}
                     width={15}
                     height={15}
                     onClick={() => removeLocation(index)}
-                    style={{ filter: "brightness(0)" }}
                   />
                 </div>
               ))}
@@ -548,15 +545,12 @@ const ProfileSettingsForm = ({
               title="work field"
               header={
                 <span
-                  style={{
-                    fontSize: "14px",
-                    color:
-                      errors?.workfields && !workFieldsOpen
-                        ? "#f82e65"
-                        : "#3BC0A3",
-                    fontWeight: "normal",
-                    fontStyle: "italic",
-                  }}
+                  className={classnames(
+                    profileStyles.filterTreeHeader,
+                    !!errors?.workfields &&
+                      !workFieldsOpen &&
+                      profileStyles.filterTreeHeaderError
+                  )}
                 >
                   {workFieldsOpen
                     ? `you have selected ${selectedWorkFields.length} of ${maxCatalogLimits.work_fields} work fields`
@@ -589,15 +583,14 @@ const ProfileSettingsForm = ({
                   key={field}
                   className={classnames(
                     searchStyles.tag,
-                    searchStyles.workFieldTag,
-                    profileStyles.workFieldTagPill
+                    searchStyles.workFieldTag
                   )}
                 >
                   <span>{field}</span>
                   <Image
                     src={clearSymbol}
                     alt="clear symbol"
-                    className={profileStyles.removeTagButton}
+                    className={searchStyles.removeTagButton}
                     width={15}
                     height={15}
                     onClick={() => {
@@ -622,17 +615,15 @@ const ProfileSettingsForm = ({
               profile.
             </InfoBubble>
           </div>
-          <div ref={genresRef} className={styles.genresContainer}>
+          <div ref={genresRef} className={profileStyles.genresContainer}>
             <FilterTree
               title="music genre"
               header={
                 <span
-                  style={{
-                    fontSize: "14px",
-                    color: !!errors?.genres ? "#f82e65" : "#3BC0A3",
-                    fontWeight: "normal",
-                    fontStyle: "italic",
-                  }}
+                  className={classnames(
+                    profileStyles.filterTreeHeader,
+                    !!errors?.genres && profileStyles.filterTreeHeaderError
+                  )}
                 >
                   {genresOpen
                     ? `you have selected ${selectedGenres.length} of ${maxCatalogLimits.genres} music genres`
@@ -661,13 +652,13 @@ const ProfileSettingsForm = ({
               {selectedGenres.map((genre) => (
                 <div
                   key={genre}
-                  className={`${searchStyles.tag} ${searchStyles.genreTag} ${styles.genreTagPill}`}
+                  className={`${searchStyles.tag} ${searchStyles.genreTag}`}
                 >
                   <span>{genre}</span>
                   <Image
                     src={clearSymbol}
                     alt="clear symbol"
-                    className={profileStyles.removeTagButton}
+                    className={searchStyles.removeTagButton}
                     width={15}
                     height={15}
                     onClick={() => {
