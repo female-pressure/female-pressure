@@ -17,6 +17,7 @@ interface MemberAreaProps {
   clickMenuItem?: () => void
   isOpen: boolean
   setOpen: (open: boolean) => void
+  dropdownMinHeightPx?: number
 }
 
 const MemberArea: React.FC<MemberAreaProps> = memo(function MemberArea({
@@ -26,8 +27,10 @@ const MemberArea: React.FC<MemberAreaProps> = memo(function MemberArea({
   clickMenuItem,
   isOpen,
   setOpen,
+  dropdownMinHeightPx,
 }) {
   const dropdownRef = useRef<HTMLDivElement>(null)
+  const dropdownHeight = dropdownMinHeightPx ? `${dropdownMinHeightPx}px` : null
 
   const handleOutsideClick = (e: MouseEvent) => {
     if (
@@ -85,6 +88,14 @@ const MemberArea: React.FC<MemberAreaProps> = memo(function MemberArea({
           [styles.loggedIn]: isLoggedIn,
           [styles.loginDropdown]: !isLoggedIn, // only when showing login
         })}
+        style={
+          dropdownHeight
+            ? {
+                minHeight: isOpen ? dropdownHeight : 0,
+                maxHeight: isOpen ? dropdownHeight : 0,
+              }
+            : undefined
+        }
         onClick={(e) => e.stopPropagation()}
       >
         {isLoggedIn ? (

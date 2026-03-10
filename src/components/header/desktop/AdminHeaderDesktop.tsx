@@ -54,6 +54,10 @@ const menuItems: AdminMenuItem[] = [
         name: "pending accounts",
         action: "/admin/join-requests/pending-accounts" as Route,
       },
+      {
+        name: "incomplete requests",
+        action: "/admin/join-requests/incomplete-requests" as Route,
+      },
     ],
   },
   {
@@ -158,6 +162,9 @@ export default function AdminHeaderDesktop({
   const pathname = usePathname()
   const activeMenuItem =
     pathname === "/admin" ? "admin" : pathname.split("/")[2] || "admin"
+  const memberDropdownMinHeightPx = isLoggedIn
+    ? (isAdmin ? 6 : 5) * 60
+    : undefined
 
   const [openDropdownId, setOpenDropdownId] = useState<string | null>(null)
   const openItemRef = useRef<HTMLDivElement>(null)
@@ -226,6 +233,10 @@ export default function AdminHeaderDesktop({
         .filter((item) => item.id !== "admin" && item.id !== "login")
         .map((item, idx) => {
           const accessible = canAccess(item, adminLevel)
+          const isDropdownOpen = openDropdownId === item.id
+          const dropdownHeight = item.dropdownItems
+            ? `${item.dropdownItems.length * 60}px`
+            : undefined
 
           return (
             <div
@@ -272,10 +283,8 @@ export default function AdminHeaderDesktop({
                       style={{
                         left: 0,
                         right: "auto",
-                        maxHeight:
-                          openDropdownId === item.id
-                            ? `${item.dropdownItems.length * 60}px`
-                            : undefined,
+                        maxHeight: isDropdownOpen ? dropdownHeight : 0,
+                        minHeight: isDropdownOpen ? dropdownHeight : 0,
                         backgroundColor: item.color,
                       }}
                     >
@@ -335,6 +344,7 @@ export default function AdminHeaderDesktop({
             isAdmin={isAdmin}
             isOpen={isMemberOpen}
             setOpen={setIsMemberOpen}
+            dropdownMinHeightPx={memberDropdownMinHeightPx}
           />
         )}
       </div>

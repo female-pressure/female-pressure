@@ -27,6 +27,9 @@ const loginItem = menuItems.find((item) => item.id === "login")
 const HeaderDesktop = ({ isAdmin, isLoggedIn, isLoading }: Props) => {
   const pathname = usePathname()
   const activeMenuItem = pathname === "/" ? "home" : pathname.split("/")[1]
+  const memberDropdownMinHeightPx = isLoggedIn
+    ? (isAdmin ? 6 : 5) * 60
+    : undefined
 
   const [isMemberOpen, setIsMemberOpen] = useState(false)
   const loginTabRef = useRef<HTMLDivElement>(null)
@@ -119,6 +122,7 @@ const HeaderDesktop = ({ isAdmin, isLoggedIn, isLoading }: Props) => {
             isAdmin={isAdmin}
             isOpen={isMemberOpen}
             setOpen={setIsMemberOpen}
+            dropdownMinHeightPx={memberDropdownMinHeightPx}
           />
         )}
       </div>

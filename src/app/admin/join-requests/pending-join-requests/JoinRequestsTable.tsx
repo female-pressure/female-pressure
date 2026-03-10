@@ -48,7 +48,7 @@ const preventToggle = (event: React.SyntheticEvent) => {
 const JoinRequestsTable = ({ requests }: Props) => {
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const [sortKey, setSortKey] = useState<SortKey>("created")
-  const [sortDirection, setSortDirection] = useState<SortDirection>("desc")
+  const [sortDirection, setSortDirection] = useState<SortDirection>("asc")
   const [pageSize, setPageSize] = useState<PageSize>(DEFAULT_PAGE_SIZE)
   const [currentPage, setCurrentPage] = useState(0)
   const selectedRowGroupRef = useRef<HTMLDivElement | null>(null)
