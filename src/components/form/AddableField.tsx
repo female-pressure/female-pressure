@@ -151,8 +151,7 @@ const AddableField = ({
   const displayErrors = values.map((_, index) => {
     const parentError = fieldErrors[index]
     const localError = localErrors[index]
-    // Parent errors take precedence only if they exist and are non-null
-    return parentError || localError || null
+    return parentError || localError || (hasError ? "over_limit" : null)
   })
 
   return (
@@ -181,7 +180,9 @@ const AddableField = ({
               className={styles.inputIcon}
             />
           </div>
-          {displayErrors[index] && <InputError error={displayErrors[index]} />}
+          {displayErrors[index] && displayErrors[index] !== "over_limit" && (
+            <InputError error={displayErrors[index]} />
+          )}
         </div>
       ))}
       {canAddMore && (

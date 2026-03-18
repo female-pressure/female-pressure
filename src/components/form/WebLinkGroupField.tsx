@@ -13,6 +13,7 @@ import InputError from "./InputError"
 import ServiceIcon from "@/components/p/ServiceIcon"
 import addSymbol from "../../../public/symbols/addSymbol.svg"
 import xSymbol from "../../../public/symbols/xSymbol.svg"
+import xSymbolError from "../../../public/symbols/xSymbolError.svg"
 
 import addableStyles from "./AddableField.module.scss"
 import styles from "./WebLinkGroupField.module.scss"
@@ -23,6 +24,7 @@ interface Props {
   setLinks: (links: Props["links"]) => void
   maxFields: number
   errors?: string[]
+  hasError?: boolean
 }
 
 const WebLinkGroupField = (props: Props) => {
@@ -122,7 +124,7 @@ const WebLinkGroupField = (props: Props) => {
               <div
                 className={classnames(
                   styles.inputIconLeft,
-                  linkError && "errorIcon"
+                  (linkError || props.hasError) && "errorIcon"
                 )}
               >
                 <ServiceIcon service={service} size={18} />
@@ -156,12 +158,12 @@ const WebLinkGroupField = (props: Props) => {
                 className={classnames(
                   styles.inputWithLeftIcon,
                   formStyles.input,
-                  linkError && formStyles.inputError
+                  (linkError || props.hasError) && formStyles.inputError
                 )}
               />
 
               <Image
-                src={xSymbol}
+                src={props.hasError ? xSymbolError : xSymbol}
                 alt="clear"
                 width={19}
                 height={19}
@@ -171,7 +173,7 @@ const WebLinkGroupField = (props: Props) => {
                 }}
                 className={classnames(
                   styles.inputIconRight,
-                  linkError && "errorIcon"
+                  (linkError || props.hasError) && "errorIcon"
                 )}
               />
             </div>

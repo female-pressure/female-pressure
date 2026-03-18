@@ -19,6 +19,7 @@ import InputError from "@/components/form/InputError"
 import addSymbol from "../../../public/symbols/addSymbol.svg"
 import addSymbolGrey from "../../../public/symbols/addSymbolGrey.svg"
 import xSymbol from "../../../public/symbols/xSymbol.svg"
+import xSymbolError from "../../../public/symbols/xSymbolError.svg"
 
 import styles from "./BookingContactGroup.module.scss"
 import formStyles from "./Form.module.scss"
@@ -36,6 +37,7 @@ interface Props {
   onChange: (contacts: BookingContact[]) => void
   maxFields: number
   setFieldError?: (error: string | undefined) => void
+  hasError?: boolean
 }
 
 type ContactState = "empty" | "ready" | "finalized"
@@ -45,6 +47,7 @@ const BookingContactGroup = ({
   onChange,
   maxFields,
   setFieldError,
+  hasError = false,
 }: Props) => {
   const [contacts, setContacts] = useState<BookingContact[]>(value)
   const [focusedIndex, setFocusedIndex] = useState<number | null>(null)
@@ -59,7 +62,7 @@ const BookingContactGroup = ({
 
   // initialize with existing contacts or an empty group if no contacts exist yet
   useEffect(() => {
-    const initial = value.slice(0, maxFields)
+    const initial = value
     let next: BookingContact[] =
       initial.length === 0 ? [createEmptyContact()] : initial
     // If prefilled and all complete, add exactly one empty group
@@ -197,19 +200,18 @@ const BookingContactGroup = ({
     list: BookingContact[],
     activeIndex: number | null
   ): BookingContact[] => {
-    const capped = list.slice(0, maxFields)
-    if (capped.length === 0) {
+    if (list.length === 0) {
       return [createEmptyContact()]
     }
-    const allFinalized = capped.every(
+    const allFinalized = list.every(
       (c, i) => isComplete(c) && i !== activeIndex
     )
-    const hasCapacity = capped.length < maxFields
-    const lastIsEmpty = isEmpty(capped[capped.length - 1])
+    const hasCapacity = list.length < maxFields
+    const lastIsEmpty = isEmpty(list[list.length - 1])
     if (allFinalized && hasCapacity && !lastIsEmpty) {
-      return [...capped, createEmptyContact()]
+      return [...list, createEmptyContact()]
     }
-    return capped
+    return list
   }
 
   const handleContactChange = (
@@ -451,7 +453,9 @@ const BookingContactGroup = ({
         return (
           <div
             key={index}
-            className={styles.bookingContactGroup}
+            className={classnames(styles.bookingContactGroup, {
+              [styles.error]: hasError && !isEmpty(contact),
+            })}
             style={{
               marginBottom: index < contacts.length - 1 ? "20px" : "10px",
             }}
@@ -554,7 +558,9 @@ const BookingContactGroup = ({
               <Image
                 src={
                   state === "finalized"
-                    ? xSymbol
+                    ? hasError
+                      ? xSymbolError
+                      : xSymbol
                     : state === "empty"
                       ? addSymbolGrey
                       : addSymbol
