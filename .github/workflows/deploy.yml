@@ -1,7 +1,10 @@
 name: deploy to staging
 run-name: ${{ github.actor }} is deploying ${{ github.head_ref }} to staging 🚀
-on: pull_request
-  types: [opened, synchronize, reopened]
+on:
+  workflow_run:
+    workflows: ['run tests and checks']
+      types:
+        - completed
 
 concurrency:
   group: ${{ github.head_ref || github.run_id }}
@@ -31,7 +34,7 @@ jobs:
           echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_ed25519
           echo "${{ secrets.SSH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/id_ed25519
-      - name: install dependencies 
+      - name: install dependencies
         run: |
           yarn install
       - name: check source file syntax
