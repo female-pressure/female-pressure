@@ -307,23 +307,24 @@ const ProfileSettingsForm = ({
   }
 
   const handleWorkFieldSelect = (selected: string[]) => {
-    if (selected.length <= maxCatalogLimits.work_fields) {
-      setSelectedWorkFields(selected)
-      setFormData({ ...formData, workfields: selected })
-      if (errors) {
-        setErrors(deleteKey(errors, "workfields"))
-      }
+    const isAdding = selected.length > selectedWorkFields.length
+    if (isAdding && selected.length > maxCatalogLimits.work_fields) {
+      return
+    }
+    setSelectedWorkFields(selected)
+    setFormData({ ...formData, workfields: selected })
+    if (errors) {
+      setErrors(deleteKey(errors, "workfields"))
     }
   }
 
   const handleGenreSelect = (selected: string[]) => {
-    if (selected.length > maxCatalogLimits.genres) {
+    const isAdding = selected.length > selectedGenres.length
+    if (isAdding && selected.length > maxCatalogLimits.genres) {
       return
     }
-
     setSelectedGenres(selected)
     setFormData({ ...formData, genres: selected })
-
     if (errors) {
       setErrors(deleteKey(errors, "genres"))
     }
