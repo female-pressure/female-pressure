@@ -530,7 +530,7 @@ your f:p admin squad`}
                             setRequestToDelete(request)
                           }}
                         >
-                          discard
+                          delete request
                         </button>
                       </div>
                     </div>
