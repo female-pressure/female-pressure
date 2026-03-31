@@ -8,6 +8,7 @@ import Image from "next/image"
 import Link from "next/link"
 import Pager from "@/components/search/Pager"
 import PageSizeSelector from "@/components/search/PageSizeSelector"
+import FlashMessage from "@/components/shared/FlashMessage"
 
 import styles from "./JoinRequestsTable.module.scss"
 import formStyles from "@/components/form/Form.module.scss"
@@ -62,6 +63,7 @@ const JoinRequestsTable = ({ requests }: Props) => {
   const [deleteRequestError, setDeleteRequestError] = useState<string | null>(
     null
   )
+  const [flashMessage, setFlashMessage] = useState<string | null>(null)
   const selectedRowGroupRef = useRef<HTMLDivElement | null>(null)
   const deleteModalRef = useRef<HTMLDivElement | null>(null)
 
@@ -202,6 +204,7 @@ const JoinRequestsTable = ({ requests }: Props) => {
       if (selectedId === requestToDelete.member_id) {
         setSelectedId(null)
       }
+      setFlashMessage("join request deleted")
       setRequestToDelete(null)
     } finally {
       setIsDeletingRequest(false)
@@ -210,6 +213,13 @@ const JoinRequestsTable = ({ requests }: Props) => {
 
   return (
     <div className={styles.wrapper}>
+      <FlashMessage
+        isVisible={flashMessage !== null}
+        variant="success"
+        callback={() => setFlashMessage(null)}
+      >
+        {flashMessage}
+      </FlashMessage>
       <div className={styles.pageSizeControlRow}>
         <span className={styles.pageSizeControlLabel}>show</span>
         <PageSizeSelector
