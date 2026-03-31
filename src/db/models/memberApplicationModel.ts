@@ -274,6 +274,8 @@ async function fetchJoinRequests(): Promise<JoinRequest[]> {
          , wln.web_link
          , ann.name AS artist_name
          , an.name AS locked_by
+         , wf.workfields
+         , m.comment
       FROM members m
       JOIN web_link_name wln
            ON m.member_id = wln.member_id
@@ -282,6 +284,14 @@ async function fetchJoinRequests(): Promise<JoinRequest[]> {
  LEFT JOIN admin_name an
            ON m.admin_id = an.member_id
            AND m.locked IS NOT NULL
+ LEFT JOIN (
+          SELECT c.member_id
+               , string_agg(f.name::text, ', ' ORDER BY c.rank DESC, f.name::text) AS workfields
+            FROM fieldsgenres_conn c
+            JOIN fieldsgenres_v f ON f.name = c.name
+           WHERE f.path[1] = 'work field'
+        GROUP BY c.member_id
+           ) wf ON wf.member_id = m.member_id
      WHERE member_status = 'applicant'
   ORDER BY created DESC
   `

@@ -2,14 +2,17 @@
 
 import type { PageSize } from "@/interfaces/models/search"
 import type { JoinRequest } from "@/interfaces/models/memberApplication"
+import type { Route } from "next"
 import React, { useEffect, useMemo, useRef, useState } from "react"
 import Image from "next/image"
+import Link from "next/link"
 import Pager from "@/components/search/Pager"
 import PageSizeSelector from "@/components/search/PageSizeSelector"
 
 import styles from "./JoinRequestsTable.module.scss"
 import formStyles from "@/components/form/Form.module.scss"
 import sortSymbol from "../../../../../public/symbols/sortSymbol.svg"
+import commentIcon from "../../../../../public/symbols/commentIcon.svg"
 
 type SortKey = "created" | "artist_name" | "special_gender"
 
@@ -167,10 +170,7 @@ const JoinRequestsTable = ({ requests }: Props) => {
             </button>
           </div>
           <div className={styles.tableCell}>
-            <span className={styles.headerLabel}>first name</span>
-          </div>
-          <div className={styles.tableCell}>
-            <span className={styles.headerLabel}>last name</span>
+            <span className={styles.headerLabel}>name</span>
           </div>
           <div className={`${styles.tableCell} ${styles.headerCellWithSort}`}>
             <span className={styles.headerLabel}>artist name</span>
@@ -194,7 +194,9 @@ const JoinRequestsTable = ({ requests }: Props) => {
               />
             </button>
           </div>
-          <div className={`${styles.tableCell} ${styles.headerCellWithSort}`}>
+          <div
+            className={`${styles.tableCell} ${styles.headerCellWithSort} ${styles.genderColumnCell}`}
+          >
             <span className={styles.headerLabel}>gender</span>
             <button
               type="button"
@@ -218,10 +220,12 @@ const JoinRequestsTable = ({ requests }: Props) => {
               />
             </button>
           </div>
-          <div className={styles.tableCell}>
-            <span className={styles.headerLabel}>email verified</span>
+          <div
+            className={`${styles.tableCell} ${styles.tableCellRight} ${styles.headerIconCell}`}
+          >
+            <Image src={commentIcon} alt="comment" width={30} height={30} />
           </div>
-          <div className={styles.tableCell}>
+          <div className={`${styles.tableCell} ${styles.tableCellRight}`}>
             <span className={styles.headerLabel}>locked by</span>
           </div>
         </div>
@@ -234,8 +238,7 @@ const JoinRequestsTable = ({ requests }: Props) => {
             const isGenderMissing =
               request.special_gender === true &&
               (!request.gender_explain || request.gender_explain.trim() === "")
-            const isEmailVerifiedMissing =
-              request.email_verified === null || request.email_verified === ""
+            const hasComment = Boolean(request.comment?.trim())
             return (
               <div
                 key={request.member_id}
@@ -261,16 +264,15 @@ const JoinRequestsTable = ({ requests }: Props) => {
                     {formatDate(request.created)}
                   </div>
                   <div className={styles.tableCell}>
-                    {request.first_name ?? "-"}
-                  </div>
-                  <div className={styles.tableCell}>
-                    {request.last_name ?? "-"}
+                    {[request.first_name, request.last_name]
+                      .filter((name): name is string => Boolean(name))
+                      .join(" ") || "-"}
                   </div>
                   <div className={styles.tableCell}>
                     {request.artist_name ?? "-"}
                   </div>
                   <div
-                    className={`${styles.tableCell} ${styles.tableCellCenter}`}
+                    className={`${styles.tableCell} ${styles.genderColumnCell}`}
                   >
                     <div
                       className={`${formStyles.checkBoxWrapper} ${styles.checkboxOverride} ${
@@ -292,84 +294,86 @@ const JoinRequestsTable = ({ requests }: Props) => {
                     </div>
                   </div>
                   <div
-                    className={`${styles.tableCell} ${styles.tableCellCenter}`}
+                    className={`${styles.tableCell} ${styles.tableCellRight}`}
                   >
-                    <div
-                      className={`${formStyles.checkBoxWrapper} ${styles.checkboxOverride} ${
-                        isEmailVerifiedMissing ? styles.checkboxMissing : ""
-                      }`}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={Boolean(request.email_verified)}
-                        readOnly
-                        aria-label="email verified"
-                        onClick={preventToggle}
-                        onKeyDown={(event) => {
-                          if (event.key === " " || event.key === "Enter") {
-                            preventToggle(event)
-                          }
-                        }}
+                    {hasComment ? (
+                      <Image
+                        src={commentIcon}
+                        alt="has comment"
+                        width={16}
+                        height={16}
+                        className={styles.commentIndicator}
                       />
-                    </div>
+                    ) : null}
                   </div>
-                  <div className={styles.tableCell}>
+                  <div
+                    className={`${styles.tableCell} ${styles.tableCellRight}`}
+                  >
                     {request.locked_by ?? ""}
                   </div>
                 </div>
                 {isSelected && (
                   <div className={styles.detailPanel}>
-                    <div className={styles.detailTopRow}>
-                      <div className={styles.detailTopItem}>
+                    <div className={styles.detailTopGrid}>
+                      <div
+                        className={`${styles.detailTopItem} ${styles.detailTopCellWeblink}`}
+                      >
                         <span className={styles.detailLabel}>web link</span>
                         {request.web_link ? (
-                          <a
-                            href={request.web_link}
+                          <Link
+                            href={request.web_link as Route}
+                            className="clickLink"
                             target="_blank"
-                            rel="noreferrer"
+                            rel="noopener noreferrer"
                           >
                             {request.web_link}
-                          </a>
+                          </Link>
                         ) : (
                           <span>-</span>
                         )}
                       </div>
-                      <div className={styles.detailTopItem}>
-                        <span className={styles.detailLabel}>email</span>
-                        <span>{request.email ?? "-"}</span>
-                      </div>
-                      <div className={styles.detailTopItem}>
+                      <div
+                        className={`${styles.detailTopItem} ${styles.detailTopCellMemberId}`}
+                      >
                         <span className={styles.detailLabel}>member id</span>
                         <span>{request.member_id}</span>
+                      </div>
+                      <div
+                        className={`${styles.detailTopItem} ${styles.detailTopCellEmail}`}
+                      >
+                        <span className={styles.detailLabel}>email</span>
+                        {request.email ? (
+                          <Link
+                            href={`mailto:${request.email}` as Route}
+                            className="clickLink"
+                          >
+                            {request.email}
+                          </Link>
+                        ) : (
+                          <span>-</span>
+                        )}
+                      </div>
+                      <div
+                        className={`${styles.detailTopItem} ${styles.detailTopCellWorkfields}`}
+                      >
+                        <span className={styles.detailLabel}>workfields</span>
+                        <span>{request.workfields ?? "-"}</span>
+                      </div>
+                      <div className={styles.detailTopCellComment}>
+                        <span className={styles.detailLabel}>comment</span>
+                        <textarea
+                          className={styles.detailTopCommentInput}
+                          name={`admin-comment-${request.member_id}`}
+                          defaultValue={request.comment ?? ""}
+                          rows={6}
+                          aria-label="admin comment"
+                        />
                       </div>
                     </div>
 
                     <div className={styles.detailDivider} />
 
                     <div className={styles.detailActionsGrid}>
-                      <div className={styles.detailColumn}>
-                        <span className={styles.detailLabel}>join motive</span>
-                        <textarea
-                          className={styles.detailTextarea}
-                          rows={3}
-                          defaultValue={request.join_motive ?? ""}
-                        />
-                        <span className={styles.detailLabel}>
-                          gender details
-                        </span>
-                        <textarea
-                          className={styles.detailTextarea}
-                          rows={3}
-                          defaultValue={request.gender_explain ?? ""}
-                        />
-                        <button
-                          type="button"
-                          className={`${styles.detailActionButton} ${styles.deferButton}`}
-                          disabled
-                        >
-                          defer
-                        </button>
-                      </div>
                       <div className={styles.detailColumn}>
                         <span className={styles.detailLabel}>approve</span>
                         <textarea
@@ -419,6 +423,29 @@ your f:p admin squad`}
                           className={`${styles.detailActionButton} ${styles.denyButton}`}
                         >
                           deny
+                        </button>
+                      </div>
+                      <div className={styles.detailColumn}>
+                        <span className={styles.detailLabel}>join motive</span>
+                        <textarea
+                          className={styles.detailTextarea}
+                          rows={3}
+                          defaultValue={request.join_motive ?? ""}
+                        />
+                        <span className={styles.detailLabel}>
+                          gender details
+                        </span>
+                        <textarea
+                          className={styles.detailTextarea}
+                          rows={3}
+                          defaultValue={request.gender_explain ?? ""}
+                        />
+                        <button
+                          type="button"
+                          className={`${styles.detailActionButton} ${styles.discardButton}`}
+                          disabled
+                        >
+                          discard
                         </button>
                       </div>
                     </div>
