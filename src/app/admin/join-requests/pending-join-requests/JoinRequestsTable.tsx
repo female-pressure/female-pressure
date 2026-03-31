@@ -49,15 +49,24 @@ const preventToggle = (event: React.SyntheticEvent) => {
 }
 
 const JoinRequestsTable = ({ requests }: Props) => {
+  const [tableRequests, setTableRequests] = useState(requests)
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const [sortKey, setSortKey] = useState<SortKey>("created")
   const [sortDirection, setSortDirection] = useState<SortDirection>("asc")
   const [pageSize, setPageSize] = useState<PageSize>(DEFAULT_PAGE_SIZE)
   const [currentPage, setCurrentPage] = useState(0)
+  const [requestToDelete, setRequestToDelete] = useState<JoinRequest | null>(
+    null
+  )
+  const [isDeletingRequest, setIsDeletingRequest] = useState(false)
+  const [deleteRequestError, setDeleteRequestError] = useState<string | null>(
+    null
+  )
   const selectedRowGroupRef = useRef<HTMLDivElement | null>(null)
+  const deleteModalRef = useRef<HTMLDivElement | null>(null)
 
   const sortedRequests = useMemo(() => {
-    const copy = [...requests]
+    const copy = [...tableRequests]
     copy.sort((a, b) => {
       const aValue = getSortValue(a, sortKey)
       const bValue = getSortValue(b, sortKey)
@@ -71,7 +80,7 @@ const JoinRequestsTable = ({ requests }: Props) => {
       return 0
     })
     return copy
-  }, [requests, sortDirection, sortKey])
+  }, [sortDirection, sortKey, tableRequests])
 
   const pages = useMemo(
     () =>
@@ -86,6 +95,10 @@ const JoinRequestsTable = ({ requests }: Props) => {
     const start = currentPage * pageSize
     return sortedRequests.slice(start, start + pageSize)
   }, [currentPage, pageSize, sortedRequests])
+
+  useEffect(() => {
+    setTableRequests(requests)
+  }, [requests])
 
   useEffect(() => {
     setCurrentPage(0)
@@ -118,6 +131,28 @@ const JoinRequestsTable = ({ requests }: Props) => {
     }
   }, [selectedId])
 
+  useEffect(() => {
+    if (!requestToDelete) {
+      return
+    }
+
+    const handleOutsideClick = (event: MouseEvent) => {
+      if (!deleteModalRef.current) {
+        return
+      }
+
+      if (!deleteModalRef.current.contains(event.target as Node)) {
+        setRequestToDelete(null)
+        setDeleteRequestError(null)
+      }
+    }
+
+    document.addEventListener("mousedown", handleOutsideClick)
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick)
+    }
+  }, [requestToDelete])
+
   const toggleSort = (nextKey: SortKey) => {
     if (nextKey === sortKey) {
       setSortDirection((prev) => (prev === "asc" ? "desc" : "asc"))
@@ -134,6 +169,43 @@ const JoinRequestsTable = ({ requests }: Props) => {
   const handlePageSizeChange = (nextPageSize: PageSize) => {
     setPageSize(nextPageSize)
     setCurrentPage(0)
+  }
+
+  const handleDeleteJoinRequest = async () => {
+    if (!requestToDelete || isDeletingRequest) {
+      return
+    }
+
+    setIsDeletingRequest(true)
+    setDeleteRequestError(null)
+    try {
+      const response = await fetch(
+        `/api/admin/join-requests/${requestToDelete.member_id}`,
+        {
+          method: "DELETE",
+        }
+      )
+
+      if (!response.ok) {
+        const payload = (await response.json().catch(() => null)) as {
+          error?: string
+        } | null
+        setDeleteRequestError(payload?.error ?? "could not delete join request")
+        return
+      }
+
+      setTableRequests((previous) =>
+        previous.filter(
+          (request) => request.member_id !== requestToDelete.member_id
+        )
+      )
+      if (selectedId === requestToDelete.member_id) {
+        setSelectedId(null)
+      }
+      setRequestToDelete(null)
+    } finally {
+      setIsDeletingRequest(false)
+    }
   }
 
   return (
@@ -443,7 +515,10 @@ your f:p admin squad`}
                         <button
                           type="button"
                           className={`${styles.detailActionButton} ${styles.discardButton}`}
-                          disabled
+                          onClick={() => {
+                            setDeleteRequestError(null)
+                            setRequestToDelete(request)
+                          }}
                         >
                           discard
                         </button>
@@ -475,6 +550,43 @@ your f:p admin squad`}
               show all
             </div>
           )}
+        </div>
+      )}
+
+      {requestToDelete && (
+        <div className={styles.confirmDeleteOverlay}>
+          <div className={styles.confirmDeleteModal} ref={deleteModalRef}>
+            <h2 className={styles.confirmDeleteHeading}>
+              delete join request?
+            </h2>
+            <p className={styles.confirmDeleteText}>
+              this will permanently remove the pending join request.
+            </p>
+            {deleteRequestError && (
+              <p className={styles.confirmDeleteError}>{deleteRequestError}</p>
+            )}
+            <div className={styles.confirmDeleteButtons}>
+              <button
+                type="button"
+                className={`${styles.detailActionButton} ${styles.confirmDeleteButton}`}
+                onClick={handleDeleteJoinRequest}
+                disabled={isDeletingRequest}
+              >
+                delete request
+              </button>
+              <button
+                type="button"
+                className={`${styles.detailActionButton} ${styles.confirmCancelButton}`}
+                onClick={() => {
+                  setRequestToDelete(null)
+                  setDeleteRequestError(null)
+                }}
+                disabled={isDeletingRequest}
+              >
+                cancel
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

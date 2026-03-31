@@ -315,11 +315,85 @@
   background-color: #db0303;
   color: #ffffff;
   opacity: 1;
+  cursor: pointer;
 
   &:disabled {
     background-color: #db0303 !important;
     color: #ffffff !important;
+    cursor: not-allowed;
   }
+}
+
+.confirmDeleteOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(0, 0, 0, 0.25);
+  padding: 16px;
+}
+
+.confirmDeleteModal {
+  width: 340px;
+  height: 310px;
+  max-width: 100%;
+  background-color: #05a1b8;
+  color: #ffffff;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
+  padding: 35px;
+  display: flex;
+  flex-direction: column;
+}
+
+.confirmDeleteHeading {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.15;
+  text-transform: lowercase;
+}
+
+.confirmDeleteText {
+  margin: 18px 0 0;
+  font-size: 16px;
+  line-height: 1.4;
+  text-transform: lowercase;
+}
+
+.confirmDeleteError {
+  margin: 14px 0 0;
+  font-size: 14px;
+  color: #fff3bf;
+  text-transform: lowercase;
+}
+
+.confirmDeleteButtons {
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.confirmDeleteButton,
+.confirmCancelButton {
+  opacity: 1;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.85;
+  }
+}
+
+.confirmDeleteButton {
+  background-color: #db0303;
+  color: #ffffff;
+}
+
+.confirmCancelButton {
+  background-color: #ffffff;
+  color: #000000;
 }
 
 .approveButton {

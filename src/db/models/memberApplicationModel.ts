@@ -298,10 +298,20 @@ async function fetchJoinRequests(): Promise<JoinRequest[]> {
   return await runQuery(queryString)
 }
 
+async function deleteJoinRequest(memberId: string) {
+  const query = `
+    DELETE FROM members
+          WHERE member_id = $1
+            AND member_status = 'applicant'
+  `
+  return await runUpdateQuery(query, [memberId])
+}
+
 export {
   approveMemmberApplication,
   createAccount,
   createMemberApplication,
   checkAccountHash,
+  deleteJoinRequest,
   fetchJoinRequests,
 }
