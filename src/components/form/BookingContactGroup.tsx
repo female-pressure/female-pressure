@@ -62,9 +62,8 @@ const BookingContactGroup = ({
 
   // initialize with existing contacts or an empty group if no contacts exist yet
   useEffect(() => {
-    const initial = value
     let next: BookingContact[] =
-      initial.length === 0 ? [createEmptyContact()] : initial
+      value.length === 0 ? [createEmptyContact()] : value
     // If prefilled and all complete, add exactly one empty group
     next = addEmptyGroup(next, focusedIndex)
     setContacts(next)
