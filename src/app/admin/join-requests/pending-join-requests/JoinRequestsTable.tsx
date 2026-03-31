@@ -227,9 +227,7 @@ const JoinRequestsTable = ({ requests }: Props) => {
         </div>
         <div className={styles.tableBody}>
           {pagedRequests.length === 0 && (
-            <div className={styles.emptyState}>
-              no pending applications found
-            </div>
+            <div className={styles.emptyState}>nothing pending</div>
           )}
           {pagedRequests.map((request) => {
             const isSelected = request.member_id === selectedId

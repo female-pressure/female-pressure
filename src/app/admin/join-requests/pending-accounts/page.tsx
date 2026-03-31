@@ -4,8 +4,8 @@ import GenerateMetaData from "@/components/shared/GenerateMetaData"
 import React from "react"
 
 export const metadata: Metadata = GenerateMetaData({
-  title: "admin pending accounts",
-  description: "admin pending accounts",
+  title: "pending accounts",
+  description: "view pending member accounts",
 })
 
 export default function PendingAccountsPage() {

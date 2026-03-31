@@ -7,20 +7,20 @@ import JoinRequestsTable from "../pending-join-requests/JoinRequestsTable"
 import { fetchJoinRequests } from "@/db/models/memberApplicationModel"
 
 export const metadata: Metadata = GenerateMetaData({
-  title: "admin incomplete requests",
-  description: "admin incomplete requests",
+  title: "incomplete join applications",
+  description: "view incomplete applications",
 })
 
 export default async function IncompleteJoinRequestsPage() {
   const joinRequests = await fetchJoinRequests()
-  const incompleteJoinRequests = joinRequests.filter(
+  const incompleteJoinApplications = joinRequests.filter(
     ({ email_verified }) => email_verified === null || email_verified === ""
   )
   return (
     <>
       <ScrollToTopOnMount />
-      <h1>incomplete requests</h1>
-      <JoinRequestsTable requests={incompleteJoinRequests} />
+      <h1>incomplete applications</h1>
+      <JoinRequestsTable requests={incompleteJoinApplications} />
     </>
   )
 }
