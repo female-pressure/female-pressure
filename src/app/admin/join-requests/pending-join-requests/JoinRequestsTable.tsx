@@ -236,8 +236,8 @@ const JoinRequestsTable = ({ requests }: Props) => {
           {pagedRequests.map((request) => {
             const isSelected = request.member_id === selectedId
             const isGenderMissing =
-              request.special_gender === true &&
-              (!request.gender_explain || request.gender_explain.trim() === "")
+              request.special_gender === false ||
+              request.special_gender === null
             const hasComment = Boolean(request.comment?.trim())
             return (
               <div

@@ -141,7 +141,7 @@
 
 .checkboxMissing {
   input[type="checkbox"] {
-    border-color: #ff0033;
+    border-color: v.$error;
   }
 }
 
