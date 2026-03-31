@@ -51,10 +51,6 @@ const menuItems: AdminMenuItem[] = [
         action: "/admin/join-requests/pending-join-requests" as Route,
       },
       {
-        name: "incomplete applications",
-        action: "/admin/join-requests/incomplete-requests" as Route,
-      },
-      {
         name: "pending accounts",
         action: "/admin/join-requests/pending-accounts" as Route,
       },
