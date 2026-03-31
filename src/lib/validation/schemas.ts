@@ -104,6 +104,9 @@ export const joinFormSchema = object({
   last_name: stringMax(50).min(1, "please provide your last name"),
   artistName: stringMax(50),
   website: urlValidator,
+  workfields: array(string())
+    .min(1, "please select at least one work field")
+    .max(3, "please select no more than 3 work fields"),
   joinMotive: string().trim().optional(),
   genderQuestion: string().min(
     1,

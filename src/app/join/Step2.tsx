@@ -1,7 +1,7 @@
 "use client"
 
 import classnames from "classnames"
-import React, { useEffect, useState } from "react"
+import React, { useEffect, useState, useRef } from "react"
 import Link from "next/link"
 import { ZodError, z } from "zod"
 
@@ -14,24 +14,37 @@ import FlashMessage from "@/components/shared/FlashMessage"
 import CharacterCounter from "@/components/form/CharacterCounter"
 import InputFieldGroup from "@/components/form/InputFieldGroup"
 import InfoBubble from "@/components/shared/InfoBubble"
+import type { WorkFields } from "@/interfaces/models/search"
+import FilterTree from "@/components/search/FilterTree"
+import Image from "next/image"
+import clearSymbol from "../../../public/symbols/clearSymbol.svg"
+import searchStyles from "@/components/search/search.module.scss"
 
 import styles from "@/components/form/Form.module.scss"
+import profileStyles from "@/app/member/profile-settings/ProfileSettingsForm.module.scss"
 
 type MemberApplication = z.infer<typeof joinFormSchema>
 
 interface Props {
+  availableWorkFields: WorkFields
   onSubmit: (data: MemberApplication) => void
   pending: boolean
   serverErrors?: { [key: string]: string }
 }
 
-export default function Step2({ onSubmit, pending, serverErrors = {} }: Props) {
+export default function Step2({
+  availableWorkFields,
+  onSubmit,
+  pending,
+  serverErrors = {},
+}: Props) {
   const [formData, setFormData] = useState({
     email: "",
     first_name: "",
     last_name: "",
     artistName: "",
     website: "",
+    workfields: [] as string[],
     joinMotive: "",
     genderQuestion: "",
     genderDetail: "",
@@ -41,6 +54,32 @@ export default function Step2({ onSubmit, pending, serverErrors = {} }: Props) {
   const [errors, setErrors] = useState<{ [key: string]: string }>({})
   const [showFlash, setShowFlash] = useState(false)
   const [submitAttempt, setSubmitAttempt] = useState(0)
+
+  const [selectedWorkFields, setSelectedWorkFields] = useState<string[]>([])
+  const [workFieldsOpen, setWorkFieldsOpen] = useState(false)
+
+  const workFieldsRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (
+        workFieldsOpen &&
+        workFieldsRef.current &&
+        !workFieldsRef.current.contains(e.target as Node)
+      ) {
+        setWorkFieldsOpen(false)
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside)
+    return () => document.removeEventListener("mousedown", handleClickOutside)
+  }, [workFieldsOpen])
+
+  const handleWorkFieldSelect = (selected: string[]) => {
+    setSelectedWorkFields(selected)
+    if (errors.workfields) {
+      setErrors(deleteKey(errors, "workfields"))
+    }
+  }
 
   const maxLength = 500
 
@@ -80,7 +119,7 @@ export default function Step2({ onSubmit, pending, serverErrors = {} }: Props) {
 
   const validateForm = () => {
     try {
-      joinFormSchema.parse(formData)
+      joinFormSchema.parse({ ...formData, workfields: selectedWorkFields })
       const hasErrors = Object.keys(errors).length > 0
       return !hasErrors
     } catch (error) {
@@ -112,7 +151,7 @@ export default function Step2({ onSubmit, pending, serverErrors = {} }: Props) {
     }
 
     setShowFlash(false)
-    onSubmit(formData)
+    onSubmit({ ...formData, workfields: selectedWorkFields })
   }
 
   return (
@@ -178,6 +217,75 @@ export default function Step2({ onSubmit, pending, serverErrors = {} }: Props) {
           error={errors.website}
           required
         />
+
+        <div className={styles.fieldGroup} ref={workFieldsRef}>
+          <div className={styles.labelGroup}>
+            <label className={styles.label}>
+              main work fields<span className={styles.asterisk}>*</span>
+            </label>
+            <InfoBubble>
+              please select 1-3 main work fields. you can add more later when
+              you create your account.
+            </InfoBubble>
+          </div>
+          <FilterTree
+            title="work field"
+            header={
+              <span
+                className={classnames(
+                  profileStyles.filterTreeHeader,
+                  !!errors?.workfields &&
+                    !workFieldsOpen &&
+                    profileStyles.filterTreeHeaderError
+                )}
+              >
+                {workFieldsOpen
+                  ? `you have selected ${selectedWorkFields.length} work fields`
+                  : selectedWorkFields.length === 0
+                    ? "please select at least one work field."
+                    : `${selectedWorkFields.length} work field${selectedWorkFields.length > 1 ? "s" : ""} selected`}
+              </span>
+            }
+            isOpen={workFieldsOpen}
+            toggleOpen={() => setWorkFieldsOpen(!workFieldsOpen)}
+            isParentSelectable={false}
+            availableFilters={availableWorkFields}
+            selectedParents={selectedWorkFields}
+            selectedChildren={selectedWorkFields}
+            setSelectedParents={handleWorkFieldSelect}
+            setSelectedChildren={handleWorkFieldSelect}
+            resultCount={selectedWorkFields.length}
+            hasError={!!errors.workfields}
+            isMobileModal={true}
+            selectedCount={selectedWorkFields.length}
+            maxLimit={3}
+          />
+          {selectedWorkFields.length > 0 && (
+            <div className={profileStyles.tagContainer}>
+              {selectedWorkFields.map((field) => (
+                <div
+                  key={field}
+                  className={`${searchStyles.tag} ${searchStyles.workFieldTag}`}
+                >
+                  <span>{field}</span>
+                  <Image
+                    src={clearSymbol}
+                    alt="clear symbol"
+                    className={searchStyles.removeTagButton}
+                    width={15}
+                    height={15}
+                    onClick={() =>
+                      handleWorkFieldSelect(
+                        selectedWorkFields.filter((f) => f !== field)
+                      )
+                    }
+                  />
+                </div>
+              ))}
+            </div>
+          )}
+          {errors.workfields && <InputError error={errors.workfields} />}
+        </div>
 
         <div className={styles.fieldGroup}>
           <div className={styles.labelGroup}>

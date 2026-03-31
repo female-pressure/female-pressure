@@ -7,6 +7,7 @@ import { z } from "zod"
 import { createAccountSchema, joinFormSchema } from "@/lib/validation/schemas"
 import { pool, fetchOne, runQuery, runUpdateQuery } from "../db"
 import { setupMemberProfile } from "./memberModel"
+import { updateSettings } from "./updateSettings"
 
 /*
  * https://node-postgres.com/features/transactions
@@ -76,7 +77,7 @@ async function checkAccountHash(token: string): Promise<{
 }
 
 /*
- * Create the initial member record with the required link and the – at this
+ * Create the initial member record with the required link, work field and the – at this
  * stage – optional display_name
  */
 async function createMemberApplication(
@@ -95,6 +96,12 @@ async function createMemberApplication(
     if (data.artistName) {
       await setDisplayName(client, memberId, data.artistName)
     }
+    await updateSettings(
+      memberId,
+      "fieldsgenres_conn",
+      "work field",
+      data.workfields
+    )
     await client.query("COMMIT")
     return memberId
   } catch (e) {

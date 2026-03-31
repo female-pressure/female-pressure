@@ -8,9 +8,15 @@ import Step2 from "./Step2"
 import Step3 from "./Step3"
 import { submitJoinForm } from "./actions"
 
+import type { WorkFields } from "@/interfaces/models/search"
+
+interface Props {
+  availableWorkFields: WorkFields
+}
+
 type MemberApplication = z.infer<typeof joinFormSchema>
 
-export default function JoinFlow() {
+export default function JoinFlow({ availableWorkFields }: Props) {
   const [step, setStep] = useState<number>(1)
   const [email, setEmail] = useState<string>()
   const [pending, setPending] = useState(false)
@@ -52,6 +58,7 @@ export default function JoinFlow() {
         {step === 1 && <Step1 onNext={handleStep1Submit} />}
         {step === 2 && (
           <Step2
+            availableWorkFields={availableWorkFields}
             onSubmit={handleStep2Submit}
             pending={pending}
             serverErrors={serverErrors}
