@@ -305,7 +305,7 @@ const JoinRequestsTable = ({ requests }: Props) => {
           <div
             className={`${styles.tableCell} ${styles.tableCellRight} ${styles.headerIconCell}`}
           >
-            <Image src={commentIcon} alt="comment" width={30} height={30} />
+            <Image src={commentIcon} alt="comment" width={20} height={20} />
           </div>
           <div className={`${styles.tableCell} ${styles.tableCellRight}`}>
             <span className={styles.headerLabel}>locked by</span>
