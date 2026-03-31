@@ -223,7 +223,7 @@ begin
 		when 'DELETE' then -- delete only
 			-- insert to table log
 			insert into log (member_id, reason, actor, action, display_name, member_status, email, email_tobe,
-							first_name, last_name, nickname, leave_motive)
+							first_name, last_name, nickname, leave_motive, special_gender)
 			select 
 				OLD.member_id, 
 				'APP/manual', 
@@ -238,7 +238,8 @@ begin
 				OLD.first_name, 
 				OLD.last_name, 
 				OLD.nickname,
-				OLD.leave_motive;
+				OLD.leave_motive,
+				OLD.special_gender;
 			RETURN OLD;
 	end case;
 end $function$

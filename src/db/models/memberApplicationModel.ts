@@ -303,8 +303,10 @@ async function deleteJoinRequest(memberId: string) {
     DELETE FROM members
           WHERE member_id = $1
             AND member_status = 'applicant'
+      RETURNING member_id
   `
-  return await runUpdateQuery(query, [memberId])
+  const deletedRows = await runQuery<{ member_id: string }>(query, [memberId])
+  return deletedRows.length > 0
 }
 
 export {
