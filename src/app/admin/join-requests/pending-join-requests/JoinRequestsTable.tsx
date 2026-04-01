@@ -447,7 +447,7 @@ const JoinRequestsTable = ({ requests }: Props) => {
                           className={styles.detailTopCommentInput}
                           name={`admin-comment-${request.member_id}`}
                           defaultValue={request.comment ?? ""}
-                          rows={6}
+                          rows={4}
                           aria-label="admin comment"
                         />
                       </div>
