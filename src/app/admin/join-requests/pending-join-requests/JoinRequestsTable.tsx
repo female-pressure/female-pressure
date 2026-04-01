@@ -457,13 +457,14 @@ const JoinRequestsTable = ({ requests }: Props) => {
 
                     <div className={styles.detailActionsGrid}>
                       <div className={styles.detailColumn}>
-                        <span className={styles.detailLabel}>approve</span>
-                        <textarea
-                          className={`${styles.detailTextarea} ${styles.approveTextarea}`}
-                          rows={6}
-                          defaultValue={`dear ${request.first_name ?? ""},
+                        <div className={styles.detailField}>
+                          <span className={styles.detailLabel}>approve</span>
+                          <textarea
+                            className={`${styles.detailTextarea} ${styles.approveTextarea}`}
+                            rows={6}
+                            defaultValue={`dear ${request.first_name ?? ""},
 
-thank you very much for your application - and  welcome to our network!
+thank you very much for your application and  welcome to our network!
 
 please create your account using the link below:
 [create account link]
@@ -474,7 +475,8 @@ once your account is created, you will be able to complete your profile on the f
 
 all the best,
 your f:p admin squad`}
-                        />
+                          />
+                        </div>
                         <button
                           type="button"
                           className={`${styles.detailActionButton} ${styles.approveButton}`}
@@ -487,11 +489,12 @@ your f:p admin squad`}
                         </button>
                       </div>
                       <div className={styles.detailColumn}>
-                        <span className={styles.detailLabel}>deny</span>
-                        <textarea
-                          className={`${styles.detailTextarea} ${styles.denyTextarea}`}
-                          rows={6}
-                          defaultValue={`dear ${request.first_name ?? ""},
+                        <div className={styles.detailField}>
+                          <span className={styles.detailLabel}>deny</span>
+                          <textarea
+                            className={`${styles.detailTextarea} ${styles.denyTextarea}`}
+                            rows={6}
+                            defaultValue={`dear ${request.first_name ?? ""},
 
 thank you for your application! as stated in our description, female:pressure is a network and database dedicated to women, non-binary, transgender, and gender-diverse artists in electronic music. since we focus on addressing gender imbalance, we do not list cis-male artists at this time.
 
@@ -499,7 +502,8 @@ we appreciate your understanding and your support. if you’d like to stay conne
 
 all the best,
 your f:p admin squad`}
-                        />
+                          />
+                        </div>
                         <button
                           type="button"
                           className={`${styles.detailActionButton} ${styles.denyButton}`}
@@ -508,20 +512,26 @@ your f:p admin squad`}
                         </button>
                       </div>
                       <div className={styles.detailColumn}>
-                        <span className={styles.detailLabel}>join motive</span>
-                        <textarea
-                          className={styles.detailTextarea}
-                          rows={3}
-                          defaultValue={request.join_motive ?? ""}
-                        />
-                        <span className={styles.detailLabel}>
-                          gender details
-                        </span>
-                        <textarea
-                          className={styles.detailTextarea}
-                          rows={3}
-                          defaultValue={request.gender_explain ?? ""}
-                        />
+                        <div className={styles.detailField}>
+                          <span className={styles.detailLabel}>
+                            join motive
+                          </span>
+                          <textarea
+                            className={styles.detailTextarea}
+                            rows={3}
+                            defaultValue={request.join_motive ?? ""}
+                          />
+                        </div>
+                        <div className={styles.detailField}>
+                          <span className={styles.detailLabel}>
+                            gender details
+                          </span>
+                          <textarea
+                            className={styles.detailTextarea}
+                            rows={3}
+                            defaultValue={request.gender_explain ?? ""}
+                          />
+                        </div>
                         <button
                           type="button"
                           className={`${styles.detailActionButton} ${styles.discardButton}`}

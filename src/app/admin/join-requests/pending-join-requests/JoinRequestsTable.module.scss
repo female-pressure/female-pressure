@@ -136,6 +136,13 @@
 .checkboxOverride {
   input[type="checkbox"] {
     border-color: #000;
+    border-width: 1px;
+    width: 24px;
+    height: 24px;
+
+    &:checked::after {
+      background-image: url("../../../../../public/symbols/checkboxXThin.svg");
+    }
   }
 }
 
@@ -196,7 +203,7 @@
   top: calc(100% - 2px);
   z-index: 20;
   background: #fff;
-  border: 2px solid #50e0e5;
+  border: 1px solid #50e0e5;
   padding: 20px;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
   min-height: 530px;
@@ -214,6 +221,7 @@
 .detailTopItem {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: 4px;
   min-width: 0;
 }
@@ -254,7 +262,7 @@
   width: 100%;
   flex: 1;
   min-height: 6.5rem;
-  border: 2px solid #000;
+  border: 1px solid #000;
   padding: 8px;
   font-size: 14px;
   font-family: inherit;
@@ -262,7 +270,7 @@
 }
 
 .detailDivider {
-  border-bottom: 2px solid #50e0e5;
+  border-bottom: 1px solid #50e0e5;
   margin: 20px 0;
 }
 
@@ -283,7 +291,7 @@
 }
 
 .detailTextarea {
-  border: 2px solid #000;
+  border: 1px solid #000;
   padding: 8px;
   min-height: 0;
   resize: none;
@@ -295,31 +303,28 @@
   border: none;
   width: 100%;
   padding: 10px 12px;
-  font-weight: bold;
+  font-weight: normal;
   font-size: 16px;
   box-shadow: 0 4px 10px 1px rgba(0, 0, 0, 0.1);
-  cursor: not-allowed;
-  opacity: 0.7;
+  cursor: pointer;
   align-self: stretch;
   color: #000;
 
   &:disabled {
-    background-color: #d9d9d9 !important;
+    background-color: #d9d9d9;
     color: #000000;
     cursor: not-allowed;
-    opacity: 1;
   }
 }
 
 .discardButton {
   background-color: #db0303;
   color: #ffffff;
-  opacity: 1;
   cursor: pointer;
 
   &:disabled {
-    background-color: #db0303 !important;
-    color: #ffffff !important;
+    background-color: #d9d9d9;
+    color: #000000;
     cursor: not-allowed;
   }
 }
@@ -397,7 +402,7 @@
 }
 
 .approveButton {
-  background-color: #4be18d;
+  background-color: rgba(75, 225, 141, 0.7);
   color: #000000;
 }
 
@@ -407,8 +412,15 @@
 }
 
 .denyButton {
-  background-color: #f82e65;
+  background-color: rgba(248, 46, 101, 0.7);
   color: #000000;
+}
+
+.detailField {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
 }
 
 .denyTextarea {
@@ -421,7 +433,6 @@
   font-size: 12px;
   text-transform: lowercase;
   color: rgba(0, 0, 0, 0.6);
-  margin-bottom: 4px;
 }
 
 .detailPlaceholder {
