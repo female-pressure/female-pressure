@@ -7,7 +7,6 @@ import { z } from "zod"
 import { createAccountSchema, joinFormSchema } from "@/lib/validation/schemas"
 import { pool, fetchOne, runQuery, runUpdateQuery } from "../db"
 import { setupMemberProfile } from "./memberModel"
-import { updateSettings } from "./updateSettings"
 
 /*
  * https://node-postgres.com/features/transactions
@@ -96,12 +95,7 @@ async function createMemberApplication(
     if (data.artistName) {
       await setDisplayName(client, memberId, data.artistName)
     }
-    await updateSettings(
-      memberId,
-      "fieldsgenres_conn",
-      "work field",
-      data.workfields
-    )
+    await setWorkFields(client, memberId, data.workfields)
     await client.query("COMMIT")
     return memberId
   } catch (e) {
@@ -179,6 +173,22 @@ async function setDisplayName(
       )
   `
   await client.query(query, [memberId, artistName])
+}
+
+async function setWorkFields(
+  client: PoolClient,
+  memberId: MemberId,
+  workfields: string[]
+) {
+  if (!workfields || workfields.length === 0) {
+    return
+  }
+
+  const query = `
+    INSERT INTO fieldsgenres_conn (member_id, name)
+SELECT $1, unnest($2::text[])
+  `
+  await client.query(query, [memberId, workfields])
 }
 
 async function createMemberRecord(

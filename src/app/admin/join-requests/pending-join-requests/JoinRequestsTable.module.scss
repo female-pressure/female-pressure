@@ -241,6 +241,17 @@
   grid-row: 2;
 }
 
+.workfields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  line-height: 1.4;
+
+  span {
+    background-color: #00ffc588;
+  }
+}
+
 .detailTopCellWorkfields {
   grid-column: 2;
   grid-row: 2;

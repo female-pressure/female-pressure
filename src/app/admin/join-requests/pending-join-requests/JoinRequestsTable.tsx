@@ -438,8 +438,19 @@ const JoinRequestsTable = ({ requests }: Props) => {
                       <div
                         className={`${styles.detailTopItem} ${styles.detailTopCellWorkfields}`}
                       >
-                        <span className={styles.detailLabel}>workfields</span>
-                        <span>{request.workfields ?? "-"}</span>
+                        <span className={styles.detailLabel}>work fields</span>
+                        <div className={styles.workfields}>
+                          {request.workfields
+                            ? request.workfields
+                                .split(", ")
+                                .map((field, index, array) => (
+                                  <span key={field}>
+                                    {field}
+                                    {index < array.length - 1 ? "," : ""}
+                                  </span>
+                                ))
+                            : "-"}
+                        </div>
                       </div>
                       <div className={styles.detailTopCellComment}>
                         <span className={styles.detailLabel}>comment</span>
