@@ -8,7 +8,6 @@ import Image from "next/image"
 import Link from "next/link"
 import Pager from "@/components/search/Pager"
 import PageSizeSelector from "@/components/search/PageSizeSelector"
-import FlashMessage from "@/components/shared/FlashMessage"
 
 import styles from "./JoinRequestsTable.module.scss"
 import formStyles from "@/components/form/Form.module.scss"
@@ -63,7 +62,7 @@ const JoinRequestsTable = ({ requests }: Props) => {
   const [deleteRequestError, setDeleteRequestError] = useState<string | null>(
     null
   )
-  const [flashMessage, setFlashMessage] = useState<string | null>(null)
+  const [showDeleteSuccess, setShowDeleteSuccess] = useState(false)
   const selectedRowGroupRef = useRef<HTMLDivElement | null>(null)
   const deleteModalRef = useRef<HTMLDivElement | null>(null)
 
@@ -204,8 +203,9 @@ const JoinRequestsTable = ({ requests }: Props) => {
       if (selectedId === requestToDelete.member_id) {
         setSelectedId(null)
       }
-      setFlashMessage("join request deleted")
       setRequestToDelete(null)
+      setShowDeleteSuccess(true)
+      setTimeout(() => setShowDeleteSuccess(false), 4000)
     } finally {
       setIsDeletingRequest(false)
     }
@@ -213,13 +213,6 @@ const JoinRequestsTable = ({ requests }: Props) => {
 
   return (
     <div className={styles.wrapper}>
-      <FlashMessage
-        isVisible={flashMessage !== null}
-        variant="success"
-        callback={() => setFlashMessage(null)}
-      >
-        {flashMessage}
-      </FlashMessage>
       <div className={styles.pageSizeControlRow}>
         <span className={styles.pageSizeControlLabel}>show</span>
         <PageSizeSelector
@@ -618,6 +611,12 @@ your f:p admin squad`}
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {showDeleteSuccess && (
+        <div className={styles.confirmDeleteOverlay}>
+          <div className={styles.deleteSuccessBanner}>join request deleted</div>
         </div>
       )}
     </div>
