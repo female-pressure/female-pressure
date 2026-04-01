@@ -136,21 +136,10 @@ async function setPrimaryWeblink(
   memberId: MemberId,
   url: string
 ) {
-  const query = `
-      INSERT INTO names (
-          member_id
-        , web_link
-        , name_type
-        , rank
-      )
-      VALUES (
-          $1
-        , $2
-        , 'link'
-        , 1
-      )
-  `
-  await client.query(query, [memberId, url])
+  await client.query(
+    `CALL update_settings($1::integer, 'names', 'link', $2::text[])`,
+    [memberId, [url]]
+  )
 }
 
 async function setDisplayName(
@@ -158,21 +147,10 @@ async function setDisplayName(
   memberId: MemberId,
   artistName: string
 ) {
-  const query = `
-      INSERT INTO names (
-          member_id
-        , name
-        , name_type
-        , rank
-      )
-      VALUES (
-          $1
-        , $2
-        , 'display_name'
-        , 1
-      )
-  `
-  await client.query(query, [memberId, artistName])
+  await client.query(
+    `CALL update_settings($1::integer, 'names', 'display_name', $2::text[])`,
+    [memberId, [artistName]]
+  )
 }
 
 async function setWorkFields(
@@ -180,15 +158,10 @@ async function setWorkFields(
   memberId: MemberId,
   workfields: string[]
 ) {
-  if (!workfields || workfields.length === 0) {
-    return
-  }
-
-  const query = `
-    INSERT INTO fieldsgenres_conn (member_id, name)
-SELECT $1, unnest($2::text[])
-  `
-  await client.query(query, [memberId, workfields])
+  await client.query(
+    `CALL update_settings($1::integer, 'fieldsgenres_conn', 'work field', $2::text[])`,
+    [memberId, workfields]
+  )
 }
 
 async function createMemberRecord(
