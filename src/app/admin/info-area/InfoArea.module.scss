@@ -8,7 +8,7 @@
   display: flex;
   flex-direction: column;
   min-height: 110px;
-  padding: 10px;
+  padding: 10px 10px 20px;
   background: rgb(0 131 165 / 10%);
   transition:
     background-color 0.2s ease,
@@ -27,6 +27,7 @@
 
 .noHoverCard {
   transition: none;
+  padding-bottom: 10px;
 
   &:hover {
     background: rgb(0 131 165 / 10%);
@@ -50,7 +51,7 @@
 }
 
 .separator {
-  margin: 0.75rem 0;
+  margin: 6px 0 20px;
   border-top: 1px solid currentColor;
 }
 
