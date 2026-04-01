@@ -11,6 +11,6 @@ export type JoinRequest = {
   gender_explain: string | null
   join_motive: string | null
   web_link: string | null
-  workfields: string | null
+  workfields: string[] | null
   comment: string | null
 }

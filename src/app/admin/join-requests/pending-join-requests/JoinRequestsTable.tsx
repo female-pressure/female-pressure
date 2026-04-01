@@ -440,15 +440,15 @@ const JoinRequestsTable = ({ requests }: Props) => {
                       >
                         <span className={styles.detailLabel}>work fields</span>
                         <div className={styles.workfields}>
-                          {request.workfields
-                            ? request.workfields
-                                .split(", ")
-                                .map((field, index, array) => (
-                                  <span key={field}>
-                                    {field}
+                          {request.workfields?.length
+                            ? request.workfields.map((field, index, array) => (
+                                <React.Fragment key={field}>
+                                  <span style={{ whiteSpace: "nowrap" }}>
+                                    <span>{field}</span>
                                     {index < array.length - 1 ? "," : ""}
                                   </span>
-                                ))
+                                </React.Fragment>
+                              ))
                             : "-"}
                         </div>
                       </div>

@@ -244,10 +244,10 @@
 .workfields {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
   line-height: 1.4;
+  gap: 4px;
 
-  span {
+  span span {
     background-color: #00ffc588;
   }
 }

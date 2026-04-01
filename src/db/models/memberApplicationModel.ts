@@ -296,7 +296,7 @@ async function fetchJoinRequests(): Promise<JoinRequest[]> {
            AND m.locked IS NOT NULL
  LEFT JOIN (
           SELECT c.member_id
-               , string_agg(f.name::text, ', ' ORDER BY c.rank DESC, f.name::text) AS workfields
+               , array_agg(f.name::text ORDER BY c.rank DESC, f.name::text) AS workfields
             FROM fieldsgenres_conn c
             JOIN fieldsgenres_v f ON f.name = c.name
            WHERE f.path[1] = 'work field'
