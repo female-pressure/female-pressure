@@ -35,7 +35,7 @@ function getSortValue(admin: AdminRow, key: SortKey) {
     case "member_id":
       return admin.member_id
     case "greeting":
-      return admin.greeting ?? ""
+      return admin.greeting
     case "display_name":
       return admin.display_name ?? ""
     case "admin_status":
@@ -293,24 +293,8 @@ const AdminsTable = ({ admins, initialRole }: Props) => {
                   }}
                 >
                   <div className={styles.tableCell}>{admin.member_id}</div>
-                  <div className={styles.tableCell}>
-                    {admin.greeting ?? "-"}
-                  </div>
-                  <div className={styles.tableCell}>
-                    {admin.display_name && admin.profile_slug ? (
-                      <Link
-                        href={`/p/${admin.profile_slug}` as Route}
-                        className="clickLink"
-                        onClick={(e) => e.stopPropagation()}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        {admin.display_name}
-                      </Link>
-                    ) : (
-                      (admin.display_name ?? "-")
-                    )}
-                  </div>
+                  <div className={styles.tableCell}>{admin.greeting}</div>
+                  <div className={styles.tableCell}>{admin.display_name}</div>
                   <div className={styles.tableCell}>{admin.admin_status}</div>
                 </div>
 
@@ -335,16 +319,20 @@ const AdminsTable = ({ admins, initialRole }: Props) => {
                       </div>
 
                       <div className={adminStyles.detailItem}>
-                        <span className={styles.detailLabel}>web link</span>
+                        <span className={styles.detailLabel}>profile</span>
                         <span>
-                          <Link
-                            href={admin.web_link as Route}
-                            className="clickLink"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            {admin.web_link}
-                          </Link>
+                          {admin.display_name && admin.profile_slug ? (
+                            <Link
+                              href={`/p/${admin.profile_slug}` as Route}
+                              className="clickLink"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              {admin.display_name}
+                            </Link>
+                          ) : (
+                            "-"
+                          )}
                         </span>
                       </div>
 

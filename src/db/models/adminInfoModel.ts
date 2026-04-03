@@ -33,12 +33,11 @@ export interface JoinRequestsPoint {
 
 export interface AdminRow {
   member_id: number
-  greeting: string | null
+  greeting: string
   display_name: string | null
   profile_slug: string | null
   admin_status: string
   email: string | null
-  web_link: string | null
   phone: string | null
   locations: string[]
 }
@@ -403,15 +402,6 @@ async function fetchAdminsByRole(roles: string[] = []): Promise<AdminRow[]> {
      , m.slug                             AS profile_slug
      , m.admin_status::text               AS admin_status
      , m.email
-     , (
-           SELECT n2.web_link
-             FROM names n2
-            WHERE n2.member_id = m.member_id
-              AND n2.name_type IN ('link', 'display_name')
-              AND n2.web_link IS NOT NULL
-         ORDER BY n2.name_type, n2.rank, n2.name
-            LIMIT 1
-       )                                  AS web_link
      , m.phone
      , (
     SELECT JSON_AGG(
