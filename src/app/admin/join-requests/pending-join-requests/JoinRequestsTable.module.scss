@@ -241,7 +241,12 @@
   grid-row: 2;
 }
 
-.workfields {
+.detailTopCellWorkfields {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.detailWorkfields {
   display: flex;
   flex-wrap: wrap;
   line-height: 1.4;
@@ -250,11 +255,6 @@
   span span {
     background-color: #00ffc588;
   }
-}
-
-.detailTopCellWorkfields {
-  grid-column: 2;
-  grid-row: 2;
 }
 
 .detailTopCellComment {

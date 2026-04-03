@@ -432,7 +432,7 @@ const JoinRequestsTable = ({ requests }: Props) => {
                         className={`${styles.detailTopItem} ${styles.detailTopCellWorkfields}`}
                       >
                         <span className={styles.detailLabel}>work fields</span>
-                        <div className={styles.workfields}>
+                        <div className={styles.detailWorkfields}>
                           {request.workfields?.length
                             ? request.workfields.map((field, index, array) => (
                                 <React.Fragment key={field}>
