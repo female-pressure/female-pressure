@@ -31,6 +31,18 @@ export interface JoinRequestsPoint {
   count: number
 }
 
+export interface AdminRow {
+  member_id: number
+  greeting: string | null
+  display_name: string | null
+  profile_slug: string | null
+  admin_status: string
+  email: string | null
+  web_link: string | null
+  phone: string | null
+  locations: string[]
+}
+
 interface QueueMetricsRow {
   pending_join_requests: number
   pending_mailing_list_requests: number
@@ -109,10 +121,10 @@ const getMemberAdminMetrics = async (): Promise<MemberAdminMetricsRow> => {
     )
     SELECT COUNT(*)::int AS total_members
          , COUNT(*) FILTER (WHERE admin_status::text = 'approval')::int AS approval_admins
-         , COUNT(*) FILTER (WHERE admin_status::text = 'tech')::int AS admin_admins
+         , COUNT(*) FILTER (WHERE admin_status::text = 'admin')::int AS admin_admins
          , COUNT(*) FILTER (WHERE admin_status::text = 'superadmin')::int AS superadmins
          , COUNT(*) FILTER (
-             WHERE admin_status::text IN ('tech', 'approval', 'superadmin')
+             WHERE admin_status::text IN ('approval', 'admin', 'superadmin')
            )::int AS total_admins
          , COUNT(*) FILTER (WHERE year_deceased IS NOT NULL)::int AS deceased_members
       FROM active_members
@@ -378,4 +390,47 @@ async function getAdminInfoMetrics(): Promise<AdminInfoMetrics> {
   }
 }
 
-export { getAdminInfoMetrics }
+async function fetchAdminsByRole(roles: string[] = []): Promise<AdminRow[]> {
+  const whereAdminStatus =
+    roles.length > 0
+      ? `AND m.admin_status::text = ANY(ARRAY[${roles.map((r) => `'${r}'`).join(", ")}])`
+      : `AND m.admin_status::text IN ('approval', 'admin', 'superadmin')`
+
+  const query = `
+    SELECT m.member_id
+     , COALESCE(m.nickname, m.first_name) AS greeting
+     , n.name                             AS display_name
+     , m.slug                             AS profile_slug
+     , m.admin_status::text               AS admin_status
+     , m.email
+     , (
+           SELECT n2.web_link
+             FROM names n2
+            WHERE n2.member_id = m.member_id
+              AND n2.name_type IN ('link', 'display_name')
+              AND n2.web_link IS NOT NULL
+         ORDER BY n2.name_type, n2.rank, n2.name
+            LIMIT 1
+       )                                  AS web_link
+     , m.phone
+     , (
+    SELECT JSON_AGG(
+             LOWER(g.name) || ' – ' || LOWER(g.country)
+             ORDER BY gc.rank, g.name
+           )
+      FROM geo_conn gc
+      JOIN geo.geo_v g ON g.geo_id = gc.geo_id
+     WHERE gc.member_id = m.member_id
+  )                                  AS locations
+  FROM members m
+  JOIN names n
+       ON n.member_id = m.member_id
+       AND n.name_type = 'display_name'::name_type
+ WHERE m.member_status > 'applicant'
+   ${whereAdminStatus}
+ORDER BY LOWER(n.name) ASC
+  `
+  return await runQuery<AdminRow>(query)
+}
+
+export { getAdminInfoMetrics, fetchAdminsByRole }

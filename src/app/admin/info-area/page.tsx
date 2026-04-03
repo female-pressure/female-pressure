@@ -76,10 +76,23 @@ export default async function AdminInfoAreaPage() {
     {
       title: "number of approval admins",
       value: `${infoMetrics.approvalAdmins}`,
+      link: "/admin/info-area/admins?role=approval",
     },
-    { title: "number of admin admins", value: `${infoMetrics.adminAdmins}` },
-    { title: "number of superadmins", value: `${infoMetrics.superadmins}` },
-    { title: "total number of admins", value: `${infoMetrics.totalAdmins}` },
+    {
+      title: "number of admin admins",
+      value: `${infoMetrics.adminAdmins}`,
+      link: "/admin/info-area/admins?role=admin",
+    },
+    {
+      title: "number of superadmins",
+      value: `${infoMetrics.superadmins}`,
+      link: "/admin/info-area/admins?role=superadmin",
+    },
+    {
+      title: "total number of admins",
+      value: `${infoMetrics.totalAdmins}`,
+      link: "/admin/info-area/admins",
+    },
     { title: "number of continents", value: `${infoMetrics.continents}` },
     { title: "number of countries", value: `${infoMetrics.countries}` },
     { title: "number of cities", value: `${infoMetrics.cities}` },

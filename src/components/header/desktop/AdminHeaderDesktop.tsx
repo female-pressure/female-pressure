@@ -38,6 +38,16 @@ const menuItems: AdminMenuItem[] = [
     path: "/admin/info-area",
     color: "#0083A5",
     minimumRequiredAdminLevel: "approval",
+    dropdownItems: [
+      {
+        name: "info area",
+        action: "/admin/info-area" as Route,
+      },
+      {
+        name: "admins",
+        action: "/admin/info-area/admins" as Route,
+      },
+    ],
   },
   {
     id: "join-requests",

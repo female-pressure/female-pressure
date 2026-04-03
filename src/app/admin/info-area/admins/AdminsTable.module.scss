@@ -1,0 +1,114 @@
+@use "../../../../styles/variables.module" as v;
+
+$col-grid: minmax(120px, 0.7fr) minmax(180px, 1.5fr) minmax(260px, 2.5fr)
+  minmax(140px, 1fr);
+
+.controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.pageSizeControlRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.filterButtons {
+  display: flex;
+  gap: 8px;
+}
+
+.filterButton {
+  background: none;
+  border: 2px solid #50e0e5;
+  padding: 4px 12px;
+  font-size: 14px;
+  font-family: inherit;
+  text-transform: lowercase;
+  cursor: pointer;
+  transition:
+    background-color 0.1s ease,
+    color 0.1s ease;
+
+  &:hover {
+    background-color: #50e0e5;
+    color: #000;
+  }
+}
+
+.filterButtonActive {
+  background-color: #50e0e5;
+  color: #000;
+}
+
+.tableHeader {
+  font-weight: bold;
+  display: grid;
+  grid-template-columns: $col-grid;
+  border-top: 2px solid #50e0e5;
+  border-bottom: 2px solid #50e0e5;
+}
+
+.tableRow {
+  display: grid;
+  grid-template-columns: $col-grid;
+  border-bottom: 2px solid #50e0e5;
+  transition:
+    background-color 0.1s ease,
+    color 0.1s ease;
+  cursor: pointer;
+
+  &:hover {
+    background-color: #50e0e5;
+    color: #000;
+    * {
+      color: #000 !important;
+      background-color: transparent;
+    }
+  }
+}
+
+.tableRowSelected {
+  @extend .tableRow;
+  background-color: #50e0e5;
+}
+
+.adminDetailPanel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% - 2px);
+  z-index: 20;
+  background: #fff;
+  border: 1px solid #50e0e5;
+  padding: 20px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+  display: flex;
+  flex-direction: column;
+}
+
+.detailGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.detailItemFullWidth {
+  grid-column: 1 / -1;
+}
+
+.detailItem {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 200px;
+}
+
+.locationList {
+  > div:not(:first-child) {
+    font-size: 14px;
+  }
+}
