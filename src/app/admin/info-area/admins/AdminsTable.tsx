@@ -3,14 +3,13 @@
 import type { PageSize } from "@/interfaces/models/search"
 import type { Route } from "next"
 import React, { useEffect, useMemo, useRef, useState } from "react"
-import Image from "next/image"
 import Link from "next/link"
 import Pager from "@/components/search/Pager"
 import PageSizeSelector from "@/components/search/PageSizeSelector"
+import AdminSortIcon from "@/components/vectors/AdminSortIcon"
 
 import styles from "../../join-requests/pending-join-requests/JoinRequestsTable.module.scss"
 import adminStyles from "./AdminsTable.module.scss"
-import sortSymbol from "../../../../../public/symbols/sortSymbol.svg"
 
 import type { AdminRow } from "@/db/models/adminInfoModel"
 
@@ -173,94 +172,35 @@ const AdminsTable = ({ admins, initialRole }: Props) => {
 
       <div className={styles.tableContainer}>
         <div className={adminStyles.tableHeader}>
-          <div className={`${styles.tableCell} ${styles.headerCellWithSort}`}>
-            <span className={styles.headerLabel}>member id</span>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation()
-                toggleSort("member_id")
-              }}
-              className={styles.sortIconButton}
-              aria-label="sort by member id"
+          {(
+            [
+              { key: "member_id", label: "member id" },
+              { key: "greeting", label: "greeting name" },
+              { key: "display_name", label: "display name" },
+              { key: "admin_status", label: "admin status" },
+            ] as { key: SortKey; label: string }[]
+          ).map(({ key, label }) => (
+            <div
+              key={key}
+              className={`${styles.tableCell} ${styles.headerCellWithSort}`}
             >
-              <Image
-                src={sortSymbol}
-                alt=""
-                width={16}
-                height={16}
-                className={
-                  sortKey === "member_id" ? styles.sortIconActive : undefined
-                }
-              />
-            </button>
-          </div>
-          <div className={`${styles.tableCell} ${styles.headerCellWithSort}`}>
-            <span className={styles.headerLabel}>greeting name</span>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation()
-                toggleSort("greeting")
-              }}
-              className={styles.sortIconButton}
-              aria-label="sort by greeting name"
-            >
-              <Image
-                src={sortSymbol}
-                alt=""
-                width={16}
-                height={16}
-                className={
-                  sortKey === "greeting" ? styles.sortIconActive : undefined
-                }
-              />
-            </button>
-          </div>
-          <div className={`${styles.tableCell} ${styles.headerCellWithSort}`}>
-            <span className={styles.headerLabel}>display name</span>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation()
-                toggleSort("display_name")
-              }}
-              className={styles.sortIconButton}
-              aria-label="sort by display name"
-            >
-              <Image
-                src={sortSymbol}
-                alt=""
-                width={16}
-                height={16}
-                className={
-                  sortKey === "display_name" ? styles.sortIconActive : undefined
-                }
-              />
-            </button>
-          </div>
-          <div className={`${styles.tableCell} ${styles.headerCellWithSort}`}>
-            <span className={styles.headerLabel}>admin status</span>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation()
-                toggleSort("admin_status")
-              }}
-              className={styles.sortIconButton}
-              aria-label="sort by admin status"
-            >
-              <Image
-                src={sortSymbol}
-                alt=""
-                width={16}
-                height={16}
-                className={
-                  sortKey === "admin_status" ? styles.sortIconActive : undefined
-                }
-              />
-            </button>
-          </div>
+              <span className={styles.headerLabel}>{label}</span>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  toggleSort(key)
+                }}
+                className={styles.sortIconButton}
+                aria-label={`sort by ${label}`}
+              >
+                <AdminSortIcon
+                  active={sortKey === key}
+                  direction={sortDirection}
+                />
+              </button>
+            </div>
+          ))}
         </div>
 
         <div className={styles.tableBody}>

@@ -8,10 +8,10 @@ import Image from "next/image"
 import Link from "next/link"
 import Pager from "@/components/search/Pager"
 import PageSizeSelector from "@/components/search/PageSizeSelector"
+import AdminSortIcon from "@/components/vectors/AdminSortIcon"
 
 import styles from "./JoinRequestsTable.module.scss"
 import formStyles from "@/components/form/Form.module.scss"
-import sortSymbol from "../../../../../public/symbols/sortSymbol.svg"
 import commentIcon from "../../../../../public/symbols/commentIcon.svg"
 
 type SortKey = "created" | "artist_name" | "special_gender"
@@ -233,14 +233,9 @@ const JoinRequestsTable = ({ requests }: Props) => {
               className={styles.sortIconButton}
               aria-label="sort by date created"
             >
-              <Image
-                src={sortSymbol}
-                alt=""
-                width={16}
-                height={16}
-                className={
-                  sortKey === "created" ? styles.sortIconActive : undefined
-                }
+              <AdminSortIcon
+                active={sortKey === "created"}
+                direction={sortDirection}
               />
             </button>
           </div>
@@ -258,14 +253,9 @@ const JoinRequestsTable = ({ requests }: Props) => {
               className={styles.sortIconButton}
               aria-label="sort by artist name"
             >
-              <Image
-                src={sortSymbol}
-                alt=""
-                width={16}
-                height={16}
-                className={
-                  sortKey === "artist_name" ? styles.sortIconActive : undefined
-                }
+              <AdminSortIcon
+                active={sortKey === "artist_name"}
+                direction={sortDirection}
               />
             </button>
           </div>
@@ -282,16 +272,9 @@ const JoinRequestsTable = ({ requests }: Props) => {
               className={styles.sortIconButton}
               aria-label="sort by gender"
             >
-              <Image
-                src={sortSymbol}
-                alt=""
-                width={16}
-                height={16}
-                className={
-                  sortKey === "special_gender"
-                    ? styles.sortIconActive
-                    : undefined
-                }
+              <AdminSortIcon
+                active={sortKey === "special_gender"}
+                direction={sortDirection}
               />
             </button>
           </div>
