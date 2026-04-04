@@ -84,7 +84,11 @@ export default function Step2({
   const maxLength = 500
 
   useEffect(() => {
-    setErrors({ ...errors, ...serverErrors })
+    if (Object.keys(serverErrors).length > 0) {
+      setErrors((prev) => ({ ...prev, ...serverErrors }))
+      setShowFlash(true)
+      setSubmitAttempt((prev) => prev + 1)
+    }
   }, [JSON.stringify(serverErrors)])
 
   const handleChange = (
