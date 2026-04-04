@@ -255,7 +255,7 @@ export default function Step2({
             setSelectedParents={handleWorkFieldSelect}
             setSelectedChildren={handleWorkFieldSelect}
             resultCount={selectedWorkFields.length}
-            hasError={!!errors.workfields}
+            hasError={!!errors.workfields && !workFieldsOpen}
             isMobileModal={true}
             selectedCount={selectedWorkFields.length}
             maxLimit={3}
