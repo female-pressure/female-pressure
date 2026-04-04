@@ -521,7 +521,7 @@ your f:p admin squad`}
                         </div>
                         <button
                           type="button"
-                          className={`${styles.detailActionButton} ${styles.discardButton}`}
+                          className={`${styles.detailActionButton} ${styles.deleteButton}`}
                           onClick={() => {
                             setDeleteRequestError(null)
                             setRequestToDelete(request)
