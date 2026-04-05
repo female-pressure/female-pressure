@@ -153,11 +153,7 @@ const AdminsTable = ({ admins, initialRole }: Props) => {
               }`}
               onClick={() => setRoleFilter(key)}
             >
-              {label} [
-              {key === "all"
-                ? admins.length
-                : admins.filter((a) => a.admin_status === key).length}
-              ]
+              {label}
             </button>
           ))}
         </div>

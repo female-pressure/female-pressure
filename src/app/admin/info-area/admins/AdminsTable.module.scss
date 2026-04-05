@@ -24,11 +24,12 @@ $col-grid: minmax(120px, 0.7fr) minmax(180px, 1.5fr) minmax(260px, 2.5fr)
 .filterButton {
   background: none;
   border: 2px solid #50e0e5;
-  padding: 4px 12px;
+  padding: 4px 10px;
   font-size: 14px;
   font-family: inherit;
   text-transform: lowercase;
   cursor: pointer;
+  appearance: none;
   transition:
     background-color 0.1s ease,
     color 0.1s ease;
