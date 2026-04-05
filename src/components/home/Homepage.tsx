@@ -7,12 +7,13 @@ import FeaturedArtist from "./FeaturedArtist"
 import Heading from "./Heading"
 import HomeBox from "./HomeBox"
 import LinkButton from "./LinkButton"
-import GlobeHome from "../globe/GlobeHome"
+import Globe from "../globe/Globe"
 import MemberCount from "../shared/MemberCount"
 import HomeClientWrapper from "./HomeClientWrapper" // New client-only component
 import classNames from "classnames"
 
 import styles from "./home.module.scss"
+import globeStyles from "../globe/Globe.module.scss"
 
 export const dynamic = "force-dynamic"
 
@@ -63,7 +64,16 @@ export default async function Home() {
 
       <div className={styles.mapContainer}>
         <div>
-          <GlobeHome data={mapData} />
+          <Globe
+            data={mapData}
+            className={globeStyles.homeGlobe}
+            opts={{
+              delayAnimation: false,
+              userInteraction: false,
+              initialZoomLevel: 2,
+              graticuleTransparency: 0.05,
+            }}
+          />
         </div>
       </div>
     </>

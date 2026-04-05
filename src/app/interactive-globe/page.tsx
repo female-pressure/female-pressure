@@ -4,6 +4,7 @@ import { getMemberCount, getMembersPerCountry } from "@/db/models/searchModel"
 import Globe from "@/components/globe/Globe"
 import MemberCount from "@/components/shared/MemberCount"
 import styles from "./interactive.module.scss"
+import globeStyles from "@/components/globe/Globe.module.scss"
 
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import type { Metadata } from "next"
@@ -15,8 +16,6 @@ export const metadata: Metadata = GenerateMetaData({
     "play with our interactive globe and find female:pressure members in 90 countries around the world.",
 })
 
-// MIGRATED: Was export const dynamic = 'force-dynamic' (incompatible with Cache Components)
-// Now using await connection() to opt into dynamic rendering
 export default async function InteractiveGlobePage() {
   await connection()
   const memberCount = await getMemberCount()
@@ -30,12 +29,12 @@ export default async function InteractiveGlobePage() {
         <div className={styles.mapWrapper}>
           <Globe
             data={data}
+            className={globeStyles.interactiveGlobe}
             opts={{
               delayAnimation: true,
               userInteraction: true,
               initialZoomLevel: 1,
               graticuleTransparency: 0.07,
-              height: "interactiveGlobe",
             }}
           />
         </div>

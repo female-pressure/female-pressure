@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef } from "react"
 import { useRouter } from "next/navigation"
-import { useAm5Globe, CountryData } from "@/hooks/useAm5Globe"
+import { initAm5Globe, CountryData } from "@/lib/initAm5Globe"
 import styles from "./Globe.module.scss"
 
 interface GlobeOpts {
@@ -16,38 +16,40 @@ interface GlobeOpts {
 interface GlobeProps {
   data: CountryData[]
   opts?: GlobeOpts
+  className?: string
 }
 
-export default function Globe({ data, opts }: GlobeProps) {
+export default function Globe({ data, opts, className }: GlobeProps) {
   const chartRef = useRef<HTMLDivElement | null>(null)
   const router = useRouter()
+  const dataRef = useRef(data)
+  const optsRef = useRef(opts)
+  const routerRef = useRef(router)
 
   useEffect(() => {
     if (!chartRef.current) {
       return
     }
 
-    const { dispose } = useAm5Globe({
+    const { dispose } = initAm5Globe({
       rootElement: chartRef.current,
-      data,
-      interactive: opts?.userInteraction ?? true,
-      zoomLevel: opts?.initialZoomLevel ?? 2,
-      graticuleOpacity: opts?.graticuleTransparency ?? 0.07,
-      delayAnimation: opts?.delayAnimation ?? true,
+      data: dataRef.current,
+      interactive: optsRef.current?.userInteraction ?? true,
+      zoomLevel: optsRef.current?.initialZoomLevel ?? 2,
+      graticuleOpacity: optsRef.current?.graticuleTransparency ?? 0.07,
+      delayAnimation: optsRef.current?.delayAnimation ?? true,
       onCountryClick: (id) => {
-        router.push(`/search?countries=${id}`)
+        routerRef.current.push(`/search?countries=${id}`)
       },
     })
 
     return () => dispose()
-  }, [data, opts, router])
+  }, [])
 
   return (
     <div
       ref={chartRef}
-      className={`${styles.mapContainer} ${
-        opts?.height === "interactiveGlobe" ? styles.interactiveGlobe : ""
-      }`}
+      className={`${styles.mapContainer} ${className ?? ""}`}
     />
   )
 }
