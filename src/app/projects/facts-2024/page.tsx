@@ -25,39 +25,38 @@ export default () => {
           className="logoImageFacts"
         />
       </div>
-
-      <h2 style={{ color: "#1042df" }}>summary</h2>
-      <p>
-        the female:pressure FACTS study quantifies the gender distribution of
-        artists performing at electronic music festivals worldwide, and has
-        published reports since 2013. over the past decade, FACTS has revealed a
-        rise in the proportion of female acts from 9.2% in 2012 to 30.0% in
-        2023. the data on non-binary artists shows an increase from 0.4% in 2017
-        to 3.3% in 2023.
-      </p>
-      <div className="factsDownloadLinks">
-        <Link
-          href="https://femalepressure.net/FACTS2024-femalepressure.pdf"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="clickLinkFacts"
-          title="1.4 mb"
-        >
-          download low res pdf
-        </Link>
-        <Link
-          href="https://femalepressure.net/FACTS2024-femalepressure-print.pdf"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="clickLinkFacts"
-          title="30 mb"
-        >
-          download print resolution pdf
-        </Link>
-      </div>
-
       <section>
-        <div className="factsSummaryGrid">
+        <div className="factsSummaryWrapper">
+          <h2 style={{ color: "#1042df" }}>summary</h2>
+          <p>
+            the female:pressure FACTS study quantifies the gender distribution
+            of artists performing at electronic music festivals worldwide, and
+            has published reports since 2013. over the past decade, FACTS has
+            revealed a rise in the proportion of female acts from 9.2% in 2012
+            to 30.0% in 2023. the data on non-binary artists shows an increase
+            from 0.4% in 2017 to 3.3% in 2023.
+          </p>
+          <div className="factsDownloadLinks">
+            <Link
+              href="https://femalepressure.net/FACTS2024-femalepressure.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="clickLinkFacts"
+              title="1.4 mb"
+            >
+              download low res pdf
+            </Link>
+            <Link
+              href="https://femalepressure.net/FACTS2024-femalepressure-print.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="clickLinkFacts"
+              title="30 mb"
+            >
+              download print resolution pdf
+            </Link>
+          </div>
+
           <div>
             <h3 className="factsSummaryHeadingBackground">background</h3>
             <p className="factsSummaryTextBackground">
@@ -114,54 +113,55 @@ export default () => {
               festival stages today.
             </p>
           </div>
-        </div>
 
-        <h3 className="factsSummaryHeadingConclusion">quick links</h3>
-        <div className="factsSectionNav">
-          <span>
-            FACTS 2024 –{" "}
-            <Link href="#introduction" className="clickLinkFacts">
-              introduction
-            </Link>
-          </span>
-          <span>
-            FACTS 2024 –{" "}
-            <Link href="#methods" className="clickLinkFacts">
-              methods
-            </Link>
-          </span>
-          <span>
-            FACTS 2024 –{" "}
-            <Link href="#results" className="clickLinkFacts">
-              results
-            </Link>
-          </span>
-          <span>
-            FACTS 2024 –{" "}
-            <Link href="#discussion" className="clickLinkFacts">
-              discussion
-            </Link>
-          </span>
-          <span>
-            FACTS 2024 –{" "}
-            <Link href="#action" className="clickLinkFacts">
-              call to action
-            </Link>
-          </span>
-          <span>
-            FACTS 2024 –{" "}
-            <Link href="#credits" className="clickLinkFacts">
-              credits and provisions
-            </Link>
-          </span>
-          <span>
-            FACTS 2024 –{" "}
-            <Link href="#appendices" className="clickLinkFacts">
-              appendices
-            </Link>
-          </span>
+          <h3 className="factsSummaryHeadingConclusion">quick links</h3>
+          <div className="factsSectionNav">
+            <span>
+              FACTS 2024 –{" "}
+              <Link href="#introduction" className="clickLinkFacts">
+                introduction
+              </Link>
+            </span>
+            <span>
+              FACTS 2024 –{" "}
+              <Link href="#methods" className="clickLinkFacts">
+                methods
+              </Link>
+            </span>
+            <span>
+              FACTS 2024 –{" "}
+              <Link href="#results" className="clickLinkFacts">
+                results
+              </Link>
+            </span>
+            <span>
+              FACTS 2024 –{" "}
+              <Link href="#discussion" className="clickLinkFacts">
+                discussion
+              </Link>
+            </span>
+            <span>
+              FACTS 2024 –{" "}
+              <Link href="#action" className="clickLinkFacts">
+                call to action
+              </Link>
+            </span>
+            <span>
+              FACTS 2024 –{" "}
+              <Link href="#credits" className="clickLinkFacts">
+                credits and provisions
+              </Link>
+            </span>
+            <span>
+              FACTS 2024 –{" "}
+              <Link href="#appendices" className="clickLinkFacts">
+                appendices
+              </Link>
+            </span>
+          </div>
         </div>
-
+      </section>
+      <section>
         <div className="factsInfographicGrid">
           <div>
             <Image
@@ -184,7 +184,6 @@ export default () => {
               </Link>
             </p>
           </div>
-
           <div>
             <Image
               className="factsInfographic"
@@ -1291,7 +1290,7 @@ export default () => {
         </figure>
         <h2 id="appendices">7. appendices</h2>
         <p>
-          for the appendices please see the{" "}
+          for the appendices see the{" "}
           <Link
             href="https://femalepressure.net/FACTS2024-femalepressure.pdf"
             target="_blank"
@@ -1299,58 +1298,57 @@ export default () => {
             className="clickLinkFacts"
           >
             pdf
-          </Link>{" "}
-          [pages 48–113].
+          </Link>
+          , pages 48–113.
         </p>
         <p>
           appendix 1: Gender Proportions for All Festivals by Year [2012 to
-          2023] p.49
+          2023] <span className="page">p.49</span>
           <br />
-          appendix 2: Gender Proportions by Country and Year [2012 to 2023] p.76
+          appendix 2: Gender Proportions by Country and Year [2012 to 2023]{" "}
+          <span className="page">p.76</span>
           <br />
           appendix 3: Gender Proportions by Country, Festival, and Year [2012 to
-          2023] p.84
+          2023] <span className="page">p.84</span>
           <br />
           appendix 4: Gender Proportions by Festival Line-Up Size [2012 to 2023,
-          2022 to 2023] p.105
+          2022 to 2023] <span className="page">p.105</span>
           <br />
-          appendix 5: Ranking of Festivals by Female Proportion [2022 and 2023]
-          p.106
+          appendix 5: Ranking of Festivals by Female Proportion [2022 and 2023]{" "}
+          <span className="page">p.106</span>
           <br />
-          appendix 6: Ranking of Festivals by Male Proportion [2022 and 2023]
-          p.110
+          appendix 6: Ranking of Festivals by Male Proportion [2022 and 2023]{" "}
+          <span className="page">p.110</span>
         </p>
 
-        <figure className="figurePictures">
-          <Image
-            className="factsChapterImage"
-            unoptimized={true}
-            src="https://femalepressure.wordpress.com/wp-content/uploads/2024/03/screenshot-2024-03-04-at-12.27.47.png"
-            alt="FACTS 2024 closing graphic"
-            width={724}
-            height={200}
-          />
-          <figcaption>
-            graphic design by{" "}
-            <Link
-              href="https://elisametz.de/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="clickLinkFacts"
-            >
-              Elisa Metz
-            </Link>
-            , photo by{" "}
-            <Link
-              href="https://www.instagram.com/frederikewetzels"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="clickLinkFacts"
-            >
-              Frederike Wetzels
-            </Link>
-          </figcaption>
-        </figure>
+        <Image
+          className="factsEndImage"
+          unoptimized={true}
+          src="https://femalepressure.wordpress.com/wp-content/uploads/2024/03/screenshot-2024-03-04-at-12.27.47.png"
+          alt="FACTS 2024 closing graphic"
+          width={724}
+          height={200}
+        />
+        <p className="factsFigureDescription">
+          graphic design by{" "}
+          <Link
+            href="https://elisametz.de/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="clickLinkFacts"
+          >
+            Elisa Metz
+          </Link>
+          , photo by{" "}
+          <Link
+            href="https://www.instagram.com/frederikewetzels"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="clickLinkFacts"
+          >
+            Frederike Wetzels
+          </Link>
+        </p>
       </section>
     </>
   )
