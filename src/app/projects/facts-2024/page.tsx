@@ -27,7 +27,7 @@ export default () => {
       </div>
       <section>
         <div className="factsSummaryWrapper">
-          <h2 style={{ color: "#1042df" }}>summary</h2>
+          <h2>summary</h2>
           <p>
             the female:pressure FACTS study quantifies the gender distribution
             of artists performing at electronic music festivals worldwide and
