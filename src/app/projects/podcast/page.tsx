@@ -96,7 +96,7 @@ const PodcastPage = async () => {
         [copy the link into your podcast app], or tune in on these radio
         stations:
       </p>
-      <div>
+      <p>
         {radioStations.map((station) => (
           <span key={station.url}>
             <a
@@ -112,7 +112,7 @@ const PodcastPage = async () => {
             <br />
           </span>
         ))}
-      </div>
+      </p>
       <h2>episodes</h2>
       {items.length === 0 ? (
         <div>no podcast episodes found.</div>
