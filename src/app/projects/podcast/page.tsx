@@ -14,37 +14,37 @@ export const metadata: Metadata = GenerateMetaData({
 
 const radioStations = [
   {
-    name: "FLUIDO ROSA Resonancias",
+    name: "fluido rosa resonancias",
     info: "[rtve, spain]",
     url: "https://www.rtve.es/play/audios/resonancias/",
   },
   {
-    name: "MINERVA RADIO",
+    name: "minerva radio",
     info: "[argentina]",
     url: "https://lnk.bio/minerva.radio",
   },
   {
-    name: "PARANOISE RADIO",
+    name: "paranoise radio",
     info: "[greece]",
     url: "https://www.paranoiseradio.com/",
   },
   {
-    name: "RADIO CAMPUS PARIS",
+    name: "radio campus paris",
     info: "[france]",
     url: "https://www.radiocampusparis.org/emission/lv7-femalepressure",
   },
   {
-    name: "RADIO CÓSMICA LIBRE",
+    name: "radio cósmica libre",
     info: "[mexico, first monday of every month]",
     url: "https://radiocosmicalibre.org/",
   },
   {
-    name: "RESONANCE EXTRA",
+    name: "resonance extra",
     info: "[great britain]",
-    url: "http://extra.resonance.fm/series/female-pressure",
+    url: "https://extra.resonance.fm/series/female-pressure",
   },
   {
-    name: "WAVE FARM / WGXC",
+    name: "wave farm / wgxc",
     info: "[united states]",
     url: "https://wavefarm.org/radio/wgxc/schedule/vzb914",
   },

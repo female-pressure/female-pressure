@@ -100,7 +100,6 @@ export default function PodcastClient({ items }: Props) {
     setCurrentPage(0)
   }
 
-  // Pager window calculation
   const firstPage =
     totalPages > PAGER_WINDOW && currentPage > PAGER_WINDOW / 2
       ? Math.min(totalPages - PAGER_WINDOW, currentPage - PAGER_WINDOW / 2)
