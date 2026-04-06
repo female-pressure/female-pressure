@@ -30,7 +30,7 @@ export default () => {
           <h2 style={{ color: "#1042df" }}>summary</h2>
           <p>
             the female:pressure FACTS study quantifies the gender distribution
-            of artists performing at electronic music festivals worldwide, and
+            of artists performing at electronic music festivals worldwide and
             has published reports since 2013. over the past decade, FACTS has
             revealed a rise in the proportion of female acts from 9.2% in 2012
             to 30.0% in 2023. the data on non-binary artists shows an increase
