@@ -20,6 +20,7 @@ export default async function AdminLayout({
 
   if (!isAdmin) {
     forbidden()
+    return
   }
 
   // at this point member is excluded and role can only be an admin role

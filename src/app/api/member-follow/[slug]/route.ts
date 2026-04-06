@@ -1,7 +1,7 @@
 import { NextResponse, NextRequest } from "next/server"
 import { notFound } from "next/navigation"
 import { auth } from "../../../auth"
-import { followMember, unfollowMember } from "../../../../db/models/memberModel"
+import { followMember, unfollowMember } from "@/db/models/memberModel"
 
 type Params = Promise<{ slug: string }>
 
