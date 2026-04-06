@@ -31,7 +31,7 @@ interface UpdateableMemberColumns {
   blurb: string
 }
 
-const MINUTES_LOCKED = 5
+export const MINUTES_LOCKED = 5
 
 async function consentToGdpr(member_id: string) {
   const query = `
@@ -667,8 +667,8 @@ async function unlockMemberRecord(memberId: string, adminMemberId: string) {
   const query = `
     UPDATE members
        SET locked = NULL
-         , admin_id = $2
      WHERE member_id = $1
+       AND admin_id = $2
   `
   return await runUpdateQuery(query, [memberId, adminMemberId])
 }
