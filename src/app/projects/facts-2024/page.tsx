@@ -22,7 +22,7 @@ export default () => {
           alt="FACTS 2024 logo"
           width={100}
           height={100}
-          className="logoImageFacts"
+          className="logoImage"
         />
       </div>
       <section>
