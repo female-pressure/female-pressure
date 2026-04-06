@@ -1,0 +1,257 @@
+"use client"
+
+import { useEffect, useMemo, useRef, useState } from "react"
+import styles from "./podcast.module.scss"
+import { range } from "@/lib/lists"
+
+type PodcastItem = {
+  number: number
+  is_special: boolean
+  special_title: string | null
+  podcast_link: string | null
+  description_html: string
+  tracklist: string[]
+  comment: string | null
+}
+
+type Props = {
+  items: PodcastItem[]
+}
+
+const RANGE_SIZE = 50
+const PAGE_SIZE = 5
+const PAGER_WINDOW = 10
+const HEADER_OFFSET = 200
+
+const buildRanges = (
+  numbers: number[]
+): { label: string; min: number; max: number }[] => {
+  if (numbers.length === 0) {
+    return []
+  }
+  const min = Math.min(...numbers)
+  const max = Math.max(...numbers)
+  const ranges: { label: string; min: number; max: number }[] = []
+  for (
+    let top = Math.ceil(max / RANGE_SIZE) * RANGE_SIZE;
+    top > min - RANGE_SIZE;
+    top -= RANGE_SIZE
+  ) {
+    const lo = top - RANGE_SIZE + 1
+    const hi = top
+    if (numbers.some((n) => n >= lo && n <= hi)) {
+      ranges.push({ label: `${lo}–${hi}`, min: lo, max: hi })
+    }
+  }
+  return ranges
+}
+
+const isEmbedUrl = (url: string): boolean =>
+  url.includes("w.soundcloud.com/player") || url.includes("player?url=")
+
+export default function PodcastClient({ items }: Props) {
+  const listRef = useRef<HTMLDivElement>(null)
+
+  const numbers = useMemo(
+    () => Array.from(new Set(items.map((item) => item.number))),
+    [items]
+  )
+  const ranges = useMemo(() => buildRanges(numbers), [numbers])
+
+  const [selectedRange, setSelectedRange] = useState<{
+    min: number
+    max: number
+  } | null>(ranges[0] ?? null)
+  const [currentPage, setCurrentPage] = useState(0)
+  const [shouldScroll, setShouldScroll] = useState(false)
+
+  const filteredItems = selectedRange
+    ? items.filter(
+        (item) =>
+          item.number >= selectedRange.min && item.number <= selectedRange.max
+      )
+    : items
+
+  const totalPages = Math.ceil(filteredItems.length / PAGE_SIZE)
+  const pagedItems = filteredItems.slice(
+    currentPage * PAGE_SIZE,
+    (currentPage + 1) * PAGE_SIZE
+  )
+
+  useEffect(() => {
+    if (!shouldScroll) {
+      return
+    }
+    const top =
+      (listRef.current?.getBoundingClientRect().top ?? 0) +
+      window.scrollY -
+      HEADER_OFFSET
+    window.scrollTo({ top, behavior: "smooth" })
+    setShouldScroll(false)
+  }, [shouldScroll])
+
+  const goToPage = (page: number) => {
+    setCurrentPage(page)
+    setShouldScroll(true)
+  }
+
+  const handleRangeSelect = (r: { min: number; max: number } | null) => {
+    setSelectedRange(r)
+    setCurrentPage(0)
+  }
+
+  // Pager window calculation
+  const firstPage =
+    totalPages > PAGER_WINDOW && currentPage > PAGER_WINDOW / 2
+      ? Math.min(totalPages - PAGER_WINDOW, currentPage - PAGER_WINDOW / 2)
+      : 0
+  const lastPage = Math.min(firstPage + PAGER_WINDOW, totalPages)
+
+  return (
+    <>
+      <div className={styles.podcastFilter}>
+        <button
+          onClick={() => handleRangeSelect(null)}
+          className={selectedRange === null ? styles.active : ""}
+        >
+          all episodes
+        </button>
+        {ranges.map((r) => (
+          <button
+            key={r.label}
+            onClick={() => handleRangeSelect(r)}
+            className={
+              selectedRange?.min === r.min && selectedRange?.max === r.max
+                ? styles.active
+                : ""
+            }
+          >
+            {r.label}
+          </button>
+        ))}
+      </div>
+
+      <div className={styles.podcastList} ref={listRef}>
+        {pagedItems.map((item) => {
+          const title =
+            item.is_special && item.special_title ? item.special_title : null
+          const isEmbed = item.podcast_link
+            ? isEmbedUrl(item.podcast_link)
+            : false
+
+          return (
+            <div
+              key={`${item.number}-${item.is_special ? "special" : "regular"}`}
+              className={styles.podcastItem}
+            >
+              <div className={styles.podcastHeader}>
+                <span className={styles.podcastNumber}>
+                  podcast #{item.number}
+                </span>
+                {title && <span className={styles.podcastTitle}>{title}</span>}
+              </div>
+
+              {item.podcast_link && isEmbed ? (
+                <div className={styles.podcastEmbed}>
+                  <iframe
+                    src={item.podcast_link}
+                    allow="autoplay"
+                    title={`podcast #${item.number}${title ? ` – ${title}` : ""}`}
+                  />
+                </div>
+              ) : item.podcast_link ? (
+                <div className={styles.podcastLinkFallback}>
+                  <a
+                    href={item.podcast_link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    listen →
+                  </a>
+                </div>
+              ) : (
+                <div className={styles.podcastUnavailable}>
+                  no longer available
+                </div>
+              )}
+
+              <div
+                className={styles.podcastDescription}
+                dangerouslySetInnerHTML={{ __html: item.description_html }}
+              />
+
+              {item.tracklist.length > 0 && (
+                <div className={styles.podcastTracklistWrapper}>
+                  <span className={styles.podcastTracklistLabel}>
+                    tracklist:
+                  </span>
+                  <div className={styles.podcastTracklist}>
+                    {item.tracklist.map((track, i) => (
+                      <div
+                        key={i}
+                        dangerouslySetInnerHTML={{ __html: track }}
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {item.comment && (
+                <div
+                  className={styles.podcastComment}
+                  dangerouslySetInnerHTML={{ __html: item.comment }}
+                />
+              )}
+            </div>
+          )
+        })}
+      </div>
+
+      {totalPages > 1 && (
+        <>
+          {/* Desktop pager */}
+          <div className={styles.podcastPager}>
+            {currentPage > 0 ? (
+              <span onClick={() => goToPage(currentPage - 1)}>&lt;</span>
+            ) : (
+              <span />
+            )}
+            {range(firstPage, lastPage).map((n: number) => (
+              <span
+                key={n}
+                onClick={() => goToPage(n)}
+                className={n === currentPage ? styles.podcastPagerActive : ""}
+              >
+                {n + 1}
+              </span>
+            ))}
+            {currentPage < totalPages - 1 ? (
+              <span onClick={() => goToPage(currentPage + 1)}>&gt;</span>
+            ) : (
+              <span />
+            )}
+          </div>
+
+          {/* Mobile prev/next */}
+          <div className={styles.podcastPagerMobile}>
+            <button
+              onClick={() => goToPage(currentPage - 1)}
+              disabled={currentPage === 0}
+            >
+              &lt; prev
+            </button>
+            <span>
+              {currentPage + 1} / {totalPages}
+            </span>
+            <button
+              onClick={() => goToPage(currentPage + 1)}
+              disabled={currentPage === totalPages - 1}
+            >
+              next &gt;
+            </button>
+          </div>
+        </>
+      )}
+    </>
+  )
+}

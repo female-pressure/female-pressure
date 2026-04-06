@@ -1,0 +1,208 @@
+@use "../../../styles/variables.module" as v;
+
+@mixin html-link {
+  :global(a) {
+    color: black;
+    font-weight: bold;
+    text-decoration: none;
+    transition:
+      color 0.3s,
+      background-color 0.3s;
+
+    &:hover {
+      background-color: v.$mint;
+    }
+  }
+}
+
+.podcastList {
+  margin-top: -10px;
+}
+
+.podcastItem {
+  padding: v.$mini-gap 0;
+  border-top: 1px solid v.$mint;
+
+  &:last-child {
+    border-bottom: 1px solid v.$mint;
+  }
+}
+
+.podcastHeader {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.podcastNumber {
+  font-size: 20px;
+  color: v.$ocean;
+  font-weight: normal;
+  white-space: nowrap;
+}
+
+.podcastTitle {
+  font-weight: bold;
+}
+
+.podcastEmbed {
+  position: relative;
+  width: 100%;
+  height: 166px;
+  margin-bottom: 1rem;
+
+  iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+}
+
+.podcastLinkFallback {
+  margin-bottom: 1rem;
+
+  a {
+    color: v.$ocean;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+.podcastUnavailable {
+  margin-bottom: 1rem;
+  font-size: 14px;
+  font-style: italic;
+  color: v.$ocean;
+}
+
+.podcastDescription {
+  margin-bottom: 1rem;
+  word-break: break-word;
+  @include html-link;
+}
+
+.podcastTracklistWrapper {
+  margin-bottom: 1rem;
+}
+
+.podcastTracklistLabel {
+  display: block;
+  color: v.$ocean;
+  margin-bottom: 0.25rem;
+}
+
+.podcastTracklist {
+  div {
+    padding: 2px 0;
+    word-break: break-word;
+    font-size: 14px;
+    @include html-link;
+  }
+}
+
+.podcastComment {
+  font-size: 14px;
+  font-style: italic;
+  word-break: break-word;
+  color: v.$ocean;
+  @include html-link;
+}
+
+.podcastFilter {
+  margin-bottom: v.$small-gap;
+
+  button {
+    margin-right: 6px;
+    margin-bottom: 4px;
+    padding: 4px 10px;
+    border: 2px solid v.$mint;
+    background: transparent;
+    cursor: pointer;
+    font-size: 14px;
+    color: black;
+    border-radius: 0;
+
+    &:hover {
+      background-color: v.$mint;
+    }
+
+    &.active {
+      color: black;
+      background-color: v.$mint;
+
+      &:hover {
+        color: black;
+        font-weight: bold;
+      }
+    }
+  }
+}
+
+.podcastPager {
+  display: flex;
+  gap: 10px;
+  list-style: none;
+  margin: 15px auto 20px;
+  width: fit-content;
+
+  span {
+    min-width: 12px;
+    cursor: pointer;
+    color: v.$teal;
+
+    &:hover {
+      color: black;
+    }
+  }
+
+  @media (max-width: 680px) {
+    display: none;
+  }
+}
+
+.podcastPagerActive {
+  color: black !important;
+}
+
+.podcastPagerMobile {
+  display: none;
+
+  @media (max-width: 680px) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 15px;
+    margin-bottom: 20px;
+
+    span {
+      font-size: 14px;
+      color: v.$ocean;
+    }
+
+    button {
+      padding: 4px 10px;
+      border: 2px solid v.$mint;
+      background: transparent;
+      cursor: pointer;
+      font-size: 14px;
+      color: black;
+      border-radius: 0;
+
+      &:hover:not(:disabled) {
+        background-color: v.$mint;
+      }
+
+      &:disabled {
+        opacity: 0.3;
+        cursor: default;
+      }
+    }
+  }
+}
