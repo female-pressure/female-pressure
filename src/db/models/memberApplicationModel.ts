@@ -6,7 +6,7 @@ import { Result, err } from "neverthrow"
 import { z } from "zod"
 import { createAccountSchema, joinFormSchema } from "@/lib/validation/schemas"
 import { pool, fetchOne, runQuery, runUpdateQuery } from "../db"
-import { setupMemberProfile } from "./memberModel"
+import { setupMemberProfile, MINUTES_LOCKED } from "./memberModel"
 
 /*
  * https://node-postgres.com/features/transactions
@@ -266,7 +266,8 @@ async function fetchJoinRequests(): Promise<JoinRequest[]> {
            ON m.member_id = ann.member_id
  LEFT JOIN admin_name an
            ON m.admin_id = an.member_id
-           AND m.locked IS NOT NULL
+             AND m.locked IS NOT NULL
+             AND m.locked > current_timestamp - interval '${MINUTES_LOCKED} minutes'
  LEFT JOIN (
           SELECT c.member_id
                , array_agg(f.name::text ORDER BY c.rank DESC, f.name::text) AS workfields
@@ -274,7 +275,8 @@ async function fetchJoinRequests(): Promise<JoinRequest[]> {
             JOIN fieldsgenres_v f ON f.name = c.name
            WHERE f.path[1] = 'work field'
         GROUP BY c.member_id
-           ) wf ON wf.member_id = m.member_id
+           ) wf
+           ON wf.member_id = m.member_id
      WHERE member_status = 'applicant'
   ORDER BY created DESC
   `
