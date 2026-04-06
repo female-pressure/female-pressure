@@ -1,5 +1,6 @@
 import { connection } from "next/server"
-import { PressReviewData } from "./pressReviewData"
+import { pressReviewItems } from "@/db/models/pressReviewModel"
+import PressReviewClient from "./PressReviewClient"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import type { Metadata } from "next"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
@@ -12,15 +13,19 @@ export const metadata: Metadata = GenerateMetaData({
 
 const PressReviewPage = async () => {
   await connection()
+  const items = await pressReviewItems()
+
   return (
     <>
       <ScrollToTopOnMount />
       <h1>press review</h1>
-      <PressReviewData />
+      {items.length === 0 ? (
+        <div>no press review items found.</div>
+      ) : (
+        <PressReviewClient items={items} />
+      )}
     </>
   )
 }
 
-// MIGRATED: Was export const dynamic = 'force-dynamic' (incompatible with Cache Components)
-// Now using await connection() to opt into dynamic rendering
 export default PressReviewPage
