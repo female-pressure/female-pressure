@@ -256,9 +256,12 @@ async function fetchJoinRequests(): Promise<JoinRequest[]> {
          , join_motive
          , wln.web_link
          , ann.name AS artist_name
-         , an.name AS locked_by
          , wf.workfields
          , m.comment
+         , an.name AS locked_by
+         , extract(
+             epoch from (m.locked + interval '${MINUTES_LOCKED} minutes') - current_timestamp
+           ) AS seconds_locked
       FROM members m
       JOIN web_link_name wln
            ON m.member_id = wln.member_id

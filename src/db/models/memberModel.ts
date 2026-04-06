@@ -642,11 +642,17 @@ async function deleteMember(memberId: string) {
 
 async function isMemberRecordLocked(memberId: string, adminMemberId: string) {
   const query = `
-    SELECT locked < current_timestamp - interval '${MINUTES_LOCKED} minutes' AS is_locked
+    SELECT locked IS NOT NULL
+           AND locked > current_timestamp - interval '${MINUTES_LOCKED} minutes' AS is_locked
+      FROM members
      WHERE member_id = $1
        AND admin_id <> $2
   `
-  return await runQuery(query, [memberId, adminMemberId])
+  const result = await runQuery<{ is_locked: boolean }>(query, [
+    memberId,
+    adminMemberId,
+  ])
+  return result.length > 0 && result[0].is_locked
 }
 
 async function lockMemberRecord(memberId: string, adminMemberId: string) {
@@ -656,7 +662,8 @@ async function lockMemberRecord(memberId: string, adminMemberId: string) {
          , admin_id = $2
      WHERE member_id = $1
        AND (
-              locked < current_timestamp - interval '${MINUTES_LOCKED} minutes'
+              locked IS NULL
+              OR locked <= current_timestamp - interval '${MINUTES_LOCKED} minutes'
               OR admin_id = $2
        )
   `

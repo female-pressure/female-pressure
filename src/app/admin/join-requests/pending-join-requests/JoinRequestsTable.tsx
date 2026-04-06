@@ -175,7 +175,15 @@ const JoinRequestsTable = ({ requests }: Props) => {
     setSortDirection("asc")
   }
 
-  const handleRowSelect = (memberId: number) => {
+  async function handleRowSelect(memberId: number) {
+    const response = await fetch(`/api/admin/member/${memberId}/lock`)
+    if (!response.ok) {
+      return
+    }
+    const { result } = await response.json()
+    if (result) {
+      return
+    }
     setSelectedId((prev) => (prev === memberId ? null : memberId))
   }
 
@@ -325,13 +333,14 @@ const JoinRequestsTable = ({ requests }: Props) => {
             const isGenderMissing =
               request.special_gender === false ||
               request.special_gender === null
-            const hasComment = Boolean(request.comment?.trim())
+            const hasComment = !!(request.comment ?? "").trim()
             return (
               <div
                 key={request.member_id}
-                className={`${styles.rowGroup} ${
-                  isSelected ? styles.rowGroupSelected : ""
-                }`}
+                className={classnames(
+                  styles.rowGroup,
+                  isSelected && styles.rowGroupSelected
+                )}
                 ref={isSelected ? selectedRowGroupRef : undefined}
               >
                 <div
@@ -339,12 +348,12 @@ const JoinRequestsTable = ({ requests }: Props) => {
                     isSelected ? styles.tableRowSelected : styles.tableRow,
                     request.locked_by && styles.tableRowLocked
                   )}
-                  onClick={() => handleRowSelect(request.member_id)}
+                  onClick={async () => await handleRowSelect(request.member_id)}
                   role="button"
                   tabIndex={0}
-                  onKeyDown={(event) => {
+                  onKeyDown={async (event) => {
                     if (event.key === "Enter" || event.key === " ") {
-                      handleRowSelect(request.member_id)
+                      await handleRowSelect(request.member_id)
                     }
                   }}
                 >
