@@ -1,7 +1,7 @@
 import type { Genres, WorkFields } from "@/interfaces/models/search"
 
-import classnames from "classnames"
 import { useMemo, useState, useEffect } from "react"
+import classnames from "classnames"
 import Image from "next/image"
 import SearchInput from "./SearchInput"
 import DropdownField from "./DropdownField"
@@ -33,6 +33,7 @@ const FilterTree = (props: Props) => {
   const [openParents, setOpenParents] = useState<string[]>([])
   const [initialParents, setInitialParents] = useState<string[]>([])
   const [initialChildren, setInitialChildren] = useState<string[]>([])
+  const [isFocused, setIsFocused] = useState(false)
 
   useEffect(() => {
     if (!props.isOpen) {
@@ -154,10 +155,16 @@ const FilterTree = (props: Props) => {
         props.isMobileModal && styles.mobileModal,
         props.isMobileModal && props.isOpen && styles.mobileModalOpen
       )}
+      onFocus={() => setIsFocused(true)}
+      onBlur={() => setIsFocused(false)}
     >
-      <div
+      <button
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={props.isOpen}
         className={classnames(
           styles.topDropdownWrapper,
+          isFocused && styles.focused,
           props.hasError && !props.isOpen && styles.error
         )}
         onClick={props.toggleOpen}
@@ -175,11 +182,12 @@ const FilterTree = (props: Props) => {
           width={18}
           height={10}
         />
-      </div>
+      </button>
       <div
         className={classnames(
           styles.filterBlock,
           props.isOpen && styles.open,
+          isFocused && styles.focused,
           props.hasError && !props.isOpen && styles.error,
           styles.workFieldsHigh,
           styles.musicGenresLow
@@ -214,6 +222,7 @@ const FilterTree = (props: Props) => {
 
         <div style={{ borderBottom: "2px solid #3BC0A3" }}>
           <SearchInput
+            autoFocus={props.isOpen}
             placeholder={`search for a ${props.title}`}
             value={term}
             onChange={setTerm}

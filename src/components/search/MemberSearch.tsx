@@ -10,6 +10,7 @@ import type {
 } from "@/interfaces/models/search"
 
 import { useState, useEffect, useMemo, useRef } from "react"
+import classnames from "classnames"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useSession } from "next-auth/react"
 import { encodeSearchParameters, parseSearchParameters } from "@/lib/search"
@@ -304,7 +305,7 @@ const MemberSearch = (props: Props) => {
   }
 
   return (
-    <div className={styles.searchWrapper}>
+    <div className={classnames(styles.searchWrapper, styles.noFocus)}>
       {" "}
       <div className={styles.topSearch}>
         <SearchInput
