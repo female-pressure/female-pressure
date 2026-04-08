@@ -215,11 +215,10 @@ export default () => {
         <figure className="figurePictures">
           <Image
             className="factsChapterImage"
-            unoptimized={true}
-            src="https://femalepressure.wordpress.com/wp-content/uploads/2022/03/screenshot-2022-03-07-at-23.07.10.png"
+            src="/images/facts2024/chapter1.svg"
             alt="chapter one"
-            width={725}
-            height={200}
+            width={1200}
+            height={1697}
           />
         </figure>
         <h2 id="introduction">1. introduction</h2>
@@ -334,11 +333,10 @@ export default () => {
         <figure className="figurePictures">
           <Image
             className="factsChapterImage"
-            unoptimized={true}
-            src="https://femalepressure.wordpress.com/wp-content/uploads/2022/03/screenshot-2022-03-07-at-23.10.02.png"
+            src="/images/facts2024/chapter2.svg"
             alt="chapter two"
-            width={720}
-            height={200}
+            width={1200}
+            height={1697}
           />
         </figure>
         <h2 id="methods">2. methods</h2>
@@ -476,11 +474,10 @@ export default () => {
         <figure className="figurePictures">
           <Image
             className="factsChapterImage"
-            unoptimized={true}
-            src="https://femalepressure.wordpress.com/wp-content/uploads/2022/03/screenshot-2022-03-07-at-23.10.21.png"
+            src="/images/facts2024/chapter3.svg"
             alt="chapter three"
-            width={726}
-            height={200}
+            width={1200}
+            height={1967}
           />
         </figure>
         <h2 id="results">3. results</h2>
@@ -923,11 +920,10 @@ export default () => {
         <figure className="figurePictures">
           <Image
             className="factsChapterImage"
-            unoptimized={true}
-            src="https://femalepressure.wordpress.com/wp-content/uploads/2022/03/screenshot-2022-03-07-at-23.10.53-1.png"
+            src="/images/facts2024/chapter4.svg"
             alt="chapter four"
-            width={724}
-            height={200}
+            width={1200}
+            height={1967}
           />
         </figure>
         <h2 id="discussion">4. discussion</h2>
@@ -1058,11 +1054,10 @@ export default () => {
         <figure className="figurePictures">
           <Image
             className="factsChapterImage"
-            unoptimized={true}
-            src="https://femalepressure.wordpress.com/wp-content/uploads/2024/03/screenshot-2024-03-04-at-12.25.16.png"
-            alt="chapter six"
-            width={724}
-            height={200}
+            src="/images/facts2024/chapter5.svg"
+            alt="chapter five"
+            width={1200}
+            height={1967}
           />
         </figure>
         <h2 id="action">5. call to action</h2>
@@ -1228,11 +1223,10 @@ export default () => {
         <figure className="figurePictures">
           <Image
             className="factsChapterImage"
-            unoptimized={true}
-            src="https://femalepressure.wordpress.com/wp-content/uploads/2024/03/screenshot-2024-03-04-at-12.27.16.png"
-            alt="chapter seven"
-            width={724}
-            height={200}
+            src="/images/facts2024/chapter6.svg"
+            alt="chapter six"
+            width={1200}
+            height={1967}
           />
         </figure>
         <h2 id="credits">6. credits and provisions</h2>
@@ -1318,11 +1312,10 @@ export default () => {
         <figure className="figurePictures">
           <Image
             className="factsChapterImage"
-            unoptimized={true}
-            src="https://femalepressure.wordpress.com/wp-content/uploads/2024/03/screenshot-2024-03-04-at-12.27.27.png"
-            alt="chapter eight"
-            width={724}
-            height={200}
+            src="/images/facts2024/chapter7.svg"
+            alt="chapter seven"
+            width={1200}
+            height={1967}
           />
         </figure>
         <h2 id="appendices">7. appendices</h2>
