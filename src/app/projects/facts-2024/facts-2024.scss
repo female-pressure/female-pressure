@@ -130,16 +130,20 @@
   height: auto;
   display: block;
   margin: 0.5rem 0 3rem 0;
+
+  @media (min-width: 700px) {
+    width: 700px;
+  }
 }
 
-.factsTableImageHalf {
+.factsTableImageThird {
   width: 100%;
   height: auto;
   display: block;
   margin: 0.5rem 0 3rem 0;
 
   @media (min-width: 550px) {
-    width: 50%;
+    width: 33.33%;
   }
 }
 
@@ -152,13 +156,6 @@
   @media (min-width: 700px) {
     width: 700px;
   }
-}
-
-.factsFigureImageFull {
-  width: 100%;
-  height: auto;
-  display: block;
-  margin: 0.5rem 0 1rem 0;
 }
 
 .factsFigureImageHalf {
@@ -175,7 +172,7 @@
 .factsTableDescription {
   font-size: 16px;
   font-style: italic;
-  margin: 2rem 0 1rem 0;
+  margin: 2rem 0 0.5rem 0;
 }
 
 .factsFigureDescription {

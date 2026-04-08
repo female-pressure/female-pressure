@@ -170,8 +170,8 @@ export default () => {
             <Image
               className="factsInfographic"
               unoptimized={true}
-              src="https://femalepressure.wordpress.com/wp-content/uploads/2024/03/facts2024_instagram_1080x1080px_blue3.png"
-              alt="FACTS 2024 infographic"
+              src="/images/facts2024/FACTS2024-infographic-1.png"
+              alt="FACTS 2024 infographic 1"
               width={1080}
               height={1080}
             />
@@ -191,8 +191,8 @@ export default () => {
             <Image
               className="factsInfographic"
               unoptimized={true}
-              src="https://femalepressure.wordpress.com/wp-content/uploads/2024/03/facts2024_instagram_1080x1080px_blue2.png"
-              alt="FACTS 2024 infographic"
+              src="/images/facts2024/FACTS2024-infographic-2.png"
+              alt="FACTS 2024 infographic 2"
               width={1080}
               height={1080}
             />
@@ -505,7 +505,7 @@ export default () => {
           table 1. number of festivals [n, %] by year
         </p>
         <Image
-          className="factsTableImageHalf"
+          className="factsTableImageThird"
           unoptimized={true}
           src="/images/facts2024/table1.svg"
           alt="table 1: number of festivals by year"
@@ -622,10 +622,10 @@ export default () => {
         <Image
           className="factsFigureImage"
           unoptimized={true}
-          src="https://femalepressure.wordpress.com/wp-content/uploads/2024/03/screenshot-2024-03-04-at-10.27.00.png"
+          src="/images/facts2024/figure4.png"
           alt="figure 4: female acts in % over time"
-          width={1024}
-          height={400}
+          width={1255}
+          height={487}
         />
         <p className="factsFigureDescription">
           figure 4. female acts in % over time [2012 to 2023]
@@ -634,10 +634,10 @@ export default () => {
         <Image
           className="factsFigureImage"
           unoptimized={true}
-          src="https://femalepressure.wordpress.com/wp-content/uploads/2024/03/screenshot-2024-03-04-at-10.28.48.png"
+          src="/images/facts2024/figure5.png"
           alt="figure 5: female, male, non-binary, and mixed acts over time"
-          width={1024}
-          height={400}
+          width={1255}
+          height={640}
         />
         <p className="factsFigureDescription">
           figure 5. female, male, non-binary, and mixed acts in % over time
@@ -650,20 +650,19 @@ export default () => {
         </p>
         <Image
           className="factsTableImage"
-          unoptimized={true}
-          src="https://femalepressure.wordpress.com/wp-content/uploads/2024/03/screenshot-2024-03-04-at-10.30.48.png"
+          src="/images/facts2024/table4.svg"
           alt="table 4: gender proportions over time"
-          width={1024}
-          height={300}
+          width={1200}
+          height={720}
         />
 
         <Image
           className="factsFigureImage"
           unoptimized={true}
-          src="https://femalepressure.wordpress.com/wp-content/uploads/2024/03/screenshot-2024-03-04-at-10.32.32.png"
+          src="/images/facts2024/figure6.png"
           alt="figure 6: female acts for festivals with 10 or 11 years of data"
-          width={1024}
-          height={400}
+          width={1200}
+          height={810}
         />
         <p className="factsFigureDescription">
           figure 6. female acts in % for festivals with data for 10 or 11 years
@@ -680,16 +679,25 @@ export default () => {
 
         <Image
           className="factsFigureImageHalf"
-          unoptimized={true}
-          src="https://femalepressure.wordpress.com/wp-content/uploads/2024/03/screenshot-2024-03-04-at-10.34.33.png"
-          alt="figure 7: gender proportions for European and North American festivals"
-          width={633}
-          height={500}
-          style={{ height: "auto" }}
+          src="/images/facts2024/figure7-1.svg"
+          alt="figure 7.1: gender proportions for European festivals"
+          width={1230}
+          height={910}
         />
         <p className="factsFigureDescription">
-          figure 7. gender proportions for European [top] and North American
-          [bottom] festivals [2022 to 2023]
+          figure 7.1. gender proportions for European festivals [2022 to 2023]
+        </p>
+
+        <Image
+          className="factsFigureImageHalf"
+          src="/images/facts2024/figure7-2.svg"
+          alt="figure 7.2: gender proportions for North American festivals"
+          width={1230}
+          height={910}
+        />
+        <p className="factsFigureDescription">
+          figure 7.2. gender proportions for North American festivals [2022 to
+          2023]
         </p>
 
         <Image
