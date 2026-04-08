@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
 <svg width="100%" height="100%" viewBox="0 0 1363 910" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:serif="http://www.serif.com/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:2;">
-    <g id="_2012-2023" serif:id="2012-2023" transform="matrix(1,0,0,1,-134.13,-119.82)">
-        <g id="pie-1" serif:id="pie 1" transform="matrix(1,0,0,1,1,-1)">
+    <g id="_2012-2023" transform="matrix(1,0,0,1,-134.13,-119.82)">
+        <g id="pie-1" transform="matrix(1,0,0,1,1,-1)">
             <g id="male" transform="matrix(1.13247,0,0,0.976996,-138.605,12.2708)">
                 <path d="M854.91,128.264L746.855,576.819L1070.67,852.51C994.969,971.973 874.731,1042.53 746.855,1042.53C525.11,1042.53 345.08,833.853 345.08,576.819C345.08,319.785 525.11,111.106 746.855,111.106C783.379,111.106 819.732,116.878 854.91,128.264Z" style="fill:rgb(243,150,85);"/>
             </g>
@@ -19,7 +18,7 @@
                 <path d="M1070.02,853.53L746.855,576.819L1096.92,805.375C1088.82,822.052 1079.83,838.134 1070.02,853.53Z" style="fill:rgb(7,115,119);"/>
             </g>
         </g>
-        <g id="labels-1" serif:id="labels 1">
+        <g id="labels-1">
             <g transform="matrix(1,0,0,1,1.62649,60.8677)">
                 <text x="132.504px" y="701.473px" style="font-family:'Gravity-Bold', 'Gravity';font-weight:700;font-size:52px;fill:rgb(243,150,85);">male</text>
                 <g transform="matrix(52,0,0,52,241.652,761.473)">
