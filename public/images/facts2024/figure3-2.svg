@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg width="100%" height="100%" viewBox="0 0 1363 910" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:serif="http://www.serif.com/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:2;">
+    <g id="_2022-2023" serif:id="2022-2023" transform="matrix(1,0,0,1,-133.496,-1178.34)">
+        <g id="pie-2" serif:id="pie 2" transform="matrix(1,0,0,1,1.85027,1057.52)">
+            <g id="male" transform="matrix(1.13247,0,0,0.976996,-138.605,12.2708)">
+                <path d="M624.04,133.398L746.855,576.819L1044.14,890.094C967.998,987.182 860.053,1042.53 746.855,1042.53C525.11,1042.53 345.08,833.853 345.08,576.819C345.08,374.458 457.817,195.256 624.04,133.398Z" style="fill:rgb(243,150,85);"/>
+            </g>
+            <g id="female" transform="matrix(1.13247,0,0,0.976996,-138.605,12.2708)">
+                <path d="M1148.63,576.819L746.855,576.819L622.855,133.841C662.905,118.778 704.75,111.106 746.855,111.106C968.75,111.106 1148.63,319.613 1148.63,576.819Z" style="fill:rgb(16,66,223);"/>
+            </g>
+            <g id="non-binary" transform="matrix(1.13247,0,0,0.976996,-138.605,12.2708)">
+                <path d="M1143.55,650.637L746.855,576.819L1148.63,576.819C1148.63,601.542 1146.93,626.227 1143.55,650.637Z" style="fill:rgb(255,144,165);"/>
+            </g>
+            <g id="mixed" transform="matrix(1.13247,0,0,0.976996,-138.605,12.2708)">
+                <path d="M1079.58,837.87L746.855,576.819L1143.6,650.323C1134.33,717.509 1112.48,781.525 1079.58,837.87Z" style="fill:rgb(255,51,50);"/>
+            </g>
+            <g id="unidentified" transform="matrix(1.13247,0,0,0.976996,-138.605,12.2708)">
+                <path d="M1043.17,891.329L746.855,576.819L1080.25,836.72C1069.08,855.968 1056.69,874.222 1043.17,891.329Z" style="fill:rgb(7,115,119);"/>
+            </g>
+        </g>
+        <g id="labels-2" serif:id="labels 2" transform="matrix(1,0,0,1,-86.4767,949.606)">
+            <g transform="matrix(1,0,0,1,87.4684,165.044)">
+                <text x="132.504px" y="701.473px" style="font-family:'Gravity-Bold', 'Gravity';font-weight:700;font-size:52px;fill:rgb(243,150,85);">male</text>
+                <g transform="matrix(52,0,0,52,239.364,761.473)">
+                </g>
+                <text x="132.504px" y="761.473px" style="font-family:'Gravity-Bold', 'Gravity';font-weight:700;font-size:52px;fill:rgb(243,150,85);">58%</text>
+            </g>
+            <g transform="matrix(1,0,0,1,1052.91,-409.636)">
+                <text x="132.504px" y="701.473px" style="font-family:'Gravity-Bold', 'Gravity';font-weight:700;font-size:52px;fill:rgb(16,66,223);">female</text>
+                <g transform="matrix(52,0,0,52,239.208,761.473)">
+                </g>
+                <text x="132.504px" y="761.473px" style="font-family:'Gravity-Bold', 'Gravity';font-weight:700;font-size:52px;fill:rgb(16,66,223);">30%</text>
+            </g>
+            <g transform="matrix(1,0,0,1,1169.93,-4.54012)">
+                <text x="132.504px" y="701.473px" style="font-family:'Gravity-Bold', 'Gravity';font-weight:700;font-size:52px;fill:rgb(255,144,165);">non-binary</text>
+                <g transform="matrix(52,0,0,52,207.072,761.473)">
+                </g>
+                <text x="132.504px" y="761.473px" style="font-family:'Gravity-Bold', 'Gravity';font-weight:700;font-size:52px;fill:rgb(255,144,165);">3%</text>
+            </g>
+            <g transform="matrix(1,0,0,1,1041.55,325.285)">
+                <text x="132.504px" y="701.473px" style="font-family:'Gravity-Bold', 'Gravity';font-weight:700;font-size:52px;fill:rgb(7,115,119);">unidentified</text>
+                <g transform="matrix(52,0,0,52,207.02,761.473)">
+                </g>
+                <text x="132.504px" y="761.473px" style="font-family:'Gravity-Bold', 'Gravity';font-weight:700;font-size:52px;fill:rgb(7,115,119);">2%</text>
+            </g>
+            <g transform="matrix(1,0,0,1,1141.24,174.264)">
+                <text x="132.504px" y="701.473px" style="font-family:'Gravity-Bold', 'Gravity';font-weight:700;font-size:52px;fill:rgb(255,51,50);">mixed</text>
+                <g transform="matrix(52,0,0,52,206.344,761.473)">
+                </g>
+                <text x="132.504px" y="761.473px" style="font-family:'Gravity-Bold', 'Gravity';font-weight:700;font-size:52px;fill:rgb(255,51,50);">7%</text>
+            </g>
+        </g>
+    </g>
+</svg>

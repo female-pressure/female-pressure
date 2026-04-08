@@ -32,9 +32,12 @@ export default () => {
             the female:pressure FACTS study quantifies the gender distribution
             of artists performing at electronic music festivals worldwide and
             has published reports since 2013. over the past decade, FACTS has
-            revealed a rise in the proportion of female acts from 9.2% in 2012
-            to 30.0% in 2023. the data on non-binary artists shows an increase
-            from 0.4% in 2017 to 3.3% in 2023.
+            revealed a rise in the proportion of female acts from{" "}
+            <span className="factsStat">9.2%</span> in 2012 to{" "}
+            <span className="factsStat">30.0%</span> in 2023. the data on
+            non-binary artists shows an increase from{" "}
+            <span className="factsStat">0.4%</span> in 2017 to{" "}
+            <span className="factsStat">3.3%</span> in 2023.
           </p>
           <div className="factsDownloadLinks">
             <Link
@@ -507,22 +510,46 @@ export default () => {
         <Image
           className="factsTableImageHalf"
           unoptimized={true}
-          src="https://femalepressure.wordpress.com/wp-content/uploads/2024/03/screenshot-2024-03-04-at-10.03.46.png"
+          src="/images/facts2024/table1.svg"
           alt="table 1: number of festivals by year"
-          width={810}
-          height={300}
+          width={500}
+          height={634}
         />
 
         <Image
-          className="factsFigureImageHalf"
+          className="factsFigureImage"
           unoptimized={true}
-          src="https://femalepressure.wordpress.com/wp-content/uploads/2024/03/screenshot-2024-03-04-at-11.05.25.png"
-          alt="figure 1: growth of the reports"
-          width={494}
-          height={400}
+          src="/images/facts2024/figure1-1.png"
+          alt="figure 1.2: growth of the reports"
+          width={1000}
+          height={654}
         />
         <p className="factsFigureDescription">
-          figure 1. growth of the reports
+          figure 1.1 growth of the reports by number of festivals
+        </p>
+
+        <Image
+          className="factsFigureImage"
+          unoptimized={true}
+          src="/images/facts2024/figure1-2.png"
+          alt="figure 1.2: growth of the reports"
+          width={1000}
+          height={609}
+        />
+        <p className="factsFigureDescription">
+          figure 1.2 growth of the reports by number of festival editions
+        </p>
+
+        <Image
+          className="factsFigureImage"
+          unoptimized={true}
+          src="/images/facts2024/figure1-3.png"
+          alt="figure 1.3: growth of the reports"
+          width={1000}
+          height={654}
+        />
+        <p className="factsFigureDescription">
+          figure 1.3 growth of the reports by number of artists
         </p>
 
         <p>
@@ -537,10 +564,10 @@ export default () => {
         <Image
           className="factsFigureImage"
           unoptimized={true}
-          src="https://femalepressure.wordpress.com/wp-content/uploads/2024/03/screenshot-2024-03-04-at-10.22.27.png"
+          src="/images/facts2024/figure2.png"
           alt="figure 2: mean festival size over time"
-          width={1024}
-          height={400}
+          width={1200}
+          height={702}
         />
         <p className="factsFigureDescription">
           figure 2. mean festival size in number of acts over time [2012 to
@@ -568,15 +595,25 @@ export default () => {
         <Image
           className="factsFigureImageHalf"
           unoptimized={true}
-          src="https://femalepressure.wordpress.com/wp-content/uploads/2024/03/screenshot-2024-03-04-at-10.24.36.png"
-          alt="figure 3: gender proportions of festival acts"
-          width={707}
-          height={500}
-          style={{ height: "auto" }}
+          src="/images/facts2024/figure3-1.svg"
+          alt="figure 3.1: gender proportions of festival acts 2012-2023"
+          width={1360}
+          height={910}
         />
         <p className="factsFigureDescription">
-          figure 3. gender proportions of festival acts [top: 2012 to 2023.
-          bottom: 2022 to 2023]
+          figure 3.1. gender proportions of festival acts 2012-2023
+        </p>
+
+        <Image
+          className="factsFigureImageHalf"
+          unoptimized={true}
+          src="/images/facts2024/figure3-2.svg"
+          alt="figure 3.1: gender proportions of festival acts 2022-2023"
+          width={1360}
+          height={910}
+        />
+        <p className="factsFigureDescription">
+          figure 3.2. gender proportions of festival acts 2022-2023
         </p>
 
         <h3 className="factsSubheadingResults">gender proportions over time</h3>
