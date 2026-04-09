@@ -33,6 +33,7 @@ export default () => {
             alt="FACTS 2024 cover"
             width={1400}
             height={466}
+            unoptimized={true}
           />
         </figure>
         <div className="factsSummaryWrapper">
@@ -658,7 +659,7 @@ export default () => {
           over time
         </p>
         <Image
-          className="factsTableImage"
+          className="factsTableImageFull"
           src="/images/facts2024/table4.svg"
           alt="table 4: gender proportions over time"
           width={1200}
