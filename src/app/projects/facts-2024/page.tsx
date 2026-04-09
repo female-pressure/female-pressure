@@ -382,7 +382,7 @@ export default () => {
           manually.
         </p>
         <p>For each festival, the following data were collected:</p>
-        <ul className="factsBulletListMethods">
+        <ul className="factsBulletList factsBulletList--methods">
           <li>name of festival</li>
           <li>world region</li>
           <li>country</li>
@@ -701,12 +701,12 @@ export default () => {
         </p>
 
         <Image
-          className="factsFigureImage"
+          className="factsFigureImageFull"
           unoptimized={true}
-          src="https://femalepressure.wordpress.com/wp-content/uploads/2024/03/screenshot-2024-03-04-at-10.37.11.png"
+          src="/images/facts2024/figure8.png"
           alt="figure 8: female proportions for European and North American festivals over time"
-          width={1024}
-          height={400}
+          width={1235}
+          height={487}
         />
         <p className="factsFigureDescription">
           figure 8. female proportions for European and North American festivals
@@ -718,11 +718,10 @@ export default () => {
         </p>
         <Image
           className="factsTableImage"
-          unoptimized={true}
-          src="https://femalepressure.wordpress.com/wp-content/uploads/2024/03/screenshot-2024-03-04-at-10.39.19.png"
+          src="/images/facts2024/table5.svg"
           alt="table 5: gender proportions for all regions"
-          width={1024}
-          height={300}
+          width={1200}
+          height={540}
         />
 
         <h3 className="factsSubheadingResults">
@@ -742,11 +741,10 @@ export default () => {
         </p>
         <Image
           className="factsTableImage"
-          unoptimized={true}
-          src="https://femalepressure.wordpress.com/wp-content/uploads/2024/03/screenshot-2024-03-04-at-10.41.01.png"
+          src="/images/facts2024/table6.svg"
           alt="table 6: gender proportions by country 2012-2023"
-          width={973}
-          height={400}
+          width={1200}
+          height={1270}
         />
 
         <p className="factsTableDescription">
@@ -754,20 +752,19 @@ export default () => {
         </p>
         <Image
           className="factsTableImage"
-          unoptimized={true}
-          src="https://femalepressure.wordpress.com/wp-content/uploads/2024/03/screenshot-2024-03-04-at-10.43.27.png"
+          src="/images/facts2024/table7.svg"
           alt="table 7: gender proportions by country 2022-2023"
-          width={1024}
-          height={400}
+          width={1200}
+          height={340}
         />
 
         <Image
           className="factsFigureImage"
           unoptimized={true}
-          src="https://femalepressure.wordpress.com/wp-content/uploads/2024/03/screenshot-2024-03-04-at-10.45.17.png"
+          src="/images/facts2024/figure9.png"
           alt="figure 9: female proportions for selected countries over time"
-          width={1024}
-          height={400}
+          width={1200}
+          height={585}
         />
         <p className="factsFigureDescription">
           figure 9. female proportions for selected countries in % over time
@@ -786,14 +783,27 @@ export default () => {
         <Image
           className="factsFigureImage"
           unoptimized={true}
-          src="https://femalepressure.wordpress.com/wp-content/uploads/2024/03/screenshot-2024-03-04-at-10.47.51.png"
-          alt="figure 10: gender proportions by festival size"
-          width={921}
-          height={500}
+          src="/images/facts2024/figure10-1.png"
+          alt="figure 10.1: gender proportions by festival size in 3 categories"
+          width={1200}
+          height={596}
         />
         <p className="factsFigureDescription">
-          figure 10. female, male, non-binary and mixed acts by festival size in
-          three [top] and five [bottom] categories [2022 to 2023]
+          figure 10.1. female, male, non-binary and mixed acts by festival size
+          in three categories [2022 to 2023]
+        </p>
+
+        <Image
+          className="factsFigureImage"
+          unoptimized={true}
+          src="/images/facts2024/figure10-2.png"
+          alt="figure 10.2: gender proportions by festival size in 5 categories"
+          width={1200}
+          height={622}
+        />
+        <p className="factsFigureDescription">
+          figure 10.2. female, male, non-binary and mixed acts by festival size
+          in five categories [2022 to 2023]
         </p>
 
         <h3 className="factsSubheadingResults">
@@ -1081,7 +1091,7 @@ export default () => {
         <h3 className="factsSubheadingAction">
           points of action for festival organizers
         </h3>
-        <ul className="factsBulletListAction">
+        <ul className="factsBulletList factsBulletList--action">
           <li>
             Members of majority groups should actively show solidarity with
             minorities in the field; see, for example, the{" "}
@@ -1138,7 +1148,7 @@ export default () => {
         </ul>
 
         <h3 className="factsSubheadingAction">points of action for artists</h3>
-        <ul className="factsBulletListAction">
+        <ul className="factsBulletList factsBulletList--action">
           <li>
             Connect yourself with local and/or global networks and seek out
             resources for female and non-binary artists, many of which are
@@ -1177,7 +1187,7 @@ export default () => {
         <h3 className="factsSubheadingAction">
           points of action for journalists
         </h3>
-        <ul className="factsBulletListAction">
+        <ul className="factsBulletList factsBulletList--action">
           <li>
             Make sure that the pieces you pitch reflect the diversity of the
             scene.
@@ -1196,7 +1206,7 @@ export default () => {
         <h3 className="factsSubheadingAction">
           points of action for policy advocacy groups and politicians
         </h3>
-        <ul className="factsBulletListAction">
+        <ul className="factsBulletList factsBulletList--action">
           <li>
             Determine whether or not your local public funding organizations
             attach diversity requirements to disbursement.
@@ -1214,7 +1224,7 @@ export default () => {
         <h3 className="factsSubheadingAction">
           points of action for festival attendees
         </h3>
-        <ul className="factsBulletListAction">
+        <ul className="factsBulletList factsBulletList--action">
           <li>
             If you see that a festival is creating an unsafe space for artists
             and/or attendees, please contact the festival organizers.
@@ -1341,31 +1351,31 @@ export default () => {
         </p>
         <p>
           appendix 1: Gender Proportions for All Festivals by Year [2012 to
-          2023] <span className="page">p.49</span>
+          2023] <span className="pageNumbers">p.49</span>
           <br />
           appendix 2: Gender Proportions by Country and Year [2012 to 2023]{" "}
-          <span className="page">p.76</span>
+          <span className="pageNumbers">p.76</span>
           <br />
           appendix 3: Gender Proportions by Country, Festival, and Year [2012 to
-          2023] <span className="page">p.84</span>
+          2023] <span className="pageNumbers">p.84</span>
           <br />
           appendix 4: Gender Proportions by Festival Line-Up Size [2012 to 2023,
-          2022 to 2023] <span className="page">p.105</span>
+          2022 to 2023] <span className="pageNumbers">p.105</span>
           <br />
           appendix 5: Ranking of Festivals by Female Proportion [2022 and 2023]{" "}
-          <span className="page">p.106</span>
+          <span className="pageNumbers">p.106</span>
           <br />
           appendix 6: Ranking of Festivals by Male Proportion [2022 and 2023]{" "}
-          <span className="page">p.110</span>
+          <span className="pageNumbers">p.110</span>
         </p>
 
         <Image
           className="factsEndImage"
           unoptimized={true}
-          src="https://femalepressure.wordpress.com/wp-content/uploads/2024/03/screenshot-2024-03-04-at-12.27.47.png"
-          alt="FACTS 2024 closing graphic"
-          width={724}
-          height={200}
+          src="/images/facts2024/back-cover.png"
+          alt="FACTS 2024 back cover"
+          width={1200}
+          height={1698}
         />
         <p className="factsFigureDescription">
           graphic design by{" "}

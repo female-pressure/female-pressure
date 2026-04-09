@@ -158,6 +158,17 @@
   }
 }
 
+.factsFigureImageFull {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin: 0.5rem 0 1rem 0;
+
+  @media (min-width: 900px) {
+    width: 800px;
+  }
+}
+
 .factsFigureImageHalf {
   width: 100%;
   height: auto;
@@ -194,14 +205,6 @@
   gap: 0.5rem;
   margin: 1rem 0 1.5rem 0;
   width: fit-content;
-
-  a {
-    width: fit-content;
-  }
-
-  span {
-    width: fit-content;
-  }
 }
 
 h2[id] {
@@ -214,52 +217,40 @@ h2[id] {
   li {
     display: list-item;
     list-style-type: disc;
-    margin-bottom: 0.5rem;
 
     &::before {
       display: none;
     }
   }
-}
 
-.factsBulletListMethods {
-  padding-left: 1.5rem;
-  margin-top: -1rem;
+  &--methods {
+    margin-top: -1rem;
 
-  li {
-    display: list-item;
-    list-style-type: disc;
-    color: black;
+    li {
+      color: black;
 
-    &::before {
-      display: none;
+      &::marker {
+        color: #fe644f;
+      }
     }
+  }
 
-    &::marker {
-      color: #fe644f;
+  &--action {
+    li {
+      color: black;
+
+      &::before {
+        display: none;
+      }
+
+      &::marker {
+        color: #ff3332;
+        font-size: 1.5em;
+      }
     }
   }
 }
 
-.factsBulletListAction {
-  padding-left: 1.5rem;
-
-  li {
-    display: list-item;
-    list-style-type: disc;
-    color: black;
-
-    &::before {
-      display: none;
-    }
-
-    &::marker {
-      color: #ff3332;
-      font-size: 1.5em;
-    }
-  }
-}
-
-.page {
+.pageNumbers {
   font-style: italic;
 }
