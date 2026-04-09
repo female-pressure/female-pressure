@@ -1,35 +1,27 @@
-<svg width="100%" height="100%" viewBox="0 0 1200 720" version="1.1" xmlns="http://www.w3.org/2000/svg" style="fill-rule:evenodd;clip-rule:evenodd;stroke-miterlimit:10;">
-    <rect x="0" y="0" width="1200" height="720" style="fill:white;"/>
-    <path d="M0,0L89.187,0L89.187,104.209L0,104.209L0,0ZM89.187,0L254.449,0L254.449,104.209L89.187,104.209L89.187,0ZM254.449,0L1200,0L1200,52.105L254.449,52.105L254.449,0ZM254.449,52.105L443.559,52.105L443.559,104.209L254.449,104.209L254.449,52.105ZM443.559,52.105L632.669,52.105L632.669,104.209L443.559,104.209L443.559,52.105ZM632.669,52.105L821.779,52.105L821.779,104.209L632.669,104.209L632.669,52.105ZM821.779,52.105L1010.889,52.105L1010.889,104.209L821.779,104.209L821.779,52.105ZM1010.889,52.105L1200,52.105L1200,104.209L1010.889,104.209L1010.889,52.105Z" style="fill:rgb(90,196,184);fill-rule:nonzero;"/>
+<svg width="100%" height="100%" viewBox="0 0 1200 715" version="1.1" xmlns="http://www.w3.org/2000/svg" style="fill-rule:evenodd;clip-rule:evenodd;stroke-miterlimit:10;">
+    <g transform="matrix(1,0,0,1.00704,0,-6.2365e-06)">
+        <rect x="0" y="0.001" width="1200" height="709.999" style="fill:white;"/>
+    </g>
+    <g transform="matrix(2.95194,0,0,2.95194,-151.384,-1955.92)">
+        <path d="M51.283,662.588L81.496,662.588L81.496,697.89L51.283,697.89L51.283,662.588ZM81.496,662.588L137.48,662.588L137.48,697.89L81.496,697.89L81.496,662.588ZM137.48,662.588L457.795,662.588L457.795,680.239L137.48,680.239L137.48,662.588ZM137.48,680.239L201.543,680.239L201.543,697.89L137.48,697.89L137.48,680.239ZM201.543,680.239L265.606,680.239L265.606,697.89L201.543,697.89L201.543,680.239ZM265.606,680.239L329.669,680.239L329.669,697.89L265.606,697.89L265.606,680.239ZM329.669,680.239L393.732,680.239L393.732,697.89L329.669,697.89L329.669,680.239ZM393.732,680.239L457.795,680.239L457.795,697.89L393.732,697.89L393.732,680.239Z" style="fill:rgb(90,196,184);fill-rule:nonzero;"/>
+    </g>
     <g transform="matrix(0,-5.90388,-2.95194,0,115.239,52.1056)">
         <path d="M-8.826,8.826L8.826,8.826" style="fill:none;fill-rule:nonzero;stroke:white;stroke-width:0.89px;"/>
     </g>
-    <g transform="matrix(2.95194,0,0,2.95194,252.973,52.1056)">
-        <path d="M0,0L64.563,0" style="fill:none;fill-rule:nonzero;stroke:white;stroke-width:1.41px;"/>
+    <g transform="matrix(14.6683,0,0,2.95194,252.973,52.1056)">
+        <path d="M0,0L64.563,0" style="fill:none;fill-rule:nonzero;stroke:white;stroke-width:0.39px;"/>
     </g>
     <g transform="matrix(0,-6.076,-2.95194,0,279.764,52.1056)">
         <path d="M-8.576,8.576L8.576,8.576" style="fill:none;fill-rule:nonzero;stroke:white;stroke-width:0.87px;"/>
     </g>
-    <g transform="matrix(2.95194,0,0,2.95194,443.559,52.1056)">
-        <path d="M0,0L64.063,0" style="fill:none;fill-rule:nonzero;stroke:white;stroke-width:1.41px;"/>
-    </g>
     <g transform="matrix(0,-2.95194,-2.95194,0,468.874,78.8959)">
         <path d="M-8.576,8.576L8.576,8.576" style="fill:none;fill-rule:nonzero;stroke:white;stroke-width:1.41px;"/>
-    </g>
-    <g transform="matrix(2.95194,0,0,2.95194,632.67,52.1056)">
-        <path d="M0,0L64.063,0" style="fill:none;fill-rule:nonzero;stroke:white;stroke-width:1.41px;"/>
     </g>
     <g transform="matrix(0,-2.95194,-2.95194,0,657.984,78.8959)">
         <path d="M-8.576,8.576L8.576,8.576" style="fill:none;fill-rule:nonzero;stroke:white;stroke-width:1.41px;"/>
     </g>
-    <g transform="matrix(2.95194,0,0,2.95194,821.78,52.1056)">
-        <path d="M0,0L64.063,0" style="fill:none;fill-rule:nonzero;stroke:white;stroke-width:1.41px;"/>
-    </g>
     <g transform="matrix(0,-2.95194,-2.95194,0,847.094,78.8959)">
         <path d="M-8.576,8.576L8.576,8.576" style="fill:none;fill-rule:nonzero;stroke:white;stroke-width:1.41px;"/>
-    </g>
-    <g transform="matrix(2.95194,0,0,2.95194,1010.89,52.1056)">
-        <path d="M0,0L64.063,0" style="fill:none;fill-rule:nonzero;stroke:white;stroke-width:1.41px;"/>
     </g>
     <g transform="matrix(0,-2.95194,-2.95194,0,1036.2,78.8959)">
         <path d="M-8.576,8.576L8.576,8.576" style="fill:none;fill-rule:nonzero;stroke:white;stroke-width:1.41px;"/>
