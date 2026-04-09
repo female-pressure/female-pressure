@@ -26,6 +26,15 @@ export default () => {
         />
       </div>
       <section>
+        <figure className="figurePictures">
+          <Image
+            className="factsCover"
+            src="/images/facts2024/facts2024-cover.png"
+            alt="FACTS 2024 cover"
+            width={1400}
+            height={466}
+          />
+        </figure>
         <div className="factsSummaryWrapper">
           <h2>summary</h2>
           <p>
@@ -45,7 +54,7 @@ export default () => {
               target="_blank"
               rel="noopener noreferrer"
               className="clickLinkFacts"
-              title="1.4 mb"
+              title="FACTS 2024 pdf [1.4 mb]"
             >
               download low res pdf
             </Link>
@@ -54,7 +63,7 @@ export default () => {
               target="_blank"
               rel="noopener noreferrer"
               className="clickLinkFacts"
-              title="30 mb"
+              title="FACTS 2024 pdf [30 mb]"
             >
               download print resolution pdf
             </Link>
@@ -211,7 +220,7 @@ export default () => {
         </div>
       </section>
 
-      <section>
+      <section className="factsChapter1">
         <figure className="figurePictures">
           <Image
             className="factsChapterImage"
@@ -329,7 +338,7 @@ export default () => {
         </p>
       </section>
 
-      <section>
+      <section className="factsChapter2">
         <figure className="figurePictures">
           <Image
             className="factsChapterImage"
@@ -470,7 +479,7 @@ export default () => {
         </p>
       </section>
 
-      <section>
+      <section className="factsChapter3">
         <figure className="figurePictures">
           <Image
             className="factsChapterImage"
@@ -934,7 +943,7 @@ export default () => {
         />
       </section>
 
-      <section>
+      <section className="factsChapter4">
         <figure className="figurePictures">
           <Image
             className="factsChapterImage"
@@ -1068,7 +1077,7 @@ export default () => {
         </p>
       </section>
 
-      <section>
+      <section className="factsChapter5">
         <figure className="figurePictures">
           <Image
             className="factsChapterImage"
@@ -1326,7 +1335,7 @@ export default () => {
         </p>
       </section>
 
-      <section>
+      <section className="factsChapter7">
         <figure className="figurePictures">
           <Image
             className="factsChapterImage"
@@ -1345,7 +1354,7 @@ export default () => {
             rel="noopener noreferrer"
             className="clickLinkFacts"
           >
-            pdf
+            FACTS 2024 pdf
           </Link>
           , pages 48–113.
         </p>

@@ -4,11 +4,43 @@
     color: #ffffff;
   }
 }
+
+.factsChapter1 .clickLinkFacts:hover {
+  background-color: #fec800;
+  color: #ffffff;
+}
+
+.factsChapter4 .clickLinkFacts:hover {
+  background-color: #ff90a5;
+  color: #ffffff;
+}
+
+.factsChapter5 .clickLinkFacts:hover {
+  background-color: #ff3332;
+  color: #ffffff;
+}
+
+.factsChapter7 .clickLinkFacts:hover {
+  background-color: #f39655;
+  color: #ffffff;
+}
+
+.factsCover {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 0 1rem 0;
+
+  @media (min-width: 700px) {
+    width: 700px;
+  }
+}
+
 .factsSummaryWrapper {
   width: 100%;
 
-  @media (min-width: 680px) {
-    max-width: 680px;
+  @media (min-width: 700px) {
+    max-width: 700px;
   }
 }
 
@@ -85,7 +117,6 @@
 }
 
 .factsStat {
-  font-weight: bold;
   color: #1042df;
 }
 
