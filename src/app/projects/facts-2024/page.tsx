@@ -1239,7 +1239,7 @@ export default () => {
         </ul>
       </section>
 
-      <section>
+      <section className="factsChapter6">
         <figure className="figurePictures">
           <Image
             className="factsChapterImage"
