@@ -192,6 +192,7 @@ export default () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="clickLinkFacts"
+                title="https://elisametz.de/"
               >
                 Elisa Metz
               </Link>
@@ -213,6 +214,7 @@ export default () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="clickLinkFacts"
+                title="https://elisametz.de/"
               >
                 Elisa Metz
               </Link>
@@ -297,6 +299,7 @@ export default () => {
             target="_blank"
             rel="noopener noreferrer"
             className="clickLinkFacts"
+            title="https://en.wikipedia.org/wiki/Non-binary_gender"
           >
             non-binary
           </Link>{" "}
@@ -355,14 +358,22 @@ export default () => {
         <p>
           The aim of the present study was to assess the gender distribution
           among artists performing at electronic music festivals around the
-          world. Specifically, we wanted to: assess the gender proportions among
-          artists performing at electronic music festivals taking place in the
-          years 2022 and 2023; assess trends in gender proportions from 2012 to
-          2023; and assess differences in these gender proportions for regions,
-          countries, and other festival characteristics. Gender proportions are
-          assessed for female, male, non-binary, and mixed acts [non-binary only
-          for data starting in 2017].
+          world. Gender proportions are assessed for female, male, non-binary,
+          and mixed acts [non-binary only for data starting in 2017].
         </p>
+
+        <p>Specifically, we wanted to assess:</p>
+        <ul className="factsBulletList factsBulletList--methods">
+          <li>
+            gender proportions among artists performing at electronic music
+            festivals taking place in the years 2022 and 2023,
+          </li>
+          <li>trends in gender proportions from 2012 to 2023,</li>
+          <li>
+            differences in these gender proportions for regions, countries, and
+            other festival characteristics.
+          </li>
+        </ul>
 
         <h3 className="factsSubheadingMethods">data collection</h3>
         <p>
@@ -370,7 +381,7 @@ export default () => {
           used a standardised online form to collect sets of data for each
           festival edition. The survey&apos;s focus is on electronic music
           festivals. The Trouble Makers assembled the list of festivals from
-          previous FACTS surveys, lists of electronic music festivals found
+          previous FACTS reports, lists of electronic music festivals found
           online, and suggestions from the female:pressure network and the
           general public. Festivals were included if they featured a mainly
           electronic music program. Once a festival was included, all acts were
@@ -418,11 +429,14 @@ export default () => {
           </li>
         </ul>
         <p>
-          The number of acts were counted per slot of stage time.
-          &quot;Acts&quot; include musical and visual artists or bands who
-          appear on stage/on screen, as they are listed in the festival&apos;s
-          program. We did not count installations, film screenings, or
-          conference programs.
+          The number of acts were counted per slot of stage time. For example:
+          Dasha Rush and Donato Dozzy back-to-back DJ set: categorised as one
+          mixed act. Electric Indigo & Thomas Wagensommerer a/v set: categorised
+          as one mixed act. Justine Perry & Paula Koski live: categorised as one
+          female act. &quot;Acts&quot; include musical and visual artists or
+          bands who appear on stage/on screen, as they are listed in the
+          festival&apos;s program. We did not count installations, film
+          screenings, or conference programs.
         </p>
         <p>
           For the purpose of this study, gender data is distinguished and
@@ -446,7 +460,10 @@ export default () => {
           data into a short online form. To reduce data entry errors, we
           verified as much as possible the newly collected data [2022 to 2023]
           with a second or third data count. A margin of tolerance was set at 5%
-          of the mean total number of acts per festival edition.
+          of the mean total number of acts per festival edition. The difference
+          between the first and second count for each gender category should be
+          equal to or less than the tolerance margin, otherwise a third [final]
+          count was done by an experienced group member.
         </p>
 
         <h3 className="factsSubheadingMethods">data analysis</h3>
@@ -502,15 +519,6 @@ export default () => {
           previous data, female:pressure has collected data for 1008 festival
           editions [281 festivals] from 2012 to 2023.
         </p>
-        <p>
-          The dimensions of the FACTS reports grew over time. In the first
-          report [2013], 3,970 artists from 53 festivals were included, while in
-          the 2015 report 2,096 artists from 44 festivals were included.
-          Starting in 2017, new artists and festivals were added to the previous
-          data. For the current report [2024], we added 11,353 artists from 175
-          new festival editions to obtain a total of 56,457 artists from 1008
-          festival editions.
-        </p>
         <p className="factsTableDescription">
           table 1. number of festivals [n, %] by year
         </p>
@@ -520,8 +528,18 @@ export default () => {
           src="/images/facts2024/table1.svg"
           alt="table 1: number of festivals by year"
           width={500}
-          height={634}
+          height={636}
         />
+
+        <p>
+          The dimensions of the FACTS reports grew over time. In the first
+          report [2013], 3,970 artists from 53 festivals were included, while in
+          the 2015 report 2,096 artists from 44 festivals were included.
+          Starting in 2017, new artists and festivals were added to the previous
+          data. For the current report [2024], we added 11,353 artists from 175
+          new festival editions to obtain a total of 56,457 artists from 1008
+          festival editions.
+        </p>
 
         <Image
           className="factsFigureImage"
@@ -562,10 +580,55 @@ export default () => {
         <p>
           For 2022 to 2023, festivals from 35 countries were included with 126
           [72.0%] festival editions from Europe and 25 [14.3%] from North
-          America. The majority of festival editions [85.7%] took place onsite.
-          Overall, the mean festival size was 56 acts with a minimum of 2 and a
-          maximum of 726 acts per festival; in total, 56,457 acts are included
-          [2012 to 2023].
+          America. The 24 [13.7%] remaining festival editions were from other
+          regions. For 2012 to 2023, festivals from 50 countries were included.
+          Data for 110 festivals were collected for only one time point, while
+          data for 34 festivals were collected at two time points [i.e. two
+          yearly editions]. For 137 festivals, data are available for 3 or more
+          years between 2012 and 2023, including 4 festivals with data for 11
+          years.
+        </p>
+
+        <p className="factsTableDescription">
+          table 2. number of festivals with amount of editions counted [n, %]
+        </p>
+        <Image
+          className="factsTableImageThird"
+          unoptimized={true}
+          src="/images/facts2024/table2.svg"
+          alt="table 2: number of festivals by amount of editions"
+          width={500}
+          height={608}
+        />
+
+        <p>
+          For the years 2022 and 2023, we categorized festival editions as
+          either online [no in-person events], onsite [all events take place
+          in-person], or hybrid [a mixture of online and in-person events]. The
+          majority of festival editions [85.7%] took place onsite [Table 3].
+          Compared with FACTS 2022, which included 17.6% online editions, only
+          3.4% of festival editions took place exclusively online in 2022/23.
+        </p>
+
+        <p className="factsTableDescription">
+          table 3. type of festival [n, %] [2020 to 2021]
+        </p>
+        <Image
+          className="factsTableImageThird"
+          unoptimized={true}
+          src="/images/facts2024/table3.svg"
+          alt="table 3: type of festival [2020-2021]"
+          width={500}
+          height={296}
+        />
+
+        <p>
+          Overall, the mean [i. e., average] festival size was 56 acts with a
+          minimum of 2 and a maximum of 726 acts per festival. In total, 56,457
+          acts are included [2012 to 2023]. For the current period of 2022 to
+          2023, festivals have a mean of 64.9 acts [minimum of 6, maximum of
+          458] and a total of 11,353 acts. During the pandemic years, the number
+          of acts was significantly reduced.
         </p>
 
         <Image
@@ -654,6 +717,11 @@ export default () => {
           [2012 to 2023]
         </p>
 
+        <p>
+          Table 4 shows the proportions of female, male, non-binary, mixed, and
+          unidentified acts for each year from 2012 to 2023.
+        </p>
+
         <p className="factsTableDescription">
           table 4. female, male, non-binary, mixed, and unidentified acts in %
           over time
@@ -665,6 +733,13 @@ export default () => {
           width={1200}
           height={715}
         />
+
+        <p>
+          For festivals with data for 10 or 11 years, we assessed changes over
+          time per festival. Figure 6 shows the percentage of female acts for
+          each festival. Results for all festivals by year are shown in Appendix
+          1.
+        </p>
 
         <Image
           className="factsFigureImage"
@@ -710,6 +785,11 @@ export default () => {
           2023]
         </p>
 
+        <p>
+          In addition, we analyzed the proportions of female acts for European
+          and North American festivals over time.
+        </p>
+
         <Image
           className="factsFigureImageFull"
           unoptimized={true}
@@ -738,11 +818,14 @@ export default () => {
           gender proportions by country
         </h3>
         <p>
-          Gender proportions are quite different when comparing across
-          countries. From 2012 to 2023, festivals in Portugal, Mexico, and
-          Russia have the lowest percentages of female acts [less than 13%]
-          while festivals in Slovenia and Sweden have the highest percentage
-          [over 36%].
+          Gender proportions are quite different when comparing across countries
+          [comparing only countries with ten or more festivals]. For example,
+          from 2012 to 2023, festivals in Portugal, Mexico, and Russia have the
+          lowest percentages of female acts [less than 13%] while festivals in
+          Slovenia and Sweden have the highest percentage [over 36%]. Table 6
+          shows the proportions of female, non-binary, male, mixed, and
+          unidentified acts by country for 2012 to 2023 [only for countries with
+          ten or more festivals, ranked by proportion of female acts].
         </p>
 
         <p className="factsTableDescription">
@@ -757,6 +840,14 @@ export default () => {
           height={1270}
         />
 
+        <p>
+          In the current counting period from 2020 to 2021 we did not have as
+          many countries with ten or more festival editions as in previous
+          counting periods. Table 7 shows the proportions of female, non-binary,
+          male, mixed, and unidentified acts by country [again only for
+          countries with ten or more festival editions].
+        </p>
+
         <p className="factsTableDescription">
           table 7. gender proportion of acts by country [2022 to 2023]
         </p>
@@ -767,6 +858,14 @@ export default () => {
           width={1200}
           height={340}
         />
+
+        <p>
+          We also analyzed the proportions of female acts over time for the
+          countries with data for the most festival editions: Austria, France,
+          Spain, UK, USA [Figure 9]. Results for all countries are shown in
+          Appendix 2 and results for all countries and respective festivals are
+          shown in Appendix 3.
+        </p>
 
         <Image
           className="factsFigureImage"
@@ -785,9 +884,14 @@ export default () => {
           gender proportions by size of line-up
         </h3>
         <p>
-          In general, the smaller a festival line-up, the higher the percentage
-          of female acts. Conversely, larger festivals tend to have higher
-          percentages of male acts.
+          To assess if gender proportions vary with the size of the current
+          festival program, the number of total acts was used to categorise
+          festivals into three groups [Figure 10, top], as well as into five
+          more refined groups [Figure 10, bottom]. In general, the smaller a
+          festival line-up, the higher the percentage of female acts.
+          Conversely, larger festivals tend to have higher percentages of male
+          acts. Results for all festivals from 2012 to 2023 by size of line-ups
+          are shown in Appendix 4.
         </p>
 
         <Image
@@ -820,8 +924,12 @@ export default () => {
           gender proportions by audience size
         </h3>
         <p>
-          Festivals with larger audience sizes also have higher proportions of
-          male acts.
+          In addition to categorising festivals by the number of acts, we used
+          the approximate number of visitors [attendance] to classify festivals
+          according to size. Table 8 shows gender proportions by the number of
+          visitors for festivals taking place in 2022 and 2023. As we saw in the
+          comparison of festival size by line-up, similarly, festivals with
+          larger audience sizes also have higher proportions of male acts.
         </p>
 
         <p className="factsTableDescription">
@@ -840,12 +948,16 @@ export default () => {
           gender proportions by gender of curators
         </h3>
         <p>
-          The proportion of female acts is highest for festivals with an all
-          female team [62.7%], while festivals with an all male team only have
-          27.0% female acts. The proportion of non-binary acts is also highest
-          for festivals with an all female team [6.7%]. Notably, for 94 out of
-          175 festival editions that we counted for 2022 and 2023 we could not
-          find information on who curated the line-ups.
+          To assess an association between the gender of a festival’s artistic
+          directors and the gender of the performing acts, Table 9 shows data
+          for 2022 to 2023. The proportion of female acts is highest for
+          festivals with an all female team [62.7%], while festivals with an all
+          male team only have 27.0% female acts. The proportion of non-binary
+          acts is also highest for festivals with an all female team [6.7%].
+          Notably, for 94 out of 175 festival editions that we counted for 2022
+          and 2023 we could not find information on who curated the line-ups.
+          More transparency from electronic music festival organizers about who
+          is curating their line-ups would be beneficial.
         </p>
 
         <p className="factsTableDescription">
@@ -864,9 +976,13 @@ export default () => {
           gender proportions by funding
         </h3>
         <p>
-          For festivals with public funding the percentage of female acts is
-          34.6%, while for festivals with no public funding the percentage of
-          female acts is 28.0%.
+          We also assessed whether gender proportions differ when festivals
+          receive public funding. Table 10 shows data for 2022 to 2023. For
+          festivals with public funding the percentage of female acts is 34.6%,
+          while for festivals with no public funding the percentage of female
+          acts is 28.0%. Again, for 61 out of 175 of festival editions [2022 and
+          2023] we could not determine whether public funding was used; more
+          transparency on how festivals are funded would also be beneficial.
         </p>
 
         <p className="factsTableDescription">
@@ -881,8 +997,36 @@ export default () => {
         />
 
         <h3 className="factsSubheadingResults">
+          gender proportions by presentation type
+        </h3>
+        <p>
+          In 2022 and 2023 only a few festivals were held online or hybrid. The
+          percentage of female acts from 2022 to 2023 was fairly similar for
+          online, onsite, or hybrid events [28.5% – 32.8%].
+        </p>
+
+        <p className="factsTableDescription">
+          table 11. gender proportions by festival type [2022 to 2023]
+        </p>
+        <Image
+          className="factsTableImage"
+          src="/images/facts2024/table11.svg"
+          alt="table 11: gender proportions by festival type"
+          width={1200}
+          height={282}
+        />
+
+        <h3 className="factsSubheadingResults">
           top 10 festivals with the highest proportions of female acts
         </h3>
+
+        <p>
+          For the years 2022 and 2023, we assessed the festivals with the
+          highest proportion of female acts and ranked them. This was only done
+          for festivals with 20 or more acts. Results for the ten highest
+          ranking festivals are shown in Tables 12 and 13. Results for all
+          festivals are shown in Appendix 5.
+        </p>
 
         <p className="factsTableDescription">
           table 12. top ten festivals by female proportion in 2022 [for
@@ -911,6 +1055,13 @@ export default () => {
         <h3 className="factsSubheadingResults">
           top 10 festivals with the highest proportions of male acts
         </h3>
+
+        <p>
+          Similarly, we assessed the festivals with the highest proportion of
+          male acts [for festivals with 20 or more acts only]. Results for the
+          ten highest ranking festivals are shown in Tables 14 and 15. Results
+          for all festivals are shown in Appendix 6.
+        </p>
 
         <p className="factsTableDescription">
           table 14. top ten festivals by male proportion in 2022 [for festivals
@@ -954,12 +1105,14 @@ export default () => {
         </h3>
         <p>
           In our present study assessing festival acts from 2022 to 2023, we
-          found that 29.8% of all acts were female, 58.4% were male, 2.5% were
-          non-binary, and 6.9% were mixed. The proportion of female acts overall
-          rose from 9.2% in 2012 to 29.8% in the 2022 to 2023 counting period.
-          We see a steady rise in female acts in electronic music festivals over
-          the past ten years. However, currently only 29.8% of all acts are
-          female in comparison to 58.4% male acts.
+          found that <span className="factsStat">29.8%</span> of all acts were
+          female, <span className="factsStat">58.4%</span> were male,{" "}
+          <span className="factsStat">2.5%</span> were non-binary, and{" "}
+          <span className="factsStat">6.9%</span> were mixed. The proportion of
+          female acts overall rose from 9.2% in 2012 to 29.8% in the 2022 to
+          2023 counting period. We see a steady rise in female acts in
+          electronic music festivals over the past ten years. However, currently
+          only 29.8% of all acts are female in comparison to 58.4% male acts.
         </p>
 
         <h3 className="factsSubheadingDiscussion">
@@ -971,12 +1124,18 @@ export default () => {
             target="_blank"
             rel="noopener noreferrer"
             className="clickLinkFacts"
+            title="https://www.wikidata.org/wiki/User:PAC2/Gender_diversity"
           >
             gender diversity in Wikipedia articles
-          </Link>
-          , ongoing — a project that measures the gender diversity of the
-          authors cited in Wikipedia articles, with similar aims and methods to
-          FACTS.
+          </Link>{" "}
+          [ongoing]
+          <br />
+          This is a project that measures the gender diversity of the authors
+          cited in Wikipedia articles. Its aims and methods are similar to those
+          of FACTS in that it examines the list of citations in a Wikipedia
+          article [its &quot;line-up&quot;], associates a gender with the
+          author[s] [&quot;artist&quot;] of each citation, and then visualizes
+          the gender statistics graphically.
         </p>
         <p>
           <Link
@@ -984,40 +1143,62 @@ export default () => {
             target="_blank"
             rel="noopener noreferrer"
             className="clickLinkFacts"
+            title="https://www.bookmorewomen.com/about"
           >
             #bookmorewomen
-          </Link>
-          , ongoing — provides a visual representation of the gender imbalance
-          of artists performing at music festivals by removing male artists from
-          line-up posters. In 2023, results show that all-male acts made up 60
-          percent of major US music festival line-ups.
+          </Link>{" "}
+          [ongoing]
+          <br />
+          The goal of the initiative #bookmorewomen is to provide a visual
+          representation of the gender imbalance of artists performing at music
+          festivals by removing male artists from line-up posters. Any band,
+          group, or solo artist who is or features at least one woman or
+          nonbinary musician as an “official” permanent member remains on the
+          poster. Book More Women was created in 2018; since then, over 375
+          festival line-ups in the US have been researched. In 2023, the results
+          show that all-male acts made up 60 percent of major US music festival
+          line-ups. Starting in 2024 each individual “official” musician of an
+          act will be sorted into three groups: women, non-binary [may include
+          gender-queer, agender, gender fluid, and other identities], and men.
         </p>
         <p>
+          The Book More Women website provides a{" "}
           <Link
-            href="https://www.tunecore.com/what-is-%20tunecore#be-the-change"
+            href="https://www.bookmorewomen.com/organizations"
             target="_blank"
             rel="noopener noreferrer"
             className="clickLinkFacts"
+            title="https://www.bookmorewomen.com/organizations"
           >
-            BE THE CHANGE: Women in Music
-          </Link>
-          , 2023 — a study by Believe and TuneCore in collaboration with
-          Luminate showing a &quot;perception gap&quot;: less than 60 percent of
-          survey respondents believe gender discrimination is a major issue in
-          the industry.
+            helpful list of organizations
+          </Link>{" "}
+          who are fighting for equality and championing women in music.
         </p>
         <p>
           <Link
-            href="https://www.keychange.eu/s/Keychange-Pledge-2018-2022-Research-Report-Erasmus-University-of-Rotterdamdocx.pdf"
+            href="https://www.midiaresearch.com/reports/be-the-change-gender-equity-in-music"
             target="_blank"
             rel="noopener noreferrer"
             className="clickLinkFacts"
+            title="https://www.midiaresearch.com/reports/be-the-change-gender-equity-in-music"
           >
-            Keychange Pledge Research Report
-          </Link>
-          , 2022 — shows that gender balance achievement increased by
-          approximately 25 percent [from 2.7% in 2018 to 28.5% in 2021] among
-          signatories.
+            BE THE CHANGE: Gender Euqity in Music
+          </Link>{" "}
+          [2023]
+          <br />
+          Amongst other findings, this 2023 study by Believe and TuneCore in
+          collaboration with Luminate shows that there is a “perception gap”;
+          less than 60 percent of the 1656 artists and industry professionals
+          who took part in the survey believe gender discrimination is a major
+          issue in the industry. When taking the gender of the respondents into
+          account women and non-binary artists and professionals are more likely
+          to see gender discrimination as a problem compared to male
+          individuals. The report also points out that &quot;gender
+          discrimination is disproportionately experienced by women and gender
+          expansive individuals. Women are +25% more likely to report being told
+          that their gender is not a good fit for a job. Non-binary individuals
+          are +200% and transgender individuals are +250% more likely to report
+          being told the same&quot;.
         </p>
         <p>
           <Link
@@ -1025,25 +1206,107 @@ export default () => {
             target="_blank"
             rel="noopener noreferrer"
             className="clickLinkFacts"
+            title="https://data.europa.eu/doi/10.2766/46315"
           >
             Open Method for Coordination
-          </Link>
-          , 2023 — EU member states experts publish findings on the status and
-          working conditions of artists and cultural professionals, calling for
-          fair opportunity, equality and diversity, and fair representation.
+          </Link>{" "}
+          [2023]
+          <br />
+          The OMC [Open Method for Coordination] working group of EU member
+          states experts in the field of the arts, culture and creative sector
+          published a work plan for culture [2019-2022] based on information and
+          data from a survey. The survey focuses on the status and working
+          conditions of artists and cultural and creative professionals. The
+          results show among other things that one of the areas and points for
+          action is fair practice. Besides precariousness as a key issue in the
+          context of fair practices for those artists and professionals the
+          report also refers to power dynamics that leave artists in a weak
+          negotiating position. To address unfair practices the report calls for
+          fair opportunity, equality and diversity and fair representation. The
+          results and assumptions of the OMC with regard to unfair practices is
+          in line with our results over the years in the context of gender
+          misrepresentation at electronic music festivals. There is an
+          improvement in the representation of female artists but a lot more has
+          to be done to realize fair practices towards equality and diversity.
         </p>
         <p>
           <Link
-            href="https://www.thejaguarfoundation.net/report"
+            href="https://www.keychange.eu/s/Keychange-Pledge-2018-2022-Research-Report-Erasmus-University-of-Rotterdamdocx.pdf"
             target="_blank"
             rel="noopener noreferrer"
             className="clickLinkFacts"
+            title="https://www.keychange.eu/s/Keychange-Pledge-2018-2022-Research-Report-Erasmus-University-of-Rotterdamdocx.pdf"
+          >
+            Keychange Pledge Research Report
+          </Link>{" "}
+          [2022]
+          <br />
+          The Keychange Pledge Research Report shows, among other things, that
+          almost 200 signatories of the Keychange Pledge focus on balancing
+          50/50 gender representation in programming and bookings, staff and
+          leadership positions, representatives, educators, content,
+          participants and audience and partners. But if you look at the numbers
+          of those signatories who provided data the gender balance achievement
+          increased by approximately 25 percent [from 2,7% in 2018 to 28,5% in
+          2018] but overall, the gender balance is only 28,5 percent in 2021.
+        </p>
+        <p>
+          <Link
+            href="https://cdn-p.smehost.net/sites/005297e5d91d4996984e966fac4389ea/wp-content/uploads/2025/09/progressing_gender_representation_report_the_jaguar_foundation_final.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="clickLinkFacts"
+            title="https://cdn-p.smehost.net/sites/005297e5d91d4996984e966fac4389ea/wp-content/uploads/2025/09/progressing_gender_representation_report_the_jaguar_foundation_final.pdf"
           >
             Progressing Gender Representation In UK Dance Music
-          </Link>
-          , 2022 — commissioned by The Jaguar Foundation, indicating a gradual
-          increase in non-male representation over time but pointing to the
-          staying power of an industry &quot;boy&apos;s club.&quot;
+          </Link>{" "}
+          [2022]
+          <br />
+          The 2022 report Progressing Gender Representation In UK Dance Music
+          was commissioned by The Jaguar Foundation with financial support from
+          the Sony Music UK Social Justice Fund. The report presents findings
+          based on both quantitative analysis and qualitative analysis.
+          Quantitative analysis was undertaken to identify gender percentages of
+          event line-ups, radio airplay, Spotify playlists, charts, and
+          employment in the music industry using Chartmetric&apos;s pronoun and
+          gender dataset. Qualitative analysis was based on interviews and
+          discussions with artists and industry stakeholders. Like FACTS their
+          findings indicate a gradual increase in non-male representation over
+          time in line-ups, but they also point to the staying power of an
+          industry ‘boy’s club’ in the live music scene.
+        </p>
+
+        <p>
+          <Link
+            href="https://eprints.leedsbeckett.ac.uk/id/eprint/7251/1/DoingGenderInCriticalEventStudiesADualAgendaForResearchAM-DASHPER.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="clickLinkFacts"
+            title="https://eprints.leedsbeckett.ac.uk/id/eprint/7251/1/DoingGenderInCriticalEventStudiesADualAgendaForResearchAM-DASHPER.pdf"
+          >
+            Doing gender in Event and Festival Management
+          </Link>{" "}
+          [2020]
+          <br />A research project [conceptual discussion] in the field of
+          critical gender studies and events studies from 2020 with the aim to
+          adopt a feminist and intersectional perspective for events
+          environments and to change the dominant heteronormative and
+          patriarchal power structures and practices points out that it is
+          important to incorporate “feminist and/or gender-aware frameworks”
+          within the research about event management and improve praxis in the
+          field. Katherine Daspher and Rebecca Finkel point out that events can
+          be perceived as gendered spaces and practices, in which women and
+          minorities experience prejudice and marginalization. To improve the
+          events culture with regards to gender equality the authors suggest
+          that “the professional event manager” has to have a well-developed
+          sense of ethics and professional responsibility which includes
+          gender-aware perspectives and inclusive practices for festivals and
+          events. They conclude that “more widespread critical engagement with
+          inequalities in festivals and events contexts is needed to build
+          legitimacy and improve both scholarship and praxis” and that it is
+          important to research and understand the ways &quot;in which
+          events-related gender, equality, and diversity policies have an impact
+          on people and places&quot;.
         </p>
 
         <h3 className="factsSubheadingDiscussion">
@@ -1052,22 +1315,101 @@ export default () => {
         <p>
           Categorising festival line-up slots by gender is not as simple as it
           may seem, so we developed guidelines for counting as accurately and
-          consistently as possible. Another very frequent phenomenon is the
-          presence of different information about the same festival edition in
-          different media sources. On the other hand, it is a huge benefit to
-          have many helpers who are directly involved in local music
-          communities, and therefore can supplement online research with
-          first-hand knowledge.
+          consistently as possible. Nonetheless, some not-so-easy-to- answer
+          questions inevitably arise. For example: How should we count a slot
+          that is announced under a single, easy to identify artist name who
+          actually performed with other musicians, singers, or visual artists
+          with different genders who are not listed in the line-up?
+          Additionally, even if you were present at the performance, you may not
+          have seen everybody on stage. How does one ensure accuracy in these
+          instances? Such questions often depend upon insider accounts, leading
+          to varying results for the same festival edition.
+        </p>
+        <p>
+          Another very frequent phenomenon is the presence of different
+          information about the same festival edition in different media
+          sources. For instance, a festival’s Resident Advisor page often lists
+          a different number of acts than the Facebook event. In addition,
+          programs are frequently updated as plans change, thus various versions
+          can be found online. Quite a few websites or single web pages
+          disappear, or substantially change over time, making it difficult to
+          find the line-up in instances where initial gender counts were
+          submitted a year or two ago.
+        </p>
+        <p>
+          On the other hand, it is a huge benefit to have many helpers who are
+          directly involved in local music communities, and therefore can
+          supplement online research with first-hand knowledge. With twelve
+          years of data collection, we have a better look at trends over time,
+          and have a significant advantage over studies initiated more recently.
         </p>
         <p>
           Because of the reduction in volunteer hours, we were not able to
           conduct as much data verification as we would have liked. Our
           volunteers provided two independent counts of 11% of the festival
           editions but we were only able to verify 2% of those for the current
-          study. Selection bias is probably one of the most significant causes
-          for possible distortion of the results. Remedying this bias by
-          counting all electronic music festivals in existence is unfortunately
-          not achievable.
+          study. For comparison, we were able to verify 34% of festival editions
+          for FACTS 2022.
+        </p>
+        <p>
+          When counts could not be verified we prioritized data provided by
+          festival organisers, assuming it to be more accurate than our own
+          counts. We assume that any potential errors in counting festival acts
+          are random rather than systematic. Thus, errors should not
+          systematically bias the results in any one direction, but instead even
+          each other out.
+        </p>
+        <p>
+          We counted the number of acts for each festival, not the number of
+          persons on stage. Assuming no systematic gender difference in the
+          number of persons in female, non-binary, and male acts, the analysis
+          would yield similar gender proportions if acts or persons are counted.
+          Whether this assumption holds for electronic music is unclear.
+          Collecting data about the number of persons and not the number of acts
+          [as we did] might lead to different results.
+        </p>
+        <p>
+          Assessing the categories of attendance, curators, and public funding
+          is extremely difficult without the help of the festival organisers.
+          The publicly available information about these categories is very
+          limited. Most festivals do not disclose the names of their artistic
+          direction team. This again illustrates the importance of communication
+          with festival organisers. We believe that by involving curators and
+          organisers, we can raise awareness and foster reflection about
+          festival curation. In general, we often face a lack of transparency
+          that limits gathering and analyzing data, as well as our ability to
+          catalyse positive action to make the electronic music industry more
+          representative.
+        </p>
+        <p>
+          Selection bias is probably one of the most significant causes for
+          possible distortion of the results. For example, organisers of
+          festivals with a higher number of female acts might be more willing to
+          take part in the study, leading to an overestimation of female acts
+          overall. Remedying this bias by counting all electronic music
+          festivals in existence is unfortunately not achievable. In addition,
+          publicly available data for festivals in some countries or regions are
+          sparse and thus not representative.
+        </p>
+        <p>
+          One reason that we are interested in ascertaining whether a festival
+          received public funding is to see if there is any relationship between
+          public funding and the number of female and non-binary artists on the
+          line-up. For example, the{" "}
+          <Link
+            href="https://www.musicboard-berlin.de/en/funding/festival-funding/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="clickLinkFacts"
+            title="https://www.musicboard-berlin.de/en/funding/festival-funding/"
+          >
+            Musicboard Berlin
+          </Link>{" "}
+          conditions festival funding on the following: “…ensure the
+          participation of at least 50 percent female, non-binary, and queer
+          artists.” We do not assume all institutional public funding has such
+          requirements, but there are indications in our data that publicly
+          funded festivals have higher proportions of female acts.
         </p>
       </section>
 
@@ -1085,10 +1427,18 @@ export default () => {
         <p>
           Despite the rise in gender diversity at electronic music festivals
           over the past decade, the proportion of female and non-binary acts is
-          still significantly lower than that of male acts. We would like to
-          share some suggestions from our own experience and that of many
+          still significantly lower than that of male acts. We would thus like
+          to share some suggestions from our own experience and that of many
           friends and colleagues to help improve the gender diversity among
           music festivals.
+        </p>
+        <p>
+          In addition to presenting gender data, we also wish to promote
+          improvements for the future and suggest actions for festival
+          organizers, artists, journalists, policy advocacy groups and
+          politicians, and festival attendees. These lists comprise actions
+          suggested by the Trouble Makers as well as members of the larger
+          female:pressure community.
         </p>
 
         <h3 className="factsSubheadingAction">
@@ -1103,6 +1453,7 @@ export default () => {
               target="_blank"
               rel="noopener noreferrer"
               className="clickLinkFacts"
+              title="https://recordingacademy.com/inclusion/inclusion-rider"
             >
               GRAMMY Awards Show Inclusion Rider
             </Link>
@@ -1114,13 +1465,20 @@ export default () => {
           </li>
           <li>
             Book more people of different genders. Book more people of colour.
-            Network and collaborate with booking agencies that have diverse
-            rosters.
+            If you believe they are unfamiliar to your audience and/or won’t
+            bring in enough money, use your resources to invest in good press
+            work and consider installing local/underground stages and promote a
+            general ethos of inclusivity at your events. Network and collaborate
+            with booking agencies that have diverse rosters and inform yourself
+            about and/or connect with festivals around the world that have
+            diverse line-ups.
           </li>
           <li>
             Delegate your curating power. Inform yourself about maker spaces and
             workshops that serve underrepresented groups in music production and
-            skills.
+            skills. These types of community spaces have important knowledge to
+            share. See, for example, Hyperreality Festival&apos;s invitation of
+            crews, clubs, and collectives to curate different time slots.
           </li>
           <li>
             On the organizational level, install a mixed-gender team to program
@@ -1128,25 +1486,71 @@ export default () => {
           </li>
           <li>
             Make public calls for participation and specifically make diverse
-            representation a criterion for selection.
+            representation a criterion for selection.Be intentional and
+            transparent about your inclusivity goals.
+          </li>
+          <li>
+            Support your local underground scene by connecting with record
+            dealers and music journalists who are experts in the field.
+          </li>
+          <li>
+            Include discussion panels and skill-sharing activities to promote
+            diversity and inclusion in the electronic music industry. Host
+            workshops about music production, gear selection, music promotion,
+            and other music business skills. By facilitating such workshops, you
+            can also foster a community where artists can connect with one
+            another and the scene. We believe that the relationship between
+            artists and festival promoters will change for the better as a
+            result. Workshops and discussions can be funded in a variety of
+            ways, from ticket sales to donations to institutional funding from
+            socio-cultural programs, for example.
           </li>
           <li>
             Ensure safe working conditions and accountability at your festival
-            by training personnel in cultural sensitivity and inclusion.
+            by training personnel in cultural sensitivity and inclusion, so that
+            all artists are treated with respect, regardless of race or gender.
           </li>
           <li>
-            We would like to see widespread adoption of a &quot;Code of
-            Conduct&quot; by electronic music festivals. A good example was
-            posted in 2018 by{" "}
+            Consider often-overlooked details such as cooperative and safe
+            childcare for the families of artists and staff and gender-neutral
+            toilet facilities.
+          </li>
+          <li>
+            We would like to see widespread adoption of a code of Conduct by
+            electronic music festivals, a guideline for best practices for
+            festivals to accommodate the societal and cultural implications that
+            their programs, advertising, and publications produce.We believe it
+            is never &quot;just about the music.&quot; Festivals have interests
+            such as: obtaining fame or relevance, having economic success, or
+            promoting particular agendas such as the advancement of a genre or
+            political worldview, among others. A good example of such a code of
+            conduct was posted in 2018 by{" "}
             <Link
               href="https://toomanyorg.wordpress.com/"
               target="_blank"
               rel="noopener noreferrer"
               className="clickLinkFacts"
+              title="https://toomanyorg.wordpress.com/"
             >
               We Have a Voice
             </Link>
             .
+          </li>
+          <li>
+            Initiatives like the{" "}
+            <Link
+              href="https://awareness-akademie.de/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="clickLinkFacts"
+              title="https://awareness-akademie.de/"
+            >
+              Awareness Akademie
+            </Link>{" "}
+            in cooperation with stakeholders could develop guidelines to create
+            a certificate for clubs and festivals. If a festival complies with
+            such guidelines, they would be able to promote their events with the
+            logo and certification.
           </li>
         </ul>
 
@@ -1155,22 +1559,29 @@ export default () => {
           <li>
             Connect yourself with local and/or global networks and seek out
             resources for female and non-binary artists, many of which are
-            listed on the{" "}
+            listed on our{" "}
             <Link
-              href="http://www.femalepressure.net/fempress.html"
-              target="_blank"
+              href="/links"
               rel="noopener noreferrer"
               className="clickLinkFacts"
             >
-              female:pressure website
+              links page
             </Link>
             .
           </li>
           <li>
-            To artists in positions of relative cultural power, we applaud those
-            who have shown solidarity with female and non-binary colleagues by
-            boycotting festivals when their line-ups fail to be diverse or
-            inclusive.
+            To artists in positions of relative cultural power, in particular
+            white cis-men, we applaud those of you who have shown solidarity
+            with female and non-binary colleagues by boycotting festivals when
+            their line-ups fail to be diverse or inclusive. We think strategies
+            such as this are effective at making promoters and curators question
+            their policies.
+          </li>
+          <li>
+            Learn what it means to be an ally. Make the effort to understand and
+            overcome your biases. Consider how you can use your position to
+            empower gender minorities and marginalized artists in the scene,
+            listen, and take action consistently.
           </li>
           <li>
             Inclusion riders can be powerful tools. See, for example,
@@ -1180,10 +1591,27 @@ export default () => {
               target="_blank"
               rel="noopener noreferrer"
               className="clickLinkFacts"
+              title="https://pirate.com/en/blog/news/seven-percent-of-artists-have-an-inclusion-rider/"
             >
               Om Unit&apos;s inclusion rider
             </Link>
-            .
+            . More on inclusion riders can be found on here:{" "}
+            <Link
+              href="https://www.dazeddigital.com/music/article/53396/1/what-are-inclusion-riders-and-why-are-djs-talking-about-them"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="clickLinkFacts"
+              title="https://www.dazeddigital.com/music/article/53396/1/what-are-inclusion-riders-and-why-are-djs-talking-about-them"
+            >
+              What are inclusion riders and why are DJs talking about them?
+            </Link>
+          </li>
+          <li>
+            If you are offered a gig but cannot accept it, consider recommending
+            to the hiring person an artist from an underrepresented community
+            that you know [or know of]. Please, though, be sure only to do so
+            for gigs where you feel this person will be relatively safe, both
+            physically and psychologically.
           </li>
         </ul>
 
@@ -1197,12 +1625,51 @@ export default () => {
           </li>
           <li>Cover equality initiatives within the scene.</li>
           <li>
+            Cover collectives, communities, and events that continue to do
+            excellent work in regards to gender and racial diversity; to show
+            that it’s possible, more so when these initiatives are successful.
+          </li>
+          <li>
+            Provide a broader perspective on women DJs and artists, such as
+            their technical acuity, whether they work in other areas such as
+            production or promoting events.
+          </li>
+          <li>
+            Incorporate women into other commemorative initiatives outside of
+            Women’s History Month.
+          </li>
+          <li>
             Include commentary from artists of marginalized genders on a range
             of topics, not just equality and race.
           </li>
           <li>
             Ask the crucial questions about booking agencies and funding
-            opportunities within the scene.
+            opportunities within the scene: In what ways are booking agencies
+            diverse with respect to their staff, ownership, and rosters? Who is
+            receiving funding?
+          </li>
+          <li>
+            Do your own internal work. Biases regarding race, gender, age,
+            ability, and so on, will show up in the way you ask questions and
+            how you communicate stories.
+          </li>
+          <li>
+            Ask questions of artists and relevant industry people about gender
+            and racial diversity in interviews. Put them on the spot! Normalize
+            talking more freely and frequently about these issues.{" "}
+          </li>
+          <li>
+            If you know that an artist subscribes to sexist or racist views,
+            reconsider writing about them or promoting their work.
+          </li>
+          <li>
+            Think more critically about who and what you are writing about and
+            whether this person/topic is having a positive influence on the
+            scene.
+          </li>
+          <li>
+            Aim to promote artists of marginalized gender and non-white artists
+            as often as possible.
           </li>
         </ul>
 
@@ -1215,12 +1682,30 @@ export default () => {
             attach diversity requirements to disbursement.
           </li>
           <li>
-            Create and support initiatives for public arts funding that
-            highlight diversity.
+            Create and support initiatives for public arts funding. Many
+            under-represented groups do not have the personal wealth to grow
+            their careers; creating funding opportunities [especially ones that
+            highlight diversity] will often result in the support of artists who
+            may otherwise be prohibited from reaching full potential because of
+            financial barriers.Determine whether or not your local public
+            funding organizations attach diversity requirements to disbursement.
           </li>
           <li>
             Understand that arts initiatives serve as a useful knowledge base
-            for evaluating how structural discrimination affects individuals.
+            for evaluating how structural discrimination affects individuals and
+            are a crucial component of freedom of expression. See, for example,
+            The Council of Europe&apos;s{" "}
+            <Link
+              href="https://www.coe.int/en/web/culture-and-heritage/manifesto-on-the-freedom-of-expression-of-arts-and-culture-in-the-digital-era"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="clickLinkFacts"
+              title="https://www.coe.int/en/web/culture-and-heritage/manifesto-on-the-freedom-of-expression-of-arts-and-culture-in-the-digital-era"
+            >
+              Manifesto on the Freedom of Expression of Arts and Culture in the
+              Digital Era
+            </Link>
+            .
           </li>
         </ul>
 
@@ -1230,12 +1715,20 @@ export default () => {
         <ul className="factsBulletList factsBulletList--action">
           <li>
             If you see that a festival is creating an unsafe space for artists
-            and/or attendees, please contact the festival organizers.
+            and/or attendees, please contact the festival organizers. It is
+            possible that they are unaware of the incident[s]. If they are
+            unresponsive, or invalidate your concerns with their response,
+            consider raising awareness on social media [if you feel that you
+            will not be attacked for doing so]. Abusive organizations often
+            depend on the silence of onlookers to continue their bad practices.
           </li>
           <li>
             If you feel safe to do so, contact and/or call out festivals on
             social media when you see a line-up comprised entirely or mostly of
-            white cis-male artists.
+            white cis-male artists. Festival organizers are very motivated by
+            what they perceive will bring the largest audience to their
+            carefully planned event. Change their perceptions of what audiences
+            want by demanding more diverse line-ups.
           </li>
         </ul>
       </section>
@@ -1266,6 +1759,23 @@ export default () => {
           .
         </p>
 
+        <h3 className="factsSubheadingCredits">data sharing</h3>
+        <p>
+          Data sharing is an important way to increase accountability and
+          transparency of a research project. We consider data sharing valuable
+          to validate our findings and to open the opportunity for data to be
+          combined to allow for further analyses and comparisons. Thus, we are
+          happy to share the final dataset from the FACTS Report 2024 upon
+          reasonable request. Please email{" "}
+          <Link
+            href="mailto:data@femalepressure.net"
+            className="clickLinkFacts"
+          >
+            data@femalepressure.net
+          </Link>{" "}
+          for more information.
+        </p>
+
         <h3 className="factsSubheadingCredits">core FACTS team</h3>
         <p>
           Corina MacDonald [Montreal]
@@ -1280,30 +1790,10 @@ export default () => {
         </p>
 
         <h3 className="factsSubheadingCredits">graphic design</h3>
-        <p>
-          <Link
-            href="https://elisametz.de/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="clickLinkFacts"
-          >
-            Elisa Metz
-          </Link>{" "}
-          [Cologne]
-        </p>
+        <p>Elisa Metz [Cologne]</p>
 
         <h3 className="factsSubheadingCredits">photography</h3>
-        <p>
-          <Link
-            href="https://www.instagram.com/frederikewetzels"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="clickLinkFacts"
-          >
-            Frederike Wetzels
-          </Link>{" "}
-          [Cologne]
-        </p>
+        <p>Frederike Wetzels [Cologne]</p>
 
         <h3 className="factsSubheadingCredits">press</h3>
         <p>Angelika Lepper [Utting am Ammersee]</p>
@@ -1327,6 +1817,9 @@ export default () => {
           Oscillation, Paradies Garten, Paradise City, Reperkusound, She Makes
           Noise, Sustain-Release, Work on Sunday
         </p>
+        <p>
+          <b>Thank You!</b>
+        </p>
       </section>
 
       <section className="factsChapter7">
@@ -1341,7 +1834,7 @@ export default () => {
         </figure>
         <h2 id="appendices">7. appendices</h2>
         <p>
-          for the appendices see the{" "}
+          For the appendices see the{" "}
           <Link
             href="https://femalepressure.net/FACTS2024-femalepressure.pdf"
             target="_blank"
@@ -1387,6 +1880,7 @@ export default () => {
             target="_blank"
             rel="noopener noreferrer"
             className="clickLinkFacts"
+            title="https://elisametz.de/"
           >
             Elisa Metz
           </Link>
@@ -1396,6 +1890,7 @@ export default () => {
             target="_blank"
             rel="noopener noreferrer"
             className="clickLinkFacts"
+            title="https://www.instagram.com/frederikewetzels"
           >
             Frederike Wetzels
           </Link>

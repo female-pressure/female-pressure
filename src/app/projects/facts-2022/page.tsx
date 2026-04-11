@@ -201,6 +201,7 @@ export default () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="clickLinkFacts"
+                title="https://elisametz.de/"
               >
                 Elisa Metz
               </Link>
@@ -222,6 +223,7 @@ export default () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="clickLinkFacts"
+                title="https://elisametz.de/"
               >
                 Elisa Metz
               </Link>
@@ -307,6 +309,7 @@ export default () => {
             target="_blank"
             rel="noopener noreferrer"
             className="clickLinkFacts"
+            title="https://en.wikipedia.org/wiki/Non-binary_gender"
           >
             non-binary
           </Link>{" "}
@@ -1653,7 +1656,7 @@ export default () => {
             target="_blank"
             rel="noopener noreferrer"
             className="clickLinkFacts"
-            title="https://musicboard-berlin.de/en/awareness/"
+            title="https://www.musicboard-berlin.de/en/awareness/"
           >
             Musicboard Berlin
           </Link>
@@ -1711,97 +1714,95 @@ export default () => {
             Here are some elucidating comments from the organizers we contacted:
           </b>
         </p>
-        <p>
-          <blockquote>
-            &quot;On a personal level it was impossible to not react towards
-            gender diversity improvement movements and campaigns everywhere [in
-            the past few years]…the action taken was quite simple actually…it
-            was all about researching more female artists and booking them…I
-            think that the most important lesson I&apos;ve learned is the power
-            that a more diverse line-up has on a local grassroots ecosystem…the
-            snowball effect it causes makes me the happiest person…you slowly
-            start to perceive that music has the power of social and political
-            change.&quot;
-            <br />
-            Chico Dub of{" "}
-            <Link
-              href="https://novasfrequencias.com/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="clickLinkFacts"
-            >
-              Novas Frequências
-            </Link>
-          </blockquote>
-        </p>
-        <p>
-          <blockquote>
-            &quot;The catalyst for the increase was/is the ongoing realization
-            that unbalanced line-ups don&apos;t occur because there are no
-            FLINTA artists to book but because they don&apos;t get booked as
-            often and paid less, which results in a lack of representation and
-            general visibility in the art and music scene…As a festival, we have
-            to realize that we are part of and acting in a system and we have to
-            break out of that actively…I listen to FLINTA artists, buy their
-            music, go to their parties and shows. As soon as this becomes a
-            normal part of your music consumption practices, there is really
-            nothing you have to change except booking artists who fit the best
-            for your festival and shows. If the consumption of music changes,
-            the booking changes as well…the underrepresentation, not only of
-            FLINTA artists but also of BIPOC and LGBTQ+ artists is still going
-            on and something you actively have to break through in your music
-            consumption and booking practices. Here, the music industry as a
-            whole, and that includes media coverage, needs to commit to active
-            changes. In conclusion we&apos;ve learned as a festival that the
-            effort for a balanced line-up not only broadens your knowledge and
-            taste in music as bookers but also really makes a festival line-up
-            much more interesting, diverse and elevated.&quot;
-            <br />
-            Nora Wenzler of{" "}
-            <Link
-              href="https://www.donaufestival.at/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="clickLinkFacts"
-            >
-              donaufestival
-            </Link>
-          </blockquote>
-        </p>
-
-        <p>
-          <blockquote>
-            &quot;Gender equality is important, but also other forms of diverse
-            representation – in terms of race, sexuality but also geographic
-            representation. There is a noticeable general rise of consciousness
-            when it comes to the need of diversity the music industry [and
-            everywhere else, in fact] which has undoubtedly been also an effect
-            of years of work of collectives like female:pressure, among others,
-            which has given courage to a lot of women and female-identifying
-            people to make music and become more visible. That&apos;s great and
-            makes also our work easier having so many amazing female creators to
-            choose from when programming. It is also important to include
-            female-identifying programmers and curators in the process. We
-            actively look for and try to encourage female-identifying artists to
-            perform or foster collaborations which I think is important and
-            encouraging, especially to people at the beginning of their careers.
-            Also organizing workshops within our Unsound Lab program [workshops
-            for young music industry professionals] about intersectional
-            diversity in the music industry.&quot;
-            <br />
-            Gosia Płysa of{" "}
-            <Link
-              href="https://www.unsound.pl/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="clickLinkFacts"
-            >
-              Unsound
-            </Link>{" "}
-            Krakow
-          </blockquote>
-        </p>
-
+        <blockquote>
+          &quot;On a personal level it was impossible to not react towards
+          gender diversity improvement movements and campaigns everywhere [in
+          the past few years]…the action taken was quite simple actually…it was
+          all about researching more female artists and booking them…I think
+          that the most important lesson I&apos;ve learned is the power that a
+          more diverse line-up has on a local grassroots ecosystem…the snowball
+          effect it causes makes me the happiest person…you slowly start to
+          perceive that music has the power of social and political
+          change.&quot;
+          <br />
+          Chico Dub of{" "}
+          <Link
+            href="https://novasfrequencias.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="clickLinkFacts"
+            title="https://novasfrequencias.com/"
+          >
+            Novas Frequências
+          </Link>
+        </blockquote>
+        <br />
+        <blockquote>
+          &quot;The catalyst for the increase was/is the ongoing realization
+          that unbalanced line-ups don&apos;t occur because there are no FLINTA
+          artists to book but because they don&apos;t get booked as often and
+          paid less, which results in a lack of representation and general
+          visibility in the art and music scene…As a festival, we have to
+          realize that we are part of and acting in a system and we have to
+          break out of that actively…I listen to FLINTA artists, buy their
+          music, go to their parties and shows. As soon as this becomes a normal
+          part of your music consumption practices, there is really nothing you
+          have to change except booking artists who fit the best for your
+          festival and shows. If the consumption of music changes, the booking
+          changes as well…the underrepresentation, not only of FLINTA artists
+          but also of BIPOC and LGBTQ+ artists is still going on and something
+          you actively have to break through in your music consumption and
+          booking practices. Here, the music industry as a whole, and that
+          includes media coverage, needs to commit to active changes. In
+          conclusion we&apos;ve learned as a festival that the effort for a
+          balanced line-up not only broadens your knowledge and taste in music
+          as bookers but also really makes a festival line-up much more
+          interesting, diverse and elevated.&quot;
+          <br />
+          Nora Wenzler of{" "}
+          <Link
+            href="https://www.donaufestival.at/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="clickLinkFacts"
+            title="https://www.donaufestival.at/"
+          >
+            donaufestival
+          </Link>
+        </blockquote>
+        <br />
+        <blockquote>
+          &quot;Gender equality is important, but also other forms of diverse
+          representation – in terms of race, sexuality but also geographic
+          representation. There is a noticeable general rise of consciousness
+          when it comes to the need of diversity the music industry [and
+          everywhere else, in fact] which has undoubtedly been also an effect of
+          years of work of collectives like female:pressure, among others, which
+          has given courage to a lot of women and female-identifying people to
+          make music and become more visible. That&apos;s great and makes also
+          our work easier having so many amazing female creators to choose from
+          when programming. It is also important to include female-identifying
+          programmers and curators in the process. We actively look for and try
+          to encourage female-identifying artists to perform or foster
+          collaborations which I think is important and encouraging, especially
+          to people at the beginning of their careers. Also organizing workshops
+          within our Unsound Lab program [workshops for young music industry
+          professionals] about intersectional diversity in the music
+          industry.&quot;
+          <br />
+          Gosia Płysa of{" "}
+          <Link
+            href="https://www.unsound.pl/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="clickLinkFacts"
+            title="https://www.unsound.pl/"
+          >
+            Unsound
+          </Link>{" "}
+          Krakow
+        </blockquote>
+        <br />
         <p>
           In addition to presenting gender data, we also wish to promote
           improvements for the future and suggest actions for festival
@@ -1823,6 +1824,7 @@ export default () => {
               target="_blank"
               rel="noopener noreferrer"
               className="clickLinkFacts"
+              title="https://recordingacademy.com/inclusion/inclusion-rider"
             >
               GRAMMY Awards Show Inclusion Rider
             </Link>
@@ -1892,6 +1894,7 @@ export default () => {
               target="_blank"
               rel="noopener noreferrer"
               className="clickLinkFacts"
+              title="https://awareness-akademie.de/"
             >
               Awareness Akademie
             </Link>{" "}
@@ -1907,6 +1910,7 @@ export default () => {
               target="_blank"
               rel="noopener noreferrer"
               className="clickLinkFacts"
+              title="https://toomanyorg.wordpress.com/"
             >
               We Have a Voice
             </Link>
@@ -1919,14 +1923,13 @@ export default () => {
           <li>
             Connect yourself with local and/or global networks and seek out
             resources for female and non-binary artists, many of which are
-            listed on the{" "}
+            listed on our{" "}
             <Link
-              href="http://www.femalepressure.net/fempress.html"
-              target="_blank"
+              href="/links"
               rel="noopener noreferrer"
               className="clickLinkFacts"
             >
-              female:pressure website
+              links page
             </Link>
             .
           </li>
@@ -1952,6 +1955,7 @@ export default () => {
               target="_blank"
               rel="noopener noreferrer"
               className="clickLinkFacts"
+              title="https://pirate.com/en/blog/news/seven-percent-of-artists-have-an-inclusion-rider/"
             >
               Om Unit&apos;s inclusion rider
             </Link>
@@ -2062,6 +2066,7 @@ export default () => {
               target="_blank"
               rel="noopener noreferrer"
               className="clickLinkFacts"
+              title="https://www.coe.int/en/web/culture-and-heritage/manifesto-on-the-freedom-of-expression-of-arts-and-culture-in-the-digital-era"
             >
               The Council of Europe&apos;s Manifesto
             </Link>{" "}
@@ -2108,22 +2113,22 @@ export default () => {
 
         <h3 className="factsSubheadingCredits">acknowledgements</h3>
         <p>
-          we wish to thank Dr. C. Patrick Burrowes, historian and humanities
+          We wish to thank Dr. C. Patrick Burrowes, historian and humanities
           scholar, for his counsel and guidance in the initial stage of our
           research regarding the representation of Black artists and artists of
           color in electronic music culture.
         </p>
         <p>
-          we wish to thank the artists we interviewed for sharing their
+          We wish to thank the artists we interviewed for sharing their
           experiences and thoughts about race and ethnicity in the electronic
           music scene.
         </p>
 
         <h3 className="factsSubheadingCredits">disclaimer</h3>
         <p>
-          we conducted this study to the best of our knowledge, trying to
-          validate and cross-check as much data as possible. we welcome any
-          feedback in case of accidentally erroneous data. please email{" "}
+          We conducted this study to the best of our knowledge, trying to
+          validate and cross-check as much data as possible. We welcome any
+          feedback in case of accidentally erroneous data. Please email{" "}
           <Link
             href="mailto:data@femalepressure.net"
             className="clickLinkFacts"
@@ -2135,8 +2140,8 @@ export default () => {
 
         <h3 className="factsSubheadingCredits">data sharing</h3>
         <p>
-          we are happy to share the final dataset from the FACTS 2022 study upon
-          reasonable request. please email{" "}
+          We are happy to share the final dataset from the FACTS 2022 study upon
+          reasonable request. Please email{" "}
           <Link
             href="mailto:data@femalepressure.net"
             className="clickLinkFacts"
@@ -2166,30 +2171,10 @@ export default () => {
         </p>
 
         <h3 className="factsSubheadingCredits">graphic design</h3>
-        <p>
-          <Link
-            href="https://elisametz.de/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="clickLinkFacts"
-          >
-            Elisa Metz
-          </Link>{" "}
-          [Cologne]
-        </p>
+        <p>Elisa Metz [Cologne]</p>
 
         <h3 className="factsSubheadingCredits">photography</h3>
-        <p>
-          <Link
-            href="https://www.instagram.com/frederikewetzels"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="clickLinkFacts"
-          >
-            Frederike Wetzels
-          </Link>{" "}
-          [Cologne]
-        </p>
+        <p>Frederike Wetzels [Cologne]</p>
 
         <h3 className="factsSubheadingCredits">press</h3>
         <p>Noémie Burel [Berlin]</p>
@@ -2263,6 +2248,7 @@ export default () => {
             target="_blank"
             rel="noopener noreferrer"
             className="clickLinkFacts"
+            title="https://elisametz.de/"
           >
             Elisa Metz
           </Link>
@@ -2272,6 +2258,7 @@ export default () => {
             target="_blank"
             rel="noopener noreferrer"
             className="clickLinkFacts"
+            title="https://www.instagram.com/frederikewetzels"
           >
             Frederike Wetzels
           </Link>
