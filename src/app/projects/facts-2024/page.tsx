@@ -727,7 +727,7 @@ export default () => {
           over time
         </p>
         <Image
-          className="factsTableImageFull"
+          className="factsTableImage"
           src="/images/facts2024/table4.svg"
           alt="table 4: gender proportions over time"
           width={1200}
