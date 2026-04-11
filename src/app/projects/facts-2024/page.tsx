@@ -50,24 +50,24 @@ export default () => {
             <span className="factsStat">3.3%</span> in 2023.
           </p>
           <div className="factsDownloadLinks">
-            <Link
-              href="https://femalepressure.net/FACTS2024-femalepressure.pdf"
+            <a
+              href="/pdfs/FACTS2024-femalepressure.pdf"
               target="_blank"
               rel="noopener noreferrer"
               className="clickLinkFacts"
               title="FACTS 2024 pdf [1.4 mb]"
             >
               download low res pdf
-            </Link>
-            <Link
-              href="https://femalepressure.net/FACTS2024-femalepressure-print.pdf"
+            </a>
+            <a
+              href="/pdfs/FACTS2024-femalepressure-print.pdf"
               target="_blank"
               rel="noopener noreferrer"
               className="clickLinkFacts"
               title="FACTS 2024 pdf [30 mb]"
             >
               download print resolution pdf
-            </Link>
+            </a>
           </div>
 
           <div>

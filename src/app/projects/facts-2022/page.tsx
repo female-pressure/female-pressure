@@ -56,24 +56,24 @@ export default () => {
             advocacy groups, and festival attendees.
           </p>
           <div className="factsDownloadLinks">
-            <Link
-              href="https://femalepressure.net/FACTS2022-femalepressure.pdf"
+            <a
+              href="/pdfs/FACTS2022-femalepressure.pdf"
               target="_blank"
               rel="noopener noreferrer"
               className="clickLinkFacts"
               title="FACTS 2022 pdf [1.4 mb]"
             >
               download low res pdf
-            </Link>
-            <Link
-              href="https://femalepressure.net/FACTS2022-femalepressure-print.pdf"
+            </a>
+            <a
+              href="/pdfs/FACTS2022-femalepressure-print.pdf"
               target="_blank"
               rel="noopener noreferrer"
               className="clickLinkFacts"
               title="FACTS 2022 pdf [30 mb]"
             >
               download print resolution pdf
-            </Link>
+            </a>
           </div>
 
           <div>
@@ -1407,11 +1407,11 @@ export default () => {
           websites], the specific categories we could use for race are far more
           complex to determine.{" "}
           <Link
-            href="file:///Users/indigo/Downloads/final-recommended-questions-2011-ethnic-group_tcm77-183998.pdf"
+            href="https://www.ons.gov.uk/file?uri=/census/2011census/howourcensusworks/howweplannedthe2011census/questionnairedevelopment/finalisingthe2011questionnaire/final-recommended-questions-2011-ethnic-group_tcm77-183998.pdf"
             target="_blank"
             rel="noopener noreferrer"
             className="clickLinkFacts"
-            title="file:///Users/indigo/Downloads/final-recommended-questions-2011-ethnic-group_tcm77-183998.pdf"
+            title="https://www.ons.gov.uk/file?uri=/census/2011census/howourcensusworks/howweplannedthe2011census/questionnairedevelopment/finalisingthe2011questionnaire/final-recommended-questions-2011-ethnic-group_tcm77-183998.pdf"
           >
             Census data
           </Link>
