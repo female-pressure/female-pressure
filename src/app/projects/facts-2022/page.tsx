@@ -29,10 +29,10 @@ export default () => {
         <figure className="figurePictures">
           <Image
             className="factsCover"
-            src="https://femalepressure.wordpress.com/wp-content/uploads/2022/03/facts2022_twitter_1500x500px_1.png"
+            src="/images/facts2022/facts2022-cover.png"
             alt="FACTS 2022 cover"
-            width={1500}
-            height={500}
+            width={1400}
+            height={466}
             unoptimized={true}
           />
         </figure>
@@ -487,11 +487,10 @@ export default () => {
         </p>
         <Image
           className="factsTableImageThird"
-          unoptimized={true}
-          src="https://femalepressure.wordpress.com/wp-content/uploads/2022/03/screenshot-2022-03-01-at-18.26.16.png"
+          src="/images/facts2022/table1.svg"
           alt="table 1: number of festivals by year"
-          width={842}
-          height={400}
+          width={500}
+          height={554}
         />
 
         <p>
@@ -508,11 +507,10 @@ export default () => {
         </p>
         <Image
           className="factsTableImageThird"
-          unoptimized={true}
-          src="https://femalepressure.wordpress.com/wp-content/uploads/2022/03/screenshot-2022-03-01-at-18.29.27.png"
+          src="/images/facts2022/table2.svg"
           alt="table 2: number of festivals with amount of editions counted"
-          width={842}
-          height={400}
+          width={500}
+          height={520}
         />
 
         <p>
@@ -528,11 +526,10 @@ export default () => {
         </p>
         <Image
           className="factsTableImageThird"
-          unoptimized={true}
-          src="https://femalepressure.wordpress.com/wp-content/uploads/2022/03/screenshot-2022-03-01-at-18.33.41.png"
+          src="/images/facts2022/table3.svg"
           alt="table 3: type of festival"
-          width={886}
-          height={300}
+          width={500}
+          height={252}
         />
 
         <p>
@@ -545,10 +542,10 @@ export default () => {
         <Image
           className="factsFigureImage"
           unoptimized={true}
-          src="https://femalepressure.wordpress.com/wp-content/uploads/2022/03/facts2022_diagrams_20220228_final-01-edited-2.png"
+          src="/images/facts2022/figure1.png"
           alt="figure 1: mean festival size in number of acts over time"
-          width={1024}
-          height={700}
+          width={1200}
+          height={820}
         />
         <p className="factsFigureDescription">
           figure 1. mean festival size in number of acts over time [2012 to
@@ -576,10 +573,10 @@ export default () => {
         <Image
           className="factsFigureImageHalf"
           unoptimized={true}
-          src="https://femalepressure.wordpress.com/wp-content/uploads/2022/03/untitled.png"
+          src="/images/facts2022/figure2.png"
           alt="figure 2: gender proportions of festival acts"
-          width={685}
-          height={800}
+          width={1200}
+          height={1740}
         />
         <p className="factsFigureDescription">
           figure 2. gender proportions of festival acts [above: 2012 to 2021.
@@ -595,10 +592,10 @@ export default () => {
         <Image
           className="factsFigureImage"
           unoptimized={true}
-          src="https://femalepressure.wordpress.com/wp-content/uploads/2022/03/facts2022_diagrams_20220228_final-03-copy.png"
+          src="/images/facts2022/figure3.png"
           alt="figure 3: female acts in % over time"
-          width={1024}
-          height={700}
+          width={1200}
+          height={546}
         />
         <p className="factsFigureDescription">
           figure 3. female acts in % over time [2012 to 2021]
@@ -607,10 +604,10 @@ export default () => {
         <Image
           className="factsFigureImage"
           unoptimized={true}
-          src="https://femalepressure.wordpress.com/wp-content/uploads/2022/03/facts2022_diagrams_20220228_final-04-copy-1.png"
+          src="/images/facts2022/figure4.png"
           alt="figure 4: female, male, non-binary, and mixed acts over time"
-          width={1024}
-          height={700}
+          width={1200}
+          height={730}
         />
         <p className="factsFigureDescription">
           figure 4. female, male, non-binary, and mixed acts in % over time
@@ -624,10 +621,10 @@ export default () => {
         <Image
           className="factsTableImageFull"
           unoptimized={true}
-          src="https://femalepressure.wordpress.com/wp-content/uploads/2022/03/screenshot-2022-03-07-at-20.01.02.png"
+          src="/images/facts2022/table4.svg"
           alt="table 4: gender proportions over time"
-          width={1024}
-          height={500}
+          width={1200}
+          height={618}
         />
 
         <p>
@@ -641,10 +638,10 @@ export default () => {
         <Image
           className="factsFigureImage"
           unoptimized={true}
-          src="https://femalepressure.wordpress.com/wp-content/uploads/2022/03/facts2022_diagrams_20220228_final-05-copy-1.png"
+          src="/images/facts2022/figure5.png"
           alt="figure 5: female acts for festivals with 9 years of data"
-          width={1024}
-          height={700}
+          width={1200}
+          height={500}
         />
         <p className="factsFigureDescription">
           figure 5. female acts in % for festivals with data for 9 years
@@ -663,10 +660,10 @@ export default () => {
         <Image
           className="factsFigureImageHalf"
           unoptimized={true}
-          src="https://femalepressure.wordpress.com/wp-content/uploads/2022/03/untitled-1.png"
+          src="/images/facts2022/figure6.png"
           alt="figure 6: gender proportions for European and North American festivals"
-          width={699}
-          height={800}
+          width={1200}
+          height={1840}
         />
         <p className="factsFigureDescription">
           figure 6. gender proportions for European [above] and North American
@@ -682,10 +679,10 @@ export default () => {
         <Image
           className="factsFigureImage"
           unoptimized={true}
-          src="https://femalepressure.wordpress.com/wp-content/uploads/2022/03/facts2022_diagrams_20220228_final-07.png"
+          src="/images/facts2022/figure7.png"
           alt="figure 7: female proportions for European and North American festivals over time"
-          width={1024}
-          height={700}
+          width={1200}
+          height={544}
         />
         <p className="factsFigureDescription">
           figure 7. female proportions for European and North American festivals
@@ -697,11 +694,10 @@ export default () => {
         </p>
         <Image
           className="factsTableImageFull"
-          unoptimized={true}
-          src="https://femalepressure.wordpress.com/wp-content/uploads/2022/03/screenshot-2022-03-07-at-20.22.24.png"
+          src="/images/facts2022/table5.svg"
           alt="table 5: gender proportions for all regions"
-          width={1024}
-          height={400}
+          width={1200}
+          height={494}
         />
 
         <h3 className="factsSubheadingResults">
@@ -1395,11 +1391,10 @@ export default () => {
         <figure className="figurePictures">
           <Image
             className="factsChapterImage"
-            unoptimized={true}
-            src="https://femalepressure.wordpress.com/wp-content/uploads/2022/03/screenshot-2022-03-07-at-23.11.12.png"
+            src="/images/facts2022/chapter5.svg"
             alt="chapter five"
-            width={722}
-            height={1200}
+            width={1200}
+            height={1697}
           />
         </figure>
         <h2 id="diversity">5. additional issues of diversity</h2>
@@ -1684,11 +1679,10 @@ export default () => {
         <figure className="figurePictures">
           <Image
             className="factsChapterImage"
-            unoptimized={true}
-            src="https://femalepressure.wordpress.com/wp-content/uploads/2022/03/screenshot-2022-03-07-at-23.11.26.png"
+            src="/images/facts2022/chapter6.svg"
             alt="chapter six"
-            width={723}
-            height={1200}
+            width={1200}
+            height={1697}
           />
         </figure>
         <h2 id="action">6. call to action</h2>
@@ -2102,11 +2096,10 @@ export default () => {
         <figure className="figurePictures">
           <Image
             className="factsChapterImage"
-            unoptimized={true}
-            src="https://femalepressure.wordpress.com/wp-content/uploads/2022/03/screenshot-2022-03-07-at-23.11.43.png"
+            src="/images/facts2022/chapter7.svg"
             alt="chapter seven"
-            width={722}
-            height={1200}
+            width={1200}
+            height={1697}
           />
         </figure>
         <h2 id="credits">7. credits and provisions</h2>
@@ -2193,11 +2186,10 @@ export default () => {
         <figure className="figurePictures">
           <Image
             className="factsChapterImage"
-            unoptimized={true}
-            src="https://femalepressure.wordpress.com/wp-content/uploads/2022/03/screenshot-2022-03-07-at-23.12.05.png"
+            src="/images/facts2022/chapter8.svg"
             alt="chapter eight"
-            width={723}
-            height={1200}
+            width={1200}
+            height={1697}
           />
         </figure>
         <h2 id="appendices">8. appendices</h2>
@@ -2236,10 +2228,10 @@ export default () => {
         <Image
           className="factsEndImage"
           unoptimized={true}
-          src="https://femalepressure.wordpress.com/wp-content/uploads/2022/03/facts2022_cover_final_96dpi_rgb.png"
+          src="/images/facts2022/back-cover.png"
           alt="FACTS 2022 back cover"
-          width={724}
-          height={1024}
+          width={1200}
+          height={1697}
         />
         <p className="factsFigureDescription">
           graphic design by{" "}
