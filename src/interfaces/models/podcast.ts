@@ -6,6 +6,8 @@ interface Podcast {
   description_html: string
   tracklist: string[]
   comment: string | null
+  recording_artist: string | null
+  slug: string | null
 }
 
 export default Podcast

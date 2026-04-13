@@ -1,21 +1,13 @@
 "use client"
 
 import { useEffect, useMemo, useRef, useState } from "react"
+import Link from "next/link"
 import styles from "./podcast.module.scss"
 import { range } from "@/lib/lists"
-
-type PodcastItem = {
-  number: number
-  is_special: boolean
-  special_title: string | null
-  podcast_link: string | null
-  description_html: string
-  tracklist: string[]
-  comment: string | null
-}
+import type Podcast from "@/interfaces/models/podcast"
 
 type Props = {
-  items: PodcastItem[]
+  items: Podcast[]
 }
 
 const RANGE_SIZE = 50
@@ -138,16 +130,43 @@ export default function PodcastClient({ items }: Props) {
             ? isEmbedUrl(item.podcast_link)
             : false
 
+          const artistName = item.recording_artist ? (
+            item.slug ? (
+              <Link
+                href={`/p/${item.slug}`}
+                className={styles.podcastArtistLink}
+              >
+                {item.recording_artist}
+              </Link>
+            ) : (
+              <span>{item.recording_artist}</span>
+            )
+          ) : null
+
           return (
             <div
               key={`${item.number}-${item.is_special ? "special" : "regular"}`}
               className={styles.podcastItem}
             >
               <div className={styles.podcastHeader}>
-                <span className={styles.podcastNumber}>
-                  podcast #{item.number}
-                </span>
-                {title && <span className={styles.podcastTitle}>{title}</span>}
+                <div className={styles.podcastHeaderMain}>
+                  <span className={styles.podcastNumber}>
+                    podcast #{item.number}
+                  </span>
+                  {title && (
+                    <span className={styles.podcastTitle}>{title}</span>
+                  )}
+                  {artistName && (
+                    <span className={styles.podcastArtistDesktop}>
+                      by {artistName}
+                    </span>
+                  )}
+                </div>
+                {artistName && (
+                  <div className={styles.podcastArtistMobile}>
+                    by {artistName}
+                  </div>
+                )}
               </div>
 
               {item.podcast_link && isEmbed ? (
