@@ -55,27 +55,44 @@ export default async function AdminInfoAreaPage() {
     halfWidth?: boolean
     chartData?: JoinRequestsPoint[]
     chartVariant?: "bar" | "line"
+    link?: string
   }[] = [
     {
       title: "pending join requests",
       value: `${infoMetrics.pendingJoinRequests}`,
+      link: "/admin/join-requests/pending-join-requests",
     },
     {
       title: "pending mailing list requests",
       value: `${infoMetrics.pendingMailingListRequests}`,
+      link: "/admin/member-updates/subscription-requests",
     },
     {
       title: "approved members without account",
       value: `${infoMetrics.approvedMembersWithoutAccount}`,
+      link: "/admin/join-requests/pending-accounts",
     },
     { title: "total number of members", value: `${infoMetrics.totalMembers}` },
     {
       title: "number of approval admins",
       value: `${infoMetrics.approvalAdmins}`,
+      link: "/admin/info-area/admins?role=approval",
     },
-    { title: "number of admin admins", value: `${infoMetrics.adminAdmins}` },
-    { title: "number of superadmins", value: `${infoMetrics.superadmins}` },
-    { title: "total number of admins", value: `${infoMetrics.totalAdmins}` },
+    {
+      title: "number of admin admins",
+      value: `${infoMetrics.adminAdmins}`,
+      link: "/admin/info-area/admins?role=admin",
+    },
+    {
+      title: "number of superadmins",
+      value: `${infoMetrics.superadmins}`,
+      link: "/admin/info-area/admins?role=superadmin",
+    },
+    {
+      title: "total number of admins",
+      value: `${infoMetrics.totalAdmins}`,
+      link: "/admin/info-area/admins",
+    },
     { title: "number of continents", value: `${infoMetrics.continents}` },
     { title: "number of countries", value: `${infoMetrics.countries}` },
     { title: "number of cities", value: `${infoMetrics.cities}` },
@@ -126,35 +143,48 @@ export default async function AdminInfoAreaPage() {
       <ScrollToTopOnMount />
       <h1>admin info area</h1>
       <section className={styles.grid}>
-        {metrics.map((metric) => (
-          <article
-            className={`${styles.card} ${metric.halfWidth ? styles.halfWidth : ""} ${metric.chartData ? styles.noHoverCard : ""}`}
-            key={metric.title}
-          >
-            <h2 className={styles.title}>{metric.title}</h2>
-            <div className={styles.separator} />
-            {Array.isArray(metric.value) ? (
-              <div className={styles.value}>
-                {metric.value.map((item) => (
-                  <span className={styles.valueRow} key={item.name}>
-                    {item.name}{" "}
-                    <span className={styles.valueCount}>
-                      [{item.memberCount}]
+        {metrics.map((metric) => {
+          const card = (
+            <article
+              className={`${styles.card} ${metric.halfWidth ? styles.halfWidth : ""} ${metric.chartData ? styles.noHoverCard : ""}`}
+            >
+              <h2 className={styles.title}>{metric.title}</h2>
+              <div className={styles.separator} />
+              {Array.isArray(metric.value) ? (
+                <div className={styles.value}>
+                  {metric.value.map((item) => (
+                    <span className={styles.valueRow} key={item.name}>
+                      {item.name}{" "}
+                      <span className={styles.valueCount}>
+                        [{item.memberCount}]
+                      </span>
                     </span>
-                  </span>
-                ))}
-              </div>
-            ) : (
-              <p className={styles.value}>{metric.value}</p>
-            )}
-            {metric.chartData ? (
-              <JoinRequestsChart
-                data={metric.chartData}
-                variant={metric.chartVariant ?? "bar"}
-              />
-            ) : null}
-          </article>
-        ))}
+                  ))}
+                </div>
+              ) : (
+                <p className={styles.value}>{metric.value}</p>
+              )}
+              {metric.chartData ? (
+                <JoinRequestsChart
+                  data={metric.chartData}
+                  variant={metric.chartVariant ?? "bar"}
+                />
+              ) : null}
+            </article>
+          )
+
+          return metric.link ? (
+            <a
+              href={metric.link}
+              key={metric.title}
+              className={styles.cardLink}
+            >
+              {card}
+            </a>
+          ) : (
+            <React.Fragment key={metric.title}>{card}</React.Fragment>
+          )
+        })}
       </section>
     </>
   )

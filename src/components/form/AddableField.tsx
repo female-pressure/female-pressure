@@ -151,7 +151,6 @@ const AddableField = ({
   const displayErrors = values.map((_, index) => {
     const parentError = fieldErrors[index]
     const localError = localErrors[index]
-    // Parent errors take precedence only if they exist and are non-null
     return parentError || localError || null
   })
 

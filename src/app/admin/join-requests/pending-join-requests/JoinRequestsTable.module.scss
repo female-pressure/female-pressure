@@ -41,7 +41,13 @@
 .tableHeader {
   font-weight: bold;
   display: grid;
-  grid-template-columns: repeat(7, minmax(140px, 1fr));
+  grid-template-columns:
+    minmax(120px, 1fr)
+    minmax(180px, 1.6fr)
+    minmax(180px, 1.6fr)
+    minmax(90px, 0.8fr)
+    minmax(48px, 0.5fr)
+    minmax(120px, 0.9fr);
   border-top: 2px solid #50e0e5;
   border-bottom: 2px solid #50e0e5;
 }
@@ -54,7 +60,13 @@
 
 .tableRow {
   display: grid;
-  grid-template-columns: repeat(7, minmax(140px, 1fr));
+  grid-template-columns:
+    minmax(120px, 1fr)
+    minmax(180px, 1.6fr)
+    minmax(180px, 1.6fr)
+    minmax(90px, 0.8fr)
+    minmax(48px, 0.5fr)
+    minmax(120px, 0.9fr);
   border-bottom: 2px solid #50e0e5;
   transition:
     background-color 0.1s ease,
@@ -95,18 +107,48 @@
 .tableCellCenter {
   display: flex;
   justify-content: center;
-  margin-left: -20px;
+}
+
+.tableCellRight {
+  display: flex;
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.genderColumnCell {
+  display: flex;
+  justify-content: center;
+  text-align: center;
+}
+
+.headerIconCell {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.commentIndicator {
+  display: inline-block;
+  width: 30px;
+  height: 30px;
 }
 
 .checkboxOverride {
   input[type="checkbox"] {
     border-color: #000;
+    border-width: 1px;
+    width: 24px;
+    height: 24px;
+
+    &:checked::after {
+      background-image: url("../../../../../public/symbols/checkboxXThin.svg");
+    }
   }
 }
 
 .checkboxMissing {
   input[type="checkbox"] {
-    border-color: #ff0033;
+    border-color: v.$error;
   }
 }
 
@@ -140,10 +182,6 @@
   }
 }
 
-.sortIconActive {
-  opacity: 1;
-}
-
 .headerLabel {
   text-transform: lowercase;
 }
@@ -161,28 +199,84 @@
   top: calc(100% - 2px);
   z-index: 20;
   background: #fff;
-  border: 2px solid #50e0e5;
+  border: 1px solid #50e0e5;
   padding: 20px;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
-  min-height: 530px;
+  min-height: 630px;
   display: flex;
   flex-direction: column;
 }
 
-.detailTopRow {
+.detailTopGrid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(200px, 1fr));
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto auto;
   gap: 16px;
 }
 
 .detailTopItem {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: 4px;
+  min-width: 0;
+}
+
+.detailTopCellWeblink {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.detailTopCellMemberId {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.detailTopCellEmail {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.detailTopCellWorkfields {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.detailWorkfields {
+  display: flex;
+  flex-wrap: wrap;
+  line-height: 1.4;
+  gap: 4px;
+
+  span span {
+    background-color: #00ffc588;
+  }
+}
+
+.detailTopCellComment {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+
+.detailTopCommentInput {
+  box-sizing: border-box;
+  width: 100%;
+  flex: 1;
+  border: 1px solid #000;
+  padding: 8px;
+  font-size: 14px;
+  font-family: inherit;
+  resize: none;
 }
 
 .detailDivider {
-  border-bottom: 2px solid #50e0e5;
+  border-bottom: 1px solid #50e0e5;
   margin: 20px 0;
 }
 
@@ -203,7 +297,7 @@
 }
 
 .detailTextarea {
-  border: 2px solid #000;
+  border: 1px solid #000;
   padding: 8px;
   min-height: 0;
   resize: none;
@@ -215,29 +309,120 @@
   border: none;
   width: 100%;
   padding: 10px 12px;
-  font-weight: bold;
+  font-weight: normal;
   font-size: 16px;
   box-shadow: 0 4px 10px 1px rgba(0, 0, 0, 0.1);
-  cursor: not-allowed;
-  opacity: 0.7;
+  cursor: pointer;
   align-self: stretch;
   color: #000;
 
   &:disabled {
-    background-color: #d9d9d9 !important;
+    background-color: #d9d9d9;
     color: #000000;
     cursor: not-allowed;
-    opacity: 1;
   }
 }
 
-.deferButton {
-  background-color: #666666;
+.deleteButton {
+  background-color: #db0303;
+  color: #ffffff;
+  cursor: pointer;
+
+  &:disabled {
+    background-color: #d9d9d9;
+    color: #000000;
+    cursor: not-allowed;
+  }
+}
+
+.confirmDeleteOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(0, 0, 0, 0.25);
+  padding: 16px;
+}
+
+.confirmDeleteModal {
+  width: 340px;
+  height: 310px;
+  max-width: 100%;
+  background-color: #05a1b8;
+  color: #ffffff;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
+  padding: 35px;
+  display: flex;
+  flex-direction: column;
+}
+
+.confirmDeleteHeading {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.15;
+  text-transform: lowercase;
+}
+
+.confirmDeleteText {
+  margin: 18px 0 0;
+  font-size: 16px;
+  line-height: 1.4;
+  text-transform: lowercase;
+}
+
+.confirmDeleteError {
+  margin: 14px 0 0;
+  font-size: 14px;
+  color: #fff3bf;
+  text-transform: lowercase;
+}
+
+.confirmDeleteButtons {
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.confirmDeleteButton,
+.confirmCancelButton {
+  opacity: 1;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.85;
+  }
+}
+
+.confirmDeleteButton {
+  background-color: #db0303;
   color: #ffffff;
 }
 
+.confirmCancelButton {
+  background-color: #ffffff;
+  color: #000000;
+}
+
+.deleteSuccessBanner {
+  width: 330px;
+  height: 50px;
+  background-color: #05a1b8;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  text-transform: lowercase;
+  box-shadow: 0 8px 20px 2px rgba(0, 0, 0, 0.15);
+  margin-top: -260px;
+}
+
 .approveButton {
-  background-color: #4be18d;
+  background-color: rgba(75, 225, 141, 0.7);
   color: #000000;
 }
 
@@ -247,8 +432,15 @@
 }
 
 .denyButton {
-  background-color: #f82e65;
+  background-color: rgba(248, 46, 101, 0.7);
   color: #000000;
+}
+
+.detailField {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
 }
 
 .denyTextarea {
@@ -261,7 +453,6 @@
   font-size: 12px;
   text-transform: lowercase;
   color: rgba(0, 0, 0, 0.6);
-  margin-bottom: 4px;
 }
 
 .detailPlaceholder {

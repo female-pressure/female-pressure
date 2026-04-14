@@ -1,3 +1,5 @@
+@use "../../styles/variables.module" as v;
+
 .bookingContactField {
   width: 100%;
 }
@@ -7,6 +9,11 @@
   width: 100%;
   background-color: #ebf9f6;
   padding: 10px 10px 50px 10px;
+
+  &.error {
+    outline: 2px solid v.$error;
+    background-color: rgba(v.$error, 0.1);
+  }
 }
 
 .bookingInput {

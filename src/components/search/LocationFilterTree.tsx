@@ -1,8 +1,8 @@
 import type { Continent } from "@/interfaces/models/search"
 
 import { useEffect, useState } from "react"
+import classnames from "classnames"
 import Image from "next/image"
-
 import { filterLocations } from "@/lib/search"
 import SearchInput from "./SearchInput"
 import DropdownField from "./DropdownField"
@@ -29,6 +29,7 @@ const LocationFilterTree = (props: Props) => {
   const [term, setTerm] = useState<string>("")
   const [openContinents, setOpenContinents] = useState<string[]>([])
   const [openCountries, setOpenCountries] = useState<string[]>([])
+  const [isFocused, setIsFocused] = useState(false)
 
   useEffect(() => {
     if (!props.isOpen) {
@@ -101,8 +102,21 @@ const LocationFilterTree = (props: Props) => {
     )
 
   return (
-    <div className={styles.dropdownWrapper}>
-      <div className={styles.topDropdownWrapper} onClick={props.toggleOpen}>
+    <div
+      className={styles.dropdownWrapper}
+      onFocus={() => setIsFocused(true)}
+      onBlur={() => setIsFocused(false)}
+    >
+      <button
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={props.isOpen}
+        className={classnames(
+          styles.topDropdownWrapper,
+          isFocused && styles.focused
+        )}
+        onClick={props.toggleOpen}
+      >
         {props.title}
         <Image
           className={`${styles.arrow} ${props.isOpen ? styles.rotated180 : ""}`}
@@ -112,9 +126,13 @@ const LocationFilterTree = (props: Props) => {
           width={18}
           height={10}
         />
-      </div>
+      </button>
       <div
-        className={`${styles.filterBlock} ${props.isOpen ? styles.open : ""}`}
+        className={classnames(
+          styles.filterBlock,
+          props.isOpen && styles.open,
+          isFocused && styles.focused
+        )}
       >
         <div className={`${styles.mobileHeader} mobileShow`}>
           <Image

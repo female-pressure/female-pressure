@@ -151,6 +151,38 @@ begin
 			end if;
 			if NEW.member_status = 'approved'::member_status and OLD.member_status <> NEW.member_status then
 				NEW.approved := current_timestamp;
+				-- log the data of the approved member to the log table
+				insert into log (member_id, reason, actor, action, display_name, web_link, member_status, approved,
+						admin_id, email, email_tobe, first_name, last_name, nickname, special_gender, gender_explain,
+						join_motive, leave_motive, subscribe_ml, workfields, comment)
+				select NEW.member_id,
+					'save approval data' as reason,
+					'update_members trigger' as actor,
+					'admin approved applicant' as action,
+					(select name from names
+						where member_id = NEW.member_id
+						and name_type = 'display_name'::name_type) as display_name,
+					(select web_link from names
+						where member_id = NEW.member_id
+						and name_type = 'link'::name_type and rank = 1) as web_link,
+					NEW.member_status,
+					current_timestamp as approved, 
+					NEW.admin_id,
+					NEW.email,
+					NEW.email_tobe,
+					NEW.first_name,
+					NEW.last_name,
+					NEW.nickname,
+					NEW.special_gender,
+					NEW.gender_explain,
+					NEW.join_motive,
+					NEW.leave_motive,
+					NEW.subscribe_ml,
+					(select array_agg(c.name)
+						from fieldsgenres_conn c
+						join fieldsgenres_v f using(name)
+						where c.member_id = NEW.member_id and f.path[1] = 'work field') as workfields,
+					NEW.comment;
 			end if;
 			-- on create account (new member_status is member) set account_hash and account_until to null
 			-- -> create account by the app is done by updating the member_status (and setting a pw_hash)

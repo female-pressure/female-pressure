@@ -48,7 +48,7 @@ const DropdownField: React.FC<DropdownFieldProps> = (
             <Image
               src="/symbols/dropdown-arrow-hollow.svg"
               alt="Dropdown Arrow"
-              width={6}
+              width={7}
               height={12}
             />
           ) : (

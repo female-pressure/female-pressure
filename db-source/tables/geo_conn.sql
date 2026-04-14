@@ -17,6 +17,9 @@ ALTER TABLE fp_admin.geo_conn
 
 CREATE INDEX geo_conn_geo_id_idx ON fp_admin.geo_conn USING btree (geo_id);
 
-COMMENT ON COLUMN fp_admin.geo_conn.rank IS 'for sort, a sequence column -> need not be set on insert. is NOT part of primary key.';
+COMMENT ON COLUMN fp_admin.geo_conn.member_id IS 'id of the member to whom the location is connected';
+COMMENT ON COLUMN fp_admin.geo_conn.geo_id IS 'the connected location. references table geo.geo, used for the referenced data in materialized view geo_v';
+COMMENT ON COLUMN fp_admin.geo_conn.rank IS 'for sort. normally set by app via procedure update_settings. not part of the primary key';
+COMMENT ON COLUMN fp_admin.geo_conn.comment IS 'for optional future possibility that a member can comment on it''s location';
 
 COMMENT ON TABLE fp_admin.geo_conn IS 'the member''s connected geo_id, e.g. city, island, populated place';

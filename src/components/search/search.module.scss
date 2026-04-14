@@ -31,6 +31,14 @@
   border: 2px solid v.$mint;
   height: 40px;
   cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  text-align: left;
+}
+
+.topDropdownWrapper.focused {
+  outline: 1px solid v.$mint;
 }
 
 .dropdownWrapper {
@@ -67,6 +75,10 @@
   background: white;
 }
 
+.filterBlock.focused {
+  outline: 1px solid v.$mint;
+}
+
 .filterBlock.error {
   border-top: 2px solid v.$error;
 }
@@ -78,6 +90,15 @@
   height: 25px;
   z-index: 101;
   align-self: flex-end;
+}
+
+.noFocus *:focus,
+.noFocus *:focus-visible {
+  outline: none;
+}
+
+.noFocus .focused {
+  outline: none;
 }
 
 //this 3 blocks are targeting the MemberSearch filters only

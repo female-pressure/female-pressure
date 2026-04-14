@@ -38,6 +38,16 @@ const menuItems: AdminMenuItem[] = [
     path: "/admin/info-area",
     color: "#0083A5",
     minimumRequiredAdminLevel: "approval",
+    dropdownItems: [
+      {
+        name: "info area",
+        action: "/admin/info-area" as Route,
+      },
+      {
+        name: "admins",
+        action: "/admin/info-area/admins" as Route,
+      },
+    ],
   },
   {
     id: "join-requests",
@@ -55,11 +65,12 @@ const menuItems: AdminMenuItem[] = [
         action: "/admin/join-requests/pending-accounts" as Route,
       },
       {
-        name: "incomplete requests",
-        action: "/admin/join-requests/incomplete-requests" as Route,
+        name: "incomplete applications",
+        action: "/admin/join-requests/incomplete-applications" as Route,
       },
     ],
   },
+
   {
     id: "member-updates",
     label: "member updates",
@@ -68,8 +79,12 @@ const menuItems: AdminMenuItem[] = [
     minimumRequiredAdminLevel: "admin",
     dropdownItems: [
       {
-        name: "mailing list requests",
-        action: "/admin/member-updates/mailing-list-requests" as Route,
+        name: "subscription requests",
+        action: "/admin/member-updates/subscription-requests" as Route,
+      },
+      {
+        name: "completed subscriptions",
+        action: "/admin/member-updates/completed-subscriptions" as Route,
       },
       {
         name: "deleted profiles",

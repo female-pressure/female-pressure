@@ -3,8 +3,8 @@ run-name: ${{ github.actor }} is deploying ${{ github.head_ref }} to staging ðŸš
 on:
   workflow_run:
     workflows: ['run tests and checks']
-      types:
-        - completed
+    types:
+      - completed
 
 concurrency:
   group: ${{ github.head_ref || github.run_id }}

@@ -1,0 +1,316 @@
+"use client"
+
+import type { PageSize } from "@/interfaces/models/search"
+import type { Route } from "next"
+import React, { useEffect, useMemo, useRef, useState } from "react"
+import Link from "next/link"
+import Pager from "@/components/search/Pager"
+import PageSizeSelector from "@/components/search/PageSizeSelector"
+import AdminSortIcon from "@/components/vectors/AdminSortIcon"
+
+import styles from "../../join-requests/pending-join-requests/JoinRequestsTable.module.scss"
+import adminStyles from "./AdminsTable.module.scss"
+
+import type { AdminRow } from "@/db/models/adminInfoModel"
+
+type SortKey = "member_id" | "greeting" | "display_name" | "admin_status"
+type SortDirection = "asc" | "desc"
+type RoleFilter = "all" | "approval" | "admin" | "superadmin"
+
+const ROLE_FILTERS: { key: RoleFilter; label: string }[] = [
+  { key: "all", label: "all" },
+  { key: "approval", label: "approval" },
+  { key: "admin", label: "admin" },
+  { key: "superadmin", label: "superadmin" },
+]
+
+interface Props {
+  admins: AdminRow[]
+  initialRole: string
+}
+
+function getSortValue(admin: AdminRow, key: SortKey) {
+  switch (key) {
+    case "member_id":
+      return admin.member_id
+    case "greeting":
+      return admin.greeting
+    case "display_name":
+      return admin.display_name ?? ""
+    case "admin_status":
+      return admin.admin_status ?? ""
+    default:
+      return ""
+  }
+}
+
+const AdminsTable = ({ admins, initialRole }: Props) => {
+  const [roleFilter, setRoleFilter] = useState<RoleFilter>(
+    (initialRole as RoleFilter) ?? "all"
+  )
+  const [selectedId, setSelectedId] = useState<number | null>(null)
+  const [sortKey, setSortKey] = useState<SortKey>("greeting")
+  const [sortDirection, setSortDirection] = useState<SortDirection>("asc")
+  const [pageSize, setPageSize] = useState<PageSize>(10)
+  const [currentPage, setCurrentPage] = useState(0)
+  const selectedRowGroupRef = useRef<HTMLDivElement | null>(null)
+
+  const filteredAdmins = useMemo(() => {
+    if (roleFilter === "all") {
+      return admins
+    }
+    return admins.filter((a) => a.admin_status === roleFilter)
+  }, [admins, roleFilter])
+
+  const sortedAdmins = useMemo(() => {
+    const copy = [...filteredAdmins]
+    copy.sort((a, b) => {
+      const aVal = getSortValue(a, sortKey)
+      const bVal = getSortValue(b, sortKey)
+      if (aVal < bVal) {
+        return sortDirection === "asc" ? -1 : 1
+      }
+      if (aVal > bVal) {
+        return sortDirection === "asc" ? 1 : -1
+      }
+      return 0
+    })
+    return copy
+  }, [filteredAdmins, sortKey, sortDirection])
+
+  const pages = useMemo(
+    () => (pageSize === "all" ? 0 : Math.ceil(sortedAdmins.length / pageSize)),
+    [pageSize, sortedAdmins.length]
+  )
+
+  const pagedAdmins = useMemo(() => {
+    if (pageSize === "all") {
+      return sortedAdmins
+    }
+    const start = currentPage * pageSize
+    return sortedAdmins.slice(start, start + pageSize)
+  }, [currentPage, pageSize, sortedAdmins])
+
+  useEffect(() => {
+    setCurrentPage(0)
+    setSelectedId(null)
+  }, [roleFilter])
+
+  useEffect(() => {
+    setCurrentPage(0)
+  }, [sortKey, sortDirection])
+
+  useEffect(() => {
+    if (pages > 0 && currentPage > pages - 1) {
+      setCurrentPage(pages - 1)
+    }
+  }, [currentPage, pages])
+
+  useEffect(() => {
+    if (selectedId === null) {
+      return
+    }
+    const handleOutsideClick = (event: MouseEvent) => {
+      if (!selectedRowGroupRef.current) {
+        return
+      }
+      if (!selectedRowGroupRef.current.contains(event.target as Node)) {
+        setSelectedId(null)
+      }
+    }
+    document.addEventListener("mousedown", handleOutsideClick)
+    return () => document.removeEventListener("mousedown", handleOutsideClick)
+  }, [selectedId])
+
+  const toggleSort = (nextKey: SortKey) => {
+    if (nextKey === sortKey) {
+      setSortDirection((prev) => (prev === "asc" ? "desc" : "asc"))
+      return
+    }
+    setSortKey(nextKey)
+    setSortDirection("asc")
+  }
+
+  const handleRowSelect = (memberId: number) => {
+    setSelectedId((prev) => (prev === memberId ? null : memberId))
+  }
+
+  const handlePageSizeChange = (nextPageSize: PageSize) => {
+    setPageSize(nextPageSize)
+    setCurrentPage(0)
+  }
+
+  return (
+    <div className={styles.wrapper}>
+      <div className={adminStyles.controls}>
+        <div className={adminStyles.filterButtons}>
+          {ROLE_FILTERS.map(({ key, label }) => (
+            <button
+              key={key}
+              type="button"
+              className={`${adminStyles.filterButton} ${
+                roleFilter === key ? adminStyles.filterButtonActive : ""
+              }`}
+              onClick={() => setRoleFilter(key)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <div className={adminStyles.pageSizeControlRow}>
+          <span className={styles.pageSizeControlLabel}>show</span>
+          <PageSizeSelector
+            pageSize={pageSize}
+            setPageSize={handlePageSizeChange}
+          />
+        </div>
+      </div>
+
+      <div className={styles.tableContainer}>
+        <div className={adminStyles.tableHeader}>
+          {(
+            [
+              { key: "member_id", label: "member id" },
+              { key: "greeting", label: "greeting name" },
+              { key: "display_name", label: "display name" },
+              { key: "admin_status", label: "admin status" },
+            ] as { key: SortKey; label: string }[]
+          ).map(({ key, label }) => (
+            <div
+              key={key}
+              className={`${styles.tableCell} ${styles.headerCellWithSort}`}
+            >
+              <span className={styles.headerLabel}>{label}</span>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  toggleSort(key)
+                }}
+                className={styles.sortIconButton}
+                aria-label={`sort by ${label}`}
+              >
+                <AdminSortIcon
+                  active={sortKey === key}
+                  direction={sortDirection}
+                />
+              </button>
+            </div>
+          ))}
+        </div>
+
+        <div className={styles.tableBody}>
+          {pagedAdmins.length === 0 && (
+            <div className={styles.emptyState}>no admins found</div>
+          )}
+          {pagedAdmins.map((admin) => {
+            const isSelected = admin.member_id === selectedId
+            return (
+              <div
+                key={admin.member_id}
+                className={`${styles.rowGroup} ${
+                  isSelected ? styles.rowGroupSelected : ""
+                }`}
+                ref={isSelected ? selectedRowGroupRef : undefined}
+              >
+                <div
+                  className={
+                    isSelected
+                      ? adminStyles.tableRowSelected
+                      : adminStyles.tableRow
+                  }
+                  onClick={() => handleRowSelect(admin.member_id)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      handleRowSelect(admin.member_id)
+                    }
+                  }}
+                >
+                  <div className={styles.tableCell}>{admin.member_id}</div>
+                  <div className={styles.tableCell}>{admin.greeting}</div>
+                  <div className={styles.tableCell}>{admin.display_name}</div>
+                  <div className={styles.tableCell}>{admin.admin_status}</div>
+                </div>
+
+                {isSelected && (
+                  <div className={adminStyles.adminDetailPanel}>
+                    <div className={adminStyles.detailGrid}>
+                      <div className={adminStyles.detailItem}>
+                        <span className={styles.detailLabel}>email</span>
+                        <span>
+                          <Link
+                            href={`mailto:${admin.email}` as Route}
+                            className="clickLink"
+                          >
+                            {admin.email}
+                          </Link>
+                        </span>
+                      </div>
+
+                      <div className={adminStyles.detailItem}>
+                        <span className={styles.detailLabel}>phone</span>
+                        <span>{admin.phone ?? "-"}</span>
+                      </div>
+
+                      <div className={adminStyles.detailItem}>
+                        <span className={styles.detailLabel}>profile</span>
+                        <span>
+                          {admin.display_name && admin.profile_slug ? (
+                            <Link
+                              href={`/p/${admin.profile_slug}` as Route}
+                              className="clickLink"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              {admin.display_name}
+                            </Link>
+                          ) : (
+                            "-"
+                          )}
+                        </span>
+                      </div>
+
+                      <div className={adminStyles.detailItem}>
+                        <span className={styles.detailLabel}>location</span>
+                        <div className={adminStyles.locationList}>
+                          {admin.locations.slice(0, 3).map((location) => (
+                            <div key={location}>{location}</div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )
+          })}
+        </div>
+      </div>
+
+      {pages > 1 && (
+        <div className={styles.pagination}>
+          <Pager
+            pages={pages}
+            currentPage={currentPage}
+            setCurrentPage={setCurrentPage}
+          />
+          {pageSize !== "all" && (
+            <div
+              className={styles.showAllPagesBtn}
+              onClick={() => {
+                setPageSize("all")
+                setCurrentPage(0)
+              }}
+            >
+              show all
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
+export default AdminsTable

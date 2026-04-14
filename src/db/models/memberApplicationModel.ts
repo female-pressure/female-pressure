@@ -6,7 +6,7 @@ import { Result, err } from "neverthrow"
 import { z } from "zod"
 import { createAccountSchema, joinFormSchema } from "@/lib/validation/schemas"
 import { pool, fetchOne, runQuery, runUpdateQuery } from "../db"
-import { setupMemberProfile } from "./memberModel"
+import { setupMemberProfile, MINUTES_LOCKED } from "./memberModel"
 
 /*
  * https://node-postgres.com/features/transactions
@@ -76,7 +76,7 @@ async function checkAccountHash(token: string): Promise<{
 }
 
 /*
- * Create the initial member record with the required link and the – at this
+ * Create the initial member record with the required link, work field and the – at this
  * stage – optional display_name
  */
 async function createMemberApplication(
@@ -95,6 +95,7 @@ async function createMemberApplication(
     if (data.artistName) {
       await setDisplayName(client, memberId, data.artistName)
     }
+    await setWorkFields(client, memberId, data.workfields)
     await client.query("COMMIT")
     return memberId
   } catch (e) {
@@ -135,21 +136,10 @@ async function setPrimaryWeblink(
   memberId: MemberId,
   url: string
 ) {
-  const query = `
-      INSERT INTO names (
-          member_id
-        , web_link
-        , name_type
-        , rank
-      )
-      VALUES (
-          $1
-        , $2
-        , 'link'
-        , 1
-      )
-  `
-  await client.query(query, [memberId, url])
+  await client.query(
+    `CALL update_settings($1::integer, 'names', 'link', $2::text[])`,
+    [memberId, [url]]
+  )
 }
 
 async function setDisplayName(
@@ -157,21 +147,21 @@ async function setDisplayName(
   memberId: MemberId,
   artistName: string
 ) {
-  const query = `
-      INSERT INTO names (
-          member_id
-        , name
-        , name_type
-        , rank
-      )
-      VALUES (
-          $1
-        , $2
-        , 'display_name'
-        , 1
-      )
-  `
-  await client.query(query, [memberId, artistName])
+  await client.query(
+    `CALL update_settings($1::integer, 'names', 'display_name', $2::text[])`,
+    [memberId, [artistName]]
+  )
+}
+
+async function setWorkFields(
+  client: PoolClient,
+  memberId: MemberId,
+  workfields: string[]
+) {
+  await client.query(
+    `CALL update_settings($1::integer, 'fieldsgenres_conn', 'work field', $2::text[])`,
+    [memberId, workfields]
+  )
 }
 
 async function createMemberRecord(
@@ -266,7 +256,12 @@ async function fetchJoinRequests(): Promise<JoinRequest[]> {
          , join_motive
          , wln.web_link
          , ann.name AS artist_name
+         , wf.workfields
+         , m.comment
          , an.name AS locked_by
+         , extract(
+             epoch from (m.locked + interval '${MINUTES_LOCKED} minutes') - current_timestamp
+           ) AS seconds_locked
       FROM members m
       JOIN web_link_name wln
            ON m.member_id = wln.member_id
@@ -274,11 +269,32 @@ async function fetchJoinRequests(): Promise<JoinRequest[]> {
            ON m.member_id = ann.member_id
  LEFT JOIN admin_name an
            ON m.admin_id = an.member_id
-           AND m.locked IS NOT NULL
+             AND m.locked IS NOT NULL
+             AND m.locked > current_timestamp - interval '${MINUTES_LOCKED} minutes'
+ LEFT JOIN (
+          SELECT c.member_id
+               , array_agg(f.name::text ORDER BY c.rank DESC, f.name::text) AS workfields
+            FROM fieldsgenres_conn c
+            JOIN fieldsgenres_v f ON f.name = c.name
+           WHERE f.path[1] = 'work field'
+        GROUP BY c.member_id
+           ) wf
+           ON wf.member_id = m.member_id
      WHERE member_status = 'applicant'
   ORDER BY created DESC
   `
   return await runQuery(queryString)
+}
+
+async function deleteJoinRequest(memberId: string) {
+  const query = `
+    DELETE FROM members
+          WHERE member_id = $1
+            AND member_status = 'applicant'
+      RETURNING member_id
+  `
+  const deletedRows = await runQuery<{ member_id: string }>(query, [memberId])
+  return deletedRows.length > 0
 }
 
 export {
@@ -286,5 +302,6 @@ export {
   createAccount,
   createMemberApplication,
   checkAccountHash,
+  deleteJoinRequest,
   fetchJoinRequests,
 }

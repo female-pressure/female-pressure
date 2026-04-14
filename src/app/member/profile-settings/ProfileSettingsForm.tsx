@@ -86,7 +86,7 @@ const ProfileSettingsForm = ({
       .refine((value) => value.trim() !== "", { message: nonEmptyNameError })
   }, [profile.display_name])
 
-  const updateWithAdditionalData = update.bind(null, formData)
+  const updateWithAdditionalData = update.bind(null, formData, maxCatalogLimits)
   const [state, formAction, isFormPending, resetForm] =
     useResettableActionState(updateWithAdditionalData, {
       error: undefined,
@@ -294,9 +294,7 @@ const ProfileSettingsForm = ({
     links: Array<{ url: string; service: string | null }> | null
   ) => {
     setFormData({ ...formData, links })
-    if (errors) {
-      setErrors(deleteKey(errors, "links"))
-    }
+    setErrors((prev) => deleteKey(prev, "links"))
   }
 
   const removeLocation = (index: number) => {
@@ -304,6 +302,7 @@ const ProfileSettingsForm = ({
       ...formData,
       locations: formData.locations.filter((_, i) => i !== index),
     })
+    setErrors((prev) => deleteKey(prev, "locations"))
   }
 
   const handleWorkFieldSelect = (selected: string[]) => {
@@ -332,9 +331,7 @@ const ProfileSettingsForm = ({
 
   const setBookingContacts = (booking: BookingContact[]) => {
     setFormData({ ...formData, booking })
-    if (errors) {
-      setErrors(deleteKey(errors, "booking"))
-    }
+    setErrors((prev) => deleteKey(prev, "booking"))
   }
 
   const normalizePhone = (value: string) => value.trim().replace(/\s+/g, " ")
@@ -437,7 +434,10 @@ const ProfileSettingsForm = ({
           </div>
           <AddableField
             values={formData.aliases || []}
-            onChange={(aliases) => setFormData({ ...formData, aliases })}
+            onChange={(aliases) => {
+              setFormData({ ...formData, aliases })
+              setErrors((prev) => deleteKey(prev, "aliases"))
+            }}
             placeholder="add alias name"
             maxFields={maxCatalogLimits.aliases}
             hasError={!!errors?.aliases}
@@ -461,7 +461,10 @@ const ProfileSettingsForm = ({
           </div>
           <AddableField
             values={formData.bands || []}
-            onChange={(bands) => setFormData({ ...formData, bands })}
+            onChange={(bands) => {
+              setFormData({ ...formData, bands })
+              setErrors((prev) => deleteKey(prev, "bands"))
+            }}
             placeholder="add band name"
             maxFields={maxCatalogLimits.bands}
             hasError={!!errors?.bands}
@@ -500,7 +503,7 @@ const ProfileSettingsForm = ({
                   : `search and select max. ${maxCatalogLimits.locations} cities`
             }
             hasError={!!errors?.locations}
-            disabled={formData.locations.length >= 3}
+            disabled={formData.locations.length >= maxCatalogLimits.locations}
           />
           {formData.locations && formData.locations.length > 0 && (
             <div className={profileStyles.tagContainer}>
@@ -693,6 +696,7 @@ const ProfileSettingsForm = ({
             links={formData.links ?? []}
             setLinks={setLinks}
             maxFields={maxCatalogLimits.links}
+            hasError={errors?.links?.some((e) => e !== invalidUrlError)}
             errors={errors.links}
           />
           {errors?.links && (
@@ -715,9 +719,10 @@ const ProfileSettingsForm = ({
           </div>
           <AddableField
             values={formData.affiliations || []}
-            onChange={(affiliations) =>
+            onChange={(affiliations) => {
               setFormData({ ...formData, affiliations })
-            }
+              setErrors((prev) => deleteKey(prev, "affiliations"))
+            }}
             placeholder="affiliation"
             maxFields={maxCatalogLimits.affiliations}
             hasError={!!errors?.affiliations}
@@ -753,12 +758,14 @@ const ProfileSettingsForm = ({
             value={formData.booking || []}
             onChange={setBookingContacts}
             maxFields={maxCatalogLimits.booking_contacts}
+            hasError={!!errors?.booking}
             setFieldError={(error) =>
               setErrors((prev) =>
                 error ? { ...prev, booking: [error] } : { ...prev }
               )
             }
           />
+          {errors?.booking && <InputError error={errors.booking} />}
         </div>
 
         <div className={styles.formGroup}>

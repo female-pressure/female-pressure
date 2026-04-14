@@ -2,14 +2,18 @@
 
 import type { PageSize } from "@/interfaces/models/search"
 import type { JoinRequest } from "@/interfaces/models/memberApplication"
+
+import classnames from "classnames"
 import React, { useEffect, useMemo, useRef, useState } from "react"
 import Image from "next/image"
 import Pager from "@/components/search/Pager"
 import PageSizeSelector from "@/components/search/PageSizeSelector"
+import AdminSortIcon from "@/components/vectors/AdminSortIcon"
+import JoinRequestDetail from "./JoinRequestDetail"
 
 import styles from "./JoinRequestsTable.module.scss"
 import formStyles from "@/components/form/Form.module.scss"
-import sortSymbol from "../../../../../public/symbols/sortSymbol.svg"
+import commentIcon from "../../../../../public/symbols/commentIcon.svg"
 
 type SortKey = "created" | "artist_name" | "special_gender"
 
@@ -25,7 +29,7 @@ const formatDate = (date: Date) => {
   const year = date.getFullYear()
   const month = String(date.getMonth() + 1).padStart(2, "0")
   const day = String(date.getDate()).padStart(2, "0")
-  return `${year} - ${month} - ${day}`
+  return `${year}-${month}-${day}`
 }
 
 function getSortValue(request: JoinRequest, key: SortKey) {
@@ -41,34 +45,43 @@ function getSortValue(request: JoinRequest, key: SortKey) {
   }
 }
 
-const preventToggle = (event: React.SyntheticEvent) => {
-  event.preventDefault()
-}
+const preventToggle = (event: React.SyntheticEvent) => event.preventDefault()
 
 const JoinRequestsTable = ({ requests }: Props) => {
+  const [tableRequests, setTableRequests] = useState(requests)
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const [sortKey, setSortKey] = useState<SortKey>("created")
   const [sortDirection, setSortDirection] = useState<SortDirection>("asc")
   const [pageSize, setPageSize] = useState<PageSize>(DEFAULT_PAGE_SIZE)
   const [currentPage, setCurrentPage] = useState(0)
+  const [requestToDelete, setRequestToDelete] = useState<JoinRequest | null>(
+    null
+  )
+  const [isDeletingRequest, setIsDeletingRequest] = useState(false)
+  const [deleteRequestError, setDeleteRequestError] = useState<string | null>(
+    null
+  )
+  const [showDeleteSuccess, setShowDeleteSuccess] = useState(false)
+  const deleteModalRef = useRef<HTMLDivElement | null>(null)
+  const previousSelectedId = useRef<number>(null)
   const selectedRowGroupRef = useRef<HTMLDivElement | null>(null)
 
-  const sortedRequests = useMemo(() => {
-    const copy = [...requests]
-    copy.sort((a, b) => {
-      const aValue = getSortValue(a, sortKey)
-      const bValue = getSortValue(b, sortKey)
+  const sortedRequests = useMemo(
+    () =>
+      [...tableRequests].sort((a, b) => {
+        const aValue = getSortValue(a, sortKey)
+        const bValue = getSortValue(b, sortKey)
 
-      if (aValue < bValue) {
-        return sortDirection === "asc" ? -1 : 1
-      }
-      if (aValue > bValue) {
-        return sortDirection === "asc" ? 1 : -1
-      }
-      return 0
-    })
-    return copy
-  }, [requests, sortDirection, sortKey])
+        if (aValue < bValue) {
+          return sortDirection === "asc" ? -1 : 1
+        }
+        if (aValue > bValue) {
+          return sortDirection === "asc" ? 1 : -1
+        }
+        return 0
+      }),
+    [sortDirection, sortKey, tableRequests]
+  )
 
   const pages = useMemo(
     () =>
@@ -83,6 +96,22 @@ const JoinRequestsTable = ({ requests }: Props) => {
     const start = currentPage * pageSize
     return sortedRequests.slice(start, start + pageSize)
   }, [currentPage, pageSize, sortedRequests])
+
+  useEffect(() => {
+    if (selectedId && previousSelectedId.current !== selectedId) {
+      fetch(`/api/admin/member/${selectedId}/lock`, { method: "POST" })
+    }
+    if (previousSelectedId.current) {
+      fetch(`/api/admin/member/${previousSelectedId.current}/lock`, {
+        method: "DELETE",
+      })
+    }
+    previousSelectedId.current = selectedId
+  }, [selectedId])
+
+  useEffect(() => {
+    setTableRequests(requests)
+  }, [requests])
 
   useEffect(() => {
     setCurrentPage(0)
@@ -115,6 +144,28 @@ const JoinRequestsTable = ({ requests }: Props) => {
     }
   }, [selectedId])
 
+  useEffect(() => {
+    if (!requestToDelete) {
+      return
+    }
+
+    const handleOutsideClick = (event: MouseEvent) => {
+      if (!deleteModalRef.current) {
+        return
+      }
+
+      if (!deleteModalRef.current.contains(event.target as Node)) {
+        setRequestToDelete(null)
+        setDeleteRequestError(null)
+      }
+    }
+
+    document.addEventListener("mousedown", handleOutsideClick)
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick)
+    }
+  }, [requestToDelete])
+
   const toggleSort = (nextKey: SortKey) => {
     if (nextKey === sortKey) {
       setSortDirection((prev) => (prev === "asc" ? "desc" : "asc"))
@@ -124,13 +175,65 @@ const JoinRequestsTable = ({ requests }: Props) => {
     setSortDirection("asc")
   }
 
-  const handleRowSelect = (memberId: number) => {
+  async function handleRowSelect(memberId: number) {
+    const response = await fetch(`/api/admin/member/${memberId}/lock`)
+    if (!response.ok) {
+      return
+    }
+    const { result } = await response.json()
+    if (result) {
+      return
+    }
     setSelectedId((prev) => (prev === memberId ? null : memberId))
   }
 
   const handlePageSizeChange = (nextPageSize: PageSize) => {
     setPageSize(nextPageSize)
     setCurrentPage(0)
+  }
+
+  const handleDeleteJoinRequest = async () => {
+    if (!requestToDelete || isDeletingRequest) {
+      return
+    }
+
+    setIsDeletingRequest(true)
+    setDeleteRequestError(null)
+    try {
+      const response = await fetch(
+        `/api/admin/join-requests/${requestToDelete.member_id}`,
+        {
+          method: "DELETE",
+        }
+      )
+
+      if (!response.ok) {
+        const payload = (await response.json().catch(() => null)) as {
+          error?: string
+        } | null
+        setDeleteRequestError(payload?.error ?? "could not delete join request")
+        return
+      }
+
+      setTableRequests((previous) =>
+        previous.filter(
+          (request) => request.member_id !== requestToDelete.member_id
+        )
+      )
+      if (selectedId === requestToDelete.member_id) {
+        setSelectedId(null)
+      }
+      setRequestToDelete(null)
+      setShowDeleteSuccess(true)
+      setTimeout(() => setShowDeleteSuccess(false), 4000)
+    } finally {
+      setIsDeletingRequest(false)
+    }
+  }
+
+  function deleteRequest(request: JoinRequest) {
+    setDeleteRequestError(null)
+    setRequestToDelete(request)
   }
 
   return (
@@ -144,7 +247,9 @@ const JoinRequestsTable = ({ requests }: Props) => {
       </div>
       <div className={styles.tableContainer}>
         <div className={styles.tableHeader}>
-          <div className={`${styles.tableCell} ${styles.headerCellWithSort}`}>
+          <div
+            className={classnames(styles.tableCell, styles.headerCellWithSort)}
+          >
             <span className={styles.headerLabel}>date created</span>
             <button
               type="button"
@@ -155,24 +260,18 @@ const JoinRequestsTable = ({ requests }: Props) => {
               className={styles.sortIconButton}
               aria-label="sort by date created"
             >
-              <Image
-                src={sortSymbol}
-                alt=""
-                width={16}
-                height={16}
-                className={
-                  sortKey === "created" ? styles.sortIconActive : undefined
-                }
+              <AdminSortIcon
+                active={sortKey === "created"}
+                direction={sortDirection}
               />
             </button>
           </div>
           <div className={styles.tableCell}>
-            <span className={styles.headerLabel}>first name</span>
+            <span className={styles.headerLabel}>name</span>
           </div>
-          <div className={styles.tableCell}>
-            <span className={styles.headerLabel}>last name</span>
-          </div>
-          <div className={`${styles.tableCell} ${styles.headerCellWithSort}`}>
+          <div
+            className={classnames(styles.tableCell, styles.headerCellWithSort)}
+          >
             <span className={styles.headerLabel}>artist name</span>
             <button
               type="button"
@@ -183,18 +282,19 @@ const JoinRequestsTable = ({ requests }: Props) => {
               className={styles.sortIconButton}
               aria-label="sort by artist name"
             >
-              <Image
-                src={sortSymbol}
-                alt=""
-                width={16}
-                height={16}
-                className={
-                  sortKey === "artist_name" ? styles.sortIconActive : undefined
-                }
+              <AdminSortIcon
+                active={sortKey === "artist_name"}
+                direction={sortDirection}
               />
             </button>
           </div>
-          <div className={`${styles.tableCell} ${styles.headerCellWithSort}`}>
+          <div
+            className={classnames(
+              styles.tableCell,
+              styles.headerCellWithSort,
+              styles.genderColumnCell
+            )}
+          >
             <span className={styles.headerLabel}>gender</span>
             <button
               type="button"
@@ -205,57 +305,55 @@ const JoinRequestsTable = ({ requests }: Props) => {
               className={styles.sortIconButton}
               aria-label="sort by gender"
             >
-              <Image
-                src={sortSymbol}
-                alt=""
-                width={16}
-                height={16}
-                className={
-                  sortKey === "special_gender"
-                    ? styles.sortIconActive
-                    : undefined
-                }
+              <AdminSortIcon
+                active={sortKey === "special_gender"}
+                direction={sortDirection}
               />
             </button>
           </div>
-          <div className={styles.tableCell}>
-            <span className={styles.headerLabel}>email verified</span>
+          <div
+            className={classnames(
+              styles.tableCell,
+              styles.tableCellRight,
+              styles.headerIconCell
+            )}
+          >
+            <Image src={commentIcon} alt="comment" width={22} height={22} />
           </div>
-          <div className={styles.tableCell}>
+          <div className={`${styles.tableCell} ${styles.tableCellRight}`}>
             <span className={styles.headerLabel}>locked by</span>
           </div>
         </div>
         <div className={styles.tableBody}>
           {pagedRequests.length === 0 && (
-            <div className={styles.emptyState}>
-              no pending applications found
-            </div>
+            <div className={styles.emptyState}>nothing pending</div>
           )}
           {pagedRequests.map((request) => {
             const isSelected = request.member_id === selectedId
             const isGenderMissing =
-              request.special_gender === true &&
-              (!request.gender_explain || request.gender_explain.trim() === "")
-            const isEmailVerifiedMissing =
-              request.email_verified === null || request.email_verified === ""
+              request.special_gender === false ||
+              request.special_gender === null
+            const hasComment = !!(request.comment ?? "").trim()
             return (
               <div
                 key={request.member_id}
-                className={`${styles.rowGroup} ${
-                  isSelected ? styles.rowGroupSelected : ""
-                }`}
+                className={classnames(
+                  styles.rowGroup,
+                  isSelected && styles.rowGroupSelected
+                )}
                 ref={isSelected ? selectedRowGroupRef : undefined}
               >
                 <div
-                  className={`${
-                    isSelected ? styles.tableRowSelected : styles.tableRow
-                  } ${request.locked_by ? styles.tableRowLocked : ""}`.trim()}
-                  onClick={() => handleRowSelect(request.member_id)}
+                  className={classnames(
+                    isSelected ? styles.tableRowSelected : styles.tableRow,
+                    request.locked_by && styles.tableRowLocked
+                  )}
+                  onClick={async () => await handleRowSelect(request.member_id)}
                   role="button"
                   tabIndex={0}
-                  onKeyDown={(event) => {
+                  onKeyDown={async (event) => {
                     if (event.key === "Enter" || event.key === " ") {
-                      handleRowSelect(request.member_id)
+                      await handleRowSelect(request.member_id)
                     }
                   }}
                 >
@@ -263,25 +361,29 @@ const JoinRequestsTable = ({ requests }: Props) => {
                     {formatDate(request.created)}
                   </div>
                   <div className={styles.tableCell}>
-                    {request.first_name ?? "-"}
-                  </div>
-                  <div className={styles.tableCell}>
-                    {request.last_name ?? "-"}
+                    {[request.first_name, request.last_name]
+                      .filter((name): name is string => Boolean(name))
+                      .join(" ") || "-"}
                   </div>
                   <div className={styles.tableCell}>
                     {request.artist_name ?? "-"}
                   </div>
                   <div
-                    className={`${styles.tableCell} ${styles.tableCellCenter}`}
+                    className={classnames(
+                      styles.tableCell,
+                      styles.genderColumnCell
+                    )}
                   >
                     <div
-                      className={`${formStyles.checkBoxWrapper} ${styles.checkboxOverride} ${
-                        isGenderMissing ? styles.checkboxMissing : ""
-                      }`}
+                      className={classnames(
+                        formStyles.checkBoxWrapper,
+                        styles.checkboxOverride,
+                        isGenderMissing && styles.checkboxMissing
+                      )}
                     >
                       <input
                         type="checkbox"
-                        checked={Boolean(request.special_gender)}
+                        checked={!!request.special_gender}
                         readOnly
                         aria-label="gender yes or no"
                         onClick={preventToggle}
@@ -294,137 +396,35 @@ const JoinRequestsTable = ({ requests }: Props) => {
                     </div>
                   </div>
                   <div
-                    className={`${styles.tableCell} ${styles.tableCellCenter}`}
+                    className={classnames(
+                      styles.tableCell,
+                      styles.tableCellRight
+                    )}
                   >
-                    <div
-                      className={`${formStyles.checkBoxWrapper} ${styles.checkboxOverride} ${
-                        isEmailVerifiedMissing ? styles.checkboxMissing : ""
-                      }`}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={Boolean(request.email_verified)}
-                        readOnly
-                        aria-label="email verified"
-                        onClick={preventToggle}
-                        onKeyDown={(event) => {
-                          if (event.key === " " || event.key === "Enter") {
-                            preventToggle(event)
-                          }
-                        }}
+                    {hasComment ? (
+                      <Image
+                        src={commentIcon}
+                        alt="has comment"
+                        width={16}
+                        height={16}
+                        className={styles.commentIndicator}
                       />
-                    </div>
+                    ) : null}
                   </div>
-                  <div className={styles.tableCell}>
+                  <div
+                    className={classnames(
+                      styles.tableCell,
+                      styles.tableCellRight
+                    )}
+                  >
                     {request.locked_by ?? ""}
                   </div>
                 </div>
                 {isSelected && (
-                  <div className={styles.detailPanel}>
-                    <div className={styles.detailTopRow}>
-                      <div className={styles.detailTopItem}>
-                        <span className={styles.detailLabel}>web link</span>
-                        {request.web_link ? (
-                          <a
-                            href={request.web_link}
-                            target="_blank"
-                            rel="noreferrer"
-                          >
-                            {request.web_link}
-                          </a>
-                        ) : (
-                          <span>-</span>
-                        )}
-                      </div>
-                      <div className={styles.detailTopItem}>
-                        <span className={styles.detailLabel}>email</span>
-                        <span>{request.email ?? "-"}</span>
-                      </div>
-                      <div className={styles.detailTopItem}>
-                        <span className={styles.detailLabel}>member id</span>
-                        <span>{request.member_id}</span>
-                      </div>
-                    </div>
-
-                    <div className={styles.detailDivider} />
-
-                    <div className={styles.detailActionsGrid}>
-                      <div className={styles.detailColumn}>
-                        <span className={styles.detailLabel}>join motive</span>
-                        <textarea
-                          className={styles.detailTextarea}
-                          rows={3}
-                          defaultValue={request.join_motive ?? ""}
-                        />
-                        <span className={styles.detailLabel}>
-                          gender details
-                        </span>
-                        <textarea
-                          className={styles.detailTextarea}
-                          rows={3}
-                          defaultValue={request.gender_explain ?? ""}
-                        />
-                        <button
-                          type="button"
-                          className={`${styles.detailActionButton} ${styles.deferButton}`}
-                          disabled
-                        >
-                          defer
-                        </button>
-                      </div>
-                      <div className={styles.detailColumn}>
-                        <span className={styles.detailLabel}>approve</span>
-                        <textarea
-                          className={`${styles.detailTextarea} ${styles.approveTextarea}`}
-                          rows={6}
-                          defaultValue={`dear ${request.first_name ?? ""},
-
-thank you very much for your application - and  welcome to our network!
-
-please create your account using the link below:
-[create account link]
-
-this link will remain valid for 7 days.
-
-once your account is created, you will be able to complete your profile on the female:pressure website.
-
-all the best,
-your f:p admin squad`}
-                        />
-                        <button
-                          type="button"
-                          className={`${styles.detailActionButton} ${styles.approveButton}`}
-                          disabled={
-                            !request.email_verified ||
-                            request.email_verified === ""
-                          }
-                        >
-                          approve
-                        </button>
-                      </div>
-                      <div className={styles.detailColumn}>
-                        <span className={styles.detailLabel}>deny</span>
-                        <textarea
-                          className={`${styles.detailTextarea} ${styles.denyTextarea}`}
-                          rows={6}
-                          defaultValue={`dear ${request.first_name ?? ""},
-
-thank you for your application! as stated in our description, female:pressure is a network and database dedicated to women, non-binary, transgender, and gender-diverse artists in electronic music. since we focus on addressing gender imbalance, we do not list cis-male artists at this time.
-
-we appreciate your understanding and your support. if you’d like to stay connected with our work, please follow our social channels or join our facebook group. you can find links to our channels in the footer at femalepressure.net.
-
-all the best,
-your f:p admin squad`}
-                        />
-                        <button
-                          type="button"
-                          className={`${styles.detailActionButton} ${styles.denyButton}`}
-                        >
-                          deny
-                        </button>
-                      </div>
-                    </div>
-                  </div>
+                  <JoinRequestDetail
+                    request={request}
+                    deleteRequest={deleteRequest}
+                  />
                 )}
               </div>
             )
@@ -450,6 +450,55 @@ your f:p admin squad`}
               show all
             </div>
           )}
+        </div>
+      )}
+
+      {requestToDelete && (
+        <div className={styles.confirmDeleteOverlay}>
+          <div className={styles.confirmDeleteModal} ref={deleteModalRef}>
+            <h2 className={styles.confirmDeleteHeading}>
+              delete join request?
+            </h2>
+            <p className={styles.confirmDeleteText}>
+              this will permanently remove the pending join request.
+            </p>
+            {deleteRequestError && (
+              <p className={styles.confirmDeleteError}>{deleteRequestError}</p>
+            )}
+            <div className={styles.confirmDeleteButtons}>
+              <button
+                type="button"
+                className={classnames(
+                  styles.detailActionButton,
+                  styles.confirmDeleteButton
+                )}
+                onClick={handleDeleteJoinRequest}
+                disabled={isDeletingRequest}
+              >
+                delete request
+              </button>
+              <button
+                type="button"
+                className={classnames(
+                  styles.detailActionButton,
+                  styles.confirmCancelButton
+                )}
+                onClick={() => {
+                  setRequestToDelete(null)
+                  setDeleteRequestError(null)
+                }}
+                disabled={isDeletingRequest}
+              >
+                cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showDeleteSuccess && (
+        <div className={styles.confirmDeleteOverlay}>
+          <div className={styles.deleteSuccessBanner}>join request deleted</div>
         </div>
       )}
     </div>

@@ -1,17 +1,10 @@
-"use client"
-
 import * as am5 from "@amcharts/amcharts5"
 import * as am5map from "@amcharts/amcharts5/map"
 import am5themes_animated from "@amcharts/amcharts5/themes/Animated"
 import geodata from "@amcharts/amcharts5-geodata/worldLow"
 import { fillColor } from "@/lib/chart"
+import type { FeatureCollection } from "geojson"
 
-/**
- * Calculate the longitude where it's currently midnight.
- * At UTC 0:00, midnight is at longitude 0° (prime meridian)
- * At UTC 12:00, midnight is at longitude 180°/-180° (date line)
- * Midnight moves westward at 15° per hour as Earth rotates eastward
- */
 function getMidnightLongitude(): number {
   const now = new Date()
   const utcHours = now.getUTCHours() + now.getUTCMinutes() / 60
@@ -33,7 +26,7 @@ interface CountryCentroid {
  * Uses bounding box center as a simple approximation.
  */
 function getCountryCentroids(
-  geoJSON: GeoJSON.FeatureCollection
+  geoJSON: FeatureCollection // ← was GeoJSON.FeatureCollection
 ): CountryCentroid[] {
   const centroids: CountryCentroid[] = []
 
@@ -144,8 +137,8 @@ export function useAm5Globe(opts: GlobeOptions) {
       .map((d) => d.id)
   )
 
-  // geodata is imported as a GeoJSON FeatureCollection
-  const geoFeatureCollection = geodata as unknown as GeoJSON.FeatureCollection
+  const geoFeatureCollection = geodata as unknown as FeatureCollection
+
   const centroids =
     geoFeatureCollection.features?.length > 0
       ? getCountryCentroids(geoFeatureCollection)
@@ -160,13 +153,11 @@ export function useAm5Globe(opts: GlobeOptions) {
         )
       : null
 
-  // Center on nearest country with data, or fall back to midnight longitude
   const initialRotationX = nearestCountry
     ? -nearestCountry.longitude
     : -midnightLongitude
   const initialRotationY = -20
 
-  // Create MapChart
   const chart = root.container.children.push(
     am5map.MapChart.new(root, {
       projection: am5map.geoOrthographic(),
@@ -179,7 +170,6 @@ export function useAm5Globe(opts: GlobeOptions) {
     })
   )
 
-  // Fine-tune zoom & pan behavior
   if (opts.interactive) {
     chart.setAll({
       wheelY: "zoom",
@@ -187,7 +177,6 @@ export function useAm5Globe(opts: GlobeOptions) {
     })
   }
 
-  // Polygon series (countries)
   const polygonSeries = chart.series.push(
     am5map.MapPolygonSeries.new(root, {
       geoJSON: geodata,
@@ -197,7 +186,6 @@ export function useAm5Globe(opts: GlobeOptions) {
     })
   )
 
-  // Heatmap rules
   polygonSeries.set("heatRules", [
     {
       target: polygonSeries.mapPolygons.template,
@@ -210,10 +198,8 @@ export function useAm5Globe(opts: GlobeOptions) {
     },
   ])
 
-  // Animation reference
   let rotationAnimation: ReturnType<typeof chart.animate> | undefined
 
-  // Interactive behavior
   if (opts.interactive && opts.onCountryClick) {
     const hoverColor = am5.color(0xadff29)
 
@@ -223,7 +209,6 @@ export function useAm5Globe(opts: GlobeOptions) {
         '<span style="text-transform: lowercase">{name}</span> {value}',
     })
 
-    // Conditional hover behavior
     polygonSeries.mapPolygons.template.events.on("pointerover", (ev) => {
       const polygon = ev.target
       const data = polygon.dataItem?.dataContext as CountryData | undefined
@@ -260,10 +245,8 @@ export function useAm5Globe(opts: GlobeOptions) {
     })
   }
 
-  // Set country data
   polygonSeries.data.setAll(opts.data)
 
-  // Graticule lines
   const graticuleSeries = chart.series.unshift(
     am5map.GraticuleSeries.new(root, {})
   )
@@ -272,7 +255,6 @@ export function useAm5Globe(opts: GlobeOptions) {
     strokeOpacity: opts.graticuleOpacity ?? 0.05,
   })
 
-  // Rotation animation
   const startRotation = () => {
     rotationAnimation = chart.animate({
       key: "rotationX",
@@ -284,14 +266,18 @@ export function useAm5Globe(opts: GlobeOptions) {
     })
   }
 
-  if (opts.delayAnimation) {
-    setTimeout(startRotation, 3000)
-  } else {
+  const rotationTimeout = opts.delayAnimation
+    ? setTimeout(startRotation, 3000)
+    : undefined
+
+  if (!opts.delayAnimation) {
     startRotation()
   }
 
-  // Cleanup
   const dispose = () => {
+    if (rotationTimeout !== undefined) {
+      clearTimeout(rotationTimeout)
+    }
     root.dispose()
   }
 

@@ -62,11 +62,13 @@ begin
 					end if;
 					/* display_name + slug */
 					if NEW.name_type = 'display_name'::name_type then
-						/* special check: members.member_status = 'applicant' */
+						/* special check: members.member_status <= 'approved' 
+							reason: there may be applicants which are no artists and have no artist name
+							these applicants are approved and must enter their display name on create account */
 						select member_status into m_status
 						from members where member_id = NEW.member_id;
-						if m_status <> 'applicant'::member_status then
-							raise exception 'insert of display_name only for applicants possible, not for % (member_id %)',
+						if m_status > 'approved'::member_status then
+							raise exception 'insert of display_name only for member_status < member possible, not for % (member_id %)',
 								m_status::text, NEW.member_id;
 						end if;
 						/* update members.slug_raw and members.slug_cnt (members.slug is the concatenation of those fields)
