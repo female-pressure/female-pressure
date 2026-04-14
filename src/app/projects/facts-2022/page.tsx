@@ -382,7 +382,9 @@ export default () => {
         <p>For each festival, the following data were collected:</p>
         <ul className="factsBulletList factsBulletList--methods">
           <li>name of festival</li>
-          <li>world region, country, city</li>
+          <li>world region</li>
+          <li>country</li>
+          <li>city</li>
           <li>year</li>
           <li>
             number of female, male, non-binary [starting in 2017], mixed, and
