@@ -210,7 +210,6 @@ export default () => {
           <iframe
             src="https://www.youtube.com/embed/C6SxpQKh11Y?si=C23zNR1y0qYJhsKM"
             title="YouTube video player"
-            frameBorder="0"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             referrerPolicy="strict-origin-when-cross-origin"
             allowFullScreen
