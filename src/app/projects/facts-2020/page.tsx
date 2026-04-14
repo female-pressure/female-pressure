@@ -206,6 +206,19 @@ export default () => {
       </section>
 
       <section>
+        <div className="responsiveVideoWrapper">
+          <iframe
+            src="https://www.youtube.com/embed/C6SxpQKh11Y?si=C23zNR1y0qYJhsKM"
+            title="YouTube video player"
+            frameBorder="0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerPolicy="strict-origin-when-cross-origin"
+            allowFullScreen
+          />
+        </div>
+      </section>
+
+      <section>
         <h2 id="background" className="factsChapter">
           1. BACKGROUND
         </h2>
