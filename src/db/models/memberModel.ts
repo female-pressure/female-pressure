@@ -31,7 +31,7 @@ interface UpdateableMemberColumns {
   blurb: string
 }
 
-export const MINUTES_LOCKED = 5
+export const MINUTES_LOCKED = 6 * 60
 
 async function consentToGdpr(member_id: string) {
   const query = `
