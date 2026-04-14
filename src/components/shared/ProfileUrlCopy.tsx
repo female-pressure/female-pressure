@@ -2,10 +2,9 @@ import { useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import classNames from "classnames"
-
 import { buildUrl } from "@/lib/app"
-import styles from "../../components/form/Form.module.scss"
 
+import styles from "../../components/form/Form.module.scss"
 import copySymbol from "../../../public/symbols/copySymbol.svg"
 
 interface Props {

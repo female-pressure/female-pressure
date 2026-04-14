@@ -5,7 +5,7 @@ import type { JoinRequest } from "@/interfaces/models/memberApplication"
 import { Result, err } from "neverthrow"
 import { z } from "zod"
 import { createAccountSchema, joinFormSchema } from "@/lib/validation/schemas"
-import { pool, fetchOne, runQuery, runUpdateQuery } from "../db"
+import { pool, fetchOne, runQuery } from "../db"
 import { setupMemberProfile, MINUTES_LOCKED } from "./memberModel"
 
 /*
@@ -25,24 +25,26 @@ type CreateAccountData = z.infer<typeof createAccountSchema>
 
 type MemberId = string
 
-async function approveMemmberApplication(
+async function approveMemberApplication(
   memberId: MemberId,
-  randomString: string
+  accountToken: string
 ) {
   const query = `
       UPDATE members
          SET account_hash = $2
-           , account_until = $3
+           , account_until = current_timestamp + $3
            , member_status = 'approved'
        WHERE member_id = $1
              AND member_status = 'applicant'
              AND email_verified IS NOT NULL
-      `
-  return await runUpdateQuery(query, [
+   RETURNING email
+  `
+  const result = await runQuery<{ email: string }>(query, [
     memberId,
-    randomString,
+    accountToken,
     VALID_MINUTES_ACCOUNT.toString(),
   ])
+  return result ? result[0] : null
 }
 
 async function checkAccountHash(token: string): Promise<{
@@ -298,7 +300,7 @@ async function deleteJoinRequest(memberId: string) {
 }
 
 export {
-  approveMemmberApplication,
+  approveMemberApplication,
   createAccount,
   createMemberApplication,
   checkAccountHash,

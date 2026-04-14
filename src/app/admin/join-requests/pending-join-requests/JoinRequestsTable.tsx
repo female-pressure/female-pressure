@@ -192,7 +192,7 @@ const JoinRequestsTable = ({ requests }: Props) => {
     setCurrentPage(0)
   }
 
-  const handleDeleteJoinRequest = async () => {
+  async function handleDeleteJoinRequest() {
     if (!requestToDelete || isDeletingRequest) {
       return
     }
@@ -202,15 +202,11 @@ const JoinRequestsTable = ({ requests }: Props) => {
     try {
       const response = await fetch(
         `/api/admin/join-requests/${requestToDelete.member_id}`,
-        {
-          method: "DELETE",
-        }
+        { method: "DELETE" }
       )
 
       if (!response.ok) {
-        const payload = (await response.json().catch(() => null)) as {
-          error?: string
-        } | null
+        const payload = await response.json()
         setDeleteRequestError(payload?.error ?? "could not delete join request")
         return
       }
@@ -229,6 +225,38 @@ const JoinRequestsTable = ({ requests }: Props) => {
     } finally {
       setIsDeletingRequest(false)
     }
+  }
+
+  async function reloadRequests() {
+    const url = "/api/admin/join-requests/"
+    const response = await fetch(url, {
+      method: "GET",
+      headers: { "Content-Type": "application/json" },
+    })
+    if (!response.ok) {
+      return
+    }
+    const result = await response.json()
+    setTableRequests(result.requests)
+  }
+
+  async function acceptRequest({ member_id }: JoinRequest, message: string) {
+    const url = `/api/admin/join-requests/${member_id}/accept`
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message }),
+    })
+
+    if (!response.ok) {
+      return
+    }
+    await reloadRequests()
+  }
+
+  function denyRequest(request: JoinRequest, message: string) {
+    // eslint-disable-next-line no-console
+    console.error("not implemented", request, message)
   }
 
   function deleteRequest(request: JoinRequest) {
@@ -424,6 +452,8 @@ const JoinRequestsTable = ({ requests }: Props) => {
                   <JoinRequestDetail
                     request={request}
                     deleteRequest={deleteRequest}
+                    acceptRequest={acceptRequest}
+                    denyRequest={denyRequest}
                   />
                 )}
               </div>

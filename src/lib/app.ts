@@ -13,7 +13,6 @@ export const buildUrl = (
   const pathUrl = path === undefined ? baseUrl : [baseUrl, path].join("/")
 
   const url = new URL(pathUrl)
-
   if (params) {
     for (const [key, value] of new URLSearchParams(params)) {
       url.searchParams.append(key, value)
