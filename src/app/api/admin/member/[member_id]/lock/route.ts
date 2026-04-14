@@ -1,6 +1,6 @@
 import { NextResponse, NextRequest } from "next/server"
 import { forbidden } from "next/navigation"
-import { auth } from "@/app/auth"
+import { auth } from "@/lib/auth-server"
 import {
   isMemberRecordLocked,
   lockMemberRecord,
