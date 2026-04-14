@@ -237,7 +237,12 @@ const JoinRequestsTable = ({ requests }: Props) => {
       return
     }
     const result = await response.json()
-    setTableRequests(result.requests)
+    setTableRequests(
+      result.requests.map((request: JoinRequest) => ({
+        ...request,
+        created: new Date(request.created),
+      }))
+    )
   }
 
   async function acceptRequest({ member_id }: JoinRequest, message: string) {
