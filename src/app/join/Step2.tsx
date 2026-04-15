@@ -110,12 +110,10 @@ export default function Step2({
       })
     }
 
-    // clear error for this field when user starts typing
     if (errors[name]) {
       setErrors(deleteKey(errors, name))
     }
 
-    // clear form errors
     if (errors.general) {
       setErrors(deleteKey(errors, "general"))
     }
@@ -124,8 +122,8 @@ export default function Step2({
   const validateForm = () => {
     try {
       joinFormSchema.parse({ ...formData, workfields: selectedWorkFields })
-      const hasErrors = Object.keys(errors).length > 0
-      return !hasErrors
+      setErrors({})
+      return true
     } catch (error) {
       if (error instanceof ZodError) {
         const formError = fromZodError(error)
