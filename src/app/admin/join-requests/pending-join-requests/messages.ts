@@ -12,7 +12,7 @@ once your account is created, you will be able to complete your profile on the f
 all the best,
 your f:p admin squad`
 
-const denyMessageTemplate = (first_name: string) => `dear ${first_name},
+const declineMessageTemplate = (first_name: string) => `dear ${first_name},
 
 thank you for your application! as stated in our description, female:pressure is a network and database dedicated to women, non-binary, transgender, and gender-diverse artists in electronic music. since we focus on addressing gender imbalance, we do not list cis-male artists at this time.
 
@@ -21,4 +21,4 @@ we appreciate your understanding and your support. if you’d like to stay conne
 all the best,
 your f:p admin squad`
 
-export { acceptMessageTemplate, denyMessageTemplate }
+export { acceptMessageTemplate, declineMessageTemplate }

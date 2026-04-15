@@ -4,7 +4,7 @@ import type { Route } from "next"
 import classnames from "classnames"
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import { acceptMessageTemplate, denyMessageTemplate } from "./messages"
+import { acceptMessageTemplate, declineMessageTemplate } from "./messages"
 
 import styles from "./JoinRequestsTable.module.scss"
 
@@ -12,20 +12,20 @@ interface Props {
   request: JoinRequest
   deleteRequest: (request: JoinRequest) => void
   acceptRequest: (request: JoinRequest, message: string) => void
-  denyRequest: (request: JoinRequest, message: string) => void
+  declineRequest: (request: JoinRequest, message: string) => void
 }
 
 export default function JoinRequestDetail({
   request,
   acceptRequest,
-  denyRequest,
+  declineRequest,
   deleteRequest,
 }: Props) {
   const [acceptMessage, setAcceptMessage] = useState("")
-  const [denyMessage, setDenyMessage] = useState("")
+  const [declineMessage, setDeclineMessage] = useState("")
   useEffect(() => {
     setAcceptMessage(acceptMessageTemplate(request.first_name ?? ""))
-    setDenyMessage(denyMessageTemplate(request.first_name ?? ""))
+    setDeclineMessage(declineMessageTemplate(request.first_name ?? ""))
   }, [request.first_name])
   return (
     <div className={styles.detailPanel}>
@@ -137,20 +137,26 @@ export default function JoinRequestDetail({
         </div>
         <div className={styles.detailColumn}>
           <div className={styles.detailField}>
-            <span className={styles.detailLabel}>deny</span>
+            <span className={styles.detailLabel}>decline</span>
             <textarea
-              className={classnames(styles.detailTextarea, styles.denyTextarea)}
+              className={classnames(
+                styles.detailTextarea,
+                styles.declineTextarea
+              )}
               rows={6}
-              value={denyMessage}
-              onChange={(e) => setDenyMessage(e.target.value)}
+              value={declineMessage}
+              onChange={(e) => setDeclineMessage(e.target.value)}
             />
           </div>
           <button
             type="button"
-            className={classnames(styles.detailActionButton, styles.denyButton)}
-            onClick={() => denyRequest(request, denyMessage)}
+            className={classnames(
+              styles.detailActionButton,
+              styles.declineButton
+            )}
+            onClick={() => declineRequest(request, declineMessage)}
           >
-            deny
+            decline
           </button>
         </div>
         <div className={styles.detailColumn}>

@@ -259,7 +259,7 @@ const JoinRequestsTable = ({ requests }: Props) => {
     await reloadRequests()
   }
 
-  function denyRequest(request: JoinRequest, message: string) {
+  function declineRequest(request: JoinRequest, message: string) {
     // eslint-disable-next-line no-console
     console.error("not implemented", request, message)
   }
@@ -458,7 +458,7 @@ const JoinRequestsTable = ({ requests }: Props) => {
                     request={request}
                     deleteRequest={deleteRequest}
                     acceptRequest={acceptRequest}
-                    denyRequest={denyRequest}
+                    declineRequest={declineRequest}
                   />
                 )}
               </div>
