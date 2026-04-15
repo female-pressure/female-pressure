@@ -34,6 +34,7 @@ export default () => {
             width={1400}
             height={440}
             unoptimized={true}
+            priority
           />
         </figure>
         <div className="factsSummaryWrapper">

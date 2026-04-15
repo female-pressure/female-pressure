@@ -238,6 +238,7 @@ export default function AdminHeaderDesktop({
               src={fpLogo}
               className={headerStyles.logo}
               alt={"female pressure logo"}
+              priority
             />
           </div>
         </Link>

@@ -23,6 +23,7 @@ export default () => {
           width={100}
           height={139}
           className="logoImageJapan"
+          priority
         />
       </div>
       <section>

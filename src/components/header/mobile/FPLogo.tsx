@@ -21,6 +21,7 @@ const FPLogo: React.FC<FPLogoProps> = ({ anythingOpen }) => {
             headerStyles.logo + ` ${anythingOpen ? headerStyles.logoHide : ""}`
           }
           alt={"female pressure logo"}
+          priority
         />
       </Link>
     </div>

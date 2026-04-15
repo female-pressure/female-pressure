@@ -73,6 +73,7 @@ const HeaderDesktop = ({ isAdmin, isLoggedIn, isLoading }: Props) => {
               src={fpLogo}
               className={headerStyles.logo}
               alt={"female pressure logo"}
+              priority
             />
           </div>
         </Link>

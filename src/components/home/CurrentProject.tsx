@@ -51,6 +51,7 @@ const ProjectComponent = ({ data, initialIndex }: Props) => {
             className={cardStyles.image}
             width={110}
             height={110}
+            priority
           />
         </div>
         <div className={cardStyles.textColumn}>

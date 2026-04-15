@@ -25,6 +25,7 @@ export default () => {
             alt="keychange award 2024"
             width="1500"
             height="1000"
+            priority
           />
           <figcaption>
             sarah martinus, paulinhx desbats, freya algiz @ the tallin music
