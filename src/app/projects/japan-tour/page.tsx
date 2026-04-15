@@ -756,7 +756,6 @@ export default () => {
           <iframe
             src="https://www.youtube.com/embed/a-DjsLntdWA"
             title="youtube video: female:pressure japan tour documentary"
-            frameBorder={0}
           ></iframe>
         </div>
       </section>
