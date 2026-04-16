@@ -26,9 +26,7 @@ const ProjectComponent = ({ data, initialIndex }: Props) => {
   }
 
   const currentProject = data[counter]
-  const isExternal = !(currentProject.link as string).includes(
-    "femalepressure.net"
-  )
+  const isExternal = !(currentProject.link as string).startsWith("/")
   const handleWidgetClick = () =>
     isExternal
       ? window.open(currentProject.link, "_blank")
