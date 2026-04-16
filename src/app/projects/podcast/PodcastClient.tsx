@@ -172,8 +172,8 @@ export default function PodcastClient({ items }: Props) {
               {item.podcast_link && isEmbed ? (
                 <div className={styles.podcastEmbed}>
                   <iframe
-                    src={item.podcast_link}
                     allow="autoplay"
+                    src={item.podcast_link}
                     title={`podcast #${item.number}${title ? ` – ${title}` : ""}`}
                   />
                 </div>
