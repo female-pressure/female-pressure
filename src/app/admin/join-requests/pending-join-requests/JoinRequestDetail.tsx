@@ -154,6 +154,7 @@ export default function JoinRequestDetail({
               styles.detailActionButton,
               styles.declineButton
             )}
+            disabled={!request.email_verified}
             onClick={() => declineRequest(request, declineMessage)}
           >
             decline
@@ -165,6 +166,7 @@ export default function JoinRequestDetail({
             <textarea
               className={styles.detailTextarea}
               rows={3}
+              readOnly
               defaultValue={request.join_motive ?? ""}
             />
           </div>
@@ -173,6 +175,7 @@ export default function JoinRequestDetail({
             <textarea
               className={styles.detailTextarea}
               rows={3}
+              readOnly
               defaultValue={request.gender_explain ?? ""}
             />
           </div>
@@ -182,6 +185,7 @@ export default function JoinRequestDetail({
               styles.detailActionButton,
               styles.deleteButton
             )}
+            disabled={!request.email_verified}
             onClick={() => deleteRequest(request)}
           >
             delete request

@@ -303,6 +303,10 @@
   resize: none;
   font-size: 14px;
   flex: 1;
+
+  &:read-only {
+    cursor: default;
+  }
 }
 
 .detailActionButton {
@@ -327,12 +331,6 @@
   background-color: #db0303;
   color: #ffffff;
   cursor: pointer;
-
-  &:disabled {
-    background-color: #d9d9d9;
-    color: #000000;
-    cursor: not-allowed;
-  }
 }
 
 .confirmDeleteOverlay {
