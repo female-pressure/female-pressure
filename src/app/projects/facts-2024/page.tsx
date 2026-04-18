@@ -949,16 +949,16 @@ export default () => {
           gender proportions by gender of curators
         </h3>
         <p>
-          To assess an association between the gender of a festival’s artistic
-          directors and the gender of the performing acts, Table 9 shows data
-          for 2022 to 2023. The proportion of female acts is highest for
-          festivals with an all female team [62.7%], while festivals with an all
-          male team only have 27.0% female acts. The proportion of non-binary
-          acts is also highest for festivals with an all female team [6.7%].
-          Notably, for 94 out of 175 festival editions that we counted for 2022
-          and 2023 we could not find information on who curated the line-ups.
-          More transparency from electronic music festival organizers about who
-          is curating their line-ups would be beneficial.
+          To assess an association between the gender of a festival&apos;s
+          artistic directors and the gender of the performing acts, Table 9
+          shows data for 2022 to 2023. The proportion of female acts is highest
+          for festivals with an all female team [62.7%], while festivals with an
+          all male team only have 27.0% female acts. The proportion of
+          non-binary acts is also highest for festivals with an all female team
+          [6.7%]. Notably, for 94 out of 175 festival editions that we counted
+          for 2022 and 2023 we could not find information on who curated the
+          line-ups. More transparency from electronic music festival organizers
+          about who is curating their line-ups would be beneficial.
         </p>
 
         <p className="factsTableDescription">
@@ -1154,13 +1154,14 @@ export default () => {
           representation of the gender imbalance of artists performing at music
           festivals by removing male artists from line-up posters. Any band,
           group, or solo artist who is or features at least one woman or
-          nonbinary musician as an “official” permanent member remains on the
-          poster. Book More Women was created in 2018; since then, over 375
-          festival line-ups in the US have been researched. In 2023, the results
-          show that all-male acts made up 60 percent of major US music festival
-          line-ups. Starting in 2024 each individual “official” musician of an
-          act will be sorted into three groups: women, non-binary [may include
-          gender-queer, agender, gender fluid, and other identities], and men.
+          nonbinary musician as an &quot;official&quot; permanent member remains
+          on the poster. Book More Women was created in 2018; since then, over
+          375 festival line-ups in the US have been researched. In 2023, the
+          results show that all-male acts made up 60 percent of major US music
+          festival line-ups. Starting in 2024 each individual
+          &quot;official&quot; musician of an act will be sorted into three
+          groups: women, non-binary [may include gender-queer, agender, gender
+          fluid, and other identities], and men.
         </p>
         <p>
           The Book More Women website provides a{" "}
@@ -1188,18 +1189,18 @@ export default () => {
           [2023]
           <br />
           Amongst other findings, this 2023 study by Believe and TuneCore in
-          collaboration with Luminate shows that there is a “perception gap”;
-          less than 60 percent of the 1656 artists and industry professionals
-          who took part in the survey believe gender discrimination is a major
-          issue in the industry. When taking the gender of the respondents into
-          account women and non-binary artists and professionals are more likely
-          to see gender discrimination as a problem compared to male
-          individuals. The report also points out that &quot;gender
-          discrimination is disproportionately experienced by women and gender
-          expansive individuals. Women are +25% more likely to report being told
-          that their gender is not a good fit for a job. Non-binary individuals
-          are +200% and transgender individuals are +250% more likely to report
-          being told the same&quot;.
+          collaboration with Luminate shows that there is a &quot;perception
+          gap&quot;; less than 60 percent of the 1656 artists and industry
+          professionals who took part in the survey believe gender
+          discrimination is a major issue in the industry. When taking the
+          gender of the respondents into account women and non-binary artists
+          and professionals are more likely to see gender discrimination as a
+          problem compared to male individuals. The report also points out that
+          &quot;gender discrimination is disproportionately experienced by women
+          and gender expansive individuals. Women are +25% more likely to report
+          being told that their gender is not a good fit for a job. Non-binary
+          individuals are +200% and transgender individuals are +250% more
+          likely to report being told the same&quot;.
         </p>
         <p>
           <Link
@@ -1274,7 +1275,7 @@ export default () => {
           discussions with artists and industry stakeholders. Like FACTS their
           findings indicate a gradual increase in non-male representation over
           time in line-ups, but they also point to the staying power of an
-          industry ‘boy’s club’ in the live music scene.
+          industry &quo;boy&apos;s club&quot; in the live music scene.
         </p>
 
         <p>
@@ -1293,21 +1294,22 @@ export default () => {
           adopt a feminist and intersectional perspective for events
           environments and to change the dominant heteronormative and
           patriarchal power structures and practices points out that it is
-          important to incorporate “feminist and/or gender-aware frameworks”
-          within the research about event management and improve praxis in the
-          field. Katherine Daspher and Rebecca Finkel point out that events can
-          be perceived as gendered spaces and practices, in which women and
-          minorities experience prejudice and marginalization. To improve the
-          events culture with regards to gender equality the authors suggest
-          that “the professional event manager” has to have a well-developed
-          sense of ethics and professional responsibility which includes
-          gender-aware perspectives and inclusive practices for festivals and
-          events. They conclude that “more widespread critical engagement with
-          inequalities in festivals and events contexts is needed to build
-          legitimacy and improve both scholarship and praxis” and that it is
-          important to research and understand the ways &quot;in which
-          events-related gender, equality, and diversity policies have an impact
-          on people and places&quot;.
+          important to incorporate &quot;feminist and/or gender-aware
+          frameworks&quot; within the research about event management and
+          improve praxis in the field. Katherine Daspher and Rebecca Finkel
+          point out that events can be perceived as gendered spaces and
+          practices, in which women and minorities experience prejudice and
+          marginalization. To improve the events culture with regards to gender
+          equality the authors suggest that &quot;the professional event
+          manager&quot; has to have a well-developed sense of ethics and
+          professional responsibility which includes gender-aware perspectives
+          and inclusive practices for festivals and events. They conclude that
+          &quot;more widespread critical engagement with inequalities in
+          festivals and events contexts is needed to build legitimacy and
+          improve both scholarship and praxis&quot; and that it is important to
+          research and understand the ways &quot;in which events-related gender,
+          equality, and diversity policies have an impact on people and
+          places&quot;.
         </p>
 
         <h3 className="factsSubheadingDiscussion">
@@ -1329,8 +1331,8 @@ export default () => {
         <p>
           Another very frequent phenomenon is the presence of different
           information about the same festival edition in different media
-          sources. For instance, a festival’s Resident Advisor page often lists
-          a different number of acts than the Facebook event. In addition,
+          sources. For instance, a festival&apos;s Resident Advisor page often
+          lists a different number of acts than the Facebook event. In addition,
           programs are frequently updated as plans change, thus various versions
           can be found online. Quite a few websites or single web pages
           disappear, or substantially change over time, making it difficult to
@@ -1406,10 +1408,10 @@ export default () => {
           >
             Musicboard Berlin
           </Link>{" "}
-          conditions festival funding on the following: “…ensure the
+          conditions festival funding on the following: &quot;…ensure the
           participation of at least 50 percent female, non-binary, and queer
-          artists.” We do not assume all institutional public funding has such
-          requirements, but there are indications in our data that publicly
+          artists.&quot; We do not assume all institutional public funding has
+          such requirements, but there are indications in our data that publicly
           funded festivals have higher proportions of female acts.
         </p>
       </section>
@@ -1466,13 +1468,13 @@ export default () => {
           </li>
           <li>
             Book more people of different genders. Book more people of colour.
-            If you believe they are unfamiliar to your audience and/or won’t
-            bring in enough money, use your resources to invest in good press
-            work and consider installing local/underground stages and promote a
-            general ethos of inclusivity at your events. Network and collaborate
-            with booking agencies that have diverse rosters and inform yourself
-            about and/or connect with festivals around the world that have
-            diverse line-ups.
+            If you believe they are unfamiliar to your audience and/or
+            won&apos;t bring in enough money, use your resources to invest in
+            good press work and consider installing local/underground stages and
+            promote a general ethos of inclusivity at your events. Network and
+            collaborate with booking agencies that have diverse rosters and
+            inform yourself about and/or connect with festivals around the world
+            that have diverse line-ups.
           </li>
           <li>
             Delegate your curating power. Inform yourself about maker spaces and
@@ -1628,7 +1630,8 @@ export default () => {
           <li>
             Cover collectives, communities, and events that continue to do
             excellent work in regards to gender and racial diversity; to show
-            that it’s possible, more so when these initiatives are successful.
+            that it&apos;s possible, more so when these initiatives are
+            successful.
           </li>
           <li>
             Provide a broader perspective on women DJs and artists, such as
@@ -1637,7 +1640,7 @@ export default () => {
           </li>
           <li>
             Incorporate women into other commemorative initiatives outside of
-            Women’s History Month.
+            Women&apos;s History Month.
           </li>
           <li>
             Include commentary from artists of marginalized genders on a range

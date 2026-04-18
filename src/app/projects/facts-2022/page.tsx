@@ -823,10 +823,10 @@ export default () => {
           gender proportions by gender of curators
         </h3>
         <p>
-          To assess an association between the gender of a festival’s artistic
-          directors and the gender of the performing acts, Table 9 shows data
-          for 2020 to 2021. The proportion of female and non-binary acts is
-          highest for festivals with an all female team:{" "}
+          To assess an association between the gender of a festival&apos;s
+          artistic directors and the gender of the performing acts, Table 9
+          shows data for 2020 to 2021. The proportion of female and non-binary
+          acts is highest for festivals with an all female team:{" "}
           <span className="factsStat">57.4%</span> and{" "}
           <span className="factsStat">10.7%</span>, respectively. The proportion
           of female acts is similar for festivals with an all male team, or a
@@ -1031,7 +1031,7 @@ export default () => {
             className="clickLinkFacts"
             title="https://www.musicbusinessworldwide.com/heres-what-the-three-major-music-companies-pay-women-compared-to-men-in-the-uk/"
           >
-            Here’s what women are earning (compared to men) in the UK music
+            Here&apos;s what women are earning (compared to men) in the UK music
             industry
           </Link>{" "}
           [October 2021]
@@ -1042,10 +1042,10 @@ export default () => {
           Nation. The mean average pay gap ranged between 15.3% and 34.3% across
           the 6 companies; for example, the mean average hourly rate of pay
           across the whole of Warner Music UK in April 2020 was 30% lower for
-          women vs. men. MBW’s study is similar to FACTS in that they analyze
-          gender; the study also represents an aspirational [though likely
-          impossible] goal for FACTS, which would be to analyze the pay gap
-          among the larger festival lineups.
+          women vs. men. MBW&apos;s study is similar to FACTS in that they
+          analyze gender; the study also represents an aspirational [though
+          likely impossible] goal for FACTS, which would be to analyze the pay
+          gap among the larger festival lineups.
         </p>
 
         <p>
@@ -1132,7 +1132,7 @@ export default () => {
             title="https://pec.ac.uk/wp-content/uploads/2024/01/PEC-report-class-in-the-creative-industries-FINAL.pdf"
           >
             Getting in and getting on: Class, participation and job quality in
-            the UK’s Creative Industries
+            the UK&apos;s Creative Industries
           </Link>{" "}
           [August 2020]
           <br />A report on social mobility in the UK creative industries. It
@@ -1269,9 +1269,9 @@ export default () => {
           This is a project that measures the gender diversity of the authors
           cited in Wikipedia articles. Its aims and methods are similar to those
           of FACTS in that it examines the list of citations in a Wikipedia
-          article [its “lineup”], associates a gender with the author[s]
-          [“artist”] of each citation, and then visualizes the gender statistics
-          graphically.
+          article [its &quot;lineup&quot;], associates a gender with the
+          author[s] [&quot;artist&quot;] of each citation, and then visualizes
+          the gender statistics graphically.
         </p>
 
         <h3 className="factsSubheadingDiscussion">
@@ -1294,8 +1294,8 @@ export default () => {
         <p>
           Another very frequent phenomenon was the presence of different
           information about the same festival edition in different media
-          sources. For instance, a festival’s Resident Advisor page often lists
-          a different number of acts than the Facebook event. In addition,
+          sources. For instance, a festival&apos;s Resident Advisor page often
+          lists a different number of acts than the Facebook event. In addition,
           programs are frequently updated as plans change, thus various versions
           can be found online. Quite a few websites or single web pages
           disappear, or substantially change over time, making it difficult to
@@ -1372,10 +1372,10 @@ export default () => {
           >
             Musicboard Berlin
           </Link>{" "}
-          conditions festival funding on the following: “…ensure the
+          conditions festival funding on the following: &quot;…ensure the
           participation of at least 50 percent female, non-binary, and queer
-          artists.” We do not assume all institutional public funding has such
-          requirements, but there are indications in our data that publicly
+          artists.&quot; We do not assume all institutional public funding has
+          such requirements, but there are indications in our data that publicly
           funded festivals have higher proportions of female acts.
         </p>
       </section>

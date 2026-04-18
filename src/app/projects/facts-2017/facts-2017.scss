@@ -1,0 +1,55 @@
+@use "../../../styles/facts-shared" as *;
+
+.factsCover {
+  width: 50%;
+}
+
+.clickLinkFacts {
+  color: #42b54a;
+  font-weight: normal;
+
+  &:hover {
+    background-color: #42b54a;
+    color: #ffffff;
+  }
+}
+
+h2.factsChapter {
+  color: #ed3c95;
+}
+
+.factsSubheading {
+  color: #ed3c95;
+}
+
+.factsStat {
+  color: #ed3c95;
+}
+
+.factsTableDescription,
+.factsFigureDescription {
+  color: #008183;
+}
+
+.factsBulletList {
+  &--methods {
+    li {
+      &::marker {
+        color: #008183;
+      }
+    }
+  }
+
+  &--discussion {
+    li {
+      &::marker {
+        color: #ed3c95;
+        font-size: 1.5em;
+      }
+    }
+  }
+}
+
+.pageNumbers {
+  color: #ed3c95;
+}
