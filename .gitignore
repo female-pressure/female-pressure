@@ -21,6 +21,9 @@ db/*.pem
 /out/
 /cache/
 
+# media files (served separately from server)
+/public/audio
+
 # production
 /build
 

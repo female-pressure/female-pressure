@@ -3,6 +3,7 @@ import Image from "next/image"
 import Link from "next/link"
 import type { Metadata } from "next"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
+import { CdTracklist, cd1Tracks } from "@/components/opensounds/CdTracklist"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "open:sounds",
@@ -119,174 +120,47 @@ export default async () => {
           </figure>
         </div>
         <br />
-        <h3>track listing cd1</h3>
-        01.{" "}
-        <Link
-          className="clickLink"
-          href="https://www.discogs.com/artist/217199-Catarina-Pratter"
-          target="_blank"
-        >
-          Catarina Pratter
-        </Link>{" "}
-        - Let Me Go
-        <br />
-        02.{" "}
-        <Link
-          className="clickLink"
-          href="https://soundcloud.com/djravissa"
-          target="_blank"
-        >
-          Ravissa
-        </Link>{" "}
-        - Track3
-        <br />
-        03.{" "}
-        <Link
-          className="clickLink"
-          href="https://www.trost.at/artist-chra.html"
-          target="_blank"
-        >
-          Chra
-        </Link>{" "}
-        - land(of)mine
-        <br />
-        04.{" "}
-        <Link
-          className="clickLink"
-          href="https://www.discogs.com/artist/476936-Tibcurl"
-          target="_blank"
-        >
-          Tibcurl
-        </Link>{" "}
-        - Uma
-        <br />
-        05.{" "}
-        <Link
-          className="clickLink"
-          href="https://www.discogs.com/artist/293339-Dunja-2"
-          target="_blank"
-        >
-          Dunja
-        </Link>{" "}
-        - Pirol
-        <br />
-        06.{" "}
-        <Link
-          className="clickLink"
-          href="https://www.discogs.com/artist/217199-Catarina-Pratter"
-          target="_blank"
-        >
-          Catarina Pratter
-        </Link>{" "}
-        - Give It Up
-        <br />
-        07.{" "}
-        <Link
-          className="clickLink"
-          href="http://skylla.klingt.org/"
-          target="_blank"
-        >
-          Silly
-        </Link>{" "}
-        - Xylish
-        <br />
-        08.{" "}
-        <Link
-          className="clickLink"
-          href="https://www.facebook.com/irradiationTEMP"
-          target="_blank"
-        >
-          irradiation
-        </Link>{" "}
-        - wunschtraum nr1
-        <br />
-        09.{" "}
-        <Link
-          className="clickLink"
-          href="https://shroombab.at/"
-          target="_blank"
-        >
-          Shroombab
-        </Link>{" "}
-        &amp; Terra - Oh Johnny
-        <br />
-        10.{" "}
-        <Link
-          className="clickLink"
-          href="https://indigo-inc.at/"
-          target="_blank"
-        >
-          Electric Indigo
-        </Link>{" "}
-        feat. Barca Baxant - Dirty Floor
-        <br />
-        11.{" "}
-        <Link
-          className="clickLink"
-          href="https://soundcloud.com/djravissa"
-          target="_blank"
-        >
-          Ravissa
-        </Link>{" "}
-        &amp;{" "}
-        <Link
-          className="clickLink"
-          href="https://www.play.fm/dunja"
-          target="_blank"
-        >
-          Dunja
-        </Link>{" "}
-        - JF
-        <br />
-        12.{" "}
-        <Link
-          className="clickLink"
-          href="https://shroombab.at/"
-          target="_blank"
-        >
-          Shroombab
-        </Link>{" "}
-        - Night Owl
-        <br />
-        13.{" "}
-        <Link
-          className="clickLink"
-          href="https://www.play.fm/dunja"
-          target="_blank"
-        >
-          Dunja
-        </Link>{" "}
-        - 1000 Miles
-        <br />
-        14.{" "}
-        <Link
-          className="clickLink"
-          href="https://indigo-inc.at/"
-          target="_blank"
-        >
-          Electric Indigo
-        </Link>{" "}
-        - Beautiful Angelica / o:s edit
-        <br />
-        15. June feat.{" "}
-        <Link
-          className="clickLink"
-          href="https://fm4.orf.at/soundpark/s/suetoyou/main"
-          target="_blank"
-        >
-          Suetoyou
-        </Link>{" "}
-        - No Angel
-        <br />
-        16.{" "}
-        <Link
-          className="clickLink"
-          href="https://www.discogs.com/artist/217199-Catarina-Pratter"
-          target="_blank"
-        >
-          Catarina Pratter
-        </Link>{" "}
-        - Groove, Bastard!
+        <h3>
+          track listing cd1
+          <a
+            href="https://creativecommons.org/licenses/by-nc-nd/3.0/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Creative Commons BY-NC-ND 3.0 license"
+            title='"https://creativecommons.org/licenses/by-nc-nd/3.0/"'
+            style={{
+              display: "inline-flex",
+              gap: "0.3rem",
+              marginLeft: "1rem",
+            }}
+          >
+            <Image
+              src="/icons/creativecommons/CC.svg"
+              alt="CC"
+              width={20}
+              height={20}
+            />
+            <Image
+              src="/icons/creativecommons/BY.svg"
+              alt="BY"
+              width={20}
+              height={20}
+            />
+            <Image
+              src="/icons/creativecommons/NC.svg"
+              alt="NC"
+              width={20}
+              height={20}
+            />
+            <Image
+              src="/icons/creativecommons/ND.svg"
+              alt="ND"
+              width={20}
+              height={20}
+            />
+          </a>
+        </h3>
+        <CdTracklist tracks={cd1Tracks} />
         <br />
         <br />
         <figure className="figurePictures">

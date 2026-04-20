@@ -1,0 +1,93 @@
+@use "../../styles/variables.module" as v;
+
+.trackList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 100;
+}
+
+.trackRow {
+  line-height: 1.4;
+}
+
+.trackPlayer {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-left: 0.5rem;
+}
+
+.trackPlayBtn {
+  width: 20px;
+  height: 20px;
+  border: 1px solid black;
+  border-radius: 50%;
+  background: transparent;
+  color: black;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.2s;
+
+  svg {
+    fill: currentColor;
+    &:has(polygon) {
+      transform: translateX(1px);
+    }
+  }
+
+  &:hover {
+    background-color: #008ca8;
+    color: white;
+    border-color: #008ca8;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #008ca8;
+    outline-offset: 2px;
+  }
+}
+
+.trackProgress {
+  display: inline-block;
+  position: relative;
+  width: 60px;
+  height: 2px;
+  background-color: #e0e0e0;
+  overflow: visible;
+  opacity: 0;
+  transition: opacity 0.2s;
+  cursor: pointer;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -6px 0;
+  }
+
+  &[data-active="true"] {
+    opacity: 1;
+  }
+
+  @media (max-width: 600px) {
+    width: 40px;
+  }
+
+  @media (max-width: 430px) {
+    width: 20px;
+  }
+}
+
+.trackProgressFill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-color: #008ca8;
+  transform-origin: left center;
+  transform: scaleX(0);
+}
