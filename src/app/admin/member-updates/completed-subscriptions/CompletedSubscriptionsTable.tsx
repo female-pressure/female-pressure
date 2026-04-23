@@ -140,33 +140,35 @@ const CompletedSubscriptionsTable = ({ requests }: Props) => {
         >
           {(
             [
-              { key: "request", label: "date requested" },
-              { key: "member_id", label: "member id" },
-              { key: "greeting_name", label: "greeting name" },
-              { key: "display_name", label: "display name" },
-              { key: "email_address", label: "email address" },
-              { key: "done", label: "done date" },
-            ] as { key: SortKey; label: string }[]
+              { key: "request", label: "date requested", sortable: true },
+              { key: "member_id", label: "member id", sortable: true },
+              { key: "greeting_name", label: "greeting name", sortable: true },
+              { key: "display_name", label: "display name", sortable: true },
+              { key: "email_address", label: "email address", sortable: true },
+              { key: "done", label: "done date", sortable: false },
+            ] as { key: SortKey; label: string; sortable: boolean }[]
           ).map(({ key, label }) => (
             <div
               key={key}
               className={`${styles.tableCell} ${styles.headerCellWithSort}`}
             >
               <span className={styles.headerLabel}>{label}</span>
-              <button
-                type="button"
-                onClick={(event) => {
-                  event.stopPropagation()
-                  toggleSort(key)
-                }}
-                className={styles.sortIconButton}
-                aria-label={`sort by ${label}`}
-              >
-                <AdminSortIcon
-                  active={sortKey === key}
-                  direction={sortDirection}
-                />
-              </button>
+              {key !== "done" ? (
+                <button
+                  type="button"
+                  onClick={(event) => {
+                    event.stopPropagation()
+                    toggleSort(key)
+                  }}
+                  className={styles.sortIconButton}
+                  aria-label={`sort by ${label}`}
+                >
+                  <AdminSortIcon
+                    active={sortKey === key}
+                    direction={sortDirection}
+                  />
+                </button>
+              ) : null}
             </div>
           ))}
         </div>

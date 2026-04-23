@@ -1,7 +1,7 @@
 .tableHeader {
   grid-template-columns:
-    minmax(140px, 1.2fr)
-    minmax(110px, 0.8fr)
+    minmax(155px, 1.2fr)
+    minmax(150px, 150px)
     minmax(180px, 1.5fr)
     minmax(180px, 1.5fr)
     minmax(220px, 2fr)
@@ -10,8 +10,8 @@
 
 .tableRow {
   grid-template-columns:
-    minmax(140px, 1.2fr)
-    minmax(110px, 0.8fr)
+    minmax(155px, 1.2fr)
+    minmax(150px, 150px)
     minmax(180px, 1.5fr)
     minmax(180px, 1.5fr)
     minmax(220px, 2fr)
