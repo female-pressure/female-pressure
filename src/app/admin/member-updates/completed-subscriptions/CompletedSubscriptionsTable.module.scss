@@ -1,0 +1,29 @@
+.tableHeader {
+  grid-template-columns:
+    minmax(140px, 1.2fr)
+    minmax(110px, 0.8fr)
+    minmax(180px, 1.5fr)
+    minmax(180px, 1.5fr)
+    minmax(220px, 2fr)
+    minmax(140px, 1.2fr);
+}
+
+.tableRow {
+  grid-template-columns:
+    minmax(140px, 1.2fr)
+    minmax(110px, 0.8fr)
+    minmax(180px, 1.5fr)
+    minmax(180px, 1.5fr)
+    minmax(220px, 2fr)
+    minmax(140px, 1.2fr);
+}
+
+@media (max-width: 680px) {
+  .tableHeader {
+    display: none;
+  }
+
+  .tableRow {
+    grid-template-columns: 1fr;
+  }
+}

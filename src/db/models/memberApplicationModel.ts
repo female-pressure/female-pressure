@@ -1,6 +1,9 @@
 import type { PoolClient } from "pg"
 import type { Disclosure, Member } from "@/interfaces/models/members"
-import type { JoinRequest } from "@/interfaces/models/memberApplication"
+import type {
+  JoinRequest,
+  MailingListRequest,
+} from "@/interfaces/models/memberApplication"
 
 import { Result, err } from "neverthrow"
 import { z } from "zod"
@@ -288,6 +291,50 @@ async function fetchJoinRequests(): Promise<JoinRequest[]> {
   return await runQuery(queryString)
 }
 
+async function fetchPendingMailingListRequests(): Promise<
+  MailingListRequest[]
+> {
+  const queryString = `
+      SELECT ml.request
+           , ml.member_id
+           , COALESCE(m.nickname, m.first_name) AS greeting_name
+           , dn.name AS display_name
+           , COALESCE(m.email, m.email_tobe) AS email_address
+           , ml.done
+        FROM ml_requests ml
+        JOIN members m
+          ON m.member_id = ml.member_id
+   LEFT JOIN names dn
+          ON dn.member_id = m.member_id
+         AND dn.name_type = 'display_name'::name_type
+       WHERE ml.done IS NULL
+    ORDER BY ml.request DESC
+  `
+  return await runQuery<MailingListRequest>(queryString)
+}
+
+async function fetchCompletedMailingListRequests(): Promise<
+  MailingListRequest[]
+> {
+  const queryString = `
+      SELECT ml.request
+           , ml.member_id
+           , COALESCE(m.nickname, m.first_name) AS greeting_name
+           , dn.name AS display_name
+           , COALESCE(m.email, m.email_tobe) AS email_address
+           , ml.done
+        FROM ml_requests ml
+        JOIN members m
+          ON m.member_id = ml.member_id
+   LEFT JOIN names dn
+          ON dn.member_id = m.member_id
+         AND dn.name_type = 'display_name'::name_type
+       WHERE ml.done IS NOT NULL
+    ORDER BY ml.done DESC
+  `
+  return await runQuery<MailingListRequest>(queryString)
+}
+
 async function deleteJoinRequest(memberId: string) {
   const query = `
     DELETE FROM members
@@ -299,11 +346,29 @@ async function deleteJoinRequest(memberId: string) {
   return deletedRows.length > 0
 }
 
+async function completeMailingListRequest(memberId: string) {
+  const query = `
+    UPDATE ml_requests ml
+       SET done = current_timestamp
+         , done_email = m.email
+      FROM members m
+     WHERE ml.member_id = m.member_id
+       AND ml.member_id = $1
+       AND ml.done IS NULL
+ RETURNING ml.member_id
+  `
+  const updatedRows = await runQuery<{ member_id: string }>(query, [memberId])
+  return updatedRows.length > 0
+}
+
 export {
   approveMemberApplication,
   createAccount,
   createMemberApplication,
   checkAccountHash,
+  completeMailingListRequest,
   deleteJoinRequest,
+  fetchCompletedMailingListRequests,
+  fetchPendingMailingListRequests,
   fetchJoinRequests,
 }
