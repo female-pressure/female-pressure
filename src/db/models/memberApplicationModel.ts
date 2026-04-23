@@ -21,7 +21,7 @@ import { setupMemberProfile, MINUTES_LOCKED } from "./memberModel"
  */
 
 const VALID_MINUTES_EMAIL_VERIFICATION = 60
-const VALID_MINUTES_ACCOUNT = 12 * 60
+const VALID_DAYS_ACCOUNT = 7
 
 type MemberApplication = z.infer<typeof joinFormSchema>
 type CreateAccountData = z.infer<typeof createAccountSchema>
@@ -35,7 +35,7 @@ async function approveMemberApplication(
   const query = `
       UPDATE members
          SET account_hash = $2
-           , account_until = current_timestamp + $3
+           , account_until = current_timestamp +  interval '${VALID_DAYS_ACCOUNT} day'
            , member_status = 'approved'
        WHERE member_id = $1
              AND member_status = 'applicant'
@@ -45,7 +45,6 @@ async function approveMemberApplication(
   const result = await runQuery<{ email: string }>(query, [
     memberId,
     accountToken,
-    VALID_MINUTES_ACCOUNT.toString(),
   ])
   return result ? result[0] : null
 }
@@ -56,6 +55,7 @@ async function checkAccountHash(token: string): Promise<{
   first_name: string
   last_name: string
   display_name: string
+  workfields: string[]
   disclose: Omit<Disclosure, "phone" | "pronouns" | "blurb">
 } | null> {
   const query = `
@@ -64,6 +64,7 @@ async function checkAccountHash(token: string): Promise<{
            , first_name
            , last_name
            , COALESCE(n.name, '') AS display_name
+           , wf.workfields
            , JSON_BUILD_OBJECT(
               'email', m.disclose_email,
               'firstName', m.disclose_first_name,
@@ -73,6 +74,18 @@ async function checkAccountHash(token: string): Promise<{
         FROM members m
    LEFT JOIN names n ON n.member_id = m.member_id
              AND n.name_type = 'display_name'
+ LEFT JOIN (
+              SELECT c.member_id
+                   , ARRAY_AGG(
+                      f.name::text ORDER BY c.rank DESC,
+                      f.name::text
+                   ) AS workfields
+                FROM fieldsgenres_conn c
+                JOIN fieldsgenres_v f ON f.name = c.name
+               WHERE f.path[1] = 'work field'
+            GROUP BY c.member_id
+           ) wf
+           ON wf.member_id = m.member_id
        WHERE account_hash = $1
              AND member_status = 'approved'
              AND email_verified IS NOT NULL
