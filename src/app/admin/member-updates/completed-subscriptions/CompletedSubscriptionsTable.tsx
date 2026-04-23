@@ -4,10 +4,13 @@ import type { PageSize } from "@/interfaces/models/search"
 import type { MailingListRequest } from "@/interfaces/models/memberApplication"
 
 import classnames from "classnames"
+import Image from "next/image"
 import React, { useMemo, useState } from "react"
 import Pager from "@/components/search/Pager"
 import PageSizeSelector from "@/components/search/PageSizeSelector"
 import AdminSortIcon from "@/components/vectors/AdminSortIcon"
+import formStyles from "@/components/form/Form.module.scss"
+import copySymbol from "../../../../../public/symbols/copySymbol.svg"
 
 import styles from "../../join-requests/pending-join-requests/JoinRequestsTable.module.scss"
 import completedStyles from "./CompletedSubscriptionsTable.module.scss"
@@ -62,6 +65,7 @@ const CompletedSubscriptionsTable = ({ requests }: Props) => {
   const [sortDirection, setSortDirection] = useState<SortDirection>("desc")
   const [pageSize, setPageSize] = useState<PageSize>(DEFAULT_PAGE_SIZE)
   const [currentPage, setCurrentPage] = useState(0)
+  const [copiedMemberId, setCopiedMemberId] = useState<number | null>(null)
 
   const sortedRequests = useMemo(
     () =>
@@ -106,6 +110,15 @@ const CompletedSubscriptionsTable = ({ requests }: Props) => {
   const handlePageSizeChange = (nextPageSize: PageSize) => {
     setPageSize(nextPageSize)
     setCurrentPage(0)
+  }
+
+  async function handleCopyEmail(email: string | null, memberId: number) {
+    if (!email) {
+      return
+    }
+    await navigator.clipboard.writeText(email)
+    setCopiedMemberId(memberId)
+    setTimeout(() => setCopiedMemberId(null), 250)
   }
 
   return (
@@ -176,7 +189,39 @@ const CompletedSubscriptionsTable = ({ requests }: Props) => {
                 {request.display_name ?? "-"}
               </div>
               <div className={styles.tableCell}>
-                {request.email_address ?? "-"}
+                {request.email_address ? (
+                  <span className={completedStyles.emailCellContent}>
+                    <button
+                      type="button"
+                      className={completedStyles.copyEmailButton}
+                      onClick={(event) => {
+                        event.preventDefault()
+                        event.stopPropagation()
+                        void handleCopyEmail(
+                          request.email_address,
+                          request.member_id
+                        )
+                      }}
+                      aria-label="copy email address"
+                    >
+                      <Image
+                        src={copySymbol}
+                        alt="copy email"
+                        width={16}
+                        height={16}
+                        className={classnames(formStyles.copyIcon, {
+                          [formStyles.iconCopied]:
+                            copiedMemberId === request.member_id,
+                        })}
+                      />
+                    </button>
+                    <span className={completedStyles.emailText}>
+                      {request.email_address}
+                    </span>
+                  </span>
+                ) : (
+                  "-"
+                )}
               </div>
               <div className={styles.tableCell}>{formatDate(request.done)}</div>
             </div>

@@ -4,11 +4,13 @@ import type { PageSize } from "@/interfaces/models/search"
 import type { MailingListRequest } from "@/interfaces/models/memberApplication"
 
 import classnames from "classnames"
+import Image from "next/image"
 import React, { useEffect, useMemo, useState } from "react"
 import Pager from "@/components/search/Pager"
 import PageSizeSelector from "@/components/search/PageSizeSelector"
 import AdminSortIcon from "@/components/vectors/AdminSortIcon"
 import formStyles from "@/components/form/Form.module.scss"
+import copySymbol from "../../../../../public/symbols/copySymbol.svg"
 
 import styles from "../../join-requests/pending-join-requests/JoinRequestsTable.module.scss"
 import subscriptionStyles from "./SubscriptionRequestsTable.module.scss"
@@ -32,11 +34,11 @@ const formatDate = (date: Date | null) => {
   if (!date) {
     return "-"
   }
-  return new Date(date).toLocaleDateString("en-GB", {
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  })
+  const d = new Date(date)
+  const year = d.getFullYear()
+  const month = String(d.getMonth() + 1).padStart(2, "0")
+  const day = String(d.getDate()).padStart(2, "0")
+  return `${year} - ${month} - ${day}`
 }
 
 function getSortValue(request: MailingListRequest, key: SortKey) {
@@ -70,6 +72,7 @@ const SubscriptionRequestsTable = ({ requests }: Props) => {
   const [completeRequestError, setCompleteRequestError] = useState<
     string | null
   >(null)
+  const [copiedMemberId, setCopiedMemberId] = useState<number | null>(null)
 
   const sortedRequests = useMemo(
     () =>
@@ -161,6 +164,15 @@ const SubscriptionRequestsTable = ({ requests }: Props) => {
     setRequestToComplete(request)
   }
 
+  async function handleCopyEmail(email: string | null, memberId: number) {
+    if (!email) {
+      return
+    }
+    await navigator.clipboard.writeText(email)
+    setCopiedMemberId(memberId)
+    setTimeout(() => setCopiedMemberId(null), 250)
+  }
+
   return (
     <div className={styles.wrapper}>
       <div className={styles.pageSizeControlRow}>
@@ -232,7 +244,39 @@ const SubscriptionRequestsTable = ({ requests }: Props) => {
                 {request.display_name ?? "-"}
               </div>
               <div className={styles.tableCell}>
-                {request.email_address ?? "-"}
+                {request.email_address ? (
+                  <span className={subscriptionStyles.emailCellContent}>
+                    <button
+                      type="button"
+                      className={subscriptionStyles.copyEmailButton}
+                      onClick={(event) => {
+                        event.preventDefault()
+                        event.stopPropagation()
+                        void handleCopyEmail(
+                          request.email_address,
+                          request.member_id
+                        )
+                      }}
+                      aria-label="copy email address"
+                    >
+                      <Image
+                        src={copySymbol}
+                        alt="copy email"
+                        width={16}
+                        height={16}
+                        className={classnames(formStyles.copyIcon, {
+                          [formStyles.iconCopied]:
+                            copiedMemberId === request.member_id,
+                        })}
+                      />
+                    </button>
+                    <span className={subscriptionStyles.emailText}>
+                      {request.email_address}
+                    </span>
+                  </span>
+                ) : (
+                  "-"
+                )}
               </div>
               <div className={`${styles.tableCell} ${styles.tableCellCenter}`}>
                 <div

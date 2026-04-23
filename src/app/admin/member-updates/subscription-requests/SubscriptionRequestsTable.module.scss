@@ -18,6 +18,28 @@
     minmax(80px, 0.6fr);
 }
 
+.emailCellContent {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+}
+
+.emailText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-wrap: nowrap;
+}
+
+.copyEmailButton {
+  border: none;
+  background: none;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+
 @media (max-width: 680px) {
   .tableHeader {
     display: none;
