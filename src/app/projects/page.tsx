@@ -63,7 +63,6 @@ const ProjectsPage = async () => {
                     }`}
                     width={0}
                     height={0}
-                    priority={index === 0}
                   />
                 )}
               </div>
