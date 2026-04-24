@@ -7,25 +7,24 @@ import type { MaxCatalogLimits } from "@/interfaces/models/maxCatalog"
 
 import classnames from "classnames"
 import { useState, useEffect, useRef, useActionState, useMemo } from "react"
-import Image from "next/image"
 import { useRouter } from "next/navigation"
+import React from "react"
 import Cookies from "js-cookie"
 
 import { createAccountSchema } from "@/lib/validation/schemas"
 import { passwordValidator } from "@/lib/validation/validators"
 
+import { useClickOutside } from "@/hooks/useClickOutside"
 import { createAccountAction, type CreateAccountResult } from "./actions"
 
 import FilterTree from "@/components/search/FilterTree"
-import FlashMessage from "@/components/shared/FlashMessage"
 import InfoBubble from "@/components/shared/InfoBubble"
 import InputError from "@/components/form/InputError"
 import LocationSearchField from "@/components/form/LocationSearchField"
 import PrivacySelector from "@/app/member/profile-settings/PrivacySelector"
 import SubmitButton from "@/components/form/SubmitButton"
 import Password from "@/components/member/Password"
-
-import clearSymbol from "../../../public/symbols/clearSymbol.svg"
+import TagList from "@/components/form/TagList"
 
 import styles from "@/components/form/Form.module.scss"
 import profileStyles from "@/app/member/profile-settings/ProfileSettingsForm.module.scss"
@@ -117,9 +116,6 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
     success: false,
     errors: {},
   } satisfies CreateAccountResult)
-  const [flashKey, setFlashKey] = useState(0)
-  const [hasSubmitted, setHasSubmitted] = useState(false)
-
   const locationRef = useRef<HTMLDivElement>(null)
   const workFieldsRef = useRef<HTMLDivElement>(null)
   const genresRef = useRef<HTMLDivElement>(null)
@@ -130,41 +126,20 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
       setErrors({})
       Cookies.set("welcome", `${token}-${greetingName}`)
       router.push(`/create-account?token=${token}`)
-    } else {
+    } else if (Object.keys(state.errors).length > 0) {
       setErrors(state.errors)
     }
   }, [state])
 
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (
-        locationRef.current &&
-        !locationRef.current.contains(event.target as Node)
-      ) {
-        setLocationsOpen(false)
-      }
-      if (
-        workFieldsRef.current &&
-        !workFieldsRef.current.contains(event.target as Node)
-      ) {
-        setWorkFieldsOpen(false)
-      }
-      if (
-        genresRef.current &&
-        !genresRef.current.contains(event.target as Node)
-      ) {
-        setGenresOpen(false)
-      }
-    }
-    if (locationsOpen || workFieldsOpen || genresOpen) {
-      document.addEventListener("mousedown", handleClickOutside)
-    } else {
-      document.removeEventListener("mousedown", handleClickOutside)
-    }
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside)
-    }
-  }, [locationsOpen, workFieldsOpen, genresOpen])
+  useClickOutside(
+    [locationRef, workFieldsRef, genresRef],
+    [
+      () => setLocationsOpen(false),
+      () => setWorkFieldsOpen(false),
+      () => setGenresOpen(false),
+    ],
+    [locationsOpen, workFieldsOpen, genresOpen]
+  )
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -350,28 +325,6 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
     }
   }
 
-  // Track when form is submitted by watching pending state
-  useEffect(() => {
-    if (pending) {
-      setHasSubmitted(true)
-    }
-  }, [pending])
-
-  useEffect(() => {
-    // Only set errors if form was actually submitted
-    if (hasSubmitted && !state.success) {
-      setErrors(state.errors)
-    }
-  }, [state, hasSubmitted])
-
-  useEffect(() => {
-    // re-trigger flash messages even if it's the same outcome, but only if submitted
-    if (hasSubmitted && (state.success || (!state.success && state.errors))) {
-      setFlashKey((prev) => prev + 1)
-    }
-  }, [state, hasSubmitted])
-
-  // Validate form data against schema
   const isFormValid = useMemo(() => {
     const dataToValidate = getFormDataForSubmission()
     const result = createAccountSchema.safeParse(dataToValidate)
@@ -381,7 +334,6 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
   return (
     <div className={styles.formWrapper}>
       <form action={formAction} className={styles.formWrapper}>
-        {/* First Name */}
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
             <label htmlFor="first_name" className={styles.label}>
@@ -414,7 +366,6 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
           />
         </div>
 
-        {/* Last Name */}
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
             <label htmlFor="last_name" className={styles.label}>
@@ -447,7 +398,6 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
           />
         </div>
 
-        {/* Nickname */}
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
             <label htmlFor="nickname" className={styles.label}>
@@ -480,16 +430,14 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
           />
         </div>
 
-        {/* Display / Artist Name */}
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
             <label htmlFor="display_name" className={styles.label}>
               display / artist name<span className={styles.asterisk}>*</span>
             </label>
             <InfoBubble>
-              this is your primary listing name. please be aware that changing
-              your display name will also change your profile link. you can
-              change your display name only every 6 months!
+              this is your primary listing name and the basis for your profile
+              link. you can only change it every 6 months.
             </InfoBubble>
           </div>
           <input
@@ -508,7 +456,6 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
           {errors?.display_name && <InputError error={errors.display_name} />}
         </div>
 
-        {/* Location */}
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
             <label htmlFor="location" className={styles.label}>
@@ -536,33 +483,17 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
             hasError={!!errors?.locations}
             disabled={formData.locations.length >= maxCatalogLimits.locations}
           />
-          {formData.locations && formData.locations.length > 0 && (
-            <div className={profileStyles.tagContainer}>
-              {formData.locations.map((location, index) => (
-                <div
-                  key={index}
-                  className={classnames(
-                    searchStyles.tag,
-                    searchStyles.locationTag
-                  )}
-                >
-                  <span>{location.name}</span>
-                  <Image
-                    src={clearSymbol}
-                    alt="clear symbol"
-                    className={classnames(searchStyles.removeTagButton)}
-                    width={15}
-                    height={15}
-                    onClick={() => removeLocation(index)}
-                  />
-                </div>
-              ))}
-            </div>
-          )}
+          <TagList
+            items={formData.locations.map((l, i) => ({
+              key: String(i),
+              label: l.name,
+            }))}
+            tagStyle={searchStyles.locationTag}
+            onRemove={removeLocation}
+          />
           {errors?.locations && <InputError error={errors.locations} />}
         </div>
 
-        {/* Work Fields */}
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
             <label className={styles.label}>
@@ -612,39 +543,19 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
               hasError={!!errors?.workfields}
             />
           </div>
-          {selectedWorkFields.length > 0 && (
-            <div className={profileStyles.tagContainer}>
-              {selectedWorkFields.map((field) => (
-                <div
-                  key={field}
-                  className={classnames(
-                    searchStyles.tag,
-                    searchStyles.workFieldTag
-                  )}
-                >
-                  <span>{field}</span>
-                  <Image
-                    src={clearSymbol}
-                    alt="clear symbol"
-                    className={searchStyles.removeTagButton}
-                    width={15}
-                    height={15}
-                    onClick={() => {
-                      const newSelection = selectedWorkFields.filter(
-                        (f) => f !== field
-                      )
-                      handleWorkFieldSelect(newSelection)
-                    }}
-                  />
-                </div>
-              ))}
-            </div>
-          )}
+          <TagList
+            items={selectedWorkFields.map((f) => ({ key: f, label: f }))}
+            tagStyle={searchStyles.workFieldTag}
+            onRemove={(i) =>
+              handleWorkFieldSelect(
+                selectedWorkFields.filter((_, idx) => idx !== i)
+              )
+            }
+          />
           {errors?.workfields && <InputError error={errors.workfields} />}
 
           <br />
 
-          {/* Music Genre */}
           <div className={styles.labelGroup}>
             <label className={styles.label}>music genres</label>
             <InfoBubble>
@@ -684,38 +595,16 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
               hasError={!!errors?.genres}
             />
           </div>
-          {selectedGenres.length > 0 && (
-            <div className={profileStyles.tagContainer}>
-              {selectedGenres.map((genre) => (
-                <div
-                  key={genre}
-                  className={classnames(
-                    searchStyles.tag,
-                    searchStyles.genreTag
-                  )}
-                >
-                  <span>{genre}</span>
-                  <Image
-                    src={clearSymbol}
-                    alt="clear symbol"
-                    className={searchStyles.removeTagButton}
-                    width={15}
-                    height={15}
-                    onClick={() => {
-                      const newSelection = selectedGenres.filter(
-                        (g) => g !== genre
-                      )
-                      handleGenreSelect(newSelection)
-                    }}
-                  />
-                </div>
-              ))}
-            </div>
-          )}
+          <TagList
+            items={selectedGenres.map((g) => ({ key: g, label: g }))}
+            tagStyle={searchStyles.genreTag}
+            onRemove={(i) =>
+              handleGenreSelect(selectedGenres.filter((_, idx) => idx !== i))
+            }
+          />
           {errors?.genres && <InputError error={errors.genres} />}
         </div>
 
-        {/* Email */}
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
             <label htmlFor="email" className={styles.label}>
@@ -735,7 +624,6 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
           />
         </div>
 
-        {/* Password */}
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
             <label htmlFor="password" className={styles.label}>
@@ -756,7 +644,6 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
           {errors?.password && <InputError error={errors.password} />}
         </div>
 
-        {/* Confirm Password */}
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
             <label htmlFor="confirmPassword" className={styles.label}>
@@ -775,18 +662,6 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
             <InputError error={errors.confirmPassword} />
           )}
         </div>
-
-        <FlashMessage
-          key={`errors-${flashKey}`}
-          isVisible={
-            hasSubmitted && !state.success && Object.keys(errors).length > 0
-          }
-          variant="error"
-        >
-          {errors.general
-            ? errors.general[0]
-            : "there were some errors with your form"}
-        </FlashMessage>
 
         <div>
           <div>

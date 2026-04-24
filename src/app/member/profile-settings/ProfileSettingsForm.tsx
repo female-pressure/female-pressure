@@ -8,7 +8,7 @@ import type FormError from "@/interfaces/FormError"
 
 import classnames from "classnames"
 import { startTransition, useState, useEffect, useRef, useMemo } from "react"
-import Image from "next/image"
+import React from "react"
 
 import { deleteKey } from "@/lib/object"
 import {
@@ -20,6 +20,7 @@ import { memberProfileSettingsSchema } from "@/lib/validation/schemas"
 import { profileSettingsValidators as fieldValidators } from "../../../lib/validation/validators"
 
 import { useResettableActionState } from "@/hooks/action"
+import { useClickOutside } from "@/hooks/useClickOutside"
 import { update } from "./actions"
 
 import AddableField from "@/components/form/AddableField"
@@ -35,8 +36,7 @@ import ProfileUrlCopy from "@/components/shared/ProfileUrlCopy"
 import SubmitButton from "@/components/form/SubmitButton"
 import WebLinkGroupField from "@/components/form/WebLinkGroupField"
 import PrivacySelector from "./PrivacySelector"
-
-import clearSymbol from "../../../../public/symbols/clearSymbol.svg"
+import TagList from "@/components/form/TagList"
 
 import styles from "@/components/form/Form.module.scss"
 import searchStyles from "@/components/search/search.module.scss"
@@ -155,36 +155,15 @@ const ProfileSettingsForm = ({
     }
   }, [JSON.stringify(state.errors)])
 
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (
-        locationRef.current &&
-        !locationRef.current.contains(event.target as Node)
-      ) {
-        setLocationsOpen(false)
-      }
-      if (
-        workFieldsRef.current &&
-        !workFieldsRef.current.contains(event.target as Node)
-      ) {
-        setWorkFieldsOpen(false)
-      }
-      if (
-        genresRef.current &&
-        !genresRef.current.contains(event.target as Node)
-      ) {
-        setGenresOpen(false)
-      }
-    }
-    if (locationsOpen || workFieldsOpen || genresOpen) {
-      document.addEventListener("mousedown", handleClickOutside)
-    } else {
-      document.removeEventListener("mousedown", handleClickOutside)
-    }
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside)
-    }
-  }, [locationsOpen, workFieldsOpen, genresOpen])
+  useClickOutside(
+    [locationRef, workFieldsRef, genresRef],
+    [
+      () => setLocationsOpen(false),
+      () => setWorkFieldsOpen(false),
+      () => setGenresOpen(false),
+    ],
+    [locationsOpen, workFieldsOpen, genresOpen]
+  )
 
   const nullEmptyString = (value: string) => (value === "" ? null : value)
 
@@ -505,29 +484,14 @@ const ProfileSettingsForm = ({
             hasError={!!errors?.locations}
             disabled={formData.locations.length >= maxCatalogLimits.locations}
           />
-          {formData.locations && formData.locations.length > 0 && (
-            <div className={profileStyles.tagContainer}>
-              {formData.locations.map((location, index) => (
-                <div
-                  key={index}
-                  className={classnames(
-                    searchStyles.tag,
-                    searchStyles.locationTag
-                  )}
-                >
-                  <span>{location.name}</span>
-                  <Image
-                    src={clearSymbol}
-                    alt="clear symbol"
-                    className={classnames(searchStyles.removeTagButton)}
-                    width={15}
-                    height={15}
-                    onClick={() => removeLocation(index)}
-                  />
-                </div>
-              ))}
-            </div>
-          )}
+          <TagList
+            items={formData.locations.map((l, i) => ({
+              key: String(i),
+              label: l.name,
+            }))}
+            tagStyle={searchStyles.locationTag}
+            onRemove={removeLocation}
+          />
           {errors?.locations && <InputError error={errors.locations} />}
         </div>
 
@@ -580,34 +544,15 @@ const ProfileSettingsForm = ({
               hasError={!!errors?.workfields}
             />
           </div>
-          {selectedWorkFields.length > 0 && (
-            <div className={profileStyles.tagContainer}>
-              {selectedWorkFields.map((field) => (
-                <div
-                  key={field}
-                  className={classnames(
-                    searchStyles.tag,
-                    searchStyles.workFieldTag
-                  )}
-                >
-                  <span>{field}</span>
-                  <Image
-                    src={clearSymbol}
-                    alt="clear symbol"
-                    className={searchStyles.removeTagButton}
-                    width={15}
-                    height={15}
-                    onClick={() => {
-                      const newSelection = selectedWorkFields.filter(
-                        (f) => f !== field
-                      )
-                      handleWorkFieldSelect(newSelection)
-                    }}
-                  />
-                </div>
-              ))}
-            </div>
-          )}
+          <TagList
+            items={selectedWorkFields.map((f) => ({ key: f, label: f }))}
+            tagStyle={searchStyles.workFieldTag}
+            onRemove={(i) =>
+              handleWorkFieldSelect(
+                selectedWorkFields.filter((_, idx) => idx !== i)
+              )
+            }
+          />
           {errors?.workfields && <InputError error={errors.workfields} />}
 
           <br />
@@ -651,31 +596,13 @@ const ProfileSettingsForm = ({
               hasError={!!errors?.genres}
             />
           </div>
-          {selectedGenres.length > 0 && (
-            <div className={profileStyles.tagContainer}>
-              {selectedGenres.map((genre) => (
-                <div
-                  key={genre}
-                  className={`${searchStyles.tag} ${searchStyles.genreTag}`}
-                >
-                  <span>{genre}</span>
-                  <Image
-                    src={clearSymbol}
-                    alt="clear symbol"
-                    className={searchStyles.removeTagButton}
-                    width={15}
-                    height={15}
-                    onClick={() => {
-                      const newSelection = selectedGenres.filter(
-                        (g) => g !== genre
-                      )
-                      handleGenreSelect(newSelection)
-                    }}
-                  />
-                </div>
-              ))}
-            </div>
-          )}
+          <TagList
+            items={selectedGenres.map((g) => ({ key: g, label: g }))}
+            tagStyle={searchStyles.genreTag}
+            onRemove={(i) =>
+              handleGenreSelect(selectedGenres.filter((_, idx) => idx !== i))
+            }
+          />
           {errors?.genres && <InputError error={errors.genres} />}
         </div>
 
