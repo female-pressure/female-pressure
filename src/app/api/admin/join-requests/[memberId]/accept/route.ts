@@ -29,7 +29,7 @@ export async function POST(req: NextRequest, context: RouteContext) {
     }
 
     const { message } = await req.json()
-    const subject = "your join request has been accepted"
+    const subject = "your join request has been approved"
     const createAccountLink = buildUrl("create-account", { token })
 
     sendMail(result.email, {
