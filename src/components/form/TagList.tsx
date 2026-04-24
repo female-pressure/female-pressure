@@ -1,7 +1,7 @@
 import Image from "next/image"
 import classnames from "classnames"
 
-import clearSymbol from "../../../public/symbols/xSymbol.svg"
+import clearSymbol from "../../../public/symbols/clearSymbol.svg"
 import searchStyles from "../search/search.module.scss"
 import profileStyles from "../../app/member/profile-settings/ProfileSettingsForm.module.scss"
 
