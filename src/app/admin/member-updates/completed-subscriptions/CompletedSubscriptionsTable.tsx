@@ -11,6 +11,7 @@ import PageSizeSelector from "@/components/search/PageSizeSelector"
 import AdminSortIcon from "@/components/vectors/AdminSortIcon"
 import formStyles from "@/components/form/Form.module.scss"
 import copySymbol from "../../../../../public/symbols/copySymbol.svg"
+import { formatDate } from "@/lib/formatDate"
 
 import styles from "../../join-requests/pending-join-requests/JoinRequestsTable.module.scss"
 import completedStyles from "./CompletedSubscriptionsTable.module.scss"
@@ -29,17 +30,6 @@ interface Props {
 }
 
 const DEFAULT_PAGE_SIZE: PageSize = 10
-
-const formatDate = (date: Date | null) => {
-  if (!date) {
-    return "-"
-  }
-  const d = new Date(date)
-  const year = d.getFullYear()
-  const month = String(d.getMonth() + 1).padStart(2, "0")
-  const day = String(d.getDate()).padStart(2, "0")
-  return `${year} - ${month} - ${day}`
-}
 
 function getSortValue(request: MailingListRequest, key: SortKey) {
   switch (key) {

@@ -97,6 +97,7 @@ const getQueueMetrics = async (): Promise<QueueMetricsRow> => {
          , (
              SELECT COUNT(*)::int
                FROM ml_requests
+              WHERE done IS NULL
            ) AS pending_mailing_list_requests
          , (
              SELECT COUNT(*)::int
