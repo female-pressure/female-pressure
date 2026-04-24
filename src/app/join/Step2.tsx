@@ -166,6 +166,8 @@ export default function Step2({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
 
+    dismissedServerErrors.current.clear() // ← reset before each submission
+
     if (!validateForm()) {
       setShowFlash(true)
       setSubmitAttempt((prev) => prev + 1)

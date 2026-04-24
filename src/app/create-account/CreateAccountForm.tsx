@@ -664,10 +664,8 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
         </div>
 
         <div>
-          <div>
-            all information can be updated later in the profile settings and
-            account settings.
-          </div>
+          all information can be updated later in the profile settings and
+          account settings.
         </div>
 
         <SubmitButton
