@@ -16,7 +16,7 @@ export default function Welcome({ name }: Props) {
       <br />
       <br />
       your account has been created. you can now{" "}
-      <Link href="/member/login" className="clicklink">
+      <Link href="/member/login" className="clickLink">
         log in
       </Link>{" "}
       to explore the network and update your settings.
