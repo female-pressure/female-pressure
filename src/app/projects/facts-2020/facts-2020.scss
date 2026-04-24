@@ -1,66 +1,66 @@
 @use "../../../styles/facts-shared" as *;
 
-.clickLinkFacts {
-  color: #008183;
-  font-weight: normal;
+.facts2020 {
+  .clickLinkFacts {
+    color: #008183;
 
-  &:hover {
-    background-color: #008183;
-    color: #ffffff;
+    &:hover {
+      background-color: #008183;
+      color: #ffffff;
+    }
   }
-}
 
-h2.factsChapter {
-  color: #008183;
-}
+  h2.factsChapter {
+    color: #008183;
+  }
 
-.factsSummaryHeading {
-  color: #ff3332;
-  margin-bottom: 0.5rem;
-}
+  .factsSummaryHeading {
+    color: #ff3332;
+    margin-bottom: 0.5rem;
+  }
 
-.factsSummaryText {
-  background-color: #ffffff;
-  border-color: #ff3332;
-  border-style: solid;
-  border-width: 2px;
-  color: #ff3332;
-  padding: 1.5rem;
-}
+  .factsSummaryText {
+    background-color: #ffffff;
+    border-color: #ff3332;
+    border-style: solid;
+    border-width: 2px;
+    color: #ff3332;
+    padding: 1.5rem;
+  }
 
-.factsSubheading {
-  color: #008183;
-}
+  .factsSubheading {
+    color: #008183;
+  }
 
-.factsStat {
-  color: #ff3332;
-}
+  .factsStat {
+    color: #ff3332;
+  }
 
-.factsTableDescription,
-.factsFigureDescription {
-  font-style: normal;
-  color: #008183;
-}
+  .factsTableDescription,
+  .factsFigureDescription {
+    color: #008183;
+  }
 
-.factsBulletList {
-  &--methods {
-    li {
-      &::marker {
-        color: #008183;
+  .factsBulletList {
+    &--methods {
+      li {
+        &::marker {
+          color: #008183;
+        }
+      }
+    }
+
+    &--discussion {
+      li {
+        &::marker {
+          color: #008183;
+          font-size: 1.5em;
+        }
       }
     }
   }
 
-  &--discussion {
-    li {
-      &::marker {
-        color: #008183;
-        font-size: 1.5em;
-      }
-    }
+  .pageNumbers {
+    color: black;
   }
-}
-
-.pageNumbers {
-  color: #ff3332;
 }

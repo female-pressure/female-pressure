@@ -13,7 +13,7 @@ export const metadata: Metadata = GenerateMetaData({
 
 export default () => {
   return (
-    <>
+    <div className="facts2022">
       <ScrollToTopOnMount />
       <div className="titleWrapper">
         <h1>FACTS 2022</h1>
@@ -2249,6 +2249,6 @@ export default () => {
           </Link>
         </p>
       </section>
-    </>
+    </div>
   )
 }

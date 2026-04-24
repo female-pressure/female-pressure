@@ -191,8 +191,8 @@ h2[id] {
   display: block;
   margin: 0.5rem 0 1rem 0;
 
-  @media (min-width: 800px) {
-    width: 800px;
+  @media (min-width: 875px) {
+    width: 875px;
   }
 }
 
@@ -219,7 +219,6 @@ h2[id] {
   margin: 0.5rem 0 2rem 0;
 }
 
-// Bullet lists
 .factsBulletList {
   padding-left: 1.5rem;
 

@@ -13,7 +13,7 @@ export const metadata: Metadata = GenerateMetaData({
 
 export default () => {
   return (
-    <>
+    <div className="facts2024">
       <ScrollToTopOnMount />
       <div className="titleWrapper">
         <h1>FACTS 2024</h1>
@@ -546,7 +546,7 @@ export default () => {
           className="factsFigureImage"
           unoptimized={true}
           src="/images/facts2024/figure1-1.png"
-          alt="figure 1.2: growth of the reports - festivals"
+          alt="figure 1.1: growth of the reports - festivals"
           width={1200}
           height={800}
         />
@@ -679,7 +679,7 @@ export default () => {
           className="factsFigureImageHalf"
           unoptimized={true}
           src="/images/facts2024/figure3-2.svg"
-          alt="figure 3.1: gender proportions of festival acts 2022-2023"
+          alt="figure 3.2: gender proportions of festival acts 2022-2023"
           width={1360}
           height={910}
         />
@@ -1900,6 +1900,6 @@ export default () => {
           </Link>
         </p>
       </section>
-    </>
+    </div>
   )
 }

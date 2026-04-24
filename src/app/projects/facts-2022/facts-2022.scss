@@ -1,113 +1,115 @@
 @use "../../../styles/facts-shared" as *;
 
-.clickLinkFacts {
-  &:hover {
-    background-color: #ff0d5e;
+.facts2022 {
+  .clickLinkFacts {
+    &:hover {
+      background-color: #ff0d5e;
+      color: #ffffff;
+    }
+  }
+
+  .factsChapter1 .clickLinkFacts:hover {
+    background-color: #fec800;
     color: #ffffff;
   }
-}
 
-.factsChapter1 .clickLinkFacts:hover {
-  background-color: #fec800;
-  color: #ffffff;
-}
+  .factsChapter2 .clickLinkFacts:hover {
+    background-color: #fe644f;
+    color: #ffffff;
+  }
 
-.factsChapter2 .clickLinkFacts:hover {
-  background-color: #fe644f;
-  color: #ffffff;
-}
+  .factsChapter4 .clickLinkFacts:hover {
+    background-color: #ff90a5;
+    color: #ffffff;
+  }
 
-.factsChapter4 .clickLinkFacts:hover {
-  background-color: #ff90a5;
-  color: #ffffff;
-}
+  .factsChapter5 .clickLinkFacts:hover {
+    background-color: #d2c86e;
+    color: #ffffff;
+  }
 
-.factsChapter5 .clickLinkFacts:hover {
-  background-color: #d2c86e;
-  color: #ffffff;
-}
+  .factsChapter6 .clickLinkFacts:hover {
+    background-color: #ff3332;
+    color: #ffffff;
+  }
 
-.factsChapter6 .clickLinkFacts:hover {
-  background-color: #ff3332;
-  color: #ffffff;
-}
+  .factsChapter7 .clickLinkFacts:hover {
+    background-color: #1042df;
+    color: #ffffff;
+  }
 
-.factsChapter7 .clickLinkFacts:hover {
-  background-color: #1042df;
-  color: #ffffff;
-}
+  .factsChapter8 .clickLinkFacts:hover {
+    background-color: #f39655;
+    color: #ffffff;
+  }
 
-.factsChapter8 .clickLinkFacts:hover {
-  background-color: #f39655;
-  color: #ffffff;
-}
+  // Chapter h2 colors (2022-specific: chapters 5–8)
+  .factsChapter5 h2 {
+    color: #d2c86e;
+  }
 
-// Chapter h2 colors (2022-specific: chapters 5–8)
-.factsChapter5 h2 {
-  color: #d2c86e;
-}
+  .factsChapter6 h2 {
+    color: #ff3332;
+  }
 
-.factsChapter6 h2 {
-  color: #ff3332;
-}
+  .factsChapter7 h2 {
+    color: #1042df;
+  }
 
-.factsChapter7 h2 {
-  color: #1042df;
-}
+  .factsChapter8 h2 {
+    color: #f39655;
+  }
 
-.factsChapter8 h2 {
-  color: #f39655;
-}
+  .factsSummaryHeadingConclusion {
+    color: #ff0d5e;
+    margin-bottom: 0.5rem;
+  }
 
-.factsSummaryHeadingConclusion {
-  color: #ff0d5e;
-  margin-bottom: 0.5rem;
-}
+  .factsSummaryTextConclusion {
+    background-color: #ff0d5e;
+    color: #ffffff;
+    padding: 1.5rem;
+  }
 
-.factsSummaryTextConclusion {
-  background-color: #ff0d5e;
-  color: #ffffff;
-  padding: 1.5rem;
-}
+  .factsSubheading {
+    color: #ff0d5e;
+  }
 
-.factsSubheading {
-  color: #ff0d5e;
-}
+  .factsSubheadingDiversity {
+    color: #d2c86e;
+    margin-bottom: 1rem;
+  }
 
-.factsSubheadingDiversity {
-  color: #d2c86e;
-  margin-bottom: 1rem;
-}
+  .factsSubheadingCredits {
+    color: #ff0d5e;
+    margin-bottom: 1rem;
+  }
 
-.factsSubheadingCredits {
-  color: #ff0d5e;
-  margin-bottom: 1rem;
-}
+  .factsStat {
+    color: #ff0d5e;
+  }
 
-.factsStat {
-  color: #ff0d5e;
-}
+  .factsChapter7 h3 {
+    color: #1042df;
+  }
 
-.factsChapter7 h3 {
-  color: #1042df;
-}
+  .factsChapter6 blockquote {
+    font-style: italic;
+  }
 
-.factsChapter6 blockquote {
-  font-style: italic;
-}
+  .factsBulletList {
+    &--diversity {
+      li {
+        color: black;
 
-.factsBulletList {
-  &--diversity {
-    li {
-      color: black;
+        &::before {
+          display: none;
+        }
 
-      &::before {
-        display: none;
-      }
-
-      &::marker {
-        color: #d2c86e;
-        font-size: 1.5em;
+        &::marker {
+          color: #d2c86e;
+          font-size: 1.5em;
+        }
       }
     }
   }
