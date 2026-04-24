@@ -54,7 +54,7 @@ export default function Step2({
   const [errors, setErrors] = useState<{ [key: string]: string }>({})
   const [showFlash, setShowFlash] = useState(false)
   const [submitAttempt, setSubmitAttempt] = useState(0)
-
+  const dismissedServerErrors = useRef<Set<string>>(new Set())
   const [selectedWorkFields, setSelectedWorkFields] = useState<string[]>([])
   const [workFieldsOpen, setWorkFieldsOpen] = useState(false)
 
@@ -84,8 +84,13 @@ export default function Step2({
   const maxLength = 500
 
   useEffect(() => {
-    if (Object.keys(serverErrors).length > 0) {
-      setErrors((prev) => ({ ...prev, ...serverErrors }))
+    const undismissed = Object.fromEntries(
+      Object.entries(serverErrors).filter(
+        ([key]) => !dismissedServerErrors.current.has(key)
+      )
+    )
+    if (Object.keys(undismissed).length > 0) {
+      setErrors((prev) => ({ ...prev, ...undismissed }))
       setShowFlash(true)
       setSubmitAttempt((prev) => prev + 1)
     }
@@ -104,18 +109,33 @@ export default function Step2({
         [name]: type === "checkbox" ? e.target.checked : value,
       })
     } else {
-      setFormData({
-        ...formData,
-        [name]: value,
-      })
+      setFormData({ ...formData, [name]: value })
     }
 
     if (errors[name]) {
-      setErrors(deleteKey(errors, name))
+      setErrors((prev) => {
+        const next = deleteKey(prev, name)
+        // hide flash if no errors remain
+        if (Object.keys(next).length === 0) {
+          setShowFlash(false)
+        }
+        return next
+      })
+    }
+
+    if (serverErrors[name]) {
+      dismissedServerErrors.current.add(name)
+      setErrors((prev) => {
+        const next = deleteKey(prev, name)
+        if (Object.keys(next).length === 0) {
+          setShowFlash(false)
+        }
+        return next
+      })
     }
 
     if (errors.general) {
-      setErrors(deleteKey(errors, "general"))
+      setErrors((prev) => deleteKey(prev, "general"))
     }
   }
 
@@ -440,11 +460,7 @@ export default function Step2({
         </div>
         <FlashMessage
           key={`flash-${submitAttempt}`}
-          isVisible={
-            showFlash &&
-            (Object.keys(errors).length > 0 ||
-              Object.keys(serverErrors).length > 0)
-          }
+          isVisible={showFlash && Object.keys(errors).length > 0}
           variant="error"
         >
           there were some errors with your form
