@@ -8,6 +8,7 @@ import { ZodError, z } from "zod"
 import { deleteKey } from "@/lib/object"
 import { joinFormSchema } from "@/lib/validation/schemas"
 import { fromZodError } from "@/lib/validation"
+import { useClickOutside } from "@/hooks/useClickOutside"
 import InputError from "@/components/form/InputError"
 import SubmitButton from "@/components/form/SubmitButton"
 import FlashMessage from "@/components/shared/FlashMessage"
@@ -60,19 +61,11 @@ export default function Step2({
 
   const workFieldsRef = useRef<HTMLDivElement>(null)
 
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (
-        workFieldsOpen &&
-        workFieldsRef.current &&
-        !workFieldsRef.current.contains(e.target as Node)
-      ) {
-        setWorkFieldsOpen(false)
-      }
-    }
-    document.addEventListener("mousedown", handleClickOutside)
-    return () => document.removeEventListener("mousedown", handleClickOutside)
-  }, [workFieldsOpen])
+  useClickOutside(
+    [workFieldsRef],
+    [() => setWorkFieldsOpen(false)],
+    [workFieldsOpen]
+  )
 
   const handleWorkFieldSelect = (selected: string[]) => {
     setSelectedWorkFields(selected)

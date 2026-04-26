@@ -1,4 +1,5 @@
-import React, { useState, useRef, useEffect } from "react"
+import React, { useState, useRef } from "react"
+import { useClickOutside } from "@/hooks/useClickOutside"
 import classnames from "classnames"
 import Image from "next/image"
 import dropdownArrow from "../../../public/symbols/arrow-down.svg"
@@ -22,26 +23,7 @@ const CustomSelect = ({
   const [isOpen, setIsOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
 
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
-      ) {
-        setIsOpen(false)
-      }
-    }
-
-    if (isOpen) {
-      document.addEventListener("mousedown", handleClickOutside)
-    } else {
-      document.removeEventListener("mousedown", handleClickOutside)
-    }
-
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside)
-    }
-  }, [isOpen])
+  useClickOutside([dropdownRef], [() => setIsOpen(false)], [isOpen])
 
   const selectedOption = options.find((option) => option.value === selected)
   const displayValue = selectedOption ? selectedOption.label : placeholder

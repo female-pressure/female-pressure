@@ -4,6 +4,7 @@ import type DiscloseLevel from "@/interfaces/DiscloseLevel"
 import type { Disclosure } from "@/interfaces/models/members"
 import type { WorkFields, Genres } from "@/interfaces/models/search"
 import type { MaxCatalogLimits } from "@/interfaces/models/maxCatalog"
+import type FormError from "@/interfaces/FormError"
 
 import classnames from "classnames"
 import { useState, useEffect, useRef, useActionState, useMemo } from "react"
@@ -13,22 +14,20 @@ import Cookies from "js-cookie"
 
 import { createAccountSchema } from "@/lib/validation/schemas"
 import { passwordValidator } from "@/lib/validation/validators"
+import { deleteKey } from "@/lib/object"
 
 import { useClickOutside } from "@/hooks/useClickOutside"
 import { createAccountAction, type CreateAccountResult } from "./actions"
 
-import FilterTree from "@/components/search/FilterTree"
 import InfoBubble from "@/components/shared/InfoBubble"
 import InputError from "@/components/form/InputError"
-import LocationSearchField from "@/components/form/LocationSearchField"
+import LocationsField from "@/components/form/LocationsField"
+import WorkFieldsAndGenresField from "@/components/form/WorkfieldsAndGenresField"
 import PrivacySelector from "@/app/member/profile-settings/PrivacySelector"
 import SubmitButton from "@/components/form/SubmitButton"
 import Password from "@/components/member/Password"
-import TagList from "@/components/form/TagList"
 
 import styles from "@/components/form/Form.module.scss"
-import profileStyles from "@/app/member/profile-settings/ProfileSettingsForm.module.scss"
-import searchStyles from "@/components/search/search.module.scss"
 
 interface CreateAccountProps {
   availableGenres: Genres
@@ -93,9 +92,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
   const [genresOpen, setGenresOpen] = useState(false)
   const [selectedWorkFields, setSelectedWorkFields] = useState<string[]>([])
   const [selectedGenres, setSelectedGenres] = useState<string[]>([])
-  const [errors, setErrors] = useState<{ [key: string]: string[] | undefined }>(
-    {}
-  )
+  const [errors, setErrors] = useState<FormError>({})
 
   // set nickname and genres to null, if they are empty
   // for the database to understand, that these respective records need not be
@@ -147,7 +144,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
     const { name, value } = e.target
     setFormData({ ...formData, [name]: value })
     if (errors && errors[name]) {
-      errors[name] = undefined
+      deleteKey(errors, name)
       setErrors(errors)
     }
   }
@@ -157,7 +154,6 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
   ) => {
     const { name, value } = e.target
 
-    // Validate based on field name using schema field validators
     if (name === "first_name") {
       const result = createAccountSchema.shape.first_name.safeParse(value)
       if (!result.success) {
@@ -166,7 +162,6 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
           [name]: [result.error.issues[0]?.message || "invalid value"],
         })
       } else {
-        // Clear error if valid
         if (errors[name]) {
           const newErrors = { ...errors }
           delete newErrors[name]
@@ -181,7 +176,6 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
           [name]: [result.error.issues[0]?.message || "invalid value"],
         })
       } else {
-        // Clear error if valid
         if (errors[name]) {
           const newErrors = { ...errors }
           delete newErrors[name]
@@ -196,7 +190,6 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
           [name]: [result.error.issues[0]?.message || "invalid value"],
         })
       } else {
-        // Clear error if valid
         if (errors[name]) {
           const newErrors = { ...errors }
           delete newErrors[name]
@@ -211,7 +204,6 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
           [name]: [result.error.issues[0]?.message || "invalid value"],
         })
       } else {
-        // Clear error if valid
         if (errors[name]) {
           const newErrors = { ...errors }
           delete newErrors[name]
@@ -226,7 +218,6 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
           [name]: [result.error.issues[0]?.message || "invalid value"],
         })
       } else {
-        // Clear password error if valid
         const newErrors = { ...errors }
         if (newErrors.password) {
           delete newErrors.password
@@ -245,7 +236,6 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
               newErrors.confirmPassword = confirmPasswordError
             }
           } else {
-            // Clear confirmPassword error if they match
             if (newErrors.confirmPassword) {
               delete newErrors.confirmPassword
             }
@@ -254,7 +244,6 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
         setErrors(newErrors)
       }
     } else if (name === "confirmPassword") {
-      // Check if passwords match using the schema's refine validation
       if (!value) {
         // Clear error if field is empty
         const newErrors = { ...errors }
@@ -278,7 +267,6 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
             })
           }
         } else {
-          // Clear error if they match
           const newErrors = { ...errors }
           if (newErrors.confirmPassword) {
             delete newErrors.confirmPassword
@@ -298,8 +286,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
 
   const setLocations = (locations: Array<{ geo_id: string; name: string }>) => {
     setFormData({ ...formData, locations })
-    errors.locations = undefined
-    setErrors(errors)
+    setErrors(deleteKey(errors, "locations"))
   }
 
   const removeLocation = (index: number) => {
@@ -313,8 +300,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
     if (selected.length <= maxCatalogLimits.work_fields) {
       setSelectedWorkFields(selected)
       setFormData({ ...formData, workfields: selected })
-      errors.workfields = undefined
-      setErrors(errors)
+      setErrors(deleteKey(errors, "workfields"))
     }
   }
 
@@ -456,154 +442,33 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
           {errors?.display_name && <InputError error={errors.display_name} />}
         </div>
 
-        <div className={styles.formGroup}>
-          <div className={styles.labelGroup}>
-            <label htmlFor="location" className={styles.label}>
-              location<span className={styles.asterisk}>*</span>
-            </label>
-            <InfoBubble>
-              you can add up to {maxCatalogLimits.locations} locations and you
-              must have at least one. the first location is where you are
-              primarily based at.
-            </InfoBubble>
-          </div>
-          <LocationSearchField
-            ref={locationRef}
-            locations={formData.locations}
-            setLocations={setLocations}
-            isDropdownOpen={locationsOpen}
-            setIsDropdownOpen={setLocationsOpen}
-            placeholder={
-              formData.locations.length >= maxCatalogLimits.locations
-                ? "maximum number of locations reached"
-                : formData.locations.length === 0
-                  ? "please select at least one location."
-                  : `search and select max. ${maxCatalogLimits.locations} cities`
-            }
-            hasError={!!errors?.locations}
-            disabled={formData.locations.length >= maxCatalogLimits.locations}
-          />
-          <TagList
-            items={formData.locations.map((l, i) => ({
-              key: String(i),
-              label: l.name,
-            }))}
-            tagStyle={searchStyles.locationTag}
-            onRemove={removeLocation}
-          />
-          {errors?.locations && <InputError error={errors.locations} />}
-        </div>
+        <LocationsField
+          locations={formData.locations}
+          setLocations={setLocations}
+          removeLocation={removeLocation}
+          locationsOpen={locationsOpen}
+          setLocationsOpen={setLocationsOpen}
+          locationRef={locationRef}
+          maxCatalogLimits={maxCatalogLimits}
+          errors={errors}
+        />
 
-        <div className={styles.formGroup}>
-          <div className={styles.labelGroup}>
-            <label className={styles.label}>
-              work fields<span className={styles.asterisk}>*</span>
-            </label>
-            <InfoBubble>
-              you can add up to {maxCatalogLimits.work_fields} work fields to
-              your profile and you must have at least one.
-            </InfoBubble>
-          </div>
-          <div
-            ref={workFieldsRef}
-            className={profileStyles.workFieldsContainer}
-          >
-            <FilterTree
-              title="work field"
-              header={
-                <span
-                  className={classnames(
-                    profileStyles.filterTreeHeader,
-                    !!errors?.workfields &&
-                      !workFieldsOpen &&
-                      profileStyles.filterTreeHeaderError
-                  )}
-                >
-                  {workFieldsOpen
-                    ? `you have selected ${selectedWorkFields.length} of ${maxCatalogLimits.work_fields} work fields`
-                    : selectedWorkFields.length >= maxCatalogLimits.work_fields
-                      ? "maximum number of work fields reached"
-                      : selectedWorkFields.length === 0
-                        ? "please select at least one work field."
-                        : `choose max. ${maxCatalogLimits.work_fields} work fields`}
-                </span>
-              }
-              isMobileModal={true}
-              selectedCount={selectedWorkFields.length}
-              maxLimit={maxCatalogLimits.work_fields}
-              isOpen={workFieldsOpen}
-              toggleOpen={() => setWorkFieldsOpen(!workFieldsOpen)}
-              isParentSelectable={false}
-              availableFilters={availableWorkFields}
-              selectedParents={selectedWorkFields}
-              selectedChildren={selectedWorkFields}
-              setSelectedParents={handleWorkFieldSelect}
-              setSelectedChildren={handleWorkFieldSelect}
-              resultCount={selectedWorkFields.length}
-              hasError={!!errors?.workfields}
-            />
-          </div>
-          <TagList
-            items={selectedWorkFields.map((f) => ({ key: f, label: f }))}
-            tagStyle={searchStyles.workFieldTag}
-            onRemove={(i) =>
-              handleWorkFieldSelect(
-                selectedWorkFields.filter((_, idx) => idx !== i)
-              )
-            }
-          />
-          {errors?.workfields && <InputError error={errors.workfields} />}
-
-          <br />
-
-          <div className={styles.labelGroup}>
-            <label className={styles.label}>music genres</label>
-            <InfoBubble>
-              you can add up to {maxCatalogLimits.genres} music genres to your
-              profile.
-            </InfoBubble>
-          </div>
-          <div ref={genresRef} className={profileStyles.genresContainer}>
-            <FilterTree
-              title="music genre"
-              header={
-                <span
-                  className={classnames(
-                    profileStyles.filterTreeHeader,
-                    !!errors?.genres && profileStyles.filterTreeHeaderError
-                  )}
-                >
-                  {genresOpen
-                    ? `you have selected ${selectedGenres.length} of ${maxCatalogLimits.genres} music genres`
-                    : selectedGenres.length >= maxCatalogLimits.genres
-                      ? "maximum number of music genres reached"
-                      : `choose max. ${maxCatalogLimits.genres} music genres`}
-                </span>
-              }
-              isMobileModal={true}
-              selectedCount={selectedGenres.length}
-              maxLimit={maxCatalogLimits.genres}
-              isOpen={genresOpen}
-              toggleOpen={() => setGenresOpen(!genresOpen)}
-              isParentSelectable={true}
-              availableFilters={availableGenres}
-              selectedParents={selectedGenres}
-              selectedChildren={selectedGenres}
-              setSelectedParents={handleGenreSelect}
-              setSelectedChildren={handleGenreSelect}
-              resultCount={selectedGenres.length}
-              hasError={!!errors?.genres}
-            />
-          </div>
-          <TagList
-            items={selectedGenres.map((g) => ({ key: g, label: g }))}
-            tagStyle={searchStyles.genreTag}
-            onRemove={(i) =>
-              handleGenreSelect(selectedGenres.filter((_, idx) => idx !== i))
-            }
-          />
-          {errors?.genres && <InputError error={errors.genres} />}
-        </div>
+        <WorkFieldsAndGenresField
+          availableWorkFields={availableWorkFields}
+          availableGenres={availableGenres}
+          selectedWorkFields={selectedWorkFields}
+          selectedGenres={selectedGenres}
+          handleWorkFieldSelect={handleWorkFieldSelect}
+          handleGenreSelect={handleGenreSelect}
+          workFieldsOpen={workFieldsOpen}
+          setWorkFieldsOpen={setWorkFieldsOpen}
+          genresOpen={genresOpen}
+          setGenresOpen={setGenresOpen}
+          workFieldsRef={workFieldsRef}
+          genresRef={genresRef}
+          maxCatalogLimits={maxCatalogLimits}
+          errors={errors}
+        />
 
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>

@@ -14,6 +14,7 @@ import classnames from "classnames"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useSession } from "next-auth/react"
 import { encodeSearchParameters, parseSearchParameters } from "@/lib/search"
+import { useClickOutside } from "@/hooks/useClickOutside"
 import FilterTree from "./FilterTree"
 import LocationFilterTree from "./LocationFilterTree"
 import SearchInput from "./SearchInput"
@@ -126,20 +127,11 @@ const MemberSearch = (props: Props) => {
     selectedCities,
   ])
 
-  // close filter dropdowns if clicked outside
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        dropdownContainerRef.current &&
-        !dropdownContainerRef.current.contains(event.target as Node)
-      ) {
-        setOpenFilterPanels([]) // Close both dropdowns
-      }
-    }
-
-    document.addEventListener("mousedown", handleClickOutside)
-    return () => document.removeEventListener("mousedown", handleClickOutside)
-  }, [])
+  useClickOutside(
+    [dropdownContainerRef],
+    [() => setOpenFilterPanels([])],
+    [openFilterPanels.length > 0]
+  )
 
   // execute the search when search or paging parameters change and push the
   // search url to the router

@@ -1,0 +1,57 @@
+import type { MaxCatalogLimits } from "@/interfaces/models/maxCatalog"
+import type FormError from "@/interfaces/FormError"
+import React from "react"
+import LocationSearchField from "@/components/form/LocationSearchField"
+import TagList from "@/components/form/TagList"
+import InputError from "@/components/form/InputError"
+import styles from "@/components/form/Form.module.scss"
+import searchStyles from "@/components/search/search.module.scss"
+
+interface LocationsFieldProps {
+  locations: Array<{ geo_id: string; name: string }>
+  setLocations: (locations: Array<{ geo_id: string; name: string }>) => void
+  removeLocation: (index: number) => void
+  locationsOpen: boolean
+  setLocationsOpen: (open: boolean) => void
+  locationRef: React.RefObject<HTMLDivElement | null> // ← change here
+  maxCatalogLimits: MaxCatalogLimits
+  errors?: FormError
+}
+
+export const LocationsField: React.FC<LocationsFieldProps> = ({
+  locations,
+  setLocations,
+  removeLocation,
+  locationsOpen,
+  setLocationsOpen,
+  locationRef,
+  maxCatalogLimits,
+  errors,
+}) => (
+  <div className={styles.formGroup}>
+    <LocationSearchField
+      ref={locationRef}
+      locations={locations}
+      setLocations={setLocations}
+      isDropdownOpen={locationsOpen}
+      setIsDropdownOpen={setLocationsOpen}
+      placeholder={
+        locations.length >= maxCatalogLimits.locations
+          ? "maximum number of locations reached"
+          : locations.length === 0
+            ? "please select at least one location."
+            : `search and select max. ${maxCatalogLimits.locations} cities`
+      }
+      hasError={!!errors?.locations}
+      disabled={locations.length >= maxCatalogLimits.locations}
+    />
+    <TagList
+      items={locations.map((l, i) => ({ key: String(i), label: l.name }))}
+      tagStyle={searchStyles.locationTag}
+      onRemove={removeLocation}
+    />
+    {errors?.locations && <InputError error={errors.locations} />}
+  </div>
+)
+
+export default LocationsField
