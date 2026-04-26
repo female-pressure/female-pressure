@@ -232,10 +232,12 @@ const JoinRequestsTable = ({ requests }: Props) => {
     }
     const result = await response.json()
     setTableRequests(
-      result.requests.map((request: JoinRequest) => ({
-        ...request,
-        created: new Date(request.created),
-      }))
+      result.requests
+        .filter((request: JoinRequest) => !!request.email) // only verified
+        .map((request: JoinRequest) => ({
+          ...request,
+          created: new Date(request.created),
+        }))
     )
   }
 
