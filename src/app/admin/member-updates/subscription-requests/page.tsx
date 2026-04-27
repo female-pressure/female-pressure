@@ -29,7 +29,7 @@ export default async function MailingListRequestsPage() {
         >
           mailman 3 admin interface
         </Link>
-        . please don't forget ot check the &quot;Pre Verified&quot; checkbox
+        . please don't forget to check the &quot;Pre Verified&quot; checkbox
         there!
       </p>
       <SubscriptionRequestsTable requests={requests} />
