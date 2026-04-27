@@ -3,7 +3,8 @@ import Image from "next/image"
 import Link from "next/link"
 import type { Metadata } from "next"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
-import { CdTracklist, cd1Tracks } from "@/components/opensounds/CdTracklist"
+import { CdTracklist } from "@/components/opensounds/CdTracklist"
+import { cd1Tracks } from "./tracklist"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "open:sounds",
