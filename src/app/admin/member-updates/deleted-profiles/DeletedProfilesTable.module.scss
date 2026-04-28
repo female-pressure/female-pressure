@@ -1,0 +1,39 @@
+.tableHeader {
+  grid-template-columns:
+    minmax(155px, 1.2fr)
+    minmax(110px, 0.8fr)
+    minmax(180px, 1.4fr)
+    minmax(180px, 1.4fr)
+    minmax(220px, 2fr);
+}
+
+.tableRow {
+  grid-template-columns:
+    minmax(155px, 1.2fr)
+    minmax(110px, 0.8fr)
+    minmax(180px, 1.4fr)
+    minmax(180px, 1.4fr)
+    minmax(220px, 2fr);
+}
+
+.emailCellContent {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+}
+
+.emailText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-wrap: nowrap;
+}
+
+.copyEmailButton {
+  border: none;
+  background: none;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
