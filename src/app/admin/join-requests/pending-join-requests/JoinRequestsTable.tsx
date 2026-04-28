@@ -363,6 +363,11 @@ const JoinRequestsTable = ({ requests }: Props) => {
               request.special_gender === false ||
               request.special_gender === null
             const hasComment = !!(request.comment ?? "").trim()
+            const fullName =
+              [request.first_name, request.last_name]
+                .filter((name): name is string => Boolean(name))
+                .join(" ") || "-"
+            const artistName = request.artist_name ?? "-"
             return (
               <div
                 key={request.member_id}
@@ -389,13 +394,11 @@ const JoinRequestsTable = ({ requests }: Props) => {
                   <div className={styles.tableCell}>
                     {formatDate(request.created)}
                   </div>
-                  <div className={styles.tableCell}>
-                    {[request.first_name, request.last_name]
-                      .filter((name): name is string => Boolean(name))
-                      .join(" ") || "-"}
+                  <div className={styles.tableCell} title={fullName}>
+                    {fullName}
                   </div>
-                  <div className={styles.tableCell}>
-                    {request.artist_name ?? "-"}
+                  <div className={styles.tableCell} title={artistName}>
+                    {artistName}
                   </div>
                   <div
                     className={classnames(

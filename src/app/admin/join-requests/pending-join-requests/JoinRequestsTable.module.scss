@@ -42,12 +42,12 @@
   font-weight: bold;
   display: grid;
   grid-template-columns:
-    minmax(120px, 1fr)
-    minmax(180px, 1.6fr)
-    minmax(180px, 1.6fr)
-    minmax(90px, 0.8fr)
-    minmax(48px, 0.5fr)
-    minmax(120px, 0.9fr);
+    160px
+    230px
+    minmax(220px, 1fr)
+    80px
+    60px
+    100px;
   border-top: 2px solid #50e0e5;
   border-bottom: 2px solid #50e0e5;
 }
@@ -61,12 +61,12 @@
 .tableRow {
   display: grid;
   grid-template-columns:
-    minmax(120px, 1fr)
-    minmax(180px, 1.6fr)
-    minmax(180px, 1.6fr)
-    minmax(90px, 0.8fr)
-    minmax(48px, 0.5fr)
-    minmax(120px, 0.9fr);
+    160px
+    230px
+    minmax(220px, 1fr)
+    80px
+    60px
+    100px;
   border-bottom: 2px solid #50e0e5;
   transition:
     background-color 0.1s ease,
