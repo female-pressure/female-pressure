@@ -61,7 +61,8 @@ const CreateAccountPage = async ({ searchParams }: Props) => {
       </FlowResult>
     )
   }
-  const { disclose, email, first_name, last_name, display_name } = result
+  const { disclose, email, first_name, last_name, display_name, workfields } =
+    result
   const availableWorkFields = await getWorkFields()
   const availableGenres = await getGenres()
   const availablePronouns = await getPronouns()
@@ -72,6 +73,7 @@ const CreateAccountPage = async ({ searchParams }: Props) => {
       <ScrollToTopOnMount />
       <h1>create account</h1>
       <CreateAccountForm
+        initialWorkFields={workfields ?? []}
         availableWorkFields={availableWorkFields}
         availableGenres={availableGenres}
         availablePronouns={availablePronouns}

@@ -30,6 +30,7 @@ import Password from "@/components/member/Password"
 import styles from "@/components/form/Form.module.scss"
 
 interface CreateAccountProps {
+  initialWorkFields: string[]
   availableGenres: Genres
   availableWorkFields: WorkFields
   availablePronouns: string[]
@@ -62,6 +63,7 @@ interface CreateAccountFormData {
 }
 
 const CreateAccountForm: React.FC<CreateAccountProps> = ({
+  initialWorkFields,
   availableGenres,
   availableWorkFields,
   disclose,
@@ -83,14 +85,15 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
     password: "",
     confirmPassword: "",
     locations: [],
-    workfields: [],
+    workfields: initialWorkFields,
     genres: [],
     disclose,
   })
   const [locationsOpen, setLocationsOpen] = useState(false)
   const [workFieldsOpen, setWorkFieldsOpen] = useState(false)
   const [genresOpen, setGenresOpen] = useState(false)
-  const [selectedWorkFields, setSelectedWorkFields] = useState<string[]>([])
+  const [selectedWorkFields, setSelectedWorkFields] =
+    useState<string[]>(initialWorkFields)
   const [selectedGenres, setSelectedGenres] = useState<string[]>([])
   const [errors, setErrors] = useState<FormError>({})
 
