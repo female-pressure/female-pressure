@@ -34,7 +34,7 @@ export const signInSchema = object({
 export const verifyEmailSchema = object({
   email: emailAddressValidator,
   gdprConsent: boolean().refine(
-    (c) => c === true,
+    (c) => c,
     "please confirm that you consent with our GDPR privacy notice"
   ),
   token: string(),
@@ -115,7 +115,7 @@ export const joinFormSchema = object({
   genderDetail: string().trim().optional(),
   mailingList: boolean(),
   gdprConsent: boolean().refine(
-    (value) => value === true,
+    (value) => value,
     "please agree to the GDPR privacy notice"
   ),
 }).refine(
@@ -131,11 +131,11 @@ export const joinFormSchema = object({
 
 export const joinStep1Schema = object({
   acceptedFAQ: boolean().refine(
-    (value) => value === true,
+    (value) => value,
     "please confirm that you read the faq"
   ),
   acceptedCodeOfConduct: boolean().refine(
-    (value) => value === true,
+    (value) => value,
     "please confirm that you read the code of conduct"
   ),
 })

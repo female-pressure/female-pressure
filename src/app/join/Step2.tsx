@@ -220,7 +220,7 @@ export default function Step2({
           info="if you are an artist, please provide the name you use for your work."
           value={formData.artistName}
           onChange={handleChange}
-          error={errors.artist_name}
+          error={errors.artistName}
         />
         <InputFieldGroup
           id="website"
