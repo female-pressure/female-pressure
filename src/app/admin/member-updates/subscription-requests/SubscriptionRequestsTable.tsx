@@ -1,10 +1,12 @@
 "use client"
 
 import type { PageSize } from "@/interfaces/models/search"
-import type { MailingListRequest } from "@/interfaces/models/memberApplication"
+import type { MailingListRequest } from "@/interfaces/models/subscriptionRequests"
 
 import classnames from "classnames"
 import Image from "next/image"
+import Link from "next/link"
+import type { Route } from "next"
 import React, { useEffect, useMemo, useState } from "react"
 import Pager from "@/components/search/Pager"
 import PageSizeSelector from "@/components/search/PageSizeSelector"
@@ -15,6 +17,7 @@ import { formatDate } from "@/lib/formatDate"
 
 import styles from "../../join-requests/pending-join-requests/JoinRequestsTable.module.scss"
 import subscriptionStyles from "./SubscriptionRequestsTable.module.scss"
+import adminStyles from "../../admin.module.scss"
 
 type SortKey =
   | "request"
@@ -237,7 +240,14 @@ const SubscriptionRequestsTable = ({ requests }: Props) => {
               <div className={styles.tableCell}>{request.member_id}</div>
               <div className={styles.tableCell}>{request.greeting_name}</div>
               <div className={styles.tableCell}>
-                {request.display_name ?? "-"}
+                <Link
+                  href={`/p/${request.profile_slug}` as Route}
+                  className="clickLink"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {request.display_name ?? "-"}
+                </Link>
               </div>
               <div className={styles.tableCell}>
                 {request.email_address ? (
@@ -275,19 +285,20 @@ const SubscriptionRequestsTable = ({ requests }: Props) => {
                 )}
               </div>
               <div className={`${styles.tableCell} ${styles.tableCellCenter}`}>
-                <div
-                  className={classnames(
-                    formStyles.checkBoxWrapper,
-                    styles.checkboxOverride
-                  )}
-                >
+                <div className={adminStyles.adminCheckboxWrapper}>
                   <input
                     type="checkbox"
-                    readOnly
-                    checked={!!request.done}
+                    checked={
+                      !!request.done ||
+                      requestToComplete?.member_id === request.member_id
+                    }
+                    onChange={() => {}}
+                    className={classnames({
+                      [adminStyles.adminCheckboxPending]:
+                        requestToComplete?.member_id === request.member_id,
+                    })}
                     aria-label="mark mailing list request as done"
                     onClick={(event) => {
-                      event.preventDefault()
                       event.stopPropagation()
                       openCompleteConfirmation(request)
                     }}

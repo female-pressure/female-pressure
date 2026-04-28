@@ -1,9 +1,7 @@
 import type { PoolClient } from "pg"
 import type { Disclosure, Member } from "@/interfaces/models/members"
-import type {
-  JoinRequest,
-  MailingListRequest,
-} from "@/interfaces/models/memberApplication"
+import type { JoinRequest } from "@/interfaces/models/memberApplication"
+import type { MailingListRequest } from "@/interfaces/models/subscriptionRequests"
 
 import { Result, err } from "neverthrow"
 import { z } from "zod"
@@ -312,7 +310,8 @@ async function fetchPendingMailingListRequests(): Promise<
            , ml.member_id
            , COALESCE(m.nickname, m.first_name) AS greeting_name
            , dn.name AS display_name
-           , COALESCE(m.email, m.email_tobe) AS email_address
+           , m.slug AS profile_slug
+           , m.email AS email_address
            , ml.done
         FROM ml_requests ml
         JOIN members m
@@ -334,7 +333,8 @@ async function fetchCompletedMailingListRequests(): Promise<
            , ml.member_id
            , COALESCE(m.nickname, m.first_name) AS greeting_name
            , dn.name AS display_name
-           , COALESCE(m.email, m.email_tobe) AS email_address
+           , m.slug AS profile_slug
+           , m.email AS email_address
            , ml.done
         FROM ml_requests ml
         JOIN members m

@@ -1,11 +1,13 @@
 "use client"
 
 import type { PageSize } from "@/interfaces/models/search"
-import type { MailingListRequest } from "@/interfaces/models/memberApplication"
+import type { MailingListRequest } from "@/interfaces/models/subscriptionRequests"
+import type { Route } from "next"
 
 import classnames from "classnames"
 import Image from "next/image"
 import React, { useMemo, useState } from "react"
+import Link from "next/link"
 import Pager from "@/components/search/Pager"
 import PageSizeSelector from "@/components/search/PageSizeSelector"
 import AdminSortIcon from "@/components/vectors/AdminSortIcon"
@@ -130,35 +132,33 @@ const CompletedSubscriptionsTable = ({ requests }: Props) => {
         >
           {(
             [
-              { key: "request", label: "date requested", sortable: true },
-              { key: "member_id", label: "member id", sortable: true },
-              { key: "greeting_name", label: "greeting name", sortable: true },
-              { key: "display_name", label: "display name", sortable: true },
-              { key: "email_address", label: "email address", sortable: true },
-              { key: "done", label: "done date", sortable: false },
-            ] as { key: SortKey; label: string; sortable: boolean }[]
+              { key: "request", label: "date requested" },
+              { key: "member_id", label: "member id" },
+              { key: "greeting_name", label: "greeting name" },
+              { key: "display_name", label: "display name" },
+              { key: "email_address", label: "email address" },
+              { key: "done", label: "done date" },
+            ] as { key: SortKey; label: string }[]
           ).map(({ key, label }) => (
             <div
               key={key}
               className={`${styles.tableCell} ${styles.headerCellWithSort}`}
             >
               <span className={styles.headerLabel}>{label}</span>
-              {key !== "done" ? (
-                <button
-                  type="button"
-                  onClick={(event) => {
-                    event.stopPropagation()
-                    toggleSort(key)
-                  }}
-                  className={styles.sortIconButton}
-                  aria-label={`sort by ${label}`}
-                >
-                  <AdminSortIcon
-                    active={sortKey === key}
-                    direction={sortDirection}
-                  />
-                </button>
-              ) : null}
+              <button
+                type="button"
+                onClick={(event) => {
+                  event.stopPropagation()
+                  toggleSort(key)
+                }}
+                className={styles.sortIconButton}
+                aria-label={`sort by ${label}`}
+              >
+                <AdminSortIcon
+                  active={sortKey === key}
+                  direction={sortDirection}
+                />
+              </button>
             </div>
           ))}
         </div>
@@ -178,7 +178,14 @@ const CompletedSubscriptionsTable = ({ requests }: Props) => {
               <div className={styles.tableCell}>{request.member_id}</div>
               <div className={styles.tableCell}>{request.greeting_name}</div>
               <div className={styles.tableCell}>
-                {request.display_name ?? "-"}
+                <Link
+                  href={`/p/${request.profile_slug}` as Route}
+                  className="clickLink"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {request.display_name}
+                </Link>
               </div>
               <div className={styles.tableCell}>
                 {request.email_address ? (

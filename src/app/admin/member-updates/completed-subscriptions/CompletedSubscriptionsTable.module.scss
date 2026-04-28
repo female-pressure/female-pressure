@@ -1,21 +1,22 @@
 .tableHeader {
   grid-template-columns:
-    minmax(155px, 1.2fr)
-    minmax(150px, 150px)
+    minmax(140px, 1.2fr)
+    minmax(120px, 1fr)
+    minmax(160px, 1.2fr)
     minmax(180px, 1.5fr)
-    minmax(180px, 1.5fr)
-    minmax(220px, 2fr)
-    minmax(140px, 1.2fr);
+    minmax(240px, 2fr)
+    minmax(120px, 1fr);
 }
 
 .tableRow {
   grid-template-columns:
-    minmax(155px, 1.2fr)
-    minmax(150px, 150px)
+    minmax(140px, 1.2fr)
+    minmax(120px, 1fr)
+    minmax(160px, 1.2fr)
     minmax(180px, 1.5fr)
-    minmax(180px, 1.5fr)
-    minmax(220px, 2fr)
-    minmax(140px, 1.2fr);
+    minmax(240px, 2fr)
+    minmax(120px, 1fr);
+  cursor: default;
 }
 
 .emailCellContent {
@@ -38,14 +39,4 @@
   display: inline-flex;
   align-items: center;
   cursor: pointer;
-}
-
-@media (max-width: 680px) {
-  .tableHeader {
-    display: none;
-  }
-
-  .tableRow {
-    grid-template-columns: 1fr;
-  }
 }
