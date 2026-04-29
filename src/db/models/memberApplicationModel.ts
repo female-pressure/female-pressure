@@ -1,7 +1,7 @@
 import type { PoolClient } from "pg"
 import type { Disclosure, Member } from "@/interfaces/models/members"
 import type { JoinRequest } from "@/interfaces/models/memberApplication"
-import type { MailingListRequest } from "@/interfaces/models/subscriptionRequests"
+import type { MailingListRequest } from "@/interfaces/models/mailingListRequest"
 
 import { Result, err } from "neverthrow"
 import { z } from "zod"

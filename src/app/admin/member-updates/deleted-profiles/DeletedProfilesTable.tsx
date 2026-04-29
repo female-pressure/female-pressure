@@ -1,7 +1,7 @@
 "use client"
 
 import type { PageSize } from "@/interfaces/models/search"
-import type { DeletedProfile } from "@/interfaces/models/memberApplication"
+import type { DeletedProfile } from "@/interfaces/models/deletedProfile"
 
 import classnames from "classnames"
 import Image from "next/image"

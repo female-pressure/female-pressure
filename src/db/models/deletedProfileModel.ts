@@ -1,4 +1,4 @@
-import type { DeletedProfile } from "@/interfaces/models/memberApplication"
+import type { DeletedProfile } from "@/interfaces/models/deletedProfile"
 
 import { runQuery } from "../db"
 

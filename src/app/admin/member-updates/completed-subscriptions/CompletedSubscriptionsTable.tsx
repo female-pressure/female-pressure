@@ -1,7 +1,7 @@
 "use client"
 
 import type { PageSize } from "@/interfaces/models/search"
-import type { MailingListRequest } from "@/interfaces/models/subscriptionRequests"
+import type { MailingListRequest } from "@/interfaces/models/mailingListRequest"
 import type { Route } from "next"
 
 import classnames from "classnames"
