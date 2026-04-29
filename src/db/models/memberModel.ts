@@ -51,6 +51,23 @@ async function setSubscribeToMailinglist(memberId: string) {
   return await runUpdateQuery(query, [memberId])
 }
 
+async function hasRecentMailingListRequest(memberId: string): Promise<boolean> {
+  const query = `
+    SELECT 1
+      FROM ml_requests
+     WHERE member_id = $1
+       AND request > NOW() - (
+             SELECT interval::interval
+               FROM max_catalog
+              WHERE table_name = 'ml_requests'
+                AND type = 're_subscription'
+           )
+     LIMIT 1
+  `
+  const result = await runQuery<{ "?column?": number }>(query, [memberId])
+  return result.length > 0
+}
+
 const fetchMemberById = async function (memberId: string): Promise<Member> {
   const queryString = `
     SELECT m.email
@@ -692,6 +709,7 @@ export {
   isMemberRecordLocked,
   lockMemberRecord,
   setSubscribeToMailinglist,
+  hasRecentMailingListRequest,
   setupMemberProfile,
   unfollowMember,
   updateMember,

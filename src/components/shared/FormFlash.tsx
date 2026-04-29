@@ -3,12 +3,19 @@ import FlashMessage from "./FlashMessage"
 
 interface Props {
   errorMessage?: string
+  warningMessage?: string
   success?: boolean
   children: string
   reset: () => void
 }
 
-const FormFlash = ({ children, errorMessage, success, reset }: Props) =>
+const FormFlash = ({
+  children,
+  errorMessage,
+  warningMessage,
+  success,
+  reset,
+}: Props) =>
   errorMessage !== undefined ? (
     <FlashMessage
       isVisible={true}
@@ -16,6 +23,14 @@ const FormFlash = ({ children, errorMessage, success, reset }: Props) =>
       callback={() => startTransition(reset)}
     >
       {errorMessage}
+    </FlashMessage>
+  ) : warningMessage !== undefined ? (
+    <FlashMessage
+      isVisible={true}
+      variant="warning"
+      callback={() => startTransition(reset)}
+    >
+      {warningMessage}
     </FlashMessage>
   ) : success ? (
     <FlashMessage
