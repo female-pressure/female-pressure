@@ -27,3 +27,10 @@
     border: 0;
   }
 }
+
+.rojavaPage {
+  :global(.clickLink):hover {
+    color: white;
+    background-color: #ffd201;
+  }
+}

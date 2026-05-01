@@ -1,9 +1,10 @@
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
-import "./facts-2017.scss"
 import Image from "next/image"
 import Link from "next/link"
 import type { Metadata } from "next"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
+
+import styles from "./facts-2017.module.scss"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "FACTS 2017",
@@ -14,7 +15,7 @@ export const metadata: Metadata = GenerateMetaData({
 export default () => {
   return (
     <>
-      <div className="facts2017">
+      <div className={styles.facts2017}>
         <ScrollToTopOnMount />
         <div className="titleWrapper">
           <h1>FACTS 2017</h1>
@@ -29,7 +30,7 @@ export default () => {
         <section>
           <figure className="figurePictures">
             <Image
-              className="factsCover"
+              className={styles.factsCover}
               src="/images/facts2017/facts2017-cover.png"
               alt="FACTS 2017 cover"
               width={1400}
@@ -50,53 +51,53 @@ export default () => {
             festival numbers sorted by country and by year.
           </p>
 
-          <div className="factsDownloadLinks">
+          <div className={styles.factsDownloadLinks}>
             <a
               href="/pdfs/FACTS2017-femalepressure.pdf"
               target="_blank"
               rel="noopener noreferrer"
-              className="clickLinkFacts"
+              className={styles.clickLinkFacts}
               title="FACTS 2017 pdf [16.9 mb]"
             >
               download FACTS 2017 [Version 1.2| pdf
             </a>
           </div>
 
-          <h3 className="factsSubheading">quick links</h3>
-          <div className="factsSectionNav">
+          <h3 className={styles.factsSubheading}>quick links</h3>
+          <div className={styles.factsSectionNav}>
             <span>
               FACTS 2017 –{" "}
-              <Link href="#introduction" className="clickLinkFacts">
+              <Link href="#introduction" className={styles.clickLinkFacts}>
                 Introduction
               </Link>
             </span>
             <span>
               FACTS 2017 –{" "}
-              <Link href="#methods" className="clickLinkFacts">
+              <Link href="#methods" className={styles.clickLinkFacts}>
                 Methods
               </Link>
             </span>
             <span>
               FACTS 2017 –{" "}
-              <Link href="#results" className="clickLinkFacts">
+              <Link href="#results" className={styles.clickLinkFacts}>
                 Results
               </Link>
             </span>
             <span>
               FACTS 2017 –{" "}
-              <Link href="#discussion" className="clickLinkFacts">
+              <Link href="#discussion" className={styles.clickLinkFacts}>
                 Discussion
               </Link>
             </span>
             <span>
               FACTS 2017 –{" "}
-              <Link href="#acknowledgements" className="clickLinkFacts">
+              <Link href="#acknowledgements" className={styles.clickLinkFacts}>
                 Acknowledgements
               </Link>
             </span>
             <span>
               FACTS 2017 –{" "}
-              <Link href="#appendices" className="clickLinkFacts">
+              <Link href="#appendices" className={styles.clickLinkFacts}>
                 Appendices
               </Link>
             </span>
@@ -105,20 +106,20 @@ export default () => {
         <section>
           <div>
             <Image
-              className="factsInfographic"
+              className={styles.factsInfographic}
               unoptimized={true}
               src="/images/facts2017/FACTS2017-infographic-1.png"
               alt="FACTS 2017 infographic 1"
               width={1400}
               height={664}
             />
-            <p className="factsFigureDescription">
+            <p className={styles.factsFigureDescription}>
               infographic by{" "}
               <Link
                 href="https://moiraletby.com/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="clickLinkFacts"
+                className={styles.clickLinkFacts}
                 title="https://moiraletby.com/"
               >
                 Moira Letby
@@ -128,7 +129,7 @@ export default () => {
                 href="https://consumer-refund.hotglue.me/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="clickLinkFacts"
+                className={styles.clickLinkFacts}
                 title="https://consumer-refund.hotglue.me/"
               >
                 CO/RE
@@ -137,20 +138,20 @@ export default () => {
           </div>
           <div>
             <Image
-              className="factsInfographic"
+              className={styles.factsInfographic}
               unoptimized={true}
               src="/images/facts2017/FACTS2017-infographic-2.png"
               alt="FACTS 2017 infographic 2"
               width={1400}
               height={664}
             />
-            <p className="factsFigureDescription">
+            <p className={styles.factsFigureDescription}>
               infographic by{" "}
               <Link
                 href="https://consumer-refund.hotglue.me/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="clickLinkFacts"
+                className={styles.clickLinkFacts}
                 title="https://consumer-refund.hotglue.me/"
               >
                 CO/RE
@@ -160,7 +161,7 @@ export default () => {
         </section>
 
         <section>
-          <h2 id="introduction" className="factsChapter">
+          <h2 id="introduction" className={styles.factsChapter}>
             1. Introduction
           </h2>
           <p>
@@ -169,7 +170,7 @@ export default () => {
               href="https://femalepressure.wordpress.com/facts-graphic/"
               target="_blank"
               rel="noopener noreferrer"
-              className="clickLinkFacts"
+              className={styles.clickLinkFacts}
               title="https://femalepressure.wordpress.com/facts-graphic/"
             >
               2013
@@ -184,7 +185,7 @@ export default () => {
               href="https://femalepressure.wordpress.com/facts-2015-statement/facts-survey2015/"
               target="_blank"
               rel="noopener noreferrer"
-              className="clickLinkFacts"
+              className={styles.clickLinkFacts}
               title="https://femalepressure.wordpress.com/facts-2015-statement/facts-survey2015/"
             >
               2015
@@ -223,7 +224,7 @@ export default () => {
               href="https://femalepressure.wordpress.com/2017/08/22/womens-representation-in-music/"
               target="_blank"
               rel="noopener noreferrer"
-              className="clickLinkFacts"
+              className={styles.clickLinkFacts}
               title="https://femalepressure.wordpress.com/2017/08/22/womens-representation-in-music/"
             >
               Structural sexism perpetuates inequality by creating barriers and
@@ -239,7 +240,7 @@ export default () => {
               href="https://ra.co/news/39316"
               target="_blank"
               rel="noopener noreferrer"
-              className="clickLinkFacts"
+              className={styles.clickLinkFacts}
               title="https://ra.co/news/39316"
             >
               we see overt sexism and prejudices &quot;called out&quot;
@@ -259,18 +260,20 @@ export default () => {
         </section>
 
         <section>
-          <h2 id="methods" className="factsChapter">
+          <h2 id="methods" className={styles.factsChapter}>
             2. Methods
           </h2>
 
-          <h3 className="factsSubheading">Aims and Objectives</h3>
+          <h3 className={styles.factsSubheading}>Aims and Objectives</h3>
           <p>
             The aim of the present survey was to assess the gender distribution
             among artists performing at electronic music festivals around the
             world.
           </p>
           <p>Specifically, we wanted to:</p>
-          <ul className="factsBulletList factsBulletList--methods">
+          <ul
+            className={`${styles.factsBulletList} ${styles["factsBulletList--methods"]}`}
+          >
             <li>
               assess the female-male-mixed gender proportions among artists
               performing at electronic music festivals taking place in the year
@@ -286,7 +289,7 @@ export default () => {
             </li>
           </ul>
 
-          <h3 className="factsSubheading">Data Collection</h3>
+          <h3 className={styles.factsSubheading}>Data Collection</h3>
           <p>
             Data was collected for all countries worldwide with no restrictions.
             However, the focus was on festivals taking place in Europe and North
@@ -301,7 +304,9 @@ export default () => {
             Potential festivals were searched for online. The search was
             performed on [but was not limited to] the following sites:
           </p>
-          <ul className="factsBulletList factsBulletList--methods">
+          <ul
+            className={`${styles.factsBulletList} ${styles["factsBulletList--methods"]}`}
+          >
             <li>
               https://www.festicket.com/magazine/top-techno-festivals-europe
             </li>
@@ -321,7 +326,9 @@ export default () => {
             <li>https://ra.co/features/2939</li>
           </ul>
           <p>For each festival, the following data were collected:</p>
-          <ul className="factsBulletList factsBulletList--methods">
+          <ul
+            className={`${styles.factsBulletList} ${styles["factsBulletList--methods"]}`}
+          >
             <li>Name of festival;</li>
             <li>Country;</li>
             <li>City;</li>
@@ -364,7 +371,7 @@ export default () => {
             data entry.
           </p>
 
-          <h3 className="factsSubheading">Data Analysis</h3>
+          <h3 className={styles.factsSubheading}>Data Analysis</h3>
           <p>
             Data was analysed descriptively. Female, male, mixed, and
             unidentified gender proportions are presented numerically and
@@ -386,7 +393,7 @@ export default () => {
         </section>
 
         <section>
-          <h2 id="results" className="factsChapter">
+          <h2 id="results" className={styles.factsChapter}>
             3. Results
           </h2>
           <p>
@@ -398,11 +405,11 @@ export default () => {
             editions [182 festivals] from 2012 to June 30, 2017.
           </p>
 
-          <p className="factsTableDescription">
+          <p className={styles.factsTableDescription}>
             Table 1. Number of festivals by year
           </p>
           <Image
-            className="factsTableImageThird"
+            className={styles.factsTableImageThird}
             src="/images/facts2017/table1.svg"
             alt="table 1: number of festivals by year"
             width={500}
@@ -422,37 +429,39 @@ export default () => {
             included in the present survey.
           </p>
 
-          <h3 className="factsSubheading">
+          <h3 className={styles.factsSubheading}>
             Gender Proportions of Festival Acts
           </h3>
           <p>
             Overall, for festivals in 2012 to mid-year 2017,{" "}
-            <span className="factsStat">14%</span> of all acts were female acts,{" "}
-            <span className="factsStat">79%</span> were male,{" "}
-            <span className="factsStat">7%</span> were mixed acts, and 1% were
-            unidentified [i.e. acts where the gender could not be assured], s.
-            Figure 1. For the newly collected data comprising festivals from
-            2015 to mid-year of 2017, there were{" "}
-            <span className="factsStat">15%</span> female acts and{" "}
-            <span className="factsStat">78%</span> male‚{" "}
-            <span className="factsStat">7%</span> mixed, and 1% unidentified
-            acts.
+            <span className={styles.factsStat}>14%</span> of all acts were
+            female acts, <span className={styles.factsStat}>79%</span> were
+            male, <span className={styles.factsStat}>7%</span> were mixed acts,
+            and 1% were unidentified [i.e. acts where the gender could not be
+            assured], s. Figure 1. For the newly collected data comprising
+            festivals from 2015 to mid-year of 2017, there were{" "}
+            <span className={styles.factsStat}>15%</span> female acts and{" "}
+            <span className={styles.factsStat}>78%</span> male‚{" "}
+            <span className={styles.factsStat}>7%</span> mixed, and 1%
+            unidentified acts.
           </p>
 
           <Image
-            className="factsFigureImageFull"
+            className={styles.factsFigureImageFull}
             unoptimized={true}
             src="/images/facts2017/figure1.png"
             alt="figure 1: gender proportions of festival acts"
             width={1400}
             height={432}
           />
-          <p className="factsFigureDescription">
+          <p className={styles.factsFigureDescription}>
             Figure 1. Gender proportions of festival acts [left: 2012 to
             mid-year 2017, right: 2015 to mid-year 2017]
           </p>
 
-          <h3 className="factsSubheading">Gender Proportions Over Time</h3>
+          <h3 className={styles.factsSubheading}>
+            Gender Proportions Over Time
+          </h3>
           <p>
             Over time [2012 to mid-year 2017], there was a slight increase in
             the number of female artists [Figure 2] and a slight decrease in the
@@ -460,34 +469,34 @@ export default () => {
           </p>
 
           <Image
-            className="factsFigureImage"
+            className={styles.factsFigureImage}
             unoptimized={true}
             src="/images/facts2017/figure2.png"
             alt="figure 2: female acts in % over time"
             width={1200}
             height={736}
           />
-          <p className="factsFigureDescription">
+          <p className={styles.factsFigureDescription}>
             Figure 2. Female acts in % over time
           </p>
 
           <Image
-            className="factsFigureImage"
+            className={styles.factsFigureImage}
             unoptimized={true}
             src="/images/facts2017/figure3.png"
             alt="figure 3: female, male, non-binary, and mixed acts over time"
             width={1200}
             height={816}
           />
-          <p className="factsFigureDescription">
+          <p className={styles.factsFigureDescription}>
             Figure 3. Female, male, non-binary, and mixed acts in % over time
           </p>
 
-          <p className="factsTableDescription">
+          <p className={styles.factsTableDescription}>
             Table 2. Female, male, mixed, and unidentified acts in % over time
           </p>
           <Image
-            className="factsTableImage"
+            className={styles.factsTableImage}
             unoptimized={true}
             src="/images/facts2017/table2.svg"
             alt="table 2: gender proportions over time"
@@ -503,40 +512,43 @@ export default () => {
             for further festivals are shown in Appendix 3.
           </p>
           <Image
-            className="factsFigureImage"
+            className={styles.factsFigureImage}
             unoptimized={true}
             src="/images/facts2017/figure4.png"
             alt="figure 4: female acts for festivals with 4 years of data"
             width={1200}
             height={936}
           />
-          <p className="factsFigureDescription">
+          <p className={styles.factsFigureDescription}>
             Figure 4. Female festival acts [in %] for festivals with data for 4
             or more years
           </p>
 
-          <h3 className="factsSubheading">
+          <h3 className={styles.factsSubheading}>
             Gender Proportions for Different Regions
           </h3>
           <p>
             Comparing European and North American festival data, the same rates
-            of female acts were seen [<span className="factsStat">14%</span>, s.
-            Figure 5]. Results for further regions are shown in Appendix 1.
+            of female acts were seen [
+            <span className={styles.factsStat}>14%</span>, s. Figure 5]. Results
+            for further regions are shown in Appendix 1.
           </p>
           <Image
-            className="factsFigureImageFull"
+            className={styles.factsFigureImageFull}
             unoptimized={true}
             src="/images/facts2017/figure5.png"
             alt="figure 5: gender proportions for European and North American festivals"
             width={1200}
             height={432}
           />
-          <p className="factsFigureDescription">
+          <p className={styles.factsFigureDescription}>
             Figure 5. Gender proportions for European and North American
             festivals [2012 to mid-year 2017]
           </p>
 
-          <h3 className="factsSubheading">Gender Proportions by Country</h3>
+          <h3 className={styles.factsSubheading}>
+            Gender Proportions by Country
+          </h3>
           <p>
             Gender proportions seem quite different when looking at various
             counties. For example, festivals in Belgium and Japan have the
@@ -545,19 +557,19 @@ export default () => {
             countries are shown in Appendix 3.
           </p>
 
-          <p className="factsTableDescription">
+          <p className={styles.factsTableDescription}>
             Table 3. Gender proportions of acts by country [for countries with
             10 or more festival editions, 2012 to mid-year 2017]
           </p>
           <Image
-            className="factsTableImageFull"
+            className={styles.factsTableImageFull}
             src="/images/facts2017/table3.svg"
             alt="table 3: gender proportion by country 2012 to mid-year 2017"
             width={1200}
             height={432}
           />
 
-          <h3 className="factsSubheading">Gender Proportions by Size</h3>
+          <h3 className={styles.factsSubheading}>Gender Proportions by Size</h3>
           <p>
             We also wanted to see, if gender proportions depend on the size of
             the festival. Lacking visitor numbers, we used the number of total
@@ -568,36 +580,36 @@ export default () => {
           </p>
 
           <Image
-            className="factsFigureImageFull"
+            className={styles.factsFigureImageFull}
             unoptimized={true}
             src="/images/facts2017/figure6.png"
             alt="figure 6: gender proportions by festival size in 3 and 5 categories"
             width={1200}
             height={458}
           />
-          <p className="factsFigureDescription">
+          <p className={styles.factsFigureDescription}>
             Figure 6. Female, male, mixed, and unidentified acts by festival
             size in three and five categories [2012 to mid-year 2017]
           </p>
 
-          <p className="factsTableDescription">
+          <p className={styles.factsTableDescription}>
             Table 4. Gender proportions by festival size in three categories
             [2012 to mid-year 2017]
           </p>
           <Image
-            className="factsTableImage"
+            className={styles.factsTableImage}
             src="/images/facts2017/table4.svg"
             alt="table 4: gender proportions by festival size in 3 categories"
             width={1200}
             height={280}
           />
 
-          <p className="factsTableDescription">
+          <p className={styles.factsTableDescription}>
             Table 5. Gender proportions by festival size in five categories
             [2012 to mid-year 2017]
           </p>
           <Image
-            className="factsTableImage"
+            className={styles.factsTableImage}
             src="/images/facts2017/table5.svg"
             alt="table 5: gender proportions by festival size in 5 categories "
             width={1200}
@@ -612,35 +624,38 @@ export default () => {
           </p>
 
           <Image
-            className="factsFigureImage"
+            className={styles.factsFigureImage}
             unoptimized={true}
             src="/images/facts2017/figure7.png"
             alt="figure 7: female acts by festival size by respective total number of acts"
             width={1200}
             height={752}
           />
-          <p className="factsFigureDescription">
+          <p className={styles.factsFigureDescription}>
             Figure 7. Female acts [in %] by festival size by respective total
             number of acts, 2012 to mid-year 2017
           </p>
         </section>
 
         <section>
-          <h2 id="discussion" className="factsChapter">
+          <h2 id="discussion" className={styles.factsChapter}>
             4. Discussion
           </h2>
 
-          <h3 className="factsSubheading">Summary of the Results</h3>
+          <h3 className={styles.factsSubheading}>Summary of the Results</h3>
           <p>
             In our present survey, assessing festivals acts from 2015 to
-            mid-year 2017, we found that <span className="factsStat">15%</span>{" "}
-            of all acts were female while <span className="factsStat">78%</span>{" "}
-            were male. We saw that, although the rate of female acts rose
-            slightly over the years, there is still an enormous gap between
-            female and male artists appearing on stage.
+            mid-year 2017, we found that{" "}
+            <span className={styles.factsStat}>15%</span> of all acts were
+            female while <span className={styles.factsStat}>78%</span> were
+            male. We saw that, although the rate of female acts rose slightly
+            over the years, there is still an enormous gap between female and
+            male artists appearing on stage.
           </p>
 
-          <h3 className="factsSubheading">Comparison with Other Studies</h3>
+          <h3 className={styles.factsSubheading}>
+            Comparison with Other Studies
+          </h3>
           <p>
             Thump [a subsidiary of Vice] conducted a similar survey, focusing
             specifically on electronic music festivals, in 2016. The scope of
@@ -656,7 +671,7 @@ export default () => {
               href="https://data.huffingtonpost.com/music-festivals"
               target="_blank"
               rel="noopener noreferrer"
-              className="clickLinkFacts"
+              className={styles.clickLinkFacts}
               title="https://data.huffingtonpost.com/music-festivals"
             >
               gender parity survey in 2016
@@ -670,7 +685,7 @@ export default () => {
               href="https://data.huffingtonpost.com/music-festivals/methodology"
               target="_blank"
               rel="noopener noreferrer"
-              className="clickLinkFacts"
+              className={styles.clickLinkFacts}
               title="https://data.huffingtonpost.com/music-festivals/methodology"
             >
               methodology
@@ -692,7 +707,7 @@ export default () => {
               href="https://www.kulturrat.de/wp-content/uploads/2016/12/Frauen-in-Kultur-und-Medien.pdf"
               target="_blank"
               rel="noopener noreferrer"
-              className="clickLinkFacts"
+              className={styles.clickLinkFacts}
               title="https://www.kulturrat.de/wp-content/uploads/2016/12/Frauen-in-Kultur-und-Medien.pdf"
             >
               very comprehensive study about the job market development for
@@ -711,7 +726,7 @@ export default () => {
               href="https://www.dw.com/en/how-germany-is-boosting-womens-careers-in-culture-and-the-media/a-39729533"
               target="_blank"
               rel="noopener noreferrer"
-              className="clickLinkFacts"
+              className={styles.clickLinkFacts}
               title="https://www.dw.com/en/how-germany-is-boosting-womens-careers-in-culture-and-the-media/a-39729533"
             >
               article in English
@@ -719,7 +734,7 @@ export default () => {
             about this study, too.
           </p>
 
-          <h3 className="factsSubheading">
+          <h3 className={styles.factsSubheading}>
             Strengths and Limitations of the Survey
           </h3>
           <p>
@@ -787,7 +802,9 @@ export default () => {
             relevant.
           </p>
 
-          <h3 className="factsSubheading">Questions that Remain Unanswered</h3>
+          <h3 className={styles.factsSubheading}>
+            Questions that Remain Unanswered
+          </h3>
           <p>
             Up to now, we did not take a very important factor into account:
             Does the festival receive public funds? We think that with receiving
@@ -828,7 +845,7 @@ export default () => {
               href="https://www.kulturrat.de/wp-content/uploads/2016/12/Frauen-in-Kultur-und-Medien.pdf"
               target="_blank"
               rel="noopener noreferrer"
-              className="clickLinkFacts"
+              className={styles.clickLinkFacts}
               title="https://www.kulturrat.de/wp-content/uploads/2016/12/Frauen-in-Kultur-und-Medien.pdf"
             >
               &quot;Frauen in Kultur und Medien&quot;
@@ -855,7 +872,7 @@ export default () => {
             account for.
           </p>
 
-          <h3 className="factsSubheading">
+          <h3 className={styles.factsSubheading}>
             Suggestions for Festival Organisers, Artistic Directors, Artists
           </h3>
 
@@ -878,7 +895,9 @@ export default () => {
             might be helpful in making line-ups more diverse in the future:
           </p>
 
-          <ul className="factsBulletList factsBulletList--discussion">
+          <ul
+            className={`${styles.factsBulletList} ${styles["factsBulletList--discussion"]}`}
+          >
             <li>
               First of all, pursuant of an ethical and political agenda that
               acknowledges the importance of equal rights and meets concerns
@@ -941,7 +960,7 @@ export default () => {
                 href="https://www.clubcommission.de/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="clickLinkFacts"
+                className={styles.clickLinkFacts}
                 title="https://www.clubcommission.de/"
               >
                 Clubcommission Berlin
@@ -971,11 +990,11 @@ export default () => {
         </section>
 
         <section>
-          <h2 id="acknowledgements" className="factsChapter">
+          <h2 id="acknowledgements" className={styles.factsChapter}>
             5. Acknowledgements
           </h2>
 
-          <h3 className="factsSubheading">Core Survey Team</h3>
+          <h3 className={styles.factsSubheading}>Core Survey Team</h3>
           <p>
             Angelika Lepper [Utting am Ammersee]
             <br />
@@ -990,14 +1009,14 @@ export default () => {
             Tanja Ehmann [Berlin]
           </p>
 
-          <h3 className="factsSubheading">Graphic Design</h3>
+          <h3 className={styles.factsSubheading}>Graphic Design</h3>
           <p>
             CO/RE [Berlin]
             <br />
             Moira Letby [London]
           </p>
 
-          <h3 className="factsSubheading">Data Collection Helpers</h3>
+          <h3 className={styles.factsSubheading}>Data Collection Helpers</h3>
           <p>
             Aiko Okamoto [Berlin], Alex Alexopoulos [Paris], Anke Müller
             [Saarbrücken], Bianca Ludewig [Berlin], Caro Churchill [Manchester],
@@ -1011,7 +1030,7 @@ export default () => {
         </section>
 
         <section>
-          <h2 id="appendices" className="factsChapter">
+          <h2 id="appendices" className={styles.factsChapter}>
             6. Appendices
           </h2>
           <p>
@@ -1020,7 +1039,7 @@ export default () => {
               href="/pdfs/FACTS2017-femalepressure.pdf"
               target="_blank"
               rel="noopener noreferrer"
-              className="clickLinkFacts"
+              className={styles.clickLinkFacts}
               title="FACTS 2017 pdf"
             >
               FACTS 2017 pdf
@@ -1029,22 +1048,24 @@ export default () => {
           </p>
           <p>
             Appendix 1: Gender proportions for all regions [2012 to mid-year
-            2017] <span className="pageNumbers">p.15</span>
+            2017] <span className={styles.pageNumbers}>p.15</span>
             <br />
             Appendix 2: Gender proportions for all countries [2012 to mid-year
-            2017] <span className="pageNumbers">p.15</span>
+            2017] <span className={styles.pageNumbers}>p.15</span>
             <br />
             Appendix 3. Gender proportions for all festivals by year{" "}
-            <span className="pageNumbers">p.16</span>
+            <span className={styles.pageNumbers}>p.16</span>
             <br />
             Appendix 4: Ranking: Top 10 festivals with highest male proportion
-            on [2015 - mid-year 2017] <span className="pageNumbers">p.22</span>
+            on [2015 - mid-year 2017]{" "}
+            <span className={styles.pageNumbers}>p.22</span>
             <br />
             Appendix 5: Ranking: Top 10 festivals with highest female proportion
-            on [2015 - mid-year 2017] <span className="pageNumbers">p.23</span>
+            on [2015 - mid-year 2017]{" "}
+            <span className={styles.pageNumbers}>p.23</span>
             <br />
             Appendix 6: Gender proportions of all festivals by country and year{" "}
-            <span className="pageNumbers">p.24</span>
+            <span className={styles.pageNumbers}>p.24</span>
           </p>
         </section>
       </div>

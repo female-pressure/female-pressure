@@ -51,6 +51,8 @@ export default async () => {
           className="clickLink"
           href="https://creativecommons.org/licenses/by-nc-sa/2.0/"
           target="_blank"
+          rel="noopener noreferrer"
+          title="https://creativecommons.org/licenses/by-nc-sa/2.0/"
         >
           attribution-noncommercial-share alike
         </Link>{" "}
@@ -82,6 +84,8 @@ export default async () => {
           className="clickLink"
           href="https://creativecommons.org/licenses/by-nc-nd/3.0/"
           target="_blank"
+          rel="noopener noreferrer"
+          title="https://creativecommons.org/licenses/by-nc-nd/3.0/"
         >
           attribution-noncommercial-no derivative works 3.0 unported
         </Link>{" "}
@@ -128,7 +132,7 @@ export default async () => {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Creative Commons BY-NC-ND 3.0 license"
-            title='"https://creativecommons.org/licenses/by-nc-nd/3.0/"'
+            title="https://creativecommons.org/licenses/by-nc-nd/3.0/"
             style={{
               display: "inline-flex",
               gap: "0.3rem",
@@ -202,6 +206,8 @@ export default async () => {
             className="clickLink"
             href="https://hardwax.com/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://hardwax.com/"
           >
             hard wax
           </Link>
@@ -257,6 +263,8 @@ export default async () => {
             className="clickLink"
             href="http://www.astridsteiner.com/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="http://www.astridsteiner.com/"
           >
             luma
           </Link>
@@ -266,6 +274,8 @@ export default async () => {
             className="clickLink"
             href="https://www.evazulauf.ch/web/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.evazulauf.ch/web/"
           >
             Mimikry
           </Link>{" "}
@@ -277,6 +287,8 @@ export default async () => {
             className="clickLink"
             href="https://evatronica.photoshelter.com/index"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://evatronica.photoshelter.com/index"
           >
             Evatronica
           </Link>
@@ -286,6 +298,8 @@ export default async () => {
             className="clickLink"
             href="http://www.xyramat.de/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="http://www.xyramat.de/"
           >
             Xyramat
           </Link>{" "}
@@ -297,6 +311,8 @@ export default async () => {
             className="clickLink"
             href="https://beatriceboesiger.com/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://beatriceboesiger.com/"
           >
             B&uuml;ro Arbitr&auml;r
           </Link>
@@ -306,6 +322,8 @@ export default async () => {
             className="clickLink"
             href="https://www.discogs.com/artist/217199-Catarina-Pratter"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.discogs.com/artist/217199-Catarina-Pratter"
           >
             Catarina Pratter
           </Link>{" "}
@@ -317,6 +335,8 @@ export default async () => {
             className="clickLink"
             href="http://www.jade-enterprises.at/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="http://www.jade-enterprises.at/"
           >
             jade
           </Link>{" "}
@@ -326,6 +346,8 @@ export default async () => {
             className="clickLink"
             href="http://www.ciodor.de/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="http://www.ciodor.de/"
           >
             Cio D'Or
           </Link>{" "}
@@ -334,6 +356,8 @@ export default async () => {
             className="clickLink"
             href="http://www.myspace.com/mavilous"
             target="_blank"
+            rel="noopener noreferrer"
+            title="http://www.myspace.com/mavilous"
           >
             Mavi's
           </Link>{" "}
@@ -345,6 +369,8 @@ export default async () => {
             className="clickLink"
             href="https://evafischer.org/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://evafischer.org/"
           >
             e:v/a
           </Link>{" "}
@@ -355,6 +381,8 @@ export default async () => {
             className="clickLink"
             href="https://soundcloud.com/fauna"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://soundcloud.com/fauna"
           >
             Fauna
           </Link>{" "}
@@ -366,6 +394,8 @@ export default async () => {
             className="clickLink"
             href="http://www.jade-enterprises.at/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="http://www.jade-enterprises.at/"
           >
             jade
           </Link>
@@ -375,6 +405,8 @@ export default async () => {
             className="clickLink"
             href="https://www.facebook.com/irradiationTEMP"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.facebook.com/irradiationTEMP"
           >
             irradiation
           </Link>{" "}
@@ -386,6 +418,8 @@ export default async () => {
             className="clickLink"
             href="https://www.linkedin.com/in/ursula-feuersinger-1b0a2086/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.linkedin.com/in/ursula-feuersinger-1b0a2086/"
           >
             super u
           </Link>
@@ -395,6 +429,8 @@ export default async () => {
             className="clickLink"
             href="http://www.estroe.com/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="http://www.estroe.com/"
           >
             Estroe
           </Link>{" "}
@@ -406,6 +442,8 @@ export default async () => {
             className="clickLink"
             href="https://www.facebook.com/vj.azz.zza.jv/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.facebook.com/vj.azz.zza.jv/"
           >
             vj azz
           </Link>
@@ -415,6 +453,8 @@ export default async () => {
             className="clickLink"
             href="https://www.facebook.com/irradiationTEMP"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.facebook.com/irradiationTEMP"
           >
             irradiation
           </Link>{" "}
@@ -423,6 +463,8 @@ export default async () => {
             className="clickLink"
             href="https://indigo-inc.at/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://indigo-inc.at/"
           >
             Electric Indigo
           </Link>{" "}
@@ -434,6 +476,8 @@ export default async () => {
             className="clickLink"
             href="http://www.clitoressa.net/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="http://www.clitoressa.net/"
           >
             c++
           </Link>
@@ -443,6 +487,8 @@ export default async () => {
             className="clickLink"
             href="https://www.trost.at/artist-chra.html"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.trost.at/artist-chra.html"
           >
             Chra
           </Link>{" "}
@@ -454,6 +500,8 @@ export default async () => {
             className="clickLink"
             href="http://www.annabertsch.net/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="http://www.annabertsch.net/"
           >
             annablume
           </Link>{" "}
@@ -464,6 +512,8 @@ export default async () => {
             className="clickLink"
             href="http://www.anginap.com/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="http://www.anginap.com/"
           >
             Angina P
           </Link>{" "}
@@ -475,6 +525,8 @@ export default async () => {
             className="clickLink"
             href="http://www.astridsteiner.com/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="http://www.astridsteiner.com/"
           >
             luma
           </Link>
@@ -484,6 +536,8 @@ export default async () => {
             className="clickLink"
             href="https://www.margaretnoble.com/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.margaretnoble.com/"
           >
             Margaret Noble
           </Link>{" "}
@@ -495,6 +549,8 @@ export default async () => {
             className="clickLink"
             href="http://www.elsaokazaki.com/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="http://www.elsaokazaki.com/"
           >
             Elsa Okazaki
           </Link>{" "}
@@ -504,6 +560,8 @@ export default async () => {
             className="clickLink"
             href="http://www.badfrench.de/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="http://www.badfrench.de/"
           >
             BadFrench
           </Link>{" "}
@@ -515,6 +573,8 @@ export default async () => {
             className="clickLink"
             href="http://www.annabertsch.net/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="http://www.annabertsch.net/"
           >
             annablume
           </Link>{" "}
@@ -525,6 +585,8 @@ export default async () => {
             className="clickLink"
             href="https://soundcloud.com/stereonucleose"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://soundcloud.com/stereonucleose"
           >
             Stereonucleose
           </Link>{" "}
@@ -536,6 +598,8 @@ export default async () => {
             className="clickLink"
             href="http://www.senf.tv/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="http://www.senf.tv/"
           >
             Ni
           </Link>{" "}
@@ -544,6 +608,8 @@ export default async () => {
             className="clickLink"
             href="https://www.viablethings.net/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.viablethings.net/"
           >
             boesebertha
           </Link>{" "}
@@ -553,6 +619,8 @@ export default async () => {
             className="clickLink"
             href="https://www.facebook.com/ChezDebs/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.facebook.com/ChezDebs/"
           >
             Chez Debs
           </Link>{" "}
@@ -564,6 +632,8 @@ export default async () => {
             className="clickLink"
             href="https://www.4youreye-projection.design/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.4youreye-projection.design/"
           >
             4youreye
           </Link>
@@ -573,6 +643,8 @@ export default async () => {
             className="clickLink"
             href="https://ra.co/dj/jennifercardini"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://ra.co/dj/jennifercardini"
           >
             jenny goes dirty
           </Link>{" "}
@@ -584,6 +656,8 @@ export default async () => {
             className="clickLink"
             href="https://evatronica.photoshelter.com/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://evatronica.photoshelter.com/"
           >
             Evatronica
           </Link>
@@ -593,6 +667,8 @@ export default async () => {
             className="clickLink"
             href="https://ra.co/dj/waterlilly"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://ra.co/dj/waterlilly"
           >
             Water Lilly
           </Link>{" "}
@@ -604,6 +680,8 @@ export default async () => {
             className="clickLink"
             href="http://www.myspace.com/nowemba"
             target="_blank"
+            rel="noopener noreferrer"
+            title="http://www.myspace.com/nowemba"
           >
             Nowemba
           </Link>
@@ -613,6 +691,8 @@ export default async () => {
             className="clickLink"
             href="https://soundcloud.com/carola-pisaturo"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://soundcloud.com/carola-pisaturo"
           >
             Carola Pisaturo
           </Link>{" "}
@@ -624,6 +704,8 @@ export default async () => {
             className="clickLink"
             href="https://twitter.com/chero55"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://twitter.com/chero55"
           >
             chero lightning
           </Link>{" "}
@@ -633,6 +715,8 @@ export default async () => {
             className="clickLink"
             href="https://www.facebook.com/rebeccavonkalinowsky"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.facebook.com/rebeccavonkalinowsky"
           >
             Rebecca von Kalinowsky
           </Link>{" "}
@@ -644,6 +728,8 @@ export default async () => {
             className="clickLink"
             href="http://www.myspace.com/nowemba"
             target="_blank"
+            rel="noopener noreferrer"
+            title="http://www.myspace.com/nowemba"
           >
             Nowemba
           </Link>{" "}
@@ -653,6 +739,8 @@ export default async () => {
             className="clickLink"
             href="https://soundcloud.com/claramoto"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://soundcloud.com/claramoto"
           >
             Clara Moto
           </Link>{" "}
@@ -664,6 +752,8 @@ export default async () => {
             className="clickLink"
             href="https://elektra-bregenz.org/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://elektra-bregenz.org/"
           >
             elektra bregenz
           </Link>{" "}
@@ -673,6 +763,8 @@ export default async () => {
             className="clickLink"
             href="https://www.facebook.com/zoe.xenia.music"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.facebook.com/zoe.xenia.music"
           >
             Zo&euml;Xenia
           </Link>{" "}
@@ -684,6 +776,8 @@ export default async () => {
             className="clickLink"
             href="https://www.facebook.com/ella.esque"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.facebook.com/ella.esque"
           >
             Ella Esque
           </Link>
@@ -693,6 +787,8 @@ export default async () => {
             className="clickLink"
             href="http://donnamaya.de/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="http://donnamaya.de/"
           >
             DJ Da Cut
           </Link>{" "}
@@ -716,6 +812,7 @@ export default async () => {
             href="https://www.turtlestitch.org/"
             target="_blank"
             rel="noopener noreferrer"
+            title="https://www.turtlestitch.org/"
           >
             andrea mayr
           </Link>
@@ -726,6 +823,7 @@ export default async () => {
             href="https://indigo-inc.at/"
             target="_blank"
             rel="noopener noreferrer"
+            title="https://indigo-inc.at/"
           >
             electric indigo
           </Link>
@@ -738,6 +836,7 @@ export default async () => {
             href="https://www.stadtimpuls.at/"
             target="_blank"
             rel="noopener noreferrer"
+            title="https://www.stadtimpuls.at/"
           >
             verein stadtimpuls wien
           </Link>

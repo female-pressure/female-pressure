@@ -1,0 +1,10 @@
+.dvdName {
+  font-size: 18px;
+}
+
+.dvd1Page {
+  :global(.clickLink):hover {
+    color: white;
+    background-color: #6db33f;
+  }
+}

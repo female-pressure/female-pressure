@@ -1,9 +1,10 @@
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
-import "./vs.scss"
 import Image from "next/image"
 import Link from "next/link"
 import type { Metadata } from "next"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
+
+import styles from "./vs.module.scss"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "die vorspielservice",
@@ -13,7 +14,7 @@ export const metadata: Metadata = GenerateMetaData({
 
 export default async () => {
   return (
-    <>
+    <div className={styles.dieVorspielServicePage}>
       <ScrollToTopOnMount />
       <div className="titleWrapper">
         <h1>die vorspiel&shy;service</h1>
@@ -32,13 +33,13 @@ export default async () => {
           famous female:pressure djs play and comment selected records from
           their unfathomable archives live for you. and you can buy any record
           at a killer price!{" "}
-          <span className="nameStyleVs">die vorspielservice</span> - the most
-          exclusive music service on earth!
+          <span className={styles.nameStyleVs}>die vorspielservice</span> - the
+          most exclusive music service on earth!
         </p>
         <p>
           you are welcome to organize your own{" "}
-          <span className="nameStyleVs">die vorspielservice</span> all over the
-          world. please do not forget to mention{" "}
+          <span className={styles.nameStyleVs}>die vorspielservice</span> all
+          over the world. please do not forget to mention{" "}
           <Link className="clickLink" href="/">
             femalepressure.net
           </Link>{" "}
@@ -50,13 +51,13 @@ export default async () => {
           renommiertesten female:pressure djs werden von ihren
           eigent&uuml;merinnen pers&ouml;nlich vorgespielt, kommentiert und
           wechseln zu einem minimalen ausrufpreis die besitzer:innen.{" "}
-          <span className="nameStyleVs">die vorspielservice</span> - die
+          <span className={styles.nameStyleVs}>die vorspielservice</span> - die
           exklusivste serviceplattenb&ouml;rse der welt!
         </p>
         <p>
           selbstverst&auml;ndlich kann jede:r ihre eigene{" "}
-          <span className="nameStyleVs">die vorspielservice</span> veranstalten
-          - freundliche erw&auml;hnung von{" "}
+          <span className={styles.nameStyleVs}>die vorspielservice</span>{" "}
+          veranstalten - freundliche erw&auml;hnung von{" "}
           <Link className="clickLink" href="/">
             femalepressure.net
           </Link>{" "}
@@ -64,18 +65,26 @@ export default async () => {
         </p>
         <h2>info</h2>
         <p>
-          <span className="nameStyleVs">die vorspielservice</span> has a{" "}
+          <span className={styles.nameStyleVs}>die vorspielservice</span> has a{" "}
           <Link
             className="clickLink"
             href="https://www.facebook.com/groups/147874909311"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.facebook.com/groups/147874909311"
           >
             facebook group
           </Link>
           .<br />
-          <span className="nameStyleVs">die vorspielservice</span> was invented
-          by{" "}
-          <Link className="clickLink" href="https://amina.at/" target="_blank">
+          <span className={styles.nameStyleVs}>die vorspielservice</span> was
+          invented by{" "}
+          <Link
+            className="clickLink"
+            href="https://amina.at/"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="https://amina.at/"
+          >
             amina handke
           </Link>
           . for more information feel free to contact{" "}
@@ -91,20 +100,18 @@ export default async () => {
             <iframe
               src="https://www.youtube.com/embed/ku6uG9mJKbo"
               title="youtube video: female:pressure presents: die vorspielservice"
-              frameBorder={0}
             ></iframe>
           </div>
           <div className="responsiveVideoWrapper">
             <iframe
               src="https://www.youtube.com/embed/MSVCGs-ZSkg"
               title="youtube video: die vorspielservice at café publik, st. pölten"
-              frameBorder={0}
             ></iframe>
           </div>
         </div>
         <br />
 
-        <div className="picturesGridVs">
+        <div className={styles.picturesGridVs}>
           <figure className="figurePictures">
             <Image
               className="imageStylePictures"
@@ -146,19 +153,21 @@ export default async () => {
             />
           </figure>
         </div>
-        <figcaption className="fullWidthCaption">
+        <figcaption className={styles.fullWidthCaption}>
           die vorspielservice with amina handke, chra and electric indigo @
           fluc, vienna, november 2017. photos by{" "}
           <Link
             className="clickLink"
             href="https://www.annabreit.com/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.annabreit.com/"
           >
             anna breit
           </Link>
         </figcaption>
         <br />
-        <div className="picturesGridVs">
+        <div className={styles.picturesGridVs}>
           <figure className="figurePictures">
             <Image
               className="imageStylePictures"
@@ -200,19 +209,21 @@ export default async () => {
             />
           </figure>
         </div>
-        <figcaption className="fullWidthCaption">
+        <figcaption className={styles.fullWidthCaption}>
           die vorspielservice with amina handke, jade and electric indigo @
           zentrale, vienna, december 2016. photos by{" "}
           <Link
             className="clickLink"
             href="http://zentrale.jetzt/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="http://zentrale.jetzt/"
           >
             zentrale
           </Link>
         </figcaption>
         <br />
-        <div className="picturesGridVs">
+        <div className={styles.picturesGridVs}>
           <figure className="figurePictures">
             <Image
               className="imageStylePictures"
@@ -254,19 +265,21 @@ export default async () => {
             />
           </figure>
         </div>
-        <figcaption className="fullWidthCaption">
+        <figcaption className={styles.fullWidthCaption}>
           die vorspielservice with amina handke, chra, rosa danner, irradiation
           and electric indigo @ donaufestival, may 2011. photos by{" "}
           <Link
             className="clickLink"
-            href="http://www.facebook.com/donaufestival"
+            href="https://www.donaufestival.at/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.donaufestival.at/"
           >
             donaufestival
           </Link>
         </figcaption>
         <br />
-        <div className="picturesGridVs">
+        <div className={styles.picturesGridVs}>
           <figure className="figurePictures">
             <Image
               className="imageStylePictures"
@@ -388,13 +401,13 @@ export default async () => {
             />
           </figure>
         </div>
-        <figcaption className="fullWidthCaption">
+        <figcaption className={styles.fullWidthCaption}>
           die vorspielservice with amina handke, irradiation, rosa danner,
           electric indigo @ caf&eacute; publik, november 2010. photos by peter
           rauchecker
         </figcaption>
         <br />
-        <div className="picturesGridVs">
+        <div className={styles.picturesGridVs}>
           <figure className="figurePictures">
             <Image
               className="imageStylePictures"
@@ -476,13 +489,13 @@ export default async () => {
             />
           </figure>
         </div>
-        <figcaption className="fullWidthCaption">
+        <figcaption className={styles.fullWidthCaption}>
           die vorspielservice with amina handke, irradiation, rosa danner,
           missus, electric indigo @ rhiz in december 2009. photos by christina
           goestl
         </figcaption>
         <br />
-        <div className="picturesGridVs">
+        <div className={styles.picturesGridVs}>
           <figure className="figurePictures">
             <Image
               className="imageStylePictures"
@@ -514,7 +527,7 @@ export default async () => {
             />
           </figure>
         </div>
-        <figcaption className="fullWidthCaption">
+        <figcaption className={styles.fullWidthCaption}>
           die vorspielservice with electric indigo, irradiation and chra @ brut
           bar in june 2009. photos by amina handke
         </figcaption>
@@ -523,13 +536,25 @@ export default async () => {
         <p>
           2017-12-23
           <br />
-          <Link className="clickLink" href="https://rhiz.wien/" target="_blank">
+          <Link
+            className="clickLink"
+            href="https://rhiz.wien/"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="https://rhiz.wien/"
+          >
             rhiz
           </Link>
           , vienna / austria
           <br />
           with{" "}
-          <Link className="clickLink" href="https://amina.at/" target="_blank">
+          <Link
+            className="clickLink"
+            href="https://amina.at/"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="https://amina.at/"
+          >
             amina
           </Link>{" "}
           &amp;{" "}
@@ -537,6 +562,8 @@ export default async () => {
             className="clickLink"
             href="https://indigo-inc.at/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://indigo-inc.at/"
           >
             electric indigo
           </Link>
@@ -548,13 +575,21 @@ export default async () => {
             className="clickLink"
             href="https://www.fluc.at/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://fluc.at/"
           >
             fluc
           </Link>
           , vienna / austria
           <br />
           with{" "}
-          <Link className="clickLink" href="https://amina.at/" target="_blank">
+          <Link
+            className="clickLink"
+            href="https://amina.at/"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="https://amina.at/"
+          >
             amina
           </Link>
           ,{" "}
@@ -562,6 +597,8 @@ export default async () => {
             className="clickLink"
             href="https://www.trost.at/artist-chra.html"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.trost.at/artist-chra.html"
           >
             chra
           </Link>{" "}
@@ -570,6 +607,8 @@ export default async () => {
             className="clickLink"
             href="https://indigo-inc.at/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://indigo-inc.at/"
           >
             electric indigo
           </Link>
@@ -577,13 +616,25 @@ export default async () => {
         <p>
           2017-02-28
           <br />
-          <Link className="clickLink" href="https://werk-x.at/" target="_blank">
+          <Link
+            className="clickLink"
+            href="https://werk-x.at/"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="https://werk-x.at/"
+          >
             werk x
           </Link>
           , vienna / austria
           <br />
           with{" "}
-          <Link className="clickLink" href="https://amina.at/" target="_blank">
+          <Link
+            className="clickLink"
+            href="https://amina.at/"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="https://amina.at/"
+          >
             amina
           </Link>{" "}
           &amp;{" "}
@@ -591,6 +642,8 @@ export default async () => {
             className="clickLink"
             href="https://www.trost.at/artist-chra.html"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.trost.at/artist-chra.html"
           >
             chra
           </Link>
@@ -602,13 +655,21 @@ export default async () => {
             className="clickLink"
             href="http://zentrale.jetzt/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://zentrale.jetzt/"
           >
             zentrale.jetzt
           </Link>
           , vienna / austria
           <br />
           with{" "}
-          <Link className="clickLink" href="https://amina.at/" target="_blank">
+          <Link
+            className="clickLink"
+            href="https://amina.at/"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="https://amina.at/"
+          >
             amina
           </Link>
           ,{" "}
@@ -616,6 +677,8 @@ export default async () => {
             className="clickLink"
             href="https://indigo-inc.at/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://indigo-inc.at/"
           >
             electric indigo
           </Link>{" "}
@@ -624,6 +687,8 @@ export default async () => {
             className="clickLink"
             href="http://www.jade-enterprises.at/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="http://www.jade-enterprises.at/"
           >
             jade
           </Link>
@@ -635,13 +700,21 @@ export default async () => {
             className="clickLink"
             href="https://www.donaufestival.at/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.donaufestival.at/"
           >
             donaufestival
           </Link>
           , krems / austria
           <br />
           with{" "}
-          <Link className="clickLink" href="https://amina.at/" target="_blank">
+          <Link
+            className="clickLink"
+            href="https://amina.at/"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="https://amina.at/"
+          >
             amina
           </Link>
           ,{" "}
@@ -649,6 +722,8 @@ export default async () => {
             className="clickLink"
             href="https://www.miezemedusa.com/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.miezemedusa.com/"
           >
             mieze medusa
           </Link>
@@ -657,6 +732,8 @@ export default async () => {
             className="clickLink"
             href="https://popfest.at/05/23/laminadyz/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://popfest.at/05/23/laminadyz/"
           >
             rosa danner
           </Link>
@@ -665,6 +742,8 @@ export default async () => {
             className="clickLink"
             href="http://www.temp-records.net/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="http://www.temp-records.net/"
           >
             irradiation
           </Link>
@@ -673,6 +752,8 @@ export default async () => {
             className="clickLink"
             href="https://www.trost.at/artist-chra.html"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.trost.at/artist-chra.html"
           >
             chra
           </Link>{" "}
@@ -681,6 +762,8 @@ export default async () => {
             className="clickLink"
             href="https://indigo-inc.at/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://indigo-inc.at/"
           >
             electric indigo
           </Link>
@@ -693,6 +776,8 @@ export default async () => {
             className="clickLink"
             href="https://www.okto.tv/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.okto.tv/"
           >
             okto.tv
           </Link>
@@ -708,13 +793,21 @@ export default async () => {
             className="clickLink"
             href="https://www.festspielhaus.at/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://festspielhaus.at/"
           >
             caf&eacute; publik
           </Link>
           , st. p&ouml;lten / austria
           <br />
           with{" "}
-          <Link className="clickLink" href="https://amina.at/" target="_blank">
+          <Link
+            className="clickLink"
+            href="https://amina.at/"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="https://amina.at/"
+          >
             amina
           </Link>
           ,{" "}
@@ -722,6 +815,8 @@ export default async () => {
             className="clickLink"
             href="http://www.temp-records.net/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="http://www.temp-records.net/"
           >
             irradiation
           </Link>
@@ -730,6 +825,8 @@ export default async () => {
             className="clickLink"
             href="https://indigo-inc.at/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://indigo-inc.at/"
           >
             electric indigo
           </Link>{" "}
@@ -738,6 +835,8 @@ export default async () => {
             className="clickLink"
             href="https://popfest.at/05/23/laminadyz/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://popfest.at/05/23/laminadyz/"
           >
             rosa danner
           </Link>
@@ -745,13 +844,25 @@ export default async () => {
         <p>
           2009-12-18
           <br />
-          <Link className="clickLink" href="https://rhiz.wien/" target="_blank">
+          <Link
+            className="clickLink"
+            href="https://rhiz.wien/"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="https://rhiz.wien/"
+          >
             rhiz
           </Link>
           , vienna / austria
           <br />
           with{" "}
-          <Link className="clickLink" href="https://amina.at/" target="_blank">
+          <Link
+            className="clickLink"
+            href="https://amina.at/"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="https://amina.at/"
+          >
             amina
           </Link>
           ,{" "}
@@ -759,6 +870,8 @@ export default async () => {
             className="clickLink"
             href="https://www.miezemedusa.com/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.miezemedusa.com/"
           >
             mieze medusa
           </Link>
@@ -767,6 +880,8 @@ export default async () => {
             className="clickLink"
             href="http://www.temp-records.net/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="http://www.temp-records.net/"
           >
             irradiation
           </Link>
@@ -775,6 +890,8 @@ export default async () => {
             className="clickLink"
             href="https://popfest.at/05/23/laminadyz/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://popfest.at/05/23/laminadyz/"
           >
             rosa danner
           </Link>
@@ -783,6 +900,8 @@ export default async () => {
             className="clickLink"
             href="https://indigo-inc.at/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://indigo-inc.at/"
           >
             electric indigo
           </Link>
@@ -791,6 +910,8 @@ export default async () => {
             className="clickLink"
             href="https://soundcloud.com/missus-sc"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://soundcloud.com/missus-sc"
           >
             missus
           </Link>{" "}
@@ -799,6 +920,8 @@ export default async () => {
             className="clickLink"
             href="https://ra.co/dj/tatjanasuender"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://ra.co/dj/tatjanasuender"
           >
             tatjana s&uuml;nder
           </Link>
@@ -810,13 +933,21 @@ export default async () => {
             className="clickLink"
             href="https://www.facebook.com/elektrogoenner/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://facebook.com/elektrogoenner/"
           >
             elektro g&ouml;nner
           </Link>
           , vienna / austria
           <br />
           with{" "}
-          <Link className="clickLink" href="https://amina.at/" target="_blank">
+          <Link
+            className="clickLink"
+            href="https://amina.at/"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="https://amina.at/"
+          >
             amina
           </Link>
           ,{" "}
@@ -824,6 +955,8 @@ export default async () => {
             className="clickLink"
             href="https://www.trost.at/artist-chra.html"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.trost.at/artist-chra.html"
           >
             chra
           </Link>
@@ -832,6 +965,8 @@ export default async () => {
             className="clickLink"
             href="http://www.temp-records.net/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="http://www.temp-records.net/"
           >
             irradiation
           </Link>
@@ -840,6 +975,8 @@ export default async () => {
             className="clickLink"
             href="https://indigo-inc.at/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://indigo-inc.at/"
           >
             electric indigo
           </Link>{" "}
@@ -848,6 +985,8 @@ export default async () => {
             className="clickLink"
             href="https://www.miezemedusa.com/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://miezemedusa.com/"
           >
             mieze medusa
           </Link>
@@ -857,15 +996,23 @@ export default async () => {
           <br />
           <Link
             className="clickLink"
-            href="http://www.brut-wien.at"
+            href="https://brut-wien.at/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://brut-wien.at/"
           >
             brut bar
           </Link>
           , vienna / austria
           <br />
           with{" "}
-          <Link className="clickLink" href="https://amina.at//" target="_blank">
+          <Link
+            className="clickLink"
+            href="https://amina.at//"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="https://amina.at/"
+          >
             amina
           </Link>
           ,{" "}
@@ -873,6 +1020,8 @@ export default async () => {
             className="clickLink"
             href="https://www.trost.at/artist-chra.html"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.trost.at/artist-chra.html"
           >
             chra
           </Link>
@@ -881,6 +1030,8 @@ export default async () => {
             className="clickLink"
             href="http://www.temp-records.net/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="http://www.temp-records.net/"
           >
             irradiation
           </Link>{" "}
@@ -889,6 +1040,8 @@ export default async () => {
             className="clickLink"
             href="https://indigo-inc.at/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://indigo-inc.at/"
           >
             electric indigo
           </Link>
@@ -944,6 +1097,6 @@ export default async () => {
           <br />- thomas reitmayer
         </p>
       </section>
-    </>
+    </div>
   )
 }

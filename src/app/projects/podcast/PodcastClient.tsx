@@ -183,6 +183,7 @@ export default function PodcastClient({ items }: Props) {
                     href={item.podcast_link}
                     target="_blank"
                     rel="noopener noreferrer"
+                    title={item.podcast_link}
                   >
                     listen →
                   </a>

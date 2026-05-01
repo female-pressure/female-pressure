@@ -1,9 +1,10 @@
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
-import "./pussyriot.scss"
 import Image from "next/image"
 import Link from "next/link"
 import type { Metadata } from "next"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
+
+import styles from "./pussyriot.module.scss"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "pussy riot freedom compilation",
@@ -13,7 +14,7 @@ export const metadata: Metadata = GenerateMetaData({
 
 export default () => {
   return (
-    <>
+    <div className={styles.pussyRiotPage}>
       <ScrollToTopOnMount />
       <div className="titleWrapper">
         <h1>pussy riot freedom compilation</h1>
@@ -21,6 +22,7 @@ export default () => {
           href="https://femalepressure.bandcamp.com/album/pussy-riot-freedom-compilation"
           target="_blank"
           rel="noopener noreferrer"
+          title="https://femalepressure.bandcamp.com/album/pussy-riot-freedom-compilation"
         >
           <Image
             unoptimized={true}
@@ -42,6 +44,7 @@ export default () => {
             href="http://en.wikipedia.org/wiki/Maria_Alyokhina"
             target="_blank"
             rel="noopener noreferrer"
+            title="http://en.wikipedia.org/wiki/Maria_Alyokhina"
           >
             Maria Alyokhina
           </Link>{" "}
@@ -51,6 +54,7 @@ export default () => {
             href="http://en.wikipedia.org/wiki/Nadezhda_Tolokonnikova"
             target="_blank"
             rel="noopener noreferrer"
+            title="http://en.wikipedia.org/wiki/Nadezhda_Tolokonnikova"
           >
             Nadezhda Tolokonnikova
           </Link>
@@ -61,6 +65,7 @@ export default () => {
             href="http://voiceproject.org/"
             target="_blank"
             rel="noopener noreferrer"
+            title="http://voiceproject.org/"
           >
             The Voice Project
           </Link>
@@ -111,6 +116,7 @@ export default () => {
             href="http://www.poemproducer.com/"
             target="_blank"
             rel="noopener noreferrer"
+            title="http://www.poemproducer.com/"
           >
             AGF
           </Link>{" "}
@@ -121,6 +127,7 @@ export default () => {
             href="http://en.wikipedia.org/wiki/Pussy_Riot"
             target="_blank"
             rel="noopener noreferrer"
+            title="http://en.wikipedia.org/wiki/Pussy_Riot"
           >
             Pussy Riot
           </Link>{" "}
@@ -130,6 +137,7 @@ export default () => {
             href="https://www.greenpeace.org/"
             target="_blank"
             rel="noopener noreferrer"
+            title="https://www.greenpeace.org/"
           >
             Greenpeace
           </Link>{" "}
@@ -143,6 +151,7 @@ export default () => {
             href="https://soundcloud.com/a-bad-man"
             target="_blank"
             rel="noopener noreferrer"
+            title="https://soundcloud.com/a-bad-man"
           >
             A BAD MAN
           </Link>{" "}
@@ -154,6 +163,7 @@ export default () => {
             href="https://www.facebook.com/A-BAD-MAN-112653122162691/"
             target="_blank"
             rel="noopener noreferrer"
+            title="https://www.facebook.com/A-BAD-MAN-112653122162691/"
           >
             Heidi Stewart
           </Link>{" "}
@@ -163,6 +173,7 @@ export default () => {
             href="https://vimeo.com/jschuetzill"
             target="_blank"
             rel="noopener noreferrer"
+            title="https://vimeo.com/jschuetzill"
           >
             Janina Sch&uuml;tz
           </Link>{" "}
@@ -179,6 +190,7 @@ export default () => {
             href="http://en.wikipedia.org/wiki/Pussy_Riot"
             target="_blank"
             rel="noopener noreferrer"
+            title="http://en.wikipedia.org/wiki/Pussy_Riot"
           >
             Pussy Riot
           </Link>{" "}
@@ -188,6 +200,7 @@ export default () => {
             href="http://en.wikipedia.org/wiki/Nadezhda_Tolokonnikova"
             target="_blank"
             rel="noopener noreferrer"
+            title="http://en.wikipedia.org/wiki/Nadezhda_Tolokonnikova"
           >
             Nadezhda Tolokonnikova
           </Link>{" "}
@@ -197,6 +210,7 @@ export default () => {
             href="http://en.wikipedia.org/wiki/Maria_Alyokhina"
             target="_blank"
             rel="noopener noreferrer"
+            title="http://en.wikipedia.org/wiki/Maria_Alyokhina"
           >
             Maria Alyokhina
           </Link>
@@ -210,6 +224,7 @@ export default () => {
             href="http://femalepressure.bandcamp.com/album/pussy-riot-freedom-compilation"
             target="_blank"
             rel="noopener noreferrer"
+            title="http://femalepressure.bandcamp.com/album/pussy-riot-freedom-compilation"
           >
             PUSSY RIOT FREEDOM compilation
           </Link>{" "}
@@ -219,6 +234,7 @@ export default () => {
             href="https://music.apple.com/at/album/female-pressure-presents-pussy-riot-freedom-compilation/785451416"
             target="_blank"
             rel="noopener noreferrer"
+            title="https://music.apple.com/at/album/female-pressure-presents-pussy-riot-freedom-compilation/785451416"
           >
             Apple Music
           </Link>
@@ -231,6 +247,7 @@ export default () => {
             href="http://voiceproject.org/takeaction/pussyriot1937/"
             target="_blank"
             rel="noopener noreferrer"
+            title="http://voiceproject.org/takeaction/pussyriot1937/"
           >
             The Voice Project
           </Link>
@@ -241,9 +258,9 @@ export default () => {
           incarcerated in the labor camps, and to care for their young children.
         </p>
         <h2>the tracks</h2>
-        <div className="embedTrack">
+        <div className={styles.embedTrack}>
           <iframe
-            className="iframePussyRiot"
+            className={styles.iframePussyRiot}
             src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=1/transparent=true/"
             title="bandcamp music player: pussy riot freedom-compilation: ice breaker by agf"
           ></iframe>
@@ -256,12 +273,13 @@ export default () => {
             href="http://www.poemproducer.com/"
             target="_blank"
             rel="noopener noreferrer"
+            title="http://www.poemproducer.com/"
           >
             AGF
           </Link>{" "}
           [DE/FI]
         </p>
-        <p className="trackInfo">
+        <p className={styles.trackInfo}>
           Living in the arctic north I get to observe frozen landscapes a lot,
           it is incredible how versatile ice can break and it makes different
           sounds every time, depending on the way the ice froze, how fast for
@@ -276,9 +294,9 @@ export default () => {
           mood. Ice can break, sometimes it needs an ice breaker. I hope my
           track miraculously, without him noticing melts Putin's heart.
         </p>
-        <div className="embedTrack">
+        <div className={styles.embedTrack}>
           <iframe
-            className="iframePussyRiot"
+            className={styles.iframePussyRiot}
             src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=2/transparent=true/"
             title="bandcamp music player: pussy riot freedom-compilation: atonal restistance by ipek ipekcioglu"
           ></iframe>
@@ -290,15 +308,16 @@ export default () => {
             href="https://www.djipek.com/"
             target="_blank"
             rel="noopener noreferrer"
+            title="https://www.djipek.com/"
           >
             Ipek Ipekcioglu
           </Link>{" "}
           feat. Asia Karajan [TR/CY/DE]
         </p>
-        <div className="trackInfo"></div>
-        <div className="embedTrack">
+        <div className={styles.trackInfo}></div>
+        <div className={styles.embedTrack}>
           <iframe
-            className="iframePussyRiot"
+            className={styles.iframePussyRiot}
             src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=3/transparent=true/"
             title="bandcamp music player: pussy riot freedom-compilation: mach mich gut by gudrun gut"
           ></iframe>
@@ -310,15 +329,16 @@ export default () => {
             href="http://www.gudrungut.com/"
             target="_blank"
             rel="noopener noreferrer"
+            title="http://www.gudrungut.com/"
           >
             Gudrun Gut
           </Link>{" "}
           [DE]
         </p>
-        <div className="trackInfo"></div>
-        <div className="embedTrack">
+        <div className={styles.trackInfo}></div>
+        <div className={styles.embedTrack}>
           <iframe
-            className="iframePussyRiot"
+            className={styles.iframePussyRiot}
             src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=4/transparent=true/"
             title="bandcamp music player: pussy riot freedom-compilation: nikki by scifisol"
           ></iframe>
@@ -330,12 +350,13 @@ export default () => {
             href="http://www.scifisol.net/"
             target="_blank"
             rel="noopener noreferrer"
+            title="http://www.scifisol.net/"
           >
             SciFiSol
           </Link>{" "}
           [US]
         </p>
-        <p className="trackInfo">
+        <p className={styles.trackInfo}>
           This song is inspired in part by Videodrome, a film about a television
           programmer who discovers a broadcast signal featuring extreme violence
           and torture. In the film, reality unravels as the programmer discovers
@@ -349,9 +370,9 @@ export default () => {
           voice their important message that demands equality and highlights the
           importance of it. I support them and applaud them for their courage.
         </p>
-        <div className="embedTrack">
+        <div className={styles.embedTrack}>
           <iframe
-            className="iframePussyRiot"
+            className={styles.iframePussyRiot}
             src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=5/transparent=true/"
             title="bandcamp music player: pussy riot freedom-compilation: doll divider by olivia louvel"
           ></iframe>
@@ -363,12 +384,13 @@ export default () => {
             href="https://www.olivialouvel.com/"
             target="_blank"
             rel="noopener noreferrer"
+            title="https://www.olivialouvel.com/"
           >
             Olivia Louvel
           </Link>{" "}
           [UK/FR]
         </p>
-        <p className="trackInfo">
+        <p className={styles.trackInfo}>
           The methodology of this track is a combination of Pro-Tools and
           Ableton Live predominantly using Live's Beat Repeater clashing with
           the sound of a doll laughing or crying [seems similar] which I had
@@ -382,9 +404,9 @@ export default () => {
           photos of the models to create an enhanced vivid distortion.
           Collectively these paintings are called &quot;Processed Dolls&quot;.
         </p>
-        <div className="embedTrack">
+        <div className={styles.embedTrack}>
           <iframe
-            className="iframePussyRiot"
+            className={styles.iframePussyRiot}
             src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=6/transparent=true/"
             title="bandcamp music player: pussy riot freedom-compilation: v to the dub by caro c"
           ></iframe>
@@ -396,11 +418,12 @@ export default () => {
             href="https://carosnatch.com/"
             target="_blank"
             rel="noopener noreferrer"
+            title="https://carosnatch.com/"
           >
             Caro C
           </Link>
         </p>
-        <p className="trackInfo">
+        <p className={styles.trackInfo}>
           This track came out on my debut album while I was in Berlin. I felt
           this track hit the spot for what I project to be the intentions of
           Pussy Riot. For this track I created most of the arrangement and parts
@@ -409,9 +432,9 @@ export default () => {
           took this live arrangement into the recording studio with Robert Ohm
           and we added additional production using Cubase.
         </p>
-        <div className="embedTrack">
+        <div className={styles.embedTrack}>
           <iframe
-            className="iframePussyRiot"
+            className={styles.iframePussyRiot}
             src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=7/transparent=true/"
             title="bandcamp music player: pussy riot freedom-compilation: keeping you there by scr3amy"
           ></iframe>
@@ -419,7 +442,7 @@ export default () => {
         <p className="tracklisting">
           07. Keeping You There - written &amp; produced by Skr3amy [FR]
         </p>
-        <p className="trackInfo">
+        <p className={styles.trackInfo}>
           This track is about an insane man keeping a girl against her will. The
           hardest track I had to do, it took me 3 years. I used Logic in
           combination with Reason. I recorded the dialogue parts myself in a
@@ -431,9 +454,9 @@ export default () => {
           what's happening in Russia, with this mad man sending people to jail
           for political reasons.
         </p>
-        <div className="embedTrack">
+        <div className={styles.embedTrack}>
           <iframe
-            className="iframePussyRiot"
+            className={styles.iframePussyRiot}
             src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=8/transparent=true/"
             title="bandcamp music player: pussy riot freedom-compilation: rivolta by anna bolena & lady maru"
           ></iframe>
@@ -445,6 +468,7 @@ export default () => {
             href="http://antonellapintus.blogspot.com/"
             target="_blank"
             rel="noopener noreferrer"
+            title="http://antonellapintus.blogspot.com/"
           >
             Anna Bolena
           </Link>{" "}
@@ -454,15 +478,16 @@ export default () => {
             href="https://www.facebook.com/ledi.maru.9"
             target="_blank"
             rel="noopener noreferrer"
+            title="https://www.facebook.com/ledi.maru.9"
           >
             Lady Maru
           </Link>{" "}
           [IT]
         </p>
-        <p className="trackInfo"></p>
-        <div className="embedTrack">
+        <p className={styles.trackInfo}></p>
+        <div className={styles.embedTrack}>
           <iframe
-            className="iframePussyRiot"
+            className={styles.iframePussyRiot}
             src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=9/transparent=true/"
             title="bandcamp music player: pussy riot freedom-compilation: where is nadeshda tolokonnikova? by chra"
           ></iframe>
@@ -474,12 +499,13 @@ export default () => {
             href="https://soundcloud.com/chra"
             target="_blank"
             rel="noopener noreferrer"
+            title="https://soundcloud.com/chra"
           >
             chra
           </Link>{" "}
           [AT]
         </p>
-        <p className="trackInfo">
+        <p className={styles.trackInfo}>
           this track was made partly during a train ride when i was reading the
           letter correspondence between Nadeshda Tolokonnikova and Slavoj Zizek.
           It was incredible to notice how strong words can be, so i decided to
@@ -490,9 +516,9 @@ export default () => {
           train noise with my iphone and used a sine wave program and reaktor
           gaugear, logic and ableton live.
         </p>
-        <div className="embedTrack">
+        <div className={styles.embedTrack}>
           <iframe
-            className="iframePussyRiot"
+            className={styles.iframePussyRiot}
             src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=10/transparent=true/"
             title="bandcamp music player: pussy riot freedom-compilation: entmutigt by sonae"
           ></iframe>
@@ -504,15 +530,16 @@ export default () => {
             href="https://soundcloud.com/sonae"
             target="_blank"
             rel="noopener noreferrer"
+            title="https://soundcloud.com/sonae"
           >
             Sonae
           </Link>{" "}
           [DE]
         </p>
-        <p className="trackInfo"></p>
-        <div className="embedTrack">
+        <p className={styles.trackInfo}></p>
+        <div className={styles.embedTrack}>
           <iframe
-            className="iframePussyRiot"
+            className={styles.iframePussyRiot}
             src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=11/transparent=true/"
             title="bandcamp music player: pussy riot freedom-compilation: letting go by alice rose"
           ></iframe>
@@ -524,15 +551,16 @@ export default () => {
             href="http://www.alicerosemusic.com/"
             target="_blank"
             rel="noopener noreferrer"
+            title="http://www.alicerosemusic.com/"
           >
             Alice Rose
           </Link>{" "}
           [DK/DE]
         </p>
-        <p className="trackInfo"></p>
-        <div className="embedTrack">
+        <p className={styles.trackInfo}></p>
+        <div className={styles.embedTrack}>
           <iframe
-            className="iframePussyRiot"
+            className={styles.iframePussyRiot}
             src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=12/transparent=true/"
             title="bandcamp music player: pussy riot freedom-compilation: fashion by jennifer touch"
           ></iframe>
@@ -544,15 +572,16 @@ export default () => {
             href="https://www.facebook.com/touch.jennifer"
             target="_blank"
             rel="noopener noreferrer"
+            title="https://www.facebook.com/touch.jennifer"
           >
             Jennifer Touch
           </Link>{" "}
           [DE]
         </p>
-        <p className="trackInfo"></p>
-        <div className="embedTrack">
+        <p className={styles.trackInfo}></p>
+        <div className={styles.embedTrack}>
           <iframe
-            className="iframePussyRiot"
+            className={styles.iframePussyRiot}
             src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=13/transparent=true/"
             title="bandcamp music player: pussy riot freedom-compilation: small caverns and bright machines by a bad man"
           ></iframe>
@@ -564,15 +593,16 @@ export default () => {
             href="https://soundcloud.com/a-bad-man"
             target="_blank"
             rel="noopener noreferrer"
+            title="https://soundcloud.com/a-bad-man"
           >
             A BAD MAN
           </Link>{" "}
           [UK]
         </p>
-        <p className="trackInfo"></p>
-        <div className="embedTrack">
+        <p className={styles.trackInfo}></p>
+        <div className={styles.embedTrack}>
           <iframe
-            className="iframePussyRiot"
+            className={styles.iframePussyRiot}
             src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=14/transparent=true/"
             title="bandcamp music player: pussy riot freedom-compilation: cries and blisters by viy"
           ></iframe>
@@ -584,21 +614,22 @@ export default () => {
             href="https://soundcloud.com/viy-1"
             target="_blank"
             rel="noopener noreferrer"
+            title="https://soundcloud.com/viy-1"
           >
             Viy{" "}
           </Link>
           [IT/UK]
         </p>
-        <p className="trackInfo">
+        <p className={styles.trackInfo}>
           This track comes from a rhythm n' noise concept album called
           &quot;Amoris Vulnus [The Wound Of Love]&quot;, dedicated to all
           victims of rape and abuse. I weave harsh noises and wailing, haunting
           vocals into a weft of techno beats to create a short-circuit between
           the enjoyment of the music and the terrifying tragedy it recalls.
         </p>
-        <div className="embedTrack">
+        <div className={styles.embedTrack}>
           <iframe
-            className="iframePussyRiot"
+            className={styles.iframePussyRiot}
             src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=15/transparent=true/"
             title="bandcamp music player: pussy riot freedom-compilation: open the doors for all pussy riots by xyramat"
           ></iframe>
@@ -610,15 +641,18 @@ export default () => {
             href="https://soundcloud.com/xyramat"
             target="_blank"
             rel="noopener noreferrer"
+            title="https://soundcloud.com/xyramat"
           >
             Xyramat
           </Link>{" "}
           [DE]
         </p>
-        <p className="trackInfo">a work with the sound of a door in a prison</p>
-        <div className="embedTrack">
+        <p className={styles.trackInfo}>
+          a work with the sound of a door in a prison
+        </p>
+        <div className={styles.embedTrack}>
           <iframe
-            className="iframePussyRiot"
+            className={styles.iframePussyRiot}
             src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=16/transparent=true/"
             title="bandcamp music player: pussy riot freedom-compilation: new day by vera bremerton"
           ></iframe>
@@ -630,12 +664,13 @@ export default () => {
             href="https://www.facebook.com/verabremertonpage"
             target="_blank"
             rel="noopener noreferrer"
+            title="https://www.facebook.com/verabremertonpage"
           >
             Vera Bremerton
           </Link>{" "}
           [IT/UK]
         </p>
-        <p className="trackInfo">
+        <p className={styles.trackInfo}>
           I wrote this track upon hearing the terrible news of Jyoti Singh
           Pandey being gang-raped and left to die in Delhi. Despite the anger
           and the sense of impotence it triggered in me, I wanted to give a
@@ -644,9 +679,9 @@ export default () => {
           desperate, but are then engulfed by the loud, high-pitched and
           strenuous chorus.
         </p>
-        <div className="embedTrack">
+        <div className={styles.embedTrack}>
           <iframe
-            className="iframePussyRiot"
+            className={styles.iframePussyRiot}
             src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=17/transparent=true/"
             title="bandcamp music player: pussy riot freedom-compilation: waiting by electric indigo"
           ></iframe>
@@ -658,12 +693,13 @@ export default () => {
             href="https://indigo-inc.at/"
             target="_blank"
             rel="noopener noreferrer"
+            title="https://indigo-inc.at/"
           >
             Electric Indigo
           </Link>{" "}
           [AT], December 2013
         </p>
-        <p className="trackInfo">
+        <p className={styles.trackInfo}>
           This track is a snapshot of a possibly endless process of
           deconstruction and disintegration. It is a live take which could sound
           differently and last much longer. I layered recordings of breaking
@@ -674,6 +710,7 @@ export default () => {
             href="https://roberthenke.com/technology/granulator.html"
             target="_blank"
             rel="noopener noreferrer"
+            title="https://roberthenke.com/technology/granulator.html"
           >
             Granulator
           </Link>{" "}
@@ -683,6 +720,7 @@ export default () => {
             href="https://www.michaelnorris.info/software/soundmagic-spectral"
             target="_blank"
             rel="noopener noreferrer"
+            title="https://www.michaelnorris.info/software/soundmagic-spectral"
           >
             Spectral DroneMaker
           </Link>
@@ -701,6 +739,7 @@ export default () => {
             href="http://www.femmecult.com/sound/pussy-riot-freedom-compilation/"
             target="_blank"
             rel="noopener noreferrer"
+            title="http://www.femmecult.com/sound/pussy-riot-freedom-compilation/"
           >
             <em>PUSSY RIOT FREEDOM COMPILATION</em>
           </Link>
@@ -731,6 +770,7 @@ export default () => {
             href="http://www.nowamuzyka.pl/2013/12/12/nowa-elektronika-wspiera-pussy-riot/"
             target="_blank"
             rel="noopener noreferrer"
+            title="http://www.nowamuzyka.pl/2013/12/12/nowa-elektronika-wspiera-pussy-riot/"
           >
             <em>Nowa elektronika wspiera Pussy Riot</em>
           </Link>
@@ -779,6 +819,7 @@ export default () => {
             href="http://wickedstyle.neural.it/2013/12/femalepressure-pussy-riot-freedom-compilation/"
             target="_blank"
             rel="noopener noreferrer"
+            title="http://wickedstyle.neural.it/2013/12/femalepressure-pussy-riot-freedom-compilation/"
           >
             <em>Female:Pressure - Pussy Riot Freedom Compilation</em>
           </Link>
@@ -791,6 +832,7 @@ export default () => {
             href="http://www.womensviewsonnews.org/2013/12/supporting-pussy-riot/"
             target="_blank"
             rel="noopener noreferrer"
+            title="http://www.womensviewsonnews.org/2013/12/supporting-pussy-riot/"
           >
             <em>Supporting Pussy Riot</em>
           </Link>
@@ -813,6 +855,7 @@ export default () => {
             href="http://www.amnesty.de/2013/12/17/pussy-riot-freedom-compilation-veroeffentlicht-am-11-dezember-2013"
             target="_blank"
             rel="noopener noreferrer"
+            title="http://www.amnesty.de/2013/12/17/pussy-riot-freedom-compilation-veroeffentlicht-am-11-dezember-2013"
           >
             <em>
               PUSSY RIOT FREEDOM Compilation - ver&ouml;ffentlicht am 11.
@@ -828,6 +871,7 @@ export default () => {
             href="http://www.kitmonsters.com/blog/pussy-riot-freedom-compilation"
             target="_blank"
             rel="noopener noreferrer"
+            title="http://www.kitmonsters.com/blog/pussy-riot-freedom-compilation"
           >
             <em>Pussy Riot Freedom Compilation</em>
           </Link>
@@ -840,6 +884,7 @@ export default () => {
             href="http://fm4.orf.at/stories/1730212/"
             target="_blank"
             rel="noopener noreferrer"
+            title="http://fm4.orf.at/stories/1730212/"
           >
             <em>Pussy Riot bald frei</em>
           </Link>
@@ -852,6 +897,7 @@ export default () => {
             href="https://www.spin.com/2013/12/pussy-riot-freedom-russian-amnesty-compilation-stream/"
             target="_blank"
             rel="noopener noreferrer"
+            title="https://www.spin.com/2013/12/pussy-riot-freedom-russian-amnesty-compilation-stream/"
           >
             <em>Pussy Riot Members to Go Free as Russian Amnesty Passes</em>
           </Link>
@@ -869,6 +915,7 @@ export default () => {
             href="https://taz.de/Kuenstlersolidaritaet-mit-Pussy-Riot/!5052278/"
             target="_blank"
             rel="noopener noreferrer"
+            title="https://taz.de/Kuenstlersolidaritaet-mit-Pussy-Riot/!5052278/"
           >
             <em>
               K&uuml;nstlersolidarit&auml;t mit Pussy Riot: Noch viel mehr Druck
@@ -885,6 +932,7 @@ export default () => {
             href="https://www.facebook.com/A-BAD-MAN-112653122162691/"
             target="_blank"
             rel="noopener noreferrer"
+            title="https://www.facebook.com/A-BAD-MAN-112653122162691/"
           >
             A BAD MAN
           </Link>{" "}
@@ -895,6 +943,7 @@ export default () => {
             href="http://www.poemproducer.com/"
             target="_blank"
             rel="noopener noreferrer"
+            title="http://www.poemproducer.com/"
           >
             AGF
           </Link>
@@ -905,6 +954,7 @@ export default () => {
             href="http://www.amnesty.de/"
             target="_blank"
             rel="noopener noreferrer"
+            title="http://www.amnesty.de/"
           >
             Anna Block
           </Link>
@@ -915,6 +965,7 @@ export default () => {
             href="https://carosnatch.com/"
             target="_blank"
             rel="noopener noreferrer"
+            title="https://carosnatch.com/"
           >
             Caro C
           </Link>
@@ -925,6 +976,7 @@ export default () => {
             href="https://www.gudrungut.com/"
             target="_blank"
             rel="noopener noreferrer"
+            title="https://www.gudrungut.com/"
           >
             Gudrun Gut
           </Link>
@@ -935,6 +987,7 @@ export default () => {
             href="http://www.voiceproject.org/"
             target="_blank"
             rel="noopener noreferrer"
+            title="http://www.voiceproject.org/"
           >
             Hunter Heaney
           </Link>
@@ -945,6 +998,7 @@ export default () => {
             href="https://www.djipek.com/"
             target="_blank"
             rel="noopener noreferrer"
+            title="https://www.djipek.com/"
           >
             Ipek Ipekcioglu
           </Link>
@@ -954,6 +1008,7 @@ export default () => {
             href="https://vimeo.com/jschuetzill"
             target="_blank"
             rel="noopener noreferrer"
+            title="https://vimeo.com/jschuetzill"
           >
             Janina Sch&uuml;tz
           </Link>
@@ -964,6 +1019,7 @@ export default () => {
             href="https://morrmusic.com/"
             target="_blank"
             rel="noopener noreferrer"
+            title="https://morrmusic.com/"
           >
             Jens Alder
           </Link>
@@ -974,6 +1030,7 @@ export default () => {
             href="https://www.olivialouvel.com/"
             target="_blank"
             rel="noopener noreferrer"
+            title="https://www.olivialouvel.com/"
           >
             Olivia Louvel
           </Link>
@@ -991,11 +1048,12 @@ export default () => {
             href="https://femalepressure.bandcamp.com"
             target="_blank"
             rel="noopener noreferrer"
+            title="https://femalepressure.bandcamp.com"
           >
             femalepressure.bandcamp.com
           </Link>
         </p>
       </section>
-    </>
+    </div>
   )
 }

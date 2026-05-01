@@ -3,11 +3,7 @@
 .centerPressrelease {
   text-align: center;
 }
-.dotsPressrelease {
-  width: 50px;
-  height: auto;
-  margin: 0 0.5em;
-}
+
 .valignPressrelease {
   margin: 0;
   position: static;
@@ -23,7 +19,7 @@
 .containerPressrelease {
   display: flex;
   justify-content: center;
-  align-items: center; /* Vertically center all items */
+  align-items: center;
   width: 100%;
   flex-wrap: nowrap;
   margin-bottom: 1rem;
@@ -36,8 +32,17 @@
 }
 .dotsPressrelease {
   width: 50px;
-  height: 50px;
+  height: auto;
+  margin: 0 0.5em;
+  flex-shrink: 0;
 }
 .mirrored {
   transform: scaleX(-1);
+}
+
+.callForDiversityPage {
+  :global(.clickLink):hover {
+    color: white;
+    background-color: #35ce50;
+  }
 }

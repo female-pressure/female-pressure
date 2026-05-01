@@ -1,9 +1,10 @@
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
-import "./japan.scss"
 import Image from "next/image"
 import Link from "next/link"
 import type { Metadata } from "next"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
+
+import styles from "./japan.module.scss"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "japan tour 2009",
@@ -22,7 +23,7 @@ export default () => {
           alt="tour mascot"
           width={100}
           height={139}
-          className="logoImageJapan"
+          className={styles.logoImageJapan}
           priority
         />
       </div>
@@ -36,7 +37,8 @@ export default () => {
             href="https://ra.co/dj/mayuri"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLinkJapan"
+            className={styles.clickLinkJapan}
+            title="https://ra.co/dj/mayuri"
           >
             mayuri akama
           </Link>{" "}
@@ -96,35 +98,38 @@ export default () => {
           </figure>
         </div>
         <p>
-          <span className="japanDate">
+          <span className={styles.japanDate}>
             2009-10-23:{" "}
             <Link
               href="https://www.discogs.com/label/2483962-Akaso-Osaka"
               target="_blank"
               rel="noopener noreferrer"
-              className="clickLinkJapan"
+              className={styles.clickLinkJapan}
+              title="https://www.discogs.com/label/2483962-Akaso-Osaka"
             >
               akaso, osaka
             </Link>
           </span>
           <br />
-          <span className="japanStyle">a/v live:</span>{" "}
+          <span className={styles.japanStyle}>a/v live:</span>{" "}
           <Link
             href="https://vimeo.com/femalepressure/videos"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLinkJapan"
+            className={styles.clickLinkJapan}
+            title="https://vimeo.com/femalepressure/videos"
           >
             electric indigo &amp; irradiation &amp; c++ &amp; jade
           </Link>{" "}
           [vienna]
           <br />
-          <span className="japanStyle">djs:</span>{" "}
+          <span className={styles.japanStyle}>djs:</span>{" "}
           <Link
             href="https://ra.co/dj/mayuri"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLinkJapan"
+            className={styles.clickLinkJapan}
+            title="https://ra.co/dj/mayuri"
           >
             mayuri
           </Link>{" "}
@@ -133,7 +138,8 @@ export default () => {
             href="https://ra.co/dj/yuriogusi"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLinkJapan"
+            className={styles.clickLinkJapan}
+            title="https://ra.co/dj/yuriogusi"
           >
             yuri ogusi
           </Link>{" "}
@@ -142,7 +148,8 @@ export default () => {
             href="https://www.discogs.com/artist/82401-Rie-Kurihara"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLinkJapan"
+            className={styles.clickLinkJapan}
+            title="https://www.discogs.com/artist/82401-Rie-Kurihara"
           >
             ree.k
           </Link>{" "}
@@ -151,17 +158,19 @@ export default () => {
             href="https://indigo-inc.at/"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLinkJapan"
+            className={styles.clickLinkJapan}
+            title="https://indigo-inc.at/"
           >
             electric indigo
           </Link>
           <br />
-          <span className="japanStyle">visual art:</span>{" "}
+          <span className={styles.japanStyle}>visual art:</span>{" "}
           <Link
-            href=" https://www.instagram.com/rielambdoll/"
+            href="https://www.instagram.com/rielambdoll/"
+            title="https://www.instagram.com/rielambdoll/"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLinkJapan"
+            className={styles.clickLinkJapan}
           >
             rie lambdoll
           </Link>{" "}
@@ -170,7 +179,8 @@ export default () => {
             href="http://www.jade-enterprises.at/"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLinkJapan"
+            className={styles.clickLinkJapan}
+            title="http://www.jade-enterprises.at/"
           >
             jade
           </Link>{" "}
@@ -179,7 +189,8 @@ export default () => {
             href="https://www.cccggg.net/"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLinkJapan"
+            className={styles.clickLinkJapan}
+            title="https://www.cccggg.net/"
           >
             c++
           </Link>
@@ -209,25 +220,27 @@ export default () => {
           </figure>
         </div>
         <p>
-          <span className="japanDate">2009-10-23:</span>{" "}
+          <span className={styles.japanDate}>2009-10-23:</span>{" "}
           <Link
             href="https://ra.co/clubs/9808"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLinkJapan"
+            className={styles.clickLinkJapan}
+            title="https://ra.co/clubs/9808"
           >
             amate-raxi, tokyo
           </Link>
           <br />
-          <span className="japanStyle">a/v live:</span> electric indigo &amp;
-          irradiation &amp; c++ &amp; jade
+          <span className={styles.japanStyle}>a/v live:</span> electric indigo
+          &amp; irradiation &amp; c++ &amp; jade
           <br />
-          <span className="japanStyle">djs:</span>{" "}
+          <span className={styles.japanStyle}>djs:</span>{" "}
           <Link
             href="https://ra.co/dj/miekosuzuki"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLinkJapan"
+            className={styles.clickLinkJapan}
+            title="https://ra.co/dj/miekosuzuki"
           >
             mieko
           </Link>{" "}
@@ -236,7 +249,8 @@ export default () => {
             href="https://www.ele-king.net/chart/dj/kaori/"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLinkJapan"
+            className={styles.clickLinkJapan}
+            title="https://www.ele-king.net/chart/dj/kaori/"
           >
             kaori aka lady something different
           </Link>{" "}
@@ -245,18 +259,20 @@ export default () => {
             href="https://www.facebook.com/irradiationTEMP/"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLinkJapan"
+            className={styles.clickLinkJapan}
+            title="https://www.facebook.com/irradiationTEMP/"
           >
             irradiation
           </Link>{" "}
           , killy [datura, tokyo], kyoko [datura, tokyo], nanae [datura, tokyo]
           <br />
-          <span className="japanStyle">vjs:</span>{" "}
+          <span className={styles.japanStyle}>vjs:</span>{" "}
           <Link
             href="https://sakotaharuka.myportfolio.com/"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLinkJapan"
+            className={styles.clickLinkJapan}
+            title="https://sakotaharuka.myportfolio.com/"
           >
             sakota haruka
           </Link>{" "}
@@ -265,7 +281,8 @@ export default () => {
             href="https://ar.pinterest.com/etsulab/"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLinkJapan"
+            className={styles.clickLinkJapan}
+            title="https://ar.pinterest.com/etsulab/"
           >
             etsu
           </Link>{" "}
@@ -296,26 +313,27 @@ export default () => {
           </figure>
         </div>
         <p>
-          <span className="japanDate">2009-10-31:</span>{" "}
+          <span className={styles.japanDate}>2009-10-31:</span>{" "}
           <Link
             href="https://www.facebook.com/pages/Nekke2/186932274695079"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLinkJapan"
+            className={styles.clickLinkJapan}
+            title="https://www.facebook.com/pages/Nekke2/186932274695079"
           >
             nekke2, naha
           </Link>
           <br />
-          <span className="japanStyle">a/v live:</span> electric indigo &amp;
-          irradiation &amp; c++ &amp; jade
+          <span className={styles.japanStyle}>a/v live:</span> electric indigo
+          &amp; irradiation &amp; c++ &amp; jade
           <br />
-          <span className="japanStyle">djs:</span> electric indigo, mieko,
-          mayuri, alaki [naha]
+          <span className={styles.japanStyle}>djs:</span> electric indigo,
+          mieko, mayuri, alaki [naha]
           <br />
-          <span className="japanStyle">visual art:</span> jade, c++
+          <span className={styles.japanStyle}>visual art:</span> jade, c++
         </p>
         <h2>tour gallery</h2>
-        <div className="picturesGridJapan">
+        <div className={styles.picturesGridJapan}>
           <figure className="figurePictures">
             <Image
               className="imageStylePictures"
@@ -763,38 +781,44 @@ export default () => {
         <h2>japan tour credits</h2>
         <p>
           <Link
-            className="clickLinkJapan"
+            className={styles.clickLinkJapan}
             href="https://indigo-inc.at/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://indigo-inc.at/"
           >
             electric indigo
           </Link>
           : project management
           <br />
           <Link
-            className="clickLinkJapan"
+            className={styles.clickLinkJapan}
             href="http://www.metamo.info/"
             target="_blank"
             rel="noopener noreferrer"
+            title="http://www.metamo.info/"
           >
             mayuri akama
           </Link>
           : organisation in japan
           <br />
           <Link
-            className="clickLinkJapan"
+            className={styles.clickLinkJapan}
             href="https://www.linkedin.com/in/regina-leibetseder-l%C3%B6w/"
             target="_blank"
             rel="noopener noreferrer"
+            title="https://www.linkedin.com/in/regina-leibetseder-l%C3%B6w/"
           >
             regina leibetseder l&ouml;w
           </Link>
           : tour documentary
           <br />
           <Link
-            className="clickLinkJapan"
+            className={styles.clickLinkJapan}
             href="https://de.wikipedia.org/wiki/Anton_Waldt"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://de.wikipedia.org/wiki/Anton_Waldt"
           >
             anton waldt
           </Link>
@@ -803,28 +827,31 @@ export default () => {
         <p>
           this project was funded by{" "}
           <Link
-            className="clickLinkJapan"
+            className={styles.clickLinkJapan}
             href="http://www.stadtimpuls.at/"
             target="_blank"
             rel="noopener noreferrer"
+            title="http://www.stadtimpuls.at/"
           >
             verein stadtimpuls wien
           </Link>{" "}
           with support from{" "}
           <Link
-            className="clickLinkJapan"
+            className={styles.clickLinkJapan}
             href="https://www.wien.gv.at/kontakte/ma57/"
             target="_blank"
             rel="noopener noreferrer"
+            title="https://www.wien.gv.at/kontakte/ma57/"
           >
             ma 57
           </Link>{" "}
           and{" "}
           <Link
-            className="clickLinkJapan"
+            className={styles.clickLinkJapan}
             href="https://wirtschaftsagentur.at/kreativwirtschaft-und-medien/"
             target="_blank"
             rel="noopener noreferrer"
+            title="https://wirtschaftsagentur.at/kreativwirtschaft-und-medien/"
           >
             departure
           </Link>{" "}

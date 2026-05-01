@@ -271,6 +271,10 @@ ul {
   }
 }
 
+h2[id] {
+  scroll-margin-top: 120px;
+}
+
 /* === Firefox & WebKit Autofill Fix === */
 
 /* stylelint-disable selector-pseudo-class-no-unknown, property-no-unknown */

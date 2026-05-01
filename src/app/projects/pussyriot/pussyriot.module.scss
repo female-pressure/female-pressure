@@ -11,3 +11,14 @@
   font-style: italic;
   margin-bottom: 2rem;
 }
+
+.pussyRiotPage {
+  :global(.clickLink) {
+    color: #ca1481;
+  }
+
+  :global(.clickLink):hover {
+    background-color: #e34226;
+    color: white;
+  }
+}
