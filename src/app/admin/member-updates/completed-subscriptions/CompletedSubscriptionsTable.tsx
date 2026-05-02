@@ -1,19 +1,19 @@
 "use client"
 
-import type { PageSize } from "@/interfaces/models/search"
 import type { MailingListRequest } from "@/interfaces/models/mailingListRequest"
 import type { Route } from "next"
 
 import classnames from "classnames"
 import Image from "next/image"
-import React, { useMemo, useState } from "react"
+import React, { useState } from "react"
 import Link from "next/link"
-import Pager from "@/components/search/Pager"
 import PageSizeSelector from "@/components/search/PageSizeSelector"
 import AdminSortIcon from "@/components/vectors/AdminSortIcon"
 import formStyles from "@/components/form/Form.module.scss"
 import copySymbol from "../../../../../public/symbols/copySymbol.svg"
 import { formatDate } from "@/lib/formatDate"
+import { useSortedPager } from "@/hooks/useSortedPager"
+import { PaginationFooter } from "@/components/admin/PaginationFooter"
 
 import styles from "../../join-requests/pending-join-requests/JoinRequestsTable.module.scss"
 import completedStyles from "./CompletedSubscriptionsTable.module.scss"
@@ -25,13 +25,10 @@ type SortKey =
   | "display_name"
   | "email_address"
   | "done"
-type SortDirection = "asc" | "desc"
 
 interface Props {
   requests: MailingListRequest[]
 }
-
-const DEFAULT_PAGE_SIZE: PageSize = 10
 
 function getSortValue(request: MailingListRequest, key: SortKey) {
   switch (key) {
@@ -53,56 +50,24 @@ function getSortValue(request: MailingListRequest, key: SortKey) {
 }
 
 const CompletedSubscriptionsTable = ({ requests }: Props) => {
-  const [sortKey, setSortKey] = useState<SortKey>("done")
-  const [sortDirection, setSortDirection] = useState<SortDirection>("desc")
-  const [pageSize, setPageSize] = useState<PageSize>(DEFAULT_PAGE_SIZE)
-  const [currentPage, setCurrentPage] = useState(0)
   const [copiedMemberId, setCopiedMemberId] = useState<number | null>(null)
 
-  const sortedRequests = useMemo(
-    () =>
-      [...requests].sort((a, b) => {
-        const aValue = getSortValue(a, sortKey)
-        const bValue = getSortValue(b, sortKey)
-
-        if (aValue < bValue) {
-          return sortDirection === "asc" ? -1 : 1
-        }
-        if (aValue > bValue) {
-          return sortDirection === "asc" ? 1 : -1
-        }
-        return 0
-      }),
-    [requests, sortDirection, sortKey]
+  const {
+    sortKey,
+    sortDirection,
+    pageSize,
+    pages,
+    pagedItems: pagedRequests,
+    currentPage,
+    setCurrentPage,
+    toggleSort,
+    handlePageSizeChange,
+  } = useSortedPager<MailingListRequest, SortKey>(
+    requests,
+    "done",
+    "desc",
+    getSortValue
   )
-
-  const pages = useMemo(
-    () =>
-      pageSize === "all" ? 0 : Math.ceil(sortedRequests.length / pageSize),
-    [pageSize, sortedRequests.length]
-  )
-
-  const pagedRequests = useMemo(() => {
-    if (pageSize === "all") {
-      return sortedRequests
-    }
-    const start = currentPage * pageSize
-    return sortedRequests.slice(start, start + pageSize)
-  }, [currentPage, pageSize, sortedRequests])
-
-  const toggleSort = (nextKey: SortKey) => {
-    if (nextKey === sortKey) {
-      setSortDirection((previous) => (previous === "asc" ? "desc" : "asc"))
-      return
-    }
-    setSortKey(nextKey)
-    setSortDirection("asc")
-  }
-
-  const handlePageSizeChange = (nextPageSize: PageSize) => {
-    setPageSize(nextPageSize)
-    setCurrentPage(0)
-  }
 
   async function handleCopyEmail(email: string, memberId: number) {
     await navigator.clipboard.writeText(email)
@@ -221,26 +186,16 @@ const CompletedSubscriptionsTable = ({ requests }: Props) => {
         </div>
       </div>
 
-      {pages > 1 && (
-        <div className={styles.pagination}>
-          <Pager
-            pages={pages}
-            currentPage={currentPage}
-            setCurrentPage={setCurrentPage}
-          />
-          {pageSize !== "all" && (
-            <div
-              className={styles.showAllPagesBtn}
-              onClick={() => {
-                setPageSize("all")
-                setCurrentPage(0)
-              }}
-            >
-              show all
-            </div>
-          )}
-        </div>
-      )}
+      <PaginationFooter
+        pages={pages}
+        currentPage={currentPage}
+        setCurrentPage={setCurrentPage}
+        pageSize={pageSize}
+        onShowAll={() => {
+          setCurrentPage(0)
+          handlePageSizeChange("all")
+        }}
+      />
     </div>
   )
 }

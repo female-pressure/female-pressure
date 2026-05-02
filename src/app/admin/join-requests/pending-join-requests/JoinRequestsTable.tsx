@@ -1,16 +1,16 @@
 "use client"
 
-import type { PageSize } from "@/interfaces/models/search"
 import type { JoinRequest } from "@/interfaces/models/memberApplication"
 
 import classnames from "classnames"
-import React, { useEffect, useMemo, useRef, useState } from "react"
+import React, { useEffect, useRef, useState } from "react"
 import Image from "next/image"
-import Pager from "@/components/search/Pager"
 import PageSizeSelector from "@/components/search/PageSizeSelector"
 import AdminSortIcon from "@/components/vectors/AdminSortIcon"
 import JoinRequestDetail from "./JoinRequestDetail"
 import { formatDate } from "@/lib/formatDate"
+import { useSortedPager } from "@/hooks/useSortedPager"
+import { PaginationFooter } from "@/components/admin/PaginationFooter"
 
 import styles from "./JoinRequestsTable.module.scss"
 import formStyles from "@/components/form/Form.module.scss"
@@ -18,13 +18,9 @@ import commentIcon from "../../../../../public/symbols/commentIcon.svg"
 
 type SortKey = "created" | "artist_name" | "special_gender"
 
-type SortDirection = "asc" | "desc"
-
 interface Props {
   requests: JoinRequest[]
 }
-
-const DEFAULT_PAGE_SIZE = 10
 
 function getSortValue(request: JoinRequest, key: SortKey) {
   switch (key) {
@@ -44,10 +40,6 @@ const preventToggle = (event: React.SyntheticEvent) => event.preventDefault()
 const JoinRequestsTable = ({ requests }: Props) => {
   const [tableRequests, setTableRequests] = useState(requests)
   const [selectedId, setSelectedId] = useState<number | null>(null)
-  const [sortKey, setSortKey] = useState<SortKey>("created")
-  const [sortDirection, setSortDirection] = useState<SortDirection>("asc")
-  const [pageSize, setPageSize] = useState<PageSize>(DEFAULT_PAGE_SIZE)
-  const [currentPage, setCurrentPage] = useState(0)
   const [requestToDelete, setRequestToDelete] = useState<JoinRequest | null>(
     null
   )
@@ -60,36 +52,22 @@ const JoinRequestsTable = ({ requests }: Props) => {
   const previousSelectedId = useRef<number>(null)
   const selectedRowGroupRef = useRef<HTMLDivElement | null>(null)
 
-  const sortedRequests = useMemo(
-    () =>
-      [...tableRequests].sort((a, b) => {
-        const aValue = getSortValue(a, sortKey)
-        const bValue = getSortValue(b, sortKey)
-
-        if (aValue < bValue) {
-          return sortDirection === "asc" ? -1 : 1
-        }
-        if (aValue > bValue) {
-          return sortDirection === "asc" ? 1 : -1
-        }
-        return 0
-      }),
-    [sortDirection, sortKey, tableRequests]
+  const {
+    sortKey,
+    sortDirection,
+    pageSize,
+    pages,
+    pagedItems: pagedRequests,
+    currentPage,
+    setCurrentPage,
+    toggleSort,
+    handlePageSizeChange,
+  } = useSortedPager<JoinRequest, SortKey>(
+    tableRequests,
+    "created",
+    "asc",
+    getSortValue
   )
-
-  const pages = useMemo(
-    () =>
-      pageSize === "all" ? 0 : Math.ceil(sortedRequests.length / pageSize),
-    [pageSize, sortedRequests.length]
-  )
-
-  const pagedRequests = useMemo(() => {
-    if (pageSize === "all") {
-      return sortedRequests
-    }
-    const start = currentPage * pageSize
-    return sortedRequests.slice(start, start + pageSize)
-  }, [currentPage, pageSize, sortedRequests])
 
   useEffect(() => {
     if (selectedId && previousSelectedId.current !== selectedId) {
@@ -108,10 +86,6 @@ const JoinRequestsTable = ({ requests }: Props) => {
   }, [requests])
 
   useEffect(() => {
-    setCurrentPage(0)
-  }, [sortDirection, sortKey])
-
-  useEffect(() => {
     if (pages > 0 && currentPage > pages - 1) {
       setCurrentPage(pages - 1)
     }
@@ -123,19 +97,16 @@ const JoinRequestsTable = ({ requests }: Props) => {
     }
 
     const handleOutsideClick = (event: MouseEvent) => {
-      if (!selectedRowGroupRef.current) {
-        return
-      }
-
-      if (!selectedRowGroupRef.current.contains(event.target as Node)) {
+      if (
+        selectedRowGroupRef.current &&
+        !selectedRowGroupRef.current.contains(event.target as Node)
+      ) {
         setSelectedId(null)
       }
     }
 
     document.addEventListener("mousedown", handleOutsideClick)
-    return () => {
-      document.removeEventListener("mousedown", handleOutsideClick)
-    }
+    return () => document.removeEventListener("mousedown", handleOutsideClick)
   }, [selectedId])
 
   useEffect(() => {
@@ -144,30 +115,18 @@ const JoinRequestsTable = ({ requests }: Props) => {
     }
 
     const handleOutsideClick = (event: MouseEvent) => {
-      if (!deleteModalRef.current) {
-        return
-      }
-
-      if (!deleteModalRef.current.contains(event.target as Node)) {
+      if (
+        deleteModalRef.current &&
+        !deleteModalRef.current.contains(event.target as Node)
+      ) {
         setRequestToDelete(null)
         setDeleteRequestError(null)
       }
     }
 
     document.addEventListener("mousedown", handleOutsideClick)
-    return () => {
-      document.removeEventListener("mousedown", handleOutsideClick)
-    }
+    return () => document.removeEventListener("mousedown", handleOutsideClick)
   }, [requestToDelete])
-
-  const toggleSort = (nextKey: SortKey) => {
-    if (nextKey === sortKey) {
-      setSortDirection((prev) => (prev === "asc" ? "desc" : "asc"))
-      return
-    }
-    setSortKey(nextKey)
-    setSortDirection("asc")
-  }
 
   async function handleRowSelect(memberId: number) {
     const response = await fetch(`/api/admin/member/${memberId}/lock`)
@@ -179,11 +138,6 @@ const JoinRequestsTable = ({ requests }: Props) => {
       return
     }
     setSelectedId((prev) => (prev === memberId ? null : memberId))
-  }
-
-  const handlePageSizeChange = (nextPageSize: PageSize) => {
-    setPageSize(nextPageSize)
-    setCurrentPage(0)
   }
 
   async function handleDeleteJoinRequest() {
@@ -222,8 +176,7 @@ const JoinRequestsTable = ({ requests }: Props) => {
   }
 
   async function reloadRequests() {
-    const url = "/api/admin/join-requests/"
-    const response = await fetch(url, {
+    const response = await fetch("/api/admin/join-requests/", {
       method: "GET",
       headers: { "Content-Type": "application/json" },
     })
@@ -233,7 +186,7 @@ const JoinRequestsTable = ({ requests }: Props) => {
     const result = await response.json()
     setTableRequests(
       result.requests
-        .filter((request: JoinRequest) => !!request.email) // only verified
+        .filter((request: JoinRequest) => !!request.email)
         .map((request: JoinRequest) => ({
           ...request,
           created: new Date(request.created),
@@ -242,13 +195,14 @@ const JoinRequestsTable = ({ requests }: Props) => {
   }
 
   async function acceptRequest({ member_id }: JoinRequest, message: string) {
-    const url = `/api/admin/join-requests/${member_id}/accept`
-    const response = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message }),
-    })
-
+    const response = await fetch(
+      `/api/admin/join-requests/${member_id}/accept`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message }),
+      }
+    )
     if (!response.ok) {
       return
     }
@@ -274,6 +228,7 @@ const JoinRequestsTable = ({ requests }: Props) => {
           setPageSize={handlePageSizeChange}
         />
       </div>
+
       <div className={styles.tableContainer}>
         <div className={styles.tableHeader}>
           <div
@@ -353,6 +308,7 @@ const JoinRequestsTable = ({ requests }: Props) => {
             <span className={styles.headerLabel}>locked by</span>
           </div>
         </div>
+
         <div className={styles.tableBody}>
           {pagedRequests.length === 0 && (
             <div className={styles.emptyState}>nothing pending</div>
@@ -368,6 +324,7 @@ const JoinRequestsTable = ({ requests }: Props) => {
                 .filter((name): name is string => Boolean(name))
                 .join(" ") || "-"
             const artistName = request.artist_name ?? "-"
+
             return (
               <div
                 key={request.member_id}
@@ -466,26 +423,16 @@ const JoinRequestsTable = ({ requests }: Props) => {
         </div>
       </div>
 
-      {pages > 1 && (
-        <div className={styles.pagination}>
-          <Pager
-            pages={pages}
-            currentPage={currentPage}
-            setCurrentPage={setCurrentPage}
-          />
-          {pageSize !== "all" && (
-            <div
-              className={styles.showAllPagesBtn}
-              onClick={() => {
-                setPageSize("all")
-                setCurrentPage(0)
-              }}
-            >
-              show all
-            </div>
-          )}
-        </div>
-      )}
+      <PaginationFooter
+        pages={pages}
+        currentPage={currentPage}
+        setCurrentPage={setCurrentPage}
+        pageSize={pageSize}
+        onShowAll={() => {
+          setCurrentPage(0)
+          handlePageSizeChange("all")
+        }}
+      />
 
       {requestToDelete && (
         <div className={styles.confirmDeleteOverlay}>

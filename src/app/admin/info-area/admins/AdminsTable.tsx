@@ -4,9 +4,9 @@ import type { PageSize } from "@/interfaces/models/search"
 import type { Route } from "next"
 import React, { useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
-import Pager from "@/components/search/Pager"
 import PageSizeSelector from "@/components/search/PageSizeSelector"
 import AdminSortIcon from "@/components/vectors/AdminSortIcon"
+import { PaginationFooter } from "@/components/admin/PaginationFooter"
 
 import styles from "../../join-requests/pending-join-requests/JoinRequestsTable.module.scss"
 import adminStyles from "./AdminsTable.module.scss"
@@ -289,26 +289,16 @@ const AdminsTable = ({ admins, initialRole }: Props) => {
         </div>
       </div>
 
-      {pages > 1 && (
-        <div className={styles.pagination}>
-          <Pager
-            pages={pages}
-            currentPage={currentPage}
-            setCurrentPage={setCurrentPage}
-          />
-          {pageSize !== "all" && (
-            <div
-              className={styles.showAllPagesBtn}
-              onClick={() => {
-                setPageSize("all")
-                setCurrentPage(0)
-              }}
-            >
-              show all
-            </div>
-          )}
-        </div>
-      )}
+      <PaginationFooter
+        pages={pages}
+        currentPage={currentPage}
+        setCurrentPage={setCurrentPage}
+        pageSize={pageSize}
+        onShowAll={() => {
+          setPageSize("all")
+          setCurrentPage(0)
+        }}
+      />
     </div>
   )
 }

@@ -1,13 +1,13 @@
 "use client"
 
-import type { PageSize } from "@/interfaces/models/search"
 import type { DeletedProfile } from "@/interfaces/models/deletedProfile"
 
 import classnames from "classnames"
 import Image from "next/image"
-import React, { useMemo, useState } from "react"
-import Pager from "@/components/search/Pager"
+import React, { useState } from "react"
 import PageSizeSelector from "@/components/search/PageSizeSelector"
+import { useSortedPager } from "@/hooks/useSortedPager"
+import { PaginationFooter } from "@/components/admin/PaginationFooter"
 import AdminSortIcon from "@/components/vectors/AdminSortIcon"
 import formStyles from "@/components/form/Form.module.scss"
 import copySymbol from "../../../../../public/symbols/copySymbol.svg"
@@ -16,7 +16,6 @@ import styles from "../../join-requests/pending-join-requests/JoinRequestsTable.
 import deletedProfilesStyles from "./DeletedProfilesTable.module.scss"
 
 type SortKey = "ts" | "display_name"
-type SortDirection = "asc" | "desc"
 type StaticColumnKey = "member_id" | "greeting_name" | "email_address"
 type HeaderConfig =
   | { key: SortKey; label: string; sortable: true }
@@ -25,8 +24,6 @@ type HeaderConfig =
 interface Props {
   profiles: DeletedProfile[]
 }
-
-const DEFAULT_PAGE_SIZE: PageSize = 10
 
 const HEADERS: HeaderConfig[] = [
   { key: "ts", label: "timestamp", sortable: true },
@@ -60,56 +57,24 @@ function getProfileKey(profile: DeletedProfile) {
 }
 
 const DeletedProfilesTable = ({ profiles }: Props) => {
-  const [sortKey, setSortKey] = useState<SortKey>("ts")
-  const [sortDirection, setSortDirection] = useState<SortDirection>("desc")
-  const [pageSize, setPageSize] = useState<PageSize>(DEFAULT_PAGE_SIZE)
-  const [currentPage, setCurrentPage] = useState(0)
   const [copiedProfileKey, setCopiedProfileKey] = useState<string | null>(null)
 
-  const sortedProfiles = useMemo(
-    () =>
-      [...profiles].sort((a, b) => {
-        const aValue = getSortValue(a, sortKey)
-        const bValue = getSortValue(b, sortKey)
-
-        if (aValue < bValue) {
-          return sortDirection === "asc" ? -1 : 1
-        }
-        if (aValue > bValue) {
-          return sortDirection === "asc" ? 1 : -1
-        }
-        return 0
-      }),
-    [profiles, sortDirection, sortKey]
+  const {
+    sortKey,
+    sortDirection,
+    pageSize,
+    pages,
+    pagedItems: pagedProfiles,
+    currentPage,
+    setCurrentPage,
+    toggleSort,
+    handlePageSizeChange,
+  } = useSortedPager<DeletedProfile, SortKey>(
+    profiles,
+    "ts",
+    "desc",
+    getSortValue
   )
-
-  const pages = useMemo(
-    () =>
-      pageSize === "all" ? 0 : Math.ceil(sortedProfiles.length / pageSize),
-    [pageSize, sortedProfiles.length]
-  )
-
-  const pagedProfiles = useMemo(() => {
-    if (pageSize === "all") {
-      return sortedProfiles
-    }
-    const start = currentPage * pageSize
-    return sortedProfiles.slice(start, start + pageSize)
-  }, [currentPage, pageSize, sortedProfiles])
-
-  const toggleSort = (nextKey: SortKey) => {
-    if (nextKey === sortKey) {
-      setSortDirection((previous) => (previous === "asc" ? "desc" : "asc"))
-      return
-    }
-    setSortKey(nextKey)
-    setSortDirection("asc")
-  }
-
-  const handlePageSizeChange = (nextPageSize: PageSize) => {
-    setPageSize(nextPageSize)
-    setCurrentPage(0)
-  }
 
   async function handleCopyEmail(email: string | null, profileKey: string) {
     if (!email) {
@@ -231,26 +196,16 @@ const DeletedProfilesTable = ({ profiles }: Props) => {
         </div>
       </div>
 
-      {pages > 1 && (
-        <div className={styles.pagination}>
-          <Pager
-            pages={pages}
-            currentPage={currentPage}
-            setCurrentPage={setCurrentPage}
-          />
-          {pageSize !== "all" && (
-            <div
-              className={styles.showAllPagesBtn}
-              onClick={() => {
-                setPageSize("all")
-                setCurrentPage(0)
-              }}
-            >
-              show all
-            </div>
-          )}
-        </div>
-      )}
+      <PaginationFooter
+        pages={pages}
+        currentPage={currentPage}
+        setCurrentPage={setCurrentPage}
+        pageSize={pageSize}
+        onShowAll={() => {
+          setCurrentPage(0)
+          handlePageSizeChange("all")
+        }}
+      />
     </div>
   )
 }

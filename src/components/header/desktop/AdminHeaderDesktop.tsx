@@ -9,8 +9,7 @@ import { usePathname } from "next/navigation"
 import type { Route } from "next"
 import classnames from "classnames"
 
-import JoinButton from "../JoinButton"
-import MemberArea from "../../member/MemberArea"
+import { MemberTab } from "./MemberTab"
 
 import fpLogo from "../../../../public/fp-main-logo.svg"
 import headerStyles from "./HeaderDesktop.module.scss"
@@ -70,7 +69,6 @@ const menuItems: AdminMenuItem[] = [
       },
     ],
   },
-
   {
     id: "member-updates",
     label: "member updates",
@@ -177,33 +175,9 @@ export default function AdminHeaderDesktop({
   const pathname = usePathname()
   const activeMenuItem =
     pathname === "/admin" ? "admin" : pathname.split("/")[2] || "admin"
-  const memberDropdownMinHeightPx = isLoggedIn
-    ? (isAdmin ? 6 : 5) * 60
-    : undefined
 
   const [openDropdownId, setOpenDropdownId] = useState<string | null>(null)
   const openItemRef = useRef<HTMLDivElement>(null)
-
-  const [isMemberOpen, setIsMemberOpen] = useState(false)
-  const loginTabRef = useRef<HTMLDivElement>(null)
-  const [joinButtonPosition, setJoinButtonPosition] = useState<{
-    left: number
-    width: number
-  } | null>(null)
-
-  useEffect(() => {
-    function updatePosition() {
-      if (loginTabRef.current) {
-        const rect = loginTabRef.current.getBoundingClientRect()
-        const centerX = rect.left + rect.width / 2
-        setJoinButtonPosition({ left: centerX - 40, width: rect.width }) // 40 = radius of JoinButton
-      }
-    }
-
-    updatePosition()
-    window.addEventListener("resize", updatePosition)
-    return () => window.removeEventListener("resize", updatePosition)
-  }, [])
 
   useEffect(() => {
     // Close any open admin dropdown when navigating.
@@ -260,7 +234,7 @@ export default function AdminHeaderDesktop({
               className={classnames(
                 headerStyles.buttonWrapper,
                 activeMenuItem === item.id && headerStyles.menuButtonActive,
-                !accessible && adminStyles.adminLocked // <-- grey out if locked
+                !accessible && adminStyles.adminLocked
               )}
               ref={openDropdownId === item.id ? openItemRef : undefined}
               style={{ backgroundColor: item.color }}
@@ -279,7 +253,7 @@ export default function AdminHeaderDesktop({
                         prev === item.id ? null : item.id
                       )
                     }
-                    disabled={!accessible} // optional: disables hover/focus if locked
+                    disabled={!accessible}
                   >
                     <div className={headerStyles.menuButtonContent}>
                       <span className={headerStyles.menuContent}>
@@ -339,43 +313,14 @@ export default function AdminHeaderDesktop({
           )
         })}
 
-      {/* Member area tab (same behavior as normal header) */}
-      <div
-        key={`login`}
-        ref={loginTabRef}
-        className={`${headerStyles.buttonWrapper} ${
-          activeMenuItem === "member" ? headerStyles.memberAreaButtonActive : ""
-        }`}
-        style={{
-          backgroundColor: loginItem?.color,
-          cursor: "pointer",
-          position: "relative",
-        }}
-      >
-        {isLoading ? (
-          <div className={`${headerStyles.loginPlaceholder}`} />
-        ) : (
-          <MemberArea
-            isLoggedIn={isLoggedIn}
-            isAdmin={isAdmin}
-            isOpen={isMemberOpen}
-            setOpen={setIsMemberOpen}
-            dropdownMinHeightPx={memberDropdownMinHeightPx}
-          />
-        )}
-      </div>
-
-      {/* Join button below login tab, only if logged out and not loading */}
-      {!isLoggedIn && !isLoading && joinButtonPosition && (
-        <div
-          className={headerStyles.joinButtonWrapper}
-          style={{
-            left: joinButtonPosition.left,
-          }}
-        >
-          <JoinButton isLoggedIn={false} />
-        </div>
-      )}
+      {/* Member area tab — shared component */}
+      <MemberTab
+        isLoggedIn={isLoggedIn}
+        isAdmin={isAdmin}
+        isLoading={isLoading}
+        isActive={activeMenuItem === "member"}
+        backgroundColor={loginItem?.color}
+      />
     </div>
   )
 }

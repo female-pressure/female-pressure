@@ -1,14 +1,13 @@
 "use client"
 
-import React, { useState, useEffect, useRef } from "react"
+import React from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import type { Route } from "next"
 import { getMenuItems, type MenuItem } from "../menuItems"
 
-import JoinButton from "../JoinButton"
-import MemberArea from "../../member/MemberArea"
+import { MemberTab } from "./MemberTab"
 
 import fpLogo from "../../../../public/fp-main-logo.svg"
 import headerStyles from "./HeaderDesktop.module.scss"
@@ -27,30 +26,6 @@ const loginItem = menuItems.find((item) => item.id === "login")
 const HeaderDesktop = ({ isAdmin, isLoggedIn, isLoading }: Props) => {
   const pathname = usePathname()
   const activeMenuItem = pathname === "/" ? "home" : pathname.split("/")[1]
-  const memberDropdownMinHeightPx = isLoggedIn
-    ? (isAdmin ? 6 : 5) * 60
-    : undefined
-
-  const [isMemberOpen, setIsMemberOpen] = useState(false)
-  const loginTabRef = useRef<HTMLDivElement>(null)
-  const [joinButtonPosition, setJoinButtonPosition] = useState<{
-    left: number
-    width: number
-  } | null>(null)
-
-  useEffect(() => {
-    function updatePosition() {
-      if (loginTabRef.current) {
-        const rect = loginTabRef.current.getBoundingClientRect()
-        const centerX = rect.left + rect.width / 2
-        setJoinButtonPosition({ left: centerX - 40, width: rect.width }) // 40 = radius of JoinButton
-      }
-    }
-
-    updatePosition()
-    window.addEventListener("resize", updatePosition)
-    return () => window.removeEventListener("resize", updatePosition)
-  }, [])
 
   return (
     <div className={headerStyles.header}>
@@ -80,7 +55,7 @@ const HeaderDesktop = ({ isAdmin, isLoggedIn, isLoading }: Props) => {
       </div>
 
       {menuItems
-        .filter((item) => item.id !== "home" && item.id !== "login") // exclude home & login
+        .filter((item) => item.id !== "home" && item.id !== "login")
         .map((item, idx) => (
           <div
             key={`${item.id}-${idx}`}
@@ -102,43 +77,13 @@ const HeaderDesktop = ({ isAdmin, isLoggedIn, isLoading }: Props) => {
           </div>
         ))}
 
-      {/* Login tab with ref */}
-      <div
-        key={`login`}
-        ref={loginTabRef}
-        className={`${headerStyles.buttonWrapper} ${
-          activeMenuItem === "member" ? headerStyles.memberAreaButtonActive : ""
-        }`}
-        style={{
-          backgroundColor: loginItem?.color,
-          cursor: "pointer",
-          position: "relative",
-        }}
-      >
-        {isLoading ? (
-          <div className={`${headerStyles.loginPlaceholder}`} />
-        ) : (
-          <MemberArea
-            isLoggedIn={isLoggedIn}
-            isAdmin={isAdmin}
-            isOpen={isMemberOpen}
-            setOpen={setIsMemberOpen}
-            dropdownMinHeightPx={memberDropdownMinHeightPx}
-          />
-        )}
-      </div>
-
-      {/* Join button below login tab, only if logged out and not loading */}
-      {!isLoggedIn && !isLoading && joinButtonPosition && (
-        <div
-          className={headerStyles.joinButtonWrapper}
-          style={{
-            left: joinButtonPosition.left,
-          }}
-        >
-          <JoinButton isLoggedIn={false} />
-        </div>
-      )}
+      <MemberTab
+        isLoggedIn={isLoggedIn}
+        isAdmin={isAdmin}
+        isLoading={isLoading}
+        isActive={activeMenuItem === "member"}
+        backgroundColor={loginItem?.color}
+      />
     </div>
   )
 }
