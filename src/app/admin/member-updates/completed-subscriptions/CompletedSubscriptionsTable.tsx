@@ -39,12 +39,12 @@ function getSortValue(request: MailingListRequest, key: SortKey) {
       return new Date(request.request).getTime()
     case "member_id":
       return request.member_id
+    case "display_name":
+      return request.display_name
     case "greeting_name":
       return request.greeting_name
-    case "display_name":
-      return request.display_name ?? ""
     case "email_address":
-      return request.email_address ?? ""
+      return request.email_address
     case "done":
       return request.done ? new Date(request.done).getTime() : 0
     default:
@@ -104,10 +104,7 @@ const CompletedSubscriptionsTable = ({ requests }: Props) => {
     setCurrentPage(0)
   }
 
-  async function handleCopyEmail(email: string | null, memberId: number) {
-    if (!email) {
-      return
-    }
+  async function handleCopyEmail(email: string, memberId: number) {
     await navigator.clipboard.writeText(email)
     setCopiedMemberId(memberId)
     setTimeout(() => setCopiedMemberId(null), 250)
@@ -134,8 +131,8 @@ const CompletedSubscriptionsTable = ({ requests }: Props) => {
             [
               { key: "request", label: "date requested" },
               { key: "member_id", label: "member id" },
-              { key: "greeting_name", label: "greeting name" },
               { key: "display_name", label: "display name" },
+              { key: "greeting_name", label: "greeting name" },
               { key: "email_address", label: "email address" },
               { key: "done", label: "done date" },
             ] as { key: SortKey; label: string }[]
@@ -170,13 +167,12 @@ const CompletedSubscriptionsTable = ({ requests }: Props) => {
           {pagedRequests.map((request) => (
             <div
               className={classnames(styles.tableRow, completedStyles.tableRow)}
-              key={request.member_id}
+              key={`${request.member_id}-${request.request}`}
             >
               <div className={styles.tableCell}>
                 {formatDate(request.request)}
               </div>
               <div className={styles.tableCell}>{request.member_id}</div>
-              <div className={styles.tableCell}>{request.greeting_name}</div>
               <div className={styles.tableCell}>
                 <Link
                   href={`/p/${request.profile_slug}` as Route}
@@ -187,40 +183,37 @@ const CompletedSubscriptionsTable = ({ requests }: Props) => {
                   {request.display_name}
                 </Link>
               </div>
+              <div className={styles.tableCell}>{request.greeting_name}</div>
               <div className={styles.tableCell}>
-                {request.email_address ? (
-                  <span className={completedStyles.emailCellContent}>
-                    <button
-                      type="button"
-                      className={completedStyles.copyEmailButton}
-                      onClick={(event) => {
-                        event.preventDefault()
-                        event.stopPropagation()
-                        void handleCopyEmail(
-                          request.email_address,
-                          request.member_id
-                        )
-                      }}
-                      aria-label="copy email address"
-                    >
-                      <Image
-                        src={copySymbol}
-                        alt="copy email"
-                        width={16}
-                        height={16}
-                        className={classnames(formStyles.copyIcon, {
-                          [formStyles.iconCopied]:
-                            copiedMemberId === request.member_id,
-                        })}
-                      />
-                    </button>
-                    <span className={completedStyles.emailText}>
-                      {request.email_address}
-                    </span>
+                <span className={completedStyles.emailCellContent}>
+                  <button
+                    type="button"
+                    className={completedStyles.copyEmailButton}
+                    onClick={(event) => {
+                      event.preventDefault()
+                      event.stopPropagation()
+                      void handleCopyEmail(
+                        request.email_address,
+                        request.member_id
+                      )
+                    }}
+                    aria-label="copy email address"
+                  >
+                    <Image
+                      src={copySymbol}
+                      alt="copy email"
+                      width={16}
+                      height={16}
+                      className={classnames(formStyles.copyIcon, {
+                        [formStyles.iconCopied]:
+                          copiedMemberId === request.member_id,
+                      })}
+                    />
+                  </button>
+                  <span className={completedStyles.emailText}>
+                    {request.email_address}
                   </span>
-                ) : (
-                  "-"
-                )}
+                </span>
               </div>
               <div className={styles.tableCell}>{formatDate(request.done)}</div>
             </div>

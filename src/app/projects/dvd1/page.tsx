@@ -81,7 +81,7 @@ export default async () => {
         <br />
         <h2>dvd1 tracklist & credits</h2>
         <p>
-          we have a
+          we have a{" "}
           <Link
             className="clickLink"
             href="https://www.youtube.com/playlist?list=PLB46C048B2CC675EE"
@@ -89,7 +89,6 @@ export default async () => {
             rel="noopener noreferrer"
             title="https://www.youtube.com/playlist?list=PLB46C048B2CC675EE"
           >
-            {" "}
             youtube playlist
           </Link>{" "}
           of all dvd1 videos. here is a list of the single tracks with full
