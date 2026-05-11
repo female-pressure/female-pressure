@@ -390,14 +390,7 @@ async function getAdminInfoMetrics(): Promise<AdminInfoMetrics> {
   }
 }
 
-async function fetchAdmins(
-  adminStatusFilter: string[] = []
-): Promise<AdminRow[]> {
-  const whereAdminStatus =
-    adminStatusFilter.length > 0
-      ? `m.admin_status::text = ANY(ARRAY[${adminStatusFilter.map((r) => `'${r}'`).join(", ")}])`
-      : `m.admin_status::text IN ('approval', 'admin', 'superadmin')`
-
+async function fetchAdmins(): Promise<AdminRow[]> {
   const query = `
     SELECT m.member_id
      , COALESCE(m.nickname, m.first_name) AS greeting
@@ -419,7 +412,7 @@ async function fetchAdmins(
   JOIN names n
        ON n.member_id = m.member_id
        AND n.name_type = 'display_name'::name_type
- WHERE ${whereAdminStatus}
+ WHERE m.admin_status::text IN ('approval', 'admin', 'superadmin')
 ORDER BY LOWER(n.name) ASC
   `
   return await runQuery<AdminRow>(query)
