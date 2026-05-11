@@ -390,11 +390,13 @@ async function getAdminInfoMetrics(): Promise<AdminInfoMetrics> {
   }
 }
 
-async function fetchAdminsByRole(roles: string[] = []): Promise<AdminRow[]> {
+async function fetchAdmins(
+  adminStatusFilter: string[] = []
+): Promise<AdminRow[]> {
   const whereAdminStatus =
-    roles.length > 0
-      ? `AND m.admin_status::text = ANY(ARRAY[${roles.map((r) => `'${r}'`).join(", ")}])`
-      : `AND m.admin_status::text IN ('approval', 'admin', 'superadmin')`
+    adminStatusFilter.length > 0
+      ? `m.admin_status::text = ANY(ARRAY[${adminStatusFilter.map((r) => `'${r}'`).join(", ")}])`
+      : `m.admin_status::text IN ('approval', 'admin', 'superadmin')`
 
   const query = `
     SELECT m.member_id
@@ -417,11 +419,10 @@ async function fetchAdminsByRole(roles: string[] = []): Promise<AdminRow[]> {
   JOIN names n
        ON n.member_id = m.member_id
        AND n.name_type = 'display_name'::name_type
- WHERE m.member_status > 'applicant'
-   ${whereAdminStatus}
+ WHERE ${whereAdminStatus}
 ORDER BY LOWER(n.name) ASC
   `
   return await runQuery<AdminRow>(query)
 }
 
-export { getAdminInfoMetrics, fetchAdminsByRole }
+export { getAdminInfoMetrics, fetchAdmins }

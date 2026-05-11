@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
 import AdminsTable from "./AdminsTable"
-import { fetchAdminsByRole } from "@/db/models/adminInfoModel"
+import { fetchAdmins } from "@/db/models/adminInfoModel"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "admins",
@@ -14,7 +14,7 @@ interface Props {
 }
 
 export default async function AdminsPage({ searchParams }: Props) {
-  const admins = await fetchAdminsByRole()
+  const admins = await fetchAdmins()
   const { role } = await searchParams
   const initialRole = role ?? "all"
 
