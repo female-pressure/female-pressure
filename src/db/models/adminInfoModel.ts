@@ -412,7 +412,7 @@ async function fetchAdmins(): Promise<AdminRow[]> {
   JOIN names n
        ON n.member_id = m.member_id
        AND n.name_type = 'display_name'::name_type
- WHERE m.admin_status::text IN ('approval', 'admin', 'superadmin')
+ WHERE m.admin_status IS NOT NULL
 ORDER BY LOWER(n.name) ASC
   `
   return await runQuery<AdminRow>(query)
