@@ -1,0 +1,20 @@
+.tableHeader {
+  grid-template-columns:
+    minmax(140px, 1fr)
+    minmax(180px, 1.3fr)
+    minmax(220px, 1.6fr)
+    minmax(60px, 0.5fr)
+    minmax(140px, 1fr)
+    minmax(180px, 1.3fr);
+}
+
+.tableRow {
+  grid-template-columns:
+    minmax(140px, 1fr)
+    minmax(180px, 1.3fr)
+    minmax(220px, 1.6fr)
+    minmax(60px, 0.5fr)
+    minmax(140px, 1fr)
+    minmax(180px, 1.3fr);
+  cursor: default;
+}

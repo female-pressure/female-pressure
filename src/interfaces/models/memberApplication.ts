@@ -14,3 +14,14 @@ export type JoinRequest = {
   workfields: string[] | null
   comment: string | null
 }
+
+export type PendingAccount = {
+  member_id: number
+  created: Date
+  approved: Date | null
+  first_name: string | null
+  last_name: string | null
+  artist_name: string | null
+  comment: string | null
+  approved_by: string | null
+}

@@ -1,6 +1,9 @@
 import type { PoolClient } from "pg"
 import type { Disclosure, Member } from "@/interfaces/models/members"
-import type { JoinRequest } from "@/interfaces/models/memberApplication"
+import type {
+  JoinRequest,
+  PendingAccount,
+} from "@/interfaces/models/memberApplication"
 import type { MailingListRequest } from "@/interfaces/models/mailingListRequest"
 
 import { Result, err } from "neverthrow"
@@ -302,6 +305,39 @@ async function fetchJoinRequests(): Promise<JoinRequest[]> {
   return await runQuery(queryString)
 }
 
+async function fetchPendingAccounts(): Promise<PendingAccount[]> {
+  const queryString = `
+      WITH artist_name_name AS (
+            SELECT name
+                 , member_id
+             FROM names
+            WHERE name_type = 'display_name'
+           ),
+           admin_name AS (
+             SELECT name
+                  , member_id
+               FROM names
+              WHERE name_type = 'display_name'
+           )
+    SELECT m.member_id
+         , m.created
+         , m.approved
+         , m.first_name
+         , m.last_name
+         , ann.name AS artist_name
+         , m.comment
+         , an.name AS approved_by
+      FROM members m
+ LEFT JOIN artist_name_name ann
+           ON m.member_id = ann.member_id
+ LEFT JOIN admin_name an
+           ON m.admin_id = an.member_id
+     WHERE member_status = 'approved'
+  ORDER BY m.approved DESC NULLS LAST, m.created DESC
+  `
+  return await runQuery<PendingAccount>(queryString)
+}
+
 async function fetchPendingMailingListRequests(): Promise<
   MailingListRequest[]
 > {
@@ -383,5 +419,6 @@ export {
   deleteJoinRequest,
   fetchCompletedMailingListRequests,
   fetchPendingMailingListRequests,
+  fetchPendingAccounts,
   fetchJoinRequests,
 }
