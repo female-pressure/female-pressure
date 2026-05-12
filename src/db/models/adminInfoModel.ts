@@ -194,7 +194,7 @@ const getTopLocationMetrics = async (): Promise<TopLocationMetricsRow> => {
 
 const getJoinRequestMonthlyTrend = async (): Promise<JoinRequestsPoint[]> => {
   const query = `
-    SELECT jsonb_agg(coalesce(m.count, 0) ORDER BY ts DESC) AS monthly_join_requests
+    SELECT jsonb_agg(coalesce(m.count, 0) ORDER BY ts DESC) AS join_requests
     FROM generate_series(date_trunc('month', CURRENT_DATE) - '11 month'::interval
                         , date_trunc('month', CURRENT_DATE), '1 month') s(ts)
     LEFT JOIN (
@@ -206,12 +206,12 @@ const getJoinRequestMonthlyTrend = async (): Promise<JoinRequestsPoint[]> => {
     ) m using(ts)
   `
   const result = await queryOne<JoinRequestTrendMetricsRow>(query)
-  return result.monthly_join_requests
+  return result.join_requests
 }
 
 const getJoinRequestDailyTrend = async (): Promise<JoinRequestsPoint[]> => {
   const query = `
-    SELECT jsonb_agg(coalesce(m.count, 0) ORDER BY ts DESC) AS daily_join_requests
+    SELECT jsonb_agg(coalesce(m.count, 0) ORDER BY ts DESC) AS join_requests
     FROM generate_series(date_trunc('day', CURRENT_DATE - 6)
                         , CURRENT_DATE, '1 day') s(ts)
     LEFT JOIN (
@@ -223,7 +223,7 @@ const getJoinRequestDailyTrend = async (): Promise<JoinRequestsPoint[]> => {
     ) m using(ts)
   `
   const result = await queryOne<JoinRequestTrendMetricsRow>(query)
-  return result.daily_join_requests
+  return result.join_requests
 }
 
 async function getAdminInfoMetrics(): Promise<AdminInfoMetrics> {
