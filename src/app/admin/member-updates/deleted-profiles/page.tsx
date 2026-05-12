@@ -16,7 +16,7 @@ export default async function DeletedProfilesPage() {
 
   return (
     <>
-      <ScrollToTopOnMount/>
+      <ScrollToTopOnMount />
       <h1>deleted profiles</h1>
       <DeletedProfilesTable profiles={profiles} />
     </>
