@@ -135,6 +135,16 @@ export default function PendingAccountDetail({ account }: Props) {
           />
         </div>
       </div>
+
+      <button
+        type="button"
+        className={classnames(
+          styles.detailActionButton,
+          pendingAccountStyles.resendButton
+        )}
+      >
+        resend create account link
+      </button>
     </div>
   )
 }

@@ -21,7 +21,7 @@ $pending-accounts-grid: minmax(140px, 1fr) minmax(180px, 1.3fr)
 
 .detailPanel {
   min-height: 0;
-  max-height: 430px;
+  max-height: 470px;
   overflow: auto;
 }
 
@@ -41,4 +41,17 @@ $pending-accounts-grid: minmax(140px, 1fr) minmax(180px, 1.3fr)
   width: 480px;
   height: 160px;
   flex: none;
+}
+
+.resendButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 320px;
+  height: 40px;
+  margin-top: 16px;
+  align-self: flex-end;
+  background-color: #666666;
+  color: #ffffff;
+  line-height: 1;
 }
