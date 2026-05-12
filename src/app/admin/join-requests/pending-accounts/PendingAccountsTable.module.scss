@@ -1,20 +1,17 @@
+$pending-accounts-grid: minmax(140px, 1fr) minmax(180px, 1.3fr)
+  minmax(220px, 2fr) minmax(60px, 0.5fr) minmax(140px, 1fr) minmax(180px, 1.3fr);
+
 .tableHeader {
-  grid-template-columns:
-    minmax(140px, 1fr)
-    minmax(180px, 1.3fr)
-    minmax(220px, 1.6fr)
-    minmax(60px, 0.5fr)
-    minmax(140px, 1fr)
-    minmax(180px, 1.3fr);
+  grid-template-columns: $pending-accounts-grid;
 }
 
 .tableRow {
-  grid-template-columns:
-    minmax(140px, 1fr)
-    minmax(180px, 1.3fr)
-    minmax(220px, 1.6fr)
-    minmax(60px, 0.5fr)
-    minmax(140px, 1fr)
-    minmax(180px, 1.3fr);
+  grid-template-columns: $pending-accounts-grid;
   cursor: default;
+}
+
+.commentIcon {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
 }

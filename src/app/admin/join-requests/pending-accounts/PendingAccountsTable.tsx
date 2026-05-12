@@ -116,7 +116,13 @@ const PendingAccountsTable = ({ accounts }: Props) => {
               )}
             >
               {key === "comment" ? (
-                <Image src={commentIcon} alt={label} width={22} height={22} />
+                <Image
+                  src={commentIcon}
+                  alt={label}
+                  width={22}
+                  height={22}
+                  className={pendingAccountStyles.commentIcon}
+                />
               ) : (
                 <>
                   <span className={styles.headerLabel}>{label}</span>
@@ -169,16 +175,16 @@ const PendingAccountsTable = ({ accounts }: Props) => {
                 <div
                   className={classnames(
                     styles.tableCell,
-                    styles.tableCellRight
+                    styles.headerIconCell
                   )}
                 >
                   {hasComment ? (
                     <Image
                       src={commentIcon}
                       alt="has comment"
-                      width={16}
-                      height={16}
-                      className={styles.commentIndicator}
+                      width={24}
+                      height={24}
+                      className={pendingAccountStyles.commentIcon}
                     />
                   ) : null}
                 </div>
