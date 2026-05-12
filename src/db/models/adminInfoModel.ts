@@ -194,16 +194,9 @@ const getTopLocationMetrics = async (): Promise<TopLocationMetricsRow> => {
 
 const getJoinRequestMonthlyTrend = async (): Promise<JoinRequestsPoint[]> => {
   const query = `
-    --  null as count if a month has no JoinRequest
-    --  month in the format 'mon-YYYY' as label
-    SELECT jsonb_agg(
-                json_build_object(
-                    'label', to_char(ts, 'mon-YYYY'),
-                    'count', COUNT
-                )
-            ) AS join_requests
+    SELECT jsonb_agg(coalesce(m.count, 0) ORDER BY ts DESC) AS monthly_join_requests
     FROM generate_series(date_trunc('month', CURRENT_DATE) - '11 month'::interval
-            , date_trunc('month', CURRENT_DATE), '1 month') s(ts)
+                        , date_trunc('month', CURRENT_DATE), '1 month') s(ts)
     LEFT JOIN (
         SELECT date_trunc('month', created) AS ts
             , COUNT(*)
@@ -213,27 +206,24 @@ const getJoinRequestMonthlyTrend = async (): Promise<JoinRequestsPoint[]> => {
     ) m using(ts)
   `
   const result = await queryOne<JoinRequestTrendMetricsRow>(query)
-  return result.join_requests
+  return result.monthly_join_requests
 }
 
 const getJoinRequestDailyTrend = async (): Promise<JoinRequestsPoint[]> => {
   const query = `
-    SELECT jsonb_agg(
-                json_build_object(
-                    'label', to_char(ts, 'dy DD.mon'),
-                    'count', COUNT
-                )
-            ) AS join_requests
-    FROM generate_series(date_trunc('day', CURRENT_DATE - 6), CURRENT_DATE, '1 day') s(ts)
+    SELECT jsonb_agg(coalesce(m.count, 0) ORDER BY ts DESC) AS daily_join_requests
+    FROM generate_series(date_trunc('day', CURRENT_DATE - 6)
+                        , CURRENT_DATE, '1 day') s(ts)
     LEFT JOIN (
-        SELECT date_trunc('day', created) AS ts, COUNT(*)
+        SELECT date_trunc('day', created) AS ts
+            , COUNT(*)
         FROM members
         WHERE created > CURRENT_DATE - 8
         GROUP BY 1
     ) m using(ts)
   `
   const result = await queryOne<JoinRequestTrendMetricsRow>(query)
-  return result.join_requests
+  return result.daily_join_requests
 }
 
 async function getAdminInfoMetrics(): Promise<AdminInfoMetrics> {
