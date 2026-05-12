@@ -7,11 +7,38 @@ $pending-accounts-grid: minmax(140px, 1fr) minmax(180px, 1.3fr)
 
 .tableRow {
   grid-template-columns: $pending-accounts-grid;
-  cursor: default;
+
+  &:hover {
+    background-color: #50e0e5;
+  }
 }
 
 .commentIcon {
   display: inline-block;
   width: 24px;
   height: 24px;
+}
+
+.detailPanel {
+  min-height: 0;
+  max-height: 430px;
+  overflow: auto;
+}
+
+.detailTopGrid {
+  grid-template-columns:
+    minmax(290px, 1fr) minmax(100px, 1fr)
+    minmax(0, 1fr);
+}
+
+.detailTextGrid {
+  display: grid;
+  grid-template-columns: 480px 480px;
+  justify-content: space-between;
+}
+
+.detailTextArea {
+  width: 480px;
+  height: 160px;
+  flex: none;
 }

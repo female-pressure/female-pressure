@@ -307,7 +307,13 @@ async function fetchJoinRequests(): Promise<JoinRequest[]> {
 
 async function fetchPendingAccounts(): Promise<PendingAccount[]> {
   const queryString = `
-      WITH artist_name_name AS (
+      WITH web_link_name AS (
+            SELECT web_link
+                 , member_id
+             FROM names
+            WHERE name_type = 'link'
+           ),
+           artist_name_name AS (
             SELECT name
                  , member_id
              FROM names
@@ -325,13 +331,29 @@ async function fetchPendingAccounts(): Promise<PendingAccount[]> {
          , m.first_name
          , m.last_name
          , ann.name AS artist_name
+         , m.email
+         , wln.web_link
+         , wf.workfields
+         , m.join_motive
+         , m.gender_explain
          , m.comment
          , an.name AS approved_by
       FROM members m
+ LEFT JOIN web_link_name wln
+           ON m.member_id = wln.member_id
  LEFT JOIN artist_name_name ann
            ON m.member_id = ann.member_id
  LEFT JOIN admin_name an
            ON m.admin_id = an.member_id
+ LEFT JOIN (
+          SELECT c.member_id
+               , array_agg(f.name::text ORDER BY c.rank DESC, f.name::text) AS workfields
+            FROM fieldsgenres_conn c
+            JOIN fieldsgenres_v f ON f.name = c.name
+           WHERE f.path[1] = 'work field'
+        GROUP BY c.member_id
+           ) wf
+           ON wf.member_id = m.member_id
      WHERE member_status = 'approved'
   ORDER BY m.approved DESC NULLS LAST, m.created DESC
   `

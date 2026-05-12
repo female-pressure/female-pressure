@@ -3,7 +3,7 @@
 import type { PendingAccount } from "@/interfaces/models/memberApplication"
 
 import classnames from "classnames"
-import React, { useEffect } from "react"
+import React, { useEffect, useRef, useState } from "react"
 import Image from "next/image"
 import PageSizeSelector from "@/components/search/PageSizeSelector"
 import AdminSortIcon from "@/components/vectors/AdminSortIcon"
@@ -13,6 +13,7 @@ import { useSortedPager } from "@/hooks/useSortedPager"
 
 import styles from "../pending-join-requests/JoinRequestsTable.module.scss"
 import pendingAccountStyles from "./PendingAccountsTable.module.scss"
+import PendingAccountDetail from "./PendingAccountDetail"
 import commentIcon from "../../../../../public/symbols/commentIcon.svg"
 
 type SortKey =
@@ -52,6 +53,8 @@ function getSortValue(account: PendingAccount, key: SortKey) {
 }
 
 const PendingAccountsTable = ({ accounts }: Props) => {
+  const [selectedId, setSelectedId] = useState<number | null>(null)
+  const selectedRowGroupRef = useRef<HTMLDivElement | null>(null)
   const {
     sortKey,
     sortDirection,
@@ -74,6 +77,28 @@ const PendingAccountsTable = ({ accounts }: Props) => {
       setCurrentPage(pages - 1)
     }
   }, [currentPage, pages, setCurrentPage])
+
+  useEffect(() => {
+    if (selectedId === null) {
+      return
+    }
+
+    const handleOutsideClick = (event: MouseEvent) => {
+      if (
+        selectedRowGroupRef.current &&
+        !selectedRowGroupRef.current.contains(event.target as Node)
+      ) {
+        setSelectedId(null)
+      }
+    }
+
+    document.addEventListener("mousedown", handleOutsideClick)
+    return () => document.removeEventListener("mousedown", handleOutsideClick)
+  }, [selectedId])
+
+  const handleRowSelect = (memberId: number) => {
+    setSelectedId((prev) => (prev === memberId ? null : memberId))
+  }
 
   return (
     <div className={styles.wrapper}>
@@ -154,46 +179,64 @@ const PendingAccountsTable = ({ accounts }: Props) => {
             const fullName = getFullName(account)
             const artistName = account.artist_name ?? "-"
             const hasComment = !!(account.comment ?? "").trim()
+            const isSelected = account.member_id === selectedId
 
             return (
               <div
                 className={classnames(
-                  styles.tableRow,
-                  pendingAccountStyles.tableRow
+                  styles.rowGroup,
+                  isSelected && styles.rowGroupSelected
                 )}
                 key={account.member_id}
+                ref={isSelected ? selectedRowGroupRef : undefined}
               >
-                <div className={styles.tableCell}>
-                  {formatDate(account.created)}
-                </div>
-                <div className={styles.tableCell} title={fullName}>
-                  {fullName}
-                </div>
-                <div className={styles.tableCell} title={artistName}>
-                  {artistName}
-                </div>
                 <div
                   className={classnames(
-                    styles.tableCell,
-                    styles.headerIconCell
+                    isSelected ? styles.tableRowSelected : styles.tableRow,
+                    pendingAccountStyles.tableRow
                   )}
+                  onClick={() => handleRowSelect(account.member_id)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      handleRowSelect(account.member_id)
+                    }
+                  }}
                 >
-                  {hasComment ? (
-                    <Image
-                      src={commentIcon}
-                      alt="has comment"
-                      width={24}
-                      height={24}
-                      className={pendingAccountStyles.commentIcon}
-                    />
-                  ) : null}
+                  <div className={styles.tableCell}>
+                    {formatDate(account.created)}
+                  </div>
+                  <div className={styles.tableCell} title={fullName}>
+                    {fullName}
+                  </div>
+                  <div className={styles.tableCell} title={artistName}>
+                    {artistName}
+                  </div>
+                  <div
+                    className={classnames(
+                      styles.tableCell,
+                      styles.headerIconCell
+                    )}
+                  >
+                    {hasComment ? (
+                      <Image
+                        src={commentIcon}
+                        alt="has comment"
+                        width={24}
+                        height={24}
+                        className={pendingAccountStyles.commentIcon}
+                      />
+                    ) : null}
+                  </div>
+                  <div className={styles.tableCell}>
+                    {formatDate(account.approved)}
+                  </div>
+                  <div className={styles.tableCell}>
+                    {account.approved_by ?? "-"}
+                  </div>
                 </div>
-                <div className={styles.tableCell}>
-                  {formatDate(account.approved)}
-                </div>
-                <div className={styles.tableCell}>
-                  {account.approved_by ?? "-"}
-                </div>
+                {isSelected && <PendingAccountDetail account={account} />}
               </div>
             )
           })}
