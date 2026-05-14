@@ -19,7 +19,6 @@ export default function AboutPage() {
       <section>
         <h1>about</h1>
         <h2>visibility</h2>
-        <p>just checking if everything works.</p>
         <p>
           female:pressure is a transnational online database and network of
           women, afab, transgender, transfeminine, transmasculine, intersex
