@@ -1,5 +1,9 @@
 @use "../../../../styles/variables.module" as v;
 
+$join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
+  minmax(220px, 1.8fr) minmax(80px, 0.6fr) minmax(50px, 0.4fr)
+  minmax(100px, 0.8fr);
+
 .wrapper {
   display: flex;
   flex-direction: column;
@@ -41,13 +45,7 @@
 .tableHeader {
   font-weight: bold;
   display: grid;
-  grid-template-columns:
-    160px
-    230px
-    minmax(220px, 1fr)
-    80px
-    60px
-    100px;
+  grid-template-columns: $join-requests-grid;
   border-top: 2px solid #50e0e5;
   border-bottom: 2px solid #50e0e5;
 }
@@ -60,13 +58,7 @@
 
 .tableRow {
   display: grid;
-  grid-template-columns:
-    160px
-    230px
-    minmax(220px, 1fr)
-    80px
-    60px
-    100px;
+  grid-template-columns: $join-requests-grid;
   border-bottom: 2px solid #50e0e5;
   transition:
     background-color 0.1s ease,
@@ -102,17 +94,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   text-wrap: nowrap;
-}
-
-.tableCellCenter {
-  display: flex;
-  justify-content: center;
-}
-
-.tableCellRight {
-  display: flex;
-  justify-content: flex-end;
-  text-align: right;
 }
 
 .genderColumnCell {

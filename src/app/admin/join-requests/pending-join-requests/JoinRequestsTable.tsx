@@ -304,7 +304,7 @@ const JoinRequestsTable = ({ requests }: Props) => {
           >
             <Image src={commentIcon} alt="comment" width={22} height={22} />
           </div>
-          <div className={`${styles.tableCell} ${styles.tableCellRight}`}>
+          <div className={`${styles.tableCell}`}>
             <span className={styles.headerLabel}>locked by</span>
           </div>
         </div>
@@ -384,12 +384,7 @@ const JoinRequestsTable = ({ requests }: Props) => {
                       />
                     </div>
                   </div>
-                  <div
-                    className={classnames(
-                      styles.tableCell,
-                      styles.tableCellRight
-                    )}
-                  >
+                  <div className={classnames(styles.tableCell)}>
                     {hasComment ? (
                       <Image
                         src={commentIcon}
@@ -400,12 +395,7 @@ const JoinRequestsTable = ({ requests }: Props) => {
                       />
                     ) : null}
                   </div>
-                  <div
-                    className={classnames(
-                      styles.tableCell,
-                      styles.tableCellRight
-                    )}
-                  >
+                  <div className={classnames(styles.tableCell)}>
                     {request.locked_by ?? ""}
                   </div>
                 </div>

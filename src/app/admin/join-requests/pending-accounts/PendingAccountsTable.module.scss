@@ -1,5 +1,6 @@
-$pending-accounts-grid: minmax(140px, 1fr) minmax(180px, 1.3fr)
-  minmax(220px, 2fr) minmax(60px, 0.5fr) minmax(140px, 1fr) minmax(180px, 1.3fr);
+$pending-accounts-grid: minmax(120px, 0.8fr) minmax(180px, 1.4fr)
+  minmax(200px, 1.6fr) minmax(50px, 0.4fr) minmax(120px, 1fr)
+  minmax(100px, 0.8fr);
 
 .tableHeader {
   grid-template-columns: $pending-accounts-grid;

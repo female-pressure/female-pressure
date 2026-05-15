@@ -5,6 +5,8 @@
 }
 
 .adminCheckboxWrapper {
+  display: flex;
+  justify-content: center;
   input[type="checkbox"] {
     appearance: none;
     width: 24px;
