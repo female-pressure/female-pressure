@@ -1,0 +1,48 @@
+@use "../../../styles/variables.module" as v;
+
+.centerPressrelease {
+  text-align: center;
+}
+
+.valignPressrelease {
+  margin: 0;
+  position: static;
+  transform: none;
+}
+.headlinePressrelease {
+  font-size: 1.1em;
+  font-style: initial;
+  color: v.$old-logo;
+  white-space: nowrap;
+  text-align: center;
+}
+.containerPressrelease {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  flex-wrap: nowrap;
+  margin-bottom: 1rem;
+}
+.italicPressrelease {
+  font-style: italic;
+}
+.sectionPressrelease {
+  justify-content: center;
+}
+.dotsPressrelease {
+  width: 50px;
+  height: auto;
+  margin: 0 0.5em;
+  flex-shrink: 0;
+}
+.mirrored {
+  transform: scaleX(-1);
+}
+
+.callForDiversityPage {
+  :global(.clickLink):hover {
+    color: white;
+    background-color: #35ce50;
+  }
+}

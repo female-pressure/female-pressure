@@ -1,9 +1,10 @@
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
-import "./facts-2022.scss"
 import Image from "next/image"
 import Link from "next/link"
 import type { Metadata } from "next"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
+
+import styles from "./facts-2022.module.scss"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "FACTS 2022",
@@ -13,7 +14,7 @@ export const metadata: Metadata = GenerateMetaData({
 
 export default () => {
   return (
-    <>
+    <div className={styles.facts2022}>
       <ScrollToTopOnMount />
       <div className="titleWrapper">
         <h1>FACTS 2022</h1>
@@ -28,26 +29,27 @@ export default () => {
       <section>
         <figure className="figurePictures">
           <Image
-            className="factsCover"
+            className={styles.factsCover}
             src="/images/facts2022/facts2022-cover.png"
             alt="FACTS 2022 cover"
             width={1400}
             height={466}
             unoptimized={true}
+            priority
           />
         </figure>
-        <div className="factsSummaryWrapper">
+        <div className={styles.factsSummaryWrapper}>
           <h2>summary</h2>
           <p>
             the female:pressure FACTS study quantifies the gender distribution
             of artists performing at electronic music festivals worldwide, and
             has published reports since 2013. FACTS 2022 reveals a rise in the
             proportion of female acts from{" "}
-            <span className="factsStat">9.2%</span> in 2012 to{" "}
-            <span className="factsStat">26.9%</span> in 2020–2021. the data on
-            non-binary artists shows an increase from{" "}
-            <span className="factsStat">0.4%</span> to{" "}
-            <span className="factsStat">1.3%</span> from 2017 to 2021.
+            <span className={styles.factsStat}>9.2%</span> in 2012 to{" "}
+            <span className={styles.factsStat}>26.9%</span> in 2020–2021. the
+            data on non-binary artists shows an increase from{" "}
+            <span className={styles.factsStat}>0.4%</span> to{" "}
+            <span className={styles.factsStat}>1.3%</span> from 2017 to 2021.
           </p>
           <p>
             FACTS 2022 also includes a section on further issues of diversity
@@ -55,12 +57,12 @@ export default () => {
             suggestions for festival organizers, artists, journalists, policy
             advocacy groups, and festival attendees.
           </p>
-          <div className="factsDownloadLinks">
+          <div className={styles.factsDownloadLinks}>
             <a
               href="/pdfs/FACTS2022-femalepressure.pdf"
               target="_blank"
               rel="noopener noreferrer"
-              className="clickLinkFacts"
+              className={styles.clickLinkFacts}
               title="FACTS 2022 pdf [1.4 mb]"
             >
               download low res pdf
@@ -69,7 +71,7 @@ export default () => {
               href="/pdfs/FACTS2022-femalepressure-print.pdf"
               target="_blank"
               rel="noopener noreferrer"
-              className="clickLinkFacts"
+              className={styles.clickLinkFacts}
               title="FACTS 2022 pdf [30 mb]"
             >
               download print resolution pdf
@@ -77,8 +79,8 @@ export default () => {
           </div>
 
           <div>
-            <h3 className="factsSummaryHeadingBackground">background</h3>
-            <p className="factsSummaryTextBackground">
+            <h3 className={styles.factsSummaryHeadingBackground}>background</h3>
+            <p className={styles.factsSummaryTextBackground}>
               The female:pressure FACTS study is a continuous project undertaken
               by volunteer members of the female:pressure network to quantify
               the gender distribution of artists performing at electronic music
@@ -89,8 +91,8 @@ export default () => {
           </div>
 
           <div>
-            <h3 className="factsSummaryHeadingMethods">methods</h3>
-            <p className="factsSummaryTextMethods">
+            <h3 className={styles.factsSummaryHeadingMethods}>methods</h3>
+            <p className={styles.factsSummaryTextMethods}>
               Data was provided by the female:pressure Trouble Makers,
               female:pressure members, and festival organizers. Gender
               proportions for each festival are assessed for female, male,
@@ -103,8 +105,8 @@ export default () => {
           </div>
 
           <div>
-            <h3 className="factsSummaryHeadingResults">results</h3>
-            <p className="factsSummaryTextResults">
+            <h3 className={styles.factsSummaryHeadingResults}>results</h3>
+            <p className={styles.factsSummaryTextResults}>
               We collected data for 159 festival editions [of 109 unique
               festivals] that took place in 2020 and 2021. Adding this to the
               previous data, female:pressure has collected data for 833 festival
@@ -120,8 +122,8 @@ export default () => {
           </div>
 
           <div>
-            <h3 className="factsSummaryHeadingConclusion">conclusion</h3>
-            <p className="factsSummaryTextConclusion">
+            <h3 className={styles.factsSummaryHeadingConclusion}>conclusion</h3>
+            <p className={styles.factsSummaryTextConclusion}>
               We see a slow but steady rise in female and non-binary acts in
               electronic music festivals over the past decade. However, with
               female and non-binary acts comprising only a little over a quarter
@@ -130,53 +132,53 @@ export default () => {
             </p>
           </div>
 
-          <h3 className="factsSummaryHeadingConclusion">quick links</h3>
-          <div className="factsSectionNav">
+          <h3 className={styles.factsSummaryHeadingConclusion}>quick links</h3>
+          <div className={styles.factsSectionNav}>
             <span>
               FACTS 2022 –{" "}
-              <Link href="#introduction" className="clickLinkFacts">
+              <Link href="#introduction" className={styles.clickLinkFacts}>
                 introduction
               </Link>
             </span>
             <span>
               FACTS 2022 –{" "}
-              <Link href="#methods" className="clickLinkFacts">
+              <Link href="#methods" className={styles.clickLinkFacts}>
                 methods
               </Link>
             </span>
             <span>
               FACTS 2022 –{" "}
-              <Link href="#results" className="clickLinkFacts">
+              <Link href="#results" className={styles.clickLinkFacts}>
                 results
               </Link>
             </span>
             <span>
               FACTS 2022 –{" "}
-              <Link href="#discussion" className="clickLinkFacts">
+              <Link href="#discussion" className={styles.clickLinkFacts}>
                 discussion
               </Link>
             </span>
             <span>
               FACTS 2022 –{" "}
-              <Link href="#diversity" className="clickLinkFacts">
+              <Link href="#diversity" className={styles.clickLinkFacts}>
                 additional issues of diversity
               </Link>
             </span>
             <span>
               FACTS 2022 –{" "}
-              <Link href="#action" className="clickLinkFacts">
+              <Link href="#action" className={styles.clickLinkFacts}>
                 call to action
               </Link>
             </span>
             <span>
               FACTS 2022 –{" "}
-              <Link href="#credits" className="clickLinkFacts">
+              <Link href="#credits" className={styles.clickLinkFacts}>
                 credits and provisions
               </Link>
             </span>
             <span>
               FACTS 2022 –{" "}
-              <Link href="#appendices" className="clickLinkFacts">
+              <Link href="#appendices" className={styles.clickLinkFacts}>
                 appendices
               </Link>
             </span>
@@ -184,23 +186,23 @@ export default () => {
         </div>
       </section>
       <section>
-        <div className="factsInfographicGrid">
+        <div className={styles.factsInfographicGrid}>
           <div>
             <Image
-              className="factsInfographic"
+              className={styles.factsInfographic}
               unoptimized={true}
               src="/images/facts2022/FACTS2022-infographic-1.png"
               alt="FACTS 2022 infographic 1"
               width={1080}
               height={1080}
             />
-            <p className="factsFigureDescription">
+            <p className={styles.factsFigureDescription}>
               infographic by{" "}
               <Link
                 href="https://elisametz.de/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="clickLinkFacts"
+                className={styles.clickLinkFacts}
                 title="https://elisametz.de/"
               >
                 Elisa Metz
@@ -209,20 +211,20 @@ export default () => {
           </div>
           <div>
             <Image
-              className="factsInfographic"
+              className={styles.factsInfographic}
               unoptimized={true}
               src="/images/facts2022/FACTS2022-infographic-2.png"
               alt="FACTS 2022 infographic 2"
               width={1080}
               height={1080}
             />
-            <p className="factsFigureDescription">
+            <p className={styles.factsFigureDescription}>
               infographic by{" "}
               <Link
                 href="https://elisametz.de/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="clickLinkFacts"
+                className={styles.clickLinkFacts}
                 title="https://elisametz.de/"
               >
                 Elisa Metz
@@ -232,10 +234,10 @@ export default () => {
         </div>
       </section>
 
-      <section className="factsChapter1">
+      <section className={styles.factsChapter1}>
         <figure className="figurePictures">
           <Image
-            className="factsChapterImage"
+            className={styles.factsChapterImage}
             src="/images/facts2024/chapter1.svg"
             alt="chapter one"
             width={1200}
@@ -308,7 +310,7 @@ export default () => {
             href="https://en.wikipedia.org/wiki/Non-binary_gender"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLinkFacts"
+            className={styles.clickLinkFacts}
             title="https://en.wikipedia.org/wiki/Non-binary_gender"
           >
             non-binary
@@ -335,10 +337,10 @@ export default () => {
         </p>
       </section>
 
-      <section className="factsChapter2">
+      <section className={styles.factsChapter2}>
         <figure className="figurePictures">
           <Image
-            className="factsChapterImage"
+            className={styles.factsChapterImage}
             src="/images/facts2024/chapter2.svg"
             alt="chapter two"
             width={1200}
@@ -347,7 +349,7 @@ export default () => {
         </figure>
         <h2 id="methods">2. methods</h2>
 
-        <h3 className="factsSubheadingMethods">aims and objectives</h3>
+        <h3 className={styles.factsSubheadingMethods}>aims and objectives</h3>
         <p>
           The aim of the present study was to assess the gender distribution
           among artists performing at electronic music festivals around the
@@ -355,7 +357,9 @@ export default () => {
           and mixed acts [non-binary only for data starting in 2017].
         </p>
         <p>Specifically, we wanted to:</p>
-        <ul className="factsBulletList factsBulletList--methods">
+        <ul
+          className={`${styles.factsBulletList} ${styles["factsBulletList--methods"]}`}
+        >
           <li>
             assess the gender proportions among artists performing at electronic
             music festivals taking place in the years 2020 and 2021;
@@ -367,7 +371,7 @@ export default () => {
           </li>
         </ul>
 
-        <h3 className="factsSubheadingMethods">data collection</h3>
+        <h3 className={styles.factsSubheadingMethods}>data collection</h3>
         <p>
           Data was collected for all countries worldwide with no restrictions.
           We used a standardized online form to collect single sets of data for
@@ -380,7 +384,9 @@ export default () => {
           counted regardless of their musical genre.
         </p>
         <p>For each festival, the following data were collected:</p>
-        <ul className="factsBulletList factsBulletList--methods">
+        <ul
+          className={`${styles.factsBulletList} ${styles["factsBulletList--methods"]}`}
+        >
           <li>name of festival</li>
           <li>world region</li>
           <li>country</li>
@@ -434,7 +440,7 @@ export default () => {
           count was done by an experienced group member.
         </p>
 
-        <h3 className="factsSubheadingMethods">data analysis</h3>
+        <h3 className={styles.factsSubheadingMethods}>data analysis</h3>
         <p>
           Data was analyzed descriptively. Female, male, non-binary, mixed, and
           unidentified gender proportions are presented numerically and
@@ -461,10 +467,10 @@ export default () => {
         </p>
       </section>
 
-      <section className="factsChapter3">
+      <section className={styles.factsChapter3}>
         <figure className="figurePictures">
           <Image
-            className="factsChapterImage"
+            className={styles.factsChapterImage}
             src="/images/facts2024/chapter3.svg"
             alt="chapter three"
             width={1200}
@@ -473,7 +479,7 @@ export default () => {
         </figure>
         <h2 id="results">3. results</h2>
 
-        <h3 className="factsSubheadingResults">
+        <h3 className={styles.factsSubheadingResults}>
           number of festivals and festival type
         </h3>
         <p>
@@ -484,11 +490,11 @@ export default () => {
           editions [264 festivals] from 2012 to 2021.
         </p>
 
-        <p className="factsTableDescription">
+        <p className={styles.factsTableDescription}>
           table 1. number of festivals by year
         </p>
         <Image
-          className="factsTableImageThird"
+          className={styles.factsTableImageThird}
           src="/images/facts2022/table1.svg"
           alt="table 1: number of festivals by year"
           width={500}
@@ -504,11 +510,11 @@ export default () => {
           are available for 3 or more years between 2012 and 2021.
         </p>
 
-        <p className="factsTableDescription">
+        <p className={styles.factsTableDescription}>
           table 2. number of festivals with amount of editions counted [n,%]
         </p>
         <Image
-          className="factsTableImageThird"
+          className={styles.factsTableImageThird}
           src="/images/facts2022/table2.svg"
           alt="table 2: number of festivals with amount of editions counted"
           width={500}
@@ -523,11 +529,11 @@ export default () => {
           pandemic.
         </p>
 
-        <p className="factsTableDescription">
+        <p className={styles.factsTableDescription}>
           table 3. type of festival [n,%] [2020 to 2021]
         </p>
         <Image
-          className="factsTableImageThird"
+          className={styles.factsTableImageThird}
           src="/images/facts2022/table3.svg"
           alt="table 3: type of festival"
           width={500}
@@ -542,86 +548,89 @@ export default () => {
         </p>
 
         <Image
-          className="factsFigureImage"
+          className={styles.factsFigureImage}
           unoptimized={true}
           src="/images/facts2022/figure1.png"
           alt="figure 1: mean festival size in number of acts over time"
           width={1200}
           height={820}
         />
-        <p className="factsFigureDescription">
+        <p className={styles.factsFigureDescription}>
           figure 1. mean festival size in number of acts over time [2012 to
           2021]
         </p>
 
-        <h3 className="factsSubheadingResults">
+        <h3 className={styles.factsSubheadingResults}>
           gender proportions of festival acts
         </h3>
         <p>
           For the period from 2012 to 2021 overall,{" "}
-          <span className="factsStat">18.6%</span> of acts are female,{" "}
-          <span className="factsStat">72.0%</span> are male,{" "}
-          <span className="factsStat">7.2%</span> are mixed acts,{" "}
-          <span className="factsStat">0.8%</span> are non-binary acts [starting
-          from 2017], and <span className="factsStat">1.7%</span> are
-          unidentified. For the newly collected data for festivals from 2020 to
-          2021, there are <span className="factsStat">26.9%</span> female acts,{" "}
-          <span className="factsStat">1.3%</span> non-binary acts,{" "}
-          <span className="factsStat">59.1%</span> male acts,{" "}
-          <span className="factsStat">9.1%</span> mixed, and{" "}
-          <span className="factsStat">3.6%</span> unidentified acts.
+          <span className={styles.factsStat}>18.6%</span> of acts are female,{" "}
+          <span className={styles.factsStat}>72.0%</span> are male,{" "}
+          <span className={styles.factsStat}>7.2%</span> are mixed acts,{" "}
+          <span className={styles.factsStat}>0.8%</span> are non-binary acts
+          [starting from 2017], and{" "}
+          <span className={styles.factsStat}>1.7%</span> are unidentified. For
+          the newly collected data for festivals from 2020 to 2021, there are{" "}
+          <span className={styles.factsStat}>26.9%</span> female acts,{" "}
+          <span className={styles.factsStat}>1.3%</span> non-binary acts,{" "}
+          <span className={styles.factsStat}>59.1%</span> male acts,{" "}
+          <span className={styles.factsStat}>9.1%</span> mixed, and{" "}
+          <span className={styles.factsStat}>3.6%</span> unidentified acts.
         </p>
 
         <Image
-          className="factsFigureImageHalf"
+          className={styles.factsFigureImageHalf}
           unoptimized={true}
           src="/images/facts2022/figure2.png"
           alt="figure 2: gender proportions of festival acts"
           width={1200}
           height={1740}
         />
-        <p className="factsFigureDescription">
+        <p className={styles.factsFigureDescription}>
           figure 2. gender proportions of festival acts [above: 2012 to 2021.
           below: 2020 to 2021]
         </p>
 
-        <h3 className="factsSubheadingResults">gender proportions over time</h3>
+        <h3 className={styles.factsSubheadingResults}>
+          gender proportions over time
+        </h3>
         <p>
           From 2012 to 2021, there is an increase in the number of female
           artists and a decrease in the number of male artists.
         </p>
 
         <Image
-          className="factsFigureImage"
+          className={styles.factsFigureImage}
           unoptimized={true}
           src="/images/facts2022/figure3.png"
           alt="figure 3: female acts in % over time"
           width={1200}
           height={546}
         />
-        <p className="factsFigureDescription">
+        <p className={styles.factsFigureDescription}>
           figure 3. female acts in % over time [2012 to 2021]
         </p>
 
         <Image
-          className="factsFigureImage"
+          className={styles.factsFigureImage}
           unoptimized={true}
           src="/images/facts2022/figure4.png"
           alt="figure 4: female, male, non-binary, and mixed acts over time"
           width={1200}
           height={730}
         />
-        <p className="factsFigureDescription">
+        <p className={styles.factsFigureDescription}>
           figure 4. female, male, non-binary, and mixed acts in % over time
           [2012 to 2021]
         </p>
 
-        <p className="factsTableDescription">
+        <p className={styles.factsTableDescription}>
           table 4. female, male, non-binary, mixed, and unidentified acts in %
           over time
         </p>
         <Image
-          className="factsTableImage"
+          className={styles.factsTableImage}
           unoptimized={true}
           src="/images/facts2022/table4.svg"
           alt="table 4: gender proportions over time"
@@ -638,36 +647,36 @@ export default () => {
         </p>
 
         <Image
-          className="factsFigureImage"
+          className={styles.factsFigureImage}
           unoptimized={true}
           src="/images/facts2022/figure5.png"
           alt="figure 5: female acts for festivals with 9 years of data"
           width={1200}
           height={500}
         />
-        <p className="factsFigureDescription">
+        <p className={styles.factsFigureDescription}>
           figure 5. female acts in % for festivals with data for 9 years
         </p>
 
-        <h3 className="factsSubheadingResults">
+        <h3 className={styles.factsSubheadingResults}>
           gender proportions for different regions
         </h3>
         <p>
           Comparing festivals across regions from 2020 to 2021, there were{" "}
-          <span className="factsStat">30.6%</span> female acts at all European
-          festivals and <span className="factsStat">22.2%</span> female acts at
-          North American festivals.
+          <span className={styles.factsStat}>30.6%</span> female acts at all
+          European festivals and <span className={styles.factsStat}>22.2%</span>{" "}
+          female acts at North American festivals.
         </p>
 
         <Image
-          className="factsFigureImageHalf"
+          className={styles.factsFigureImageHalf}
           unoptimized={true}
           src="/images/facts2022/figure6.png"
           alt="figure 6: gender proportions for European and North American festivals"
           width={1200}
           height={1840}
         />
-        <p className="factsFigureDescription">
+        <p className={styles.factsFigureDescription}>
           figure 6. gender proportions for European [above] and North American
           [below] festivals [2020 to 2021]
         </p>
@@ -679,30 +688,30 @@ export default () => {
         </p>
 
         <Image
-          className="factsFigureImage"
+          className={styles.factsFigureImage}
           unoptimized={true}
           src="/images/facts2022/figure7.png"
           alt="figure 7: female proportions for European and North American festivals over time"
           width={1200}
           height={544}
         />
-        <p className="factsFigureDescription">
+        <p className={styles.factsFigureDescription}>
           figure 7. female proportions for European and North American festivals
           in % over time [2012 to 2021]
         </p>
 
-        <p className="factsTableDescription">
+        <p className={styles.factsTableDescription}>
           table 5. gender proportions for all regions [2020 to 2021]
         </p>
         <Image
-          className="factsTableImage"
+          className={styles.factsTableImage}
           src="/images/facts2022/table5.svg"
           alt="table 5: gender proportions for all regions"
           width={1200}
           height={494}
         />
 
-        <h3 className="factsSubheadingResults">
+        <h3 className={styles.factsSubheadingResults}>
           gender proportions by country
         </h3>
         <p>
@@ -715,11 +724,11 @@ export default () => {
           2021 [only for countries with ten or more festivals].
         </p>
 
-        <p className="factsTableDescription">
+        <p className={styles.factsTableDescription}>
           table 6. gender proportion of acts by country [2012 to 2021]
         </p>
         <Image
-          className="factsTableImage"
+          className={styles.factsTableImage}
           src="/images/facts2022/table6.svg"
           alt="table 6: gender proportion by country 2012-2021"
           width={1200}
@@ -734,11 +743,11 @@ export default () => {
           countries with ten or more festival editions].
         </p>
 
-        <p className="factsTableDescription">
+        <p className={styles.factsTableDescription}>
           table 7. gender proportion of acts by country [2020 to 2021]
         </p>
         <Image
-          className="factsTableImage"
+          className={styles.factsTableImage}
           src="/images/facts2022/table7.svg"
           alt="table 7: gender proportion by country 2020-2021"
           width={1200}
@@ -754,19 +763,19 @@ export default () => {
         </p>
 
         <Image
-          className="factsFigureImage"
+          className={styles.factsFigureImage}
           unoptimized={true}
           src="/images/facts2022/figure8.png"
           alt="figure 8: female proportions for selected countries over time"
           width={1200}
           height={544}
         />
-        <p className="factsFigureDescription">
+        <p className={styles.factsFigureDescription}>
           figure 8. female proportions for selected countries in % over time
           [2012 to 2021]
         </p>
 
-        <h3 className="factsSubheadingResults">
+        <h3 className={styles.factsSubheadingResults}>
           gender proportions by size of line-up
         </h3>
         <p>
@@ -781,19 +790,19 @@ export default () => {
         </p>
 
         <Image
-          className="factsFigureImage"
+          className={styles.factsFigureImage}
           unoptimized={true}
           src="/images/facts2022/figure9.png"
           alt="figure 9: gender proportions by festival size"
           width={1200}
           height={1380}
         />
-        <p className="factsFigureDescription">
+        <p className={styles.factsFigureDescription}>
           figure 9. female, male, non-binary and mixed acts by festival size in
           three [above] and five [below] categories [2020 to 2021]
         </p>
 
-        <h3 className="factsSubheadingResults">
+        <h3 className={styles.factsSubheadingResults}>
           gender proportions by audience size
         </h3>
         <p>
@@ -806,76 +815,76 @@ export default () => {
           male acts.
         </p>
 
-        <p className="factsTableDescription">
+        <p className={styles.factsTableDescription}>
           table 8. gender proportions by audience size [attendance] [2020 to
           2021]
         </p>
         <Image
-          className="factsTableImage"
+          className={styles.factsTableImage}
           src="/images/facts2022/table8.svg"
           alt="table 8: gender proportions by audience size"
           width={1200}
           height={360}
         />
 
-        <h3 className="factsSubheadingResults">
+        <h3 className={styles.factsSubheadingResults}>
           gender proportions by gender of curators
         </h3>
         <p>
-          To assess an association between the gender of a festival’s artistic
-          directors and the gender of the performing acts, Table 9 shows data
-          for 2020 to 2021. The proportion of female and non-binary acts is
-          highest for festivals with an all female team:{" "}
-          <span className="factsStat">57.4%</span> and{" "}
-          <span className="factsStat">10.7%</span>, respectively. The proportion
-          of female acts is similar for festivals with an all male team, or a
-          mixed team [a team whose members are of different genders]: 31.3% and
-          30.5%, respectively. Notably, for 57.9% of all festival editions that
-          we counted for 2020 and 2021 we could find no information on who
-          curated the line-ups. More transparency from electronic music festival
-          organizers about who is curating their line-ups would be beneficial
-          for these analyses.
+          To assess an association between the gender of a festival&apos;s
+          artistic directors and the gender of the performing acts, Table 9
+          shows data for 2020 to 2021. The proportion of female and non-binary
+          acts is highest for festivals with an all female team:{" "}
+          <span className={styles.factsStat}>57.4%</span> and{" "}
+          <span className={styles.factsStat}>10.7%</span>, respectively. The
+          proportion of female acts is similar for festivals with an all male
+          team, or a mixed team [a team whose members are of different genders]:
+          31.3% and 30.5%, respectively. Notably, for 57.9% of all festival
+          editions that we counted for 2020 and 2021 we could find no
+          information on who curated the line-ups. More transparency from
+          electronic music festival organizers about who is curating their
+          line-ups would be beneficial for these analyses.
         </p>
 
-        <p className="factsTableDescription">
+        <p className={styles.factsTableDescription}>
           table 9. gender proportions by the gender of festival&apos;s artistic
           directors [2020 to 2021]
         </p>
         <Image
-          className="factsTableImage"
+          className={styles.factsTableImage}
           src="/images/facts2022/table9.svg"
           alt="table 9: gender proportions by gender of curators"
           width={1200}
           height={280}
         />
 
-        <h3 className="factsSubheadingResults">
+        <h3 className={styles.factsSubheadingResults}>
           gender proportions by funding
         </h3>
         <p>
           To assess whether gender proportions differ by funding source, we
           assessed whether festivals were publicly funded. Table 10 shows data
           for 2020 to 2021. For festivals with public funding the percentage of
-          female acts is <span className="factsStat">33.4%</span>, and for
-          festivals with no public funding the percentage of female acts is{" "}
-          <span className="factsStat">20.3%</span>. Here again, for 27.7% of
-          festival editions taking place in 2020 and 2021 we could not determine
-          whether public funding was used; more transparency on how festivals
-          are funded would also benefit the analysis.
+          female acts is <span className={styles.factsStat}>33.4%</span>, and
+          for festivals with no public funding the percentage of female acts is{" "}
+          <span className={styles.factsStat}>20.3%</span>. Here again, for 27.7%
+          of festival editions taking place in 2020 and 2021 we could not
+          determine whether public funding was used; more transparency on how
+          festivals are funded would also benefit the analysis.
         </p>
 
-        <p className="factsTableDescription">
+        <p className={styles.factsTableDescription}>
           table 10. gender proportions by public funding [2020 to 2021]
         </p>
         <Image
-          className="factsTableImage"
+          className={styles.factsTableImage}
           src="/images/facts2022/table10.svg"
           alt="table 10: gender proportions by public funding"
           width={1200}
           height={240}
         />
 
-        <h3 className="factsSubheadingResults">
+        <h3 className={styles.factsSubheadingResults}>
           gender proportions by presentation type
         </h3>
         <p>
@@ -885,18 +894,18 @@ export default () => {
           festivals in hybrid forms.
         </p>
 
-        <p className="factsTableDescription">
+        <p className={styles.factsTableDescription}>
           table 11. gender proportions by type of festival [2020 to 2021]
         </p>
         <Image
-          className="factsTableImage"
+          className={styles.factsTableImage}
           src="/images/facts2022/table11.svg"
           alt="table 11: gender proportions by presentation type"
           width={1200}
           height={240}
         />
 
-        <h3 className="factsSubheadingResults">
+        <h3 className={styles.factsSubheadingResults}>
           top 10 festivals with the highest proportions of female acts
         </h3>
         <p>
@@ -906,31 +915,31 @@ export default () => {
           6.
         </p>
 
-        <p className="factsTableDescription">
+        <p className={styles.factsTableDescription}>
           table 12. top ten festivals by female proportion in 2020 [for
           festivals with at least 20 acts]
         </p>
         <Image
-          className="factsTableImageFull"
+          className={styles.factsTableImageFull}
           src="/images/facts2022/table12.svg"
           alt="table 12: top ten festivals by female proportion 2020"
           width={1200}
           height={370}
         />
 
-        <p className="factsTableDescription">
+        <p className={styles.factsTableDescription}>
           table 13. top ten festivals by female proportion in 2021 [for
           festivals with at least 20 acts]
         </p>
         <Image
-          className="factsTableImageFull"
+          className={styles.factsTableImageFull}
           src="/images/facts2022/table13.svg"
           alt="table 13: top ten festivals by female proportion 2021"
           width={1200}
           height={406}
         />
 
-        <h3 className="factsSubheadingResults">
+        <h3 className={styles.factsSubheadingResults}>
           top 10 festivals with the highest proportions of male acts
         </h3>
 
@@ -940,24 +949,24 @@ export default () => {
           festivals are shown in Appendix 6.
         </p>
 
-        <p className="factsTableDescription">
+        <p className={styles.factsTableDescription}>
           table 14. top ten festivals by male proportion in 2020 [for festivals
           with at least 20 acts]
         </p>
         <Image
-          className="factsTableImageFull"
+          className={styles.factsTableImageFull}
           src="/images/facts2022/table14.svg"
           alt="table 14: top ten festivals by male proportion 2020"
           width={1200}
           height={388}
         />
 
-        <p className="factsTableDescription">
+        <p className={styles.factsTableDescription}>
           table 15. top ten festivals by male proportion in 2021 [for festivals
           with at least 20 acts]
         </p>
         <Image
-          className="factsTableImageFull"
+          className={styles.factsTableImageFull}
           src="/images/facts2022/table15.svg"
           alt="table 15: top ten festivals by male proportion 2021"
           width={1200}
@@ -965,10 +974,10 @@ export default () => {
         />
       </section>
 
-      <section className="factsChapter4">
+      <section className={styles.factsChapter4}>
         <figure className="figurePictures">
           <Image
-            className="factsChapterImage"
+            className={styles.factsChapterImage}
             src="/images/facts2024/chapter4.svg"
             alt="chapter four"
             width={1200}
@@ -977,18 +986,19 @@ export default () => {
         </figure>
         <h2 id="discussion">4. discussion</h2>
 
-        <h3 className="factsSubheadingDiscussion">
+        <h3 className={styles.factsSubheadingDiscussion}>
           summary of the results and conclusion
         </h3>
         <p>
           In our present study assessing festival acts from 2020 to 2021, we
-          found that <span className="factsStat">26.9%</span> of all acts were
-          female, <span className="factsStat">59.1%</span> were male,{" "}
-          <span className="factsStat">1.3%</span> were non-binary, and{" "}
-          <span className="factsStat">9.1%</span> were mixed. The proportion of
-          female acts overall rose from <span className="factsStat">9.2%</span>{" "}
-          in 2012 to <span className="factsStat">26.9%</span> in the 2020 to
-          2021 counting period.
+          found that <span className={styles.factsStat}>26.9%</span> of all acts
+          were female, <span className={styles.factsStat}>59.1%</span> were
+          male, <span className={styles.factsStat}>1.3%</span> were non-binary,
+          and <span className={styles.factsStat}>9.1%</span> were mixed. The
+          proportion of female acts overall rose from{" "}
+          <span className={styles.factsStat}>9.2%</span> in 2012 to{" "}
+          <span className={styles.factsStat}>26.9%</span> in the 2020 to 2021
+          counting period.
         </p>
         <p>
           We see a steady rise in female acts in electronic music festivals over
@@ -996,7 +1006,7 @@ export default () => {
           comparison to 59.1% male acts.
         </p>
 
-        <h3 className="factsSubheadingDiscussion">
+        <h3 className={styles.factsSubheadingDiscussion}>
           comparison with other studies
         </h3>
         <p>
@@ -1004,7 +1014,7 @@ export default () => {
             href="https://technomaterialism.com/black-dance-music-without-black-people-a-data-analysis"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLinkFacts"
+            className={styles.clickLinkFacts}
             title="https://technomaterialism.com/black-dance-music-without-black-people-a-data-analysis"
           >
             Black dance music without Black people: a data analysis
@@ -1027,10 +1037,10 @@ export default () => {
             href="https://www.musicbusinessworldwide.com/heres-what-the-three-major-music-companies-pay-women-compared-to-men-in-the-uk/"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLinkFacts"
+            className={styles.clickLinkFacts}
             title="https://www.musicbusinessworldwide.com/heres-what-the-three-major-music-companies-pay-women-compared-to-men-in-the-uk/"
           >
-            Here’s what women are earning (compared to men) in the UK music
+            Here&apos;s what women are earning (compared to men) in the UK music
             industry
           </Link>{" "}
           [October 2021]
@@ -1041,10 +1051,10 @@ export default () => {
           Nation. The mean average pay gap ranged between 15.3% and 34.3% across
           the 6 companies; for example, the mean average hourly rate of pay
           across the whole of Warner Music UK in April 2020 was 30% lower for
-          women vs. men. MBW’s study is similar to FACTS in that they analyze
-          gender; the study also represents an aspirational [though likely
-          impossible] goal for FACTS, which would be to analyze the pay gap
-          among the larger festival lineups.
+          women vs. men. MBW&apos;s study is similar to FACTS in that they
+          analyze gender; the study also represents an aspirational [though
+          likely impossible] goal for FACTS, which would be to analyze the pay
+          gap among the larger festival lineups.
         </p>
 
         <p>
@@ -1052,7 +1062,7 @@ export default () => {
             href="https://www.classicfm.com/discover-music/women-in-music/compose-five-percent-pieces-classical-concerts/"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLinkFacts"
+            className={styles.clickLinkFacts}
             title="https://www.classicfm.com/discover-music/women-in-music/compose-five-percent-pieces-classical-concerts/"
           >
             Equality and Diversity in Concert Halls
@@ -1071,7 +1081,7 @@ export default () => {
             href="https://donne-uk.org/wp-content/uploads/2021/03/Equality-Diversity-in-Concert-Halls_2020_2021.pdf"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLinkFacts"
+            className={styles.clickLinkFacts}
             title="https://donne-uk.org/wp-content/uploads/2021/03/Equality-Diversity-in-Concert-Halls_2020_2021.pdf"
           >
             report
@@ -1084,7 +1094,7 @@ export default () => {
             href="https://op.europa.eu/en/publication-detail/-/publication/36e9028b-c73b-11eb-a925-01aa75ed71a1"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLinkFacts"
+            className={styles.clickLinkFacts}
             title="https://op.europa.eu/en/publication-detail/-/publication/36e9028b-c73b-11eb-a925-01aa75ed71a1"
           >
             Towards gender equality in the cultural and creative sectors.
@@ -1104,7 +1114,7 @@ export default () => {
             href="https://assets.uscannenberg.org/docs/aii-inclusion-recording-studio2021.pdf"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLinkFacts"
+            className={styles.clickLinkFacts}
             title="https://assets.uscannenberg.org/docs/aii-inclusion-recording-studio2021.pdf"
           >
             Inclusion in the Recording Studio? Gender and Race/Ethnicity of
@@ -1127,11 +1137,11 @@ export default () => {
             href="https://pec.ac.uk/wp-content/uploads/2024/01/PEC-report-class-in-the-creative-industries-FINAL.pdf"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLinkFacts"
+            className={styles.clickLinkFacts}
             title="https://pec.ac.uk/wp-content/uploads/2024/01/PEC-report-class-in-the-creative-industries-FINAL.pdf"
           >
             Getting in and getting on: Class, participation and job quality in
-            the UK’s Creative Industries
+            the UK&apos;s Creative Industries
           </Link>{" "}
           [August 2020]
           <br />A report on social mobility in the UK creative industries. It
@@ -1147,7 +1157,7 @@ export default () => {
             href="https://www.frohfroh.de/32193/feat-fem-x-frohfroh-die-statistik"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLinkFacts"
+            className={styles.clickLinkFacts}
             title="https://www.frohfroh.de/32193/feat-fem-x-frohfroh-die-statistik"
           >
             feat. Fem x frohfroh – Die Statistik
@@ -1169,7 +1179,7 @@ export default () => {
             href="https://vbain.co.uk/research/"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLinkFacts"
+            className={styles.clickLinkFacts}
             title="https://vbain.co.uk/research/"
           >
             Counting The Music Industry: The Gender Gap
@@ -1194,7 +1204,7 @@ export default () => {
             href="https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2019.01760/full"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLinkFacts"
+            className={styles.clickLinkFacts}
             title="https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2019.01760/full"
           >
             Orchestrated Sex: The Representation of Male and Female Musicians in
@@ -1218,7 +1228,7 @@ export default () => {
             href="https://wodjmag.com/enquete-2018-femmes-et-minorites-de-clubs-france.pdf"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLinkFacts"
+            className={styles.clickLinkFacts}
             title="https://wodjmag.com/enquete-2018-femmes-et-minorites-de-clubs-france.pdf"
           >
             Inégalités de genre et musique électronique en 2018
@@ -1241,7 +1251,7 @@ export default () => {
             href="https://mixmag.net/read/nina-kraviz-amelie-lens-most-festivals-of-2018-news"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLinkFacts"
+            className={styles.clickLinkFacts}
             title="https://mixmag.net/read/nina-kraviz-amelie-lens-most-festivals-of-2018-news"
           >
             The list of &quot;most festivals played in 2018&quot;
@@ -1258,7 +1268,7 @@ export default () => {
             href="https://www.wikidata.org/wiki/User:PAC2/Gender_diversity"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLinkFacts"
+            className={styles.clickLinkFacts}
             title="https://www.wikidata.org/wiki/User:PAC2/Gender_diversity"
           >
             Gender diversity in Wikipedia articles
@@ -1268,12 +1278,12 @@ export default () => {
           This is a project that measures the gender diversity of the authors
           cited in Wikipedia articles. Its aims and methods are similar to those
           of FACTS in that it examines the list of citations in a Wikipedia
-          article [its “lineup”], associates a gender with the author[s]
-          [“artist”] of each citation, and then visualizes the gender statistics
-          graphically.
+          article [its &quot;lineup&quot;], associates a gender with the
+          author[s] [&quot;artist&quot;] of each citation, and then visualizes
+          the gender statistics graphically.
         </p>
 
-        <h3 className="factsSubheadingDiscussion">
+        <h3 className={styles.factsSubheadingDiscussion}>
           strengths and limitations of the study
         </h3>
         <p>
@@ -1293,8 +1303,8 @@ export default () => {
         <p>
           Another very frequent phenomenon was the presence of different
           information about the same festival edition in different media
-          sources. For instance, a festival’s Resident Advisor page often lists
-          a different number of acts than the Facebook event. In addition,
+          sources. For instance, a festival&apos;s Resident Advisor page often
+          lists a different number of acts than the Facebook event. In addition,
           programs are frequently updated as plans change, thus various versions
           can be found online. Quite a few websites or single web pages
           disappear, or substantially change over time, making it difficult to
@@ -1366,23 +1376,23 @@ export default () => {
             href="https://www.musicboard-berlin.de/en/funding/festival-funding/"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLinkFacts"
+            className={styles.clickLinkFacts}
             title="https://www.musicboard-berlin.de/en/funding/festival-funding/"
           >
             Musicboard Berlin
           </Link>{" "}
-          conditions festival funding on the following: “…ensure the
+          conditions festival funding on the following: &quot;…ensure the
           participation of at least 50 percent female, non-binary, and queer
-          artists.” We do not assume all institutional public funding has such
-          requirements, but there are indications in our data that publicly
+          artists.&quot; We do not assume all institutional public funding has
+          such requirements, but there are indications in our data that publicly
           funded festivals have higher proportions of female acts.
         </p>
       </section>
 
-      <section className="factsChapter5">
+      <section className={styles.factsChapter5}>
         <figure className="figurePictures">
           <Image
-            className="factsChapterImage"
+            className={styles.factsChapterImage}
             src="/images/facts2022/chapter5.svg"
             alt="chapter five"
             width={1200}
@@ -1391,7 +1401,9 @@ export default () => {
         </figure>
         <h2 id="diversity">5. additional issues of diversity</h2>
 
-        <h3 className="factsSubheadingDiversity">counting race in FACTS</h3>
+        <h3 className={styles.factsSubheadingDiversity}>
+          counting race in FACTS
+        </h3>
         <p>
           Electronic music festival line-ups, at least in Europe and North
           America, are overwhelmingly dominated by white artists. This is
@@ -1412,7 +1424,7 @@ export default () => {
             href="https://www.ons.gov.uk/file?uri=/census/2011census/howourcensusworks/howweplannedthe2011census/questionnairedevelopment/finalisingthe2011questionnaire/final-recommended-questions-2011-ethnic-group_tcm77-183998.pdf"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLinkFacts"
+            className={styles.clickLinkFacts}
             title="https://www.ons.gov.uk/file?uri=/census/2011census/howourcensusworks/howweplannedthe2011census/questionnairedevelopment/finalisingthe2011questionnaire/final-recommended-questions-2011-ethnic-group_tcm77-183998.pdf"
           >
             Census data
@@ -1451,7 +1463,9 @@ export default () => {
           network about their thoughts on how the FACTS study could approach
           race, asking them these three questions:
         </p>
-        <ul className="factsBulletList factsBulletList--diversity">
+        <ul
+          className={`${styles.factsBulletList} ${styles["factsBulletList--diversity"]}`}
+        >
           <li>
             What are your thoughts about the electronic music scene and the
             visibility of artists of color and marginalised ethnic groups?
@@ -1473,8 +1487,12 @@ export default () => {
           described in more detail below.
         </p>
 
-        <h3 className="factsSubheadingDiversity">recurring themes included:</h3>
-        <ul className="factsBulletList factsBulletList--diversity">
+        <h3 className={styles.factsSubheadingDiversity}>
+          recurring themes included:
+        </h3>
+        <ul
+          className={`${styles.factsBulletList} ${styles["factsBulletList--diversity"]}`}
+        >
           <li>
             Dependence on the goodwill of a relatively small number of
             gatekeepers in order to get booked and recognized in a scene where
@@ -1581,7 +1599,7 @@ export default () => {
           about artists of color in electronic music festival lineups.
         </p>
 
-        <h3 className="factsSubheadingDiversity">
+        <h3 className={styles.factsSubheadingDiversity}>
           female and non-binary artists and slot hierarchy
         </h3>
         <p>
@@ -1592,7 +1610,7 @@ export default () => {
           this topic.
         </p>
 
-        <h3 className="factsSubheadingDiversity">
+        <h3 className={styles.factsSubheadingDiversity}>
           female and non-binary artists in leadership roles
         </h3>
         <p>
@@ -1601,7 +1619,7 @@ export default () => {
             href="https://lazerguidedreporter.com/2018/02/07/researching-gender-in-music-gendered-space-female-visibility-redesigning-environments/"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLinkFacts"
+            className={styles.clickLinkFacts}
             title="https://lazerguidedreporter.com/2018/02/07/researching-gender-in-music-gendered-space-female-visibility-redesigning-environments/"
           >
             Lazer Guided Reporter
@@ -1613,14 +1631,14 @@ export default () => {
           to find for many of the festivals that we included.
         </p>
 
-        <h3 className="factsSubheadingDiversity">ageism</h3>
+        <h3 className={styles.factsSubheadingDiversity}>ageism</h3>
         <p>
           As made clear by the 2021 Resident Advisor article,{" "}
           <Link
             href="https://ra.co/features/3930"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLinkFacts"
+            className={styles.clickLinkFacts}
             title="https://ra.co/features/3930"
           >
             &quot;A Barrier to Being Seen: Ageism and Sexism Intersect on the
@@ -1634,7 +1652,7 @@ export default () => {
           useful.
         </p>
 
-        <h3 className="factsSubheadingDiversity">ableism</h3>
+        <h3 className={styles.factsSubheadingDiversity}>ableism</h3>
         <p>
           The discrimination in favour of able-bodied artists and audiences has
           gained increasing attention. Institutions like the{" "}
@@ -1642,7 +1660,7 @@ export default () => {
             href="https://www.musicboard-berlin.de/en/awareness/"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLinkFacts"
+            className={styles.clickLinkFacts}
             title="https://www.musicboard-berlin.de/en/awareness/"
           >
             Musicboard Berlin
@@ -1654,7 +1672,7 @@ export default () => {
             href="https://medium.com/she-her/introducing-half-access-making-live-music-accessible-6159046537e"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLinkFacts"
+            className={styles.clickLinkFacts}
             title="https://medium.com/she-her/introducing-half-access-making-live-music-accessible-6159046537e"
           >
             Half Access
@@ -1667,10 +1685,10 @@ export default () => {
         </p>
       </section>
 
-      <section className="factsChapter6">
+      <section className={styles.factsChapter6}>
         <figure className="figurePictures">
           <Image
-            className="factsChapterImage"
+            className={styles.factsChapterImage}
             src="/images/facts2022/chapter6.svg"
             alt="chapter six"
             width={1200}
@@ -1716,7 +1734,7 @@ export default () => {
             href="https://novasfrequencias.com/"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLinkFacts"
+            className={styles.clickLinkFacts}
             title="https://novasfrequencias.com/"
           >
             Novas Frequências
@@ -1750,7 +1768,7 @@ export default () => {
             href="https://www.donaufestival.at/"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLinkFacts"
+            className={styles.clickLinkFacts}
             title="https://www.donaufestival.at/"
           >
             donaufestival
@@ -1781,7 +1799,7 @@ export default () => {
             href="https://www.unsound.pl/"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLinkFacts"
+            className={styles.clickLinkFacts}
             title="https://www.unsound.pl/"
           >
             Unsound
@@ -1798,10 +1816,12 @@ export default () => {
           female:pressure community.
         </p>
 
-        <h3 className="factsSubheadingAction">
+        <h3 className={styles.factsSubheadingAction}>
           points of action for festival organizers
         </h3>
-        <ul className="factsBulletList factsBulletList--action">
+        <ul
+          className={`${styles.factsBulletList} ${styles["factsBulletList--action"]}`}
+        >
           <li>
             Members of majority groups should actively show solidarity with
             minorities in the field; see, for example, the{" "}
@@ -1809,7 +1829,7 @@ export default () => {
               href="https://recordingacademy.com/inclusion/inclusion-rider"
               target="_blank"
               rel="noopener noreferrer"
-              className="clickLinkFacts"
+              className={styles.clickLinkFacts}
               title="https://recordingacademy.com/inclusion/inclusion-rider"
             >
               GRAMMY Awards Show Inclusion Rider
@@ -1879,7 +1899,7 @@ export default () => {
               href="https://awareness-akademie.de/"
               target="_blank"
               rel="noopener noreferrer"
-              className="clickLinkFacts"
+              className={styles.clickLinkFacts}
               title="https://awareness-akademie.de/"
             >
               Awareness Akademie
@@ -1895,7 +1915,7 @@ export default () => {
               href="https://toomanyorg.wordpress.com/"
               target="_blank"
               rel="noopener noreferrer"
-              className="clickLinkFacts"
+              className={styles.clickLinkFacts}
               title="https://toomanyorg.wordpress.com/"
             >
               We Have a Voice
@@ -1904,8 +1924,12 @@ export default () => {
           </li>
         </ul>
 
-        <h3 className="factsSubheadingAction">points of action for artists</h3>
-        <ul className="factsBulletList factsBulletList--action">
+        <h3 className={styles.factsSubheadingAction}>
+          points of action for artists
+        </h3>
+        <ul
+          className={`${styles.factsBulletList} ${styles["factsBulletList--action"]}`}
+        >
           <li>
             Connect yourself with local and/or global networks and seek out
             resources for female and non-binary artists, many of which are
@@ -1913,7 +1937,7 @@ export default () => {
             <Link
               href="/links"
               rel="noopener noreferrer"
-              className="clickLinkFacts"
+              className={styles.clickLinkFacts}
             >
               links page
             </Link>
@@ -1940,7 +1964,7 @@ export default () => {
               href="https://pirate.com/en/blog/news/seven-percent-of-artists-have-an-inclusion-rider/"
               target="_blank"
               rel="noopener noreferrer"
-              className="clickLinkFacts"
+              className={styles.clickLinkFacts}
               title="https://pirate.com/en/blog/news/seven-percent-of-artists-have-an-inclusion-rider/"
             >
               Om Unit&apos;s inclusion rider
@@ -1950,7 +1974,7 @@ export default () => {
               href="https://www.dazeddigital.com/music/article/53396/1/what-are-inclusion-riders-and-why-are-djs-talking-about-them"
               target="_blank"
               rel="noopener noreferrer"
-              className="clickLinkFacts"
+              className={styles.clickLinkFacts}
               title="https://www.dazeddigital.com/music/article/53396/1/what-are-inclusion-riders-and-why-are-djs-talking-about-them"
             >
               What are inclusion riders and why are DJs talking about them?
@@ -1965,10 +1989,12 @@ export default () => {
           </li>
         </ul>
 
-        <h3 className="factsSubheadingAction">
+        <h3 className={styles.factsSubheadingAction}>
           points of action for journalists
         </h3>
-        <ul className="factsBulletList factsBulletList--action">
+        <ul
+          className={`${styles.factsBulletList} ${styles["factsBulletList--action"]}`}
+        >
           <li>
             Make sure that the pieces you pitch reflect the diversity of the
             scene.
@@ -2027,10 +2053,12 @@ export default () => {
           </li>
         </ul>
 
-        <h3 className="factsSubheadingAction">
+        <h3 className={styles.factsSubheadingAction}>
           points of action for policy advocacy groups and politicians
         </h3>
-        <ul className="factsBulletList factsBulletList--action">
+        <ul
+          className={`${styles.factsBulletList} ${styles["factsBulletList--action"]}`}
+        >
           <li>
             Determine whether or not your local public funding organizations
             attach diversity requirements to disbursement.
@@ -2051,7 +2079,7 @@ export default () => {
               href="https://www.coe.int/en/web/culture-and-heritage/manifesto-on-the-freedom-of-expression-of-arts-and-culture-in-the-digital-era"
               target="_blank"
               rel="noopener noreferrer"
-              className="clickLinkFacts"
+              className={styles.clickLinkFacts}
               title="https://www.coe.int/en/web/culture-and-heritage/manifesto-on-the-freedom-of-expression-of-arts-and-culture-in-the-digital-era"
             >
               The Council of Europe&apos;s Manifesto
@@ -2061,10 +2089,12 @@ export default () => {
           </li>
         </ul>
 
-        <h3 className="factsSubheadingAction">
+        <h3 className={styles.factsSubheadingAction}>
           points of action for festival attendees
         </h3>
-        <ul className="factsBulletList factsBulletList--action">
+        <ul
+          className={`${styles.factsBulletList} ${styles["factsBulletList--action"]}`}
+        >
           <li>
             If you see that a festival is creating an unsafe space for artists
             and/or attendees, please contact the festival organizers. It is
@@ -2084,10 +2114,10 @@ export default () => {
         </ul>
       </section>
 
-      <section className="factsChapter7">
+      <section className={styles.factsChapter7}>
         <figure className="figurePictures">
           <Image
-            className="factsChapterImage"
+            className={styles.factsChapterImage}
             src="/images/facts2022/chapter7.svg"
             alt="chapter seven"
             width={1200}
@@ -2096,7 +2126,7 @@ export default () => {
         </figure>
         <h2 id="credits">7. credits and provisions</h2>
 
-        <h3 className="factsSubheadingCredits">acknowledgements</h3>
+        <h3 className={styles.factsSubheadingCredits}>acknowledgements</h3>
         <p>
           We wish to thank Dr. C. Patrick Burrowes, historian and humanities
           scholar, for his counsel and guidance in the initial stage of our
@@ -2109,34 +2139,34 @@ export default () => {
           music scene.
         </p>
 
-        <h3 className="factsSubheadingCredits">disclaimer</h3>
+        <h3 className={styles.factsSubheadingCredits}>disclaimer</h3>
         <p>
           We conducted this study to the best of our knowledge, trying to
           validate and cross-check as much data as possible. We welcome any
           feedback in case of accidentally erroneous data. Please email{" "}
           <Link
             href="mailto:data@femalepressure.net"
-            className="clickLinkFacts"
+            className={styles.clickLinkFacts}
           >
             data@femalepressure.net
           </Link>
           .
         </p>
 
-        <h3 className="factsSubheadingCredits">data sharing</h3>
+        <h3 className={styles.factsSubheadingCredits}>data sharing</h3>
         <p>
           We are happy to share the final dataset from the FACTS 2022 study upon
           reasonable request. Please email{" "}
           <Link
             href="mailto:data@femalepressure.net"
-            className="clickLinkFacts"
+            className={styles.clickLinkFacts}
           >
             data@femalepressure.net
           </Link>{" "}
           for more information.
         </p>
 
-        <h3 className="factsSubheadingCredits">core FACTS team</h3>
+        <h3 className={styles.factsSubheadingCredits}>core FACTS team</h3>
         <p>
           Angelika Lepper [Utting am Ammersee]
           <br />
@@ -2155,16 +2185,18 @@ export default () => {
           Tanja Ehmann [Berlin]
         </p>
 
-        <h3 className="factsSubheadingCredits">graphic design</h3>
+        <h3 className={styles.factsSubheadingCredits}>graphic design</h3>
         <p>Elisa Metz [Cologne]</p>
 
-        <h3 className="factsSubheadingCredits">photography</h3>
+        <h3 className={styles.factsSubheadingCredits}>photography</h3>
         <p>Frederike Wetzels [Cologne]</p>
 
-        <h3 className="factsSubheadingCredits">press</h3>
+        <h3 className={styles.factsSubheadingCredits}>press</h3>
         <p>Noémie Burel [Berlin]</p>
 
-        <h3 className="factsSubheadingCredits">data collection helpers</h3>
+        <h3 className={styles.factsSubheadingCredits}>
+          data collection helpers
+        </h3>
         <p>
           Alejandra Cardenas [Berlin], Anja Weber [Berlin], Caro Churchill
           [Manchester], Christina Nemec [Vienna], Jules Marks [Brighton], Kim
@@ -2174,10 +2206,10 @@ export default () => {
         </p>
       </section>
 
-      <section className="factsChapter8">
+      <section className={styles.factsChapter8}>
         <figure className="figurePictures">
           <Image
-            className="factsChapterImage"
+            className={styles.factsChapterImage}
             src="/images/facts2022/chapter8.svg"
             alt="chapter eight"
             width={1200}
@@ -2191,7 +2223,8 @@ export default () => {
             href="https://femalepressure.net/FACTS2022-femalepressure.pdf"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLinkFacts"
+            className={styles.clickLinkFacts}
+            title="https://femalepressure.net/FACTS2022-femalepressure.pdf"
           >
             FACTS 2022 pdf
           </Link>
@@ -2199,39 +2232,39 @@ export default () => {
         </p>
         <p>
           appendix 1: Gender Proportions for All Festivals by Year [2012 to
-          2021] <span className="pageNumbers">p.52</span>
+          2021] <span className={styles.pageNumbers}>p.52</span>
           <br />
           appendix 2: Gender Proportions by Country and Year [2012 to 2021]{" "}
-          <span className="pageNumbers">p.75</span>
+          <span className={styles.pageNumbers}>p.75</span>
           <br />
           appendix 3: Gender Proportions by Country, Festival, and Year [2012 to
-          2021] <span className="pageNumbers">p.81</span>
+          2021] <span className={styles.pageNumbers}>p.81</span>
           <br />
           appendix 4: Gender Proportions by Festival Line-Up Size [2012 to 2021,
-          2020 to 2021] <span className="pageNumbers">p.98</span>
+          2020 to 2021] <span className={styles.pageNumbers}>p.98</span>
           <br />
           appendix 5: Ranking of Festivals by Female Proportion [2020 and 2021]{" "}
-          <span className="pageNumbers">p.99</span>
+          <span className={styles.pageNumbers}>p.99</span>
           <br />
           appendix 6: Ranking of Festivals by Male Proportion [2020 and 2021]{" "}
-          <span className="pageNumbers">p.102</span>
+          <span className={styles.pageNumbers}>p.102</span>
         </p>
 
         <Image
-          className="factsEndImage"
+          className={styles.factsEndImage}
           unoptimized={true}
           src="/images/facts2022/back-cover.png"
           alt="FACTS 2022 back cover"
           width={1200}
           height={1697}
         />
-        <p className="factsFigureDescription">
+        <p className={styles.factsFigureDescription}>
           graphic design by{" "}
           <Link
             href="https://elisametz.de/"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLinkFacts"
+            className={styles.clickLinkFacts}
             title="https://elisametz.de/"
           >
             Elisa Metz
@@ -2241,13 +2274,13 @@ export default () => {
             href="https://www.instagram.com/frederikewetzels"
             target="_blank"
             rel="noopener noreferrer"
-            className="clickLinkFacts"
+            className={styles.clickLinkFacts}
             title="https://www.instagram.com/frederikewetzels"
           >
             Frederike Wetzels
           </Link>
         </p>
       </section>
-    </>
+    </div>
   )
 }

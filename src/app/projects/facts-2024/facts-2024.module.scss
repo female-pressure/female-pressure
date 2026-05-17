@@ -1,0 +1,67 @@
+@use "../../../styles/facts-shared" as *;
+
+.facts2024 {
+  .clickLinkFacts {
+    &:hover {
+      background-color: #1042df;
+      color: #ffffff;
+    }
+  }
+
+  .factsChapter1 .clickLinkFacts:hover {
+    background-color: #fec800;
+    color: #ffffff;
+  }
+
+  .factsChapter4 .clickLinkFacts:hover {
+    background-color: #ff90a5;
+    color: #ffffff;
+  }
+
+  .factsChapter5 .clickLinkFacts:hover {
+    background-color: #ff3332;
+    color: #ffffff;
+  }
+
+  .factsChapter7 .clickLinkFacts:hover {
+    background-color: #f39655;
+    color: #ffffff;
+  }
+
+  // Chapter h2 colors (2024-specific: chapters 5–7)
+  .factsChapter5 h2 {
+    color: #ff3332;
+  }
+
+  .factsChapter6 h2 {
+    color: #1042df;
+  }
+
+  .factsChapter7 h2 {
+    color: #f39655;
+  }
+
+  .factsSummaryHeadingConclusion {
+    color: #1042df;
+    margin-bottom: 0.5rem;
+  }
+
+  .factsSummaryTextConclusion {
+    background-color: #1042df;
+    color: #ffffff;
+    padding: 1.5rem;
+  }
+
+  .factsSubheading {
+    color: #1042df;
+  }
+
+  .factsSubheadingCredits {
+    color: #1042df;
+    margin-bottom: 1rem;
+  }
+
+  .factsStat {
+    color: #1042df;
+  }
+}

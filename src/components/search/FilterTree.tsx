@@ -187,7 +187,7 @@ const FilterTree = (props: Props) => {
         className={classnames(
           styles.filterBlock,
           props.isOpen && styles.open,
-          isFocused && styles.focused,
+          props.isOpen && isFocused && styles.focused,
           props.hasError && !props.isOpen && styles.error,
           styles.workFieldsHigh,
           styles.musicGenresLow

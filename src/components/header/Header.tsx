@@ -9,6 +9,7 @@ import { usePathname } from "next/navigation"
 import AdminHeaderDesktop from "./desktop/AdminHeaderDesktop"
 import HeaderDesktop from "./desktop/HeaderDesktop"
 import HeaderMobile from "./mobile/HeaderMobile"
+import headerStyles from "./desktop/HeaderDesktop.module.scss"
 
 // MIGRATED: Removed export const dynamic = 'force-dynamic' (incompatible with Cache Components)
 const mobileBreakpoint = 880
@@ -34,9 +35,8 @@ const Header = () => {
     }
   }, [])
 
-  // Don't render anything until we know if mobile or desktop
   if (isMobile === undefined) {
-    return null
+    return <div className={headerStyles.header} />
   }
 
   return isMobile ? (

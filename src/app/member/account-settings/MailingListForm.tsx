@@ -56,6 +56,7 @@ const MailingListForm = () => {
 
       <FormFlash
         errorMessage={state.error}
+        warningMessage={state.warning}
         success={state.success}
         reset={reset}
       >

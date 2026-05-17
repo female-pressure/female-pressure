@@ -1,11 +1,15 @@
 import type { PoolClient } from "pg"
 import type { Disclosure, Member } from "@/interfaces/models/members"
-import type { JoinRequest } from "@/interfaces/models/memberApplication"
+import type {
+  JoinRequest,
+  PendingAccount,
+} from "@/interfaces/models/memberApplication"
+import type { MailingListRequest } from "@/interfaces/models/mailingListRequest"
 
 import { Result, err } from "neverthrow"
 import { z } from "zod"
 import { createAccountSchema, joinFormSchema } from "@/lib/validation/schemas"
-import { pool, fetchOne, runQuery, runUpdateQuery } from "../db"
+import { pool, fetchOne, runQuery } from "../db"
 import { setupMemberProfile, MINUTES_LOCKED } from "./memberModel"
 
 /*
@@ -18,31 +22,32 @@ import { setupMemberProfile, MINUTES_LOCKED } from "./memberModel"
  */
 
 const VALID_MINUTES_EMAIL_VERIFICATION = 60
-const VALID_MINUTES_ACCOUNT = 12 * 60
+const VALID_DAYS_ACCOUNT = 7
 
 type MemberApplication = z.infer<typeof joinFormSchema>
 type CreateAccountData = z.infer<typeof createAccountSchema>
 
 type MemberId = string
 
-async function approveMemmberApplication(
+async function approveMemberApplication(
   memberId: MemberId,
-  randomString: string
+  accountToken: string
 ) {
   const query = `
       UPDATE members
          SET account_hash = $2
-           , account_until = $3
+           , account_until = current_timestamp +  interval '${VALID_DAYS_ACCOUNT} day'
            , member_status = 'approved'
        WHERE member_id = $1
              AND member_status = 'applicant'
              AND email_verified IS NOT NULL
-      `
-  return await runUpdateQuery(query, [
+   RETURNING email
+  `
+  const result = await runQuery<{ email: string }>(query, [
     memberId,
-    randomString,
-    VALID_MINUTES_ACCOUNT.toString(),
+    accountToken,
   ])
+  return result ? result[0] : null
 }
 
 async function checkAccountHash(token: string): Promise<{
@@ -51,6 +56,7 @@ async function checkAccountHash(token: string): Promise<{
   first_name: string
   last_name: string
   display_name: string
+  workfields: string[]
   disclose: Omit<Disclosure, "phone" | "pronouns" | "blurb">
 } | null> {
   const query = `
@@ -59,6 +65,7 @@ async function checkAccountHash(token: string): Promise<{
            , first_name
            , last_name
            , COALESCE(n.name, '') AS display_name
+           , wf.workfields
            , JSON_BUILD_OBJECT(
               'email', m.disclose_email,
               'firstName', m.disclose_first_name,
@@ -68,6 +75,18 @@ async function checkAccountHash(token: string): Promise<{
         FROM members m
    LEFT JOIN names n ON n.member_id = m.member_id
              AND n.name_type = 'display_name'
+ LEFT JOIN (
+              SELECT c.member_id
+                   , ARRAY_AGG(
+                      f.name::text ORDER BY c.rank DESC,
+                      f.name::text
+                   ) AS workfields
+                FROM fieldsgenres_conn c
+                JOIN fieldsgenres_v f ON f.name = c.name
+               WHERE f.path[1] = 'work field'
+            GROUP BY c.member_id
+           ) wf
+           ON wf.member_id = m.member_id
        WHERE account_hash = $1
              AND member_status = 'approved'
              AND email_verified IS NOT NULL
@@ -286,6 +305,107 @@ async function fetchJoinRequests(): Promise<JoinRequest[]> {
   return await runQuery(queryString)
 }
 
+async function fetchPendingAccounts(): Promise<PendingAccount[]> {
+  const queryString = `
+      WITH web_link_name AS (
+            SELECT web_link
+                 , member_id
+             FROM names
+            WHERE name_type = 'link'
+           ),
+           artist_name_name AS (
+            SELECT name
+                 , member_id
+             FROM names
+            WHERE name_type = 'display_name'
+           ),
+           admin_name AS (
+             SELECT name
+                  , member_id
+               FROM names
+              WHERE name_type = 'display_name'
+           )
+    SELECT m.member_id
+         , m.created
+         , m.approved
+         , m.first_name
+         , m.last_name
+         , ann.name AS artist_name
+         , m.email
+         , wln.web_link
+         , wf.workfields
+         , m.join_motive
+         , m.gender_explain
+         , m.comment
+         , an.name AS approved_by
+      FROM members m
+ LEFT JOIN web_link_name wln
+           ON m.member_id = wln.member_id
+ LEFT JOIN artist_name_name ann
+           ON m.member_id = ann.member_id
+ LEFT JOIN admin_name an
+           ON m.admin_id = an.member_id
+ LEFT JOIN (
+          SELECT c.member_id
+               , array_agg(f.name::text ORDER BY c.rank DESC, f.name::text) AS workfields
+            FROM fieldsgenres_conn c
+            JOIN fieldsgenres_v f ON f.name = c.name
+           WHERE f.path[1] = 'work field'
+        GROUP BY c.member_id
+           ) wf
+           ON wf.member_id = m.member_id
+     WHERE member_status = 'approved'
+  ORDER BY m.approved DESC NULLS LAST, m.created DESC
+  `
+  return await runQuery<PendingAccount>(queryString)
+}
+
+async function fetchPendingMailingListRequests(): Promise<
+  MailingListRequest[]
+> {
+  const queryString = `
+      SELECT ml.request
+           , ml.member_id
+           , COALESCE(m.nickname, m.first_name) AS greeting_name
+           , dn.name AS display_name
+           , m.slug AS profile_slug
+           , m.email AS email_address
+           , ml.done
+        FROM ml_requests ml
+        JOIN members m
+          ON m.member_id = ml.member_id
+   LEFT JOIN names dn
+          ON dn.member_id = m.member_id
+         AND dn.name_type = 'display_name'::name_type
+       WHERE ml.done IS NULL
+    ORDER BY ml.request DESC
+  `
+  return await runQuery<MailingListRequest>(queryString)
+}
+
+async function fetchCompletedMailingListRequests(): Promise<
+  MailingListRequest[]
+> {
+  const queryString = `
+      SELECT ml.request
+           , ml.member_id
+           , COALESCE(m.nickname, m.first_name) AS greeting_name
+           , dn.name AS display_name
+           , m.slug AS profile_slug
+           , m.email AS email_address
+           , ml.done
+        FROM ml_requests ml
+        JOIN members m
+          ON m.member_id = ml.member_id
+   LEFT JOIN names dn
+          ON dn.member_id = m.member_id
+         AND dn.name_type = 'display_name'::name_type
+       WHERE ml.done IS NOT NULL
+    ORDER BY ml.done DESC
+  `
+  return await runQuery<MailingListRequest>(queryString)
+}
+
 async function deleteJoinRequest(memberId: string) {
   const query = `
     DELETE FROM members
@@ -297,11 +417,30 @@ async function deleteJoinRequest(memberId: string) {
   return deletedRows.length > 0
 }
 
+async function completeMailingListRequest(memberId: string) {
+  const query = `
+    UPDATE ml_requests ml
+       SET done = current_timestamp
+         , done_email = m.email
+      FROM members m
+     WHERE ml.member_id = m.member_id
+       AND ml.member_id = $1
+       AND ml.done IS NULL
+ RETURNING ml.member_id
+  `
+  const updatedRows = await runQuery<{ member_id: string }>(query, [memberId])
+  return updatedRows.length > 0
+}
+
 export {
-  approveMemmberApplication,
+  approveMemberApplication,
   createAccount,
   createMemberApplication,
   checkAccountHash,
+  completeMailingListRequest,
   deleteJoinRequest,
+  fetchCompletedMailingListRequests,
+  fetchPendingMailingListRequests,
+  fetchPendingAccounts,
   fetchJoinRequests,
 }

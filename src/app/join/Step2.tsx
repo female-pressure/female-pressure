@@ -8,6 +8,7 @@ import { ZodError, z } from "zod"
 import { deleteKey } from "@/lib/object"
 import { joinFormSchema } from "@/lib/validation/schemas"
 import { fromZodError } from "@/lib/validation"
+import { useClickOutside } from "@/hooks/useClickOutside"
 import InputError from "@/components/form/InputError"
 import SubmitButton from "@/components/form/SubmitButton"
 import FlashMessage from "@/components/shared/FlashMessage"
@@ -54,25 +55,17 @@ export default function Step2({
   const [errors, setErrors] = useState<{ [key: string]: string }>({})
   const [showFlash, setShowFlash] = useState(false)
   const [submitAttempt, setSubmitAttempt] = useState(0)
-
+  const dismissedServerErrors = useRef<Set<string>>(new Set())
   const [selectedWorkFields, setSelectedWorkFields] = useState<string[]>([])
   const [workFieldsOpen, setWorkFieldsOpen] = useState(false)
 
   const workFieldsRef = useRef<HTMLDivElement>(null)
 
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (
-        workFieldsOpen &&
-        workFieldsRef.current &&
-        !workFieldsRef.current.contains(e.target as Node)
-      ) {
-        setWorkFieldsOpen(false)
-      }
-    }
-    document.addEventListener("mousedown", handleClickOutside)
-    return () => document.removeEventListener("mousedown", handleClickOutside)
-  }, [workFieldsOpen])
+  useClickOutside(
+    [workFieldsRef],
+    [() => setWorkFieldsOpen(false)],
+    [workFieldsOpen]
+  )
 
   const handleWorkFieldSelect = (selected: string[]) => {
     setSelectedWorkFields(selected)
@@ -84,8 +77,13 @@ export default function Step2({
   const maxLength = 500
 
   useEffect(() => {
-    if (Object.keys(serverErrors).length > 0) {
-      setErrors((prev) => ({ ...prev, ...serverErrors }))
+    const undismissed = Object.fromEntries(
+      Object.entries(serverErrors).filter(
+        ([key]) => !dismissedServerErrors.current.has(key)
+      )
+    )
+    if (Object.keys(undismissed).length > 0) {
+      setErrors((prev) => ({ ...prev, ...undismissed }))
       setShowFlash(true)
       setSubmitAttempt((prev) => prev + 1)
     }
@@ -104,28 +102,41 @@ export default function Step2({
         [name]: type === "checkbox" ? e.target.checked : value,
       })
     } else {
-      setFormData({
-        ...formData,
-        [name]: value,
+      setFormData({ ...formData, [name]: value })
+    }
+
+    if (errors[name]) {
+      setErrors((prev) => {
+        const next = deleteKey(prev, name)
+        // hide flash if no errors remain
+        if (Object.keys(next).length === 0) {
+          setShowFlash(false)
+        }
+        return next
       })
     }
 
-    // clear error for this field when user starts typing
-    if (errors[name]) {
-      setErrors(deleteKey(errors, name))
+    if (serverErrors[name]) {
+      dismissedServerErrors.current.add(name)
+      setErrors((prev) => {
+        const next = deleteKey(prev, name)
+        if (Object.keys(next).length === 0) {
+          setShowFlash(false)
+        }
+        return next
+      })
     }
 
-    // clear form errors
     if (errors.general) {
-      setErrors(deleteKey(errors, "general"))
+      setErrors((prev) => deleteKey(prev, "general"))
     }
   }
 
   const validateForm = () => {
     try {
       joinFormSchema.parse({ ...formData, workfields: selectedWorkFields })
-      const hasErrors = Object.keys(errors).length > 0
-      return !hasErrors
+      setErrors({})
+      return true
     } catch (error) {
       if (error instanceof ZodError) {
         const formError = fromZodError(error)
@@ -147,6 +158,8 @@ export default function Step2({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
+
+    dismissedServerErrors.current.clear() // ← reset before each submission
 
     if (!validateForm()) {
       setShowFlash(true)
@@ -207,7 +220,7 @@ export default function Step2({
           info="if you are an artist, please provide the name you use for your work."
           value={formData.artistName}
           onChange={handleChange}
-          error={errors.artist_name}
+          error={errors.artistName}
         />
         <InputFieldGroup
           id="website"
@@ -442,11 +455,7 @@ export default function Step2({
         </div>
         <FlashMessage
           key={`flash-${submitAttempt}`}
-          isVisible={
-            showFlash &&
-            (Object.keys(errors).length > 0 ||
-              Object.keys(serverErrors).length > 0)
-          }
+          isVisible={showFlash && Object.keys(errors).length > 0}
           variant="error"
         >
           there were some errors with your form

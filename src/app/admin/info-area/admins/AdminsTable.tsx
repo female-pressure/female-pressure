@@ -4,9 +4,9 @@ import type { PageSize } from "@/interfaces/models/search"
 import type { Route } from "next"
 import React, { useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
-import Pager from "@/components/search/Pager"
 import PageSizeSelector from "@/components/search/PageSizeSelector"
 import AdminSortIcon from "@/components/vectors/AdminSortIcon"
+import { PaginationFooter } from "@/components/admin/PaginationFooter"
 
 import styles from "../../join-requests/pending-join-requests/JoinRequestsTable.module.scss"
 import adminStyles from "./AdminsTable.module.scss"
@@ -15,9 +15,9 @@ import type { AdminRow } from "@/db/models/adminInfoModel"
 
 type SortKey = "member_id" | "greeting" | "display_name" | "admin_status"
 type SortDirection = "asc" | "desc"
-type RoleFilter = "all" | "approval" | "admin" | "superadmin"
+type AdminStatusFilter = "all" | "approval" | "admin" | "superadmin"
 
-const ROLE_FILTERS: { key: RoleFilter; label: string }[] = [
+const ADMIN_STATUS_FILTERS: { key: AdminStatusFilter; label: string }[] = [
   { key: "all", label: "all" },
   { key: "approval", label: "approval" },
   { key: "admin", label: "admin" },
@@ -45,8 +45,8 @@ function getSortValue(admin: AdminRow, key: SortKey) {
 }
 
 const AdminsTable = ({ admins, initialRole }: Props) => {
-  const [roleFilter, setRoleFilter] = useState<RoleFilter>(
-    (initialRole as RoleFilter) ?? "all"
+  const [roleFilter, setRoleFilter] = useState<AdminStatusFilter>(
+    (initialRole as AdminStatusFilter) ?? "all"
   )
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const [sortKey, setSortKey] = useState<SortKey>("greeting")
@@ -144,7 +144,7 @@ const AdminsTable = ({ admins, initialRole }: Props) => {
     <div className={styles.wrapper}>
       <div className={adminStyles.controls}>
         <div className={adminStyles.filterButtons}>
-          {ROLE_FILTERS.map(({ key, label }) => (
+          {ADMIN_STATUS_FILTERS.map(({ key, label }) => (
             <button
               key={key}
               type="button"
@@ -289,26 +289,16 @@ const AdminsTable = ({ admins, initialRole }: Props) => {
         </div>
       </div>
 
-      {pages > 1 && (
-        <div className={styles.pagination}>
-          <Pager
-            pages={pages}
-            currentPage={currentPage}
-            setCurrentPage={setCurrentPage}
-          />
-          {pageSize !== "all" && (
-            <div
-              className={styles.showAllPagesBtn}
-              onClick={() => {
-                setPageSize("all")
-                setCurrentPage(0)
-              }}
-            >
-              show all
-            </div>
-          )}
-        </div>
-      )}
+      <PaginationFooter
+        pages={pages}
+        currentPage={currentPage}
+        setCurrentPage={setCurrentPage}
+        pageSize={pageSize}
+        onShowAll={() => {
+          setPageSize("all")
+          setCurrentPage(0)
+        }}
+      />
     </div>
   )
 }

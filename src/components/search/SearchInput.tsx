@@ -31,7 +31,9 @@ const SearchInput: React.FC<Props> = ({
     <div className={styles.searchInputContainer}>
       <input
         type="text"
+        name="search"
         autoFocus={autoFocus}
+        autoComplete="off"
         value={value}
         placeholder={placeholder}
         className={styles.searchInput}

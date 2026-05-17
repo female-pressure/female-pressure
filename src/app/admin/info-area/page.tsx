@@ -34,8 +34,8 @@ export default async function AdminInfoAreaPage() {
   const dayLabels = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
   const currentMonthIndex = new Date().getMonth()
   const currentIsoDayIndex = (new Date().getDay() + 6) % 7
-  const monthlyMockCounts = [22, 24, 19, 21, 17, 20, 16, 18, 10, 14, 9, 11]
-  const weeklyMockCounts = [6, 2, 5, 3, 4, 1, 2]
+  const monthlyMockCounts = [22, 0, 19, 0, 17, 0, 16, 0, 0, 0, 9, 11]
+  const weeklyMockCounts = [6, 2, 0, 3, 4, 1, 2]
 
   const mockMonthlyChartData: JoinRequestsPoint[] = [
     ...monthlyMockCounts.map((count, index) => ({

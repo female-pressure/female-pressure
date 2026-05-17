@@ -1,5 +1,9 @@
 @use "../../../../styles/variables.module" as v;
 
+$join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
+  minmax(220px, 1.8fr) minmax(80px, 0.6fr) minmax(50px, 0.4fr)
+  minmax(100px, 0.8fr);
+
 .wrapper {
   display: flex;
   flex-direction: column;
@@ -41,13 +45,7 @@
 .tableHeader {
   font-weight: bold;
   display: grid;
-  grid-template-columns:
-    minmax(120px, 1fr)
-    minmax(180px, 1.6fr)
-    minmax(180px, 1.6fr)
-    minmax(90px, 0.8fr)
-    minmax(48px, 0.5fr)
-    minmax(120px, 0.9fr);
+  grid-template-columns: $join-requests-grid;
   border-top: 2px solid #50e0e5;
   border-bottom: 2px solid #50e0e5;
 }
@@ -60,13 +58,7 @@
 
 .tableRow {
   display: grid;
-  grid-template-columns:
-    minmax(120px, 1fr)
-    minmax(180px, 1.6fr)
-    minmax(180px, 1.6fr)
-    minmax(90px, 0.8fr)
-    minmax(48px, 0.5fr)
-    minmax(120px, 0.9fr);
+  grid-template-columns: $join-requests-grid;
   border-bottom: 2px solid #50e0e5;
   transition:
     background-color 0.1s ease,
@@ -102,17 +94,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   text-wrap: nowrap;
-}
-
-.tableCellCenter {
-  display: flex;
-  justify-content: center;
-}
-
-.tableCellRight {
-  display: flex;
-  justify-content: flex-end;
-  text-align: right;
 }
 
 .genderColumnCell {
@@ -303,6 +284,10 @@
   resize: none;
   font-size: 14px;
   flex: 1;
+
+  &:read-only {
+    cursor: default;
+  }
 }
 
 .detailActionButton {
@@ -327,12 +312,6 @@
   background-color: #db0303;
   color: #ffffff;
   cursor: pointer;
-
-  &:disabled {
-    background-color: #d9d9d9;
-    color: #000000;
-    cursor: not-allowed;
-  }
 }
 
 .confirmDeleteOverlay {
@@ -431,7 +410,7 @@
   border-color: #4be18d;
 }
 
-.denyButton {
+.declineButton {
   background-color: rgba(248, 46, 101, 0.7);
   color: #000000;
 }
@@ -443,7 +422,7 @@
   flex: 1;
 }
 
-.denyTextarea {
+.declineTextarea {
   background-color: rgba(248, 46, 101, 0.1);
   border-color: #f82e65;
 }
@@ -469,54 +448,4 @@
 
 .showAllPagesBtn {
   display: none;
-}
-
-@media (min-width: 481px) {
-  .tableRow:hover {
-    background-color: #50e0e5;
-    color: #000;
-    * {
-      color: #000 !important;
-      background-color: transparent;
-    }
-  }
-}
-
-@media (max-width: 680px) {
-  .pageSizeControlRow {
-    justify-content: flex-start;
-  }
-
-  .tableHeader {
-    display: none;
-  }
-
-  .tableRow,
-  .tableRowSelected {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 10px;
-    padding: 10px 0;
-  }
-
-  .tableCell {
-    width: 100%;
-    padding: 0;
-  }
-
-  .showAllPagesBtn {
-    display: flex;
-    width: 100%;
-    height: 40px;
-    justify-content: center;
-    align-items: center;
-    margin-top: 20px;
-    margin-bottom: 20px;
-    font-size: 16px;
-    font-weight: bold;
-    background-color: v.$mint;
-    color: #000;
-    cursor: pointer;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
-  }
 }

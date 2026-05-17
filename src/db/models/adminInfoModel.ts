@@ -88,224 +88,122 @@ async function queryOne<T>(query: string): Promise<T> {
 
 const getQueueMetrics = async (): Promise<QueueMetricsRow> => {
   const query = `
-    SELECT (
-             SELECT COUNT(*)::int
-               FROM members m
-              WHERE m.member_status = 'applicant'
-                AND m.email_verified IS NOT NULL
-           ) AS pending_join_requests
-         , (
-             SELECT COUNT(*)::int
-               FROM ml_requests
-           ) AS pending_mailing_list_requests
-         , (
-             SELECT COUNT(*)::int
-               FROM members m
-              WHERE m.member_status = 'approved'
-                AND m.email_verified IS NOT NULL
-                AND m.pw_hash IS NULL
-           ) AS approved_members_without_account
+    SELECT count(*) filter (WHERE member_status = 'applicant') AS pending_join_requests
+        , (SELECT count(*) - count(done) FROM ml_requests) AS pending_mailing_list_requests
+        , count(*) filter (WHERE member_status = 'approved') AS approved_members_without_account
+    FROM members
   `
   return queryOne<QueueMetricsRow>(query)
 }
 
 const getMemberAdminMetrics = async (): Promise<MemberAdminMetricsRow> => {
   const query = `
-    WITH active_members AS (
-      SELECT m.member_id
-           , m.admin_status
-           , m.year_deceased
-        FROM members m
-       WHERE m.member_status > 'applicant'
-    )
-    SELECT COUNT(*)::int AS total_members
-         , COUNT(*) FILTER (WHERE admin_status::text = 'approval')::int AS approval_admins
-         , COUNT(*) FILTER (WHERE admin_status::text = 'admin')::int AS admin_admins
-         , COUNT(*) FILTER (WHERE admin_status::text = 'superadmin')::int AS superadmins
-         , COUNT(*) FILTER (
-             WHERE admin_status::text IN ('approval', 'admin', 'superadmin')
-           )::int AS total_admins
-         , COUNT(*) FILTER (WHERE year_deceased IS NOT NULL)::int AS deceased_members
-      FROM active_members
+    SELECT count(*) filter (WHERE member_status >= 'member') AS total_members
+        , count(*) filter (WHERE admin_status = 'approval') AS approval_admins
+        , count(*) filter (WHERE admin_status = 'admin') AS admin_admins
+        , count(*) filter (WHERE admin_status = 'superadmin') AS superadmins
+        , count(admin_status) AS total_admins
+        , count(*) filter (WHERE member_status = 'deceased_member') AS deceased_members
+    FROM members
   `
   return queryOne<MemberAdminMetricsRow>(query)
 }
 
 const getGeoCountMetrics = async (): Promise<GeoCountMetricsRow> => {
   const query = `
-    WITH active_members AS (
-      SELECT m.member_id
-        FROM members m
-       WHERE m.member_status > 'applicant'
-    ),
-    member_locations AS (
-      SELECT DISTINCT gc.member_id
-           , LOWER(g.continent) AS continent
-           , LOWER(g.country) AS country
-           , LOWER(g.name) AS city
-        FROM geo_conn gc
-        JOIN geo.geo_v g ON g.geo_id = gc.geo_id
-        JOIN active_members am ON am.member_id = gc.member_id
-    )
-    SELECT COUNT(DISTINCT continent)::int AS continents
-         , COUNT(DISTINCT country)::int AS countries
-         , COUNT(DISTINCT city)::int AS cities
-      FROM member_locations
+    SELECT count(DISTINCT g.continent) AS continents
+         , count(DISTINCT g.country) AS countries
+         , count(DISTINCT g.name) AS cities
+    FROM geo_conn c
+    JOIN members m using(member_id)
+    JOIN geo.geo_v g using(geo_id)
+    WHERE m.member_status >= 'member'
   `
   return queryOne<GeoCountMetricsRow>(query)
 }
 
 const getTopTaxonomyMetrics = async (): Promise<TopTaxonomyMetricsRow> => {
   const query = `
-    WITH active_members AS (
-      SELECT m.member_id
-        FROM members m
-       WHERE m.member_status > 'applicant'
-    ),
-    work_field_counts AS (
-      SELECT LOWER(c.name) AS name
-           , COUNT(DISTINCT c.member_id)::int AS member_count
+    WITH a AS (
+        SELECT f.path[1] AS f_type
+            , name
+            , count(*)
+            , row_number() OVER (partition BY f.path[1] ORDER BY count(*) DESC)
         FROM fieldsgenres_conn c
-        JOIN fieldsgenres_v f ON f.name = c.name
-        JOIN active_members am ON am.member_id = c.member_id
-       WHERE f.path[1] = 'work field'
-    GROUP BY LOWER(c.name)
-    ORDER BY member_count DESC, LOWER(c.name)
-       LIMIT 3
-    ),
-    music_genre_counts AS (
-      SELECT LOWER(c.name) AS name
-           , COUNT(DISTINCT c.member_id)::int AS member_count
-        FROM fieldsgenres_conn c
-        JOIN fieldsgenres_v f ON f.name = c.name
-        JOIN active_members am ON am.member_id = c.member_id
-       WHERE f.path[1] = 'music genre'
-    GROUP BY LOWER(c.name)
-    ORDER BY member_count DESC, LOWER(c.name)
-       LIMIT 3
+        JOIN fieldsgenres_v f using(name)
+        JOIN members m USING (member_id)
+        WHERE m.member_status >= 'member'
+        GROUP BY f.path[1], name
+    ), b AS (
+        SELECT jsonb_object_agg(f_name, x.jsonb_agg) AS obj
+        FROM (
+            SELECT 'top_' || replace(f_type, ' ', '_') || 's' AS f_name
+                , jsonb_agg(jsonb_build_object('name',name, 'memberCount', count))
+            FROM a
+            WHERE row_number < 4
+            GROUP BY f_name
+        ) x
     )
-    SELECT COALESCE(
-             (
-               SELECT JSONB_AGG(
-                        JSONB_BUILD_OBJECT(
-                          'name', wfc.name,
-                          'memberCount', wfc.member_count
-                        )
-                        ORDER BY wfc.member_count DESC, wfc.name
-                      )
-                 FROM work_field_counts wfc
-             ),
-             '[]'::jsonb
-           ) AS top_work_fields
-         , COALESCE(
-             (
-               SELECT JSONB_AGG(
-                        JSONB_BUILD_OBJECT(
-                          'name', mgc.name,
-                          'memberCount', mgc.member_count
-                        )
-                        ORDER BY mgc.member_count DESC, mgc.name
-                      )
-                 FROM music_genre_counts mgc
-             ),
-             '[]'::jsonb
-           ) AS top_music_genres
+    SELECT obj -> 'top_work_fields' AS top_work_fields
+        , obj -> 'top_music_genres' AS top_music_genres
+    FROM b
   `
   return queryOne<TopTaxonomyMetricsRow>(query)
 }
 
 const getTopLocationMetrics = async (): Promise<TopLocationMetricsRow> => {
   const query = `
-    WITH active_members AS (
-      SELECT m.member_id
-        FROM members m
-       WHERE m.member_status > 'applicant'
-    ),
-    member_locations AS (
-      SELECT DISTINCT gc.member_id
-           , LOWER(g.country) AS country
-           , LOWER(g.name) AS city
-        FROM geo_conn gc
-        JOIN geo.geo_v g ON g.geo_id = gc.geo_id
-        JOIN active_members am ON am.member_id = gc.member_id
-    ),
-    country_member_counts AS (
-      SELECT ml.country AS name
-           , COUNT(DISTINCT ml.member_id)::int AS member_count
-        FROM member_locations ml
-    GROUP BY ml.country
-    ORDER BY member_count DESC, ml.country
-       LIMIT 3
-    ),
-    city_member_counts AS (
-      SELECT ml.city AS name
-           , COUNT(DISTINCT ml.member_id)::int AS member_count
-        FROM member_locations ml
-    GROUP BY ml.city
-    ORDER BY member_count DESC, ml.city
-       LIMIT 3
+    WITH co AS (
+        SELECT jsonb_agg(
+                    jsonb_build_object('name', x.country,
+                                        'memberCount', x.count)
+                )
+        FROM (
+            SELECT lower(g.country) AS country
+                , count(DISTINCT m.member_id)
+            FROM geo_conn c
+            JOIN geo.geo_v g using(geo_id)
+            JOIN members m using(member_id)
+            WHERE m.member_status  >= 'member'
+            GROUP BY g.country
+            ORDER BY count(DISTINCT m.member_id) DESC
+            LIMIT 3
+        ) x
+    ), ci AS (
+        SELECT jsonb_agg(
+                    jsonb_build_object('name', lower(g.name || ' - ' || g.country),
+                                        'memberCount', x.count)
+                )
+        FROM (
+            SELECT c.geo_id
+                , count(DISTINCT m.member_id)
+            FROM geo_conn c
+            JOIN members m using(member_id)
+            WHERE m.member_status  >= 'member'
+            GROUP BY c.geo_id
+            ORDER BY count(DISTINCT m.member_id) DESC
+            LIMIT 3
+        ) x
+        JOIN geo.geo_v g using(geo_id)
     )
-    SELECT COALESCE(
-             (
-               SELECT JSONB_AGG(
-                        JSONB_BUILD_OBJECT(
-                          'name', cmc.name,
-                          'memberCount', cmc.member_count
-                        )
-                        ORDER BY cmc.member_count DESC, cmc.name
-                      )
-                 FROM country_member_counts cmc
-             ),
-             '[]'::jsonb
-           ) AS countries_with_most_members
-         , COALESCE(
-             (
-               SELECT JSONB_AGG(
-                        JSONB_BUILD_OBJECT(
-                          'name', cmc.name,
-                          'memberCount', cmc.member_count
-                        )
-                        ORDER BY cmc.member_count DESC, cmc.name
-                      )
-                 FROM city_member_counts cmc
-             ),
-             '[]'::jsonb
-           ) AS cities_with_most_members
+    SELECT (SELECT co.* FROM co) AS countries_with_most_members
+        , (SELECT ci.* FROM ci) AS cities_with_most_members
   `
   return queryOne<TopLocationMetricsRow>(query)
 }
 
 const getJoinRequestMonthlyTrend = async (): Promise<JoinRequestsPoint[]> => {
   const query = `
-    WITH month_buckets AS (
-      SELECT DATE_TRUNC('month', current_timestamp) - (n * interval '1 month') AS bucket_start
-        FROM generate_series(11, 0, -1) AS g(n)
-    ),
-    month_counts AS (
-      SELECT mb.bucket_start
-           , EXTRACT(MONTH FROM mb.bucket_start)::int AS month_index
-           , COUNT(m.member_id)::int AS join_requests
-        FROM month_buckets mb
-   LEFT JOIN members m
-          ON m.join_motive IS NOT NULL
-         AND m.created >= mb.bucket_start
-         AND m.created < mb.bucket_start + interval '1 month'
-    GROUP BY mb.bucket_start
-    ORDER BY mb.bucket_start
-    )
-    SELECT COALESCE(
-             (
-               SELECT JSONB_AGG(
-                        JSONB_BUILD_OBJECT(
-                          'label', mc.month_index::text,
-                          'count', mc.join_requests
-                        )
-                        ORDER BY mc.bucket_start DESC
-                      )
-                 FROM month_counts mc
-             ),
-             '[]'::jsonb
-           ) AS join_requests
+    SELECT jsonb_agg(coalesce(m.count, 0) ORDER BY ts DESC) AS join_requests
+    FROM generate_series(date_trunc('month', CURRENT_DATE) - '11 month'::interval
+                        , date_trunc('month', CURRENT_DATE), '1 month') s(ts)
+    LEFT JOIN (
+        SELECT date_trunc('month', created) AS ts
+            , COUNT(*)
+        FROM members
+        WHERE created > CURRENT_DATE - '1 year'::interval
+        GROUP BY 1
+    ) m using(ts)
   `
   const result = await queryOne<JoinRequestTrendMetricsRow>(query)
   return result.join_requests
@@ -313,35 +211,16 @@ const getJoinRequestMonthlyTrend = async (): Promise<JoinRequestsPoint[]> => {
 
 const getJoinRequestDailyTrend = async (): Promise<JoinRequestsPoint[]> => {
   const query = `
-    WITH day_buckets AS (
-      SELECT DATE_TRUNC('day', current_timestamp) - (n * interval '1 day') AS bucket_start
-        FROM generate_series(6, 0, -1) AS g(n)
-    ),
-    day_counts AS (
-      SELECT db.bucket_start
-           , EXTRACT(ISODOW FROM db.bucket_start)::int AS day_index
-           , COUNT(m.member_id)::int AS join_requests
-        FROM day_buckets db
-   LEFT JOIN members m
-          ON m.join_motive IS NOT NULL
-         AND m.created >= db.bucket_start
-         AND m.created < db.bucket_start + interval '1 day'
-    GROUP BY db.bucket_start
-    ORDER BY db.bucket_start
-    )
-    SELECT COALESCE(
-             (
-               SELECT JSONB_AGG(
-                        JSONB_BUILD_OBJECT(
-                          'label', dc.day_index::text,
-                          'count', dc.join_requests
-                        )
-                        ORDER BY dc.bucket_start DESC
-                      )
-                 FROM day_counts dc
-             ),
-             '[]'::jsonb
-           ) AS join_requests
+    SELECT jsonb_agg(coalesce(m.count, 0) ORDER BY ts DESC) AS join_requests
+    FROM generate_series(date_trunc('day', CURRENT_DATE - 6)
+                        , CURRENT_DATE, '1 day') s(ts)
+    LEFT JOIN (
+        SELECT date_trunc('day', created) AS ts
+            , COUNT(*)
+        FROM members
+        WHERE created > CURRENT_DATE - 8
+        GROUP BY 1
+    ) m using(ts)
   `
   const result = await queryOne<JoinRequestTrendMetricsRow>(query)
   return result.join_requests
@@ -389,38 +268,32 @@ async function getAdminInfoMetrics(): Promise<AdminInfoMetrics> {
   }
 }
 
-async function fetchAdminsByRole(roles: string[] = []): Promise<AdminRow[]> {
-  const whereAdminStatus =
-    roles.length > 0
-      ? `AND m.admin_status::text = ANY(ARRAY[${roles.map((r) => `'${r}'`).join(", ")}])`
-      : `AND m.admin_status::text IN ('approval', 'admin', 'superadmin')`
-
+async function fetchAdmins(): Promise<AdminRow[]> {
   const query = `
     SELECT m.member_id
-     , COALESCE(m.nickname, m.first_name) AS greeting
-     , n.name                             AS display_name
-     , m.slug                             AS profile_slug
-     , m.admin_status::text               AS admin_status
-     , m.email
-     , m.phone
-     , (
-    SELECT JSON_AGG(
-             LOWER(g.name) || ' – ' || LOWER(g.country)
-             ORDER BY gc.rank, g.name
-           )
-      FROM geo_conn gc
-      JOIN geo.geo_v g ON g.geo_id = gc.geo_id
-     WHERE gc.member_id = m.member_id
-  )                                  AS locations
-  FROM members m
-  JOIN names n
+         , COALESCE(m.nickname, m.first_name) AS greeting
+         , n.name                             AS display_name
+         , m.slug                             AS profile_slug
+         , m.admin_status
+         , m.email
+         , m.phone
+         , g.locations
+    FROM members m
+    JOIN names n
        ON n.member_id = m.member_id
-       AND n.name_type = 'display_name'::name_type
- WHERE m.member_status > 'applicant'
-   ${whereAdminStatus}
-ORDER BY LOWER(n.name) ASC
+       AND n.name_type = 'display_name'
+    JOIN (
+        SELECT gc.member_id
+            , JSON_AGG(LOWER(g.name || ' – ' || g.country)
+                        ORDER BY gc.rank, g.name) AS locations
+        FROM geo_conn gc
+        JOIN geo.geo_v g ON g.geo_id = gc.geo_id
+        GROUP BY gc.member_id
+    ) g on g.member_id = m.member_id
+    WHERE m.admin_status IS NOT NULL
+    ORDER BY n.name
   `
   return await runQuery<AdminRow>(query)
 }
 
-export { getAdminInfoMetrics, fetchAdminsByRole }
+export { getAdminInfoMetrics, fetchAdmins }

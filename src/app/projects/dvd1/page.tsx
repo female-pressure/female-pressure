@@ -1,9 +1,11 @@
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
-import "./dvd1.scss"
 import Image from "next/image"
 import Link from "next/link"
 import type { Metadata } from "next"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
+import { DvdTrackList, dvd1Tracks } from "@/components/opensounds/DvdTracklist"
+
+import styles from "./dvd1.module.scss"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "dvd1",
@@ -13,7 +15,7 @@ export const metadata: Metadata = GenerateMetaData({
 
 export default async () => {
   return (
-    <>
+    <div className={styles.dvd1Page}>
       <ScrollToTopOnMount />
       <div className="titleWrapper">
         <h1>dvd1</h1>
@@ -21,6 +23,7 @@ export default async () => {
           href="https://www.youtube.com/playlist?list=PLB46C048B2CC675EE"
           target="_blank"
           rel="noopener noreferrer"
+          title="https://www.youtube.com/playlist?list=PLB46C048B2CC675EE"
         >
           <Image
             src="/project-logos/2008-dvd1.svg"
@@ -28,6 +31,7 @@ export default async () => {
             width={100}
             height={100}
             className="logoImage"
+            priority
           />
         </Link>
       </div>
@@ -60,6 +64,7 @@ export default async () => {
               href="https://www.youtube.com/playlist?list=PLB46C048B2CC675EE"
               target="_blank"
               rel="noopener noreferrer"
+              title="https://www.youtube.com/playlist?list=PLB46C048B2CC675EE"
             >
               <Image
                 className="imageStylePictures"
@@ -76,812 +81,21 @@ export default async () => {
         <br />
         <h2>dvd1 tracklist & credits</h2>
         <p>
-          we have a
+          we have a{" "}
           <Link
             className="clickLink"
             href="https://www.youtube.com/playlist?list=PLB46C048B2CC675EE"
             target="_blank"
             rel="noopener noreferrer"
+            title="https://www.youtube.com/playlist?list=PLB46C048B2CC675EE"
           >
-            {" "}
             youtube playlist
           </Link>{" "}
           of all dvd1 videos. here is a list of the single tracks with full
           credits and a link to each video:
         </p>
 
-        <div className="tracklisting">
-          01:{" "}
-          <Link
-            href="https://www.youtube.com/watch?v=aWVlUsN4fzY&list=PLB46C048B2CC675EE&index=2"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              unoptimized={true}
-              src="/images/dvd/yt.svg"
-              width="22"
-              height="16"
-              alt="yt"
-            />
-          </Link>
-          <br />
-          video:{" "}
-          <Link
-            className="clickLink"
-            href="https://www.astridsteiner.com/"
-            target="_blank"
-          >
-            luma
-          </Link>
-          <p className="trackCredits">
-            [thanks to Gleason's Gym Brooklyn, Bian Suzuki]
-          </p>
-          audio:{" "}
-          <Link
-            className="clickLink"
-            href="https://www.evazulauf.ch/web/"
-            target="_blank"
-          >
-            Mimikry
-          </Link>{" "}
-          - Wazzup Remix{" "}
-          <p className="trackCredits">
-            [w&p by Raphaela Kehl, Julia Wacker & Eva Zulauf]
-          </p>
-        </div>
-        <div className="tracklisting">
-          02.{" "}
-          <Link
-            href="https://www.youtube.com/watch?v=nvKpSHwKp-s&list=PLB46C048B2CC675EE&index=3"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              unoptimized={true}
-              src="/images/dvd/yt.svg"
-              width="22"
-              height="16"
-              alt="yt"
-            />
-          </Link>
-          <br />
-          video:{" "}
-          <Link
-            className="clickLink"
-            href="https://evatronica.photoshelter.com/index"
-            target="_blank"
-          >
-            Evatronica
-          </Link>
-          <br />
-          audio:{" "}
-          <Link
-            className="clickLink"
-            href="https://www.xyramat.de/"
-            target="_blank"
-          >
-            Xyramat
-          </Link>{" "}
-          - Fragen
-          <p className="trackCredits">[w&p by Xyramat]</p>
-        </div>
-        <div className="tracklisting">
-          03.{" "}
-          <Link
-            href="https://www.youtube.com/watch?v=TDh0_fmK85Q&list=PLB46C048B2CC675EE&index=4"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              unoptimized={true}
-              src="/images/dvd/yt.svg"
-              width="22"
-              height="16"
-              alt="yt"
-            />
-          </Link>
-          <br /> video:{" "}
-          <Link
-            className="clickLink"
-            href="https://beatriceboesiger.com/"
-            target="_blank"
-          >
-            B&uuml;ro Arbitr&auml;r
-          </Link>
-          <br />
-          audio:{" "}
-          <Link
-            className="clickLink"
-            href="https://www.discogs.com/artist/217199-Catarina-Pratter"
-            target="_blank"
-          >
-            Catarina Pratter
-          </Link>{" "}
-          - I Wanna Be A Machine
-          <p className="trackCredits">[w&p by Catarina Pratter]</p>
-        </div>
-        <div className="tracklisting">
-          04.{" "}
-          <Link
-            href="https://www.youtube.com/watch?v=kZQ1Qg_k3k0&list=PLB46C048B2CC675EE&index=5"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              unoptimized={true}
-              src="/images/dvd/yt.svg"
-              width="22"
-              height="16"
-              alt="yt"
-            />
-          </Link>
-          <br /> video:{" "}
-          <Link
-            className="clickLink"
-            href="http://www.jade-enterprises.at/"
-            target="_blank"
-          >
-            jade
-          </Link>{" "}
-          <br />
-          audio:{" "}
-          <Link
-            className="clickLink"
-            href="https://www.ciodor.de/"
-            target="_blank"
-          >
-            Cio D'Or
-          </Link>{" "}
-          - Kimono /{" "}
-          <Link
-            className="clickLink"
-            href="https://myspace.com/mavilous"
-            target="_blank"
-          >
-            Mavi's
-          </Link>{" "}
-          Traum Remix
-          <p className="trackCredits">
-            [w by Cio D'Or, remix & additional production by Mavi, mastered by
-            Emanuel Geller]
-          </p>
-        </div>
-        <div className="tracklisting">
-          05.{" "}
-          <Link
-            href="https://www.youtube.com/watch?v=HuTSiWCoVCI&list=PLB46C048B2CC675EE&index=6"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              unoptimized={true}
-              src="/images/dvd/yt.svg"
-              width="22"
-              height="16"
-              alt="yt"
-            />
-          </Link>
-          <br /> video:{" "}
-          <Link
-            className="clickLink"
-            href="https://evafischer.org/"
-            target="_blank"
-          >
-            e:v/a
-          </Link>{" "}
-          [sound:frame/ei(s)kon:fekt]
-          <br />
-          audio:{" "}
-          <Link
-            className="clickLink"
-            href="https://soundcloud.com/fauna"
-            target="_blank"
-          >
-            Fauna
-          </Link>{" "}
-          - L'Amour De Loin
-          <p className="trackCredits">[w&p by Fauna & Ken Hayakawa]</p>
-        </div>
-        <div className="tracklisting">
-          06.{" "}
-          <Link
-            href="hhttps://www.youtube.com/watch?v=VC8O3IJ06fY&list=PLB46C048B2CC675EE&index=7"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              unoptimized={true}
-              src="/images/dvd/yt.svg"
-              width="22"
-              height="16"
-              alt="yt"
-            />
-          </Link>
-          <br /> video:{" "}
-          <Link
-            className="clickLink"
-            href="http://www.jade-enterprises.at/"
-            target="_blank"
-          >
-            jade
-          </Link>
-          <br />
-          audio:{" "}
-          <Link
-            className="clickLink"
-            href="https://www.facebook.com/irradiationTEMP"
-            target="_blank"
-          >
-            irradiation
-          </Link>{" "}
-          - ridin'
-          <p className="trackCredits">
-            [w&p by irradiation, previously released on mirmusic]
-          </p>
-        </div>
-        <div className="tracklisting">
-          07.{" "}
-          <Link
-            href="https://www.youtube.com/watch?v=rlBIBxIEt3Y&list=PLB46C048B2CC675EE&index=8"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              unoptimized={true}
-              src="/images/dvd/yt.svg"
-              width="22"
-              height="16"
-              alt="yt"
-            />
-          </Link>
-          <br /> video:{" "}
-          <Link
-            className="clickLink"
-            href="https://www.linkedin.com/in/ursula-feuersinger-1b0a2086/"
-            target="_blank"
-          >
-            super u
-          </Link>
-          <br />
-          audio:{" "}
-          <Link
-            className="clickLink"
-            href="http://www.estroe.com/"
-            target="_blank"
-          >
-            Estroe
-          </Link>{" "}
-          - Pending Issues
-          <p className="trackCredits">[w&p by Estroe]</p>
-        </div>
-        <div className="tracklisting">
-          08.{" "}
-          <Link
-            href="https://www.youtube.com/watch?v=M29G31xRD6k&list=PLB46C048B2CC675EE&index=9"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              unoptimized={true}
-              src="/images/dvd/yt.svg"
-              width="22"
-              height="16"
-              alt="yt"
-            />
-          </Link>
-          <br /> video:{" "}
-          <Link
-            className="clickLink"
-            href="https://www.facebook.com/vj.azz.zza.jv/"
-            target="_blank"
-          >
-            vj azz
-          </Link>
-          <br />
-          audio:{" "}
-          <Link
-            className="clickLink"
-            href="https://www.facebook.com/irradiationTEMP"
-            target="_blank"
-          >
-            irradiation
-          </Link>{" "}
-          - Ridin' /{" "}
-          <Link
-            className="clickLink"
-            href="https://indigo-inc.at/"
-            target="_blank"
-          >
-            Electric Indigo
-          </Link>{" "}
-          Remix
-          <p className="trackCredits">
-            [w by irradiation, remix & additional production by Electric Indigo]
-          </p>
-        </div>
-        <div className="tracklisting">
-          09.{" "}
-          <Link
-            href="https://www.youtube.com/watch?v=SLrd5k4OcBk&list=PLB46C048B2CC675EE&index=10"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              unoptimized={true}
-              src="/images/dvd/yt.svg"
-              width="22"
-              height="16"
-              alt="yt"
-            />
-          </Link>
-          <br /> video:{" "}
-          <Link
-            className="clickLink"
-            href="https://www.clitoressa.net/"
-            target="_blank"
-          >
-            c++
-          </Link>
-          <br />
-          audio:{" "}
-          <Link
-            className="clickLink"
-            href="https://www.trost.at/artist-chra.html"
-            target="_blank"
-          >
-            Chra
-          </Link>{" "}
-          - Dark Animals
-          <p className="trackCredits">[w&p by Chra]</p>
-        </div>
-        <div className="tracklisting">
-          10.{" "}
-          <Link
-            href="https://www.youtube.com/watch?v=Eqmfga18MEk&list=PLB46C048B2CC675EE&index=11"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              unoptimized={true}
-              src="/images/dvd/yt.svg"
-              width="22"
-              height="16"
-              alt="yt"
-            />
-          </Link>
-          <br /> video:{" "}
-          <Link
-            className="clickLink"
-            href="http://www.annabertsch.net/"
-            target="_blank"
-          >
-            annablume
-          </Link>{" "}
-          [superkitsch]
-          <br />
-          audio:{" "}
-          <Link
-            className="clickLink"
-            href="https://www.anginap.com/"
-            target="_blank"
-          >
-            Angina P
-          </Link>{" "}
-          - Geisteskind
-          <p className="trackCredits">[w&p by Angina P]</p>
-        </div>
-        <div className="tracklisting">
-          11.{" "}
-          <Link
-            href="https://www.youtube.com/watch?v=slQBQHy3ywc&list=PLB46C048B2CC675EE&index=12"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              unoptimized={true}
-              src="/images/dvd/yt.svg"
-              width="22"
-              height="16"
-              alt="yt"
-            />
-          </Link>
-          <br /> video:{" "}
-          <Link
-            className="clickLink"
-            href="https://www.astridsteiner.com/"
-            target="_blank"
-          >
-            luma
-          </Link>
-          <br />
-          audio:{" "}
-          <Link
-            className="clickLink"
-            href="https://www.margaretnoble.com/"
-            target="_blank"
-          >
-            Margaret Noble
-          </Link>{" "}
-          - Nufon
-          <p className="trackCredits">[w&p by Margaret Noble]</p>
-        </div>
-        <div className="tracklisting">
-          12.{" "}
-          <Link
-            href="https://www.youtube.com/watch?v=3Kz4jKa0ulM&list=PLB46C048B2CC675EE&index=13"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              unoptimized={true}
-              src="/images/dvd/yt.svg"
-              width="22"
-              height="16"
-              alt="yt"
-            />
-          </Link>
-          <br /> video:{" "}
-          <Link
-            className="clickLink"
-            href="https://www.elsaokazaki.com/"
-            target="_blank"
-          >
-            Elsa Okazaki
-          </Link>{" "}
-          <br />
-          audio:{" "}
-          <Link
-            className="clickLink"
-            href="http://www.badfrench.de/"
-            target="_blank"
-          >
-            BadFrench
-          </Link>{" "}
-          [Kiki Moorse] - My Parisian Friend
-          <p className="trackCredits">
-            [w&p by Kiki Moorse (Chicks on Speed), Andreas Reihse (Kreidler)]
-          </p>
-        </div>
-        <div className="tracklisting">
-          13.{" "}
-          <Link
-            href="https://www.youtube.com/watch?v=9iHW_PQxiVI&list=PLB46C048B2CC675EE&index=14"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              unoptimized={true}
-              src="/images/dvd/yt.svg"
-              width="22"
-              height="16"
-              alt="yt"
-            />
-          </Link>
-          <br /> video:{" "}
-          <Link
-            className="clickLink"
-            href="http://www.annabertsch.net/"
-            target="_blank"
-          >
-            annablume
-          </Link>{" "}
-          [superkitsch]
-          <br />
-          audio:{" "}
-          <Link
-            className="clickLink"
-            href="https://soundcloud.com/stereonucleose"
-            target="_blank"
-          >
-            Stereonucleose
-          </Link>{" "}
-          - On The Floor
-          <p className="trackCredits">
-            [w by Electric Indigo, Miruna Boruzescu & Marine Drouan, remix &
-            production by M. Boruzescu & M. Drouan]
-          </p>
-        </div>
-        <div className="tracklisting">
-          14.{" "}
-          <Link
-            href="https://www.youtube.com/watch?v=fklKg5jVY2o&list=PLB46C048B2CC675EE&index=15"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              unoptimized={true}
-              src="/images/dvd/yt.svg"
-              width="22"
-              height="16"
-              alt="yt"
-            />
-          </Link>
-          <br /> video:{" "}
-          <Link
-            className="clickLink"
-            href="https://www.senf.tv/"
-            target="_blank"
-          >
-            Ni
-          </Link>{" "}
-          &amp;{" "}
-          <Link
-            className="clickLink"
-            href="https://www.viablethings.net/"
-            target="_blank"
-          >
-            boesebertha
-          </Link>
-          <p className="trackCredits">
-            [Jennifer Schwartze [Ni] & Laura Skocek [realAG] feat. Schirin
-            Charlot Schicki Micki]
-          </p>
-          audio:{" "}
-          <Link
-            className="clickLink"
-            href="https://www.facebook.com/ChezDebs/"
-            target="_blank"
-          >
-            Chez Debs
-          </Link>{" "}
-          - Mind Out!
-          <p className="trackCredits">[w&p by Chez Debs]</p>
-        </div>
-        <div className="tracklisting">
-          15.{" "}
-          <Link
-            href="https://www.youtube.com/watch?v=fklKg5jVY2o&list=PLB46C048B2CC675EE&index=15"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              unoptimized={true}
-              src="/images/dvd/yt.svg"
-              width="22"
-              height="16"
-              alt="yt"
-            />
-          </Link>
-          <br /> video:{" "}
-          <Link
-            className="clickLink"
-            href="https://www.4youreye-projection.design/"
-            target="_blank"
-          >
-            4youreye
-          </Link>
-          <br />
-          audio:{" "}
-          <Link
-            className="clickLink"
-            href="https://ra.co/dj/jennifercardini"
-            target="_blank"
-          >
-            jenny goes dirty
-          </Link>{" "}
-          - amoureux solitaires
-          <p className="trackCredits">
-            [w by Elli et Jacno, produced by henry goes dirty & jennifer
-            cardini, &#9413; kill the dj rcds 2005]
-          </p>
-        </div>
-        <div className="tracklisting">
-          16.{" "}
-          <Link
-            href="https://www.youtube.com/watch?v=lC49Vjhee2Q&list=PLB46C048B2CC675EE&index=17"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              unoptimized={true}
-              src="/images/dvd/yt.svg"
-              width="22"
-              height="16"
-              alt="yt"
-            />
-          </Link>
-          <br /> video:{" "}
-          <Link
-            className="clickLink"
-            href="https://evatronica.photoshelter.com/"
-            target="_blank"
-          >
-            Evatronica
-          </Link>
-          <br />
-          audio:{" "}
-          <Link
-            className="clickLink"
-            href="https://ra.co/dj/waterlilly"
-            target="_blank"
-          >
-            Water Lilly
-          </Link>{" "}
-          - Turbulent Tune
-          <p className="trackCredits">
-            [w&p by Monica Montesinos & Christophe Polese]
-          </p>
-        </div>
-        <div className="tracklisting">
-          17.{" "}
-          <Link
-            href="https://www.youtube.com/watch?v=5iJwU7IJ2VQ&list=PLB46C048B2CC675EE&index=18"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              unoptimized={true}
-              src="/images/dvd/yt.svg"
-              width="22"
-              height="16"
-              alt="yt"
-            />
-          </Link>
-          <br /> video:{" "}
-          <Link
-            className="clickLink"
-            href="https://myspace.com/nowemba"
-            target="_blank"
-          >
-            Nowemba
-          </Link>
-          <br />
-          audio:{" "}
-          <Link
-            className="clickLink"
-            href="https://soundcloud.com/carola-pisaturo"
-            target="_blank"
-          >
-            Carola Pisaturo
-          </Link>{" "}
-          - Come Close
-          <p className="trackCredits">
-            [w&p by Carola Pisaturo, previously released on Claque Net 2006]
-          </p>
-        </div>
-        <div className="tracklisting">
-          18.{" "}
-          <Link
-            href="https://www.youtube.com/watch?v=vzrXU00Vs6k&list=PLB46C048B2CC675EE&index=19"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              unoptimized={true}
-              src="/images/dvd/yt.svg"
-              width="22"
-              height="16"
-              alt="yt"
-            />
-          </Link>
-          <br /> video:{" "}
-          <Link
-            className="clickLink"
-            href="https://twitter.com/chero55"
-            target="_blank"
-          >
-            chero lightning
-          </Link>{" "}
-          <br />
-          audio:{" "}
-          <Link
-            className="clickLink"
-            href="https://www.facebook.com/rebeccavonkalinowsky"
-            target="_blank"
-          >
-            Rebecca von Kalinowsky
-          </Link>{" "}
-          - Hardly / Visual Mix
-          <p className="trackCredits">[w&p by Rebecca von Kalinowsky]</p>
-        </div>
-        <div className="tracklisting">
-          19.{" "}
-          <Link
-            href="https://www.youtube.com/watch?v=AiQYPfV-6s4&list=PLB46C048B2CC675EE&index=20"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              unoptimized={true}
-              src="/images/dvd/yt.svg"
-              width="22"
-              height="16"
-              alt="yt"
-            />
-          </Link>
-          <br /> video:{" "}
-          <Link
-            className="clickLink"
-            href="https://myspace.com/nowemba"
-            target="_blank"
-          >
-            Nowemba
-          </Link>
-          <p className="trackCredits">[feat. Melissa Hiebeler]</p>
-          audio:{" "}
-          <Link
-            className="clickLink"
-            href="https://soundcloud.com/claramoto"
-            target="_blank"
-          >
-            Clara Moto
-          </Link>{" "}
-          - Darkling
-          <p className="trackCredits">[w&p by Clara Moto]</p>
-        </div>
-        <div className="tracklisting">
-          20.{" "}
-          <Link
-            href="https://www.youtube.com/watch?v=O552H6vfc9w&list=PLB46C048B2CC675EE&index=21"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              unoptimized={true}
-              src="/images/dvd/yt.svg"
-              width="22"
-              height="16"
-              alt="yt"
-            />
-          </Link>
-          <br /> video:{" "}
-          <Link
-            className="clickLink"
-            href="https://elektra-bregenz.org/"
-            target="_blank"
-          >
-            elektra bregenz
-          </Link>
-          <p className="trackCredits">
-            [additional photography by Robert Roidl]
-          </p>
-          audio:{" "}
-          <Link
-            className="clickLink"
-            href="https://www.facebook.com/zoe.xenia.music"
-            target="_blank"
-          >
-            Zo&euml;Xenia
-          </Link>{" "}
-          - Don't...
-          <p className="trackCredits">[w&p by Zo&euml;Xenia]</p>
-        </div>
-        <div className="tracklisting">
-          21.{" "}
-          <Link
-            href="https://www.youtube.com/watch?v=bRaSAw0-AXE&list=PLB46C048B2CC675EE&index=22"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              unoptimized={true}
-              src="/images/dvd/yt.svg"
-              width="22"
-              height="16"
-              alt="yt"
-            />
-          </Link>
-          <br /> video:{" "}
-          <Link
-            className="clickLink"
-            href="https://www.facebook.com/ella.esque"
-            target="_blank"
-          >
-            Ella Esque
-          </Link>
-          <br />
-          audio:{" "}
-          <Link
-            className="clickLink"
-            href="https://donnamaya.de/"
-            target="_blank"
-          >
-            DJ Da Cut
-          </Link>{" "}
-          - Foreshadows
-          <p className="trackCredits">[w&p by DJ Da Cut]</p>
-        </div>
+        <DvdTrackList tracks={dvd1Tracks} />
         <br />
         <h2> stills </h2>
 
@@ -1001,6 +215,8 @@ export default async () => {
             className="clickLink"
             href="https://www.stadtimpuls.at/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.stadtimpuls.at/"
           >
             verein stadtimpuls wien
           </Link>{" "}
@@ -1014,6 +230,8 @@ export default async () => {
             className="clickLink"
             href="https://www.clitoressa.net/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.clitoressa.net/"
           >
             christina goestl
           </Link>{" "}
@@ -1028,6 +246,8 @@ export default async () => {
             className="clickLink"
             href="https://creativecommons.org/licenses/by-nc-nd/3.0/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://creativecommons.org/licenses/by-nc-nd/3.0/"
           >
             creative commons licenses
           </Link>{" "}
@@ -1040,6 +260,8 @@ export default async () => {
             className="clickLink"
             href="https://hardwax.com/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://hardwax.com/"
           >
             hard wax
           </Link>{" "}
@@ -1047,7 +269,7 @@ export default async () => {
         </p>
         <h5>release events</h5>
         <p>
-          <span className="dvdName">march 8, 2008:</span>
+          <span className={styles.dvdName}>march 8, 2008:</span>
           <br />
           international women's day &amp; dvd release date, celebration at
           elektro g&ouml;nner, vienna, 8 pm
@@ -1055,13 +277,15 @@ export default async () => {
           visuals by evatronica &amp; super u, music by missus
         </p>
         <p>
-          <span className="dvdName">march 11, 2008:</span>
+          <span className={styles.dvdName}>march 11, 2008:</span>
           <br />
           dvd1 presentation at{" "}
           <Link
             className="clickLink"
             href="https://www.mak.at/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.mak.at/"
           >
             mak
           </Link>{" "}
@@ -1070,10 +294,16 @@ export default async () => {
           margaret noble and chra
         </p>
         <p>
-          <span className="dvdName">march 18, 2008:</span>
+          <span className={styles.dvdName}>march 18, 2008:</span>
           <br />
           dvd1 release party at{" "}
-          <Link className="clickLink" href="https://flex.at/" target="_blank">
+          <Link
+            className="clickLink"
+            href="https://flex.at/"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="https://flex.at/"
+          >
             flex
           </Link>{" "}
           , vienna, 10:30 pm
@@ -1090,12 +320,14 @@ export default async () => {
       <section>
         <h2>video artists in alphabetical order</h2>
         <p>
-          <span className="dvdName">4youreye</span>
+          <span className={styles.dvdName}>4youreye</span>
           <br />
           <Link
             className="clickLink"
             href="https://www.4youreye-projection.design/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.4youreye-projection.design/"
           >
             https://www.4youreye-projection.design
           </Link>
@@ -1115,7 +347,7 @@ export default async () => {
           Listung &quot;Top 20 VJs&quot; gew&auml;hlt.
         </p>
         <p>
-          <span className="dvdName">annablume [superkitsch]</span>
+          <span className={styles.dvdName}>annablume [superkitsch]</span>
           <br />
           http://www.superkitsch.at
           <br />
@@ -1142,12 +374,14 @@ export default async () => {
           andere als generiert erscheinenden Grundton.
         </p>
         <p>
-          <span className="dvdName">boesebertha</span>
+          <span className={styles.dvdName}>boesebertha</span>
           <br />
           <Link
             className="clickLink"
             href="https://www.viablethings.net/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.viablethings.net/"
           >
             https://www.viablethings.net
           </Link>
@@ -1175,19 +409,21 @@ export default async () => {
           [MAK, Wien]
         </p>
         <p>
-          <span className="dvdName">B&uuml;ro Arbitr&auml;r</span>
+          <span className={styles.dvdName}>B&uuml;ro Arbitr&auml;r</span>
           <br />
           http://www.buero-arbitraer.info
           <br />
           [track 03: Catarina Pratter - I Wanna Be A Machine]
         </p>
         <p>
-          <span className="dvdName">c++</span>
+          <span className={styles.dvdName}>c++</span>
           <br />
           <Link
             className="clickLink"
             href="https://www.clitoressa.net/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.clitoressa.net/"
           >
             https://www.clitoressa.net
           </Link>
@@ -1202,6 +438,8 @@ export default async () => {
             className="clickLink"
             href="http://boris.kopeinig.net/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="http://boris.kopeinig.net/"
           >
             Boris Kopeinig
           </Link>
@@ -1210,6 +448,8 @@ export default async () => {
             className="clickLink"
             href="https://en.wikipedia.org/wiki/European_Union"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://en.wikipedia.org/wiki/European_Union"
           >
             EU
           </Link>
@@ -1223,6 +463,8 @@ export default async () => {
             className="clickLink"
             href="http://boris.kopeinig.net/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="http://boris.kopeinig.net/"
           >
             Boris Kopeinig
           </Link>
@@ -1231,13 +473,15 @@ export default async () => {
             className="clickLink"
             href="https://de.wikipedia.org/wiki/Europ%C3%A4ische_Union"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://de.wikipedia.org/wiki/Europ%C3%A4ische_Union"
           >
             EU
           </Link>{" "}
           und besitzt einen akademischen Titel.
         </p>
         <p>
-          <span className="dvdName">chero lightning</span>
+          <span className={styles.dvdName}>chero lightning</span>
           <br />
           http://www.youtube.com/cherolightning
           <br />
@@ -1253,12 +497,16 @@ export default async () => {
           Auftritte mit verschiedenen DJs und Bands.
         </p>
         <p>
-          <span className="dvdName">e:v/a [sound:frame / ei[s]kon:fekt]</span>
+          <span className={styles.dvdName}>
+            e:v/a [sound:frame / ei[s]kon:fekt]
+          </span>
           <br />
           <Link
             className="clickLink"
             href="https://soundframe.at/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://soundframe.at/"
           >
             https://soundframe.at
           </Link>
@@ -1286,12 +534,14 @@ export default async () => {
           &quot;space-invasion&quot;.
         </p>
         <p>
-          <span className="dvdName">elektra bregenz</span>
+          <span className={styles.dvdName}>elektra bregenz</span>
           <br />{" "}
           <Link
             className="clickLink"
             href="https://myspace.com/elektrabregenz"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://myspace.com/elektrabregenz"
           >
             https://myspace.com/elektrabregenz
           </Link>
@@ -1315,19 +565,21 @@ export default async () => {
           it is so versatile that it doesn't fit into any genre.
         </p>
         <p>
-          <span className="dvdName">Ella Esque</span>
+          <span className={styles.dvdName}>Ella Esque</span>
           <br />
           http://underror.org
           <br />
           [track 21: DJ Da Cut - Foreshadows]
         </p>
         <p>
-          <span className="dvdName">Elsa Okazaki</span>
+          <span className={styles.dvdName}>Elsa Okazaki</span>
           <br />
           <Link
             className="clickLink"
             href="https://www.elsaokazaki.com/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.elsaokazaki.com/"
           >
             https://www.elsaokazaki.com
           </Link>
@@ -1336,6 +588,8 @@ export default async () => {
             className="clickLink"
             href="https://myspace.com/kegawaclub"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://myspace.com/kegawaclub"
           >
             https://myspace.com/kegawaclub
           </Link>
@@ -1355,6 +609,8 @@ export default async () => {
             className="clickLink"
             href="https://myspace.com/themenstruationmonsters"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://myspace.com/themenstruationmonsters"
           >
             Menstruation Monsters
           </Link>
@@ -1365,6 +621,8 @@ export default async () => {
             className="clickLink"
             href="https://myspace.com/kegawaclub"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://myspace.com/kegawaclub"
           >
             Kegawa Club
           </Link>
@@ -1382,6 +640,8 @@ export default async () => {
             className="clickLink"
             href="https://myspace.com/themenstruationmonsters"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://myspace.com/themenstruationmonsters"
           >
             Menstruation Monsters
           </Link>
@@ -1392,18 +652,22 @@ export default async () => {
             className="clickLink"
             href="https://myspace.com/kegawaclub"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://myspace.com/kegawaclub"
           >
             Kegawa Club
           </Link>
           ] t&auml;tig.
         </p>
         <p>
-          <span className="dvdName">Evatronica</span>
+          <span className={styles.dvdName}>Evatronica</span>
           <br />
           <Link
             className="clickLink"
             href="https://www.youtube.com/@evatronica"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.youtube.com/@evatronica"
           >
             https://www.youtube.com/@evatronica
           </Link>
@@ -1438,12 +702,14 @@ export default async () => {
           photobooks right now.
         </p>
         <p>
-          <span className="dvdName">jade</span>
+          <span className={styles.dvdName}>jade</span>
           <br />
           <Link
             className="clickLink"
             href="http://www.jade-enterprises.at/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="http://www.jade-enterprises.at/"
           >
             http://www.jade-enterprises.at
           </Link>
@@ -1454,7 +720,13 @@ export default async () => {
           michaela schwentner, born 1970, currently living and working in vienna
           and linz, austria. video artist. teaching at kunstuniversit&auml;t
           linz. promoter and curator at{" "}
-          <Link className="clickLink" href="https://rhiz.wien/" target="_blank">
+          <Link
+            className="clickLink"
+            href="https://rhiz.wien/"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="https://rhiz.wien/"
+          >
             rhiz
           </Link>{" "}
           vienna. co-director of{" "}
@@ -1462,6 +734,8 @@ export default async () => {
             className="clickLink"
             href="http://www.mosz.org"
             target="_blank"
+            rel="noopener noreferrer"
+            title="http://www.mosz.org"
           >
             MOSZ
           </Link>
@@ -1485,12 +759,14 @@ export default async () => {
           music and art events
         </p>
         <p>
-          <span className="dvdName">luma</span>
+          <span className={styles.dvdName}>luma</span>
           <br />
           <Link
             className="clickLink"
             href="https://www.astridsteiner.com/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.astridsteiner.com/"
           >
             https://www.astridsteiner.com
           </Link>
@@ -1516,7 +792,7 @@ export default async () => {
           music.&quot; [VMS VJ Label, 2007]
         </p>
         <p>
-          <span className="dvdName">Ni</span>
+          <span className={styles.dvdName}>Ni</span>
           <br />
           http://www.nisignz.com
           <br />
@@ -1534,6 +810,8 @@ export default async () => {
             className="clickLink"
             href="https://www.senf.tv/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.senf.tv/"
           >
             Senf TV
           </Link>
@@ -1543,6 +821,8 @@ export default async () => {
             className="clickLink"
             href="https://www.okto.tv/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.okto.tv/"
           >
             OKTO
           </Link>{" "}
@@ -1552,18 +832,22 @@ export default async () => {
             className="clickLink"
             href="https://www.viablethings.net/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.viablethings.net/"
           >
             Laura Skocek
           </Link>
           ], zuk&uuml;nftige gemeinsame Projekte sind in Planung.
         </p>
         <p>
-          <span className="dvdName">Nowemba</span>
+          <span className={styles.dvdName}>Nowemba</span>
           <br />
           <Link
             className="clickLink"
             href="https://myspace.com/nowemba"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://myspace.com/nowemba"
           >
             https://myspace.com/nowemba
           </Link>
@@ -1581,7 +865,7 @@ export default async () => {
           tempor&auml;ren Installationen zusammen.
         </p>
         <p>
-          <span className="dvdName">super u</span>
+          <span className={styles.dvdName}>super u</span>
           <br />
           [track 07: Estroe - Pending Issues]
           <br />
@@ -1606,12 +890,14 @@ export default async () => {
           arbeitet seit 2007 in Wien.
         </p>
         <p>
-          <span className="dvdName">vj azz</span>
+          <span className={styles.dvdName}>vj azz</span>
           <br />
           <Link
             className="clickLink"
             href="https://www.youtube.com/user/vjazz"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.youtube.com/user/vjazz"
           >
             https://www.youtube.com/user/vjazz
           </Link>
@@ -1620,6 +906,8 @@ export default async () => {
             className="clickLink"
             href="https://soundcloud.com/vj-azz"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://soundcloud.com/vj-azz"
           >
             https://soundcloud.com/vj-azz
           </Link>
@@ -1651,12 +939,14 @@ export default async () => {
       <section>
         <h2> audio artists in alphabetical order </h2>
         <p>
-          <span className="dvdName">Angina P</span>
+          <span className={styles.dvdName}>Angina P</span>
           <br />
           <Link
             className="clickLink"
             href="https://www.anginap.com/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.anginap.com/"
           >
             https://www.anginap.com
           </Link>
@@ -1681,6 +971,8 @@ export default async () => {
             className="clickLink"
             href="https://www.imdb.com/title/tt0364045/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.imdb.com/title/tt0364045/"
           >
             Taking Lives
           </Link>
@@ -1702,12 +994,14 @@ export default async () => {
           </em>
         </p>
         <p>
-          <span className="dvdName">BadFrench [Kiki Moorse]</span>
+          <span className={styles.dvdName}>BadFrench [Kiki Moorse]</span>
           <br />
           <Link
             className="clickLink"
             href="https://myspace.com/badofrench"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://myspace.com/badofrench"
           >
             https://myspace.com/badofrench
           </Link>
@@ -1719,6 +1013,8 @@ export default async () => {
             className="clickLink"
             href="https://en.wikipedia.org/wiki/Chicks_on_Speed"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://en.wikipedia.org/wiki/Chicks_on_Speed"
           >
             Chicks on Speed
           </Link>{" "}
@@ -1750,12 +1046,14 @@ export default async () => {
           Islands, toffeetronic UK.
         </p>
         <p>
-          <span className="dvdName">Carola Pisaturo</span>
+          <span className={styles.dvdName}>Carola Pisaturo</span>
           <br />
           <Link
             className="clickLink"
             href="https://soundcloud.com/carola-pisaturo"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://soundcloud.com/carola-pisaturo"
           >
             https://soundcloud.com/carola-pisaturo
           </Link>
@@ -1772,12 +1070,14 @@ export default async () => {
           is co-founder of titbit music and runs claque musique.
         </p>
         <p>
-          <span className="dvdName">Catarina Pratter</span>
+          <span className={styles.dvdName}>Catarina Pratter</span>
           <br />
           <Link
             className="clickLink"
             href="https://www.discogs.com/artist/7438-550-Rondy"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.discogs.com/artist/7438-550-Rondy"
           >
             https://www.discogs.com/artist/7438-550-Rondy
           </Link>
@@ -1785,12 +1085,14 @@ export default async () => {
           [track 03: I Wanna Be A Machine]
         </p>
         <p>
-          <span className="dvdName">Chez Debs</span>
+          <span className={styles.dvdName}>Chez Debs</span>
           <br />
           <Link
             className="clickLink"
             href="https://myspace.com/chezdebs"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://myspace.com/chezdebs"
           >
             https://myspace.com/chezdebs
           </Link>
@@ -1816,12 +1118,14 @@ export default async () => {
           &quot;Ornli' syg gadefest&quot;.
         </p>
         <p>
-          <span className="dvdName">Chra</span>
+          <span className={styles.dvdName}>Chra</span>
           <br />
           <Link
             className="clickLink"
             href="https://myspace.com/chraxtl"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://myspace.com/chraxtl"
           >
             https://myspace.com/chraxtl
           </Link>
@@ -1837,7 +1141,13 @@ export default async () => {
           Landschaften, Territorien, Stille, au&szlig;erordentliche Ereignisse
           und Extremsituationen. Christina Nemec ist Studentin, Autorin, DJane,
           Musikvermittlerin [
-          <Link className="clickLink" href="https://o94.at/" target="_blank">
+          <Link
+            className="clickLink"
+            href="https://o94.at/"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="https://o94.at/"
+          >
             Radio Orange
           </Link>{" "}
           - Wien,{" "}
@@ -1845,6 +1155,8 @@ export default async () => {
             className="clickLink"
             href="https://www.okto.tv/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.okto.tv/"
           >
             OKTO-tv
           </Link>
@@ -1854,6 +1166,8 @@ export default async () => {
             className="clickLink"
             href="https://myspace.com/svdamenkraft"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://myspace.com/svdamenkraft"
           >
             SV DAMENKRAFT
           </Link>
@@ -1861,12 +1175,14 @@ export default async () => {
           queere burlesque.
         </p>
         <p>
-          <span className="dvdName">Cio D'Or</span>
+          <span className={styles.dvdName}>Cio D'Or</span>
           <br />
           <Link
             className="clickLink"
             href="https://www.ciodor.de/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.ciodor.de/"
           >
             https://www.ciodor.de
           </Link>
@@ -1889,12 +1205,14 @@ export default async () => {
           &quot;Isar Gold&quot; [Compost].
         </p>
         <p>
-          <span className="dvdName">Clara Moto</span>
+          <span className={styles.dvdName}>Clara Moto</span>
           <br />
           <Link
             className="clickLink"
             href="https://ra.co/dj/claramoto"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://ra.co/dj/claramoto"
           >
             https://ra.co/dj/claramoto
           </Link>
@@ -1910,6 +1228,8 @@ export default async () => {
             className="clickLink"
             href="https://www.postgarage.at/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.postgarage.at/"
           >
             Postgarage
           </Link>{" "}
@@ -1925,19 +1245,23 @@ export default async () => {
             className="clickLink"
             href="https://infine-music.com/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://infine-music.com/"
           >
             Infin&eacute;
           </Link>
           .
         </p>
         <p>
-          <span className="dvdName">DJ Da Cut</span>
+          <span className={styles.dvdName}>DJ Da Cut</span>
           <br />
           http://www.djdacut.de ,{" "}
           <Link
             className="clickLink"
             href="https://www.discogs.com/label/103617-Rudel-Records"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.discogs.com/label/103617-Rudel-Records"
           >
             https://www.discogs.com/label/103617-Rudel-Records
           </Link>
@@ -1977,12 +1301,14 @@ export default async () => {
           bieten.
         </p>
         <p>
-          <span className="dvdName">Electric Indigo</span>
+          <span className={styles.dvdName}>Electric Indigo</span>
           <br />
           <Link
             className="clickLink"
             href="https://indigo-inc.at/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://indigo-inc.at/"
           >
             https://indigo-inc.at
           </Link>
@@ -1991,6 +1317,8 @@ export default async () => {
             className="clickLink"
             href="https://myspace.com/electricindigo"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://myspace.com/electricindigo"
           >
             https://myspace.com/electricindigo
           </Link>
@@ -2009,6 +1337,8 @@ export default async () => {
             className="clickLink"
             href="https://hardwax.com/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://hardwax.com/"
           >
             Hard Wax
           </Link>
@@ -2017,6 +1347,8 @@ export default async () => {
             className="clickLink"
             href="https://www.femalepressure.net/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.femalepressure.net/"
           >
             female:pressure
           </Link>
@@ -2027,6 +1359,8 @@ export default async () => {
             className="clickLink"
             href="https://www.miazabelka.com/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.miazabelka.com/"
           >
             Mia Zabelka
           </Link>
@@ -2035,6 +1369,8 @@ export default async () => {
             className="clickLink"
             href="https://www.doritchrysler.com/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.doritchrysler.com/"
           >
             Dorit Chrysler
           </Link>
@@ -2043,6 +1379,8 @@ export default async () => {
             className="clickLink"
             href="https://akemitakeya.com/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://akemitakeya.com/"
           >
             Akemi Takeya
           </Link>
@@ -2051,6 +1389,8 @@ export default async () => {
             className="clickLink"
             href="https://piapalme.at/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://piapalme.at/"
           >
             Pia Palme
           </Link>
@@ -2066,6 +1406,8 @@ export default async () => {
             className="clickLink"
             href="https://hardwax.com/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://hardwax.com/"
           >
             Hard Wax
           </Link>{" "}
@@ -2076,6 +1418,8 @@ export default async () => {
             className="clickLink"
             href="https://www.femalepressure.net/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.femalepressure.net/"
           >
             female:pressure
           </Link>
@@ -2085,6 +1429,8 @@ export default async () => {
             className="clickLink"
             href="https://www.miazabelka.com/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.miazabelka.com/"
           >
             Mia Zabelka
           </Link>
@@ -2093,6 +1439,8 @@ export default async () => {
             className="clickLink"
             href="https://www.doritchrysler.com/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.doritchrysler.com/"
           >
             Dorit Chrysler
           </Link>
@@ -2101,6 +1449,8 @@ export default async () => {
             className="clickLink"
             href="https://akemitakeya.com/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://akemitakeya.com/"
           >
             Akemi Takeya
           </Link>{" "}
@@ -2109,6 +1459,8 @@ export default async () => {
             className="clickLink"
             href="https://piapalme.at/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://piapalme.at/"
           >
             Pia Palme
           </Link>{" "}
@@ -2116,12 +1468,14 @@ export default async () => {
           als Solo-Liveact dancefloor-kompatibel in Clubs auf.
         </p>
         <p>
-          <span className="dvdName">Estroe</span>
+          <span className={styles.dvdName}>Estroe</span>
           <br />
           <Link
             className="clickLink"
             href="http://www.estroe.com/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="http://www.estroe.com/"
           >
             http://www.estroe.com
           </Link>
@@ -2130,6 +1484,8 @@ export default async () => {
             className="clickLink"
             href="https://myspace.com/djestroe"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://myspace.com/djestroe"
           >
             https://myspace.com/djestroe
           </Link>
@@ -2162,7 +1518,7 @@ export default async () => {
           Estroe is on the verge of international break through.
         </p>
         <p>
-          <span className="dvdName">Fauna</span>
+          <span className={styles.dvdName}>Fauna</span>
           <br />
           http://www.myspace.com/faunaistok
           <br />
@@ -2171,7 +1527,13 @@ export default async () => {
           Geboren in Teheran, aufgewachsen in Wien, lernte Rana Farahani schon
           fr&uuml;h, Klavier zu spielen. 2004, nach ein paar Jahren als
           Stammgast im{" "}
-          <Link className="clickLink" href="https://flex.at/" target="_blank">
+          <Link
+            className="clickLink"
+            href="https://flex.at/"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="https://flex.at/"
+          >
             FLEX
           </Link>
           , begann sie, ihre Freude an Musik auch als DJ umzusetzen. Die ersten
@@ -2191,12 +1553,14 @@ export default async () => {
           monatliche Radioshow &quot;Crazy Hour&quot; auf Play FM.
         </p>
         <p>
-          <span className="dvdName">irradiation</span>
+          <span className={styles.dvdName}>irradiation</span>
           <br />
           <Link
             className="clickLink"
             href="https://myspace.com/irradiation"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://myspace.com/irradiation"
           >
             https://myspace.com/irradiation
           </Link>
@@ -2209,6 +1573,8 @@ export default async () => {
             className="clickLink"
             href="http://www.temp-records.net/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="http://www.temp-records.net/"
           >
             temp&tilde;records
           </Link>
@@ -2226,6 +1592,8 @@ export default async () => {
             className="clickLink"
             href="https://www.miezemedusa.com/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.miezemedusa.com/"
           >
             mieze medusa
           </Link>
@@ -2238,6 +1606,8 @@ export default async () => {
             className="clickLink"
             href="http://www.temp-records.net/festival2007/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="http://www.temp-records.net/festival2007/"
           >
             temp&tilde; electronic music festival
           </Link>
@@ -2251,6 +1621,8 @@ export default async () => {
             className="clickLink"
             href="http://www.temp-records.net/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="http://www.temp-records.net/"
           >
             temp&tilde;records
           </Link>
@@ -2269,6 +1641,8 @@ export default async () => {
             className="clickLink"
             href="https://www.miezemedusa.com/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.miezemedusa.com/"
           >
             mieze medusa
           </Link>{" "}
@@ -2280,6 +1654,8 @@ export default async () => {
             className="clickLink"
             href="http://www.temp-records.net/festival2007/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="http://www.temp-records.net/festival2007/"
           >
             temp&tilde; electronic music festivals
           </Link>{" "}
@@ -2290,12 +1666,16 @@ export default async () => {
           steht.
         </p>
         <p>
-          <span className="dvdName">jenny goes dirty [jennifer cardini]</span>
+          <span className={styles.dvdName}>
+            jenny goes dirty [jennifer cardini]
+          </span>
           <br />
           <Link
             className="clickLink"
             href="https://www.instagram.com/jennifercardini/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.instagram.com/jennifercardini/"
           >
             https://www.instagram.com/jennifercardini
           </Link>
@@ -2303,12 +1683,14 @@ export default async () => {
           [track 14: amoureux solitaires]
         </p>
         <p>
-          <span className="dvdName">Margaret Noble</span>
+          <span className={styles.dvdName}>Margaret Noble</span>
           <br />
           <Link
             className="clickLink"
             href="https://www.margaretnoble.com/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.margaretnoble.com/"
           >
             https://www.margaretnoble.com/
           </Link>
@@ -2331,12 +1713,14 @@ export default async () => {
           and internationally.
         </p>
         <p>
-          <span className="dvdName">Mavi</span>
+          <span className={styles.dvdName}>Mavi</span>
           <br />
           <Link
             className="clickLink"
             href="https://myspace.com/mavilous"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://myspace.com/mavilous"
           >
             https://myspace.com/mavilous
           </Link>
@@ -2369,12 +1753,14 @@ export default async () => {
           D'Ors &quot;Kimono&quot;.
         </p>
         <p>
-          <span className="dvdName">Mimikry</span>
+          <span className={styles.dvdName}>Mimikry</span>
           <br />{" "}
           <Link
             className="clickLink"
             href="https://mx3.ch/mimikry"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://mx3.ch/mimikry"
           >
             https://mx3.ch/mimikry
           </Link>{" "}
@@ -2383,6 +1769,8 @@ export default async () => {
             className="clickLink"
             href="https://myspace.com/grrrrrls"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://myspace.com/grrrrrls"
           >
             https://myspace.com/grrrrrls
           </Link>
@@ -2405,12 +1793,14 @@ export default async () => {
           loves you.
         </p>
         <p>
-          <span className="dvdName">Rebecca von Kalinowsky</span>
+          <span className={styles.dvdName}>Rebecca von Kalinowsky</span>
           <br />
           <Link
             className="clickLink"
             href="https://ra.co/dj/rebeccavonkalinowsky"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://ra.co/dj/rebeccavonkalinowsky"
           >
             https://ra.co/dj/rebeccavonkalinowsky
           </Link>{" "}
@@ -2439,12 +1829,14 @@ export default async () => {
           Veranstaltungskonzepte: ROTE LIEBE, Santa Maria, off, female:pressure.
         </p>
         <p>
-          <span className="dvdName">Stereonucleose</span>
+          <span className={styles.dvdName}>Stereonucleose</span>
           <br />
           <Link
             className="clickLink"
             href="http://stereonucleose.free.fr/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="http://stereonucleose.free.fr/"
           >
             http://stereonucleose.free.fr
           </Link>
@@ -2453,6 +1845,8 @@ export default async () => {
             className="clickLink"
             href="https://soundcloud.com/stereonucleose"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://soundcloud.com/stereonucleose"
           >
             https://soundcloud.com/stereonucleose
           </Link>
@@ -2464,6 +1858,8 @@ export default async () => {
             className="clickLink"
             href="https://www.last.fm/music/Marine"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.last.fm/music/Marine"
           >
             Marine
           </Link>{" "}
@@ -2472,6 +1868,8 @@ export default async () => {
             className="clickLink"
             href="https://myspace.com/mixher"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://myspace.com/mixher"
           >
             Mixher
           </Link>{" "}
@@ -2480,6 +1878,8 @@ export default async () => {
             className="clickLink"
             href="https://www.last.fm/music/Miruna"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.last.fm/music/Miruna"
           >
             Miruna
           </Link>{" "}
@@ -2488,6 +1888,8 @@ export default async () => {
             className="clickLink"
             href="https://myspace.com/robothector"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://myspace.com/robothector"
           >
             Hector
           </Link>{" "}
@@ -2504,6 +1906,8 @@ export default async () => {
             className="clickLink"
             href="https://www.last.fm/music/Marine"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.last.fm/music/Marine"
           >
             Marine
           </Link>{" "}
@@ -2512,6 +1916,8 @@ export default async () => {
             className="clickLink"
             href="https://myspace.com/mixher"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://myspace.com/mixher"
           >
             Mixher
           </Link>{" "}
@@ -2520,6 +1926,8 @@ export default async () => {
             className="clickLink"
             href="https://www.last.fm/music/Miruna"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.last.fm/music/Miruna"
           >
             Miruna
           </Link>{" "}
@@ -2528,6 +1936,8 @@ export default async () => {
             className="clickLink"
             href="https://myspace.com/robothector"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://myspace.com/robothector"
           >
             Hector
           </Link>
@@ -2542,12 +1952,14 @@ export default async () => {
           &agrave; mi-chemin entre les deux pays d'origine.
         </p>
         <p>
-          <span className="dvdName">Water Lilly</span>
+          <span className={styles.dvdName}>Water Lilly</span>
           <br />
           <Link
             className="clickLink"
             href="https://ra.co/dj/waterlilly"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://ra.co/dj/waterlilly"
           >
             https://ra.co/dj/waterlilly
           </Link>
@@ -2570,12 +1982,14 @@ export default async () => {
           woman, the T-Touch.
         </p>
         <p>
-          <span className="dvdName">Xyramat</span>
+          <span className={styles.dvdName}>Xyramat</span>
           <br />
           <Link
             className="clickLink"
             href="https://www.xyramat.de/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.xyramat.de/"
           >
             https://www.xyramat.de/
           </Link>{" "}
@@ -2603,6 +2017,8 @@ export default async () => {
             className="clickLink"
             href="https://vimeo.com/65468540"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://vimeo.com/65468540"
           >
             Faites vos Jeux
           </Link>{" "}
@@ -2619,18 +2035,22 @@ export default async () => {
             className="clickLink"
             href="https://www.fsk-hh.org/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.fsk-hh.org/"
           >
             FSK
           </Link>{" "}
           [Hamburg].
         </p>
         <p>
-          <span className="dvdName">Zo&euml;Xenia</span>
+          <span className={styles.dvdName}>Zo&euml;Xenia</span>
           <br />
           <Link
             className="clickLink"
             href="https://www.zoexenia.com/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.zoexenia.com/"
           >
             https://www.zoexenia.com/
           </Link>
@@ -2657,6 +2077,8 @@ export default async () => {
             className="clickLink"
             href="http://www.estroe.com/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="http://www.estroe.com/"
           >
             Estroe
           </Link>
@@ -2685,6 +2107,7 @@ export default async () => {
             href="https://turtlestitch.org/"
             target="_blank"
             rel="noopener noreferrer"
+            title="https://turtlestitch.org/"
           >
             andrea mayr
           </Link>
@@ -2694,6 +2117,7 @@ export default async () => {
             href="https://www.visualaffairs.at/"
             target="_blank"
             rel="noopener noreferrer"
+            title="https://www.visualaffairs.at/"
           >
             beate schachinger / visual affairs
           </Link>
@@ -2703,6 +2127,7 @@ export default async () => {
             href="https://www.clitoressa.net/"
             target="_blank"
             rel="noopener noreferrer"
+            title="https://www.clitoressa.net/"
           >
             christina goestl
           </Link>
@@ -2712,12 +2137,18 @@ export default async () => {
             href="https://indigo-inc.at/"
             target="_blank"
             rel="noopener noreferrer"
+            title="https://indigo-inc.at/"
           >
             electric indigo
           </Link>
           : project management, music compilation, open:sounds concept & design
           <br />
-          <Link href="http://mmx.at/" target="_blank" rel="noopener noreferrer">
+          <Link
+            href="http://mmx.at/"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="http://mmx.at/"
+          >
             regina leibetseder-löw
           </Link>
           : dvd authoring
@@ -2734,11 +2165,12 @@ export default async () => {
             href="https://www.stadtimpuls.at/"
             target="_blank"
             rel="noopener noreferrer"
+            title="https://www.stadtimpuls.at/"
           >
             verein stadtimpuls wien
           </Link>
         </p>
       </section>
-    </>
+    </div>
   )
 }

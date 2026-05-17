@@ -1,9 +1,9 @@
 import { URLSearchParams } from "url"
 
-export const buildUrl = (
+export function buildUrl(
   path?: string,
   params?: string | [string, string][] | { [key: string]: string }
-): string => {
+): string {
   const isClient = typeof window !== "undefined"
 
   const baseUrl = isClient
@@ -13,7 +13,6 @@ export const buildUrl = (
   const pathUrl = path === undefined ? baseUrl : [baseUrl, path].join("/")
 
   const url = new URL(pathUrl)
-
   if (params) {
     for (const [key, value] of new URLSearchParams(params)) {
       url.searchParams.append(key, value)
@@ -21,6 +20,18 @@ export const buildUrl = (
   }
 
   return url.toString()
+}
+
+export function buildAssetUrl(filename: string, path?: string) {
+  // so far assets are only available on test.femalepressure.net/assets
+  // TODO when this goes live, switch to femalepressure.net/assets
+  const baseUrl = "https://test.femalepressure.net"
+  const prefix = "assets"
+  const components = [baseUrl, prefix]
+  if (path) {
+    components.push(path)
+  }
+  return [...components, filename].join("/")
 }
 
 export const onProtectedPage = (urlPath: string) =>

@@ -1,0 +1,24 @@
+.iframePussyRiot {
+  border: 0;
+  width: 100%;
+  height: 120px;
+}
+.embedTrack {
+  margin-bottom: 4px;
+}
+.trackInfo {
+  font-size: 15px;
+  font-style: italic;
+  margin-bottom: 2rem;
+}
+
+.pussyRiotPage {
+  :global(.clickLink) {
+    color: #ca1481;
+  }
+
+  :global(.clickLink):hover {
+    background-color: #e34226;
+    color: white;
+  }
+}

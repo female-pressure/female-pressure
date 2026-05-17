@@ -1,0 +1,28 @@
+.nameStyleVs {
+  color: #33847b;
+}
+.picturesGridVs {
+  display: grid;
+  gap: 0.1rem;
+  grid-template-columns: 1fr;
+
+  @media (min-width: 550px) {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  @media (min-width: 1120px) {
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+  }
+}
+.fullWidthCaption {
+  margin: 2px;
+  font-size: 14px;
+  font-style: italic;
+}
+
+.dieVorspielServicePage {
+  :global(.clickLink):hover {
+    color: white;
+    background-color: #33847b;
+  }
+}

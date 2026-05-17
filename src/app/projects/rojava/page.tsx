@@ -3,7 +3,8 @@ import Image from "next/image"
 import Link from "next/link"
 import type { Metadata } from "next"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
-import "./rojava.scss"
+
+import styles from "./rojava.module.scss"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "#rojava",
@@ -13,7 +14,7 @@ export const metadata: Metadata = GenerateMetaData({
 
 export default async () => {
   return (
-    <>
+    <div className={styles.rojavaPage}>
       <ScrollToTopOnMount />
       <div className="titleWrapper">
         <h1>#rojava</h1>
@@ -21,6 +22,7 @@ export default async () => {
           href="https://femalepressure.bandcamp.com/album/music-awareness-solidarity-w-rojava-revolution"
           target="_blank"
           rel="noopener noreferrer"
+          title="https://femalepressure.bandcamp.com/album/music-awareness-solidarity-w-rojava-revolution"
         >
           <Image
             src="/project-logos/2016-rojava.svg"
@@ -28,6 +30,7 @@ export default async () => {
             width={100}
             height={100}
             className="logoImage"
+            priority
           />
         </Link>
       </div>
@@ -75,12 +78,14 @@ export default async () => {
             className="clickLink"
             href="https://www.facebook.com/jinwarwomensvillage/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.facebook.com/jinwarwomensvillage/"
           >
             JINWAR - village of free women
           </Link>
           .
         </p>
-        <div className="bandcampEmbedRojava">
+        <div className={styles.bandcampEmbedRojava}>
           <iframe
             src="https://bandcamp.com/EmbeddedPlayer/album=4146770271/size=large/bgcol=ffffff/linkcol=e99708/artwork=small/transparent=true/"
             title="bandcamp music player: pussy riot freedom-compilation: nikki by scifisol"
@@ -109,6 +114,8 @@ export default async () => {
             className="clickLink"
             href="https://archive.org"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://archive.org"
           >
             https://archive.org
           </Link>{" "}
@@ -167,7 +174,7 @@ export default async () => {
           </div>
         </div>
         <br />
-        <div className="soundcloudEmbedRojava">
+        <div className={styles.soundcloudEmbedRojava}>
           <iframe
             src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/playlists/188185859&color=%23ffd201&auto_play=false&hide_related=false&show_comments=true&show_user=true&show_reposts=false&show_teaser=false"
             title="soundcloud music player: #rojava - music, awareness & solidarity playlist"
@@ -234,6 +241,8 @@ export default async () => {
             className="clickLink"
             href="https://marinedrouan.eu/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://marinedrouan.eu/"
           >
             Marine Drouan
           </Link>
@@ -242,6 +251,8 @@ export default async () => {
             className="clickLink"
             href="https://alessandraleone.com/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://alessandraleone.com/"
           >
             Alessandra Leone
           </Link>
@@ -301,6 +312,8 @@ export default async () => {
             className="clickLink"
             href="https://archive2013-2020.ctm-festival.de/festival2016/calendar/2016/02/06/event/tx_cal_phpicalendar/femalepressure-music-awareness-for-the-rojava-revolution/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://archive2013-2020.ctm-festival.de/festival2016/calendar/2016/02/06/event/tx_cal_phpicalendar/femalepressure-music-awareness-for-the-rojava-revolution/"
           >
             CTM Festival
           </Link>{" "}
@@ -438,6 +451,8 @@ export default async () => {
             className="clickLink"
             href="https://www.truthdig.com/articles/where-do-the-kurdish-militias-go-from-here/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.truthdig.com/articles/where-do-the-kurdish-militias-go-from-here/"
           >
             https://www.truthdig.com/articles/where-do-the-kurdish-militias-go-from-here/
           </Link>
@@ -449,6 +464,8 @@ export default async () => {
             className="clickLink"
             href="https://www.freie-radios.net/140566"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.freie-radios.net/140566"
           >
             https://www.freie-radios.net/140566
           </Link>
@@ -460,6 +477,8 @@ export default async () => {
             className="clickLink"
             href="https://vimeo.com/257718365"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://vimeo.com/257718365"
           >
             https://vimeo.com/257718365
           </Link>
@@ -472,6 +491,8 @@ export default async () => {
             className="clickLink"
             href="https://dialogo2000.blogspot.com/2019/01/nobel-laureates-call-to-end-solitary.html"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://dialogo2000.blogspot.com/2019/01/nobel-laureates-call-to-end-solitary.html"
           >
             https://dialogo2000.blogspot.com/2019/01/nobel-laureates-call-to-
             end-solitary.html
@@ -485,6 +506,8 @@ export default async () => {
             className="clickLink"
             href="https://kontrast-blog.at/waehrend-der-tuerkische-staat-in-richtung-diktatur-schreitet-lebt-in-rojava-noch-die-hoffnung/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://kontrast-blog.at/waehrend-der-tuerkische-staat-in-richtung-diktatur-schreitet-lebt-in-rojava-noch-die-hoffnung/"
           >
             https://kontrast-blog.at/
             waehrend-der-tuerkische-staat-in-richtung-diktatur-schreitet-lebt-in-rojava-noch-die-hoffnung
@@ -497,6 +520,8 @@ export default async () => {
             className="clickLink"
             href="https://www.opendemocracy.net/arab-awakening/evangelos-aretaios/rojava-revolution"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.opendemocracy.net/arab-awakening/evangelos-aretaios/rojava-revolution"
           >
             https://www.opendemocracy.net/arab-awakening/evangelos-aretaios/
             rojava-revolution
@@ -509,6 +534,8 @@ export default async () => {
             className="clickLink"
             href="https://rojwomen.org.uk/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://rojwomen.org.uk/"
           >
             https://rojwomen.org.uk
           </Link>
@@ -520,6 +547,8 @@ export default async () => {
             className="clickLink"
             href="http://www.aljazeera.com/indepth/opinion/2014/10/western-fascination-with-badas-2014102112410527736.html"
             target="_blank"
+            rel="noopener noreferrer"
+            title="http://www.aljazeera.com/indepth/opinion/2014/10/western-fascination-with-badas-2014102112410527736.html"
           >
             http://www.aljazeera.com/indepth/opinion/
             2014/10/western-fascination-with-badas-2014102112410527736.html
@@ -532,6 +561,8 @@ export default async () => {
             className="clickLink"
             href="http://www.marieclaire.com/culture/news/a6643/these-are-the-women-battling-isis/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="http://www.marieclaire.com/culture/news/a6643/these-are-the-women-battling-isis/"
           >
             http://www.marieclaire.com/culture/news/a6643/these-are-the-women-
             battling-isis
@@ -544,6 +575,8 @@ export default async () => {
             className="clickLink"
             href="http://www.nytimes.com/2015/11/29/magazine/a-dream-of-utopia-in-hell.html"
             target="_blank"
+            rel="noopener noreferrer"
+            title="http://www.nytimes.com/2015/11/29/magazine/a-dream-of-utopia-in-hell.html"
           >
             http://www.nytimes.com/2015/11/29/magazine/a-dream-of-utopia-in-hell.html
           </Link>
@@ -555,6 +588,8 @@ export default async () => {
             className="clickLink"
             href="https://www.youtube.com/watch?v=a_dchu1i8cs"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.youtube.com/watch?v=a_dchu1i8cs"
           >
             https://www.youtube.com/watch?v=a_dchu1i8cs
           </Link>
@@ -566,6 +601,8 @@ export default async () => {
             className="clickLink"
             href="https://www.youtube.com/watch?v=LJtUQjJC4a0"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.youtube.com/watch?v=LJtUQjJC4a0"
           >
             https://www.youtube.com/watch?v=LJtUQjJC4a0
           </Link>
@@ -577,6 +614,8 @@ export default async () => {
             className="clickLink"
             href="https://www.amazon.com/Kurdish-Womens-Movement-History-Practice/dp/0745341934"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.amazon.com/Kurdish-Womens-Movement-History-Practice/dp/0745341934"
           >
             https://www.amazon.com/Kurdish-Womens-Movement-History-Practice/dp/0745341934
           </Link>
@@ -589,6 +628,8 @@ export default async () => {
             className="clickLink"
             href="https://soundcloud.com/this-is-hell/837dilardirik"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://soundcloud.com/this-is-hell/837dilardirik"
           >
             https://soundcloud.com/this-is-hell/837dilardirik
           </Link>
@@ -600,11 +641,13 @@ export default async () => {
             className="clickLink"
             href="https://www.mixcloud.com/BCR_Radio/hystereo-18-riot-grrls-and-rojava/"
             target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.mixcloud.com/BCR_Radio/hystereo-18-riot-grrls-and-rojava/"
           >
             https://www.mixcloud.com/BCR_Radio/hystereo-18-riot-grrls-and-rojava
           </Link>
         </p>
       </section>
-    </>
+    </div>
   )
 }

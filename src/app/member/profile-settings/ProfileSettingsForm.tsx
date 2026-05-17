@@ -8,7 +8,7 @@ import type FormError from "@/interfaces/FormError"
 
 import classnames from "classnames"
 import { startTransition, useState, useEffect, useRef, useMemo } from "react"
-import Image from "next/image"
+import React from "react"
 
 import { deleteKey } from "@/lib/object"
 import {
@@ -20,26 +20,24 @@ import { memberProfileSettingsSchema } from "@/lib/validation/schemas"
 import { profileSettingsValidators as fieldValidators } from "../../../lib/validation/validators"
 
 import { useResettableActionState } from "@/hooks/action"
+import { useClickOutside } from "@/hooks/useClickOutside"
 import { update } from "./actions"
 
 import AddableField from "@/components/form/AddableField"
 import BookingContactGroup from "@/components/form/BookingContactGroup"
 import CharacterCounter from "@/components/form/CharacterCounter"
 import CustomSelect from "@/components/form/CustomSelect"
-import FilterTree from "@/components/search/FilterTree"
+import LocationsField from "@/components/form/LocationsField"
+import WorkFieldsAndGenresField from "@/components/form/WorkfieldsAndGenresField"
 import FlashMessage from "@/components/shared/FlashMessage"
 import InfoBubble from "@/components/shared/InfoBubble"
 import InputError from "@/components/form/InputError"
-import LocationSearchField from "@/components/form/LocationSearchField"
 import ProfileUrlCopy from "@/components/shared/ProfileUrlCopy"
 import SubmitButton from "@/components/form/SubmitButton"
 import WebLinkGroupField from "@/components/form/WebLinkGroupField"
 import PrivacySelector from "./PrivacySelector"
 
-import clearSymbol from "../../../../public/symbols/clearSymbol.svg"
-
 import styles from "@/components/form/Form.module.scss"
-import searchStyles from "@/components/search/search.module.scss"
 import profileStyles from "./ProfileSettingsForm.module.scss"
 
 type FormState = "success" | "validation-error" | "backend-error" | null
@@ -155,36 +153,15 @@ const ProfileSettingsForm = ({
     }
   }, [JSON.stringify(state.errors)])
 
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (
-        locationRef.current &&
-        !locationRef.current.contains(event.target as Node)
-      ) {
-        setLocationsOpen(false)
-      }
-      if (
-        workFieldsRef.current &&
-        !workFieldsRef.current.contains(event.target as Node)
-      ) {
-        setWorkFieldsOpen(false)
-      }
-      if (
-        genresRef.current &&
-        !genresRef.current.contains(event.target as Node)
-      ) {
-        setGenresOpen(false)
-      }
-    }
-    if (locationsOpen || workFieldsOpen || genresOpen) {
-      document.addEventListener("mousedown", handleClickOutside)
-    } else {
-      document.removeEventListener("mousedown", handleClickOutside)
-    }
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside)
-    }
-  }, [locationsOpen, workFieldsOpen, genresOpen])
+  useClickOutside(
+    [locationRef, workFieldsRef, genresRef],
+    [
+      () => setLocationsOpen(false),
+      () => setWorkFieldsOpen(false),
+      () => setGenresOpen(false),
+    ],
+    [locationsOpen, workFieldsOpen, genresOpen]
+  )
 
   const nullEmptyString = (value: string) => (value === "" ? null : value)
 
@@ -478,206 +455,33 @@ const ProfileSettingsForm = ({
           {errors?.bands && <InputError error={errors.bands} />}
         </div>
 
-        <div className={styles.formGroup}>
-          <div className={styles.labelGroup}>
-            <label htmlFor="location" className={styles.label}>
-              location<span className={styles.asterisk}>*</span>
-            </label>
-            <InfoBubble>
-              you can add up to {maxCatalogLimits.locations} locations and you
-              must have at least one. the first location is where you are
-              primarily based at.
-            </InfoBubble>
-          </div>
-          <LocationSearchField
-            ref={locationRef}
-            locations={formData.locations}
-            setLocations={setLocations}
-            isDropdownOpen={locationsOpen}
-            setIsDropdownOpen={setLocationsOpen}
-            placeholder={
-              formData.locations.length >= maxCatalogLimits.locations
-                ? "maximum number of locations reached"
-                : formData.locations.length === 0
-                  ? "please select at least one location."
-                  : `search and select max. ${maxCatalogLimits.locations} cities`
-            }
-            hasError={!!errors?.locations}
-            disabled={formData.locations.length >= maxCatalogLimits.locations}
-          />
-          {formData.locations && formData.locations.length > 0 && (
-            <div className={profileStyles.tagContainer}>
-              {formData.locations.map((location, index) => (
-                <div
-                  key={index}
-                  className={classnames(
-                    searchStyles.tag,
-                    searchStyles.locationTag
-                  )}
-                >
-                  <span>{location.name}</span>
-                  <Image
-                    src={clearSymbol}
-                    alt="clear symbol"
-                    className={classnames(searchStyles.removeTagButton)}
-                    width={15}
-                    height={15}
-                    onClick={() => removeLocation(index)}
-                  />
-                </div>
-              ))}
-            </div>
-          )}
-          {errors?.locations && <InputError error={errors.locations} />}
-        </div>
+        <LocationsField
+          locations={formData.locations}
+          setLocations={setLocations}
+          removeLocation={removeLocation}
+          locationsOpen={locationsOpen}
+          setLocationsOpen={setLocationsOpen}
+          locationRef={locationRef}
+          maxCatalogLimits={maxCatalogLimits}
+          errors={errors}
+        />
 
-        <div className={styles.formGroup}>
-          <div className={styles.labelGroup}>
-            <label className={styles.label}>
-              work fields<span className={styles.asterisk}>*</span>
-            </label>
-            <InfoBubble>
-              you can add up to {maxCatalogLimits.work_fields} work fields to
-              your profile and you must have at least one.
-            </InfoBubble>
-          </div>
-          <div
-            ref={workFieldsRef}
-            className={profileStyles.workFieldsContainer}
-          >
-            <FilterTree
-              title="work field"
-              header={
-                <span
-                  className={classnames(
-                    profileStyles.filterTreeHeader,
-                    !!errors?.workfields &&
-                      !workFieldsOpen &&
-                      profileStyles.filterTreeHeaderError
-                  )}
-                >
-                  {workFieldsOpen
-                    ? `you have selected ${selectedWorkFields.length} of ${maxCatalogLimits.work_fields} work fields`
-                    : selectedWorkFields.length >= maxCatalogLimits.work_fields
-                      ? "maximum number of work fields reached"
-                      : selectedWorkFields.length === 0
-                        ? "please select at least one work field."
-                        : `choose max. ${maxCatalogLimits.work_fields} work fields`}
-                </span>
-              }
-              isMobileModal={true}
-              selectedCount={selectedWorkFields.length}
-              maxLimit={maxCatalogLimits.work_fields}
-              isOpen={workFieldsOpen}
-              toggleOpen={() => setWorkFieldsOpen(!workFieldsOpen)}
-              isParentSelectable={false}
-              availableFilters={availableWorkFields}
-              selectedParents={selectedWorkFields}
-              selectedChildren={selectedWorkFields}
-              setSelectedParents={handleWorkFieldSelect}
-              setSelectedChildren={handleWorkFieldSelect}
-              resultCount={selectedWorkFields.length}
-              hasError={!!errors?.workfields}
-            />
-          </div>
-          {selectedWorkFields.length > 0 && (
-            <div className={profileStyles.tagContainer}>
-              {selectedWorkFields.map((field) => (
-                <div
-                  key={field}
-                  className={classnames(
-                    searchStyles.tag,
-                    searchStyles.workFieldTag
-                  )}
-                >
-                  <span>{field}</span>
-                  <Image
-                    src={clearSymbol}
-                    alt="clear symbol"
-                    className={searchStyles.removeTagButton}
-                    width={15}
-                    height={15}
-                    onClick={() => {
-                      const newSelection = selectedWorkFields.filter(
-                        (f) => f !== field
-                      )
-                      handleWorkFieldSelect(newSelection)
-                    }}
-                  />
-                </div>
-              ))}
-            </div>
-          )}
-          {errors?.workfields && <InputError error={errors.workfields} />}
-
-          <br />
-
-          <div className={styles.labelGroup}>
-            <label className={styles.label}>music genres</label>
-            <InfoBubble>
-              you can add up to {maxCatalogLimits.genres} music genres to your
-              profile.
-            </InfoBubble>
-          </div>
-          <div ref={genresRef} className={profileStyles.genresContainer}>
-            <FilterTree
-              title="music genre"
-              header={
-                <span
-                  className={classnames(
-                    profileStyles.filterTreeHeader,
-                    !!errors?.genres && profileStyles.filterTreeHeaderError
-                  )}
-                >
-                  {genresOpen
-                    ? `you have selected ${selectedGenres.length} of ${maxCatalogLimits.genres} music genres`
-                    : selectedGenres.length >= maxCatalogLimits.genres
-                      ? "maximum number of music genres reached"
-                      : `choose max. ${maxCatalogLimits.genres} music genres`}
-                </span>
-              }
-              isMobileModal={true}
-              selectedCount={selectedGenres.length}
-              maxLimit={maxCatalogLimits.genres}
-              isOpen={genresOpen}
-              toggleOpen={() => setGenresOpen(!genresOpen)}
-              isParentSelectable={true}
-              availableFilters={availableGenres}
-              selectedParents={selectedGenres}
-              selectedChildren={selectedGenres}
-              setSelectedParents={handleGenreSelect}
-              setSelectedChildren={handleGenreSelect}
-              resultCount={selectedGenres.length}
-              hasError={!!errors?.genres}
-            />
-          </div>
-          {selectedGenres.length > 0 && (
-            <div className={profileStyles.tagContainer}>
-              {selectedGenres.map((genre) => (
-                <div
-                  key={genre}
-                  className={`${searchStyles.tag} ${searchStyles.genreTag}`}
-                >
-                  <span>{genre}</span>
-                  <Image
-                    src={clearSymbol}
-                    alt="clear symbol"
-                    className={searchStyles.removeTagButton}
-                    width={15}
-                    height={15}
-                    onClick={() => {
-                      const newSelection = selectedGenres.filter(
-                        (g) => g !== genre
-                      )
-                      handleGenreSelect(newSelection)
-                    }}
-                  />
-                </div>
-              ))}
-            </div>
-          )}
-          {errors?.genres && <InputError error={errors.genres} />}
-        </div>
+        <WorkFieldsAndGenresField
+          availableWorkFields={availableWorkFields}
+          availableGenres={availableGenres}
+          selectedWorkFields={selectedWorkFields}
+          selectedGenres={selectedGenres}
+          handleWorkFieldSelect={handleWorkFieldSelect}
+          handleGenreSelect={handleGenreSelect}
+          workFieldsOpen={workFieldsOpen}
+          setWorkFieldsOpen={setWorkFieldsOpen}
+          genresOpen={genresOpen}
+          setGenresOpen={setGenresOpen}
+          workFieldsRef={workFieldsRef}
+          genresRef={genresRef}
+          maxCatalogLimits={maxCatalogLimits}
+          errors={errors}
+        />
 
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>

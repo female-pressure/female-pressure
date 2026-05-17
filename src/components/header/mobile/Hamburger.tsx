@@ -54,9 +54,7 @@ const Hamburger: React.FC<HamburgerProps> = ({
             headerStyles.menuItemWrapper,
             headerStyles.addHover
           )}
-          style={{
-            backgroundColor: item.color,
-          }}
+          style={{ backgroundColor: item.color }}
         >
           <Link
             key={item.id}

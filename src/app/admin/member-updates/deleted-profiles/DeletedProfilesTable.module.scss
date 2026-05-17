@@ -1,0 +1,32 @@
+$deleted-profiles-grid: minmax(120px, 0.8fr) minmax(120px, 0.8fr)
+  minmax(180px, 1.4fr) minmax(200px, 1.6fr) minmax(220px, 2fr);
+
+.tableHeader {
+  grid-template-columns: $deleted-profiles-grid;
+}
+
+.tableRow {
+  grid-template-columns: $deleted-profiles-grid;
+}
+
+.emailCellContent {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+}
+
+.emailText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-wrap: nowrap;
+}
+
+.copyEmailButton {
+  border: none;
+  background: none;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}

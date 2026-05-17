@@ -10,6 +10,7 @@ import {
 import {
   deleteMember,
   setSubscribeToMailinglist,
+  hasRecentMailingListRequest,
   updateMember,
 } from "@/db/models/memberModel"
 import { BlockedUntilError, setDisplayName } from "@/db/models/nameModel"
@@ -158,6 +159,14 @@ export async function subscribeToMailingList() {
   }
 
   const memberId = session.user.memberid
+
+  if (await hasRecentMailingListRequest(memberId)) {
+    return {
+      warning:
+        "your previous subscription request has already been registered. please allow a few days for our team to process it.",
+    }
+  }
+
   await setSubscribeToMailinglist(memberId)
 
   return { success: true }

@@ -1,0 +1,34 @@
+$subscription-requests-grid: minmax(140px, 1.2fr) minmax(120px, 1fr)
+  minmax(200px, 1.6fr) minmax(160px, 1.2fr) minmax(240px, 2fr)
+  minmax(60px, 0.4fr);
+
+.tableHeader {
+  grid-template-columns: $subscription-requests-grid;
+}
+
+.tableRow {
+  grid-template-columns: $subscription-requests-grid;
+  cursor: default;
+}
+
+.emailCellContent {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+}
+
+.emailText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-wrap: nowrap;
+}
+
+.copyEmailButton {
+  border: none;
+  background: none;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}

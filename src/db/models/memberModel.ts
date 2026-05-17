@@ -31,7 +31,7 @@ interface UpdateableMemberColumns {
   blurb: string
 }
 
-export const MINUTES_LOCKED = 5
+export const MINUTES_LOCKED = 6 * 60
 
 async function consentToGdpr(member_id: string) {
   const query = `
@@ -49,6 +49,23 @@ async function setSubscribeToMailinglist(memberId: string) {
  ON CONFLICT DO NOTHING
   `
   return await runUpdateQuery(query, [memberId])
+}
+
+async function hasRecentMailingListRequest(memberId: string): Promise<boolean> {
+  const query = `
+    SELECT 1
+      FROM ml_requests
+     WHERE member_id = $1
+       AND request > NOW() - (
+             SELECT interval::interval
+               FROM max_catalog
+              WHERE table_name = 'ml_requests'
+                AND type = 're_subscription'
+           )
+     LIMIT 1
+  `
+  const result = await runQuery<{ "?column?": number }>(query, [memberId])
+  return result.length > 0
 }
 
 const fetchMemberById = async function (memberId: string): Promise<Member> {
@@ -692,6 +709,7 @@ export {
   isMemberRecordLocked,
   lockMemberRecord,
   setSubscribeToMailinglist,
+  hasRecentMailingListRequest,
   setupMemberProfile,
   unfollowMember,
   updateMember,

@@ -14,7 +14,7 @@ export const metadata: Metadata = GenerateMetaData({
 export default async function PendingJoinRequestsPage() {
   const joinRequests = await fetchJoinRequests()
   const verifiedJoinRequests = joinRequests.filter(
-    ({ email_verified }) => email_verified !== null && email_verified !== ""
+    ({ email_verified }) => !!email_verified
   )
   return (
     <>
