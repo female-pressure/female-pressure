@@ -675,8 +675,7 @@ async function isMemberRecordLocked(memberId: string, adminMemberId: string) {
 async function lockMemberRecord(memberId: string, adminMemberId: string) {
   const query = `
     UPDATE members
-       SET locked = current_timestamp
-         , admin_id = $2
+       SET admin_id = $2
      WHERE member_id = $1
        AND (
               locked IS NULL
@@ -690,7 +689,7 @@ async function lockMemberRecord(memberId: string, adminMemberId: string) {
 async function unlockMemberRecord(memberId: string, adminMemberId: string) {
   const query = `
     UPDATE members
-       SET locked = NULL
+       SET admin_id = NULL
      WHERE member_id = $1
        AND admin_id = $2
   `
