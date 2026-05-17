@@ -1,5 +1,5 @@
 -- Table: fp_admin.log
--- log of member related actions taken by maintenance.sh + all deleted members (insert via trigger)
+-- log of member related actions taken by maintenance.sh + all approved and deleted members (insert via trigger)
 
 CREATE TABLE fp_admin.log (
   member_id integer NOT NULL,
@@ -8,14 +8,22 @@ CREATE TABLE fp_admin.log (
   actor text NOT NULL,
   action text NOT NULL,
   display_name text,
+  web_link text,
   member_status member_status NOT NULL,
+  approved timestamp with time zone,
+  admin_id integer,
   email text,
   email_tobe text,
   first_name text,
   last_name text,
   nickname text,
+  special_gender boolean,
+  gender_explain text,
+  join_motive text,
   leave_motive text,
-  admin_id integer,
+  subscribe_ml boolean,
+  workfields text[],
+  comment text,
   CONSTRAINT log_pkey PRIMARY KEY (member_id, ts, reason)
 );
 
@@ -24,14 +32,22 @@ COMMENT ON COLUMN fp_admin.log.ts IS 'current timestamp, when the log record was
 COMMENT ON COLUMN fp_admin.log.reason IS 'why it was necessary to take some action - or actor explained, eg. APP/manual';
 COMMENT ON COLUMN fp_admin.log.actor IS 'maintenance.sh or update_members trigger';
 COMMENT ON COLUMN fp_admin.log.action IS 'description of the action, eventually actions taken';
-COMMENT ON COLUMN fp_admin.log.display_name IS 'the concerned member''s display name from table names - if relevant';
+COMMENT ON COLUMN fp_admin.log.display_name IS 'the concerned member''s display name from table names';
+COMMENT ON COLUMN fp_admin.log.web_link IS 'the concerned member''s primary web_link from table names';
 COMMENT ON COLUMN fp_admin.log.member_status IS 'the concerned member''s member_status';
-COMMENT ON COLUMN fp_admin.log.email IS 'the concerned member''s email - if relevant';
-COMMENT ON COLUMN fp_admin.log.email_tobe IS 'the concerned member''s email_tobe - if relevant';
-COMMENT ON COLUMN fp_admin.log.first_name IS 'the concerned member''s first_name - if relevant';
-COMMENT ON COLUMN fp_admin.log.last_name IS 'the concerned member''s last_name - if relevant';
-COMMENT ON COLUMN fp_admin.log.nickname IS 'the concerned member''s nickname - if relevant';
+COMMENT ON COLUMN fp_admin.log.approved IS 'the concerned member''s timestamp of approval';
+COMMENT ON COLUMN fp_admin.log.admin_id IS 'the member_id of the approving admin or the admin who probably set the lock (reason locked_expired)';
+COMMENT ON COLUMN fp_admin.log.email IS 'the concerned member''s email';
+COMMENT ON COLUMN fp_admin.log.email_tobe IS 'the concerned member''s email_tobe';
+COMMENT ON COLUMN fp_admin.log.first_name IS 'the concerned member''s first_name';
+COMMENT ON COLUMN fp_admin.log.last_name IS 'the concerned member''s last_name';
+COMMENT ON COLUMN fp_admin.log.nickname IS 'the concerned member''s nickname';
+COMMENT ON COLUMN fp_admin.log.special_gender IS 'logged for applicants only, on approval. steems from members.special_gender, where it is not null. here nullable for other actions not logging this field';
+COMMENT ON COLUMN fp_admin.log.gender_explain IS 'for applicants only. explanation of gender, mandatory if special_gender = no (the answer to the gender question)';
+COMMENT ON COLUMN fp_admin.log.join_motive IS 'A short description why the member wanted to join (join request)';
 COMMENT ON COLUMN fp_admin.log.leave_motive IS 'A short description why the member wanted to leave (delete account)';
-COMMENT ON COLUMN fp_admin.log.admin_id IS 'the member_id of the admin who probably set the lock (reason locked_expired)';
+COMMENT ON COLUMN fp_admin.log.subscribe_ml IS 'logged for applicants, on approval. description see members.subscribe_ml';
+COMMENT ON COLUMN fp_admin.log.workfields IS 'logged for applicants, on approval. array of workfields - no reference on table fieldsgenres, because log is history, not reflecting changes of workfields';
+COMMENT ON COLUMN fp_admin.log.comment IS 'members.commemt field, logged when applicants are approved';
 
-COMMENT ON TABLE fp_admin.log IS 'log of member related actions taken by maintenance.sh + all deleted members (insert via trigger)';
+COMMENT ON TABLE fp_admin.log IS 'log of member related actions taken by maintenance.sh + all approved and deleted members (insert via trigger)';

@@ -1,5 +1,5 @@
 import { getMemberProfileData } from "@/db/models/memberModel"
-import { auth } from "@/app/auth"
+import { auth } from "@/lib/auth-server"
 import { NextResponse } from "next/server"
 
 export async function GET(req: Request) {
@@ -23,10 +23,9 @@ export async function GET(req: Request) {
     accessMode = "public"
   }
 
-  // Fix memberId casing/path here
-  const memberId = session.user.memberid?.toString() || ""
+  const { memberId } = session.user
 
-  // Optional: handle missing memberId
+  // handle missing memberId
   if (!memberId) {
     return NextResponse.json(
       { error: "invalid session user id" },

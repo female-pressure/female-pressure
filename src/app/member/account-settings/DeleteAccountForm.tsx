@@ -1,6 +1,6 @@
 import classnames from "classnames"
 import { startTransition, useEffect, useState } from "react"
-import { signOut } from "next-auth/react"
+import { signOut } from "@/lib/auth-client"
 
 import { setGlobalFlashMessage } from "@/lib/flash"
 import { useResettableActionState } from "@/hooks/action"
@@ -28,7 +28,8 @@ export default function DeleteAccountForm() {
   }
 
   async function destroySession() {
-    await signOut({ redirectTo: "/" })
+    await signOut()
+    window.location.href = "/"
   }
 
   useEffect(() => {

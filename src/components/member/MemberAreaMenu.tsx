@@ -3,7 +3,7 @@ import type { Route } from "next"
 import React, { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { signOut } from "next-auth/react"
+import { signOut } from "@/lib/auth-client"
 import { onProtectedPage } from "@/lib/app"
 
 import "@/styles/variables.module.scss"
@@ -18,7 +18,7 @@ const UserMenu = ({ isAdmin, setOpen }: Props) => {
   const pathname = usePathname()
   const [isMobile, setIsMobile] = useState(false)
   const handleLogout = onProtectedPage(pathname)
-    ? () => signOut({ callbackUrl: "/member/login" })
+    ? () => signOut({ redirectTo: "/member/login" })
     : () => signOut()
 
   useEffect(() => {

@@ -5,7 +5,7 @@ import React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import Image from "next/image"
-import { useSession, signOut } from "next-auth/react"
+import { useSession, signOut } from "@/lib/auth-client"
 import { onProtectedPage } from "@/lib/app"
 import styles from "./Footer.module.scss"
 
@@ -113,10 +113,11 @@ const Footer = () => {
   const pathname = usePathname()
   const { status } = useSession()
   const isLoggedIn = status === "authenticated"
+
   function handleLogout(ev: OnNavigateEventHandler) {
     ev.preventDefault()
     if (onProtectedPage(pathname)) {
-      signOut({ callbackUrl: "/member/login" })
+      signOut({ redirectTo: "/member/login" })
     } else {
       signOut()
     }

@@ -1,7 +1,7 @@
 import { connection } from "next/server"
 import type { Metadata } from "next"
 import { redirect } from "next/navigation"
-import { auth } from "@/app/auth"
+import { auth } from "@/lib/auth-server"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
 import ForgotPassword from "./ForgotPassword"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"

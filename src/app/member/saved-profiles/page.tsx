@@ -14,11 +14,11 @@ export const metadata: Metadata = GenerateMetaData({
 export default async function Page() {
   await connection()
   const { session } = await redirectIfNotLoggedIn()
-  if (!session?.user?.memberid) {
+  if (!session?.user?.memberId) {
     return null
   }
 
-  const profiles = await fetchFollowedMembers(session.user.memberid)
+  const profiles = await fetchFollowedMembers(session.user.memberId)
   if (!profiles) {
     return null
   }

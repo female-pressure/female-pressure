@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { auth } from "@/app/auth"
+import { auth } from "@/lib/auth-server"
 import { getMember, updateMemberDiscloseLevel } from "@/db/models/memberModel"
 import { discloseLevelSchema } from "@/lib/validation/schemas"
 
@@ -10,7 +10,7 @@ export async function PUT(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
-  const memberId = session.user.memberid?.toString() || ""
+  const memberId = session.user.memberId?.toString() || ""
   const member = await getMember(memberId)
   if (!member) {
     return NextResponse.json(

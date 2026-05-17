@@ -12,7 +12,7 @@ import type {
 import { useState, useEffect, useMemo, useRef } from "react"
 import classnames from "classnames"
 import { useRouter, useSearchParams } from "next/navigation"
-import { useSession } from "next-auth/react"
+import { useSession } from "@/lib/auth-client"
 import { encodeSearchParameters, parseSearchParameters } from "@/lib/search"
 import { useClickOutside } from "@/hooks/useClickOutside"
 import FilterTree from "./FilterTree"

@@ -3,21 +3,20 @@
 import type { Member } from "@/interfaces/models/members"
 import type { MaxCatalogLimits } from "@/interfaces/models/maxCatalog"
 
-import { auth } from "@/app/auth"
+import { auth } from "@/lib/auth-server"
 import { updateMemberProfile } from "@/db/models/memberModel"
 import { memberProfileSettingsSchema } from "@/lib/validation/schemas"
 
-function removalSuffix(count: number, limit: number) {
-  return `please remove ${count - limit} before saving.`
-}
+const removalSuffix = (count: number, limit: number) =>
+  `please remove ${count - limit} before saving.`
 
 export async function update(profileData: Member, limits: MaxCatalogLimits) {
   const session = await auth()
-  if (!session?.user.memberid) {
+  if (!session?.user.memberId) {
     return { error: "not logged in" }
   }
 
-  const memberId = session.user.memberid
+  const memberId = session.user.memberId
 
   // Validate array lengths against current max_catalog limits
   const limitErrors: Record<string, string[]> = {}

@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next"
 
-import { SessionProvider } from "next-auth/react"
 import localFont from "next/font/local"
 import { Suspense } from "react"
 
@@ -63,24 +62,21 @@ export const viewport: Viewport = {
   maximumScale: 1,
 }
 
-// MIGRATED: Wrapped SessionProvider content in Suspense for Cache Components compatibility
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
   return (
-    <SessionProvider>
-      <html lang="en">
-        <body className={gravity.className}>
-          <Suspense fallback={null}>
-            <Header />
-            <GlobalFlashMessage />
-            <main className="main">{children}</main>
-            <Footer />
-          </Suspense>
-        </body>
-      </html>
-    </SessionProvider>
+    <html lang="en">
+      <body className={gravity.className}>
+        <Suspense fallback={null}>
+          <Header />
+          <GlobalFlashMessage />
+          <main className="main">{children}</main>
+          <Footer />
+        </Suspense>
+      </body>
+    </html>
   )
 }

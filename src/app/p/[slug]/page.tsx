@@ -5,7 +5,7 @@ import type { Role } from "@/interfaces/Role"
 import { connection } from "next/server"
 import { notFound } from "next/navigation"
 import { cache } from "react"
-import { auth } from "../../auth"
+import { auth } from "@/lib/auth-server"
 import ProfileData from "@/components/p/ProfileData"
 import { getMemberProfileData } from "@/db/models/memberModel"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
@@ -36,8 +36,8 @@ const getMemberProfileDataCached = async ({
       ? "self"
       : "member"
     : "public"
-  const memberId = session?.user.memberid
-    ? session.user.memberid.toString()
+  const memberId = session?.user.memberId
+    ? session.user.memberId.toString()
     : ""
   const role = session?.user?.role ?? "member"
   return await getMemberProfileDataCachedHelper(

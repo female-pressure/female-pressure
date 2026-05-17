@@ -3,7 +3,7 @@
 import type AdminLevel from "@/interfaces/AdminLevel"
 
 import React, { useState, useEffect } from "react"
-import { useSession } from "next-auth/react"
+import { useSession } from "@/lib/auth-client"
 import { usePathname } from "next/navigation"
 
 import AdminHeaderDesktop from "./desktop/AdminHeaderDesktop"

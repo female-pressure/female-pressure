@@ -41,17 +41,23 @@ const LoginForm = (props: Props) => {
       body: JSON.stringify({ email, password }),
     })
 
+    const data = await response.json()
+
     if (response.ok) {
-      const { result } = await response.json()
+      // Check if we need to redirect for email verification
+      if (data.redirectTo) {
+        window.location.href = data.redirectTo
+        return
+      }
+
+      // Successful login - redirect to appropriate page
       window.location.href =
         checkPasswordLength &&
         password.length < MINIMUM_REQUIRED_PASSWORD_LENGTH
           ? `${PASSWORD_LENGTH_REDIRECT_TARGET}?notice=password-too-short`
-          : props.redirectTo || result.endsWith("/login")
-            ? "/"
-            : result
+          : props.redirectTo || "/"
     } else {
-      setError(await response.json())
+      setError(data.error || "Login failed")
     }
   }
 
