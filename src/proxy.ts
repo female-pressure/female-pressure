@@ -2,7 +2,6 @@ import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
 import { SESSION_COOKIE_NAME } from "@/lib/auth-plugin"
 
-// Proxy - check for session cookie
 export function proxy(request: NextRequest) {
   // Check for session cookie
   const sessionCookie = request.cookies.get(SESSION_COOKIE_NAME)
@@ -35,8 +34,8 @@ export function proxy(request: NextRequest) {
     if (!sessionCookie) {
       return NextResponse.redirect(new URL("/member/login", request.url))
     }
-    // Note: Role-based protection is handled in the admin layout
-    // since we can't decode JWT in proxy
+    // Note: Role-based authorization is handled in the admin layout and the
+    // admin api endpoints – since we can't decode JWT in proxy
   }
 
   return NextResponse.next()
