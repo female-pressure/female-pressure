@@ -47,8 +47,20 @@ export async function createSession(memberId: string): Promise<string> {
   const expiresAt = new Date(Date.now() + SESSION_DURATION_MS)
 
   const query = `
-    INSERT INTO sessions (member_id, token, expires_at, created_at, updated_at)
-    VALUES ($1, $2, $3, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+    INSERT INTO sessions (
+          member_id
+        , token
+        , expires_at
+        , created_at
+        , updated_at
+    )
+    VALUES (
+          $1
+        , $2
+        , $3
+        , CURRENT_TIMESTAMP
+        , CURRENT_TIMESTAMP
+    )
   `
   await runQuery(query, [memberId, tokenHash, expiresAt.toISOString()])
   return token
@@ -62,9 +74,13 @@ export async function getSessionByToken(
 ): Promise<DbSession | null> {
   const tokenHash = hashToken(token)
   const query = `
-    SELECT member_id, token, expires_at, created_at, updated_at
-    FROM sessions
-    WHERE token = $1
+    SELECT member_id
+         , token
+         , expires_at
+         , created_at
+         , updated_at
+      FROM sessions
+     WHERE token = $1
   `
   const result = await runQuery<DbSession>(query, [tokenHash])
   return fetchOne(result)
@@ -89,7 +105,8 @@ export async function refreshSession(token: string): Promise<boolean> {
 
   const query = `
     UPDATE sessions
-    SET expires_at = $2, updated_at = CURRENT_TIMESTAMP
+       SET expires_at = $2
+         , updated_at = CURRENT_TIMESTAMP
     WHERE token = $1
   `
   const result = await runUpdateQuery(query, [
@@ -106,7 +123,7 @@ export async function deleteSession(token: string): Promise<boolean> {
   const tokenHash = hashToken(token)
   const query = `
     DELETE FROM sessions
-    WHERE token = $1
+     WHERE token = $1
   `
   const result = await runUpdateQuery(query, [tokenHash])
   return (result ?? 0) > 0
@@ -120,7 +137,7 @@ export async function deleteAllSessionsForMember(
 ): Promise<number> {
   const query = `
     DELETE FROM sessions
-    WHERE member_id = $1
+     WHERE member_id = $1
   `
   return (await runUpdateQuery(query, [memberId])) ?? 0
 }
@@ -131,7 +148,7 @@ export async function deleteAllSessionsForMember(
 export async function deleteExpiredSessions(): Promise<number> {
   const query = `
     DELETE FROM sessions
-    WHERE expires_at < CURRENT_TIMESTAMP
+     WHERE expires_at < CURRENT_TIMESTAMP
   `
   return (await runUpdateQuery(query)) ?? 0
 }
