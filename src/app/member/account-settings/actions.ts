@@ -14,6 +14,7 @@ import {
   updateMember,
 } from "@/db/models/memberModel"
 import { BlockedUntilError, setDisplayName } from "@/db/models/nameModel"
+import { deleteAllSessionsForMember } from "@/db/models/sessionModel"
 
 import { generateToken, sendVerificationEmail } from "@/lib/emailVerification"
 import { fromZodError } from "@/lib/validation"
@@ -190,6 +191,7 @@ export async function deleteAccount(state: unknown, formData: FormData) {
     }
   }
 
+  await deleteAllSessionsForMember(memberId)
   const result = await deleteMember(memberId)
   if (!result) {
     return {
