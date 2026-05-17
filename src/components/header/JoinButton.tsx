@@ -9,7 +9,7 @@ interface Props {
   isLoggedIn: boolean
 }
 
-const JoinButton: React.FC<Props> = ({ isLoggedIn }) => {
+const JoinButton = ({ isLoggedIn }: Props) => {
   const pathname = usePathname()
   const isJoinFlow =
     pathname?.startsWith("/join") || pathname?.startsWith("/create-account")
@@ -20,7 +20,7 @@ const JoinButton: React.FC<Props> = ({ isLoggedIn }) => {
 
   return (
     <Link passHref href="/join" className={styles.circle}>
-      <span className={""}>join</span>
+      join
     </Link>
   )
 }
