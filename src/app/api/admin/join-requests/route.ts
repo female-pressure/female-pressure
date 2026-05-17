@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { auth } from "@/app/auth"
+import { auth } from "@/lib/auth-server"
 import { fetchJoinRequests } from "@/db/models/memberApplicationModel"
 
 export async function GET() {

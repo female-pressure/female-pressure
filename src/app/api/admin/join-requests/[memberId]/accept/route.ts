@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 
 import footer from "@/email/footer"
-import { auth } from "@/app/auth"
+import { auth } from "@/lib/auth-server"
 import { buildUrl } from "@/lib/app"
 import { createRandomString } from "@/lib/auth"
 import { sendMail } from "@/lib/email"
