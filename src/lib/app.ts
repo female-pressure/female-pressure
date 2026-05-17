@@ -23,11 +23,8 @@ export function buildUrl(
 }
 
 export function buildAssetUrl(filename: string, path?: string) {
-  // so far assets are only available on test.femalepressure.net/assets
-  // TODO when this goes live, switch to femalepressure.net/assets
-  const baseUrl = "https://test.femalepressure.net"
-  const prefix = "assets"
-  const components = [baseUrl, prefix]
+  const baseUrl = "https://assets.femalepressure.net"
+  const components = [baseUrl]
   if (path) {
     components.push(path)
   }
