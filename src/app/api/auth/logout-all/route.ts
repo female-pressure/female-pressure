@@ -13,7 +13,7 @@ export async function POST(req: NextRequest) {
   try {
     // Verify user is logged in
     const session = await auth()
-    if (!session?.user?.memberid) {
+    if (!session?.user?.memberId) {
       return NextResponse.json(
         { success: false, error: "Not authenticated" },
         { status: 401 }
@@ -25,7 +25,7 @@ export async function POST(req: NextRequest) {
     const targetMemberId = body.memberId as string | undefined
 
     // If targeting a different user, must be admin
-    if (targetMemberId && targetMemberId !== session.user.memberid) {
+    if (targetMemberId && targetMemberId !== session.user.memberId) {
       if (!session.user.isAdmin) {
         return NextResponse.json(
           { success: false, error: "Only admins can log out other users" },
@@ -74,7 +74,7 @@ export async function DELETE(req: NextRequest) {
   try {
     // Verify user is logged in and is admin
     const session = await auth()
-    if (!session?.user?.memberid) {
+    if (!session?.user?.memberId) {
       return NextResponse.json(
         { success: false, error: "Not authenticated" },
         { status: 401 }
@@ -100,7 +100,7 @@ export async function DELETE(req: NextRequest) {
     const deletedCount = await deleteAllSessionsForMember(memberId)
 
     // If admin is logging out themselves, also clear their cookie
-    if (memberId === session.user.memberid) {
+    if (memberId === session.user.memberId) {
       const response = NextResponse.json({
         success: true,
         deletedSessions: deletedCount,

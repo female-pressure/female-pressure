@@ -39,23 +39,23 @@ export async function GET(request: NextRequest) {
     const session = await auth()
 
     // If session is invalid, delete the cookie and return null
-    if (!session || !session.user?.memberid) {
+    if (!session || !session.user?.memberId) {
       return createInvalidSessionResponse(hasCookie)
     }
 
     // Build success response
     const response = NextResponse.json({
       session: {
-        userId: session.user.memberid,
+        userId: session.user.memberId,
         expiresAt: new Date(
           Date.now() + SESSION_DURATION_SECONDS * 1000
         ).toISOString(),
       },
       user: {
-        id: session.user.memberid,
+        id: session.user.memberId,
         email: session.user.email,
         name: session.user.name,
-        memberid: session.user.memberid,
+        memberId: session.user.memberId,
         slug: session.user.slug,
         role: session.user.role,
         isAdmin: session.user.isAdmin,

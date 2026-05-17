@@ -34,7 +34,7 @@ const VerifyEmailRedeem = async ({ params }: Props) => {
   // when a user exists in the session already, we know they have changed the
   // email address from the account settings
   const session = await auth()
-  const isLoggedIn = !!(session && session.user && session.user.memberid)
+  const isLoggedIn = !!(session && session.user && session.user.memberId)
 
   const { token } = await params
 

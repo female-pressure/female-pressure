@@ -10,7 +10,7 @@ export async function PUT(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
-  const memberId = session.user.memberid?.toString() || ""
+  const memberId = session.user.memberId?.toString() || ""
   const member = await getMember(memberId)
   if (!member) {
     return NextResponse.json(

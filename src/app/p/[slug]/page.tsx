@@ -36,8 +36,8 @@ const getMemberProfileDataCached = async ({
       ? "self"
       : "member"
     : "public"
-  const memberId = session?.user.memberid
-    ? session.user.memberid.toString()
+  const memberId = session?.user.memberId
+    ? session.user.memberId.toString()
     : ""
   const role = session?.user?.role ?? "member"
   return await getMemberProfileDataCachedHelper(

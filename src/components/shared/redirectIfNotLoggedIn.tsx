@@ -4,10 +4,10 @@ import { forbidden } from "next/navigation"
 
 export default async function redirectIfNotLoggedIn() {
   const session = await auth()
-  if (!session || !session.user || !session.user.memberid) {
+  if (!session || !session.user || !session.user.memberId) {
     forbidden()
   }
-  const member = await fetchMemberById(session.user.memberid)
+  const member = await fetchMemberById(session.user.memberId)
   if (!member) {
     forbidden()
   }

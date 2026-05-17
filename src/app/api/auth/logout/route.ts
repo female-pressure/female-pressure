@@ -6,7 +6,7 @@ export async function POST(req: NextRequest) {
   try {
     // Verify user is logged in before logging out
     const session = await auth()
-    if (!session?.user?.memberid) {
+    if (!session?.user?.memberId) {
       return NextResponse.json(
         { success: false, error: "Not authenticated" },
         { status: 401 }

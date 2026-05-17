@@ -53,7 +53,7 @@ export async function POST(req: NextRequest) {
       offset || 0,
       limit || MAX_SEARCH_RESULTS,
       sortOrder,
-      session?.user.memberid
+      session?.user.memberId
     )
     return Response.json({ total, results })
   } catch (error) {

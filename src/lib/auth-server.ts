@@ -9,7 +9,7 @@ import { SESSION_COOKIE_NAME, isAdminRole } from "@/lib/auth-plugin"
 import type { Role } from "@/interfaces/Role"
 
 export interface SessionUser {
-  memberid?: string
+  memberId?: string
   slug?: string
   role: Role
   isAdmin: boolean
@@ -83,7 +83,7 @@ export async function auth(): Promise<Session | null> {
 
     return {
       user: {
-        memberid: member.memberId,
+        memberId: member.memberId,
         slug: member.slug,
         role: role,
         isAdmin: member.isAdmin ?? isAdminRole(role),
@@ -98,6 +98,3 @@ export async function auth(): Promise<Session | null> {
     return null
   }
 }
-
-// Re-export for compatibility
-export { type Role }

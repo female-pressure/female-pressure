@@ -3,7 +3,6 @@
 import { createAuthClient } from "better-auth/react"
 import type { Role } from "@/interfaces/Role"
 
-// Extended user type with our custom fields
 interface CustomUser {
   id: string
   email: string
@@ -11,7 +10,7 @@ interface CustomUser {
   slug?: string
   role?: Role
   isAdmin?: boolean
-  memberid?: string
+  memberId?: string
 }
 
 // Create the auth client (no plugins needed - we use custom endpoints)
@@ -60,7 +59,7 @@ export function useSession() {
       ? {
           user: {
             ...session.data.user,
-            memberid: (session.data.user as CustomUser).memberid,
+            memberId: (session.data.user as CustomUser).memberId,
             slug: (session.data.user as CustomUser).slug,
             role: (session.data.user as CustomUser).role,
             isAdmin: (session.data.user as CustomUser).isAdmin ?? false,

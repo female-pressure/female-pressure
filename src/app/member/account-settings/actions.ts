@@ -25,12 +25,12 @@ import {
 
 export async function updateDisplayName(state: unknown, formData: FormData) {
   const session = await auth()
-  if (!session?.user.memberid) {
+  if (!session?.user.memberId) {
     return { success: false, error: "not logged in" }
   }
 
   const displayName = formData.get("displayName")
-  const memberId = session.user.memberid
+  const memberId = session.user.memberId
   const { data, error, success } = displayNameValidator.safeParse(displayName)
 
   if (!success) {
@@ -64,11 +64,11 @@ export async function requestEmailChange(
   formData: FormData
 ) {
   const session = await auth()
-  if (!session?.user.memberid) {
+  if (!session?.user.memberId) {
     return { error: "not logged in" }
   }
 
-  const memberId = session.user.memberid
+  const { memberId } = session.user
   const currentEmail = session.user.email
   const email = formData.get("email") as string
   const greetingName = formData.get("greeting-name") as string
@@ -112,11 +112,11 @@ export async function requestEmailChange(
 
 export async function changePassword(state: unknown, formData: FormData) {
   const session = await auth()
-  if (!session?.user.memberid) {
+  if (!session?.user.memberId) {
     return { error: "not logged in" }
   }
 
-  const memberId = session.user.memberid
+  const { memberId } = session.user
 
   const result = changePasswordSchema.safeParse(Object.fromEntries(formData))
 
@@ -154,11 +154,11 @@ export async function changePassword(state: unknown, formData: FormData) {
 
 export async function subscribeToMailingList() {
   const session = await auth()
-  if (!session?.user.memberid) {
+  if (!session?.user.memberId) {
     return { error: "not logged in" }
   }
 
-  const memberId = session.user.memberid
+  const { memberId } = session.user
 
   if (await hasRecentMailingListRequest(memberId)) {
     return {
@@ -174,11 +174,11 @@ export async function subscribeToMailingList() {
 
 export async function deleteAccount(state: unknown, formData: FormData) {
   const session = await auth()
-  if (!session?.user.memberid) {
+  if (!session?.user.memberId) {
     return { error: "not logged in" }
   }
 
-  const memberId = session.user.memberid
+  const { memberId } = session.user
   const motive = (formData.get("leaveMotive") as string | null) ?? null
 
   if (motive) {

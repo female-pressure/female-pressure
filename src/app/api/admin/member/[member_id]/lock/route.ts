@@ -14,7 +14,7 @@ export async function GET(
   { params }: { params: Params }
 ) {
   const session = await auth()
-  const adminMemberId = session?.user.memberid
+  const adminMemberId = session?.user.memberId
   if (!adminMemberId) {
     forbidden()
     return
@@ -30,7 +30,7 @@ export async function POST(
   { params }: { params: Params }
 ) {
   const session = await auth()
-  const adminMemberId = session?.user.memberid
+  const adminMemberId = session?.user.memberId
   if (!adminMemberId) {
     forbidden()
     return
@@ -46,7 +46,7 @@ export async function DELETE(
   { params }: { params: Params }
 ) {
   const session = await auth()
-  const adminMemberId = session?.user.memberid
+  const adminMemberId = session?.user.memberId
   if (!adminMemberId) {
     forbidden()
     return

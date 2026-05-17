@@ -14,18 +14,13 @@ export default async function MyProfilePreviewPage() {
   }
 
   const slug = session.user.slug
-  const memberid = session.user.memberid
+  const { memberId } = session.user
 
-  // check both slug and memberid are defined
-  if (!slug || !memberid) {
+  if (!slug || !memberId) {
     forbidden()
   }
 
-  // both are strings here
-  const memberId = memberid.toString()
-  const memberSlug = slug.toString()
+  const memberData = await getMemberProfileData(slug, "member", memberId)
 
-  const memberData = await getMemberProfileData(memberSlug, "member", memberId)
-
-  return <ViewProfileClient slug={memberSlug} initialData={memberData} />
+  return <ViewProfileClient slug={slug} initialData={memberData} />
 }

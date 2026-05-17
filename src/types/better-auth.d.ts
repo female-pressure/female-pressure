@@ -4,7 +4,7 @@ declare module "better-auth" {
   interface User {
     slug?: string
     role?: Role
-    memberid?: string
+    memberId?: string
     isAdmin?: boolean
     oldLogin?: string
   }
@@ -16,7 +16,7 @@ declare module "better-auth" {
       name?: string
       slug?: string
       role?: Role
-      memberid?: string
+      memberId?: string
       isAdmin?: boolean
     }
   }
@@ -30,7 +30,7 @@ declare module "better-auth/react" {
       name?: string
       slug?: string
       role?: Role
-      memberid?: string
+      memberId?: string
       isAdmin?: boolean
     }
   }
