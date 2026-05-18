@@ -12,12 +12,16 @@ type RouteContext = {
 }
 
 export async function POST(req: NextRequest, context: RouteContext) {
-  try {
-    const session = await auth()
-    if (!session?.user?.isAdmin) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-    }
+  const session = await auth()
+  if (!session?.user?.memberId) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  }
 
+  if (!session?.user?.isAdmin) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 })
+  }
+
+  try {
     const { memberId } = await context.params
     const token = createRandomString(64)
     const result = await approveMemberApplication(memberId, token)

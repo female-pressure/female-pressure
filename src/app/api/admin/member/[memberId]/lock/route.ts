@@ -1,5 +1,4 @@
 import { NextResponse, NextRequest } from "next/server"
-import { forbidden } from "next/navigation"
 import { auth } from "@/lib/auth-server"
 import {
   isMemberRecordLocked,
@@ -7,7 +6,7 @@ import {
   unlockMemberRecord,
 } from "@/db/models/memberModel"
 
-type Params = Promise<{ member_id: string }>
+type Params = Promise<{ memberId: string }>
 
 export async function GET(
   request: NextRequest,
@@ -16,12 +15,15 @@ export async function GET(
   const session = await auth()
   const adminMemberId = session?.user.memberId
   if (!adminMemberId) {
-    forbidden()
-    return
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
-  const { member_id } = await params
-  const result = await isMemberRecordLocked(member_id, adminMemberId)
+  if (!session?.user?.isAdmin) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 })
+  }
+
+  const { memberId } = await params
+  const result = await isMemberRecordLocked(memberId, adminMemberId)
   return NextResponse.json({ result })
 }
 
@@ -32,12 +34,15 @@ export async function POST(
   const session = await auth()
   const adminMemberId = session?.user.memberId
   if (!adminMemberId) {
-    forbidden()
-    return
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
-  const { member_id } = await params
-  const result = await lockMemberRecord(member_id, adminMemberId)
+  if (!session?.user?.isAdmin) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 })
+  }
+
+  const { memberId } = await params
+  const result = await lockMemberRecord(memberId, adminMemberId)
   return NextResponse.json({ result })
 }
 
@@ -48,11 +53,14 @@ export async function DELETE(
   const session = await auth()
   const adminMemberId = session?.user.memberId
   if (!adminMemberId) {
-    forbidden()
-    return
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
-  const { member_id } = await params
-  const result = await unlockMemberRecord(member_id, adminMemberId)
+  if (!session?.user?.isAdmin) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 })
+  }
+
+  const { memberId } = await params
+  const result = await unlockMemberRecord(memberId, adminMemberId)
   return NextResponse.json({ result })
 }

@@ -4,6 +4,7 @@ import type { Route } from "next"
 import classnames from "classnames"
 import { useEffect, useState } from "react"
 import Link from "next/link"
+import CommentField from "@/components/form/CommentField"
 import { acceptMessageTemplate, declineMessageTemplate } from "./messages"
 
 import styles from "./JoinRequestsTable.module.scss"
@@ -36,7 +37,7 @@ export default function JoinRequestDetail({
             styles.detailTopCellWeblink
           )}
         >
-          <span className={styles.detailLabel}>web link</span>
+          <label className={styles.detailLabel}>web link</label>
           {request.web_link ? (
             <Link
               href={request.web_link as Route}
@@ -56,7 +57,7 @@ export default function JoinRequestDetail({
             styles.detailTopCellMemberId
           )}
         >
-          <span className={styles.detailLabel}>member id</span>
+          <label className={styles.detailLabel}>member id</label>
           <span>{request.member_id}</span>
         </div>
         <div
@@ -65,7 +66,7 @@ export default function JoinRequestDetail({
             styles.detailTopCellEmail
           )}
         >
-          <span className={styles.detailLabel}>email</span>
+          <label className={styles.detailLabel}>email</label>
           {request.email ? (
             <Link
               href={`mailto:${request.email}` as Route}
@@ -83,7 +84,7 @@ export default function JoinRequestDetail({
             styles.detailTopCellWorkfields
           )}
         >
-          <span className={styles.detailLabel}>work fields</span>
+          <label className={styles.detailLabel}>work fields</label>
           <div className={styles.detailWorkfields}>
             {request.workfields?.length
               ? request.workfields.map((field, index, array) => (
@@ -96,13 +97,12 @@ export default function JoinRequestDetail({
           </div>
         </div>
         <div className={styles.detailTopCellComment}>
-          <span className={styles.detailLabel}>comment</span>
-          <textarea
+          <label className={styles.detailLabel}>comment</label>
+          <CommentField
             className={styles.detailTopCommentInput}
-            name={`admin-comment-${request.member_id}`}
+            ariaLabel="admin comment"
             defaultValue={request.comment ?? ""}
-            rows={4}
-            aria-label="admin comment"
+            memberId={request.member_id}
           />
         </div>
       </div>

@@ -70,6 +70,13 @@ const JoinRequestsTable = ({ requests }: Props) => {
   )
 
   useEffect(() => {
+    async function handleDetailClosed() {
+      await reloadRequests()
+    }
+    if (selectedId === null && previousSelectedId.current !== null) {
+      handleDetailClosed()
+    }
+
     if (selectedId && previousSelectedId.current !== selectedId) {
       fetch(`/api/admin/member/${selectedId}/lock`, { method: "POST" })
     }
@@ -206,7 +213,7 @@ const JoinRequestsTable = ({ requests }: Props) => {
     if (!response.ok) {
       return
     }
-    await reloadRequests()
+    setSelectedId(null)
   }
 
   function declineRequest(request: JoinRequest, message: string) {

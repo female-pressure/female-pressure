@@ -33,7 +33,7 @@ interface Props {
 }
 
 const DEFAULT_PAGE_SIZE = 10
-const BOUNCE_MS = 2000
+const DEBOUNCE_MS = 2000
 
 const MemberSearch = (props: Props) => {
   const router = useRouter()
@@ -282,7 +282,7 @@ const MemberSearch = (props: Props) => {
     // after some time without input remove any trailing spaces. the period
     // should provide enough time to put in any multi worded search terms
     clearTimeout(timeout.current)
-    timeout.current = setTimeout(() => setTerm(term.trimRight()), BOUNCE_MS)
+    timeout.current = setTimeout(() => setTerm(term.trimRight()), DEBOUNCE_MS)
   }
 
   const handleFilterChange =

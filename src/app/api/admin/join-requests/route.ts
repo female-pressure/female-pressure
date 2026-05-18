@@ -3,12 +3,12 @@ import { auth } from "@/lib/auth-server"
 import { fetchJoinRequests } from "@/db/models/memberApplicationModel"
 
 export async function GET() {
-  try {
-    const session = await auth()
-    if (!session?.user?.isAdmin) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-    }
+  const session = await auth()
+  if (!session?.user?.isAdmin) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  }
 
+  try {
     const result = await fetchJoinRequests()
     if (!result) {
       return NextResponse.json(
