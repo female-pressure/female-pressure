@@ -326,39 +326,43 @@ async function fetchPendingAccounts(): Promise<PendingAccount[]> {
               WHERE name_type = 'display_name'
            )
     SELECT m.member_id
-         , m.created
-         , l.ts AS approved
-         , m.first_name
-         , m.last_name
-         , ann.name AS artist_name
-         , m.email
-         , wln.web_link
-         , wf.workfields
-         , m.join_motive
-         , m.gender_explain
-         , m.comment
-         , an.name AS approved_by
-      FROM members m
- LEFT JOIN web_link_name wln
-           ON m.member_id = wln.member_id
- LEFT JOIN artist_name_name ann
-           ON m.member_id = ann.member_id
- LEFT JOIN log l
-           ON l.member_id = m.member_id
-          AND l.action = 'admin approved applicant'
- LEFT JOIN admin_name an
-           ON an.member_id = l.admin_id
- LEFT JOIN (
-          SELECT c.member_id
-               , array_agg(f.name::text ORDER BY c.rank DESC, f.name::text) AS workfields
-            FROM fieldsgenres_conn c
-            JOIN fieldsgenres_v f ON f.name = c.name
-           WHERE f.path[1] = 'work field'
-        GROUP BY c.member_id
-           ) wf
-           ON wf.member_id = m.member_id
-    WHERE m.member_status = 'approved'
-  ORDER BY l.ts DESC NULLS LAST, m.created DESC
+     , m.created
+     , l.ts AS approved
+     , m.first_name
+     , m.last_name
+     , an.name AS artist_name
+     , m.email
+     , wl.web_link
+     , wf.workfields
+     , m.join_motive
+     , m.gender_explain
+     , m.comment
+     , ap.name AS approved_by
+FROM members m
+LEFT JOIN NAMES an
+     ON an.member_id = m.member_id
+     AND an.name_type = 'display_name'
+LEFT JOIN NAMES wl
+     ON wl.member_id = m.member_id
+     AND wl.name_type = 'link'
+     AND wl.rank = 1
+LEFT JOIN (
+     SELECT c.member_id
+          , array_agg(f.name ORDER BY c.rank) AS workfields
+     FROM fieldsgenres_conn c
+     JOIN fieldsgenres_v f
+          ON f.name = c.name
+          AND f.path[1] = 'work field'
+     GROUP BY c.member_id
+) wf ON wf.member_id = m.member_id
+LEFT JOIN log l
+     ON l.member_id = m.member_id
+     AND l.action = 'admin approved applicant'
+LEFT JOIN NAMES ap
+     ON ap.member_id = l.admin_id
+     AND ap.name_type = 'display_name'
+WHERE m.member_status = 'approved'
+ORDER BY approved DESC
   `
   return await runQuery<PendingAccount>(queryString)
 }
