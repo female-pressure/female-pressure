@@ -327,7 +327,7 @@ async function fetchPendingAccounts(): Promise<PendingAccount[]> {
            )
     SELECT m.member_id
          , m.created
-         , m.approved
+         , l.ts AS approved
          , m.first_name
          , m.last_name
          , ann.name AS artist_name
@@ -343,8 +343,11 @@ async function fetchPendingAccounts(): Promise<PendingAccount[]> {
            ON m.member_id = wln.member_id
  LEFT JOIN artist_name_name ann
            ON m.member_id = ann.member_id
+ LEFT JOIN log l
+           ON l.member_id = m.member_id
+          AND l.action = 'admin approved applicant'
  LEFT JOIN admin_name an
-           ON m.admin_id = an.member_id
+           ON an.member_id = l.admin_id
  LEFT JOIN (
           SELECT c.member_id
                , array_agg(f.name::text ORDER BY c.rank DESC, f.name::text) AS workfields
@@ -354,8 +357,8 @@ async function fetchPendingAccounts(): Promise<PendingAccount[]> {
         GROUP BY c.member_id
            ) wf
            ON wf.member_id = m.member_id
-     WHERE member_status = 'approved'
-  ORDER BY m.approved DESC NULLS LAST, m.created DESC
+    WHERE m.member_status = 'approved'
+  ORDER BY l.ts DESC NULLS LAST, m.created DESC
   `
   return await runQuery<PendingAccount>(queryString)
 }
