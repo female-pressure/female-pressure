@@ -1,7 +1,7 @@
 "use client"
 
-import { createAuthClient } from "better-auth/react"
 import type { Role } from "@/interfaces/Role"
+import { createAuthClient } from "better-auth/react"
 
 interface CustomUser {
   id: string

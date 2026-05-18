@@ -23,9 +23,11 @@ main() {
 
     case "$target" in
         staging)
+            export NEXT_PUBLIC_BASE_URL=https://test.femalepressure.net
             environment="test"
             ;;
         production)
+            export NEXT_PUBLIC_BASE_URL=https://femalepressure.net
             environment="prod"
             ;;
         *)
