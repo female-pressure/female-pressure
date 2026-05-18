@@ -302,13 +302,7 @@ const JoinRequestsTable = ({ requests }: Props) => {
               />
             </button>
           </div>
-          <div
-            className={classnames(
-              styles.tableCell,
-              styles.tableCellRight,
-              styles.headerIconCell
-            )}
-          >
+          <div className={classnames(styles.tableCell, styles.headerIconCell)}>
             <Image src={commentIcon} alt="comment" width={22} height={22} />
           </div>
           <div className={`${styles.tableCell}`}>
@@ -391,13 +385,18 @@ const JoinRequestsTable = ({ requests }: Props) => {
                       />
                     </div>
                   </div>
-                  <div className={classnames(styles.tableCell)}>
+                  <div
+                    className={classnames(
+                      styles.tableCell,
+                      styles.headerIconCell
+                    )}
+                  >
                     {hasComment ? (
                       <Image
                         src={commentIcon}
                         alt="has comment"
-                        width={16}
-                        height={16}
+                        width={22}
+                        height={22}
                         className={styles.commentIndicator}
                       />
                     ) : null}

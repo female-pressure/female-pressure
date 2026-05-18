@@ -109,9 +109,7 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
 }
 
 .commentIndicator {
-  display: inline-block;
-  width: 30px;
-  height: 30px;
+  display: block;
 }
 
 .checkboxOverride {
