@@ -3,6 +3,7 @@ import Image from "next/image"
 import Link from "next/link"
 import type { Metadata } from "next"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
+import { buildAssetUrl } from "@/lib/app"
 
 import styles from "./facts-2020.module.scss"
 
@@ -30,7 +31,7 @@ export default () => {
         <figure className="figurePictures">
           <Image
             className={styles.factsCover}
-            src="/images/facts2020/facts2020-cover.png"
+            src={buildAssetUrl("images/facts2020/facts2020-cover.png")}
             alt="FACTS 2020 cover"
             width={1400}
             height={440}
@@ -51,7 +52,7 @@ export default () => {
 
           <div className={styles.factsDownloadLinks}>
             <a
-              href="/pdfs/FACTS2020-femalepressure.pdf"
+              href={buildAssetUrl("pdfs/FACTS2020-femalepressure.pdf")}
               target="_blank"
               rel="noopener noreferrer"
               className={styles.clickLinkFacts}
@@ -165,7 +166,9 @@ export default () => {
             <Image
               className={styles.factsInfographic}
               unoptimized={true}
-              src="/images/facts2020/FACTS2020-infographic-1.png"
+              src={buildAssetUrl(
+                "images/facts2020/FACTS2020-infographic-1.png"
+              )}
               alt="FACTS 2020 infographic 1"
               width={1080}
               height={1080}
@@ -187,7 +190,9 @@ export default () => {
             <Image
               className={styles.factsInfographic}
               unoptimized={true}
-              src="/images/facts2020/FACTS2020-infographic-2.png"
+              src={buildAssetUrl(
+                "images/facts2020/FACTS2020-infographic-2.png"
+              )}
               alt="FACTS 2020 infographic 2"
               width={1080}
               height={1080}
@@ -455,7 +460,7 @@ export default () => {
         </p>
         <Image
           className={styles.factsTableImageHalf}
-          src="/images/facts2020/table1.svg"
+          src={buildAssetUrl("images/facts2020/table1.svg")}
           alt="table 1: number of festivals by year"
           width={500}
           height={425}
@@ -500,7 +505,7 @@ export default () => {
         <Image
           className={styles.factsFigureImageFull}
           unoptimized={true}
-          src="/images/facts2020/figure1.png"
+          src={buildAssetUrl("images/facts2020/figure1.png")}
           alt="figure 1: gender proportions of festival acts"
           width={1400}
           height={455}
@@ -520,7 +525,7 @@ export default () => {
         <Image
           className={styles.factsFigureImage}
           unoptimized={true}
-          src="/images/facts2020/figure2.png"
+          src={buildAssetUrl("images/facts2020/figure2.png")}
           alt="figure 2: female acts in % over time"
           width={1200}
           height={790}
@@ -532,7 +537,7 @@ export default () => {
         <Image
           className={styles.factsFigureImage}
           unoptimized={true}
-          src="/images/facts2020/figure3.png"
+          src={buildAssetUrl("images/facts2020/figure3.png")}
           alt="figure 3: female, male, non-binary, and mixed acts over time"
           width={1200}
           height={976}
@@ -549,7 +554,7 @@ export default () => {
         <Image
           className={styles.factsTableImageFull}
           unoptimized={true}
-          src="/images/facts2020/table2.svg"
+          src={buildAssetUrl("images/facts2020/table2.svg")}
           alt="table 2: gender proportions over time"
           width={1200}
           height={510}
@@ -565,7 +570,7 @@ export default () => {
         <Image
           className={styles.factsFigureImage}
           unoptimized={true}
-          src="/images/facts2020/figure4.png"
+          src={buildAssetUrl("images/facts2020/figure4.png")}
           alt="figure 4: female acts for festivals with 7 years of data"
           width={1400}
           height={1291}
@@ -586,7 +591,7 @@ export default () => {
         <Image
           className={styles.factsFigureImageFull}
           unoptimized={true}
-          src="/images/facts2020/figure5.png"
+          src={buildAssetUrl("images/facts2020/figure5.png")}
           alt="figure 5: gender proportions for European and North American festivals"
           width={1400}
           height={530}
@@ -601,7 +606,7 @@ export default () => {
         </p>
         <Image
           className={styles.factsTableImage}
-          src="/images/facts2020/table3.svg"
+          src={buildAssetUrl("images/facts2020/table3.svg")}
           alt="table 3: gender proportions for all regions"
           width={1200}
           height={530}
@@ -628,7 +633,7 @@ export default () => {
         </p>
         <Image
           className={styles.factsTableImageFull}
-          src="/images/facts2020/table4.svg"
+          src={buildAssetUrl("images/facts2020/table4.svg")}
           alt="table 4: gender proportion by country 2012 to 2019 and 2017
           to 2019"
           width={2110}
@@ -650,7 +655,7 @@ export default () => {
         <Image
           className={styles.factsFigureImage}
           unoptimized={true}
-          src="/images/facts2020/figure6.png"
+          src={buildAssetUrl("images/facts2020/figure6.png")}
           alt="figure 6: gender proportions by festival size in 3 and 5 categories"
           width={1400}
           height={748}
@@ -666,7 +671,7 @@ export default () => {
         </p>
         <Image
           className={styles.factsTableImageFull}
-          src="/images/facts2020/table5.svg"
+          src={buildAssetUrl("images/facts2020/table5.svg")}
           alt="table 5: gender proportions by festival size in 3 categories"
           width={1200}
           height={279}
@@ -678,7 +683,7 @@ export default () => {
         </p>
         <Image
           className={styles.factsTableImageFull}
-          src="/images/facts2020/table6.svg"
+          src={buildAssetUrl("images/facts2020/table6.svg")}
           alt="table 6: gender proportions by festival size in 5 categories"
           width={1200}
           height={372}
@@ -699,7 +704,7 @@ export default () => {
         </p>
         <Image
           className={styles.factsTableImageFull}
-          src="/images/facts2020/table7.svg"
+          src={buildAssetUrl("images/facts2020/table7.svg")}
           alt="table 7: gender proportions by gender of curators"
           width={1200}
           height={329}
@@ -719,7 +724,7 @@ export default () => {
         </p>
         <Image
           className={styles.factsTableImageFull}
-          src="/images/facts2020/table8.svg"
+          src={buildAssetUrl("images/facts2020/table8.svg")}
           alt="table 8: gender proportions by public funding"
           width={1200}
           height={279}
@@ -741,7 +746,7 @@ export default () => {
         </p>
         <Image
           className={styles.factsTableImageFull}
-          src="/images/facts2020/table9.svg"
+          src={buildAssetUrl("images/facts2020/table9.svg")}
           alt="table 9: gender proportions by audience size"
           width={1200}
           height={406}
@@ -764,7 +769,7 @@ export default () => {
         </p>
         <Image
           className={styles.factsTableImageFull}
-          src="/images/facts2020/table10.svg"
+          src={buildAssetUrl("images/facts2020/table10.svg")}
           alt="table 10: top ten festivals by female proportion 2017"
           width={1400}
           height={660}
@@ -776,7 +781,7 @@ export default () => {
         </p>
         <Image
           className={styles.factsTableImageFull}
-          src="/images/facts2020/table11.svg"
+          src={buildAssetUrl("images/facts2020/table11.svg")}
           alt="table 11: top ten festivals by female proportion 2018"
           width={1200}
           height={660}
@@ -788,7 +793,7 @@ export default () => {
         </p>
         <Image
           className={styles.factsTableImageFull}
-          src="/images/facts2020/table12.svg"
+          src={buildAssetUrl("images/facts2020/table12.svg")}
           alt="table 12: top ten festivals by female proportion 2019"
           width={1200}
           height={660}
@@ -811,7 +816,7 @@ export default () => {
         </p>
         <Image
           className={styles.factsTableImageFull}
-          src="/images/facts2020/table13.svg"
+          src={buildAssetUrl("images/facts2020/table13.svg")}
           alt="table 13: top ten festivals by male proportion 2017"
           width={1200}
           height={660}
@@ -823,7 +828,7 @@ export default () => {
         </p>
         <Image
           className={styles.factsTableImageFull}
-          src="/images/facts2020/table14.svg"
+          src={buildAssetUrl("images/facts2020/table14.svg")}
           alt="table 14: top ten festivals by male proportion 2018"
           width={1200}
           height={660}
@@ -835,7 +840,7 @@ export default () => {
         </p>
         <Image
           className={styles.factsTableImageFull}
-          src="/images/facts2020/table15.svg"
+          src={buildAssetUrl("images/facts2020/table15.svg")}
           alt="table 15: top ten festivals by male proportion 2019"
           width={1200}
           height={660}
@@ -1308,7 +1313,7 @@ export default () => {
         <p>
           For the appendices see the{" "}
           <a
-            href="/pdfs/FACTS2020-femalepressure.pdf"
+            href={buildAssetUrl("pdfs/FACTS2020-femalepressure.pdf")}
             target="_blank"
             rel="noopener noreferrer"
             className={styles.clickLinkFacts}

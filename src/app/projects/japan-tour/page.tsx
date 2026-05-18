@@ -3,6 +3,7 @@ import Image from "next/image"
 import Link from "next/link"
 import type { Metadata } from "next"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
+import { buildAssetUrl } from "@/lib/app"
 
 import styles from "./japan.module.scss"
 
@@ -60,7 +61,7 @@ export default () => {
           <Image
             className="imageStylePictures"
             unoptimized={true}
-            src="/images/japan/japan_tour_ad-by_irradiation.png"
+            src={buildAssetUrl("images/japan/japan_tour_ad-by_irradiation.png")}
             alt="japan tour ad"
             width="3000"
             height="1021"
@@ -78,7 +79,7 @@ export default () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/japan/flyer-osaka-front.jpg"
+              src={buildAssetUrl("images/japan/flyer-osaka-front.jpg")}
               alt="osaka flyer front"
               width="1500"
               height="1059"
@@ -90,7 +91,7 @@ export default () => {
               className="imageStylePictures"
               unoptimized={true}
               alt="osaka flyer back"
-              src="/images/japan/flyer-osaka-back.jpg"
+              src={buildAssetUrl("images/japan/flyer-osaka-back.jpg")}
               width="1500"
               height="1059"
             />
@@ -200,7 +201,7 @@ export default () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/japan/flyer-tokyo-front.png"
+              src={buildAssetUrl("images/japan/flyer-tokyo-front.png")}
               alt="tokyo flyer front"
               width="1500"
               height="1057"
@@ -212,7 +213,7 @@ export default () => {
               className="imageStylePictures"
               unoptimized={true}
               alt="tokyo flyer back"
-              src="/images/japan/flyer-tokyo-back.png"
+              src={buildAssetUrl("images/japan/flyer-tokyo-back.png")}
               width="1500"
               height="1057"
             />
@@ -293,7 +294,7 @@ export default () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/japan/flyer-naha-front.jpg"
+              src={buildAssetUrl("images/japan/flyer-naha-front.jpg")}
               alt="naha flyer front"
               width="1200"
               height="1200"
@@ -305,7 +306,7 @@ export default () => {
               className="imageStylePictures"
               unoptimized={true}
               alt="naha flyer back"
-              src="/images/japan/flyer-naha-back.jpg"
+              src={buildAssetUrl("images/japan/flyer-naha-back.jpg")}
               width="1200"
               height="1200"
             />
@@ -338,7 +339,7 @@ export default () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/japan/r_c++indigoirradiationjade.jpg"
+              src={buildAssetUrl("images/japan/r_c++indigoirradiationjade.jpg")}
               width={"565"}
               height={"375"}
               alt="c++, indigo, irradiation, jade"
@@ -352,7 +353,7 @@ export default () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/japan/c_reek.jpg"
+              src={buildAssetUrl("images/japan/c_reek.jpg")}
               width={"500"}
               height={"375"}
               alt="ree.k"
@@ -366,7 +367,7 @@ export default () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/japan/c_indigo.jpg"
+              src={buildAssetUrl("images/japan/c_indigo.jpg")}
               width={"500"}
               height={"375"}
               alt="electric indigo"
@@ -380,7 +381,7 @@ export default () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/japan/d_vjboothtokyo.jpg"
+              src={buildAssetUrl("images/japan/d_vjboothtokyo.jpg")}
               width={"500"}
               height={"375"}
               alt="vj booth amate-raxi"
@@ -394,7 +395,7 @@ export default () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/japan/j_c++_jade.jpg"
+              src={buildAssetUrl("images/japan/j_c++_jade.jpg")}
               width={"500"}
               height={"375"}
               alt="jade, c++"
@@ -408,7 +409,7 @@ export default () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/japan/d_mieko_irradiation_indigo.jpg"
+              src={buildAssetUrl("images/japan/d_mieko_irradiation_indigo.jpg")}
               width={"565"}
               height={"375"}
               alt="mieko, irradiation, electric indigo"
@@ -422,7 +423,7 @@ export default () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/japan/d_mieko.jpg"
+              src={buildAssetUrl("images/japan/d_mieko.jpg")}
               width={"565"}
               height={"375"}
               alt="dj mieko"
@@ -436,35 +437,7 @@ export default () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/japan/d_live1.jpg"
-              width={"500"}
-              height={"375"}
-              alt="irradiation, electric indigo live"
-            />
-            <figcaption>
-              irradiation, electric indigo playing live. photo by daisuke
-              takahashi
-            </figcaption>
-          </figure>
-          <figure className="figurePictures">
-            <Image
-              className="imageStylePictures"
-              unoptimized={true}
-              src="/images/japan/d_live1.jpg"
-              width={"565"}
-              height={"375"}
-              alt="irradiation, electric indigo live"
-            />
-            <figcaption>
-              irradiation, electric indigo playing live. video by jade & c++.
-              photo by daisuke takahashi
-            </figcaption>
-          </figure>
-          <figure className="figurePictures">
-            <Image
-              className="imageStylePictures"
-              unoptimized={true}
-              src="/images/japan/d_live2.jpg"
+              src={buildAssetUrl("images/japan/d_live1.jpg")}
               width={"500"}
               height={"375"}
               alt="irradiation, electric indigo live"
@@ -478,7 +451,7 @@ export default () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/japan/d_mayuri.jpg"
+              src={buildAssetUrl("images/japan/d_mayuri.jpg")}
               width={"565"}
               height={"375"}
               alt="mayuri"
@@ -491,7 +464,21 @@ export default () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/japan/d_haruka_etsu.jpg"
+              src={buildAssetUrl("images/japan/d_live2.jpg")}
+              width={"565"}
+              height={"375"}
+              alt="irradiation, electric indigo live"
+            />
+            <figcaption>
+              irradiation, electric indigo playing live. video by jade & c++.
+              photo by daisuke takahashi
+            </figcaption>
+          </figure>
+          <figure className="figurePictures">
+            <Image
+              className="imageStylePictures"
+              unoptimized={true}
+              src={buildAssetUrl("images/japan/d_haruka_etsu.jpg")}
               width={"500"}
               height={"375"}
               alt="sakota haruka, etsu"
@@ -504,7 +491,7 @@ export default () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/japan/d_etsuwork.jpg"
+              src={buildAssetUrl("images/japan/d_etsuwork.jpg")}
               width={"500"}
               height={"375"}
               alt="etsu"
@@ -517,7 +504,7 @@ export default () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/japan/d_etsu.jpg"
+              src={buildAssetUrl("images/japan/d_etsu.jpg")}
               width={"249"}
               height={"375"}
               alt="etsu drawing live"
@@ -530,7 +517,7 @@ export default () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/japan/d_haruka.jpg"
+              src={buildAssetUrl("images/japan/d_haruka.jpg")}
               width={"500"}
               height={"375"}
               alt="sakota haruka"
@@ -543,7 +530,7 @@ export default () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/japan/j_tokyometro.jpg"
+              src={buildAssetUrl("images/japan/j_tokyometro.jpg")}
               width={"500"}
               height={"375"}
               alt="tokyo metro"
@@ -554,7 +541,7 @@ export default () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/japan/j_beach.jpg"
+              src={buildAssetUrl("images/japan/j_beach.jpg")}
               width={"500"}
               height={"375"}
               alt="mayuri, irradiation"
@@ -568,7 +555,7 @@ export default () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/japan/p_calvin_indigo.jpg"
+              src={buildAssetUrl("images/japan/p_calvin_indigo.jpg")}
               width={"500"}
               height={"375"}
               alt="calvin, electric indigo"
@@ -582,7 +569,7 @@ export default () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/japan/m_beach.jpg"
+              src={buildAssetUrl("images/japan/m_beach.jpg")}
               width={"500"}
               height={"375"}
               alt="jade, c++"
@@ -595,7 +582,7 @@ export default () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/japan/s_musubiya.jpg"
+              src={buildAssetUrl("images/japan/s_musubiya.jpg")}
               width={"500"}
               height={"375"}
               alt="musubiya"
@@ -609,7 +596,7 @@ export default () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/japan/p_mieko_ferry.jpg"
+              src={buildAssetUrl("images/japan/p_mieko_ferry.jpg")}
               width={"500"}
               height={"375"}
               alt="mieko"
@@ -620,7 +607,7 @@ export default () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/japan/c_mayurihiroregimieko.jpg"
+              src={buildAssetUrl("images/japan/c_mayurihiroregimieko.jpg")}
               width={"500"}
               height={"375"}
               alt="mayuri, hiro, regi, mieko"
@@ -633,7 +620,7 @@ export default () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/japan/c_aufbaunaha1.jpg"
+              src={buildAssetUrl("images/japan/c_aufbaunaha1.jpg")}
               width={"500"}
               height={"375"}
               alt="setup at nekke2"
@@ -646,7 +633,7 @@ export default () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/japan/c_aufbaunaha2.jpg"
+              src={buildAssetUrl("images/japan/c_aufbaunaha2.jpg")}
               width={"500"}
               height={"375"}
               alt="setup at nekke2"
@@ -659,7 +646,7 @@ export default () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/japan/c_visualnaha1.jpg"
+              src={buildAssetUrl("images/japan/c_visualnaha1.jpg")}
               width={"500"}
               height={"375"}
               alt="visual art by c++ & jade"
@@ -672,7 +659,7 @@ export default () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/japan/c_visualnaha2.jpg"
+              src={buildAssetUrl("images/japan/c_visualnaha2.jpg")}
               width={"500"}
               height={"375"}
               alt="visual art by c++ & jade"
@@ -685,7 +672,7 @@ export default () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/japan/c_visualnaha3.jpg"
+              src={buildAssetUrl("images/japan/c_visualnaha3.jpg")}
               width={"500"}
               height={"375"}
               alt="visual art by c++ & jade"
@@ -698,7 +685,7 @@ export default () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/japan/s_gapingfish.jpg"
+              src={buildAssetUrl("images/japan/s_gapingfish.jpg")}
               width={"500"}
               height={"375"}
               alt="fish market"
@@ -709,7 +696,7 @@ export default () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/japan/s_suavefish.jpg"
+              src={buildAssetUrl("images/japan/s_suavefish.jpg")}
               width={"500"}
               height={"375"}
               alt="fish market"
@@ -720,7 +707,7 @@ export default () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/japan/s_pickles.jpg"
+              src={buildAssetUrl("images/japan/s_pickles.jpg")}
               width={"500"}
               height={"375"}
               alt="okinawa pickles"
@@ -733,7 +720,7 @@ export default () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/japan/p_dinner.jpg"
+              src={buildAssetUrl("images/japan/p_dinner.jpg")}
               width={"540"}
               height={"375"}
               alt="indigo, mieko, calvin, hevi, hiro, mayuri"
@@ -747,7 +734,7 @@ export default () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/japan/s_publicclock.jpg"
+              src={buildAssetUrl("images/japan/s_publicclock.jpg")}
               width={"500"}
               height={"375"}
               alt="view from narita express"
@@ -760,7 +747,7 @@ export default () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/japan/p_fujijama.jpg"
+              src={buildAssetUrl("images/japan/p_fujijama.jpg")}
               width={"500"}
               height={"375"}
               alt="fujiyama"
@@ -861,7 +848,7 @@ export default () => {
           <Image
             className="imageStylePictures"
             unoptimized={true}
-            src="/images/japan/japan_tour-anzeige.png"
+            src={buildAssetUrl("images/japan/japan_tour-anzeige.png")}
             alt="japan tour advertisement"
             width="1000"
             height="2824"

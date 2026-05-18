@@ -1,9 +1,9 @@
-import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
-
 import Image from "next/image"
 import Link from "next/link"
 import type { Metadata } from "next"
+import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
+import { buildAssetUrl } from "@/lib/app"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "pictures",
@@ -21,7 +21,7 @@ export default () => {
           <Image
             className="imageStylePictures"
             unoptimized={true}
-            src="/images/pictures/2024-keychange.jpg"
+            src={buildAssetUrl("images/pictures/2024-keychange.jpg")}
             alt="keychange award 2024"
             width="1500"
             height="1000"
@@ -44,7 +44,9 @@ export default () => {
           <Image
             className="imageStylePictures"
             unoptimized={true}
-            src="/images/pictures/2018-04-18-by_AndreasGockel.jpg"
+            src={buildAssetUrl(
+              "images/pictures/2018-04-18-by_AndreasGockel.jpg"
+            )}
             alt="tresor 2018"
             width="1440"
             height="900"
@@ -65,7 +67,7 @@ export default () => {
           <Image
             className="imageStylePictures"
             unoptimized={true}
-            src="/images/pictures/2016-CTM-Rojava1.jpg"
+            src={buildAssetUrl("images/pictures/2016-CTM-Rojava1.jpg")}
             alt="ctm rojave panel 2016"
             width="544"
             height="363"
@@ -88,7 +90,9 @@ export default () => {
           <Image
             className="imageStylePictures"
             unoptimized={true}
-            src="/images/pictures/2015-femalepressure-tumblr.jpg"
+            src={buildAssetUrl(
+              "images/pictures/2015-femalepressure-tumblr.jpg"
+            )}
             alt="f:p tumblr"
             width="1445"
             height="581"
@@ -110,7 +114,7 @@ export default () => {
           <Image
             className="imageStylePictures"
             unoptimized={true}
-            src="/images/pictures/POSTER-folded-RVB-1.jpg"
+            src={buildAssetUrl("images/pictures/POSTER-folded-RVB-1.jpg")}
             alt="PERSPECTIVES poster back"
             width="544"
             height="770"
@@ -131,7 +135,7 @@ export default () => {
           <Image
             className="imageStylePictures"
             unoptimized={true}
-            src="/images/pictures/POSTER-folded-RVB-2.jpg"
+            src={buildAssetUrl("images/pictures/POSTER-folded-RVB-2.jpg")}
             alt="PERSPECTIVES poster front"
             width="544"
             height="770"
@@ -152,7 +156,7 @@ export default () => {
           <Image
             className="imageStylePictures"
             unoptimized={true}
-            src="/images/pictures/2008-dvd1-collage.png"
+            src={buildAssetUrl("images/pictures/2008-dvd1-collage.png")}
             alt="dvd1 stills"
             height="750"
             width="1000"
@@ -170,7 +174,7 @@ export default () => {
           <Image
             className="imageStylePictures"
             unoptimized={true}
-            src="/images/pictures/vienna.jpg"
+            src={buildAssetUrl("images/pictures/vienna.jpg")}
             alt="open:sounds cd presentation"
             height="538"
             width="695"
@@ -190,7 +194,7 @@ export default () => {
           <Image
             className="imageStylePictures"
             unoptimized={true}
-            src="/images/pictures/hamburg.jpg"
+            src={buildAssetUrl("images/pictures/hamburg.jpg")}
             alt="f:p hamburg fraction"
             height="566"
             width="404"
@@ -205,7 +209,7 @@ export default () => {
           <Image
             className="imageStylePictures"
             unoptimized={true}
-            src="/images/pictures/2001-Titelfoto.jpg"
+            src={buildAssetUrl("images/pictures/2001-Titelfoto.jpg")}
             alt="groove magazine cover photo 2001"
             height="1348"
             width="1000"
@@ -220,7 +224,7 @@ export default () => {
           <Image
             className="imageStylePictures"
             unoptimized={true}
-            src="/images/pictures/famousfriends.jpg"
+            src={buildAssetUrl("images/pictures/famousfriends.jpg")}
             alt="famous friends"
             height="288"
             width="404"
@@ -235,7 +239,7 @@ export default () => {
           <Image
             className="imageStylePictures"
             unoptimized={true}
-            src="/images/pictures/ultraschall.jpg"
+            src={buildAssetUrl("images/pictures/ultraschall.jpg")}
             alt="ultraschall"
             height="288"
             width="404"
@@ -250,7 +254,7 @@ export default () => {
           <Image
             className="imageStylePictures"
             unoptimized={true}
-            src="/images/pictures/drawing.gif"
+            src={buildAssetUrl("images/pictures/drawing.gif")}
             alt="kittin's drawing"
             width="500"
             height="346"
@@ -265,7 +269,8 @@ export default () => {
 
         <figure className="figurePictures">
           <Image
-            src="/images/pictures/parade1.jpg"
+            unoptimized={true}
+            src={buildAssetUrl("images/pictures/parade1.jpg")}
             alt="free republic parade 1"
             width="303"
             height="209"
@@ -277,7 +282,8 @@ export default () => {
 
         <figure className="figurePictures">
           <Image
-            src="/images/pictures/parade2.jpg"
+            unoptimized={true}
+            src={buildAssetUrl("images/pictures/parade2.jpg")}
             alt="free republic parade 2"
             height="209"
             width="154"
@@ -291,7 +297,7 @@ export default () => {
           <Image
             className="imageStylePictures"
             unoptimized={true}
-            src="/images/pictures/u4.jpg"
+            src={buildAssetUrl("images/pictures/u4.jpg")}
             alt="f:p at U4 vienna"
             height="288"
             width="404"

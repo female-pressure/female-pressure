@@ -5,6 +5,7 @@ import type { Metadata } from "next"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
 import { CdTracklist } from "@/components/opensounds/CdTracklist"
 import { cd1Tracks } from "./tracklist"
+import { buildAssetUrl } from "@/lib/app"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "open:sounds",
@@ -105,7 +106,7 @@ export default async () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/opensounds/cover.png"
+              src={buildAssetUrl("images/opensounds/cover.png")}
               alt="cd1 cover front"
               width="500"
               height="435"
@@ -117,7 +118,7 @@ export default async () => {
               className="imageStylePictures"
               unoptimized={true}
               alt="cd1 cover back"
-              src="/images/opensounds/cover-back.png"
+              src={buildAssetUrl("images/opensounds/cover-back.png")}
               width="500"
               height="435"
             />
@@ -172,7 +173,7 @@ export default async () => {
           <Image
             className="imageStylePictures"
             unoptimized={true}
-            src="/images/pictures/vienna.jpg"
+            src={buildAssetUrl("images/pictures/vienna.jpg")}
             alt="cd presentation group photo at elektro gönner, vienna, 2006"
             width="695"
             height="538"
@@ -236,7 +237,7 @@ export default async () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/dvd/dvd-cover.png"
+              src={buildAssetUrl("images/dvd/dvd-cover.png")}
               alt="dvd1 cover front"
               width="500"
               height="654"
@@ -248,7 +249,7 @@ export default async () => {
               className="imageStylePictures"
               unoptimized={true}
               alt="dvd1 cover back"
-              src="/images/dvd/dvd-cover-back.png"
+              src={buildAssetUrl("images/dvd/dvd-cover-back.png")}
               width="500"
               height="654"
             />

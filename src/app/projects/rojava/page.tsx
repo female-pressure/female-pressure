@@ -3,6 +3,7 @@ import Image from "next/image"
 import Link from "next/link"
 import type { Metadata } from "next"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
+import { buildAssetUrl } from "@/lib/app"
 
 import styles from "./rojava.module.scss"
 
@@ -262,7 +263,7 @@ export default async () => {
         <div className="picturesGrid">
           <figure className="figurePictures">
             <Image
-              src="/images/rojava/rojava_4_posters_RGB-2.jpg"
+              src={buildAssetUrl("images/rojava/rojava_4_posters_RGB-2.jpg")}
               alt="#rojava poster 2"
               unoptimized={true}
               width="1191"
@@ -272,7 +273,7 @@ export default async () => {
           </figure>
           <figure className="figurePictures">
             <Image
-              src="/images/rojava/rojava_4_posters_RGB-4.jpg"
+              src={buildAssetUrl("images/rojava/rojava_4_posters_RGB-4.jpg")}
               alt="#rojava poster 4"
               unoptimized={true}
               width="1191"
@@ -282,7 +283,7 @@ export default async () => {
           </figure>
           <figure className="figurePictures">
             <Image
-              src="/images/rojava/rojava_4_posters_RGB-3.jpg"
+              src={buildAssetUrl("images/rojava/rojava_4_posters_RGB-3.jpg")}
               alt="#rojava poster 3"
               unoptimized={true}
               width="1191"
@@ -292,7 +293,7 @@ export default async () => {
           </figure>
           <figure className="figurePictures">
             <Image
-              src="/images/rojava/rojava_4_posters_RGB-1.jpg"
+              src={buildAssetUrl("images/rojava/rojava_4_posters_RGB-1.jpg")}
               alt="#rojava poster 1"
               unoptimized={true}
               width="1191"
@@ -413,7 +414,7 @@ export default async () => {
         <div className="picturesGrid">
           <figure className="figurePictures">
             <Image
-              src="/images/rojava/2016-CTM-Rojava1.jpg"
+              src={buildAssetUrl("images/rojava/2016-CTM-Rojava1.jpg")}
               alt="ctm 2016 rojava panel group photo"
               unoptimized={true}
               width="544"
@@ -427,7 +428,7 @@ export default async () => {
           </figure>
           <figure className="figurePictures">
             <Image
-              src="/images/rojava/2016-CTM-Rojava2.jpg"
+              src={buildAssetUrl("images/rojava/2016-CTM-Rojava2.jpg")}
               alt="ctm 2016 rojava panel group photo"
               width="544"
               height="363"

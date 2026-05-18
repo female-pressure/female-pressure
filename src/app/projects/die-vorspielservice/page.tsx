@@ -3,6 +3,7 @@ import Image from "next/image"
 import Link from "next/link"
 import type { Metadata } from "next"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
+import { buildAssetUrl } from "@/lib/app"
 
 import styles from "./vs.module.scss"
 
@@ -116,7 +117,7 @@ export default async () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/vs/fluc-vs-2017-11-21-1kl.jpg"
+              src={buildAssetUrl("images/vs/fluc-vs-2017-11-21-1kl.jpg")}
               width={"267"}
               height={"200"}
               alt="amina, indigo, chra"
@@ -126,7 +127,7 @@ export default async () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/vs/fluc-vs-2017-11-21-2kl.jpg"
+              src={buildAssetUrl("images/vs/fluc-vs-2017-11-21-2kl.jpg")}
               width={"267"}
               height={"200"}
               alt="amina, indigo, chra"
@@ -136,7 +137,7 @@ export default async () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/vs/fluc-vs-2017-11-21-3kl.jpg"
+              src={buildAssetUrl("images/vs/fluc-vs-2017-11-21-3kl.jpg")}
               width={"267"}
               height={"200"}
               alt="amina, chra, indigo"
@@ -146,7 +147,7 @@ export default async () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/vs/fluc-vs-2017-11-21-4kl.jpg"
+              src={buildAssetUrl("images/vs/fluc-vs-2017-11-21-4kl.jpg")}
               width={"267"}
               height={"200"}
               alt="amina, indigo, chra"
@@ -172,7 +173,7 @@ export default async () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/vs/Zentrale-vs-2016-12-16-1kl.jpg"
+              src={buildAssetUrl("images/vs/Zentrale-vs-2016-12-16-1kl.jpg")}
               width="267"
               height="200"
               alt="indigo, amina, jade"
@@ -182,7 +183,7 @@ export default async () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/vs/Zentrale-vs-2016-12-16-2kl.jpg"
+              src={buildAssetUrl("images/vs/Zentrale-vs-2016-12-16-2kl.jpg")}
               width="267"
               height="200"
               alt="indigo, amina"
@@ -192,7 +193,7 @@ export default async () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/vs/Zentrale-vs-2016-12-16-3kl.jpg"
+              src={buildAssetUrl("images/vs/Zentrale-vs-2016-12-16-3kl.jpg")}
               width="267"
               height="200"
               alt="indigo, amina"
@@ -202,7 +203,7 @@ export default async () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/vs/Zentrale-vs-2016-12-16-4kl.jpg"
+              src={buildAssetUrl("images/vs/Zentrale-vs-2016-12-16-4kl.jpg")}
               width="267"
               height="200"
               alt="indigo, amina, jade"
@@ -228,7 +229,7 @@ export default async () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/vs/vs24.jpg"
+              src={buildAssetUrl("images/vs/vs24.jpg")}
               width="226"
               height="150"
               alt="amina handke, irradiation, electric indigo"
@@ -238,7 +239,7 @@ export default async () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/vs/vs25.jpg"
+              src={buildAssetUrl("images/vs/vs25.jpg")}
               width="226"
               height="150"
               alt="amina handke, chra, irradiation, electric indigo"
@@ -248,7 +249,7 @@ export default async () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/vs/vs26.jpg"
+              src={buildAssetUrl("images/vs/vs26.jpg")}
               width="226"
               height="150"
               alt="amina handke, chra, irradiation, electric indigo"
@@ -258,7 +259,7 @@ export default async () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/vs/vs27.jpg"
+              src={buildAssetUrl("images/vs/vs27.jpg")}
               width="226"
               height="150"
               alt="amina handke, chra, rosa danner, irradiation, electric indigo"
@@ -284,7 +285,7 @@ export default async () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/vs/vs12.jpg"
+              src={buildAssetUrl("images/vs/vs12.jpg")}
               width="200"
               height="200"
               alt="amina, indigo, roz, irradiation"
@@ -294,7 +295,7 @@ export default async () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/vs/vs15.jpg"
+              src={buildAssetUrl("images/vs/vs15.jpg")}
               width="200"
               height="200"
               alt="amina, roz, indigo"
@@ -304,7 +305,7 @@ export default async () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/vs/vs21.jpg"
+              src={buildAssetUrl("images/vs/vs21.jpg")}
               width="200"
               height="200"
               alt="amina, roz, indigo"
@@ -314,7 +315,7 @@ export default async () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/vs/vs22.jpg"
+              src={buildAssetUrl("images/vs/vs22.jpg")}
               width="200"
               height="200"
               alt="indigo, amina"
@@ -324,7 +325,7 @@ export default async () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/vs/vs13.jpg"
+              src={buildAssetUrl("images/vs/vs13.jpg")}
               width="133"
               height="200"
               alt="amina, roz"
@@ -334,7 +335,7 @@ export default async () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/vs/vs14.jpg"
+              src={buildAssetUrl("images/vs/vs14.jpg")}
               width="133"
               height="200"
               alt="amina, roz"
@@ -344,7 +345,7 @@ export default async () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/vs/vs23.jpg"
+              src={buildAssetUrl("images/vs/vs23.jpg")}
               width="133"
               height="200"
               alt="album cover projection"
@@ -354,7 +355,7 @@ export default async () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/vs/vs19.jpg"
+              src={buildAssetUrl("images/vs/vs19.jpg")}
               width="133"
               height="200"
               alt="amina, roz, indigo, irr"
@@ -364,7 +365,7 @@ export default async () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/vs/vs17.jpg"
+              src={buildAssetUrl("images/vs/vs17.jpg")}
               width="200"
               height="200"
               alt="roz, amina"
@@ -374,7 +375,7 @@ export default async () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/vs/vs18.jpg"
+              src={buildAssetUrl("images/vs/vs18.jpg")}
               width="200"
               height="200"
               alt="buyer, amina"
@@ -384,7 +385,7 @@ export default async () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/vs/vs20.jpg"
+              src={buildAssetUrl("images/vs/vs20.jpg")}
               width="200"
               height="200"
               alt="irradiation"
@@ -394,7 +395,7 @@ export default async () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/vs/vs16.jpg"
+              src={buildAssetUrl("images/vs/vs16.jpg")}
               width="300"
               height="200"
               alt="indigo signing a record"
@@ -412,7 +413,7 @@ export default async () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/vs/vs4.jpg"
+              src={buildAssetUrl("images/vs/vs4.jpg")}
               width="267"
               height="150"
               alt="amina"
@@ -422,7 +423,7 @@ export default async () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/vs/vs5.jpg"
+              src={buildAssetUrl("images/vs/vs5.jpg")}
               width="267"
               height="150"
               alt="irradiation, indigo, roz, missus, amina"
@@ -432,7 +433,7 @@ export default async () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/vs/vs6.jpg"
+              src={buildAssetUrl("images/vs/vs6.jpg")}
               width="267"
               height="150"
               alt="screen projection"
@@ -442,7 +443,7 @@ export default async () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/vs/vs7.jpg"
+              src={buildAssetUrl("images/vs/vs7.jpg")}
               width="267"
               height="150"
               alt="irradiation, indigo, roz, missus, buyer"
@@ -452,7 +453,7 @@ export default async () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/vs/vs8.jpg"
+              src={buildAssetUrl("images/vs/vs8.jpg")}
               width="267"
               height="150"
               alt="roz"
@@ -462,7 +463,7 @@ export default async () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/vs/vs9.jpg"
+              src={buildAssetUrl("images/vs/vs9.jpg")}
               width="267"
               height="150"
               alt="indigo"
@@ -472,7 +473,7 @@ export default async () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/vs/vs10.jpg"
+              src={buildAssetUrl("images/vs/vs10.jpg")}
               width="267"
               height="150"
               alt="irradiation, indigo"
@@ -482,7 +483,7 @@ export default async () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/vs/vs11.jpg"
+              src={buildAssetUrl("images/vs/vs11.jpg")}
               width="267"
               height="150"
               alt="irradiation, roz"
@@ -500,7 +501,7 @@ export default async () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/vs/vs1.jpg"
+              src={buildAssetUrl("images/vs/vs1.jpg")}
               width="200"
               height="150"
               alt="indigo, irr"
@@ -510,7 +511,7 @@ export default async () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/vs/vs2.jpg"
+              src={buildAssetUrl("images/vs/vs2.jpg")}
               width="200"
               height="150"
               alt="electric indigo, irradiation"
@@ -520,7 +521,7 @@ export default async () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/vs/vs3.jpg"
+              src={buildAssetUrl("images/vs/vs3.jpg")}
               width="200"
               height="150"
               alt="electric indigo, irradiation"

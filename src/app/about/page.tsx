@@ -6,6 +6,7 @@ import Image from "next/image"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import type { Metadata } from "next"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
+import { buildAssetUrl } from "@/lib/app"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "about",
@@ -336,13 +337,13 @@ export default function AboutPage() {
             }}
           >
             <Image
-              src="/images/BMWKMS_Logo_EN.svg"
+              src={buildAssetUrl("images/about/BMWKMS_Logo_EN.svg")}
               alt="Federal Ministry Housing, Arts, Culture, Media and Sport, Republic of Austria"
               width={187}
               height={77}
             />
             <Image
-              src="/images/tagderclubkultur.svg"
+              src={buildAssetUrl("images/about/tagderclubkultur.svg")}
               alt="Tag der Klubkultur 2020"
               width={107}
               height={53}

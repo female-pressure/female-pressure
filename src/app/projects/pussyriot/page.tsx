@@ -3,6 +3,7 @@ import Image from "next/image"
 import Link from "next/link"
 import type { Metadata } from "next"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
+import { buildAssetUrl } from "@/lib/app"
 
 import styles from "./pussyriot.module.scss"
 
@@ -26,7 +27,7 @@ export default () => {
         >
           <Image
             unoptimized={true}
-            src="/images/pussyriot/pussyriot.gif"
+            src={buildAssetUrl("images/pussyriot/pussyriot.gif")}
             alt="pussy riot freedom logo"
             width={100}
             height={100}

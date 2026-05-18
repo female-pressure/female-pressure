@@ -4,6 +4,7 @@ import Link from "next/link"
 import type { Metadata } from "next"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
 import { DvdTrackList, dvd1Tracks } from "@/components/opensounds/DvdTracklist"
+import { buildAssetUrl } from "@/lib/app"
 
 import styles from "./dvd1.module.scss"
 
@@ -52,7 +53,7 @@ export default async () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/dvd/dvd-cover.png"
+              src={buildAssetUrl("images/dvd/dvd-cover.png")}
               alt="dvd1 cover front"
               width="500"
               height="654"
@@ -70,7 +71,7 @@ export default async () => {
                 className="imageStylePictures"
                 unoptimized={true}
                 alt="dvd1 cover back"
-                src="/images/dvd/dvd-cover-back.png"
+                src={buildAssetUrl("images/dvd/dvd-cover-back.png")}
                 width="500"
                 height="654"
               />
@@ -103,7 +104,7 @@ export default async () => {
           <Image
             className="imageStylePictures"
             unoptimized={true}
-            src="/images/pictures/2008-dvd1-collage.png"
+            src={buildAssetUrl("images/pictures/2008-dvd1-collage.png")}
             alt="dvd1 stills collage"
             width="1000"
             height="750"
@@ -116,7 +117,7 @@ export default async () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/stills/06_ridinmix_jade.jpg"
+              src={buildAssetUrl("images/stills/06_ridinmix_jade.jpg")}
               alt="screenshot video 06: jade"
               width="3000"
               height="2400"
@@ -127,7 +128,7 @@ export default async () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/stills/08_ridin_vj_azz.jpg"
+              src={buildAssetUrl("images/stills/08_ridin_vj_azz.jpg")}
               alt="screenshot video 08: vj azz"
               width="3000"
               height="2400"
@@ -138,7 +139,7 @@ export default async () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/stills/09_darkanimals_ccc.jpg"
+              src={buildAssetUrl("images/stills/09_darkanimals_ccc.jpg")}
               alt="screenshot video 09: c++"
               width="3000"
               height="2400"
@@ -149,7 +150,7 @@ export default async () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/stills/15_mindout_ni_laura.jpg"
+              src={buildAssetUrl("images/stills/15_mindout_ni_laura.jpg")}
               alt="screenshot video 15: ni & boeseberta"
               width="3000"
               height="2400"
@@ -160,7 +161,7 @@ export default async () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/stills/19_darkling_novemba.jpg"
+              src={buildAssetUrl("images/stills/19_darkling_novemba.jpg")}
               alt="screenshot video 19: nowemba"
               width="3000"
               height="2400"
@@ -171,7 +172,7 @@ export default async () => {
             <Image
               className="imageStylePictures"
               unoptimized={true}
-              src="/images/stills/20_elektrabregenz.jpg"
+              src={buildAssetUrl("images/stills/20_elektrabregenz.jpg")}
               alt="screenshot video 20: elektra bregenz"
               width="3000"
               height="2400"

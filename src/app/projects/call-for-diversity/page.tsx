@@ -6,6 +6,7 @@ import type { Metadata } from "next"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
 import AnimatedEye from "@/components/shared/AnimatedEye"
 import classNames from "classnames"
+import { buildAssetUrl } from "@/lib/app"
 
 import styles from "./diversity.module.scss"
 
@@ -150,7 +151,7 @@ export default () => {
           hrát a uviděli vystupovat. Výsledky našeho průzkumu naleznete zde:{" "}
           <a
             className="clickLink"
-            href="/pdfs/fempressreport-03-2013.pdf"
+            href={buildAssetUrl("pdfs/fempressreport-03-2013.pdf")}
             target="_blank"
             rel="noopener noreferrer"
             title="/pdfs/fempressreport-03-2013.pdf"
@@ -286,7 +287,7 @@ export default () => {
           <p>
             <a
               className="clickLink"
-              href="/pdfs/femalepressure-statement_CZ.pdf"
+              href={buildAssetUrl("pdfs/femalepressure-statement_CZ.pdf")}
               id="german"
             >
               Stáhnout naše prohlášení jako PDF
@@ -385,7 +386,7 @@ export default () => {
           unserer Recherchen ist hier zu finden:{" "}
           <a
             className="clickLink"
-            href="/pdfs/fempressreport-03-2013.pdf"
+            href={buildAssetUrl("pdfs/fempressreport-03-2013.pdf")}
             target="_blank"
             rel="noopener noreferrer"
             title="/pdfs/fempressreport-03-2013.pdf"
@@ -523,7 +524,7 @@ export default () => {
           <p>
             <a
               className="clickLink"
-              href="/pdfs/femalepressure-statement_DE.pdf"
+              href={buildAssetUrl("pdfs/femalepressure-statement_DE.pdf")}
               id="greek"
             >
               Download unseres Statements als PDF
@@ -629,7 +630,7 @@ export default () => {
           αποτελέσματα της έως τώρα έρευνάς μας, εδώ:
           <a
             className="clickLink"
-            href="/pdfs/fempressreport-03-2013.pdf"
+            href={buildAssetUrl("pdfs/fempressreport-03-2013.pdf")}
             target="_blank"
             rel="noopener noreferrer"
             title="/pdfs/fempressreport-03-2013.pdf"
@@ -777,7 +778,7 @@ export default () => {
           <p>
             <a
               className="clickLink"
-              href="/pdfs/femalepressure-statement_EL.pdf"
+              href={buildAssetUrl("pdfs/femalepressure-statement_EL.pdf")}
               id="english"
             >
               κατεβάστε την δήλωσή μας σε μορφή PDF
@@ -877,7 +878,7 @@ export default () => {
           research so far here:{" "}
           <a
             className="clickLink"
-            href="/pdfs/fempressreport-03-2013.pdf"
+            href={buildAssetUrl("pdfs/fempressreport-03-2013.pdf")}
             target="_blank"
             rel="noopener noreferrer"
             title="/pdfs/fempressreport-03-2013.pdf"
@@ -1014,7 +1015,7 @@ export default () => {
           <p>
             <a
               className="clickLink"
-              href="/pdfs/femalepressure-statement_EN.pdf"
+              href={buildAssetUrl("pdfs/femalepressure-statement_EN.pdf")}
               id="spanish"
             >
               download our statements as PDF
@@ -1117,7 +1118,7 @@ export default () => {
           investigación hasta la fecha aquí:{" "}
           <a
             className="clickLink"
-            href="/pdfs/fempressreport-03-2013.pdf"
+            href={buildAssetUrl("pdfs/fempressreport-03-2013.pdf")}
             target="_blank"
             rel="noopener noreferrer"
             title="/pdfs/fempressreport-03-2013.pdf"
@@ -1265,7 +1266,7 @@ export default () => {
           <p>
             <a
               className="clickLink"
-              href="/pdfs/femalepressure-statement_ES.pdf"
+              href={buildAssetUrl("pdfs/femalepressure-statement_ES.pdf")}
               id="french"
             >
               descarga nuestra nota de prensa en PDF
@@ -1373,7 +1374,7 @@ export default () => {
           nous avons menées jusqu'à présent:{" "}
           <a
             className="clickLink"
-            href="/pdfs/fempressreport-03-2013.pdf"
+            href={buildAssetUrl("pdfs/fempressreport-03-2013.pdf")}
             target="_blank"
             rel="noopener noreferrer"
             title="/pdfs/fempressreport-03-2013.pdf"
@@ -1522,7 +1523,7 @@ export default () => {
           <p>
             <a
               className="clickLink"
-              href="/pdfs/femalepressure-statement_FR.pdf"
+              href={buildAssetUrl("pdfs/femalepressure-statement_FR.pdf")}
               id="italian"
             >
               télécharge notre dossier en PDF
@@ -1623,7 +1624,7 @@ export default () => {
           ricerca sono disponibili al seguente link:{" "}
           <a
             className="clickLink"
-            href="/pdfs/fempressreport-03-2013.pdf"
+            href={buildAssetUrl("pdfs/fempressreport-03-2013.pdf")}
             target="_blank"
             rel="noopener noreferrer"
             title="/pdfs/fempressreport-03-2013.pdf"
@@ -1764,7 +1765,7 @@ export default () => {
           <p>
             <a
               className="clickLink"
-              href="/pdfs/femalepressure-statement_IT.pdf"
+              href={buildAssetUrl("pdfs/femalepressure-statement_IT.pdf")}
               id="japanese"
             >
               scarica il nostro comunicato in formato PDF
@@ -1851,7 +1852,7 @@ export default () => {
           （参考）統計結果：
           <a
             className="clickLink"
-            href="/pdfs/fempressreport-03-2013.pdf"
+            href={buildAssetUrl("pdfs/fempressreport-03-2013.pdf")}
             target="_blank"
             rel="noopener noreferrer"
             title="/pdfs/fempressreport-03-2013.pdf"
@@ -1976,7 +1977,7 @@ export default () => {
           <p>
             <a
               className="clickLink"
-              href="/pdfs/femalepressure-statement_JP.pdf"
+              href={buildAssetUrl("pdfs/femalepressure-statement_JP.pdf")}
               id="polish"
             >
               声明書のPDFダウンロード
@@ -2076,7 +2077,7 @@ export default () => {
           wynikami naszych dotychczasowych badań można się zapoznać tutaj:{" "}
           <a
             className="clickLink"
-            href="/pdfs/fempressreport-03-2013.pdf"
+            href={buildAssetUrl("pdfs/fempressreport-03-2013.pdf")}
             target="_blank"
             rel="noopener noreferrer"
             title="/pdfs/fempressreport-03-2013.pdf"
@@ -2216,7 +2217,7 @@ export default () => {
           <p>
             <a
               className="clickLink"
-              href="/pdfs/femalepressure-statement_PL.pdf"
+              href={buildAssetUrl("pdfs/femalepressure-statement_PL.pdf")}
               id="portugese"
             >
               Pobierz nasze oświadczenie jako PDF
@@ -2318,7 +2319,7 @@ export default () => {
           realizada até agora neste link:{" "}
           <a
             className="clickLink"
-            href="/pdfs/fempressreport-03-2013.pdf"
+            href={buildAssetUrl("pdfs/fempressreport-03-2013.pdf")}
             target="_blank"
             rel="noopener noreferrer"
             title="/pdfs/fempressreport-03-2013.pdf"
@@ -2461,7 +2462,7 @@ export default () => {
           <p>
             <a
               className="clickLink"
-              href="/pdfs/femalepressure-statement_PT.pdf"
+              href={buildAssetUrl("pdfs/femalepressure-statement_PT.pdf")}
             >
               descarregar o nosso comunicado em PDF
             </a>
