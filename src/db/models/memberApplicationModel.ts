@@ -71,11 +71,11 @@ async function checkAccountHash(token: string): Promise<{
               'firstName', m.disclose_first_name,
               'lastName', m.disclose_last_name,
               'nickname', m.disclose_nickname
-         ) AS disclose
+           ) AS disclose
         FROM members m
    LEFT JOIN names n ON n.member_id = m.member_id
              AND n.name_type = 'display_name'
- LEFT JOIN (
+   LEFT JOIN (
               SELECT c.member_id
                    , ARRAY_AGG(
                       f.name::text ORDER BY c.rank DESC,
@@ -86,7 +86,7 @@ async function checkAccountHash(token: string): Promise<{
                WHERE f.path[1] = 'work field'
             GROUP BY c.member_id
            ) wf
-           ON wf.member_id = m.member_id
+             ON wf.member_id = m.member_id
        WHERE account_hash = $1
              AND member_status = 'approved'
              AND email_verified IS NOT NULL
@@ -125,6 +125,19 @@ async function createMemberApplication(
   } finally {
     client.release()
   }
+}
+
+async function deleteMemberApplication(
+  memberId: string
+): Promise<string | null> {
+  const query = `
+    DELETE FROM members
+          WHERE member_id = $1
+            AND member_status = 'applicant'
+      RETURNING email
+  `
+  const result = await runQuery<{ email: string }>(query, [memberId])
+  return result.length > 0 ? result[0].email : null
 }
 
 async function createAccount(
@@ -307,62 +320,45 @@ async function fetchJoinRequests(): Promise<JoinRequest[]> {
 
 async function fetchPendingAccounts(): Promise<PendingAccount[]> {
   const queryString = `
-      WITH web_link_name AS (
-            SELECT web_link
-                 , member_id
-             FROM names
-            WHERE name_type = 'link'
-           ),
-           artist_name_name AS (
-            SELECT name
-                 , member_id
-             FROM names
-            WHERE name_type = 'display_name'
-           ),
-           admin_name AS (
-             SELECT name
-                  , member_id
-               FROM names
-              WHERE name_type = 'display_name'
+      WITH workfields AS (
+                SELECT c.member_id
+                     , array_agg(f.name::text ORDER BY c.rank DESC, f.name::text) AS workfields
+                  FROM fieldsgenres_conn c
+                  JOIN fieldsgenres_v f ON f.name = c.name
+                 WHERE f.path[1] = 'work field'
+              GROUP BY c.member_id
            )
     SELECT m.member_id
-     , m.created
-     , l.ts AS approved
-     , m.first_name
-     , m.last_name
-     , an.name AS artist_name
-     , m.email
-     , wl.web_link
-     , wf.workfields
-     , m.join_motive
-     , m.gender_explain
-     , m.comment
-     , ap.name AS approved_by
-FROM members m
-LEFT JOIN NAMES an
-     ON an.member_id = m.member_id
-     AND an.name_type = 'display_name'
-LEFT JOIN NAMES wl
-     ON wl.member_id = m.member_id
-     AND wl.name_type = 'link'
-     AND wl.rank = 1
-LEFT JOIN (
-     SELECT c.member_id
-          , array_agg(f.name ORDER BY c.rank) AS workfields
-     FROM fieldsgenres_conn c
-     JOIN fieldsgenres_v f
-          ON f.name = c.name
-          AND f.path[1] = 'work field'
-     GROUP BY c.member_id
-) wf ON wf.member_id = m.member_id
-LEFT JOIN log l
-     ON l.member_id = m.member_id
-     AND l.action = 'admin approved applicant'
-LEFT JOIN NAMES ap
-     ON ap.member_id = l.admin_id
-     AND ap.name_type = 'display_name'
-WHERE m.member_status = 'approved'
-ORDER BY approved DESC
+         , m.created
+         , log.ts AS approved
+         , m.first_name
+         , m.last_name
+         , artist.name AS artist_name
+         , m.email
+         , wl.web_link
+         , wf.workfields
+         , m.join_motive
+         , m.gender_explain
+         , m.comment
+         , admin.name AS approved_by
+      FROM members m
+ LEFT JOIN names wl
+        ON m.member_id = wl.member_id
+       AND wl.name_type = 'link'
+       AND wl.rank = 1
+ LEFT JOIN workfields wf
+        ON wf.member_id = m.member_id
+ LEFT JOIN names artist
+        ON m.member_id = artist.member_id
+       AND artist.name_type = 'display_name'
+ LEFT JOIN log
+        ON log.member_id = m.member_id
+       AND log.action = 'admin approved applicant'
+ LEFT JOIN names admin
+        ON admin.member_id = log.admin_id
+       AND admin.name_type = 'display_name'
+     WHERE m.member_status = 'approved'
+  ORDER BY approved DESC
   `
   return await runQuery<PendingAccount>(queryString)
 }
@@ -374,16 +370,16 @@ async function fetchPendingMailingListRequests(): Promise<
       SELECT ml.request
            , ml.member_id
            , COALESCE(m.nickname, m.first_name) AS greeting_name
-           , dn.name AS display_name
+           , n.name AS display_name
            , m.slug AS profile_slug
            , m.email AS email_address
            , ml.done
         FROM ml_requests ml
         JOIN members m
           ON m.member_id = ml.member_id
-   LEFT JOIN names dn
-          ON dn.member_id = m.member_id
-         AND dn.name_type = 'display_name'::name_type
+   LEFT JOIN names n
+          ON n.member_id = m.member_id
+         AND n.name_type = 'display_name'::name_type
        WHERE ml.done IS NULL
     ORDER BY ml.request DESC
   `
@@ -397,31 +393,20 @@ async function fetchCompletedMailingListRequests(): Promise<
       SELECT ml.request
            , ml.member_id
            , COALESCE(m.nickname, m.first_name) AS greeting_name
-           , dn.name AS display_name
+           , n.name AS display_name
            , m.slug AS profile_slug
            , m.email AS email_address
            , ml.done
         FROM ml_requests ml
         JOIN members m
           ON m.member_id = ml.member_id
-   LEFT JOIN names dn
-          ON dn.member_id = m.member_id
-         AND dn.name_type = 'display_name'::name_type
+   LEFT JOIN names n
+          ON n.member_id = m.member_id
+         AND n.name_type = 'display_name'::name_type
        WHERE ml.done IS NOT NULL
     ORDER BY ml.done DESC
   `
   return await runQuery<MailingListRequest>(queryString)
-}
-
-async function deleteJoinRequest(memberId: string) {
-  const query = `
-    DELETE FROM members
-          WHERE member_id = $1
-            AND member_status = 'applicant'
-      RETURNING member_id
-  `
-  const deletedRows = await runQuery<{ member_id: string }>(query, [memberId])
-  return deletedRows.length > 0
 }
 
 async function completeMailingListRequest(memberId: string) {
@@ -433,7 +418,6 @@ async function completeMailingListRequest(memberId: string) {
      WHERE ml.member_id = m.member_id
        AND ml.member_id = $1
        AND ml.done IS NULL
- RETURNING ml.member_id
   `
   const updatedRows = await runQuery<{ member_id: string }>(query, [memberId])
   return updatedRows.length > 0
@@ -443,9 +427,9 @@ export {
   approveMemberApplication,
   createAccount,
   createMemberApplication,
+  deleteMemberApplication,
   checkAccountHash,
   completeMailingListRequest,
-  deleteJoinRequest,
   fetchCompletedMailingListRequests,
   fetchPendingMailingListRequests,
   fetchPendingAccounts,

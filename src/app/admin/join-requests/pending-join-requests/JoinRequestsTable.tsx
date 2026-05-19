@@ -216,9 +216,19 @@ const JoinRequestsTable = ({ requests }: Props) => {
     setSelectedId(null)
   }
 
-  function declineRequest(request: JoinRequest, message: string) {
-    // eslint-disable-next-line no-console
-    console.error("not implemented", request, message)
+  async function declineRequest({ member_id }: JoinRequest, message: string) {
+    const response = await fetch(
+      `/api/admin/join-requests/${member_id}/decline`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message }),
+      }
+    )
+    if (!response.ok) {
+      return
+    }
+    setSelectedId(null)
   }
 
   function deleteRequest(request: JoinRequest) {

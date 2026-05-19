@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 import { auth } from "@/lib/auth-server"
-import { deleteJoinRequest } from "@/db/models/memberApplicationModel"
+import { deleteMemberApplication } from "@/db/models/memberApplicationModel"
 
 type RouteContext = {
   params: Promise<{ memberId: string }>
@@ -10,7 +10,7 @@ export async function DELETE(_: Request, context: RouteContext) {
   try {
     const session = await auth()
     if (!session?.user?.isAdmin) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
     }
 
     const { memberId } = await context.params
@@ -18,7 +18,7 @@ export async function DELETE(_: Request, context: RouteContext) {
       return NextResponse.json({ error: "Invalid member id" }, { status: 400 })
     }
 
-    const result = await deleteJoinRequest(memberId)
+    const result = await deleteMemberApplication(memberId)
     if (!result) {
       return NextResponse.json(
         { error: "Join request not found or already removed" },
