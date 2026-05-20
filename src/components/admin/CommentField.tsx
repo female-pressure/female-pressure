@@ -9,7 +9,7 @@ type Props = {
 
 const DEBOUNCE_MS = 100
 
-export default function ({
+export default function CommentField({
   ariaLabel,
   className,
   memberId,
@@ -20,6 +20,7 @@ export default function ({
   const timeoutref = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined
   )
+  const hasMounted = useRef(false)
 
   async function getMemberComment() {
     const url = `/api/admin/member/${memberId}/comment`
@@ -28,13 +29,11 @@ export default function ({
         Accept: "application/json",
       },
     })
-    const responseData = await result.json()
-    // eslint-disable-next-line no-console
-    console.log("comment API response:", responseData)
-    setValue(responseData.comment ?? "")
+    const { comment } = await result.json()
+    setValue(comment ?? "")
   }
 
-  async function sync() {
+  async function sync(currentValue: string) {
     if (previousController.current) {
       try {
         previousController.current.abort()
@@ -56,7 +55,7 @@ export default function ({
           Accept: "application/json",
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ comment: value }),
+        body: JSON.stringify({ comment: currentValue }),
       })
     } catch (e: unknown) {
       if (e instanceof Error && e.name === "AbortError") {
@@ -64,26 +63,28 @@ export default function ({
       }
       // eslint-disable-next-line no-console
       console.error(e)
-      return
     }
   }
 
   useEffect(() => {
+    if (!hasMounted.current) {
+      hasMounted.current = true
+      getMemberComment()
+      return
+    }
     if (timeoutref.current) {
       clearTimeout(timeoutref.current)
     }
-    if (value === defaultValue) {
-      return
-    }
-    timeoutref.current = setTimeout(async () => await sync(), DEBOUNCE_MS)
-  }, [value])
+    timeoutref.current = setTimeout(async () => {
+      await sync(value)
+    }, DEBOUNCE_MS)
 
-  useEffect(() => {
-    const init = async () => {
-      await getMemberComment()
+    return () => {
+      if (timeoutref.current) {
+        clearTimeout(timeoutref.current)
+      }
     }
-    init()
-  }, [])
+  }, [value])
 
   return (
     <textarea
