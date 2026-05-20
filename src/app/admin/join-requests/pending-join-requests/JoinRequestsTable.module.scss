@@ -118,6 +118,7 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
     border-width: 1px;
     width: 24px;
     height: 24px;
+    background-color: transparent;
 
     &:checked::after {
       background-image: url("../../../../../public/symbols/checkboxXThin.svg");

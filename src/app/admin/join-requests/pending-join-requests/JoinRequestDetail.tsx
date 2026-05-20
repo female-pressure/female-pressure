@@ -4,7 +4,7 @@ import type { Route } from "next"
 import classnames from "classnames"
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import CommentField from "@/components/form/CommentField"
+import CommentField from "@/components/admin/CommentField"
 import { acceptMessageTemplate, declineMessageTemplate } from "./messages"
 
 import styles from "./JoinRequestsTable.module.scss"

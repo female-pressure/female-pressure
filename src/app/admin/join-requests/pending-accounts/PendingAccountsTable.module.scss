@@ -30,26 +30,33 @@ $pending-accounts-grid: minmax(120px, 0.8fr) minmax(180px, 1.4fr)
     minmax(0, 1fr);
 }
 
+.bottomSection {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
 .detailTextGrid {
   display: grid;
-  grid-template-columns: 480px 480px;
-  justify-content: space-between;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
 }
 
 .detailTextArea {
-  width: 480px;
+  width: 100%;
   height: 160px;
   flex: none;
 }
 
+.resendButtonColumn {
+  display: grid;
+  grid-template-columns: minmax(290px, 1fr) minmax(100px, 1fr) minmax(0, 1fr);
+  gap: 16px;
+}
+
 .resendButton {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 320px;
+  grid-column: 3;
   height: 40px;
-  margin-top: 16px;
-  align-self: flex-end;
   background-color: #666666;
   color: #ffffff;
   line-height: 1;

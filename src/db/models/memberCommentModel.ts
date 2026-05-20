@@ -6,8 +6,8 @@ async function getComment(memberId: string): Promise<string | null> {
       FROM members
      WHERE member_id = $1
   `
-  const result = await runQuery<string>(sql, [memberId])
-  return result.length > 0 ? result[0] : null
+  const result = await runQuery<{ comment: string }>(sql, [memberId])
+  return result.length > 0 ? result[0].comment : null
 }
 
 async function setComment(memberId: string, comment: string) {

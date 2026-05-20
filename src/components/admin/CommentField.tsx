@@ -28,8 +28,10 @@ export default function ({
         Accept: "application/json",
       },
     })
-    const { comment } = await result.json()
-    setValue(comment)
+    const responseData = await result.json()
+    // eslint-disable-next-line no-console
+    console.log("comment API response:", responseData)
+    setValue(responseData.comment ?? "")
   }
 
   async function sync() {

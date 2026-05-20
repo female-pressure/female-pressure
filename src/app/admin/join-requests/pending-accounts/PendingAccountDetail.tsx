@@ -3,6 +3,7 @@ import type { Route } from "next"
 
 import classnames from "classnames"
 import Link from "next/link"
+import CommentField from "@/components/admin/CommentField"
 
 import styles from "../pending-join-requests/JoinRequestsTable.module.scss"
 import pendingAccountStyles from "./PendingAccountsTable.module.scss"
@@ -96,55 +97,58 @@ export default function PendingAccountDetail({ account }: Props) {
 
         <div className={styles.detailTopCellComment}>
           <span className={styles.detailLabel}>comment</span>
-          <textarea
+          <CommentField
             className={styles.detailTopCommentInput}
-            name={`admin-comment-${account.member_id}`}
+            ariaLabel="admin comment"
             defaultValue={account.comment ?? ""}
-            rows={4}
-            aria-label="admin comment"
+            memberId={account.member_id}
           />
         </div>
       </div>
 
       <div className={styles.detailDivider} />
 
-      <div className={pendingAccountStyles.detailTextGrid}>
-        <div className={styles.detailField}>
-          <span className={styles.detailLabel}>join motive</span>
-          <textarea
-            className={classnames(
-              styles.detailTextarea,
-              pendingAccountStyles.detailTextArea
-            )}
-            rows={3}
-            readOnly
-            defaultValue={account.join_motive ?? ""}
-          />
+      <div className={pendingAccountStyles.bottomSection}>
+        <div className={pendingAccountStyles.detailTextGrid}>
+          <div className={styles.detailField}>
+            <span className={styles.detailLabel}>join motive</span>
+            <textarea
+              className={classnames(
+                styles.detailTextarea,
+                pendingAccountStyles.detailTextArea
+              )}
+              rows={3}
+              readOnly
+              defaultValue={account.join_motive ?? ""}
+            />
+          </div>
+
+          <div className={styles.detailField}>
+            <span className={styles.detailLabel}>gender details</span>
+            <textarea
+              className={classnames(
+                styles.detailTextarea,
+                pendingAccountStyles.detailTextArea
+              )}
+              rows={3}
+              readOnly
+              defaultValue={account.gender_explain ?? ""}
+            />
+          </div>
         </div>
 
-        <div className={styles.detailField}>
-          <span className={styles.detailLabel}>gender details</span>
-          <textarea
+        <div className={pendingAccountStyles.resendButtonColumn}>
+          <button
+            type="button"
             className={classnames(
-              styles.detailTextarea,
-              pendingAccountStyles.detailTextArea
+              styles.detailActionButton,
+              pendingAccountStyles.resendButton
             )}
-            rows={3}
-            readOnly
-            defaultValue={account.gender_explain ?? ""}
-          />
+          >
+            resend create account link
+          </button>
         </div>
       </div>
-
-      <button
-        type="button"
-        className={classnames(
-          styles.detailActionButton,
-          pendingAccountStyles.resendButton
-        )}
-      >
-        resend create account link
-      </button>
     </div>
   )
 }

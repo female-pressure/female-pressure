@@ -21,7 +21,7 @@ export async function GET(
 
   const { memberId } = await params
   const comment = await getComment(memberId)
-  return NextResponse.json(comment)
+  return NextResponse.json({ comment })
 }
 
 export async function POST(
