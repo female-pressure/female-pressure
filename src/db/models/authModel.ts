@@ -83,20 +83,15 @@ const loginWithEmail = async function (
   return await runQuery(queryString, filter)
 }
 
-const createPasswordResetHash = async function (
-  email: string,
-  token: string,
-  validMinutes = 15
-) {
+const createPasswordResetHash = async function (email: string, token: string) {
   const query = `
     UPDATE members
        SET pw_reset_hash = crypt($2, gen_salt('bf'))
-         , pw_reset_until = current_timestamp + ($3 * interval '1 minute')
      WHERE email = $1
        AND member_status > 'applicant'
        AND old_login IS NULL
   `
-  const filter = [email, token, validMinutes.toString()]
+  const filter = [email, token]
   return await runUpdateQuery(query, filter)
 }
 
@@ -148,7 +143,6 @@ const destroyPasswordResetHash = async function (token: string) {
   const query = `
     UPDATE members
        SET pw_reset_hash = null
-         , pw_reset_until = null
      WHERE pw_reset_hash = crypt($1, pw_reset_hash)
   `
   const filter = [token]
@@ -181,17 +175,15 @@ const resetPassword = async function (token: string, password: string) {
 const createVerifyEmailHash = async function (
   memberId: MemberId,
   token: string,
-  email: string,
-  validMinutes = 60
+  email: string
 ) {
   const query = `
     UPDATE members
        SET email_tobe = $3
          , email_verify_hash = crypt($2, gen_salt('bf'))
-         , email_verify_until = current_timestamp + ($4 * interval '1 minute')
      WHERE member_id = $1
   `
-  const filter = [memberId, token, email, validMinutes.toString()]
+  const filter = [memberId, token, email]
   return await runUpdateQuery(query, filter)
 }
 

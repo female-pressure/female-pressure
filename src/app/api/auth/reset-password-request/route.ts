@@ -55,7 +55,9 @@ export async function POST(req: NextRequest) {
 
     // Success response
     return NextResponse.json({ nextState: "success" })
-  } catch {
+  } catch (e) {
+    // eslint-disable-next-line no-console
+    console.error(e)
     return NextResponse.json(
       { errors: ["internal-server-error"] },
       { status: 500 }

@@ -21,9 +21,6 @@ import { setupMemberProfile, MINUTES_LOCKED } from "./memberModel"
  * will have problems. Do not use transactions with the pool.query method.
  */
 
-const VALID_MINUTES_EMAIL_VERIFICATION = 60
-const VALID_DAYS_ACCOUNT = 7
-
 type MemberApplication = z.infer<typeof joinFormSchema>
 type CreateAccountData = z.infer<typeof createAccountSchema>
 
@@ -36,7 +33,6 @@ async function approveMemberApplication(
   const query = `
       UPDATE members
          SET account_hash = $2
-           , account_until = current_timestamp +  interval '${VALID_DAYS_ACCOUNT} day'
            , member_status = 'approved'
        WHERE member_id = $1
              AND member_status = 'applicant'
@@ -223,7 +219,6 @@ async function createMemberRecord(
         , gdpr_consent
         , subscribe_ml
         , email_verify_hash
-        , email_verify_until
         , member_status
       )
       VALUES (
@@ -236,7 +231,6 @@ async function createMemberRecord(
         , $7
         , $8
         , crypt($9, gen_salt('bf'))
-        , current_timestamp + ($10 * interval '1 minute')
         , 'applicant'
       )
       RETURNING member_id
@@ -251,7 +245,6 @@ async function createMemberRecord(
     gdprConsent,
     mailingList,
     emailVerificationToken,
-    VALID_MINUTES_EMAIL_VERIFICATION.toString(),
   ])
   return result.rows[0].member_id
 }

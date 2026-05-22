@@ -13,8 +13,6 @@ import {
   VerifyApplicantEmailFactory,
 } from "@/email/VerifyEmail"
 
-const VALID_MINUTES = 60
-
 type EmailVerificationToken = string
 
 class EmailVerificationError extends Error {}
@@ -52,12 +50,7 @@ export async function generateToken(
 
   const lowerCaseEmail = email.toLowerCase()
   const result = await ResultAsync.fromPromise(
-    createVerifyEmailHash(
-      memberId,
-      randomString,
-      lowerCaseEmail,
-      VALID_MINUTES
-    ),
+    createVerifyEmailHash(memberId, randomString, lowerCaseEmail),
     handleExceptions
   )
 
