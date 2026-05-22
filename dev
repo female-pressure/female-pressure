@@ -22,6 +22,10 @@ main() {
             shift 1
             deploy "$@"
             ;;
+        migrate)
+            shift 1
+            migrate "$@"
+            ;;
         rebuild)
             rebuild "$2"
             ;;
@@ -68,6 +72,7 @@ Commands:
     test      Run tests or one particular test or test-suite
     db-export Write source code of functions, procedures, types and views
               currently defined in the database to db-sources/
+    migrate   Run migration commands: create, up, down, redo
 EOF
 }
 
@@ -173,6 +178,12 @@ deploy() {
 
 format() {
     run yarn format
+}
+
+migrate() {
+    local command=$1
+    shift 1
+    run yarn "migrate:$command" "$@"
 }
 
 rebuild() {
