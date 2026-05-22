@@ -1,12 +1,7 @@
--- Function: fp_admin.update_members()
--- trigger function to check constraints involving other tables. makes automatic updates on fields in members table and inserts to other tables.
--- - automatic updates on: last_updated if anything changed; approved, member_since, account_hash, account_until on update of member_status; email_verified, pw_hash, year_deceased, locked if admin_id is set/unset, admin_id if the admin_status of this admin_id is set to null
--- - automatic inserts to other tables: on update of slug into hist_attributes, on update of member_status to member and if subscribe_ml is set into ml_requests, on delete into log
-
-CREATE OR REPLACE FUNCTION fp_admin.update_members()
- RETURNS trigger
- LANGUAGE plpgsql
-AS $function$
+------------------------------------------------------------------
+/* CREATE trigger FUNCTION UPDATE_MEMBERS - trigger is before update/insert/delete */
+------------------------------------------------------------------
+create or replace function update_members() returns trigger as $$
 declare
 	next_status member_status;
 	rec_old record;
@@ -21,7 +16,7 @@ begin
 			-- set the calculated field slug in the NEW record to be able to compare NEW and OLD correctly
 			-- -> use EXACTLY the same term how the slug is calculated! otherwise an empty string might result!
 			NEW.slug = coalesce(NEW.slug_raw || NEW.slug_cnt::text, NEW.slug_raw);
-			-- check gdpr_consent: when false, only update of pw_reset_hash and pw_reset_until is allowed,
+			-- check gdpr_consent: when false, only update of pw_reset_hash is allowed,
 			-- only for old_members before their first login when they request a password reset
 			if NEW.gdpr_consent = false and NEW is distinct from OLD then
 				if NEW.old_login is null then
@@ -31,10 +26,9 @@ begin
 				rec_old := OLD;
 				rec_new := NEW;
 				rec_old.pw_reset_hash := rec_new.pw_reset_hash;
-				rec_old.pw_reset_until := rec_new.pw_reset_until;
 				-- rec_old.gdpr_consent := rec_new.gdpr_consent; --> only activate if a gdpr_consent must be reset!
 				if rec_old is distinct from rec_new then
-					raise exception 'id %: no update (except pw_reset_hash and pw_reset_until) possible without gdpr_consent!', OLD.member_id;
+					raise exception 'id %: no update (except pw_reset_hash) possible without gdpr_consent!', OLD.member_id;
 				end if;
 			end if;
 			-- check updated member_status
@@ -48,22 +42,25 @@ begin
 							NEW.member_id, OLD.member_status::text, next_status::text;
 					end if;
 					if NEW.member_status = 'approved'::member_status
-					and (NEW.account_hash is null or NEW.account_until is null) then
-						raise exception 'id %: on approval account_hash and account_until must be set!', NEW.member_id;
+					and (NEW.account_hash is null) then
+						raise exception 'id %: on approval account_hash must be set!', NEW.member_id;
 					end if;
 					if NEW.member_status = 'member'::member_status then
-						if NEW.account_hash is distinct from OLD.account_hash or NEW.account_until is distinct from OLD.account_until then
-							raise exception 'id %: on create account account_hash and account_until must not be updated!', NEW.member_id;
+						if NEW.account_hash is distinct from OLD.account_hash then
+							raise exception 'id %: on create account account_hash must not be updated!', NEW.member_id;
 						elsif NEW.account_until < current_timestamp then
 							raise exception 'id %: account cannot be created, account_until is expired!', NEW.member_id;
 						elsif NEW.pw_hash is null then
 							raise exception 'id %: on create account a password must be set!', NEW.member_id;
 						elsif not exists (
-								select from fp_admin.names
+								select from names
 								where name_type = 'display_name'::name_type and member_id = NEW.member_id
 							) then
 							raise exception 'id %: on create account a display_name must exist!', NEW.member_id;
-						elsif not exists (select from fp_admin.geo_conn where member_id = NEW.member_id) then
+						elsif not exists (
+								select from geo_conn
+								where member_id = NEW.member_id
+							) then
 							raise exception 'id %: on create account a location must exist!', NEW.member_id;
 						elsif not exists (
 								select from fieldsgenres_conn c join fieldsgenres_v f using(name)
@@ -91,25 +88,31 @@ begin
 			if NEW.member_id <> OLD.member_id
 			or NEW.last_updated is distinct from OLD.last_updated
 			or NEW.created <> OLD.created
-			or NEW.email is distinct from OLD.email then
-				raise exception 'id %: member_id, last_updated, created and email (set via email_verified) cannot be updated', OLD.member_id;
+			or NEW.email is distinct from OLD.email
+			or NEW.locked is distinct from OLD.locked
+			or NEW.email_verify_until is distinct from OLD.email_verify_until
+			or NEW.pw_reset_until is distinct from OLD.pw_reset_until
+			or NEW.account_until is distinct from OLD.account_until
+			 then
+				msg := 'member_id, last_updated, created, email (set via email_verified), locked (set via admin_id), '
+					|| 'email_verify_until (set via hash), pw_reset_until (set via hash), account_until (set via hash)';
+				raise exception 'id %: the fields % cannot be updated', OLD.member_id, msg;
 			end if;
 			-- fields not to be set to null (by trigger or maintenance.sh only)
 			if (NEW.email_tobe is null and OLD.email_tobe is not null)
-			or (NEW.email_verify_hash is null and OLD.email_verify_hash is not null)
-			or (NEW.email_verify_until is null and OLD.email_verify_until is not null)
 			or (NEW.email_verified is null and OLD.email_verified is not null)
+			or (NEW.email_verify_hash is null and OLD.email_verify_hash is not null
+				and NEW.member_status = 'applicant')
+			or (NEW.account_hash is null and OLD.account_hash is not null
+				and NEW.member_status = 'approved')
 			or (NEW.old_login is null and OLD.old_login is not null)
 			or (NEW.pw_hash is null and OLD.pw_hash is not null)
-			or (NEW.pw_reset_hash is null and OLD.pw_reset_hash is not null)
-			or (NEW.pw_reset_until is null and OLD.pw_reset_until is not null)
-			or (NEW.account_hash is null and OLD.account_hash is not null)
-			or (NEW.account_until is null and OLD.account_until is not null)
 			or (NEW.first_name is null and OLD.first_name is not null)
 			or (NEW.last_name is null and OLD.last_name is not null) then
-				msg := 'email_tobe, email_verify(hash/until), email_verified, old_login, '
-						|| 'pw_hash, pw_reset(hash/until), account(hash/until), first_name, last_name';
-				raise exception 'id %: set null reserved for trigger/maintenance.sh for fields %', OLD.member_id, msg;
+				msg := 'email_tobe, email_verified, old_login, pw_hash, first_name, last_name ' ||
+						'+ an applicant''s email_verify_hash or an approved account_hash cannot be set to null ' ||
+						'-> if the _until value is expired, the record must be deleted by maintenance script or app)';
+				raise exception 'id %: set null reserved for trigger update_members for fields %', OLD.member_id, msg;
 			end if;
 			-- check new email_tobe is not within email
 			if NEW.email_tobe is not null
@@ -137,18 +140,51 @@ begin
 			and NEW.email_verified is distinct from OLD.email_verified then
 				if NEW.email_tobe is null
 				or NEW.email_tobe is distinct from OLD.email_tobe
-				or NEW.email_verify_hash is null or NEW.email_verify_hash is distinct from OLD.email_verify_hash
-				or NEW.email_verify_until is null or NEW.email_verify_until is distinct from OLD.email_verify_until then
-					msg := 'email, email_tobe, email_verify_hash, email_verify_until are updated by the trigger '
-							|| '-> so those fields must stay unchanged by the app (and be not null)';
-					raise exception 'id %: on update of email_verified the fields %', OLD.member_id, msg;
+				or NEW.email_verify_hash is null or NEW.email_verify_hash is distinct from OLD.email_verify_hash then
+					msg := 'email_tobe, email_verify_hash and email_verify_until are set to null by the trigger '
+							|| '-> so on update of email_verified those fields must stay unchanged by the app (and be not null)';
+					raise exception 'id %: on update of email_verified the field email is set and %', NEW.member_id, msg;
+				elsif NEW.email_verify_until < current_timestamp then
+					-- raise error if email_verify_until is expired
+					raise exception 'id %: email_verify_until (%) is expired (current_ts: %), so email_verified cannot be set',
+						NEW.member_id, NEW.email_verify_until, current_timestamp;
 				end if;
 				NEW.email := NEW.email_tobe;
 				NEW.email_tobe := null;
 				NEW.email_verify_hash := null;
-				NEW.email_verify_until := null;
 				NEW.old_login := null;
 			end if;
+			-- update email_verify_until value if email_verify_hash value is set/updated/unset
+			-- -> an applicant's email_verify_until cannot be set to null - see above 'fields not to be set to null'
+			if NEW.email_verify_hash is distinct from OLD.email_verify_hash then
+				if NEW.email_verify_hash is null then
+					-- set email_verify_until to null and if it's not a legacy member, set also email_tobe to null
+					NEW.email_verify_until := null;
+					if NEW.old_login is null then
+						NEW.email_tobe := null;
+					end if;
+				else -- a new email_verify_hash was set
+					NEW.email_verify_until := current_timestamp
+											+ (select interval from max_catalog where type = 'email_verify');
+				end if;
+			end if;
+			-- update pw_reset_until value if pw_reset_hash value is set/updated/unset
+			if NEW.pw_reset_hash is distinct from OLD.pw_reset_hash then
+				if NEW.pw_reset_hash is null then
+					NEW.pw_reset_until := null;
+				else
+					NEW.pw_reset_until := current_timestamp
+										+ (select interval from max_catalog where type = 'pw_reset');
+				end if;
+			end if;
+			-- update account_until if account_hash is newly set
+			-- -> account_hash (only set when member_status approved) cannot be set to null,
+			-- -> instead, if account_until is expired, an email must be written and the record be deleted 
+			if NEW.account_hash is not null and NEW.account_hash is distinct from OLD.account_hash then
+					NEW.account_until := current_timestamp
+										+ (select interval from max_catalog where type = 'create_account');
+			end if;
+			-- updates when member_status is updated
 			if NEW.member_status = 'approved'::member_status and OLD.member_status <> NEW.member_status then
 				NEW.approved := current_timestamp;
 				-- log the data of the approved member to the log table
@@ -166,7 +202,7 @@ begin
 						where member_id = NEW.member_id
 						and name_type = 'link'::name_type and rank = 1) as web_link,
 					NEW.member_status,
-					current_timestamp as approved, 
+					NEW.approved, 
 					NEW.admin_id,
 					NEW.email,
 					NEW.email_tobe,
@@ -178,10 +214,11 @@ begin
 					NEW.join_motive,
 					NEW.leave_motive,
 					NEW.subscribe_ml,
-					(select array_agg(c.name)
+					(select array_agg(c.name order by c.rank)
 						from fieldsgenres_conn c
 						join fieldsgenres_v f using(name)
-						where c.member_id = NEW.member_id and f.path[1] = 'work field') as workfields,
+						where c.member_id = NEW.member_id and f.path[1] = 'work field'
+					) as workfields,
 					NEW.comment;
 			end if;
 			-- on create account (new member_status is member) set account_hash and account_until to null
@@ -204,10 +241,12 @@ begin
 				NEW.pw_reset_hash := null;
 				NEW.pw_reset_until := null;
 			end if;
-			-- set member_status deceased_member / member if year_deceased was set / unset
+			-- if year_deceased was set, set member_status to deceased_member and admin_status to null
+			-- if year_deceased was unset, set member_status to member
 			if OLD.year_deceased is null and NEW.year_deceased is not null then
 				if NEW.member_status = 'member'::member_status then
 					NEW.member_status := 'deceased_member'::member_status;
+					NEW.admin_status := null;
 				else
 					raise exception 'id %: The year_deceased can only be set if the member_status is member!', OLD.member_id;
 				end if;
@@ -269,7 +308,7 @@ begin
 			or NEW.admin_id  is not null
 			or NEW.slug  is not null then
 				raise exception 'id %: on insert null is mandatory for email, email_verified, old_login, 
-				pw_hash, pw_reset_hash, pw_reset_until, account_hash, account_until, slug', NEW.member_id;
+				pw_hash, pw_reset_hash, pw_reset_until, account_hash, account_until, locked, admin_id, slug', NEW.member_id;
 			end if;
 			-- check new email_tobe is not within email
 			if NEW.email_tobe is not null
@@ -280,24 +319,39 @@ begin
 		-- DELETE
 		when 'DELETE' then -- delete only
 			-- insert to table log
-			insert into log (member_id, reason, actor, action, display_name, member_status, email, email_tobe,
-							first_name, last_name, nickname, leave_motive)
+			insert into log (member_id, reason, actor, action, display_name, member_status, admin_id, email,
+							email_tobe, first_name, last_name, nickname, workfields, leave_motive, comment)
 			select 
 				OLD.member_id, 
 				'APP/manual', 
 				'update_members trigger', 
 				'delete row', 
-				(select name from fp_admin.names
+				(select name from names
 					where member_id = OLD.member_id
 					and   name_type = 'display_name'::name_type),
 				OLD.member_status, 
+				OLD.admin_id,
 				OLD.email, 
 				OLD.email_tobe,
 				OLD.first_name, 
 				OLD.last_name, 
 				OLD.nickname,
-				OLD.leave_motive;
+				(select array_agg(c.name order by c.rank)
+					from fieldsgenres_conn c join fieldsgenres_v v using(name)
+					where c.member_id = OLD.member_id and v.path[1] = 'work field'
+				) as workfields,
+				OLD.leave_motive,
+				OLD.comment;
 			RETURN OLD;
 	end case;
-end $function$
-
+end $$ language plpgsql;
+comment on function update_members is 'trigger function to check constraints involving other tables. makes automatic updates on fields in members table and inserts to other tables.
+- automatic updates on: last_updated if anything changed;
+	approved, member_since, account_hash, account_until on update of member_status;
+	email, email_tobe, email_verify_hash, email_verify_until on update of email_verified;
+	email_verify_until / pw_reset_until / account_until on update of email_verify_hash / pw_reset_hash / account_hash;
+	member_status on update of year_deceased; 
+	locked on set/unset of admin_id;
+	if the admin_status of an admin is set to null, all admin_id''s of this admin are set to null as well;
+- automatic inserts to other tables: on update of slug into hist_attributes, on update of member_status to member into ml_requests if subscribe_ml is set,
+	on delete into log: fields are member_id, reason, actor, action = ''delete row'', display_name, member_status, admin_id (set if app updated before delete), email, email_tobe, first_name, last_name, nickname, workfields, leave_motive, members.comment';

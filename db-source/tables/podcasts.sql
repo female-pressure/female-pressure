@@ -13,6 +13,7 @@ CREATE TABLE fp_admin.podcasts (
   comment text,
   CONSTRAINT podcasts_pkey PRIMARY KEY (number, is_special),
   CONSTRAINT podcasts_check CHECK ((is_special = (special_title IS NOT NULL))),
+  CONSTRAINT podcasts_check1 CHECK (((member_id IS NULL) OR (recording_artist IS NOT NULL))),
   CONSTRAINT podcasts_comment_check CHECK (((comment <> ''::text) AND (comment = btrim(comment)))),
   CONSTRAINT podcasts_description_html_check CHECK (((description_html <> ''::text) AND (description_html = btrim(description_html)))),
   CONSTRAINT podcasts_recording_artist_check CHECK (((recording_artist <> ''::text) AND (recording_artist = btrim(recording_artist)))),
@@ -26,8 +27,8 @@ ALTER TABLE fp_admin.podcasts
 COMMENT ON COLUMN fp_admin.podcasts.number IS 'the podcast''s number as published on the website, for special edition number of the last podcast (hidden)';
 COMMENT ON COLUMN fp_admin.podcasts.is_special IS 'true for special edition podcasts - only one special edition podcast possible for one normal podcast';
 COMMENT ON COLUMN fp_admin.podcasts.special_title IS 'title for special edition podcasts. gets the number of the last normal podcast to ensure correct sort';
-COMMENT ON COLUMN fp_admin.podcasts.member_id IS 'for the member_id of the recording artist. completely independent from the field recording_artist - reason see description of recording_artist';
-COMMENT ON COLUMN fp_admin.podcasts.recording_artist IS 'artist name of the recording artist. always set manually, for non-members and as well for members. completely independent from the field member_id because the recording artist could choose a seperate artist name for recording podcasts or could change it''s display_name and aliases - in that case the name at recording time shold remain';
+COMMENT ON COLUMN fp_admin.podcasts.member_id IS 'the member_id of the recording artist, if she is a member - to enable a link to her profile. the field recording_artist is independent from the names (display_name, aliases) connnected to this member_id';
+COMMENT ON COLUMN fp_admin.podcasts.recording_artist IS 'artist name of the recording artist. always set manually, for non-members and as well for members. if the member_id is set, the recording artist also must be set but can have a name other than it''s display_name or aliases';
 COMMENT ON COLUMN fp_admin.podcasts.podcast_link IS 'link to the podcast, usually soundcloud. can be null if the podcast isn''t available any more, just for documentary reasons';
 COMMENT ON COLUMN fp_admin.podcasts.description_html IS 'description as html, including artist link(s)';
 COMMENT ON COLUMN fp_admin.podcasts.tracklist IS 'tracklist items including link-html, optional track numbers in different formats as on website';
