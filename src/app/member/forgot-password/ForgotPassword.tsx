@@ -153,7 +153,8 @@ const ForgotPassword = () => {
     </FlowResult>
   ) : flowState === FlowState.Applicant ? (
     <FlowResult status="error">
-      please wait for an email from our admins regarding your application.
+      please finish your application by clicking the link we sent to verify your
+      email address.
       <br />
       <br />
       check your spam or junk folder if you can’t find the email.
