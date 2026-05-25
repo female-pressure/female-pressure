@@ -3,17 +3,23 @@ import {
   createPasswordResetHash,
   findPossibleMemberByEmail,
 } from "@/db/models/authModel"
+import { getMaxCatalogInterval } from "@/db/models/maxCatalogModel"
 import { buildUrl } from "@/lib/app"
 import { createRandomString } from "@/lib/auth"
 import { encryptObject } from "@/lib/crypto"
 import { sendMail } from "@/lib/email"
+import { formatDuration } from "@/lib/timeFormat"
 import ResetPasswordEmail from "@/email/ResetPassword"
 
 export async function POST(req: NextRequest) {
   try {
     const data: { email: string } = await req.json()
     const resetPasswordToken = createRandomString(64)
-    const result = await createPasswordResetHash(data.email, resetPasswordToken)
+
+    const [result, validityMinutes] = await Promise.all([
+      createPasswordResetHash(data.email, resetPasswordToken),
+      getMaxCatalogInterval("members", "pw_reset"),
+    ])
 
     // no password reset hash was created
     if (!result) {
@@ -46,15 +52,16 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    // Build reset password URL and send email
     const resetPasswordUrl = buildUrl("member/reset-password", {
       token: resetPasswordToken,
     })
     const resetPasswordEmail = ResetPasswordEmail(resetPasswordUrl)
     await sendMail(data.email, resetPasswordEmail)
 
-    // Success response
-    return NextResponse.json({ nextState: "success" })
+    return NextResponse.json({
+      nextState: "success",
+      linkValidity: formatDuration(validityMinutes),
+    })
   } catch (e) {
     // eslint-disable-next-line no-console
     console.error(e)

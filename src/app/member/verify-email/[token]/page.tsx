@@ -3,7 +3,9 @@ import type VerifyEmailMember from "@/interfaces/VerifyEmailMember"
 
 import { connection } from "next/server"
 import { checkVerifyEmailHash } from "@/db/models/authModel"
+import { getMaxCatalogInterval } from "@/db/models/maxCatalogModel"
 import { decryptObject } from "@/lib/crypto"
+import { formatDuration } from "@/lib/timeFormat"
 import FlowResult from "@/components/member/FlowResult"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
@@ -25,9 +27,6 @@ const VerifyEmail = async ({ params }: Props) => {
   try {
     const decoded = Buffer.from(token, "base64").toString("ascii")
     decrypted = decryptObject<VerifyEmailMember>(decoded)
-    if (!decrypted) {
-      throw new Error("invalid member object")
-    }
   } catch (e) {
     // eslint-disable-next-line no-console
     console.error(e)
@@ -38,7 +37,19 @@ const VerifyEmail = async ({ params }: Props) => {
     )
   }
 
-  const result = await checkVerifyEmailHash(decrypted)
+  if (!decrypted) {
+    return (
+      <FlowResult status="error" title="link invalid">
+        sorry, the link you have clicked is invalid.
+      </FlowResult>
+    )
+  }
+
+  const [result, validityMinutes] = await Promise.all([
+    checkVerifyEmailHash(decrypted),
+    getMaxCatalogInterval("members", "email_verify"),
+  ])
+
   if (!result) {
     return (
       <FlowResult status="error" title="link invalid">
@@ -61,6 +72,7 @@ const VerifyEmail = async ({ params }: Props) => {
       <VerifyEmailProcess
         token={token}
         suggestedEmail={result.email_tobe || ""}
+        linkValidity={formatDuration(validityMinutes)}
       />
     </>
   )

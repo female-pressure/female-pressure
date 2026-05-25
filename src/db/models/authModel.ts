@@ -5,7 +5,6 @@
 import type User from "@/interfaces/User"
 import type MemberStatus from "@/interfaces/MemberStatus"
 import type VerifyEmailMember from "@/interfaces/VerifyEmailMember"
-
 import { fetchOne, runQuery, runUpdateQuery } from "../db"
 
 type MemberId = string

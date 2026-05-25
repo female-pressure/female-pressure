@@ -39,6 +39,9 @@ const ForgotPassword = () => {
   const [errors, setErrors] = useState<React.ReactNode[] | undefined>()
   const [flowState, setFlowState] = useState<FlowState | undefined>()
   const [token, setToken] = useState<string | undefined>()
+  const [linkValidity, setLinkValidity] = useState<string | undefined>(
+    undefined
+  )
   const router = useRouter()
 
   // scroll to top when flow state or errors change
@@ -93,6 +96,7 @@ const ForgotPassword = () => {
       if (result.nextState === "success") {
         setFlowState(FlowState.Success)
         setEmail(data.email)
+        setLinkValidity(result.linkValidity)
       } else if (result.nextState === "old-member") {
         setFlowState(FlowState.LegacyMember)
         setToken(result.token)
@@ -142,7 +146,7 @@ const ForgotPassword = () => {
   return flowState === FlowState.Success ? (
     <FlowResult title="reset link sent">
       we sent an email to {email} with a link to reset your password. the link
-      will be valid for 15 minutes.
+      will be valid for {linkValidity}.
       <br />
       <br />
       if it doesn’t arrive shortly, please check your spam or junk folder.

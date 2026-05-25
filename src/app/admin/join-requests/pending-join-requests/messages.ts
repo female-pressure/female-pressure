@@ -1,11 +1,14 @@
-const acceptMessageTemplate = (first_name: string) => `dear ${first_name},
+const acceptMessageTemplate = (
+  first_name: string,
+  linkValidity: string
+) => `dear ${first_name},
 
 thank you very much for your application and welcome to our network!
 
 please create your account using the link below:
 [create account link]
 
-this link will remain valid for 7 days.
+this link will remain valid for ${linkValidity}.
 
 once your account is created, you will be able to complete your profile on the female:pressure website.
 

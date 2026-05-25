@@ -20,6 +20,7 @@ type SortKey = "created" | "artist_name" | "special_gender"
 
 interface Props {
   requests: JoinRequest[]
+  linkValidity: string
 }
 
 function getSortValue(request: JoinRequest, key: SortKey) {
@@ -37,7 +38,7 @@ function getSortValue(request: JoinRequest, key: SortKey) {
 
 const preventToggle = (event: React.SyntheticEvent) => event.preventDefault()
 
-const JoinRequestsTable = ({ requests }: Props) => {
+const JoinRequestsTable = ({ requests, linkValidity }: Props) => {
   const [tableRequests, setTableRequests] = useState(requests)
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const [requestToDelete, setRequestToDelete] = useState<JoinRequest | null>(
@@ -418,6 +419,7 @@ const JoinRequestsTable = ({ requests }: Props) => {
                 {isSelected && (
                   <JoinRequestDetail
                     request={request}
+                    linkValidity={linkValidity}
                     deleteRequest={deleteRequest}
                     acceptRequest={acceptRequest}
                     declineRequest={declineRequest}

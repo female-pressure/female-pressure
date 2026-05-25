@@ -11,6 +11,7 @@ import styles from "./JoinRequestsTable.module.scss"
 
 interface Props {
   request: JoinRequest
+  linkValidity: string
   deleteRequest: (request: JoinRequest) => void
   acceptRequest: (request: JoinRequest, message: string) => void
   declineRequest: (request: JoinRequest, message: string) => void
@@ -18,6 +19,7 @@ interface Props {
 
 export default function JoinRequestDetail({
   request,
+  linkValidity,
   acceptRequest,
   declineRequest,
   deleteRequest,
@@ -25,9 +27,11 @@ export default function JoinRequestDetail({
   const [acceptMessage, setAcceptMessage] = useState("")
   const [declineMessage, setDeclineMessage] = useState("")
   useEffect(() => {
-    setAcceptMessage(acceptMessageTemplate(request.first_name ?? ""))
+    setAcceptMessage(
+      acceptMessageTemplate(request.first_name ?? "", linkValidity)
+    )
     setDeclineMessage(declineMessageTemplate(request.first_name ?? ""))
-  }, [request.first_name])
+  }, [request.first_name, linkValidity])
   return (
     <div className={styles.detailPanel}>
       <div className={styles.detailTopGrid}>

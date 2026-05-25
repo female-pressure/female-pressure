@@ -5,6 +5,8 @@ import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
 import JoinRequestsTable from "./JoinRequestsTable"
 import { fetchJoinRequests } from "@/db/models/memberApplicationModel"
+import { getMaxCatalogInterval } from "@/db/models/maxCatalogModel"
+import { formatDuration } from "@/lib/timeFormat"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "admin join requests",
@@ -12,7 +14,10 @@ export const metadata: Metadata = GenerateMetaData({
 })
 
 export default async function PendingJoinRequestsPage() {
-  const joinRequests = await fetchJoinRequests()
+  const [joinRequests, linkValidity] = await Promise.all([
+    fetchJoinRequests(),
+    getMaxCatalogInterval("members", "create_account").then(formatDuration),
+  ])
   const verifiedJoinRequests = joinRequests.filter(
     ({ email_verified }) => !!email_verified
   )
@@ -20,7 +25,10 @@ export default async function PendingJoinRequestsPage() {
     <>
       <ScrollToTopOnMount />
       <h1>pending join requests</h1>
-      <JoinRequestsTable requests={verifiedJoinRequests} />
+      <JoinRequestsTable
+        requests={verifiedJoinRequests}
+        linkValidity={linkValidity}
+      />
     </>
   )
 }

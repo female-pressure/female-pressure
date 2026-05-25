@@ -21,6 +21,7 @@ export default function JoinFlow({ availableWorkFields }: Props) {
   const [email, setEmail] = useState<string>()
   const [pending, setPending] = useState(false)
   const [serverErrors, setServerErrors] = useState<{ [key: string]: string }>()
+  const [linkValidity, setLinkValidity] = useState<string>("")
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -37,6 +38,7 @@ export default function JoinFlow({ availableWorkFields }: Props) {
       const result = await submitJoinForm(data)
       if (result.success) {
         setEmail(data.email)
+        setLinkValidity(result.linkValidity!)
         setStep(3)
       } else {
         setServerErrors(
@@ -64,7 +66,7 @@ export default function JoinFlow({ availableWorkFields }: Props) {
             serverErrors={serverErrors}
           />
         )}
-        {step === 3 && <Step3 email={email!} />}
+        {step === 3 && <Step3 email={email!} linkValidity={linkValidity} />}
       </div>
     </>
   )

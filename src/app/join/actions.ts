@@ -7,6 +7,8 @@ import { joinFormSchema } from "@/lib/validation/schemas"
 import { createRandomString } from "@/lib/auth"
 import { encryptObject } from "@/lib/crypto"
 import { sendVerificationEmail } from "@/lib/emailVerification"
+import { getMaxCatalogInterval } from "@/db/models/maxCatalogModel"
+import { formatDuration } from "@/lib/timeFormat"
 
 export async function submitJoinForm(formData: unknown) {
   const errors: { [key: string]: string } = {}
@@ -85,9 +87,12 @@ export async function submitJoinForm(formData: unknown) {
     }
   }
 
+  const linkValidity = formatDuration(
+    await getMaxCatalogInterval("members", "email_verify")
+  )
+
   return {
     success: true,
-    message:
-      "application submitted successfully. please check your email for verification.",
+    linkValidity,
   }
 }

@@ -3,9 +3,10 @@ import styles from "@/components/form/Form.module.scss"
 
 interface Props {
   email: string
+  linkValidity: string
 }
 
-const Step3 = ({ email }: Props) => (
+const Step3 = ({ email, linkValidity }: Props) => (
   <div className={styles.formWrapper}>
     <h1>verify email</h1>
     <p>
@@ -14,7 +15,7 @@ const Step3 = ({ email }: Props) => (
     </p>
     <p>
       we sent an email to <b>{email}</b> with a verification link. the link will
-      be valid for 60 minutes.
+      be valid for {linkValidity}.
     </p>
 
     <p>if it doesn’t arrive shortly, please check your spam or junk folder.</p>
