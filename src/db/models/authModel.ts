@@ -87,7 +87,7 @@ const createPasswordResetHash = async function (email: string, token: string) {
     UPDATE members
        SET pw_reset_hash = crypt($2, gen_salt('bf'))
      WHERE email = $1
-       AND member_status > 'applicant'
+       AND member_status > 'approved'
        AND old_login IS NULL
   `
   const filter = [email, token]
