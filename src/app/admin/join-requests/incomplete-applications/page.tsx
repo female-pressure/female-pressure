@@ -28,6 +28,7 @@ export default async function IncompleteJoinRequestsPage() {
       <JoinRequestsTable
         requests={incompleteJoinApplications}
         linkValidity={linkValidity}
+        variant="incomplete"
       />
     </>
   )

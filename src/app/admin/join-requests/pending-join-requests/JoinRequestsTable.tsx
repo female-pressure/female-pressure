@@ -21,6 +21,7 @@ type SortKey = "created" | "artist_name" | "special_gender"
 interface Props {
   requests: JoinRequest[]
   linkValidity: string
+  variant?: "complete" | "incomplete"
 }
 
 function getSortValue(request: JoinRequest, key: SortKey) {
@@ -38,7 +39,11 @@ function getSortValue(request: JoinRequest, key: SortKey) {
 
 const preventToggle = (event: React.SyntheticEvent) => event.preventDefault()
 
-const JoinRequestsTable = ({ requests, linkValidity }: Props) => {
+const JoinRequestsTable = ({
+  requests,
+  linkValidity,
+  variant = "complete",
+}: Props) => {
   const [tableRequests, setTableRequests] = useState(requests)
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const [requestToDelete, setRequestToDelete] = useState<JoinRequest | null>(
@@ -192,13 +197,16 @@ const JoinRequestsTable = ({ requests, linkValidity }: Props) => {
       return
     }
     const result = await response.json()
+    const activeFilter =
+      variant === "incomplete"
+        ? (request: JoinRequest) =>
+            request.email_verified === null || request.email_verified === ""
+        : (request: JoinRequest) => !!request.email
     setTableRequests(
-      result.requests
-        .filter((request: JoinRequest) => !!request.email)
-        .map((request: JoinRequest) => ({
-          ...request,
-          created: new Date(request.created),
-        }))
+      result.requests.filter(activeFilter).map((request: JoinRequest) => ({
+        ...request,
+        created: new Date(request.created),
+      }))
     )
   }
 
