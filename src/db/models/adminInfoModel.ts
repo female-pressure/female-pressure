@@ -88,7 +88,8 @@ async function queryOne<T>(query: string): Promise<T> {
 
 const getQueueMetrics = async (): Promise<QueueMetricsRow> => {
   const query = `
-    SELECT count(*) filter (WHERE member_status = 'applicant') AS pending_join_requests
+    SELECT count(*) filter (WHERE member_status = 'applicant'
+                            AND email is not null) AS pending_join_requests
         , (SELECT count(*) - count(done) FROM ml_requests) AS pending_mailing_list_requests
         , count(*) filter (WHERE member_status = 'approved') AS approved_members_without_account
     FROM members
