@@ -2,6 +2,7 @@ import { connection } from "next/server"
 import React from "react"
 import Link from "next/link"
 
+import { formatDate } from "@/lib/timeFormat"
 import { getEvents } from "@/db/models/eventsModel"
 import styles from "./events.module.scss"
 import type { Route } from "next"
@@ -24,7 +25,9 @@ const EventsPage = async () => {
         {events.map((item, index) => (
           <div className={styles.eventItem} key={index}>
             <div>
-              <p className={styles.eventDate}>{item.date}</p>
+              <p className={styles.eventDate}>
+                {formatDate(new Date(item.date))}
+              </p>
             </div>
             <div className={styles.eventContent}>
               <p className={styles.eventTitle}>
