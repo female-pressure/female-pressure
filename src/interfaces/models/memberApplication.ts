@@ -22,6 +22,7 @@ export type PendingAccount = {
   first_name: string | null
   last_name: string | null
   artist_name: string | null
+  special_gender: boolean | null
   email: string | null
   web_link: string | null
   workfields: string[] | null

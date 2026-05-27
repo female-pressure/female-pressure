@@ -11,6 +11,7 @@ import { PaginationFooter } from "@/components/admin/PaginationFooter"
 import { formatDate } from "@/lib/formatDate"
 import { useSortedPager } from "@/hooks/useSortedPager"
 
+import formStyles from "@/components/form/Form.module.scss"
 import styles from "../pending-join-requests/JoinRequestsTable.module.scss"
 import pendingAccountStyles from "./PendingAccountsTable.module.scss"
 import PendingAccountDetail from "./PendingAccountDetail"
@@ -20,6 +21,7 @@ type SortKey =
   | "created"
   | "full_name"
   | "artist_name"
+  | "special_gender"
   | "approved"
   | "approved_by"
 
@@ -43,6 +45,8 @@ function getSortValue(account: PendingAccount, key: SortKey) {
       return getFullName(account)
     case "artist_name":
       return account.artist_name ?? ""
+    case "special_gender":
+      return account.special_gender ? 1 : 0
     case "approved":
       return account.approved ? new Date(account.approved).getTime() : 0
     case "approved_by":
@@ -122,6 +126,7 @@ const PendingAccountsTable = ({ accounts }: Props) => {
               { key: "created", label: "date created" },
               { key: "full_name", label: "name" },
               { key: "artist_name", label: "artist name" },
+              { key: "special_gender", label: "gender", sortable: true },
               { key: "comment", label: "comment", sortable: false },
               { key: "approved", label: "approval date", sortable: true },
               { key: "approved_by", label: "approved by", sortable: true },
@@ -212,6 +217,33 @@ const PendingAccountsTable = ({ accounts }: Props) => {
                   </div>
                   <div className={styles.tableCell} title={artistName}>
                     {artistName}
+                  </div>
+                  <div
+                    className={classnames(
+                      styles.tableCell,
+                      styles.genderColumnCell
+                    )}
+                  >
+                    <div
+                      className={classnames(
+                        formStyles.checkBoxWrapper,
+                        styles.checkboxOverride,
+                        !account.special_gender && styles.checkboxMissing
+                      )}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={!!account.special_gender}
+                        readOnly
+                        aria-label="gender yes or no"
+                        onClick={(event) => event.preventDefault()}
+                        onKeyDown={(event) => {
+                          if (event.key === " " || event.key === "Enter") {
+                            event.preventDefault()
+                          }
+                        }}
+                      />
+                    </div>
                   </div>
                   <div
                     className={classnames(

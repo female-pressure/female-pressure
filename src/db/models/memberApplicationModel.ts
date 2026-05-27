@@ -326,6 +326,7 @@ async function fetchPendingAccounts(): Promise<PendingAccount[]> {
          , log.ts AS approved
          , m.first_name
          , m.last_name
+         , m.special_gender
          , artist.name AS artist_name
          , m.email
          , wl.web_link
