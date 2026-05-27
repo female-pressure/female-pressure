@@ -8,7 +8,7 @@ import Image from "next/image"
 import PageSizeSelector from "@/components/search/PageSizeSelector"
 import AdminSortIcon from "@/components/vectors/AdminSortIcon"
 import JoinRequestDetail from "./JoinRequestDetail"
-import { formatDate } from "@/lib/formatDate"
+import { formatDate } from "@/lib/timeFormat"
 import { useSortedPager } from "@/hooks/useSortedPager"
 import { PaginationFooter } from "@/components/admin/PaginationFooter"
 

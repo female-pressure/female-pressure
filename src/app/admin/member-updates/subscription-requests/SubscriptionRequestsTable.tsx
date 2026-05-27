@@ -11,7 +11,7 @@ import PageSizeSelector from "@/components/search/PageSizeSelector"
 import AdminSortIcon from "@/components/vectors/AdminSortIcon"
 import formStyles from "@/components/form/Form.module.scss"
 import copySymbol from "../../../../../public/symbols/copySymbol.svg"
-import { formatDate } from "@/lib/formatDate"
+import { formatDate } from "@/lib/timeFormat"
 import { useSortedPager } from "@/hooks/useSortedPager"
 import { PaginationFooter } from "@/components/admin/PaginationFooter"
 
