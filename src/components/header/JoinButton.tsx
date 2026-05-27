@@ -20,7 +20,7 @@ const JoinButton = ({ isLoggedIn }: Props) => {
 
   return (
     <Link passHref href="/join" className={styles.circle}>
-      join
+      <span>join</span>
     </Link>
   )
 }
