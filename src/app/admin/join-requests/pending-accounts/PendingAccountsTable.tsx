@@ -126,7 +126,7 @@ const PendingAccountsTable = ({ accounts }: Props) => {
               { key: "created", label: "date created" },
               { key: "full_name", label: "name" },
               { key: "artist_name", label: "artist name" },
-              { key: "special_gender", label: "gender", sortable: true },
+              { key: "special_gender", label: "gender", sortable: false },
               { key: "comment", label: "comment", sortable: false },
               { key: "approved", label: "approval date", sortable: true },
               { key: "approved_by", label: "approved by", sortable: true },
