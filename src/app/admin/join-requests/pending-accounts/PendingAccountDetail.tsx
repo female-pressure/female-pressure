@@ -113,10 +113,7 @@ export default function PendingAccountDetail({ account }: Props) {
           <div className={styles.detailField}>
             <span className={styles.detailLabel}>join motive</span>
             <textarea
-              className={classnames(
-                styles.detailTextarea,
-                pendingAccountStyles.detailTextArea
-              )}
+              className={classnames(pendingAccountStyles.detailTextArea)}
               rows={3}
               readOnly
               defaultValue={account.join_motive ?? ""}
@@ -134,7 +131,6 @@ export default function PendingAccountDetail({ account }: Props) {
             </span>
             <textarea
               className={classnames(
-                styles.detailTextarea,
                 pendingAccountStyles.detailTextArea,
                 !account.special_gender && styles.textareaGenderMissing
               )}
@@ -148,10 +144,7 @@ export default function PendingAccountDetail({ account }: Props) {
         <div className={pendingAccountStyles.resendButtonColumn}>
           <button
             type="button"
-            className={classnames(
-              styles.detailActionButton,
-              pendingAccountStyles.resendButton
-            )}
+            className={classnames(pendingAccountStyles.resendButton)}
           >
             resend create account link
           </button>

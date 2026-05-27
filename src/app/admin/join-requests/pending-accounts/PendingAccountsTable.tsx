@@ -135,12 +135,12 @@ const PendingAccountsTable = ({ accounts }: Props) => {
               label: string
               sortable?: boolean
             }[]
-          ).map(({ key, label }) => (
+          ).map(({ key, label, sortable }) => (
             <div
               key={key}
               className={classnames(
                 styles.tableCell,
-                key === "comment"
+                key === "comment" || sortable === false
                   ? styles.headerIconCell
                   : styles.headerCellWithSort
               )}
@@ -153,6 +153,8 @@ const PendingAccountsTable = ({ accounts }: Props) => {
                   height={22}
                   className={pendingAccountStyles.commentIcon}
                 />
+              ) : sortable === false ? (
+                <span className={styles.headerLabel}>{label}</span>
               ) : (
                 <>
                   <span className={styles.headerLabel}>{label}</span>
