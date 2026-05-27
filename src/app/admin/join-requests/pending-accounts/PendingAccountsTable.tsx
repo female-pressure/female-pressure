@@ -115,12 +115,7 @@ const PendingAccountsTable = ({ accounts }: Props) => {
       </div>
 
       <div className={styles.tableContainer}>
-        <div
-          className={classnames(
-            styles.tableHeader,
-            pendingAccountStyles.tableHeader
-          )}
-        >
+        <div className={pendingAccountStyles.tableHeader}>
           {(
             [
               { key: "created", label: "date created" },
@@ -199,8 +194,9 @@ const PendingAccountsTable = ({ accounts }: Props) => {
               >
                 <div
                   className={classnames(
-                    isSelected ? styles.tableRowSelected : styles.tableRow,
-                    pendingAccountStyles.tableRow
+                    isSelected
+                      ? pendingAccountStyles.tableRowSelected
+                      : pendingAccountStyles.tableRow
                   )}
                   onClick={() => handleRowSelect(account.member_id)}
                   role="button"

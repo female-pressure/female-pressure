@@ -14,12 +14,7 @@ interface Props {
 
 export default function PendingAccountDetail({ account }: Props) {
   return (
-    <div
-      className={classnames(
-        styles.detailPanel,
-        pendingAccountStyles.detailPanel
-      )}
-    >
+    <div className={pendingAccountStyles.detailPanel}>
       <div
         className={classnames(
           styles.detailTopGrid,
