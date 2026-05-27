@@ -2,9 +2,12 @@ $pending-accounts-grid: minmax(120px, 0.8fr) minmax(160px, 1.2fr)
   minmax(180px, 1.4fr) minmax(50px, 0.4fr) minmax(50px, 0.4fr)
   minmax(100px, 0.8fr) minmax(100px, 0.8fr);
 
-.tableHeader,
+.tableHeader {
+  grid-template-columns: $pending-accounts-grid;
+}
+
 .tableRow {
-  grid-template-columns: $pending-accounts-grid !important;
+  grid-template-columns: $pending-accounts-grid;
 
   &:hover {
     background-color: #50e0e5;
