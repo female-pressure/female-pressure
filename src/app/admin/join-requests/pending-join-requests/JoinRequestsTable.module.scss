@@ -289,6 +289,11 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
   }
 }
 
+.textareaGenderMissing {
+  border-color: v.$error;
+  color: v.$error;
+}
+
 .detailActionButton {
   border: none;
   width: 100%;
@@ -431,6 +436,10 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
   font-size: 12px;
   text-transform: lowercase;
   color: rgba(0, 0, 0, 0.6);
+}
+
+.labelGenderMissing {
+  color: v.$error;
 }
 
 .detailPlaceholder {

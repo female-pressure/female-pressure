@@ -175,9 +175,19 @@ export default function JoinRequestDetail({
             />
           </div>
           <div className={styles.detailField}>
-            <span className={styles.detailLabel}>gender details</span>
+            <span
+              className={classnames(
+                styles.detailLabel,
+                !request.special_gender && styles.labelGenderMissing
+              )}
+            >
+              gender details
+            </span>
             <textarea
-              className={styles.detailTextarea}
+              className={classnames(
+                styles.detailTextarea,
+                !request.special_gender && styles.textareaGenderMissing
+              )}
               rows={3}
               readOnly
               defaultValue={request.gender_explain ?? ""}

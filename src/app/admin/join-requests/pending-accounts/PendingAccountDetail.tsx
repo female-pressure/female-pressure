@@ -124,11 +124,19 @@ export default function PendingAccountDetail({ account }: Props) {
           </div>
 
           <div className={styles.detailField}>
-            <span className={styles.detailLabel}>gender details</span>
+            <span
+              className={classnames(
+                styles.detailLabel,
+                !account.special_gender && styles.labelGenderMissing
+              )}
+            >
+              gender details
+            </span>
             <textarea
               className={classnames(
                 styles.detailTextarea,
-                pendingAccountStyles.detailTextArea
+                pendingAccountStyles.detailTextArea,
+                !account.special_gender && styles.textareaGenderMissing
               )}
               rows={3}
               readOnly
