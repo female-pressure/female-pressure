@@ -179,6 +179,7 @@ export default function Step2({
           id="email"
           name="email"
           type="email"
+          autoComplete="off"
           label="email"
           placeholder="email"
           info="please enter the email you’d like to use for your account."
@@ -191,6 +192,7 @@ export default function Step2({
           id="first_name"
           name="first_name"
           type="text"
+          autoComplete="off"
           label="first name"
           placeholder="first name"
           info="please provide your first name. we need it for greetings and admin records."
@@ -203,6 +205,7 @@ export default function Step2({
           id="last_name"
           name="last_name"
           type="text"
+          autoComplete="off"
           label="last name"
           placeholder="last name"
           info="please provide your last name. we need it for greetings and admin records."
@@ -215,6 +218,7 @@ export default function Step2({
           id="artist_name"
           name="artistName"
           type="text"
+          autoComplete="off"
           label="artist name"
           placeholder="artist name"
           info="if you are an artist, please provide the name you use for your work."
@@ -226,6 +230,7 @@ export default function Step2({
           id="website"
           name="website"
           type="text"
+          autoComplete="off"
           label="link"
           info="please share your website or a social media profile. make sure it starts with http or https."
           placeholder="website"
@@ -458,7 +463,7 @@ export default function Step2({
           isVisible={showFlash && Object.keys(errors).length > 0}
           variant="error"
         >
-          there were some errors with your form
+          {errors.general ?? "there were some errors with your form"}
         </FlashMessage>
         <SubmitButton
           value={pending ? "submitting..." : "request to join"}

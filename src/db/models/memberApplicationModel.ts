@@ -60,7 +60,7 @@ async function checkAccountHash(token: string): Promise<{
            , m.account_until - current_timestamp < interval '0 seconds' AS expired
            , first_name
            , last_name
-           , COALESCE(n.name, '') AS display_name
+           , COALESCE(m.display_name_tobe, '') AS display_name
            , wf.workfields
            , JSON_BUILD_OBJECT(
               'email', m.disclose_email,
@@ -69,8 +69,7 @@ async function checkAccountHash(token: string): Promise<{
               'nickname', m.disclose_nickname
            ) AS disclose
         FROM members m
-   LEFT JOIN names n ON n.member_id = m.member_id
-             AND n.name_type = 'display_name'
+   
    LEFT JOIN (
               SELECT c.member_id
                    , ARRAY_AGG(
@@ -107,9 +106,6 @@ async function createMemberApplication(
       emailVerificationToken
     )
     await setPrimaryWeblink(client, memberId, data.website)
-    if (data.artistName) {
-      await setDisplayName(client, memberId, data.artistName)
-    }
     await setWorkFields(client, memberId, data.workfields)
     await client.query("COMMIT")
     return memberId
@@ -170,17 +166,6 @@ async function setPrimaryWeblink(
   )
 }
 
-async function setDisplayName(
-  client: PoolClient,
-  memberId: MemberId,
-  artistName: string
-) {
-  await client.query(
-    `CALL update_settings($1::integer, 'names', 'display_name', $2::text[])`,
-    [memberId, [artistName]]
-  )
-}
-
 async function setWorkFields(
   client: PoolClient,
   memberId: MemberId,
@@ -201,6 +186,7 @@ async function createMemberRecord(
     email,
     first_name,
     last_name,
+    artistName,
     joinMotive,
     gdprConsent,
     genderQuestion,
@@ -213,6 +199,7 @@ async function createMemberRecord(
           email_tobe
         , first_name
         , last_name
+        , display_name_tobe
         , join_motive
         , gender_explain
         , special_gender
@@ -227,10 +214,11 @@ async function createMemberRecord(
         , $3
         , NULLIF($4, '')
         , NULLIF($5, '')
-        , $6
+        , NULLIF($6, '')
         , $7
         , $8
-        , crypt($9, gen_salt('bf'))
+        , $9
+        , crypt($10, gen_salt('bf'))
         , 'applicant'
       )
       RETURNING member_id
@@ -239,6 +227,7 @@ async function createMemberRecord(
     email,
     first_name,
     last_name,
+    artistName,
     joinMotive,
     genderDetail,
     genderQuestion === "yes",
@@ -257,12 +246,6 @@ async function fetchJoinRequests(): Promise<JoinRequest[]> {
              FROM names
             WHERE name_type = 'link'
            ),
-           artist_name_name AS (
-            SELECT name
-                 , member_id
-             FROM names
-            WHERE name_type = 'display_name'
-           ),
            admin_name AS (
              SELECT name
                   , member_id
@@ -280,7 +263,7 @@ async function fetchJoinRequests(): Promise<JoinRequest[]> {
          , gender_explain
          , join_motive
          , wln.web_link
-         , ann.name AS artist_name
+         , m.display_name_tobe AS artist_name
          , wf.workfields
          , m.comment
          , an.name AS locked_by
@@ -290,8 +273,7 @@ async function fetchJoinRequests(): Promise<JoinRequest[]> {
       FROM members m
       JOIN web_link_name wln
            ON m.member_id = wln.member_id
- LEFT JOIN artist_name_name ann
-           ON m.member_id = ann.member_id
+ 
  LEFT JOIN admin_name an
            ON m.admin_id = an.member_id
              AND m.locked IS NOT NULL
@@ -327,7 +309,7 @@ async function fetchPendingAccounts(): Promise<PendingAccount[]> {
          , m.first_name
          , m.last_name
          , m.special_gender
-         , artist.name AS artist_name
+         , m.display_name_tobe AS artist_name
          , m.email
          , wl.web_link
          , wf.workfields
@@ -342,9 +324,7 @@ async function fetchPendingAccounts(): Promise<PendingAccount[]> {
        AND wl.rank = 1
  LEFT JOIN workfields wf
         ON wf.member_id = m.member_id
- LEFT JOIN names artist
-        ON m.member_id = artist.member_id
-       AND artist.name_type = 'display_name'
+
  LEFT JOIN log
         ON log.member_id = m.member_id
        AND log.action = 'admin approved applicant'
