@@ -146,10 +146,10 @@ const SubscriptionRequestsTable = ({ requests }: Props) => {
           {(
             [
               { key: "request", label: "date requested", sortable: true },
-              { key: "member_id", label: "member id", sortable: true },
+              { key: "member_id", label: "member id", sortable: false },
               { key: "display_name", label: "display name", sortable: true },
-              { key: "greeting_name", label: "greeting name", sortable: true },
-              { key: "email_address", label: "email address", sortable: true },
+              { key: "greeting_name", label: "greeting name", sortable: false },
+              { key: "email_address", label: "email address", sortable: false },
               { key: "done", label: "done", sortable: false },
             ] as { key: SortKey; label: string; sortable: boolean }[]
           ).map(({ key, label, sortable }) => (

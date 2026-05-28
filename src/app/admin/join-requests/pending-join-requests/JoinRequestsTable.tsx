@@ -257,76 +257,60 @@ const JoinRequestsTable = ({
 
       <div className={styles.tableContainer}>
         <div className={styles.tableHeader}>
-          <div
-            className={classnames(styles.tableCell, styles.headerCellWithSort)}
-          >
-            <span className={styles.headerLabel}>date created</span>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation()
-                toggleSort("created")
-              }}
-              className={styles.sortIconButton}
-              aria-label="sort by date created"
+          {(
+            [
+              { key: "created", label: "date created", sortable: true },
+              { key: "full_name", label: "name", sortable: false },
+              { key: "artist_name", label: "artist name", sortable: true },
+              {
+                key: "special_gender",
+                label: "gender",
+                sortable: true,
+                extraClass: styles.genderColumnCell,
+              },
+              { key: "comment", label: "comment", sortable: false, icon: true },
+              { key: "locked_by", label: "locked by", sortable: false },
+            ] as {
+              key: SortKey | "full_name" | "comment" | "locked_by"
+              label: string
+              sortable: boolean
+              icon?: boolean
+              extraClass?: string
+            }[]
+          ).map(({ key, label, sortable, icon, extraClass }) => (
+            <div
+              key={key}
+              className={classnames(
+                styles.tableCell,
+                icon ? styles.headerIconCell : styles.headerCellWithSort,
+                extraClass
+              )}
             >
-              <AdminSortIcon
-                active={sortKey === "created"}
-                direction={sortDirection}
-              />
-            </button>
-          </div>
-          <div className={styles.tableCell}>
-            <span className={styles.headerLabel}>name</span>
-          </div>
-          <div
-            className={classnames(styles.tableCell, styles.headerCellWithSort)}
-          >
-            <span className={styles.headerLabel}>artist name</span>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation()
-                toggleSort("artist_name")
-              }}
-              className={styles.sortIconButton}
-              aria-label="sort by artist name"
-            >
-              <AdminSortIcon
-                active={sortKey === "artist_name"}
-                direction={sortDirection}
-              />
-            </button>
-          </div>
-          <div
-            className={classnames(
-              styles.tableCell,
-              styles.headerCellWithSort,
-              styles.genderColumnCell
-            )}
-          >
-            <span className={styles.headerLabel}>gender</span>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation()
-                toggleSort("special_gender")
-              }}
-              className={styles.sortIconButton}
-              aria-label="sort by gender"
-            >
-              <AdminSortIcon
-                active={sortKey === "special_gender"}
-                direction={sortDirection}
-              />
-            </button>
-          </div>
-          <div className={classnames(styles.tableCell, styles.headerIconCell)}>
-            <Image src={commentIcon} alt="comment" width={22} height={22} />
-          </div>
-          <div className={`${styles.tableCell}`}>
-            <span className={styles.headerLabel}>locked by</span>
-          </div>
+              {icon ? (
+                <Image src={commentIcon} alt={label} width={22} height={22} />
+              ) : sortable ? (
+                <>
+                  <span className={styles.headerLabel}>{label}</span>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      toggleSort(key as SortKey)
+                    }}
+                    className={styles.sortIconButton}
+                    aria-label={`sort by ${label}`}
+                  >
+                    <AdminSortIcon
+                      active={sortKey === key}
+                      direction={sortDirection}
+                    />
+                  </button>
+                </>
+              ) : (
+                <span className={styles.headerLabel}>{label}</span>
+              )}
+            </div>
+          ))}
         </div>
 
         <div className={styles.tableBody}>

@@ -118,9 +118,9 @@ const PendingAccountsTable = ({ accounts }: Props) => {
         <div className={pendingAccountStyles.tableHeader}>
           {(
             [
-              { key: "created", label: "date created" },
-              { key: "full_name", label: "name" },
-              { key: "artist_name", label: "artist name" },
+              { key: "created", label: "date created", sortable: true },
+              { key: "full_name", label: "name", sortable: false },
+              { key: "artist_name", label: "artist name", sortable: true },
               { key: "special_gender", label: "gender", sortable: false },
               { key: "comment", label: "comment", sortable: false },
               { key: "approved", label: "approval date", sortable: true },
@@ -135,7 +135,7 @@ const PendingAccountsTable = ({ accounts }: Props) => {
               key={key}
               className={classnames(
                 styles.tableCell,
-                key === "comment" || sortable === false
+                key === "comment"
                   ? styles.headerIconCell
                   : styles.headerCellWithSort
               )}
@@ -148,9 +148,7 @@ const PendingAccountsTable = ({ accounts }: Props) => {
                   height={22}
                   className={pendingAccountStyles.commentIcon}
                 />
-              ) : sortable === false ? (
-                <span className={styles.headerLabel}>{label}</span>
-              ) : (
+              ) : sortable ? (
                 <>
                   <span className={styles.headerLabel}>{label}</span>
                   <button
@@ -168,6 +166,8 @@ const PendingAccountsTable = ({ accounts }: Props) => {
                     />
                   </button>
                 </>
+              ) : (
+                <span className={styles.headerLabel}>{label}</span>
               )}
             </div>
           ))}
