@@ -6,6 +6,7 @@ import TagList from "@/components/form/TagList"
 import InputError from "@/components/form/InputError"
 import styles from "@/components/form/Form.module.scss"
 import searchStyles from "@/components/search/search.module.scss"
+import InfoBubble from "@/components/shared/InfoBubble"
 
 interface LocationsFieldProps {
   locations: Array<{ geo_id: string; name: string }>
@@ -29,6 +30,16 @@ export const LocationsField: React.FC<LocationsFieldProps> = ({
   errors,
 }) => (
   <div className={styles.formGroup}>
+    <div className={styles.labelGroup}>
+      <label className={styles.label}>
+        location<span className={styles.asterisk}>*</span>
+      </label>
+      <InfoBubble>
+        you can add up to {maxCatalogLimits.locations} locations and you must
+        have at least one. the first location is where you are primarily based
+        at.
+      </InfoBubble>
+    </div>
     <LocationSearchField
       ref={locationRef}
       locations={locations}

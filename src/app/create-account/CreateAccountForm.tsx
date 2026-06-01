@@ -325,6 +325,60 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
       <form action={formAction} className={styles.formWrapper}>
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
+            <label htmlFor="display_name" className={styles.label}>
+              display / artist name<span className={styles.asterisk}>*</span>
+            </label>
+            <InfoBubble>
+              this is your primary listing name and the basis for your profile
+              link. you can only change it every 6 months.
+            </InfoBubble>
+          </div>
+          <input
+            type="text"
+            id="display_name"
+            name="display_name"
+            value={formData.display_name}
+            onChange={handleChange}
+            onBlur={handleBlur}
+            className={classnames(
+              styles.input,
+              errors.display_name && styles.inputError
+            )}
+            placeholder="display / artist name"
+          />
+          {errors?.display_name && <InputError error={errors.display_name} />}
+        </div>
+
+        <LocationsField
+          locations={formData.locations}
+          setLocations={setLocations}
+          removeLocation={removeLocation}
+          locationsOpen={locationsOpen}
+          setLocationsOpen={setLocationsOpen}
+          locationRef={locationRef}
+          maxCatalogLimits={maxCatalogLimits}
+          errors={errors}
+        />
+
+        <WorkFieldsAndGenresField
+          availableWorkFields={availableWorkFields}
+          availableGenres={availableGenres}
+          selectedWorkFields={selectedWorkFields}
+          selectedGenres={selectedGenres}
+          handleWorkFieldSelect={handleWorkFieldSelect}
+          handleGenreSelect={handleGenreSelect}
+          workFieldsOpen={workFieldsOpen}
+          setWorkFieldsOpen={setWorkFieldsOpen}
+          genresOpen={genresOpen}
+          setGenresOpen={setGenresOpen}
+          workFieldsRef={workFieldsRef}
+          genresRef={genresRef}
+          maxCatalogLimits={maxCatalogLimits}
+          errors={errors}
+        />
+
+        <div className={styles.formGroup}>
+          <div className={styles.labelGroup}>
             <label htmlFor="first_name" className={styles.label}>
               first name<span className={styles.asterisk}>*</span>
             </label>
@@ -418,60 +472,6 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
             onChange={(value) => handleDiscloseChange("nickname", value)}
           />
         </div>
-
-        <div className={styles.formGroup}>
-          <div className={styles.labelGroup}>
-            <label htmlFor="display_name" className={styles.label}>
-              display / artist name<span className={styles.asterisk}>*</span>
-            </label>
-            <InfoBubble>
-              this is your primary listing name and the basis for your profile
-              link. you can only change it every 6 months.
-            </InfoBubble>
-          </div>
-          <input
-            type="text"
-            id="display_name"
-            name="display_name"
-            value={formData.display_name}
-            onChange={handleChange}
-            onBlur={handleBlur}
-            className={classnames(
-              styles.input,
-              errors.display_name && styles.inputError
-            )}
-            placeholder="display / artist name"
-          />
-          {errors?.display_name && <InputError error={errors.display_name} />}
-        </div>
-
-        <LocationsField
-          locations={formData.locations}
-          setLocations={setLocations}
-          removeLocation={removeLocation}
-          locationsOpen={locationsOpen}
-          setLocationsOpen={setLocationsOpen}
-          locationRef={locationRef}
-          maxCatalogLimits={maxCatalogLimits}
-          errors={errors}
-        />
-
-        <WorkFieldsAndGenresField
-          availableWorkFields={availableWorkFields}
-          availableGenres={availableGenres}
-          selectedWorkFields={selectedWorkFields}
-          selectedGenres={selectedGenres}
-          handleWorkFieldSelect={handleWorkFieldSelect}
-          handleGenreSelect={handleGenreSelect}
-          workFieldsOpen={workFieldsOpen}
-          setWorkFieldsOpen={setWorkFieldsOpen}
-          genresOpen={genresOpen}
-          setGenresOpen={setGenresOpen}
-          workFieldsRef={workFieldsRef}
-          genresRef={genresRef}
-          maxCatalogLimits={maxCatalogLimits}
-          errors={errors}
-        />
 
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
