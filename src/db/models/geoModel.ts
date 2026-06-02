@@ -4,45 +4,32 @@ import { runQuery } from "../db"
 
 const getLocations = async (): Promise<{ continents: Continent[] }> => {
   const queryString = `
-      WITH cities AS (
-              SELECT g.iso2
-                   , json_build_object(
-                       'geo_id', CAST(g.geo_id AS TEXT),
-                       'name', LOWER(g.name)
-                     ) AS cities
-                FROM geo.geo g
-                JOIN geo_conn gc ON gc.geo_id = g.geo_id
-            GROUP BY g.iso2, g.geo_id
-            ORDER BY g.name
-         )
-         , countries AS (
-              SELECT cc.iso2
-                   , cc.cont_code AS code
-                   , LOWER(cc.country) AS name
-                   , json_agg(cities) as cities
-                FROM geo.countries cc
-                JOIN cities c ON cc.iso2 = c.iso2
-            GROUP BY cc.iso2
-            ORDER BY cc.country
-         )
     SELECT cont_code AS code
-         , LOWER(name) AS name
-         , json_agg(countries) AS countries
-      FROM (
-            SELECT ccc.cont_code
-                 , ccc.continent AS name
-                 , json_agg(
-                    json_build_object(
-                      'iso2', cc.iso2,
-                      'name', cc.name,
-                      'cities', cc.cities
-                    )
-                 ) -> 0 AS countries
-              FROM geo.continents ccc
-              JOIN countries cc ON ccc.cont_code = cc.code
-          GROUP BY ccc.cont_code, cc.name
-         ) countries
-  GROUP BY code, name
+        , continent AS name
+        , json_agg(
+            json_build_object(
+                'iso2', x.iso2
+                , 'name', x.country
+                , 'cities', x.cities
+            ) ORDER BY country
+          ) AS countries
+    FROM (
+        SELECT cont_code
+            , continent
+            , iso2
+            , country
+            , json_agg(
+                json_build_object(
+                      'geo_id', g.geo_id::text
+                    , 'name', g.name
+                ) ORDER BY name
+             ) AS cities
+        FROM geo.geo_v g
+        JOIN (SELECT DISTINCT geo_id FROM geo_conn) c USING (geo_id)
+        GROUP BY cont_code, continent, iso2, country
+    ) x
+    GROUP BY code, name
+    ORDER BY code
  `
   const continents = await runQuery<Continent>(queryString)
   if (continents.length < 1) {
@@ -57,40 +44,20 @@ const findLocationsByTerm = async (
 ): Promise<Location[]> => {
   performance.mark("location-search-started")
   const queryString = `
-    WITH p AS (
-      SELECT g.geo_id
-           , LOWER(g.name) AS name
-           , LOWER(
-               CASE
-                 WHEN COUNT(*) OVER (PARTITION bY LOWER(g.name), g.country) > 1
-                 THEN LOWER(
-                   CONCAT(g.country, ', ', g.state_admin)
-                 )
-                 ELSE LOWER(g.country)
-               END
-           ) AS country
-           , MAX(population) OVER (
-              PARTITION BY LOWER(name), country, state_admin
-           ) AS max_population
-           , g.population
-        FROM geo.geo_v AS g
-       WHERE f_class IN('P', 'T')
-             AND search_name LIKE lt_unaccent($1) || '%'
-    )
-    SELECT MAX(geo_id) AS geo_id
-         , name
-         , country
-         , population
-      FROM p
-     WHERE population = max_population
-  GROUP BY name
-         , country
-         , population
-  ORDER BY population DESC
-         , name
-         , country
-     LIMIT $2::bigint
-  `
+     SELECT DISTINCT ON (population, name, country)
+        geo_id
+        , name
+        , concat(country, ', ' || state_admin) AS country
+        , population
+    FROM geo.geo_v
+    WHERE search_name LIKE lt_unaccent($1) || '%'
+    ORDER BY population DESC
+        , name
+        , country
+        , f_class
+        , geo_id DESC
+    LIMIT $2
+ `
   performance.mark("location-search-query-start")
   const result = await runQuery<Location>(queryString, [term, `${limit}`])
   performance.mark("location-search-query-finished")
