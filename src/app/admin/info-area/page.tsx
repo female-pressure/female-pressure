@@ -5,10 +5,10 @@ import React from "react"
 import styles from "./InfoArea.module.scss"
 import {
   getAdminInfoMetrics,
-  type JoinRequestsPoint,
+  type TrendPoint,
   type TopTaxonomyMetric,
 } from "@/db/models/adminInfoModel"
-import JoinRequestsChart from "./JoinRequestsChart"
+import TrendChart from "./TrendChart"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "admin info area",
@@ -34,26 +34,30 @@ export default async function AdminInfoAreaPage() {
   const dayLabels = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
   const currentMonthIndex = new Date().getMonth()
   const currentIsoDayIndex = (new Date().getDay() + 6) % 7
-  const monthlyMockCounts = [22, 0, 19, 0, 17, 0, 16, 0, 0, 0, 9, 11]
-  const weeklyMockCounts = [6, 2, 0, 3, 4, 1, 2]
 
-  const mockMonthlyChartData: JoinRequestsPoint[] = [
-    ...monthlyMockCounts.map((count, index) => ({
+  const toMonthly = (counts: number[]): TrendPoint[] =>
+    counts.map((count, index) => ({
       label: monthLabels[(currentMonthIndex - index + 12) % 12],
       count,
-    })),
-  ]
-  const mockWeeklyChartData: JoinRequestsPoint[] = [
-    ...weeklyMockCounts.map((count, index) => ({
+    }))
+  const toWeekly = (counts: number[]): TrendPoint[] =>
+    counts.map((count, index) => ({
       label: dayLabels[(currentIsoDayIndex - index + 7) % 7],
       count,
-    })),
-  ]
+    }))
+
+  const joinRequestsMonthlyChartData = toMonthly(
+    infoMetrics.joinRequestsByMonth
+  )
+  const joinRequestsWeeklyChartData = toWeekly(infoMetrics.joinRequestsByDay)
+  const deletedMonthlyChartData = toMonthly(infoMetrics.deletedProfilesByMonth)
+  const deletedWeeklyChartData = toWeekly(infoMetrics.deletedProfilesByDay)
+
   const metrics: {
     title: string
     value: string | TopTaxonomyMetric[]
     halfWidth?: boolean
-    chartData?: JoinRequestsPoint[]
+    chartData?: TrendPoint[]
     chartVariant?: "bar" | "line"
     link?: string
   }[] = [
@@ -118,22 +122,30 @@ export default async function AdminInfoAreaPage() {
     },
     {
       title: "number of join requests in the past 12 months",
-      value: `${mockMonthlyChartData.reduce(
-        (sum, item) => sum + item.count,
-        0
-      )}`,
+      value: `${joinRequestsMonthlyChartData.reduce((sum, item) => sum + item.count, 0)}`,
       halfWidth: true,
-      chartData: mockMonthlyChartData,
+      chartData: joinRequestsMonthlyChartData,
       chartVariant: "bar",
     },
     {
       title: "number of join requests in the past week",
-      value: `${mockWeeklyChartData.reduce(
-        (sum, item) => sum + item.count,
-        0
-      )}`,
+      value: `${joinRequestsWeeklyChartData.reduce((sum, item) => sum + item.count, 0)}`,
       halfWidth: true,
-      chartData: mockWeeklyChartData,
+      chartData: joinRequestsWeeklyChartData,
+      chartVariant: "line",
+    },
+    {
+      title: "number of deleted profiles in the past 12 months",
+      value: `${deletedMonthlyChartData.reduce((sum, item) => sum + item.count, 0)}`,
+      halfWidth: true,
+      chartData: deletedMonthlyChartData,
+      chartVariant: "bar",
+    },
+    {
+      title: "number of deleted profiles in the past week",
+      value: `${deletedWeeklyChartData.reduce((sum, item) => sum + item.count, 0)}`,
+      halfWidth: true,
+      chartData: deletedWeeklyChartData,
       chartVariant: "line",
     },
   ]
@@ -165,7 +177,7 @@ export default async function AdminInfoAreaPage() {
                 <p className={styles.value}>{metric.value}</p>
               )}
               {metric.chartData ? (
-                <JoinRequestsChart
+                <TrendChart
                   data={metric.chartData}
                   variant={metric.chartVariant ?? "bar"}
                 />

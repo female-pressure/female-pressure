@@ -17,8 +17,10 @@ export interface AdminInfoMetrics {
   topMusicGenres: TopTaxonomyMetric[]
   countriesWithMostMembers: TopTaxonomyMetric[]
   citiesWithMostMembers: TopTaxonomyMetric[]
-  joinRequestsByMonth: JoinRequestsPoint[]
-  joinRequestsByDay: JoinRequestsPoint[]
+  joinRequestsByMonth: number[]
+  joinRequestsByDay: number[]
+  deletedProfilesByMonth: number[]
+  deletedProfilesByDay: number[]
 }
 
 export interface TopTaxonomyMetric {
@@ -26,7 +28,7 @@ export interface TopTaxonomyMetric {
   memberCount: number
 }
 
-export interface JoinRequestsPoint {
+export interface TrendPoint {
   label: string
   count: number
 }
@@ -92,8 +94,8 @@ interface TopLocationMetricsRow {
   cities_with_most_members: TopTaxonomyMetric[]
 }
 
-interface JoinRequestTrendMetricsRow {
-  join_requests: JoinRequestsPoint[]
+interface TrendCountsRow {
+  counts: number[]
 }
 
 async function queryOne<T>(query: string): Promise<T> {
@@ -212,9 +214,9 @@ const getTopLocationMetrics = async (): Promise<TopLocationMetricsRow> => {
   return queryOne<TopLocationMetricsRow>(query)
 }
 
-const getJoinRequestMonthlyTrend = async (): Promise<JoinRequestsPoint[]> => {
+const getJoinRequestMonthlyTrend = async (): Promise<number[]> => {
   const query = `
-    SELECT jsonb_agg(coalesce(m.count, 0) ORDER BY ts DESC) AS join_requests
+    SELECT jsonb_agg(coalesce(m.count, 0) ORDER BY ts DESC) AS counts
     FROM generate_series(date_trunc('month', CURRENT_DATE) - '11 month'::interval
                         , date_trunc('month', CURRENT_DATE), '1 month') s(ts)
     LEFT JOIN (
@@ -225,13 +227,13 @@ const getJoinRequestMonthlyTrend = async (): Promise<JoinRequestsPoint[]> => {
         GROUP BY 1
     ) m using(ts)
   `
-  const result = await queryOne<JoinRequestTrendMetricsRow>(query)
-  return result.join_requests
+  const result = await queryOne<TrendCountsRow>(query)
+  return result.counts
 }
 
-const getJoinRequestDailyTrend = async (): Promise<JoinRequestsPoint[]> => {
+const getJoinRequestDailyTrend = async (): Promise<number[]> => {
   const query = `
-    SELECT jsonb_agg(coalesce(m.count, 0) ORDER BY ts DESC) AS join_requests
+    SELECT jsonb_agg(coalesce(m.count, 0) ORDER BY ts DESC) AS counts
     FROM generate_series(date_trunc('day', CURRENT_DATE - 6)
                         , CURRENT_DATE, '1 day') s(ts)
     LEFT JOIN (
@@ -242,8 +244,46 @@ const getJoinRequestDailyTrend = async (): Promise<JoinRequestsPoint[]> => {
         GROUP BY 1
     ) m using(ts)
   `
-  const result = await queryOne<JoinRequestTrendMetricsRow>(query)
-  return result.join_requests
+  const result = await queryOne<TrendCountsRow>(query)
+  return result.counts
+}
+
+const getDeletedProfileMonthlyTrend = async (): Promise<number[]> => {
+  const query = `
+    SELECT jsonb_agg(coalesce(m.count, 0) ORDER BY ts DESC) AS counts
+    FROM generate_series(date_trunc('month', CURRENT_DATE) - '11 month'::interval
+                        , date_trunc('month', CURRENT_DATE), '1 month') s(ts)
+    LEFT JOIN (
+        SELECT date_trunc('month', ts) AS ts
+            , COUNT(*)
+        FROM log
+        WHERE action = 'delete row'
+          AND member_status >= 'member'
+          AND ts > CURRENT_DATE - '1 year'::interval
+        GROUP BY 1
+    ) m using(ts)
+  `
+  const result = await queryOne<TrendCountsRow>(query)
+  return result.counts
+}
+
+const getDeletedProfileDailyTrend = async (): Promise<number[]> => {
+  const query = `
+    SELECT jsonb_agg(coalesce(m.count, 0) ORDER BY ts DESC) AS counts
+    FROM generate_series(date_trunc('day', CURRENT_DATE - 6)
+                        , CURRENT_DATE, '1 day') s(ts)
+    LEFT JOIN (
+        SELECT date_trunc('day', ts) AS ts
+            , COUNT(*)
+        FROM log
+        WHERE action = 'delete row'
+          AND member_status >= 'member'
+          AND ts > CURRENT_DATE - 8
+        GROUP BY 1
+    ) m using(ts)
+  `
+  const result = await queryOne<TrendCountsRow>(query)
+  return result.counts
 }
 
 async function getAdminInfoMetrics(): Promise<AdminInfoMetrics> {
@@ -255,6 +295,8 @@ async function getAdminInfoMetrics(): Promise<AdminInfoMetrics> {
     topLocationMetrics,
     joinRequestsByMonth,
     joinRequestsByDay,
+    deletedProfilesByMonth,
+    deletedProfilesByDay,
   ] = await Promise.all([
     getQueueMetrics(),
     getMemberAdminMetrics(),
@@ -263,6 +305,8 @@ async function getAdminInfoMetrics(): Promise<AdminInfoMetrics> {
     getTopLocationMetrics(),
     getJoinRequestMonthlyTrend(),
     getJoinRequestDailyTrend(),
+    getDeletedProfileMonthlyTrend(),
+    getDeletedProfileDailyTrend(),
   ])
 
   return {
@@ -285,6 +329,8 @@ async function getAdminInfoMetrics(): Promise<AdminInfoMetrics> {
     citiesWithMostMembers: topLocationMetrics.cities_with_most_members,
     joinRequestsByMonth,
     joinRequestsByDay,
+    deletedProfilesByMonth,
+    deletedProfilesByDay,
   }
 }
 

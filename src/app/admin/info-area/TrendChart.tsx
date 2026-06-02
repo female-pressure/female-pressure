@@ -5,7 +5,7 @@ import * as am5 from "@amcharts/amcharts5"
 import * as am5xy from "@amcharts/amcharts5/xy"
 import am5themes_animated from "@amcharts/amcharts5/themes/Animated"
 
-interface JoinRequestsChartProps {
+interface TrendChartProps {
   data: {
     label: string
     count: number
@@ -13,10 +13,7 @@ interface JoinRequestsChartProps {
   variant: "bar" | "line"
 }
 
-export default function JoinRequestsChart({
-  data,
-  variant,
-}: JoinRequestsChartProps) {
+export default function TrendChart({ data, variant }: TrendChartProps) {
   const chartRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
@@ -62,6 +59,7 @@ export default function JoinRequestsChart({
     const yAxis = chart.yAxes.push(
       am5xy.ValueAxis.new(root, {
         min: 0,
+        maxPrecision: 0,
         renderer: yRenderer,
       })
     )
@@ -139,5 +137,5 @@ export default function JoinRequestsChart({
     }
   }, [data, variant])
 
-  return <div ref={chartRef} style={{ width: "100%", height: "220px" }} />
+  return <div ref={chartRef} style={{ width: "100%", height: "165px" }} />
 }
