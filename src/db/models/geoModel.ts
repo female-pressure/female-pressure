@@ -44,18 +44,27 @@ const findLocationsByTerm = async (
 ): Promise<Location[]> => {
   performance.mark("location-search-started")
   const queryString = `
-     SELECT DISTINCT ON (population, name, country)
-        geo_id
+    SELECT geo_id
         , name
         , concat(country, ', ' || state_admin) AS country
         , population
-    FROM geo.geo_v
-    WHERE search_name LIKE lt_unaccent($1) || '%'
+    FROM (
+        SELECT geo_id
+            , name
+            , country
+            , state_admin
+            , population
+            , f_class
+            , row_number()
+                OVER (PARTITION BY name, country, state_admin
+                        ORDER BY population DESC, f_class, geo_id DESC)
+        FROM geo.geo_v
+        WHERE search_name LIKE lt_unaccent($1) || '%'
+    ) x
+    WHERE row_number = 1
     ORDER BY population DESC
         , name
         , country
-        , f_class
-        , geo_id DESC
     LIMIT $2
  `
   performance.mark("location-search-query-start")
