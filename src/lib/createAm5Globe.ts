@@ -1,9 +1,11 @@
 import * as am5 from "@amcharts/amcharts5"
 import * as am5map from "@amcharts/amcharts5/map"
 import am5themes_animated from "@amcharts/amcharts5/themes/Animated"
-import geodata from "@amcharts/amcharts5-geodata/worldLow"
+import geodata from "@amcharts/amcharts5-geodata/worldHigh"
 import { fillColor } from "@/lib/chart"
 import type { FeatureCollection } from "geojson"
+
+const ROTATION_PERIOD_MS = 90000
 
 function getMidnightLongitude(): number {
   const now = new Date()
@@ -25,9 +27,7 @@ interface CountryCentroid {
  * Extract approximate centroids from GeoJSON features.
  * Uses bounding box center as a simple approximation.
  */
-function getCountryCentroids(
-  geoJSON: FeatureCollection // ← was GeoJSON.FeatureCollection
-): CountryCentroid[] {
+function getCountryCentroids(geoJSON: FeatureCollection): CountryCentroid[] {
   const centroids: CountryCentroid[] = []
 
   for (const feature of geoJSON.features) {
@@ -121,10 +121,18 @@ export interface GlobeOptions {
   zoomLevel?: number
   graticuleOpacity?: number
   delayAnimation?: boolean
+  /** Draw an opaque sphere behind the countries (kills rotation flicker, but
+   *  blocks anything behind the globe). Use for solid-background pages. */
+  showBackgroundSphere?: boolean
+  /** Color of the opaque sphere when showBackgroundSphere is true. */
+  oceanColor?: number
+  /** Instead of an opaque sphere, hide the far-side countries as the globe
+   *  rotates. Keeps the globe transparent so a page gradient shows through. */
+  cullBackface?: boolean
   onCountryClick?: (id: string) => void
 }
 
-export function useAm5Globe(opts: GlobeOptions) {
+export function createAm5Globe(opts: GlobeOptions) {
   const root = am5.Root.new(opts.rootElement)
   root.setThemes([am5themes_animated.new(root)])
 
@@ -165,18 +173,49 @@ export function useAm5Globe(opts: GlobeOptions) {
       rotationY: initialRotationY,
       rotationX: initialRotationX,
       ...(opts.interactive
-        ? { panX: "rotateX", panY: "rotateY", wheelY: "zoom" }
+        ? {
+            panX: "rotateX",
+            panY: "rotateY",
+            wheelY: "zoom",
+            wheelSensitivity: 0.3, // lower = less aggressive zoom
+          }
         : { panX: "none", panY: "none", wheelX: "none", wheelY: "none" }),
     })
   )
 
-  if (opts.interactive) {
-    chart.setAll({
-      wheelY: "zoom",
-      wheelSensitivity: 0.3, // lower = less aggressive zoom
+  // --- Series draw in creation order (index 0 = back): ---
+  //   1. (optional) opaque background sphere
+  //   2. graticule
+  //   3. country polygons
+
+  // 1. Opaque "ocean" sphere — only for solid-background pages. It stops the
+  //    far-side polygons bleeding through during rotation, but it also hides
+  //    whatever is behind the globe, so it's off for the gradient home page
+  //    (which uses cullBackface instead).
+  if (opts.showBackgroundSphere) {
+    const backgroundSeries = chart.series.push(
+      am5map.MapPolygonSeries.new(root, {})
+    )
+    backgroundSeries.mapPolygons.template.setAll({
+      fill: am5.color(opts.oceanColor ?? 0xffffff),
+      fillOpacity: 1,
+      strokeOpacity: 0,
+    })
+    backgroundSeries.data.push({
+      geometry: am5map.getGeoRectangle(90, 180, -90, -180),
     })
   }
 
+  // 2. Graticule
+  const graticuleSeries = chart.series.push(
+    am5map.GraticuleSeries.new(root, {})
+  )
+  graticuleSeries.mapLines.template.setAll({
+    stroke: am5.color(0x000000),
+    strokeOpacity: opts.graticuleOpacity ?? 0.05,
+  })
+
+  // 3. Country polygons
   const polygonSeries = chart.series.push(
     am5map.MapPolygonSeries.new(root, {
       geoJSON: geodata,
@@ -198,7 +237,12 @@ export function useAm5Globe(opts: GlobeOptions) {
     },
   ])
 
+  // Handle to the rotation animation (so it can be stopped on click / dispose).
   let rotationAnimation: ReturnType<typeof chart.animate> | undefined
+
+  const stopRotation = () => {
+    rotationAnimation?.stop()
+  }
 
   if (opts.interactive && opts.onCountryClick) {
     const hoverColor = am5.color(0xadff29)
@@ -208,6 +252,10 @@ export function useAm5Globe(opts: GlobeOptions) {
       tooltipHTML:
         '<span style="text-transform: lowercase">{name}</span> {value}',
     })
+
+    const tooltip = polygonSeries.set("tooltip", am5.Tooltip.new(root, {}))
+    const tooltipBg = tooltip.get("background") as am5.PointedRectangle
+    tooltipBg.setAll({ cornerRadius: 0 })
 
     polygonSeries.mapPolygons.template.events.on("pointerover", (ev) => {
       const polygon = ev.target
@@ -239,7 +287,7 @@ export function useAm5Globe(opts: GlobeOptions) {
         | CountryData
         | undefined
       if (dataContext?.id && dataContext.value !== undefined) {
-        rotationAnimation?.stop()
+        stopRotation()
         opts.onCountryClick!(dataContext.id)
       }
     })
@@ -247,20 +295,63 @@ export function useAm5Globe(opts: GlobeOptions) {
 
   polygonSeries.data.setAll(opts.data)
 
-  const graticuleSeries = chart.series.unshift(
-    am5map.GraticuleSeries.new(root, {})
-  )
-  graticuleSeries.mapLines.template.setAll({
-    stroke: am5.color(0x000000),
-    strokeOpacity: opts.graticuleOpacity ?? 0.05,
-  })
+  // Backface culling — hide countries on the far side so a transparent globe
+  // doesn't shimmer / show ghost countries through the ocean as it rotates.
+  let cullRaf: number | undefined
 
+  if (opts.cullBackface) {
+    const toRad = Math.PI / 180
+
+    const updateVisibility = () => {
+      const lon0 = -(chart.get("rotationX") ?? 0)
+      const lat0 = -(chart.get("rotationY") ?? 0)
+      const sinLat0 = Math.sin(lat0 * toRad)
+      const cosLat0 = Math.cos(lat0 * toRad)
+
+      polygonSeries.mapPolygons.each((polygon) => {
+        const c = polygon.geoCentroid()
+        if (!c) {
+          return
+        }
+        const cosC =
+          Math.sin(c.latitude * toRad) * sinLat0 +
+          Math.cos(c.latitude * toRad) *
+            cosLat0 *
+            Math.cos((c.longitude - lon0) * toRad)
+
+        // Fade across a band near the horizon instead of a hard on/off.
+        const band = 0.15
+        const opacity = Math.max(0, Math.min(1, (cosC + band) / (2 * band)))
+
+        polygon.set("forceHidden", opacity <= 0)
+        polygon.set("fillOpacity", opacity)
+      })
+    }
+
+    let cullScheduled = false
+    const schedule = () => {
+      if (cullScheduled) {
+        return
+      }
+      cullScheduled = true
+      cullRaf = requestAnimationFrame(() => {
+        cullScheduled = false
+        updateVisibility()
+      })
+    }
+
+    chart.on("rotationX", schedule)
+    chart.on("rotationY", schedule)
+    updateVisibility() // initial pass
+  }
+
+  // Native amCharts rotation (the approach used by all their globe demos).
   const startRotation = () => {
     rotationAnimation = chart.animate({
       key: "rotationX",
       from: initialRotationX,
       to: initialRotationX + 360,
-      duration: 30000,
+      duration: ROTATION_PERIOD_MS,
       loops: Infinity,
       easing: am5.ease.linear,
     })
@@ -277,6 +368,10 @@ export function useAm5Globe(opts: GlobeOptions) {
   const dispose = () => {
     if (rotationTimeout !== undefined) {
       clearTimeout(rotationTimeout)
+    }
+    stopRotation()
+    if (cullRaf !== undefined) {
+      cancelAnimationFrame(cullRaf)
     }
     root.dispose()
   }

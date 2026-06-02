@@ -7,7 +7,7 @@ import FeaturedArtist from "./FeaturedArtist"
 import Heading from "./Heading"
 import HomeBox from "./HomeBox"
 import LinkButton from "./LinkButton"
-import GlobeHome from "../globe/GlobeHome"
+import Globe from "../globe/Globe"
 import MemberCount from "../shared/MemberCount"
 import HomeClientWrapper from "./HomeClientWrapper" // New client-only component
 import classNames from "classnames"
@@ -63,7 +63,7 @@ export default async function Home() {
 
       <div className={styles.mapContainer}>
         <div>
-          <GlobeHome data={mapData} />
+          <Globe data={mapData} variant="home" height="800px" />
         </div>
       </div>
     </>

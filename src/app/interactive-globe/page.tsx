@@ -28,16 +28,7 @@ export default async function InteractiveGlobePage() {
       <div className={styles.mapSection}>
         <MemberCount memberCount={memberCount} />
         <div className={styles.mapWrapper}>
-          <Globe
-            data={data}
-            opts={{
-              delayAnimation: true,
-              userInteraction: true,
-              initialZoomLevel: 1,
-              graticuleTransparency: 0.07,
-              height: "interactiveGlobe",
-            }}
-          />
+          <Globe data={data} variant="interactive" />
         </div>
       </div>
 
