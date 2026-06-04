@@ -1,6 +1,7 @@
 import type { Continent } from "@/interfaces/models/search"
 
 import { useEffect, useState } from "react"
+import type { StaticImageData } from "next/image"
 import classnames from "classnames"
 import Image from "next/image"
 import { filterLocations } from "@/lib/search"
@@ -23,6 +24,10 @@ interface Props {
   setSelectedCountries: (selected: string[]) => void
   setSelectedCities: (selected: string[]) => void
   resultCount: number
+  arrowIcon?: StaticImageData
+  searchIcon?: StaticImageData
+  clearIcon?: StaticImageData
+  selectedMarkIcon?: StaticImageData
 }
 
 const LocationFilterTree = (props: Props) => {
@@ -120,7 +125,7 @@ const LocationFilterTree = (props: Props) => {
         {props.title}
         <Image
           className={`${styles.arrow} ${props.isOpen ? styles.rotated180 : ""}`}
-          src={arrowDownIcon}
+          src={props.arrowIcon ?? arrowDownIcon}
           alt="Arrow down icon"
           style={{ width: "18px", height: "10px" }}
           width={18}
@@ -145,12 +150,18 @@ const LocationFilterTree = (props: Props) => {
           />
           <div className={styles.filterTitle}>filter by {props.title}</div>
         </div>
-        <div style={{ borderBottom: "2px solid #3BC0A3" }}>
+        <div
+          style={{
+            borderBottom: "2px solid var(--search-filter-accent, #3BC0A3)",
+          }}
+        >
           <SearchInput
             placeholder={`search for a ${props.title}`}
             value={term}
             onChange={setTerm}
             type="embedded"
+            searchIconSrc={props.searchIcon}
+            clearIconSrc={props.clearIcon}
           />
         </div>
         <div className={styles.dropdownContainer}>
@@ -170,6 +181,7 @@ const LocationFilterTree = (props: Props) => {
                 props.setSelectedContinents
               )}
               onParentToggle={handleParentToggle(setOpenContinents)}
+              selectedMarkIcon={props.selectedMarkIcon}
             >
               {continent.countries.map((country) => (
                 <DropdownField
@@ -194,6 +206,7 @@ const LocationFilterTree = (props: Props) => {
                     props.setSelectedCities
                   )}
                   onParentToggle={handleParentToggle(setOpenCountries)}
+                  selectedMarkIcon={props.selectedMarkIcon}
                 />
               ))}
             </RecursiveDropdownField>

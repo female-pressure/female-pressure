@@ -1,5 +1,6 @@
 import React from "react"
 import Image from "next/image"
+import type { StaticImageData } from "next/image"
 
 import styles from "./search.module.scss"
 import selectedMark from "../../../public/symbols/clearSymbol.svg"
@@ -15,6 +16,7 @@ type DropdownFieldProps = {
   onChildSelect: (child: string, parent: string) => void
   onParentToggle: (parent: string) => void
   hasSelectedChildren: boolean
+  selectedMarkIcon?: StaticImageData
 }
 
 const DropdownField: React.FC<DropdownFieldProps> = (
@@ -30,6 +32,7 @@ const DropdownField: React.FC<DropdownFieldProps> = (
     onChildSelect,
     onParentToggle,
     hasSelectedChildren,
+    selectedMarkIcon,
   } = props
   const children = props.children.map((c) =>
     typeof c === "string" ? [c, c] : c
@@ -68,7 +71,7 @@ const DropdownField: React.FC<DropdownFieldProps> = (
           >
             {isSelectedParent ? (
               <Image
-                src={selectedMark}
+                src={selectedMarkIcon ?? selectedMark}
                 alt="Selected"
                 width={12}
                 height={12}
@@ -102,7 +105,7 @@ const DropdownField: React.FC<DropdownFieldProps> = (
             >
               {selectedChildren.includes(id) && (
                 <Image
-                  src={selectedMark}
+                  src={selectedMarkIcon ?? selectedMark}
                   alt="Selected"
                   width={12}
                   height={12}

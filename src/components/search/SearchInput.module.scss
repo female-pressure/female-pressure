@@ -18,7 +18,7 @@
   text-overflow: ellipsis;
 
   &::placeholder {
-    color: v.$teal;
+    color: var(--search-filter-accent, #{v.$teal});
     font-style: italic;
     white-space: nowrap;
     overflow: hidden;

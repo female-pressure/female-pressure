@@ -1,0 +1,585 @@
+"use client"
+
+import type {
+  Continent,
+  Genres,
+  PageSize,
+  WorkFields,
+} from "@/interfaces/models/search"
+import type { Route } from "next"
+import type { AdminMemberRow } from "@/db/models/adminInfoModel"
+
+import classnames from "classnames"
+import Image from "next/image"
+import Link from "next/link"
+import React, { useEffect, useMemo, useRef, useState } from "react"
+import FilterTree from "@/components/search/FilterTree"
+import LocationFilterTree from "@/components/search/LocationFilterTree"
+import PageSizeSelector from "@/components/search/PageSizeSelector"
+import SearchInput from "@/components/search/SearchInput"
+import AdminSortIcon from "@/components/vectors/AdminSortIcon"
+import { PaginationFooter } from "@/components/admin/PaginationFooter"
+import { useSortedPager } from "@/hooks/useSortedPager"
+import { getCityName, getContinentName, getCountryName } from "@/lib/search"
+import openArrow from "../../../../public/symbols/arrow-down-black.svg"
+import clearSymbol from "../../../../public/symbols/clearSymbol.svg"
+import adminMembersArrow from "../../../../public/symbols/arrow-down-admin-members.svg"
+import adminMembersSearchIcon from "../../../../public/symbols/searchIcon-admin-members.svg"
+import adminMembersClearIcon from "../../../../public/symbols/xSymbol-admin-members.svg"
+import adminMembersSelectedMark from "../../../../public/symbols/clearSymbol-admin-members.svg"
+
+import tableStyles from "../join-requests/pending-join-requests/JoinRequestsTable.module.scss"
+import selectorStyles from "@/components/search/search.module.scss"
+import styles from "./AdminMembersTable.module.scss"
+
+type SortKey =
+  | "member_id"
+  | "name"
+  | "display_name"
+  | "city"
+  | "country"
+  | "member_status"
+  | "admin_status"
+type StatusFilter = `member:${string}` | `admin:${string}`
+type OpenFilter = "location" | "workfield" | "genre" | null
+type HeaderConfig = { key: SortKey; label: string }
+type StatusFilterOption = { key: StatusFilter; label: string }
+
+const HEADERS: HeaderConfig[] = [
+  { key: "member_id", label: "member id" },
+  { key: "name", label: "name" },
+  { key: "display_name", label: "display name" },
+  { key: "city", label: "city" },
+  { key: "country", label: "country" },
+  { key: "member_status", label: "member" },
+  { key: "admin_status", label: "admin" },
+]
+
+interface Props {
+  members: AdminMemberRow[]
+  availableGenres: Genres
+  availableLocations: { continents: Continent[] }
+  availableWorkFields: WorkFields
+}
+
+function getSortValue(member: AdminMemberRow, key: SortKey) {
+  switch (key) {
+    case "member_id":
+      return member.member_id
+    case "name":
+      return member.name ?? ""
+    case "display_name":
+      return member.display_name ?? ""
+    case "city":
+      return member.city ?? ""
+    case "country":
+      return member.country ?? ""
+    case "member_status":
+      return member.member_status
+    case "admin_status":
+      return member.admin_status ?? ""
+    default:
+      return ""
+  }
+}
+
+function includesAny(values: string[], selectedValues: string[]) {
+  if (selectedValues.length === 0) {
+    return true
+  }
+  return selectedValues.some((value) => values.includes(value))
+}
+
+function matchesTerm(member: AdminMemberRow, term: string) {
+  if (!term) {
+    return true
+  }
+  const normalizedTerm = term.toLowerCase()
+  return [
+    member.member_id.toString(),
+    member.name,
+    member.display_name,
+    member.profile_slug,
+    member.city,
+    member.country,
+    member.member_status,
+    member.admin_status,
+    member.email,
+    member.phone,
+    ...member.locations,
+    ...member.workfields,
+    ...member.musicgenres,
+  ].some((value) => value?.toLowerCase().includes(normalizedTerm))
+}
+
+interface StatusFilterSelectorProps {
+  selectedStatusFilters: StatusFilter[]
+  memberStatusFilters: StatusFilterOption[]
+  adminStatusFilters: StatusFilterOption[]
+  toggleStatusFilter: (statusFilter: StatusFilter) => void
+}
+
+const StatusFilterSelector = ({
+  selectedStatusFilters,
+  memberStatusFilters,
+  adminStatusFilters,
+  toggleStatusFilter,
+}: StatusFilterSelectorProps) => {
+  const [isOpen, setIsOpen] = useState(false)
+  const dropdownRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!isOpen) {
+      return
+    }
+
+    const handleClickOutside = (event: PointerEvent) => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
+        setIsOpen(false)
+      }
+    }
+
+    document.addEventListener("pointerdown", handleClickOutside)
+    return () => document.removeEventListener("pointerdown", handleClickOutside)
+  }, [isOpen])
+
+  return (
+    <div
+      className={classnames(
+        selectorStyles.pageSizeSelector,
+        styles.statusSelect
+      )}
+      ref={dropdownRef}
+    >
+      <button
+        type="button"
+        className={classnames(
+          selectorStyles.selectorButton,
+          styles.statusButton
+        )}
+        onClick={() => setIsOpen(!isOpen)}
+      >
+        filter by status
+        <Image
+          src={openArrow}
+          alt="open status filter"
+          style={{ marginLeft: "10px" }}
+        />
+      </button>
+      {isOpen && (
+        <div
+          className={classnames(selectorStyles.dropdownList, styles.statusList)}
+        >
+          {memberStatusFilters.map(({ key, label }) => (
+            <label key={key} className={styles.statusItem}>
+              <input
+                type="checkbox"
+                checked={selectedStatusFilters.includes(key)}
+                onChange={() => toggleStatusFilter(key)}
+              />
+              {label}
+            </label>
+          ))}
+          <div className={styles.statusSeparator} />
+          {adminStatusFilters.map(({ key, label }) => (
+            <label key={key} className={styles.statusItem}>
+              <input
+                type="checkbox"
+                checked={selectedStatusFilters.includes(key)}
+                onChange={() => toggleStatusFilter(key)}
+              />
+              {label}
+            </label>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+const AdminMembersTable = ({
+  members,
+  availableGenres,
+  availableLocations,
+  availableWorkFields,
+}: Props) => {
+  const [term, setTerm] = useState("")
+  const [selectedStatusFilters, setSelectedStatusFilters] = useState<
+    StatusFilter[]
+  >([])
+  const [openFilter, setOpenFilter] = useState<OpenFilter>(null)
+  const [selectedContinents, setSelectedContinents] = useState<string[]>([])
+  const [selectedCountries, setSelectedCountries] = useState<string[]>([])
+  const [selectedCities, setSelectedCities] = useState<string[]>([])
+  const [selectedGenreCategories, setSelectedGenreCategories] = useState<
+    string[]
+  >([])
+  const [selectedGenres, setSelectedGenres] = useState<string[]>([])
+  const [selectedWorkFields, setSelectedWorkFields] = useState<string[]>([])
+
+  const { memberStatusFilters, adminStatusFilters } = useMemo(() => {
+    const memberStatuses = Array.from(
+      new Set(members.map((member) => member.member_status))
+    ).sort()
+    const adminStatuses = Array.from(
+      new Set(
+        members
+          .map((member) => member.admin_status)
+          .filter((status): status is string => status !== null)
+      )
+    ).sort()
+
+    return {
+      memberStatusFilters: memberStatuses.map((status) => ({
+        key: `member:${status}` as const,
+        label: status,
+      })),
+      adminStatusFilters: adminStatuses.map((status) => ({
+        key: `admin:${status}` as const,
+        label: status,
+      })),
+    }
+  }, [members])
+
+  const categoryGenreSelections = useMemo(
+    () =>
+      selectedGenreCategories.flatMap(
+        (category) => availableGenres[category] ?? []
+      ),
+    [availableGenres, selectedGenreCategories]
+  )
+
+  const filteredMembers = useMemo(
+    () =>
+      members.filter((member) => {
+        const matchesStatus =
+          selectedStatusFilters.length === 0 ||
+          selectedStatusFilters.some((statusFilter) => {
+            const [statusType, statusValue] = statusFilter.split(":")
+            if (statusType === "member") {
+              return member.member_status === statusValue
+            }
+            return member.admin_status === statusValue
+          })
+        const matchesLocation =
+          includesAny(member.location_continent_codes, selectedContinents) &&
+          includesAny(member.location_country_codes, selectedCountries) &&
+          includesAny(member.location_geo_ids, selectedCities)
+        const matchesWorkFields = includesAny(
+          member.workfields,
+          selectedWorkFields
+        )
+        const matchesGenres = includesAny(member.musicgenres, [
+          ...selectedGenres,
+          ...categoryGenreSelections,
+        ])
+
+        return (
+          matchesStatus &&
+          matchesTerm(member, term) &&
+          matchesLocation &&
+          matchesWorkFields &&
+          matchesGenres
+        )
+      }),
+    [
+      categoryGenreSelections,
+      members,
+      selectedCities,
+      selectedContinents,
+      selectedCountries,
+      selectedGenres,
+      selectedWorkFields,
+      selectedStatusFilters,
+      term,
+    ]
+  )
+
+  const {
+    sortKey,
+    sortDirection,
+    pageSize,
+    pages,
+    pagedItems: pagedMembers,
+    currentPage,
+    setCurrentPage,
+    toggleSort,
+    handlePageSizeChange,
+  } = useSortedPager<AdminMemberRow, SortKey>(
+    filteredMembers,
+    "name",
+    "asc",
+    getSortValue
+  )
+
+  useEffect(() => {
+    setCurrentPage(0)
+  }, [filteredMembers.length, pageSize, setCurrentPage, sortDirection, sortKey])
+
+  const toggleFilter = (filter: OpenFilter) => {
+    setOpenFilter((previous) => (previous === filter ? null : filter))
+  }
+
+  const toggleStatusFilter = (statusFilter: StatusFilter) => {
+    setSelectedStatusFilters((previousStatusFilters) =>
+      previousStatusFilters.includes(statusFilter)
+        ? previousStatusFilters.filter((filter) => filter !== statusFilter)
+        : [...previousStatusFilters, statusFilter]
+    )
+  }
+
+  const filters = [
+    ...selectedGenreCategories,
+    ...selectedGenres,
+    ...selectedWorkFields,
+    ...selectedContinents,
+    ...selectedCountries,
+    ...selectedCities,
+  ]
+
+  const removeFilter = (filter: string) => {
+    const remove = (prev: string[]) => prev.filter((item) => item !== filter)
+    setSelectedGenreCategories(remove)
+    setSelectedGenres(remove)
+    setSelectedWorkFields(remove)
+    setSelectedContinents(remove)
+    setSelectedCountries(remove)
+    setSelectedCities(remove)
+  }
+
+  return (
+    <div className={classnames(tableStyles.wrapper, styles.wrapper)}>
+      <div className={styles.searchControl}>
+        <SearchInput
+          autoFocus
+          placeholder="search members and admins"
+          value={term}
+          onChange={setTerm}
+          type="full-width"
+          searchIconSrc={adminMembersSearchIcon}
+          clearIconSrc={adminMembersClearIcon}
+        />
+      </div>
+
+      <div className={styles.filterGrid}>
+        <LocationFilterTree
+          title="location"
+          isOpen={openFilter === "location"}
+          toggleOpen={() => toggleFilter("location")}
+          availableLocations={availableLocations}
+          selectedContinents={selectedContinents}
+          selectedCountries={selectedCountries}
+          selectedCities={selectedCities}
+          setSelectedContinents={setSelectedContinents}
+          setSelectedCountries={setSelectedCountries}
+          setSelectedCities={setSelectedCities}
+          resultCount={filteredMembers.length}
+          arrowIcon={adminMembersArrow}
+          searchIcon={adminMembersSearchIcon}
+          clearIcon={adminMembersClearIcon}
+          selectedMarkIcon={adminMembersSelectedMark}
+        />
+        <FilterTree
+          title="work field"
+          isOpen={openFilter === "workfield"}
+          toggleOpen={() => toggleFilter("workfield")}
+          isParentSelectable={false}
+          availableFilters={availableWorkFields}
+          selectedParents={[]}
+          selectedChildren={selectedWorkFields}
+          setSelectedParents={() => undefined}
+          setSelectedChildren={setSelectedWorkFields}
+          resultCount={filteredMembers.length}
+          arrowIcon={adminMembersArrow}
+          searchIcon={adminMembersSearchIcon}
+          clearIcon={adminMembersClearIcon}
+          selectedMarkIcon={adminMembersSelectedMark}
+        />
+        <FilterTree
+          title="music genre"
+          isOpen={openFilter === "genre"}
+          toggleOpen={() => toggleFilter("genre")}
+          isParentSelectable
+          availableFilters={availableGenres}
+          selectedParents={selectedGenreCategories}
+          selectedChildren={selectedGenres}
+          setSelectedParents={setSelectedGenreCategories}
+          setSelectedChildren={setSelectedGenres}
+          resultCount={filteredMembers.length}
+          arrowIcon={adminMembersArrow}
+          searchIcon={adminMembersSearchIcon}
+          clearIcon={adminMembersClearIcon}
+          selectedMarkIcon={adminMembersSelectedMark}
+        />
+      </div>
+
+      <div className={styles.controls}>
+        <div className={styles.resultsSummary}>
+          <div>
+            {filteredMembers.length}{" "}
+            {filteredMembers.length === 1 ? "result" : "results"}
+          </div>
+          {(term || filters.length > 0) && (
+            <div className={styles.filterPills}>
+              {term && (
+                <div
+                  className={classnames(
+                    selectorStyles.tag,
+                    selectorStyles.textTag
+                  )}
+                >
+                  <span>{term} </span>
+                  <Image
+                    src={clearSymbol}
+                    alt="clear symbol"
+                    className={selectorStyles.removeTagButton}
+                    onClick={() => setTerm("")}
+                  />
+                </div>
+              )}
+              {filters.map((tag) => {
+                const isGenreCategory = selectedGenreCategories.includes(tag)
+                const isGenre = isGenreCategory || selectedGenres.includes(tag)
+                const isWorkField = selectedWorkFields.includes(tag)
+                const isCity = selectedCities.includes(tag)
+                const isCountry = selectedCountries.includes(tag)
+                const isContinent = selectedContinents.includes(tag)
+                const isLocation = isCity || isCountry || isContinent
+                const label = isCity
+                  ? getCityName(availableLocations, tag) || tag
+                  : isCountry
+                    ? getCountryName(availableLocations, tag) || tag
+                    : isContinent
+                      ? getContinentName(availableLocations, tag) || tag
+                      : tag
+
+                return (
+                  <div
+                    key={tag}
+                    className={classnames(
+                      selectorStyles.tag,
+                      isGenre && selectorStyles.genreTag,
+                      isWorkField && selectorStyles.workFieldTag,
+                      isLocation && selectorStyles.locationTag
+                    )}
+                  >
+                    <span>{label}</span>
+                    <Image
+                      src={clearSymbol}
+                      alt="clear symbol"
+                      className={selectorStyles.removeTagButton}
+                      width={15}
+                      height={15}
+                      onClick={() => removeFilter(tag)}
+                    />
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </div>
+        <div className={styles.controlSelectors}>
+          <StatusFilterSelector
+            selectedStatusFilters={selectedStatusFilters}
+            memberStatusFilters={memberStatusFilters}
+            adminStatusFilters={adminStatusFilters}
+            toggleStatusFilter={toggleStatusFilter}
+          />
+          <div className={tableStyles.pageSizeControlRow}>
+            <span className={tableStyles.pageSizeControlLabel}>show</span>
+            <PageSizeSelector
+              pageSize={pageSize}
+              setPageSize={(nextPageSize: PageSize) =>
+                handlePageSizeChange(nextPageSize)
+              }
+            />
+          </div>
+        </div>
+      </div>
+
+      <div className={tableStyles.tableContainer}>
+        <div
+          className={classnames(tableStyles.tableHeader, styles.tableHeader)}
+        >
+          {HEADERS.map(({ key, label }) => (
+            <div
+              key={key}
+              className={classnames(
+                tableStyles.tableCell,
+                tableStyles.headerCellWithSort
+              )}
+            >
+              <span className={tableStyles.headerLabel}>{label}</span>
+              <button
+                type="button"
+                onClick={(event) => {
+                  event.stopPropagation()
+                  toggleSort(key)
+                }}
+                className={tableStyles.sortIconButton}
+                aria-label={`sort by ${label}`}
+              >
+                <AdminSortIcon
+                  active={sortKey === key}
+                  direction={sortDirection}
+                />
+              </button>
+            </div>
+          ))}
+        </div>
+
+        <div className={tableStyles.tableBody}>
+          {pagedMembers.length === 0 && (
+            <div className={tableStyles.emptyState}>no members found</div>
+          )}
+          {pagedMembers.map((member) => (
+            <div
+              className={classnames(tableStyles.tableRow, styles.tableRow)}
+              key={member.member_id}
+            >
+              <div className={tableStyles.tableCell}>{member.member_id}</div>
+              <div className={tableStyles.tableCell}>{member.name ?? "-"}</div>
+              <div className={tableStyles.tableCell}>
+                {member.profile_slug ? (
+                  <Link
+                    href={`/p/${member.profile_slug}` as Route}
+                    className="clickLink"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {member.display_name ?? "-"}
+                  </Link>
+                ) : (
+                  (member.display_name ?? "-")
+                )}
+              </div>
+              <div className={tableStyles.tableCell}>{member.city ?? "-"}</div>
+              <div className={tableStyles.tableCell}>
+                {member.country ?? "-"}
+              </div>
+              <div className={tableStyles.tableCell}>
+                {member.member_status}
+              </div>
+              <div className={tableStyles.tableCell}>
+                {member.admin_status ?? ""}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <PaginationFooter
+        pages={pages}
+        currentPage={currentPage}
+        setCurrentPage={setCurrentPage}
+        pageSize={pageSize}
+        onShowAll={() => handlePageSizeChange("all")}
+      />
+    </div>
+  )
+}
+
+export default AdminMembersTable

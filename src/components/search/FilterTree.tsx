@@ -1,6 +1,7 @@
 import type { Genres, WorkFields } from "@/interfaces/models/search"
 
 import { useMemo, useState, useEffect } from "react"
+import type { StaticImageData } from "next/image"
 import classnames from "classnames"
 import Image from "next/image"
 import SearchInput from "./SearchInput"
@@ -26,6 +27,10 @@ interface Props {
   selectedCount?: number
   maxLimit?: number
   hasError?: boolean
+  arrowIcon?: StaticImageData
+  searchIcon?: StaticImageData
+  clearIcon?: StaticImageData
+  selectedMarkIcon?: StaticImageData
 }
 
 const FilterTree = (props: Props) => {
@@ -176,7 +181,7 @@ const FilterTree = (props: Props) => {
             props.isOpen && styles.rotated180,
             props.hasError && "errorIcon"
           )}
-          src={arrowDownIcon}
+          src={props.arrowIcon ?? arrowDownIcon}
           alt="Arrow down icon"
           style={{ width: "18px", height: "10px" }}
           width={18}
@@ -220,13 +225,19 @@ const FilterTree = (props: Props) => {
           )}
         </div>
 
-        <div style={{ borderBottom: "2px solid #3BC0A3" }}>
+        <div
+          style={{
+            borderBottom: "2px solid var(--search-filter-accent, #3BC0A3)",
+          }}
+        >
           <SearchInput
             autoFocus={props.isOpen}
             placeholder={`search for a ${props.title}`}
             value={term}
             onChange={setTerm}
             type="embedded"
+            searchIconSrc={props.searchIcon}
+            clearIconSrc={props.clearIcon}
           />
         </div>
         <div className={styles.dropdownContainer}>
@@ -247,6 +258,7 @@ const FilterTree = (props: Props) => {
               onParentSelect={handleParentSelectBoxClick}
               onChildSelect={handleChildSelectBoxClick}
               onParentToggle={handleParentToggle}
+              selectedMarkIcon={props.selectedMarkIcon}
             />
           ))}
         </div>
