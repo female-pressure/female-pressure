@@ -9,6 +9,7 @@ interface TrendChartProps {
   data: {
     label: string
     count: number
+    fullLabel?: string
   }[]
   variant: "bar" | "line"
   color: number
@@ -55,7 +56,12 @@ export default function TrendChart({ data, variant, color }: TrendChartProps) {
         renderer: xRenderer,
       })
     )
-    xAxis.data.setAll(data)
+    const chartData = data.map((point) => ({
+      ...point,
+      fullLabel: point.fullLabel ?? point.label,
+    }))
+
+    xAxis.data.setAll(chartData)
 
     const yRenderer = am5xy.AxisRendererY.new(root, {})
     yRenderer.labels.template.setAll({ fontSize: 11 })
@@ -70,6 +76,19 @@ export default function TrendChart({ data, variant, color }: TrendChartProps) {
 
     const seriesColor = am5.color(color)
 
+    // Shared tooltip factory, styled like OverviewTrendChart's tooltips.
+    const makeTooltip = () => {
+      const tooltip = am5.Tooltip.new(root, {
+        labelText: "{fullLabel}: {valueY}",
+      })
+      tooltip.label.setAll({ fontSize: 11 })
+      ;(tooltip.get("background") as am5.PointedRectangle).setAll({
+        cornerRadius: 0,
+        strokeOpacity: 0,
+      })
+      return tooltip
+    }
+
     if (variant === "bar") {
       const columnSeries = chart.series.push(
         am5xy.ColumnSeries.new(root, {
@@ -78,6 +97,7 @@ export default function TrendChart({ data, variant, color }: TrendChartProps) {
           yAxis,
           categoryXField: "label",
           valueYField: "count",
+          tooltip: makeTooltip(),
         })
       )
       columnSeries.columns.template.setAll({
@@ -86,11 +106,8 @@ export default function TrendChart({ data, variant, color }: TrendChartProps) {
         cornerRadiusTR: 0,
         fill: seriesColor,
         stroke: seriesColor,
-        tooltipText: "",
-        interactive: false,
       })
-      columnSeries.columns.template.states.create("hover", {})
-      columnSeries.data.setAll(data)
+      columnSeries.data.setAll(chartData)
       columnSeries.appear(700)
     } else {
       const lineSeries = chart.series.push(
@@ -102,31 +119,31 @@ export default function TrendChart({ data, variant, color }: TrendChartProps) {
           valueYField: "count",
           stroke: seriesColor,
           fill: seriesColor,
+          tooltip: makeTooltip(),
         })
       )
-      lineSeries.strokes.template.setAll({
-        strokeWidth: 2.5,
-        interactive: false,
-      })
-      lineSeries.strokes.template.states.create("hover", {
-        stroke: seriesColor,
-        strokeWidth: 2.5,
-      })
-      lineSeries.setAll({ tooltip: undefined })
+      lineSeries.strokes.template.setAll({ strokeWidth: 2.5 })
       lineSeries.bullets.push(() =>
         am5.Bullet.new(root, {
           sprite: am5.Circle.new(root, {
             radius: 4,
             fill: seriesColor,
             stroke: seriesColor,
-            tooltipText: "",
-            interactive: false,
           }),
         })
       )
-      lineSeries.data.setAll(data)
+      lineSeries.data.setAll(chartData)
       lineSeries.appear(700)
     }
+
+    // The cursor is what actually surfaces the tooltips on hover.
+    const cursor = chart.set(
+      "cursor",
+      am5xy.XYCursor.new(root, { behavior: "none", xAxis })
+    )
+    cursor.lineX.set("visible", false)
+    cursor.lineY.set("visible", false)
+
     chart.appear(700, 100)
 
     return () => {

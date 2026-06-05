@@ -32,20 +32,55 @@ export default async function AdminInfoAreaPage() {
     "nov",
     "dec",
   ]
+  const monthFullLabels = [
+    "january",
+    "february",
+    "march",
+    "april",
+    "may",
+    "june",
+    "july",
+    "august",
+    "september",
+    "october",
+    "november",
+    "december",
+  ]
   const dayLabels = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
-  const currentMonthIndex = new Date().getMonth()
-  const currentIsoDayIndex = (new Date().getDay() + 6) % 7
+  const dayFullLabels = [
+    "monday",
+    "tuesday",
+    "wednesday",
+    "thursday",
+    "friday",
+    "saturday",
+    "sunday",
+  ]
 
-  const toMonthly = (counts: number[]): TrendPoint[] =>
-    counts.map((count, index) => ({
-      label: monthLabels[(currentMonthIndex - index + 12) % 12],
-      count,
-    }))
-  const toWeekly = (counts: number[]): TrendPoint[] =>
-    counts.map((count, index) => ({
-      label: dayLabels[(currentIsoDayIndex - index + 7) % 7],
-      count,
-    }))
+  const now = new Date()
+  const currentIsoDayIndex = (now.getDay() + 6) % 7
+
+  type TrendChartPoint = TrendPoint & { fullLabel: string }
+
+  const toMonthly = (counts: number[]): TrendChartPoint[] =>
+    counts.map((count, index) => {
+      const date = new Date(now.getFullYear(), now.getMonth() - index, 1)
+      return {
+        label: monthLabels[date.getMonth()],
+        fullLabel: `${monthFullLabels[date.getMonth()]} ${date.getFullYear()}`,
+        count,
+      }
+    })
+
+  const toWeekly = (counts: number[]): TrendChartPoint[] =>
+    counts.map((count, index) => {
+      const dayIndex = (currentIsoDayIndex - index + 7) % 7
+      return {
+        label: dayLabels[dayIndex],
+        fullLabel: dayFullLabels[dayIndex],
+        count,
+      }
+    })
 
   const joinRequestsMonthlyChartData = toMonthly(
     infoMetrics.joinRequestsByMonth
