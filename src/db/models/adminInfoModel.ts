@@ -216,16 +216,23 @@ const getTopLocationMetrics = async (): Promise<TopLocationMetricsRow> => {
 
 const getJoinRequestMonthlyTrend = async (): Promise<number[]> => {
   const query = `
-    SELECT jsonb_agg(coalesce(m.count, 0) ORDER BY ts DESC) AS counts
-    FROM generate_series(date_trunc('month', CURRENT_DATE) - '11 month'::interval
-                        , date_trunc('month', CURRENT_DATE), '1 month') s(ts)
-    LEFT JOIN (
-        SELECT date_trunc('month', created) AS ts
+    SELECT jsonb_agg(
+             coalesce(m.count, 0)
+             ORDER BY ts DESC
+         ) AS counts
+      FROM generate_series(
+               date_trunc('month', CURRENT_DATE) - '11 month'::interval
+             , date_trunc('month', CURRENT_DATE)
+             , '1 month'
+         ) s(ts)
+ LEFT JOIN (
+       SELECT date_trunc('month', created) AS ts
             , COUNT(*)
-        FROM members
+         FROM members
         WHERE created > CURRENT_DATE - '1 year'::interval
-        GROUP BY 1
-    ) m using(ts)
+          AND old_login IS NULL
+     GROUP BY 1
+         ) m using(ts)
   `
   const result = await queryOne<TrendCountsRow>(query)
   return result.counts
@@ -233,16 +240,22 @@ const getJoinRequestMonthlyTrend = async (): Promise<number[]> => {
 
 const getJoinRequestDailyTrend = async (): Promise<number[]> => {
   const query = `
-    SELECT jsonb_agg(coalesce(m.count, 0) ORDER BY ts DESC) AS counts
-    FROM generate_series(date_trunc('day', CURRENT_DATE - 6)
-                        , CURRENT_DATE, '1 day') s(ts)
-    LEFT JOIN (
-        SELECT date_trunc('day', created) AS ts
+    SELECT jsonb_agg(
+             coalesce(m.count, 0)
+             ORDER BY ts DESC
+         ) AS counts
+      FROM generate_series(
+               date_trunc('day', CURRENT_DATE - 6)
+             , CURRENT_DATE, '1 day'
+         ) s(ts)
+ LEFT JOIN (
+       SELECT date_trunc('day', created) AS ts
             , COUNT(*)
-        FROM members
+         FROM members
         WHERE created > CURRENT_DATE - 8
-        GROUP BY 1
-    ) m using(ts)
+          AND old_login IS NULL
+   GROUP BY 1
+         ) m using(ts)
   `
   const result = await queryOne<TrendCountsRow>(query)
   return result.counts
