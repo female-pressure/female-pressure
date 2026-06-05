@@ -21,6 +21,7 @@ export interface AdminInfoMetrics {
   joinRequestsByDay: number[]
   deletedProfilesByMonth: number[]
   deletedProfilesByDay: number[]
+  trendSeries: TrendSeriesPoint[]
 }
 
 export interface TopTaxonomyMetric {
@@ -31,6 +32,12 @@ export interface TopTaxonomyMetric {
 export interface TrendPoint {
   label: string
   count: number
+}
+
+export interface TrendSeriesPoint {
+  date: number
+  approved: number
+  deleted: number
 }
 
 export interface AdminRow {
@@ -216,23 +223,17 @@ const getTopLocationMetrics = async (): Promise<TopLocationMetricsRow> => {
 
 const getJoinRequestMonthlyTrend = async (): Promise<number[]> => {
   const query = `
-    SELECT jsonb_agg(
-             coalesce(m.count, 0)
-             ORDER BY ts DESC
-         ) AS counts
-      FROM generate_series(
-               date_trunc('month', CURRENT_DATE) - '11 month'::interval
-             , date_trunc('month', CURRENT_DATE)
-             , '1 month'
-         ) s(ts)
- LEFT JOIN (
-       SELECT date_trunc('month', created) AS ts
+    SELECT jsonb_agg(coalesce(m.count, 0) ORDER BY ts DESC) AS counts
+    FROM generate_series(date_trunc('month', CURRENT_DATE) - '11 month'::interval
+                        , date_trunc('month', CURRENT_DATE), '1 month') s(ts)
+    LEFT JOIN (
+        SELECT date_trunc('month', created) AS ts
             , COUNT(*)
-         FROM members
+        FROM members
         WHERE created > CURRENT_DATE - '1 year'::interval
-          AND old_login IS NULL
-     GROUP BY 1
-         ) m using(ts)
+          AND date_trunc('day', created) > (SELECT date_trunc('day', min(created)) FROM members)
+        GROUP BY 1
+    ) m using(ts)
   `
   const result = await queryOne<TrendCountsRow>(query)
   return result.counts
@@ -240,22 +241,16 @@ const getJoinRequestMonthlyTrend = async (): Promise<number[]> => {
 
 const getJoinRequestDailyTrend = async (): Promise<number[]> => {
   const query = `
-    SELECT jsonb_agg(
-             coalesce(m.count, 0)
-             ORDER BY ts DESC
-         ) AS counts
-      FROM generate_series(
-               date_trunc('day', CURRENT_DATE - 6)
-             , CURRENT_DATE, '1 day'
-         ) s(ts)
- LEFT JOIN (
-       SELECT date_trunc('day', created) AS ts
+    SELECT jsonb_agg(coalesce(m.count, 0) ORDER BY ts DESC) AS counts
+    FROM generate_series(date_trunc('day', CURRENT_DATE - 6)
+                        , CURRENT_DATE, '1 day') s(ts)
+    LEFT JOIN (
+        SELECT date_trunc('day', created) AS ts
             , COUNT(*)
-         FROM members
+        FROM members
         WHERE created > CURRENT_DATE - 8
-          AND old_login IS NULL
-   GROUP BY 1
-         ) m using(ts)
+        GROUP BY 1
+    ) m using(ts)
   `
   const result = await queryOne<TrendCountsRow>(query)
   return result.counts
@@ -299,6 +294,42 @@ const getDeletedProfileDailyTrend = async (): Promise<number[]> => {
   return result.counts
 }
 
+const getTrendSeries = async (): Promise<TrendSeriesPoint[]> => {
+  const query = `
+    SELECT jsonb_agg(
+               jsonb_build_object(
+                   'date', extract(epoch FROM s.ts) * 1000,
+                   'approved', coalesce(j.count, 0),
+                   'deleted', coalesce(d.count, 0)
+               ) ORDER BY s.ts
+           ) AS points
+    FROM generate_series(
+             date_trunc('day', LEAST(
+                 (SELECT min(ts) FROM log
+                   WHERE action = 'admin approved applicant'),
+                 (SELECT min(ts) FROM log
+                   WHERE action = 'delete row' AND member_status >= 'member')
+             )),
+             date_trunc('day', CURRENT_DATE),
+             '1 day'
+         ) s(ts)
+    LEFT JOIN (
+        SELECT date_trunc('day', ts) AS ts, count(*) AS count
+        FROM log
+        WHERE action = 'admin approved applicant'
+        GROUP BY 1
+    ) j ON j.ts = s.ts
+    LEFT JOIN (
+        SELECT date_trunc('day', ts) AS ts, count(*) AS count
+        FROM log
+        WHERE action = 'delete row' AND member_status >= 'member'
+        GROUP BY 1
+    ) d ON d.ts = s.ts
+  `
+  const result = await queryOne<{ points: TrendSeriesPoint[] }>(query)
+  return result.points
+}
+
 async function getAdminInfoMetrics(): Promise<AdminInfoMetrics> {
   const [
     queueMetrics,
@@ -310,6 +341,7 @@ async function getAdminInfoMetrics(): Promise<AdminInfoMetrics> {
     joinRequestsByDay,
     deletedProfilesByMonth,
     deletedProfilesByDay,
+    trendSeries,
   ] = await Promise.all([
     getQueueMetrics(),
     getMemberAdminMetrics(),
@@ -320,6 +352,7 @@ async function getAdminInfoMetrics(): Promise<AdminInfoMetrics> {
     getJoinRequestDailyTrend(),
     getDeletedProfileMonthlyTrend(),
     getDeletedProfileDailyTrend(),
+    getTrendSeries(),
   ])
 
   return {
@@ -344,6 +377,7 @@ async function getAdminInfoMetrics(): Promise<AdminInfoMetrics> {
     joinRequestsByDay,
     deletedProfilesByMonth,
     deletedProfilesByDay,
+    trendSeries,
   }
 }
 

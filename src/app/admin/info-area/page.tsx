@@ -9,6 +9,7 @@ import {
   type TopTaxonomyMetric,
 } from "@/db/models/adminInfoModel"
 import TrendChart from "./TrendChart"
+import OverviewTrendChart from "./OverviewTrendChart"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "admin info area",
@@ -59,6 +60,7 @@ export default async function AdminInfoAreaPage() {
     halfWidth?: boolean
     chartData?: TrendPoint[]
     chartVariant?: "bar" | "line"
+    chartColor?: number
     link?: string
   }[] = [
     {
@@ -126,6 +128,7 @@ export default async function AdminInfoAreaPage() {
       halfWidth: true,
       chartData: joinRequestsMonthlyChartData,
       chartVariant: "bar",
+      chartColor: 0x0083a5,
     },
     {
       title: "number of join requests in the past week",
@@ -133,6 +136,7 @@ export default async function AdminInfoAreaPage() {
       halfWidth: true,
       chartData: joinRequestsWeeklyChartData,
       chartVariant: "line",
+      chartColor: 0x0083a5,
     },
     {
       title: "number of deleted profiles in the past 12 months",
@@ -140,6 +144,7 @@ export default async function AdminInfoAreaPage() {
       halfWidth: true,
       chartData: deletedMonthlyChartData,
       chartVariant: "bar",
+      chartColor: 0x50e0e5,
     },
     {
       title: "number of deleted profiles in the past week",
@@ -147,6 +152,7 @@ export default async function AdminInfoAreaPage() {
       halfWidth: true,
       chartData: deletedWeeklyChartData,
       chartVariant: "line",
+      chartColor: 0x50e0e5,
     },
   ]
 
@@ -180,6 +186,7 @@ export default async function AdminInfoAreaPage() {
                 <TrendChart
                   data={metric.chartData}
                   variant={metric.chartVariant ?? "bar"}
+                  color={metric.chartColor ?? 0x0083a5}
                 />
               ) : null}
             </article>
@@ -197,6 +204,14 @@ export default async function AdminInfoAreaPage() {
             <React.Fragment key={metric.title}>{card}</React.Fragment>
           )
         })}
+      </section>
+
+      <section className={styles.trendChartSection}>
+        <h2 className={styles.title}>
+          approved join requests vs deleted profiles over time
+        </h2>
+        <div className={styles.separator} />
+        <OverviewTrendChart data={infoMetrics.trendSeries} />
       </section>
     </>
   )

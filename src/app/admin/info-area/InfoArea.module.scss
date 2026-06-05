@@ -51,7 +51,7 @@
 }
 
 .separator {
-  margin: 6px 0 20px;
+  margin: 6px 0 10px;
   border-top: 1px solid currentColor;
 }
 
@@ -79,4 +79,10 @@
 .valueCount {
   font-size: 12px;
   font-weight: 400;
+}
+
+.trendChartSection {
+  margin-top: 1rem;
+  padding: 10px;
+  background: rgb(0 131 165 / 10%);
 }

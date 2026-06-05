@@ -11,9 +11,10 @@ interface TrendChartProps {
     count: number
   }[]
   variant: "bar" | "line"
+  color: number
 }
 
-export default function TrendChart({ data, variant }: TrendChartProps) {
+export default function TrendChart({ data, variant, color }: TrendChartProps) {
   const chartRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
@@ -23,6 +24,7 @@ export default function TrendChart({ data, variant }: TrendChartProps) {
 
     const root = am5.Root.new(chartRef.current)
     root.setThemes([am5themes_animated.new(root)])
+    root.numberFormatter.set("numberFormat", "#")
 
     const chart = root.container.children.push(
       am5xy.XYChart.new(root, {
@@ -34,6 +36,8 @@ export default function TrendChart({ data, variant }: TrendChartProps) {
         pinchZoomY: false,
       })
     )
+
+    chart.zoomOutButton.set("forceHidden", true)
 
     const xRenderer = am5xy.AxisRendererX.new(root, {
       minGridDistance: 30,
@@ -64,47 +68,40 @@ export default function TrendChart({ data, variant }: TrendChartProps) {
       })
     )
 
+    const seriesColor = am5.color(color)
+
     if (variant === "bar") {
       const columnSeries = chart.series.push(
         am5xy.ColumnSeries.new(root, {
-          name: "join requests",
+          name: "trend",
           xAxis,
           yAxis,
           categoryXField: "label",
           valueYField: "count",
         })
       )
-      const primaryBarColor = am5.color(0x0083a5)
-      const secondaryBarColor = am5.color(0x50e0e5)
       columnSeries.columns.template.setAll({
-        templateField: "columnSettings",
         width: am5.percent(55),
-        cornerRadiusTL: 4,
-        cornerRadiusTR: 4,
+        cornerRadiusTL: 0,
+        cornerRadiusTR: 0,
+        fill: seriesColor,
+        stroke: seriesColor,
         tooltipText: "",
         interactive: false,
       })
       columnSeries.columns.template.states.create("hover", {})
-      columnSeries.data.setAll(
-        data.map((item, index) => ({
-          ...item,
-          columnSettings: {
-            fill: index % 2 === 0 ? secondaryBarColor : primaryBarColor,
-            stroke: index % 2 === 0 ? secondaryBarColor : primaryBarColor,
-          },
-        }))
-      )
+      columnSeries.data.setAll(data)
       columnSeries.appear(700)
     } else {
       const lineSeries = chart.series.push(
         am5xy.LineSeries.new(root, {
-          name: "join requests",
+          name: "trend",
           xAxis,
           yAxis,
           categoryXField: "label",
           valueYField: "count",
-          stroke: am5.color(0x0083a5),
-          fill: am5.color(0x0083a5),
+          stroke: seriesColor,
+          fill: seriesColor,
         })
       )
       lineSeries.strokes.template.setAll({
@@ -112,7 +109,7 @@ export default function TrendChart({ data, variant }: TrendChartProps) {
         interactive: false,
       })
       lineSeries.strokes.template.states.create("hover", {
-        stroke: am5.color(0x0083a5),
+        stroke: seriesColor,
         strokeWidth: 2.5,
       })
       lineSeries.setAll({ tooltip: undefined })
@@ -120,8 +117,8 @@ export default function TrendChart({ data, variant }: TrendChartProps) {
         am5.Bullet.new(root, {
           sprite: am5.Circle.new(root, {
             radius: 4,
-            fill: am5.color(0x0083a5),
-            stroke: am5.color(0x0083a5),
+            fill: seriesColor,
+            stroke: seriesColor,
             tooltipText: "",
             interactive: false,
           }),
@@ -135,7 +132,7 @@ export default function TrendChart({ data, variant }: TrendChartProps) {
     return () => {
       root.dispose()
     }
-  }, [data, variant])
+  }, [data, variant, color])
 
   return <div ref={chartRef} style={{ width: "100%", height: "165px" }} />
 }
