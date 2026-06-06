@@ -1,11 +1,9 @@
 import { NextResponse, NextRequest } from "next/server"
-import { findLocationsByTerm } from "../../../db/models/geoModel"
+import { findLocationsByTerm } from "@/db/models/geoModel"
 
 interface RequestData {
   term?: string
 }
-
-const MAX_SEARCH_RESULTS = 25
 
 export async function POST(req: NextRequest) {
   let term: string | undefined
@@ -23,7 +21,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const locations = await findLocationsByTerm(term, MAX_SEARCH_RESULTS)
+    const locations = await findLocationsByTerm(term)
     return Response.json(locations)
   } catch (error) {
     throw error

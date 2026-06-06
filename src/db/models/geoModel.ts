@@ -38,10 +38,7 @@ const getLocations = async (): Promise<{ continents: Continent[] }> => {
   return { continents }
 }
 
-const findLocationsByTerm = async (
-  term: string,
-  limit: number
-): Promise<Location[]> => {
+const findLocationsByTerm = async (term: string): Promise<Location[]> => {
   performance.mark("location-search-started")
   const queryString = `
     SELECT geo_id
@@ -65,10 +62,9 @@ const findLocationsByTerm = async (
     ORDER BY population DESC
         , name
         , country
-    LIMIT $2
  `
   performance.mark("location-search-query-start")
-  const result = await runQuery<Location>(queryString, [term, `${limit}`])
+  const result = await runQuery<Location>(queryString, [term])
   performance.mark("location-search-query-finished")
 
   // eslint-disable-next-line no-console
@@ -77,7 +73,7 @@ const findLocationsByTerm = async (
   console.log(
     performance.measure("location-search-query", {
       start: "location-search-query-start",
-      detail: `findLocationsByTerm ${term}, ${limit}`,
+      detail: `findLocationsByTerm ${term}`,
       end: "location-search-query-finished",
     })
   )

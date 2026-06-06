@@ -69,7 +69,6 @@ async function checkAccountHash(token: string): Promise<{
               'nickname', m.disclose_nickname
            ) AS disclose
         FROM members m
-   
    LEFT JOIN (
               SELECT c.member_id
                    , ARRAY_AGG(
