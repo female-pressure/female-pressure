@@ -1,3 +1,4 @@
+import type { Role } from "@/interfaces/Role"
 import { headers } from "next/headers"
 import { getMemberById } from "@/db/models/authModel"
 import {
@@ -6,7 +7,8 @@ import {
   sessionNeedsRefresh,
 } from "@/db/models/sessionModel"
 import { SESSION_COOKIE_NAME, isAdminRole } from "@/lib/auth-plugin"
-import type { Role } from "@/interfaces/Role"
+
+export class AuthenticationError extends Error {}
 
 export interface SessionUser {
   memberId?: string
