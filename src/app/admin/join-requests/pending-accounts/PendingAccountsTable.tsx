@@ -32,7 +32,7 @@ interface Props {
 function getFullName(account: PendingAccount) {
   return (
     [account.first_name, account.last_name]
-      .filter((name): name is string => Boolean(name))
+      .filter((name) => !!name)
       .join(" ") || "-"
   )
 }
@@ -56,8 +56,9 @@ function getSortValue(account: PendingAccount, key: SortKey) {
   }
 }
 
-const PendingAccountsTable = ({ accounts }: Props) => {
+const PendingAccountsTable = (props: Props) => {
   const [selectedId, setSelectedId] = useState<number | null>(null)
+  const [accounts, setAccounts] = useState<PendingAccount[]>(props.accounts)
   const selectedRowGroupRef = useRef<HTMLDivElement | null>(null)
   const {
     sortKey,
@@ -75,6 +76,13 @@ const PendingAccountsTable = ({ accounts }: Props) => {
     "desc",
     getSortValue
   )
+
+  const updateSelectedAccount = (account: PendingAccount) =>
+    setAccounts((xs) =>
+      xs.map((x) => (x.member_id === selectedId ? account : x))
+    )
+
+  useEffect(() => setAccounts(props.accounts), [])
 
   useEffect(() => {
     if (pages > 0 && currentPage > pages - 1) {
@@ -266,7 +274,12 @@ const PendingAccountsTable = ({ accounts }: Props) => {
                     {account.approved_by ?? "-"}
                   </div>
                 </div>
-                {isSelected && <PendingAccountDetail account={account} />}
+                {isSelected && (
+                  <PendingAccountDetail
+                    account={account}
+                    updateAccount={updateSelectedAccount}
+                  />
+                )}
               </div>
             )
           })}

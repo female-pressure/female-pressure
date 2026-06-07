@@ -46,6 +46,21 @@ async function approveMemberApplication(
   return result ? result[0] : null
 }
 
+async function resetCreateAccountHash(email: string, accountToken: string) {
+  const query = `
+      UPDATE members
+         SET account_hash = $2
+       WHERE email = $1
+             AND member_status = 'approved'
+   RETURNING account_until
+  `
+  const result = await runQuery<{ account_until: Date }>(query, [
+    email,
+    accountToken,
+  ])
+  return result ? result[0] : null
+}
+
 async function checkAccountHash(token: string): Promise<{
   email: string
   expired: boolean
@@ -194,7 +209,7 @@ async function createMemberRecord(
   } = data
 
   const queryString = `
-    INSERT INTO members (
+   INSERT INTO members (
           email_tobe
         , first_name
         , last_name
@@ -301,9 +316,10 @@ async function fetchPendingAccounts(): Promise<PendingAccount[]> {
                   JOIN fieldsgenres_v f ON f.name = c.name
                  WHERE f.path[1] = 'work field'
               GROUP BY c.member_id
-           )
+         )
     SELECT m.member_id
          , m.created
+         , m.account_until
          , log.ts AS approved
          , m.first_name
          , m.last_name
@@ -323,7 +339,6 @@ async function fetchPendingAccounts(): Promise<PendingAccount[]> {
        AND wl.rank = 1
  LEFT JOIN workfields wf
         ON wf.member_id = m.member_id
-
  LEFT JOIN log
         ON log.member_id = m.member_id
        AND log.action = 'admin approved applicant'
@@ -407,4 +422,5 @@ export {
   fetchPendingMailingListRequests,
   fetchPendingAccounts,
   fetchJoinRequests,
+  resetCreateAccountHash,
 }

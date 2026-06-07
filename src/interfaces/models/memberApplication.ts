@@ -18,14 +18,15 @@ export type JoinRequest = {
 export type PendingAccount = {
   member_id: number
   created: Date
-  approved: Date | null
-  first_name: string | null
-  last_name: string | null
+  account_until: Date
+  approved: Date
+  first_name: string
+  last_name: string
   artist_name: string | null
   special_gender: boolean | null
-  email: string | null
-  web_link: string | null
-  workfields: string[] | null
+  email: string
+  web_link: string
+  workfields: string[]
   join_motive: string | null
   gender_explain: string | null
   comment: string | null

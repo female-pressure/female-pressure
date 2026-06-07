@@ -3,16 +3,34 @@ import type { Route } from "next"
 
 import classnames from "classnames"
 import Link from "next/link"
+import { useState } from "react"
 import CommentField from "@/components/admin/CommentField"
+import { resendCreateAccountLink } from "./actions"
 
 import styles from "../pending-join-requests/JoinRequestsTable.module.scss"
 import pendingAccountStyles from "./PendingAccountsTable.module.scss"
 
 interface Props {
   account: PendingAccount
+  updateAccount: (account: PendingAccount) => void
 }
 
-export default function PendingAccountDetail({ account }: Props) {
+export default function PendingAccountDetail({
+  account,
+  updateAccount,
+}: Props) {
+  const { email, first_name } = account
+  const [pending, setPending] = useState(false)
+  const [sent, setSent] = useState(false)
+
+  async function handleResendCreateAccountLinkButtonClick() {
+    setPending(true)
+    const { account_until } = await resendCreateAccountLink(email, first_name)
+    updateAccount({ ...account, account_until })
+    setPending(false)
+    setSent(true)
+  }
+
   return (
     <div className={pendingAccountStyles.detailPanel}>
       <div
@@ -137,12 +155,17 @@ export default function PendingAccountDetail({ account }: Props) {
         </div>
 
         <div className={pendingAccountStyles.resendButtonColumn}>
-          <button
-            type="button"
-            className={classnames(pendingAccountStyles.resendButton)}
-          >
-            resend create account link
-          </button>
+          {email && (
+            <button
+              onClick={handleResendCreateAccountLinkButtonClick}
+              type="button"
+              className={classnames(pendingAccountStyles.resendButton)}
+              disabled={pending || sent}
+              title={`valid until ${account.account_until}`}
+            >
+              {sent ? "create account link sent" : "resend create account link"}
+            </button>
+          )}
         </div>
       </div>
     </div>
