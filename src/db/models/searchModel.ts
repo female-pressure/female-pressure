@@ -381,11 +381,7 @@ const locationFilterJoin = (
                OR
                gv.iso2 = ANY($${countryDollar})
                OR
-               gv.continent IN (
-                 SELECT continent
-                   FROM geo.continents gc
-                  WHERE gc.cont_code = ANY($${continentDollar})
-               )
+               gv.cont_code = ANY($${continentDollar})
              )
       ) lg ON lg.member_id = m.member_id
 `
