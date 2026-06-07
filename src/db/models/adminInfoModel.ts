@@ -36,8 +36,8 @@ export interface TrendPoint {
 
 export interface TrendSeriesPoint {
   date: number
-  approved: number
-  deleted: number
+  account_created: number
+  account_deleted: number
 }
 
 export interface AdminRow {
@@ -296,17 +296,19 @@ const getDeletedProfileDailyTrend = async (): Promise<number[]> => {
 
 const getTrendSeries = async (): Promise<TrendSeriesPoint[]> => {
   const query = `
-    SELECT jsonb_agg(
-               jsonb_build_object(
-                   'date', extract(epoch FROM s.ts) * 1000,
-                   'approved', coalesce(j.count, 0),
-                   'deleted', coalesce(d.count, 0)
-               ) ORDER BY s.ts
+    SELECT coalesce(
+               jsonb_agg(
+                   jsonb_build_object(
+                       'date', extract(epoch FROM s.ts) * 1000,
+                       'account_created', coalesce(j.count, 0),
+                       'account_deleted', coalesce(d.count, 0)
+                   ) ORDER BY s.ts
+               ),
+               '[]'::jsonb
            ) AS points
     FROM generate_series(
              date_trunc('day', LEAST(
-                 (SELECT min(ts) FROM log
-                   WHERE action = 'admin approved applicant'),
+                 (SELECT min(member_since) FROM log),
                  (SELECT min(ts) FROM log
                    WHERE action = 'delete row' AND member_status >= 'member')
              )),
@@ -314,9 +316,9 @@ const getTrendSeries = async (): Promise<TrendSeriesPoint[]> => {
              '1 day'
          ) s(ts)
     LEFT JOIN (
-        SELECT date_trunc('day', ts) AS ts, count(*) AS count
+        SELECT date_trunc('day', member_since) AS ts, count(DISTINCT member_id) AS count
         FROM log
-        WHERE action = 'admin approved applicant'
+        WHERE member_since IS NOT NULL
         GROUP BY 1
     ) j ON j.ts = s.ts
     LEFT JOIN (
@@ -327,7 +329,7 @@ const getTrendSeries = async (): Promise<TrendSeriesPoint[]> => {
     ) d ON d.ts = s.ts
   `
   const result = await queryOne<{ points: TrendSeriesPoint[] }>(query)
-  return result.points
+  return result.points ?? []
 }
 
 async function getAdminInfoMetrics(): Promise<AdminInfoMetrics> {

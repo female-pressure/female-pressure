@@ -104,8 +104,8 @@ export default function OverviewTrendChart({ data }: OverviewTrendChartProps) {
       return series
     }
 
-    makeSeries("approved join requests", "approved", 0x0083a5)
-    makeSeries("deleted profiles", "deleted", 0x50e0e5)
+    makeSeries("new profiles", "account_created", 0x0083a5)
+    makeSeries("deleted profiles", "account_deleted", 0x50e0e5)
 
     const cursor = chart.set(
       "cursor",
@@ -148,11 +148,16 @@ export default function OverviewTrendChart({ data }: OverviewTrendChartProps) {
       am5xy.LineSeries.new(root, {
         xAxis: sbDateAxis,
         yAxis: sbValueAxis,
-        valueYField: "approved",
+        valueYField: "account_created",
         valueXField: "date",
       })
     )
     sbSeries.data.setAll(data)
+
+    sbSeries.set("fill", am5.color(0x0083a5))
+    sbSeries.set("stroke", am5.color(0x0083a5))
+    sbSeries.strokes.template.setAll({ strokeWidth: 1, strokeOpacity: 0.5 })
+    sbSeries.fills.template.setAll({ fillOpacity: 0.15, visible: true })
 
     chart.appear(700, 100)
 

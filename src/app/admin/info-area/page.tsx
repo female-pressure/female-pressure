@@ -243,7 +243,7 @@ export default async function AdminInfoAreaPage() {
 
       <section className={styles.trendChartSection}>
         <h2 className={styles.title}>
-          approved join requests vs deleted profiles over time
+          new profiles vs deleted profiles over time
         </h2>
         <div className={styles.separator} />
         <OverviewTrendChart data={infoMetrics.trendSeries} />
