@@ -99,13 +99,24 @@ export default function OverviewTrendChart({ data }: OverviewTrendChartProps) {
         })
       )
       series.strokes.template.setAll({ strokeWidth: 2.5 })
+
+      series.bullets.push(() =>
+        am5.Bullet.new(root, {
+          sprite: am5.Circle.new(root, {
+            radius: 4,
+            fill: am5.color(color),
+            stroke: am5.color(color),
+          }),
+        })
+      )
+
       series.data.setAll(data)
       series.appear(700)
       return series
     }
 
-    makeSeries("new profiles", "account_created", 0x0083a5)
     makeSeries("deleted profiles", "account_deleted", 0x50e0e5)
+    makeSeries("new profiles", "account_created", 0x0083a5)
 
     const cursor = chart.set(
       "cursor",
@@ -119,7 +130,6 @@ export default function OverviewTrendChart({ data }: OverviewTrendChartProps) {
     legend.labels.template.setAll({ fontSize: 11 })
     legend.data.setAll(chart.series.values)
 
-    // Labeled preview scrollbar (year ticks come from its own date axis)
     const scrollbar = am5xy.XYChartScrollbar.new(root, {
       orientation: "horizontal",
       height: 20,
