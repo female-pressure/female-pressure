@@ -317,6 +317,7 @@ const getTrendSeries = async (): Promise<TrendSeriesPoint[]> => {
         SELECT date_trunc('day', member_since) AS ts, count(DISTINCT member_id) AS count
         FROM log
         WHERE member_since IS NOT NULL
+          AND member_since <> '2021-01-01 00:00:00+01'::timestamptz
         GROUP BY 1
     ) j ON j.ts = s.ts
     LEFT JOIN (
