@@ -307,17 +307,27 @@ const getTrendSeries = async (): Promise<TrendSeriesPoint[]> => {
                '[]'::jsonb
            ) AS points
     FROM generate_series(
-             (SELECT date_trunc('day', finished)
+             (SELECT date_trunc('day', max(finished))
                 FROM geo.lastupdate
                WHERE schemaname = 'fp_admin' AND tablename = 'fp_admin_load'),
              date_trunc('day', CURRENT_DATE),
              '1 day'
          ) s(ts)
     LEFT JOIN (
+        -- live members + members since deleted (log keeps member_since only on delete)
         SELECT date_trunc('day', member_since) AS ts, count(DISTINCT member_id) AS count
-        FROM log
-        WHERE member_since IS NOT NULL
-          AND member_since <> '2021-01-01 00:00:00+01'::timestamptz
+        FROM (
+            SELECT member_id, member_since
+            FROM members
+            WHERE member_since IS NOT NULL
+              AND member_since <> '2021-01-01 00:00:00+01'::timestamptz
+            UNION ALL
+            SELECT member_id, member_since
+            FROM log
+            WHERE action = 'delete row'
+              AND member_since IS NOT NULL
+              AND member_since <> '2021-01-01 00:00:00+01'::timestamptz
+        ) joins
         GROUP BY 1
     ) j ON j.ts = s.ts
     LEFT JOIN (
