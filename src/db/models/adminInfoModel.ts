@@ -307,11 +307,9 @@ const getTrendSeries = async (): Promise<TrendSeriesPoint[]> => {
                '[]'::jsonb
            ) AS points
     FROM generate_series(
-             date_trunc('day', LEAST(
-                 (SELECT min(member_since) FROM log),
-                 (SELECT min(ts) FROM log
-                   WHERE action = 'delete row' AND member_status >= 'member')
-             )),
+             (SELECT date_trunc('day', finished)
+                FROM geo.lastupdate
+               WHERE schemaname = 'fp_admin' AND tablename = 'fp_admin_load'),
              date_trunc('day', CURRENT_DATE),
              '1 day'
          ) s(ts)
