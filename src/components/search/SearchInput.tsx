@@ -1,6 +1,5 @@
 import React, { ChangeEvent } from "react"
 import Image from "next/image"
-import type { StaticImageData } from "next/image"
 import styles from "./SearchInput.module.scss"
 import searchIcon from "../../../public/symbols/searchIcon.svg"
 import clearIcon from "../../../public/symbols/xSymbol.svg"
@@ -11,8 +10,6 @@ type Props = {
   value: string
   onChange: (value: string) => void
   type: "embedded" | "full-width"
-  searchIconSrc?: StaticImageData
-  clearIconSrc?: StaticImageData
 }
 
 const SearchInput: React.FC<Props> = ({
@@ -21,8 +18,6 @@ const SearchInput: React.FC<Props> = ({
   value,
   type,
   onChange,
-  searchIconSrc,
-  clearIconSrc,
 }) => {
   const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
     onChange(e.target.value)
@@ -50,19 +45,14 @@ const SearchInput: React.FC<Props> = ({
       <div className={styles.iconContainer}>
         {value !== "" ? (
           <Image
-            src={clearIconSrc ?? clearIcon}
+            src={clearIcon}
             onClick={handleClear}
             alt="Search Icon"
             width={18}
             height={18}
           />
         ) : (
-          <Image
-            src={searchIconSrc ?? searchIcon}
-            alt="Search Icon"
-            width={20}
-            height={20}
-          />
+          <Image src={searchIcon} alt="Search Icon" width={20} height={20} />
         )}
       </div>
     </div>

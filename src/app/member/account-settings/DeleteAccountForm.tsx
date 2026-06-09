@@ -117,6 +117,7 @@ export default function DeleteAccountForm() {
             <SubmitButton
               value="yes, delete my account"
               className={classnames(styles.delete, styles.accountSettings)}
+              disabled={pending}
             />
             <button
               type="button"

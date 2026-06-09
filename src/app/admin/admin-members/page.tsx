@@ -5,6 +5,8 @@ import React from "react"
 import { fetchSingleMembers } from "@/db/models/adminInfoModel"
 import { getGenres, getWorkFields } from "@/db/models/searchModel"
 import { getLocations } from "@/db/models/geoModel"
+import { getPronouns } from "@/db/models/pronounsCatalogModel"
+import { getMaxCatalog } from "@/db/models/maxCatalogModel"
 import AdminMembersTable from "./AdminMembersTable"
 
 export const metadata: Metadata = GenerateMetaData({
@@ -13,23 +15,32 @@ export const metadata: Metadata = GenerateMetaData({
 })
 
 export default async function AdminMembersPage() {
-  const [members, availableGenres, availableLocations, availableWorkFields] =
-    await Promise.all([
-      fetchSingleMembers(),
-      getGenres(),
-      getLocations(),
-      getWorkFields({ connected: true }),
-    ])
+  const [
+    members,
+    availableGenres,
+    availableLocations,
+    availableWorkFields,
+    availablePronouns,
+    maxCatalogLimits,
+  ] = await Promise.all([
+    fetchSingleMembers(),
+    getGenres(),
+    getLocations(),
+    getWorkFields({ connected: true }),
+    getPronouns(),
+    getMaxCatalog(),
+  ])
 
   return (
     <>
       <ScrollToTopOnMount />
-      <h1>admin single member accounts</h1>
       <AdminMembersTable
         members={members}
         availableGenres={availableGenres}
         availableLocations={availableLocations}
         availableWorkFields={availableWorkFields}
+        availablePronouns={availablePronouns}
+        maxCatalogLimits={maxCatalogLimits}
       />
     </>
   )

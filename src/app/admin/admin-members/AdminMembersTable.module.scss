@@ -4,12 +4,8 @@ $admin-members-grid: 120px minmax(150px, 1fr) minmax(160px, 1.1fr)
   minmax(120px, 0.8fr) minmax(130px, 0.8fr) minmax(150px, 1fr)
   minmax(130px, 0.8fr);
 
-.wrapper {
-  --search-filter-accent: #50e0e5;
-}
-
 .searchControl {
-  border: 2px solid #50e0e5;
+  border: 2px solid v.$mint;
   background: white;
   padding: 8px 10px;
   height: 40px;
@@ -120,8 +116,10 @@ $admin-members-grid: 120px minmax(150px, 1fr) minmax(160px, 1.1fr)
 }
 
 .tableRow {
+  cursor: pointer;
+
   &:hover {
-    background-color: #50e0e5;
+    background-color: v.$mint;
     color: #000;
 
     * {
@@ -129,6 +127,42 @@ $admin-members-grid: 120px minmax(150px, 1fr) minmax(160px, 1.1fr)
       background-color: transparent;
     }
   }
+}
+
+.editPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.backButton,
+.settingsToggleButton {
+  align-self: flex-start;
+  background: none;
+  border: 2px solid v.$mint;
+  padding: 6px 12px;
+  font-family: inherit;
+  font-size: 14px;
+  text-transform: lowercase;
+  cursor: pointer;
+
+  &:hover {
+    background: v.$mint;
+  }
+}
+
+.settingsToggle {
+  display: flex;
+  gap: 10px;
+}
+
+.settingsToggleButtonActive {
+  background: v.$mint;
+}
+
+.editSection {
+  border-top: 2px solid v.$mint;
+  padding-top: 20px;
 }
 
 @media (max-width: 900px) {

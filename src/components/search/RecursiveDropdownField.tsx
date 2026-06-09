@@ -2,7 +2,6 @@ import classnames from "classnames"
 import React from "react"
 import styles from "./search.module.scss"
 import Image from "next/image"
-import type { StaticImageData } from "next/image"
 import selectedMark from "../../../public/symbols/clearSymbol.svg"
 
 type Props = {
@@ -13,7 +12,6 @@ type Props = {
   onParentSelect: (parent: string) => void
   onParentToggle: (parent: string) => void
   hasSelectedChildren: boolean
-  selectedMarkIcon?: StaticImageData
 }
 
 const RecursiveDropdownField = (props: Props) => {
@@ -24,7 +22,6 @@ const RecursiveDropdownField = (props: Props) => {
     isSelectedParent,
     onParentSelect,
     onParentToggle,
-    selectedMarkIcon,
   } = props
   const [id, label] = props.parent
   return (
@@ -55,7 +52,7 @@ const RecursiveDropdownField = (props: Props) => {
         <div onClick={() => onParentSelect(id)} className={styles.selectionBox}>
           {isSelectedParent ? (
             <Image
-              src={selectedMarkIcon ?? selectedMark}
+              src={selectedMark}
               alt="Selected"
               width={12}
               height={12}
