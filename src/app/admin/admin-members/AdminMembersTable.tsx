@@ -47,6 +47,10 @@ type HeaderConfig =
   | { key: "comment"; label: string; icon: true }
 type StatusFilterOption = { key: StatusFilter; label: string }
 
+function formatStatusLabel(status: string) {
+  return status.replace(/_/g, " ")
+}
+
 const HEADERS: HeaderConfig[] = [
   { key: "member_id", label: "member id" },
   { key: "name", label: "name" },
@@ -246,11 +250,11 @@ const AdminMembersTable = ({
     return {
       memberStatusFilters: memberStatuses.map((status) => ({
         key: `member:${status}` as const,
-        label: status,
+        label: formatStatusLabel(status),
       })),
       adminStatusFilters: adminStatuses.map((status) => ({
         key: `admin:${status}` as const,
-        label: status,
+        label: formatStatusLabel(status),
       })),
     }
   }, [members])
@@ -664,10 +668,12 @@ const AdminMembersTable = ({
                       ) : null}
                     </div>
                     <div className={tableStyles.tableCell}>
-                      {member.member_status}
+                      {formatStatusLabel(member.member_status)}
                     </div>
                     <div className={tableStyles.tableCell}>
-                      {member.admin_status ?? ""}
+                      {member.admin_status
+                        ? formatStatusLabel(member.admin_status)
+                        : ""}
                     </div>
                   </div>
                 )
