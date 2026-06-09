@@ -29,8 +29,8 @@ interface Props {
 const HEADERS: HeaderConfig[] = [
   { key: "ts", label: "timestamp", sortable: true },
   { key: "member_id", label: "member id", sortable: false },
+  { key: "display_name", label: "display name", sortable: true },
   { key: "greeting_name", label: "greeting name", sortable: false },
-  { key: "display_name", label: "artist name", sortable: true },
   { key: "email_address", label: "email address", sortable: false },
 ]
 
@@ -200,11 +200,9 @@ const DeletedProfilesTable = ({ profiles }: Props) => {
                     {formatTimestamp(profile.ts)}
                   </div>
                   <div className={styles.tableCell}>{profile.member_id}</div>
+                  <div className={styles.tableCell}>{profile.display_name}</div>
                   <div className={styles.tableCell}>
                     {profile.greeting_name ?? "-"}
-                  </div>
-                  <div className={styles.tableCell}>
-                    {profile.display_name ?? "-"}
                   </div>
                   <div className={styles.tableCell}>
                     {profile.email_address ? (

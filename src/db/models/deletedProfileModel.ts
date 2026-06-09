@@ -9,17 +9,7 @@ export async function fetchDeletedProfiles(): Promise<DeletedProfile[]> {
           , COALESCE(l.nickname, l.first_name) AS greeting_name
           , l.display_name
           , COALESCE(l.email, l.email_tobe) AS email_address
-          , COALESCE(
-              l.web_link,
-              (
-                SELECT previous.web_link
-                FROM log previous
-                WHERE previous.member_id = l.member_id
-                  AND previous.web_link IS NOT NULL
-                ORDER BY previous.ts DESC
-                LIMIT 1
-              )
-            ) AS web_link
+          , l.web_link
           , l.leave_motive
      FROM log l
      WHERE l.action = 'delete row'

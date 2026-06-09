@@ -1,5 +1,5 @@
 $deleted-profiles-grid: minmax(120px, 0.8fr) minmax(120px, 0.8fr)
-  minmax(180px, 1.4fr) minmax(200px, 1.6fr) minmax(220px, 2fr);
+  minmax(200px, 1.6fr) minmax(180px, 1.4fr) minmax(220px, 2fr);
 
 .tableHeader {
   grid-template-columns: $deleted-profiles-grid;
@@ -55,13 +55,6 @@ $deleted-profiles-grid: minmax(120px, 0.8fr) minmax(120px, 0.8fr)
   resize: none;
   font-size: 14px;
   cursor: default;
-}
-
-.webLinksList {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  word-break: break-word;
 }
 
 .emailCellContent {
