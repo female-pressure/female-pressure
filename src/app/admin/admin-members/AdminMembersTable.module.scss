@@ -153,11 +153,34 @@ $admin-members-grid: 120px minmax(150px, 1fr) minmax(160px, 1.1fr)
 
 .settingsToggle {
   display: flex;
+  align-items: center;
   gap: 10px;
+}
+
+.settingsBackButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: 0;
+  padding: 0 4px 0 0;
+  cursor: pointer;
+}
+
+.settingsBackIcon {
+  display: block;
 }
 
 .settingsToggleButtonActive {
   background: v.$mint;
+}
+
+.yearInput {
+  width: 80px;
+  height: 40px;
+  padding: 0;
+  text-align: center;
+  line-height: 40px;
 }
 
 .editSection {

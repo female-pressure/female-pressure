@@ -393,6 +393,7 @@ const AdminMembersTable = ({
             availablePronouns={availablePronouns}
             availableWorkFields={availableWorkFields}
             maxCatalogLimits={maxCatalogLimits}
+            onBack={closeEditPanel}
           />
         ) : (
           <div className={styles.editPanel}>
