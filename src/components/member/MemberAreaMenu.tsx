@@ -1,6 +1,6 @@
 import type { Route } from "next"
 
-import React, { useEffect, useMemo, useState } from "react"
+import React, { useMemo } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { signOut } from "@/lib/auth-client"
@@ -16,22 +16,9 @@ interface Props {
 
 const UserMenu = ({ isAdmin, setOpen }: Props) => {
   const pathname = usePathname()
-  const [isMobile, setIsMobile] = useState(false)
   const handleLogout = onProtectedPage(pathname)
     ? () => signOut({ redirectTo: "/member/login" })
     : () => signOut()
-
-  useEffect(() => {
-    const mobileQuery = window.matchMedia("(max-width: #{v.$mobile})")
-    const updateIsMobile = () => setIsMobile(mobileQuery.matches)
-
-    updateIsMobile()
-    mobileQuery.addEventListener("change", updateIsMobile)
-
-    return () => {
-      mobileQuery.removeEventListener("change", updateIsMobile)
-    }
-  }, [])
 
   const menuItems = useMemo(
     () => [
@@ -79,11 +66,7 @@ const UserMenu = ({ isAdmin, setOpen }: Props) => {
   return (
     <menu>
       {menuItems
-        .filter(
-          ({ adminOnly, hideOnMobile }) =>
-            (!adminOnly || (adminOnly && isAdmin)) &&
-            (!hideOnMobile || !isMobile)
-        )
+        .filter(({ adminOnly }) => !adminOnly || (adminOnly && isAdmin))
         .map((item, idx) =>
           typeof item.action === "function" ? (
             <div

@@ -93,7 +93,7 @@
   }
 
   .iconContainer {
-    width: 100%;
+    width: calc(100vw - 48px);
     max-width: none;
     display: flex;
     row-gap: 20px;
@@ -111,13 +111,5 @@
 
   .navigation {
     width: 50%;
-  }
-
-  .iconContainer {
-    width: calc(100vw - 48px);
-  }
-
-  .copyrightText {
-    font-size: 12px;
   }
 }

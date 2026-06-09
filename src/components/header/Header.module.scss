@@ -1,0 +1,19 @@
+@use "../../styles/breakpoints.module" as b;
+
+.mobileOnly {
+  display: none;
+}
+
+.desktopOnly {
+  display: block;
+}
+
+@media #{b.$tablet} {
+  .mobileOnly {
+    display: block;
+  }
+
+  .desktopOnly {
+    display: none;
+  }
+}

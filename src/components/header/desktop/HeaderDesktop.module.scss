@@ -129,14 +129,3 @@
     transform: scale(1.03);
   }
 }
-
-@media #{b.$tablet} {
-  .buttonWrapper {
-    font-size: v.$menu-text;
-    height: 100%;
-  }
-
-  .menuButton {
-    height: 100%;
-  }
-}
