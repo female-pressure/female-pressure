@@ -1,0 +1,79 @@
+@use "../../../../styles/variables.module" as v;
+
+$deceased-members-grid: 120px minmax(150px, 1fr) minmax(160px, 1.1fr)
+  minmax(120px, 0.8fr) minmax(130px, 0.8fr) minmax(100px, 0.6fr);
+
+.wrapper {
+  --search-filter-accent: #50e0e5;
+}
+
+.searchControl {
+  border: 2px solid #50e0e5;
+  background: white;
+  padding: 8px 10px;
+  height: 40px;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+}
+
+.controlSelectors {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.resultsSummary {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  text-transform: lowercase;
+}
+
+.filterPills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.tableHeader,
+.tableRow {
+  grid-template-columns: $deceased-members-grid;
+}
+
+.tableRow {
+  &:hover {
+    cursor: default;
+    background-color: #50e0e5;
+
+    *:not(a) {
+      color: v.$deceased !important;
+      background-color: transparent;
+    }
+
+    a {
+      cursor: pointer;
+
+      &:not(:hover) {
+        color: v.$deceased !important;
+      }
+    }
+  }
+}
+
+@media (max-width: 900px) {
+  .controls {
+    grid-template-columns: 1fr;
+    justify-items: start;
+  }
+
+  .controlSelectors {
+    flex-wrap: wrap;
+  }
+}

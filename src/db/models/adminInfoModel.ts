@@ -70,6 +70,16 @@ export interface AdminMemberRow {
   musicgenres: string[]
 }
 
+export interface DeceasedMemberRow {
+  member_id: number
+  name: string | null
+  display_name: string | null
+  profile_slug: string | null
+  city: string | null
+  country: string | null
+  year_deceased: number | null
+}
+
 interface QueueMetricsRow {
   pending_join_requests: number
   pending_mailing_list_requests: number
@@ -482,4 +492,36 @@ async function fetchSingleMembers(): Promise<AdminMemberRow[]> {
   return await runQuery<AdminMemberRow>(query)
 }
 
-export { getAdminInfoMetrics, fetchAdmins, fetchSingleMembers }
+async function fetchDeceasedMembers(): Promise<DeceasedMemberRow[]> {
+  const query = `
+    SELECT m.member_id
+         , NULLIF(CONCAT_WS(' ', m.first_name, m.last_name), '') AS name
+         , n.name                             AS display_name
+         , m.slug                             AS profile_slug
+         , primary_location.city
+         , primary_location.country
+         , m.year_deceased
+    FROM members m
+    LEFT JOIN names n
+       ON n.member_id = m.member_id
+       AND n.name_type = 'display_name'
+    LEFT JOIN (
+        SELECT gc.member_id
+            , LOWER(g.name) AS city
+            , LOWER(g.country) AS country
+        FROM geo_conn gc
+        JOIN geo.geo_v g ON g.geo_id = gc.geo_id
+        WHERE gc.rank = 1
+    ) primary_location ON primary_location.member_id = m.member_id
+    WHERE m.member_status = 'deceased_member'
+    ORDER BY n.name NULLS LAST, m.member_id
+  `
+  return await runQuery<DeceasedMemberRow>(query)
+}
+
+export {
+  getAdminInfoMetrics,
+  fetchAdmins,
+  fetchSingleMembers,
+  fetchDeceasedMembers,
+}

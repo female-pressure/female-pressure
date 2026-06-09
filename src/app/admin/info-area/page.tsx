@@ -140,6 +140,7 @@ export default async function AdminInfoAreaPage() {
     {
       title: "number of deceased members",
       value: `${infoMetrics.deceasedMembers}`,
+      link: "/admin/info-area/deceased-members",
     },
     {
       title: "top 3 work fields",
