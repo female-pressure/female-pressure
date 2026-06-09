@@ -16,9 +16,9 @@ import ProfileSettingsForm from "@/app/member/profile-settings/ProfileSettingsFo
 import arrowLeft from "../../../../public/symbols/arrow-left.svg"
 
 import formStyles from "@/components/form/Form.module.scss"
-import InfoBubble from "@/components/shared/InfoBubble"
 import profileStyles from "@/app/member/profile-settings/ProfileSettingsForm.module.scss"
 import styles from "./AdminMembersTable.module.scss"
+import AdminSlugEditForm from "./AdminSlugEditForm"
 
 interface Props {
   member: Member
@@ -36,14 +36,6 @@ const ADMIN_DISABLED_ACTION_SELECTOR = [
   'button[class*="privacyButton"]',
 ].join(", ")
 
-function getFallbackSlugParts(slug: string) {
-  const match = slug.match(/^(.*?)(\d+)$/)
-  return {
-    slugRaw: match?.[1] || slug,
-    slugCount: match?.[2] || "",
-  }
-}
-
 const AdminMemberEditPanel = ({
   member,
   availableGenres,
@@ -57,14 +49,6 @@ const AdminMemberEditPanel = ({
   const [yearDeceased, setYearDeceased] = useState(
     member.year_deceased?.toString() ?? ""
   )
-  const fallbackSlug = getFallbackSlugParts(member.slug)
-  const slugRawPlaceholder = member.slug_raw ?? fallbackSlug.slugRaw
-  const slugCountPlaceholder =
-    member.slug_cnt === null || member.slug_cnt === undefined
-      ? fallbackSlug.slugCount
-      : member.slug_cnt.toString()
-  const [slugRaw, setSlugRaw] = useState("")
-  const [slugCount, setSlugCount] = useState("")
   const [activePanel, setActivePanel] = useState<SettingsPanel>("profile")
   const formShellRef = useRef<HTMLDivElement>(null)
 
@@ -136,73 +120,6 @@ const AdminMemberEditPanel = ({
     </div>
   )
 
-  const slugEditFields = (
-    <div className={formStyles.formWrapper}>
-      <div className={formStyles.formGroup}>
-        <div className={formStyles.labelGroup}>
-          <label htmlFor="slug_raw" className={formStyles.label}>
-            slug_raw
-          </label>
-          <InfoBubble>
-            slug_raw is generated from the display name and editable here if
-            needed. allowed characters are lowercase letters [a-z], digits [0-9]
-            and dashes [-]. a dash can&apos;t be at the start or end, and two or
-            more dashes can&apos;t appear in a row.
-          </InfoBubble>
-        </div>
-        <input
-          id="slug_raw"
-          name="slug_raw"
-          type="text"
-          placeholder={slugRawPlaceholder}
-          value={slugRaw}
-          onChange={(event) =>
-            setSlugRaw(event.target.value.replace(/[^a-z0-9-]/g, ""))
-          }
-          className={formStyles.input}
-        />
-      </div>
-
-      <div className={formStyles.formGroup}>
-        <div className={formStyles.labelGroup}>
-          <label htmlFor="slug_count" className={formStyles.label}>
-            slug_count
-          </label>
-          <InfoBubble>
-            the profile url is built from slug_raw and slug_count. when two or
-            more members share the same slug_raw, a number, slug_count, is
-            appended to keep them unique. leave the field empty or enter [null]
-            if not needed.
-          </InfoBubble>
-        </div>
-        <input
-          id="slug_count"
-          name="slug_cnt"
-          type="text"
-          placeholder={slugCountPlaceholder}
-          value={slugCount}
-          onChange={(event) => {
-            const value = event.target.value.toLowerCase()
-            setSlugCount(
-              "null".startsWith(value) ? value : value.replace(/\D/g, "")
-            )
-          }}
-          className={formStyles.input}
-        />
-      </div>
-
-      <button
-        type="button"
-        className={classnames(
-          formStyles.submitButton,
-          formStyles.accountSettings
-        )}
-      >
-        change slug
-      </button>
-    </div>
-  )
-
   return (
     <div className={classnames(styles.editPanel, profileStyles.memberSettings)}>
       <h1>
@@ -259,7 +176,11 @@ const AdminMemberEditPanel = ({
         {activePanel === "account" ? (
           <>
             <DisplayNameForm profile={formData} />
-            {slugEditFields}
+            <AdminSlugEditForm
+              currentSlug={formData.slug}
+              slugRaw={formData.slug_raw}
+              slugCount={formData.slug_cnt}
+            />
             {email && (
               <EmailForm
                 currentEmail={email}
