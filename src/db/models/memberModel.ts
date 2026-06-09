@@ -72,6 +72,8 @@ const fetchMemberById = async function (memberId: string): Promise<Member> {
   const queryString = `
     SELECT m.email
          , m.slug
+         , m.slug_raw
+         , m.slug_cnt
          , m.member_id
          , n.name AS display_name
          , m.first_name

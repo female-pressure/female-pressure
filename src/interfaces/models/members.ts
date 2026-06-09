@@ -16,6 +16,8 @@ export interface Member {
   member_id: number
   email: string | null
   slug: string
+  slug_raw?: string | null
+  slug_cnt?: number | null
   display_name: string
   first_name: string | null
   last_name: string | null
