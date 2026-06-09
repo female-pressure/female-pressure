@@ -18,6 +18,7 @@ import arrowLeft from "../../../../public/symbols/arrow-left.svg"
 import formStyles from "@/components/form/Form.module.scss"
 import profileStyles from "@/app/member/profile-settings/ProfileSettingsForm.module.scss"
 import styles from "./AdminMembersTable.module.scss"
+import AdminMemberCommentField from "./AdminMemberCommentField"
 import AdminSlugEditForm from "./AdminSlugEditForm"
 
 interface Props {
@@ -181,6 +182,8 @@ const AdminMemberEditPanel = ({
               slugRaw={formData.slug_raw}
               slugCount={formData.slug_cnt}
             />
+            <AdminMemberCommentField comment={formData.comment} />
+            <DeleteAccountForm />
             {email && (
               <EmailForm
                 currentEmail={email}

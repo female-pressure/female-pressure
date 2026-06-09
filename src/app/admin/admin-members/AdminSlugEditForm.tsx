@@ -5,6 +5,7 @@ import { useState } from "react"
 
 import InfoBubble from "@/components/shared/InfoBubble"
 import formStyles from "@/components/form/Form.module.scss"
+import styles from "./AdminSlugEditForm.module.scss"
 
 interface Props {
   currentSlug: string
@@ -48,7 +49,7 @@ const AdminSlugEditField = ({
   value,
   onChange,
 }: AdminSlugEditFieldProps) => (
-  <div className={formStyles.formGroup}>
+  <>
     <div className={formStyles.labelGroup}>
       <label htmlFor={id} className={formStyles.label}>
         {label}
@@ -64,7 +65,7 @@ const AdminSlugEditField = ({
       onChange={(event) => onChange(event.target.value)}
       className={formStyles.input}
     />
-  </div>
+  </>
 )
 
 const AdminSlugEditForm = ({ currentSlug, slugRaw, slugCount }: Props) => {
@@ -79,50 +80,54 @@ const AdminSlugEditForm = ({ currentSlug, slugRaw, slugCount }: Props) => {
 
   return (
     <div className={formStyles.formWrapper}>
-      <AdminSlugEditField
-        id="slug_raw"
-        name="slug_raw"
-        label="slug_raw"
-        info={
-          <>
-            slug_raw is generated from the display name and editable here if
-            needed. allowed characters are lowercase letters [a-z], digits [0-9]
-            and dashes [-]. a dash can&apos;t be at the start or end, and two or
-            more dashes can&apos;t appear in a row.
-          </>
-        }
-        placeholder={slugRawPlaceholder}
-        value={slugRawValue}
-        onChange={(value) => setSlugRawValue(sanitizeSlugRaw(value))}
-      />
+      <div className={formStyles.formGroup}>
+        <AdminSlugEditField
+          id="slug_raw"
+          name="slug_raw"
+          label="slug_raw"
+          info={
+            <>
+              slug_raw is generated from the display name and editable here if
+              needed. allowed characters are lowercase letters [a-z], digits
+              [0-9] and dashes [-]. a dash can&apos;t be at the start or end,
+              and two or more dashes can&apos;t appear in a row.
+            </>
+          }
+          placeholder={slugRawPlaceholder}
+          value={slugRawValue}
+          onChange={(value) => setSlugRawValue(sanitizeSlugRaw(value))}
+        />
 
-      <AdminSlugEditField
-        id="slug_count"
-        name="slug_cnt"
-        label="slug_count"
-        info={
-          <>
-            the profile url is built from slug_raw and slug_count. when two or
-            more members share the same slug_raw, a number, slug_count, is
-            appended to keep them unique. leave the field empty or enter [null]
-            if not needed.
-          </>
-        }
-        placeholder={slugCountPlaceholder}
-        value={slugCountValue}
-        onChange={(value) => setSlugCountValue(sanitizeSlugCount(value))}
-      />
+        <div className={styles.fieldGap}>
+          <AdminSlugEditField
+            id="slug_count"
+            name="slug_cnt"
+            label="slug_count"
+            info={
+              <>
+                the profile url is built from slug_raw and slug_count. when two
+                or more members share the same slug_raw, a number, slug_count,
+                is appended to keep them unique. leave the field empty or enter
+                [null] if not needed.
+              </>
+            }
+            placeholder={slugCountPlaceholder}
+            value={slugCountValue}
+            onChange={(value) => setSlugCountValue(sanitizeSlugCount(value))}
+          />
+        </div>
 
-      <button
-        type="button"
-        className={classnames(
-          formStyles.submitButton,
-          formStyles.accountSettings
-        )}
-        disabled
-      >
-        change slug
-      </button>
+        <button
+          type="button"
+          className={classnames(
+            formStyles.submitButton,
+            formStyles.accountSettings
+          )}
+          disabled
+        >
+          change slug
+        </button>
+      </div>
     </div>
   )
 }

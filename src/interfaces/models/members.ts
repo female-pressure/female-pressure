@@ -18,6 +18,7 @@ export interface Member {
   slug: string
   slug_raw?: string | null
   slug_cnt?: number | null
+  comment?: string | null
   display_name: string
   first_name: string | null
   last_name: string | null

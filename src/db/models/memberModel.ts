@@ -74,6 +74,7 @@ const fetchMemberById = async function (memberId: string): Promise<Member> {
          , m.slug
          , m.slug_raw
          , m.slug_cnt
+         , m.comment
          , m.member_id
          , n.name AS display_name
          , m.first_name
