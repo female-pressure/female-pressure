@@ -4,7 +4,7 @@ import type { DeletedProfile } from "@/interfaces/models/deletedProfile"
 
 import classnames from "classnames"
 import Image from "next/image"
-import React, { useState } from "react"
+import React, { useEffect, useRef, useState } from "react"
 import PageSizeSelector from "@/components/search/PageSizeSelector"
 import { useSortedPager } from "@/hooks/useSortedPager"
 import { PaginationFooter } from "@/components/admin/PaginationFooter"
@@ -14,6 +14,7 @@ import copySymbol from "../../../../../public/symbols/copySymbol.svg"
 
 import styles from "../../join-requests/pending-join-requests/JoinRequestsTable.module.scss"
 import deletedProfilesStyles from "./DeletedProfilesTable.module.scss"
+import DeletedProfileDetail from "./DeletedProfileDetail"
 
 type SortKey = "ts" | "display_name"
 type StaticColumnKey = "member_id" | "greeting_name" | "email_address"
@@ -57,7 +58,11 @@ function getProfileKey(profile: DeletedProfile) {
 }
 
 const DeletedProfilesTable = ({ profiles }: Props) => {
+  const [selectedProfileKey, setSelectedProfileKey] = useState<string | null>(
+    null
+  )
   const [copiedProfileKey, setCopiedProfileKey] = useState<string | null>(null)
+  const selectedRowGroupRef = useRef<HTMLDivElement | null>(null)
 
   const {
     sortKey,
@@ -76,6 +81,30 @@ const DeletedProfilesTable = ({ profiles }: Props) => {
     getSortValue
   )
 
+  useEffect(() => {
+    if (pages > 0 && currentPage > pages - 1) {
+      setCurrentPage(pages - 1)
+    }
+  }, [currentPage, pages, setCurrentPage])
+
+  useEffect(() => {
+    if (selectedProfileKey === null) {
+      return
+    }
+
+    const handleOutsideClick = (event: MouseEvent) => {
+      if (
+        selectedRowGroupRef.current &&
+        !selectedRowGroupRef.current.contains(event.target as Node)
+      ) {
+        setSelectedProfileKey(null)
+      }
+    }
+
+    document.addEventListener("mousedown", handleOutsideClick)
+    return () => document.removeEventListener("mousedown", handleOutsideClick)
+  }, [selectedProfileKey])
+
   async function handleCopyEmail(email: string | null, profileKey: string) {
     if (!email) {
       return
@@ -83,6 +112,10 @@ const DeletedProfilesTable = ({ profiles }: Props) => {
     await navigator.clipboard.writeText(email)
     setCopiedProfileKey(profileKey)
     setTimeout(() => setCopiedProfileKey(null), 250)
+  }
+
+  const handleRowSelect = (profileKey: string) => {
+    setSelectedProfileKey((prev) => (prev === profileKey ? null : profileKey))
   }
 
   return (
@@ -137,59 +170,79 @@ const DeletedProfilesTable = ({ profiles }: Props) => {
           )}
           {pagedProfiles.map((profile) => {
             const profileKey = getProfileKey(profile)
+            const isSelected = profileKey === selectedProfileKey
+
             return (
               <div
                 className={classnames(
-                  styles.tableRow,
-                  deletedProfilesStyles.tableRow
+                  styles.rowGroup,
+                  isSelected && styles.rowGroupSelected
                 )}
                 key={profileKey}
+                ref={isSelected ? selectedRowGroupRef : undefined}
               >
-                <div className={styles.tableCell}>
-                  {formatTimestamp(profile.ts)}
-                </div>
-                <div className={styles.tableCell}>{profile.member_id}</div>
-                <div className={styles.tableCell}>
-                  {profile.greeting_name ?? "-"}
-                </div>
-                <div className={styles.tableCell}>
-                  {profile.display_name ?? "-"}
-                </div>
-                <div className={styles.tableCell}>
-                  {profile.email_address ? (
-                    <span className={deletedProfilesStyles.emailCellContent}>
-                      <button
-                        type="button"
-                        className={deletedProfilesStyles.copyEmailButton}
-                        onClick={(event) => {
-                          event.preventDefault()
-                          event.stopPropagation()
-                          void handleCopyEmail(
-                            profile.email_address,
-                            profileKey
-                          )
-                        }}
-                        aria-label="copy email address"
-                      >
-                        <Image
-                          src={copySymbol}
-                          alt="copy email"
-                          width={16}
-                          height={16}
-                          className={classnames(formStyles.copyIcon, {
-                            [formStyles.iconCopied]:
-                              copiedProfileKey === profileKey,
-                          })}
-                        />
-                      </button>
-                      <span className={deletedProfilesStyles.emailText}>
-                        {profile.email_address}
-                      </span>
-                    </span>
-                  ) : (
-                    "-"
+                <div
+                  className={classnames(
+                    isSelected
+                      ? deletedProfilesStyles.tableRowSelected
+                      : deletedProfilesStyles.tableRow
                   )}
+                  onClick={() => handleRowSelect(profileKey)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      handleRowSelect(profileKey)
+                    }
+                  }}
+                >
+                  <div className={styles.tableCell}>
+                    {formatTimestamp(profile.ts)}
+                  </div>
+                  <div className={styles.tableCell}>{profile.member_id}</div>
+                  <div className={styles.tableCell}>
+                    {profile.greeting_name ?? "-"}
+                  </div>
+                  <div className={styles.tableCell}>
+                    {profile.display_name ?? "-"}
+                  </div>
+                  <div className={styles.tableCell}>
+                    {profile.email_address ? (
+                      <span className={deletedProfilesStyles.emailCellContent}>
+                        <button
+                          type="button"
+                          className={deletedProfilesStyles.copyEmailButton}
+                          onClick={(event) => {
+                            event.preventDefault()
+                            event.stopPropagation()
+                            void handleCopyEmail(
+                              profile.email_address,
+                              profileKey
+                            )
+                          }}
+                          aria-label="copy email address"
+                        >
+                          <Image
+                            src={copySymbol}
+                            alt="copy email"
+                            width={16}
+                            height={16}
+                            className={classnames(formStyles.copyIcon, {
+                              [formStyles.iconCopied]:
+                                copiedProfileKey === profileKey,
+                            })}
+                          />
+                        </button>
+                        <span className={deletedProfilesStyles.emailText}>
+                          {profile.email_address}
+                        </span>
+                      </span>
+                    ) : (
+                      "-"
+                    )}
+                  </div>
                 </div>
+                {isSelected && <DeletedProfileDetail profile={profile} />}
               </div>
             )
           })}

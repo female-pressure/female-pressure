@@ -4,4 +4,6 @@ export type DeletedProfile = {
   greeting_name: string | null
   display_name: string | null
   email_address: string | null
+  web_link: string | null
+  leave_motive: string | null
 }

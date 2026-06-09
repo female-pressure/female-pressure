@@ -4,15 +4,27 @@ import { runQuery } from "../db"
 
 export async function fetchDeletedProfiles(): Promise<DeletedProfile[]> {
   const queryString = `
-     SELECT ts
-          , member_id
-          , COALESCE(nickname, first_name) AS greeting_name
-          , display_name
-          , COALESCE(email, email_tobe) AS email_address
-     FROM log
-     WHERE action = 'delete row'
-     AND member_status >= 'member'
-     ORDER BY ts DESC
+     SELECT l.ts
+          , l.member_id
+          , COALESCE(l.nickname, l.first_name) AS greeting_name
+          , l.display_name
+          , COALESCE(l.email, l.email_tobe) AS email_address
+          , COALESCE(
+              l.web_link,
+              (
+                SELECT previous.web_link
+                FROM log previous
+                WHERE previous.member_id = l.member_id
+                  AND previous.web_link IS NOT NULL
+                ORDER BY previous.ts DESC
+                LIMIT 1
+              )
+            ) AS web_link
+          , l.leave_motive
+     FROM log l
+     WHERE l.action = 'delete row'
+     AND l.member_status >= 'member'
+     ORDER BY l.ts DESC
   `
   return await runQuery<DeletedProfile>(queryString)
 }

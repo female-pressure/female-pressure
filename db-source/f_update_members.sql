@@ -319,7 +319,7 @@ begin
 		-- DELETE
 		when 'DELETE' then -- delete only
 			-- insert to table log
-			insert into log (member_id, reason, actor, action, display_name, member_status, admin_id, email,
+			insert into log (member_id, reason, actor, action, display_name, web_link, member_status, admin_id, email,
 							email_tobe, first_name, last_name, nickname, workfields, leave_motive, comment)
 			select 
 				OLD.member_id, 
@@ -329,6 +329,10 @@ begin
 				(select name from names
 					where member_id = OLD.member_id
 					and   name_type = 'display_name'::name_type),
+				(select string_agg(web_link::text, E'\n' order by rank)
+					from names
+					where member_id = OLD.member_id
+					and name_type = 'link'::name_type) as web_link,
 				OLD.member_status, 
 				OLD.admin_id,
 				OLD.email, 

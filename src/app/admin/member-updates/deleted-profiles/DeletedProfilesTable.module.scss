@@ -7,6 +7,61 @@ $deleted-profiles-grid: minmax(120px, 0.8fr) minmax(120px, 0.8fr)
 
 .tableRow {
   grid-template-columns: $deleted-profiles-grid;
+  display: grid;
+  border-bottom: 2px solid #50e0e5;
+  transition:
+    background-color 0.1s ease,
+    color 0.1s ease;
+  cursor: pointer;
+
+  &:hover {
+    background-color: #50e0e5;
+  }
+}
+
+.tableRowSelected {
+  grid-template-columns: $deleted-profiles-grid;
+  display: grid;
+  border-bottom: 2px solid #50e0e5;
+  transition:
+    background-color 0.1s ease,
+    color 0.1s ease;
+  cursor: pointer;
+  background-color: #50e0e5;
+}
+
+.detailPanel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% - 2px);
+  z-index: 20;
+  background: #fff;
+  border: 1px solid #50e0e5;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 470px;
+  overflow: auto;
+}
+
+.detailTextArea {
+  width: 666px;
+  height: 222px;
+  flex: none;
+  border: 1px solid #000;
+  padding: 8px;
+  resize: none;
+  font-size: 14px;
+  cursor: default;
+}
+
+.webLinksList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  word-break: break-word;
 }
 
 .emailCellContent {
