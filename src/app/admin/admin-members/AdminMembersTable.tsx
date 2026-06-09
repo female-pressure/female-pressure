@@ -9,7 +9,7 @@ import type {
 import type { MaxCatalogLimits } from "@/interfaces/models/maxCatalog"
 import type { Member } from "@/interfaces/models/members"
 import type { Route } from "next"
-import type { AdminMemberRow } from "@/db/models/adminInfoModel"
+import type { AdminMemberRow } from "@/interfaces/AdminMemberRow"
 
 import classnames from "classnames"
 import Image from "next/image"
