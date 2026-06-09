@@ -174,7 +174,7 @@ const FilterTree = (props: Props) => {
         )}
         onClick={props.toggleOpen}
       >
-        {props.header ?? <b>{props.title}</b>}
+        {props.header ?? props.title}
         <Image
           className={classnames(
             styles.arrow,

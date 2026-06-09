@@ -642,19 +642,6 @@
   .topDropdownWrapper {
     position: relative;
     z-index: 99;
-    > span {
-      color: black !important;
-      font-weight: bold !important;
-      font-style: normal !important;
-    }
-
-    &.error {
-      border: 2px solid;
-
-      > span {
-        color: v.$error !important;
-      }
-    }
   }
 
   .tableRow:hover {
