@@ -60,6 +60,7 @@ export interface AdminMemberRow {
   country: string | null
   member_status: string
   admin_status: string | null
+  comment: string | null
   email: string | null
   phone: string | null
   locations: string[]
@@ -440,6 +441,7 @@ async function fetchSingleMembers(): Promise<AdminMemberRow[]> {
          , primary_location.country
          , m.member_status
          , m.admin_status
+         , m.comment
          , m.email
          , m.phone
          , COALESCE(g.locations, '[]'::json) AS locations

@@ -1,8 +1,8 @@
 @use "../../../styles/variables.module" as v;
 
 $admin-members-grid: 120px minmax(150px, 1fr) minmax(160px, 1.1fr)
-  minmax(120px, 0.8fr) minmax(130px, 0.8fr) minmax(150px, 1fr)
-  minmax(130px, 0.8fr);
+  minmax(120px, 0.8fr) minmax(130px, 0.8fr) minmax(50px, 0.4fr)
+  minmax(150px, 1fr) minmax(130px, 0.8fr);
 
 .searchControl {
   border: 2px solid v.$mint;

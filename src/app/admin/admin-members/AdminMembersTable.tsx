@@ -25,6 +25,7 @@ import { useSortedPager } from "@/hooks/useSortedPager"
 import { getCityName, getContinentName, getCountryName } from "@/lib/search"
 import openArrow from "../../../../public/symbols/arrow-down-black.svg"
 import clearSymbol from "../../../../public/symbols/clearSymbol.svg"
+import commentIcon from "../../../../public/symbols/commentIcon.svg"
 
 import tableStyles from "../join-requests/pending-join-requests/JoinRequestsTable.module.scss"
 import selectorStyles from "@/components/search/search.module.scss"
@@ -41,7 +42,9 @@ type SortKey =
   | "admin_status"
 type StatusFilter = `member:${string}` | `admin:${string}`
 type OpenFilter = "location" | "workfield" | "genre" | null
-type HeaderConfig = { key: SortKey; label: string }
+type HeaderConfig =
+  | { key: SortKey; label: string; icon?: false }
+  | { key: "comment"; label: string; icon: true }
 type StatusFilterOption = { key: StatusFilter; label: string }
 
 const HEADERS: HeaderConfig[] = [
@@ -50,6 +53,7 @@ const HEADERS: HeaderConfig[] = [
   { key: "display_name", label: "display name" },
   { key: "city", label: "city" },
   { key: "country", label: "country" },
+  { key: "comment", label: "comment", icon: true },
   { key: "member_status", label: "member" },
   { key: "admin_status", label: "admin" },
 ]
@@ -553,29 +557,42 @@ const AdminMembersTable = ({
                 styles.tableHeader
               )}
             >
-              {HEADERS.map(({ key, label }) => (
+              {HEADERS.map(({ key, label, icon }) => (
                 <div
                   key={key}
                   className={classnames(
                     tableStyles.tableCell,
-                    tableStyles.headerCellWithSort
+                    icon
+                      ? tableStyles.headerIconCell
+                      : tableStyles.headerCellWithSort
                   )}
                 >
-                  <span className={tableStyles.headerLabel}>{label}</span>
-                  <button
-                    type="button"
-                    onClick={(event) => {
-                      event.stopPropagation()
-                      toggleSort(key)
-                    }}
-                    className={tableStyles.sortIconButton}
-                    aria-label={`sort by ${label}`}
-                  >
-                    <AdminSortIcon
-                      active={sortKey === key}
-                      direction={sortDirection}
+                  {icon ? (
+                    <Image
+                      src={commentIcon}
+                      alt={label}
+                      width={22}
+                      height={22}
                     />
-                  </button>
+                  ) : (
+                    <>
+                      <span className={tableStyles.headerLabel}>{label}</span>
+                      <button
+                        type="button"
+                        onClick={(event) => {
+                          event.stopPropagation()
+                          toggleSort(key)
+                        }}
+                        className={tableStyles.sortIconButton}
+                        aria-label={`sort by ${label}`}
+                      >
+                        <AdminSortIcon
+                          active={sortKey === key}
+                          direction={sortDirection}
+                        />
+                      </button>
+                    </>
+                  )}
                 </div>
               ))}
             </div>
@@ -584,54 +601,77 @@ const AdminMembersTable = ({
               {pagedMembers.length === 0 && (
                 <div className={tableStyles.emptyState}>no members found</div>
               )}
-              {pagedMembers.map((member) => (
-                <div
-                  className={classnames(tableStyles.tableRow, styles.tableRow)}
-                  key={member.member_id}
-                  onClick={() => void handleRowSelect(member.member_id)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter" || event.key === " ") {
-                      void handleRowSelect(member.member_id)
-                    }
-                  }}
-                >
-                  <div className={tableStyles.tableCell}>
-                    {member.member_id}
-                  </div>
-                  <div className={tableStyles.tableCell}>
-                    {member.name ?? "-"}
-                  </div>
-                  <div className={tableStyles.tableCell}>
-                    {member.profile_slug ? (
-                      <Link
-                        href={`/p/${member.profile_slug}` as Route}
-                        className="clickLink"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={(event) => event.stopPropagation()}
-                      >
-                        {member.display_name ?? "-"}
-                      </Link>
-                    ) : (
-                      (member.display_name ?? "-")
+              {pagedMembers.map((member) => {
+                const hasComment = !!(member.comment ?? "").trim()
+
+                return (
+                  <div
+                    className={classnames(
+                      tableStyles.tableRow,
+                      styles.tableRow
                     )}
+                    key={member.member_id}
+                    onClick={() => void handleRowSelect(member.member_id)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        void handleRowSelect(member.member_id)
+                      }
+                    }}
+                  >
+                    <div className={tableStyles.tableCell}>
+                      {member.member_id}
+                    </div>
+                    <div className={tableStyles.tableCell}>
+                      {member.name ?? "-"}
+                    </div>
+                    <div className={tableStyles.tableCell}>
+                      {member.profile_slug ? (
+                        <Link
+                          href={`/p/${member.profile_slug}` as Route}
+                          className="clickLink"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(event) => event.stopPropagation()}
+                        >
+                          {member.display_name ?? "-"}
+                        </Link>
+                      ) : (
+                        (member.display_name ?? "-")
+                      )}
+                    </div>
+                    <div className={tableStyles.tableCell}>
+                      {member.city ?? "-"}
+                    </div>
+                    <div className={tableStyles.tableCell}>
+                      {member.country ?? "-"}
+                    </div>
+                    <div
+                      className={classnames(
+                        tableStyles.tableCell,
+                        tableStyles.headerIconCell
+                      )}
+                    >
+                      {hasComment ? (
+                        <Image
+                          src={commentIcon}
+                          alt="has comment"
+                          width={22}
+                          height={22}
+                          className={tableStyles.commentIndicator}
+                        />
+                      ) : null}
+                    </div>
+                    <div className={tableStyles.tableCell}>
+                      {member.member_status}
+                    </div>
+                    <div className={tableStyles.tableCell}>
+                      {member.admin_status ?? ""}
+                    </div>
                   </div>
-                  <div className={tableStyles.tableCell}>
-                    {member.city ?? "-"}
-                  </div>
-                  <div className={tableStyles.tableCell}>
-                    {member.country ?? "-"}
-                  </div>
-                  <div className={tableStyles.tableCell}>
-                    {member.member_status}
-                  </div>
-                  <div className={tableStyles.tableCell}>
-                    {member.admin_status ?? ""}
-                  </div>
-                </div>
-              ))}
+                )
+              })}
             </div>
           </div>
 
