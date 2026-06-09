@@ -14,8 +14,6 @@ import AdminSortIcon from "@/components/vectors/AdminSortIcon"
 import { PaginationFooter } from "@/components/admin/PaginationFooter"
 import { useSortedPager } from "@/hooks/useSortedPager"
 import clearSymbol from "../../../../../public/symbols/clearSymbol.svg"
-import adminMembersSearchIcon from "../../../../../public/symbols/searchIcon-admin-members.svg"
-import adminMembersClearIcon from "../../../../../public/symbols/xSymbol-admin-members.svg"
 
 import tableStyles from "../../join-requests/pending-join-requests/JoinRequestsTable.module.scss"
 import selectorStyles from "@/components/search/search.module.scss"
@@ -116,8 +114,6 @@ const DeceasedMembersTable = ({ members }: Props) => {
           value={term}
           onChange={setTerm}
           type="full-width"
-          searchIconSrc={adminMembersSearchIcon}
-          clearIconSrc={adminMembersClearIcon}
         />
       </div>
 
