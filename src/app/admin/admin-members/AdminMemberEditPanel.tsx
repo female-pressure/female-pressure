@@ -10,8 +10,6 @@ import React, { useEffect, useRef, useState } from "react"
 import DeleteAccountForm from "@/app/member/account-settings/DeleteAccountForm"
 import DisplayNameForm from "@/app/member/account-settings/DisplayNameForm"
 import EmailForm from "@/app/member/account-settings/EmailForm"
-import MailingListForm from "@/app/member/account-settings/MailingListForm"
-import PasswordChangeForm from "@/app/member/account-settings/PasswordChangeForm"
 import ProfileSettingsForm from "@/app/member/profile-settings/ProfileSettingsForm"
 import arrowLeft from "../../../../public/symbols/arrow-left.svg"
 
