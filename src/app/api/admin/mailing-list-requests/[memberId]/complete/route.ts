@@ -10,18 +10,18 @@ export async function POST(_: Request, context: RouteContext) {
   try {
     const session = await auth()
     if (!session?.user?.isAdmin) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+      return NextResponse.json({ error: "unauthorized" }, { status: 401 })
     }
 
     const { memberId } = await context.params
     if (!/^\d+$/.test(memberId)) {
-      return NextResponse.json({ error: "Invalid member id" }, { status: 400 })
+      return NextResponse.json({ error: "invalid member id" }, { status: 400 })
     }
 
     const result = await completeMailingListRequest(memberId)
     if (!result) {
       return NextResponse.json(
-        { error: "Mailing list request not found or already completed" },
+        { error: "mailing list request not found or already completed" },
         { status: 404 }
       )
     }
@@ -29,7 +29,7 @@ export async function POST(_: Request, context: RouteContext) {
     return NextResponse.json({ success: true })
   } catch {
     return NextResponse.json(
-      { error: "Mailing list request could not be completed" },
+      { error: "mailing list request could not be completed" },
       { status: 500 }
     )
   }

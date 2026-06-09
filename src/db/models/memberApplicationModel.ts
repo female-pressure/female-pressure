@@ -406,6 +406,7 @@ async function completeMailingListRequest(memberId: string) {
      WHERE ml.member_id = m.member_id
        AND ml.member_id = $1
        AND ml.done IS NULL
+   RETURNING ml.member_id
   `
   const updatedRows = await runQuery<{ member_id: string }>(query, [memberId])
   return updatedRows.length > 0

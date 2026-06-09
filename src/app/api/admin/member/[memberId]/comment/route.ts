@@ -12,11 +12,11 @@ export async function GET(
   const session = await auth()
   const adminMemberId = session?.user.memberId
   if (!adminMemberId) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    return NextResponse.json({ error: "unauthorized" }, { status: 401 })
   }
 
   if (!session?.user?.isAdmin) {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 })
+    return NextResponse.json({ error: "forbidden" }, { status: 403 })
   }
 
   const { memberId } = await params
@@ -31,17 +31,17 @@ export async function POST(
   const session = await auth()
   const adminMemberId = session?.user.memberId
   if (!adminMemberId) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    return NextResponse.json({ error: "unauthorized" }, { status: 401 })
   }
 
   if (!session?.user?.isAdmin) {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 })
+    return NextResponse.json({ error: "forbidden" }, { status: 403 })
   }
 
   const { memberId } = await params
   const isLocked = await isMemberRecordLocked(memberId, adminMemberId)
   if (isLocked) {
-    return NextResponse.json({ error: "Member record locked" }, { status: 401 })
+    return NextResponse.json({ error: "member record locked" }, { status: 401 })
   }
 
   const { comment } = await request.json()

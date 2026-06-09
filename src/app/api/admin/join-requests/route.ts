@@ -5,7 +5,7 @@ import { fetchJoinRequests } from "@/db/models/memberApplicationModel"
 export async function GET() {
   const session = await auth()
   if (!session?.user?.isAdmin) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    return NextResponse.json({ error: "unauthorized" }, { status: 401 })
   }
 
   try {
@@ -20,7 +20,7 @@ export async function GET() {
     return NextResponse.json({ success: true, requests: result })
   } catch {
     return NextResponse.json(
-      { error: "Join request could not be deleted" },
+      { error: "join request could not be deleted" },
       { status: 500 }
     )
   }
