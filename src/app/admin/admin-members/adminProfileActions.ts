@@ -1,0 +1,111 @@
+"use server"
+
+import type { Member } from "@/interfaces/models/members"
+import type { MaxCatalogLimits } from "@/interfaces/models/maxCatalog"
+
+import { auth } from "@/lib/auth-server"
+import { updateMemberProfile } from "@/db/models/memberModel"
+import { memberProfileSettingsSchema } from "@/lib/validation/schemas"
+
+const removalSuffix = (count: number, limit: number) =>
+  `please remove ${count - limit} before saving.`
+
+export async function updateMemberProfileAsAdmin(
+  memberId: string,
+  profileData: Member,
+  limits: MaxCatalogLimits
+) {
+  const session = await auth()
+  if (!session?.user) {
+    return { error: "not logged in" }
+  }
+  if (session.user.role !== "superadmin") {
+    return { error: "not authorized" }
+  }
+
+  // Validate array lengths against current max_catalog limits
+  const limitErrors: Record<string, string[]> = {}
+
+  const aliasCount = profileData.aliases?.length ?? 0
+  if (aliasCount > limits.aliases) {
+    limitErrors.aliases = [
+      `you can have a maximum of ${limits.aliases} alias${limits.aliases === 1 ? "" : "es"}. ` +
+        removalSuffix(aliasCount, limits.aliases),
+    ]
+  }
+  const bandCount = profileData.bands?.length ?? 0
+  if (bandCount > limits.bands) {
+    limitErrors.bands = [
+      `you can have a maximum of ${limits.bands} band name${limits.bands === 1 ? "" : "s"}. ` +
+        removalSuffix(bandCount, limits.bands),
+    ]
+  }
+  const affiliationCount = profileData.affiliations?.length ?? 0
+  if (affiliationCount > limits.affiliations) {
+    limitErrors.affiliations = [
+      `you can have a maximum of ${limits.affiliations} affiliation${limits.affiliations === 1 ? "" : "s"}. ` +
+        removalSuffix(affiliationCount, limits.affiliations),
+    ]
+  }
+  const locationCount = profileData.locations?.length ?? 0
+  if (locationCount > limits.locations) {
+    limitErrors.locations = [
+      `you can have a maximum of ${limits.locations} location${limits.locations === 1 ? "" : "s"}. ` +
+        removalSuffix(locationCount, limits.locations),
+    ]
+  }
+  const bookingCount = profileData.booking?.length ?? 0
+  if (bookingCount > limits.booking_contacts) {
+    limitErrors.booking = [
+      `you can have a maximum of ${limits.booking_contacts} booking contact${limits.booking_contacts === 1 ? "" : "s"}. ` +
+        removalSuffix(bookingCount, limits.booking_contacts),
+    ]
+  }
+  const workfieldCount = profileData.workfields?.length ?? 0
+  if (workfieldCount > limits.work_fields) {
+    limitErrors.workfields = [
+      `you can have a maximum of ${limits.work_fields} work field${limits.work_fields === 1 ? "" : "s"}. ` +
+        removalSuffix(workfieldCount, limits.work_fields),
+    ]
+  }
+  const genreCount = profileData.genres?.length ?? 0
+  if (genreCount > limits.genres) {
+    limitErrors.genres = [
+      `you can have a maximum of ${limits.genres} music genre${limits.genres === 1 ? "" : "s"}. ` +
+        removalSuffix(genreCount, limits.genres),
+    ]
+  }
+  const linkCount = profileData.links?.length ?? 0
+  if (linkCount > limits.links) {
+    limitErrors.links = [
+      `you can have a maximum of ${limits.links} link${limits.links === 1 ? "" : "s"}. ` +
+        removalSuffix(linkCount, limits.links),
+    ]
+  }
+
+  if (Object.keys(limitErrors).length > 0) {
+    return { success: false, errors: limitErrors }
+  }
+
+  const validatedFields = memberProfileSettingsSchema.safeParse(profileData)
+
+  // Return early if the form data is invalid
+  if (!validatedFields.success) {
+    return {
+      success: false,
+      errors: validatedFields.error.flatten((i) => i.message).fieldErrors,
+    }
+  }
+
+  try {
+    const result = await updateMemberProfile(memberId, validatedFields.data)
+    if (result.isErr()) {
+      return { success: false, error: result.error.map((e) => e.message) }
+    }
+    return { success: true, profile: result.value }
+  } catch (error: unknown) {
+    // eslint-disable-next-line no-console
+    console.error(error)
+    return { success: false, error: (error as Error).message }
+  }
+}
