@@ -1,11 +1,11 @@
 @use "../../../styles/variables.module" as v;
 
-$admin-members-grid: 120px minmax(150px, 1fr) minmax(160px, 1.1fr)
+$admin-members-grid: 60px minmax(160px, 1fr) minmax(150px, 1fr)
   minmax(120px, 0.8fr) minmax(130px, 0.8fr) minmax(50px, 0.4fr)
-  minmax(150px, 1fr) minmax(130px, 0.8fr);
+  minmax(100px, 0.6fr) minmax(100px, 0.6fr);
 
 .searchControl {
-  border: 2px solid v.$mint;
+  border: 2px solid var(--fp-accent, #{v.$mint});
   background: white;
   padding: 8px 10px;
   height: 40px;
@@ -119,12 +119,16 @@ $admin-members-grid: 120px minmax(150px, 1fr) minmax(160px, 1.1fr)
   cursor: pointer;
 
   &:hover {
-    background-color: v.$mint;
+    background-color: var(--fp-accent, #{v.$mint});
     color: #000;
 
     * {
       color: #000 !important;
       background-color: transparent;
+    }
+
+    :global(.clickLink):hover {
+      background-color: v.$mint;
     }
   }
 }
@@ -139,16 +143,21 @@ $admin-members-grid: 120px minmax(150px, 1fr) minmax(160px, 1.1fr)
 .settingsToggleButton {
   align-self: flex-start;
   background: none;
-  border: 2px solid v.$mint;
+  border: 2px solid var(--fp-accent, #{v.$mint});
   padding: 6px 12px;
   font-family: inherit;
   font-size: 14px;
   text-transform: lowercase;
   cursor: pointer;
+}
 
-  &:hover {
-    background: v.$mint;
-  }
+.backButton:hover {
+  background: var(--fp-accent, #{v.$mint});
+}
+
+.settingsToggleButton {
+  font-size: 20px;
+  border: 2px solid #000;
 }
 
 .settingsToggle {
@@ -172,19 +181,34 @@ $admin-members-grid: 120px minmax(150px, 1fr) minmax(160px, 1.1fr)
 }
 
 .settingsToggleButtonActive {
-  background: v.$mint;
+  background: var(--fp-accent, #{v.$mint});
+  border-color: var(--fp-accent, #{v.$mint});
+}
+
+.yearDeceasedField {
+  max-width: 400px;
+  margin-bottom: 10px;
 }
 
 .yearInput {
   width: 80px;
   height: 40px;
-  padding: 0;
+  padding: 9px 9px 9px 5px;
+  font-size: 16px;
   text-align: center;
-  line-height: 40px;
+  border-color: var(--fp-accent, #{v.$mint});
+
+  &::placeholder {
+    color: var(--fp-accent-text, #{v.$teal});
+  }
+
+  &:focus {
+    outline-color: var(--fp-accent, #{v.$mint});
+  }
 }
 
 .editSection {
-  border-top: 2px solid v.$mint;
+  border-top: 2px solid var(--fp-accent, #{v.$mint});
   padding-top: 20px;
 }
 

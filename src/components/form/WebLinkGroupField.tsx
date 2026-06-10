@@ -10,6 +10,7 @@ import {
 import { urlValidator } from "@/lib/validation/validators"
 
 import InputError from "./InputError"
+import MaskedIcon from "@/components/shared/MaskedIcon"
 import ServiceIcon from "@/components/p/ServiceIcon"
 import addSymbol from "../../../public/symbols/addSymbol.svg"
 import xSymbol from "../../../public/symbols/xSymbol.svg"
@@ -162,20 +163,35 @@ const WebLinkGroupField = (props: Props) => {
                 )}
               />
 
-              <Image
-                src={props.hasError ? xSymbolError : xSymbol}
-                alt="clear"
-                width={19}
-                height={19}
-                onClick={() => {
-                  setLastEditedIndex(null)
-                  props.setLinks(links.filter((_, i) => i !== index))
-                }}
-                className={classnames(
-                  styles.inputIconRight,
-                  (linkError || props.hasError) && "errorIcon"
-                )}
-              />
+              {props.hasError ? (
+                <Image
+                  src={xSymbolError}
+                  alt="clear"
+                  width={19}
+                  height={19}
+                  onClick={() => {
+                    setLastEditedIndex(null)
+                    props.setLinks(links.filter((_, i) => i !== index))
+                  }}
+                  className={classnames(styles.inputIconRight, "errorIcon")}
+                />
+              ) : (
+                <MaskedIcon
+                  src={xSymbol}
+                  alt="clear"
+                  width={19}
+                  height={19}
+                  color="var(--fp-accent-text, #3bc0a3)"
+                  onClick={() => {
+                    setLastEditedIndex(null)
+                    props.setLinks(links.filter((_, i) => i !== index))
+                  }}
+                  className={classnames(
+                    styles.inputIconRight,
+                    linkError && "errorIcon"
+                  )}
+                />
+              )}
             </div>
             {linkError && <InputError error={linkError} />}
           </div>

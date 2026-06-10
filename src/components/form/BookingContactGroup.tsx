@@ -15,6 +15,7 @@ import { validateContact, ValidationError } from "@/lib/validation"
 import { duplicateEntryError } from "@/lib/validation/errorMessages"
 
 import InputError from "@/components/form/InputError"
+import MaskedIcon from "@/components/shared/MaskedIcon"
 
 import addSymbol from "../../../public/symbols/addSymbol.svg"
 import addSymbolGrey from "../../../public/symbols/addSymbolGrey.svg"
@@ -554,21 +555,29 @@ const BookingContactGroup = ({
                 }
               }}
             >
-              <Image
-                src={
-                  state === "finalized"
-                    ? hasError
+              {state === "finalized" && !hasError ? (
+                <MaskedIcon
+                  src={xSymbol}
+                  alt="clear"
+                  width={18}
+                  height={18}
+                  color="var(--fp-accent-text, #3bc0a3)"
+                />
+              ) : (
+                <Image
+                  src={
+                    state === "finalized"
                       ? xSymbolError
-                      : xSymbol
-                    : state === "empty"
-                      ? addSymbolGrey
-                      : addSymbol
-                }
-                alt={state === "finalized" ? "clear" : "add"}
-                className={imageStateClass}
-                width={18}
-                height={18}
-              />
+                      : state === "empty"
+                        ? addSymbolGrey
+                        : addSymbol
+                  }
+                  alt={state === "finalized" ? "clear" : "add"}
+                  className={imageStateClass}
+                  width={18}
+                  height={18}
+                />
+              )}
             </div>
           </div>
         )

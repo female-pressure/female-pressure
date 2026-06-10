@@ -7,6 +7,7 @@ async function fetchSingleMembers(): Promise<AdminMemberRow[]> {
          , NULLIF(CONCAT_WS(' ', m.first_name, m.last_name), '') AS name
          , n.name                             AS display_name
          , m.slug                             AS profile_slug
+         , m.nickname
          , primary_location.city
          , primary_location.country
          , m.member_status
@@ -20,6 +21,7 @@ async function fetchSingleMembers(): Promise<AdminMemberRow[]> {
          , COALESCE(g.continent_codes, '[]'::json) AS location_continent_codes
          , COALESCE(w.workfields, '[]'::json) AS workfields
          , COALESCE(mg.musicgenres, '[]'::json) AS musicgenres
+         , COALESCE(alt.names, '[]'::json) AS other_names
     FROM members m
     LEFT JOIN names n
        ON n.member_id = m.member_id
@@ -59,9 +61,28 @@ async function fetchSingleMembers(): Promise<AdminMemberRow[]> {
         WHERE f.path[1] = 'music genre'
         GROUP BY c.member_id
     ) mg ON mg.member_id = m.member_id
+    LEFT JOIN (
+        SELECT an.member_id
+            , JSON_AGG(an.name ORDER BY an.name) AS names
+        FROM names an
+        WHERE an.name_type IN ('alias', 'band', 'affiliation', 'booking_contact')
+        GROUP BY an.member_id
+    ) alt ON alt.member_id = m.member_id
     ORDER BY n.name NULLS LAST, m.member_id
   `
   return await runQuery<AdminMemberRow>(query)
 }
 
-export { fetchSingleMembers }
+async function getMemberStatuses(): Promise<{
+  member: string[]
+  admin: string[]
+}> {
+  const query = `
+    SELECT enum_range(NULL::member_status)::text[] AS member
+         , enum_range(NULL::admin_status)::text[] AS admin
+  `
+  const rows = await runQuery<{ member: string[]; admin: string[] }>(query)
+  return rows[0]
+}
+
+export { fetchSingleMembers, getMemberStatuses }

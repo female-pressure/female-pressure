@@ -3,6 +3,7 @@ import type { Genres, WorkFields } from "@/interfaces/models/search"
 import { useMemo, useState, useEffect } from "react"
 import classnames from "classnames"
 import Image from "next/image"
+import MaskedIcon from "@/components/shared/MaskedIcon"
 import SearchInput from "./SearchInput"
 import DropdownField from "./DropdownField"
 import arrowDownIcon from "../../../public/symbols/arrow-down.svg"
@@ -170,17 +171,17 @@ const FilterTree = (props: Props) => {
         onClick={props.toggleOpen}
       >
         {props.header ?? props.title}
-        <Image
+        <MaskedIcon
           className={classnames(
             styles.arrow,
             props.isOpen && styles.rotated180,
             props.hasError && "errorIcon"
           )}
           src={arrowDownIcon}
-          alt="Arrow down icon"
-          style={{ width: "18px", height: "10px" }}
+          alt="arrow down icon"
           width={18}
           height={10}
+          color="var(--fp-accent-text, #3bc0a3)"
         />
       </button>
       <div
@@ -222,7 +223,7 @@ const FilterTree = (props: Props) => {
 
         <div
           style={{
-            borderBottom: "2px solid #3BC0A3",
+            borderBottom: "2px solid var(--fp-accent, #3BC0A3)",
           }}
         >
           <SearchInput

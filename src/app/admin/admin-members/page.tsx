@@ -2,7 +2,10 @@ import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import type { Metadata } from "next"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
 import React from "react"
-import { fetchSingleMembers } from "@/db/models/adminMembersModel"
+import {
+  fetchSingleMembers,
+  getMemberStatuses,
+} from "@/db/models/adminMembersModel"
 import { getGenres, getWorkFields } from "@/db/models/searchModel"
 import { getLocations } from "@/db/models/geoModel"
 import { getPronouns } from "@/db/models/pronounsCatalogModel"
@@ -21,6 +24,7 @@ export default async function AdminMembersPage() {
     availableLocations,
     availableWorkFields,
     availablePronouns,
+    availableStatuses,
     maxCatalogLimits,
   ] = await Promise.all([
     fetchSingleMembers(),
@@ -28,6 +32,7 @@ export default async function AdminMembersPage() {
     getLocations(),
     getWorkFields({ connected: true }),
     getPronouns(),
+    getMemberStatuses(),
     getMaxCatalog(),
   ])
 
@@ -40,6 +45,7 @@ export default async function AdminMembersPage() {
         availableLocations={availableLocations}
         availableWorkFields={availableWorkFields}
         availablePronouns={availablePronouns}
+        availableStatuses={availableStatuses}
         maxCatalogLimits={maxCatalogLimits}
       />
     </>

@@ -3,6 +3,7 @@ export interface AdminMemberRow {
   name: string | null
   display_name: string | null
   profile_slug: string | null
+  nickname: string | null
   city: string | null
   country: string | null
   member_status: string
@@ -16,4 +17,5 @@ export interface AdminMemberRow {
   location_continent_codes: string[]
   workfields: string[]
   musicgenres: string[]
+  other_names: string[]
 }

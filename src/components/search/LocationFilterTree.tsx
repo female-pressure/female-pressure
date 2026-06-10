@@ -3,6 +3,7 @@ import type { Continent } from "@/interfaces/models/search"
 import { useEffect, useState } from "react"
 import classnames from "classnames"
 import Image from "next/image"
+import MaskedIcon from "@/components/shared/MaskedIcon"
 import { filterLocations } from "@/lib/search"
 import SearchInput from "./SearchInput"
 import DropdownField from "./DropdownField"
@@ -118,13 +119,16 @@ const LocationFilterTree = (props: Props) => {
         onClick={props.toggleOpen}
       >
         {props.title}
-        <Image
-          className={`${styles.arrow} ${props.isOpen ? styles.rotated180 : ""}`}
+        <MaskedIcon
+          className={classnames(
+            styles.arrow,
+            props.isOpen && styles.rotated180
+          )}
           src={arrowDownIcon}
-          alt="Arrow down icon"
-          style={{ width: "18px", height: "10px" }}
+          alt="arrow down icon"
           width={18}
           height={10}
+          color="var(--fp-accent-text, #3bc0a3)"
         />
       </button>
       <div
@@ -147,7 +151,7 @@ const LocationFilterTree = (props: Props) => {
         </div>
         <div
           style={{
-            borderBottom: "2px solid #3BC0A3",
+            borderBottom: "2px solid var(--fp-accent, #3BC0A3)",
           }}
         >
           <SearchInput

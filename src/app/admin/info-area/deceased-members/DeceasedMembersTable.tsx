@@ -13,6 +13,7 @@ import SearchInput from "@/components/search/SearchInput"
 import AdminSortIcon from "@/components/vectors/AdminSortIcon"
 import { PaginationFooter } from "@/components/admin/PaginationFooter"
 import { useSortedPager } from "@/hooks/useSortedPager"
+import { normalizeForSearch } from "@/lib/search"
 import clearSymbol from "../../../../../public/symbols/clearSymbol.svg"
 
 import tableStyles from "../../join-requests/pending-join-requests/JoinRequestsTable.module.scss"
@@ -21,8 +22,8 @@ import styles from "./DeceasedMembersTable.module.scss"
 
 type SortKey =
   | "member_id"
-  | "name"
   | "display_name"
+  | "name"
   | "city"
   | "country"
   | "year_deceased"
@@ -30,8 +31,8 @@ type HeaderConfig = { key: SortKey; label: string }
 
 const HEADERS: HeaderConfig[] = [
   { key: "member_id", label: "member id" },
-  { key: "name", label: "name" },
   { key: "display_name", label: "display name" },
+  { key: "name", label: "name" },
   { key: "city", label: "city" },
   { key: "country", label: "country" },
   { key: "year_deceased", label: "deceased" },
@@ -45,10 +46,10 @@ function getSortValue(member: DeceasedMemberRow, key: SortKey) {
   switch (key) {
     case "member_id":
       return member.member_id
-    case "name":
-      return member.name ?? ""
     case "display_name":
       return member.display_name ?? ""
+    case "name":
+      return member.name ?? ""
     case "city":
       return member.city ?? ""
     case "country":
@@ -64,16 +65,21 @@ function matchesTerm(member: DeceasedMemberRow, term: string) {
   if (!term) {
     return true
   }
-  const normalizedTerm = term.toLowerCase()
+  const normalizedTerm = normalizeForSearch(term)
   return [
     member.member_id.toString(),
-    member.name,
     member.display_name,
-    member.profile_slug,
+    member.name,
+    member.nickname,
     member.city,
     member.country,
     member.year_deceased?.toString(),
-  ].some((value) => value?.toLowerCase().includes(normalizedTerm))
+    ...member.workfields,
+    ...member.musicgenres,
+  ].some(
+    (value) =>
+      value != null && normalizeForSearch(value).includes(normalizedTerm)
+  )
 }
 
 const DeceasedMembersTable = ({ members }: Props) => {
@@ -110,7 +116,7 @@ const DeceasedMembersTable = ({ members }: Props) => {
       <div className={styles.searchControl}>
         <SearchInput
           autoFocus
-          placeholder="search deceased members"
+          placeholder="search deceased members by names, work fields, music genres, former locations..."
           value={term}
           onChange={setTerm}
           type="full-width"
@@ -202,7 +208,6 @@ const DeceasedMembersTable = ({ members }: Props) => {
               key={member.member_id}
             >
               <div className={tableStyles.tableCell}>{member.member_id}</div>
-              <div className={tableStyles.tableCell}>{member.name ?? "-"}</div>
               <div className={tableStyles.tableCell}>
                 {member.profile_slug ? (
                   <Link
@@ -215,6 +220,7 @@ const DeceasedMembersTable = ({ members }: Props) => {
                   (member.display_name ?? "-")
                 )}
               </div>
+              <div className={tableStyles.tableCell}>{member.name ?? "-"}</div>
               <div className={tableStyles.tableCell}>{member.city ?? "-"}</div>
               <div className={tableStyles.tableCell}>
                 {member.country ?? "-"}

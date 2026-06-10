@@ -23,7 +23,6 @@ export default async function AdminLayout({
     return
   }
 
-  // at this point member is excluded and role can only be an admin role
   const adminLevel = session.user.role as AdminLevel
   return (
     <div className={styles.adminLayout}>

@@ -56,9 +56,12 @@ export interface DeceasedMemberRow {
   name: string | null
   display_name: string | null
   profile_slug: string | null
+  nickname: string | null
   city: string | null
   country: string | null
   year_deceased: number | null
+  workfields: string[]
+  musicgenres: string[]
 }
 
 interface QueueMetricsRow {
@@ -417,9 +420,12 @@ async function fetchDeceasedMembers(): Promise<DeceasedMemberRow[]> {
          , NULLIF(CONCAT_WS(' ', m.first_name, m.last_name), '') AS name
          , n.name                             AS display_name
          , m.slug                             AS profile_slug
+         , m.nickname
          , primary_location.city
          , primary_location.country
          , m.year_deceased
+         , COALESCE(w.workfields, '[]'::json) AS workfields
+         , COALESCE(mg.musicgenres, '[]'::json) AS musicgenres
     FROM members m
     LEFT JOIN names n
        ON n.member_id = m.member_id
@@ -432,6 +438,22 @@ async function fetchDeceasedMembers(): Promise<DeceasedMemberRow[]> {
         JOIN geo.geo_v g ON g.geo_id = gc.geo_id
         WHERE gc.rank = 1
     ) primary_location ON primary_location.member_id = m.member_id
+    LEFT JOIN (
+        SELECT c.member_id
+            , JSON_AGG(c.name ORDER BY c.name) AS workfields
+        FROM fieldsgenres_conn c
+        JOIN fieldsgenres_v f ON f.name = c.name
+        WHERE f.path[1] = 'work field'
+        GROUP BY c.member_id
+    ) w ON w.member_id = m.member_id
+    LEFT JOIN (
+        SELECT c.member_id
+            , JSON_AGG(c.name ORDER BY c.name) AS musicgenres
+        FROM fieldsgenres_conn c
+        JOIN fieldsgenres_v f ON f.name = c.name
+        WHERE f.path[1] = 'music genre'
+        GROUP BY c.member_id
+    ) mg ON mg.member_id = m.member_id
     WHERE m.member_status = 'deceased_member'
     ORDER BY n.name NULLS LAST, m.member_id
   `

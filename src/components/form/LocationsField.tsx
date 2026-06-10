@@ -14,7 +14,7 @@ interface LocationsFieldProps {
   removeLocation: (index: number) => void
   locationsOpen: boolean
   setLocationsOpen: (open: boolean) => void
-  locationRef: React.RefObject<HTMLDivElement | null> // ← change here
+  locationRef: React.RefObject<HTMLDivElement | null>
   maxCatalogLimits: MaxCatalogLimits
   errors?: FormError
 }

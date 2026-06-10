@@ -1,5 +1,5 @@
 import React, { ChangeEvent } from "react"
-import Image from "next/image"
+import MaskedIcon from "@/components/shared/MaskedIcon"
 import styles from "./SearchInput.module.scss"
 import searchIcon from "../../../public/symbols/searchIcon.svg"
 import clearIcon from "../../../public/symbols/xSymbol.svg"
@@ -44,15 +44,20 @@ const SearchInput: React.FC<Props> = ({
       />
       <div className={styles.iconContainer}>
         {value !== "" ? (
-          <Image
+          <MaskedIcon
             src={clearIcon}
             onClick={handleClear}
-            alt="Search Icon"
-            width={18}
-            height={18}
+            alt="clear search"
+            size={18}
+            color="var(--fp-accent-text, #3bc0a3)"
           />
         ) : (
-          <Image src={searchIcon} alt="Search Icon" width={20} height={20} />
+          <MaskedIcon
+            src={searchIcon}
+            alt="search icon"
+            size={20}
+            color="var(--fp-accent-text, #3bc0a3)"
+          />
         )}
       </div>
     </div>

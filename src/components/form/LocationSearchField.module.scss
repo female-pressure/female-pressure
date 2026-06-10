@@ -32,7 +32,7 @@
   right: 0;
   z-index: 100;
   background: v.$dropdown-background;
-  border: 1px solid v.$mint;
+  border: 1px solid var(--fp-accent, #{v.$mint});
   max-height: 200px;
   overflow-y: auto;
   box-shadow: 0 4px 4px 1px rgba(0, 0, 0, 0.23);
@@ -41,7 +41,7 @@
 .locationDropdownItem {
   padding: 8px;
   cursor: pointer;
-  color: v.$teal;
+  color: var(--fp-accent-text, #{v.$teal});
   &.active {
     color: black;
     font-weight: bold;

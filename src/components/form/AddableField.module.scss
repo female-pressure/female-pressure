@@ -25,7 +25,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: v.$mint;
+  background-color: var(--fp-accent, #{v.$mint});
   cursor: pointer;
 
   img {

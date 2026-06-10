@@ -11,7 +11,7 @@
   border: 2px solid v.$pale-blue;
   background: white;
   cursor: pointer;
-  color: v.$teal;
+  color: var(--fp-accent-text, #{v.$teal});
   font-size: 14px;
   font-weight: 400;
   transition: all 0.2s ease;

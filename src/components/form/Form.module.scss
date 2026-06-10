@@ -14,7 +14,7 @@ form.inputForm {
 .input {
   padding: 9px;
   font-size: 16px;
-  border: 2px solid v.$mint;
+  border: 2px solid var(--fp-accent, #{v.$mint});
   background-color: v.$white;
   color: black;
   width: 100%;
@@ -23,11 +23,11 @@ form.inputForm {
   box-sizing: border-box;
   border-radius: 0;
   &::placeholder {
-    color: v.$teal;
+    color: var(--fp-accent-text, #{v.$teal});
     font-size: 14px;
   }
   &:focus {
-    outline: 1px solid v.$mint;
+    outline: 1px solid var(--fp-accent, #{v.$mint});
   }
 }
 
@@ -104,7 +104,7 @@ form.inputForm {
 .submitButton {
   width: 100%;
   max-width: 400px;
-  background-color: v.$mint;
+  background-color: var(--fp-accent, #{v.$mint});
   padding: 10px;
   border: none;
   margin-top: v.$mid-gap;
@@ -172,7 +172,7 @@ form.inputForm {
     flex: none;
     width: 30px;
     height: 30px;
-    border: 2px solid v.$mint;
+    border: 2px solid var(--fp-accent, #{v.$mint});
     border-radius: 0;
     position: relative;
     cursor: pointer;
@@ -181,7 +181,7 @@ form.inputForm {
       border: 2px solid v.$error;
     }
     &:focus {
-      outline: 1px solid v.$mint;
+      outline: 1px solid var(--fp-accent, #{v.$mint});
     }
 
     &:checked::after {
@@ -321,17 +321,17 @@ form.inputForm {
   padding: 10px;
   background-color: white;
   font-size: 16px;
-  border: 2px solid v.$mint;
+  border: 2px solid var(--fp-accent, #{v.$mint});
   border-radius: 0;
   color: black;
   height: 200px;
   resize: none;
   &::placeholder {
     font-style: italic;
-    color: v.$teal;
+    color: var(--fp-accent-text, #{v.$teal});
   }
   &:focus {
-    outline: 1px solid v.$mint;
+    outline: 1px solid var(--fp-accent, #{v.$mint});
   }
 
   &.leave {
@@ -376,7 +376,7 @@ p.discordInvite {
   font-size: 14px;
   font-style: italic;
   margin-top: 0;
-  color: v.$teal;
+  color: var(--fp-accent-text, #{v.$teal});
   padding-right: 2px;
   margin-bottom: -20px;
 

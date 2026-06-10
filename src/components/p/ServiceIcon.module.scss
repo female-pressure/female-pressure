@@ -1,4 +1,7 @@
 .icon {
-  filter: invert(57%) sepia(45%) saturate(565%) hue-rotate(118deg)
-    brightness(104%) contrast(89%);
+  filter: var(
+    --service-icon-filter,
+    invert(57%) sepia(45%) saturate(565%) hue-rotate(118deg) brightness(104%)
+      contrast(89%)
+  );
 }

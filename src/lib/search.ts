@@ -2,14 +2,20 @@ import type {
   Continent,
   PageSize,
   SearchState,
-} from "../interfaces/models/search"
+} from "@/interfaces/models/search"
 
 type Locations = {
   continents: Continent[]
 }
 
+export const normalizeForSearch = (value: string): string =>
+  value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+
 const lcPartialMatch = (a: string, b: string): boolean =>
-  a.toLowerCase().includes(b.toLowerCase())
+  normalizeForSearch(a).includes(normalizeForSearch(b))
 
 export const filterLocations =
   (locations: Locations) =>

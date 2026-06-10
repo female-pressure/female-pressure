@@ -1,7 +1,7 @@
 import type { Location } from "@/interfaces/models/search"
 
 import classnames from "classnames"
-import Image from "next/image"
+import MaskedIcon from "@/components/shared/MaskedIcon"
 import { useEffect, useRef, useState } from "react"
 import searchIcon from "../../../public/symbols/searchIcon.svg"
 
@@ -159,11 +159,12 @@ const LocationSearchField = (props: Props) => {
         placeholder={props.placeholder}
         disabled={props.disabled}
       />
-      <Image
+      <MaskedIcon
         src={searchIcon}
         alt="search"
         width={18}
         height={18}
+        color="var(--fp-accent-text, #3bc0a3)"
         className={classnames(styles.inputIcon, props.hasError && "errorIcon")}
         style={{ pointerEvents: "none" }}
       />

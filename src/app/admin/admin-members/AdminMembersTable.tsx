@@ -12,7 +12,6 @@ import type { Route } from "next"
 import type { AdminMemberRow } from "@/interfaces/AdminMemberRow"
 
 import classnames from "classnames"
-import Image from "next/image"
 import Link from "next/link"
 import React, { useEffect, useMemo, useRef, useState } from "react"
 import FilterTree from "@/components/search/FilterTree"
@@ -20,9 +19,15 @@ import LocationFilterTree from "@/components/search/LocationFilterTree"
 import PageSizeSelector from "@/components/search/PageSizeSelector"
 import SearchInput from "@/components/search/SearchInput"
 import AdminSortIcon from "@/components/vectors/AdminSortIcon"
+import MaskedIcon from "@/components/shared/MaskedIcon"
 import { PaginationFooter } from "@/components/admin/PaginationFooter"
 import { useSortedPager } from "@/hooks/useSortedPager"
-import { getCityName, getContinentName, getCountryName } from "@/lib/search"
+import {
+  getCityName,
+  getContinentName,
+  getCountryName,
+  normalizeForSearch,
+} from "@/lib/search"
 import openArrow from "../../../../public/symbols/arrow-down-black.svg"
 import clearSymbol from "../../../../public/symbols/clearSymbol.svg"
 import commentIcon from "../../../../public/symbols/commentIcon.svg"
@@ -47,14 +52,18 @@ type HeaderConfig =
   | { key: "comment"; label: string; icon: true }
 type StatusFilterOption = { key: StatusFilter; label: string }
 
+const STATUS_LABELS: Record<string, string> = {
+  deceased_member: "deceased",
+}
+
 function formatStatusLabel(status: string) {
-  return status.replace(/_/g, " ")
+  return STATUS_LABELS[status] ?? status.replace(/_/g, " ")
 }
 
 const HEADERS: HeaderConfig[] = [
-  { key: "member_id", label: "member id" },
-  { key: "name", label: "name" },
+  { key: "member_id", label: "id" },
   { key: "display_name", label: "display name" },
+  { key: "name", label: "name" },
   { key: "city", label: "city" },
   { key: "country", label: "country" },
   { key: "comment", label: "comment", icon: true },
@@ -68,6 +77,7 @@ interface Props {
   availableLocations: { continents: Continent[] }
   availableWorkFields: WorkFields
   availablePronouns: string[]
+  availableStatuses: { member: string[]; admin: string[] }
   maxCatalogLimits: MaxCatalogLimits
 }
 
@@ -75,10 +85,10 @@ function getSortValue(member: AdminMemberRow, key: SortKey) {
   switch (key) {
     case "member_id":
       return member.member_id
-    case "name":
-      return member.name ?? ""
     case "display_name":
       return member.display_name ?? ""
+    case "name":
+      return member.name ?? ""
     case "city":
       return member.city ?? ""
     case "country":
@@ -103,22 +113,26 @@ function matchesTerm(member: AdminMemberRow, term: string) {
   if (!term) {
     return true
   }
-  const normalizedTerm = term.toLowerCase()
+  const normalizedTerm = normalizeForSearch(term)
   return [
     member.member_id.toString(),
-    member.name,
     member.display_name,
-    member.profile_slug,
+    member.name,
+    member.nickname,
     member.city,
     member.country,
-    member.member_status,
-    member.admin_status,
+    formatStatusLabel(member.member_status),
+    member.admin_status ? formatStatusLabel(member.admin_status) : null,
     member.email,
     member.phone,
     ...member.locations,
     ...member.workfields,
     ...member.musicgenres,
-  ].some((value) => value?.toLowerCase().includes(normalizedTerm))
+    ...member.other_names,
+  ].some(
+    (value) =>
+      value != null && normalizeForSearch(value).includes(normalizedTerm)
+  )
 }
 
 interface StatusFilterSelectorProps {
@@ -172,9 +186,12 @@ const StatusFilterSelector = ({
         onClick={() => setIsOpen(!isOpen)}
       >
         filter by status
-        <Image
+        <MaskedIcon
           src={openArrow}
           alt="open status filter"
+          width={14}
+          height={8}
+          color="#000"
           style={{ marginLeft: "10px" }}
         />
       </button>
@@ -215,6 +232,7 @@ const AdminMembersTable = ({
   availableLocations,
   availableWorkFields,
   availablePronouns,
+  availableStatuses,
   maxCatalogLimits,
 }: Props) => {
   const [term, setTerm] = useState("")
@@ -235,29 +253,19 @@ const AdminMembersTable = ({
   const [isLoadingMember, setIsLoadingMember] = useState(false)
   const [loadMemberError, setLoadMemberError] = useState<string | null>(null)
 
-  const { memberStatusFilters, adminStatusFilters } = useMemo(() => {
-    const memberStatuses = Array.from(
-      new Set(members.map((member) => member.member_status))
-    ).sort()
-    const adminStatuses = Array.from(
-      new Set(
-        members
-          .map((member) => member.admin_status)
-          .filter((status): status is string => status !== null)
-      )
-    ).sort()
-
-    return {
-      memberStatusFilters: memberStatuses.map((status) => ({
+  const { memberStatusFilters, adminStatusFilters } = useMemo(
+    () => ({
+      memberStatusFilters: availableStatuses.member.map((status) => ({
         key: `member:${status}` as const,
         label: formatStatusLabel(status),
       })),
-      adminStatusFilters: adminStatuses.map((status) => ({
+      adminStatusFilters: availableStatuses.admin.map((status) => ({
         key: `admin:${status}` as const,
         label: formatStatusLabel(status),
       })),
-    }
-  }, [members])
+    }),
+    [availableStatuses]
+  )
 
   const categoryGenreSelections = useMemo(
     () =>
@@ -325,7 +333,7 @@ const AdminMembersTable = ({
     handlePageSizeChange,
   } = useSortedPager<AdminMemberRow, SortKey>(
     filteredMembers,
-    "name",
+    "display_name",
     "asc",
     getSortValue
   )
@@ -340,9 +348,7 @@ const AdminMembersTable = ({
 
   const toggleStatusFilter = (statusFilter: StatusFilter) => {
     setSelectedStatusFilters((previousStatusFilters) =>
-      previousStatusFilters.includes(statusFilter)
-        ? previousStatusFilters.filter((filter) => filter !== statusFilter)
-        : [...previousStatusFilters, statusFilter]
+      previousStatusFilters.includes(statusFilter) ? [] : [statusFilter]
     )
   }
 
@@ -392,7 +398,7 @@ const AdminMembersTable = ({
   }
 
   return (
-    <div className={classnames(tableStyles.wrapper, styles.wrapper)}>
+    <div className={tableStyles.wrapper}>
       {selectedMemberId !== null ? (
         selectedMember ? (
           <AdminMemberEditPanel
@@ -421,14 +427,16 @@ const AdminMembersTable = ({
           <div className={styles.searchControl}>
             <SearchInput
               autoFocus
-              placeholder="search members and admins"
+              placeholder="search members by names, location, work field, genre, affiliation, member id, status, email…"
               value={term}
               onChange={setTerm}
               type="full-width"
             />
           </div>
 
-          <div className={styles.filterGrid}>
+          <div
+            className={classnames(styles.filterGrid, selectorStyles.noFocus)}
+          >
             <LocationFilterTree
               title="location"
               isOpen={openFilter === "location"}
@@ -484,10 +492,12 @@ const AdminMembersTable = ({
                       )}
                     >
                       <span>{term} </span>
-                      <Image
+                      <MaskedIcon
                         src={clearSymbol}
                         alt="clear symbol"
                         className={selectorStyles.removeTagButton}
+                        size={15}
+                        color="#000"
                         onClick={() => setTerm("")}
                       />
                     </div>
@@ -521,12 +531,12 @@ const AdminMembersTable = ({
                         )}
                       >
                         <span>{label}</span>
-                        <Image
+                        <MaskedIcon
                           src={clearSymbol}
                           alt="clear symbol"
                           className={selectorStyles.removeTagButton}
-                          width={15}
-                          height={15}
+                          size={15}
+                          color="#000"
                           onClick={() => removeFilter(tag)}
                         />
                       </div>
@@ -572,12 +582,7 @@ const AdminMembersTable = ({
                   )}
                 >
                   {icon ? (
-                    <Image
-                      src={commentIcon}
-                      alt={label}
-                      width={22}
-                      height={22}
-                    />
+                    <MaskedIcon src={commentIcon} alt={label} size={22} />
                   ) : (
                     <>
                       <span className={tableStyles.headerLabel}>{label}</span>
@@ -628,9 +633,6 @@ const AdminMembersTable = ({
                       {member.member_id}
                     </div>
                     <div className={tableStyles.tableCell}>
-                      {member.name ?? "-"}
-                    </div>
-                    <div className={tableStyles.tableCell}>
                       {member.profile_slug ? (
                         <Link
                           href={`/p/${member.profile_slug}` as Route}
@@ -639,11 +641,14 @@ const AdminMembersTable = ({
                           rel="noopener noreferrer"
                           onClick={(event) => event.stopPropagation()}
                         >
-                          {member.display_name ?? "-"}
+                          {member.display_name}
                         </Link>
                       ) : (
                         (member.display_name ?? "-")
                       )}
+                    </div>
+                    <div className={tableStyles.tableCell}>
+                      {member.name ?? "-"}
                     </div>
                     <div className={tableStyles.tableCell}>
                       {member.city ?? "-"}
@@ -658,11 +663,10 @@ const AdminMembersTable = ({
                       )}
                     >
                       {hasComment ? (
-                        <Image
+                        <MaskedIcon
                           src={commentIcon}
                           alt="has comment"
-                          width={22}
-                          height={22}
+                          size={22}
                           className={tableStyles.commentIndicator}
                         />
                       ) : null}
