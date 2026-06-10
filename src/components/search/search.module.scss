@@ -504,7 +504,8 @@
 .dropdownList {
   position: absolute;
   top: 20px;
-  left: 10px;
+  right: 0;
+  left: auto;
   display: flex;
   flex-direction: column;
   row-gap: 10px;

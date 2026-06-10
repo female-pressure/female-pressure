@@ -196,9 +196,7 @@ const StatusFilterSelector = ({
         />
       </button>
       {isOpen && (
-        <div
-          className={classnames(selectorStyles.dropdownList, styles.statusList)}
-        >
+        <div className={styles.statusList}>
           {memberStatusFilters.map(({ key, label }) => (
             <label key={key} className={styles.statusItem}>
               <input

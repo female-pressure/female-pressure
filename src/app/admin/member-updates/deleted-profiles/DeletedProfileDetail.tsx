@@ -21,7 +21,10 @@ export default function DeletedProfileDetail({ profile }: Props) {
         {webLink ? (
           <Link
             href={webLink as Route}
-            className="clickLink"
+            className={classnames(
+              "clickLink",
+              deletedProfilesStyles.detailLink
+            )}
             target="_blank"
             rel="noopener noreferrer"
           >

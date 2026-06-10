@@ -46,6 +46,10 @@ $deleted-profiles-grid: minmax(120px, 0.8fr) minmax(120px, 0.8fr)
   overflow: auto;
 }
 
+.detailLink {
+  align-self: flex-start;
+}
+
 .detailTextArea {
   width: 666px;
   height: 222px;

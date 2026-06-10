@@ -10,7 +10,6 @@ import Image from "next/image"
 import React, { useEffect, useRef, useState } from "react"
 import DeleteAccountForm from "@/app/member/account-settings/DeleteAccountForm"
 import DisplayNameForm from "@/app/member/account-settings/DisplayNameForm"
-import EmailForm from "@/app/member/account-settings/EmailForm"
 import AdminEditProfileForm from "./AdminEditProfileForm"
 import { acquireMemberLock, releaseMemberLock } from "./memberLockActions"
 import arrowLeft from "../../../../public/symbols/arrow-left.svg"
@@ -51,7 +50,6 @@ const AdminMemberEditPanel = ({
   maxCatalogLimits,
   onBack,
 }: Props) => {
-  const { email = "", greeting_name = "" } = member
   // the action/model layer keys members by string id (it matches the
   // session-derived adminMemberId). member.member_id is the int PK, so convert
   // once here and feed the string form to the lock actions and the edit form.
@@ -235,12 +233,6 @@ const AdminMemberEditPanel = ({
             />
             <AdminMemberCommentField comment={formData.comment} />
             <DeleteAccountForm />
-            {email && (
-              <EmailForm
-                currentEmail={email}
-                greetingName={greeting_name || "member"}
-              />
-            )}
           </div>
         ) : (
           <>
