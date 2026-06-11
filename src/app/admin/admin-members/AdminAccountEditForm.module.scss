@@ -1,0 +1,57 @@
+@use "@/styles/variables.module.scss" as *;
+
+.accountTab {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+// form column held at a hard 400px; only the info column flexes, capped at 500
+.field {
+  display: grid;
+  grid-template-columns: 400px minmax(0, 500px);
+  gap: 24px;
+  align-items: start;
+}
+
+.control {
+  min-width: 0;
+  max-width: 400px;
+}
+
+.info {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+  padding-top: 4px;
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.infoError {
+  color: $error;
+}
+
+.infoAccent {
+  color: $admin-accent-text;
+}
+
+.saveState {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: $admin-accent-text;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+// stack the info under the control when there isn't room for both at 400
+@media (max-width: 760px) {
+  .field {
+    grid-template-columns: 1fr;
+  }
+}

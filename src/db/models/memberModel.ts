@@ -29,6 +29,9 @@ interface UpdateableMemberColumns {
   phone: string
   pronouns: string
   blurb: string
+  comment: string
+  slug_raw: string
+  slug_cnt: number | null
 }
 
 export const MINUTES_LOCKED = 6 * 60

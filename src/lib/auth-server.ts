@@ -100,3 +100,14 @@ export async function auth(): Promise<Session | null> {
     return null
   }
 }
+
+export async function requireSuperadmin() {
+  const session = await auth()
+  if (!session?.user) {
+    return "not logged in"
+  }
+  if (session.user.role !== "superadmin") {
+    return "not authorized"
+  }
+  return null
+}

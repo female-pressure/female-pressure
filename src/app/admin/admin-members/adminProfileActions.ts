@@ -3,7 +3,7 @@
 import type { Member } from "@/interfaces/models/members"
 import type { MaxCatalogLimits } from "@/interfaces/models/maxCatalog"
 
-import { auth } from "@/lib/auth-server"
+import { requireSuperadmin } from "@/lib/auth-server"
 import { updateMemberProfile } from "@/db/models/memberModel"
 import { memberProfileSettingsSchema } from "@/lib/validation/schemas"
 
@@ -15,12 +15,9 @@ export async function updateMemberProfileAsAdmin(
   profileData: Member,
   limits: MaxCatalogLimits
 ) {
-  const session = await auth()
-  if (!session?.user) {
-    return { error: "not logged in" }
-  }
-  if (session.user.role !== "superadmin") {
-    return { error: "not authorized" }
+  const authError = await requireSuperadmin()
+  if (authError) {
+    return { error: authError }
   }
 
   // Validate array lengths against current max_catalog limits

@@ -1,0 +1,178 @@
+"use client"
+
+import type { Member } from "@/interfaces/models/members"
+import type FormError from "@/interfaces/FormError"
+
+import { startTransition, useEffect, useState } from "react"
+import classnames from "classnames"
+
+import { deleteKey } from "@/lib/object"
+import { useResettableActionState } from "@/hooks/action"
+import { displayNameValidator } from "@/lib/validation/validators"
+
+import ProfileUrlCopy from "@/components/shared/ProfileUrlCopy"
+import FormFlash from "@/components/shared/FormFlash"
+import InputError from "@/components/form/InputError"
+import SubmitButton from "@/components/form/SubmitButton"
+import AdminInfoBubble from "./AdminInfoBubble"
+
+import {
+  previewSlugAsAdmin,
+  updateDisplayNameAsAdmin,
+} from "./adminAccountActions"
+
+import styles from "@/components/form/Form.module.scss"
+import layout from "./AdminAccountEditForm.module.scss"
+
+interface Props {
+  memberId: string
+  member: Member
+}
+
+const AdminDisplayNameForm = ({ memberId, member }: Props) => {
+  const [displayName, setDisplayName] = useState(member.display_name)
+  const [profileSlug, setProfileSlug] = useState(member.slug)
+  const [inputDisplayName, setInputDisplayName] = useState("")
+  const [previewSlug, setPreviewSlug] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
+  const [errors, setErrors] = useState<FormError | undefined>()
+
+  const boundUpdate = updateDisplayNameAsAdmin.bind(
+    null,
+    memberId,
+    inputDisplayName
+  )
+  const [state, action, pending, reset] = useResettableActionState(
+    boundUpdate,
+    {
+      error: undefined,
+      errors: undefined,
+      success: false,
+      profile: { displayName: member.display_name, slug: member.slug },
+    }
+  )
+
+  useEffect(() => startTransition(reset), [])
+
+  useEffect(() => {
+    setErrors(state.errors)
+  }, [state.errors])
+
+  useEffect(() => {
+    if (state.success && state.profile) {
+      setDisplayName(state.profile.displayName)
+      setProfileSlug(state.profile.slug)
+      setInputDisplayName("")
+      setPreviewSlug(null)
+      setNotice(null)
+    }
+  }, [state.success, state.profile])
+
+  function handleChange(event: React.ChangeEvent<HTMLInputElement>) {
+    setInputDisplayName(event.target.value)
+    setPreviewSlug(null)
+    setNotice(null)
+    if (errors?.displayName) {
+      setErrors(deleteKey(errors, "displayName"))
+    }
+  }
+
+  function handleBlur(event: React.FocusEvent<HTMLInputElement>) {
+    const value = event.target.value.trim()
+    if (!value) {
+      return
+    }
+    const result = displayNameValidator.safeParse(value)
+    if (!result.success) {
+      setErrors({
+        ...errors,
+        displayName: [
+          result.error.issues[0]?.message ?? "invalid display name",
+        ],
+      })
+    }
+  }
+
+  async function handlePreview() {
+    if (!inputDisplayName) {
+      return
+    }
+    const result = await previewSlugAsAdmin(memberId, inputDisplayName)
+    setPreviewSlug(result.slug)
+    setNotice(result.notice)
+  }
+
+  return (
+    <form action={action} noValidate className={layout.stack}>
+      <div className={layout.control}>
+        <label className={styles.label}>display / artist name</label>
+        <p className={styles.displayNameText}>{displayName}</p>
+        <ProfileUrlCopy slug={profileSlug} />
+      </div>
+
+      <div className={layout.field}>
+        <div className={layout.control}>
+          <label htmlFor="displayName" className={styles.label}>
+            change display / artist name
+          </label>
+          <input
+            type="text"
+            id="displayName"
+            name="displayName"
+            value={inputDisplayName}
+            onChange={handleChange}
+            onBlur={handleBlur}
+            className={classnames(
+              styles.input,
+              errors?.displayName && styles.inputError
+            )}
+            placeholder="enter new display name"
+          />
+          {errors?.displayName && <InputError error={errors.displayName} />}
+
+          <button
+            type="button"
+            className={classnames(styles.submitButton, styles.accountSettings)}
+            onClick={handlePreview}
+          >
+            preview new profile url
+          </button>
+          {previewSlug && (
+            <p className={styles.slugPreview}>
+              femalepressure.net/p/{previewSlug}
+            </p>
+          )}
+          {notice && <p>{notice}</p>}
+
+          <SubmitButton
+            value="change display / artist name"
+            className={classnames(styles.warning, styles.accountSettings)}
+            disabled={pending || !inputDisplayName || !!errors?.displayName}
+          />
+          <FormFlash
+            errorMessage={state?.error}
+            success={state.success}
+            reset={reset}
+          >
+            display / artist name updated.
+          </FormFlash>
+        </div>
+
+        <aside className={classnames(layout.info, layout.infoError)}>
+          <AdminInfoBubble variant="error" />
+          <div>
+            if a display name change is blocked, this is the admin procedure:
+            <br />
+            1. set the slug_update interval in max_catalog to 1 sec
+            <br />
+            2. change the member&apos;s display name
+            <br />
+            3. set the interval back to 6 mons [don&apos;t skip this!]
+          </div>
+        </aside>
+      </div>
+    </form>
+  )
+}
+
+export default AdminDisplayNameForm

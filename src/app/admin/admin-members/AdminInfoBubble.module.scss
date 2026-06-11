@@ -1,0 +1,25 @@
+@use "@/styles/variables.module.scss" as *;
+
+.bubble {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  border: 1px solid;
+  border-radius: 50%;
+  background: #fff;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.error {
+  border-color: $error;
+  color: $error;
+}
+
+.accent {
+  border-color: $admin-accent-text;
+  color: $admin-accent-text;
+}

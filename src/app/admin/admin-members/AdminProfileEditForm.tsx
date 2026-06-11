@@ -38,10 +38,11 @@ import PrivacySelector from "@/app/member/profile-settings/PrivacySelector"
 
 import styles from "@/components/form/Form.module.scss"
 import profileStyles from "@/app/member/profile-settings/ProfileSettingsForm.module.scss"
+import adminStyles from "./AdminMembers.module.scss"
 
 type FormState = "success" | "validation-error" | "backend-error" | null
 
-interface AdminEditProfileFormProps {
+interface AdminProfileEditFormProps {
   memberId: string
   profile: Member
   availableGenres: Genres
@@ -50,16 +51,19 @@ interface AdminEditProfileFormProps {
   maxCatalogLimits: MaxCatalogLimits
 }
 
-const AdminEditProfileForm = ({
+const AdminProfileEditForm = ({
   memberId,
   profile,
   availableGenres,
   availablePronouns,
   availableWorkFields,
   maxCatalogLimits,
-}: AdminEditProfileFormProps) => {
+}: AdminProfileEditFormProps) => {
   const [formData, setFormData] = useState<Member>(profile)
   const [errors, setErrors] = useState<FormError>({})
+  const [yearDeceased, setYearDeceased] = useState(
+    profile.year_deceased?.toString() ?? ""
+  )
   const [locationsOpen, setLocationsOpen] = useState(false)
   const [workFieldsOpen, setWorkFieldsOpen] = useState(false)
   const [genresOpen, setGenresOpen] = useState(false)
@@ -363,6 +367,25 @@ const AdminEditProfileForm = ({
   return (
     <div className={profileStyles.memberSettings}>
       <form action={formAction} className={styles.formWrapper}>
+        <div className={styles.formGroup}>
+          <label htmlFor="year_deceased" className={styles.label}>
+            deceased
+          </label>
+          <input
+            id="year_deceased"
+            name="year_deceased"
+            type="text"
+            inputMode="numeric"
+            pattern="[0-9]*"
+            maxLength={4}
+            placeholder="YYYY"
+            value={yearDeceased}
+            onChange={(event) =>
+              setYearDeceased(event.target.value.replace(/\D/g, "").slice(0, 4))
+            }
+            className={classnames(styles.input, adminStyles.yearInput)}
+          />
+        </div>
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
             <label className={styles.label}>aliases</label>
@@ -775,4 +798,4 @@ const AdminEditProfileForm = ({
   )
 }
 
-export default AdminEditProfileForm
+export default AdminProfileEditForm

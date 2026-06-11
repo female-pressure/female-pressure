@@ -35,7 +35,7 @@ import commentIcon from "../../../../public/symbols/commentIcon.svg"
 
 import tableStyles from "../join-requests/pending-join-requests/JoinRequestsTable.module.scss"
 import selectorStyles from "@/components/search/search.module.scss"
-import styles from "./AdminMembersTable.module.scss"
+import styles from "./AdminMembers.module.scss"
 import AdminMemberEditPanel from "./AdminMemberEditPanel"
 
 type SortKey =
