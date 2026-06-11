@@ -13,6 +13,7 @@ import type { AdminMemberRow } from "@/interfaces/AdminMemberRow"
 
 import classnames from "classnames"
 import Link from "next/link"
+import Image from "next/image"
 import React, { useEffect, useMemo, useRef, useState } from "react"
 import FilterTree from "@/components/search/FilterTree"
 import LocationFilterTree from "@/components/search/LocationFilterTree"
@@ -580,7 +581,12 @@ const AdminMembersTable = ({
                   )}
                 >
                   {icon ? (
-                    <MaskedIcon src={commentIcon} alt={label} size={22} />
+                    <Image
+                      src={commentIcon}
+                      alt={label}
+                      width={22}
+                      height={22}
+                    />
                   ) : (
                     <>
                       <span className={tableStyles.headerLabel}>{label}</span>
@@ -661,10 +667,11 @@ const AdminMembersTable = ({
                       )}
                     >
                       {hasComment ? (
-                        <MaskedIcon
+                        <Image
                           src={commentIcon}
                           alt="has comment"
-                          size={22}
+                          width={22}
+                          height={22}
                           className={tableStyles.commentIndicator}
                         />
                       ) : null}
