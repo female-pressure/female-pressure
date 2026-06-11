@@ -167,8 +167,8 @@ const WebLinkGroupField = (props: Props) => {
                 <Image
                   src={xSymbolError}
                   alt="clear"
-                  width={19}
-                  height={19}
+                  width={18}
+                  height={18}
                   onClick={() => {
                     setLastEditedIndex(null)
                     props.setLinks(links.filter((_, i) => i !== index))
@@ -179,8 +179,8 @@ const WebLinkGroupField = (props: Props) => {
                 <MaskedIcon
                   src={xSymbol}
                   alt="clear"
-                  width={19}
-                  height={19}
+                  width={18}
+                  height={18}
                   color="var(--fp-accent-text, #3bc0a3)"
                   onClick={() => {
                     setLastEditedIndex(null)

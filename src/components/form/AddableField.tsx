@@ -5,6 +5,7 @@ import Image from "next/image"
 import classnames from "classnames"
 
 import InputError from "@/components/form/InputError"
+import MaskedIcon from "@/components/shared/MaskedIcon"
 import { duplicateEntryError } from "@/lib/validation/errorMessages"
 
 import clearSymbol from "../../../public/symbols/xSymbol.svg"
@@ -171,14 +172,26 @@ const AddableField = ({
                 (hasError || displayErrors[index]) && formStyles.inputError
               )}
             />
-            <Image
-              src={displayErrors[index] ? clearSymbolError : clearSymbol}
-              alt="clear"
-              width={18}
-              height={18}
-              onClick={() => handleRemove(index)}
-              className={styles.inputIcon}
-            />
+            {displayErrors[index] ? (
+              <Image
+                src={clearSymbolError}
+                alt="clear"
+                width={18}
+                height={18}
+                onClick={() => handleRemove(index)}
+                className={styles.inputIcon}
+              />
+            ) : (
+              <MaskedIcon
+                src={clearSymbol}
+                alt="clear"
+                width={18}
+                height={18}
+                onClick={() => handleRemove(index)}
+                color="var(--fp-accent-text, #3bc0a3)"
+                className={styles.inputIcon}
+              />
+            )}
           </div>
           {displayErrors[index] && <InputError error={displayErrors[index]} />}
         </div>
