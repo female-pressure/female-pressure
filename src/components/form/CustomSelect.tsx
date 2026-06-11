@@ -1,7 +1,7 @@
 import React, { useState, useRef } from "react"
 import { useClickOutside } from "@/hooks/useClickOutside"
 import classnames from "classnames"
-import Image from "next/image"
+import MaskedIcon from "@/components/shared/MaskedIcon"
 import dropdownArrow from "../../../public/symbols/arrow-down.svg"
 import styles from "./CustomSelect.module.scss"
 
@@ -46,11 +46,12 @@ const CustomSelect = ({
         >
           {displayValue}
         </span>
-        <Image
+        <MaskedIcon
           src={dropdownArrow}
           alt="dropdown arrow"
           width={18}
           height={10}
+          color="var(--fp-accent-text, #3bc0a3)"
           className={classnames(styles.dropdownArrow, {
             [styles.rotated180]: isOpen,
           })}
