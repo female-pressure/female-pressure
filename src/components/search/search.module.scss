@@ -665,7 +665,7 @@
     justify-content: center;
     font-size: 16px;
     font-weight: bold;
-    color: #000;
+    color: black;
     cursor: pointer;
   }
 
@@ -764,7 +764,7 @@
 
   .clearButton {
     justify-content: flex-start;
-    color: #000;
+    color: black;
   }
 
   .tableHeader {
@@ -852,7 +852,7 @@
     font-size: 16px;
     font-weight: bold;
     background-color: var(--fp-accent, #{v.$mint});
-    color: #000;
+    color: black;
     cursor: pointer;
     box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
   }
@@ -871,13 +871,13 @@
 @media (min-width: 481px) {
   .tableRow:hover {
     background-color: var(--fp-accent, #{v.$mint});
-    color: #000;
+    color: black;
     * {
-      color: #000 !important;
+      color: black !important;
       background-color: transparent;
     }
     svg path {
-      fill: v.$white;
+      fill: white;
     }
   }
 

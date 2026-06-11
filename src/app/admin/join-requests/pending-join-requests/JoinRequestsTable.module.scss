@@ -46,8 +46,8 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
   font-weight: bold;
   display: grid;
   grid-template-columns: $join-requests-grid;
-  border-top: 2px solid #50e0e5;
-  border-bottom: 2px solid #50e0e5;
+  border-top: 2px solid var(--fp-accent, #{v.$mint});
+  border-bottom: 2px solid var(--fp-accent, #{v.$mint});
 }
 
 .tableBody {
@@ -59,7 +59,7 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
 .tableRow {
   display: grid;
   grid-template-columns: $join-requests-grid;
-  border-bottom: 2px solid #50e0e5;
+  border-bottom: 2px solid var(--fp-accent, #{v.$mint});
   transition:
     background-color 0.1s ease,
     color 0.1s ease;
@@ -68,7 +68,7 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
 
 .tableRowSelected {
   @extend .tableRow;
-  background-color: #50e0e5;
+  background-color: var(--fp-accent, #{v.$mint});
 }
 
 .tableRowLocked {
@@ -114,7 +114,7 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
 
 .checkboxOverride {
   input[type="checkbox"] {
-    border-color: #000;
+    border-color: black;
     border-width: 1px;
     width: 24px;
     height: 24px;
@@ -178,8 +178,8 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
   right: 0;
   top: calc(100% - 2px);
   z-index: 20;
-  background: #fff;
-  border: 1px solid #50e0e5;
+  background: white;
+  border: 1px solid var(--fp-accent, #{v.$mint});
   padding: 20px;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
   min-height: 630px;
@@ -248,7 +248,7 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
   box-sizing: border-box;
   width: 100%;
   flex: 1;
-  border: 1px solid #000;
+  border: 1px solid black;
   padding: 8px;
   font-size: 14px;
   font-family: inherit;
@@ -256,7 +256,7 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
 }
 
 .detailDivider {
-  border-bottom: 1px solid #50e0e5;
+  border-bottom: 1px solid var(--fp-accent, #{v.$mint});
   margin: 20px 0;
 }
 
@@ -277,7 +277,7 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
 }
 
 .detailTextarea {
-  border: 1px solid #000;
+  border: 1px solid black;
   padding: 8px;
   min-height: 0;
   resize: none;
@@ -303,18 +303,18 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
   box-shadow: 0 4px 10px 1px rgba(0, 0, 0, 0.1);
   cursor: pointer;
   align-self: stretch;
-  color: #000;
+  color: black;
 
   &:disabled {
     background-color: #d9d9d9;
-    color: #000000;
+    color: black;
     cursor: not-allowed;
   }
 }
 
 .deleteButton {
-  background-color: #db0303;
-  color: #ffffff;
+  background-color: v.$admin-delete;
+  color: white;
   cursor: pointer;
 }
 
@@ -333,8 +333,8 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
   width: 340px;
   height: 310px;
   max-width: 100%;
-  background-color: #05a1b8;
-  color: #ffffff;
+  background-color: v.$admin-tab-join-requests;
+  color: white;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
   padding: 35px;
   display: flex;
@@ -358,7 +358,7 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
 .confirmDeleteError {
   margin: 10px 0 10px;
   font-size: 14px;
-  color: #db0303;
+  color: v.$admin-delete;
   text-transform: lowercase;
 }
 
@@ -381,20 +381,20 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
 }
 
 .confirmDeleteButton {
-  background-color: #db0303;
-  color: #ffffff;
+  background-color: v.$admin-delete;
+  color: white;
 }
 
 .confirmCancelButton {
-  background-color: #ffffff;
-  color: #000000;
+  background-color: white;
+  color: black;
 }
 
 .deleteSuccessBanner {
   width: 330px;
   height: 50px;
-  background-color: #05a1b8;
-  color: #ffffff;
+  background-color: v.$admin-tab-join-requests;
+  color: white;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -406,7 +406,7 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
 
 .approveButton {
   background-color: rgba(75, 225, 141, 0.7);
-  color: #000000;
+  color: black;
 }
 
 .approveTextarea {
@@ -416,7 +416,7 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
 
 .declineButton {
   background-color: rgba(248, 46, 101, 0.7);
-  color: #000000;
+  color: black;
 }
 
 .detailField {

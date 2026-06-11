@@ -15,7 +15,7 @@ form.inputForm {
   padding: 9px;
   font-size: 16px;
   border: 2px solid var(--fp-accent, #{v.$mint});
-  background-color: v.$white;
+  background-color: white;
   color: black;
   width: 100%;
   max-width: 400px;
@@ -124,7 +124,7 @@ form.inputForm {
 
   &:disabled {
     background-color: #d9d9d9;
-    color: #000000;
+    color: black;
     cursor: not-allowed;
   }
 
@@ -176,7 +176,7 @@ form.inputForm {
     border-radius: 0;
     position: relative;
     cursor: pointer;
-    background-color: v.$white;
+    background-color: white;
     &.error {
       border: 2px solid v.$error;
     }

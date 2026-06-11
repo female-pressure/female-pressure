@@ -1,3 +1,5 @@
+@use "../../../../styles/variables.module" as v;
+
 $deleted-profiles-grid: minmax(120px, 0.8fr) minmax(120px, 0.8fr)
   minmax(200px, 1.6fr) minmax(180px, 1.4fr) minmax(220px, 2fr);
 
@@ -8,26 +10,26 @@ $deleted-profiles-grid: minmax(120px, 0.8fr) minmax(120px, 0.8fr)
 .tableRow {
   grid-template-columns: $deleted-profiles-grid;
   display: grid;
-  border-bottom: 2px solid #50e0e5;
+  border-bottom: 2px solid var(--fp-accent, #{v.$mint});
   transition:
     background-color 0.1s ease,
     color 0.1s ease;
   cursor: pointer;
 
   &:hover {
-    background-color: #50e0e5;
+    background-color: var(--fp-accent, #{v.$mint});
   }
 }
 
 .tableRowSelected {
   grid-template-columns: $deleted-profiles-grid;
   display: grid;
-  border-bottom: 2px solid #50e0e5;
+  border-bottom: 2px solid var(--fp-accent, #{v.$mint});
   transition:
     background-color 0.1s ease,
     color 0.1s ease;
   cursor: pointer;
-  background-color: #50e0e5;
+  background-color: var(--fp-accent, #{v.$mint});
 }
 
 .detailPanel {
@@ -36,8 +38,8 @@ $deleted-profiles-grid: minmax(120px, 0.8fr) minmax(120px, 0.8fr)
   right: 0;
   top: calc(100% - 2px);
   z-index: 20;
-  background: #fff;
-  border: 1px solid #50e0e5;
+  background: white;
+  border: 1px solid var(--fp-accent, #{v.$mint});
   padding: 20px;
   display: flex;
   flex-direction: column;
@@ -54,7 +56,7 @@ $deleted-profiles-grid: minmax(120px, 0.8fr) minmax(120px, 0.8fr)
   width: 666px;
   height: 222px;
   flex: none;
-  border: 1px solid #000;
+  border: 1px solid black;
   padding: 8px;
   resize: none;
   font-size: 14px;

@@ -191,7 +191,7 @@ const StatusFilterSelector = ({
           alt="open status filter"
           width={14}
           height={8}
-          color="#000"
+          color="black"
           style={{ marginLeft: "10px" }}
         />
       </button>
@@ -495,7 +495,7 @@ const AdminMembersTable = ({
                         alt="clear symbol"
                         className={selectorStyles.removeTagButton}
                         size={15}
-                        color="#000"
+                        color="black"
                         onClick={() => setTerm("")}
                       />
                     </div>
@@ -534,7 +534,7 @@ const AdminMembersTable = ({
                           alt="clear symbol"
                           className={selectorStyles.removeTagButton}
                           size={15}
-                          color="#000"
+                          color="black"
                           onClick={() => removeFilter(tag)}
                         />
                       </div>

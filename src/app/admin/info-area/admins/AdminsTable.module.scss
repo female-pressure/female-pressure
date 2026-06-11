@@ -23,7 +23,7 @@ $col-grid: minmax(120px, 0.7fr) minmax(180px, 1.5fr) minmax(260px, 2.5fr)
 
 .filterButton {
   background: none;
-  border: 2px solid #50e0e5;
+  border: 2px solid var(--fp-accent, #{v.$mint});
   padding: 4px 10px;
   font-size: 14px;
   font-family: inherit;
@@ -35,38 +35,38 @@ $col-grid: minmax(120px, 0.7fr) minmax(180px, 1.5fr) minmax(260px, 2.5fr)
     color 0.1s ease;
 
   &:hover {
-    background-color: #50e0e5;
-    color: #000;
+    background-color: var(--fp-accent, #{v.$mint});
+    color: black;
   }
 }
 
 .filterButtonActive {
-  background-color: #50e0e5;
-  color: #000;
+  background-color: var(--fp-accent, #{v.$mint});
+  color: black;
 }
 
 .tableHeader {
   font-weight: bold;
   display: grid;
   grid-template-columns: $col-grid;
-  border-top: 2px solid #50e0e5;
-  border-bottom: 2px solid #50e0e5;
+  border-top: 2px solid var(--fp-accent, #{v.$mint});
+  border-bottom: 2px solid var(--fp-accent, #{v.$mint});
 }
 
 .tableRow {
   display: grid;
   grid-template-columns: $col-grid;
-  border-bottom: 2px solid #50e0e5;
+  border-bottom: 2px solid var(--fp-accent, #{v.$mint});
   transition:
     background-color 0.1s ease,
     color 0.1s ease;
   cursor: pointer;
 
   &:hover {
-    background-color: #50e0e5;
-    color: #000;
+    background-color: var(--fp-accent, #{v.$mint});
+    color: black;
     * {
-      color: #000 !important;
+      color: black !important;
       background-color: transparent;
     }
   }
@@ -74,7 +74,7 @@ $col-grid: minmax(120px, 0.7fr) minmax(180px, 1.5fr) minmax(260px, 2.5fr)
 
 .tableRowSelected {
   @extend .tableRow;
-  background-color: #50e0e5;
+  background-color: var(--fp-accent, #{v.$mint});
 }
 
 .adminDetailPanel {
@@ -83,8 +83,8 @@ $col-grid: minmax(120px, 0.7fr) minmax(180px, 1.5fr) minmax(260px, 2.5fr)
   right: 0;
   top: calc(100% - 2px);
   z-index: 20;
-  background: #fff;
-  border: 1px solid #50e0e5;
+  background: white;
+  border: 1px solid var(--fp-accent, #{v.$mint});
   padding: 20px;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
   display: flex;

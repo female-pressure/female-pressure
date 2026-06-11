@@ -71,7 +71,7 @@ $admin-members-grid: 60px minmax(160px, 1fr) minmax(150px, 1fr)
   row-gap: 1rem;
   width: max-content;
   padding: 16px;
-  background: #fff;
+  background: white;
   box-shadow: 0 4px 4px 1px rgba(0, 0, 0, 0.23);
 }
 
@@ -79,7 +79,7 @@ $admin-members-grid: 60px minmax(160px, 1fr) minmax(150px, 1fr)
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #000;
+  color: black;
   cursor: pointer;
   font-family: inherit;
   font-size: 14px;
@@ -92,11 +92,11 @@ $admin-members-grid: 60px minmax(160px, 1fr) minmax(150px, 1fr)
     flex: 0 0 auto;
     width: 10px;
     height: 10px;
-    border: 1px solid #000;
+    border: 1px solid black;
     border-radius: 0;
     position: relative;
     cursor: pointer;
-    background-color: #fff;
+    background-color: white;
 
     &:checked::after {
       content: "";
@@ -128,10 +128,10 @@ $admin-members-grid: 60px minmax(160px, 1fr) minmax(150px, 1fr)
 
   &:hover {
     background-color: var(--fp-accent, #{v.$mint});
-    color: #000;
+    color: black;
 
     * {
-      color: #000 !important;
+      color: black !important;
       background-color: transparent;
     }
 
@@ -165,7 +165,7 @@ $admin-members-grid: 60px minmax(160px, 1fr) minmax(150px, 1fr)
 
 .settingsToggleButton {
   font-size: 20px;
-  border: 2px solid #000;
+  border: 2px solid black;
 }
 
 .settingsToggle {
@@ -189,8 +189,9 @@ $admin-members-grid: 60px minmax(160px, 1fr) minmax(150px, 1fr)
 }
 
 .settingsToggleButtonActive {
-  background: var(--fp-accent, #{v.$mint});
-  border-color: var(--fp-accent, #{v.$mint});
+  background: var(--fp-accent-text, #{v.$mint});
+  border-color: var(--fp-accent-text, #{v.$mint});
+  color: white;
 }
 
 .yearDeceasedField {

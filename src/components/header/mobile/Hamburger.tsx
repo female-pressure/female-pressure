@@ -18,10 +18,6 @@ const menuItems: MenuItem[] = getMenuItems(true).filter(
   (item) => item.id !== "login"
 )
 
-{
-  menuItems.map((item) => <span>{item.label}</span>)
-}
-
 const Hamburger: React.FC<HamburgerProps> = ({
   isMenuOpen,
   isLoginOpen,
@@ -68,7 +64,7 @@ const Hamburger: React.FC<HamburgerProps> = ({
             <span
               id={item.id}
               className={headerStyles.menuContent}
-              style={{ color: item.id === "home-mobile" ? "#fff" : "#000" }}
+              style={{ color: item.id === "home-mobile" ? "white" : "black" }}
             >
               {item.label}
             </span>

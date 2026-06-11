@@ -13,11 +13,11 @@
   transition:
     background-color 0.2s ease,
     color 0.2s ease;
-  color: #000;
+  color: black;
 
   &:hover {
     background: #0083a5;
-    color: #fff;
+    color: white;
   }
 }
 
@@ -31,15 +31,15 @@
 
   &:hover {
     background: rgb(0 131 165 / 10%);
-    color: #000;
+    color: black;
   }
 
   .value {
-    color: #000;
+    color: black;
   }
 
   &:hover .value {
-    color: #000;
+    color: black;
   }
 }
 
@@ -59,15 +59,15 @@
   margin: 0;
   font-size: 20px;
   font-weight: 700;
-  color: #000;
+  color: black;
 
   .card:hover & {
-    color: #fff;
+    color: white;
   }
 }
 
 .card.noHoverCard:hover .value {
-  color: #000;
+  color: black;
 }
 
 .valueRow {
