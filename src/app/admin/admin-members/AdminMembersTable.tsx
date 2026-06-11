@@ -171,13 +171,7 @@ const StatusFilterSelector = ({
   }, [isOpen])
 
   return (
-    <div
-      className={classnames(
-        selectorStyles.pageSizeSelector,
-        styles.statusSelect
-      )}
-      ref={dropdownRef}
-    >
+    <div className={styles.statusSelect} ref={dropdownRef}>
       <button
         type="button"
         className={classnames(

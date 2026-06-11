@@ -426,10 +426,6 @@
   }
 }
 
-.pageSizeSelector {
-  width: 40px;
-}
-
 .pillContainer {
   display: flex;
   flex-direction: row;
@@ -490,6 +486,7 @@
 .pageSizeSelector {
   position: relative;
   display: inline-block;
+  width: 40px;
 }
 
 .selectorButton {
