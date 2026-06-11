@@ -4,13 +4,11 @@ import type { MailingListRequest } from "@/interfaces/models/mailingListRequest"
 import type { Route } from "next"
 
 import classnames from "classnames"
-import Image from "next/image"
 import React, { useState } from "react"
 import Link from "next/link"
 import PageSizeSelector from "@/components/search/PageSizeSelector"
 import AdminSortIcon from "@/components/vectors/AdminSortIcon"
-import formStyles from "@/components/form/Form.module.scss"
-import copySymbol from "../../../../../public/symbols/copySymbol.svg"
+import CopyIcon from "@/components/shared/CopyIcon"
 import { formatDate } from "@/lib/timeFormat"
 import { useSortedPager } from "@/hooks/useSortedPager"
 import { PaginationFooter } from "@/components/admin/PaginationFooter"
@@ -169,15 +167,9 @@ const CompletedSubscriptionsTable = ({ requests }: Props) => {
                     }}
                     aria-label="copy email address"
                   >
-                    <Image
-                      src={copySymbol}
+                    <CopyIcon
+                      copied={copiedMemberId === request.member_id}
                       alt="copy email"
-                      width={16}
-                      height={16}
-                      className={classnames(formStyles.copyIcon, {
-                        [formStyles.iconCopied]:
-                          copiedMemberId === request.member_id,
-                      })}
                     />
                   </button>
                   <span className={completedStyles.emailText}>

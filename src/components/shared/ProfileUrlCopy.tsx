@@ -1,11 +1,9 @@
 import { useState } from "react"
-import Image from "next/image"
 import Link from "next/link"
-import classNames from "classnames"
 import { buildUrl } from "@/lib/app"
+import CopyIcon from "@/components/shared/CopyIcon"
 
 import styles from "../../components/form/Form.module.scss"
-import copySymbol from "../../../public/symbols/copySymbol.svg"
 
 interface Props {
   slug: string
@@ -23,14 +21,7 @@ const ProfileUrlCopy = ({ slug }: Props) => {
 
   return (
     <div className={styles.profileUrlWrapper}>
-      <Image
-        src={copySymbol}
-        alt="copy"
-        width={16}
-        height={16}
-        className={classNames(styles.copyIcon, { [styles.iconCopied]: copied })}
-        onClick={handleCopyUrl}
-      />
+      <CopyIcon copied={copied} onClick={handleCopyUrl} />
       <Link
         href={`/p/${slug}`}
         className="clickLink"

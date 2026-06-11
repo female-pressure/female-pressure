@@ -3,14 +3,12 @@
 import type { DeletedProfile } from "@/interfaces/models/deletedProfile"
 
 import classnames from "classnames"
-import Image from "next/image"
 import React, { useEffect, useRef, useState } from "react"
 import PageSizeSelector from "@/components/search/PageSizeSelector"
 import { useSortedPager } from "@/hooks/useSortedPager"
 import { PaginationFooter } from "@/components/admin/PaginationFooter"
 import AdminSortIcon from "@/components/vectors/AdminSortIcon"
-import formStyles from "@/components/form/Form.module.scss"
-import copySymbol from "../../../../../public/symbols/copySymbol.svg"
+import CopyIcon from "@/components/shared/CopyIcon"
 
 import styles from "../../join-requests/pending-join-requests/JoinRequestsTable.module.scss"
 import deletedProfilesStyles from "./DeletedProfilesTable.module.scss"
@@ -220,15 +218,9 @@ const DeletedProfilesTable = ({ profiles }: Props) => {
                           }}
                           aria-label="copy email address"
                         >
-                          <Image
-                            src={copySymbol}
+                          <CopyIcon
+                            copied={copiedProfileKey === profileKey}
                             alt="copy email"
-                            width={16}
-                            height={16}
-                            className={classnames(formStyles.copyIcon, {
-                              [formStyles.iconCopied]:
-                                copiedProfileKey === profileKey,
-                            })}
                           />
                         </button>
                         <span className={deletedProfilesStyles.emailText}>
