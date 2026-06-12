@@ -6,6 +6,7 @@ import {
   lockMemberRecord,
   unlockMemberRecord,
 } from "@/db/models/memberModel"
+import { withLegacyConsentBypass } from "@/db/legacyConsent"
 
 export type MemberLockResult =
   | { status: "acquired" }
@@ -27,14 +28,22 @@ export async function acquireMemberLock(
     return { status: "error", error: "no member id on session" }
   }
 
-  // lockMemberRecord only takes the lock when the record is free or already
-  // ours, so afterwards a positive isMemberRecordLocked means another admin
-  // holds it and we did not get it.
-  await lockMemberRecord(memberId, adminMemberId)
-  if (await isMemberRecordLocked(memberId, adminMemberId)) {
-    return { status: "locked" }
+  try {
+    // both run on the transaction client so the legacy-consent bypass covers
+    // the lock write. lockMemberRecord only takes the lock when the record is
+    // free or already ours, so afterwards a positive isMemberRecordLocked means
+    // another admin holds it and we did not get it.
+    const locked = await withLegacyConsentBypass(memberId, async (client) => {
+      await lockMemberRecord(memberId, adminMemberId, client)
+      return isMemberRecordLocked(memberId, adminMemberId, client)
+    })
+    return locked ? { status: "locked" } : { status: "acquired" }
+  } catch (error) {
+    return {
+      status: "error",
+      error: error instanceof Error ? error.message : "could not lock record",
+    }
   }
-  return { status: "acquired" }
 }
 
 export async function releaseMemberLock(memberId: string): Promise<void> {
@@ -47,6 +56,9 @@ export async function releaseMemberLock(memberId: string): Promise<void> {
     return
   }
   // unlockMemberRecord only clears the lock when admin_id matches, so this is a
-  // no-op if another admin has since taken over.
-  await unlockMemberRecord(memberId, adminMemberId)
+  // no-op if another admin has since taken over. wrapped so the clearing write
+  // also passes the edit constraint for not-yet-consented legacy members.
+  await withLegacyConsentBypass(memberId, (client) =>
+    unlockMemberRecord(memberId, adminMemberId, client)
+  )
 }

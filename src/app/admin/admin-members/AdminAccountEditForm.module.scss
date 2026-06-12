@@ -43,12 +43,6 @@
   color: $admin-accent-text;
 }
 
-.stack {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
 // stack the info under the control when there isn't room for both at 400
 @media (max-width: 760px) {
   .field {

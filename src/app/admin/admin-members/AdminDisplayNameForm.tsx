@@ -103,9 +103,9 @@ const AdminDisplayNameForm = ({ memberId, member }: Props) => {
   }
 
   return (
-    <form action={action} noValidate className={layout.stack}>
+    <form action={action} noValidate>
       <div className={layout.control}>
-        <label className={styles.label}>display / artist name</label>
+        <label className={styles.label}>display name</label>
         <p className={styles.displayNameText}>{displayName}</p>
         <ProfileUrlCopy slug={profileSlug} />
       </div>
@@ -113,7 +113,7 @@ const AdminDisplayNameForm = ({ memberId, member }: Props) => {
       <div className={layout.field}>
         <div className={layout.control}>
           <label htmlFor="displayName" className={styles.label}>
-            change display / artist name
+            change display name
           </label>
           <input
             type="text"
@@ -145,7 +145,7 @@ const AdminDisplayNameForm = ({ memberId, member }: Props) => {
           {notice && <p>{notice}</p>}
 
           <SubmitButton
-            value="change display / artist name"
+            value="change display name"
             className={classnames(styles.warning, styles.accountSettings)}
             disabled={pending || !inputDisplayName || !!errors?.displayName}
           />
@@ -154,7 +154,7 @@ const AdminDisplayNameForm = ({ memberId, member }: Props) => {
             success={state.success}
             reset={reset}
           >
-            display / artist name updated.
+            display name updated.
           </FormFlash>
         </div>
 

@@ -8,6 +8,7 @@ import {
 } from "@/db/models/nameModel"
 import { deleteMember, updateMember } from "@/db/models/memberModel"
 import { deleteAllSessionsForMember } from "@/db/models/sessionModel"
+import { withLegacyConsentBypass } from "@/db/legacyConsent"
 import { displayNameValidator } from "@/lib/validation/validators"
 
 const slugRawPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
@@ -33,7 +34,9 @@ export async function updateDisplayNameAsAdmin(
     }
   }
 
-  const result = await setDisplayName(memberId, parsed.data)
+  const result = await withLegacyConsentBypass(memberId, (client) =>
+    setDisplayName(memberId, parsed.data, client)
+  )
   if (result.isErr()) {
     // a block is expected, not a failure: the admin clears it via the
     // max_catalog interval procedure shown next to the field
@@ -46,6 +49,8 @@ export async function updateDisplayNameAsAdmin(
   return { success: true, profile: result.value }
 }
 
+// informational only — the block is enforced at save time, so the preview
+// ignores block_until and just reports the resulting slug
 export async function previewSlugAsAdmin(
   memberId: string,
   displayName: string
@@ -100,16 +105,15 @@ export async function updateMemberSlugAsAdmin(
     }
   }
 
-  // changing slug_raw / slug_cnt changes the generated slug, so this hits the
-  // same profile-url change-block a rename does — but enforced at the db level,
-  // which throws rather than returning a neverthrow result. catch it so the
-  // page doesn't crash and surface it like the display-name block; the admin
-  // clears it with the max_catalog slug_update procedure, same as a rename.
+  // wrapped so a not-yet-consented legacy member's slug write passes the gdpr
+  // edit constraint. the slug-cooldown trigger is separate and can still fire
+  // inside the transaction; withTransaction rolls back (undoing the consent
+  // flip) and rethrows, so the catch below still surfaces it. the admin clears
+  // it with the max_catalog slug_update procedure, same as a rename.
   try {
-    const result = await updateMember(memberId, {
-      slug_raw: slugRaw,
-      slug_cnt: count,
-    })
+    const result = await withLegacyConsentBypass(memberId, (client) =>
+      updateMember(memberId, { slug_raw: slugRaw, slug_cnt: count }, client)
+    )
     if (!result) {
       return { success: false, error: "slug could not be updated" }
     }
@@ -145,7 +149,9 @@ export async function updateMemberCommentAsAdmin(
     return { success: false, error: authError }
   }
 
-  const result = await updateMember(memberId, { comment })
+  const result = await withLegacyConsentBypass(memberId, (client) =>
+    updateMember(memberId, { comment }, client)
+  )
   if (!result) {
     return { success: false, error: "comment could not be saved" }
   }

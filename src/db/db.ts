@@ -1,9 +1,11 @@
-import { Pool } from "pg"
+import { Pool, PoolClient } from "pg"
 
 type QueryValues = (
   | (string | string[] | number | number[] | null)
   | (string | null)[][]
 )[]
+
+type Executor = Pool | PoolClient
 
 class DataBaseError extends Error {
   constructor(message: string) {
@@ -22,16 +24,18 @@ const pool = new Pool()
 
 /**
  * Runs query based on parameter array provided. DB Driver requires second
- * argument to be array.
+ * argument to be array. Pass a transaction client as `executor` to run inside
+ * a transaction; defaults to the pool (its own autocommit transaction).
  * @param {string} queryText query text with substitute parameters
  * @param {array} queryValues array of query parameters
  */
 async function runQuery<T>(
   queryText: string,
-  queryValues: QueryValues = []
+  queryValues: QueryValues = [],
+  executor: Executor = pool
 ): Promise<T[]> {
   const query = { text: queryText, values: queryValues }
-  const queryResult = await pool.query(query)
+  const queryResult = await executor.query(query)
   return queryResult.rows
 }
 
@@ -39,29 +43,57 @@ async function runQuery<T>(
  * Runs the  query. Returns first set in rows array or 0 if no results
  * @param {string} queryText query text with substitute parameters
  * @param {array} queryValues array of query parameters
-async function runScalarQuery<T>(
-  queryText: string,
-  queryValues: (string | number | string[])[] = []
-): Promise<T> {
-  const query = { text: queryText, values: queryValues }
-  const queryResult = await pool.query(query)
-  return queryResult.rows[0]
-}
-*/
+ async function runScalarQuery<T>(
+ queryText: string,
+ queryValues: (string | number | string[])[] = []
+ ): Promise<T> {
+ const query = { text: queryText, values: queryValues }
+ const queryResult = await pool.query(query)
+ return queryResult.rows[0]
+ }
+ */
 
 /**
  * Runs an update query based on parameter array provided.
- * Returns rowCount of the update result, ie number of rows updated
+ * Returns rowCount of the update result, ie number of rows updated.
+ * Pass a transaction client as `executor` to run inside a transaction;
+ * defaults to the pool (its own autocommit transaction).
  * @param {string} queryText query text with substitute parameters
  * @param {number} number of updated rows
  */
 async function runUpdateQuery(
   queryText: string,
-  queryValues: QueryValues = []
+  queryValues: QueryValues = [],
+  executor: Executor = pool
 ): Promise<number | null> {
   const query = { text: queryText, values: queryValues }
-  const queryResult = await pool.query(query)
+  const queryResult = await executor.query(query)
   return queryResult.rowCount
+}
+
+/**
+ * Runs `work` inside a single transaction on one pooled client, then releases
+ * it. Commits if `work` resolves, rolls back and rethrows if it throws.
+ * Every query that must share the transaction has to run on the passed client
+ * — pass it as the `executor` to runQuery / runUpdateQuery, or thread it
+ * through any model function used inside `work`. A query left on the pool
+ * escapes into its own separate transaction.
+ */
+async function withTransaction<T>(
+  work: (client: PoolClient) => Promise<T>
+): Promise<T> {
+  const client = await pool.connect()
+  try {
+    await client.query("BEGIN")
+    const result = await work(client)
+    await client.query("COMMIT")
+    return result
+  } catch (error) {
+    await client.query("ROLLBACK")
+    throw error
+  } finally {
+    client.release()
+  }
 }
 
 const fetchOne = <T>(result: T[]): Promise<T | null> =>
@@ -72,4 +104,13 @@ const fetchOne = <T>(result: T[]): Promise<T | null> =>
     resolve(result[0])
   })
 
-export { DataBaseError, pool, fetchOne, runQuery, runUpdateQuery }
+export {
+  DataBaseError,
+  pool,
+  fetchOne,
+  runQuery,
+  runUpdateQuery,
+  withTransaction,
+}
+
+export type { Executor }

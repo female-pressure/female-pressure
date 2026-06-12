@@ -1,5 +1,5 @@
 import { Result, ok, err } from "neverthrow"
-import { DataBaseError, runQuery } from "../db"
+import { DataBaseError, runQuery, type Executor } from "../db"
 import { isoDateFormat } from "@/lib/date"
 
 class BlockedUntilError extends Error {
@@ -18,7 +18,8 @@ class BlockedUntilError extends Error {
 
 async function getSlugPreview(
   memberId: string,
-  displayName: string
+  displayName: string,
+  executor?: Executor
 ): Promise<[string, string | null, number | null]> {
   const query = `
       SELECT slug
@@ -30,16 +31,21 @@ async function getSlugPreview(
     slug: string
     block_until: string | null
     slug_cnt: number | null
-  }>(query, [memberId, displayName])
+  }>(query, [memberId, displayName], executor)
   return [result[0].slug, result[0].block_until, result[0].slug_cnt]
 }
 
 async function setDisplayName(
   memberId: string,
-  displayName: string
+  displayName: string,
+  executor?: Executor
 ): Promise<Result<{ displayName: string; slug: string }, Error>> {
   const data = [memberId, [displayName]]
-  const [slug, blockedUntil] = await getSlugPreview(memberId, displayName)
+  const [slug, blockedUntil] = await getSlugPreview(
+    memberId,
+    displayName,
+    executor
+  )
 
   if (blockedUntil && new Date(blockedUntil) > new Date()) {
     return err(new BlockedUntilError(blockedUntil))
@@ -50,7 +56,8 @@ async function setDisplayName(
   `
   const result = await runQuery<{ code: string; args: string }>(
     updateQuery,
-    data
+    data,
+    executor
   )
   if (!result) {
     return err(new DataBaseError("no result returned from update_settings()"))

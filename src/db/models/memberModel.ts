@@ -8,7 +8,7 @@ import type {
 
 import { z } from "zod"
 import { Result, ok, err } from "neverthrow"
-import { runQuery, runUpdateQuery, DataBaseError } from "../db"
+import { runQuery, runUpdateQuery, DataBaseError, type Executor } from "../db"
 import {
   createAccountSchema,
   memberProfileSettingsSchema,
@@ -642,7 +642,8 @@ async function getSitemapData(): Promise<SitemapMember[]> {
 
 async function updateMember(
   memberId: string,
-  data: Partial<UpdateableMemberColumns>
+  data: Partial<UpdateableMemberColumns>,
+  executor?: Executor
 ) {
   const setColumns = Object.keys(data)
     .map((k, i) => `${k} = $${i + 2}`)
@@ -652,7 +653,11 @@ async function updateMember(
        SET ${setColumns}
      WHERE member_id = $1
   `
-  return await runUpdateQuery(query, [memberId, ...Object.values(data)])
+  return await runUpdateQuery(
+    query,
+    [memberId, ...Object.values(data)],
+    executor
+  )
 }
 
 async function deleteMember(memberId: string) {
@@ -665,7 +670,8 @@ async function deleteMember(memberId: string) {
 
 async function isMemberRecordLocked(
   memberId: string,
-  adminMemberId: string
+  adminMemberId: string,
+  executor?: Executor
 ): Promise<boolean> {
   const query = `
     SELECT locked IS NOT NULL
@@ -674,14 +680,19 @@ async function isMemberRecordLocked(
      WHERE member_id = $1
        AND admin_id <> $2
   `
-  const result = await runQuery<{ is_locked: boolean }>(query, [
-    memberId,
-    adminMemberId,
-  ])
+  const result = await runQuery<{ is_locked: boolean }>(
+    query,
+    [memberId, adminMemberId],
+    executor
+  )
   return result.length > 0 && result[0].is_locked
 }
 
-async function lockMemberRecord(memberId: string, adminMemberId: string) {
+async function lockMemberRecord(
+  memberId: string,
+  adminMemberId: string,
+  executor?: Executor
+) {
   const query = `
     UPDATE members
        SET admin_id = $2
@@ -695,17 +706,21 @@ async function lockMemberRecord(memberId: string, adminMemberId: string) {
               OR locked <= current_timestamp - interval '${MINUTES_LOCKED} minutes'
        )
   `
-  return await runUpdateQuery(query, [memberId, adminMemberId])
+  return await runUpdateQuery(query, [memberId, adminMemberId], executor)
 }
 
-async function unlockMemberRecord(memberId: string, adminMemberId: string) {
+async function unlockMemberRecord(
+  memberId: string,
+  adminMemberId: string,
+  executor?: Executor
+) {
   const query = `
     UPDATE members
        SET admin_id = NULL
      WHERE member_id = $1
        AND admin_id = $2
   `
-  return await runUpdateQuery(query, [memberId, adminMemberId])
+  return await runUpdateQuery(query, [memberId, adminMemberId], executor)
 }
 
 export {

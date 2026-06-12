@@ -74,11 +74,11 @@ const AdminSlugEditForm = ({ memberId, slugRaw, slugCount }: Props) => {
   }, [state.success])
 
   return (
-    <form action={action} className={layout.stack} noValidate>
+    <form action={action} noValidate>
       <div className={layout.field}>
         <div className={layout.control}>
           <label htmlFor="slug_raw" className={formStyles.label}>
-            slug_raw
+            slug raw
           </label>
           <input
             id="slug_raw"
@@ -100,17 +100,16 @@ const AdminSlugEditForm = ({ memberId, slugRaw, slugCount }: Props) => {
           <AdminInfoBubble variant="accent" />
           <div>
             slug_raw is generated from the display name and editable here if
-            needed. allowed characters are lowercase letters [a-z], digits [0-9]
-            and dashes [-]. a dash can&apos;t be at the start or end, and two or
-            more dashes can&apos;t appear in a row.
+            needed. allowed characters: lowercase letters [a-z], digits [0-9],
+            dashes [-]. no leading, trailing, or consecutive dashes.
           </div>
         </aside>
       </div>
 
-      <div className={layout.field}>
+      <div className={classnames(layout.field, formStyles.fieldGroup)}>
         <div className={layout.control}>
           <label htmlFor="slug_count" className={formStyles.label}>
-            slug_count
+            slug count
           </label>
           <input
             id="slug_count"
@@ -132,10 +131,9 @@ const AdminSlugEditForm = ({ memberId, slugRaw, slugCount }: Props) => {
         <aside className={classnames(layout.info, layout.infoAccent)}>
           <AdminInfoBubble variant="accent" />
           <div>
-            the profile url is built from slug_raw and slug_count. when two or
-            more members share the same slug_raw, a number, slug_count, is
-            appended to keep them unique. leave the field empty or enter [null]
-            if not needed.
+            the profile url is built from slug_raw and slug_count. when members
+            share the same slug_raw, a number, slug_cnt, is appended to keep
+            them unique. leave the field empty or enter [null] if not needed.
           </div>
         </aside>
       </div>
