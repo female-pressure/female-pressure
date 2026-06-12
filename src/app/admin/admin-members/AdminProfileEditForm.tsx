@@ -49,6 +49,7 @@ interface AdminProfileEditFormProps {
   availablePronouns: string[]
   availableWorkFields: WorkFields
   maxCatalogLimits: MaxCatalogLimits
+  onSaved?: (profile: Member) => void
 }
 
 const AdminProfileEditForm = ({
@@ -58,6 +59,7 @@ const AdminProfileEditForm = ({
   availablePronouns,
   availableWorkFields,
   maxCatalogLimits,
+  onSaved,
 }: AdminProfileEditFormProps) => {
   const [formData, setFormData] = useState<Member>(profile)
   const [errors, setErrors] = useState<FormError>({})
@@ -93,7 +95,8 @@ const AdminProfileEditForm = ({
     null,
     memberId,
     formData,
-    maxCatalogLimits
+    maxCatalogLimits,
+    yearDeceased
   )
   const [state, formAction, isFormPending, resetForm] =
     useResettableActionState(updateWithAdditionalData, {
@@ -156,6 +159,14 @@ const AdminProfileEditForm = ({
   useEffect(() => {
     setFormData({ ...formData, ...state.profile })
   }, [JSON.stringify(state.profile)])
+
+  // push the freshly-saved record up so the panel's copy (shared with the
+  // account tab and used to re-seed this form when tabs switch) stays current
+  useEffect(() => {
+    if (state.success && state.profile) {
+      onSaved?.(state.profile)
+    }
+  }, [state.success, JSON.stringify(state.profile)])
 
   useEffect(() => {
     if (state.errors) {
@@ -364,27 +375,52 @@ const AdminProfileEditForm = ({
     return false
   }, [JSON.stringify(formData), JSON.stringify(state.profile), profile])
 
+  // year_deceased lives in its own state (admin-only, kept out of formData and
+  // the shared schema), so it carries its own validity and change checks that
+  // feed the save button alongside the profile fields
+  const isYearDeceasedValid =
+    yearDeceased === "" || /^\d{4}$/.test(yearDeceased)
+  const yearDeceasedChanged =
+    yearDeceased !==
+    ((state.profile
+      ? state.profile.year_deceased
+      : profile.year_deceased
+    )?.toString() ?? "")
+
   return (
     <div className={profileStyles.memberSettings}>
       <form action={formAction} className={styles.formWrapper}>
-        <div className={styles.formGroup}>
-          <label htmlFor="year_deceased" className={styles.label}>
-            deceased
-          </label>
-          <input
-            id="year_deceased"
-            name="year_deceased"
-            type="text"
-            inputMode="numeric"
-            pattern="[0-9]*"
-            maxLength={4}
-            placeholder="YYYY"
-            value={yearDeceased}
-            onChange={(event) =>
-              setYearDeceased(event.target.value.replace(/\D/g, "").slice(0, 4))
-            }
-            className={classnames(styles.input, adminStyles.yearInput)}
-          />
+        <div
+          className={classnames(styles.formGroup, adminStyles.idDeceasedRow)}
+        >
+          <div className={adminStyles.idField}>
+            <label className={styles.label}>member id</label>
+            <div className={adminStyles.memberIdValue}>{memberId}</div>
+          </div>
+          <div className={adminStyles.deceasedField}>
+            <label htmlFor="year_deceased" className={styles.label}>
+              deceased
+            </label>
+            <input
+              id="year_deceased"
+              name="year_deceased"
+              type="text"
+              inputMode="numeric"
+              pattern="[0-9]*"
+              maxLength={4}
+              placeholder="YYYY"
+              value={yearDeceased}
+              onChange={(event) =>
+                setYearDeceased(
+                  event.target.value.replace(/\D/g, "").slice(0, 4)
+                )
+              }
+              className={classnames(styles.input, adminStyles.yearInput)}
+            />
+            {errors?.year_deceased && (
+              <InputError error={errors.year_deceased} />
+            )}
+          </div>
         </div>
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
@@ -789,7 +825,12 @@ const AdminProfileEditForm = ({
         </FlashMessage>
 
         <SubmitButton
-          disabled={isFormPending || !isFormValid || !hasFormChanged}
+          disabled={
+            isFormPending ||
+            !isFormValid ||
+            !isYearDeceasedValid ||
+            (!hasFormChanged && !yearDeceasedChanged)
+          }
           value={isFormPending ? "saving" : "save changes"}
           className={styles.submitButton}
         />

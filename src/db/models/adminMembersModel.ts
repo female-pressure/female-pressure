@@ -12,6 +12,7 @@ async function fetchSingleMembers(): Promise<AdminMemberRow[]> {
          , primary_location.country
          , m.member_status
          , m.admin_status
+         , m.year_deceased
          , m.comment
          , m.email
          , m.phone

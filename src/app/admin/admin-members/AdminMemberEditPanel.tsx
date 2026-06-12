@@ -8,11 +8,10 @@ import { InfoBubbleVisibilityProvider } from "@/components/shared/InfoBubble"
 
 import classnames from "classnames"
 import Image from "next/image"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 
 import AdminProfileEditForm from "./AdminProfileEditForm"
 import AdminAccountEditForm from "./AdminAccountEditForm"
-import { acquireMemberLock, releaseMemberLock } from "./memberLockActions"
 import arrowLeft from "../../../../public/symbols/arrow-left.svg"
 
 import profileStyles from "@/app/member/profile-settings/ProfileSettingsForm.module.scss"
@@ -28,7 +27,6 @@ interface Props {
 }
 
 type SettingsPanel = "profile" | "account"
-type LockState = "loading" | "acquired" | "locked" | "error"
 
 const AdminMemberEditPanel = ({
   member,
@@ -40,33 +38,10 @@ const AdminMemberEditPanel = ({
 }: Props) => {
   // the action/model layer keys members by string id (it matches the
   // session-derived adminMemberId). member.member_id is the int PK, so convert
-  // once here and feed the string form to the lock actions and the edit forms.
+  // once here and feed the string form to the edit forms.
   const memberId = String(member.member_id)
-  const [formData] = useState<Member>(member)
+  const [formData, setFormData] = useState<Member>(member)
   const [activePanel, setActivePanel] = useState<SettingsPanel>("profile")
-  const [lockState, setLockState] = useState<LockState>("loading")
-
-  useEffect(() => {
-    let active = true
-
-    acquireMemberLock(memberId).then((result) => {
-      if (!active) {
-        return
-      }
-      setLockState(
-        result.status === "acquired"
-          ? "acquired"
-          : result.status === "locked"
-            ? "locked"
-            : "error"
-      )
-    })
-
-    return () => {
-      active = false
-      void releaseMemberLock(memberId)
-    }
-  }, [memberId])
 
   const memberName = (
     formData.display_name ||
@@ -78,8 +53,7 @@ const AdminMemberEditPanel = ({
     <div className={styles.editPanel}>
       <div className={profileStyles.memberSettings}>
         <h1>
-          edit {memberName}
-          {lockState === "acquired" && `'s ${activePanel}`}
+          edit {memberName}&apos;s {activePanel}
         </h1>
         <div className={styles.settingsToggle}>
           <button
@@ -96,47 +70,30 @@ const AdminMemberEditPanel = ({
               className={styles.settingsBackIcon}
             />
           </button>
-          {lockState === "acquired" && (
-            <>
-              <button
-                type="button"
-                className={classnames(
-                  styles.settingsToggleButton,
-                  activePanel === "profile" && styles.settingsToggleButtonActive
-                )}
-                onClick={() => setActivePanel("profile")}
-              >
-                profile settings
-              </button>
-              <button
-                type="button"
-                className={classnames(
-                  styles.settingsToggleButton,
-                  activePanel === "account" && styles.settingsToggleButtonActive
-                )}
-                onClick={() => setActivePanel("account")}
-              >
-                account settings
-              </button>
-            </>
-          )}
+          <button
+            type="button"
+            className={classnames(
+              styles.settingsToggleButton,
+              activePanel === "profile" && styles.settingsToggleButtonActive
+            )}
+            onClick={() => setActivePanel("profile")}
+          >
+            profile settings
+          </button>
+          <button
+            type="button"
+            className={classnames(
+              styles.settingsToggleButton,
+              activePanel === "account" && styles.settingsToggleButtonActive
+            )}
+            onClick={() => setActivePanel("account")}
+          >
+            account settings
+          </button>
         </div>
-
-        {lockState === "loading" && <p>opening member record…</p>}
-
-        {lockState === "locked" && (
-          <p>
-            this member is currently being edited by another admin. please try
-            again later.
-          </p>
-        )}
-
-        {lockState === "error" && (
-          <p>could not open this member record for editing.</p>
-        )}
       </div>
 
-      {lockState === "acquired" && activePanel === "profile" && (
+      {activePanel === "profile" && (
         <InfoBubbleVisibilityProvider value={false}>
           <AdminProfileEditForm
             memberId={memberId}
@@ -145,11 +102,14 @@ const AdminMemberEditPanel = ({
             availablePronouns={availablePronouns}
             availableWorkFields={availableWorkFields}
             maxCatalogLimits={maxCatalogLimits}
+            onSaved={(updated) =>
+              setFormData((prev) => ({ ...prev, ...updated }))
+            }
           />
         </InfoBubbleVisibilityProvider>
       )}
 
-      {lockState === "acquired" && activePanel === "account" && (
+      {activePanel === "account" && (
         <AdminAccountEditForm
           memberId={memberId}
           member={formData}

@@ -32,6 +32,7 @@ interface UpdateableMemberColumns {
   comment: string
   slug_raw: string
   slug_cnt: number | null
+  year_deceased: number | null
 }
 
 export const MINUTES_LOCKED = 6 * 60
@@ -71,7 +72,10 @@ async function hasRecentMailingListRequest(memberId: string): Promise<boolean> {
   return result.length > 0
 }
 
-const fetchMemberById = async function (memberId: string): Promise<Member> {
+const fetchMemberById = async function (
+  memberId: string,
+  executor?: Executor
+): Promise<Member> {
   const queryString = `
     SELECT m.email
          , m.slug
@@ -193,7 +197,7 @@ const fetchMemberById = async function (memberId: string): Promise<Member> {
      WHERE m.member_id = $1
        AND member_status > 'applicant'
   `
-  const result = await runQuery(queryString, [memberId])
+  const result = await runQuery(queryString, [memberId], executor)
   if (result.length < 1 || result.length > 1) {
     throw new Error("Member not found")
   }
@@ -278,7 +282,8 @@ async function setupMemberProfile(
 
 async function updateMemberProfile(
   memberId: string,
-  data: MemberProfileSettingsData
+  data: MemberProfileSettingsData,
+  executor?: Executor
 ): Promise<Result<Member, MemberUpdateError[]>> {
   const memberUpdateQuery = `
       UPDATE members
@@ -297,58 +302,79 @@ async function updateMemberProfile(
            , disclose_blurb = $14
        WHERE member_id = $1
     `
-  const membersResult = await runUpdateQuery(memberUpdateQuery, [
-    memberId,
-    data.first_name,
-    data.last_name,
-    data.nickname,
-    data.phone,
-    data.pronouns,
-    data.blurb,
-    data.disclose.email,
-    data.disclose.firstName,
-    data.disclose.lastName,
-    data.disclose.nickname,
-    data.disclose.phone,
-    data.disclose.pronouns,
-    data.disclose.blurb,
-  ])
+  const membersResult = await runUpdateQuery(
+    memberUpdateQuery,
+    [
+      memberId,
+      data.first_name,
+      data.last_name,
+      data.nickname,
+      data.phone,
+      data.pronouns,
+      data.blurb,
+      data.disclose.email,
+      data.disclose.firstName,
+      data.disclose.lastName,
+      data.disclose.nickname,
+      data.disclose.phone,
+      data.disclose.pronouns,
+      data.disclose.blurb,
+    ],
+    executor
+  )
   if (membersResult === null) {
     return err([new DataBaseError("member update failed")])
   }
 
   const errors: Error[] = [
-    ...(await updateSettings(memberId, "names", "alias", data.aliases ?? [])),
-    ...(await updateSettings(memberId, "names", "band", data.bands ?? [])),
+    ...(await updateSettings(
+      memberId,
+      "names",
+      "alias",
+      data.aliases ?? [],
+      executor
+    )),
+    ...(await updateSettings(
+      memberId,
+      "names",
+      "band",
+      data.bands ?? [],
+      executor
+    )),
     ...(await updateSettings(
       memberId,
       "names",
       "affiliation",
-      data.affiliations ?? []
+      data.affiliations ?? [],
+      executor
     )),
     ...(await updateSettings(
       memberId,
       "names",
       "link",
-      (data.links || []).map(({ url }) => decodeURI(url))
+      (data.links || []).map(({ url }) => decodeURI(url)),
+      executor
     )),
     ...(await updateSettings(
       memberId,
       "geo_conn",
       "all",
-      data.locations.map(({ geo_id }) => geo_id)
+      data.locations.map(({ geo_id }) => geo_id),
+      executor
     )),
     ...(await updateSettings(
       memberId,
       "fieldsgenres_conn",
       "work field",
-      data.workfields ?? []
+      data.workfields ?? [],
+      executor
     )),
     ...(await updateSettings(
       memberId,
       "fieldsgenres_conn",
       "music genre",
-      data.genres ?? []
+      data.genres ?? [],
+      executor
     )),
     ...(await updateSettings(
       memberId,
@@ -362,14 +388,15 @@ async function updateMemberProfile(
           email,
           phone,
           region,
-        ])
+        ]),
+      executor
     )),
   ]
   if (errors.length > 0) {
     return err(errors)
   }
 
-  const result = await fetchMemberById(memberId)
+  const result = await fetchMemberById(memberId, executor)
   if (result === null) {
     return err([new DataBaseError("member not found")])
   }
@@ -734,6 +761,7 @@ export {
   getSitemapData,
   isMemberRecordLocked,
   lockMemberRecord,
+  unlockMemberRecord,
   setSubscribeToMailinglist,
   hasRecentMailingListRequest,
   setupMemberProfile,
@@ -741,5 +769,4 @@ export {
   updateMember,
   updateMemberProfile,
   updateMemberDiscloseLevel,
-  unlockMemberRecord,
 }

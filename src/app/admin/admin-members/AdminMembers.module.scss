@@ -132,10 +132,8 @@ $admin-members-grid: 60px minmax(160px, 1fr) minmax(150px, 1fr)
 
   &:hover {
     background-color: var(--fp-accent, #{v.$mint});
-    color: black;
 
     * {
-      color: black !important;
       background-color: transparent;
     }
 
@@ -196,6 +194,23 @@ $admin-members-grid: 60px minmax(160px, 1fr) minmax(150px, 1fr)
   background: var(--fp-accent-text, #{v.$mint});
   border-color: var(--fp-accent-text, #{v.$mint});
   color: white;
+}
+
+.idDeceasedRow {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+.idField,
+.deceasedField {
+  flex: 1;
+  min-width: 0;
+}
+
+.memberIdValue {
+  padding-top: 8px;
+  font-variant-numeric: tabular-nums;
 }
 
 .yearDeceasedField {

@@ -10,7 +10,7 @@ postgres shell with the command:
   \sf+ update_setting
 
 */
-import { runQuery, DataBaseError } from "../db"
+import { runQuery, DataBaseError, type Executor } from "../db"
 
 async function updateSettings(
   memberId: string,
@@ -25,13 +25,18 @@ async function updateSettings(
     | "music genre"
     | "work field"
     | "all",
-  values: string[] | number[] | (string | null)[][] | null
+  values: string[] | number[] | (string | null)[][] | null,
+  executor?: Executor
 ): Promise<Error[]> {
   const valueType = table === "geo_conn" ? "integer[]" : "text[]"
   const query = `CALL update_settings($1::integer, $2, $3, $4::${valueType})`
   let result
   try {
-    result = await runQuery(query, [memberId, table, nameType, values])
+    result = await runQuery(
+      query,
+      [memberId, table, nameType, values],
+      executor
+    )
   } catch (error: unknown) {
     return [error as Error]
   }

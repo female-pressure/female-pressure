@@ -30,6 +30,7 @@ interface Props {
 }
 
 const AdminDisplayNameForm = ({ memberId, member }: Props) => {
+  const isDeceased = member.year_deceased != null
   const [displayName, setDisplayName] = useState(member.display_name)
   const [profileSlug, setProfileSlug] = useState(member.slug)
   const [inputDisplayName, setInputDisplayName] = useState("")
@@ -103,17 +104,19 @@ const AdminDisplayNameForm = ({ memberId, member }: Props) => {
   }
 
   return (
-    <form action={action} noValidate>
+    <form action={action} noValidate className={layout.stack}>
       <div className={layout.control}>
-        <label className={styles.label}>display name</label>
-        <p className={styles.displayNameText}>{displayName}</p>
+        <label className={styles.label}>display / artist name</label>
+        <div className={classnames(isDeceased && "deceased")}>
+          <p className={styles.displayNameText}>{displayName}</p>
+        </div>
         <ProfileUrlCopy slug={profileSlug} />
       </div>
 
       <div className={layout.field}>
         <div className={layout.control}>
           <label htmlFor="displayName" className={styles.label}>
-            change display name
+            change display / artist name
           </label>
           <input
             type="text"
@@ -145,7 +148,7 @@ const AdminDisplayNameForm = ({ memberId, member }: Props) => {
           {notice && <p>{notice}</p>}
 
           <SubmitButton
-            value="change display name"
+            value="change display / artist name"
             className={classnames(styles.warning, styles.accountSettings)}
             disabled={pending || !inputDisplayName || !!errors?.displayName}
           />
@@ -154,7 +157,7 @@ const AdminDisplayNameForm = ({ memberId, member }: Props) => {
             success={state.success}
             reset={reset}
           >
-            display name updated.
+            display / artist name updated.
           </FormFlash>
         </div>
 

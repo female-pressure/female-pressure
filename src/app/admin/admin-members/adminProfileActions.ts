@@ -4,7 +4,8 @@ import type { Member } from "@/interfaces/models/members"
 import type { MaxCatalogLimits } from "@/interfaces/models/maxCatalog"
 
 import { requireSuperadmin } from "@/lib/auth-server"
-import { updateMemberProfile } from "@/db/models/memberModel"
+import { updateMember, updateMemberProfile } from "@/db/models/memberModel"
+import { withLegacyConsentBypass } from "@/db/legacyConsent"
 import { memberProfileSettingsSchema } from "@/lib/validation/schemas"
 
 const removalSuffix = (count: number, limit: number) =>
@@ -13,12 +14,25 @@ const removalSuffix = (count: number, limit: number) =>
 export async function updateMemberProfileAsAdmin(
   memberId: string,
   profileData: Member,
-  limits: MaxCatalogLimits
+  limits: MaxCatalogLimits,
+  yearDeceased: string
 ) {
   const authError = await requireSuperadmin()
   if (authError) {
     return { error: authError }
   }
+
+  // year_deceased is superadmin-only, so it stays out of the shared member
+  // schema and is validated here: empty clears it (null), otherwise it has to
+  // be four digits.
+  const trimmedYear = yearDeceased.trim()
+  if (trimmedYear !== "" && !/^\d{4}$/.test(trimmedYear)) {
+    return {
+      success: false,
+      errors: { year_deceased: ["enter a four digit year or leave it empty."] },
+    }
+  }
+  const year_deceased = trimmedYear === "" ? null : Number(trimmedYear)
 
   // Validate array lengths against current max_catalog limits
   const limitErrors: Record<string, string[]> = {}
@@ -95,7 +109,15 @@ export async function updateMemberProfileAsAdmin(
   }
 
   try {
-    const result = await updateMemberProfile(memberId, validatedFields.data)
+    // one transaction for the whole save: for a not-yet-consented legacy member
+    // it flips gdpr_consent on, runs both members writes, then flips it back.
+    // year_deceased and the profile fields are separate UPDATEs on members; the
+    // catalog writes inside updateMemberProfile stay on the pool, since their
+    // tables aren't gdpr-gated.
+    const result = await withLegacyConsentBypass(memberId, async (client) => {
+      await updateMember(memberId, { year_deceased }, client)
+      return updateMemberProfile(memberId, validatedFields.data, client)
+    })
     if (result.isErr()) {
       return { success: false, error: result.error.map((e) => e.message) }
     }

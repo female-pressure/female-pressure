@@ -14,6 +14,7 @@ import type { AdminMemberRow } from "@/interfaces/AdminMemberRow"
 import classnames from "classnames"
 import Link from "next/link"
 import Image from "next/image"
+import { useRouter } from "next/navigation"
 import React, { useEffect, useMemo, useRef, useState } from "react"
 import FilterTree from "@/components/search/FilterTree"
 import LocationFilterTree from "@/components/search/LocationFilterTree"
@@ -228,6 +229,7 @@ const AdminMembersTable = ({
   availableStatuses,
   maxCatalogLimits,
 }: Props) => {
+  const router = useRouter()
   const [term, setTerm] = useState("")
   const [selectedStatusFilters, setSelectedStatusFilters] = useState<
     StatusFilter[]
@@ -388,6 +390,7 @@ const AdminMembersTable = ({
     setSelectedMemberId(null)
     setSelectedMember(null)
     setLoadMemberError(null)
+    router.refresh()
   }
 
   return (
@@ -615,7 +618,8 @@ const AdminMembersTable = ({
                   <div
                     className={classnames(
                       tableStyles.tableRow,
-                      styles.tableRow
+                      styles.tableRow,
+                      member.year_deceased != null && "deceased"
                     )}
                     key={member.member_id}
                     onClick={() => void handleRowSelect(member.member_id)}
