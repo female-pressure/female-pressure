@@ -28,6 +28,7 @@ const pool = new Pool()
  * a transaction; defaults to the pool (its own autocommit transaction).
  * @param {string} queryText query text with substitute parameters
  * @param {array} queryValues array of query parameters
+ * @param {Executor} executor pool (default) or a transaction client
  */
 async function runQuery<T>(
   queryText: string,
@@ -43,15 +44,15 @@ async function runQuery<T>(
  * Runs the  query. Returns first set in rows array or 0 if no results
  * @param {string} queryText query text with substitute parameters
  * @param {array} queryValues array of query parameters
- async function runScalarQuery<T>(
- queryText: string,
- queryValues: (string | number | string[])[] = []
- ): Promise<T> {
- const query = { text: queryText, values: queryValues }
- const queryResult = await pool.query(query)
- return queryResult.rows[0]
- }
- */
+async function runScalarQuery<T>(
+  queryText: string,
+  queryValues: (string | number | string[])[] = []
+): Promise<T> {
+  const query = { text: queryText, values: queryValues }
+  const queryResult = await pool.query(query)
+  return queryResult.rows[0]
+}
+*/
 
 /**
  * Runs an update query based on parameter array provided.
@@ -59,7 +60,9 @@ async function runQuery<T>(
  * Pass a transaction client as `executor` to run inside a transaction;
  * defaults to the pool (its own autocommit transaction).
  * @param {string} queryText query text with substitute parameters
- * @param {number} number of updated rows
+ * @param {array} queryValues array of query parameters
+ * @param {Executor} executor pool (default) or a transaction client
+ * @returns {number | null} number of rows updated
  */
 async function runUpdateQuery(
   queryText: string,
