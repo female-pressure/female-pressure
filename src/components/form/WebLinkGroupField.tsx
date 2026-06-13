@@ -26,6 +26,7 @@ interface Props {
   maxFields: number
   errors?: string[]
   hasError?: boolean
+  readOnly?: boolean
 }
 
 const WebLinkGroupField = (props: Props) => {
@@ -197,7 +198,7 @@ const WebLinkGroupField = (props: Props) => {
           </div>
         )
       })}
-      {(props.links ?? []).length < props.maxFields && (
+      {!props.readOnly && (props.links ?? []).length < props.maxFields && (
         <div className={styles.webLinkFieldUnit}>
           <div className={styles.webLinkInputContainer}>
             <input

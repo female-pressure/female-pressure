@@ -1,8 +1,8 @@
 type MemberStatus =
+  | "admin_only"
   | "applicant"
   | "approved"
   | "member"
   | "deceased_member"
-  | "admin_only"
 
 export default MemberStatus

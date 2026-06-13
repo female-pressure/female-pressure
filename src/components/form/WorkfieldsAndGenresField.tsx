@@ -26,6 +26,8 @@ interface WorkFieldsAndGenresFieldProps {
   genresRef: React.RefObject<HTMLDivElement | null>
   maxCatalogLimits: MaxCatalogLimits
   errors?: FormError
+  showWorkFields?: boolean
+  showGenres?: boolean
 }
 
 export const WorkFieldsAndGenresField: React.FC<
@@ -45,111 +47,123 @@ export const WorkFieldsAndGenresField: React.FC<
   genresRef,
   maxCatalogLimits,
   errors,
+  showWorkFields = true,
+  showGenres = true,
 }) => (
   <div className={styles.formGroup}>
-    <div className={styles.labelGroup}>
-      <label className={styles.label}>
-        work fields<span className={styles.asterisk}>*</span>
-      </label>
-      <InfoBubble>
-        you can add up to {maxCatalogLimits.work_fields} work fields to your
-        profile and you must have at least one.
-      </InfoBubble>
-    </div>
-    <div ref={workFieldsRef} className={profileStyles.workFieldsContainer}>
-      <FilterTree
-        title="work field"
-        header={
-          <span
-            className={classnames(
-              profileStyles.filterTreeHeader,
-              !!errors?.workfields &&
-                !workFieldsOpen &&
-                profileStyles.filterTreeHeaderError
-            )}
-          >
-            {workFieldsOpen
-              ? `you have selected ${selectedWorkFields.length} of ${maxCatalogLimits.work_fields} work fields`
-              : selectedWorkFields.length >= maxCatalogLimits.work_fields
-                ? "maximum number of work fields reached"
-                : selectedWorkFields.length === 0
-                  ? "please select at least one work field."
-                  : `choose max. ${maxCatalogLimits.work_fields} work fields`}
-          </span>
-        }
-        isMobileModal={true}
-        selectedCount={selectedWorkFields.length}
-        maxLimit={maxCatalogLimits.work_fields}
-        isOpen={workFieldsOpen}
-        toggleOpen={() => setWorkFieldsOpen(!workFieldsOpen)}
-        isParentSelectable={false}
-        availableFilters={availableWorkFields}
-        selectedParents={selectedWorkFields}
-        selectedChildren={selectedWorkFields}
-        setSelectedParents={handleWorkFieldSelect}
-        setSelectedChildren={handleWorkFieldSelect}
-        resultCount={selectedWorkFields.length}
-        hasError={!!errors?.workfields}
-      />
-    </div>
-    <TagList
-      items={selectedWorkFields.map((f) => ({ key: f, label: f }))}
-      tagStyle={searchStyles.workFieldTag}
-      onRemove={(i) =>
-        handleWorkFieldSelect(selectedWorkFields.filter((_, idx) => idx !== i))
-      }
-    />
-    {errors?.workfields && <InputError error={errors.workfields} />}
+    {showWorkFields && (
+      <>
+        <div className={styles.labelGroup}>
+          <label className={styles.label}>
+            work fields<span className={styles.asterisk}>*</span>
+          </label>
+          <InfoBubble>
+            you can add up to {maxCatalogLimits.work_fields} work fields to your
+            profile and you must have at least one.
+          </InfoBubble>
+        </div>
+        <div ref={workFieldsRef} className={profileStyles.workFieldsContainer}>
+          <FilterTree
+            title="work field"
+            header={
+              <span
+                className={classnames(
+                  profileStyles.filterTreeHeader,
+                  !!errors?.workfields &&
+                    !workFieldsOpen &&
+                    profileStyles.filterTreeHeaderError
+                )}
+              >
+                {workFieldsOpen
+                  ? `you have selected ${selectedWorkFields.length} of ${maxCatalogLimits.work_fields} work fields`
+                  : selectedWorkFields.length >= maxCatalogLimits.work_fields
+                    ? "maximum number of work fields reached"
+                    : selectedWorkFields.length === 0
+                      ? "please select at least one work field."
+                      : `choose max. ${maxCatalogLimits.work_fields} work fields`}
+              </span>
+            }
+            isMobileModal={true}
+            selectedCount={selectedWorkFields.length}
+            maxLimit={maxCatalogLimits.work_fields}
+            isOpen={workFieldsOpen}
+            toggleOpen={() => setWorkFieldsOpen(!workFieldsOpen)}
+            isParentSelectable={false}
+            availableFilters={availableWorkFields}
+            selectedParents={selectedWorkFields}
+            selectedChildren={selectedWorkFields}
+            setSelectedParents={handleWorkFieldSelect}
+            setSelectedChildren={handleWorkFieldSelect}
+            resultCount={selectedWorkFields.length}
+            hasError={!!errors?.workfields}
+          />
+        </div>
+        <TagList
+          items={selectedWorkFields.map((f) => ({ key: f, label: f }))}
+          tagStyle={searchStyles.workFieldTag}
+          onRemove={(i) =>
+            handleWorkFieldSelect(
+              selectedWorkFields.filter((_, idx) => idx !== i)
+            )
+          }
+        />
+        {errors?.workfields && <InputError error={errors.workfields} />}
+      </>
+    )}
 
-    <br />
+    {showGenres && (
+      <>
+        <br />
 
-    <div className={styles.labelGroup}>
-      <label className={styles.label}>music genres</label>
-      <InfoBubble>
-        you can add up to {maxCatalogLimits.genres} music genres to your
-        profile.
-      </InfoBubble>
-    </div>
-    <div ref={genresRef} className={profileStyles.genresContainer}>
-      <FilterTree
-        title="music genre"
-        header={
-          <span
-            className={classnames(
-              profileStyles.filterTreeHeader,
-              !!errors?.genres && profileStyles.filterTreeHeaderError
-            )}
-          >
-            {genresOpen
-              ? `you have selected ${selectedGenres.length} of ${maxCatalogLimits.genres} music genres`
-              : selectedGenres.length >= maxCatalogLimits.genres
-                ? "maximum number of music genres reached"
-                : `choose max. ${maxCatalogLimits.genres} music genres`}
-          </span>
-        }
-        isMobileModal={true}
-        selectedCount={selectedGenres.length}
-        maxLimit={maxCatalogLimits.genres}
-        isOpen={genresOpen}
-        toggleOpen={() => setGenresOpen(!genresOpen)}
-        isParentSelectable={true}
-        availableFilters={availableGenres}
-        selectedParents={selectedGenres}
-        selectedChildren={selectedGenres}
-        setSelectedParents={handleGenreSelect}
-        setSelectedChildren={handleGenreSelect}
-        resultCount={selectedGenres.length}
-        hasError={!!errors?.genres}
-      />
-    </div>
-    <TagList
-      items={selectedGenres.map((g) => ({ key: g, label: g }))}
-      tagStyle={searchStyles.genreTag}
-      onRemove={(i) =>
-        handleGenreSelect(selectedGenres.filter((_, idx) => idx !== i))
-      }
-    />
-    {errors?.genres && <InputError error={errors.genres} />}
+        <div className={styles.labelGroup}>
+          <label className={styles.label}>music genres</label>
+          <InfoBubble>
+            you can add up to {maxCatalogLimits.genres} music genres to your
+            profile.
+          </InfoBubble>
+        </div>
+        <div ref={genresRef} className={profileStyles.genresContainer}>
+          <FilterTree
+            title="music genre"
+            header={
+              <span
+                className={classnames(
+                  profileStyles.filterTreeHeader,
+                  !!errors?.genres && profileStyles.filterTreeHeaderError
+                )}
+              >
+                {genresOpen
+                  ? `you have selected ${selectedGenres.length} of ${maxCatalogLimits.genres} music genres`
+                  : selectedGenres.length >= maxCatalogLimits.genres
+                    ? "maximum number of music genres reached"
+                    : `choose max. ${maxCatalogLimits.genres} music genres`}
+              </span>
+            }
+            isMobileModal={true}
+            selectedCount={selectedGenres.length}
+            maxLimit={maxCatalogLimits.genres}
+            isOpen={genresOpen}
+            toggleOpen={() => setGenresOpen(!genresOpen)}
+            isParentSelectable={true}
+            availableFilters={availableGenres}
+            selectedParents={selectedGenres}
+            selectedChildren={selectedGenres}
+            setSelectedParents={handleGenreSelect}
+            setSelectedChildren={handleGenreSelect}
+            resultCount={selectedGenres.length}
+            hasError={!!errors?.genres}
+          />
+        </div>
+        <TagList
+          items={selectedGenres.map((g) => ({ key: g, label: g }))}
+          tagStyle={searchStyles.genreTag}
+          onRemove={(i) =>
+            handleGenreSelect(selectedGenres.filter((_, idx) => idx !== i))
+          }
+        />
+        {errors?.genres && <InputError error={errors.genres} />}
+      </>
+    )}
   </div>
 )
 

@@ -204,6 +204,138 @@ const fetchMemberById = async function (
   return result[0] as Member
 }
 
+const fetchAdminMemberById = async function (
+  memberId: string,
+  executor?: Executor
+): Promise<Member> {
+  const queryString = `
+    SELECT m.email
+         , m.slug
+         , m.slug_raw
+         , m.slug_cnt
+         , m.comment
+         , m.member_id
+         , m.member_status
+         , n.name AS display_name
+         , m.first_name
+         , m.last_name
+         , m.nickname
+         , COALESCE(m.nickname, m.first_name) AS greeting_name
+         , m.phone
+         , m.pronouns
+         , m.blurb
+         , m.year_deceased
+         , m.special_gender
+         , m.gender_explain
+         , COALESCE(g.locations, '[]'::json) AS locations
+         , a.aliases
+         , b.bands
+         , f.affiliations
+         , l.links
+         , COALESCE(w.workfields, '[]'::json) AS workfields
+         , u.genres
+         , JSON_BUILD_OBJECT(
+            'email', m.disclose_email,
+            'firstName', m.disclose_first_name,
+            'lastName', m.disclose_last_name,
+            'phone', m.disclose_phone,
+            'pronouns', m.disclose_pronouns,
+            'blurb', m.disclose_blurb,
+            'nickname', m.disclose_nickname
+         ) AS disclose
+         , (
+             SELECT JSON_AGG(
+                JSON_BUILD_OBJECT(
+                  'region', region_project,
+                  'name', name,
+                  'email', email,
+                  'web_link', web_link,
+                  'phone', phone
+                )
+                ORDER BY rank, name
+              )
+               FROM names
+              WHERE name_type = 'booking_contact'
+                    AND member_id = m.member_id
+         ) AS booking
+      FROM members m
+ LEFT JOIN names n
+           ON n.member_id = m.member_id
+           AND n.name_type = 'display_name'::name_type
+ LEFT JOIN LATERAL (
+          SELECT gc.member_id
+               , JSON_AGG(
+                  JSON_BUILD_OBJECT(
+                    'name', LOWER(g.name),
+                    'geo_id', g.geo_id
+                  )
+                  ORDER BY gc.rank, g.name
+               ) AS locations
+            FROM geo_conn gc
+            JOIN geo.geo_v g ON g.geo_id = gc.geo_id
+           WHERE gc.member_id = m.member_id
+        GROUP BY gc.member_id
+           ) g ON true
+ LEFT JOIN (
+          SELECT c.member_id
+               , JSON_AGG(c.name ORDER BY c.rank DESC, c.name) AS workfields
+            FROM fieldsgenres_conn c
+            JOIN fieldsgenres_v f ON f.name = c.name
+           WHERE f.path[1] = 'work field'
+        GROUP BY c.member_id
+           ) w ON w.member_id = m.member_id
+ LEFT JOIN (
+          SELECT c.member_id
+               , JSONB_AGG(c.name ORDER BY c.rank DESC, c.name) AS genres
+            FROM fieldsgenres_conn c
+            JOIN fieldsgenres_v f ON f.name = c.name
+           WHERE f.path[1] = 'music genre'
+        GROUP BY c.member_id
+          ) u ON u.member_id = m.member_id
+ LEFT JOIN (
+          SELECT member_id
+               , JSON_AGG(name ORDER BY rank, name) AS aliases
+            FROM names
+           WHERE name_type = 'alias'::name_type
+        GROUP BY member_id
+          ) a ON a.member_id = m.member_id
+ LEFT JOIN (
+          SELECT member_id
+               , JSON_AGG(name ORDER BY rank, name) AS bands
+            FROM names
+           WHERE name_type = 'band'::name_type
+        GROUP BY member_id
+          ) b ON b.member_id = m.member_id
+ LEFT JOIN (
+          SELECT member_id
+               , JSON_AGG(name ORDER BY rank, name) AS affiliations
+            FROM names
+           WHERE name_type = 'affiliation'::name_type
+        GROUP BY member_id
+          ) f ON f.member_id = m.member_id
+ LEFT JOIN (
+          SELECT member_id
+              , JSON_AGG(
+                  JSON_BUILD_OBJECT(
+                    'url', web_link,
+                    'service', web_link_sm
+                  )
+                ORDER BY name_type, rank, name
+              ) AS links
+            FROM names
+           WHERE name_type IN ('link', 'display_name')
+                 AND web_link IS NOT NULL
+        GROUP BY member_id
+          ) l ON l.member_id = m.member_id
+     WHERE m.member_id = $1
+  `
+  const result = await runQuery(queryString, [memberId], executor)
+  if (result.length < 1 || result.length > 1) {
+    throw new Error("Member not found")
+  }
+  return result[0] as Member
+}
+
 /*
  * Set up the initial member profile from the CreateAccountForm Has less
  * datapoints than the updateMemberProfile function and requires its lateral
@@ -755,6 +887,7 @@ export {
   deleteMember,
   fetchFollowedMembers,
   fetchMemberById,
+  fetchAdminMemberById,
   followMember,
   getMember,
   getMemberProfileData,

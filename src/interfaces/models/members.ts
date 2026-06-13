@@ -1,4 +1,5 @@
 import type DiscloseLevel from "../DiscloseLevel"
+import type MemberStatus from "../MemberStatus"
 
 type Restricted<T> = T | null
 
@@ -14,6 +15,7 @@ export type Disclosure = {
 
 export interface Member {
   member_id: number
+  member_status: MemberStatus
   email: string | null
   slug: string
   slug_raw?: string | null

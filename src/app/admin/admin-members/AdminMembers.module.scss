@@ -156,7 +156,7 @@ $admin-members-grid: 60px minmax(160px, 1fr) minmax(150px, 1fr)
   border: 2px solid var(--fp-accent, #{v.$mint});
   padding: 6px 12px;
   font-family: inherit;
-  font-size: 14px;
+  font-size: 20px;
   text-transform: lowercase;
   cursor: pointer;
 }
@@ -166,7 +166,6 @@ $admin-members-grid: 60px minmax(160px, 1fr) minmax(150px, 1fr)
 }
 
 .settingsToggleButton {
-  font-size: 20px;
   border: 2px solid black;
 }
 
@@ -196,20 +195,25 @@ $admin-members-grid: 60px minmax(160px, 1fr) minmax(150px, 1fr)
   color: white;
 }
 
-.idDeceasedRow {
+.idStatusRow {
   display: flex;
   gap: 24px;
   align-items: flex-start;
 }
 
 .idField,
-.deceasedField {
+.statusField {
   flex: 1;
   min-width: 0;
 }
 
-.memberIdValue {
+.memberIdValue,
+.memberStatusValue {
   padding-top: 8px;
+  font-weight: bold;
+}
+
+.memberIdValue {
   font-variant-numeric: tabular-nums;
 }
 
@@ -237,6 +241,24 @@ $admin-members-grid: 60px minmax(160px, 1fr) minmax(150px, 1fr)
 .editSection {
   border-top: 2px solid var(--fp-accent, #{v.$mint});
   padding-top: 20px;
+}
+
+// the profile fields are wrapped in a fieldset so a single disabled attribute
+// can switch the whole form read-only; strip the browser's default chrome so
+// it lays out exactly like the plain block it replaces
+.editFieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+// read-only members (applicants, approved): the disabled fieldset already
+// blocks every native control, this mutes the block and neutralises the custom
+// dropdowns the fieldset can't reach on its own
+.readOnlyFieldset {
+  opacity: 0.55;
+  pointer-events: none;
 }
 
 @media (max-width: 900px) {
