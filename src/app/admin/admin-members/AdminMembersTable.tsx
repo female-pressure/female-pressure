@@ -32,7 +32,6 @@ import {
 } from "@/lib/search"
 import openArrow from "../../../../public/symbols/arrow-down-black.svg"
 import clearSymbol from "../../../../public/symbols/clearSymbol.svg"
-import checkboxXThin from "../../../../public/symbols/checkboxXThin.svg"
 import commentIcon from "../../../../public/symbols/commentIcon.svg"
 
 import tableStyles from "../join-requests/pending-join-requests/JoinRequestsTable.module.scss"
@@ -344,9 +343,7 @@ const AdminMembersTable = ({
 
   const toggleStatusFilter = (statusFilter: StatusFilter) => {
     setSelectedStatusFilters((previousStatusFilters) =>
-      previousStatusFilters.includes(statusFilter)
-        ? previousStatusFilters.filter((filter) => filter !== statusFilter)
-        : [...previousStatusFilters, statusFilter]
+      previousStatusFilters.includes(statusFilter) ? [] : [statusFilter]
     )
   }
 
@@ -481,9 +478,7 @@ const AdminMembersTable = ({
                 {filteredMembers.length}{" "}
                 {filteredMembers.length === 1 ? "result" : "results"}
               </div>
-              {(term ||
-                filters.length > 0 ||
-                selectedStatusFilters.length > 0) && (
+              {(term || filters.length > 0) && (
                 <div className={styles.filterPills}>
                   {term && (
                     <div
@@ -539,22 +534,6 @@ const AdminMembersTable = ({
                           size={15}
                           color="black"
                           onClick={() => removeFilter(tag)}
-                        />
-                      </div>
-                    )
-                  })}
-                  {selectedStatusFilters.map((statusFilter) => {
-                    const [, statusValue] = statusFilter.split(":")
-                    return (
-                      <div key={statusFilter} className={selectorStyles.tag}>
-                        <span>{formatStatusLabel(statusValue)}</span>
-                        <MaskedIcon
-                          src={checkboxXThin}
-                          alt="clear symbol"
-                          className={selectorStyles.removeTagButton}
-                          size={16}
-                          color="black"
-                          onClick={() => toggleStatusFilter(statusFilter)}
                         />
                       </div>
                     )

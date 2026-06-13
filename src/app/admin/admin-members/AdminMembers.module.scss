@@ -166,7 +166,6 @@ $admin-members-grid: 60px minmax(160px, 1fr) minmax(150px, 1fr)
 }
 
 .settingsToggleButton {
-  font-size: 20px;
   border: 2px solid black;
 }
 
@@ -210,7 +209,7 @@ $admin-members-grid: 60px minmax(160px, 1fr) minmax(150px, 1fr)
 
 .memberIdValue,
 .memberStatusValue {
-  padding-top: 4px;
+  padding-top: 8px;
   font-weight: bold;
 }
 
