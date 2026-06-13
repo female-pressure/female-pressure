@@ -32,6 +32,11 @@ export interface Member {
   year_deceased: number | null
   special_gender: boolean
   gender_explain: string | null
+  join_motive: string | null
+  created: string | null
+  approved: string | null
+  member_since: string | null
+  last_updated: string | null
   locations: Array<{ name: string; geo_id: string }>
   aliases: string[] | null
   bands: string[] | null
