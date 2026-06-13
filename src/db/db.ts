@@ -23,6 +23,18 @@ class DataBaseError extends Error {
 const pool = new Pool()
 
 /**
+ * pg surfaces idle-client failures (the backend closing a connection, an
+ * idle-timeout reap, a network blip) as an `error` event on the pool. With no
+ * listener attached pg rethrows it as an uncaught exception and the whole
+ * process dies. pg removes the broken client itself — we only need to keep the
+ * event from going unhandled.
+ */
+pool.on("error", (error) => {
+  // eslint-disable-next-line no-console
+  console.error("unexpected error on idle database client", error)
+})
+
+/**
  * Runs query based on parameter array provided. DB Driver requires second
  * argument to be array. Pass a transaction client as `executor` to run inside
  * a transaction; defaults to the pool (its own autocommit transaction).
