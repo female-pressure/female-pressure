@@ -3,6 +3,7 @@
 import type { Member } from "@/interfaces/models/members"
 
 import { hasPublicProfile } from "@/lib/memberStatus"
+import AdminMemberInfoFields from "./AdminMemberInfoFields"
 import AdminDisplayNameForm from "./AdminDisplayNameForm"
 import AdminSlugEditForm from "./AdminSlugEditForm"
 import AdminMemberCommentField from "./AdminMemberCommentField"
@@ -31,6 +32,7 @@ const AdminAccountEditForm = ({ memberId, member, onDeleted }: Props) => {
           />
         </>
       )}
+      <AdminMemberInfoFields member={member} />
       <AdminMemberCommentField memberId={memberId} comment={member.comment} />
       <AdminDeleteMemberForm memberId={memberId} onDeleted={onDeleted} />
     </div>

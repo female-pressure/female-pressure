@@ -227,6 +227,11 @@ const fetchAdminMemberById = async function (
          , m.year_deceased
          , m.special_gender
          , m.gender_explain
+         , m.join_motive
+         , to_char(m.created, 'YYYY-MM-DD') AS created
+         , to_char(m.approved, 'YYYY-MM-DD') AS approved
+         , to_char(m.member_since, 'YYYY-MM-DD') AS member_since
+         , to_char(m.last_updated, 'YYYY-MM-DD') AS last_updated
          , COALESCE(g.locations, '[]'::json) AS locations
          , a.aliases
          , b.bands
