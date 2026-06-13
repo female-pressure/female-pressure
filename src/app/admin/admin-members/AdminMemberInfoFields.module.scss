@@ -36,8 +36,7 @@
   user-select: text;
 }
 
-// matches the read-only gender checkbox in the join-requests table
-.checkboxOverride {
+.infoGrid .checkboxOverride {
   input[type="checkbox"] {
     border-color: black;
     border-width: 1px;
@@ -57,7 +56,7 @@
   }
 }
 
-.checkboxMissing {
+.infoGrid .checkboxMissing {
   input[type="checkbox"] {
     border-color: v.$error;
   }
