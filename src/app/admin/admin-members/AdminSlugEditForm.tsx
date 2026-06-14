@@ -37,6 +37,10 @@ const AdminSlugEditForm = ({ memberId, slugRaw, slugCount }: Props) => {
   const [slugCountValue, setSlugCountValue] = useState(
     slugCount === null || slugCount === undefined ? "" : slugCount.toString()
   )
+  const [savedSlugRaw, setSavedSlugRaw] = useState(slugRaw ?? "")
+  const [savedSlugCount, setSavedSlugCount] = useState(
+    slugCount === null || slugCount === undefined ? "" : slugCount.toString()
+  )
 
   const boundUpdate = updateMemberSlugAsAdmin.bind(
     null,
@@ -70,8 +74,13 @@ const AdminSlugEditForm = ({ memberId, slugRaw, slugCount }: Props) => {
   useEffect(() => {
     if (state.success) {
       setErrors(undefined)
+      setSavedSlugRaw(slugRawValue)
+      setSavedSlugCount(slugCountValue)
     }
   }, [state.success])
+
+  const changed =
+    slugRawValue !== savedSlugRaw || slugCountValue !== savedSlugCount
 
   return (
     <form action={action} noValidate>
@@ -99,9 +108,10 @@ const AdminSlugEditForm = ({ memberId, slugRaw, slugCount }: Props) => {
         <aside className={classnames(layout.info, layout.infoAccent)}>
           <AdminInfoBubble variant="accent" />
           <div>
-            slug_raw is generated from the display name and editable here if
-            needed. allowed characters: lowercase letters [a-z], digits [0-9],
-            dashes [-]. no leading, trailing, or consecutive dashes.
+            the slug is built from slug raw and slug count. slug_raw is
+            generated from the display name. edit it here if needed. allowed are
+            lowercase letters [a-z], digits [0-9], dashes [-]. no leading,
+            trailing, or consecutive dashes.
           </div>
         </aside>
       </div>
@@ -131,9 +141,9 @@ const AdminSlugEditForm = ({ memberId, slugRaw, slugCount }: Props) => {
         <aside className={classnames(layout.info, layout.infoAccent)}>
           <AdminInfoBubble variant="accent" />
           <div>
-            the profile url is built from slug_raw and slug_count. when members
-            share the same slug_raw, a number, slug_cnt, is appended to keep
-            them unique. leave the field empty or enter [null] if not needed.
+            when members share the same slug_raw, a number, slug_cnt, is
+            appended to keep the slugs unique. allowed are only digits [0-9].
+            leave the field empty or enter [null] if not needed.
           </div>
         </aside>
       </div>
@@ -146,14 +156,14 @@ const AdminSlugEditForm = ({ memberId, slugRaw, slugCount }: Props) => {
               formStyles.submitButton,
               formStyles.accountSettings
             )}
-            disabled={pending}
+            disabled={pending || !changed}
           />
           <FormFlash
             errorMessage={state?.error}
             success={state.success}
             reset={reset}
           >
-            slug updated.
+            slug updated
           </FormFlash>
         </div>
 

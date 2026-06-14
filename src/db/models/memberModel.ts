@@ -33,6 +33,7 @@ interface UpdateableMemberColumns {
   slug_raw: string
   slug_cnt: number | null
   year_deceased: number | null
+  admin_status: string | null
 }
 
 export const MINUTES_LOCKED = 6 * 60
@@ -217,6 +218,7 @@ const fetchAdminMemberById = async function (
          , m.comment
          , m.member_id
          , m.member_status
+         , m.admin_status
          , n.name AS display_name
          , m.first_name
          , m.last_name

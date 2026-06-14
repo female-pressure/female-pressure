@@ -36,6 +36,7 @@ const AdminDisplayNameForm = ({ memberId, member }: Props) => {
   const [inputDisplayName, setInputDisplayName] = useState("")
   const [previewSlug, setPreviewSlug] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
+  const [showConfirmation, setShowConfirmation] = useState(false)
   const [errors, setErrors] = useState<FormError | undefined>()
 
   const boundUpdate = updateDisplayNameAsAdmin.bind(
@@ -57,6 +58,9 @@ const AdminDisplayNameForm = ({ memberId, member }: Props) => {
 
   useEffect(() => {
     setErrors(state.errors)
+    if (state.errors) {
+      setShowConfirmation(false)
+    }
   }, [state.errors])
 
   useEffect(() => {
@@ -66,6 +70,7 @@ const AdminDisplayNameForm = ({ memberId, member }: Props) => {
       setInputDisplayName("")
       setPreviewSlug(null)
       setNotice(null)
+      setShowConfirmation(false)
     }
   }, [state.success, state.profile])
 
@@ -73,6 +78,7 @@ const AdminDisplayNameForm = ({ memberId, member }: Props) => {
     setInputDisplayName(event.target.value)
     setPreviewSlug(null)
     setNotice(null)
+    setShowConfirmation(false)
     if (errors?.displayName) {
       setErrors(deleteKey(errors, "displayName"))
     }
@@ -103,10 +109,29 @@ const AdminDisplayNameForm = ({ memberId, member }: Props) => {
     setNotice(result.notice)
   }
 
+  function handleKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
+    if (event.key !== "Enter") {
+      return
+    }
+    event.preventDefault()
+    event.stopPropagation()
+    handlePreview()
+  }
+
+  async function handleChangeClick() {
+    if (!inputDisplayName || inputDisplayName === displayName) {
+      return
+    }
+    const result = await previewSlugAsAdmin(memberId, inputDisplayName)
+    setNotice(result.notice)
+    startTransition(reset)
+    setShowConfirmation(true)
+  }
+
   return (
     <form action={action} noValidate className={layout.stack}>
       <div className={layout.control}>
-        <label className={styles.label}>display / artist name</label>
+        <label className={styles.label}>display name</label>
         <div className={classnames(isDeceased && "deceased")}>
           <p className={styles.displayNameText}>{displayName}</p>
         </div>
@@ -116,7 +141,7 @@ const AdminDisplayNameForm = ({ memberId, member }: Props) => {
       <div className={layout.field}>
         <div className={layout.control}>
           <label htmlFor="displayName" className={styles.label}>
-            change display / artist name
+            change display name
           </label>
           <input
             type="text"
@@ -125,6 +150,7 @@ const AdminDisplayNameForm = ({ memberId, member }: Props) => {
             value={inputDisplayName}
             onChange={handleChange}
             onBlur={handleBlur}
+            onKeyDown={handleKeyDown}
             className={classnames(
               styles.input,
               errors?.displayName && styles.inputError
@@ -145,19 +171,57 @@ const AdminDisplayNameForm = ({ memberId, member }: Props) => {
               femalepressure.net/p/{previewSlug}
             </p>
           )}
-          {notice && <p>{notice}</p>}
+          {notice && <p style={{ fontSize: 14, marginBottom: 10 }}>{notice}</p>}
 
-          <SubmitButton
-            value="change display / artist name"
-            className={classnames(styles.warning, styles.accountSettings)}
-            disabled={pending || !inputDisplayName || !!errors?.displayName}
-          />
+          {showConfirmation ? (
+            <>
+              <label className={classnames(styles.label, styles.error)}>
+                confirm change
+              </label>
+              <label className={classnames(styles.label, styles.warningText)}>
+                please keep in mind that a member&apos;s profile url can be
+                changed only once every 6 months.
+              </label>
+              <SubmitButton
+                value="yes, change the display name"
+                className={classnames(styles.warning, styles.noTopMargin)}
+                disabled={pending || !!errors?.displayName}
+              />
+              <button
+                type="button"
+                className={classnames(
+                  styles.submitButton,
+                  styles.accountSettings
+                )}
+                onClick={() => {
+                  setShowConfirmation(false)
+                  setPreviewSlug(null)
+                }}
+              >
+                no, don&apos;t change
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              className={classnames(
+                styles.submitButton,
+                styles.warning,
+                styles.accountSettings
+              )}
+              onClick={handleChangeClick}
+              disabled={!inputDisplayName || !!errors?.displayName}
+            >
+              change display name
+            </button>
+          )}
+
           <FormFlash
             errorMessage={state?.error}
             success={state.success}
             reset={reset}
           >
-            display / artist name updated.
+            display name updated.
           </FormFlash>
         </div>
 

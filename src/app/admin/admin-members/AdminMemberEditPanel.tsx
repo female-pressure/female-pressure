@@ -21,6 +21,7 @@ interface Props {
   availablePronouns: string[]
   availableWorkFields: WorkFields
   maxCatalogLimits: MaxCatalogLimits
+  adminStatuses: string[]
   onBack: () => void
 }
 
@@ -32,6 +33,7 @@ const AdminMemberEditPanel = ({
   availablePronouns,
   availableWorkFields,
   maxCatalogLimits,
+  adminStatuses,
   onBack,
 }: Props) => {
   // the action/model layer keys members by string id (it matches the
@@ -110,6 +112,7 @@ const AdminMemberEditPanel = ({
         <AdminAccountEditForm
           memberId={memberId}
           member={formData}
+          adminStatuses={adminStatuses}
           onDeleted={onBack}
         />
       )}

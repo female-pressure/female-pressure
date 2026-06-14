@@ -140,6 +140,24 @@ export async function updateMemberSlugAsAdmin(
   return { success: true }
 }
 
+export async function updateAdminStatusAsAdmin(
+  memberId: string,
+  adminStatus: string | null
+) {
+  const authError = await requireSuperadmin()
+  if (authError) {
+    return { success: false, error: authError }
+  }
+
+  const result = await withLegacyConsentBypass(memberId, (client) =>
+    updateMember(memberId, { admin_status: adminStatus }, client)
+  )
+  if (!result) {
+    return { success: false, error: "admin status could not be saved" }
+  }
+  return { success: true }
+}
+
 export async function updateMemberCommentAsAdmin(
   memberId: string,
   comment: string

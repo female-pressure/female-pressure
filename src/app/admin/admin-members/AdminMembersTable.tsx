@@ -406,6 +406,7 @@ const AdminMembersTable = ({
             availablePronouns={availablePronouns}
             availableWorkFields={availableWorkFields}
             maxCatalogLimits={maxCatalogLimits}
+            adminStatuses={availableStatuses.admin}
             onBack={closeEditPanel}
           />
         ) : (
