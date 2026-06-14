@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react"
 import { updateMemberCommentAsAdmin } from "./adminAccountActions"
 
 import formStyles from "@/components/form/Form.module.scss"
-import styles from "./AdminMemberCommentField.module.scss"
+import layout from "./AdminAccountEditForm.module.scss"
 
 interface Props {
   memberId: string
@@ -42,8 +42,8 @@ const AdminMemberCommentField = ({ memberId, comment }: Props) => {
   useEffect(() => () => clearTimeout(timer.current), [])
 
   return (
-    <div className={formStyles.formWrapper}>
-      <div className={formStyles.formGroup}>
+    <div className={layout.field}>
+      <div className={layout.control}>
         <label htmlFor="admin_member_comment" className={formStyles.label}>
           comment
         </label>
@@ -53,7 +53,7 @@ const AdminMemberCommentField = ({ memberId, comment }: Props) => {
           value={value}
           onChange={handleChange}
           onBlur={handleBlur}
-          className={`${formStyles.textarea} ${styles.commentTextarea}`}
+          className={`${formStyles.textarea} ${layout.commentTextarea}`}
         />
       </div>
     </div>
