@@ -1,14 +1,7 @@
 import classnames from "classnames"
 import Image from "next/image"
-import { createContext, useContext } from "react"
 import infoWarning from "../../../public/symbols/infoWarning.svg"
 import styles from "./InfoBubble.module.scss"
-
-// info bubbles show by default; wrap a subtree in
-// <InfoBubbleVisibilityProvider value={false}> to suppress them
-// (e.g. the admin profile-settings tab)
-const InfoBubbleVisibilityContext = createContext(true)
-export const InfoBubbleVisibilityProvider = InfoBubbleVisibilityContext.Provider
 
 interface Props {
   children: React.ReactNode
@@ -40,11 +33,6 @@ const InfoIcon = ({ className }: { className?: string }) => (
 )
 
 const InfoBubble = ({ children, warning }: Props) => {
-  const visible = useContext(InfoBubbleVisibilityContext)
-  if (!visible) {
-    return null
-  }
-
   return (
     <div className={styles.infoBubble}>
       {warning ? (

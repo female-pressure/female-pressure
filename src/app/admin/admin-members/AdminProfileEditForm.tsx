@@ -388,6 +388,8 @@ const AdminProfileEditForm = ({
       : profile.year_deceased
     )?.toString() ?? "")
 
+  const isDeceased = profile.member_status === "deceased_member"
+
   // applicants and approved members are managed in the join/approval flow, so
   // their profile opens read-only here (the comment field, on the account tab,
   // stays editable for everyone)
@@ -413,6 +415,7 @@ const AdminProfileEditForm = ({
   const hasPronouns = !!formData.pronouns
   const hasPhone = !!formData.phone?.trim()
   const hasBlurb = !!formData.blurb?.trim()
+  const isUnverifiedEmail = !formData.email && !!formData.email_tobe
 
   return (
     <div className={profileStyles.memberSettings}>
@@ -467,9 +470,8 @@ const AdminProfileEditForm = ({
               <div className={styles.labelGroup}>
                 <label className={styles.label}>aliases</label>
                 <InfoBubble>
-                  you can add up to {maxCatalogLimits.aliases} aliases / other
-                  artist names you use. the maximum length of a name is 50
-                  characters.
+                  you can add up to {maxCatalogLimits.aliases} aliases. the
+                  maximum length of a name is 50 characters.
                 </InfoBubble>
               </div>
               <AddableField
@@ -496,9 +498,8 @@ const AdminProfileEditForm = ({
               <div className={styles.labelGroup}>
                 <label className={styles.label}>in bands</label>
                 <InfoBubble>
-                  you can add up to {maxCatalogLimits.bands} bands or
-                  performance groups you are part of. the maximum length of a
-                  name is 50 characters.
+                  you can add up to {maxCatalogLimits.bands} bands names. the
+                  maximum length of a name is 50 characters.
                 </InfoBubble>
               </div>
               <AddableField
@@ -531,6 +532,13 @@ const AdminProfileEditForm = ({
               locationRef={locationRef}
               maxCatalogLimits={maxCatalogLimits}
               errors={errors}
+              infoBubble={
+                <InfoBubble>
+                  you can add up to {maxCatalogLimits.locations} locations and
+                  there must have at least one. the first location is the
+                  primary one.
+                </InfoBubble>
+              }
             />
           )}
 
@@ -552,6 +560,17 @@ const AdminProfileEditForm = ({
               genresRef={genresRef}
               maxCatalogLimits={maxCatalogLimits}
               errors={errors}
+              workFieldsInfo={
+                <InfoBubble>
+                  you can add up to {maxCatalogLimits.work_fields} work fields
+                  and there must have at least one.
+                </InfoBubble>
+              }
+              genresInfo={
+                <InfoBubble>
+                  you can add up to {maxCatalogLimits.genres} music genres to.
+                </InfoBubble>
+              }
             />
           )}
 
@@ -562,11 +581,9 @@ const AdminProfileEditForm = ({
                   web links<span className={styles.asterisk}>*</span>
                 </label>
                 <InfoBubble>
-                  you can add up to {maxCatalogLimits.links} links to your
-                  profile and you must have at least one.
-                  <br />
-                  <br />
-                  please enter valid links starting with https:// or http://.
+                  you can add up to {maxCatalogLimits.links} links and there
+                  must be at least one. please enter valid links starting with
+                  https:// or http://.
                 </InfoBubble>
               </div>
               <WebLinkGroupField
@@ -591,10 +608,10 @@ const AdminProfileEditForm = ({
               <div className={styles.labelGroup}>
                 <label className={styles.label}>affiliations</label>
                 <InfoBubble>
-                  you can add up to {maxCatalogLimits.affiliations} affiliations
-                  to your name. this can be a crew or collective you are part
-                  of, a record label, an agency etc. the maximum length of a
-                  name is 50 characters.
+                  you can add up to {maxCatalogLimits.affiliations}{" "}
+                  affiliations. this can be a crew or collective, a record
+                  label, an agency etc. the maximum length of a name is 50
+                  characters.
                 </InfoBubble>
               </div>
               <AddableField
@@ -619,7 +636,7 @@ const AdminProfileEditForm = ({
             </div>
           )}
 
-          {show(hasBooking) && (
+          {!isDeceased && show(hasBooking) && (
             <div className={styles.formGroup}>
               <div className={styles.labelGroup}>
                 <label className={styles.label}>booking contact</label>
@@ -658,12 +675,6 @@ const AdminProfileEditForm = ({
               <label htmlFor="first_name" className={styles.label}>
                 first name<span className={styles.asterisk}>*</span>
               </label>
-              <InfoBubble>
-                you can choose whether you want to disclose your first name to
-                other members [default setting], only to the admins [private],
-                or whether to show it on your public profile [public]. the
-                maximum length of a name is 50 characters.
-              </InfoBubble>
             </div>
             <input
               type="text"
@@ -689,12 +700,6 @@ const AdminProfileEditForm = ({
               <label htmlFor="last_name" className={styles.label}>
                 last name<span className={styles.asterisk}>*</span>
               </label>
-              <InfoBubble>
-                you can choose whether you want to disclose your last name to
-                other members, only to the admins [private, default setting], or
-                whether to show it on your public profile [public]. the maximum
-                length of a name is 50 characters.
-              </InfoBubble>
             </div>
             <input
               type="text"
@@ -722,12 +727,6 @@ const AdminProfileEditForm = ({
                   <label htmlFor="nickname" className={styles.label}>
                     nickname
                   </label>
-                  <InfoBubble>
-                    you can choose whether you want to disclose your nickname to
-                    other members [default setting], only to the admins
-                    [private], or whether to show it on your public profile
-                    [public]. the maximum length of a name is 50 characters.
-                  </InfoBubble>
                 </div>
                 <input
                   type="text"
@@ -757,14 +756,6 @@ const AdminProfileEditForm = ({
                 <label htmlFor="pronouns" className={styles.label}>
                   pronouns
                 </label>
-                <InfoBubble>
-                  you can select the set of pronouns you want other people to
-                  use when they talk or write about you. <br />
-                  <br />
-                  you can choose whether you want to disclose your pronouns to
-                  other members [default setting], only to the admins [private],
-                  or whether to show them on your public profile [public].
-                </InfoBubble>
               </div>
               <CustomSelect
                 selected={formData.pronouns}
@@ -781,31 +772,59 @@ const AdminProfileEditForm = ({
             </div>
           )}
 
-          <div className={styles.formGroup}>
-            <div className={styles.labelGroup}>
-              <label htmlFor="email" className={styles.label}>
-                email<span className={styles.asterisk}>*</span>
-              </label>
-              <InfoBubble>
-                the email address can only be changed by the member, because it
-                has to be verified. you can still set who the address is
-                disclosed to.
-              </InfoBubble>
+          {!isDeceased && (
+            <div className={styles.formGroup}>
+              <div className={styles.labelGroup}>
+                <label htmlFor="email" className={styles.label}>
+                  {isUnverifiedEmail ? (
+                    "unverified email"
+                  ) : (
+                    <>
+                      email<span className={styles.asterisk}>*</span>
+                    </>
+                  )}
+                </label>
+                <InfoBubble>
+                  admins can change the disclosure of a member's email but
+                  cannot change the address itself. the privacy selector of
+                  unverified email addresses is disabled.
+                </InfoBubble>
+              </div>
+              <div
+                className={
+                  isUnverifiedEmail ? adminStyles.unverifiedEmail : undefined
+                }
+              >
+                {isUnverifiedEmail ? formData.email_tobe : formData.email}
+              </div>
+              {isUnverifiedEmail ? (
+                <div className={adminStyles.disabledSelector}>
+                  <PrivacySelector
+                    value={formData.disclose.email}
+                    onChange={(value) => handleDiscloseChange("email", value)}
+                    disabled={
+                      (formData.links || []).length === 0
+                        ? "private"
+                        : undefined
+                    }
+                  />
+                </div>
+              ) : (
+                <PrivacySelector
+                  value={formData.disclose.email}
+                  onChange={(value) => handleDiscloseChange("email", value)}
+                  disabled={
+                    (formData.links || []).length === 0 ? "private" : undefined
+                  }
+                />
+              )}
+              {errors?.discloseEmail && (
+                <InputError error={errors.discloseEmail} />
+              )}
             </div>
-            <div>{formData.email}</div>
-            <PrivacySelector
-              value={formData.disclose.email}
-              onChange={(value) => handleDiscloseChange("email", value)}
-              disabled={
-                (formData.links || []).length === 0 ? "private" : undefined
-              }
-            />
-            {errors?.discloseEmail && (
-              <InputError error={errors.discloseEmail} />
-            )}
-          </div>
+          )}
 
-          {show(hasPhone) && (
+          {!isDeceased && show(hasPhone) && (
             <div className={styles.formGroup}>
               <div className={styles.labelGroup}>
                 <label htmlFor="phone" className={styles.label}>
@@ -814,13 +833,8 @@ const AdminProfileEditForm = ({
                 <InfoBubble>
                   please enter the phone number in international format,
                   starting with + followed by your country code [e.g. +43 1
-                  10000]. only the plus sign, numbers, and spaces are allowed.{" "}
-                  <br />
-                  <br />
-                  you can choose whether you want to disclose your phone number
-                  to other members [default setting], only to the admins
-                  [private], or whether to show it in the contact section of
-                  your public profile [public].
+                  10000]. only the plus sign, numbers, and spaces are
+                  allowed.{" "}
                 </InfoBubble>
               </div>
               <input
@@ -850,18 +864,6 @@ const AdminProfileEditForm = ({
                 <label htmlFor="blurb" className={styles.label}>
                   blurb
                 </label>
-                <InfoBubble>
-                  this is a place for a short message or personal note, whether
-                  to other members, to the admins, or just to yourself. you may
-                  also use it as a brief description on your public profile.
-                  <br />
-                  <br />
-                  the maximum length is 303 characters.
-                  <br />
-                  <br />
-                  you can choose who can see your blurb: all members [default],
-                  only admins [private], or everyone [public].
-                </InfoBubble>
               </div>
               <textarea
                 id="blurb"

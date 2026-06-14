@@ -17,6 +17,7 @@ interface LocationsFieldProps {
   locationRef: React.RefObject<HTMLDivElement | null>
   maxCatalogLimits: MaxCatalogLimits
   errors?: FormError
+  infoBubble?: React.ReactNode
 }
 
 export const LocationsField: React.FC<LocationsFieldProps> = ({
@@ -28,17 +29,19 @@ export const LocationsField: React.FC<LocationsFieldProps> = ({
   locationRef,
   maxCatalogLimits,
   errors,
+  infoBubble = (
+    <InfoBubble>
+      you can add up to {maxCatalogLimits.locations} locations and you must have
+      at least one. the first location is where you are primarily based at.
+    </InfoBubble>
+  ),
 }) => (
   <div className={styles.formGroup}>
     <div className={styles.labelGroup}>
       <label className={styles.label}>
         location<span className={styles.asterisk}>*</span>
       </label>
-      <InfoBubble>
-        you can add up to {maxCatalogLimits.locations} locations and you must
-        have at least one. the first location is where you are primarily based
-        at.
-      </InfoBubble>
+      {infoBubble}
     </div>
     <LocationSearchField
       ref={locationRef}

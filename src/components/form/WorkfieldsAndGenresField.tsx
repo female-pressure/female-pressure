@@ -28,6 +28,8 @@ interface WorkFieldsAndGenresFieldProps {
   errors?: FormError
   showWorkFields?: boolean
   showGenres?: boolean
+  workFieldsInfo?: React.ReactNode
+  genresInfo?: React.ReactNode
 }
 
 export const WorkFieldsAndGenresField: React.FC<
@@ -49,6 +51,17 @@ export const WorkFieldsAndGenresField: React.FC<
   errors,
   showWorkFields = true,
   showGenres = true,
+  workFieldsInfo = (
+    <InfoBubble>
+      you can add up to {maxCatalogLimits.work_fields} work fields to your
+      profile and you must have at least one.
+    </InfoBubble>
+  ),
+  genresInfo = (
+    <InfoBubble>
+      you can add up to {maxCatalogLimits.genres} music genres to your profile.
+    </InfoBubble>
+  ),
 }) => (
   <div className={styles.formGroup}>
     {showWorkFields && (
@@ -57,10 +70,7 @@ export const WorkFieldsAndGenresField: React.FC<
           <label className={styles.label}>
             work fields<span className={styles.asterisk}>*</span>
           </label>
-          <InfoBubble>
-            you can add up to {maxCatalogLimits.work_fields} work fields to your
-            profile and you must have at least one.
-          </InfoBubble>
+          {workFieldsInfo}
         </div>
         <div ref={workFieldsRef} className={profileStyles.workFieldsContainer}>
           <FilterTree
@@ -117,10 +127,7 @@ export const WorkFieldsAndGenresField: React.FC<
 
         <div className={styles.labelGroup}>
           <label className={styles.label}>music genres</label>
-          <InfoBubble>
-            you can add up to {maxCatalogLimits.genres} music genres to your
-            profile.
-          </InfoBubble>
+          {genresInfo}
         </div>
         <div ref={genresRef} className={profileStyles.genresContainer}>
           <FilterTree

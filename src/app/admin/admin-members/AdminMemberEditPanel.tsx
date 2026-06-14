@@ -4,8 +4,6 @@ import type { Member } from "@/interfaces/models/members"
 import type { Genres, WorkFields } from "@/interfaces/models/search"
 import type { MaxCatalogLimits } from "@/interfaces/models/maxCatalog"
 
-import { InfoBubbleVisibilityProvider } from "@/components/shared/InfoBubble"
-
 import classnames from "classnames"
 import Image from "next/image"
 import { useState } from "react"
@@ -42,6 +40,7 @@ const AdminMemberEditPanel = ({
   const memberId = String(member.member_id)
   const [formData, setFormData] = useState<Member>(member)
   const [activePanel, setActivePanel] = useState<SettingsPanel>("profile")
+  const isDeceased = member.member_status === "deceased_member"
 
   const memberName = (
     formData.display_name ||
@@ -52,7 +51,7 @@ const AdminMemberEditPanel = ({
   return (
     <div className={styles.editPanel}>
       <div className={profileStyles.memberSettings}>
-        <h1>
+        <h1 className={isDeceased ? styles.deceasedHeading : undefined}>
           edit {memberName}&apos;s {activePanel}
         </h1>
         <div className={styles.settingsToggle}>
@@ -94,19 +93,17 @@ const AdminMemberEditPanel = ({
       </div>
 
       {activePanel === "profile" && (
-        <InfoBubbleVisibilityProvider value={false}>
-          <AdminProfileEditForm
-            memberId={memberId}
-            profile={formData}
-            availableGenres={availableGenres}
-            availablePronouns={availablePronouns}
-            availableWorkFields={availableWorkFields}
-            maxCatalogLimits={maxCatalogLimits}
-            onSaved={(updated) =>
-              setFormData((prev) => ({ ...prev, ...updated }))
-            }
-          />
-        </InfoBubbleVisibilityProvider>
+        <AdminProfileEditForm
+          memberId={memberId}
+          profile={formData}
+          availableGenres={availableGenres}
+          availablePronouns={availablePronouns}
+          availableWorkFields={availableWorkFields}
+          maxCatalogLimits={maxCatalogLimits}
+          onSaved={(updated) =>
+            setFormData((prev) => ({ ...prev, ...updated }))
+          }
+        />
       )}
 
       {activePanel === "account" && (

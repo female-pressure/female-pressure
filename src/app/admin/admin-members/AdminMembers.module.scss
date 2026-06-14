@@ -210,7 +210,6 @@ $admin-members-grid: 60px minmax(160px, 1fr) minmax(150px, 1fr)
 
 .memberIdValue,
 .memberStatusValue {
-  padding-top: 4px;
   font-weight: bold;
 }
 
@@ -252,6 +251,23 @@ $admin-members-grid: 60px minmax(160px, 1fr) minmax(150px, 1fr)
   padding: 0;
   border: 0;
   min-width: 0;
+}
+
+.deceasedHeading {
+  font-style: italic;
+}
+
+.unverifiedEmail {
+  font-style: italic;
+  color: v.$deceased;
+}
+
+// unverified (email_tobe) members: the address isn't real yet, so the disclose
+// selector underneath is muted and made non-interactive — same treatment as the
+// read-only fieldset
+.disabledSelector {
+  opacity: 0.55;
+  pointer-events: none;
 }
 
 // read-only members (applicants, approved): the disabled fieldset already

@@ -3,7 +3,7 @@
 .infoGrid {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 20px;
   max-width: 400px;
 }
 
@@ -21,7 +21,6 @@
 }
 
 .dateValue {
-  padding-top: 4px;
   font-weight: bold;
   user-select: text;
 }
@@ -32,7 +31,6 @@
 }
 
 .stackedValue {
-  padding-top: 4px;
   user-select: text;
 }
 

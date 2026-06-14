@@ -210,6 +210,7 @@ const fetchAdminMemberById = async function (
 ): Promise<Member> {
   const queryString = `
     SELECT m.email
+         , m.email_tobe
          , m.slug
          , m.slug_raw
          , m.slug_cnt

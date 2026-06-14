@@ -17,6 +17,7 @@ export interface Member {
   member_id: number
   member_status: MemberStatus
   email: string | null
+  email_tobe: string | null
   slug: string
   slug_raw?: string | null
   slug_cnt?: number | null
