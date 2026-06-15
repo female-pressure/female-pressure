@@ -167,7 +167,7 @@ const AdminSlugEditForm = ({ memberId, slugRaw, slugCount }: Props) => {
         </div>
 
         <aside className={classnames(layout.info, layout.infoError)}>
-          <AdminInfoBubble variant="error" />
+          <AdminInfoBubble />
           <div>
             if a slug update is blocked, this is the admin procedure:
             <br />

@@ -226,7 +226,7 @@ const AdminDisplayNameForm = ({ memberId, member }: Props) => {
         </div>
 
         <aside className={classnames(layout.info, layout.infoError)}>
-          <AdminInfoBubble variant="error" />
+          <AdminInfoBubble />
           <div>
             if a display name change is blocked, this is the admin procedure:
             <br />

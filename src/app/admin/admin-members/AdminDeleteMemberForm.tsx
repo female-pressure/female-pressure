@@ -86,7 +86,7 @@ const AdminDeleteMemberForm = ({ memberId, onDeleted }: Props) => {
       </div>
 
       <div className={classnames(layout.info, layout.infoError)}>
-        <AdminInfoBubble variant="error" />
+        <AdminInfoBubble />
         <div>
           deleting removes the member and their public profile from the site and
           ends their active sessions. this can&apos;t be undone.

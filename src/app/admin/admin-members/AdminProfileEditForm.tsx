@@ -785,9 +785,9 @@ const AdminProfileEditForm = ({
                   )}
                 </label>
                 <InfoBubble>
-                  admins can change the disclosure of a member's email but
-                  cannot change the address itself. the privacy selector of
-                  unverified email addresses is disabled.
+                  {isUnverifiedEmail
+                    ? "this email address is not verified."
+                    : "admins can change the disclosure of a member's email but cannot change the address itself."}
                 </InfoBubble>
               </div>
               <div
@@ -797,8 +797,8 @@ const AdminProfileEditForm = ({
               >
                 {isUnverifiedEmail ? formData.email_tobe : formData.email}
               </div>
-              {isUnverifiedEmail ? (
-                <div className={adminStyles.disabledSelector}>
+              {!isUnverifiedEmail && (
+                <>
                   <PrivacySelector
                     value={formData.disclose.email}
                     onChange={(value) => handleDiscloseChange("email", value)}
@@ -808,18 +808,10 @@ const AdminProfileEditForm = ({
                         : undefined
                     }
                   />
-                </div>
-              ) : (
-                <PrivacySelector
-                  value={formData.disclose.email}
-                  onChange={(value) => handleDiscloseChange("email", value)}
-                  disabled={
-                    (formData.links || []).length === 0 ? "private" : undefined
-                  }
-                />
-              )}
-              {errors?.discloseEmail && (
-                <InputError error={errors.discloseEmail} />
+                  {errors?.discloseEmail && (
+                    <InputError error={errors.discloseEmail} />
+                  )}
+                </>
               )}
             </div>
           )}

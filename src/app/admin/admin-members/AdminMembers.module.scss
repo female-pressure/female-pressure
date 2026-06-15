@@ -261,14 +261,6 @@ $admin-members-grid: 60px minmax(160px, 1fr) minmax(150px, 1fr)
   color: v.$deceased;
 }
 
-// unverified (email_tobe) members: the address isn't real yet, so the disclose
-// selector underneath is muted and made non-interactive — same treatment as the
-// read-only fieldset
-.disabledSelector {
-  opacity: 0.55;
-  pointer-events: none;
-}
-
 // read-only members (applicants, approved): the disabled fieldset already
 // blocks every native control, this mutes the block and neutralises the custom
 // dropdowns the fieldset can't reach on its own
