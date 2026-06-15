@@ -8,11 +8,9 @@ import type {
 } from "@/interfaces/models/search"
 import type { MaxCatalogLimits } from "@/interfaces/models/maxCatalog"
 import type { Member } from "@/interfaces/models/members"
-import type { Route } from "next"
 import type { AdminMemberRow } from "@/interfaces/AdminMemberRow"
 
 import classnames from "classnames"
-import Link from "next/link"
 import Image from "next/image"
 import { useRouter } from "next/navigation"
 import React, { useEffect, useMemo, useRef, useState } from "react"
@@ -657,19 +655,7 @@ const AdminMembersTable = ({
                       {member.member_id}
                     </div>
                     <div className={tableStyles.tableCell}>
-                      {member.profile_slug ? (
-                        <Link
-                          href={`/p/${member.profile_slug}` as Route}
-                          className="clickLink"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={(event) => event.stopPropagation()}
-                        >
-                          {member.display_name}
-                        </Link>
-                      ) : (
-                        (member.display_name ?? "-")
-                      )}
+                      {member.display_name ?? "-"}
                     </div>
                     <div className={tableStyles.tableCell}>
                       {member.name ?? "-"}

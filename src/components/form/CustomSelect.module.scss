@@ -52,7 +52,9 @@
   top: 100%;
   left: 0;
   right: 0;
-  background: v.$dropdown-background;
+  // admin context sets --fp-tinted-bg on .adminLayout; member context leaves it
+  // unset and falls back to the usual dropdown background
+  background: var(--fp-tinted-bg, #{v.$dropdown-background});
   box-shadow: 0 4px 4px 1px rgba(0, 0, 0, 0.23);
   z-index: 20;
   border: 1px solid var(--fp-accent, #{v.$mint});

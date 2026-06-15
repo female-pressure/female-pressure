@@ -7,7 +7,10 @@
 .bookingContactGroup {
   position: relative;
   width: 100%;
-  background-color: #ebf9f6;
+  // admin context sets --fp-tinted-bg on .adminLayout; member context leaves it
+  // unset and falls back to #ebf9f6. .error below is two classes, so the error
+  // background still wins over this single-class rule in both contexts
+  background-color: var(--fp-tinted-bg, #ebf9f6);
   padding: 10px 10px 50px 10px;
 
   &.error {

@@ -125,7 +125,7 @@ const AdminProfileEditForm = ({
         break
       case "validation-error":
         setFlashMessage({
-          message: "there were some errors with your form",
+          message: "there were some errors with the form",
           variant: "error",
         })
         break
@@ -563,12 +563,12 @@ const AdminProfileEditForm = ({
               workFieldsInfo={
                 <InfoBubble>
                   you can add up to {maxCatalogLimits.work_fields} work fields
-                  and there must have at least one.
+                  and there must be at least one.
                 </InfoBubble>
               }
               genresInfo={
                 <InfoBubble>
-                  you can add up to {maxCatalogLimits.genres} music genres to.
+                  you can add up to {maxCatalogLimits.genres} music genres.
                 </InfoBubble>
               }
             />
@@ -642,11 +642,9 @@ const AdminProfileEditForm = ({
                 <label className={styles.label}>booking contact</label>
                 <InfoBubble>
                   you can add up to {maxCatalogLimits.booking_contacts} booking
-                  contacts for different regions or projects.
-                  <br />
-                  <br />
-                  each contact must include the agent or agency name and one of
-                  the following: link, email address, or phone number.
+                  contacts for different regions or projects. each contact must
+                  include the agent or agency name and one of the following:
+                  link, email address, or phone number.
                   <br />
                   <br />
                   links must start with http:// or https://.
@@ -762,7 +760,7 @@ const AdminProfileEditForm = ({
                 onChange={(pronouns) => setFormData({ ...formData, pronouns })}
                 options={availablePronouns.map((p) => ({ label: p, value: p }))}
                 className={styles.input}
-                placeholder="select your pronouns"
+                placeholder="select pronouns"
               />
               {errors?.pronouns && <InputError error={errors.pronouns} />}
               <PrivacySelector
@@ -824,7 +822,7 @@ const AdminProfileEditForm = ({
                 </label>
                 <InfoBubble>
                   please enter the phone number in international format,
-                  starting with + followed by your country code [e.g. +43 1
+                  starting with + followed by the country code [e.g. +43 1
                   10000]. only the plus sign, numbers, and spaces are
                   allowed.{" "}
                 </InfoBubble>
@@ -840,7 +838,7 @@ const AdminProfileEditForm = ({
                   styles.input,
                   errors?.phone && styles.inputError
                 )}
-                placeholder="add your phone number"
+                placeholder="add phone number"
               />
               {errors?.phone && <InputError error={errors.phone} />}
               <PrivacySelector
@@ -867,7 +865,7 @@ const AdminProfileEditForm = ({
                   styles.textarea,
                   errors.blurb && styles.inputError
                 )}
-                placeholder="write something you’d like to share…"
+                placeholder="update something the member likes to share…"
               />
               <CharacterCounter
                 currentLength={formData.blurb?.length || 0}
