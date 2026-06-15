@@ -9,9 +9,11 @@ import {
 import { deleteMember, updateMember } from "@/db/models/memberModel"
 import { deleteAllSessionsForMember } from "@/db/models/sessionModel"
 import { withLegacyConsentBypass } from "@/db/legacyConsent"
-import { displayNameValidator } from "@/lib/validation/validators"
-
-const slugRawPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
+import {
+  displayNameValidator,
+  slugCountValidator,
+  slugValidator,
+} from "@/lib/validation/validators"
 
 export async function updateDisplayNameAsAdmin(
   memberId: string,
@@ -82,28 +84,30 @@ export async function updateMemberSlugAsAdmin(
 
   // the client sanitizer only strips disallowed characters, so enforce the
   // structural rules here: no leading/trailing dash, no consecutive dashes
-  if (!slugRawPattern.test(slugRaw)) {
+  const parsedSlug = slugValidator.safeParse(slugRaw)
+  if (!parsedSlug.success) {
     return {
       success: false,
       error: formError,
       errors: {
-        slug_raw: [
-          "allowed characters are lowercase letters, digits and single dashes, not at the start or end.",
-        ],
+        slug_raw: [parsedSlug.error.issues[0]?.message ?? "invalid slug"],
       },
     }
   }
 
-  const trimmedCount = slugCount.trim().toLowerCase()
-  const count =
-    trimmedCount === "" || trimmedCount === "null" ? null : Number(trimmedCount)
-  if (count !== null && !Number.isInteger(count)) {
+  const parsedCount = slugCountValidator.safeParse(slugCount)
+  if (!parsedCount.success) {
     return {
       success: false,
       error: formError,
-      errors: { slug_cnt: ["slug_count must be a whole number or empty."] },
+      errors: {
+        slug_cnt: [
+          parsedCount.error.issues[0]?.message ?? "invalid slug count",
+        ],
+      },
     }
   }
+  const count = parsedCount.data
 
   // wrapped so a not-yet-consented legacy member's slug write passes the gdpr
   // edit constraint. the slug-cooldown trigger is separate and can still fire
@@ -118,9 +122,6 @@ export async function updateMemberSlugAsAdmin(
       return { success: false, error: "slug could not be updated" }
     }
   } catch (error) {
-    // the slug-cooldown trigger raises a message shaped like: no update of slug
-    // to "x" possible, term to wait (6 mons) since last slug update (...) not
-    // kept. match its distinctive phrases so other db failures aren't mislabeled
     const blocked =
       error instanceof Error &&
       /no update of slug|term to wait|last slug update/i.test(error.message)

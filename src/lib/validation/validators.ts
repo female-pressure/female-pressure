@@ -5,7 +5,6 @@ import {
   maximumLength50CharactersError,
 } from "./errorMessages"
 
-// field validators, grouped for convenient import
 const urlValidator = url({
   protocol: /^https?$/,
   hostname: regexes.domain,
@@ -49,6 +48,23 @@ const displayNameValidator = stringMax(50).min(
   1,
   "you must have a display name / artist name"
 )
+const slugValidator = string().regex(
+  /^[a-z0-9](-?[a-z0-9]+)*$/,
+  "allowed characters are lowercase letters, digits and single dashes, not at the start or end."
+)
+const slugCountValidator = string()
+  .transform((val) => {
+    const trimmed = val.trim().toLowerCase()
+    return trimmed === "" || trimmed === "null" ? null : Number(trimmed)
+  })
+  .superRefine((val, ctx) => {
+    if (val !== null && !Number.isInteger(val)) {
+      ctx.addIssue({
+        code: "custom",
+        message: "slug_count must be a whole number or empty.",
+      })
+    }
+  })
 const passwordValidator = string().min(
   8,
   "minimum password length is 8 characters"
@@ -84,6 +100,8 @@ export {
   passwordValidator,
   phoneValidator,
   profileSettingsValidators,
+  slugCountValidator,
+  slugValidator,
   stringMax,
   urlValidator,
 }
