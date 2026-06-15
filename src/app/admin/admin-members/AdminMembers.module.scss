@@ -156,7 +156,7 @@ $admin-members-grid: 60px minmax(160px, 1fr) minmax(150px, 1fr)
   border: 2px solid var(--fp-accent, #{v.$mint});
   padding: 6px 12px;
   font-family: inherit;
-  font-size: 20px;
+  font-size: 16px;
   text-transform: lowercase;
   cursor: pointer;
 }
@@ -166,7 +166,6 @@ $admin-members-grid: 60px minmax(160px, 1fr) minmax(150px, 1fr)
 }
 
 .settingsToggleButton {
-  font-size: 20px;
   border: 2px solid black;
 }
 

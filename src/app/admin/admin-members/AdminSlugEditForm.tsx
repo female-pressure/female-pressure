@@ -6,6 +6,7 @@ import classnames from "classnames"
 import { useResettableActionState } from "@/hooks/action"
 import { updateMemberSlugAsAdmin } from "./adminAccountActions"
 import AdminInfoBubble from "./AdminInfoBubble"
+import InfoBubble from "@/components/shared/InfoBubble"
 import FormFlash from "@/components/shared/FormFlash"
 import InputError from "@/components/form/InputError"
 import SubmitButton from "@/components/form/SubmitButton"
@@ -86,9 +87,17 @@ const AdminSlugEditForm = ({ memberId, slugRaw, slugCount }: Props) => {
     <form action={action} noValidate>
       <div className={layout.field}>
         <div className={layout.control}>
-          <label htmlFor="slug_raw" className={formStyles.label}>
-            slug raw
-          </label>
+          <div className={formStyles.labelGroup}>
+            <label htmlFor="slug_raw" className={formStyles.label}>
+              slug raw
+            </label>
+            <InfoBubble>
+              the slug is built from slug raw and slug count. slug_raw is
+              generated from the display name. edit it here if needed. allowed
+              are lowercase letters [a-z], digits [0-9], dashes [-]. no leading,
+              trailing, or consecutive dashes.
+            </InfoBubble>
+          </div>
           <input
             id="slug_raw"
             name="slug_raw"
@@ -105,22 +114,20 @@ const AdminSlugEditForm = ({ memberId, slugRaw, slugCount }: Props) => {
           />
           {errors?.slug_raw && <InputError error={errors.slug_raw} />}
         </div>
-        <aside className={classnames(layout.info, layout.infoAccent)}>
-          <AdminInfoBubble variant="accent" />
-          <div>
-            the slug is built from slug raw and slug count. slug_raw is
-            generated from the display name. edit it here if needed. allowed are
-            lowercase letters [a-z], digits [0-9], dashes [-]. no leading,
-            trailing, or consecutive dashes.
-          </div>
-        </aside>
       </div>
 
       <div className={classnames(layout.field, formStyles.fieldGroup)}>
         <div className={layout.control}>
-          <label htmlFor="slug_count" className={formStyles.label}>
-            slug count
-          </label>
+          <div className={formStyles.labelGroup}>
+            <label htmlFor="slug_count" className={formStyles.label}>
+              slug count
+            </label>
+            <InfoBubble>
+              when members share the same slug_raw, a number, slug_cnt, is
+              appended to keep the slugs unique. allowed are only digits [0-9].
+              leave the field empty or enter [null] if not needed.
+            </InfoBubble>
+          </div>
           <input
             id="slug_count"
             name="slug_cnt"
@@ -138,14 +145,6 @@ const AdminSlugEditForm = ({ memberId, slugRaw, slugCount }: Props) => {
           {errors?.slug_cnt && <InputError error={errors.slug_cnt} />}
           {errors?.slug && <InputError error={errors.slug} />}
         </div>
-        <aside className={classnames(layout.info, layout.infoAccent)}>
-          <AdminInfoBubble variant="accent" />
-          <div>
-            when members share the same slug_raw, a number, slug_cnt, is
-            appended to keep the slugs unique. allowed are only digits [0-9].
-            leave the field empty or enter [null] if not needed.
-          </div>
-        </aside>
       </div>
 
       <div className={layout.field}>
