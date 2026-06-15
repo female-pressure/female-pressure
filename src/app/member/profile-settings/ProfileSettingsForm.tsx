@@ -376,32 +376,6 @@ const ProfileSettingsForm = ({
 
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
-            <label htmlFor="email" className={styles.label}>
-              email<span className={styles.asterisk}>*</span>
-            </label>
-            <InfoBubble>
-              this is the email associated with your account. if you want to
-              change it, please go to your account settings. <br />
-              <br />
-              you can choose whether you want to disclose your email address to
-              other members [default setting], or only to the admins [private],
-              or whether to show it in the contact section of your public
-              profile [public].
-            </InfoBubble>
-          </div>
-          <div>{formData.email}</div>
-          <PrivacySelector
-            value={formData.disclose.email}
-            onChange={(value) => handleDiscloseChange("email", value)}
-            disabled={
-              (formData.links || []).length === 0 ? "private" : undefined
-            }
-          />
-          {errors?.discloseEmail && <InputError error={errors.discloseEmail} />}
-        </div>
-
-        <div className={styles.formGroup}>
-          <div className={styles.labelGroup}>
             <label className={styles.label}>aliases</label>
             <InfoBubble>
               you can add up to {maxCatalogLimits.aliases} aliases / other
@@ -692,6 +666,32 @@ const ProfileSettingsForm = ({
             value={formData.disclose.pronouns}
             onChange={(value) => handleDiscloseChange("pronouns", value)}
           />
+        </div>
+
+        <div className={styles.formGroup}>
+          <div className={styles.labelGroup}>
+            <label htmlFor="email" className={styles.label}>
+              email<span className={styles.asterisk}>*</span>
+            </label>
+            <InfoBubble>
+              this is the email associated with your account. if you want to
+              change it, please go to your account settings. <br />
+              <br />
+              you can choose whether you want to disclose your email address to
+              other members [default setting], or only to the admins [private],
+              or whether to show it in the contact section of your public
+              profile [public].
+            </InfoBubble>
+          </div>
+          <div>{formData.email}</div>
+          <PrivacySelector
+            value={formData.disclose.email}
+            onChange={(value) => handleDiscloseChange("email", value)}
+            disabled={
+              (formData.links || []).length === 0 ? "private" : undefined
+            }
+          />
+          {errors?.discloseEmail && <InputError error={errors.discloseEmail} />}
         </div>
 
         <div className={styles.formGroup}>
