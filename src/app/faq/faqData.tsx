@@ -70,6 +70,23 @@ const faqData = [
       },
       {
         question:
+          "i'm not sure if i ever joined female:pressure. how can i find out?",
+        answer: (
+          <p>
+            you can search for your artist name in our{" "}
+            <Link scroll={true} href="/search" className="clickLink">
+              member search
+            </Link>
+            . if you can&apos;t find yourself there, feel free to reach out to{" "}
+            <Link href="mailto:info@femalepressure.net" className="clickLink">
+              info@femalepressure.net
+            </Link>
+            .
+          </p>
+        ),
+      },
+      {
+        question:
           "i know a dj who is not listed in the database, how can they be added?",
         answer: (
           <p>
@@ -85,7 +102,7 @@ const faqData = [
       },
       {
         question:
-          "i am part of a female:pressure social media group. why am i not listed in the database?",
+          "i'm in a female:pressure social media group. why am i not in the database?",
         answer: (
           <p>
             the database on femalepressure.net is not connected with any of our
@@ -131,7 +148,7 @@ const faqData = [
       },
       {
         question:
-          "i see an artist listed who is not active anymore or even deceased. how can this be?",
+          "why is an artist who's no longer active or deceased still listed?",
         answer: (
           <p>
             the female:pressure project is continuously growing. initially
@@ -183,7 +200,7 @@ const faqData = [
       },
       {
         question:
-          "can i subscribe your mailing list if i'm not a member of female:pressure?",
+          "can i subscribe your mailing list if i'm not a female:pressure member?",
         answer: (
           <p>
             usually, only people who are listed in the database are subscribed
@@ -324,7 +341,7 @@ const faqData = [
       },
       {
         question:
-          "where are the settings for the mailing list when i log in on femalepressure.net?",
+          "where do i find the mailing list settings when i'm logged in here?",
         answer: (
           <p>
             this website works independently from the mailing list. therefore,
@@ -344,8 +361,7 @@ const faqData = [
         ),
       },
       {
-        question:
-          "i forgot my login credentials for the mailing list settings. how can I retrieve this info?",
+        question: "i forgot my mailing list login. how do i recover it?",
         answer: (
           <p>
             please visit mailman&apos;s{" "}
@@ -380,8 +396,7 @@ const faqData = [
     catTitle: "login and public artist profile",
     items: [
       {
-        question:
-          "i forgot my login credentials for femalepressure.net. how can i retrieve my login info?",
+        question: "i forgot my femalepressure.net login. how do i recover it?",
         answer: (
           <p>
             please click on the{" "}
@@ -397,30 +412,7 @@ const faqData = [
         ),
       },
       {
-        question:
-          "i think i signed up many years ago but i'm not sure. how can i get back my login?",
-        answer: (
-          <p>
-            you can either use the{" "}
-            <Link
-              scroll={true}
-              href="/member/forgot-password"
-              className="clickLink"
-            >
-              forgot password
-            </Link>{" "}
-            link to retrieve your login information or, if need be, you can also
-            contact{" "}
-            <Link href="mailto:info@femalepressure.net" className="clickLink">
-              info@femalepressure.net
-            </Link>{" "}
-            and ask for help.
-          </p>
-        ),
-      },
-      {
-        question:
-          "my entry in the database contains outdated information. can i update my profile?",
+        question: "my profile has outdated info. can i update it?",
         answer: (
           <p>
             yes, every member listed in the database can login and update their
@@ -497,7 +489,7 @@ const faqData = [
       },
       {
         question:
-          "i want to make a mix for the female:pressure podcast series. what should i do?",
+          "i'd like to make a mix for the female:pressure podcast. what should i do?",
         answer: (
           <>
             <p>
@@ -678,7 +670,7 @@ const faqData = [
       },
       {
         question:
-          "i have a conflict with a female:pressure member. can you help me with that?",
+          "i have a conflict with a female:pressure member. can you help?",
         answer: (
           <p>
             if a member of the network violated our{" "}
@@ -802,7 +794,7 @@ const faqData = [
     items: [
       {
         question:
-          "are there similar indices and networks also for other fields than electronic music?",
+          "are there similar networks for fields other than electronic music?",
         answer: (
           <p>
             yes, there are many! some are local, others international, some
@@ -818,7 +810,7 @@ const faqData = [
       },
       {
         question:
-          "we run a comparable project and want to be listed in your links section. can you add us?",
+          "we run a similar project. can you add us to your links section?",
         answer: (
           <p>
             yes, sure, the more, the better! we love to extend our links
@@ -832,21 +824,21 @@ const faqData = [
       },
       {
         question:
-          "i want to invite a representative of female:pressure to participate in my event. whom do I contact?",
+          "who do i contact to invite a female:pressure representative to my event?",
         answer: (
           <p>
-            please send details of your event including location, date, budget,
-            and what exactly you want us to present or talk about to{" "}
+            please send the event details to{" "}
             <Link href="mailto:info@femalepressure.net" className="clickLink">
               info@femalepressure.net
-            </Link>{" "}
-            .
+            </Link>
+            , including location, date, budget, and what exactly you want us to
+            present or talk about.
           </p>
         ),
       },
       {
         question:
-          "i'd like to form a partnership with female:pressure. do you associate with outside organizations?",
+          "we want to form a partnership with you. are you open to that?",
         answer: (
           <p>
             yes, we occasionally engage in partnerships if we see a mutual

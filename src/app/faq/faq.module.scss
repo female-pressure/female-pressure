@@ -1,6 +1,7 @@
 @use "../../styles/variables.module" as v;
 
 .category {
+  max-width: v.$content-max-width;
   margin-bottom: v.$small-gap;
   h3 {
     margin-bottom: 0;
@@ -37,7 +38,7 @@
 }
 
 .question {
-  color: v.$teal;
+  color: v.$ocean;
   margin-bottom: 10px;
   cursor: pointer;
   display: flex;
