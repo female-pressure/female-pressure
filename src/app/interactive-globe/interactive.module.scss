@@ -20,7 +20,7 @@
 }
 
 .exploreText {
-  max-width: 600px;
+  max-width: v.$content-max-width;
 
   @media (max-width: #{v.$tablet}) {
     margin-top: v.$small-gap;

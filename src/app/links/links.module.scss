@@ -1,6 +1,7 @@
 @use "../../styles/variables.module" as v;
 
 .category {
+  max-width: v.$content-max-width;
   margin-bottom: v.$small-gap;
   h3 {
     margin-bottom: 0;
