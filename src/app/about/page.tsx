@@ -2,18 +2,25 @@ import type { Route } from "next"
 
 import Link from "next/link"
 import Image from "next/image"
+import { cacheLife } from "next/cache"
 
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import type { Metadata } from "next"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
 import { buildAssetUrl } from "@/lib/app"
+import { getMemberCount, getMembersPerCountry } from "@/db/models/searchModel"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "about",
   description: "information about the female:pressure network and database",
 })
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  "use cache"
+  cacheLife("days")
+  const memberCount = await getMemberCount()
+  const countryCount = (await getMembersPerCountry()).length
+
   return (
     <>
       <ScrollToTopOnMount />
@@ -57,9 +64,9 @@ export default function AboutPage() {
             >
               andrea mayr
             </Link>{" "}
-            programmed the first database in 2001. growing from about 180 listed
-            artists in 19 countries back then, female:pressure can now be proud
-            of including over 3180 members in 90 countries [june 2025].
+            programmed the first database in 2001. from about 180 listed artists
+            in 19 countries back then, we have grown to {memberCount} members in{" "}
+            {countryCount} countries today.
           </p>
           <p>
             in 2024, we received the{" "}
@@ -112,25 +119,12 @@ export default function AboutPage() {
             {"'"}s activities are our{" "}
             <Link
               className="clickLink"
-              href="https://femalepressure.wordpress.com/FACTS/"
-              target="_blank"
-              rel="noopener noreferrer"
-              title="https://femalepressure.wordpress.com/FACTS"
+              href="/projects/facts-2024"
+              title="FACTS 2024"
             >
               facts reports
             </Link>{" "}
-            [2013-2024], our{" "}
-            <Link
-              className="clickLink"
-              href="https://femalepressure.wordpress.com/festival2013/"
-              target="_blank"
-              rel="noopener noreferrer"
-              title="https://femalepressure.wordpress.com/festival2013"
-            >
-              {" "}
-              perspectives festival{" "}
-            </Link>{" "}
-            in berlin [2013, 2015], the{" "}
+            [2013-2024], the{" "}
             <Link
               className="clickLink"
               href="https://femalepressure.tumblr.com/"
@@ -144,17 +138,11 @@ export default function AboutPage() {
             <Link className="clickLink" href="/projects/rojava">
               #rojava compilation
             </Link>{" "}
-            [2016] and the{" "}
-            <Link
-              className="clickLink"
-              href="https://femalepressure.wordpress.com/podcast/"
-              target="_blank"
-              rel="noopener noreferrer"
-              title="https://femalepressure.wordpress.com/podcast"
-            >
+            [2016], and our{" "}
+            <Link className="clickLink" href="/projects/rojava" title="#rojava">
               female:pressure podcast
             </Link>{" "}
-            series [since 2018].
+            [since 2018].
           </p>
           <p>you never walk alone!</p>
         </section>
@@ -204,7 +192,7 @@ export default function AboutPage() {
             >
               electric indigo
             </Link>
-            : general concept & content, frontend programming
+            : project direction, content, programming
             <br />
             <Link
               className="clickLink"
@@ -216,6 +204,17 @@ export default function AboutPage() {
               marine drouan
             </Link>
             : visual design
+            <br />
+            <Link
+              className="clickLink"
+              href="https://www.instagram.com/karlusus/"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="https://www.instagram.com/karlusus"
+            >
+              max kossatz
+            </Link>
+            : advisor
             <br />
             <Link
               className="clickLink"
