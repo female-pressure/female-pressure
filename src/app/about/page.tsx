@@ -17,340 +17,344 @@ export default function AboutPage() {
   return (
     <>
       <ScrollToTopOnMount />
-      <section>
-        <h1>about</h1>
-        <h2>visibility</h2>
-        <p>
-          female:pressure is a transnational online database and network of
-          women, afab, transgender, transfeminine, transmasculine, intersex
-          [+gender optional], genderqueer, gender nonconforming, a-gender and/or
-          non-binary djs, musicians, composers, producers, visual artists,
-          agents, journalists, and researchers working in the realms of
-          electronic music and visual arts. it is a publicly accessible source
-          of information, a means of communication, and a tool to disclose the
-          existence and the work of women, non-binary, transgender and gender
-          fluid people.
-        </p>
-
-        <p>
-          founded by vienna based{" "}
-          <Link
-            className="clickLink"
-            href="https://indigo-inc.at/"
-            passHref
-            target="_blank"
-            rel="noopener noreferrer"
-            title="https://indigo-inc.at"
-          >
-            electric indigo
-          </Link>{" "}
-          in 1998, female:pressure started as the technological answer to an
-          alleged lack of female artists in this field. the project began as a
-          simple html list until viennese media artist and open source expert{" "}
-          <Link
-            className="clickLink"
-            href="https://www.turtlestitch.org/"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="https://www.turtlestitch.org"
-          >
-            andrea mayr
-          </Link>{" "}
-          programmed the first database in 2001. growing from about 180 listed
-          artists in 19 countries back then, female:pressure can now be proud of
-          including over 3180 members in 90 countries [june 2025].
-        </p>
-        <p>
-          in 2024, we received the{" "}
-          <Link
-            className="clickLink"
-            href="https://www.keychange.eu/award-winners-2/female-pressure"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="https://www.keychange.eu/award-winners-2/female-pressure"
-          >
-            keychange inspiration award
-          </Link>{" "}
-          recognizing our impactful collaborations, enabling inclusivity on a
-          global scale. 2026 we will finally be able to launch a completely
-          overhauled and redesigned website and database with a much quicker
-          search, direct links to search results and member profiles, a web form
-          for new members to join the network, and a playful, interactive world
-          map to explore our network.
-        </p>
-
-        <p>
-          while we think that the widely perceived lack of gender diversity is
-          caused by a complex combination of societal factors, experience shows
-          that marginalized gender groups are hardly less active. in fact, their
-          activities are less recognised and additionally often forgotten in
-          historiography. raising visibility [and audibility] of players in the
-          electronic music scenes is therefore one of our main goals.
-        </p>
-      </section>
-
-      <section>
-        <h2>vision</h2>
-        <p>
-          the female:pressure project is continuously growing and advancing.
-          initially planned as a mere insight into the status quo, it now also
-          serves an archival purpose with links to works of artists who are no
-          longer active or who are sadly deceased. over the years, we broadened
-          the simple focus on women in favour of an explicit inclusion of
-          transgender and non-binary members. we practice an intersectional and
-          anti-racist approach to our work and try to listen to and learn from
-          each other on the female:pressure mailing list.
-        </p>
-
-        <p>
-          the mailing list has been the primary medium of communication within
-          the network since 2004 and about one third of the artists listed in
-          the database are subscribed to it. important results of the list{"'"}s
-          activities are our{" "}
-          <Link
-            className="clickLink"
-            href="https://femalepressure.wordpress.com/FACTS/"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="https://femalepressure.wordpress.com/FACTS"
-          >
-            facts reports
-          </Link>{" "}
-          [2013-2024], our{" "}
-          <Link
-            className="clickLink"
-            href="https://femalepressure.wordpress.com/festival2013/"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="https://femalepressure.wordpress.com/festival2013"
-          >
-            {" "}
-            perspectives festival{" "}
-          </Link>{" "}
-          in berlin [2013, 2015], the{" "}
-          <Link
-            className="clickLink"
-            href="https://femalepressure.tumblr.com/"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="https://femalepressure.tumblr.com"
-          >
-            visibility
-          </Link>{" "}
-          tumblr [2015-2019], our{" "}
-          <Link className="clickLink" href="/projects/rojava">
-            #rojava ompilation
-          </Link>{" "}
-          [2016] and the{" "}
-          <Link
-            className="clickLink"
-            href="https://femalepressure.wordpress.com/podcast/"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="https://femalepressure.wordpress.com/podcast"
-          >
-            female:pressure podcast
-          </Link>{" "}
-          series [since 2018].
-        </p>
-        <p>you never walk alone!</p>
-      </section>
-
-      <section>
-        <h2>website credits</h2>
-        <p>
-          <Link
-            className="clickLink"
-            href="https://www.linkedin.com/in/alexdohm/"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="https://www.linkedin.com/in/alexdohm"
-          >
-            alex dohm
-          </Link>
-          : site structure, ux/ui design
-          <br />
-          <Link
-            className="clickLink"
-            href="https://kirchmayr.biz/"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="https://kirchmayr.biz"
-          >
-            andreas kirchmayr
-          </Link>
-          : database design, data migration
-          <br />
-          <Link
-            className="clickLink"
-            href="https://www.linkedin.com/in/daniela-putz-44b56843/"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="https://www.linkedin.com/in/daniela-putz"
-          >
-            datz
-          </Link>
-          : logo design
-          <br />
-          <Link
-            className="clickLink"
-            href="https://indigo-inc.at/"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="https://indigo-inc.at"
-          >
-            electric indigo
-          </Link>
-          : general concept & content, frontend programming
-          <br />
-          <Link
-            className="clickLink"
-            href="https://marinedrouan.eu/"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="https://marinedrouan.eu"
-          >
-            marine drouan
-          </Link>
-          : visual design
-          <br />
-          <Link
-            className="clickLink"
-            href="https://www.linkedin.com/in/mihalypodobni/"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="https://www.linkedin.com/in/mihalypodobni"
-          >
-            mihály podobni
-          </Link>
-          : frontend programming
-          <br />
-          <Link
-            className="clickLink"
-            href="https://sansculotte.net/"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="https://sansculotte.net"
-          >
-            sandra dollo
-          </Link>
-          : graphic design, ux/ui design
-          <br />
-          <Link
-            className="clickLink"
-            href="https://sansculotte.net/"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="https://sansculotte.net"
-          >
-            ulrich berthold
-          </Link>
-          : backend & frontend programming
-        </p>
-        <p>
-          geodata provided by{" "}
-          <Link
-            className="clickLink"
-            href="https://www.geonames.org/"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="https://www.geonames.org"
-          >
-            geonames
-          </Link>{" "}
-          under a{" "}
-          <Link
-            className="clickLink"
-            href="hhttps://creativecommons.org/licenses/by/4.0/"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="creative commons attribution 4.0 international"
-          >
-            cc by 4.0
-          </Link>{" "}
-          license
-          <br />
-          rotating globe provided by{" "}
-          <Link
-            className="clickLink"
-            href="https://www.amcharts.com/javascript-maps/"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="https://www.amcharts.com/javascript-maps"
-          >
-            amcharts 5
-          </Link>
-          <br />
-          website hosted in the european union by{" "}
-          <Link
-            className="clickLink"
-            href="https://www.hetzner.com/"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="https://www.hetzner.com"
-          >
-            hetzner
-          </Link>
-          <br />
-          mailing list hosted in the european union by{" "}
-          <Link
-            className="clickLink"
-            href="https://mailman3.com/"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="https://mailman3.com"
-          >
-            mailman3.com
-          </Link>
-        </p>
-      </section>
-
-      <section>
-        <div>
-          <h2>contact</h2>
+      <div className="contentWidth">
+        <section>
+          <h1>about</h1>
+          <h2>visibility</h2>
           <p>
-            to get in touch you can use our{" "}
+            female:pressure is a transnational online database and network of
+            women, afab, transgender, transfeminine, transmasculine, intersex
+            [+gender optional], genderqueer, gender nonconforming, a-gender
+            and/or non-binary djs, musicians, composers, producers, visual
+            artists, agents, journalists, and researchers working in the realms
+            of electronic music and visual arts. it is a publicly accessible
+            source of information, a means of communication, and a tool to
+            disclose the existence and the work of women, non-binary,
+            transgender and gender fluid people.
+          </p>
+
+          <p>
+            founded by vienna based{" "}
             <Link
               className="clickLink"
-              scroll={true}
-              href={"/feedback" as Route}
+              href="https://indigo-inc.at/"
+              passHref
+              target="_blank"
+              rel="noopener noreferrer"
+              title="https://indigo-inc.at"
             >
-              feedback
+              electric indigo
             </Link>{" "}
-            form or email us at{" "}
-            <Link className="clickLink" href="mailto:info@femalepressure.net">
-              info@femalepressure.net
-            </Link>
-            .
+            in 1998, female:pressure started as the technological answer to an
+            alleged lack of female artists in this field. the project began as a
+            simple html list until viennese media artist and open source expert{" "}
+            <Link
+              className="clickLink"
+              href="https://www.turtlestitch.org/"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="https://www.turtlestitch.org"
+            >
+              andrea mayr
+            </Link>{" "}
+            programmed the first database in 2001. growing from about 180 listed
+            artists in 19 countries back then, female:pressure can now be proud
+            of including over 3180 members in 90 countries [june 2025].
           </p>
-        </div>
-      </section>
+          <p>
+            in 2024, we received the{" "}
+            <Link
+              className="clickLink"
+              href="https://www.keychange.eu/award-winners-2/female-pressure"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="https://www.keychange.eu/award-winners-2/female-pressure"
+            >
+              keychange inspiration award
+            </Link>{" "}
+            recognizing our impactful collaborations, enabling inclusivity on a
+            global scale. 2026 we will finally be able to launch a completely
+            overhauled and redesigned website and database with a much quicker
+            search, direct links to search results and member profiles, a web
+            form for new members to join the network, and a playful, interactive
+            world map to explore our network.
+          </p>
 
-      <section>
-        <div>
-          <h2>supported by</h2>
-          <div
-            style={{
-              display: "flex",
-              gap: "60px",
-              alignItems: "center",
-            }}
-          >
-            <Image
-              src={buildAssetUrl("images/about/BMWKMS_Logo_EN.svg")}
-              alt="Federal Ministry Housing, Arts, Culture, Media and Sport, Republic of Austria"
-              width={187}
-              height={77}
-            />
-            <Image
-              src={buildAssetUrl("images/about/tagderclubkultur.svg")}
-              alt="Tag der Klubkultur 2020"
-              width={107}
-              height={53}
-            />
+          <p>
+            while we think that the widely perceived lack of gender diversity is
+            caused by a complex combination of societal factors, experience
+            shows that marginalized gender groups are hardly less active. in
+            fact, their activities are less recognised and additionally often
+            forgotten in historiography. raising visibility [and audibility] of
+            players in the electronic music scenes is therefore one of our main
+            goals.
+          </p>
+        </section>
+
+        <section>
+          <h2>vision</h2>
+          <p>
+            the female:pressure project is continuously growing and advancing.
+            initially planned as a mere insight into the status quo, it now also
+            serves an archival purpose with links to works of artists who are no
+            longer active or who are sadly deceased. over the years, we
+            broadened the simple focus on women in favour of an explicit
+            inclusion of transgender and non-binary members. we practice an
+            intersectional and anti-racist approach to our work and try to
+            listen to and learn from each other on the female:pressure mailing
+            list.
+          </p>
+
+          <p>
+            the mailing list has been the primary medium of communication within
+            the network since 2004 and about one third of the artists listed in
+            the database are subscribed to it. important results of the list
+            {"'"}s activities are our{" "}
+            <Link
+              className="clickLink"
+              href="https://femalepressure.wordpress.com/FACTS/"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="https://femalepressure.wordpress.com/FACTS"
+            >
+              facts reports
+            </Link>{" "}
+            [2013-2024], our{" "}
+            <Link
+              className="clickLink"
+              href="https://femalepressure.wordpress.com/festival2013/"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="https://femalepressure.wordpress.com/festival2013"
+            >
+              {" "}
+              perspectives festival{" "}
+            </Link>{" "}
+            in berlin [2013, 2015], the{" "}
+            <Link
+              className="clickLink"
+              href="https://femalepressure.tumblr.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="https://femalepressure.tumblr.com"
+            >
+              visibility
+            </Link>{" "}
+            tumblr [2015-2019], our{" "}
+            <Link className="clickLink" href="/projects/rojava">
+              #rojava compilation
+            </Link>{" "}
+            [2016] and the{" "}
+            <Link
+              className="clickLink"
+              href="https://femalepressure.wordpress.com/podcast/"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="https://femalepressure.wordpress.com/podcast"
+            >
+              female:pressure podcast
+            </Link>{" "}
+            series [since 2018].
+          </p>
+          <p>you never walk alone!</p>
+        </section>
+
+        <section>
+          <h2>website credits</h2>
+          <p>
+            <Link
+              className="clickLink"
+              href="https://www.linkedin.com/in/alexdohm/"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="https://www.linkedin.com/in/alexdohm"
+            >
+              alex dohm
+            </Link>
+            : site structure, ux/ui design
+            <br />
+            <Link
+              className="clickLink"
+              href="https://kirchmayr.biz/"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="https://kirchmayr.biz"
+            >
+              andreas kirchmayr
+            </Link>
+            : database design, data migration
+            <br />
+            <Link
+              className="clickLink"
+              href="https://www.linkedin.com/in/daniela-putz-44b56843/"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="https://www.linkedin.com/in/daniela-putz"
+            >
+              datz
+            </Link>
+            : logo design
+            <br />
+            <Link
+              className="clickLink"
+              href="https://indigo-inc.at/"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="https://indigo-inc.at"
+            >
+              electric indigo
+            </Link>
+            : general concept & content, frontend programming
+            <br />
+            <Link
+              className="clickLink"
+              href="https://marinedrouan.eu/"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="https://marinedrouan.eu"
+            >
+              marine drouan
+            </Link>
+            : visual design
+            <br />
+            <Link
+              className="clickLink"
+              href="https://www.linkedin.com/in/mihalypodobni/"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="https://www.linkedin.com/in/mihalypodobni"
+            >
+              mihály podobni
+            </Link>
+            : frontend programming
+            <br />
+            <Link
+              className="clickLink"
+              href="https://sansculotte.net/"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="https://sansculotte.net"
+            >
+              sandra dollo
+            </Link>
+            : graphic design, ux/ui design
+            <br />
+            <Link
+              className="clickLink"
+              href="https://sansculotte.net/"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="https://sansculotte.net"
+            >
+              ulrich berthold
+            </Link>
+            : backend & frontend programming
+          </p>
+          <p>
+            geodata provided by{" "}
+            <Link
+              className="clickLink"
+              href="https://www.geonames.org/"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="https://www.geonames.org"
+            >
+              geonames
+            </Link>{" "}
+            under a{" "}
+            <Link
+              className="clickLink"
+              href="https://creativecommons.org/licenses/by/4.0/"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="creative commons attribution 4.0 international"
+            >
+              cc by 4.0
+            </Link>{" "}
+            license
+            <br />
+            rotating globe provided by{" "}
+            <Link
+              className="clickLink"
+              href="https://www.amcharts.com/javascript-maps/"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="https://www.amcharts.com/javascript-maps"
+            >
+              amcharts 5
+            </Link>
+            <br />
+            website hosted in the european union by{" "}
+            <Link
+              className="clickLink"
+              href="https://www.hetzner.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="https://www.hetzner.com"
+            >
+              hetzner
+            </Link>
+            <br />
+            mailing list hosted in the european union by{" "}
+            <Link
+              className="clickLink"
+              href="https://mailman3.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="https://mailman3.com"
+            >
+              mailman3.com
+            </Link>
+          </p>
+        </section>
+
+        <section>
+          <div>
+            <h2>contact</h2>
+            <p>
+              to get in touch you can use our{" "}
+              <Link
+                className="clickLink"
+                scroll={true}
+                href={"/feedback" as Route}
+              >
+                feedback
+              </Link>{" "}
+              form or email us at{" "}
+              <Link className="clickLink" href="mailto:info@femalepressure.net">
+                info@femalepressure.net
+              </Link>
+              .
+            </p>
           </div>
-        </div>
-      </section>
+        </section>
+
+        <section>
+          <div>
+            <h2>supported by</h2>
+            <div
+              style={{
+                display: "flex",
+                gap: "60px",
+                alignItems: "center",
+              }}
+            >
+              <Image
+                src={buildAssetUrl("images/about/BMWKMS_Logo_EN.svg")}
+                alt="Federal Ministry Housing, Arts, Culture, Media and Sport, Republic of Austria"
+                width={187}
+                height={77}
+              />
+              <Image
+                src={buildAssetUrl("images/about/tagderclubkultur.svg")}
+                alt="Tag der Klubkultur 2020"
+                width={107}
+                height={53}
+              />
+            </div>
+          </div>
+        </section>
+      </div>
     </>
   )
 }

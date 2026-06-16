@@ -77,7 +77,9 @@ const ProfilePage = async ({ params }: Props) => {
   return (
     <>
       <ScrollToTopOnMount />
-      <ProfileData member={member} />
+      <div className="contentWidth">
+        <ProfileData member={member} />
+      </div>
     </>
   )
 }

@@ -61,6 +61,10 @@ body {
   @include background-gradient;
 }
 
+.contentWidth {
+  max-width: v.$content-max-width;
+}
+
 button,
 input,
 select,
