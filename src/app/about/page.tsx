@@ -2,6 +2,7 @@ import type { Route } from "next"
 
 import Link from "next/link"
 import Image from "next/image"
+import { connection } from "next/server"
 import { cacheLife } from "next/cache"
 
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
@@ -15,11 +16,17 @@ export const metadata: Metadata = GenerateMetaData({
   description: "information about the female:pressure network and database",
 })
 
-export default async function AboutPage() {
+async function getAboutStats() {
   "use cache"
   cacheLife("days")
   const memberCount = await getMemberCount()
   const countryCount = (await getMembersPerCountry()).length
+  return { memberCount, countryCount }
+}
+
+export default async function AboutPage() {
+  await connection()
+  const { memberCount, countryCount } = await getAboutStats()
 
   return (
     <>
