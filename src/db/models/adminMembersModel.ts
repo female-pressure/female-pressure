@@ -23,6 +23,7 @@ async function fetchSingleMembers(): Promise<AdminMemberRow[]> {
          , COALESCE(w.workfields, '[]'::json) AS workfields
          , COALESCE(mg.musicgenres, '[]'::json) AS musicgenres
          , COALESCE(alt.names, '[]'::json) AS other_names
+         , locker.name AS locked_by
     FROM members m
     LEFT JOIN names n
        ON n.member_id = m.member_id
@@ -69,6 +70,16 @@ async function fetchSingleMembers(): Promise<AdminMemberRow[]> {
         WHERE an.name_type IN ('alias', 'band', 'affiliation', 'booking_contact')
         GROUP BY an.member_id
     ) alt ON alt.member_id = m.member_id
+    LEFT JOIN names locker
+        ON locker.member_id = m.admin_id
+        AND locker.name_type = 'display_name'
+        AND m.locked IS NOT NULL
+        AND m.locked > current_timestamp - (
+              SELECT interval::interval
+                FROM max_catalog
+               WHERE table_name = 'members'
+                 AND type = 'locked'
+            )
     ORDER BY n.name NULLS LAST, m.member_id
   `
   return await runQuery<AdminMemberRow>(query)

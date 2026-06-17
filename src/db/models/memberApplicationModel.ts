@@ -10,7 +10,7 @@ import { Result, err } from "neverthrow"
 import { z } from "zod"
 import { createAccountSchema, joinFormSchema } from "@/lib/validation/schemas"
 import { pool, fetchOne, runQuery } from "../db"
-import { setupMemberProfile, MINUTES_LOCKED } from "./memberModel"
+import { setupMemberProfile } from "./memberModel"
 
 /*
  * https://node-postgres.com/features/transactions
@@ -265,6 +265,12 @@ async function fetchJoinRequests(): Promise<JoinRequest[]> {
                   , member_id
                FROM names
               WHERE name_type = 'display_name'
+           ),
+           locked_span AS (
+             SELECT interval::interval AS span
+               FROM max_catalog
+              WHERE table_name = 'members'
+                AND type = 'locked'
            )
     SELECT m.member_id
          , email
@@ -282,7 +288,7 @@ async function fetchJoinRequests(): Promise<JoinRequest[]> {
          , m.comment
          , an.name AS locked_by
          , extract(
-             epoch from (m.locked + interval '${MINUTES_LOCKED} minutes') - current_timestamp
+             epoch from (m.locked + (SELECT span FROM locked_span)) - current_timestamp
            ) AS seconds_locked
       FROM members m
       JOIN web_link_name wln
@@ -291,7 +297,7 @@ async function fetchJoinRequests(): Promise<JoinRequest[]> {
  LEFT JOIN admin_name an
            ON m.admin_id = an.member_id
              AND m.locked IS NOT NULL
-             AND m.locked > current_timestamp - interval '${MINUTES_LOCKED} minutes'
+             AND m.locked > current_timestamp - (SELECT span FROM locked_span)
  LEFT JOIN (
           SELECT c.member_id
                , array_agg(f.name::text ORDER BY c.rank DESC, f.name::text) AS workfields

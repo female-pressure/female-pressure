@@ -36,8 +36,6 @@ interface UpdateableMemberColumns {
   admin_status: string | null
 }
 
-export const MINUTES_LOCKED = 6 * 60
-
 async function consentToGdpr(member_id: string) {
   const query = `
     UPDATE members
@@ -842,7 +840,12 @@ async function isMemberRecordLocked(
 ): Promise<boolean> {
   const query = `
     SELECT locked IS NOT NULL
-           AND locked > current_timestamp - interval '${MINUTES_LOCKED} minutes' AS is_locked
+           AND locked > current_timestamp - (
+                 SELECT interval::interval
+                   FROM max_catalog
+                  WHERE table_name = 'members'
+                    AND type = 'locked'
+               ) AS is_locked
       FROM members
      WHERE member_id = $1
        AND admin_id <> $2
@@ -870,7 +873,12 @@ async function lockMemberRecord(
        )
        AND (
               locked IS NULL
-              OR locked <= current_timestamp - interval '${MINUTES_LOCKED} minutes'
+              OR locked <= current_timestamp - (
+                   SELECT interval::interval
+                     FROM max_catalog
+                    WHERE table_name = 'members'
+                      AND type = 'locked'
+                 )
        )
   `
   return await runUpdateQuery(query, [memberId, adminMemberId], executor)

@@ -45,12 +45,12 @@ type SortKey =
   | "city"
   | "country"
   | "member_status"
-  | "admin_status"
 type StatusFilter = `member:${string}` | `admin:${string}`
 type OpenFilter = "location" | "workfield" | "genre" | null
 type HeaderConfig =
-  | { key: SortKey; label: string; icon?: false }
+  | { key: SortKey; label: string; icon?: false; sortable?: true }
   | { key: "comment"; label: string; icon: true }
+  | { key: "locked_by"; label: string; icon?: false; sortable: false }
 type StatusFilterOption = { key: StatusFilter; label: string }
 
 const STATUS_LABELS: Record<string, string> = {
@@ -69,7 +69,7 @@ const HEADERS: HeaderConfig[] = [
   { key: "country", label: "country" },
   { key: "comment", label: "comment", icon: true },
   { key: "member_status", label: "member" },
-  { key: "admin_status", label: "admin" },
+  { key: "locked_by", label: "locked by", sortable: false },
 ]
 
 interface Props {
@@ -96,8 +96,6 @@ function getSortValue(member: AdminMemberRow, key: SortKey) {
       return member.country ?? ""
     case "member_status":
       return member.member_status
-    case "admin_status":
-      return member.admin_status ?? ""
     default:
       return ""
   }
@@ -246,6 +244,7 @@ const AdminMembersTable = ({
   const [selectedMemberId, setSelectedMemberId] = useState<number | null>(null)
   const [isLoadingMember, setIsLoadingMember] = useState(false)
   const [loadMemberError, setLoadMemberError] = useState<string | null>(null)
+  const previousSelectedMemberId = useRef<number | null>(null)
 
   const { memberStatusFilters, adminStatusFilters } = useMemo(
     () => ({
@@ -336,6 +335,21 @@ const AdminMembersTable = ({
     setCurrentPage(0)
   }, [filteredMembers.length, pageSize, setCurrentPage, sortDirection, sortKey])
 
+  useEffect(() => {
+    if (
+      selectedMemberId &&
+      previousSelectedMemberId.current !== selectedMemberId
+    ) {
+      fetch(`/api/admin/member/${selectedMemberId}/lock`, { method: "POST" })
+    }
+    if (previousSelectedMemberId.current) {
+      fetch(`/api/admin/member/${previousSelectedMemberId.current}/lock`, {
+        method: "DELETE",
+      })
+    }
+    previousSelectedMemberId.current = selectedMemberId
+  }, [selectedMemberId])
+
   const toggleFilter = (filter: OpenFilter) => {
     setOpenFilter((previous) => (previous === filter ? null : filter))
   }
@@ -368,6 +382,15 @@ const AdminMembersTable = ({
   }
 
   const handleRowSelect = async (memberId: number) => {
+    const lockResponse = await fetch(`/api/admin/member/${memberId}/lock`)
+    if (!lockResponse.ok) {
+      return
+    }
+    const { result: isLocked } = await lockResponse.json()
+    if (isLocked) {
+      return
+    }
+
     setSelectedMemberId(memberId)
     setSelectedMember(null)
     setLoadMemberError(null)
@@ -382,6 +405,8 @@ const AdminMembersTable = ({
 
       const result = await response.json()
       setSelectedMember(result.member)
+    } catch {
+      setLoadMemberError("could not load member")
     } finally {
       setIsLoadingMember(false)
     }
@@ -587,37 +612,43 @@ const AdminMembersTable = ({
                 styles.tableHeader
               )}
             >
-              {HEADERS.map(({ key, label, icon }) => (
+              {HEADERS.map((header) => (
                 <div
-                  key={key}
+                  key={header.key}
                   className={classnames(
                     tableStyles.tableCell,
-                    icon
+                    header.icon
                       ? tableStyles.headerIconCell
                       : tableStyles.headerCellWithSort
                   )}
                 >
-                  {icon ? (
+                  {header.icon ? (
                     <Image
                       src={commentIcon}
-                      alt={label}
+                      alt={header.label}
                       width={22}
                       height={22}
                     />
+                  ) : header.sortable === false ? (
+                    <span className={tableStyles.headerLabel}>
+                      {header.label}
+                    </span>
                   ) : (
                     <>
-                      <span className={tableStyles.headerLabel}>{label}</span>
+                      <span className={tableStyles.headerLabel}>
+                        {header.label}
+                      </span>
                       <button
                         type="button"
                         onClick={(event) => {
                           event.stopPropagation()
-                          toggleSort(key)
+                          toggleSort(header.key as SortKey)
                         }}
                         className={tableStyles.sortIconButton}
-                        aria-label={`sort by ${label}`}
+                        aria-label={`sort by ${header.label}`}
                       >
                         <AdminSortIcon
-                          active={sortKey === key}
+                          active={sortKey === header.key}
                           direction={sortDirection}
                         />
                       </button>
@@ -639,7 +670,8 @@ const AdminMembersTable = ({
                     className={classnames(
                       tableStyles.tableRow,
                       styles.tableRow,
-                      member.year_deceased != null && "deceased"
+                      member.year_deceased != null && "deceased",
+                      member.locked_by && tableStyles.tableRowLocked
                     )}
                     key={member.member_id}
                     onClick={() => void handleRowSelect(member.member_id)}
@@ -685,10 +717,11 @@ const AdminMembersTable = ({
                     <div className={tableStyles.tableCell}>
                       {formatStatusLabel(member.member_status)}
                     </div>
-                    <div className={tableStyles.tableCell}>
-                      {member.admin_status
-                        ? formatStatusLabel(member.admin_status)
-                        : ""}
+                    <div
+                      className={tableStyles.tableCell}
+                      title={member.locked_by ?? ""}
+                    >
+                      {member.locked_by ?? ""}
                     </div>
                   </div>
                 )

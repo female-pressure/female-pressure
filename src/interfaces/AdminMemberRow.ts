@@ -19,4 +19,5 @@ export interface AdminMemberRow {
   workfields: string[]
   musicgenres: string[]
   other_names: string[]
+  locked_by: string | null
 }
