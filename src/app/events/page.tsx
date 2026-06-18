@@ -19,69 +19,71 @@ const EventsPage = async () => {
   const events = await getEvents()
 
   return (
-    <section>
+    <>
       <h1>next events</h1>
-      <div className={styles.eventWrapper}>
-        {events.map((item, index) => (
-          <div className={styles.eventItem} key={index}>
-            <div>
-              <p className={styles.eventDate}>
-                {formatDate(new Date(item.date))}
-              </p>
+      <div className="contentWidth">
+        <div className={styles.eventWrapper}>
+          {events.map((item, index) => (
+            <div className={styles.eventItem} key={index}>
+              <div>
+                <p className={styles.eventDate}>
+                  {formatDate(new Date(item.date))}
+                </p>
+              </div>
+              <div className={styles.eventContent}>
+                <p className={styles.eventTitle}>
+                  {item.event} @{" "}
+                  <Link
+                    className="clickLink"
+                    href={item.loc_link as Route}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {item.location}
+                  </Link>
+                  {item.city ? `, ${item.city}` : null}
+                </p>
+                <p className={styles.eventDescription}>
+                  [{item.start_word}
+                  {item.lineup.map((artist, index) => (
+                    <React.Fragment key={index}>
+                      <Link
+                        key={index}
+                        className="clickLink"
+                        href={`/p/${artist.slug}`}
+                      >
+                        {artist.artist}
+                      </Link>
+                      {artist.delimiter}
+                    </React.Fragment>
+                  ))}
+                  ]
+                </p>
+                <p className={styles.eventInfo}>
+                  more info at:{" "}
+                  <Link
+                    className="clickLink"
+                    href={item.info_link as Route}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {item.info}
+                  </Link>
+                </p>
+              </div>
             </div>
-            <div className={styles.eventContent}>
-              <p className={styles.eventTitle}>
-                {item.event} @{" "}
-                <Link
-                  className="clickLink"
-                  href={item.loc_link as Route}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {item.location}
-                </Link>
-                {item.city ? `, ${item.city}` : null}
-              </p>
-              <p className={styles.eventDescription}>
-                [{item.start_word}
-                {item.lineup.map((artist, index) => (
-                  <React.Fragment key={index}>
-                    <Link
-                      key={index}
-                      className="clickLink"
-                      href={`/p/${artist.slug}`}
-                    >
-                      {artist.artist}
-                    </Link>
-                    {artist.delimiter}
-                  </React.Fragment>
-                ))}
-                ]
-              </p>
-              <p className={styles.eventInfo}>
-                more info at:{" "}
-                <Link
-                  className="clickLink"
-                  href={item.info_link as Route}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {item.info}
-                </Link>
-              </p>
-            </div>
-          </div>
-        ))}
+          ))}
+        </div>
+        <p style={{ marginTop: "40px" }}>
+          we have{" "}
+          <Link className="clickLink" href="/event-guidelines">
+            event guidelines
+          </Link>{" "}
+          for members and collaborators who want to organize female:pressure
+          events.
+        </p>
       </div>
-      <p style={{ marginTop: "40px" }}>
-        we have{" "}
-        <Link className="clickLink" href="/event-guidelines">
-          event guidelines
-        </Link>{" "}
-        for members and collaborators who want to organize female:pressure
-        events.
-      </p>
-    </section>
+    </>
   )
 }
 

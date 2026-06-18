@@ -4,7 +4,7 @@ import type { FAQItem } from "@/interfaces/models/faq"
 import type Category from "../../interfaces/models/faq"
 
 import React, { useState } from "react"
-import Image from "next/image"
+import MaskedIcon from "@/components/shared/MaskedIcon"
 
 import styles from "../../app/faq/faq.module.scss"
 import unfoldIcon from "../../../public/symbols/unfold.svg"
@@ -59,17 +59,17 @@ const Accordion: React.FC<AccordionProps> = ({ categories }) => {
                   onClick={() => toggleQuestion(category.catTitle, index)}
                 >
                   <span>{item.question}</span>
-                  <Image
+                  <MaskedIcon
+                    src={unfoldIcon}
+                    width={16}
+                    height={8}
+                    color="var(--ocean)"
+                    alt="unfold arrow"
                     className={`${styles.arrow} ${
                       expandedQuestions[`${category.catTitle}-${index}`]
                         ? styles.rotated180
                         : ""
                     }`}
-                    src={unfoldIcon}
-                    alt="unfold arrow"
-                    style={{ width: "16px", height: "8px" }}
-                    width={16}
-                    height={8}
                   />
                 </p>
                 <div

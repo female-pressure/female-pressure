@@ -40,6 +40,7 @@
   --foreground-rgb: 0, 0, 0;
   --background-start-rgb: white;
   --background-end-rgb: v.$footer;
+  --ocean: #{v.$ocean};
 }
 
 * {
