@@ -59,8 +59,8 @@ async function hasRecentMailingListRequest(memberId: string): Promise<boolean> {
     SELECT 1
       FROM ml_requests
      WHERE member_id = $1
-       AND request > NOW() - (
-             SELECT interval::interval
+       AND request > current_timestamp - (
+             SELECT interval
                FROM max_catalog
               WHERE table_name = 'ml_requests'
                 AND type = 're_subscription'
@@ -624,7 +624,7 @@ async function getMemberProfileData(
                SELECT being_followed_id
                  FROM follows
                 WHERE being_followed_id = m.member_id
-                      AND follower_id::text = $3
+                      AND follower_id = $3
              ) IS NOT NULL
              ELSE NULL
              END AS is_followed
@@ -639,23 +639,7 @@ async function getMemberProfileData(
          , g.location
          , a.aliases
          , b.bands
-         , CASE
-             WHEN year_deceased IS NULL
-             THEN (
-               SELECT JSON_AGG(
-                        JSON_BUILD_OBJECT(
-                          'region', region_project,
-                          'name', name,
-                          'email', email,
-                          'web_link', web_link,
-                          'phone', phone
-                        ) ORDER BY rank, name
-                      )
-                 FROM names
-                WHERE name_type = 'booking_contact'
-                      AND member_id = m.member_id
-             )
-           END AS booking
+         , bc.booking
          , u.genres
          , w.workfields
          , f.affiliations
@@ -665,20 +649,19 @@ async function getMemberProfileData(
       JOIN names n
            ON n.member_id = m.member_id
            AND n.name_type = 'display_name'::name_type
-      JOIN LATERAL (
+      JOIN (
           SELECT gc.member_id
                , JSON_AGG(
-                   LOWER(g.name) || ' – ' || LOWER(g.country)
-                   ORDER BY gc.rank, g.name
+                   g.name || ' – ' || g.country
+                   ORDER BY gc.rank
                ) AS location
             FROM geo_conn gc
             JOIN geo.geo_v g ON g.geo_id = gc.geo_id
-           WHERE gc.member_id = m.member_id
         GROUP BY gc.member_id
            ) g ON g.member_id = m.member_id
  LEFT JOIN (
           SELECT c.member_id
-               , JSON_AGG(c.name ORDER BY c.rank DESC, c.name) AS workfields
+               , JSON_AGG(c.name ORDER BY c.rank) AS workfields
             FROM fieldsgenres_conn c
             JOIN fieldsgenres_v f ON f.name = c.name
            WHERE f.path[1] = 'work field'
@@ -707,6 +690,22 @@ async function getMemberProfileData(
         GROUP BY member_id
           ) b ON b.member_id = m.member_id
  LEFT JOIN (
+           SELECT member_id
+                , JSON_AGG(
+                    JSON_BUILD_OBJECT(
+                      'region', region_project,
+                      'name', name,
+                      'email', email,
+                      'web_link', web_link,
+                      'phone', phone
+                    ) ORDER BY rank
+                  ) AS booking
+             FROM names
+            WHERE name_type = 'booking_contact'
+        GROUP BY member_id
+          ) bc ON bc.member_id = m.member_id
+               AND m.year_deceased is null
+ LEFT JOIN (
           SELECT member_id
               , JSON_AGG(name ORDER BY rank, name) AS affiliations
             FROM names
@@ -723,8 +722,7 @@ async function getMemberProfileData(
                 ORDER BY name_type, rank, name
               ) AS links
             FROM names
-           WHERE name_type IN ('link', 'display_name')
-                 AND web_link IS NOT NULL
+           WHERE name_type = 'link'
         GROUP BY member_id
           ) l ON l.member_id = m.member_id
      WHERE slug = $1
@@ -791,7 +789,7 @@ async function getSitemapData(): Promise<SitemapMember[]> {
       FROM members m
       JOIN names n
            ON n.member_id = m.member_id
-           AND n.name_type = 'display_name'::name_type
+           AND n.name_type = 'display_name'
      WHERE member_status > 'applicant'
   `
   const time = Date.now()
@@ -839,13 +837,7 @@ async function isMemberRecordLocked(
   executor?: Executor
 ): Promise<boolean> {
   const query = `
-    SELECT locked IS NOT NULL
-           AND locked > current_timestamp - (
-                 SELECT interval::interval
-                   FROM max_catalog
-                  WHERE table_name = 'members'
-                    AND type = 'locked'
-               ) AS is_locked
+    SELECT COALESCE(locked_until > current_timestamp, FALSE) AS is_locked
       FROM members
      WHERE member_id = $1
        AND admin_id <> $2
@@ -868,17 +860,8 @@ async function lockMemberRecord(
        SET admin_id = $2
      WHERE member_id = $1
        AND (
-              admin_id = $2
-              OR admin_id IS NULL
-       )
-       AND (
-              locked IS NULL
-              OR locked <= current_timestamp - (
-                   SELECT interval::interval
-                     FROM max_catalog
-                    WHERE table_name = 'members'
-                      AND type = 'locked'
-                 )
+              admin_id IS NULL
+              OR locked_until <= current_timestamp
        )
   `
   return await runUpdateQuery(query, [memberId, adminMemberId], executor)

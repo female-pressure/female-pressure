@@ -36,7 +36,7 @@ async function approveMemberApplication(
            , member_status = 'approved'
        WHERE member_id = $1
              AND member_status = 'applicant'
-             AND email_verified IS NOT NULL
+             AND email IS NOT NULL
    RETURNING email
   `
   const result = await runQuery<{ email: string }>(query, [
@@ -72,7 +72,7 @@ async function checkAccountHash(token: string): Promise<{
 } | null> {
   const query = `
       SELECT m.email
-           , m.account_until - current_timestamp < interval '0 seconds' AS expired
+           , m.account_until < current_timestamp AS expired
            , first_name
            , last_name
            , COALESCE(m.display_name_tobe, '') AS display_name
@@ -97,8 +97,7 @@ async function checkAccountHash(token: string): Promise<{
            ) wf
              ON wf.member_id = m.member_id
        WHERE account_hash = $1
-             AND member_status = 'approved'
-             AND email_verified IS NOT NULL
+         AND member_status = 'approved'
       `
   return fetchOne(await runQuery(query, [token]))
 }
@@ -140,6 +139,7 @@ async function deleteMemberApplication(
     DELETE FROM members
           WHERE member_id = $1
             AND member_status = 'applicant'
+            AND email IS NOT NULL     -- applicants with unverified email are not shown in the admin form
       RETURNING email
   `
   const result = await runQuery<{ email: string }>(query, [memberId])
@@ -155,7 +155,6 @@ async function createAccount(
        FROM members m
       WHERE account_hash = $1
             AND member_status = 'approved'
-            AND email_verified IS NOT NULL
   `
   const queryResult = await runQuery<{
     member_id: MemberId
@@ -254,53 +253,33 @@ async function createMemberRecord(
 
 async function fetchJoinRequests(): Promise<JoinRequest[]> {
   const queryString = `
-      WITH web_link_name AS (
-            SELECT web_link
-                 , member_id
-             FROM names
-            WHERE name_type = 'link'
-           ),
-           admin_name AS (
-             SELECT name
-                  , member_id
-               FROM names
-              WHERE name_type = 'display_name'
-           ),
-           locked_span AS (
-             SELECT interval::interval AS span
-               FROM max_catalog
-              WHERE table_name = 'members'
-                AND type = 'locked'
-           )
     SELECT m.member_id
-         , email
-         , created
-         , first_name
-         , last_name
-         , email
-         , email_verified
-         , special_gender
-         , gender_explain
-         , join_motive
-         , wln.web_link
+         , m.email
+         , m.created
+         , m.first_name
+         , m.last_name
+         , m.email_verified
+         , m.special_gender
+         , m.gender_explain
+         , m.join_motive
+         , wl.web_link
          , m.display_name_tobe AS artist_name
          , wf.workfields
          , m.comment
-         , an.name AS locked_by
-         , extract(
-             epoch from (m.locked + (SELECT span FROM locked_span)) - current_timestamp
-           ) AS seconds_locked
+         , a.name AS locked_by
+         , extract(epoch from m.locked_until - current_timestamp) AS seconds_locked
       FROM members m
-      JOIN web_link_name wln
-           ON m.member_id = wln.member_id
- 
- LEFT JOIN admin_name an
-           ON m.admin_id = an.member_id
-             AND m.locked IS NOT NULL
-             AND m.locked > current_timestamp - (SELECT span FROM locked_span)
+ LEFT JOIN names wl
+           ON m.member_id = wl.member_id
+             AND wl.name_type = 'link'
+             AND wl.rank = 1 
+ LEFT JOIN names a
+           ON m.admin_id = a.member_id
+             AND m.locked_until > current_timestamp 
+             AND a.name_type = 'display_name' 
  LEFT JOIN (
           SELECT c.member_id
-               , array_agg(f.name::text ORDER BY c.rank DESC, f.name::text) AS workfields
+               , array_agg(f.name ORDER BY c.rank) AS workfields
             FROM fieldsgenres_conn c
             JOIN fieldsgenres_v f ON f.name = c.name
            WHERE f.path[1] = 'work field'
@@ -308,25 +287,17 @@ async function fetchJoinRequests(): Promise<JoinRequest[]> {
            ) wf
            ON wf.member_id = m.member_id
      WHERE member_status = 'applicant'
-  ORDER BY created DESC
+  ORDER BY m.created DESC
   `
   return await runQuery(queryString)
 }
 
 async function fetchPendingAccounts(): Promise<PendingAccount[]> {
   const queryString = `
-      WITH workfields AS (
-                SELECT c.member_id
-                     , array_agg(f.name::text ORDER BY c.rank DESC, f.name::text) AS workfields
-                  FROM fieldsgenres_conn c
-                  JOIN fieldsgenres_v f ON f.name = c.name
-                 WHERE f.path[1] = 'work field'
-              GROUP BY c.member_id
-         )
     SELECT m.member_id
          , m.created
          , m.account_until
-         , log.ts AS approved
+         , m.approved
          , m.first_name
          , m.last_name
          , m.special_gender
@@ -337,22 +308,30 @@ async function fetchPendingAccounts(): Promise<PendingAccount[]> {
          , m.join_motive
          , m.gender_explain
          , m.comment
-         , admin.name AS approved_by
+         , a.name AS approved_by
       FROM members m
  LEFT JOIN names wl
         ON m.member_id = wl.member_id
        AND wl.name_type = 'link'
        AND wl.rank = 1
- LEFT JOIN workfields wf
+ LEFT JOIN (
+          SELECT c.member_id
+               , array_agg(f.name ORDER BY c.rank) AS workfields
+            FROM fieldsgenres_conn c
+            JOIN fieldsgenres_v f ON f.name = c.name
+           WHERE f.path[1] = 'work field'
+        GROUP BY c.member_id
+           ) wf
         ON wf.member_id = m.member_id
- LEFT JOIN log
-        ON log.member_id = m.member_id
-       AND log.action = 'admin approved applicant'
- LEFT JOIN names admin
-        ON admin.member_id = log.admin_id
-       AND admin.name_type = 'display_name'
+ LEFT JOIN log l
+        ON l.member_id = m.member_id
+       AND l.approved = m.approved
+       AND l.action = 'admin approved applicant'  
+ LEFT JOIN names a
+        ON a.member_id = l.admin_id
+       AND a.name_type = 'display_name'
      WHERE m.member_status = 'approved'
-  ORDER BY approved DESC
+  ORDER BY m.approved DESC
   `
   return await runQuery<PendingAccount>(queryString)
 }
@@ -373,7 +352,7 @@ async function fetchPendingMailingListRequests(): Promise<
           ON m.member_id = ml.member_id
    LEFT JOIN names n
           ON n.member_id = m.member_id
-         AND n.name_type = 'display_name'::name_type
+         AND n.name_type = 'display_name'
        WHERE ml.done IS NULL
     ORDER BY ml.request DESC
   `

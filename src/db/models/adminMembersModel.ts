@@ -30,17 +30,17 @@ async function fetchSingleMembers(): Promise<AdminMemberRow[]> {
        AND n.name_type = 'display_name'
     LEFT JOIN (
         SELECT gc.member_id
-            , LOWER(g.name) AS city
-            , LOWER(g.country) AS country
+            , g.name AS city
+            , g.country
         FROM geo_conn gc
         JOIN geo.geo_v g ON g.geo_id = gc.geo_id
         WHERE gc.rank = 1
     ) primary_location ON primary_location.member_id = m.member_id
     LEFT JOIN (
         SELECT gc.member_id
-            , JSON_AGG(LOWER(g.name || ' – ' || g.country)
-                        ORDER BY gc.rank, g.name) AS locations
-            , JSON_AGG(g.geo_id::text ORDER BY gc.rank, g.name) AS geo_ids
+            , JSON_AGG(g.name || ' – ' || g.country
+                        ORDER BY gc.rank) AS locations
+            , JSON_AGG(g.geo_id::text ORDER BY gc.rank) AS geo_ids
             , JSON_AGG(DISTINCT g.iso2) AS country_codes
             , JSON_AGG(DISTINCT g.cont_code) AS continent_codes
         FROM geo_conn gc
@@ -73,14 +73,8 @@ async function fetchSingleMembers(): Promise<AdminMemberRow[]> {
     LEFT JOIN names locker
         ON locker.member_id = m.admin_id
         AND locker.name_type = 'display_name'
-        AND m.locked IS NOT NULL
-        AND m.locked > current_timestamp - (
-              SELECT interval::interval
-                FROM max_catalog
-               WHERE table_name = 'members'
-                 AND type = 'locked'
-            )
-    ORDER BY n.name NULLS LAST, m.member_id
+        AND m.locked_until > current_timestamp
+    ORDER BY n.name, m.member_id
   `
   return await runQuery<AdminMemberRow>(query)
 }
