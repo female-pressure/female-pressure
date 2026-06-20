@@ -624,7 +624,7 @@ async function getMemberProfileData(
                SELECT being_followed_id
                  FROM follows
                 WHERE being_followed_id = m.member_id
-                      AND follower_id = $3
+                      AND follower_id = $3::integer
              ) IS NOT NULL
              ELSE NULL
              END AS is_followed
