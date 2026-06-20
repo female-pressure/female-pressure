@@ -56,16 +56,16 @@ async function setSubscribeToMailinglist(memberId: string) {
 
 async function hasRecentMailingListRequest(memberId: string): Promise<boolean> {
   const query = `
-    SELECT 1
-      FROM ml_requests
-     WHERE member_id = $1
-       AND request > current_timestamp - (
-             SELECT interval
-               FROM max_catalog
-              WHERE table_name = 'ml_requests'
-                AND type = 're_subscription'
-           )
-     LIMIT 1
+    SELECT EXISTS (
+        SELECT FROM ml_requests
+         WHERE member_id = $1
+           AND request > current_timestamp - (
+                           SELECT interval
+                             FROM max_catalog
+                            WHERE table_name = 'ml_requests'
+                              AND type = 're_subscription'
+                           )
+    )
   `
   const result = await runQuery<{ "?column?": number }>(query, [memberId])
   return result.length > 0
@@ -82,7 +82,7 @@ const fetchMemberById = async function (
          , m.slug_cnt
          , m.comment
          , m.member_id
-         , n.name AS display_name
+         , n.display_name
          , m.first_name
          , m.last_name
          , m.nickname
@@ -94,12 +94,12 @@ const fetchMemberById = async function (
          , m.special_gender
          , m.gender_explain
          , g.locations
-         , a.aliases
-         , b.bands
-         , f.affiliations
-         , l.links
-         , w.workfields
-         , u.genres
+         , n.aliases
+         , n.bands
+         , n.affiliations
+         , n.links
+         , wg.workfields
+         , wg.genres
          , JSON_BUILD_OBJECT(
             'email', m.disclose_email,
             'firstName', m.disclose_first_name,
@@ -109,90 +109,54 @@ const fetchMemberById = async function (
             'blurb', m.disclose_blurb,
             'nickname', m.disclose_nickname
          ) AS disclose
-         , (
-             SELECT JSON_AGG(
-                JSON_BUILD_OBJECT(
-                  'region', region_project,
-                  'name', name,
-                  'email', email,
-                  'web_link', web_link,
-                  'phone', phone
-                )
-                ORDER BY rank, name
-              )
-               FROM names
-              WHERE name_type = 'booking_contact'
-                    AND member_id = m.member_id
-         ) AS booking
+         , n.booking
       FROM members m
-      JOIN names n
-           ON n.member_id = m.member_id
-           AND n.name_type = 'display_name'::name_type
-      JOIN LATERAL (
-          SELECT gc.member_id
-               , JSON_AGG(
-                  JSON_BUILD_OBJECT(
-                    'name', LOWER(g.name),
-                    'geo_id', g.geo_id
-                  )
-                  ORDER BY gc.rank, g.name
-               ) AS locations
-            FROM geo_conn gc
-            JOIN geo.geo_v g ON g.geo_id = gc.geo_id
-           WHERE gc.member_id = m.member_id
-        GROUP BY gc.member_id
+      JOIN (
+          SELECT c.member_id
+               , JSON_AGG(JSON_BUILD_OBJECT(
+                            'name', g.name || ' – ' || g.country,
+                            'geo_id', g.geo_id
+                         ) ORDER BY c.rank) AS locations
+            FROM geo_conn c
+            JOIN geo.geo_v g ON g.geo_id = c.geo_id
+        GROUP BY c.member_id
            ) g ON g.member_id = m.member_id
  LEFT JOIN (
+          SELECT member_id
+               , STRING_AGG(name, ',')
+                    FILTER (WHERE name_type = 'display_name') AS display_name
+               , JSON_AGG(name ORDER BY rank)
+                    FILTER (WHERE name_type = 'alias') AS aliases
+               , JSON_AGG(name ORDER BY rank)
+                    FILTER (WHERE name_type = 'band') AS bands
+               , JSON_AGG(name ORDER BY rank)
+                    FILTER (WHERE name_type = 'affiliation') AS affiliations
+               , JSON_AGG(JSON_BUILD_OBJECT(
+                              'url', web_link,
+                              'service', web_link_sm
+                          ) ORDER BY rank)
+                    FILTER (WHERE name_type = 'link') AS links
+               , JSON_AGG(JSON_BUILD_OBJECT(
+                              'region', region_project,
+                              'name', name,
+                              'email', email,
+                              'web_link', web_link,
+                              'phone', phone
+                          ) ORDER BY rank)
+                    FILTER (WHERE name_type = 'booking_contact') AS booking
+            FROM names
+        GROUP BY member_id
+          ) n ON n.member_id = m.member_id
+ LEFT JOIN (
           SELECT c.member_id
-               , JSON_AGG(c.name ORDER BY c.rank DESC, c.name) AS workfields
+               , JSON_AGG(c.name ORDER BY c.rank)
+                    FILTER (WHERE f.path[1] = 'work field') AS workfields
+               , JSON_AGG(c.name ORDER BY c.rank)
+                    FILTER (WHERE f.path[1] = 'music genre') AS genres
             FROM fieldsgenres_conn c
             JOIN fieldsgenres_v f ON f.name = c.name
-           WHERE f.path[1] = 'work field'
         GROUP BY c.member_id
-           ) w ON w.member_id = m.member_id
- LEFT JOIN (
-          SELECT c.member_id
-               , JSONB_AGG(c.name ORDER BY c.rank DESC, c.name) AS genres
-            FROM fieldsgenres_conn c
-            JOIN fieldsgenres_v f ON f.name = c.name
-           WHERE f.path[1] = 'music genre'
-        GROUP BY c.member_id
-          ) u ON u.member_id = m.member_id
- LEFT JOIN (
-          SELECT member_id
-               , JSON_AGG(name ORDER BY rank, name) AS aliases
-            FROM names
-           WHERE name_type = 'alias'::name_type
-        GROUP BY member_id
-          ) a ON a.member_id = m.member_id
- LEFT JOIN (
-          SELECT member_id
-               , JSON_AGG(name ORDER BY rank, name) AS bands
-            FROM names
-           WHERE name_type = 'band'::name_type
-        GROUP BY member_id
-          ) b ON b.member_id = m.member_id
- LEFT JOIN (
-          SELECT member_id
-               , JSON_AGG(name ORDER BY rank, name) AS affiliations
-            FROM names
-           WHERE name_type = 'affiliation'::name_type
-        GROUP BY member_id
-          ) f ON f.member_id = m.member_id
- LEFT JOIN (
-          SELECT member_id
-              , JSON_AGG(
-                  JSON_BUILD_OBJECT(
-                    'url', web_link,
-                    'service', web_link_sm
-                  )
-                ORDER BY name_type, rank, name
-              ) AS links
-            FROM names
-           WHERE name_type IN ('link', 'display_name')
-                 AND web_link IS NOT NULL
-        GROUP BY member_id
-          ) l ON l.member_id = m.member_id
+           ) wg ON wg.member_id = m.member_id
      WHERE m.member_id = $1
        AND member_status > 'applicant'
   `
@@ -217,7 +181,7 @@ const fetchAdminMemberById = async function (
          , m.member_id
          , m.member_status
          , m.admin_status
-         , n.name AS display_name
+         , n.display_name
          , m.first_name
          , m.last_name
          , m.nickname
@@ -234,12 +198,12 @@ const fetchAdminMemberById = async function (
          , to_char(m.member_since, 'YYYY-MM-DD') AS member_since
          , to_char(m.last_updated, 'YYYY-MM-DD') AS last_updated
          , COALESCE(g.locations, '[]'::json) AS locations
-         , a.aliases
-         , b.bands
-         , f.affiliations
-         , l.links
-         , COALESCE(w.workfields, '[]'::json) AS workfields
-         , u.genres
+         , n.aliases
+         , n.bands
+         , n.affiliations
+         , n.links
+         , COALESCE(wg.workfields, '[]'::json) AS workfields
+         , COALESCE(wg.genres, '[]'::json) AS genres
          , JSON_BUILD_OBJECT(
             'email', m.disclose_email,
             'firstName', m.disclose_first_name,
@@ -249,90 +213,54 @@ const fetchAdminMemberById = async function (
             'blurb', m.disclose_blurb,
             'nickname', m.disclose_nickname
          ) AS disclose
-         , (
-             SELECT JSON_AGG(
-                JSON_BUILD_OBJECT(
-                  'region', region_project,
-                  'name', name,
-                  'email', email,
-                  'web_link', web_link,
-                  'phone', phone
-                )
-                ORDER BY rank, name
-              )
-               FROM names
-              WHERE name_type = 'booking_contact'
-                    AND member_id = m.member_id
-         ) AS booking
+         , n.booking
       FROM members m
- LEFT JOIN names n
-           ON n.member_id = m.member_id
-           AND n.name_type = 'display_name'::name_type
- LEFT JOIN LATERAL (
-          SELECT gc.member_id
-               , JSON_AGG(
-                  JSON_BUILD_OBJECT(
-                    'name', LOWER(g.name),
-                    'geo_id', g.geo_id
-                  )
-                  ORDER BY gc.rank, g.name
-               ) AS locations
-            FROM geo_conn gc
-            JOIN geo.geo_v g ON g.geo_id = gc.geo_id
-           WHERE gc.member_id = m.member_id
-        GROUP BY gc.member_id
-           ) g ON true
+      JOIN (
+          SELECT c.member_id
+               , JSON_AGG(JSON_BUILD_OBJECT(
+                            'name', g.name || ' – ' || g.country,
+                            'geo_id', g.geo_id
+                         ) ORDER BY c.rank) AS locations
+            FROM geo_conn c
+            JOIN geo.geo_v g ON g.geo_id = c.geo_id
+        GROUP BY c.member_id
+           ) g ON g.member_id = m.member_id
+ LEFT JOIN (
+          SELECT member_id
+               , STRING_AGG(name, ',')
+                    FILTER (WHERE name_type = 'display_name') AS display_name
+               , JSON_AGG(name ORDER BY rank)
+                    FILTER (WHERE name_type = 'alias') AS aliases
+               , JSON_AGG(name ORDER BY rank)
+                    FILTER (WHERE name_type = 'band') AS bands
+               , JSON_AGG(name ORDER BY rank)
+                    FILTER (WHERE name_type = 'affiliation') AS affiliations
+               , JSON_AGG(JSON_BUILD_OBJECT(
+                              'url', web_link,
+                              'service', web_link_sm
+                          ) ORDER BY rank)
+                    FILTER (WHERE name_type = 'link') AS links
+               , JSON_AGG(JSON_BUILD_OBJECT(
+                              'region', region_project,
+                              'name', name,
+                              'email', email,
+                              'web_link', web_link,
+                              'phone', phone
+                          ) ORDER BY rank)
+                    FILTER (WHERE name_type = 'booking_contact') AS booking
+            FROM names
+        GROUP BY member_id
+          ) n ON n.member_id = m.member_id
  LEFT JOIN (
           SELECT c.member_id
-               , JSON_AGG(c.name ORDER BY c.rank DESC, c.name) AS workfields
+               , JSON_AGG(c.name ORDER BY c.rank)
+                    FILTER (WHERE f.path[1] = 'work field') AS workfields
+               , JSON_AGG(c.name ORDER BY c.rank)
+                    FILTER (WHERE f.path[1] = 'music genre') AS genres
             FROM fieldsgenres_conn c
             JOIN fieldsgenres_v f ON f.name = c.name
-           WHERE f.path[1] = 'work field'
         GROUP BY c.member_id
-           ) w ON w.member_id = m.member_id
- LEFT JOIN (
-          SELECT c.member_id
-               , JSONB_AGG(c.name ORDER BY c.rank DESC, c.name) AS genres
-            FROM fieldsgenres_conn c
-            JOIN fieldsgenres_v f ON f.name = c.name
-           WHERE f.path[1] = 'music genre'
-        GROUP BY c.member_id
-          ) u ON u.member_id = m.member_id
- LEFT JOIN (
-          SELECT member_id
-               , JSON_AGG(name ORDER BY rank, name) AS aliases
-            FROM names
-           WHERE name_type = 'alias'::name_type
-        GROUP BY member_id
-          ) a ON a.member_id = m.member_id
- LEFT JOIN (
-          SELECT member_id
-               , JSON_AGG(name ORDER BY rank, name) AS bands
-            FROM names
-           WHERE name_type = 'band'::name_type
-        GROUP BY member_id
-          ) b ON b.member_id = m.member_id
- LEFT JOIN (
-          SELECT member_id
-               , JSON_AGG(name ORDER BY rank, name) AS affiliations
-            FROM names
-           WHERE name_type = 'affiliation'::name_type
-        GROUP BY member_id
-          ) f ON f.member_id = m.member_id
- LEFT JOIN (
-          SELECT member_id
-              , JSON_AGG(
-                  JSON_BUILD_OBJECT(
-                    'url', web_link,
-                    'service', web_link_sm
-                  )
-                ORDER BY name_type, rank, name
-              ) AS links
-            FROM names
-           WHERE name_type IN ('link', 'display_name')
-                 AND web_link IS NOT NULL
-        GROUP BY member_id
-          ) l ON l.member_id = m.member_id
+           ) wg ON wg.member_id = m.member_id
      WHERE m.member_id = $1
   `
   const result = await runQuery(queryString, [memberId], executor)
@@ -618,18 +546,10 @@ async function getMemberProfileData(
              WHEN m.disclose_pronouns <= $2
              THEN m.pronouns
            END AS pronouns
+         , (SELECT EXISTS (SELECT FROM follows WHERE being_followed_id = m.member_id)
+           ) AS is_followed
          , CASE
-             WHEN $3 <> ''
-             THEN (
-               SELECT being_followed_id
-                 FROM follows
-                WHERE being_followed_id = m.member_id
-                      AND follower_id = $3::integer
-             ) IS NOT NULL
-             ELSE NULL
-             END AS is_followed
-         , CASE
-             WHEN year_deceased IS NULL
+             WHEN m.year_deceased IS NULL
              THEN
                JSON_BUILD_OBJECT(
                  'email', CASE WHEN m.disclose_email <= $2 THEN m.email END,
@@ -637,58 +557,26 @@ async function getMemberProfileData(
                )
            END AS contact
          , g.location
-         , a.aliases
-         , b.bands
-         , bc.booking
-         , u.genres
-         , w.workfields
-         , f.affiliations
-         , l.links
+         , n.aliases
+         , n.bands
+         , CASE
+             WHEN m.year_deceased IS NULL
+             THEN n.booking
+           END as booking
+         , wg.genres
+         , wg.workfields
+         , n.affiliations
+         , n.links
          , m.year_deceased
       FROM members m
-      JOIN names n
-           ON n.member_id = m.member_id
-           AND n.name_type = 'display_name'::name_type
       JOIN (
-          SELECT gc.member_id
-               , JSON_AGG(
-                   g.name || ' – ' || g.country
-                   ORDER BY gc.rank
-               ) AS location
-            FROM geo_conn gc
-            JOIN geo.geo_v g ON g.geo_id = gc.geo_id
-        GROUP BY gc.member_id
+          SELECT c.member_id
+               , JSON_AGG(g.name || ' – ' || g.country
+                          ORDER BY c.rank) AS location
+            FROM geo_conn c
+            JOIN geo.geo_v g ON g.geo_id = c.geo_id
+        GROUP BY c.member_id
            ) g ON g.member_id = m.member_id
- LEFT JOIN (
-          SELECT c.member_id
-               , JSON_AGG(c.name ORDER BY c.rank) AS workfields
-            FROM fieldsgenres_conn c
-            JOIN fieldsgenres_v f ON f.name = c.name
-           WHERE f.path[1] = 'work field'
-        GROUP BY c.member_id
-           ) w ON w.member_id = m.member_id
- LEFT JOIN (
-          SELECT c.member_id
-               , JSONB_AGG(c.name ORDER BY c.rank DESC, c.name) AS genres
-            FROM fieldsgenres_conn c
-            JOIN fieldsgenres_v f ON f.name = c.name
-           WHERE f.path[1] = 'music genre'
-        GROUP BY c.member_id
-          ) u ON u.member_id = m.member_id
- LEFT JOIN (
-          SELECT member_id
-               , JSON_AGG(name ORDER BY rank, name) AS aliases
-            FROM names
-           WHERE name_type = 'alias'::name_type
-        GROUP BY member_id
-          ) a ON a.member_id = m.member_id
- LEFT JOIN (
-          SELECT member_id
-              , JSON_AGG(name ORDER BY rank, name) AS bands
-            FROM names
-           WHERE name_type = 'band'::name_type
-        GROUP BY member_id
-          ) b ON b.member_id = m.member_id
  LEFT JOIN (
            SELECT member_id
                 , JSON_AGG(
@@ -707,24 +595,40 @@ async function getMemberProfileData(
                AND m.year_deceased is null
  LEFT JOIN (
           SELECT member_id
-              , JSON_AGG(name ORDER BY rank, name) AS affiliations
+               , STRING_AGG(name, ',')
+                    FILTER (WHERE name_type = 'display_name') AS name
+               , JSON_AGG(name ORDER BY rank)
+                    FILTER (WHERE name_type = 'alias') AS aliases
+               , JSON_AGG(name ORDER BY rank)
+                    FILTER (WHERE name_type = 'band') AS bands
+               , JSON_AGG(JSON_BUILD_OBJECT(
+                              'region', region_project,
+                              'name', name,
+                              'email', email,
+                              'web_link', web_link,
+                              'phone', phone
+                          ) ORDER BY rank)
+                    FILTER (WHERE name_type = 'booking_contact') AS booking
+               , JSON_AGG(name ORDER BY rank)
+                    FILTER (WHERE name_type = 'affiliation') AS affiliations
+               , JSON_AGG(JSON_BUILD_OBJECT(
+                              'url', web_link,
+                              'service', web_link_sm
+                          ) ORDER BY rank)
+                    FILTER (WHERE name_type = 'link') AS links
             FROM names
-           WHERE name_type = 'affiliation'::name_type
         GROUP BY member_id
-          ) f ON f.member_id = m.member_id
+          ) n ON n.member_id = m.member_id
  LEFT JOIN (
-          SELECT member_id
-              , JSON_AGG(
-                  JSON_BUILD_OBJECT(
-                    'url', web_link,
-                    'service', web_link_sm
-                  )
-                ORDER BY name_type, rank, name
-              ) AS links
-            FROM names
-           WHERE name_type = 'link'
-        GROUP BY member_id
-          ) l ON l.member_id = m.member_id
+          SELECT c.member_id
+               , JSON_AGG(c.name ORDER BY c.rank)
+                    FILTER (WHERE f.path[1] = 'work field') AS workfields
+               , JSON_AGG(c.name ORDER BY c.rank)
+                    FILTER (WHERE f.path[1] = 'music genre') AS genres
+            FROM fieldsgenres_conn c
+            JOIN fieldsgenres_v f ON f.name = c.name
+        GROUP BY c.member_id
+           ) wg ON wg.member_id = m.member_id
      WHERE slug = $1
            AND member_status > 'applicant'
   `
