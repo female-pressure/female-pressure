@@ -542,15 +542,19 @@ async function getMemberProfileData(
              WHEN m.disclose_pronouns <= $2
              THEN m.pronouns
            END AS pronouns
+          /* shows whether a visitor follows this member or not, all 3 states necessary:
+             null  - there is no visitor (no logged in member), icon hidden
+             false - the visitor doesn't follow, outline heart renders
+             true  - the visitor follows this member, full heart renders
+         */
          , CASE
-             WHEN $3 <> ''
-             THEN (
-               SELECT being_followed_id
-                 FROM follows
-                WHERE being_followed_id = m.member_id
-                      AND follower_id = $3::integer
-             ) IS NOT NULL
-             ELSE NULL
+             WHEN $3 = ''
+             THEN NULL
+             ELSE EXISTS (
+                    SELECT FROM follows
+                     WHERE being_followed_id = m.member_id
+                       AND follower_id = $3::integer
+                  )
              END AS is_followed
          , CASE
              WHEN m.year_deceased IS NULL
