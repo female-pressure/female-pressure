@@ -535,10 +535,6 @@ async function getMemberProfileData(
              THEN m.nickname
            END AS nickname
          , CASE
-             WHEN m.disclose_nickname <= $2
-             THEN m.nickname
-           END AS nickname
-         , CASE
              WHEN m.disclose_blurb <= $2
              THEN m.blurb
            END AS blurb
@@ -546,8 +542,16 @@ async function getMemberProfileData(
              WHEN m.disclose_pronouns <= $2
              THEN m.pronouns
            END AS pronouns
-         , (SELECT EXISTS (SELECT FROM follows WHERE being_followed_id = m.member_id)
-           ) AS is_followed
+         , CASE
+             WHEN $3 <> ''
+             THEN (
+               SELECT being_followed_id
+                 FROM follows
+                WHERE being_followed_id = m.member_id
+                      AND follower_id = $3::integer
+             ) IS NOT NULL
+             ELSE NULL
+             END AS is_followed
          , CASE
              WHEN m.year_deceased IS NULL
              THEN
@@ -577,22 +581,6 @@ async function getMemberProfileData(
             JOIN geo.geo_v g ON g.geo_id = c.geo_id
         GROUP BY c.member_id
            ) g ON g.member_id = m.member_id
- LEFT JOIN (
-           SELECT member_id
-                , JSON_AGG(
-                    JSON_BUILD_OBJECT(
-                      'region', region_project,
-                      'name', name,
-                      'email', email,
-                      'web_link', web_link,
-                      'phone', phone
-                    ) ORDER BY rank
-                  ) AS booking
-             FROM names
-            WHERE name_type = 'booking_contact'
-        GROUP BY member_id
-          ) bc ON bc.member_id = m.member_id
-               AND m.year_deceased is null
  LEFT JOIN (
           SELECT member_id
                , STRING_AGG(name, ',')
