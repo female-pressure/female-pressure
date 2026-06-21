@@ -543,9 +543,9 @@ async function getMemberProfileData(
              THEN m.pronouns
            END AS pronouns
           /* shows whether a visitor follows this member or not, all 3 states necessary:
-             null  - there is no visitor (no logged in member), icon hidden
-             false - the visitor doesn't follow, outline heart renders
-             true  - the visitor follows this member, full heart renders
+             null  - the visitor is not logged in / not a member, icon hidden
+             false - the visiting member doesn't follow, outline heart renders
+             true  - the visiting member follows this member, full heart renders
          */
          , CASE
              WHEN $3 = ''
