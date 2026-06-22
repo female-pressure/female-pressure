@@ -313,20 +313,37 @@ const CodeOfConduct = () => {
           </p>
           <ul>
             <li>
-              we ask you to use greetings that don&apos;t alienate our
-              non-binary and transgender members. if you decide to use a
-              salutation that is not gender neutral [e.g.&quot;hey
-              ladies&quot;], then please add a more inclusive salutation to also
-              greet those who don&apos;t identify as whom you addressed
-              initially.
+              we ask you to use gender-neutral greetings that address all
+              members, including our non-binary and transgender members. for
+              example, &quot;hey everyone&quot; or &quot;dear all&quot; rather
+              than &quot;hey ladies&quot; or &quot;dear sisters.&quot;
             </li>
             <br />
             <li>
-              in this network we value creative, collaborative, and integrating
-              conversations. therefore, we ask members to speak from a position
-              of owning their vulnerability as &apos;I feel&apos;, &apos;I
-              value&apos; and &apos;I need&apos; rather than using communication
-              which creates pointed assumptions and judgements.
+              in this network we value creative, collaborative, and constructive
+              conversations that expand our understanding of each other&apos;s
+              perspectives. therefore, we ask members to speak from their own
+              experience rather than making assumptions about others.
+            </li>
+            <br />
+            <li>
+              please refrain from misinformation, double-check the facts you
+              want to share and cite your sources.
+            </li>
+            <br />
+            <li>
+              please refrain from rhetorical questions, sarcasm and calling each
+              other out.
+            </li>
+            <br />
+            <li>
+              we ask you to refrain from all caps messages, message parts or
+              subject lines as it is the written equivalent of yelling.
+            </li>
+            <br />
+            <li>
+              please use subject lines that relate to the content of your
+              message.
             </li>
             <br />
             <li>
@@ -356,34 +373,14 @@ const CodeOfConduct = () => {
             </li>
             <br />
             <li>
-              we ask you to refrain from all caps messages, message parts or
-              subject lines as it is the written equivalent of yelling.
-            </li>
-            <br />
-            <li>
-              please use subject lines that relate to the content of your
-              message.
-            </li>
-            <br />
-            <li>
-              do refrain from misinformation, please double-check the facts you
-              want to share and cite your sources.
-            </li>
-            <br />
-            <li>
-              please do refrain from polarizations, assumptions, rhetorical
-              questions, sarcasm and calling each other out.
+              generally, the tone on the list should be friendly and to the
+              point.
             </li>
             <br />
             <li>
               deliberate posting of disinformation, polarizing content, personal
               attacks and name-calling are considered a breach of our code of
               conduct.
-            </li>
-            <br />
-            <li>
-              generally, the tone on the list should be friendly and to the
-              point.
             </li>
             <br />
           </ul>
