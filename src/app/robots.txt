@@ -1,4 +1,0 @@
-User-Agent: *
-Disallow: /
- 
-Sitemap: https://acme.com/sitemap.xml
