@@ -136,7 +136,7 @@ const getGeoCountMetrics = async (): Promise<GeoCountMetricsRow> => {
   const query = `
     SELECT count(DISTINCT g.continent) AS continents
          , count(DISTINCT g.country) AS countries
-         , count(DISTINCT g.name) AS cities
+         , count(DISTINCT (g.name, g.country, g.state_admin)) AS cities
     FROM geo_conn c
     JOIN members m using(member_id)
     JOIN geo.geo_v g using(geo_id)
@@ -147,86 +147,89 @@ const getGeoCountMetrics = async (): Promise<GeoCountMetricsRow> => {
 
 const getTopTaxonomyMetrics = async (): Promise<TopTaxonomyMetricsRow> => {
   const query = `
-    WITH a AS (
-        SELECT f.path[1] AS f_type
-            , name
-            , count(*)
-            , row_number() OVER (partition BY f.path[1] ORDER BY count(*) DESC)
+    SELECT jsonb_agg(jsonb_build_object('name',name, 'memberCount', COUNT))
+                filter (WHERE f_type = 'work field') AS top_work_fields
+        , jsonb_agg(jsonb_build_object('name',name, 'memberCount', COUNT))
+                filter (WHERE f_type = 'music genre') AS top_music_genres
+    FROM (
+        SELECT f.path[1] AS f_type, name, COUNT(*)
+            , row_number() over (partition BY f.path[1] ORDER BY COUNT(*) DESC)
         FROM fieldsgenres_conn c
         JOIN fieldsgenres_v f using(name)
         JOIN members m USING (member_id)
         WHERE m.member_status >= 'member'
         GROUP BY f.path[1], name
-    ), b AS (
-        SELECT jsonb_object_agg(f_name, x.jsonb_agg) AS obj
-        FROM (
-            SELECT 'top_' || replace(f_type, ' ', '_') || 's' AS f_name
-                , jsonb_agg(jsonb_build_object('name',name, 'memberCount', count))
-            FROM a
-            WHERE row_number < 4
-            GROUP BY f_name
-        ) x
-    )
-    SELECT obj -> 'top_work_fields' AS top_work_fields
-        , obj -> 'top_music_genres' AS top_music_genres
-    FROM b
+    ) x
+    WHERE row_number < 4
   `
   return queryOne<TopTaxonomyMetricsRow>(query)
 }
 
 const getTopLocationMetrics = async (): Promise<TopLocationMetricsRow> => {
   const query = `
-    WITH co AS (
-        SELECT jsonb_agg(
-                    jsonb_build_object('name', x.country,
-                                        'memberCount', x.count)
-                )
-        FROM (
-            SELECT lower(g.country) AS country
-                , count(DISTINCT m.member_id)
-            FROM geo_conn c
-            JOIN geo.geo_v g using(geo_id)
-            JOIN members m using(member_id)
-            WHERE m.member_status  >= 'member'
-            GROUP BY g.country
-            ORDER BY count(DISTINCT m.member_id) DESC
-            LIMIT 3
-        ) x
-    ), ci AS (
-        SELECT jsonb_agg(
-                    jsonb_build_object('name', lower(g.name || ' - ' || g.country),
-                                        'memberCount', x.count)
-                )
-        FROM (
-            SELECT c.geo_id
-                , count(DISTINCT m.member_id)
-            FROM geo_conn c
-            JOIN members m using(member_id)
-            WHERE m.member_status  >= 'member'
-            GROUP BY c.geo_id
-            ORDER BY count(DISTINCT m.member_id) DESC
-            LIMIT 3
-        ) x
+    SELECT jsonb_agg(jsonb_build_object('name', country
+                                    , 'memberCount', COUNT))
+                filter (WHERE agg = 'country') AS countries_with_most_members
+        , jsonb_agg(jsonb_build_object('name', name || ' - ' || country
+                                    , 'memberCount', COUNT))
+                filter (WHERE agg = 'city')  AS cities_with_most_members
+    FROM (
+        (SELECT 'country' AS agg, '' AS name, g.country, COUNT(DISTINCT member_id)
+        FROM geo_conn c
         JOIN geo.geo_v g using(geo_id)
-    )
-    SELECT (SELECT co.* FROM co) AS countries_with_most_members
-        , (SELECT ci.* FROM ci) AS cities_with_most_members
+        JOIN members m USING (member_id)
+        WHERE m.member_status >= 'member'
+        GROUP BY g.country
+        ORDER BY COUNT DESC
+        LIMIT 3)
+        UNION ALL
+        (SELECT 'city' AS agg, g.name, g.country, COUNT(DISTINCT member_id)
+        FROM geo_conn c
+        JOIN geo.geo_v g using(geo_id)
+        JOIN members m USING (member_id)
+        WHERE m.member_status >= 'member'
+        GROUP BY g.name, g.country
+        ORDER BY COUNT DESC
+        LIMIT 3)
+    ) x
   `
   return queryOne<TopLocationMetricsRow>(query)
 }
-
+/* definition for the monthly and daily join request statistics
+    the date of a join request is when a member record is added to the db (members.created)
+    for legacy members (imported from mysql) this date is estimated in dependence on member_id
+    -> see /usr/home/femaly/test/postgres/mig/migration/fp_admin_load.sql
+    included are:
+        all records from table members with created within the timeframe
+        all records from table log with action 'delete row' and created within the timeframe
+    missing are:
+        in these queries there is no substitute for deleted legacy members from the past
+    the monthly query shows the number of all join requests per month over the past year
+        timeframe starts with day 1 0 o'clock of the next month of current month, 1 year ago
+        timeframe ends with current_timestamp
+        order by month desc (count for  the current month is the first most left number)
+    the daily query shows the number of all join requests per day over the past week
+        timeframe starts with the day 6 days before the current day, 0 o'clock
+        timeframe ends with current_timestamp
+        order by day desc (count for  the current day is the first most left number)
+*/
 const getJoinRequestMonthlyTrend = async (): Promise<number[]> => {
   const query = `
     SELECT jsonb_agg(coalesce(m.count, 0) ORDER BY ts DESC) AS counts
-    FROM generate_series(date_trunc('month', CURRENT_DATE) - '11 month'::interval
+    FROM generate_series(date_trunc('month', CURRENT_DATE) - interval '11 month'
                         , date_trunc('month', CURRENT_DATE), '1 month') s(ts)
     LEFT JOIN (
         SELECT date_trunc('month', created) AS ts
             , COUNT(*)
-        FROM members
-        WHERE created > CURRENT_DATE - '1 year'::interval
-          AND date_trunc('day', created) > (SELECT date_trunc('day', min(created)) FROM members)
-        GROUP BY 1
+        FROM (
+            SELECT created FROM members
+            WHERE created >= (date_trunc('month', CURRENT_DATE) - interval '11 month')
+            UNION ALL
+            SELECT created FROM log
+            WHERE action = 'delete row'
+              AND created >= (date_trunc('month', CURRENT_DATE) - interval '11 month')
+        ) x
+        GROUP BY ts
     ) m using(ts)
   `
   const result = await queryOne<TrendCountsRow>(query)
@@ -241,19 +244,34 @@ const getJoinRequestDailyTrend = async (): Promise<number[]> => {
     LEFT JOIN (
         SELECT date_trunc('day', created) AS ts
             , COUNT(*)
-        FROM members
-        WHERE created > CURRENT_DATE - 8
-        GROUP BY 1
+        FROM (
+            SELECT created FROM members
+            WHERE created >= date_trunc('day', CURRENT_DATE - 6)
+            UNION ALL
+            SELECT created FROM log
+            WHERE action = 'delete row'
+              AND created >= (CURRENT_DATE - 6)::timestamptz
+        ) x
+        GROUP BY ts
     ) m using(ts)
   `
   const result = await queryOne<TrendCountsRow>(query)
   return result.counts
 }
 
+/* definition for the monthly and daily deleted profile statistics
+    delete of a profile is when a member with member_status >='member' is deleted from the members table
+    included are:
+        all records from table log with
+            action 'delete row', member_status >='member' and log.ts within the timeframe
+    missing are:
+        in these queries there is no substitute for deleted legacy members from the past
+    the timeframes for the queries are the same as for the monthly and daily join request statistics
+*/
 const getDeletedProfileMonthlyTrend = async (): Promise<number[]> => {
   const query = `
     SELECT jsonb_agg(coalesce(m.count, 0) ORDER BY ts DESC) AS counts
-    FROM generate_series(date_trunc('month', CURRENT_DATE) - '11 month'::interval
+    FROM generate_series(date_trunc('month', CURRENT_DATE) - interval '11 month'
                         , date_trunc('month', CURRENT_DATE), '1 month') s(ts)
     LEFT JOIN (
         SELECT date_trunc('month', ts) AS ts
@@ -261,8 +279,8 @@ const getDeletedProfileMonthlyTrend = async (): Promise<number[]> => {
         FROM log
         WHERE action = 'delete row'
           AND member_status >= 'member'
-          AND ts > CURRENT_DATE - '1 year'::interval
-        GROUP BY 1
+          AND ts >= date_trunc('month', CURRENT_DATE) - interval '11 month'
+        GROUP BY ts
     ) m using(ts)
   `
   const result = await queryOne<TrendCountsRow>(query)
@@ -280,56 +298,65 @@ const getDeletedProfileDailyTrend = async (): Promise<number[]> => {
         FROM log
         WHERE action = 'delete row'
           AND member_status >= 'member'
-          AND ts > CURRENT_DATE - 8
-        GROUP BY 1
+          AND ts >= (CURRENT_DATE - 6)::timestamptz
+        GROUP BY ts
     ) m using(ts)
   `
   const result = await queryOne<TrendCountsRow>(query)
   return result.counts
 }
-
+/* definition getTrendSeries: this scrollable graph over time has no time limit and shows
+    for each day - since the first day a member created an account (db field: member_since)
+    up to the current date, 2 numbers -> query has per 2026-06-23 10401 records
+    created: number of all created accounts per day when they were created
+        all from table members with a members.member_since, per day of member_since
+        all from table log with action 'delete row' and a log.member_since, per day of member_since
+        all from future enhancement(see below), per day of member_since
+    deleted: number of all deleted accounts per day when they were deleted
+        all from table log with action 'delete row' and a log.member_since, per day of log.ts
+        all from future enhancement (see below), per day of deleted
+    legacy members:
+        the from the mysql db migrated legacy members do not have a member_since in the mysql db
+        therefore they get a calculated member_since date in the migration script
+        -> see /usr/home/femaly/test/postgres/mig/migration/fp_admin_load.sql
+    future enhancement for legacy members:
+        a statistic table emulating deleted members with a member_since and a deleted timestamp
+*/
 const getTrendSeries = async (): Promise<TrendSeriesPoint[]> => {
   const query = `
-    SELECT coalesce(
-               jsonb_agg(
-                   jsonb_build_object(
-                       'date', extract(epoch FROM s.ts) * 1000,
-                       'account_created', coalesce(j.count, 0),
-                       'account_deleted', coalesce(d.count, 0)
-                   ) ORDER BY s.ts
-               ),
-               '[]'::jsonb
+    SELECT jsonb_agg(
+               jsonb_build_object(
+                   'date', extract(epoch FROM s.ts) * 1000,
+                   'account_created', coalesce(c_count, 0),
+                   'account_deleted', coalesce(d_count, 0)
+               ) ORDER BY ts
            ) AS points
-    FROM generate_series(
-             (SELECT date_trunc('day', max(finished))
-                FROM geo.lastupdate
-               WHERE schemaname = 'fp_admin' AND tablename = 'fp_admin_load'),
-             date_trunc('day', CURRENT_DATE),
-             '1 day'
-         ) s(ts)
+    FROM generate_series(date_trunc('day', (SELECT min(member_since) FROM members))
+                        , CURRENT_DATE, '1 day') s (ts)
     LEFT JOIN (
-        -- live members + members since deleted (log keeps member_since only on delete)
-        SELECT date_trunc('day', member_since) AS ts, count(DISTINCT member_id) AS count
+        SELECT ts
+            , count(*) filter (WHERE d_type = 'created') AS c_count
+            , count(*) filter (WHERE d_type = 'deleted') AS d_count
         FROM (
-            SELECT member_id, member_since
+            SELECT 'created' AS d_type
+                , date_trunc('day', member_since) AS ts
             FROM members
             WHERE member_since IS NOT NULL
-              AND member_since <> '2021-01-01 00:00:00+01'::timestamptz
             UNION ALL
-            SELECT member_id, member_since
+            SELECT 'created' AS d_type
+                , date_trunc('day', member_since) AS ts
             FROM log
             WHERE action = 'delete row'
               AND member_since IS NOT NULL
-              AND member_since <> '2021-01-01 00:00:00+01'::timestamptz
-        ) joins
-        GROUP BY 1
-    ) j ON j.ts = s.ts
-    LEFT JOIN (
-        SELECT date_trunc('day', ts) AS ts, count(*) AS count
-        FROM log
-        WHERE action = 'delete row' AND member_status >= 'member'
-        GROUP BY 1
-    ) d ON d.ts = s.ts
+            UNION ALL
+            SELECT 'deleted' AS d_type
+                , date_trunc('day', ts) AS ts
+            FROM log
+            WHERE action = 'delete row'
+              AND member_since IS NOT NULL
+        ) x
+        GROUP BY d_type, ts
+    ) x using(ts)
   `
   const result = await queryOne<{ points: TrendSeriesPoint[] }>(query)
   return result.points ?? []
@@ -401,12 +428,12 @@ async function fetchAdmins(): Promise<AdminRow[]> {
        ON n.member_id = m.member_id
        AND n.name_type = 'display_name'
     JOIN (
-        SELECT gc.member_id
-            , JSON_AGG(LOWER(g.name || ' – ' || g.country)
-                        ORDER BY gc.rank, g.name) AS locations
-        FROM geo_conn gc
-        JOIN geo.geo_v g ON g.geo_id = gc.geo_id
-        GROUP BY gc.member_id
+        SELECT c.member_id
+            , JSON_AGG(g.name || ' – ' || g.country
+                     ORDER BY c.rank) AS locations
+        FROM geo_conn c
+        JOIN geo.geo_v g ON g.geo_id = c.geo_id
+        GROUP BY c.member_id
     ) g on g.member_id = m.member_id
     WHERE m.admin_status IS NOT NULL
     ORDER BY n.name
@@ -421,41 +448,32 @@ async function fetchDeceasedMembers(): Promise<DeceasedMemberRow[]> {
          , n.name                             AS display_name
          , m.slug                             AS profile_slug
          , m.nickname
-         , primary_location.city
-         , primary_location.country
+         , g.name as city
+         , g.country
          , m.year_deceased
-         , COALESCE(w.workfields, '[]'::json) AS workfields
-         , COALESCE(mg.musicgenres, '[]'::json) AS musicgenres
+         , COALESCE(wm.workfields, '[]'::json) AS workfields
+         , COALESCE(wm.musicgenres, '[]'::json) AS musicgenres
     FROM members m
     LEFT JOIN names n
-       ON n.member_id = m.member_id
-       AND n.name_type = 'display_name'
-    LEFT JOIN (
-        SELECT gc.member_id
-            , LOWER(g.name) AS city
-            , LOWER(g.country) AS country
-        FROM geo_conn gc
-        JOIN geo.geo_v g ON g.geo_id = gc.geo_id
-        WHERE gc.rank = 1
-    ) primary_location ON primary_location.member_id = m.member_id
+        ON n.member_id = m.member_id
+        AND n.name_type = 'display_name'
+    LEFT JOIN geo_conn gc
+        ON gc.member_id = m.member_id
+        AND gc.rank = 1
+    LEFT JOIN geo.geo_v g
+        ON g.geo_id = gc.geo_id
     LEFT JOIN (
         SELECT c.member_id
-            , JSON_AGG(c.name ORDER BY c.name) AS workfields
-        FROM fieldsgenres_conn c
-        JOIN fieldsgenres_v f ON f.name = c.name
-        WHERE f.path[1] = 'work field'
+            , JSON_AGG(c.name ORDER BY c.rank)
+                    FILTER (WHERE f.path[1] = 'work field') AS workfields
+            , JSON_AGG(c.name ORDER BY c.rank)
+                    FILTER (WHERE f.path[1] = 'music genre') AS musicgenres
+            FROM fieldsgenres_conn c
+            JOIN fieldsgenres_v f ON f.name = c.name
         GROUP BY c.member_id
-    ) w ON w.member_id = m.member_id
-    LEFT JOIN (
-        SELECT c.member_id
-            , JSON_AGG(c.name ORDER BY c.name) AS musicgenres
-        FROM fieldsgenres_conn c
-        JOIN fieldsgenres_v f ON f.name = c.name
-        WHERE f.path[1] = 'music genre'
-        GROUP BY c.member_id
-    ) mg ON mg.member_id = m.member_id
+    ) wm ON wm.member_id = m.member_id
     WHERE m.member_status = 'deceased_member'
-    ORDER BY n.name NULLS LAST, m.member_id
+    ORDER BY n.name, m.member_id
   `
   return await runQuery<DeceasedMemberRow>(query)
 }
