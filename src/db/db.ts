@@ -1,3 +1,4 @@
+import * as pgpass from "pgpass"
 import { Pool, PoolClient } from "pg"
 
 type QueryValues = (
@@ -13,6 +14,18 @@ class DataBaseError extends Error {
   }
 }
 
+async function connect(host: string, user: string): Promise<Pool> {
+  return new Promise((resolve, reject) =>
+    host === undefined || user === undefined
+      ? reject()
+      : pgpass({ host, user }, (password: string) =>
+          resolve(new Pool({ password }))
+        )
+  )
+}
+
+const pool = await connect(process.env.PGHOST ?? "", process.env.PGUSER ?? "")
+
 /**
  * database connection configuration is pulled from environment.
  * PGHOST, PGUSER, PGDATABASE, PGOPTIONS and the password from
@@ -20,7 +33,6 @@ class DataBaseError extends Error {
  * pg will automagically grab and digest them and set up the
  * database connection accordingly.
  */
-const pool = new Pool()
 
 /**
  * pg surfaces idle-client failures (the backend closing a connection, an
