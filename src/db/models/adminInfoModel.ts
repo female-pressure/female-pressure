@@ -202,8 +202,7 @@ const getTopLocationMetrics = async (): Promise<TopLocationMetricsRow> => {
     included are:
         all records from table members with created within the timeframe
         all records from table log with action 'delete row' and created within the timeframe
-    missing are:
-        in these queries there is no substitute for deleted legacy members from the past
+        all records from table legacy_del with created within the timeframe
     the monthly query shows the number of all join requests per month over the past year
         timeframe starts with day 1 0 o'clock of the next month of current month, 1 year ago
         timeframe ends with current_timestamp
@@ -228,6 +227,9 @@ const getJoinRequestMonthlyTrend = async (): Promise<number[]> => {
             SELECT created FROM log
             WHERE action = 'delete row'
               AND created >= (date_trunc('month', CURRENT_DATE) - interval '11 month')
+            UNION ALL
+            SELECT created FROM legacy_del
+            WHERE created >= (date_trunc('month', CURRENT_DATE) - interval '11 month')
         ) x
         GROUP BY ts
     ) m using(ts)
@@ -251,6 +253,9 @@ const getJoinRequestDailyTrend = async (): Promise<number[]> => {
             SELECT created FROM log
             WHERE action = 'delete row'
               AND created >= (CURRENT_DATE - 6)::timestamptz
+            UNION ALL
+            SELECT created FROM legacy_del
+            WHERE created >=  (CURRENT_DATE - 6)::timestamptz
         ) x
         GROUP BY ts
     ) m using(ts)
@@ -264,8 +269,8 @@ const getJoinRequestDailyTrend = async (): Promise<number[]> => {
     included are:
         all records from table log with
             action 'delete row', member_status >='member' and log.ts within the timeframe
-    missing are:
-        in these queries there is no substitute for deleted legacy members from the past
+        all records from table legacy_del with
+            member_status >='member' and legacy_del.deleted within the timeframe
     the timeframes for the queries are the same as for the monthly and daily join request statistics
 */
 const getDeletedProfileMonthlyTrend = async (): Promise<number[]> => {
@@ -276,10 +281,15 @@ const getDeletedProfileMonthlyTrend = async (): Promise<number[]> => {
     LEFT JOIN (
         SELECT date_trunc('month', ts) AS ts
             , COUNT(*)
-        FROM log
-        WHERE action = 'delete row'
-          AND member_status >= 'member'
-          AND ts >= date_trunc('month', CURRENT_DATE) - interval '11 month'
+        FROM (
+            SELECT ts FROM log
+            WHERE action = 'delete row'
+              AND member_status >= 'member'
+              AND ts >= date_trunc('month', CURRENT_DATE) - interval '11 month'
+            UNION ALL
+            SELECT deleted as ts FROM legacy_del
+            WHERE deleted >= date_trunc('month', CURRENT_DATE) - interval '11 month'
+        ) x
         GROUP BY ts
     ) m using(ts)
   `
@@ -295,10 +305,15 @@ const getDeletedProfileDailyTrend = async (): Promise<number[]> => {
     LEFT JOIN (
         SELECT date_trunc('day', ts) AS ts
             , COUNT(*)
-        FROM log
-        WHERE action = 'delete row'
-          AND member_status >= 'member'
-          AND ts >= (CURRENT_DATE - 6)::timestamptz
+        FROM (
+            SELECT ts FROM log
+            WHERE action = 'delete row'
+              AND member_status >= 'member'
+              AND ts >= (CURRENT_DATE - 6)::timestamptz
+            UNION ALL
+            SELECT deleted as ts FROM legacy_del
+            WHERE deleted >= (CURRENT_DATE - 6)::timestamptz
+        ) x
         GROUP BY ts
     ) m using(ts)
   `
@@ -311,16 +326,15 @@ const getDeletedProfileDailyTrend = async (): Promise<number[]> => {
     created: number of all created accounts per day when they were created
         all from table members with a members.member_since, per day of member_since
         all from table log with action 'delete row' and a log.member_since, per day of member_since
-        all from future enhancement(see below), per day of member_since
+        all from table legacy_del, per day of member_since
     deleted: number of all deleted accounts per day when they were deleted
         all from table log with action 'delete row' and a log.member_since, per day of log.ts
-        all from future enhancement (see below), per day of deleted
+        all from table legacy_del, per day of deleted
     legacy members:
         the from the mysql db migrated legacy members do not have a member_since in the mysql db
-        therefore they get a calculated member_since date in the migration script
+        therefore the table legacy_del was created and the legacy members get
+        a calculated created, member_since and deleted date in the migration script
         -> see /usr/home/femaly/test/postgres/mig/migration/fp_admin_load.sql
-    future enhancement for legacy members:
-        a statistic table emulating deleted members with a member_since and a deleted timestamp
 */
 const getTrendSeries = async (): Promise<TrendSeriesPoint[]> => {
   const query = `
@@ -349,11 +363,19 @@ const getTrendSeries = async (): Promise<TrendSeriesPoint[]> => {
             WHERE action = 'delete row'
               AND member_since IS NOT NULL
             UNION ALL
+            SELECT 'created' AS d_type
+                , date_trunc('day', member_since) AS ts
+            FROM legacy_del
+            UNION ALL
             SELECT 'deleted' AS d_type
                 , date_trunc('day', ts) AS ts
             FROM log
             WHERE action = 'delete row'
               AND member_since IS NOT NULL
+            UNION ALL
+            SELECT 'deleted' AS d_type
+                , date_trunc('day', deleted) AS ts
+            FROM legacy_del
         ) x
         GROUP BY d_type, ts
     ) x using(ts)
