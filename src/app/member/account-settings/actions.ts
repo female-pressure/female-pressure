@@ -9,6 +9,7 @@ import {
 } from "@/db/models/authModel"
 import {
   deleteMember,
+  isRecordLockedByAdmin,
   setSubscribeToMailinglist,
   hasRecentMailingListRequest,
   updateMember,
@@ -19,6 +20,7 @@ import { deleteAllSessionsForMember } from "@/db/models/sessionModel"
 import { generateToken, sendVerificationEmail } from "@/lib/emailVerification"
 import { fromZodError } from "@/lib/validation"
 import { changePasswordSchema } from "@/lib/validation/schemas"
+import { recordLockedByAdminError } from "@/lib/validation/errorMessages"
 import {
   displayNameValidator,
   emailAddressValidator,
@@ -32,6 +34,11 @@ export async function updateDisplayName(state: unknown, formData: FormData) {
 
   const displayName = formData.get("display_name")
   const memberId = session.user.memberId
+
+  if (await isRecordLockedByAdmin(memberId)) {
+    return { success: false, error: recordLockedByAdminError }
+  }
+
   const { data, error, success } = displayNameValidator.safeParse(displayName)
 
   if (!success) {
@@ -70,6 +77,11 @@ export async function requestEmailChange(
   }
 
   const { memberId } = session.user
+
+  if (await isRecordLockedByAdmin(memberId)) {
+    return { error: recordLockedByAdminError }
+  }
+
   const currentEmail = session.user.email
   const email = formData.get("email") as string
   const greetingName = formData.get("greeting-name") as string
@@ -160,6 +172,10 @@ export async function subscribeToMailingList() {
   }
 
   const { memberId } = session.user
+
+  if (await isRecordLockedByAdmin(memberId)) {
+    return { warning: recordLockedByAdminError }
+  }
 
   if (await hasRecentMailingListRequest(memberId)) {
     return {

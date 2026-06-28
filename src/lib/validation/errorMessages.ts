@@ -14,6 +14,9 @@ const nonEmptyNameError = "please enter a name"
 const invalidTokenError = "invalid token. please start the process again."
 const multipleRecordsFoundError = "multiple records found for your request."
 
+const recordLockedByAdminError =
+  "your profile is currently being edited by an admin, please try again in a few minutes"
+
 const internalServerError =
   "an unexpected error occurred. please try again later."
 
@@ -29,6 +32,8 @@ export {
   // forgot password flow
   invalidTokenError,
   multipleRecordsFoundError,
+  // admin record lock
+  recordLockedByAdminError,
   // general errors
   internalServerError,
 }

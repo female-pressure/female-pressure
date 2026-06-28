@@ -776,6 +776,31 @@ async function unlockMemberRecord(
   return await runUpdateQuery(query, [memberId, adminMemberId], executor)
 }
 
+/*
+ * Mirror of isMemberRecordLocked for the member's own save paths: is there a
+ * fresh admin lock on this record at all, regardless of who holds it. The
+ * member is never the holder, so there is no "by someone else" exclusion. The
+ * admin_id guard matters because unlockMemberRecord clears admin_id but leaves
+ * locked_until in the past-or-future, so a holder must still be present.
+ */
+async function isRecordLockedByAdmin(
+  memberId: string,
+  executor?: Executor
+): Promise<boolean> {
+  const query = `
+    SELECT admin_id IS NOT NULL
+           AND COALESCE(locked_until > current_timestamp, FALSE) AS is_locked
+      FROM members
+     WHERE member_id = $1
+  `
+  const result = await runQuery<{ is_locked: boolean }>(
+    query,
+    [memberId],
+    executor
+  )
+  return result.length > 0 && result[0].is_locked
+}
+
 export {
   consentToGdpr,
   deleteMember,
@@ -787,6 +812,7 @@ export {
   getMemberProfileData,
   getSitemapData,
   isMemberRecordLocked,
+  isRecordLockedByAdmin,
   lockMemberRecord,
   unlockMemberRecord,
   setSubscribeToMailinglist,

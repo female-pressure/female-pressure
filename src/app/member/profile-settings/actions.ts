@@ -4,8 +4,12 @@ import type { Member } from "@/interfaces/models/members"
 import type { MaxCatalogLimits } from "@/interfaces/models/maxCatalog"
 
 import { auth } from "@/lib/auth-server"
-import { updateMemberProfile } from "@/db/models/memberModel"
+import {
+  isRecordLockedByAdmin,
+  updateMemberProfile,
+} from "@/db/models/memberModel"
 import { memberProfileSettingsSchema } from "@/lib/validation/schemas"
+import { recordLockedByAdminError } from "@/lib/validation/errorMessages"
 
 const removalSuffix = (count: number, limit: number) =>
   `please remove ${count - limit} before saving.`
@@ -17,6 +21,10 @@ export async function update(profileData: Member, limits: MaxCatalogLimits) {
   }
 
   const memberId = session.user.memberId
+
+  if (await isRecordLockedByAdmin(memberId)) {
+    return { success: false, error: recordLockedByAdminError }
+  }
 
   // Validate array lengths against current max_catalog limits
   const limitErrors: Record<string, string[]> = {}

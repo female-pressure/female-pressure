@@ -10,6 +10,7 @@ import ProfileSettingsForm from "./ProfileSettingsForm"
 import { getWorkFields, getGenres } from "@/db/models/searchModel"
 import { getPronouns } from "@/db/models/pronounsCatalogModel"
 import { getMaxCatalog } from "@/db/models/maxCatalogModel"
+import { isRecordLockedByAdmin } from "@/db/models/memberModel"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "profile settings",
@@ -23,6 +24,7 @@ const MemberSettingsPage = async () => {
   const availableGenres = await getGenres()
   const availablePronouns = await getPronouns()
   const maxCatalogLimits = await getMaxCatalog()
+  const isLocked = await isRecordLockedByAdmin(member.member_id.toString())
 
   return (
     <>
@@ -34,6 +36,7 @@ const MemberSettingsPage = async () => {
         availableGenres={availableGenres}
         availablePronouns={availablePronouns}
         maxCatalogLimits={maxCatalogLimits}
+        isLocked={isLocked}
       />
     </>
   )

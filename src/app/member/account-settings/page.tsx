@@ -8,6 +8,8 @@ import AccountSettingsForm from "./AccountSettingsForm"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
 
+import { isRecordLockedByAdmin } from "@/db/models/memberModel"
+
 export const metadata: Metadata = GenerateMetaData({
   title: "account settings",
 })
@@ -16,11 +18,13 @@ const MemberSettingsPage = async () => {
   await connection()
   const { member } = await redirectIfNotLoggedIn()
 
+  const isLocked = await isRecordLockedByAdmin(member.member_id.toString())
+
   return (
     <>
       <ScrollToTopOnMount />
       <h1>account settings</h1>
-      <AccountSettingsForm profile={member} />
+      <AccountSettingsForm profile={member} isLocked={isLocked} />
     </>
   )
 }

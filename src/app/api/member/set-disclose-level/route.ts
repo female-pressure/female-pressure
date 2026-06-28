@@ -1,7 +1,12 @@
 import { NextResponse } from "next/server"
 import { auth } from "@/lib/auth-server"
-import { getMember, updateMemberDiscloseLevel } from "@/db/models/memberModel"
+import {
+  getMember,
+  isRecordLockedByAdmin,
+  updateMemberDiscloseLevel,
+} from "@/db/models/memberModel"
 import { discloseLevelSchema } from "@/lib/validation/schemas"
+import { recordLockedByAdminError } from "@/lib/validation/errorMessages"
 
 export async function PUT(req: Request) {
   const session = await auth()
@@ -16,6 +21,13 @@ export async function PUT(req: Request) {
     return NextResponse.json(
       { success: false, error: "member not found" },
       { status: 404 }
+    )
+  }
+
+  if (await isRecordLockedByAdmin(memberId)) {
+    return NextResponse.json(
+      { success: false, error: recordLockedByAdminError },
+      { status: 403 }
     )
   }
 
