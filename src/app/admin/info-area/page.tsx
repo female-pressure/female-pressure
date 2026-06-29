@@ -8,7 +8,7 @@ import {
   type TrendPoint,
   type TopTaxonomyMetric,
 } from "@/db/models/adminInfoModel"
-import TrendChart from "./TrendChart"
+import TrendChart, { type ChartColorVar } from "./TrendChart"
 import OverviewTrendChart from "./OverviewTrendChart"
 
 export const metadata: Metadata = GenerateMetaData({
@@ -95,7 +95,7 @@ export default async function AdminInfoAreaPage() {
     halfWidth?: boolean
     chartData?: TrendPoint[]
     chartVariant?: "bar" | "line"
-    chartColor?: number
+    chartColorVar?: ChartColorVar
     link?: string
   }[] = [
     {
@@ -164,7 +164,7 @@ export default async function AdminInfoAreaPage() {
       halfWidth: true,
       chartData: joinRequestsMonthlyChartData,
       chartVariant: "bar",
-      chartColor: 0x0083a5,
+      chartColorVar: "--admin-chart-join-requests",
     },
     {
       title: "number of join requests in the past week",
@@ -172,7 +172,7 @@ export default async function AdminInfoAreaPage() {
       halfWidth: true,
       chartData: joinRequestsWeeklyChartData,
       chartVariant: "line",
-      chartColor: 0x0083a5,
+      chartColorVar: "--admin-chart-join-requests",
     },
     {
       title: "number of deleted profiles in the past 12 months",
@@ -180,7 +180,7 @@ export default async function AdminInfoAreaPage() {
       halfWidth: true,
       chartData: deletedMonthlyChartData,
       chartVariant: "bar",
-      chartColor: 0x50e0e5,
+      chartColorVar: "--admin-chart-deleted-profiles",
     },
     {
       title: "number of deleted profiles in the past week",
@@ -188,7 +188,7 @@ export default async function AdminInfoAreaPage() {
       halfWidth: true,
       chartData: deletedWeeklyChartData,
       chartVariant: "line",
-      chartColor: 0x50e0e5,
+      chartColorVar: "--admin-chart-deleted-profiles",
     },
   ]
 
@@ -222,7 +222,9 @@ export default async function AdminInfoAreaPage() {
                 <TrendChart
                   data={metric.chartData}
                   variant={metric.chartVariant ?? "bar"}
-                  color={metric.chartColor ?? 0x0083a5}
+                  colorVar={
+                    metric.chartColorVar ?? "--admin-chart-join-requests"
+                  }
                 />
               ) : null}
             </article>

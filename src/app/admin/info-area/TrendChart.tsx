@@ -5,6 +5,11 @@ import * as am5 from "@amcharts/amcharts5"
 import * as am5xy from "@amcharts/amcharts5/xy"
 import am5themes_animated from "@amcharts/amcharts5/themes/Animated"
 
+export type ChartColorVar =
+  | "--admin-chart-join-requests"
+  | "--admin-chart-deleted-profiles"
+  | "--admin-chart-new-profiles"
+
 interface TrendChartProps {
   data: {
     label: string
@@ -12,16 +17,24 @@ interface TrendChartProps {
     fullLabel?: string
   }[]
   variant: "bar" | "line"
-  color: number
+  colorVar: ChartColorVar
 }
 
-export default function TrendChart({ data, variant, color }: TrendChartProps) {
+export default function TrendChart({
+  data,
+  variant,
+  colorVar,
+}: TrendChartProps) {
   const chartRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
     if (!chartRef.current) {
       return
     }
+
+    const seriesColor = am5.color(
+      getComputedStyle(chartRef.current).getPropertyValue(colorVar).trim()
+    )
 
     const root = am5.Root.new(chartRef.current)
     root.setThemes([am5themes_animated.new(root)])
@@ -73,8 +86,6 @@ export default function TrendChart({ data, variant, color }: TrendChartProps) {
         renderer: yRenderer,
       })
     )
-
-    const seriesColor = am5.color(color)
 
     // Shared tooltip factory, styled like OverviewTrendChart's tooltips.
     const makeTooltip = () => {
@@ -149,7 +160,7 @@ export default function TrendChart({ data, variant, color }: TrendChartProps) {
     return () => {
       root.dispose()
     }
-  }, [data, variant, color])
+  }, [data, variant, colorVar])
 
   return <div ref={chartRef} style={{ width: "100%", height: "165px" }} />
 }

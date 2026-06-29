@@ -5,9 +5,10 @@
   // every reused/shared component rendered under .adminLayout inherits these
   --fp-accent: #{v.$admin-accent};
   --fp-accent-text: #{v.$admin-accent-text};
-  // subtle background tint for shared field/group boxes in the admin context;
-  // components fall back to their member-facing background when this is unset
   --fp-tinted-bg: #e8f8fa;
+  --admin-chart-new-profiles: #{v.$admin-chart-new-profiles};
+  --admin-chart-deleted-profiles: #{v.$admin-chart-deleted-profiles};
+  --admin-chart-join-requests: #{v.$admin-chart-join-requests};
   --service-icon-filter: invert(57%) sepia(72%) saturate(620%)
     hue-rotate(140deg) brightness(92%) contrast(89%);
 
