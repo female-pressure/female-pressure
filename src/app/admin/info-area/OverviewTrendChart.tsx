@@ -18,6 +18,14 @@ export default function OverviewTrendChart({ data }: OverviewTrendChartProps) {
       return
     }
 
+    const styles = getComputedStyle(chartRef.current)
+    const deletedColor = am5.color(
+      styles.getPropertyValue("--admin-chart-deleted-profiles").trim()
+    )
+    const newColor = am5.color(
+      styles.getPropertyValue("--admin-chart-new-profiles").trim()
+    )
+
     const root = am5.Root.new(chartRef.current)
     root.setThemes([am5themes_animated.new(root)])
     root.numberFormatter.set("numberFormat", "#")
@@ -45,6 +53,7 @@ export default function OverviewTrendChart({ data }: OverviewTrendChartProps) {
     const xAxis = chart.xAxes.push(
       am5xy.DateAxis.new(root, {
         groupData: true,
+        groupCount: 100,
         baseInterval: { timeUnit: "day", count: 1 },
         groupIntervals: [
           { timeUnit: "day", count: 1 },
@@ -53,7 +62,12 @@ export default function OverviewTrendChart({ data }: OverviewTrendChartProps) {
           { timeUnit: "year", count: 1 },
         ],
         renderer: xRenderer,
-        tooltipDateFormat: "yyyy-MM-dd",
+        tooltipDateFormats: {
+          day: "yyyy-MM-dd",
+          week: "yyyy-MM-dd",
+          month: "yyyy-MM",
+          year: "yyyy",
+        },
       })
     )
 
@@ -77,7 +91,7 @@ export default function OverviewTrendChart({ data }: OverviewTrendChartProps) {
       })
     )
 
-    const makeSeries = (name: string, field: string, color: number) => {
+    const makeSeries = (name: string, field: string, color: am5.Color) => {
       const tooltip = am5.Tooltip.new(root, { labelText: "{name}: {valueY}" })
       tooltip.label.setAll({ fontSize: 11 })
       ;(tooltip.get("background") as am5.PointedRectangle).setAll({
@@ -93,8 +107,8 @@ export default function OverviewTrendChart({ data }: OverviewTrendChartProps) {
           valueYField: field,
           valueXField: "date",
           valueYGrouped: "sum",
-          stroke: am5.color(color),
-          fill: am5.color(color),
+          stroke: color,
+          fill: color,
           tooltip,
         })
       )
@@ -104,8 +118,8 @@ export default function OverviewTrendChart({ data }: OverviewTrendChartProps) {
         am5.Bullet.new(root, {
           sprite: am5.Circle.new(root, {
             radius: 4,
-            fill: am5.color(color),
-            stroke: am5.color(color),
+            fill: color,
+            stroke: color,
           }),
         })
       )
@@ -115,8 +129,8 @@ export default function OverviewTrendChart({ data }: OverviewTrendChartProps) {
       return series
     }
 
-    makeSeries("deleted profiles", "account_deleted", 0x50e0e5)
-    makeSeries("new profiles", "account_created", 0x0083a5)
+    makeSeries("deleted profiles", "account_deleted", deletedColor)
+    makeSeries("new profiles", "account_created", newColor)
 
     const cursor = chart.set(
       "cursor",
@@ -164,8 +178,8 @@ export default function OverviewTrendChart({ data }: OverviewTrendChartProps) {
     )
     sbSeries.data.setAll(data)
 
-    sbSeries.set("fill", am5.color(0x0083a5))
-    sbSeries.set("stroke", am5.color(0x0083a5))
+    sbSeries.set("fill", newColor)
+    sbSeries.set("stroke", newColor)
     sbSeries.strokes.template.setAll({ strokeWidth: 1, strokeOpacity: 0.5 })
     sbSeries.fills.template.setAll({ fillOpacity: 0.15, visible: true })
 
