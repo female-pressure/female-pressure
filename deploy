@@ -2,7 +2,7 @@
 
 set -euo pipefail
 IFS=$'\n\t'
- 
+
 export COMPOSE_FILE=.devcontainer/docker-compose.yml
 
 host="$PRODUCTION_HOST"
@@ -111,7 +111,7 @@ Environments:
     staging | production
 
 Commands:
-    
+
     deploy      do the deployment
     rollback    rollback the last deployment
     start       start the server
@@ -139,7 +139,7 @@ apply-the-process-title-hack() {
     # force the server process to retain its default name
     # by removing the line from the start script that explicitly
     # sets the process title.
-    # the hetzner managed server requires the running process to be registered 
+    # the hetzner managed server requires the running process to be registered
     # which conflicts with the way next sets the title.
     # unfortunately the behaviour is not configurable in serverOptions, so this HACK
     # is our only option.
@@ -175,7 +175,7 @@ restart-app() {
 
 
 run() {
-    docker-compose exec app "$@"
+    docker compose exec app "$@"
 }
 
 
