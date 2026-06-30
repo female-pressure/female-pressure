@@ -25,7 +25,7 @@ const getLocations = async (): Promise<{ continents: Continent[] }> => {
                 ) ORDER BY name
              ) AS cities
         FROM geo.geo_v g
-        JOIN (SELECT DISTINCT geo_id FROM geo_conn) c USING (geo_id)
+        WHERE EXISTS (SELECT FROM geo_conn WHERE geo_id = g.geo_id)
         GROUP BY cont_code, continent, iso2, country
     ) x
     GROUP BY code, name
@@ -45,23 +45,13 @@ const findLocationsByTerm = async (term: string): Promise<Location[]> => {
         , name
         , concat(country, ', ' || state_admin) AS country
         , population
-    FROM (
-        SELECT geo_id
-            , name
-            , country
-            , state_admin
-            , population
-            , f_class
-            , row_number()
-                OVER (PARTITION BY name, country, state_admin
-                        ORDER BY population DESC, f_class, geo_id DESC)
-        FROM geo.geo_v
-        WHERE search_name LIKE lt_unaccent($1) || '%'
-    ) x
-    WHERE row_number = 1
-    ORDER BY population DESC
-        , name
-        , country
+    FROM geo.geo_v g
+    WHERE search_name LIKE lt_unaccent($1) || '%'
+      AND duplicate_rank = 1
+    ORDER BY g.population DESC
+        , g.name
+        , g.country
+        , g.state_admin nulls first
  `
   performance.mark("location-search-query-start")
   const result = await runQuery<Location>(queryString, [term])

@@ -35,7 +35,7 @@ async function getMembersPerCountry(): Promise<
           ON gc.member_id = m.member_id
      JOIN geo.geo_v g
           ON g.geo_id = gc.geo_id
-    WHERE member_status >= 'member'
+    WHERE m.member_status >= 'member'
  GROUP BY g.iso2
   `
   return await runQuery(queryString)
@@ -51,9 +51,8 @@ SELECT JSON_OBJECT_AGG(
           SELECT parent
               , JSON_AGG(name ORDER BY name) AS names
            FROM fieldsgenres_v
-          WHERE parent IS NOT NULL
-                AND parent != 'music genre'
-                AND path[1] = 'music genre'
+          WHERE path[3] IS NOT NULL
+            AND path[1] = 'music genre'
        GROUP BY parent
      ) subquery
 `
@@ -77,14 +76,10 @@ SELECT json_object_agg(
      ) AS workFields
   FROM (
         SELECT parent
-             , JSON_AGG(
-                  DISTINCT fgv.name
-                  ORDER BY fgv.name
-             ) AS names
+             , JSON_AGG(fgv.name ORDER BY fgv.name) AS names
           FROM ${from}
-         WHERE parent IS NOT NULL
-               AND parent != 'work field'
-               AND path[1] = 'work field'
+         WHERE path[3] IS NOT NULL
+           AND path[1] = 'work field'
       GROUP BY parent
      ) subquery
 `

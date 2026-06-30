@@ -3,55 +3,39 @@ import type Artist from "../../interfaces/models/artist"
 
 const getRandomMember = async (): Promise<Artist> => {
   const query = `
-    SELECT n.name as display_name
-         , lower(g.name || ' - ' || g.country) as location
-         , u.musicgenres
-         , w.workfields
-         , a.aliases
+    SELECT n.display_name
+         , g.name || ' - ' || g.country as location
+         , wm.musicgenres
+         , wm.workfields
+         , n.aliases
          , m.slug
          , m.year_deceased
-      FROM (
-           SELECT member_id
-                , slug
-                , year_deceased
-            FROM members
-           WHERE member_status >= 'member'::member_status
-           ORDER BY random()
-           LIMIT 1
-           ) m
-      JOIN names n
-           ON n.member_id = m.member_id
-           AND n.name_type = 'display_name'::name_type
+      FROM members m
       JOIN geo_conn gc
            ON gc.member_id = m.member_id
-           AND gc.rank = (
-             SELECT min(rank)
-               FROM geo_conn c
-              WHERE c.member_id = m.member_id
-           )
+           AND gc.rank = 1
       JOIN geo.geo_v g
            ON g.geo_id = gc.geo_id
       JOIN (
              SELECT c.member_id
-                  , string_agg(c.name, ', ' ORDER BY c.name) as workfields
+                  , string_agg(c.name, ', ' ORDER BY c.name)
+                        filter (WHERE f.path[1] = 'work field') AS workfields
+                  , string_agg(c.name, ', ' ORDER BY c.name)
+                        filter (WHERE f.path[1] = 'music genre') AS musicgenres
                FROM fieldsgenres_conn c
                JOIN fieldsgenres_v f ON f.name = c.name
-              WHERE f.path[1] = 'work field'
            GROUP BY c.member_id
-           ) w ON w.member_id = m.member_id
- LEFT JOIN (
-             SELECT c.member_id, string_agg(c.name, ', ' ORDER BY c.name) as musicgenres
-               FROM fieldsgenres_conn c
-               JOIN fieldsgenres_v f on f.name = c.name
-              WHERE f.path[1] = 'music genre'
-           GROUP BY c.member_id
-           ) u ON u.member_id = m.member_id
- LEFT JOIN (
-             SELECT member_id, string_agg(name, ', ') as aliases
+           ) wm ON wm.member_id = m.member_id
+      JOIN (
+             SELECT member_id
+                  , string_agg(name, ', ') 
+                        filter (WHERE name_type = 'display_name') as display_name
+                  , string_agg(name, ', ') 
+                        filter (WHERE name_type = 'alias') as aliases
                FROM names
-              WHERE name_type = 'alias'::name_type
            GROUP BY member_id
-           ) a ON a.member_id = m.member_id
+           ) n ON n.member_id = m.member_id
+     WHERE m.member_id = (select random_id())
 `
 
   // Run the query and ensure that the result is a single row
