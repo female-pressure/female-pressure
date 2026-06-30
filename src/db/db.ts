@@ -14,17 +14,16 @@ class DataBaseError extends Error {
   }
 }
 
-async function connect(host: string, user: string): Promise<Pool> {
-  return new Promise((resolve, reject) =>
-    host === undefined || user === undefined
-      ? reject()
-      : pgpass({ host, user }, (password: string) =>
-          resolve(new Pool({ password }))
-        )
-  )
+async function password() {
+  const host = process.env.PGHOST
+  const user = process.env.PGUSER
+  if (host === undefined || user === undefined) {
+    throw new DataBaseError("connection failed")
+  }
+  return pgpass({ host, user })
 }
 
-const pool = await connect(process.env.PGHOST ?? "", process.env.PGUSER ?? "")
+const pool = new Pool({ password })
 
 /**
  * database connection configuration is pulled from environment.
