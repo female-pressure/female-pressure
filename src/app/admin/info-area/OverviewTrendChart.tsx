@@ -129,8 +129,8 @@ export default function OverviewTrendChart({ data }: OverviewTrendChartProps) {
       return series
     }
 
-    makeSeries("deleted profiles", "account_deleted", deletedColor)
-    makeSeries("new profiles", "account_created", newColor)
+    makeSeries("deleted profiles", "deleted", deletedColor)
+    makeSeries("new profiles", "created", newColor)
 
     const cursor = chart.set(
       "cursor",
@@ -172,7 +172,7 @@ export default function OverviewTrendChart({ data }: OverviewTrendChartProps) {
       am5xy.LineSeries.new(root, {
         xAxis: sbDateAxis,
         yAxis: sbValueAxis,
-        valueYField: "account_created",
+        valueYField: "created",
         valueXField: "date",
       })
     )

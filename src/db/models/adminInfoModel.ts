@@ -36,8 +36,8 @@ export interface TrendPoint {
 
 export interface TrendSeriesPoint {
   date: number
-  account_created: number
-  account_deleted: number
+  created: number
+  deleted: number
 }
 
 export interface AdminRow {
@@ -341,8 +341,8 @@ const getTrendSeries = async (): Promise<TrendSeriesPoint[]> => {
     SELECT jsonb_agg(
                jsonb_build_object(
                    'date', extract(epoch FROM s.ts) * 1000,
-                   'account_created', coalesce(c_count, 0),
-                   'account_deleted', coalesce(d_count, 0)
+                   'created', coalesce(c_count, 0),
+                   'deleted', coalesce(d_count, 0)
                ) ORDER BY ts
            ) AS points
     FROM generate_series(date_trunc('day', (SELECT min(member_since) FROM members))
@@ -377,7 +377,7 @@ const getTrendSeries = async (): Promise<TrendSeriesPoint[]> => {
                 , date_trunc('day', deleted) AS ts
             FROM legacy_del
         ) x
-        GROUP BY d_type, ts
+        GROUP BY ts
     ) x using(ts)
   `
   const result = await queryOne<{ points: TrendSeriesPoint[] }>(query)
