@@ -31,10 +31,23 @@ const LocationFilterTree = (props: Props) => {
   const [openContinents, setOpenContinents] = useState<string[]>([])
   const [openCountries, setOpenCountries] = useState<string[]>([])
   const [isFocused, setIsFocused] = useState(false)
+  const [initialContinents, setInitialContinents] = useState<string[]>([])
+  const [initialCountries, setInitialCountries] = useState<string[]>([])
+  const [initialCities, setInitialCities] = useState<string[]>([])
 
   useEffect(() => {
     if (!props.isOpen) {
       setTerm("")
+    }
+  }, [props.isOpen])
+
+  // Remember the selection when the tree opens, so Escape can revert to it
+  // (Enter keeps it).
+  useEffect(() => {
+    if (props.isOpen) {
+      setInitialContinents([...props.selectedContinents])
+      setInitialCountries([...props.selectedCountries])
+      setInitialCities([...props.selectedCities])
     }
   }, [props.isOpen])
 
@@ -102,6 +115,41 @@ const LocationFilterTree = (props: Props) => {
         )
     )
 
+  // Enter keeps the current selection and closes; Escape reverts to what it was
+  // when the tree opened, then closes.
+  const handleSave = () => props.toggleOpen()
+
+  const handleCancel = () => {
+    props.setSelectedContinents(initialContinents)
+    props.setSelectedCountries(initialCountries)
+    props.setSelectedCities(initialCities)
+    props.toggleOpen()
+  }
+
+  // Close the open dropdown from the keyboard. Uses a document-level listener
+  // rather than an onKeyDown on the wrapper because once an item is ticked the
+  // focus leaves the search field and the clicked rows are not focusable, so key
+  // events would no longer reach the wrapper. handleSave/handleCancel are in the
+  // deps so the listener always sees the current selection, never a stale one.
+  useEffect(() => {
+    if (!props.isOpen) {
+      return
+    }
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key === "Enter") {
+        e.preventDefault()
+        handleSave()
+      } else if (e.key === "Escape") {
+        e.preventDefault()
+        handleCancel()
+      }
+    }
+    document.addEventListener("keydown", onKey)
+    return () => {
+      document.removeEventListener("keydown", onKey)
+    }
+  }, [props.isOpen, handleSave, handleCancel])
+
   return (
     <div
       className={styles.dropdownWrapper}
@@ -155,6 +203,7 @@ const LocationFilterTree = (props: Props) => {
           }}
         >
           <SearchInput
+            autoFocus={props.isOpen}
             placeholder={`search for a ${props.title}`}
             value={term}
             onChange={setTerm}

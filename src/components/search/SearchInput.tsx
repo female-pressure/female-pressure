@@ -1,4 +1,4 @@
-import React, { ChangeEvent } from "react"
+import React, { ChangeEvent, useEffect, useRef } from "react"
 import MaskedIcon from "@/components/shared/MaskedIcon"
 import styles from "./SearchInput.module.scss"
 import searchIcon from "../../../public/symbols/searchIcon.svg"
@@ -19,6 +19,17 @@ const SearchInput: React.FC<Props> = ({
   type,
   onChange,
 }) => {
+  const inputRef = useRef<HTMLInputElement>(null)
+
+  // Native `autoFocus` only fires on mount, but this input stays mounted while
+  // the filter tree is merely hidden with CSS — so focus it whenever autoFocus
+  // becomes true (i.e. each time the tree opens), not just on first render.
+  useEffect(() => {
+    if (autoFocus) {
+      inputRef.current?.focus()
+    }
+  }, [autoFocus])
+
   const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
     onChange(e.target.value)
   }
@@ -30,6 +41,7 @@ const SearchInput: React.FC<Props> = ({
   return (
     <div className={styles.searchInputContainer}>
       <input
+        ref={inputRef}
         type="text"
         name="search"
         autoFocus={autoFocus}

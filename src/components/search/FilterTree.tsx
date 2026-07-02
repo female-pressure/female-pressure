@@ -42,17 +42,14 @@ const FilterTree = (props: Props) => {
     }
   }, [props.isOpen])
 
-  // Remember initial selection when modal opens
+  // Remember the selection when the tree opens, so Escape can revert to it
+  // (Enter keeps it). Applies to every tree, inline or modal.
   useEffect(() => {
-    if (!props.isMobileModal) {
-      return
-    }
-
     if (props.isOpen) {
       setInitialParents([...props.selectedParents])
       setInitialChildren([...props.selectedChildren])
     }
-  }, [props.isMobileModal, props.isOpen])
+  }, [props.isOpen])
 
   // Toggle body class for scroll prevention
   useEffect(() => {
@@ -82,6 +79,32 @@ const FilterTree = (props: Props) => {
     // Keep current selection and close
     props.toggleOpen()
   }
+
+  // Close the open dropdown from the keyboard: Enter keeps the selection, Escape
+  // reverts to what it was when the tree opened. A document-level listener is
+  // used rather than an onKeyDown on the wrapper because once you tick an item
+  // the focus leaves the search field, and the clicked rows are not focusable —
+  // so key events would no longer reach the wrapper. handleSave/handleCancel are
+  // in the deps so the listener always sees the current selection, never a stale
+  // one.
+  useEffect(() => {
+    if (!props.isOpen) {
+      return
+    }
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key === "Enter") {
+        e.preventDefault()
+        handleSave()
+      } else if (e.key === "Escape") {
+        e.preventDefault()
+        handleCancel()
+      }
+    }
+    document.addEventListener("keydown", onKey)
+    return () => {
+      document.removeEventListener("keydown", onKey)
+    }
+  }, [props.isOpen, handleSave, handleCancel])
 
   const handleParentToggle = (parent: string) => {
     setOpenParents((prev) =>
