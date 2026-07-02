@@ -114,6 +114,11 @@ const Footer = () => {
   const { status } = useSession()
   const isLoggedIn = status === "authenticated"
 
+  // admin pages render their own chrome; no public footer there
+  if (pathname?.startsWith("/admin")) {
+    return null
+  }
+
   function handleLogout(ev: OnNavigateEventHandler) {
     ev.preventDefault()
     if (onProtectedPage(pathname)) {

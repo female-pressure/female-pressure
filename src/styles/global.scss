@@ -62,6 +62,11 @@ body {
   @include background-gradient;
 }
 
+/* admin pages: no green gradient (class toggled by AdminGradientToggle) */
+body.adminNoGradient {
+  background-image: none;
+}
+
 .contentWidth {
   max-width: v.$content-max-width;
 }
