@@ -71,8 +71,8 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={gravity.className}>
-        <AdminGradientToggle />
         <Suspense fallback={null}>
+          <AdminGradientToggle />
           <Header />
           <GlobalFlashMessage />
           <main className="main">{children}</main>
