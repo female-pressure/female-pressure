@@ -38,8 +38,8 @@ This project uses a custom `./dev` script for development tasks:
 
 ### Stack
 
-- **Frontend**: Next.js 15.5 (App Router) with React 19, TypeScript, SCSS modules
-- **Backend**: Next.js API routes with NextAuth.js v5 (beta.30) authentication
+- **Frontend**: Next.js 16.2 (App Router, Cache Components mode) with React 19.2, TypeScript, SCSS modules
+- **Backend**: Next.js API routes with better-auth v1.6 authentication
 - **Database**: PostgreSQL with custom models, typed queries, and triggers
 - **Build Tool**: Turbopack (enabled for both dev and production builds)
 - **Development**: Docker Compose with dev containers and direnv configuration
@@ -51,10 +51,11 @@ This project uses a custom `./dev` script for development tasks:
 
 #### Core Application (`src/app/`)
 
-- **App Router**: Next.js 15.5 app directory with typed routes enabled
-- **Routes**: `/about`, `/code-of-conduct`, `/create-account`, `/event-guidelines`, `/events`, `/faq`, `/feedback`, `/gdpr`, `/home`, `/interactive-globe`, `/join`, `/links`, `/member`, `/merch`, `/p` (profiles), `/pictures`, `/press-review`, `/projects`, `/search`
+- **App Router**: Next.js 16.2 app directory with typed routes and Cache Components enabled
+- **Routes**: `/about`, `/admin` (admin-members, edit-catalogs, edit-pages, info-area, join-requests, member-updates), `/code-of-conduct`, `/create-account`, `/event-guidelines`, `/events`, `/faq`, `/feedback`, `/gdpr`, `/home`, `/interactive-globe`, `/join`, `/links`, `/member`, `/merch`, `/p` (profiles), `/pictures`, `/press-review`, `/projects`, `/search`
 - **API Routes** (`src/app/api/`):
-  - `/auth/*` - NextAuth.js authentication endpoints (signin, signout, session, etc.)
+  - `/auth/*` - better-auth handler (`[...all]`) plus custom `login`, `logout`, `logout-all` routes
+  - `/admin` - admin-only data endpoints
   - `/feedback` - User feedback submission
   - `/location-search` - Geographic location search
   - `/member` - Member data endpoints
@@ -62,10 +63,10 @@ This project uses a custom `./dev` script for development tasks:
   - `/member-profile` - Profile management
   - `/member-search` - Member search with filters
   - `/profile-preview` - Preview member profiles
-- **Authentication**: NextAuth.js v5 with credentials provider, JWT sessions, and email verification
+- **Authentication**: better-auth with email/password credentials, database-backed sessions (sessionModel), and email verification
 - **Database Layer**: Custom PostgreSQL connection pool in `src/db/` with environment-based configuration
-- **Models** (`src/db/models/`): Domain-separated models (authModel, contentModel, eventsModel, geoModel, iconLinksModel, maxCatalogModel, memberModel, pressReviewModel, projectsModel, randomMemberModel, searchModel)
-- **Components** (`src/components/`): Organized by feature (faq, footer, form, globe, header, home, links, member, p, search, shared, sitemap, vectors)
+- **Models** (`src/db/models/`): Domain-separated models (adminInfoModel, adminMembersModel, authModel, deletedProfileModel, eventsModel, geoModel, iconLinksModel, linksModel, maxCatalogModel, memberApplicationModel, memberCommentModel, memberModel, nameModel, podcastModel, pressReviewModel, projectsModel, pronounsCatalogModel, randomMemberModel, searchModel, sessionModel, updateSettings)
+- **Components** (`src/components/`): Organized by feature (admin, faq, footer, form, globe, header, home, links, member, opensounds, p, search, shared, sitemap, vectors)
 
 #### Database Integration
 
@@ -79,12 +80,12 @@ This project uses a custom `./dev` script for development tasks:
 
 #### Authentication System
 
-- **Provider**: NextAuth.js v5 (beta.30) with custom credentials provider
-- **Session Management**: JWT-based with custom user properties (memberId, role, slug)
+- **Provider**: better-auth v1.6 with email/password credentials
+- **Session Management**: Database-backed sessions (see `sessionModel`) with custom user properties (memberId, role, slug)
 - **Email Verification**: Custom flow with encrypted tokens using crypto utilities
 - **Member System**: Role-based access (member/admin status) with custom callbacks
 - **Experimental Features**: `authInterrupts` enabled for better UX during sign-in flows
-- **Auth Config**: Located in `src/app/auth.ts` with custom sign-in logic in `src/db/models/authModel.ts`
+- **Auth Config**: Server setup in `src/lib/` (`auth.ts`, `auth-server.ts`, `better-auth.ts`, `auth-plugin.ts`); client in `src/lib/auth-client.ts`; route handler at `src/app/api/auth/[...all]/route.ts`; custom sign-in logic in `src/db/models/authModel.ts`
 
 ### Key Conventions
 
@@ -109,7 +110,7 @@ This project uses a custom `./dev` script for development tasks:
 #### Database Patterns
 
 - **Typed Queries**: Custom generic `runQuery<T>()` and `runUpdateQuery()` functions with TypeScript return types
-- **Model Separation**: Domain-specific models with clear responsibilities (11 model files)
+- **Model Separation**: Domain-specific models with clear responsibilities (21 model files)
 - **Validation**: Zod v4 schemas in `src/lib/zod.ts` for form and API validation
 - **Error Handling**: Custom error types (AuthenticationFailure, etc.) for different error scenarios
 - **Interfaces**: TypeScript interfaces in `src/interfaces/` and `src/interfaces/models/` for type safety
@@ -128,7 +129,7 @@ This project uses a custom `./dev` script for development tasks:
 
 #### Testing
 
-- **Framework**: Jest 29 with Next.js testing configuration
+- **Framework**: Jest 30 with Next.js testing configuration
 - **Test Environment**: jsdom for React component testing
 - **Configuration**: `jest.config.ts` with Next.js integration via `next/jest`
 - **Test Directory**: `__tests__/` at project root
@@ -142,7 +143,7 @@ This project uses a custom `./dev` script for development tasks:
   - React plugin with jsx-runtime configuration
   - Next.js core-web-vitals rules
   - Custom rule: `no-console: 2` (error level) to prevent console statements
-- **Prettier**: Version 3.0.3 for code formatting (configured via `.prettierrc`)
+- **Prettier**: Version 3.8 for code formatting (configured via `.prettierrc`)
 - **TypeScript**: Version 5 with strict configuration
   - Target: ES2015
   - Module resolution: bundler
@@ -161,7 +162,7 @@ This project uses a custom `./dev` script for development tasks:
 
 ### Key Features & Utilities
 
-- **Email System**: Nodemailer v7 for email verification and password reset flows
+- **Email System**: Nodemailer v9 for email verification and password reset flows
 - **Crypto**: Custom encryption utilities (`src/lib/crypto.ts`) for sensitive data (tokens, member IDs)
 - **Search**: Advanced search functionality with location filtering and geographic queries
 - **Validation**: Centralized Zod schemas in `src/lib/validation.ts` and `src/lib/zod.ts`
