@@ -62,6 +62,7 @@ async function resetCreateAccountHash(email: string, accountToken: string) {
 }
 
 async function checkAccountHash(token: string): Promise<{
+  member_id: number
   email: string
   expired: boolean
   first_name: string
@@ -71,7 +72,8 @@ async function checkAccountHash(token: string): Promise<{
   disclose: Omit<Disclosure, "phone" | "pronouns" | "blurb">
 } | null> {
   const query = `
-      SELECT m.email
+      SELECT m.member_id
+           , m.email
            , m.account_until < current_timestamp AS expired
            , first_name
            , last_name

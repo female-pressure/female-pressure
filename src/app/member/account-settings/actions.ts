@@ -30,7 +30,7 @@ export async function updateDisplayName(state: unknown, formData: FormData) {
     return { success: false, error: "not logged in" }
   }
 
-  const displayName = formData.get("displayName")
+  const displayName = formData.get("display_name")
   const memberId = session.user.memberId
   const { data, error, success } = displayNameValidator.safeParse(displayName)
 
@@ -38,7 +38,7 @@ export async function updateDisplayName(state: unknown, formData: FormData) {
     return {
       success: false,
       errors: {
-        displayName: [error.flatten().fieldErrors],
+        display_name: [error.flatten().fieldErrors],
       },
     }
   }
@@ -48,7 +48,7 @@ export async function updateDisplayName(state: unknown, formData: FormData) {
     if (result.error instanceof BlockedUntilError) {
       return {
         success: false,
-        errors: { displayName: [result.error.message] },
+        errors: { display_name: [result.error.message] },
       }
     }
     return {

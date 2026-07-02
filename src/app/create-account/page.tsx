@@ -61,8 +61,15 @@ const CreateAccountPage = async ({ searchParams }: Props) => {
       </FlowResult>
     )
   }
-  const { disclose, email, first_name, last_name, display_name, workfields } =
-    result
+  const {
+    member_id,
+    disclose,
+    email,
+    first_name,
+    last_name,
+    display_name,
+    workfields,
+  } = result
   const availableWorkFields = await getWorkFields()
   const availableGenres = await getGenres()
   const availablePronouns = await getPronouns()
@@ -79,6 +86,7 @@ const CreateAccountPage = async ({ searchParams }: Props) => {
         availablePronouns={availablePronouns}
         maxCatalogLimits={maxCatalogLimits}
         token={token}
+        memberId={member_id}
         email={email}
         first_name={first_name}
         last_name={last_name}

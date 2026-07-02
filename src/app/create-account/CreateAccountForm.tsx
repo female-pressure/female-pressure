@@ -7,7 +7,14 @@ import type { MaxCatalogLimits } from "@/interfaces/models/maxCatalog"
 import type FormError from "@/interfaces/FormError"
 
 import classnames from "classnames"
-import { useState, useEffect, useRef, useActionState, useMemo } from "react"
+import {
+  useState,
+  useEffect,
+  useRef,
+  useActionState,
+  useMemo,
+  startTransition,
+} from "react"
 import { useRouter } from "next/navigation"
 import React from "react"
 import Cookies from "js-cookie"
@@ -18,6 +25,7 @@ import { deleteKey } from "@/lib/object"
 
 import { useClickOutside } from "@/hooks/useClickOutside"
 import { createAccountAction, type CreateAccountResult } from "./actions"
+import { slugPreview } from "@/lib/actions/slugPreview"
 
 import InfoBubble from "@/components/shared/InfoBubble"
 import InputError from "@/components/form/InputError"
@@ -36,6 +44,7 @@ interface CreateAccountProps {
   availablePronouns: string[]
   maxCatalogLimits: MaxCatalogLimits
   token: string
+  memberId: number
   email: string
   first_name: string
   last_name: string
@@ -69,6 +78,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
   disclose,
   maxCatalogLimits,
   token,
+  memberId,
   email,
   first_name,
   last_name,
@@ -96,6 +106,9 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
     useState<string[]>(initialWorkFields)
   const [selectedGenres, setSelectedGenres] = useState<string[]>([])
   const [errors, setErrors] = useState<FormError>({})
+
+  const [previewSlug, setPreviewSlug] = useState<string | null>(null)
+  const [slugNotice, setSlugNotice] = useState<string | null>(null)
 
   // set nickname and genres to null, if they are empty
   // for the database to understand, that these respective records need not be
@@ -149,6 +162,11 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
     if (errors && errors[name]) {
       deleteKey(errors, name)
       setErrors(errors)
+    }
+    // any edit to the display name invalidates the current slug preview
+    if (name === "display_name") {
+      setPreviewSlug(null)
+      setSlugNotice(null)
     }
   }
 
@@ -225,7 +243,6 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
         if (newErrors.password) {
           delete newErrors.password
         }
-        // Check if confirmPassword matches if it has a value
         if (formData.confirmPassword) {
           const passwordMatchResult = createAccountSchema.safeParse({
             ...getFormDataForSubmission(),
@@ -278,6 +295,46 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
         }
       }
     }
+  }
+
+  const handlePreviewSlug = () => {
+    const value = formData.display_name.trim()
+    if (!value) {
+      return
+    }
+
+    // don't preview if the display name itself is invalid
+    const result = createAccountSchema.shape.display_name.safeParse(value)
+    if (!result.success) {
+      setErrors({
+        ...errors,
+        display_name: [result.error.issues[0]?.message || "invalid value"],
+      })
+      return
+    }
+
+    startTransition(async () => {
+      const [slug, error, notice] = await slugPreview(memberId, value)
+      if (error) {
+        setErrors({ ...errors, ...error })
+        setPreviewSlug(null)
+        setSlugNotice(null)
+        return
+      }
+      setPreviewSlug(slug)
+      setSlugNotice(notice)
+    })
+  }
+
+  const handleDisplayNameKeyEvent = (
+    e: React.KeyboardEvent<HTMLInputElement>
+  ) => {
+    if (e.key !== "Enter") {
+      return
+    }
+    e.preventDefault()
+    e.stopPropagation()
+    handlePreviewSlug()
   }
 
   const handleDiscloseChange = (name: string, value: DiscloseLevel) => {
@@ -340,6 +397,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
             value={formData.display_name}
             onChange={handleChange}
             onBlur={handleBlur}
+            onKeyDown={handleDisplayNameKeyEvent}
             className={classnames(
               styles.input,
               errors.display_name && styles.inputError
@@ -347,6 +405,21 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
             placeholder="display / artist name"
           />
           {errors?.display_name && <InputError error={errors.display_name} />}
+          <button
+            type="button"
+            className={classnames(styles.submitButton, styles.accountSettings)}
+            onClick={handlePreviewSlug}
+          >
+            preview profile url
+          </button>
+          {previewSlug && (
+            <p className={styles.slugPreview}>
+              femalepressure.net/p/{previewSlug}
+            </p>
+          )}
+          {slugNotice && (
+            <div style={{ marginBottom: "20px" }}>{slugNotice}</div>
+          )}
         </div>
 
         <LocationsField

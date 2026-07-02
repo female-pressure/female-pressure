@@ -13,7 +13,7 @@ import InputError from "@/components/form/InputError"
 import { useResettableActionState } from "@/hooks/action"
 
 import { updateDisplayName } from "./actions"
-import { slugPreview } from "./slugPreview"
+import { slugPreview } from "@/lib/actions/slugPreview"
 import { displayNameValidator } from "@/lib/validation/validators"
 
 import styles from "@/components/form/Form.module.scss"
@@ -111,8 +111,8 @@ const DisplayNameForm = ({ profile }: Props) => {
     setInputDisplayName(ev.target.value)
     setShowConfirmation(false)
     setPreviewSlug("")
-    if (errors && errors.displayName) {
-      setErrors(deleteKey(errors, "displayName"))
+    if (errors && errors.display_name) {
+      setErrors(deleteKey(errors, "display_name"))
     }
   }
 
@@ -137,7 +137,7 @@ const DisplayNameForm = ({ profile }: Props) => {
     if (!result.success) {
       setErrors({
         ...errors,
-        displayName: [
+        display_name: [
           result.error.issues[0]?.message || "invalid display name",
         ],
       })
@@ -149,7 +149,7 @@ const DisplayNameForm = ({ profile }: Props) => {
     ) {
       setErrors({
         ...errors,
-        displayName: ["this display name is already in your alias list"],
+        display_name: ["this display name is already in your alias list"],
       })
     }
   }
@@ -168,7 +168,7 @@ const DisplayNameForm = ({ profile }: Props) => {
           <ProfileUrlCopy slug={profileSlug} />
         </div>
         <div className={styles.labelGroup}>
-          <label htmlFor="displayName" className={styles.label}>
+          <label htmlFor="display_name" className={styles.label}>
             change display / artist name
           </label>
           <InfoBubble>
@@ -182,18 +182,18 @@ const DisplayNameForm = ({ profile }: Props) => {
         </div>
         <input
           type="text"
-          name="displayName"
+          name="display_name"
           value={inputDisplayName}
           onChange={handleDisplayNameChange}
           onBlur={handleDisplayNameBlur}
           onKeyDown={handleDisplayNameKeyEvent}
           className={classNames(
             styles.input,
-            errors?.displayName && styles.inputError
+            errors?.display_name && styles.inputError
           )}
           placeholder="enter new display / artist name"
         />
-        {errors?.displayName && <InputError error={errors.displayName} />}
+        {errors?.display_name && <InputError error={errors.display_name} />}
         <button
           type="button"
           className={classNames(styles.submitButton, styles.accountSettings)}
@@ -219,7 +219,7 @@ const DisplayNameForm = ({ profile }: Props) => {
             <SubmitButton
               value="yes, change my display name"
               className={classNames(styles.warning, styles.noTopMargin)}
-              disabled={pending || !!errors?.displayName}
+              disabled={pending || !!errors?.display_name}
             />
             <button
               type="button"
@@ -241,7 +241,7 @@ const DisplayNameForm = ({ profile }: Props) => {
             className={classNames(styles.submitButton, styles.warning)}
             style={{ marginTop: 10 }}
             onClick={handleDisplayNameButtonClick}
-            disabled={!!errors?.displayName}
+            disabled={!!errors?.display_name}
           >
             change display / artist name
           </button>
