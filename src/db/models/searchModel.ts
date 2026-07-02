@@ -41,19 +41,56 @@ async function getMembersPerCountry(): Promise<
   return await runQuery(queryString)
 }
 
-async function getGenres(): Promise<Genres> {
+async function getGenres(opts?: { connected: boolean }): Promise<Genres> {
+  // When `connected` is set we only show genres a member has actually selected —
+  // like getWorkFields, built from EXISTS semi-joins so nothing fans out.
+  //
+  // Genres differ from work fields in that a category is itself selectable, and
+  // the tree exposes two distinct filters for it: ticking the category header
+  // matches everyone in that family (bare category OR any subgenre), while the
+  // category injected as its own child matches only members who explicitly chose
+  // the bare category (e.g. "techno"). Both are wanted, so we emit the category
+  // as a child too — but only when the bare category is actually selected by
+  // someone, so we never offer a filter that matches nobody. A category appears
+  // whenever it has a selected subgenre or the bare category itself is selected.
+  // Full catalog (no opts) skips all of this.
+  const connectedGenres = `
+        SELECT parent, JSON_AGG(name ORDER BY name) AS names
+          FROM (
+                -- subgenres a member selected, grouped under their category
+                SELECT v.parent AS parent, v.name AS name
+                  FROM fieldsgenres_v v
+                 WHERE v.path[1] = 'music genre'
+                   AND v.path[3] IS NOT NULL
+                   AND EXISTS (SELECT 1 FROM fieldsgenres_conn c
+                                WHERE c.name = v.name)
+                 UNION ALL
+                -- the category itself, when a member selected the bare category
+                SELECT v.name AS parent, v.name AS name
+                  FROM fieldsgenres_v v
+                 WHERE v.path[1] = 'music genre'
+                   AND v.path[2] IS NOT NULL
+                   AND v.path[3] IS NULL
+                   AND EXISTS (SELECT 1 FROM fieldsgenres_conn c
+                                WHERE c.name = v.name)
+               ) child_rows
+      GROUP BY parent`
+
+  const fullGenres = `
+          SELECT parent
+              , JSON_AGG(name ORDER BY name) AS names
+           FROM fieldsgenres_v
+          WHERE path[3] IS NOT NULL
+            AND path[1] = 'music genre'
+       GROUP BY parent`
+
   const queryString = `
 SELECT JSON_OBJECT_AGG(
          parent,
          names
        ) AS genres
   FROM (
-          SELECT parent
-              , JSON_AGG(name ORDER BY name) AS names
-           FROM fieldsgenres_v
-          WHERE path[3] IS NOT NULL
-            AND path[1] = 'music genre'
-       GROUP BY parent
+${opts?.connected ? connectedGenres : fullGenres}
      ) subquery
 `
 
@@ -65,9 +102,21 @@ SELECT JSON_OBJECT_AGG(
 async function getWorkFields(opts?: {
   connected: boolean
 }): Promise<WorkFields> {
-  const from = opts?.connected
-    ? "fieldsgenres_v fgv JOIN fieldsgenres_conn ON fieldsgenres_conn.name = fgv.name"
-    : "fieldsgenres_v fgv"
+  // When `connected` is set we only want work fields that at least one member
+  // has actually selected in their profile.
+  //
+  // We use an EXISTS semi-join rather than `JOIN fieldsgenres_conn`. That table
+  // holds one row per member per selected entry (PK: member_id, name), so a
+  // plain JOIN on name multiplies each work field by its number of members —
+  // e.g. "consultant" chosen by 300 members becomes 300 identical rows, which
+  // JSON_AGG then turns into 300 duplicate children in the dropdown (and 300
+  // duplicate-key warnings in React). EXISTS only tests whether *any* matching
+  // row exists, so every work field is emitted exactly once no matter how many
+  // members selected it. This is why no DISTINCT is required here: the fan-out
+  // that DISTINCT used to paper over can no longer happen.
+  const connectedFilter = opts?.connected
+    ? "AND EXISTS (SELECT 1 FROM fieldsgenres_conn c WHERE c.name = fgv.name)"
+    : ""
   const queryString = `
 
 SELECT json_object_agg(
@@ -77,9 +126,10 @@ SELECT json_object_agg(
   FROM (
         SELECT parent
              , JSON_AGG(fgv.name ORDER BY fgv.name) AS names
-          FROM ${from}
+          FROM fieldsgenres_v fgv
          WHERE path[3] IS NOT NULL
            AND path[1] = 'work field'
+           ${connectedFilter}
       GROUP BY parent
      ) subquery
 `

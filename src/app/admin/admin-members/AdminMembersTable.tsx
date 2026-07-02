@@ -76,6 +76,7 @@ interface Props {
   members: AdminMemberRow[]
   availableGenres: Genres
   availableLocations: { continents: Continent[] }
+  // full catalog — used for both the table filters and the member edit forms
   availableWorkFields: WorkFields
   availablePronouns: string[]
   availableStatuses: { member: string[]; admin: string[] }

@@ -14,7 +14,7 @@ export const metadata: Metadata = GenerateMetaData({
 
 const SearchPage = async () => {
   await connection()
-  const availableGenres = await getGenres()
+  const availableGenres = await getGenres({ connected: true })
   const availableLocations = await getLocations()
   const availableWorkFields = await getWorkFields({ connected: true })
   return (

@@ -22,6 +22,10 @@ export default async function AdminMembersPage() {
     members,
     availableGenres,
     availableLocations,
+    // Admin uses the full catalog everywhere: both the members-table filters
+    // (an admin benefits from seeing work fields/genres that return 0 results)
+    // and the per-member profile edit forms. No connected/hide-unused variant
+    // here — that is only for the public search, where empty options frustrate.
     availableWorkFields,
     availablePronouns,
     availableStatuses,
@@ -30,7 +34,7 @@ export default async function AdminMembersPage() {
     fetchSingleMembers(),
     getGenres(),
     getLocations(),
-    getWorkFields({ connected: true }),
+    getWorkFields(),
     getPronouns(),
     getMemberStatuses(),
     getMaxCatalog(),

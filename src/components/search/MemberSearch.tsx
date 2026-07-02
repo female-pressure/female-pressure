@@ -340,7 +340,11 @@ const MemberSearch = (props: Props) => {
           isOpen={openFilterPanels.includes("genre")}
           toggleOpen={() => toggleOpenFilter("genre")}
           isParentSelectable={true}
-          injectParentAsChildren={true}
+          // the category-as-selectable-child now comes from the connected
+          // getGenres query (emitted only when the bare category was actually
+          // selected by a member), so the client no longer injects it — this
+          // avoids offering a bare-category filter that would match nobody
+          injectParentAsChildren={false}
           selectedParents={selectedGenreCategories.map((x) => x.slice(1, -1))}
           selectedChildren={selectedGenres}
           setSelectedParents={setGenreCategory}
