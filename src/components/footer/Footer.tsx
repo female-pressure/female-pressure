@@ -114,7 +114,7 @@ const Footer = () => {
   const { status } = useSession()
   const isLoggedIn = status === "authenticated"
 
-  // admin pages render their own chrome; no public footer there
+  // footer is hidden on admin pages to set the admin area apart
   if (pathname?.startsWith("/admin")) {
     return null
   }
