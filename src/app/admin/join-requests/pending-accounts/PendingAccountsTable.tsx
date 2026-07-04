@@ -113,7 +113,12 @@ const PendingAccountsTable = (props: Props) => {
   }
 
   return (
-    <div className={styles.wrapper}>
+    <div
+      className={classnames(
+        styles.wrapper,
+        selectedId !== null && pendingAccountStyles.wrapperDetailOpen
+      )}
+    >
       <div className={styles.pageSizeControlRow}>
         <span className={styles.pageSizeControlLabel}>show</span>
         <PageSizeSelector

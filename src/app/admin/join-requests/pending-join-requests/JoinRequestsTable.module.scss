@@ -85,6 +85,10 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
   z-index: 40;
 }
 
+.wrapperDetailOpen {
+  padding-bottom: 670px;
+}
+
 .tableCell {
   padding: 10px;
   text-align: left;
@@ -182,7 +186,7 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
   border: 1px solid var(--fp-accent, #{v.$mint});
   padding: 20px;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
-  min-height: 630px;
+  min-height: 650px;
   display: flex;
   flex-direction: column;
 }

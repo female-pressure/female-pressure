@@ -117,7 +117,12 @@ const DeletedProfilesTable = ({ profiles }: Props) => {
   }
 
   return (
-    <div className={styles.wrapper}>
+    <div
+      className={classnames(
+        styles.wrapper,
+        selectedProfileKey !== null && deletedProfilesStyles.wrapperDetailOpen
+      )}
+    >
       <div className={styles.pageSizeControlRow}>
         <span className={styles.pageSizeControlLabel}>show</span>
         <PageSizeSelector

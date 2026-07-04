@@ -246,7 +246,12 @@ const JoinRequestsTable = ({
   }
 
   return (
-    <div className={styles.wrapper}>
+    <div
+      className={classnames(
+        styles.wrapper,
+        selectedId !== null && styles.wrapperDetailOpen
+      )}
+    >
       <div className={styles.pageSizeControlRow}>
         <span className={styles.pageSizeControlLabel}>show</span>
         <PageSizeSelector

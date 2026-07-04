@@ -37,6 +37,10 @@ $pending-accounts-grid: minmax(120px, 0.8fr) minmax(160px, 1.2fr)
   background-color: var(--fp-accent, #{v.$mint});
 }
 
+.wrapperDetailOpen {
+  padding-bottom: 490px;
+}
+
 .commentIcon {
   display: block;
 }

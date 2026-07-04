@@ -32,6 +32,10 @@ $deleted-profiles-grid: minmax(120px, 0.8fr) minmax(120px, 0.8fr)
   background-color: var(--fp-accent, #{v.$mint});
 }
 
+.wrapperDetailOpen {
+  padding-bottom: 490px;
+}
+
 .detailPanel {
   position: absolute;
   left: 0;
