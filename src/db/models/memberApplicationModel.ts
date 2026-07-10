@@ -88,10 +88,7 @@ async function checkAccountHash(token: string): Promise<{
         FROM members m
    LEFT JOIN (
               SELECT c.member_id
-                   , ARRAY_AGG(
-                      f.name::text ORDER BY c.rank DESC,
-                      f.name::text
-                   ) AS workfields
+                   , ARRAY_AGG(f.name ORDER BY c.rank) AS workfields
                 FROM fieldsgenres_conn c
                 JOIN fieldsgenres_v f ON f.name = c.name
                WHERE f.path[1] = 'work field'
