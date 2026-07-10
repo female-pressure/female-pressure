@@ -65,10 +65,10 @@ async function hasRecentMailingListRequest(memberId: string): Promise<boolean> {
                             WHERE table_name = 'ml_requests'
                               AND type = 're_subscription'
                            )
-    )
+    ) AS has_recent
   `
-  const result = await runQuery<{ "?column?": number }>(query, [memberId])
-  return result.length > 0
+  const result = await runQuery<{ has_recent: boolean }>(query, [memberId])
+  return result[0].has_recent
 }
 
 const fetchMemberById = async function (
