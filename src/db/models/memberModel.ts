@@ -57,7 +57,7 @@ async function setSubscribeToMailinglist(memberId: string) {
 async function hasRecentMailingListRequest(memberId: string): Promise<boolean> {
   const query = `
     SELECT EXISTS (
-        SELECT 1 FROM ml_requests
+        SELECT FROM ml_requests
          WHERE member_id = $1
            AND request > current_timestamp - (
                            SELECT interval
@@ -65,10 +65,10 @@ async function hasRecentMailingListRequest(memberId: string): Promise<boolean> {
                             WHERE table_name = 'ml_requests'
                               AND type = 're_subscription'
                            )
-    ) AS has_recent
+    )
   `
-  const result = await runQuery<{ has_recent: boolean }>(query, [memberId])
-  return result[0].has_recent
+  const result = await runQuery<{ "?column?": number }>(query, [memberId])
+  return result.length > 0
 }
 
 const fetchMemberById = async function (
