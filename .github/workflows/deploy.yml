@@ -1,10 +1,11 @@
 name: deploy to staging
 run-name: ${{ github.actor }} is deploying ${{ github.head_ref }} to staging 🚀
 on:
-  workflow_run:
-    workflows: ['run tests and checks']
+  pull_request:
     types:
-      - completed
+      - opened
+      - synchronize
+      - reopened
 
 concurrency:
   group: ${{ github.head_ref || github.run_id }}
@@ -29,6 +30,8 @@ jobs:
       USER: ${{ github.actor }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
       - name: setup ssh
         run: |
           install --mode=700 -d ~/.ssh
