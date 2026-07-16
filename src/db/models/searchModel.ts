@@ -12,6 +12,7 @@ import type {
   SortOrder,
 } from "@/interfaces/models/search"
 
+import { log } from "@/lib/log"
 import { runQuery } from "../db"
 
 async function getMemberCount(): Promise<number> {
@@ -225,8 +226,7 @@ async function findMembersByTerm(
 
   const time = Date.now()
   const results = await runQuery<Member>(searchQueryString, values)
-  // eslint-disable-next-line no-console
-  console.log("memberSearch search query", Date.now() - time, "ms")
+  log("memberSearch search query", Date.now() - time, "ms")
 
   const time2 = Date.now()
   const countQueryString = `
@@ -237,8 +237,7 @@ async function findMembersByTerm(
   const { total } = (
     await runQuery<{ total: number }>(countQueryString, countValues)
   )[0]
-  // eslint-disable-next-line no-console
-  console.log("memberSearch count query", Date.now() - time2, "ms")
+  log("memberSearch count query", Date.now() - time2, "ms")
   return { total, results }
 }
 

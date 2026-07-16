@@ -103,7 +103,6 @@ a subsequent deployment to staging.
 See the directory .github/workflows for the details of the setup and
 https://github.com/female-pressure/female-pressure/deployments for an overview of the processed actions.
 
-
 ### Configuration
 
 The application is configured via environment variables set in the host system,
@@ -134,6 +133,12 @@ running the app, read from $HOME/.pgpass
     NODE_ENV: production
     BASE_URL: the root URL of the deployed application, for staging that is: https://test.femalepressure.net
 
+#### logging
+
+Some events will be logged to STDOUT, when the environment veriable DEBUG is set
+to something trueish.
+
+    DEBUG: true
 
 ## Database Development
 

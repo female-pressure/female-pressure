@@ -7,6 +7,7 @@ import type {
 } from "@/interfaces/models/search"
 
 import { z } from "zod"
+import { log } from "@/lib/log"
 import { Result, ok, err } from "neverthrow"
 import { runQuery, runUpdateQuery, DataBaseError, type Executor } from "../db"
 import {
@@ -60,11 +61,11 @@ async function hasRecentMailingListRequest(memberId: string): Promise<boolean> {
         SELECT FROM ml_requests
          WHERE member_id = $1
            AND request > current_timestamp - (
-                           SELECT interval
-                             FROM max_catalog
-                            WHERE table_name = 'ml_requests'
-                              AND type = 're_subscription'
-                           )
+               SELECT interval
+                 FROM max_catalog
+                WHERE table_name = 'ml_requests'
+                  AND type = 're_subscription'
+           )
     ) AS has_recent
   `
   const result = await runQuery<{ has_recent: boolean }>(query, [memberId])
@@ -626,11 +627,10 @@ async function getMemberProfileData(
   `
   const time = Date.now()
   const result = await runQuery(queryString, [slug, disclose, memberId])
-  // eslint-disable-next-line no-console
-  console.log("memberProfileData query", Date.now() - time, "ms")
-  // if (result.length < 1) {
-  //   throw new Error("Member not found")
-  // }
+  log("memberProfileData query", Date.now() - time, "ms")
+  if (result.length < 1) {
+    throw new Error("Member not found")
+  }
   return result[0] as MemberProfileData
 }
 
@@ -690,8 +690,7 @@ async function getSitemapData(): Promise<SitemapMember[]> {
   `
   const time = Date.now()
   const results = await runQuery<SitemapMember>(queryString)
-  // eslint-disable-next-line no-console
-  console.log("getSitemapData query", Date.now() - time, "ms")
+  log("getSitemapData query", Date.now() - time, "ms")
 
   if (results.length < 1) {
     throw new Error("Members not found")

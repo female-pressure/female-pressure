@@ -1,5 +1,6 @@
 import type { Continent, Location } from "@/interfaces/models/search"
 
+import { log } from "@/lib/log"
 import { runQuery } from "../db"
 
 const getLocations = async (): Promise<{ continents: Continent[] }> => {
@@ -57,10 +58,7 @@ const findLocationsByTerm = async (term: string): Promise<Location[]> => {
   const result = await runQuery<Location>(queryString, [term])
   performance.mark("location-search-query-finished")
 
-  // eslint-disable-next-line no-console
-  console.log(queryString)
-  // eslint-disable-next-line no-console
-  console.log(
+  log(
     performance.measure("location-search-query", {
       start: "location-search-query-start",
       detail: `findLocationsByTerm ${term}`,
