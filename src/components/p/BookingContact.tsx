@@ -1,4 +1,6 @@
 import type { BookingContact } from "@/interfaces/models/members"
+import { splitEmail } from "@/lib/publicEmail"
+import PublicEmail from "@/components/shared/PublicEmail"
 import styles from "./BookingContact.module.scss"
 
 const BookingContact = ({
@@ -19,9 +21,7 @@ const BookingContact = ({
       )}
       <span className={styles.contactInfo}>
         {email ? (
-          <a href={`mailto:${email}`} className="clickLink">
-            {email}
-          </a>
+          <PublicEmail className="clickLink" {...splitEmail(email)} />
         ) : web_link ? (
           <a
             href={web_link}

@@ -5,6 +5,8 @@ import Link from "next/link"
 import ServiceIcon from "./ServiceIcon"
 import BookingContact from "./BookingContact"
 import FollowIcon from "../shared/FollowIcon"
+import PublicEmail from "@/components/shared/PublicEmail"
+import { splitEmail } from "@/lib/publicEmail"
 
 import styles from "./ProfileData.module.scss"
 
@@ -152,12 +154,10 @@ const ProfileData: React.FC<Props> = memo(({ member, compact }) => (
         <div className={styles.key}>contact</div>
         <div className={styles.value}>
           {member.contact.email && (
-            <Link
-              className={`clickLink`}
-              href={`mailto:${member.contact.email}`}
-            >
-              {member.contact.email}
-            </Link>
+            <PublicEmail
+              className="clickLink"
+              {...splitEmail(member.contact.email)}
+            />
           )}
           {member.contact.phone && (
             <div className={styles.contactItem}>{member.contact.phone}</div>

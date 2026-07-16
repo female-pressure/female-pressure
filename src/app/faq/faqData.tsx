@@ -87,7 +87,7 @@ const faqData = [
       },
       {
         question:
-          "i know a dj who is not listed in the database, how can they be added?",
+          "i know a dj who is not listed in the database. how can they be added?",
         answer: (
           <p>
             please tell them to fill out the application form using the{" "}
@@ -159,8 +159,7 @@ const faqData = [
         ),
       },
       {
-        question:
-          "i want to contact an artist who is listed on your site but the links don't work.",
+        question: "what can i do if an artist's contact links don't work?",
         answer: (
           <p>
             unfortunately, many links become obsolete really quickly. if you
@@ -200,7 +199,7 @@ const faqData = [
       },
       {
         question:
-          "can i subscribe your mailing list if i'm not a female:pressure member?",
+          "can i subscribe to your mailing list if i'm not a female:pressure member?",
         answer: (
           <p>
             usually, only people who are listed in the database are subscribed
@@ -321,7 +320,7 @@ const faqData = [
               >
                 discord server
               </Link>{" "}
-              instead which has less members and different dynamics.
+              instead which has fewer members and different dynamics.
             </p>
           </>
         ),
@@ -412,6 +411,41 @@ const faqData = [
         ),
       },
       {
+        question:
+          "if i make my email or booking contact public, will it get scraped or spammed?",
+        answer: (
+          <>
+            <p>
+              a public address is visible to everyone on the internet, so it can
+              be picked up by automated bots that collect addresses to send
+              spam. we display public addresses in a way that makes them harder
+              for those bots to collect automatically, but no method is 100%
+              safe. anything you publish should be treated as public.
+            </p>
+            <p>
+              if you want to be reachable without exposing your main inbox, we
+              recommend a separate, dedicated address for your public contact.
+              any spam then stays in an address you can filter or replace, and
+              it keeps your public contact separate from the address you log in
+              with elsewhere.
+            </p>
+          </>
+        ),
+      },
+      {
+        question: "can my email account be hacked if my address is public?",
+        answer: (
+          <p>
+            showing your address does not put your email account at risk. you
+            hand it out every time you write to someone. accounts get
+            compromised through weak or reused passwords and phishing, not
+            because someone knows the address. a strong, unique password and
+            two-factor authentication on your mailbox are what protect your
+            account.
+          </p>
+        ),
+      },
+      {
         question: "my profile has outdated info. can i update it?",
         answer: (
           <p>
@@ -425,39 +459,6 @@ const faqData = [
   {
     catTitle: "participation in female:pressure",
     items: [
-      {
-        question: "how can i engage with other members?",
-        answer: (
-          <>
-            <p>
-              our main internal tool of communication and exchange is our{" "}
-              <Link
-                href="https://mailman.femalepressure.net/postorius/lists/list.mailman.femalepressure.net/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="clickLink"
-              >
-                mailing list
-              </Link>{" "}
-              which is a classic discussion list. please see above mailing list
-              section for further information.
-            </p>
-            <p>
-              alternatively, members can join our{" "}
-              <Link
-                href="https://discord.gg/vUP6rxYUTH"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="clickLink"
-              >
-                discord server
-              </Link>{" "}
-              for non-linear types of communication. this might also suit you
-              better if you look for neurodivergent-inclusive spaces.
-            </p>
-          </>
-        ),
-      },
       {
         question:
           "i want to organize a female:pressure event. how should i proceed?",
@@ -506,7 +507,8 @@ const faqData = [
               it&apos;s not just a platform to &quot;be featured&quot;,
               it&apos;s a community space that values intention and genuine
               contribution. before reaching out about being part of the podcast,
-              please make sure you’ve actually listened to it and followed us on{" "}
+              please make sure you&apos;ve actually listened to it and followed
+              us on{" "}
               <Link
                 href="https://soundcloud.com/femalepressure"
                 target="_blank"
@@ -564,20 +566,34 @@ const faqData = [
       {
         question: "how can i stay in touch with other members?",
         answer: (
-          <p>
-            our main internal tool of communication within the network is our
-            mailing list. please see above mailing list section for further
-            information. alternatively, members can join our{" "}
-            <Link
-              href="https://discord.gg/vUP6rxYUTH"
-              rel="noopener noreferrer"
-              target="_blank"
-              className="clickLink"
-            >
-              discord server
-            </Link>{" "}
-            for non-linear types of communication.
-          </p>
+          <>
+            <p>
+              our main internal tool of communication and exchange is our{" "}
+              <Link
+                href="https://mailman.femalepressure.net/postorius/lists/list.mailman.femalepressure.net/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="clickLink"
+              >
+                mailing list
+              </Link>{" "}
+              which is a classic discussion list. please see above mailing list
+              section for further information.
+            </p>
+            <p>
+              alternatively, members can join our{" "}
+              <Link
+                href="https://discord.gg/vUP6rxYUTH"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="clickLink"
+              >
+                discord server
+              </Link>{" "}
+              for non-linear types of communication. this might also suit you
+              better if you look for neurodivergent-inclusive spaces.
+            </p>
+          </>
         ),
       },
       {
@@ -605,7 +621,7 @@ const faqData = [
         answer: (
           <>
             <p>
-              when you log in the femalepressure.net website, the word
+              when you log in to the femalepressure.net website, the word
               &quot;login&quot; in the main menu changes to a member icon.
               clicking on this icon opens a specific dropdown menu which we call
               the member area. there you can access your profile settings,
@@ -702,9 +718,9 @@ const faqData = [
             non-hierarchical, grassroots, DIY network that runs on a completely
             voluntary basis and depends very much on the initiative of proactive
             network members. female:pressure does not have a legal entity, it is
-            not an association or corporation, we don&apos;t have a budget and
-            neither an office. we operate mostly online and only sometimes some
-            of us meet in person.
+            not an association or corporation, we have neither a budget nor an
+            office. we operate mostly online and only sometimes some of us meet
+            in person.
           </p>
         ),
       },
@@ -780,7 +796,7 @@ const faqData = [
             >
               tag der clubkultur 2020
             </Link>{" "}
-            the and finally had some money to start with the redesigning of our
+            and finally had some money to start with the redesigning of our
             website. in 2024 we got additional funding for development of the
             new website from the austrian federal ministry for arts, culture,
             the civil service and sport.
@@ -817,7 +833,7 @@ const faqData = [
             collection. please send your link and a short description to{" "}
             <Link href="mailto:info@femalepressure.net" className="clickLink">
               info@femalepressure.net
-            </Link>{" "}
+            </Link>
             .
           </p>
         ),
@@ -845,7 +861,7 @@ const faqData = [
             benefit. please send your proposal to{" "}
             <Link href="mailto:info@femalepressure.net" className="clickLink">
               info@femalepressure.net
-            </Link>{" "}
+            </Link>
             .
           </p>
         ),
