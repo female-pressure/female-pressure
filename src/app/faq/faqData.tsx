@@ -1,5 +1,6 @@
 import Link from "next/link"
 import PublicEmail from "@/components/shared/PublicEmail"
+import PublicEmailText from "@/components/shared/PublicEmailText"
 import { EMAILS } from "@/lib/publicEmail"
 
 //if you have more than one paragraph, wrap the whole answer between <> and </>, which stands for an "empty container"
@@ -296,7 +297,7 @@ const faqData = [
               desktop app and then create a filter rule that moves emails from
               the list to this mailbox. one possible filter rule is to filter by
               recipient which is the list's address [
-              <PublicEmail className="clickLink" {...EMAILS.list} />
+              <PublicEmailText {...EMAILS.list} />
               ].
             </p>
             <p>
