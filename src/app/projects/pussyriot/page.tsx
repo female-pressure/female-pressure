@@ -3,6 +3,8 @@ import Image from "next/image"
 import Link from "next/link"
 import type { Metadata } from "next"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
+import PublicEmail from "@/components/shared/PublicEmail"
+import { EMAILS } from "@/lib/publicEmail"
 import { buildAssetUrl } from "@/lib/app"
 
 import styles from "./pussyriot.module.scss"
@@ -78,16 +80,16 @@ export default () => {
           Here is what Hunter Heaney wrote on Dec. 28 2013:
           <br />
           <em>
-            &quot;While we will start to take down public links to the Support
-            Fund, we have just sent around an email yesterday to the women,
-            families and group members stating that we will for now continue to
-            take in the funds that are still coming in and distribute them as we
-            have unless they would like something different done, so far that
-            seems to be the plan. At the time of Nadya's and Masha's release,
-            funds were being distributed 1/3 to Masha's mom, 1/3 to Nadya's dad
-            (they each indicated in writing to us that this is where their
-            portions should go, and then from there funds were used from there
-            for various support and legal purposes) and 1/3 to the Pussy Riot
+            "While we will start to take down public links to the Support Fund,
+            we have just sent around an email yesterday to the women, families
+            and group members stating that we will for now continue to take in
+            the funds that are still coming in and distribute them as we have
+            unless they would like something different done, so far that seems
+            to be the plan. At the time of Nadya's and Masha's release, funds
+            were being distributed 1/3 to Masha's mom, 1/3 to Nadya's dad (they
+            each indicated in writing to us that this is where their portions
+            should go, and then from there funds were used from there for
+            various support and legal purposes) and 1/3 to the Pussy Riot
             collective.
             <br />
             <br />
@@ -106,7 +108,7 @@ export default () => {
             until things with the newly released women are a bit more flushed
             out, which should happen fairly quickly I think. In terms of public
             information for now, I would just say the funds will be used to
-            support Pussy Riot.&quot;
+            support Pussy Riot."
           </em>
         </p>
         <h2> the origin </h2>
@@ -290,10 +292,10 @@ export default () => {
           2011. Later I sliced the recordings into the Logic sampler and crashed
           the beat. I dubbed with some bass, vocals and the iPad running iMPC
           and SAMPLR and SyloSynth. I mastered all tracks of this compilation
-          with Weiss Outboard Limiter. In German we have the saying of &quot;ice
-          breaks&quot; between people, where formerly there was a cold, icy
-          mood. Ice can break, sometimes it needs an ice breaker. I hope my
-          track miraculously, without him noticing melts Putin's heart.
+          with Weiss Outboard Limiter. In German we have the saying of "ice
+          breaks" between people, where formerly there was a cold, icy mood. Ice
+          can break, sometimes it needs an ice breaker. I hope my track
+          miraculously, without him noticing melts Putin's heart.
         </p>
         <div className={styles.embedTrack}>
           <iframe
@@ -397,13 +399,13 @@ export default () => {
           the sound of a doll laughing or crying [seems similar] which I had
           recorded previously. I chose this track for this compilation for a
           couple of reasons: first because of the division, the divider, the
-          rupture between mothers and children, the one who divides &quot;You
-          gonna make me cry&quot; and secondly because of the insistent
-          repetitive rhythmic pattern. Eponymous track. The starting point for
-          my album &quot;Doll Divider&quot; was derived from A4 paintings I made
-          by using pages from fashion magazines and painting on top of the
-          photos of the models to create an enhanced vivid distortion.
-          Collectively these paintings are called &quot;Processed Dolls&quot;.
+          rupture between mothers and children, the one who divides "You gonna
+          make me cry" and secondly because of the insistent repetitive rhythmic
+          pattern. Eponymous track. The starting point for my album "Doll
+          Divider" was derived from A4 paintings I made by using pages from
+          fashion magazines and painting on top of the photos of the models to
+          create an enhanced vivid distortion. Collectively these paintings are
+          called "Processed Dolls".
         </p>
         <div className={styles.embedTrack}>
           <iframe
@@ -511,11 +513,11 @@ export default () => {
           letter correspondence between Nadeshda Tolokonnikova and Slavoj Zizek.
           It was incredible to notice how strong words can be, so i decided to
           record an instrumental track in order to support this compilation.
-          &quot;Two years of prison for Pussy Riot is our tribute to a destiny
-          that gave us sharp ears, allowing us to sound the note A when everyone
-          else is used to hearing G flat.&quot; [NT 201302] I recorded some
-          train noise with my iphone and used a sine wave program and reaktor
-          gaugear, logic and ableton live.
+          "Two years of prison for Pussy Riot is our tribute to a destiny that
+          gave us sharp ears, allowing us to sound the note A when everyone else
+          is used to hearing G flat." [NT 201302] I recorded some train noise
+          with my iphone and used a sine wave program and reaktor gaugear, logic
+          and ableton live.
         </p>
         <div className={styles.embedTrack}>
           <iframe
@@ -622,11 +624,11 @@ export default () => {
           [IT/UK]
         </p>
         <p className={styles.trackInfo}>
-          This track comes from a rhythm n' noise concept album called
-          &quot;Amoris Vulnus [The Wound Of Love]&quot;, dedicated to all
-          victims of rape and abuse. I weave harsh noises and wailing, haunting
-          vocals into a weft of techno beats to create a short-circuit between
-          the enjoyment of the music and the terrifying tragedy it recalls.
+          This track comes from a rhythm n' noise concept album called "Amoris
+          Vulnus [The Wound Of Love]", dedicated to all victims of rape and
+          abuse. I weave harsh noises and wailing, haunting vocals into a weft
+          of techno beats to create a short-circuit between the enjoyment of the
+          music and the terrifying tragedy it recalls.
         </p>
         <div className={styles.embedTrack}>
           <iframe
@@ -728,8 +730,8 @@ export default () => {
           . All percussive sounds except the bass drum are made of granulated
           voices. These female voices are present but hardly recognizable as
           such. Sometimes, though, voices seem to be counting but they cannot
-          proceed, they can't make headway. &quot;Time stretch&quot; takes on a
-          different meaning while the glasses keep cracking.
+          proceed, they can't make headway. "Time stretch" takes on a different
+          meaning while the glasses keep cracking.
         </p>
         <h2> press and reviews </h2>
         <p className="tracklisting">
@@ -788,8 +790,7 @@ export default () => {
           2013-12-13 - electronic beats
           <br />
           <em>
-            Kanye East for Pussy Riot - &quot;I Know That Pussy Riot Ain't
-            Free&quot;
+            Kanye East for Pussy Riot - "I Know That Pussy Riot Ain't Free"
           </em>
         </p>
         <p className="tracklisting">
@@ -1040,9 +1041,7 @@ export default () => {
         <h2> contact </h2>
         <p>
           For further requests and feedback please contact{" "}
-          <Link className="clickLink" href="mailto:bandcamp@femalepressure.net">
-            bandcamp@femalepressure.net
-          </Link>
+          <PublicEmail className="clickLink" {...EMAILS.bandcamp} />
           .<br />
           <Link
             className="clickLink"

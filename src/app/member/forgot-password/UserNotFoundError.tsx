@@ -1,3 +1,6 @@
+import PublicEmail from "@/components/shared/PublicEmail"
+import { EMAILS } from "@/lib/publicEmail"
+
 type Mode = "username" | "email address"
 
 const UserNotFoundError = ({ mode }: { mode: Mode }) => (
@@ -6,10 +9,7 @@ const UserNotFoundError = ({ mode }: { mode: Mode }) => (
     <br />
     <br />
     if you can't remember the {mode} used for your account, please contact{" "}
-    <a href="mailto:info@femalepressure.net" className="errorLink">
-      info@femalepressure.net
-    </a>{" "}
-    for help.
+    <PublicEmail className="errorLink" {...EMAILS.info} /> for help.
   </>
 )
 

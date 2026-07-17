@@ -4,6 +4,8 @@ import Link from "next/link"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import type { Metadata } from "next"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
+import PublicEmail from "@/components/shared/PublicEmail"
+import { EMAILS } from "@/lib/publicEmail"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "event guidelines",
@@ -38,7 +40,7 @@ const EventGuidelines = () => {
               matters in a respectful manner;
             </li>
             <li>transparency regarding the process of the line-up curation;</li>
-            <li>transparency regarding the event&apos;s budgeting; </li>
+            <li>transparency regarding the event's budgeting; </li>
             <li>
               communicating the plans to organize an event via the
               female:pressure mailing list;
@@ -84,28 +86,21 @@ const EventGuidelines = () => {
           <p>
             the primary representatives from our network who curate the line-up
             have open access and the support of our awareness team at{" "}
-            <Link
-              className="clickLink"
-              href="mailto:concierge@femalepressure.net"
-            >
-              concierge@femalepressure.net
-            </Link>
-            , to help sorting mediation between artists, collaborators or venues
-            shall it be needed.
+            <PublicEmail className="clickLink" {...EMAILS.concierge} />, to help
+            sorting mediation between artists, collaborators or venues shall it
+            be needed.
           </p>
           <p>
-            the venue&apos;s manager, booker, and/or promoter [i.e. the main
+            the venue's manager, booker, and/or promoter [i.e. the main
             collaborator to hold the event] must agree to these requirements and
             additional points below.
           </p>
           <p>
             female:pressure event organizers are asked to share what events are
-            happening where and when with the network&apos;s administration at{" "}
-            <Link className="clickLink" href="mailto:info@femalepressure.net">
-              info@femalepressure.net
-            </Link>
-            . this is helpful to align for promotion and to potentially have
-            support for ethical or organisation matters.
+            happening where and when with the network's administration at{" "}
+            <PublicEmail className="clickLink" {...EMAILS.info} />. this is
+            helpful to align for promotion and to potentially have support for
+            ethical or organisation matters.
           </p>
         </section>
         <section>

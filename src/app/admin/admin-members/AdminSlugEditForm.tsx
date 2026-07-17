@@ -175,7 +175,7 @@ const AdminSlugEditForm = ({ memberId, slugRaw, slugCount }: Props) => {
             <br />
             2. change the slug
             <br />
-            3. set the interval back to 6 mons [don&apos;t skip this!]
+            3. set the interval back to 6 mons [don't skip this!]
           </div>
         </aside>
       </div>

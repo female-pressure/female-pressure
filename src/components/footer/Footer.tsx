@@ -7,6 +7,8 @@ import { usePathname } from "next/navigation"
 import Image from "next/image"
 import { useSession, signOut } from "@/lib/auth-client"
 import { onProtectedPage } from "@/lib/app"
+import PublicEmail from "@/components/shared/PublicEmail"
+import { EMAILS } from "@/lib/publicEmail"
 import styles from "./Footer.module.scss"
 
 // MIGRATED: Moved Date calculation to module scope for Cache Components compatibility
@@ -199,12 +201,7 @@ const Footer = () => {
                 feedback
               </Link>
             </div>
-            <a
-              href="mailto:info@femalepressure.net"
-              className={styles.footerLink}
-            >
-              info@femalepressure.net
-            </a>
+            <PublicEmail className={styles.footerLink} {...EMAILS.info} />
           </div>
           <div className={styles.iconContainer}>
             {footerLinks.links.map((item) => (

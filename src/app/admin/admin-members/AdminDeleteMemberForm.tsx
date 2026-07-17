@@ -53,8 +53,8 @@ const AdminDeleteMemberForm = ({ memberId, onDeleted }: Props) => {
         ) : (
           <>
             <label className={classnames(styles.label, styles.warningText)}>
-              permanently delete this member and their profile? this can&apos;t
-              be undone.
+              permanently delete this member and their profile? this can't be
+              undone.
             </label>
             <button
               type="button"
@@ -89,7 +89,7 @@ const AdminDeleteMemberForm = ({ memberId, onDeleted }: Props) => {
         <AdminInfoBubble />
         <div>
           deleting removes the member and their public profile from the site and
-          ends their active sessions. this can&apos;t be undone.
+          ends their active sessions. this can't be undone.
         </div>
       </div>
     </div>

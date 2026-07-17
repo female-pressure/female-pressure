@@ -3,6 +3,8 @@ import Image from "next/image"
 import Link from "next/link"
 import type { Metadata } from "next"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
+import PublicEmail from "@/components/shared/PublicEmail"
+import { splitEmail } from "@/lib/publicEmail"
 import { DvdTrackList, dvd1Tracks } from "@/components/opensounds/DvdTracklist"
 import { buildAssetUrl } from "@/lib/app"
 
@@ -197,9 +199,8 @@ export default async () => {
           and club culture. yet, the work of video artists is not being
           recognized appropriately in this context - this applies both to their
           payment and to their public recognition. to counteract the one-sided
-          focus on djs and musicians, we want to offer &quot;our&quot; visual
-          artists the overdue possibility to present their work in an adequate
-          way.
+          focus on djs and musicians, we want to offer "our" visual artists the
+          overdue possibility to present their work in an adequate way.
         </p>
         <p>
           our production platform{" "}
@@ -335,17 +336,16 @@ export default async () => {
           <br />
           [track 14: jenny goes dirty - amoureux solitaires]
           <br />
-          Visualistin / VJ unter dem Namen &quot;4youreye&quot; seit 2002
-          t&auml;tig. Arbeitet auf den Gebieten Live Visuals, Projektionsdesign
-          und VJ-Art. Zahlreiche internationale Auftritte in Europa und Asien.
-          Sie ist Mitbegr&uuml;nderin des VJ-Networks eye|con.tv und der eye|con
-          VJ-Academy. Co-Veranstalterin des VJ-Festivals
-          &quot;ContactEurope&quot; und dem Wiener VisualistInnen Event
-          &quot;equaleyes&quot;. Zust&auml;ndig f&uuml;r das Booking des
-          UrbanArtformFestivals. Member der Houztekk Crew seit 2005. Neue
-          VJ-Projekte 2008: VJ-Camp Crete, VJ-Fest Istanbul. 4youreye wurde 2007
-          vom Londoner Magazin &quot;DJ Mag&quot; auf Platz f&uuml;nf der
-          Listung &quot;Top 20 VJs&quot; gew&auml;hlt.
+          Visualistin / VJ unter dem Namen "4youreye" seit 2002 t&auml;tig.
+          Arbeitet auf den Gebieten Live Visuals, Projektionsdesign und VJ-Art.
+          Zahlreiche internationale Auftritte in Europa und Asien. Sie ist
+          Mitbegr&uuml;nderin des VJ-Networks eye|con.tv und der eye|con
+          VJ-Academy. Co-Veranstalterin des VJ-Festivals "ContactEurope" und dem
+          Wiener VisualistInnen Event "equaleyes". Zust&auml;ndig f&uuml;r das
+          Booking des UrbanArtformFestivals. Member der Houztekk Crew seit 2005.
+          Neue VJ-Projekte 2008: VJ-Camp Crete, VJ-Fest Istanbul. 4youreye wurde
+          2007 vom Londoner Magazin "DJ Mag" auf Platz f&uuml;nf der Listung
+          "Top 20 VJs" gew&auml;hlt.
         </p>
         <p>
           <span className={styles.dvdName}>annablume [superkitsch]</span>
@@ -369,10 +369,10 @@ export default async () => {
           in ihren Bann zu ziehen. Dadurch ergeben sich langsam wabernde
           Farbm&auml;ander und Strukturtransformationen neben thematisch
           aneinander gesetzten und multipel verwendeten Layern. Das
-          Grundmaterial Fotografie stellt einerseits einen
-          &quot;stop-motion&quot; &auml;hnlichen Rhythmus her, wird andererseits
-          in fl&uuml;ssige Animationen weiterverarbeitet und gibt so den alles
-          andere als generiert erscheinenden Grundton.
+          Grundmaterial Fotografie stellt einerseits einen "stop-motion"
+          &auml;hnlichen Rhythmus her, wird andererseits in fl&uuml;ssige
+          Animationen weiterverarbeitet und gibt so den alles andere als
+          generiert erscheinenden Grundton.
         </p>
         <p>
           <span className={styles.dvdName}>boesebertha</span>
@@ -390,21 +390,20 @@ export default async () => {
           [track 15: Chez Debs - Mind Out!, together with Ni]
           <br />
           Laura Skocek [aka boesebertha] lives and works in Vienna // first
-          taste of producing live-visuals at the &quot;real player seminar
-          '06&quot; [fluc, Vienna] - foundation of realAG [airport games +
-          visuals via live transmission of players' points of view at the
-          airport] // works in the field of digital art, video and animation,
-          installations and algorithmic compositions // recent exhibitions: UN
-          SPACE - paraflows '07 [MAK Depot of Contemporary Art, Vienna] //
-          [mis]used media [Sterngasse 13, Vienna] // The Essence '06 [MAK,
-          Vienna]
+          taste of producing live-visuals at the "real player seminar '06"
+          [fluc, Vienna] - foundation of realAG [airport games + visuals via
+          live transmission of players' points of view at the airport] // works
+          in the field of digital art, video and animation, installations and
+          algorithmic compositions // recent exhibitions: UN SPACE - paraflows
+          '07 [MAK Depot of Contemporary Art, Vienna] // [mis]used media
+          [Sterngasse 13, Vienna] // The Essence '06 [MAK, Vienna]
           <br />
           Laura Skocek [aka boesebertha] lebt und arbeitet in Wien // erste
-          live-Visuals produziert f&uuml;r das &quot;real player seminar
-          '06&quot; [fluc, Wien] - Gr&uuml;ndung der realAG [airport games +
-          Visuals in Form der von den Spielern live gesendeten Aufzeichnungen
-          vom Flughafen] // Arbeiten im Bereich digitale Kunst, Video &amp;
-          Animation, Installationen &amp; algorithmische Kompositionen // letzte
+          live-Visuals produziert f&uuml;r das "real player seminar '06" [fluc,
+          Wien] - Gr&uuml;ndung der realAG [airport games + Visuals in Form der
+          von den Spielern live gesendeten Aufzeichnungen vom Flughafen] //
+          Arbeiten im Bereich digitale Kunst, Video &amp; Animation,
+          Installationen &amp; algorithmische Kompositionen // letzte
           Ausstellungen: UN SPACE - paraflows '07 [MAK Gegenwartskunstdepot,
           Wien] // [mis]used media [Sterngasse 13, Wien] // The Essence '06
           [MAK, Wien]
@@ -526,13 +525,12 @@ export default async () => {
           music. e:v/a loves visualizing music that she enjoys and her first aim
           is to combine her visuals with the sound as matching as possible.
           e:v/a is curating and organising sound:frame - festival for
-          visualizing electronic music. Therefore she founded
-          &quot;ei[s]kon:fekt. verein zur f&ouml;rderung der audio-visuellen
-          kultur&quot; together with romana kleewein in october 2006. With the
-          realisation of sound:frame she aims at equating sound and picture. She
-          is trying to connect visual artists and musical acts and desires to
-          sensitise a broader audience to the amazing quality of audio-visual
-          &quot;space-invasion&quot;.
+          visualizing electronic music. Therefore she founded "ei[s]kon:fekt.
+          verein zur f&ouml;rderung der audio-visuellen kultur" together with
+          romana kleewein in october 2006. With the realisation of sound:frame
+          she aims at equating sound and picture. She is trying to connect
+          visual artists and musical acts and desires to sensitise a broader
+          audience to the amazing quality of audio-visual "space-invasion".
         </p>
         <p>
           <span className={styles.dvdName}>elektra bregenz</span>
@@ -605,7 +603,7 @@ export default async () => {
           cr&eacute;ation visuelle. 2005: admission &agrave; l'Akademie der
           Bildende K&uuml;nste &agrave; Vienne [multimedia / fotografie sous les
           professorats de Peter Kogler, Constanze Ruhm et Matthias Hermann].
-          Coop&eacute;ration entre autres avec le groupe de Mel Merio &quot;
+          Coop&eacute;ration entre autres avec le groupe de Mel Merio "
           <Link
             className="clickLink"
             href="https://myspace.com/themenstruationmonsters"
@@ -615,7 +613,7 @@ export default async () => {
           >
             Menstruation Monsters
           </Link>
-          &quot; [Visuals / Video]. Depuis 2007: Se sp&eacute;cialise dans la
+          " [Visuals / Video]. Depuis 2007: Se sp&eacute;cialise dans la
           photographie [derni&egrave;rement pour la couverture de Louie Austen].
           Travaille &eacute;galement en tant que DJ et organisatrice [
           <Link
@@ -635,8 +633,7 @@ export default async () => {
           sie sich vollst&auml;ndig der visuellen Kunst. 2005: Aufnahme auf der
           Akademie der Bildenden K&uuml;nste [Multimedia / Fotografie unter der
           Professur von Peter Kogler, Constanze Ruhm und Matthias Hermann].
-          Gestaltete unter anderem Visuals und Video f&uuml;r die Girl Band
-          &quot;
+          Gestaltete unter anderem Visuals und Video f&uuml;r die Girl Band "
           <Link
             className="clickLink"
             href="https://myspace.com/themenstruationmonsters"
@@ -646,7 +643,7 @@ export default async () => {
           >
             Menstruation Monsters
           </Link>
-          &quot;. Seit 2007 haupts&auml;chlich im Bereich Fotografie [zuletzt
+          ". Seit 2007 haupts&auml;chlich im Bereich Fotografie [zuletzt
           Coverfoto f&uuml;r Louie Austen], sowie als DJ und als Veranstalterin
           [
           <Link
@@ -680,14 +677,14 @@ export default async () => {
           Tageszeitungen im In- und Ausland beschloss sie, die Kamera selbst in
           die Hand zu nehmen. Im Zuge von Reisen, ... entstand ein Pool an
           selbst produziertem Bildmaterial, der als Ausgangsbasis f&uuml;r ihre
-          Performances dient. Im Rahmen von &quot;Photography for the
-          masses&quot; organisierte sie &quot;Slideshows im Club-Kontext&quot;
-          unter dem Namen Evatronica in Wien und Graz - eine
-          interdisziplin&auml;re Zusammenf&uuml;hrung von VJ-ing mit
-          Photo-Slideshows. Sie erweckt Bilder, starre Momentaufnahmen oder
-          losgel&ouml;ste Eindr&uuml;cke zum Leben. Fotografie als Ausgangsbasis
-          f&uuml;r Bildverschmelzungen. Derzeit arbeitet sie an mehreren
-          Fotob&uuml;chern und Visualisierungskonzepten.
+          Performances dient. Im Rahmen von "Photography for the masses"
+          organisierte sie "Slideshows im Club-Kontext" unter dem Namen
+          Evatronica in Wien und Graz - eine interdisziplin&auml;re
+          Zusammenf&uuml;hrung von VJ-ing mit Photo-Slideshows. Sie erweckt
+          Bilder, starre Momentaufnahmen oder losgel&ouml;ste Eindr&uuml;cke zum
+          Leben. Fotografie als Ausgangsbasis f&uuml;r Bildverschmelzungen.
+          Derzeit arbeitet sie an mehreren Fotob&uuml;chern und
+          Visualisierungskonzepten.
           <br />
           Evatronica alias Eva Schimmer, works as a photo-artist. After working
           as a photo-editor for newspapers and weekly magazines for 4 years, she
@@ -697,10 +694,9 @@ export default async () => {
           content pool. Adjusted to the sound and the theme of the event, mixed
           in realtime, those captured moments and impressions come to live again
           for the audience. In May 2005 she organised slideshows in club context
-          under the title &quot;photography for the masses&quot;: an
-          interdisciplinary coalescence of VJ-ing with slideshows under the
-          pseudonym &quot;Evatronica&quot;. Evatronica is working on several
-          photobooks right now.
+          under the title "photography for the masses": an interdisciplinary
+          coalescence of VJ-ing with slideshows under the pseudonym
+          "Evatronica". Evatronica is working on several photobooks right now.
         </p>
         <p>
           <span className={styles.dvdName}>jade</span>
@@ -786,11 +782,11 @@ export default async () => {
           exhibtion in the K&uuml;nstlerhaus Wien.
           <br />
           Astrid Steiner developed her skills and her unique style by working as
-          an editor on Austrian TV shows like &quot;Sendung ohne Namen&quot;.
-          She has also worked on internationally acclaimed and documentaries and
-          commercials. &quot;Astrid Steiner aka VJ LUMA creates surreal
-          landscapes and graphical journeys that harmonize or disharmonize the
-          music.&quot; [VMS VJ Label, 2007]
+          an editor on Austrian TV shows like "Sendung ohne Namen". She has also
+          worked on internationally acclaimed and documentaries and commercials.
+          "Astrid Steiner aka VJ LUMA creates surreal landscapes and graphical
+          journeys that harmonize or disharmonize the music." [VMS VJ Label,
+          2007]
         </p>
         <p>
           <span className={styles.dvdName}>Ni</span>
@@ -916,24 +912,23 @@ export default async () => {
           [track 08: irradiation - ridin' / Electric Indigo Remix]
           <br />
           cartoonist. made in taiwan, located in vienna. domestically famous for
-          her dark yet colorful animation + &quot;polite&quot; but pushy images.
-          from minimal techno to breakcore, from gypsy big band to punk rock,
-          from funk soul bro to jungle sis... she's open to all good music that
-          moves her feet and her heart! some of the artists she's been
-          visualizing for: amon tobin , mike ladd [usa], lonecatalysts [NYC
-          brooklyn], daelelus [usa], venetian snares [can], jimi tenor
-          [finland], luke vibert [uk], egoexpress [de], justice [fr], uffie and
-          feadz [fr], pantytec [D], baby ford [UK], les cerveaux lents [F], Cheb
-          I Sabbah [usa/algeria], dj smoove [uk], electric indigo [aut], markus
-          kienzl [sofa surfers - aut], total science [uk], stefan goldmann [de],
-          fatima spar and the freedomfries [aut-turk-mon-rus].
+          her dark yet colorful animation + "polite" but pushy images. from
+          minimal techno to breakcore, from gypsy big band to punk rock, from
+          funk soul bro to jungle sis... she's open to all good music that moves
+          her feet and her heart! some of the artists she's been visualizing
+          for: amon tobin , mike ladd [usa], lonecatalysts [NYC brooklyn],
+          daelelus [usa], venetian snares [can], jimi tenor [finland], luke
+          vibert [uk], egoexpress [de], justice [fr], uffie and feadz [fr],
+          pantytec [D], baby ford [UK], les cerveaux lents [F], Cheb I Sabbah
+          [usa/algeria], dj smoove [uk], electric indigo [aut], markus kienzl
+          [sofa surfers - aut], total science [uk], stefan goldmann [de], fatima
+          spar and the freedomfries [aut-turk-mon-rus].
           <br />{" "}
           <em>
-            &quot;die taiwanesische comiczeichnerin vj azz verwandelt
-            leinw&auml;nde in 3d b&uuml;hnen f&uuml;r ihre abgefahrenen comix,
-            und l&auml;sst genug platz f&uuml;r politische wie sozialkritische
-            inhalte. sensationelle performance!!!&quot; [vj masta
-            &quot;mux&quot;]
+            "die taiwanesische comiczeichnerin vj azz verwandelt leinw&auml;nde
+            in 3d b&uuml;hnen f&uuml;r ihre abgefahrenen comix, und l&auml;sst
+            genug platz f&uuml;r politische wie sozialkritische inhalte.
+            sensationelle performance!!!" [vj masta "mux"]
           </em>
         </p>
       </section>
@@ -966,8 +961,8 @@ export default async () => {
           been aired on many radio stations and syndicated shows throughout the
           world. Additionally, her cinematic style has earned her appearances in
           both the film and video game industries. Her credits include the track
-          &quot;Hidden Assault&quot; which has been featured in the DVD version
-          of the Warner Bros' film, &quot;
+          "Hidden Assault" which has been featured in the DVD version of the
+          Warner Bros' film, "
           <Link
             className="clickLink"
             href="https://www.imdb.com/title/tt0364045/"
@@ -977,21 +972,20 @@ export default async () => {
           >
             Taking Lives
           </Link>
-          &quot;, and the History Channel's show, &quot;Air Stealth, Sea
-          Stealth, Land Stealth&quot;. She has also composed the soundtrack and
-          sound effects for the video game, &quot;SunAge&quot;, released by
-          Lighthouse Interactive. Apart from writing and producing her own
-          tracks, Angina P also performs live and remixes tracks for fellow
-          musicians. A busy up-and-comer, make sure to keep a close eye on her
-          for the future.
+          ", and the History Channel's show, "Air Stealth, Sea Stealth, Land
+          Stealth". She has also composed the soundtrack and sound effects for
+          the video game, "SunAge", released by Lighthouse Interactive. Apart
+          from writing and producing her own tracks, Angina P also performs live
+          and remixes tracks for fellow musicians. A busy up-and-comer, make
+          sure to keep a close eye on her for the future.
           <br />
           <em>
-            &quot;Ausgekl&uuml;gelte Breakbeats und chillige Ambientsounds - den
-            Stil der Wiener One-Woman-Band mag man als Mischung aus
+            "Ausgekl&uuml;gelte Breakbeats und chillige Ambientsounds - den Stil
+            der Wiener One-Woman-Band mag man als Mischung aus
             gedankenversunkenen Ambient-Elementen, Drum 'n' Bass und New Age
             verstehen. Originell, tanzbar, und doch stimmungsvoll - sie ist
             bekannt daf&uuml;r, kontr&auml;re Gem&uuml;tslagen in ein und
-            demselben Track unterzubringen.&quot;
+            demselben Track unterzubringen."
           </em>
         </p>
         <p>
@@ -1111,12 +1105,11 @@ export default async () => {
           and at different locations and clubs in Denmark [for instance in
           connection with the Copehagen Jazz festival, as a support act for the
           Canadian band Lesbians on Ecstasy , Aarhus Festuge, and Culture Box
-          Copenhagen]. Her song &quot;Visitors&quot; has been released on the
-          compilation &quot;The Wired Ones&quot; by Berlin-based record label
-          Wired Records. In addition, Wired Records plans a Chez Debs EP
-          scheduled this spring. Another song [&quot;Chanson pour les
-          pirates&quot;] has been released on the Danish compilation
-          &quot;Ornli' syg gadefest&quot;.
+          Copenhagen]. Her song "Visitors" has been released on the compilation
+          "The Wired Ones" by Berlin-based record label Wired Records. In
+          addition, Wired Records plans a Chez Debs EP scheduled this spring.
+          Another song ["Chanson pour les pirates"] has been released on the
+          Danish compilation "Ornli' syg gadefest".
         </p>
         <p>
           <span className={styles.dvdName}>Chra</span>
@@ -1194,16 +1187,15 @@ export default async () => {
           international DJ. Her dj sets arise from an idea, which she develops
           and threads through her set. Emotional, extravagant and charismatic.
           <br />
-          12&quot; Inch Discography: 2007 Cio D'Or - Kimono [Motoguzzi], 2006
-          Cio D'Or &amp; Gabriel Ananda - Lauschgoldengel [Treibstoff], 2006 Cio
+          12" Inch Discography: 2007 Cio D'Or - Kimono [Motoguzzi], 2006 Cio
+          D'Or &amp; Gabriel Ananda - Lauschgoldengel [Treibstoff], 2006 Cio
           D'Or - Lichtblick [Karmarouge], 2004 Cio D'Or - Hokuspokus
           [Treibstoff]; Remixes Vinyl: 2008 Juno6 [Cio D'Or Rmx] - Salamis
           [Broque]; Compilations &amp; CDs: 2007 Cio D'Or - La petite Geisha /
-          &quot;10Years Treibstoff The Compilation&quot; [Treibstoff], 2006 Cio
-          D'Or Remix for Trisomie 21 &quot;Lips in Paradies&quot; [Le Maquis],
-          2005 Cio D'Or - Tol&auml;i &amp; the Coconut / &quot;Bavarious Artists
-          Munich Motorcity&quot; [Kurbel], 2005 Cio D'Or - 4 Men Terror /
-          &quot;Isar Gold&quot; [Compost].
+          "10Years Treibstoff The Compilation" [Treibstoff], 2006 Cio D'Or Remix
+          for Trisomie 21 "Lips in Paradies" [Le Maquis], 2005 Cio D'Or -
+          Tol&auml;i &amp; the Coconut / "Bavarious Artists Munich Motorcity"
+          [Kurbel], 2005 Cio D'Or - 4 Men Terror / "Isar Gold" [Compost].
         </p>
         <p>
           <span className={styles.dvdName}>Clara Moto</span>
@@ -1240,8 +1232,8 @@ export default async () => {
           productions. She has been invited to many parties in Graz, Vienna,
           Ljublijana, Bratislava, Brighton, Budapest, Melbourne, Barcelona, San
           Sebastian, Toledo, Paris,.... Living now in Barcelona she still keeps
-          a residency in her hometown Graz. In November 2007 her first EP
-          &quot;Glove Affair&quot; has been released on the French Label{" "}
+          a residency in her hometown Graz. In November 2007 her first EP "Glove
+          Affair" has been released on the French Label{" "}
           <Link
             className="clickLink"
             href="https://infine-music.com/"
@@ -1328,12 +1320,11 @@ export default async () => {
           <br />
           Electric Indigo, DJ and musician, has rocked clubs, festivals, and
           raves in 35 countries in Europe, Asia, North- and South America. Her
-          name stands for an intelligent interpretation of the terms
-          &quot;techno&quot; and &quot;party&quot;. She started her DJ career in
-          Vienna in 1989 with jazz and funk sets, but soon found her style in
-          the Detroit and Chicago techno sound. In her Berlin years [1993-1996],
-          she was responsible for purchasing and communication at the legendary
-          record dealer{" "}
+          name stands for an intelligent interpretation of the terms "techno"
+          and "party". She started her DJ career in Vienna in 1989 with jazz and
+          funk sets, but soon found her style in the Detroit and Chicago techno
+          sound. In her Berlin years [1993-1996], she was responsible for
+          purchasing and communication at the legendary record dealer{" "}
           <Link
             className="clickLink"
             href="https://hardwax.com/"
@@ -1400,9 +1391,8 @@ export default async () => {
           Electric Indigo, DJ und Musikerin, hat in 35 L&auml;ndern Europas,
           Asiens, Nord- und S&uuml;damerikas Clubs, Festivals und Raves gerockt,
           ihr Name steht f&uuml;r die intelligente Interpretation der Begriffe
-          &quot;Techno&quot; und &quot;Party&quot;. Sie startete ihre
-          DJ-Karriere 1989 in Wien, lebte von 1993 bis 1996 in Berlin, arbeitete
-          dort im legend&auml;ren{" "}
+          "Techno" und "Party". Sie startete ihre DJ-Karriere 1989 in Wien,
+          lebte von 1993 bis 1996 in Berlin, arbeitete dort im legend&auml;ren{" "}
           <Link
             className="clickLink"
             href="https://hardwax.com/"
@@ -1497,26 +1487,25 @@ export default async () => {
           that they are listening to a qualified nurse. And why should they? In
           the first place, Estroe is an extremely good DJ who has recently
           started performing live with her own productions. Just don't call her
-          a techno DJ, &quot;I've always played and made everything I
-          like&quot;. The Amsterdam-born Estroe nowadays belongs to a small
-          handful of female DJs that has made it to the top. She has played the
-          decks at all of the major dance festivals, including the Dutch
-          festivals Dance Valley and Lowlands as well as the Movement Festival
-          in Detroit, where she stood alongside DJs such as Sven V&auml;th,
-          Derrick May and Carl Cox, who later added her single Bellisimore to
-          his top ten favourite records. As well as establishing herself as a
-          DJ, Estroe is also a serious musician. She started producing somewhere
-          in 2003, when techno was in a &quot;contest&quot; to become
-          &quot;harder and more grim&quot;. As an unconscious response to that
-          Estroe based her first singles on the early days of Detroit techno,
-          the days when Carl Craig, Kenny Larkin and the British group The Black
-          Dog cradled their synthesizers instead of beating them up. In autumn
-          2006 she launched the web label EevoNext which she manages along with
-          Stefan 'Terrace' Robbers and Klaas-Jan 'The Moderator' Jongsma. With
-          the release of &quot;Driven&quot; on Connaisseur Superieur [2007] and
-          &quot;Bellisimore&quot; on the Scottish 7th Sign label [2006], in
-          which she is supported by Laurent Garnier, Funk d Void and Ben Sims,
-          Estroe is on the verge of international break through.
+          a techno DJ, "I've always played and made everything I like". The
+          Amsterdam-born Estroe nowadays belongs to a small handful of female
+          DJs that has made it to the top. She has played the decks at all of
+          the major dance festivals, including the Dutch festivals Dance Valley
+          and Lowlands as well as the Movement Festival in Detroit, where she
+          stood alongside DJs such as Sven V&auml;th, Derrick May and Carl Cox,
+          who later added her single Bellisimore to his top ten favourite
+          records. As well as establishing herself as a DJ, Estroe is also a
+          serious musician. She started producing somewhere in 2003, when techno
+          was in a "contest" to become "harder and more grim". As an unconscious
+          response to that Estroe based her first singles on the early days of
+          Detroit techno, the days when Carl Craig, Kenny Larkin and the British
+          group The Black Dog cradled their synthesizers instead of beating them
+          up. In autumn 2006 she launched the web label EevoNext which she
+          manages along with Stefan 'Terrace' Robbers and Klaas-Jan 'The
+          Moderator' Jongsma. With the release of "Driven" on Connaisseur
+          Superieur [2007] and "Bellisimore" on the Scottish 7th Sign label
+          [2006], in which she is supported by Laurent Garnier, Funk d Void and
+          Ben Sims, Estroe is on the verge of international break through.
         </p>
         <p>
           <span className={styles.dvdName}>Fauna</span>
@@ -1547,11 +1536,11 @@ export default async () => {
           Dancefloors. Es folgten Gigs auf diversen Events und Festivals in
           &Ouml;sterreich, Ungarn und Spanien. Seit 2006 geh&ouml;rt Fauna der
           female:pressure Plattform an, seit 2007 produziert sie selbst Musik in
-          ihrem Homestudio - &quot;L'Amour De Loin&quot; ist ihre erste
+          ihrem Homestudio - "L'Amour De Loin" ist ihre erste
           Ver&ouml;ffentlichung - und sie ist auch Teil des FLEXSchallplatten
           Kollektivs, auf dessen Label f&uuml;r 2008 eine EP von ihr geplant
           ist. Gemeinsam mit Crazy Sonic gestaltet sie gelegentlich die
-          monatliche Radioshow &quot;Crazy Hour&quot; auf Play FM.
+          monatliche Radioshow "Crazy Hour" auf Play FM.
         </p>
         <p>
           <span className={styles.dvdName}>irradiation</span>
@@ -1703,10 +1692,10 @@ export default async () => {
           2004, she traveled as performance DJ throughout the United States and
           Mexico. In 2004, she branched out from dance floor DJing into more
           experimental interests and created a monthly sound arts showcase in
-          Chicago called &quot;Spectacle&quot;. Throughout this period she
-          received multiple write-ups in UR, Newcity, The Sun Times, The Reader,
-          The Chicago Tribune and Vogue. From 2005 to 2007, she completed an MFA
-          in sound art at the School of the Art Institute of Chicago. She now
+          Chicago called "Spectacle". Throughout this period she received
+          multiple write-ups in UR, Newcity, The Sun Times, The Reader, The
+          Chicago Tribune and Vogue. From 2005 to 2007, she completed an MFA in
+          sound art at the School of the Art Institute of Chicago. She now
           performs locally and nationally as an experimental composer in solo
           and in collaboration with video artists. Her collaborative works
           include short experimental films and audio recordings which have been
@@ -1738,8 +1727,8 @@ export default async () => {
           aventurero necesitaba un cambio de aires. Desde hace dos meses vive la
           gallega en Zurich, desde donde nos manda cada primer miercoles del mes
           una postal sonora en directo tras los platos con su programa Lusco e
-          Fusco en audioasyl.net. Con el remix del &quot;Kimono&quot; de Cio
-          D'Or, su primer release, nos muestra su hacer como productora.
+          Fusco en audioasyl.net. Con el remix del "Kimono" de Cio D'Or, su
+          primer release, nos muestra su hacer como productora.
           <br />
           Mavi wuchs an der K&uuml;ste Galiziens, am Ende der Welt auf. Nachdem
           sie ihre Kindheit lang dem Rauschen der Wellen lauschte, studierte sie
@@ -1751,7 +1740,7 @@ export default async () => {
           ihrer Livesendung Lusco e Fusco auf audioasyl.net eine elektronische
           Postkarte vom Plattenteller zu. Nun zeigt sie uns ihre Seite als
           Produzentin mit ihrer ersten Ver&ouml;ffentlichung: ihr Remix von Cio
-          D'Ors &quot;Kimono&quot;.
+          D'Ors "Kimono".
         </p>
         <p>
           <span className={styles.dvdName}>Mimikry</span>
@@ -1821,7 +1810,7 @@ export default async () => {
           geplant. Besondere Aufmerksamkeit verdienen folgende Aspekte ihres
           Schaffens: International Deejay Gigolo: diverse Gigolo Nights in
           Berlin, M&uuml;nchen und Barcelona [Sonar Festival], Photoshooting /
-          Interview Vanity Fair [Nr. 34], Track &quot;Dance&quot; auf der Gigolo
+          Interview Vanity Fair [Nr. 34], Track "Dance" auf der Gigolo
           Compilation 10, weitere Produktionen folgen. ROTE LIEBE:
           Veranstaltungskonzept im Subway / K&ouml;ln und in der Arena / Berlin,
           anstehende Labelgr&uuml;ndung 2008. Grafikdesign: Rebecca von
@@ -1971,16 +1960,15 @@ export default async () => {
           scene today. Behind the decks since 96 and producing from 99 she
           materializes a subtle mixture of analogue atmospheric sounds with a
           pumpy dancefloor feeling. After six EP's released on Mental Groove and
-          Lasergun records, she delivered her debut album called
-          &quot;Sputnika&quot;. Working on many different projects Water Lilly
-          likes to collaborate with other artists and medias being for instance
-          part of the soundratck of two movies from the French Director Xavier
-          Giannoli, like 2006 year's Cannes official selection movie:
-          &quot;Quand j'&egrave;tais chanteur&quot; with Gerard Depardieu. Water
-          Lilly also mixed the Street Parade Underground compilation CD 2006
-          released on EMI. As well as the famous Swiss brand of watches TISSOT
-          collaborated with Water Lilly for the launch of their new line for
-          woman, the T-Touch.
+          Lasergun records, she delivered her debut album called "Sputnika".
+          Working on many different projects Water Lilly likes to collaborate
+          with other artists and medias being for instance part of the
+          soundratck of two movies from the French Director Xavier Giannoli,
+          like 2006 year's Cannes official selection movie: "Quand
+          j'&egrave;tais chanteur" with Gerard Depardieu. Water Lilly also mixed
+          the Street Parade Underground compilation CD 2006 released on EMI. As
+          well as the famous Swiss brand of watches TISSOT collaborated with
+          Water Lilly for the launch of their new line for woman, the T-Touch.
         </p>
         <p>
           <span className={styles.dvdName}>Xyramat</span>
@@ -2005,15 +1993,14 @@ export default async () => {
           elektronische Musik und begann mit der Konstruktion von Kl&auml;ngen,
           die ihre eigene elektronische Handschrift zu erkennen gaben. Schwer zu
           beschreiben: eckig, kantig, schr&auml;g, sch&ouml;n, gef&uuml;hlsecht
-          - zu h&ouml;ren u.a. auf &quot;Konstruktionen&quot;
-          [Dom&amp;Elchklang], &quot;Electronically&quot; [block 4] und
-          &quot;[E]Motion&quot; [TECNONUCLEO]. Xyramat schafft es immer wieder,
-          neue weitere Sph&auml;ren zu beschreiten mit der ihr typisch
-          zugeschriebenen Energie und Rastlosigkeit, stets darum bem&uuml;ht,
-          den Zauber der Musik und des Klangs einzufangen. Sie konstruierte
-          Kl&auml;nge f&uuml;r die Internet Ausstellung &quot;millennium&quot;
-          von Shahin Charmi, bastelte an Sounds f&uuml;r das Filmprojekt von
-          Karsten Weber &quot;{" "}
+          - zu h&ouml;ren u.a. auf "Konstruktionen" [Dom&amp;Elchklang],
+          "Electronically" [block 4] und "[E]Motion" [TECNONUCLEO]. Xyramat
+          schafft es immer wieder, neue weitere Sph&auml;ren zu beschreiten mit
+          der ihr typisch zugeschriebenen Energie und Rastlosigkeit, stets darum
+          bem&uuml;ht, den Zauber der Musik und des Klangs einzufangen. Sie
+          konstruierte Kl&auml;nge f&uuml;r die Internet Ausstellung
+          "millennium" von Shahin Charmi, bastelte an Sounds f&uuml;r das
+          Filmprojekt von Karsten Weber "{" "}
           <Link
             className="clickLink"
             href="https://vimeo.com/65468540"
@@ -2023,15 +2010,15 @@ export default async () => {
           >
             Faites vos Jeux
           </Link>{" "}
-          &quot;, remixte &quot;Vorstoss&quot; von Notstandskomitee, gab einen
-          Track f&uuml;r &quot;Women take back the Noise&quot; oder &quot;Too
-          much to fast to true to slow&quot; usw.
+          ", remixte "Vorstoss" von Notstandskomitee, gab einen Track f&uuml;r
+          "Women take back the Noise" oder "Too much to fast to true to slow"
+          usw.
           <br />
           seit 1998 Xyramat als DJ Black Bunny mit ihrem eigenen wilden Mix
           verschiedener Genres, seit 2001 Member von female pressure, 2002
           Teilnehmerin der Art Genda 2002 in Hamburg [Noise Factory], 2002 -
           2006 Clubbetreiberin der Astra Stube in Hamburg, seit 2007 monatliche
-          Radio Show &quot;Female Pressure&quot; auf{" "}
+          Radio Show "Female Pressure" auf{" "}
           <Link
             className="clickLink"
             href="https://www.fsk-hh.org/"
@@ -2063,9 +2050,9 @@ export default async () => {
           voice not only as vocal, but instrument itself, keeping her firmly on
           the avante-garde tip.{" "}
           <em>
-            &quot;I like to improvise and try things with my voice, it's an
+            "I like to improvise and try things with my voice, it's an
             instrument I carry everywhere; like recording myself having the
-            hiccups, and making some fine rhythms with it.&quot;
+            hiccups, and making some fine rhythms with it."
           </em>
           <br />
           She made it to the Diesel-U-Music Benelux finals in 2003, was a
@@ -2154,10 +2141,8 @@ export default async () => {
           </Link>
           : dvd authoring
           <br />
-          <Link href="mailto:waldo@cheops-audio.com">
-            waldo@cheops-audio.com
-          </Link>
-          : compilation audio mastering
+          <PublicEmail {...splitEmail("waldo@cheops-audio.com")} />: compilation
+          audio mastering
         </p>
         <p>
           this project was funded by{" "}

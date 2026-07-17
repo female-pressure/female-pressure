@@ -80,7 +80,7 @@ const PodcastPage = async () => {
       </div>
       <h2>intro</h2>
       <p>
-        welcome to the female:pressure podcast where you&apos;ll discover music
+        welcome to the female:pressure podcast where you'll discover music
         selected and presented by members of our community! since 2018, we've
         been presenting around an hour of electronic music with the finest
         sounds from around the world and, of course, plenty of tracks produced

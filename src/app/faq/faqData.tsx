@@ -1,4 +1,6 @@
 import Link from "next/link"
+import PublicEmail from "@/components/shared/PublicEmail"
+import { EMAILS } from "@/lib/publicEmail"
 
 //if you have more than one paragraph, wrap the whole answer between <> and </>, which stands for an "empty container"
 
@@ -24,10 +26,10 @@ const faqData = [
               network than people from other fields.
             </p>
             <p>
-              you don&apos;t have to be a musician or dj. we welcome booking
-              agents, promoters, curators, cultural workers, researchers,
-              journalists, dancers and many more professionals whose work is
-              centered around music and its culture.
+              you don't have to be a musician or dj. we welcome booking agents,
+              promoters, curators, cultural workers, researchers, journalists,
+              dancers and many more professionals whose work is centered around
+              music and its culture.
             </p>
           </>
         ),
@@ -41,7 +43,7 @@ const faqData = [
               join button
             </Link>{" "}
             and fill out the form. our admin team will then review your
-            application, and you&apos;ll receive a create account link if it is
+            application, and you'll receive a create account link if it is
             approved.
           </p>
         ),
@@ -76,11 +78,8 @@ const faqData = [
             <Link scroll={true} href="/search" className="clickLink">
               member search
             </Link>
-            . if you can&apos;t find yourself there, feel free to reach out to{" "}
-            <Link href="mailto:info@femalepressure.net" className="clickLink">
-              info@femalepressure.net
-            </Link>
-            .
+            . if you can't find yourself there, feel free to reach out to{" "}
+            <PublicEmail className="clickLink" {...EMAILS.info} />.
           </p>
         ),
       },
@@ -94,8 +93,8 @@ const faqData = [
               join button
             </Link>
             . we only list people who explicitly want to be included in the
-            database. we don&apos;t list artists whom we haven&apos;t been in
-            touch with and who did not consent to being listed.
+            database. we don't list artists whom we haven't been in touch with
+            and who did not consent to being listed.
           </p>
         ),
       },
@@ -120,8 +119,8 @@ const faqData = [
         answer: (
           <p>
             you can log in and delete your entry from the database in your
-            account settings. in case you can&apos;t remember your login
-            credentials, please use the{" "}
+            account settings. in case you can't remember your login credentials,
+            please use the{" "}
             <Link
               scroll={true}
               href="/member/forgot-password"
@@ -139,9 +138,9 @@ const faqData = [
           <p>
             we only list people who consented to being added to our website.
             there are a lot of great female, non-binary, and transgender artists
-            who are not part of this network. this might be because they
-            don&apos;t know about female:pressure, they prefer not to be
-            associated with it, or they simply forgot to join.
+            who are not part of this network. this might be because they don't
+            know about female:pressure, they prefer not to be associated with
+            it, or they simply forgot to join.
           </p>
         ),
       },
@@ -187,11 +186,11 @@ const faqData = [
               wikipedia
             </Link>
             . it is our main tool for communication within the network, and all
-            our network&apos;s{" "}
+            our network's{" "}
             <Link scroll={true} href="/projects" className="clickLink">
               projects
             </Link>{" "}
-            and various collaborations stem from exchanges we&apos;ve had on the
+            and various collaborations stem from exchanges we've had on the
             list.
           </p>
         ),
@@ -203,8 +202,8 @@ const faqData = [
           <p>
             usually, only people who are listed in the database are subscribed
             to the mailing list. we do make exceptions sometimes, though. if you
-            want to subscribe to the list but don&apos;t want to have a profile
-            on the website, please let us know why.
+            want to subscribe to the list but don't want to have a profile on
+            the website, please let us know why.
           </p>
         ),
       },
@@ -223,8 +222,8 @@ const faqData = [
         question: "what are the rules for the mailing list?",
         answer: (
           <p>
-            we have a set of rules for the list, our &quot;netiquette&quot;. you
-            can find it in our{" "}
+            we have a set of rules for the list, our "netiquette". you can find
+            it in our{" "}
             <Link
               scroll={true}
               href="/code-of-conduct#netiquette"
@@ -242,7 +241,7 @@ const faqData = [
           <p>
             yes, our mailing list has an archive that goes back to 2004.
             subscribers [also called list members] can access the archive via
-            mailman&apos;s{" "}
+            mailman's{" "}
             <Link
               href="https://mailman.femalepressure.net/"
               target="_blank"
@@ -260,14 +259,9 @@ const faqData = [
         answer: (
           <p>
             to send a message to all list subscribers, simply send an email to{" "}
-            <Link
-              href="mailto:list@mailman.femalepressure.net"
-              className="clickLink"
-            >
-              list@mailman.femalepressure.net
-            </Link>{" "}
-            from your subscription address. please don&apos;t add any
-            attachments to your email as the maximum message size is 40 kb.
+            <PublicEmail className="clickLink" {...EMAILS.list} /> from your
+            subscription address. please do not add any attachments as the
+            maximum message size is 40 kb.
           </p>
         ),
       },
@@ -276,7 +270,7 @@ const faqData = [
         answer: (
           <p>
             to unsubscribe or change your subscription settings, please sign in
-            to mailman&apos;s{" "}
+            to mailman's{" "}
             <Link
               href="https://mailman.femalepressure.net/"
               target="_blank"
@@ -285,14 +279,9 @@ const faqData = [
             >
               postorius
             </Link>{" "}
-            web interface. alternatively, you can also send an email to{" "}
-            <Link
-              href="mailto:list-leave@mailman.femalepressure.net"
-              className="clickLink"
-            >
-              list-leave@mailman.femalepressure.net
-            </Link>{" "}
-            from your subscription address.
+            web interface. you can also send an email to{" "}
+            <PublicEmail className="clickLink" {...EMAILS.listLeave} /> from
+            your subscription address.
           </p>
         ),
       },
@@ -306,8 +295,9 @@ const faqData = [
               advisable to create a dedicated mailbox for the list in your
               desktop app and then create a filter rule that moves emails from
               the list to this mailbox. one possible filter rule is to filter by
-              recipient which in our case is
-              &quot;list@mailman.femalepressure.net&quot;.
+              recipient which is the list's address [
+              <PublicEmail className="clickLink" {...EMAILS.list} />
+              ].
             </p>
             <p>
               if you sign in to{" "}
@@ -319,15 +309,15 @@ const faqData = [
               >
                 postorius
               </Link>
-              , you can change your delivery mode setting to &quot;digest&quot;
-              which will reduce the number of emails you&apos;ll get. in the
-              same settings you can also set the delivery status to disabled to
-              take a pause from the list without unsubscribing. if you disabled
-              your delivery you can still visit the archive of the list that
-              looks and works pretty much like a forum.
+              , you can change your delivery mode setting to "digest" which will
+              reduce the number of emails you'll get. in the same settings you
+              can also set the delivery status to disabled to take a pause from
+              the list without unsubscribing. if you disabled your delivery you
+              can still visit the archive of the list that looks and works
+              pretty much like a forum.
             </p>
             <p>
-              if the above doesn&apos;t do it for you, you could join our{" "}
+              if the above doesn't do it for you, you could join our{" "}
               <Link
                 href="https://discord.gg/vUP6rxYUTH"
                 target="_blank"
@@ -360,9 +350,9 @@ const faqData = [
         answer: (
           <p>
             this website works independently from the mailing list. therefore,
-            you can&apos;t change your mailing list settings in your
+            you can't change your mailing list settings in your
             femalepressure.net profile. to change your subscription settings,
-            please sign in to mailman&apos;s{" "}
+            please sign in to mailman's{" "}
             <Link
               href="https://mailman.femalepressure.net/"
               target="_blank"
@@ -379,7 +369,7 @@ const faqData = [
         question: "i forgot my mailing list login. how do i recover it?",
         answer: (
           <p>
-            please visit mailman&apos;s{" "}
+            please visit mailman's{" "}
             <Link
               href="https://mailman.femalepressure.net/"
               target="_blank"
@@ -388,8 +378,8 @@ const faqData = [
             >
               postorius
             </Link>{" "}
-            web interface, click on the &quot;sign in&quot; menu bar item and
-            follow the forgot password instructions there.
+            web interface, click on the "sign in" menu bar item and follow the
+            forgot password instructions there.
           </p>
         ),
       },
@@ -414,16 +404,16 @@ const faqData = [
           <>
             <p>
               yes. if you had a profile on the old website, we migrated it to
-              the new site, so there&apos;s no need to apply again or create a
-              new account.
+              the new site, so there's no need to apply again or create a new
+              account.
             </p>
             <p>
               the first time, enter your old username and password in the login
-              window. you&apos;ll then be taken to an email verification step.
-              after that, please log in with that verified email address and
-              your existing password. the email address replaces your old
-              username. your password stays the same until you update it in the
-              account settings.
+              window. you'll then be taken to an email verification step. after
+              that, please log in with that verified email address and your
+              existing password. the email address replaces your old username.
+              your password stays the same until you update it in the account
+              settings.
             </p>
           </>
         ),
@@ -493,10 +483,7 @@ const faqData = [
               event guidelines
             </Link>{" "}
             and let us know about your plans at{" "}
-            <Link href="mailto:info@femalepressure.net" className="clickLink">
-              info@femalepressure.net
-            </Link>
-            .
+            <PublicEmail className="clickLink" {...EMAILS.info} />.
           </p>
         ),
       },
@@ -504,8 +491,8 @@ const faqData = [
         question: "i want to play at female:pressure events. what should i do?",
         answer: (
           <p>
-            we don&apos;t have a central organization for female:pressure
-            events. they all happen on initiative of proactive members of this
+            we don't have a central organization for female:pressure events.
+            they all happen on initiative of proactive members of this
             decentralized network. to reach out to the organizer of an event, we
             recommend that you post a message to our mailing list, ask for the
             person responsible, and add a link to your work.
@@ -528,11 +515,10 @@ const faqData = [
                 podcast series
               </Link>{" "}
               was created to uplift and highlight voices that often go unheard.
-              it&apos;s not just a platform to &quot;be featured&quot;,
-              it&apos;s a community space that values intention and genuine
-              contribution. before reaching out about being part of the podcast,
-              please make sure you&apos;ve actually listened to it and followed
-              us on{" "}
+              it's not just a platform to "be featured", it's a community space
+              that values intention and genuine contribution. before reaching
+              out about being part of the podcast, please make sure you've
+              actually listened to it and followed us on{" "}
               <Link
                 href="https://soundcloud.com/femalepressure"
                 target="_blank"
@@ -545,15 +531,9 @@ const faqData = [
             </p>
             <p>
               please send an application to{" "}
-              <Link
-                href="mailto:podcast@femalepressure.net"
-                className="clickLink"
-              >
-                podcast@femalepressure.net
-              </Link>{" "}
-              with links to recent mixes and a bio. our podcast curator will get
-              back to you with the requirements of the podcast and slots
-              available.
+              <PublicEmail className="clickLink" {...EMAILS.podcast} /> with
+              links to recent mixes and a bio. our podcast curator will get back
+              to you with the requirements of the podcast and slots available.
             </p>
           </>
         ),
@@ -575,10 +555,10 @@ const faqData = [
           "i have an idea for a female:pressure project. what should i do?",
         answer: (
           <p>
-            great! please share your idea on our mailing list and let&apos;s see
-            how it resonates with other members. please keep in mind that you
-            should not expect others to realize your idea without you working on
-            it as well.
+            great! please share your idea on our mailing list and let's see how
+            it resonates with other members. please keep in mind that you should
+            not expect others to realize your idea without you working on it as
+            well.
           </p>
         ),
       },
@@ -662,7 +642,7 @@ const faqData = [
             >
               deepl translator
             </Link>
-            . it&apos;s one of the best free services and covers a wide range of
+            . it's one of the best free services and covers a wide range of
             languages.
           </p>
         ),
@@ -673,31 +653,29 @@ const faqData = [
           <>
             <p>
               when you log in to the femalepressure.net website, the word
-              &quot;login&quot; in the main menu changes to a member icon.
-              clicking on this icon opens a specific dropdown menu which we call
-              the member area. there you can access your profile settings,
-              account settings, your saved profiles [please see below], and also
-              log out again.
+              "login" in the main menu changes to a member icon. clicking on
+              this icon opens a specific dropdown menu which we call the member
+              area. there you can access your profile settings, account
+              settings, your saved profiles [please see below], and also log out
+              again.
             </p>
             <p>
               female:pressure members can make certain information available to
               other logged-in members if they like. this includes first name,
               last name, nickname, preferred pronouns, contact email, telephone
-              number, and a short text called &quot;blurb&quot;. in your
-              settings, you can change the level of disclosure for these
-              information items. for example, you can choose whether your email
-              address is shown on your public profile, whether only other
-              logged-in members can see it, or whether it is private and just
-              used for your login.
+              number, and a short text called "blurb". in your settings, you can
+              change the level of disclosure for these information items. for
+              example, you can choose whether your email address is shown on
+              your public profile, whether only other logged-in members can see
+              it, or whether it is private and just used for your login.
             </p>
             <p>
               consequently, a logged-in member sees more information about other
               members compared to page visitors who are not logged in.
               additionally, once you are logged in, you will see heart icons on
               member profiles and in search results lists. clicking on these
-              hearts means you &quot;bookmark&quot; or &quot;save&quot; a
-              member&apos;s profile for quick access from your member area
-              dropdown menu and as a sort option in{" "}
+              hearts means you "bookmark" or "save" a member's profile for quick
+              access from your member area dropdown menu and as a sort option in{" "}
               <Link scroll={true} href="/search" className="clickLink">
                 member search
               </Link>{" "}
@@ -732,9 +710,9 @@ const faqData = [
             >
               currents.fm
             </Link>{" "}
-            for our members&apos; new releases. unfortunately, this platform is
-            on hiatus. but if you are a member, you are welcome to post news
-            about your works and releases to our mailing list.
+            for our members' new releases. unfortunately, this platform is on
+            hiatus. but if you are a member, you are welcome to post news about
+            your works and releases to our mailing list.
           </p>
         ),
       },
@@ -748,14 +726,8 @@ const faqData = [
               code of conduct
             </Link>
             , please let our awareness team know at{" "}
-            <Link
-              href="mailto:concierge@femalepressure.net"
-              className="clickLink"
-            >
-              concierge@femalepressure.net
-            </Link>
-            . please also see the chapter &quot;consequences&quot; in the code
-            of conduct.
+            <PublicEmail className="clickLink" {...EMAILS.concierge} />. please
+            also see the chapter "consequences" in the code of conduct.
           </p>
         ),
       },
@@ -763,15 +735,15 @@ const faqData = [
         question: "does female:pressure have a boss or a steering group?",
         answer: (
           <p>
-            we don&apos;t have a boss. but we have people who step up and do
+            we don't have a boss. but we have people who step up and do
             voluntary work for the community. people who either take care of one
             or several of our social media channels, or who initiate or operate
             our{" "}
             <Link scroll={true} href="/projects" className="clickLink">
               projects
             </Link>
-            . power in decision-making is often proportionate to a
-            participant&apos;s labor for the community.
+            . power in decision-making is often proportionate to a participant's
+            labor for the community.
           </p>
         ),
       },
@@ -816,13 +788,13 @@ const faqData = [
         answer: (
           <p>
             yes, there are many! some are local, others international; some are
-            genre-specific, others intersectional. please see the
-            &quot;networks, collectives, indices&quot; section in our{" "}
+            genre-specific, others intersectional. please see the "networks,
+            collectives, indices" section in our{" "}
             <Link scroll={true} href="/links" className="clickLink">
               links collection
             </Link>
-            . if you know a network, index, or collective that isn&apos;t
-            listed, please let us know.
+            . if you know a network, index, or collective that isn't listed,
+            please let us know.
           </p>
         ),
       },
@@ -833,10 +805,7 @@ const faqData = [
           <p>
             yes, sure, the more, the better! we love to extend our links
             collection. please send your link and a short description to{" "}
-            <Link href="mailto:info@femalepressure.net" className="clickLink">
-              info@femalepressure.net
-            </Link>
-            .
+            <PublicEmail className="clickLink" {...EMAILS.info} />.
           </p>
         ),
       },
@@ -846,11 +815,9 @@ const faqData = [
         answer: (
           <p>
             please send the event details to{" "}
-            <Link href="mailto:info@femalepressure.net" className="clickLink">
-              info@femalepressure.net
-            </Link>
-            , including location, date, budget, and what exactly you want us to
-            present or talk about.
+            <PublicEmail className="clickLink" {...EMAILS.info} />, including
+            location, date, budget, and what exactly you want us to present or
+            talk about.
           </p>
         ),
       },
@@ -861,10 +828,7 @@ const faqData = [
           <p>
             yes, we occasionally engage in partnerships if we see a mutual
             benefit. please send your proposal to{" "}
-            <Link href="mailto:info@femalepressure.net" className="clickLink">
-              info@femalepressure.net
-            </Link>
-            .
+            <PublicEmail className="clickLink" {...EMAILS.info} />.
           </p>
         ),
       },

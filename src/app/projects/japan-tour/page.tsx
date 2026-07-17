@@ -50,8 +50,8 @@ export default () => {
         </p>
         <p>
           we were invited to present female:pressure in the context of
-          &quot;japan-austria 2009&quot; on the occasion of 140 years of
-          bilateral diplomatic relations. originating from vienna, austria,
+          "japan-austria 2009" on the occasion of 140 years of bilateral
+          diplomatic relations. originating from vienna, austria,
           female:pressure always intended to cross national and continental
           borders with its network. this undertaking demonstrated the joy and
           viability of transnational cooperation and artistic exchange.

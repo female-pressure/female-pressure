@@ -4,6 +4,8 @@ import Link from "next/link"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import type { Metadata } from "next"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
+import PublicEmail from "@/components/shared/PublicEmail"
+import { EMAILS } from "@/lib/publicEmail"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "the female:pressure gdpr privacy notice",
@@ -24,9 +26,8 @@ const GDPR: React.FC = () => {
             their work publicly available. Please read this privacy policy to
             understand how we use and protect the personal information that you
             provide to us. All references in this privacy policy: to the
-            &quot;Website&quot; refer to this website; to &quot;we&quot;,
-            &quot;us&quot; and &quot;our&quot; refer to female:pressure; and to
-            &quot;you&quot; and &quot;your&quot; are to you, the visitor.
+            "Website" refer to this website; to "we", "us" and "our" refer to
+            female:pressure; and to "you" and "your" are to you, the visitor.
           </p>
           <p>
             By registering on this Website or by sending an email to us, you
@@ -86,15 +87,11 @@ const GDPR: React.FC = () => {
           <h2>controller</h2>
           <p>
             female:pressure is the controller and responsible for your personal
-            data [collectively referred to as &quot;female:pressure&quot;,
-            &quot;we&quot;, &quot;us&quot; or &quot;our&quot; in this privacy
-            notice]. If you have any questions about this privacy notice,
-            including any requests to exercise your legal rights, please contact
-            us at{" "}
-            <Link className="clickLink" href="mailto:info@femalepressure.net">
-              info@femalepressure.net
-            </Link>
-            .
+            data [collectively referred to as "female:pressure", "we", "us" or
+            "our" in this privacy notice]. If you have any questions about this
+            privacy notice, including any requests to exercise your legal
+            rights, please contact us at{" "}
+            <PublicEmail className="clickLink" {...EMAILS.info} />.
           </p>
           <p>
             You have the right to make a complaint at any time to your{" "}
@@ -175,8 +172,8 @@ const GDPR: React.FC = () => {
           <p>
             b. With your consent to this privacy notice when creating a profile
             in our database you agree to make the following information about
-            you publicly available in search results or in the &quot;featured
-            artist&quot; section:
+            you publicly available in search results or in the "featured artist"
+            section:
           </p>
           <ul>
             <li>your artist name</li>
@@ -199,7 +196,7 @@ const GDPR: React.FC = () => {
           </p>
 
           <ul>
-            <li>a short info text or &quot;blurb&quot;</li>
+            <li>a short info text or "blurb"</li>
             <li>
               your personal pronouns [if you choose to disclose it to other
               members]
@@ -263,10 +260,7 @@ const GDPR: React.FC = () => {
           <p>
             b. If your personal information changes, please advise us of the
             relevant changes as soon as possible by emailing us at{" "}
-            <Link className="clickLink" href="mailto:info@femalepressure.net">
-              info@femalepressure.net
-            </Link>
-            .
+            <PublicEmail className="clickLink" {...EMAILS.info} />.
           </p>
         </section>
 
@@ -293,10 +287,7 @@ const GDPR: React.FC = () => {
           <p>
             All comments, queries and requests relating to our use of your
             information are welcomed and should be emailed to us at{" "}
-            <Link className="clickLink" href="mailto:info@femalepressure.net">
-              info@femalepressure.net
-            </Link>
-            .
+            <PublicEmail className="clickLink" {...EMAILS.info} />.
           </p>
         </section>
 
@@ -305,11 +296,7 @@ const GDPR: React.FC = () => {
           <p>
             You have the right to request a copy of the personal information we
             hold about you and to have any inaccuracies corrected. Please
-            address{" "}
-            <Link className="clickLink" href="mailto:info@femalepressure.net">
-              info@femalepressure.net
-            </Link>
-            .
+            address <PublicEmail className="clickLink" {...EMAILS.info} />.
           </p>
         </section>
 

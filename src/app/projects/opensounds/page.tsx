@@ -216,7 +216,7 @@ export default async () => {
         </p>
         <p>
           <em>
-            &quot;17 viennese artists responded to the call for an audio-visual
+            "17 viennese artists responded to the call for an audio-visual
             female:pressure dvd and created the videos for 21 international
             soundtracks developed from the female:pressure music production
             platform open:sounds. they worked with images, light, and fantasy

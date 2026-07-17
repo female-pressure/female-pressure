@@ -12,6 +12,8 @@ import { useClickOutside } from "@/hooks/useClickOutside"
 import InputError from "@/components/form/InputError"
 import SubmitButton from "@/components/form/SubmitButton"
 import FlashMessage from "@/components/shared/FlashMessage"
+import PublicEmail from "@/components/shared/PublicEmail"
+import { EMAILS } from "@/lib/publicEmail"
 import CharacterCounter from "@/components/form/CharacterCounter"
 import InputFieldGroup from "@/components/form/InputFieldGroup"
 import InfoBubble from "@/components/shared/InfoBubble"
@@ -475,11 +477,8 @@ export default function Step2({
         <sup>1</sup> the growing strength in diversity within the network is a
         constant catalyst for evolution in our language. if you feel that the
         terms used are insufficient, please support us and contact{" "}
-        <Link className="clickLink" href="mailto:info@femalepressure.net">
-          info@femalepressure.net
-        </Link>{" "}
-        with suggestions on how we can change the wording for greater
-        inclusivity.
+        <PublicEmail className="clickLink" {...EMAILS.info} /> with suggestions
+        on how we can change the wording for greater inclusivity.
       </div>
     </div>
   )

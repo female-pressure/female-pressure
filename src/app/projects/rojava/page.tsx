@@ -3,6 +3,8 @@ import Image from "next/image"
 import Link from "next/link"
 import type { Metadata } from "next"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
+import PublicEmail from "@/components/shared/PublicEmail"
+import { EMAILS } from "@/lib/publicEmail"
 import { buildAssetUrl } from "@/lib/app"
 
 import styles from "./rojava.module.scss"
@@ -131,10 +133,7 @@ export default async () => {
         <p>Spread and share the cause.</p>
         <p>
           Send an informal email with the link to your submission to:{" "}
-          <Link href="mailto:rojava@femalepressure.net" className="clickLink">
-            rojava@femalepressure.net
-          </Link>
-          .
+          <PublicEmail className="clickLink" {...EMAILS.rojava} />.
         </p>
         <p>
           The final publication is planned for International Women's Day on 8
@@ -182,11 +181,11 @@ export default async () => {
           ></iframe>
         </div>
         <br />
-        <p>From the liner notes of &quot;Women &amp; The Gun&quot;:</p>
+        <p>From the liner notes of "Women &amp; The Gun":</p>
         <p>
           <em>
-            &quot;In the revolution of Rojava, a practical defense of women's
-            rights and the safety of women is ensured through the YPJ [People's
+            "In the revolution of Rojava, a practical defense of women's rights
+            and the safety of women is ensured through the YPJ [People's
             Protection Units]. The Daesh [or I.S. for Islamic State] has from
             the very beginning of this war addressed its attacks on regions
             where Kurds mainly live, such as Schengal, Mosul, Raka, Heseke,
@@ -200,8 +199,8 @@ export default async () => {
         </p>
         <p>
           <em>
-            &quot;To understand the revolution in Rojava and the role of women
-            in it, one has to be aware of the history of Kurdish movement and
+            "To understand the revolution in Rojava and the role of women in it,
+            one has to be aware of the history of Kurdish movement and
             especially of the role of PKK [Kurdistan Workers' Party] in
             Kurdistan. What's happening there is based on more than 30 years of
             ideological work in both theoretical and practical aspects. Apart
@@ -214,14 +213,14 @@ export default async () => {
         </p>
         <p>
           <em>
-            &quot;Rojava is a chance for the whole world, especially for women
-            and white feminism, to finally understand that the fight for women
-            is nothing else than the struggle for revolution and justice, and
-            the women there are a role model for us. They are building a society
+            "Rojava is a chance for the whole world, especially for women and
+            white feminism, to finally understand that the fight for women is
+            nothing else than the struggle for revolution and justice, and the
+            women there are a role model for us. They are building a society
             where women even write their revolutionary history, a history that
             until now has ignored the power of women. They have their destiny in
             their hand. Let us look to Rojava for getting hope for our lost
-            world, and energy to continue our fight for a better life.&quot;
+            world, and energy to continue our fight for a better life."
           </em>
         </p>
         <p>
@@ -365,13 +364,13 @@ export default async () => {
 
         <h4>panel participants:</h4>
         <p>
-          The pseudonym Hev&icirc; means &quot;hope&quot; in Kurdish. She is an
-          activist who recently spent some time in Rojava. She sees art as a
-          tool to transform feelings and experiences, only meaningful when
-          inherently connected to resistance. The resistance in Kurdistan is
-          art, in the sense of life. Hope is the other name for resistance.
-          Hev&icirc; embodies the stateless democracy principle and therefore
-          does not want to be identified by nationality.
+          The pseudonym Hev&icirc; means "hope" in Kurdish. She is an activist
+          who recently spent some time in Rojava. She sees art as a tool to
+          transform feelings and experiences, only meaningful when inherently
+          connected to resistance. The resistance in Kurdistan is art, in the
+          sense of life. Hope is the other name for resistance. Hev&icirc;
+          embodies the stateless democracy principle and therefore does not want
+          to be identified by nationality.
         </p>
         <p>
           Ipek Ipekcioglu is a Berlin & Istanbul-based queer music producer, DJ
@@ -390,8 +389,8 @@ export default async () => {
           sound composer, poet, curator, and educator. Born in East Germany, she
           has been living and working in Hailuoto, Finland since 2008. As active
           member of female.pressure she has initiated the VISIBILITY compaign,
-          realized the Nergirls collection and mix and the &quot;Solidarity &
-          Awareness with Rojava&quot; campaign.
+          realized the Nergirls collection and mix and the "Solidarity &
+          Awareness with Rojava" campaign.
         </p>
         <p>
           Sky Deep is a Producer, DJ, Musician and Live Performer. She has been

@@ -3,6 +3,8 @@ import Image from "next/image"
 import Link from "next/link"
 import type { Metadata } from "next"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
+import PublicEmail from "@/components/shared/PublicEmail"
+import { EMAILS } from "@/lib/publicEmail"
 import { buildAssetUrl } from "@/lib/app"
 
 import styles from "./vs.module.scss"
@@ -89,10 +91,7 @@ export default async () => {
             amina handke
           </Link>
           . for more information feel free to contact{" "}
-          <Link className="clickLink" href="mailto:vs@femalepressure.net">
-            vs@femalepressure.net
-          </Link>
-          .
+          <PublicEmail className="clickLink" {...EMAILS.vs} />.
         </p>
 
         <h2>media</h2>

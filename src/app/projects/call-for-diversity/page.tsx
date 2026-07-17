@@ -106,7 +106,7 @@ export default () => {
             V návaznosti na nedávnou veřejnou debatu o sexismu v německých
             médiích female:pressure volá po kolektivní revizi zastoupení žen v
             elektronické hudbě a v digitálním umění. Chtěli bychom proto přispět
-            s analýzou našeho aktuálního pracovního klimatu.{" "}
+            s analýzou našeho aktuálního pracovního klimatu.
           </p>
         </div>
         <p>
@@ -231,11 +231,8 @@ export default () => {
         </p>
         <p>
           Těšíme se na Vaši odpověď a do budoucnosti na pozitivní vývoj v tomto
-          sektoru kultury. Prosím, neváhejte{" "}
-          <Link className="clickLink" href="mailto:info@femalepressure.net">
-            nás kontaktovat
-          </Link>
-          , pokud máte dotazy týkající se tohoto problému.
+          sektoru kultury. Prosím, neváhejte nás kontaktovat, pokud máte dotazy
+          týkající se tohoto problému.
         </p>
         <p>Pro světlejší budoucnost umění.</p>
         <p>female:pressure</p>
@@ -468,11 +465,8 @@ export default () => {
         </p>
         <p>
           Wir freuen uns auf Antworten und hoffen, dass sich dieser
-          Kulturbereich positiv entwickeln wird. Zögern Sie nicht, uns zu{" "}
-          <Link className="clickLink" href="mailto:info@femalepressure.net">
-            kontaktieren
-          </Link>
-          , falls Sie Rückfragen zum Thema haben.
+          Kulturbereich positiv entwickeln wird. Zögern Sie nicht, uns zu
+          kontaktieren, falls Sie Rückfragen zum Thema haben.
         </p>
         <p>Auf eine glänzende Zukunft der Künste!</p>
         <p>female:pressure</p>
@@ -722,11 +716,9 @@ export default () => {
         </p>
         <p>
           Προσβλέπουμε στην ανταπόκρισή σας, καθώς και σε θετικές εξελίξεις σε
-          αυτόν τον πολιτισμικό τομέα, στο μέλλον. Παρακαλούμε, μην διστάσετε να{" "}
-          <Link className="clickLink" href="mailto:info@femalepressure.net">
-            επικοινωνήσετε
-          </Link>{" "}
-          μαζί μας για τυχόν απορίες σας σχετικά με το εν λόγω θέμα.
+          αυτόν τον πολιτισμικό τομέα, στο μέλλον. Παρακαλούμε, μην διστάσετε να
+          επικοινωνήσετε μαζί μας για τυχόν απορίες σας σχετικά με το εν λόγω
+          θέμα.
         </p>
         <p>Για ένα καλύτερο μέλλον για τις τέχνες.</p>
         <p>female:pressure</p>
@@ -959,11 +951,8 @@ export default () => {
         </p>
         <p>
           We look forward to your response and positive developments in this
-          cultural sector in the future. Please do not hesitate to{" "}
-          <Link className="clickLink" href="mailto:info@femalepressure.net">
-            contact us
-          </Link>{" "}
-          if you have any questions regarding this issue.
+          cultural sector in the future. Please do not hesitate to contact us if
+          you have any questions regarding this issue.
         </p>
         <p>Here's to a brighter future for the arts.</p>
         <p>female:pressure</p>
@@ -1210,11 +1199,8 @@ export default () => {
         </p>
         <p>
           Esperamos su respuesta y un desarrollo positivo en el futuro de este
-          sector cultural. Por favor, no dude en{" "}
-          <Link className="clickLink" href="mailto:info@femalepressure.net">
-            contactar con nosotros
-          </Link>{" "}
-          si tiene alguna pregunta con respecto a este tema.
+          sector cultural. Por favor, no dude en contactar con nosotros si tiene
+          alguna pregunta con respecto a este tema.
         </p>
         <p>De aquí a un futuro más brillante para las artes.</p>
         <p>female:pressure</p>
@@ -1467,11 +1453,9 @@ export default () => {
         </p>
         <p>
           Nous attendons avec impatience votre réponse et espérons à l'avenir
-          des suites positives dans le secteur culturel. N'hésitez pas à{" "}
-          <Link className="clickLink" href="mailto:info@femalepressure.net">
-            prendre contact
-          </Link>{" "}
-          avec nous si vous avez de plus amples questions concernant ce sujet.
+          des suites positives dans le secteur culturel. N'hésitez pas à prendre
+          contact avec nous si vous avez de plus amples questions concernant ce
+          sujet.
         </p>
         <p>À un meilleur futur dans les arts,</p>
         <p>female:pressure</p>
@@ -1709,11 +1693,8 @@ export default () => {
         </p>
         <p>
           Non vediamo l’ora di ricevere le vostre risposte e ci auguriamo che
-          questo ambito culturale si sviluppi in modo positivo! Non esitate a{" "}
-          <Link className="clickLink" href="mailto:info@femalepressure.net">
-            contattarci
-          </Link>{" "}
-          per qualsiasi domanda sull’argomento.
+          questo ambito culturale si sviluppi in modo positivo! Non esitate a
+          contattarci per qualsiasi domanda sull’argomento.
         </p>
         <p>Contribuiamo ad un brillante futuro delle arti!</p>
         <p>female:pressure</p>
@@ -1921,11 +1902,7 @@ export default () => {
         </p>
         <p>
           上述に対する返答および今後この文化的な分野における前向きな進展を我々は期待している。また、この問題につい
-          て質問があれば是非躊躇なく
-          <Link className="clickLink" href="mailto:info@femalepressure.net">
-            ご連絡
-          </Link>
-          頂きたい。
+          て質問があれば是非躊躇なくご連絡頂きたい。
         </p>
         <p>敬具</p>
         <p>female:pressure</p>
@@ -2161,11 +2138,8 @@ export default () => {
         </p>
         <p>
           Czekamy na odpowiedź i pozytywne zmiany w tej dziedzinie kultury w
-          przyszłości. Nie wahaj się z nami{" "}
-          <Link className="clickLink" href="mailto:info@femalepressure.net">
-            skontaktować
-          </Link>
-          , jeśli masz jakiekolwiek pytania dotyczące tej kwestii.
+          przyszłości. Nie wahaj się z nami skontaktować, jeśli masz
+          jakiekolwiek pytania dotyczące tej kwestii.
         </p>
         <p>Za lepszą przyszłość sztuki.</p>
         <p>female:pressure</p>
@@ -2406,11 +2380,8 @@ export default () => {
         </p>
         <p>
           Esperamos a sua resposta e uma evolução positiva no futuro deste
-          sector cultural. Por favor não hesite em{" "}
-          <Link className="clickLink" href="mailto:info@femalepressure.net">
-            nos contactar
-          </Link>{" "}
-          se tiver alguma questão relativamente a este assunto.
+          sector cultural. Por favor não hesite em nos contactar se tiver alguma
+          questão relativamente a este assunto.
         </p>
         <p>A um futuro mais brilhante para as artes,</p>
         <p>female:pressure</p>

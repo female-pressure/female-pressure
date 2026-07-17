@@ -8,6 +8,8 @@ import { cacheLife } from "next/cache"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import type { Metadata } from "next"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
+import PublicEmail from "@/components/shared/PublicEmail"
+import { EMAILS } from "@/lib/publicEmail"
 import { buildAssetUrl } from "@/lib/app"
 import { getMemberCount, getMembersPerCountry } from "@/db/models/searchModel"
 
@@ -327,10 +329,7 @@ export default async function AboutPage() {
                 feedback
               </Link>{" "}
               form or email us at{" "}
-              <Link className="clickLink" href="mailto:info@femalepressure.net">
-                info@femalepressure.net
-              </Link>
-              .
+              <PublicEmail className="clickLink" {...EMAILS.info} />.
             </p>
           </div>
         </section>

@@ -69,7 +69,7 @@ export default () => {
               undertaken by volunteer members of the female:pressure network,
               that quantifies the gender distribution of artists performing at
               electronic music festivals worldwide. FACTS 2020, released on
-              International Women&apos;s Day 2020, is the fourth edition of the
+              International Women's Day 2020, is the fourth edition of the
               survey, which was first published in 2013, and updated in 2015 and
               2017.
             </p>
@@ -82,10 +82,9 @@ export default () => {
               female:pressure members, and festival organizers. Gender
               proportions for each festival are assessed for female, male,
               non-binary, and mixed acts [non-binary for data starting in 2017].
-              The number of acts are counted per slot of stage time.
-              &quot;Acts&quot; include musical and visual artists or bands who
-              appear on stage, as they are listed in the festival&apos;s program
-              line-up.
+              The number of acts are counted per slot of stage time. "Acts"
+              include musical and visual artists or bands who appear on stage,
+              as they are listed in the festival's program line-up.
             </p>
           </div>
 
@@ -248,7 +247,7 @@ export default () => {
           electronic music scene. The results of FACTS 2013 indicated that
           barely 10% of acts at electronic music festivals worldwide identified
           as female, opening up an international discussion about the state of
-          women&apos;s opportunities in electronic music.
+          women's opportunities in electronic music.
         </p>
         <p>
           In 2015 and 2017, we updated and extended the survey. Although the
@@ -303,21 +302,20 @@ export default () => {
           the data collection process: How should we address systemic bias in a
           direct manner without inadvertently reinforcing the reductive language
           commonly used? We had many discussions regarding the use of the terms
-          &quot;female,&quot; &quot;non-binary,&quot; and &quot;male,&quot;
-          delving into the meanings that societies place upon these terms, and
-          whether it was useful at all to categorize artists in this way.
-          Ultimately, we adopted these three terms, despite being an
-          organization that recognizes a spectrum of genders beyond these
-          categories, because the industry as a whole generally does not. To
-          address the industry&apos;s inequality, therefore, necessitates the
-          use of language of the industry.
+          "female," "non-binary," and "male," delving into the meanings that
+          societies place upon these terms, and whether it was useful at all to
+          categorize artists in this way. Ultimately, we adopted these three
+          terms, despite being an organization that recognizes a spectrum of
+          genders beyond these categories, because the industry as a whole
+          generally does not. To address the industry's inequality, therefore,
+          necessitates the use of language of the industry.
         </p>
         <p>
           Our FACTS survey, like the female:pressure network, is the result of
           grassroots activism, conducted independently from any organization and
           without external funding. The 2020 edition of the survey was
-          undertaken by seven core volunteers, nicknamed the &quot;Trouble
-          Makers,&quot; with the aid of 28 helpers.
+          undertaken by seven core volunteers, nicknamed the "Trouble Makers,"
+          with the aid of 28 helpers.
         </p>
       </section>
 
@@ -352,7 +350,7 @@ export default () => {
         <p>
           Data was collected for all countries worldwide with no restrictions.
           We used a standardized online form to collect single sets of data for
-          each festival edition. The survey&apos;s focus is on electronic music
+          each festival edition. The survey's focus is on electronic music
           festivals. The Trouble Makers assembled the list of festivals from
           previous FACTS surveys, lists of electronic music festivals found
           online, and suggestions from the female:pressure network and the
@@ -383,11 +381,10 @@ export default () => {
           The number of acts were counted per slot of stage time. For example:
           Dasha Rush & Donato Dozzy back-to-back DJ-set would be categorized as
           one mixed act, Electric indigo & Thomas Wagensommerer a/v set as one
-          mixed act, Lucrecia Dalt & Gudrun Gut live as one female act.
-          &quot;Acts&quot; include musical and visual artists or bands who
-          appear on stage, as they are listed in the festival&apos;s program
-          line-up. We did not count installations, film screenings, or discourse
-          programs.
+          mixed act, Lucrecia Dalt & Gudrun Gut live as one female act. "Acts"
+          include musical and visual artists or bands who appear on stage, as
+          they are listed in the festival's program line-up. We did not count
+          installations, film screenings, or discourse programs.
         </p>
         <p>
           For the purpose of this survey, gender data is distinguished and
@@ -400,8 +397,8 @@ export default () => {
           their websites and/or social media, or by searching for articles about
           the artist. Cis-male artists with female aliases/monikers were
           categorized as male artists if they use the pronouns he/him. In cases
-          where an artist&apos;s pronouns or identity could not be found, the
-          artist was categorized as &quot;unidentified.&quot;
+          where an artist's pronouns or identity could not be found, the artist
+          was categorized as "unidentified."
         </p>
         <p>
           Data was provided by the Trouble Makers, female:pressure members, and
@@ -438,8 +435,7 @@ export default () => {
           29 acts], medium [30 to 45 acts], large [46 to 90 acts], and very
           large [more than 90 acts]. For data from 2017 onward, festivals were
           also categorized according to whether public funding was received, the
-          audience size, and the gender of the festival&apos;s artistic
-          directors.
+          audience size, and the gender of the festival's artistic directors.
         </p>
       </section>
 
@@ -693,13 +689,13 @@ export default () => {
           Gender Proportions by Gender of Festival Curators
         </h3>
         <p>
-          To assess an association between the gender of a festival&apos;s
-          artistic directors and the gender of the performing acts, Table 7
-          shows data for 2017 to 2019.
+          To assess an association between the gender of a festival's artistic
+          directors and the gender of the performing acts, Table 7 shows data
+          for 2017 to 2019.
         </p>
 
         <p className={styles.factsTableDescription}>
-          Table 7. Gender proportions by the gender of festivals&apos; artistic
+          Table 7. Gender proportions by the gender of festivals' artistic
           directors [2017 to 2019]
         </p>
         <Image
@@ -884,7 +880,7 @@ export default () => {
           </Link>{" "}
           [October 2019]
           <br />
-          Creative Independent&apos;s Willa Köerner and musician René Kladzyk
+          Creative Independent's Willa Köerner and musician René Kladzyk
           co-authored a survey to gather insight about how to better the music
           industry. The ten key findings of this survey shed light on the status
           quo of musicians and industry professionals, particularly in regard to
@@ -902,19 +898,18 @@ export default () => {
             className={styles.clickLinkFacts}
             title="https://www.amsterdam-dance-event.nl/en/news/first-results-of-the-exclusive-research-into-diversity-and-inclusion-within-the-electronic-music-industry/164769/"
           >
-            &quot;The Only One In The Room&quot; lays bare the entrenched
-            attitudes to/and treatment of women across the music business.
+            "The Only One In The Room" lays bare the entrenched attitudes to/and
+            treatment of women across the music business.
           </Link>{" "}
           [March 2020]
           <br />
           Sarah Hildering and Samatha Warren presented research at the Amsterdam
-          Dance Event [ADE] described as &quot;the first-ever independent
-          research into inclusion and diversity within the electronic music
-          industry.&quot; The research presented the percentage of women in
-          &quot;traditional music organizations such as the recording,
-          publishing, and distribution sector,&quot; and thus differs from
-          FACTS, which presents gender proportion data for electronic music
-          festival line-ups.
+          Dance Event [ADE] described as "the first-ever independent research
+          into inclusion and diversity within the electronic music industry."
+          The research presented the percentage of women in "traditional music
+          organizations such as the recording, publishing, and distribution
+          sector," and thus differs from FACTS, which presents gender proportion
+          data for electronic music festival line-ups.
         </p>
 
         <p>
@@ -929,10 +924,9 @@ export default () => {
           </Link>{" "}
           [March 2019]
           <br />
-          For International Womens&apos; Day 2019, L&apos;Appel du 8 Mars
-          presented data on gender ratios, mostly pertaining to Parisian clubs
-          and digital music stores. A female:pressure blog post describes that
-          presentation.
+          For International Womens' Day 2019, L'Appel du 8 Mars presented data
+          on gender ratios, mostly pertaining to Parisian clubs and digital
+          music stores. A female:pressure blog post describes that presentation.
         </p>
 
         <p>
@@ -948,10 +942,10 @@ export default () => {
           </Link>{" "}
           [2019]
           <br />
-          Statista Research Department published research on &quot;the gender
-          split of festival-goers in the United Kingdom from 2012 to 2016.&quot;
-          This study differs from FACTS in that it provides gender data of
-          festival audiences rather than performers.
+          Statista Research Department published research on "the gender split
+          of festival-goers in the United Kingdom from 2012 to 2016." This study
+          differs from FACTS in that it provides gender data of festival
+          audiences rather than performers.
         </p>
 
         <p>
@@ -962,8 +956,7 @@ export default () => {
             className={styles.clickLinkFacts}
             title="https://pitchfork.com/features/festival-report/tracking-the-gender-balance-of-this-years-music-festival-lineups/"
           >
-            Tracking the Gender Balance of This Year&apos;s Music Festival
-            Lineups
+            Tracking the Gender Balance of This Year's Music Festival Lineups
           </Link>{" "}
           [May 2018]
           <br />
@@ -987,11 +980,11 @@ export default () => {
           [2018]
           <br />
           Lazer Guided Reporter posted her research on gender and the music
-          industry. The qualitative research consists of &quot;face-to-face
+          industry. The qualitative research consists of "face-to-face
           interviews with female members of the music industry [music
           production, music production lecturing, record label management,
           composition, DJing], research into festival line ups, and also a
-          content analysis of some major global music magazines.&quot;
+          content analysis of some major global music magazines."
         </p>
 
         <p>
@@ -1007,9 +1000,8 @@ export default () => {
           [2017]
           <br />
           In 2017, the Book More Women project was launched. The site provides a
-          variety of resources, including &quot;Best of&quot; lists that contain
-          &quot;the most diverse and balanced festival lineups of the
-          year.&quot;
+          variety of resources, including "Best of" lists that contain "the most
+          diverse and balanced festival lineups of the year."
         </p>
 
         <h3 className={styles.factsSubheading}>
@@ -1032,15 +1024,15 @@ export default () => {
         <p>
           Another very frequent phenomenon was the presence of different
           information about the same festival edition in different media. For
-          instance, a festival&apos;s Resident Advisor page often lists a
-          different number of acts than the Facebook event. In addition,
-          programs are frequently updated as plans change, thus various versions
-          can be found online. Quite a few websites or single web pages
-          disappear, or substantially change over time, making it difficult to
-          find the line-up in instances where initial gender counts were
-          submitted a year or two ago. On the other hand, it is a huge benefit
-          to have so many helpers who are directly involved in the scene, and
-          therefore can supplement online research with first-hand knowledge.
+          instance, a festival's Resident Advisor page often lists a different
+          number of acts than the Facebook event. In addition, programs are
+          frequently updated as plans change, thus various versions can be found
+          online. Quite a few websites or single web pages disappear, or
+          substantially change over time, making it difficult to find the
+          line-up in instances where initial gender counts were submitted a year
+          or two ago. On the other hand, it is a huge benefit to have so many
+          helpers who are directly involved in the scene, and therefore can
+          supplement online research with first-hand knowledge.
         </p>
 
         <p>
@@ -1063,9 +1055,9 @@ export default () => {
         <p>
           Assessing the new data categories of Attendance, Curators, and Public
           Funding turned out to be extremely difficult without the help of the
-          festivals&apos; organizers. The publicly available information about
-          these categories is very limited. Most festivals do not disclose the
-          names of their artistic direction team. This again illustrates the
+          festivals' organizers. The publicly available information about these
+          categories is very limited. Most festivals do not disclose the names
+          of their artistic direction team. This again illustrates the
           importance of communication with festival organizers. We believe that
           by involving curators and organizers, we can raise awareness and
           foster reflection about festival curation. In general, we often face a
@@ -1097,12 +1089,11 @@ export default () => {
           was to see if there is any relationship between public funding and the
           number of female and non-binary artists on the line-up. For example,
           the Musicboard in Berlin conditions festival funding on following:
-          &quot;The content of the projects must be based on a 50/50
-          participation of artists [e.g. booking, workshop organizers,
-          participation of artists].&quot; We do not assume all institutional
-          public funding has such requirements, but there are indications in our
-          data that publicly funded festivals have higher proportions of female
-          acts.
+          "The content of the projects must be based on a 50/50 participation of
+          artists [e.g. booking, workshop organizers, participation of
+          artists]." We do not assume all institutional public funding has such
+          requirements, but there are indications in our data that publicly
+          funded festivals have higher proportions of female acts.
         </p>
 
         <h3 className={styles.factsSubheading}>
@@ -1120,17 +1111,16 @@ export default () => {
         </p>
         <p>
           It would be interesting to know if female and non-binary artists are
-          generally booked in &quot;smaller&quot; time slots. It would be
-          difficult to quantify this data, but perhaps a count of the gender of
-          headliners would shed some light on this topic.
+          generally booked in "smaller" time slots. It would be difficult to
+          quantify this data, but perhaps a count of the gender of headliners
+          would shed some light on this topic.
         </p>
         <p>
-          As Lazer Guided Reporter mentions in her study, &quot;There is a
-          limiting of space in the industry where women can be visible in
-          positions of musical control.&quot; It would be helpful to have
-          collected more data about festival organizers than we did, but this
-          information was impossible to find for many of the festivals that we
-          included.
+          As Lazer Guided Reporter mentions in her study, "There is a limiting
+          of space in the industry where women can be visible in positions of
+          musical control." It would be helpful to have collected more data
+          about festival organizers than we did, but this information was
+          impossible to find for many of the festivals that we included.
         </p>
 
         <h3 className={styles.factsSubheading}>
@@ -1147,19 +1137,19 @@ export default () => {
           </li>
           <li>
             Book more people of different genders. Book more people of color. If
-            you believe they are unfamiliar to your audience and/or won&apos;t
-            bring in enough money, use your resources to invest in good press
-            work and consider installing local/underground stages and promote a
-            general ethos of inclusivity at your events. Network and collaborate
-            with booking agencies that have diverse rosters and inform yourself
-            about and/or connect with festivals around the world that have
-            diverse line-ups. Inform yourself about maker spaces and workshops
-            that serve underrepresented grounds in music production and skills.
-            These types of community spaces have important knowledge to share.
+            you believe they are unfamiliar to your audience and/or won't bring
+            in enough money, use your resources to invest in good press work and
+            consider installing local/underground stages and promote a general
+            ethos of inclusivity at your events. Network and collaborate with
+            booking agencies that have diverse rosters and inform yourself about
+            and/or connect with festivals around the world that have diverse
+            line-ups. Inform yourself about maker spaces and workshops that
+            serve underrepresented grounds in music production and skills. These
+            types of community spaces have important knowledge to share.
           </li>
           <li>
             On the organizational level, install a mixed-gender team to program
-            your festival&apos;s line-up.
+            your festival's line-up.
           </li>
           <li>
             If you are interested in having a diverse line-up that reflects the
@@ -1214,9 +1204,9 @@ export default () => {
             and certification.
           </li>
           <li>
-            We would like to see widespread adoption of a &quot;Code of
-            Conduct&quot; by electronic music festivals. A good example of such
-            a code was posted in 2018 by{" "}
+            We would like to see widespread adoption of a "Code of Conduct" by
+            electronic music festivals. A good example of such a code was posted
+            in 2018 by{" "}
             <Link
               href="https://toomanyorg.wordpress.com/"
               target="_blank"
@@ -1254,9 +1244,9 @@ export default () => {
         <h3 className={styles.factsSubheading}>Disclaimer</h3>
         <p>
           We performed this survey to the best of our knowledge, trying to
-          validate and cross-check as much data possible, often using
-          festivals&apos; websites showing the line-ups and programs. We welcome
-          any feedback in case of accidentally erroneous data.
+          validate and cross-check as much data possible, often using festivals'
+          websites showing the line-ups and programs. We welcome any feedback in
+          case of accidentally erroneous data.
         </p>
       </section>
 

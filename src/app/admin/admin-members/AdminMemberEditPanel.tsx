@@ -54,7 +54,7 @@ const AdminMemberEditPanel = ({
     <div className={styles.editPanel}>
       <div className={profileStyles.memberSettings}>
         <h1 className={isDeceased ? styles.deceasedHeading : undefined}>
-          edit {memberName}&apos;s {activePanel}
+          edit {memberName}'s {activePanel}
         </h1>
         <div className={styles.settingsToggle}>
           <button

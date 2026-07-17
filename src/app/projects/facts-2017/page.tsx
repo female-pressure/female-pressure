@@ -45,11 +45,11 @@ export default () => {
             performing at electronic music festivals worldwide, the third FACTS
             report from 2017 marked a major step forward introducing a
             discussion section and a description of methods. For International
-            Women&apos;s Day 2019 we released an updated version 1.2 of the
-            FACTS 2017 Survey that includes three new appendices: Rankings of
-            the top ten festivals with highest female and male proportions of
-            the years 2015 to 2017 [mid-year] plus a very long table with all
-            festival numbers sorted by country and by year.
+            Women's Day 2019 we released an updated version 1.2 of the FACTS
+            2017 Survey that includes three new appendices: Rankings of the top
+            ten festivals with highest female and male proportions of the years
+            2015 to 2017 [mid-year] plus a very long table with all festival
+            numbers sorted by country and by year.
           </p>
 
           <div className={styles.factsDownloadLinks}>
@@ -213,12 +213,12 @@ export default () => {
             artists] gender proportions among artists performing at music
             festivals in the years 2015, 2016 and the first half of 2017 with a
             focus on the year 2016. Even though we included many new festivals
-            for this year&apos;s edition, our emphasis remains on the regions of
+            for this year's edition, our emphasis remains on the regions of
             Europe and North America. In gathering data from these years, we aim
             to assess both time trends from 2012 to 2017 and country specific
             female-male-mixed gender proportions. With 229 festival editions, it
-            is the most comprehensive FACTS survey yet. For this year&apos;s
-            FACTS survey, our team asked each one of the included festivals to
+            is the most comprehensive FACTS survey yet. For this year's FACTS
+            survey, our team asked each one of the included festivals to
             participate by submitting their own numbers. Twelve of the 133
             festivals responded and filled out our data collection form.
           </p>
@@ -235,7 +235,7 @@ export default () => {
               Structural sexism perpetuates inequality by creating barriers and
               disincentives for women
             </Link>
-            , which limits women&apos;s success in the arts to genres and media
+            , which limits women's success in the arts to genres and media
             aligned with the status quo. Although progress is certainly being
             made with respect to the visibility of women in the industry since
             the 2013 FACTS survey, we are reminded that mere coverage or
@@ -248,7 +248,7 @@ export default () => {
               className={styles.clickLinkFacts}
               title="https://ra.co/news/39316"
             >
-              we see overt sexism and prejudices &quot;called out&quot;
+              we see overt sexism and prejudices "called out"
             </Link>
             , but structural change is necessary to truly addressing
             underrepresentation. As musicologist Elizabeth Keenan argues,
@@ -259,8 +259,8 @@ export default () => {
             Our FACTS survey, like the female:pressure network, is the result of
             grassroots activism–conducted independently from any for-profit
             organization and without external funding. The 2017 edition of the
-            survey was undertaken by six core volunteers, nicknamed the
-            &quot;Trouble Makers,&quot; with the aid of seventeen helpers.
+            survey was undertaken by six core volunteers, nicknamed the "Trouble
+            Makers," with the aid of seventeen helpers.
           </p>
         </section>
 
@@ -299,7 +299,7 @@ export default () => {
             Data was collected for all countries worldwide with no restrictions.
             However, the focus was on festivals taking place in Europe and North
             America. We used a standardised online form to collect single sets
-            of data for each festival edition. The survey&apos;s focus is on
+            of data for each festival edition. The survey's focus is on
             electronic music. Festivals were included if they feature a mainly
             electronic music program. However, once a festival was included into
             the survey, all acts were counted [regardless of their musical
@@ -351,9 +351,9 @@ export default () => {
             Dasha Rush & Donato Dozzy back-to-back DJ-set would be categorized
             as one mixed act, Electric indigo & Thomas Wagensommerer a/v set as
             one mixed act, Lucrecia Dalt & Gudrun Gut live as one female act.
-            &quot;Acts&quot; include musical and visual artists [if listed in
-            the line-up], with the exception of CTM [Germany] which also
-            includes panel and discourse acts.
+            "Acts" include musical and visual artists [if listed in the
+            line-up], with the exception of CTM [Germany] which also includes
+            panel and discourse acts.
           </p>
           <p>
             For the purpose of this survey, gender data is distinguished and
@@ -364,7 +364,7 @@ export default () => {
             artist might be checked to judge, if this person is generally
             referred to as she or he. Cis male artists with female aliases /
             monikers were regarded as male artists. In cases which could not be
-            resolved, artist was categorized as &quot;unidentified.&quot;
+            resolved, artist was categorized as "unidentified."
           </p>
           <p>
             Data was provided by Trouble Makers members, by female:pressure
@@ -682,10 +682,9 @@ export default () => {
               gender parity survey in 2016
             </Link>
             , though they considered a broader range of genres. Again, the scope
-            of this survey was much smaller than the FACTS survey: 10
-            festivals&apos; line-ups over 2012-2016 [50 editions total].
-            However, like the FACTS survey, Huffington was very transparent
-            about their{" "}
+            of this survey was much smaller than the FACTS survey: 10 festivals'
+            line-ups over 2012-2016 [50 editions total]. However, like the FACTS
+            survey, Huffington was very transparent about their{" "}
             <Link
               href="https://data.huffingtonpost.com/music-festivals/methodology"
               target="_blank"
@@ -749,24 +748,24 @@ export default () => {
             for how to count as accurately and consistently as possible. Due to
             the grassroots character of the whole undertaking and the amount of
             helpers and contributors involved, these guidelines [which you can
-            read in the &quot;Methods&quot; section] were often partly
-            overlooked or maybe also misunderstood. Some not-so-easy-to-answer
-            questions were raised. For example, how should we count an act who
-            is announced under a single, easy to identify artist name but who
-            actually performed with other musicians, singers, or visual artists
-            with different genders who are not listed in the line-up? Even if
-            you were present at the performance, you might not have seen
-            everybody on stage. Such incidents often depend on insider
-            information to be aware of them at all and lead to varying results
-            for the very same festival edition.
+            read in the "Methods" section] were often partly overlooked or maybe
+            also misunderstood. Some not-so-easy-to-answer questions were
+            raised. For example, how should we count an act who is announced
+            under a single, easy to identify artist name but who actually
+            performed with other musicians, singers, or visual artists with
+            different genders who are not listed in the line-up? Even if you
+            were present at the performance, you might not have seen everybody
+            on stage. Such incidents often depend on insider information to be
+            aware of them at all and lead to varying results for the very same
+            festival edition.
           </p>
           <p>
-            All data collected is based on the unit &quot;act&quot;, not the
-            single artists on stage/number of persons an act consists of.
-            Assuming there is no systematic gender difference in the number of
-            persons in male or female acts would yield a similar gender
-            proportion regardless if acts or persons are counted. If this
-            assumption holds, however, is unclear.
+            All data collected is based on the unit "act", not the single
+            artists on stage/number of persons an act consists of. Assuming
+            there is no systematic gender difference in the number of persons in
+            male or female acts would yield a similar gender proportion
+            regardless if acts or persons are counted. If this assumption holds,
+            however, is unclear.
           </p>
           <p>
             Another, very frequent phenomenon was the presence of different
@@ -802,9 +801,8 @@ export default () => {
             solution to this bias is to try to count all existing electronic
             music festivals. In addition, since data was provided by festivals
             organizers for only 23 of the 229 [10%] festival editions for
-            2015-2017, and 90% of data was assessed by the &quot;Trouble
-            Makers&quot; group, we don&apos;t consider this type of bias to be
-            relevant.
+            2015-2017, and 90% of data was assessed by the "Trouble Makers"
+            group, we don't consider this type of bias to be relevant.
           </p>
 
           <h3 className={styles.factsSubheading}>
@@ -815,10 +813,10 @@ export default () => {
             Does the festival receive public funds? We think that with receiving
             grants from governmental authorities, i.e. tax money, the obligation
             to program a fair and diverse line-up is even more pressing. We
-            would be interested to compare the factors &quot;public funds&quot;
-            with &quot;gender proportion.&quot; There is reason to believe that
-            line-ups of festivals who receive such funds feature more women as
-            these cultural grants and subsidies are often subject to regulations
+            would be interested to compare the factors "public funds" with
+            "gender proportion." There is reason to believe that line-ups of
+            festivals who receive such funds feature more women as these
+            cultural grants and subsidies are often subject to regulations
             concerning gender equality. A publicly accessible resource where
             information about the financing of festivals can be retrieved would
             be extremely helpful for assessment of this issue.
@@ -840,9 +838,8 @@ export default () => {
             Is it a single curator who might act as an impresario or is it a
             team of curators? Do female bookers book more female artists? Or
             could it have a contrary effect that women responsible for a
-            festival&apos;s program need to over-fulfill a &quot;relevance&quot;
-            criteria and thus book the most hyped and therefore mostly male
-            artists?
+            festival's program need to over-fulfill a "relevance" criteria and
+            thus book the most hyped and therefore mostly male artists?
           </p>
           <p>
             A study like the aforementioned{" "}
@@ -853,7 +850,7 @@ export default () => {
               className={styles.clickLinkFacts}
               title="https://www.kulturrat.de/wp-content/uploads/2016/12/Frauen-in-Kultur-und-Medien.pdf"
             >
-              &quot;Frauen in Kultur und Medien&quot;
+              "Frauen in Kultur und Medien"
             </Link>{" "}
             by Deutscher Kulturrat which investigates the income development of
             professionals in culture and media would be extremely helpful to
@@ -865,11 +862,10 @@ export default () => {
             conduct: a guideline for best practice for festivals to accommodate
             the societal and cultural implications that their programs,
             advertising, and publications produce. We think it is never and has
-            never been &quot;just about the music&quot;. There is much more to a
-            festival than that: the achievement of relevance, economic success,
-            social factors–many times on a very personal level–the advancement
-            of a genre [&quot;adventurous music&quot;], political factors and/or
-            other agendas.
+            never been "just about the music". There is much more to a festival
+            than that: the achievement of relevance, economic success, social
+            factors–many times on a very personal level–the advancement of a
+            genre ["adventurous music"], political factors and/or other agendas.
           </p>
           <p>
             We also would like to put more thought into how we categorize
@@ -914,21 +910,21 @@ export default () => {
             </li>
             <li>
               Book more women, non-binary people and people of colour. If you
-              believe they won&apos;t fit your crowd and/or won&apos;t bring in
-              enough money, invest in good press work, install or support
-              underground stages and generally promote a vibe of inclusiveness
-              for your event. Network and collaborate with more booking agencies
-              that have a diverse roster of artists and inform yourself about
-              and/or connect with festivals around the world that make an effort
-              to include equal numbers of women and strive for overall diversity
-              in their line-ups.
+              believe they won't fit your crowd and/or won't bring in enough
+              money, invest in good press work, install or support underground
+              stages and generally promote a vibe of inclusiveness for your
+              event. Network and collaborate with more booking agencies that
+              have a diverse roster of artists and inform yourself about and/or
+              connect with festivals around the world that make an effort to
+              include equal numbers of women and strive for overall diversity in
+              their line-ups.
             </li>
             <li>
               On the organisational level: Install a mixed-gender team to
-              program your festival&apos;s line-up. If you are interested in
-              making a change and representing more women, non-binary and people
-              of color in your festival program–thereby reflecting the state of
-              the art in electronic music–make, for example, a public call for
+              program your festival's line-up. If you are interested in making a
+              change and representing more women, non-binary and people of color
+              in your festival program–thereby reflecting the state of the art
+              in electronic music–make, for example, a public call for
               participation and describe how you want electronic music to be
               represented within your festival. We could therefore imagine that
               festivals reserve a part of their line-up for those artists who
@@ -957,7 +953,7 @@ export default () => {
               When looking at the working conditions of your festival, be aware
               of the special needs for women and parents in general which could
               mean installing a system of cooperative and safe child-care for
-              artists&apos; and staff&apos;s kids.
+              artists' and staff's kids.
             </li>
             <li>
               There are initiatives like the{" "}

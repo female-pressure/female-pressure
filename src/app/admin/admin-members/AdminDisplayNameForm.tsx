@@ -179,8 +179,8 @@ const AdminDisplayNameForm = ({ memberId, member }: Props) => {
                 confirm change
               </label>
               <label className={classnames(styles.label, styles.warningText)}>
-                please keep in mind that a member&apos;s profile url can be
-                changed only once every 6 months.
+                please keep in mind that a member's profile url can be changed
+                only once every 6 months.
               </label>
               <SubmitButton
                 value="yes, change the display name"
@@ -198,7 +198,7 @@ const AdminDisplayNameForm = ({ memberId, member }: Props) => {
                   setPreviewSlug(null)
                 }}
               >
-                no, don&apos;t change
+                no, don't change
               </button>
             </>
           ) : (
@@ -232,9 +232,9 @@ const AdminDisplayNameForm = ({ memberId, member }: Props) => {
             <br />
             1. set the slug_update interval in max_catalog to 1 sec
             <br />
-            2. change the member&apos;s display name
+            2. change the member's display name
             <br />
-            3. set the interval back to 6 mons [don&apos;t skip this!]
+            3. set the interval back to 6 mons [don't skip this!]
           </div>
         </aside>
       </div>
