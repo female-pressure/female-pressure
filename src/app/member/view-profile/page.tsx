@@ -2,6 +2,7 @@ import { connection } from "next/server"
 import { auth } from "@/lib/auth-server"
 import { getMemberProfileData } from "@/db/models/memberModel"
 import ViewProfileClient from "./ViewProfileClient"
+import { stripMemberEmails } from "./emailWire"
 import { forbidden } from "next/navigation"
 
 // MIGRATED: Was export const dynamic = 'force-dynamic' (incompatible with Cache Components)
@@ -22,5 +23,10 @@ export default async function MyProfilePreviewPage() {
 
   const memberData = await getMemberProfileData(slug, "member", memberId)
 
-  return <ViewProfileClient slug={slug} initialData={memberData} />
+  return (
+    <ViewProfileClient
+      slug={slug}
+      initialData={stripMemberEmails(memberData)}
+    />
+  )
 }

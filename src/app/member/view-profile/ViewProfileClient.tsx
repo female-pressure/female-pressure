@@ -6,6 +6,7 @@ import ProfileData from "@/components/p/ProfileData"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import Spinner from "@/components/shared/Spinner"
 import type { MemberProfileData } from "@/interfaces/models/members"
+import { restoreMemberEmails, type WireMemberProfileData } from "./emailWire"
 import styles from "./ViewProfile.module.scss"
 import Link from "next/link"
 
@@ -13,11 +14,13 @@ type AccessMode = "private" | "members" | "public"
 
 interface Props {
   slug: string
-  initialData: MemberProfileData
+  initialData: WireMemberProfileData
 }
 
 export default function ViewProfileClient({ slug, initialData }: Props) {
-  const [profileData, setProfileData] = useState<MemberProfileData>(initialData)
+  const [profileData, setProfileData] = useState<MemberProfileData>(() =>
+    restoreMemberEmails(initialData)
+  )
   const [accessMode, setAccessMode] = useState<AccessMode>("members")
   const [loading, setLoading] = useState(false)
   const [showSpinner, setShowSpinner] = useState(false)
@@ -48,7 +51,7 @@ export default function ViewProfileClient({ slug, initialData }: Props) {
     if (accessMode !== "members") {
       fetchData()
     } else {
-      setProfileData(initialData)
+      setProfileData(restoreMemberEmails(initialData))
     }
   }, [accessMode, slug, initialData])
 
