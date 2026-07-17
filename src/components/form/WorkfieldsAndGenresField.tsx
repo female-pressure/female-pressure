@@ -116,6 +116,9 @@ export const WorkFieldsAndGenresField: React.FC<
               selectedWorkFields.filter((_, idx) => idx !== i)
             )
           }
+          onReorder={(items) =>
+            handleWorkFieldSelect(items.map((it) => it.key))
+          }
         />
         {errors?.workfields && <InputError error={errors.workfields} />}
       </>
@@ -124,7 +127,6 @@ export const WorkFieldsAndGenresField: React.FC<
     {showGenres && (
       <>
         <br />
-
         <div className={styles.labelGroup}>
           <label className={styles.label}>music genres</label>
           {genresInfo}
@@ -167,6 +169,7 @@ export const WorkFieldsAndGenresField: React.FC<
           onRemove={(i) =>
             handleGenreSelect(selectedGenres.filter((_, idx) => idx !== i))
           }
+          onReorder={(items) => handleGenreSelect(items.map((it) => it.key))}
         />
         {errors?.genres && <InputError error={errors.genres} />}
       </>

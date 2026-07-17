@@ -1,0 +1,34 @@
+.list {
+  display: contents;
+}
+
+.item.stack {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.item.wrap {
+  display: inline-flex;
+  align-items: center;
+  // lets touch dragging grab the whole pill instead of scrolling
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+
+.item.wrap:active {
+  cursor: grabbing;
+}
+
+.item.wrap:hover {
+  box-shadow: 0 1px 4px 0 rgba(0, 0, 0, 0.15);
+}
+
+.item.dragging {
+  opacity: 0.4;
+}
+
+.overlay {
+  cursor: grabbing;
+}

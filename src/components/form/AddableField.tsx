@@ -6,6 +6,8 @@ import classnames from "classnames"
 
 import InputError from "@/components/form/InputError"
 import MaskedIcon from "@/components/shared/MaskedIcon"
+import SortableFieldList from "@/components/shared/SortableFieldList"
+import DragHandle from "@/components/shared/DragHandle"
 import { duplicateEntryError } from "@/lib/validation/errorMessages"
 
 import clearSymbol from "../../../public/symbols/xSymbol.svg"
@@ -27,6 +29,16 @@ interface AddableFieldProps {
   fieldErrors?: (string | null)[]
 }
 
+interface AddableEntry {
+  id: string
+  value: string
+}
+
+const makeId = () =>
+  typeof crypto !== "undefined" && "randomUUID" in crypto
+    ? crypto.randomUUID()
+    : `id-${Math.random().toString(36).slice(2)}`
+
 const AddableField = ({
   values = [],
   onChange,
@@ -42,6 +54,17 @@ const AddableField = ({
     null
   )
   const [lastEditedIndex, setLastEditedIndex] = useState<number | null>(null)
+
+  // stable per-row ids for drag-and-drop, kept in lockstep with values
+  const [ids, setIds] = useState<string[]>(() => values.map(() => makeId()))
+
+  useEffect(() => {
+    setIds((prev) =>
+      prev.length === values.length
+        ? prev
+        : values.map((_, i) => prev[i] ?? makeId())
+    )
+  }, [values.length])
 
   const runValidation = (
     value: string,
@@ -106,6 +129,7 @@ const AddableField = ({
     }
 
     setLastEditedIndex(null)
+    setIds((prev) => [...prev, makeId()])
     onChange([...values, trimmedValue])
     setCurrentInput("")
     setCurrentInputError(null)
@@ -129,8 +153,15 @@ const AddableField = ({
 
   const handleRemove = (index: number) => {
     const newValues = values.filter((_, i) => i !== index)
+    setIds((prev) => prev.filter((_, i) => i !== index))
     setLastEditedIndex(null)
     onChange(newValues)
+  }
+
+  const handleReorder = (reordered: AddableEntry[]) => {
+    setLastEditedIndex(null)
+    setIds(reordered.map((entry) => entry.id))
+    onChange(reordered.map((entry) => entry.value))
   }
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -155,47 +186,69 @@ const AddableField = ({
     return parentError || localError || null
   })
 
+  const entries: AddableEntry[] = values.map((value, index) => ({
+    id: ids[index] ?? `tmp-${index}`,
+    value,
+  }))
+
   return (
     <div className={styles.addableField}>
-      {values.map((value, index) => (
-        <div key={index}>
-          <div className={styles.addableInputGroup}>
-            <input
-              type="text"
-              value={value}
-              onChange={(e) => handleChange(index, e.target.value)}
-              onBlur={(e) => handleFieldBlur(index, e.target.value)}
-              placeholder={placeholder}
-              className={classnames(
-                formStyles.input,
-                styles.inputWithIcon,
-                (hasError || displayErrors[index]) && formStyles.inputError
-              )}
-            />
-            {displayErrors[index] ? (
-              <Image
-                src={clearSymbolError}
-                alt="clear"
-                width={18}
-                height={18}
-                onClick={() => handleRemove(index)}
-                className={styles.inputIcon}
-              />
-            ) : (
-              <MaskedIcon
-                src={clearSymbol}
-                alt="clear"
-                width={18}
-                height={18}
-                onClick={() => handleRemove(index)}
-                color="var(--fp-accent-text, #3bc0a3)"
-                className={styles.inputIcon}
-              />
-            )}
-          </div>
-          {displayErrors[index] && <InputError error={displayErrors[index]} />}
-        </div>
-      ))}
+      {entries.length > 0 && (
+        <SortableFieldList
+          items={entries}
+          getId={(entry) => entry.id}
+          onReorder={handleReorder}
+          layout="stack"
+          renderItem={({ item, handleProps }) => {
+            const index = entries.findIndex((entry) => entry.id === item.id)
+            return (
+              <>
+                <DragHandle {...handleProps} />
+                <div className={styles.sortableRowContent}>
+                  <div className={styles.addableInputGroup}>
+                    <input
+                      type="text"
+                      value={item.value}
+                      onChange={(e) => handleChange(index, e.target.value)}
+                      onBlur={(e) => handleFieldBlur(index, e.target.value)}
+                      placeholder={placeholder}
+                      className={classnames(
+                        formStyles.input,
+                        styles.inputWithIcon,
+                        (hasError || displayErrors[index]) &&
+                          formStyles.inputError
+                      )}
+                    />
+                    {displayErrors[index] ? (
+                      <Image
+                        src={clearSymbolError}
+                        alt="clear"
+                        width={18}
+                        height={18}
+                        onClick={() => handleRemove(index)}
+                        className={styles.inputIcon}
+                      />
+                    ) : (
+                      <MaskedIcon
+                        src={clearSymbol}
+                        alt="clear"
+                        width={18}
+                        height={18}
+                        onClick={() => handleRemove(index)}
+                        color="var(--fp-accent-text, #3bc0a3)"
+                        className={styles.inputIcon}
+                      />
+                    )}
+                  </div>
+                  {displayErrors[index] && (
+                    <InputError error={displayErrors[index]} />
+                  )}
+                </div>
+              </>
+            )
+          }}
+        />
+      )}
       {canAddMore && (
         <div>
           <div className={styles.addableInputGroup}>

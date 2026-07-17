@@ -60,9 +60,12 @@ export const LocationsField: React.FC<LocationsFieldProps> = ({
       disabled={locations.length >= maxCatalogLimits.locations}
     />
     <TagList
-      items={locations.map((l, i) => ({ key: String(i), label: l.name }))}
+      items={locations.map((l) => ({ key: l.geo_id, label: l.name }))}
       tagStyle={searchStyles.locationTag}
       onRemove={removeLocation}
+      onReorder={(items) =>
+        setLocations(items.map((it) => ({ geo_id: it.key, name: it.label })))
+      }
     />
     {errors?.locations && <InputError error={errors.locations} />}
   </div>

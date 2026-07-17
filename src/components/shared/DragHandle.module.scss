@@ -1,0 +1,25 @@
+.handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  padding: 0.25rem 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: grab;
+  touch-action: none;
+}
+
+.handle:active {
+  cursor: grabbing;
+}
+
+.icon {
+  fill: currentColor;
+  opacity: 0.45;
+}
+
+.handle:hover .icon {
+  opacity: 0.8;
+}

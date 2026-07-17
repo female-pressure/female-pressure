@@ -706,7 +706,7 @@ const faqData = [
         ),
       },
       {
-        question: "are there any rules for the network?",
+        question: "what kind of network is female:pressure?",
         answer: (
           <p>
             we do have a{" "}

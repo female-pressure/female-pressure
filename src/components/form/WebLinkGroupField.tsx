@@ -1,6 +1,6 @@
 import classnames from "classnames"
 import Image from "next/image"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 
 import { detectServiceFromUrl } from "@/lib/service"
 import {
@@ -12,6 +12,8 @@ import { urlValidator } from "@/lib/validation/validators"
 import InputError from "./InputError"
 import MaskedIcon from "@/components/shared/MaskedIcon"
 import ServiceIcon from "@/components/p/ServiceIcon"
+import SortableFieldList from "@/components/shared/SortableFieldList"
+import DragHandle from "@/components/shared/DragHandle"
 import addSymbol from "../../../public/symbols/addSymbol.svg"
 import xSymbol from "../../../public/symbols/xSymbol.svg"
 import xSymbolError from "../../../public/symbols/xSymbolError.svg"
@@ -29,10 +31,33 @@ interface Props {
   readOnly?: boolean
 }
 
+interface WebLinkEntry {
+  id: string
+  link: { url: string; service: string | null }
+}
+
+const makeId = () =>
+  typeof crypto !== "undefined" && "randomUUID" in crypto
+    ? crypto.randomUUID()
+    : `id-${Math.random().toString(36).slice(2)}`
+
 const WebLinkGroupField = (props: Props) => {
   const [currentLink, setCurrentLink] = useState<string>("")
   const [currentLinkError, setCurrentLinkError] = useState<string | null>(null)
   const [lastEditedIndex, setLastEditedIndex] = useState<number | null>(null)
+
+  const links = props.links ?? []
+
+  // stable per-row ids for drag-and-drop, kept in lockstep with links
+  const [ids, setIds] = useState<string[]>(() => links.map(() => makeId()))
+
+  useEffect(() => {
+    setIds((prev) =>
+      prev.length === links.length
+        ? prev
+        : links.map((_, i) => prev[i] ?? makeId())
+    )
+  }, [links.length])
 
   const normalizeUrlForCompare = (value: string) => {
     const trimmed = value.trim()
@@ -42,8 +67,6 @@ const WebLinkGroupField = (props: Props) => {
     const parsed = urlValidator.safeParse(trimmed)
     return parsed.success ? parsed.data : trimmed.toLowerCase()
   }
-
-  const links = props.links ?? []
 
   const isDuplicateUrl = (url: string, skipIndex?: number) => {
     const normalized = normalizeUrlForCompare(url)
@@ -89,7 +112,20 @@ const WebLinkGroupField = (props: Props) => {
       return
     }
     const service = detectServiceFromUrl(trimmed)
+    setIds((prev) => [...prev, makeId()])
     props.setLinks([...(props.links ?? []), { url: trimmed, service }])
+  }
+
+  const removeLink = (index: number) => {
+    setLastEditedIndex(null)
+    setIds((prev) => prev.filter((_, i) => i !== index))
+    props.setLinks(links.filter((_, i) => i !== index))
+  }
+
+  const handleReorder = (reordered: WebLinkEntry[]) => {
+    setLastEditedIndex(null)
+    setIds(reordered.map((entry) => entry.id))
+    props.setLinks(reordered.map((entry) => entry.link))
   }
 
   const hasLinksMinError =
@@ -114,90 +150,120 @@ const WebLinkGroupField = (props: Props) => {
     return null
   }
 
+  const renderLinkBody = (
+    link: { url: string; service: string | null },
+    index: number
+  ) => {
+    const service = link.service || detectServiceFromUrl(link.url)
+    const linkError = getLinkError(link.url || "", index)
+
+    return (
+      <>
+        <div className={styles.webLinkInputContainer}>
+          <div
+            className={classnames(
+              styles.inputIconLeft,
+              (linkError || props.hasError) && "errorIcon"
+            )}
+          >
+            <ServiceIcon service={service} size={18} />
+          </div>
+          <input
+            type="text"
+            value={link.url || ""}
+            onChange={(e) => {
+              setLastEditedIndex(index)
+              const nextLinks = [...links]
+              const nextUrl = e.target.value
+              const nextService = detectServiceFromUrl(nextUrl) || "weblink"
+              nextLinks[index] = { url: nextUrl, service: nextService }
+              props.setLinks(nextLinks)
+            }}
+            onBlur={(e) => {
+              setLastEditedIndex(index)
+              const trimmed = e.target.value.trim()
+              if (trimmed === "") {
+                removeLink(index)
+                return
+              }
+
+              const nextLinks = [...links]
+              const nextService = detectServiceFromUrl(trimmed) || "weblink"
+              nextLinks[index] = { url: trimmed, service: nextService }
+              props.setLinks(nextLinks)
+            }}
+            placeholder="web link"
+            className={classnames(
+              styles.inputWithLeftIcon,
+              formStyles.input,
+              (linkError || props.hasError) && formStyles.inputError
+            )}
+          />
+
+          {props.hasError ? (
+            <Image
+              src={xSymbolError}
+              alt="clear"
+              width={18}
+              height={18}
+              onClick={() => removeLink(index)}
+              className={classnames(styles.inputIconRight, "errorIcon")}
+            />
+          ) : (
+            <MaskedIcon
+              src={xSymbol}
+              alt="clear"
+              width={18}
+              height={18}
+              color="var(--fp-accent-text, #3bc0a3)"
+              onClick={() => removeLink(index)}
+              className={classnames(
+                styles.inputIconRight,
+                linkError && "errorIcon"
+              )}
+            />
+          )}
+        </div>
+        {linkError && <InputError error={linkError} />}
+      </>
+    )
+  }
+
+  const entries: WebLinkEntry[] = links.map((link, index) => ({
+    id: ids[index] ?? `tmp-${index}`,
+    link,
+  }))
+
   return (
     <div className={addableStyles.addableField}>
-      {links.map((link, index) => {
-        const service = link.service || detectServiceFromUrl(link.url)
-        const linkError = getLinkError(link.url || "", index)
-
-        return (
-          <div key={index} className={styles.webLinkFieldUnit}>
-            <div className={styles.webLinkInputContainer}>
-              <div
-                className={classnames(
-                  styles.inputIconLeft,
-                  (linkError || props.hasError) && "errorIcon"
-                )}
-              >
-                <ServiceIcon service={service} size={18} />
-              </div>
-              <input
-                type="text"
-                value={link.url || ""}
-                onChange={(e) => {
-                  setLastEditedIndex(index)
-                  const nextLinks = [...links]
-                  const nextUrl = e.target.value
-                  const nextService = detectServiceFromUrl(nextUrl) || "weblink"
-                  nextLinks[index] = { url: nextUrl, service: nextService }
-                  props.setLinks(nextLinks)
-                }}
-                onBlur={(e) => {
-                  setLastEditedIndex(index)
-                  const trimmed = e.target.value.trim()
-                  if (trimmed === "") {
-                    setLastEditedIndex(null)
-                    props.setLinks(links.filter((_, i) => i !== index))
-                    return
-                  }
-
-                  const nextLinks = [...links]
-                  const nextService = detectServiceFromUrl(trimmed) || "weblink"
-                  nextLinks[index] = { url: trimmed, service: nextService }
-                  props.setLinks(nextLinks)
-                }}
-                placeholder="web link"
-                className={classnames(
-                  styles.inputWithLeftIcon,
-                  formStyles.input,
-                  (linkError || props.hasError) && formStyles.inputError
-                )}
-              />
-
-              {props.hasError ? (
-                <Image
-                  src={xSymbolError}
-                  alt="clear"
-                  width={18}
-                  height={18}
-                  onClick={() => {
-                    setLastEditedIndex(null)
-                    props.setLinks(links.filter((_, i) => i !== index))
-                  }}
-                  className={classnames(styles.inputIconRight, "errorIcon")}
-                />
-              ) : (
-                <MaskedIcon
-                  src={xSymbol}
-                  alt="clear"
-                  width={18}
-                  height={18}
-                  color="var(--fp-accent-text, #3bc0a3)"
-                  onClick={() => {
-                    setLastEditedIndex(null)
-                    props.setLinks(links.filter((_, i) => i !== index))
-                  }}
-                  className={classnames(
-                    styles.inputIconRight,
-                    linkError && "errorIcon"
-                  )}
-                />
-              )}
+      {entries.length > 0 &&
+        (props.readOnly ? (
+          entries.map(({ id, link }, index) => (
+            <div key={id} className={styles.webLinkFieldUnit}>
+              {renderLinkBody(link, index)}
             </div>
-            {linkError && <InputError error={linkError} />}
-          </div>
-        )
-      })}
+          ))
+        ) : (
+          <SortableFieldList
+            items={entries}
+            getId={(entry) => entry.id}
+            onReorder={handleReorder}
+            layout="stack"
+            renderItem={({ item, handleProps }) => {
+              const index = entries.findIndex((entry) => entry.id === item.id)
+              return (
+                <>
+                  <DragHandle {...handleProps} />
+                  <div className={addableStyles.sortableRowContent}>
+                    <div className={styles.webLinkFieldUnit}>
+                      {renderLinkBody(item.link, index)}
+                    </div>
+                  </div>
+                </>
+              )
+            }}
+          />
+        ))}
       {!props.readOnly && (props.links ?? []).length < props.maxFields && (
         <div className={styles.webLinkFieldUnit}>
           <div className={styles.webLinkInputContainer}>
