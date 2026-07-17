@@ -1,6 +1,5 @@
 import Link from "next/link"
 
-//you can write HTML/JSX/TSX in the answer field
 //if you have more than one paragraph, wrap the whole answer between <> and </>, which stands for an "empty container"
 
 const faqData = [
@@ -18,17 +17,17 @@ const faqData = [
               non-binary, you are very welcome to join the network.
             </p>
             <p>
-              from experience we can tell that people who are working in the
-              realm of electronic music, the related visual arts, club culture,
-              or digital arts benefit most from a membership because they share
-              more common interests with the other members of the network than
-              people from other fields.
+              from experience we can tell that people who work in the realms of
+              dj-ing, music production, creative technology, club culture, or
+              the related visual arts benefit most from a membership because
+              they share more common interests with the other members of the
+              network than people from other fields.
             </p>
             <p>
               you don&apos;t have to be a musician or dj. we welcome booking
               agents, promoters, curators, cultural workers, researchers,
               journalists, dancers and many more professionals whose work is
-              centered around electronic music.
+              centered around music and its culture.
             </p>
           </>
         ),
@@ -37,13 +36,13 @@ const faqData = [
         question: "how can i join the network?",
         answer: (
           <p>
-            please click on the{" "}
+            just click on the{" "}
             <Link scroll={true} href="/join" className="clickLink">
               join button
             </Link>{" "}
-            and fill out the application form. our admin team will then review
-            the application, and you&apos;ll receive a create account link if
-            your application was approved.
+            and fill out the form. our admin team will then review your
+            application, and you&apos;ll receive a create account link if it is
+            approved.
           </p>
         ),
       },
@@ -53,7 +52,7 @@ const faqData = [
           <p>
             first and foremost it means that your name is listed in our database
             and that people who search for matching criteria can find your
-            profile. secondly, you can choose to subscribe to our mailing list
+            profile. secondly, you can choose to subscribe to our mailing list,
             which is our primary medium of communication within the network.
             about one third of the artists listed in the database are also
             subscribers of the mailing list.
@@ -139,7 +138,7 @@ const faqData = [
         answer: (
           <p>
             we only list people who consented to being added to our website.
-            there are a lot of great female, non-binary, or transgender artists
+            there are a lot of great female, non-binary, and transgender artists
             who are not part of this network. this might be because they
             don&apos;t know about female:pressure, they prefer not to be
             associated with it, or they simply forgot to join.
@@ -165,7 +164,7 @@ const faqData = [
             unfortunately, many links become obsolete really quickly. if you
             come across a dead link, please let us know. we will try to get in
             touch with the person and ask them to update their entry or find a
-            working link or contact information respectively.
+            working link or contact information.
           </p>
         ),
       },
@@ -187,12 +186,12 @@ const faqData = [
             >
               wikipedia
             </Link>
-            . it is our main tool for communication within the network and all
+            . it is our main tool for communication within the network, and all
             our network&apos;s{" "}
             <Link scroll={true} href="/projects" className="clickLink">
               projects
             </Link>{" "}
-            and various collaborations stem from exchange we&apos;ve had on the
+            and various collaborations stem from exchanges we&apos;ve had on the
             list.
           </p>
         ),
@@ -217,6 +216,23 @@ const faqData = [
             moderated list and installed a voluntary team of female:pressure
             members [aka the mod squad] who either accept, reject, or discard
             messages to the list.
+          </p>
+        ),
+      },
+      {
+        question: "what are the rules for the mailing list?",
+        answer: (
+          <p>
+            we have a set of rules for the list, our &quot;netiquette&quot;. you
+            can find it in our{" "}
+            <Link
+              scroll={true}
+              href="/code-of-conduct#netiquette"
+              className="clickLink"
+            >
+              code of conduct
+            </Link>
+            .
           </p>
         ),
       },
@@ -269,7 +285,7 @@ const faqData = [
             >
               postorius
             </Link>{" "}
-            web interface. alternatively, you can also send an e-mail to{" "}
+            web interface. alternatively, you can also send an email to{" "}
             <Link
               href="mailto:list-leave@mailman.femalepressure.net"
               className="clickLink"
@@ -304,7 +320,7 @@ const faqData = [
                 postorius
               </Link>
               , you can change your delivery mode setting to &quot;digest&quot;
-              which will reduce the amount of emails you&apos;ll get. in the
+              which will reduce the number of emails you&apos;ll get. in the
               same settings you can also set the delivery status to disabled to
               take a pause from the list without unsubscribing. if you disabled
               your delivery you can still visit the archive of the list that
@@ -377,23 +393,41 @@ const faqData = [
           </p>
         ),
       },
-      {
-        question: "are there any rules for the mailing list?",
-        answer: (
-          <p>
-            yes, you can find them in our{" "}
-            <Link scroll={true} href="/code-of-conduct" className="clickLink">
-              code of conduct
-            </Link>
-            .
-          </p>
-        ),
-      },
     ],
   },
   {
     catTitle: "login and public artist profile",
     items: [
+      {
+        question: "my profile has outdated info. can i update it?",
+        answer: (
+          <p>
+            yes, every member listed in the database can log in and update their
+            profile. please use the login tab from the main menu.
+          </p>
+        ),
+      },
+      {
+        question:
+          "i was a member on the old female:pressure website. can i still use my old login?",
+        answer: (
+          <>
+            <p>
+              yes. if you had a profile on the old website, we migrated it to
+              the new site, so there&apos;s no need to apply again or create a
+              new account.
+            </p>
+            <p>
+              the first time, enter your old username and password in the login
+              window. you&apos;ll then be taken to an email verification step.
+              after that, please log in with that verified email address and
+              your existing password. the email address replaces your old
+              username. your password stays the same until you update it in the
+              account settings.
+            </p>
+          </>
+        ),
+      },
       {
         question: "i forgot my femalepressure.net login. how do i recover it?",
         answer: (
@@ -416,11 +450,10 @@ const faqData = [
         answer: (
           <>
             <p>
-              a public address is visible to everyone on the internet, so it can
-              be picked up by automated bots that collect addresses to send
-              spam. we display public addresses in a way that makes them harder
-              for those bots to collect automatically, but no method is 100%
-              safe. anything you publish should be treated as public.
+              a public address can be picked up by automated bots that harvest
+              addresses for spam. we display addresses in a way that makes them
+              harder for those bots to collect automatically, but no method is
+              100% safe. anything you publish should be treated as public.
             </p>
             <p>
               if you want to be reachable without exposing your main inbox, we
@@ -442,15 +475,6 @@ const faqData = [
             because someone knows the address. a strong, unique password and
             two-factor authentication on your mailbox are what protect your
             account.
-          </p>
-        ),
-      },
-      {
-        question: "my profile has outdated info. can i update it?",
-        answer: (
-          <p>
-            yes, every member listed in the database can login and update their
-            profile. please use the login tab from the main menu.
           </p>
         ),
       },
@@ -564,6 +588,32 @@ const faqData = [
     catTitle: "female:pressure community",
     items: [
       {
+        question: "what kind of network is female:pressure?",
+        answer: (
+          <p>
+            female:pressure is a loose, non-hierarchical, grassroots, DIY
+            network that runs on a completely voluntary basis and depends very
+            much on the initiative of proactive network members. female:pressure
+            does not have a legal entity, it is not an association or
+            corporation. we have neither a budget nor an office. we operate
+            mostly online and only sometimes some of us meet in person.
+          </p>
+        ),
+      },
+      {
+        question: "do you have a code of conduct?",
+        answer: (
+          <p>
+            yes, we do have a{" "}
+            <Link scroll={true} href="/code-of-conduct" className="clickLink">
+              code of conduct
+            </Link>{" "}
+            and an awareness team that deals with breaches of it. the code of
+            conduct specifies our rules.
+          </p>
+        ),
+      },
+      {
         question: "how can i stay in touch with other members?",
         answer: (
           <>
@@ -576,9 +626,9 @@ const faqData = [
                 className="clickLink"
               >
                 mailing list
-              </Link>{" "}
-              which is a classic discussion list. please see above mailing list
-              section for further information.
+              </Link>
+              , which is a classic discussion list. please see the mailing list
+              section above for further information.
             </p>
             <p>
               alternatively, members can join our{" "}
@@ -602,7 +652,7 @@ const faqData = [
           <p>
             our common language is english. we sometimes have conversations in
             german and occasionally in spanish or french, too. overcoming the
-            language barriers in this wide-spread network is one of our biggest
+            language barriers in this widespread network is one of our biggest
             challenges. we therefore recommend the{" "}
             <Link
               href="https://www.deepl.com/en/translator"
@@ -612,7 +662,8 @@ const faqData = [
             >
               deepl translator
             </Link>
-            . it works in 26 languages and is one of the best free services.
+            . it&apos;s one of the best free services and covers a wide range of
+            languages.
           </p>
         ),
       },
@@ -630,17 +681,17 @@ const faqData = [
             </p>
             <p>
               female:pressure members can make certain information available to
-              other logged in members if they like. this includes first name,
+              other logged-in members if they like. this includes first name,
               last name, nickname, preferred pronouns, contact email, telephone
               number, and a short text called &quot;blurb&quot;. in your
               settings, you can change the level of disclosure for these
               information items. for example, you can choose whether your email
-              address is shown on your public profile, whether only other logged
-              in members can see it, or whether it is private and just used for
-              your login.
+              address is shown on your public profile, whether only other
+              logged-in members can see it, or whether it is private and just
+              used for your login.
             </p>
             <p>
-              consequently, a logged in member sees more information about other
+              consequently, a logged-in member sees more information about other
               members compared to page visitors who are not logged in.
               additionally, once you are logged in, you will see heart icons on
               member profiles and in search results lists. clicking on these
@@ -653,91 +704,6 @@ const faqData = [
               results lists.
             </p>
           </>
-        ),
-      },
-      {
-        question: "what are the clickable hearts about?",
-        answer: (
-          <p>
-            when you are logged in, you can &quot;bookmark&quot; or
-            &quot;save&quot; a member&apos;s profile by clicking the heart icon
-            either in a search results list or on the member&apos;s profile
-            page. you can then quickly access these saved members&apos; profiles
-            from your member area dropdown menu. you can also sort{" "}
-            <Link scroll={true} href="/search" className="clickLink">
-              member search
-            </Link>{" "}
-            results lists by clicking on the up/down arrow icon in the top left
-            of the results list header.
-          </p>
-        ),
-      },
-      {
-        question: "do you have a code of conduct?",
-        answer: (
-          <p>
-            yes, you can find our code of conduct{" "}
-            <Link scroll={true} href="/code-of-conduct" className="clickLink">
-              here
-            </Link>
-            .
-          </p>
-        ),
-      },
-      {
-        question:
-          "i have a conflict with a female:pressure member. can you help?",
-        answer: (
-          <p>
-            if a member of the network violated our{" "}
-            <Link scroll={true} href="/code-of-conduct" className="clickLink">
-              code of conduct
-            </Link>
-            , please let our awareness team know at{" "}
-            <Link
-              href="mailto:concierge@femalepressure.net"
-              className="clickLink"
-            >
-              concierge@femalepressure.net
-            </Link>
-            . please also see the chapter &quot;consequences&quot; in the code
-            of conduct.
-          </p>
-        ),
-      },
-      {
-        question: "what kind of network is female:pressure?",
-        answer: (
-          <p>
-            we do have a{" "}
-            <Link scroll={true} href="/code-of-conduct" className="clickLink">
-              code of conduct
-            </Link>{" "}
-            and an awareness team that deals with breaches of it. the code of
-            conduct specifies our rules. female:pressure is a loose,
-            non-hierarchical, grassroots, DIY network that runs on a completely
-            voluntary basis and depends very much on the initiative of proactive
-            network members. female:pressure does not have a legal entity, it is
-            not an association or corporation, we have neither a budget nor an
-            office. we operate mostly online and only sometimes some of us meet
-            in person.
-          </p>
-        ),
-      },
-      {
-        question: "does female:pressure have a boss or a steering group?",
-        answer: (
-          <p>
-            we don&apos;t have a boss. but we have people who step up and do
-            voluntary work for the community. people who either take care of one
-            or several of our social media channels, or who initiate or operate
-            our{" "}
-            <Link scroll={true} href="/projects" className="clickLink">
-              projects
-            </Link>
-            . power in decision-making is often proportionate to a
-            participant&apos;s labor for the community.
-          </p>
         ),
       },
       {
@@ -773,10 +739,47 @@ const faqData = [
         ),
       },
       {
+        question:
+          "i have a conflict with a female:pressure member. can you help?",
+        answer: (
+          <p>
+            if a member of the network violated our{" "}
+            <Link scroll={true} href="/code-of-conduct" className="clickLink">
+              code of conduct
+            </Link>
+            , please let our awareness team know at{" "}
+            <Link
+              href="mailto:concierge@femalepressure.net"
+              className="clickLink"
+            >
+              concierge@femalepressure.net
+            </Link>
+            . please also see the chapter &quot;consequences&quot; in the code
+            of conduct.
+          </p>
+        ),
+      },
+      {
+        question: "does female:pressure have a boss or a steering group?",
+        answer: (
+          <p>
+            we don&apos;t have a boss. but we have people who step up and do
+            voluntary work for the community. people who either take care of one
+            or several of our social media channels, or who initiate or operate
+            our{" "}
+            <Link scroll={true} href="/projects" className="clickLink">
+              projects
+            </Link>
+            . power in decision-making is often proportionate to a
+            participant&apos;s labor for the community.
+          </p>
+        ),
+      },
+      {
         question: "what is the business model of female:pressure?",
         answer: (
           <p>
-            there is none. running costs are covered by the founder{" "}
+            there is no business model. running costs are covered by the founder{" "}
             <Link
               href="https://indigo-inc.at/"
               target="_blank"
@@ -787,7 +790,7 @@ const faqData = [
             </Link>{" "}
             and they are relatively low. there is no membership fee, no regular
             funding, no office, no legal entity like an association or similar
-            form of organization. we were awarded with a prize from{" "}
+            form of organization. we were awarded a prize from{" "}
             <Link
               href="https://2020.tagderclubkultur.berlin/"
               rel="noopener noreferrer"
@@ -809,18 +812,17 @@ const faqData = [
     catTitle: "similar projects, third party involvement",
     items: [
       {
-        question:
-          "are there similar networks for fields other than electronic music?",
+        question: "are there comparable networks and collectives?",
         answer: (
           <p>
-            yes, there are many! some are local, others international, some
-            genre-specific, others are intersectional. please see our{" "}
+            yes, there are many! some are local, others international; some are
+            genre-specific, others intersectional. please see the
+            &quot;networks, collectives, indices&quot; section in our{" "}
             <Link scroll={true} href="/links" className="clickLink">
               links collection
-            </Link>{" "}
-            item &quot;networks, collectives, indices&quot;. if you know a
-            network or index or collective that is not listed, please let us
-            know.
+            </Link>
+            . if you know a network, index, or collective that isn&apos;t
+            listed, please let us know.
           </p>
         ),
       },
@@ -854,7 +856,7 @@ const faqData = [
       },
       {
         question:
-          "we want to form a partnership with you. are you open to that?",
+          "we want to form a partnership with female:pressure. are you open to that?",
         answer: (
           <p>
             yes, we occasionally engage in partnerships if we see a mutual

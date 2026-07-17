@@ -27,7 +27,7 @@ const CodeOfConduct = () => {
           <p>
             for many years, we did not have an explicit code of conduct because
             we thought that based on the personal contacts within our network
-            cordial interaction was self-evident. However, having a code of
+            cordial interaction was self-evident. however, having a code of
             conduct is often an indicator that a project has a sizeable quantity
             of contributors. not only did our number of members increase by over
             1500 percent in 20 years, we now also comprise people from 86
@@ -57,7 +57,7 @@ const CodeOfConduct = () => {
             don&apos;t hesitate to contact us at{" "}
             <Link
               className="clickLink"
-              href="mailto:concierge@femailepressure.net"
+              href="mailto:concierge@femalepressure.net"
             >
               concierge@femalepressure.net
             </Link>
@@ -175,7 +175,7 @@ const CodeOfConduct = () => {
             please contact the awareness team at{" "}
             <Link
               className="clickLink"
-              href="mailto:concierge@femailepressure.net"
+              href="mailto:concierge@femalepressure.net"
             >
               concierge@femalepressure.net
             </Link>
@@ -204,12 +204,12 @@ const CodeOfConduct = () => {
             privately warn third parties about them, if we believe that doing so
             will increase the safety of female:pressure members or the general
             public. we will not name harassment victims without their
-            affirmative <span id="consequences"></span> consent.
+            affirmative consent.
           </p>
         </section>
 
         <section>
-          <h2>consequences</h2>
+          <h2 id="consequences">consequences</h2>
           <p>
             it is the role of the awareness team to mediate in case of conflicts
             within the community. participants are reminded by email to stop any
@@ -305,47 +305,41 @@ const CodeOfConduct = () => {
         </section>
 
         <section>
-          <h2>mailing list netiquette</h2>
+          <h2 id="netiquette">mailing list netiquette</h2>
           <p>
             in addition to the above general code of conduct, we ask you to
             respect the following rules and recommendations for posting to our
             mailing list:
           </p>
-          <ul>
+          <ul className="netiquetteList">
             <li>
               we ask you to use gender-neutral greetings that address all
               members, including our non-binary and transgender members. for
               example, &quot;hey everyone&quot; or &quot;dear all&quot; rather
               than &quot;hey ladies&quot; or &quot;dear sisters.&quot;
             </li>
-            <br />
             <li>
               in this network we value creative, collaborative, and constructive
               conversations that expand our understanding of each other&apos;s
               perspectives. therefore, we ask members to speak from their own
               experience rather than making assumptions about others.
             </li>
-            <br />
             <li>
               please refrain from misinformation, double-check the facts you
               want to share and cite your sources.
             </li>
-            <br />
             <li>
               please refrain from rhetorical questions, sarcasm and calling each
               other out.
             </li>
-            <br />
             <li>
               we ask you to refrain from all caps messages, message parts or
               subject lines as it is the written equivalent of yelling.
             </li>
-            <br />
             <li>
               please use subject lines that relate to the content of your
               message.
             </li>
-            <br />
             <li>
               please do not try to post images, pdfs or any other attachments to
               the list! image files are almost always too big for a 40 kb
@@ -353,7 +347,6 @@ const CodeOfConduct = () => {
               automatically strips images from the message but such messages
               still mean more work for the list moderators.
             </li>
-            <br />
             <li>
               please be aware of accumulated message footers in longer threads.
               the mailing list is configured for a maximum message size of 40
@@ -363,7 +356,6 @@ const CodeOfConduct = () => {
               delete all the mailing list footers and your message will become a
               lot smaller.
             </li>
-            <br />
             <li>
               please do not use the reply-to-all function for single word
               messages unless you think it&apos;s absolutely necessary. our
@@ -371,18 +363,15 @@ const CodeOfConduct = () => {
               have approx. 1300 subscribers. if you just hit reply instead of
               reply-to-all, your message will go to the original sender only.
             </li>
-            <br />
             <li>
               generally, the tone on the list should be friendly and to the
               point.
             </li>
-            <br />
             <li>
               deliberate posting of disinformation, polarizing content, personal
               attacks and name-calling are considered a breach of our code of
               conduct.
             </li>
-            <br />
           </ul>
 
           <p>
@@ -406,8 +395,8 @@ const CodeOfConduct = () => {
             >
               mailman settings page
             </Link>
-            .more information how a mailman 3 discussion list like ours works
-            can be found in the{" "}
+            . more information on how a mailman 3 discussion list like ours
+            works can be found in the{" "}
             <Link
               href="https://docs.mailman3.org/en/latest/userguide.html"
               className="clickLink"
@@ -444,7 +433,7 @@ const CodeOfConduct = () => {
             give general feedback, please email the awareness team at{" "}
             <Link
               className="clickLink"
-              href="mailto:concierge@femailepressure.net"
+              href="mailto:concierge@femalepressure.net"
             >
               concierge@femalepressure.net
             </Link>

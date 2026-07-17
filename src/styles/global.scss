@@ -191,6 +191,10 @@ ul {
   }
 }
 
+.netiquetteList li {
+  margin-bottom: v.$small-gap;
+}
+
 .picturesGrid {
   display: grid;
   gap: 2rem;
