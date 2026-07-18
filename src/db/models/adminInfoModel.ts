@@ -214,11 +214,11 @@ const getTopLocationMetrics = async (): Promise<TopLocationMetricsRow> => {
 */
 const getJoinRequestMonthlyTrend = async (): Promise<number[]> => {
   const query = `
-    SELECT jsonb_agg(coalesce(m.count, 0) ORDER BY ts DESC) AS counts
+    SELECT jsonb_agg(coalesce(m.count, 0) ORDER BY month DESC) AS counts
     FROM generate_series(date_trunc('month', CURRENT_DATE) - interval '11 month'
-                        , date_trunc('month', CURRENT_DATE), '1 month') s(ts)
+                        , date_trunc('month', CURRENT_DATE), '1 month') s(month)
     LEFT JOIN (
-        SELECT date_trunc('month', created) AS ts
+        SELECT date_trunc('month', created) AS month
             , COUNT(*)
         FROM (
             SELECT created FROM members
@@ -231,8 +231,8 @@ const getJoinRequestMonthlyTrend = async (): Promise<number[]> => {
             SELECT created FROM legacy_del
             WHERE created >= (date_trunc('month', CURRENT_DATE) - interval '11 month')
         ) x
-        GROUP BY ts
-    ) m using(ts)
+        GROUP BY month
+    ) m using(month)
   `
   const result = await queryOne<TrendCountsRow>(query)
   return result.counts
@@ -240,11 +240,11 @@ const getJoinRequestMonthlyTrend = async (): Promise<number[]> => {
 
 const getJoinRequestDailyTrend = async (): Promise<number[]> => {
   const query = `
-    SELECT jsonb_agg(coalesce(m.count, 0) ORDER BY ts DESC) AS counts
+    SELECT jsonb_agg(coalesce(m.count, 0) ORDER BY day DESC) AS counts
     FROM generate_series(date_trunc('day', CURRENT_DATE - 6)
-                        , CURRENT_DATE, '1 day') s(ts)
+                        , CURRENT_DATE, '1 day') s(day)
     LEFT JOIN (
-        SELECT date_trunc('day', created) AS ts
+        SELECT date_trunc('day', created) AS day
             , COUNT(*)
         FROM (
             SELECT created FROM members
@@ -257,8 +257,8 @@ const getJoinRequestDailyTrend = async (): Promise<number[]> => {
             SELECT created FROM legacy_del
             WHERE created >=  (CURRENT_DATE - 6)::timestamptz
         ) x
-        GROUP BY ts
-    ) m using(ts)
+        GROUP BY day
+    ) m using(day)
   `
   const result = await queryOne<TrendCountsRow>(query)
   return result.counts
@@ -275,11 +275,11 @@ const getJoinRequestDailyTrend = async (): Promise<number[]> => {
 */
 const getDeletedProfileMonthlyTrend = async (): Promise<number[]> => {
   const query = `
-    SELECT jsonb_agg(coalesce(m.count, 0) ORDER BY ts DESC) AS counts
+    SELECT jsonb_agg(coalesce(m.count, 0) ORDER BY month DESC) AS counts
     FROM generate_series(date_trunc('month', CURRENT_DATE) - interval '11 month'
-                        , date_trunc('month', CURRENT_DATE), '1 month') s(ts)
+                        , date_trunc('month', CURRENT_DATE), '1 month') s(month)
     LEFT JOIN (
-        SELECT date_trunc('month', ts) AS ts
+        SELECT date_trunc('month', ts) AS month
             , COUNT(*)
         FROM (
             SELECT ts FROM log
@@ -290,8 +290,8 @@ const getDeletedProfileMonthlyTrend = async (): Promise<number[]> => {
             SELECT deleted as ts FROM legacy_del
             WHERE deleted >= date_trunc('month', CURRENT_DATE) - interval '11 month'
         ) x
-        GROUP BY ts
-    ) m using(ts)
+        GROUP BY month
+    ) m using(month)
   `
   const result = await queryOne<TrendCountsRow>(query)
   return result.counts
@@ -299,11 +299,11 @@ const getDeletedProfileMonthlyTrend = async (): Promise<number[]> => {
 
 const getDeletedProfileDailyTrend = async (): Promise<number[]> => {
   const query = `
-    SELECT jsonb_agg(coalesce(m.count, 0) ORDER BY ts DESC) AS counts
+    SELECT jsonb_agg(coalesce(m.count, 0) ORDER BY day DESC) AS counts
     FROM generate_series(date_trunc('day', CURRENT_DATE - 6)
-                        , CURRENT_DATE, '1 day') s(ts)
+                        , CURRENT_DATE, '1 day') s(day)
     LEFT JOIN (
-        SELECT date_trunc('day', ts) AS ts
+        SELECT date_trunc('day', ts) AS day
             , COUNT(*)
         FROM (
             SELECT ts FROM log
@@ -314,8 +314,8 @@ const getDeletedProfileDailyTrend = async (): Promise<number[]> => {
             SELECT deleted as ts FROM legacy_del
             WHERE deleted >= (CURRENT_DATE - 6)::timestamptz
         ) x
-        GROUP BY ts
-    ) m using(ts)
+        GROUP BY day
+    ) m using(day)
   `
   const result = await queryOne<TrendCountsRow>(query)
   return result.counts
