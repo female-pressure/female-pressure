@@ -55,11 +55,17 @@ export const WorkFieldsAndGenresField: React.FC<
     <InfoBubble>
       you can add up to {maxCatalogLimits.work_fields} work fields to your
       profile and you must have at least one.
+      <br />
+      <br />
+      grab and drag the tags to sort your work fields by importance.
     </InfoBubble>
   ),
   genresInfo = (
     <InfoBubble>
       you can add up to {maxCatalogLimits.genres} music genres to your profile.
+      <br />
+      <br />
+      grab and drag the tags to sort your music genres by importance.
     </InfoBubble>
   ),
 }) => (

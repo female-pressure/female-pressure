@@ -404,6 +404,9 @@ const ProfileSettingsForm = ({
                 you can add up to {maxCatalogLimits.aliases} aliases / other
                 artist names you use. the maximum length of a name is 50
                 characters.
+                <br />
+                <br />
+                grab and drag to sort by importance.
               </InfoBubble>
             </div>
             <AddableField
@@ -431,6 +434,9 @@ const ProfileSettingsForm = ({
                 you can add up to {maxCatalogLimits.bands} bands or performance
                 groups you are part of. the maximum length of a name is 50
                 characters.
+                <br />
+                <br />
+                grab and drag to sort by importance.
               </InfoBubble>
             </div>
             <AddableField
@@ -491,6 +497,9 @@ const ProfileSettingsForm = ({
                 <br />
                 <br />
                 please enter valid links starting with https:// or http://.
+                <br />
+                <br />
+                grab and drag to sort by importance.
               </InfoBubble>
             </div>
             <WebLinkGroupField
@@ -516,6 +525,9 @@ const ProfileSettingsForm = ({
                 to your name. this can be a crew or collective you are part of,
                 a record label, an agency etc. the maximum length of a name is
                 50 characters.
+                <br />
+                <br />
+                grab and drag to sort by importance.
               </InfoBubble>
             </div>
             <AddableField

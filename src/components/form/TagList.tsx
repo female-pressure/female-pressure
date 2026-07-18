@@ -59,6 +59,23 @@ export default function TagList({
           const index = items.findIndex((it) => it.key === item.key)
           return (
             <div className={classnames(searchStyles.tag, tagStyle)}>
+              <svg
+                width="7"
+                height="12"
+                viewBox="0 0 10 16"
+                aria-hidden="true"
+                style={{
+                  flex: "0 0 auto",
+                  marginRight: 4,
+                }}
+              >
+                <circle cx="2" cy="2" r="1.5" />
+                <circle cx="8" cy="2" r="1.5" />
+                <circle cx="2" cy="8" r="1.5" />
+                <circle cx="8" cy="8" r="1.5" />
+                <circle cx="2" cy="14" r="1.5" />
+                <circle cx="8" cy="14" r="1.5" />
+              </svg>
               <span>{item.label}</span>
               <Image
                 src={clearSymbol}

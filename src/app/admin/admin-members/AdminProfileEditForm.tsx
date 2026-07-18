@@ -481,6 +481,9 @@ const AdminProfileEditForm = ({
                 <InfoBubble>
                   you can add up to {maxCatalogLimits.aliases} aliases. the
                   maximum length of a name is 50 characters.
+                  <br />
+                  <br />
+                  grab and drag to sort by importance.
                 </InfoBubble>
               </div>
               <AddableField
@@ -509,6 +512,9 @@ const AdminProfileEditForm = ({
                 <InfoBubble>
                   you can add up to {maxCatalogLimits.bands} bands names. the
                   maximum length of a name is 50 characters.
+                  <br />
+                  <br />
+                  grab and drag to sort by importance.
                 </InfoBubble>
               </div>
               <AddableField
@@ -544,8 +550,11 @@ const AdminProfileEditForm = ({
               infoBubble={
                 <InfoBubble>
                   you can add up to {maxCatalogLimits.locations} locations and
-                  there must have at least one. the first location is the
-                  primary one.
+                  there must be at least one. the first location is the primary
+                  one.
+                  <br />
+                  <br />
+                  grab and drag the tags to reorder the locations.
                 </InfoBubble>
               }
             />
@@ -573,11 +582,17 @@ const AdminProfileEditForm = ({
                 <InfoBubble>
                   you can add up to {maxCatalogLimits.work_fields} work fields
                   and there must be at least one.
+                  <br />
+                  <br />
+                  grab and drag the tags to sort the work fields by importance.
                 </InfoBubble>
               }
               genresInfo={
                 <InfoBubble>
                   you can add up to {maxCatalogLimits.genres} music genres.
+                  <br />
+                  <br />
+                  grab and drag the tags to sort the music genres by importance.
                 </InfoBubble>
               }
             />
@@ -593,6 +608,9 @@ const AdminProfileEditForm = ({
                   you can add up to {maxCatalogLimits.links} links and there
                   must be at least one. please enter valid links starting with
                   https:// or http://.
+                  <br />
+                  <br />
+                  grab and drag to sort by importance.
                 </InfoBubble>
               </div>
               <WebLinkGroupField
@@ -621,6 +639,9 @@ const AdminProfileEditForm = ({
                   affiliations. this can be a crew or collective, a record
                   label, an agency etc. the maximum length of a name is 50
                   characters.
+                  <br />
+                  <br />
+                  grab and drag to sort by importance.
                 </InfoBubble>
               </div>
               <AddableField

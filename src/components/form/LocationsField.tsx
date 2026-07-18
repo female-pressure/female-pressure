@@ -33,6 +33,9 @@ export const LocationsField: React.FC<LocationsFieldProps> = ({
     <InfoBubble>
       you can add up to {maxCatalogLimits.locations} locations and you must have
       at least one. the first location is where you are primarily based at.
+      <br />
+      <br />
+      grab and drag the tags to reorder your locations.
     </InfoBubble>
   ),
 }) => (

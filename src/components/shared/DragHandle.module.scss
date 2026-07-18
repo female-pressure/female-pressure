@@ -18,8 +18,9 @@
 .icon {
   fill: currentColor;
   opacity: 0.45;
+  transition: opacity 0.15s ease;
 }
 
 .handle:hover .icon {
-  opacity: 0.8;
+  opacity: 1;
 }

@@ -21,8 +21,17 @@
   cursor: grabbing;
 }
 
-.item.wrap:hover {
-  box-shadow: 0 1px 4px 0 rgba(0, 0, 0, 0.15);
+// grip icon inside the pill: muted by default, darkens on hover (and while
+// dragging) to signal the pill is draggable — replaces the former hover shadow
+.item.wrap svg {
+  fill: currentColor;
+  opacity: 0.45;
+  transition: opacity 0.15s ease;
+}
+
+.item.wrap:hover svg,
+.item.overlay svg {
+  opacity: 1;
 }
 
 .item.dragging {
