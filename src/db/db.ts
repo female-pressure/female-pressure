@@ -14,6 +14,17 @@ class DataBaseError extends Error {
   }
 }
 
+/**
+ * A write targeted a member row that no longer exists — typically the member
+ * deleted their own profile while an admin was editing it. Callers catch this
+ * and show a friendly message instead of surfacing the raw db error.
+ */
+class MemberNotFoundError extends DataBaseError {
+  constructor() {
+    super("member not found")
+  }
+}
+
 async function connect(host: string, user: string): Promise<Pool> {
   return new Promise((resolve, reject) =>
     host === undefined || user === undefined
@@ -133,6 +144,7 @@ const fetchOne = <T>(result: T[]): Promise<T | null> =>
 
 export {
   DataBaseError,
+  MemberNotFoundError,
   pool,
   fetchOne,
   runQuery,

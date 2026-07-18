@@ -3,7 +3,10 @@
 import { startTransition, useState } from "react"
 import classnames from "classnames"
 
-import { deleteMemberAsAdmin } from "./adminAccountActions"
+import {
+  checkMemberExistsAsAdmin,
+  deleteMemberAsAdmin,
+} from "./adminAccountActions"
 import AdminInfoBubble from "./AdminInfoBubble"
 
 import styles from "@/components/form/Form.module.scss"
@@ -18,6 +21,21 @@ const AdminDeleteMemberForm = ({ memberId, onDeleted }: Props) => {
   const [confirming, setConfirming] = useState(false)
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  function handleStartDelete() {
+    setError(null)
+    setPending(true)
+    startTransition(async () => {
+      const result = await checkMemberExistsAsAdmin(memberId)
+      if (!result.exists) {
+        setError(result.error)
+        setPending(false)
+        return
+      }
+      setPending(false)
+      setConfirming(true)
+    })
+  }
 
   function handleDelete() {
     setPending(true)
@@ -46,7 +64,7 @@ const AdminDeleteMemberForm = ({ memberId, onDeleted }: Props) => {
             disabled={pending}
             className={classnames(styles.submitButton, styles.warning)}
             style={{ marginTop: 0 }}
-            onClick={() => setConfirming(true)}
+            onClick={handleStartDelete}
           >
             delete member
           </button>

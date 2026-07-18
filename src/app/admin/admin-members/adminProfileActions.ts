@@ -4,9 +4,11 @@ import type { Member } from "@/interfaces/models/members"
 import type { MaxCatalogLimits } from "@/interfaces/models/maxCatalog"
 
 import { requireSuperadmin } from "@/lib/auth-server"
+import { MemberNotFoundError } from "@/db/db"
 import { updateMember, updateMemberProfile } from "@/db/models/memberModel"
 import { withLegacyConsentBypass } from "@/db/legacyConsent"
 import { memberProfileSettingsSchema } from "@/lib/validation/schemas"
+import { memberDeletedDuringEditError } from "@/lib/validation/errorMessages"
 
 const removalSuffix = (count: number, limit: number) =>
   `please remove ${count - limit} before saving.`
@@ -119,6 +121,9 @@ export async function updateMemberProfileAsAdmin(
       return updateMemberProfile(memberId, validatedFields.data, client)
     })
     if (result.isErr()) {
+      if (result.error.some((e) => e instanceof MemberNotFoundError)) {
+        return { success: false, error: memberDeletedDuringEditError }
+      }
       return { success: false, error: result.error.map((e) => e.message) }
     }
     return { success: true, profile: result.value }

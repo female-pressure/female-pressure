@@ -1,9 +1,15 @@
 "use server"
 
 import { requireSuperadmin } from "@/lib/auth-server"
+import { MemberNotFoundError } from "@/db/db"
+import {
+  memberDeletedDuringEditError,
+  memberAlreadyDeletedError,
+} from "@/lib/validation/errorMessages"
 import {
   BlockedUntilError,
   getSlugPreview,
+  memberExists,
   setDisplayName,
 } from "@/db/models/nameModel"
 import { deleteMember, updateMember } from "@/db/models/memberModel"
@@ -40,6 +46,9 @@ export async function updateDisplayNameAsAdmin(
     setDisplayName(memberId, parsed.data, client)
   )
   if (result.isErr()) {
+    if (result.error instanceof MemberNotFoundError) {
+      return { success: false, error: memberDeletedDuringEditError }
+    }
     // a block is expected, not a failure: the admin clears it via the
     // max_catalog interval procedure shown next to the field
     if (result.error instanceof BlockedUntilError) {
@@ -59,7 +68,13 @@ export async function previewSlugAsAdmin(
 ) {
   const authError = await requireSuperadmin()
   if (authError) {
-    return { slug: "", notice: null }
+    return { slug: "", notice: null, error: null }
+  }
+
+  // the member may have deleted their profile mid-edit; surface that as a flash
+  // (error) rather than a silently empty preview or an inline notice
+  if (!(await memberExists(memberId))) {
+    return { slug: "", notice: null, error: memberDeletedDuringEditError }
   }
 
   const [slug, , slugCount] = await getSlugPreview(memberId, displayName.trim())
@@ -67,7 +82,7 @@ export async function previewSlugAsAdmin(
     slugCount !== null
       ? "this display name produces a profile url that's already taken, so a number is appended to keep it unique."
       : null
-  return { slug, notice }
+  return { slug, notice, error: null }
 }
 
 export async function updateMemberSlugAsAdmin(
@@ -118,6 +133,9 @@ export async function updateMemberSlugAsAdmin(
     const result = await withLegacyConsentBypass(memberId, (client) =>
       updateMember(memberId, { slug_raw: slugRaw, slug_cnt: count }, client)
     )
+    if (result === 0) {
+      return { success: false, error: memberDeletedDuringEditError }
+    }
     if (!result) {
       return { success: false, error: "slug could not be updated" }
     }
@@ -153,6 +171,9 @@ export async function updateAdminStatusAsAdmin(
   const result = await withLegacyConsentBypass(memberId, (client) =>
     updateMember(memberId, { admin_status: adminStatus }, client)
   )
+  if (result === 0) {
+    return { success: false, error: memberDeletedDuringEditError }
+  }
   if (!result) {
     return { success: false, error: "admin status could not be saved" }
   }
@@ -171,6 +192,9 @@ export async function updateMemberCommentAsAdmin(
   const result = await withLegacyConsentBypass(memberId, (client) =>
     updateMember(memberId, { comment }, client)
   )
+  if (result === 0) {
+    return { success: false, error: memberDeletedDuringEditError }
+  }
   if (!result) {
     return { success: false, error: "comment could not be saved" }
   }
@@ -185,8 +209,30 @@ export async function deleteMemberAsAdmin(memberId: string) {
 
   await deleteAllSessionsForMember(memberId)
   const result = await deleteMember(memberId)
+  if (result === 0) {
+    // the member vanished between the pre-confirmation existence check and this
+    // delete (they removed their own profile in that window)
+    return { success: false, error: memberAlreadyDeletedError }
+  }
   if (!result) {
     return { success: false, error: "member could not be deleted" }
   }
   return { success: true }
+}
+
+/*
+ * Existence check for the delete flow: the admin panel calls this before
+ * showing the delete confirmation, so a member who already removed their own
+ * profile is reported straight away instead of being offered a pointless
+ * confirmation dialog.
+ */
+export async function checkMemberExistsAsAdmin(memberId: string) {
+  const authError = await requireSuperadmin()
+  if (authError) {
+    // not authorized to see member state; let the guarded delete action be the
+    // gate and proceed as if the member exists
+    return { exists: true, error: null }
+  }
+  const exists = await memberExists(memberId)
+  return { exists, error: exists ? null : memberAlreadyDeletedError }
 }

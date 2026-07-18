@@ -36,6 +36,7 @@ const AdminDisplayNameForm = ({ memberId, member }: Props) => {
   const [inputDisplayName, setInputDisplayName] = useState("")
   const [previewSlug, setPreviewSlug] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
+  const [previewError, setPreviewError] = useState<string | null>(null)
   const [showConfirmation, setShowConfirmation] = useState(false)
   const [errors, setErrors] = useState<FormError | undefined>()
 
@@ -70,6 +71,7 @@ const AdminDisplayNameForm = ({ memberId, member }: Props) => {
       setInputDisplayName("")
       setPreviewSlug(null)
       setNotice(null)
+      setPreviewError(null)
       setShowConfirmation(false)
     }
   }, [state.success, state.profile])
@@ -78,6 +80,7 @@ const AdminDisplayNameForm = ({ memberId, member }: Props) => {
     setInputDisplayName(event.target.value)
     setPreviewSlug(null)
     setNotice(null)
+    setPreviewError(null)
     setShowConfirmation(false)
     if (errors?.displayName) {
       setErrors(deleteKey(errors, "displayName"))
@@ -105,6 +108,12 @@ const AdminDisplayNameForm = ({ memberId, member }: Props) => {
       return
     }
     const result = await previewSlugAsAdmin(memberId, inputDisplayName)
+    if (result.error) {
+      setPreviewError(result.error)
+      setPreviewSlug(null)
+      setNotice(null)
+      return
+    }
     setPreviewSlug(result.slug)
     setNotice(result.notice)
   }
@@ -123,6 +132,11 @@ const AdminDisplayNameForm = ({ memberId, member }: Props) => {
       return
     }
     const result = await previewSlugAsAdmin(memberId, inputDisplayName)
+    if (result.error) {
+      setPreviewError(result.error)
+      setShowConfirmation(false)
+      return
+    }
     setNotice(result.notice)
     startTransition(reset)
     setShowConfirmation(true)
@@ -171,7 +185,14 @@ const AdminDisplayNameForm = ({ memberId, member }: Props) => {
               femalepressure.net/p/{previewSlug}
             </p>
           )}
-          {notice && <p style={{ fontSize: 14, marginBottom: 10 }}>{notice}</p>}
+          {notice && (
+            <p
+              className={styles.error}
+              style={{ fontSize: 14, marginBottom: 10 }}
+            >
+              {notice}
+            </p>
+          )}
 
           {showConfirmation ? (
             <>
@@ -217,9 +238,12 @@ const AdminDisplayNameForm = ({ memberId, member }: Props) => {
           )}
 
           <FormFlash
-            errorMessage={state?.error}
+            errorMessage={state?.error ?? previewError ?? undefined}
             success={state.success}
-            reset={reset}
+            reset={() => {
+              setPreviewError(null)
+              startTransition(reset)
+            }}
           >
             display name updated.
           </FormFlash>

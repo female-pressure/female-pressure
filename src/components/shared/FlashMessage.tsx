@@ -24,7 +24,7 @@ export default function FlashMessage({
 
   const defaultDurations = {
     success: 4,
-    error: 7,
+    error: 10,
     warning: 7,
     notice: 0,
   }

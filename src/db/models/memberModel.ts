@@ -9,7 +9,13 @@ import type {
 import { z } from "zod"
 import { log } from "@/lib/log"
 import { Result, ok, err } from "neverthrow"
-import { runQuery, runUpdateQuery, DataBaseError, type Executor } from "../db"
+import {
+  runQuery,
+  runUpdateQuery,
+  DataBaseError,
+  MemberNotFoundError,
+  type Executor,
+} from "../db"
 import {
   createAccountSchema,
   memberProfileSettingsSchema,
@@ -163,7 +169,7 @@ const fetchMemberById = async function (
   `
   const result = await runQuery(queryString, [memberId], executor)
   if (result.length < 1 || result.length > 1) {
-    throw new Error("Member not found")
+    throw new Error("member not found")
   }
   return result[0] as Member
 }
@@ -266,7 +272,7 @@ const fetchAdminMemberById = async function (
   `
   const result = await runQuery(queryString, [memberId], executor)
   if (result.length < 1 || result.length > 1) {
-    throw new Error("Member not found")
+    throw new Error("member not found")
   }
   return result[0] as Member
 }
@@ -389,6 +395,9 @@ async function updateMemberProfile(
     ],
     executor
   )
+  if (membersResult === 0) {
+    return err([new MemberNotFoundError()])
+  }
   if (membersResult === null) {
     return err([new DataBaseError("member update failed")])
   }

@@ -17,6 +17,10 @@ const multipleRecordsFoundError = "multiple records found for your request."
 const recordLockedByAdminError =
   "your profile is currently being edited by an admin, please try again in a few minutes"
 
+const memberDeletedDuringEditError = "this member profile was deleted"
+
+const memberAlreadyDeletedError = "this member profile was already deleted."
+
 const internalServerError =
   "an unexpected error occurred. please try again later."
 
@@ -34,6 +38,9 @@ export {
   multipleRecordsFoundError,
   // admin record lock
   recordLockedByAdminError,
+  // admin editing a member who was deleted mid-edit
+  memberDeletedDuringEditError,
+  memberAlreadyDeletedError,
   // general errors
   internalServerError,
 }

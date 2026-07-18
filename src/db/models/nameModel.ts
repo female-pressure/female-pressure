@@ -1,5 +1,10 @@
 import { Result, ok, err } from "neverthrow"
-import { DataBaseError, runQuery, type Executor } from "../db"
+import {
+  DataBaseError,
+  MemberNotFoundError,
+  runQuery,
+  type Executor,
+} from "../db"
 import { isoDateFormat } from "@/lib/date"
 
 class BlockedUntilError extends Error {
@@ -16,11 +21,31 @@ class BlockedUntilError extends Error {
   }
 }
 
+async function memberExists(
+  memberId: string,
+  executor?: Executor
+): Promise<boolean> {
+  const [{ member_exists }] = await runQuery<{ member_exists: boolean }>(
+    "SELECT EXISTS (SELECT 1 FROM members WHERE member_id = $1) AS member_exists",
+    [memberId],
+    executor
+  )
+  return member_exists
+}
+
 async function getSlugPreview(
   memberId: string,
   displayName: string,
   executor?: Executor
 ): Promise<[string, string | null, number | null]> {
+  // slug_preview() raises for a member that no longer exists — e.g. they
+  // deleted their profile while an admin was live-previewing a new display
+  // name. Return a neutral preview rather than letting it surface as a runtime
+  // error; the deletion is reported when the admin actually saves.
+  if (!(await memberExists(memberId, executor))) {
+    return ["", null, null]
+  }
+
   const query = `
       SELECT slug
            , block_until
@@ -40,6 +65,10 @@ async function setDisplayName(
   displayName: string,
   executor?: Executor
 ): Promise<Result<{ displayName: string; slug: string }, Error>> {
+  if (!(await memberExists(memberId, executor))) {
+    return err(new MemberNotFoundError())
+  }
+
   const data = [memberId, [displayName]]
   const [slug, blockedUntil] = await getSlugPreview(
     memberId,
@@ -66,4 +95,4 @@ async function setDisplayName(
   return ok({ slug, displayName })
 }
 
-export { BlockedUntilError, getSlugPreview, setDisplayName }
+export { BlockedUntilError, getSlugPreview, memberExists, setDisplayName }
