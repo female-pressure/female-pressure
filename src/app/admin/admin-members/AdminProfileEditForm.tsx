@@ -15,6 +15,7 @@ import { isMemberEditable } from "@/lib/memberStatus"
 import {
   aliasMatchesDisplayNameError,
   invalidUrlError,
+  memberDeletedDuringEditError,
   nonEmptyNameError,
 } from "@/lib/validation/errorMessages"
 import { memberProfileSettingsSchema } from "@/lib/validation/schemas"
@@ -278,7 +279,15 @@ const AdminProfileEditForm = ({
         setErrors({ [name]: reply.error })
       }
     } else {
-      setFormState("backend-error")
+      const reply = await result.json().catch(() => null)
+      if (reply?.deleted) {
+        setFlashMessage({
+          message: memberDeletedDuringEditError,
+          variant: "error",
+        })
+      } else {
+        setFormState("backend-error")
+      }
     }
   }
 
@@ -886,7 +895,10 @@ const AdminProfileEditForm = ({
         <FlashMessage
           isVisible={flashMessage !== null}
           variant={flashMessage?.variant}
-          callback={() => setFormState(null)}
+          callback={() => {
+            setFormState(null)
+            setFlashMessage(null)
+          }}
         >
           {flashMessage?.message}
         </FlashMessage>

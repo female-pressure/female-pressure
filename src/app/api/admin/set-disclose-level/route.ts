@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 import { auth } from "@/lib/auth-server"
-import { getMember, updateMemberDiscloseLevel } from "@/db/models/memberModel"
+import { updateMemberDiscloseLevel } from "@/db/models/memberModel"
 import { discloseLevelSchema } from "@/lib/validation/schemas"
 
 export async function PUT(req: Request) {
@@ -23,14 +23,6 @@ export async function PUT(req: Request) {
     )
   }
 
-  const member = await getMember(memberId.toString())
-  if (!member) {
-    return NextResponse.json(
-      { success: false, error: "member not found" },
-      { status: 404 }
-    )
-  }
-
   const result = discloseLevelSchema.safeParse(rest)
   if (!result.success) {
     return NextResponse.json(
@@ -39,7 +31,17 @@ export async function PUT(req: Request) {
     )
   }
   const { name, value } = result.data
-  await updateMemberDiscloseLevel(memberId.toString(), name, value)
+  const rowCount = await updateMemberDiscloseLevel(
+    memberId.toString(),
+    name,
+    value
+  )
+  if (rowCount === 0) {
+    return NextResponse.json(
+      { success: false, error: "member deleted", deleted: true },
+      { status: 404 }
+    )
+  }
 
   return NextResponse.json({ success: true })
 }

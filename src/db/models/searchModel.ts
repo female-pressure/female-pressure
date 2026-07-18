@@ -63,7 +63,7 @@ async function getGenres(opts?: { connected: boolean }): Promise<Genres> {
                   FROM fieldsgenres_v v
                  WHERE v.path[1] = 'music genre'
                    AND v.path[3] IS NOT NULL
-                   AND EXISTS (SELECT 1 FROM fieldsgenres_conn c
+                   AND EXISTS (SELECT FROM fieldsgenres_conn c
                                 WHERE c.name = v.name)
                  UNION ALL
                 -- the category itself, when a member selected the bare category
@@ -72,7 +72,7 @@ async function getGenres(opts?: { connected: boolean }): Promise<Genres> {
                  WHERE v.path[1] = 'music genre'
                    AND v.path[2] IS NOT NULL
                    AND v.path[3] IS NULL
-                   AND EXISTS (SELECT 1 FROM fieldsgenres_conn c
+                   AND EXISTS (SELECT FROM fieldsgenres_conn c
                                 WHERE c.name = v.name)
                ) child_rows
       GROUP BY parent`
@@ -116,7 +116,7 @@ async function getWorkFields(opts?: {
   // members selected it. This is why no DISTINCT is required here: the fan-out
   // that DISTINCT used to paper over can no longer happen.
   const connectedFilter = opts?.connected
-    ? "AND EXISTS (SELECT 1 FROM fieldsgenres_conn c WHERE c.name = fgv.name)"
+    ? "AND EXISTS (SELECT FROM fieldsgenres_conn c WHERE c.name = fgv.name)"
     : ""
   const queryString = `
 

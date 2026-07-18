@@ -185,14 +185,7 @@ const AdminDisplayNameForm = ({ memberId, member }: Props) => {
               femalepressure.net/p/{previewSlug}
             </p>
           )}
-          {notice && (
-            <p
-              className={styles.error}
-              style={{ fontSize: 14, marginBottom: 10 }}
-            >
-              {notice}
-            </p>
-          )}
+          {notice && <p className={layout.slugPreviewNotice}>{notice}</p>}
 
           {showConfirmation ? (
             <>

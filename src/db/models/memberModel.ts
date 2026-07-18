@@ -489,7 +489,7 @@ async function updateMemberDiscloseLevel(
        SET disclose_${name} = $2
      WHERE member_id = $1
   `
-  await runUpdateQuery(query, [memberId, value])
+  return await runUpdateQuery(query, [memberId, value])
 }
 
 async function getMember(memberId: string): Promise<Member> {
