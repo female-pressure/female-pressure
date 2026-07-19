@@ -521,7 +521,7 @@ async function getMemberProfileData(
   accessMode: "public" | "member" | "self" = "public",
   memberId: string,
   role: Role = "member"
-): Promise<MemberProfileData> {
+): Promise<MemberProfileData | null> {
   const disclose =
     accessMode === "self" || role === "admin" || role === "superadmin"
       ? "private"
@@ -638,7 +638,7 @@ async function getMemberProfileData(
   const result = await runQuery(queryString, [slug, disclose, memberId])
   log("memberProfileData query", Date.now() - time, "ms")
   if (result.length < 1) {
-    throw new Error("Member not found")
+    return null
   }
   return result[0] as MemberProfileData
 }
