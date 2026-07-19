@@ -66,12 +66,17 @@ const DisplayNameForm = ({ profile }: Props) => {
   }, [state.success])
 
   useEffect(() => {
-    if (!state.profile || !state.profile.slug || !state.profile.displayName) {
+    if (
+      !state.success ||
+      !state.profile ||
+      !state.profile.slug ||
+      !state.profile.displayName
+    ) {
       return
     }
     setDisplayName(state.profile.displayName)
     setProfileSlug(state.profile.slug)
-  }, [state.profile])
+  }, [state.success, state.profile])
 
   async function handleDisplayNameButtonClick() {
     if (!inputDisplayName || inputDisplayName === displayName) {
