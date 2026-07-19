@@ -38,15 +38,15 @@ export default async function AboutPage() {
           <h1>about</h1>
           <h2>visibility</h2>
           <p>
-            female:pressure is a transnational online database and network of
-            women, afab, transgender, transfeminine, transmasculine, intersex
-            [+gender optional], genderqueer, gender nonconforming, a-gender
-            and/or non-binary djs, musicians, composers, producers, visual
-            artists, agents, journalists, and researchers working in the realms
-            of electronic music and visual arts. it is a publicly accessible
-            source of information, a means of communication, and a tool to
-            disclose the existence and the work of women, non-binary,
-            transgender and gender fluid people.
+            female:pressure is a transnational online database and network for
+            marginalized gender groups in the realms of music, creative
+            technology, club culture, and the related visual arts. it is a
+            publicly accessible source of information, a means of communication,
+            and a tool to disclose the existence and the work of women, afab,
+            transgender, transfeminine, transmasculine, intersex [+gender
+            optional], genderqueer, gender nonconforming, a-gender and/or
+            non-binary djs, musicians, composers, producers, visual artists,
+            agents, journalists, and researchers.
           </p>
 
           <p>
@@ -62,8 +62,9 @@ export default async function AboutPage() {
               electric indigo
             </Link>{" "}
             in 1998, female:pressure started as the technological answer to an
-            alleged lack of female artists in this field. the project began as a
-            simple html list until viennese media artist and open source expert{" "}
+            alleged lack of female artists in electronic music. the project
+            began as a simple html list until viennese media artist and open
+            source expert{" "}
             <Link
               className="clickLink"
               href="https://www.turtlestitch.org/"
@@ -73,10 +74,17 @@ export default async function AboutPage() {
             >
               andrea mayr
             </Link>{" "}
-            programmed the first database in 2001. from about 180 listed artists
-            in 19 countries back then, we have grown to {memberCount} members in{" "}
-            {countryCount} countries today.
+            programmed the first database in 2001. since 2022 we have been
+            working on a completely overhauled and redesigned website and
+            database, and in 2026 we are finally able to launch it. compared to
+            the old femalepressure.net it is an enormous leap in speed and
+            usability: much quicker search, direct links to search results and
+            member profiles, a web form for new members to join the network, and
+            a playful, interactive world map to explore our network. from 176
+            listed artists in 19 countries back in 2001, we have grown to{" "}
+            {memberCount} members in {countryCount} countries today.
           </p>
+
           <p>
             in 2024, we received the{" "}
             <Link
@@ -89,21 +97,13 @@ export default async function AboutPage() {
               keychange inspiration award
             </Link>{" "}
             recognizing our impactful collaborations, enabling inclusivity on a
-            global scale. 2026 we will finally be able to launch a completely
-            overhauled and redesigned website and database with a much quicker
-            search, direct links to search results and member profiles, a web
-            form for new members to join the network, and a playful, interactive
-            world map to explore our network.
-          </p>
-
-          <p>
-            while we think that the widely perceived lack of gender diversity is
-            caused by a complex combination of societal factors, experience
-            shows that marginalized gender groups are hardly less active. in
-            fact, their activities are less recognised and additionally often
-            forgotten in historiography. raising visibility [and audibility] of
-            players in the electronic music scenes is therefore one of our main
-            goals.
+            global scale. while we think that the widely perceived lack of
+            gender diversity is caused by a complex combination of societal
+            factors, experience shows that women, non-binary, transgender and
+            gender fluid people are hardly less active. in fact, their
+            activities are less recognised and additionally often forgotten in
+            historiography. raising visibility [and audibility] of players in
+            these scenes is therefore one of our main goals.
           </p>
         </section>
 
