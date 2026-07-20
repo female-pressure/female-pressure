@@ -15,7 +15,7 @@ export const metadata: Metadata = GenerateMetaData({
 
 export default async () => {
   return (
-    <>
+    <div className="contentTextWidth">
       <ScrollToTopOnMount />
       <div className="titleWrapper">
         <h1>open:sounds</h1>
@@ -843,6 +843,6 @@ export default async () => {
           </Link>
         </p>
       </section>
-    </>
+    </div>
   )
 }

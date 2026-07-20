@@ -70,6 +70,15 @@ body.adminNoGradient {
   max-width: v.$content-max-width;
 }
 
+.contentTextWidth {
+  p:not([class]),
+  ul,
+  ol,
+  blockquote {
+    max-width: v.$content-max-width;
+  }
+}
+
 button,
 input,
 select,

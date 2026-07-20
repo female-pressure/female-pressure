@@ -6,6 +6,7 @@ import GenerateMetaData from "@/components/shared/GenerateMetaData"
 import PublicEmail from "@/components/shared/PublicEmail"
 import { EMAILS } from "@/lib/publicEmail"
 import { buildAssetUrl } from "@/lib/app"
+import classnames from "classnames"
 
 import styles from "./facts-2022.module.scss"
 
@@ -17,7 +18,7 @@ export const metadata: Metadata = GenerateMetaData({
 
 export default () => {
   return (
-    <div className={styles.facts2022}>
+    <div className={classnames(styles.facts2022, "contentTextWidth")}>
       <ScrollToTopOnMount />
       <div className="titleWrapper">
         <h1>FACTS 2022</h1>

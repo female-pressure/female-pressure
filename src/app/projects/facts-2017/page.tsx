@@ -4,6 +4,7 @@ import Link from "next/link"
 import type { Metadata } from "next"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
 import { buildAssetUrl } from "@/lib/app"
+import classnames from "classnames"
 
 import styles from "./facts-2017.module.scss"
 
@@ -16,7 +17,7 @@ export const metadata: Metadata = GenerateMetaData({
 export default () => {
   return (
     <>
-      <div className={styles.facts2017}>
+      <div className={classnames(styles.facts2017, "contentTextWidth")}>
         <ScrollToTopOnMount />
         <div className="titleWrapper">
           <h1>FACTS 2017</h1>

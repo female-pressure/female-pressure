@@ -7,6 +7,7 @@ import PublicEmail from "@/components/shared/PublicEmail"
 import { splitEmail } from "@/lib/publicEmail"
 import { DvdTrackList, dvd1Tracks } from "@/components/opensounds/DvdTracklist"
 import { buildAssetUrl } from "@/lib/app"
+import classnames from "classnames"
 
 import styles from "./dvd1.module.scss"
 
@@ -18,7 +19,7 @@ export const metadata: Metadata = GenerateMetaData({
 
 export default async () => {
   return (
-    <div className={styles.dvd1Page}>
+    <div className={classnames(styles.dvd1Page, "contentTextWidth")}>
       <ScrollToTopOnMount />
       <div className="titleWrapper">
         <h1>dvd1</h1>

@@ -6,6 +6,7 @@ import GenerateMetaData from "@/components/shared/GenerateMetaData"
 import PublicEmail from "@/components/shared/PublicEmail"
 import { EMAILS } from "@/lib/publicEmail"
 import { buildAssetUrl } from "@/lib/app"
+import classnames from "classnames"
 
 import styles from "./facts-2024.module.scss"
 
@@ -17,7 +18,7 @@ export const metadata: Metadata = GenerateMetaData({
 
 export default () => {
   return (
-    <div className={styles.facts2024}>
+    <div className={classnames(styles.facts2024, "contentTextWidth")}>
       <ScrollToTopOnMount />
       <div className="titleWrapper">
         <h1>FACTS 2024</h1>
@@ -806,7 +807,7 @@ export default () => {
         </p>
 
         <Image
-          className={styles.factsFigureImageFull}
+          className={styles.factsFigureImage}
           unoptimized={true}
           src={buildAssetUrl("images/facts2024/figure8.png")}
           alt="figure 8: female proportions for European and North American festivals over time"

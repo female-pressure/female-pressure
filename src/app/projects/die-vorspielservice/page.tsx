@@ -6,6 +6,7 @@ import GenerateMetaData from "@/components/shared/GenerateMetaData"
 import PublicEmail from "@/components/shared/PublicEmail"
 import { EMAILS } from "@/lib/publicEmail"
 import { buildAssetUrl } from "@/lib/app"
+import classnames from "classnames"
 
 import styles from "./vs.module.scss"
 
@@ -17,7 +18,7 @@ export const metadata: Metadata = GenerateMetaData({
 
 export default async () => {
   return (
-    <div className={styles.dieVorspielServicePage}>
+    <div className={classnames(styles.dieVorspielServicePage, "contentTextWidth")}>
       <ScrollToTopOnMount />
       <div className="titleWrapper">
         <h1>die vorspiel&shy;service</h1>

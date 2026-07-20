@@ -15,7 +15,7 @@ export const metadata: Metadata = GenerateMetaData({
 
 export default () => {
   return (
-    <>
+    <div className="contentTextWidth">
       <ScrollToTopOnMount />
       <div className="titleWrapper">
         <h1>japan tour 2009</h1>
@@ -846,7 +846,7 @@ export default () => {
         </p>
         <figure className="figurePictures">
           <Image
-            className="imageStylePictures"
+            className={styles.japanPoster}
             unoptimized={true}
             src={buildAssetUrl("images/japan/japan_tour-anzeige.png")}
             alt="japan tour advertisement"
@@ -855,6 +855,6 @@ export default () => {
           />
         </figure>
       </section>
-    </>
+    </div>
   )
 }
