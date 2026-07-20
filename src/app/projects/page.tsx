@@ -49,7 +49,7 @@ const ProjectsPage = async () => {
                 ? { target: "_blank", rel: "noopener noreferrer" }
                 : {})}
             >
-              <div className={styles.imageColumn}>
+              <div>
                 {project.img === AnimatedEyeImages.FactsDots ? (
                   <AnimatedEye className={styles.image} />
                 ) : project.img === AnimatedEyeImages.DiversityDots ? (

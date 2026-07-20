@@ -18,7 +18,9 @@ export const metadata: Metadata = GenerateMetaData({
 
 export default async () => {
   return (
-    <div className={classnames(styles.dieVorspielServicePage, "contentTextWidth")}>
+    <div
+      className={classnames(styles.dieVorspielServicePage, "contentTextWidth")}
+    >
       <ScrollToTopOnMount />
       <div className="titleWrapper">
         <h1>die vorspiel&shy;service</h1>
