@@ -2,7 +2,11 @@
 
 import type { Member } from "@/interfaces/models/members"
 
-import { hasPublicProfile } from "@/lib/memberStatus"
+import {
+  canBeMadeAdmin,
+  hasPublicProfile,
+  isMemberEditable,
+} from "@/lib/memberStatus"
 import AdminMemberInfoFields from "./AdminMemberInfoFields"
 import AdminDisplayNameForm from "./AdminDisplayNameForm"
 import AdminSlugEditForm from "./AdminSlugEditForm"
@@ -26,7 +30,6 @@ const AdminAccountEditForm = ({
   onDeleted,
 }: Props) => {
   const showPublicProfileFields = hasPublicProfile(member.member_status)
-  const isDeceased = member.member_status === "deceased_member"
 
   return (
     <div className={styles.accountTab}>
@@ -40,7 +43,7 @@ const AdminAccountEditForm = ({
           />
         </>
       )}
-      {!isDeceased && (
+      {canBeMadeAdmin(member.member_status) && (
         <AdminStatusForm
           memberId={memberId}
           adminStatus={member.admin_status}
@@ -49,7 +52,9 @@ const AdminAccountEditForm = ({
       )}
       <AdminMemberInfoFields member={member} />
       <AdminMemberCommentField memberId={memberId} comment={member.comment} />
-      <AdminDeleteMemberForm memberId={memberId} onDeleted={onDeleted} />
+      {isMemberEditable(member.member_status) && (
+        <AdminDeleteMemberForm memberId={memberId} onDeleted={onDeleted} />
+      )}
     </div>
   )
 }

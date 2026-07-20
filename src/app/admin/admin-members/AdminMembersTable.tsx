@@ -327,8 +327,8 @@ const AdminMembersTable = ({
     handlePageSizeChange,
   } = useSortedPager<AdminMemberRow, SortKey>(
     filteredMembers,
-    "display_name",
-    "asc",
+    "member_id",
+    "desc",
     getSortValue
   )
 

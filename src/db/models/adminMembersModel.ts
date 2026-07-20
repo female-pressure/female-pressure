@@ -61,7 +61,7 @@ async function fetchSingleMembers(): Promise<AdminMemberRow[]> {
         ON locker.member_id = m.admin_id
         AND locker.name_type = 'display_name'
         AND m.locked_until > current_timestamp
-    ORDER BY n.display_name, m.member_id
+    ORDER BY m.member_id DESC
   `
   return await runQuery<AdminMemberRow>(query)
 }

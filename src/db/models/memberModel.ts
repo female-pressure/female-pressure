@@ -222,7 +222,9 @@ const fetchAdminMemberById = async function (
          ) AS disclose
          , n.booking
       FROM members m
-      JOIN (
+      -- LEFT (not inner): this query also returns applicants and approved
+      -- members, who have no location yet.
+ LEFT JOIN (
           SELECT c.member_id
                , JSON_AGG(JSON_BUILD_OBJECT(
                             'name', g.name || ' – ' || g.country,
