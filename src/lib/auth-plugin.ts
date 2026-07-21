@@ -35,10 +35,6 @@ export function isAdminRole(role: Role | null | undefined): boolean {
   return hasAdminLevel(role, "approval")
 }
 
-export function canRevokeApproval(role: string | null | undefined): boolean {
-  return ["admin", "superadmin"].includes(role || "")
-}
-
 export const fpAuthPlugin = () => ({
   id: "fp-auth",
   endpoints: {
