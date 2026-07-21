@@ -24,6 +24,7 @@ import { profileSettingsValidators as fieldValidators } from "@/lib/validation/v
 import { useResettableActionState } from "@/hooks/action"
 import { useClickOutside } from "@/hooks/useClickOutside"
 import { updateMemberProfileAsAdmin } from "./adminProfileActions"
+import AdminMemberIdStatus from "./AdminMemberIdStatus"
 
 import AddableField from "@/components/form/AddableField"
 import BookingContactGroup from "@/components/form/BookingContactGroup"
@@ -425,22 +426,12 @@ const AdminProfileEditForm = ({
   const hasPhone = !!formData.phone?.trim()
   const hasBlurb = !!formData.blurb?.trim()
   const isUnverifiedEmail = !formData.email && !!formData.email_tobe
+  const emailAddress = isUnverifiedEmail ? formData.email_tobe : formData.email
 
   return (
     <div className={profileStyles.memberSettings}>
       <form action={formAction} className={styles.formWrapper}>
-        <div className={classnames(styles.formGroup, adminStyles.idStatusRow)}>
-          <div className={adminStyles.idField}>
-            <label className={styles.label}>member id</label>
-            <div className={adminStyles.memberIdValue}>{memberId}</div>
-          </div>
-          <div className={adminStyles.statusField}>
-            <label className={styles.label}>member status</label>
-            <div className={adminStyles.memberStatusValue}>
-              {profile.member_status.replace(/_/g, " ")}
-            </div>
-          </div>
-        </div>
+        <AdminMemberIdStatus member={profile} />
         <fieldset
           disabled={!editable}
           className={classnames(
@@ -602,7 +593,8 @@ const AdminProfileEditForm = ({
             <div className={styles.formGroup}>
               <div className={styles.labelGroup}>
                 <label className={styles.label}>
-                  web links<span className={styles.asterisk}>*</span>
+                  {editable ? "web links" : "web link"}
+                  <span className={styles.asterisk}>*</span>
                 </label>
                 <InfoBubble>
                   you can add up to {maxCatalogLimits.links} links and there
@@ -823,7 +815,16 @@ const AdminProfileEditForm = ({
                   isUnverifiedEmail ? adminStyles.unverifiedEmail : undefined
                 }
               >
-                {isUnverifiedEmail ? formData.email_tobe : formData.email}
+                {emailAddress ? (
+                  <a
+                    href={`mailto:${emailAddress}`}
+                    className={classnames("clickLink", adminStyles.contactLink)}
+                  >
+                    {emailAddress}
+                  </a>
+                ) : (
+                  emailAddress
+                )}
               </div>
               {!isUnverifiedEmail && (
                 <>

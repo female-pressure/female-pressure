@@ -1,0 +1,27 @@
+import classnames from "classnames"
+
+import type { Member } from "@/interfaces/models/members"
+
+import formStyles from "@/components/form/Form.module.scss"
+import styles from "./AdminMembers.module.scss"
+
+interface Props {
+  member: Member
+}
+
+const AdminMemberIdStatus = ({ member }: Props) => (
+  <div className={classnames(formStyles.formGroup, styles.idStatusRow)}>
+    <div className={styles.idField}>
+      <label className={formStyles.label}>member id</label>
+      <div className={styles.memberIdValue}>{member.member_id}</div>
+    </div>
+    <div className={styles.statusField}>
+      <label className={formStyles.label}>member status</label>
+      <div className={styles.memberStatusValue}>
+        {member.member_status.replace(/_/g, " ")}
+      </div>
+    </div>
+  </div>
+)
+
+export default AdminMemberIdStatus

@@ -7,6 +7,7 @@ import {
   hasPublicProfile,
   isMemberEditable,
 } from "@/lib/memberStatus"
+import AdminMemberIdStatus from "./AdminMemberIdStatus"
 import AdminMemberInfoFields from "./AdminMemberInfoFields"
 import AdminDisplayNameForm from "./AdminDisplayNameForm"
 import AdminSlugEditForm from "./AdminSlugEditForm"
@@ -33,28 +34,31 @@ const AdminAccountEditForm = ({
 
   return (
     <div className={styles.accountTab}>
-      {showPublicProfileFields && (
-        <>
-          <AdminDisplayNameForm memberId={memberId} member={member} />
-          <AdminSlugEditForm
+      <AdminMemberIdStatus member={member} />
+      <div className={styles.accountSections}>
+        {showPublicProfileFields && (
+          <>
+            <AdminDisplayNameForm memberId={memberId} member={member} />
+            <AdminSlugEditForm
+              memberId={memberId}
+              slugRaw={member.slug_raw}
+              slugCount={member.slug_cnt}
+            />
+          </>
+        )}
+        {canBeMadeAdmin(member.member_status) && (
+          <AdminStatusForm
             memberId={memberId}
-            slugRaw={member.slug_raw}
-            slugCount={member.slug_cnt}
+            adminStatus={member.admin_status}
+            adminStatuses={adminStatuses}
           />
-        </>
-      )}
-      {canBeMadeAdmin(member.member_status) && (
-        <AdminStatusForm
-          memberId={memberId}
-          adminStatus={member.admin_status}
-          adminStatuses={adminStatuses}
-        />
-      )}
-      <AdminMemberInfoFields member={member} />
-      <AdminMemberCommentField memberId={memberId} comment={member.comment} />
-      {isMemberEditable(member.member_status) && (
-        <AdminDeleteMemberForm memberId={memberId} onDeleted={onDeleted} />
-      )}
+        )}
+        <AdminMemberInfoFields member={member} />
+        <AdminMemberCommentField memberId={memberId} comment={member.comment} />
+        {isMemberEditable(member.member_status) && (
+          <AdminDeleteMemberForm memberId={memberId} onDeleted={onDeleted} />
+        )}
+      </div>
     </div>
   )
 }

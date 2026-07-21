@@ -3,6 +3,11 @@
 .accountTab {
   display: flex;
   flex-direction: column;
+}
+
+.accountSections {
+  display: flex;
+  flex-direction: column;
   gap: 40px;
 }
 

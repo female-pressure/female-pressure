@@ -156,6 +156,10 @@ const WebLinkGroupField = (props: Props) => {
   ) => {
     const service = link.service || detectServiceFromUrl(link.url)
     const linkError = getLinkError(link.url || "", index)
+    // a valid, saved url makes the service icon a shortcut that opens the link
+    // in a new tab; the input stays fully editable. while a url is being typed
+    // or is invalid, the icon stays a plain (non-clickable) icon.
+    const isValidUrl = urlValidator.safeParse(link.url || "").success
 
     return (
       <>
@@ -166,7 +170,20 @@ const WebLinkGroupField = (props: Props) => {
               (linkError || props.hasError) && "errorIcon"
             )}
           >
-            <ServiceIcon service={service} size={18} />
+            {isValidUrl ? (
+              <a
+                href={link.url}
+                target="_blank"
+                rel="noreferrer noopener"
+                className={styles.iconLink}
+                title={link.url}
+                aria-label="open link in a new tab"
+              >
+                <ServiceIcon service={service} size={18} />
+              </a>
+            ) : (
+              <ServiceIcon service={service} size={18} />
+            )}
           </div>
           <input
             type="text"

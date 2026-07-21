@@ -15,18 +15,6 @@ const AdminMemberInfoFields = ({ member }: Props) => {
     <div className={styles.infoGrid}>
       <div className={styles.dateRow}>
         <div className={styles.dateField}>
-          <span className={formStyles.label}>member id</span>
-          <div className={styles.dateValue}>{member.member_id}</div>
-        </div>
-        <div className={styles.dateField}>
-          <span className={formStyles.label}>member status</span>
-          <div className={styles.dateValue}>
-            {member.member_status.replace(/_/g, " ")}
-          </div>
-        </div>
-      </div>
-      <div className={styles.dateRow}>
-        <div className={styles.dateField}>
           <span className={formStyles.label}>created</span>
           <div className={styles.dateValue}>{member.created ?? "—"}</div>
         </div>

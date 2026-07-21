@@ -213,6 +213,7 @@ $admin-members-grid: 60px minmax(160px, 1fr) minmax(150px, 1fr)
   display: flex;
   gap: 24px;
   align-items: flex-start;
+  max-width: 400px;
 }
 
 .idField,
@@ -278,6 +279,15 @@ $admin-members-grid: 60px minmax(160px, 1fr) minmax(150px, 1fr)
 .readOnlyFieldset {
   opacity: 0.55;
   pointer-events: none;
+}
+
+// the email address as a mailto: link. it carries the global .clickLink style
+// (black/bold, mint hover); pointer-events:auto keeps it clickable and
+// selectable even inside the read-only fieldset (pointer-events:none).
+.contactLink {
+  word-break: break-all;
+  user-select: text;
+  pointer-events: auto;
 }
 
 @media (max-width: 900px) {

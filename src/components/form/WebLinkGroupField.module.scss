@@ -33,6 +33,15 @@
   min-height: 20px;
 }
 
+// the service icon as an "open link in a new tab" shortcut; pointer-events:auto
+.iconLink {
+  pointer-events: auto;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .inputIconRight {
   position: absolute;
   z-index: 2;
