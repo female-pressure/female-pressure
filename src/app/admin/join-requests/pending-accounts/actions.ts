@@ -13,8 +13,7 @@ export async function resendCreateAccountLink(
   greetingName: string
 ) {
   const session = await auth()
-  const adminMemberId = session?.user.memberId
-  if (!adminMemberId) {
+  if (!session?.user?.isAdmin) {
     throw new AuthenticationError()
   }
 
