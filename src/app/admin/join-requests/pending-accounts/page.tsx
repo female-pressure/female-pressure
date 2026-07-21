@@ -4,6 +4,8 @@ import GenerateMetaData from "@/components/shared/GenerateMetaData"
 import React from "react"
 import PendingAccountsTable from "./PendingAccountsTable"
 import { fetchPendingAccounts } from "@/db/models/memberApplicationModel"
+import { auth } from "@/lib/auth-server"
+import { canRevokeApproval } from "@/lib/auth-plugin"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "pending accounts",
@@ -11,13 +13,17 @@ export const metadata: Metadata = GenerateMetaData({
 })
 
 export default async function PendingAccountsPage() {
-  const pendingAccounts = await fetchPendingAccounts()
+  const [pendingAccounts, session] = await Promise.all([
+    fetchPendingAccounts(),
+    auth(),
+  ])
+  const canRevoke = canRevokeApproval(session?.user?.role)
 
   return (
     <>
       <ScrollToTopOnMount />
       <h1>pending accounts</h1>
-      <PendingAccountsTable accounts={pendingAccounts} />
+      <PendingAccountsTable accounts={pendingAccounts} canRevoke={canRevoke} />
     </>
   )
 }

@@ -145,6 +145,27 @@ async function deleteMemberApplication(
   return result.length > 0 ? result[0].email : null
 }
 
+// Reverse an approval before the applicant has created their account. Gated to
+// member_status = 'approved', so it can never touch a real member or an
+// applicant; if nothing is deleted the caller learns the account was already
+// created (or already revoked). Mirrors deleteMemberApplication for the
+// approved (pre-account) stage.
+async function deleteApprovedMember(
+  memberId: string
+): Promise<{ email: string; first_name: string | null } | null> {
+  const query = `
+    DELETE FROM members
+          WHERE member_id = $1
+            AND member_status = 'approved'
+      RETURNING email, first_name
+  `
+  const result = await runQuery<{ email: string; first_name: string | null }>(
+    query,
+    [memberId]
+  )
+  return fetchOne(result)
+}
+
 async function createAccount(
   data: CreateAccountData
 ): Promise<Result<Member, Error[]>> {
@@ -401,6 +422,7 @@ export {
   createAccount,
   createMemberApplication,
   deleteMemberApplication,
+  deleteApprovedMember,
   checkAccountHash,
   completeMailingListRequest,
   fetchCompletedMailingListRequests,

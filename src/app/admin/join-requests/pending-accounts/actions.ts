@@ -1,12 +1,19 @@
 "use server"
 
 import { CreateAccountLinkEmail } from "@/email/CreateAccountLinkEmail"
+import { RevokeApprovalEmail } from "@/email/RevokeApprovalEmail"
 import { auth, AuthenticationError } from "@/lib/auth-server"
 import { buildUrl } from "@/lib/app"
+import { canRevokeApproval } from "@/lib/auth-plugin"
 import { sendMail } from "@/lib/email"
 import { createRandomString } from "@/lib/auth"
 import { DataBaseError } from "@/db/db"
-import { resetCreateAccountHash } from "@/db/models/memberApplicationModel"
+import {
+  deleteApprovedMember,
+  resetCreateAccountHash,
+} from "@/db/models/memberApplicationModel"
+
+export type RevokeApprovalResult = { ok: true } | { ok: false; error: string }
 
 export async function resendCreateAccountLink(
   email: string,
@@ -27,4 +34,42 @@ export async function resendCreateAccountLink(
 
   sendMail(email, CreateAccountLinkEmail(greetingName, createAccountLink))
   return account_until
+}
+
+// Revoke an approval sent by mistake: deletes the pending (approved, no account
+// yet) member and emails them a correction. Rare, destructive, and gated to
+// admin/superadmin — approval admins cannot call it. Returns a result object so
+// expected outcomes (no reason, already used) surface to the UI as messages
+// rather than thrown errors.
+export async function revokeApproval(
+  memberId: string,
+  reason: string
+): Promise<RevokeApprovalResult> {
+  const session = await auth()
+  if (!session?.user?.memberId) {
+    throw new AuthenticationError()
+  }
+  if (!canRevokeApproval(session.user.role)) {
+    return { ok: false, error: "you are not authorized to revoke approvals" }
+  }
+
+  const trimmedReason = reason.trim()
+  if (!trimmedReason) {
+    return { ok: false, error: "please give a reason for the revocation" }
+  }
+
+  const member = await deleteApprovedMember(memberId)
+  if (!member) {
+    return {
+      ok: false,
+      error:
+        "this approval can no longer be revoked, the approved member may have already created their account",
+    }
+  }
+
+  sendMail(
+    member.email,
+    RevokeApprovalEmail(member.first_name ?? "", trimmedReason)
+  )
+  return { ok: true }
 }
