@@ -37,13 +37,13 @@ async function approveMemberApplication(
        WHERE member_id = $1
              AND member_status = 'applicant'
              AND email IS NOT NULL
-   RETURNING email
+   RETURNING email, first_name
   `
-  const result = await runQuery<{ email: string }>(query, [
-    memberId,
-    accountToken,
-  ])
-  return result ? result[0] : null
+  const result = await runQuery<{ email: string; first_name: string | null }>(
+    query,
+    [memberId, accountToken]
+  )
+  return fetchOne(result)
 }
 
 async function resetCreateAccountHash(email: string, accountToken: string) {

@@ -210,13 +210,16 @@ const JoinRequestsTable = ({
     )
   }
 
-  async function acceptRequest({ member_id }: JoinRequest, message: string) {
+  async function acceptRequest(
+    { member_id }: JoinRequest,
+    { intro, outro }: { intro: string; outro: string }
+  ) {
     const response = await fetch(
       `/api/admin/join-requests/${member_id}/accept`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message }),
+        body: JSON.stringify({ intro, outro }),
       }
     )
     if (!response.ok) {

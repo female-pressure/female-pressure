@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
+import { z } from "zod"
 
 import footer from "@/email/footer"
 import { auth } from "@/lib/auth-server"
@@ -6,10 +7,21 @@ import { buildUrl } from "@/lib/app"
 import { createRandomString } from "@/lib/auth"
 import { sendMail } from "@/lib/email"
 import { approveMemberApplication } from "@/db/models/memberApplicationModel"
+import { getMaxCatalogInterval } from "@/db/models/maxCatalogModel"
+import { formatDuration } from "@/lib/timeFormat"
+import { composeAcceptEmail } from "@/email/acceptEmail"
 
 type RouteContext = {
   params: Promise<{ memberId: string }>
 }
+
+// The admin only supplies the two free-text segments. The greeting, the
+// account-creation link, its instruction line and the validity notice are all
+// composed server-side so the link can never be edited away.
+const acceptBodySchema = z.object({
+  intro: z.string().max(5000),
+  outro: z.string().max(5000),
+})
 
 export async function POST(req: NextRequest, context: RouteContext) {
   const session = await auth()
@@ -23,6 +35,8 @@ export async function POST(req: NextRequest, context: RouteContext) {
 
   try {
     const { memberId } = await context.params
+    const { intro, outro } = acceptBodySchema.parse(await req.json())
+
     const token = createRandomString(64)
     const result = await approveMemberApplication(memberId, token)
     if (!result) {
@@ -32,18 +46,39 @@ export async function POST(req: NextRequest, context: RouteContext) {
       )
     }
 
-    const { message } = await req.json()
-    const subject = "your join request has been approved"
     const createAccountLink = buildUrl("create-account", { token })
+    // Backstop: never send an approval mail without a usable link.
+    if (!createAccountLink) {
+      throw new Error("create-account link could not be built")
+    }
 
-    sendMail(result.email, {
-      subject,
-      body: message.replace("[create account link]", createAccountLink),
-      footer,
+    // Validity is re-derived at send time so it always reflects the current
+    // max_catalog setting, even if it changed since the page was rendered.
+    const validityMinutes = await getMaxCatalogInterval(
+      "members",
+      "create_account"
+    )
+    const validity = formatDuration(validityMinutes)
+
+    const body = composeAcceptEmail({
+      firstName: result.first_name ?? "",
+      intro,
+      outro,
+      link: createAccountLink,
+      validity,
     })
+
+    const subject = "your join request has been approved"
+    sendMail(result.email, { subject, body, footer })
 
     return NextResponse.json({ success: true })
   } catch (e) {
+    if (e instanceof z.ZodError) {
+      return NextResponse.json(
+        { error: "invalid approval message" },
+        { status: 400 }
+      )
+    }
     // eslint-disable-next-line no-console
     console.error(e)
     return NextResponse.json(
