@@ -1,5 +1,7 @@
 import type { Role } from "@/interfaces/Role"
+import type AdminLevel from "@/interfaces/AdminLevel"
 import { headers } from "next/headers"
+import { forbidden } from "next/navigation"
 import { getMemberById } from "@/db/models/authModel"
 import {
   getSessionByToken,
@@ -7,6 +9,7 @@ import {
   sessionNeedsRefresh,
 } from "@/db/models/sessionModel"
 import { SESSION_COOKIE_NAME, isAdminRole } from "@/lib/auth-plugin"
+import { hasAdminLevel } from "@/lib/adminAccess"
 
 export class AuthenticationError extends Error {}
 
@@ -110,4 +113,17 @@ export async function requireSuperadmin() {
     return "not authorized"
   }
   return null
+}
+
+/**
+ * Page guard for admin sections. Throws the forbidden() interrupt (which renders
+ * app/forbidden.tsx) unless the current session is an admin whose level meets
+ * `minimum`. Used by the per-section admin layouts to block direct URL access,
+ * mirroring the header menu's canAccess check so the two stay consistent.
+ */
+export async function requireAdminLevel(minimum: AdminLevel): Promise<void> {
+  const session = await auth()
+  if (!session?.user?.isAdmin || !hasAdminLevel(session.user.role, minimum)) {
+    forbidden()
+  }
 }

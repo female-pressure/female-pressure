@@ -16,6 +16,7 @@ import headerStyles from "./HeaderDesktop.module.scss"
 import adminStyles from "./AdminHeaderDesktop.module.scss"
 import memberAreaStyles from "../../member/MemberArea.module.scss"
 import { canAccess } from "./access"
+import { ADMIN_SECTION_MIN_LEVEL } from "@/lib/adminAccess"
 
 interface Props {
   isLoggedIn: boolean
@@ -36,7 +37,7 @@ const menuItems: AdminMenuItem[] = [
     label: "info area",
     path: "/admin/info-area",
     color: "#0083A5",
-    minimumRequiredAdminLevel: "approval",
+    minimumRequiredAdminLevel: ADMIN_SECTION_MIN_LEVEL["info-area"],
     dropdownItems: [
       {
         name: "info area",
@@ -53,7 +54,7 @@ const menuItems: AdminMenuItem[] = [
     label: "join requests",
     path: "/admin/join-requests",
     color: "#05A1B8",
-    minimumRequiredAdminLevel: "approval",
+    minimumRequiredAdminLevel: ADMIN_SECTION_MIN_LEVEL["join-requests"],
     dropdownItems: [
       {
         name: "pending join requests",
@@ -74,7 +75,7 @@ const menuItems: AdminMenuItem[] = [
     label: "member updates",
     path: "/admin/member-updates",
     color: "#19B8D0",
-    minimumRequiredAdminLevel: "admin",
+    minimumRequiredAdminLevel: ADMIN_SECTION_MIN_LEVEL["member-updates"],
     dropdownItems: [
       {
         name: "subscription requests",
@@ -95,7 +96,7 @@ const menuItems: AdminMenuItem[] = [
     label: "edit pages",
     path: "/admin/edit-pages",
     color: "#00CBEA",
-    minimumRequiredAdminLevel: "admin",
+    minimumRequiredAdminLevel: ADMIN_SECTION_MIN_LEVEL["edit-pages"],
     dropdownItems: [
       {
         name: "events",
@@ -124,7 +125,7 @@ const menuItems: AdminMenuItem[] = [
     label: "edit catalogs",
     path: "/admin/edit-catalogs",
     color: "#44D6EE",
-    minimumRequiredAdminLevel: "superadmin",
+    minimumRequiredAdminLevel: ADMIN_SECTION_MIN_LEVEL["edit-catalogs"],
     dropdownItems: [
       {
         name: "work fields",
@@ -153,7 +154,7 @@ const menuItems: AdminMenuItem[] = [
     label: "admin members",
     path: "/admin/admin-members",
     color: "#8EE7F6",
-    minimumRequiredAdminLevel: "superadmin",
+    minimumRequiredAdminLevel: ADMIN_SECTION_MIN_LEVEL["admin-members"],
   },
   {
     id: "login",
