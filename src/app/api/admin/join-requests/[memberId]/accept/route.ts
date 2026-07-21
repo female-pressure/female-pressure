@@ -49,7 +49,10 @@ export async function POST(req: NextRequest, context: RouteContext) {
     const createAccountLink = buildUrl("create-account", { token })
     // Backstop: never send an approval mail without a usable link.
     if (!createAccountLink) {
-      throw new Error("create-account link could not be built")
+      return NextResponse.json(
+        { error: "join request could not be approved" },
+        { status: 500 }
+      )
     }
 
     // Validity is re-derived at send time so it always reflects the current
