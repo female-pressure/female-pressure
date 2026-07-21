@@ -4,6 +4,7 @@
  * This plugin authenticates users directly against the members table
  * and creates database-backed sessions.
  */
+import type { Role } from "@/interfaces/Role"
 import { createAuthEndpoint } from "better-auth/api"
 import { z } from "zod"
 import { login, AuthenticationFailure } from "@/db/models/authModel"
@@ -33,7 +34,7 @@ export function isAdminRole(role: string | null | undefined): boolean {
   return ["approval", "admin", "superadmin"].includes(role || "")
 }
 
-export function canRevokeApproval(role: string | null | undefined): boolean {
+export function canRevokeApproval(role: Role | null | undefined): boolean {
   return ["admin", "superadmin"].includes(role || "")
 }
 
