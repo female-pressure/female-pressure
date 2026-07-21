@@ -223,7 +223,7 @@ export default async function AboutPage() {
             >
               max kossatz
             </Link>
-            : advisor
+            : devops, security consulting
             <br />
             <Link
               className="clickLink"
