@@ -1,12 +1,7 @@
 import type AdminLevel from "../../../interfaces/AdminLevel"
 import type AdminMenuItem from "../../../interfaces/AdminMenuItem"
+import { hasAdminLevel } from "@/lib/adminAccess"
 
-export const canAccess = (item: AdminMenuItem, status: AdminLevel) => {
-  if (!item.minimumRequiredAdminLevel) {
-    return true
-  }
-  const levels: AdminLevel[] = ["approval", "admin", "superadmin"]
-  return (
-    levels.indexOf(status) >= levels.indexOf(item.minimumRequiredAdminLevel)
-  )
-}
+export const canAccess = (item: AdminMenuItem, status: AdminLevel) =>
+  !item.minimumRequiredAdminLevel ||
+  hasAdminLevel(status, item.minimumRequiredAdminLevel)

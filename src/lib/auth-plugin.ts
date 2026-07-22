@@ -16,6 +16,7 @@ import {
   SESSION_DURATION_MS,
 } from "@/db/models/sessionModel"
 import { encryptObject } from "@/lib/crypto"
+import { hasAdminLevel } from "@/lib/adminAccess"
 
 // Single session cookie name
 export const SESSION_COOKIE_NAME = "fp-session"
@@ -29,9 +30,9 @@ const loginSchema = z.object({
   password: z.string().min(1),
 })
 
-// Helper to check if user is admin
-export function isAdminRole(role: string | null | undefined): boolean {
-  return ["approval", "admin", "superadmin"].includes(role || "")
+// Helper to check if user is admin (i.e. has at least the lowest admin level).
+export function isAdminRole(role: Role | null | undefined): boolean {
+  return hasAdminLevel(role, "approval")
 }
 
 export function canRevokeApproval(role: Role | null | undefined): boolean {
