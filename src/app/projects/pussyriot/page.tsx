@@ -55,12 +55,12 @@ export default () => {
             and{" "}
             <Link
               className="clickLink"
-              href="http://en.wikipedia.org/wiki/Nadezhda_Tolokonnikova"
+              href="https://en.wikipedia.org/wiki/Nadya_Tolokonnikova"
               target="_blank"
               rel="noopener noreferrer"
-              title="http://en.wikipedia.org/wiki/Nadezhda_Tolokonnikova"
+              title="https://en.wikipedia.org/wiki/Nadya_Tolokonnikova"
             >
-              Nadezhda Tolokonnikova
+              Nadya Tolokonnikova
             </Link>
             , we have received confirmation from Hunter Heaney, executive
             director at{" "}
@@ -201,12 +201,12 @@ export default () => {
             calling for release of the imprisoned Pussy Riot members{" "}
             <Link
               className="clickLink"
-              href="http://en.wikipedia.org/wiki/Nadezhda_Tolokonnikova"
+              href="https://en.wikipedia.org/wiki/Nadya_Tolokonnikova"
               target="_blank"
               rel="noopener noreferrer"
-              title="http://en.wikipedia.org/wiki/Nadezhda_Tolokonnikova"
+              title="https://en.wikipedia.org/wiki/Nadya_Tolokonnikova"
             >
-              Nadezhda Tolokonnikova
+              Nadya Tolokonnikova
             </Link>{" "}
             and{" "}
             <Link
@@ -258,9 +258,9 @@ export default () => {
             . They are managing the International Support Fund for Pussy Riot to
             aid with legal efforts to secure the freedom of the imprisoned
             members of the group, to meet the security, care and support needs
-            of Nadya [Nadezhda Tolokonnikova] and Masha [Maria Alyokhina] while
-            they are incarcerated in the labor camps, and to care for their
-            young children.
+            of Nadya [Tolokonnikova] and Masha [Alyokhina] while they are
+            incarcerated in the labor camps, and to care for their young
+            children.
           </p>
           <h2>the tracks</h2>
           <div className={styles.embedTrack}>
