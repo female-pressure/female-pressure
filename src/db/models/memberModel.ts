@@ -165,7 +165,7 @@ const fetchMemberById = async function (
         GROUP BY c.member_id
            ) wg ON wg.member_id = m.member_id
      WHERE m.member_id = $1
-       AND member_status > 'applicant'
+       AND (member_status = 'admin_only' OR member_status >= 'member')
   `
   const result = await runQuery(queryString, [memberId], executor)
   if (result.length < 1 || result.length > 1) {
@@ -503,7 +503,7 @@ async function getMember(memberId: string): Promise<Member> {
          , COALESCE(nickname, first_name) AS greeting_name
       FROM members
      WHERE member_id = $1
-       AND member_status > 'applicant'
+       AND (member_status = 'admin_only' OR member_status >= 'member')
   `
   const result = await runQuery(queryString, [memberId])
   if (result.length < 1 || result.length > 1) {
@@ -634,7 +634,7 @@ async function getMemberProfileData(
         GROUP BY c.member_id
            ) wg ON wg.member_id = m.member_id
      WHERE slug = $1
-           AND member_status > 'applicant'
+           AND member_status >= 'member'
   `
   const time = Date.now()
   const result = await runQuery(queryString, [slug, disclose, memberId])
@@ -697,7 +697,7 @@ async function getSitemapData(): Promise<SitemapMember[]> {
       JOIN names n
            ON n.member_id = m.member_id
            AND n.name_type = 'display_name'
-     WHERE member_status > 'applicant'
+     WHERE member_status >= 'member'
   `
   const time = Date.now()
   const results = await runQuery<SitemapMember>(queryString)
