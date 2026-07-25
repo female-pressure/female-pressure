@@ -132,7 +132,7 @@ const verifyOldLoginMember = async function (
       FROM members
      WHERE member_id = $1
        AND old_login = $2
-       AND member_status > 'applicant'
+       AND member_status > 'approved'
   `
   const filter = [memberId, oldLogin]
   return await runQuery(queryString, filter)
