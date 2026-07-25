@@ -264,7 +264,7 @@ const searchSubselect = (dollar: number) => `
                    ON n.member_id = m.member_id
                    AND n.name_type = 'display_name'::name_type
              WHERE n.search_name LIKE '%' || lt_unaccent($${dollar}) || '%'
-                   AND m.member_status > 'applicant'
+                   AND m.member_status >= 'member'
 
              UNION
 
@@ -280,7 +280,7 @@ const searchSubselect = (dollar: number) => `
                        OR n.name_type = 'band'::name_type
                    )
              WHERE n.search_name LIKE '%' || lt_unaccent($${dollar}) || '%'
-                   AND m.member_status > 'applicant'
+                   AND m.member_status >= 'member'
 
              UNION
 
@@ -297,7 +297,7 @@ const searchSubselect = (dollar: number) => `
                       OR g.country ILIKE  '%' || $${dollar} || '%'
                       OR g.continent ILIKE  '%' || $${dollar} || '%'
                    )
-                   AND m.member_status > 'applicant'
+                   AND m.member_status >= 'member'
 
              UNION
 
@@ -316,7 +316,7 @@ const searchSubselect = (dollar: number) => `
                      f.name ILIKE '%' || $${dollar} || '%'
                      OR f.parent ILIKE '%' || $${dollar} || '%'
                    )
-                   AND m.member_status > 'applicant'
+                   AND m.member_status >= 'member'
 `
 
 const baseJoins = `
