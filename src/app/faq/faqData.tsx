@@ -237,6 +237,29 @@ const faqData = [
         ),
       },
       {
+        question: "what if my topic doesn't fit the list?",
+        answer: (
+          <p>
+            please post anyway. our mailing list is a discussion list, not a
+            narrow-topic channel, and it lives on a range of voices and concerns
+            [including ones that come from experiences much of the network may
+            not share]. if something matters to you as a member of this
+            community, it most likely belongs here. we only ask that you follow
+            our{" "}
+            <Link
+              scroll={true}
+              href="/code-of-conduct#netiquette"
+              className="clickLink"
+            >
+              netiquette
+            </Link>
+            : speak from your own experience and keep the tone friendly and to
+            the point. if you are still unsure, you can always ask the list
+            itself, the people here are welcoming.
+          </p>
+        ),
+      },
+      {
         question: "do you have an archive of the list? how can i access it?",
         answer: (
           <p>
@@ -578,6 +601,17 @@ const faqData = [
             does not have a legal entity, it is not an association or
             corporation. we have neither a budget nor an office. we operate
             mostly online and only sometimes some of us meet in person.
+          </p>
+        ),
+      },
+      {
+        question: "can i put female:pressure behind my artist name?",
+        answer: (
+          <p>
+            yes, please do. we are happy when members associate themselves with
+            the network and represent it, and putting female:pressure behind
+            your artist name is a great way to do that. it also helps make the
+            network and its many members more visible.
           </p>
         ),
       },
