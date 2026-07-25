@@ -23,8 +23,8 @@ const CodeOfConduct = () => {
           <p>
             female:pressure is built on trust and therefore dedicated to
             providing an experience of mutual respect for everyone. we can
-            neither tolerate harassment of participants in any form nor
-            attitudes of prerogative, privilege and discrimination.
+            neither tolerate harassment of participants nor attitudes of
+            prerogative, privilege and discrimination.
           </p>
           <p>
             for many years, we did not have an explicit code of conduct because
@@ -65,7 +65,7 @@ const CodeOfConduct = () => {
             are responsible for knowing and abiding by these rules.
           </p>
           <h2>harassment</h2>
-          harassment includes:
+          <p>harassment is not acceptable in any form. this includes:</p>
           <ul>
             <li>
               offensive comments related to gender, gender identity and
@@ -124,23 +124,25 @@ const CodeOfConduct = () => {
           </ul>
           <h2>abuse of trust</h2>
           <p>
-            the abuse of trust within the network is extremely damaging for its
-            development. misappropriation of intellectual property amongst
-            female:pressure members is a worst case scenario in this regard, in
-            particular if the wronged party is a member of a marginalized group.
-            such behaviour will not be tolerated. for example, the use of
-            aboriginal/indigenous music, storytelling and wordplay must be 100%
-            supported by the aboriginal/indigenous person, stakeholder or owner
-            of original property or it cannot be reproduced in any analog or
-            digital format.
+            the abuse of trust within the network is extremely damaging to its
+            development. the misappropriation of intellectual property amongst
+            female:pressure members is a worst-case scenario in this regard,
+            especially when the wronged party belongs to a marginalized group.
+            such behaviour will not be tolerated. this applies in particular to
+            cultural heritage: aboriginal and indigenous music, storytelling and
+            wordplay may only be used, adapted or reproduced, in any analog or
+            digital form, with the full and explicit consent of the aboriginal
+            or indigenous person or community it belongs to.
           </p>
         </section>
 
         <section>
           <h2>reservation</h2>
-          female:pressure prioritizes marginalized people's safety over
-          privileged people's comfort. therefore, our awareness team reserves
-          the right not to act on:
+          <p>
+            female:pressure prioritizes marginalized people's safety over
+            privileged people's comfort. therefore, our awareness team reserves
+            the right not to act on:
+          </p>
           <ul>
             <li>
               complaints regarding 'reverse'-isms, including 'reverse racism',
