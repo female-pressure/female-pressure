@@ -168,7 +168,7 @@ export default async function AboutPage() {
             >
               alex dohm
             </Link>
-            : site structure, ux/ui design
+            : first structure, ux/ui design
             <br />
             <Link
               className="clickLink"
@@ -201,7 +201,7 @@ export default async function AboutPage() {
             >
               electric indigo
             </Link>
-            : project direction, content, programming
+            : project direction, content, coding
             <br />
             <Link
               className="clickLink"
@@ -223,7 +223,7 @@ export default async function AboutPage() {
             >
               max kossatz
             </Link>
-            : devops, security consulting
+            : devops, consulting
             <br />
             <Link
               className="clickLink"
@@ -256,7 +256,7 @@ export default async function AboutPage() {
             >
               ulrich berthold
             </Link>
-            : backend & frontend programming
+            : backend, frontend, devops
           </p>
           <p>
             geodata provided by{" "}
