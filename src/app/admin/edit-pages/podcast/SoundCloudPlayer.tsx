@@ -1,7 +1,4 @@
-import {
-  getPodcastEmbedSrc,
-  isPodcastIframeHtml,
-} from "@/lib/podcastSoundcloud"
+import { getPodcastEmbedSrc } from "@/lib/podcastSoundcloud"
 import styles from "./SoundCloudPlayer.module.scss"
 
 type Props = {
