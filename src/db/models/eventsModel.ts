@@ -1,16 +1,44 @@
-import { runQuery } from "../db"
+import { runQuery, runUpdateQuery, withTransaction } from "../db"
+import type { Executor } from "../db"
 import type Events from "../../interfaces/models/events"
+
+interface EventArtistInsert {
+  artist: string
+  member_id: number | null
+  connector: string | null
+}
+
+interface EventInsert {
+  date: string
+  event: string
+  location: string
+  loc_link: string | null
+  city: string | null
+  info: string | null
+  info_link: string | null
+  start_word: string
+  artists: EventArtistInsert[]
+}
+
+interface EventFormOptions {
+  intros: string[]
+  connectors: string[]
+}
+
+// Temporary until event connector values have their own database catalog.
+// Delimiters include the spaces required when the public lineup is concatenated.
+const EVENT_CONNECTORS = [", ", " & ", " b2b ", ",/w "]
 
 const getEvents = async (): Promise<Events[]> => {
   const query = `
-        SELECT e.date
+        SELECT e.date::text AS date
              , e.event
              , e.location
              , e.loc_link
              , e.city
              , e.info
              , e.info_link
-             , e.start_word || ' ' AS start_word
+             , e.start_word
              , a.lineup
         FROM events e
         LEFT JOIN (
@@ -21,6 +49,7 @@ const getEvents = async (): Promise<Events[]> => {
                        jsonb_build_object(
                             'artist', ea.artist,
                             'delimiter', ea.delimiter,
+                            'member_id', ea.member_id,
                             'slug', m.slug
                        ) 
                        ORDER BY ea.rank
@@ -37,4 +66,176 @@ const getEvents = async (): Promise<Events[]> => {
   return await runQuery(query)
 }
 
-export { getEvents }
+const getEventFormOptions = async (): Promise<EventFormOptions> => {
+  const introRows = await runQuery<{ value: string }>(`
+    SELECT DISTINCT start_word AS value
+    FROM events
+    WHERE start_word IS NOT NULL AND start_word <> ''
+    ORDER BY value
+  `)
+
+  return {
+    intros: introRows.map(({ value }) => value),
+    connectors: EVENT_CONNECTORS,
+  }
+}
+
+const eventExists = async (
+  date: string,
+  event: string,
+  location: string
+): Promise<boolean> => {
+  const rows = await runQuery<{ exists: number }>(
+    `
+      SELECT 1 AS exists
+      FROM events
+      WHERE date = $1 AND event = $2 AND location = $3
+      LIMIT 1
+    `,
+    [date, event, location]
+  )
+
+  return rows.length > 0
+}
+
+const eventMembersExist = async (memberIds: number[]): Promise<boolean> => {
+  const uniqueIds = [...new Set(memberIds)]
+  if (uniqueIds.length === 0) {
+    return true
+  }
+
+  const rows = await runQuery<{ member_id: number }>(
+    `
+      SELECT member_id
+      FROM members
+      WHERE member_id = ANY($1::integer[]) AND member_status >= 'member'
+    `,
+    [uniqueIds]
+  )
+
+  return rows.length === uniqueIds.length
+}
+
+const insertEventArtists = async (
+  event: EventInsert,
+  executor: Executor
+): Promise<void> => {
+  for (const [index, artist] of event.artists.entries()) {
+    const delimiter = event.artists[index + 1]?.connector ?? null
+    await runUpdateQuery(
+      `
+        INSERT INTO eventartists (
+          date, event, location, rank, artist, delimiter, member_id
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7)
+      `,
+      [
+        event.date,
+        event.event,
+        event.location,
+        index + 1,
+        artist.artist,
+        delimiter,
+        artist.member_id,
+      ],
+      executor
+    )
+  }
+}
+
+const insertEvent = async (event: EventInsert): Promise<void> => {
+  await withTransaction(async (client) => {
+    await runUpdateQuery(
+      `
+        INSERT INTO events (
+          date, event, location, loc_link, city, info, info_link, start_word
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+      `,
+      [
+        event.date,
+        event.event,
+        event.location,
+        event.loc_link,
+        event.city,
+        event.info,
+        event.info_link,
+        event.start_word,
+      ],
+      client
+    )
+
+    await insertEventArtists(event, client)
+  })
+}
+
+const updateEvent = async (
+  originalDate: string,
+  originalEvent: string,
+  originalLocation: string,
+  event: EventInsert
+): Promise<boolean> =>
+  await withTransaction(async (client) => {
+    const rowCount = await runUpdateQuery(
+      `
+        UPDATE events
+        SET date = $1,
+            event = $2,
+            location = $3,
+            loc_link = $4,
+            city = $5,
+            info = $6,
+            info_link = $7,
+            start_word = $8
+        WHERE date = $9 AND event = $10 AND location = $11
+      `,
+      [
+        event.date,
+        event.event,
+        event.location,
+        event.loc_link,
+        event.city,
+        event.info,
+        event.info_link,
+        event.start_word,
+        originalDate,
+        originalEvent,
+        originalLocation,
+      ],
+      client
+    )
+
+    if (rowCount !== 1) {
+      return false
+    }
+
+    await runUpdateQuery(
+      `DELETE FROM eventartists WHERE date = $1 AND event = $2 AND location = $3`,
+      [event.date, event.event, event.location],
+      client
+    )
+    await insertEventArtists(event, client)
+    return true
+  })
+
+const deleteEvent = async (
+  date: string,
+  event: string,
+  location: string
+): Promise<boolean> => {
+  const rowCount = await runUpdateQuery(
+    `DELETE FROM events WHERE date = $1 AND event = $2 AND location = $3`,
+    [date, event, location]
+  )
+  return rowCount === 1
+}
+
+export {
+  deleteEvent,
+  eventExists,
+  eventMembersExist,
+  getEventFormOptions,
+  getEvents,
+  insertEvent,
+  updateEvent,
+}
+
+export type { EventFormOptions, EventInsert }

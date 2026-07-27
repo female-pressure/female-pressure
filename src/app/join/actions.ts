@@ -9,6 +9,7 @@ import { encryptObject } from "@/lib/crypto"
 import { sendVerificationEmail } from "@/lib/emailVerification"
 import { getMaxCatalogInterval } from "@/db/models/maxCatalogModel"
 import { formatDuration } from "@/lib/timeFormat"
+import { emailExistsCode } from "@/lib/validation/errorMessages"
 
 export async function submitJoinForm(formData: unknown) {
   const errors: { [key: string]: string } = {}
@@ -32,13 +33,9 @@ export async function submitJoinForm(formData: unknown) {
   // extract email from form data (even if validation failed)
   const { email } = data!
 
-  // Check for duplicate email regardless of other validation errors
-  // if the email itself is invalid, it is not gonna find a duplicate as all
-  // emails in the database will be valid
   const emailExists = await checkEmailExists(email)
   if (emailExists) {
-    errors.email =
-      "sorry, this email is already associated with a member account. please double check, perhaps you already have an entry in our database. if not, please choose a different address."
+    errors.email = emailExistsCode
   }
 
   // if there are any errors, return them now

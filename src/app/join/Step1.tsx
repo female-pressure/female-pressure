@@ -67,6 +67,13 @@ const Step1: React.FC<Props> = ({ onNext }) => {
     <>
       <h1>join female:pressure</h1>
       <div className={styles.formWrapper}>
+        <p style={{ marginBottom: "24px" }}>
+          already a female:pressure member? you do not need to join again.{" "}
+          <Link href="/member/login" className="clickLink" scroll={true}>
+            log in
+          </Link>{" "}
+          with your existing username and password.
+        </p>
         <ol className={localStyles.list}>
           <li>
             <p>

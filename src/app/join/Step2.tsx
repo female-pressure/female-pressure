@@ -8,6 +8,8 @@ import { ZodError, z } from "zod"
 import { deleteKey } from "@/lib/object"
 import { joinFormSchema } from "@/lib/validation/schemas"
 import { fromZodError } from "@/lib/validation"
+import { emailExistsCode } from "@/lib/validation/errorMessages"
+import EmailExistsError from "./EmailExistsError"
 import { useClickOutside } from "@/hooks/useClickOutside"
 import InputError from "@/components/form/InputError"
 import SubmitButton from "@/components/form/SubmitButton"
@@ -187,7 +189,13 @@ export default function Step2({
           info="please enter the email you’d like to use for your account."
           value={formData.email}
           onChange={handleChange}
-          error={errors.email}
+          error={
+            errors.email === emailExistsCode ? (
+              <EmailExistsError />
+            ) : (
+              errors.email
+            )
+          }
           required
         />
         <InputFieldGroup

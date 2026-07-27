@@ -1,0 +1,29 @@
+.formWrapper {
+  max-width: 640px;
+}
+
+.tracklistTextarea {
+  min-height: 220px;
+  font-family: inherit;
+}
+
+.descriptionTextarea {
+  min-height: 160px;
+  font-family: inherit;
+}
+
+.embedTextarea {
+  min-height: 120px;
+  font-family: inherit;
+}
+
+.sectionHeading {
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+  font-size: 1rem;
+}
+
+.successMessage {
+  color: #1a7f37;
+  margin-top: 0.75rem;
+}

@@ -24,6 +24,8 @@ const memberAlreadyDeletedError = "this member profile was already deleted."
 const internalServerError =
   "an unexpected error occurred. please try again later."
 
+const emailExistsCode = "email-exists"
+
 export {
   aliasMatchesDisplayNameError,
   duplicateEntryError,
@@ -43,4 +45,6 @@ export {
   memberAlreadyDeletedError,
   // general errors
   internalServerError,
+  // join flow: email already in use (code, resolved to a rich message client-side)
+  emailExistsCode,
 }

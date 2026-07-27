@@ -10,6 +10,7 @@ import type {
   Member,
   MemberSearchResult,
   SortOrder,
+  AdminMemberSearchOption,
 } from "@/interfaces/models/search"
 
 import { log } from "@/lib/log"
@@ -23,6 +24,40 @@ async function getMemberCount(): Promise<number> {
   `
   const result = await runQuery<{ member_count: number }>(queryString)
   return result[0].member_count
+}
+
+async function findAdminMembersByName(
+  term: string
+): Promise<AdminMemberSearchOption[]> {
+  return await runQuery<AdminMemberSearchOption>(
+    `
+SELECT
+  m.member_id,
+  display_name.name AS display_name,
+  m.slug
+FROM members m
+JOIN names display_name
+  ON display_name.member_id = m.member_id
+  AND display_name.name_type = 'display_name'
+WHERE m.member_status >= 'member'
+  AND EXISTS (
+    SELECT 1
+    FROM names searchable_name
+    WHERE searchable_name.member_id = m.member_id
+      AND searchable_name.name_type IN ('display_name', 'alias', 'band')
+      AND searchable_name.search_name LIKE '%' || lt_unaccent($1) || '%'
+  )
+ORDER BY
+  CASE
+    WHEN display_name.search_name = lt_unaccent($1) THEN 0
+    WHEN display_name.search_name LIKE lt_unaccent($1) || '%' THEN 1
+    ELSE 2
+  END,
+  display_name.search_name
+LIMIT 10
+    `,
+    [term]
+  )
 }
 
 async function getMembersPerCountry(): Promise<
@@ -438,4 +473,5 @@ export {
   getMembersPerCountry,
   getGenres,
   getWorkFields,
+  findAdminMembersByName,
 }

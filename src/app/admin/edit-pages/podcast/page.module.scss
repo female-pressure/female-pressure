@@ -1,0 +1,75 @@
+@use "../../../../styles/variables.module" as v;
+
+.podcastSection {
+  margin-top: v.$large-gap;
+}
+
+.podcastTable {
+  width: 100%;
+  border-top: 2px solid var(--fp-accent, #{v.$admin-accent});
+}
+
+.podcastRow {
+  display: grid;
+  grid-template-columns: minmax(90px, 0.4fr) minmax(0, 2fr) auto;
+  align-items: start;
+  gap: v.$small-gap;
+  padding: 10px;
+  border-bottom: 2px solid var(--fp-accent, #{v.$admin-accent});
+}
+
+.podcastRowEditing {
+  background-color: rgba(v.$admin-accent, 0.15);
+}
+
+.podcastNumber,
+.podcastTitle {
+  min-width: 0;
+}
+
+.podcastNumber {
+  color: v.$admin-accent-text;
+  font-size: 20px;
+}
+
+.podcastActions {
+  display: flex;
+  flex-direction: column;
+  gap: v.$mini-gap;
+
+  button {
+    min-width: 75px;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 0;
+    background-color: rgba(v.$admin-accent, 0.5);
+    color: black;
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+  }
+
+  button:last-child {
+    background-color: rgba(v.$error, 0.5);
+    color: black;
+  }
+}
+
+.deleteError {
+  color: v.$error;
+}
+
+@media (max-width: v.$tablet) {
+  .podcastRow {
+    grid-template-columns: auto 1fr;
+  }
+
+  .podcastActions {
+    grid-column: 1 / -1;
+  }
+}

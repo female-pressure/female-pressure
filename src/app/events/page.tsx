@@ -33,18 +33,22 @@ const EventsPage = async () => {
               <div className={styles.eventContent}>
                 <p className={styles.eventTitle}>
                   {item.event} @{" "}
-                  <Link
-                    className="clickLink"
-                    href={item.loc_link as Route}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {item.location}
-                  </Link>
+                  {item.loc_link ? (
+                    <Link
+                      className="clickLink"
+                      href={item.loc_link as Route}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {item.location}
+                    </Link>
+                  ) : (
+                    item.location
+                  )}
                   {item.city ? `, ${item.city}` : null}
                 </p>
                 <p className={styles.eventDescription}>
-                  [{item.start_word}
+                  [{item.start_word}{" "}
                   {item.lineup.map((artist, index) => (
                     <React.Fragment key={index}>
                       <Link
@@ -61,14 +65,18 @@ const EventsPage = async () => {
                 </p>
                 <p className={styles.eventInfo}>
                   more info at:{" "}
-                  <Link
-                    className="clickLink"
-                    href={item.info_link as Route}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {item.info}
-                  </Link>
+                  {item.info_link ? (
+                    <Link
+                      className="clickLink"
+                      href={item.info_link as Route}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {item.info}
+                    </Link>
+                  ) : (
+                    item.info
+                  )}
                 </p>
               </div>
             </div>

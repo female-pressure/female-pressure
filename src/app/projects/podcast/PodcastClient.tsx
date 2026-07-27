@@ -5,6 +5,7 @@ import Link from "next/link"
 import styles from "./podcast.module.scss"
 import { range } from "@/lib/lists"
 import type Podcast from "@/interfaces/models/podcast"
+import { isPodcastEmbed, isPodcastIframeHtml } from "@/lib/podcastSoundcloud"
 
 type Props = {
   items: Podcast[]
@@ -38,8 +39,7 @@ const buildRanges = (
   return ranges
 }
 
-const isEmbedUrl = (url: string): boolean =>
-  url.includes("w.soundcloud.com/player") || url.includes("player?url=")
+const isEmbedUrl = (value: string): boolean => isPodcastEmbed(value)
 
 export default function PodcastClient({ items }: Props) {
   const listRef = useRef<HTMLDivElement>(null)
@@ -126,10 +126,6 @@ export default function PodcastClient({ items }: Props) {
         {pagedItems.map((item) => {
           const title =
             item.is_special && item.special_title ? item.special_title : null
-          const isEmbed = item.podcast_link
-            ? isEmbedUrl(item.podcast_link)
-            : false
-
           const artistName = item.recording_artist ? (
             item.slug ? (
               <Link
@@ -169,7 +165,12 @@ export default function PodcastClient({ items }: Props) {
                 )}
               </div>
 
-              {item.podcast_link && isEmbed ? (
+              {item.podcast_link && isPodcastIframeHtml(item.podcast_link) ? (
+                <div
+                  className={styles.podcastEmbed}
+                  dangerouslySetInnerHTML={{ __html: item.podcast_link }}
+                />
+              ) : item.podcast_link && isEmbedUrl(item.podcast_link) ? (
                 <div className={styles.podcastEmbed}>
                   <iframe
                     allow="autoplay"

@@ -4,6 +4,7 @@ import footer from "@/email/footer"
 import { auth } from "@/lib/auth-server"
 import { sendMail } from "@/lib/email"
 import { deleteMemberApplication } from "@/db/models/memberApplicationModel"
+import { composeDeclineDuplicateEmail } from "@/email/declineEmail"
 
 type RouteContext = {
   params: Promise<{ memberId: string }>
@@ -21,20 +22,32 @@ export async function POST(req: NextRequest, context: RouteContext) {
 
   try {
     const { memberId } = await context.params
-    const email = await deleteMemberApplication(memberId)
-    if (!email) {
+    const applicant = await deleteMemberApplication(memberId)
+    if (!applicant) {
       return NextResponse.json(
         { error: "join request not found" },
         { status: 404 }
       )
     }
 
-    const { message } = await req.json()
+    const payload = await req.json()
     const subject = "your application to join female:pressure"
 
-    sendMail(email, {
+    // A duplicate decline sends { intro, outro } and the links are composed
+    // here (server-side, real BASE_URL) so they can't be edited away; a normal
+    // decline sends the full { message } as before.
+    const body =
+      typeof payload?.intro === "string" && typeof payload?.outro === "string"
+        ? composeDeclineDuplicateEmail({
+            firstName: applicant.first_name ?? "",
+            intro: payload.intro,
+            outro: payload.outro,
+          })
+        : payload.message
+
+    sendMail(applicant.email, {
       subject,
-      body: message,
+      body,
       footer,
     })
 

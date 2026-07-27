@@ -228,13 +228,16 @@ const JoinRequestsTable = ({
     setSelectedId(null)
   }
 
-  async function declineRequest({ member_id }: JoinRequest, message: string) {
+  async function declineRequest(
+    { member_id }: JoinRequest,
+    payload: { message: string } | { intro: string; outro: string }
+  ) {
     const response = await fetch(
       `/api/admin/join-requests/${member_id}/decline`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message }),
+        body: JSON.stringify(payload),
       }
     )
     if (!response.ok) {
@@ -248,11 +251,18 @@ const JoinRequestsTable = ({
     setRequestToDelete(request)
   }
 
+  const selectedIsDuplicate =
+    (tableRequests.find((request) => request.member_id === selectedId)
+      ?.possible_duplicates?.length ?? 0) > 0
+
   return (
     <div
       className={classnames(
         styles.wrapper,
-        selectedId !== null && styles.wrapperDetailOpen
+        selectedId !== null &&
+          (selectedIsDuplicate
+            ? styles.wrapperDetailOpenTall
+            : styles.wrapperDetailOpen)
       )}
     >
       <div className={styles.pageSizeControlRow}>
@@ -336,6 +346,19 @@ const JoinRequestsTable = ({
                 .filter((name): name is string => Boolean(name))
                 .join(" ") || "-"
             const artistName = request.artist_name ?? "-"
+            const dups = request.possible_duplicates ?? []
+            const nameMatched = dups.some((d) => d.matched_on.includes("name"))
+            const artistMatched = dups.some((d) =>
+              d.matched_on.includes("artist name")
+            )
+            const dupTitle =
+              dups.length > 0
+                ? `possible existing member${dups.length > 1 ? "s" : ""}, check before approving`
+                : undefined
+            // flag each column that actually matched; fall back to the name
+            // cell if the only match came from something else (e.g. email) so a
+            // flagged row is never left with no visible marker
+            const nameFlag = nameMatched || (dups.length > 0 && !artistMatched)
 
             return (
               <div
@@ -363,11 +386,39 @@ const JoinRequestsTable = ({
                   <div className={styles.tableCell}>
                     {formatDate(request.created)}
                   </div>
-                  <div className={styles.tableCell} title={fullName}>
-                    {fullName}
+                  <div className={classnames(styles.tableCell, styles.dupCell)}>
+                    {nameFlag && (
+                      <span
+                        className={styles.dupFlag}
+                        tabIndex={0}
+                        aria-label={dupTitle}
+                      >
+                        !
+                        <span className={styles.dupTooltip} role="tooltip">
+                          {dupTitle}
+                        </span>
+                      </span>
+                    )}
+                    <span className={styles.cellText} title={fullName}>
+                      {fullName}
+                    </span>
                   </div>
-                  <div className={styles.tableCell} title={artistName}>
-                    {artistName}
+                  <div className={classnames(styles.tableCell, styles.dupCell)}>
+                    {artistMatched && (
+                      <span
+                        className={styles.dupFlag}
+                        tabIndex={0}
+                        aria-label={dupTitle}
+                      >
+                        !
+                        <span className={styles.dupTooltip} role="tooltip">
+                          {dupTitle}
+                        </span>
+                      </span>
+                    )}
+                    <span className={styles.cellText} title={artistName}>
+                      {artistName}
+                    </span>
                   </div>
                   <div
                     className={classnames(

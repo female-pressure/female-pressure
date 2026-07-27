@@ -2,6 +2,8 @@ interface Podcast {
   number: number
   is_special: boolean
   special_title: string | null
+  member_id: number | null
+  member_display_name: string | null
   podcast_link: string | null
   description_html: string
   tracklist: string[]

@@ -29,6 +29,8 @@ interface Props {
   errors?: string[]
   hasError?: boolean
   readOnly?: boolean
+  placeholder?: string
+  sortable?: boolean
 }
 
 interface WebLinkEntry {
@@ -254,7 +256,7 @@ const WebLinkGroupField = (props: Props) => {
   return (
     <div className={addableStyles.addableField}>
       {entries.length > 0 &&
-        (props.readOnly ? (
+        (props.readOnly || props.sortable === false ? (
           entries.map(({ id, link }, index) => (
             <div key={id} className={styles.webLinkFieldUnit}>
               {renderLinkBody(link, index)}
@@ -295,7 +297,7 @@ const WebLinkGroupField = (props: Props) => {
                   setCurrentLinkError(null)
                 }
               }}
-              placeholder="add web link"
+              placeholder={props.placeholder ?? "add web link"}
               className={classnames(
                 formStyles.input,
                 styles.inputWithLeftIcon,
