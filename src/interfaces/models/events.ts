@@ -1,17 +1,18 @@
 interface Artist {
-  slug: string
+  member_id: number | null
+  slug: string | null
   artist: string
-  delimiter: string
+  delimiter: string | null
 }
 
 interface Events {
   date: string
   event: string
   location: string
-  loc_link: string
-  city: string
-  info: string
-  info_link: string
+  loc_link: string | null
+  city: string | null
+  info: string | null
+  info_link: string | null
   start_word: string
   lineup: Artist[]
 }

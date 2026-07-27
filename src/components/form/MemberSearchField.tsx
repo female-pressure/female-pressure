@@ -12,6 +12,9 @@ type Props = {
   onChange: (value: string) => void
   onSelect: (member: AdminMemberSearchOption) => void
   onClearSelection: () => void
+  id?: string
+  name?: string
+  placeholder?: string
 }
 
 const MemberSearchField = ({
@@ -20,6 +23,9 @@ const MemberSearchField = ({
   onChange,
   onSelect,
   onClearSelection,
+  id = "recording_artist",
+  name = "recording_artist",
+  placeholder = "search members or enter an artist name",
 }: Props) => {
   const containerRef = useRef<HTMLDivElement>(null)
   const requestRef = useRef<AbortController | null>(null)
@@ -127,8 +133,8 @@ const MemberSearchField = ({
     >
       <div className={styles.searchControl}>
         <SearchInput
-          id="recording_artist"
-          name="recording_artist"
+          id={id}
+          name={name}
           value={value}
           onChange={onChange}
           onFocus={() => {
@@ -136,7 +142,7 @@ const MemberSearchField = ({
               setIsOpen(true)
             }
           }}
-          placeholder="search members or enter an artist name"
+          placeholder={placeholder}
           type="full-width"
         />
       </div>
