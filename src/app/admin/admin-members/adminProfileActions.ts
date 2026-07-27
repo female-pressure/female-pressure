@@ -5,7 +5,12 @@ import type { MaxCatalogLimits } from "@/interfaces/models/maxCatalog"
 
 import { requireSuperadmin } from "@/lib/auth-server"
 import { MemberNotFoundError } from "@/db/db"
-import { updateMember, updateMemberProfile } from "@/db/models/memberModel"
+import {
+  getMemberStatus,
+  updateMember,
+  updateMemberProfile,
+} from "@/db/models/memberModel"
+import { isMemberEditable } from "@/lib/memberStatus"
 import { withLegacyConsentBypass } from "@/db/legacyConsent"
 import { memberProfileSettingsSchema } from "@/lib/validation/schemas"
 import { memberDeletedDuringEditError } from "@/lib/validation/errorMessages"
@@ -24,6 +29,17 @@ export async function updateMemberProfileAsAdmin(
     return { error: authError }
   }
 
+  const status = await getMemberStatus(memberId)
+  if (status === null) {
+    return { success: false, error: memberDeletedDuringEditError }
+  }
+  if (!isMemberEditable(status)) {
+    return {
+      success: false,
+      error: "this member's status does not allow profile editing",
+    }
+  }
+
   // year_deceased is superadmin-only, so it stays out of the shared member
   // schema and is validated here: empty clears it (null), otherwise it has to
   // be four digits.
@@ -31,7 +47,7 @@ export async function updateMemberProfileAsAdmin(
   if (trimmedYear !== "" && !/^\d{4}$/.test(trimmedYear)) {
     return {
       success: false,
-      errors: { year_deceased: ["enter a four digit year or leave it empty."] },
+      errors: { year_deceased: ["enter a four digit year or leave it empty"] },
     }
   }
   const year_deceased = trimmedYear === "" ? null : Number(trimmedYear)

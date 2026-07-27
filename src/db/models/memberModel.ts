@@ -1,6 +1,7 @@
 import type DiscloseLevel from "@/interfaces/DiscloseLevel"
 import type { Member, MemberProfileData } from "@/interfaces/models/members"
 import type { Role } from "@/interfaces/Role"
+import type MemberStatus from "@/interfaces/MemberStatus"
 import type {
   Member as SearchResultMember,
   SitemapMember,
@@ -512,6 +513,18 @@ async function getMember(memberId: string): Promise<Member> {
   return result[0] as Member
 }
 
+async function getMemberStatus(
+  memberId: string,
+  executor?: Executor
+): Promise<MemberStatus | null> {
+  const result = await runQuery<{ member_status: MemberStatus }>(
+    `SELECT member_status FROM members WHERE member_id = $1`,
+    [memberId],
+    executor
+  )
+  return result[0]?.member_status ?? null
+}
+
 /*
  * Get member data for the profile page
  *
@@ -820,6 +833,7 @@ export {
   fetchAdminMemberById,
   followMember,
   getMember,
+  getMemberStatus,
   getMemberProfileData,
   getSitemapData,
   isMemberRecordLocked,
