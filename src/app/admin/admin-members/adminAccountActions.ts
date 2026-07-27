@@ -12,7 +12,12 @@ import {
   memberExists,
   setDisplayName,
 } from "@/db/models/nameModel"
-import { deleteMember, updateMember } from "@/db/models/memberModel"
+import {
+  deleteMember,
+  getMemberStatus,
+  updateMember,
+} from "@/db/models/memberModel"
+import { canBeMadeAdmin, isMemberEditable } from "@/lib/memberStatus"
 import { deleteAllSessionsForMember } from "@/db/models/sessionModel"
 import { withLegacyConsentBypass } from "@/db/legacyConsent"
 import {
@@ -28,6 +33,17 @@ export async function updateDisplayNameAsAdmin(
   const authError = await requireSuperadmin()
   if (authError) {
     return { success: false, error: authError }
+  }
+
+  const status = await getMemberStatus(memberId)
+  if (status === null) {
+    return { success: false, error: memberDeletedDuringEditError }
+  }
+  if (!isMemberEditable(status)) {
+    return {
+      success: false,
+      error: "this member's status does not allow editing the display name",
+    }
   }
 
   const parsed = displayNameValidator.safeParse(displayName)
@@ -95,6 +111,20 @@ export async function updateMemberSlugAsAdmin(
   const authError = await requireSuperadmin()
   if (authError) {
     return { success: false, error: authError }
+  }
+
+  const status = await getMemberStatus(memberId)
+  if (status === null) {
+    return { success: false, error: memberDeletedDuringEditError }
+  }
+  if (!isMemberEditable(status)) {
+    return {
+      success: false,
+      error: formError,
+      errors: {
+        slug: ["this member's status does not allow editing the slug"],
+      },
+    }
   }
 
   // the client sanitizer only strips disallowed characters, so enforce the
@@ -168,6 +198,17 @@ export async function updateAdminStatusAsAdmin(
     return { success: false, error: authError }
   }
 
+  const status = await getMemberStatus(memberId)
+  if (status === null) {
+    return { success: false, error: memberDeletedDuringEditError }
+  }
+  if (!canBeMadeAdmin(status)) {
+    return {
+      success: false,
+      error: "this member can't be given an admin role",
+    }
+  }
+
   const result = await withLegacyConsentBypass(memberId, (client) =>
     updateMember(memberId, { admin_status: adminStatus }, client)
   )
@@ -205,6 +246,18 @@ export async function deleteMemberAsAdmin(memberId: string) {
   const authError = await requireSuperadmin()
   if (authError) {
     return { success: false, error: authError }
+  }
+
+  const status = await getMemberStatus(memberId)
+  if (status === null) {
+    return { success: false, error: memberAlreadyDeletedError }
+  }
+  if (!isMemberEditable(status)) {
+    return {
+      success: false,
+      error:
+        "this member can't be deleted here. applicants and approved members are removed in the join-requests section.",
+    }
   }
 
   await deleteAllSessionsForMember(memberId)

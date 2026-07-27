@@ -2,11 +2,7 @@
 
 import type { Member } from "@/interfaces/models/members"
 
-import {
-  canBeMadeAdmin,
-  hasPublicProfile,
-  isMemberEditable,
-} from "@/lib/memberStatus"
+import { canBeMadeAdmin, isMemberEditable } from "@/lib/memberStatus"
 import AdminMemberIdStatus from "./AdminMemberIdStatus"
 import AdminMemberInfoFields from "./AdminMemberInfoFields"
 import AdminDisplayNameForm from "./AdminDisplayNameForm"
@@ -30,13 +26,13 @@ const AdminAccountEditForm = ({
   adminStatuses,
   onDeleted,
 }: Props) => {
-  const showPublicProfileFields = hasPublicProfile(member.member_status)
+  const showEditableProfileFields = isMemberEditable(member.member_status)
 
   return (
     <div className={styles.accountTab}>
       <AdminMemberIdStatus member={member} />
       <div className={styles.accountSections}>
-        {showPublicProfileFields && (
+        {showEditableProfileFields && (
           <>
             <AdminDisplayNameForm memberId={memberId} member={member} />
             <AdminSlugEditForm
