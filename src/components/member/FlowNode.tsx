@@ -12,7 +12,9 @@ interface Props {
 }
 
 const FlowNode = ({ children, className, status, title }: Props) => {
-  useLayoutEffect(() => window.scrollTo({ top: 0 }), [])
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0 })
+  }, [])
   return (
     <div
       className={classnames(

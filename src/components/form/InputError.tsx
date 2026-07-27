@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react"
+import type { CSSProperties, ReactNode } from "react"
 
 import styles from "./Form.module.scss"
 
@@ -6,7 +6,7 @@ const InputError = ({
   error,
   style,
 }: {
-  error: string | string[]
+  error: ReactNode
   style?: CSSProperties
 }) => (
   <p className={styles.errorMessage} style={style}>

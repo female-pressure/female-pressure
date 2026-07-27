@@ -1,3 +1,11 @@
+export type PossibleDuplicate = {
+  member_id: number
+  slug: string | null
+  display_name: string | null
+  matched_on: string[]
+  is_legacy: boolean
+}
+
 export type JoinRequest = {
   member_id: number
   created: Date
@@ -13,6 +21,7 @@ export type JoinRequest = {
   web_link: string | null
   workfields: string[] | null
   comment: string | null
+  possible_duplicates: PossibleDuplicate[]
 }
 
 export type PendingAccount = {

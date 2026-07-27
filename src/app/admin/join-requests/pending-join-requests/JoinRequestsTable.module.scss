@@ -86,7 +86,11 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
 }
 
 .wrapperDetailOpen {
-  padding-bottom: 670px;
+  padding-bottom: 680px;
+}
+
+.wrapperDetailOpenTall {
+  padding-bottom: 780px;
 }
 
 .tableCell {
@@ -186,9 +190,13 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
   border: 1px solid var(--fp-accent, #{v.$mint});
   padding: 20px;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
-  min-height: 650px;
+  min-height: 640px;
   display: flex;
   flex-direction: column;
+}
+
+.detailPanelTall {
+  min-height: 720px;
 }
 
 .detailTopGrid {
@@ -445,6 +453,7 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
 // The closing segment grows to fill the leftover space...
 .composerSegment {
   flex: 1 1 0;
+  min-height: 130px;
 }
 
 .declineButton {
@@ -489,4 +498,105 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
 
 .showAllPagesBtn {
   display: none;
+}
+
+.dupCell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow: visible;
+}
+
+.cellText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.dupFlag {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background-color: v.$error;
+  color: white;
+  font-size: 11px;
+  font-weight: bold;
+  line-height: 1;
+  flex-shrink: 0;
+  cursor: help;
+}
+
+.dupTooltip {
+  visibility: hidden;
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 100;
+  width: max-content;
+  max-width: 240px;
+  padding: 6px 10px;
+  background-color: v.$error;
+  color: white;
+  font-size: 12px;
+  font-weight: normal;
+  line-height: 1.3;
+  white-space: normal;
+  text-align: center;
+  text-transform: lowercase;
+  box-shadow: 0 8px 20px 2px rgba(0, 0, 0, 0.15);
+  pointer-events: none;
+}
+
+.dupFlag:hover .dupTooltip,
+.dupFlag:focus .dupTooltip,
+.dupFlag:focus-visible .dupTooltip {
+  visibility: visible;
+}
+
+.dupPanel {
+  margin-top: 16px;
+  padding: 12px;
+  border: 1px solid v.$error;
+  background-color: rgba(248, 46, 101, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow: hidden;
+}
+
+.dupItem {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  font-size: 14px;
+}
+
+.dupLink {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dupLegacyTag {
+  flex-shrink: 0;
+  margin-left: 8px;
+  background-color: v.$error;
+  color: white;
+  font-size: 11px;
+  padding: 1px 6px;
+  text-transform: lowercase;
+}
+
+.dupReason {
+  flex-shrink: 0;
+  white-space: nowrap;
+  color: rgba(0, 0, 0, 0.7);
+  text-transform: lowercase;
 }

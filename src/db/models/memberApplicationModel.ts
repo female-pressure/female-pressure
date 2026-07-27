@@ -133,16 +133,19 @@ async function createMemberApplication(
 
 async function deleteMemberApplication(
   memberId: string
-): Promise<string | null> {
+): Promise<{ email: string; first_name: string | null } | null> {
   const query = `
     DELETE FROM members
           WHERE member_id = $1
             AND member_status = 'applicant'
             AND email IS NOT NULL     -- applicants with unverified email are not shown in the admin form
-      RETURNING email
+      RETURNING email, first_name
   `
-  const result = await runQuery<{ email: string }>(query, [memberId])
-  return result.length > 0 ? result[0].email : null
+  const result = await runQuery<{ email: string; first_name: string | null }>(
+    query,
+    [memberId]
+  )
+  return result.length > 0 ? result[0] : null
 }
 
 async function createAccount(
@@ -267,6 +270,7 @@ async function fetchJoinRequests(): Promise<JoinRequest[]> {
          , m.comment
          , a.name AS locked_by
          , extract(epoch from m.locked_until - current_timestamp) AS seconds_locked
+         , COALESCE(dpq.possible_duplicates, '[]'::json) AS possible_duplicates
       FROM members m
  LEFT JOIN names wl
            ON m.member_id = wl.member_id
@@ -285,6 +289,84 @@ async function fetchJoinRequests(): Promise<JoinRequest[]> {
         GROUP BY c.member_id
            ) wf
            ON wf.member_id = m.member_id
+ LEFT JOIN LATERAL (
+          SELECT JSON_AGG(
+                   JSON_BUILD_OBJECT(
+                     'member_id', d.member_id,
+                     'slug', d.slug,
+                     'display_name', dn.name,
+                     'is_legacy', d.old_login IS NOT NULL,
+                     'matched_on', d.matched_on
+                   )
+                   ORDER BY (d.old_login IS NOT NULL) DESC
+                 ) AS possible_duplicates
+            FROM (
+                  SELECT dm.member_id
+                       , dm.slug
+                       , dm.old_login
+                       , ARRAY_REMOVE(ARRAY[
+                           CASE
+                             WHEN m.first_name IS NOT NULL
+                              AND m.last_name IS NOT NULL
+                              AND fp_admin.lt_unaccent(dm.first_name) = fp_admin.lt_unaccent(m.first_name)
+                              AND fp_admin.lt_unaccent(dm.last_name) = fp_admin.lt_unaccent(m.last_name)
+                             THEN 'name'
+                           END,
+                           CASE
+                             WHEN m.display_name_tobe IS NOT NULL
+                              AND EXISTS (
+                                    SELECT 1
+                                      FROM names nx
+                                     WHERE nx.member_id = dm.member_id
+                                       AND nx.name_type IN (
+                                             'display_name'::name_type,
+                                             'alias'::name_type,
+                                             'band'::name_type
+                                           )
+                                       AND nx.search_name = fp_admin.lt_unaccent(m.display_name_tobe)
+                                  )
+                             THEN 'artist name'
+                           END,
+                           CASE
+                             WHEN m.email_tobe IS NOT NULL
+                              AND (dm.email = m.email_tobe OR dm.email_tobe = m.email_tobe)
+                             THEN 'email'
+                           END
+                         ], NULL) AS matched_on
+                    FROM members dm
+                   WHERE dm.member_id <> m.member_id
+                     AND dm.member_status >= 'member'
+                     AND (
+                           (
+                             m.first_name IS NOT NULL
+                             AND m.last_name IS NOT NULL
+                             AND fp_admin.lt_unaccent(dm.first_name) = fp_admin.lt_unaccent(m.first_name)
+                             AND fp_admin.lt_unaccent(dm.last_name) = fp_admin.lt_unaccent(m.last_name)
+                           )
+                           OR (
+                             m.display_name_tobe IS NOT NULL
+                             AND EXISTS (
+                                   SELECT 1
+                                     FROM names nx
+                                    WHERE nx.member_id = dm.member_id
+                                      AND nx.name_type IN (
+                                            'display_name'::name_type,
+                                            'alias'::name_type,
+                                            'band'::name_type
+                                          )
+                                      AND nx.search_name = fp_admin.lt_unaccent(m.display_name_tobe)
+                                 )
+                           )
+                           OR (
+                             m.email_tobe IS NOT NULL
+                             AND (dm.email = m.email_tobe OR dm.email_tobe = m.email_tobe)
+                           )
+                         )
+                 ) d
+       LEFT JOIN names dn
+              ON dn.member_id = d.member_id
+             AND dn.name_type = 'display_name'::name_type
+          ) dpq ON true
      WHERE member_status = 'applicant'
   ORDER BY m.created DESC
   `

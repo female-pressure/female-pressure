@@ -14,6 +14,11 @@ import {
   greeting,
   acceptValidityLine,
 } from "@/email/acceptEmail"
+import {
+  DECLINE_DUP_INTRO_DEFAULT,
+  DECLINE_DUP_OUTRO_DEFAULT,
+  DECLINE_LINK_PLACEHOLDERS,
+} from "@/email/declineEmail"
 
 import styles from "./JoinRequestsTable.module.scss"
 
@@ -25,7 +30,10 @@ interface Props {
     request: JoinRequest,
     segments: { intro: string; outro: string }
   ) => void
-  declineRequest: (request: JoinRequest, message: string) => void
+  declineRequest: (
+    request: JoinRequest,
+    payload: { message: string } | { intro: string; outro: string }
+  ) => void
 }
 
 export default function JoinRequestDetail({
@@ -38,13 +46,25 @@ export default function JoinRequestDetail({
   const [acceptIntro, setAcceptIntro] = useState("")
   const [acceptOutro, setAcceptOutro] = useState("")
   const [declineBody, setDeclineBody] = useState("")
+  const [declineIntro, setDeclineIntro] = useState("")
+  const [declineOutro, setDeclineOutro] = useState("")
+
+  const isDuplicate = (request.possible_duplicates?.length ?? 0) > 0
+
   useEffect(() => {
     setAcceptIntro(ACCEPT_INTRO_DEFAULT)
     setAcceptOutro(ACCEPT_OUTRO_DEFAULT)
     setDeclineBody(DECLINE_BODY_DEFAULT)
+    setDeclineIntro(DECLINE_DUP_INTRO_DEFAULT)
+    setDeclineOutro(DECLINE_DUP_OUTRO_DEFAULT)
   }, [request.member_id])
   return (
-    <div className={styles.detailPanel}>
+    <div
+      className={classnames(
+        styles.detailPanel,
+        isDuplicate && styles.detailPanelTall
+      )}
+    >
       <div className={styles.detailTopGrid}>
         <div
           className={classnames(
@@ -122,6 +142,40 @@ export default function JoinRequestDetail({
         </div>
       </div>
 
+      {(request.possible_duplicates?.length ?? 0) > 0 && (
+        <div className={styles.dupPanel}>
+          {request.possible_duplicates.map((dup) => {
+            const name = dup.display_name || `member ${dup.member_id}`
+            return (
+              <span key={dup.member_id} className={styles.dupItem}>
+                {dup.slug ? (
+                  <Link
+                    href={`/p/${dup.slug}` as Route}
+                    className={classnames("clickLink", styles.dupLink)}
+                    title={name}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {name}
+                  </Link>
+                ) : (
+                  <span className={styles.dupLink} title={name}>
+                    {name}
+                  </span>
+                )}
+                <span className={styles.dupReason}>
+                  : possible existing member, match on{" "}
+                  {dup.matched_on.join(", ")}, check before approving!
+                </span>
+                {dup.is_legacy && (
+                  <span className={styles.dupLegacyTag}>legacy</span>
+                )}
+              </span>
+            )
+          })}
+        </div>
+      )}
+
       <div className={styles.detailDivider} />
 
       <div className={styles.detailActionsGrid}>
@@ -192,17 +246,54 @@ export default function JoinRequestDetail({
               <p className={styles.composerFixedLine}>
                 {greeting(request.first_name ?? "")}
               </p>
-              <textarea
-                className={classnames(
-                  styles.detailTextarea,
-                  styles.declineTextarea,
-                  styles.composerSegment
-                )}
-                aria-label="decline message"
-                rows={6}
-                value={declineBody}
-                onChange={(e) => setDeclineBody(e.target.value)}
-              />
+              {isDuplicate ? (
+                <>
+                  <textarea
+                    className={classnames(
+                      styles.detailTextarea,
+                      styles.declineTextarea,
+                      styles.composerIntro
+                    )}
+                    aria-label="decline message intro"
+                    rows={8}
+                    value={declineIntro}
+                    onChange={(e) => setDeclineIntro(e.target.value)}
+                  />
+                  <div
+                    className={styles.composerFixed}
+                    aria-label="link section — always sent, not editable"
+                  >
+                    {DECLINE_LINK_PLACEHOLDERS.split("\n").map((line) => (
+                      <p key={line} className={styles.composerFixedLine}>
+                        {line}
+                      </p>
+                    ))}
+                  </div>
+                  <textarea
+                    className={classnames(
+                      styles.detailTextarea,
+                      styles.declineTextarea,
+                      styles.composerIntro
+                    )}
+                    aria-label="decline message closing"
+                    rows={7}
+                    value={declineOutro}
+                    onChange={(e) => setDeclineOutro(e.target.value)}
+                  />
+                </>
+              ) : (
+                <textarea
+                  className={classnames(
+                    styles.detailTextarea,
+                    styles.declineTextarea,
+                    styles.composerSegment
+                  )}
+                  aria-label="decline message"
+                  rows={6}
+                  value={declineBody}
+                  onChange={(e) => setDeclineBody(e.target.value)}
+                />
+              )}
             </div>
           </div>
           <button
@@ -213,10 +304,14 @@ export default function JoinRequestDetail({
             )}
             disabled={!request.email_verified}
             onClick={() =>
-              declineRequest(
-                request,
-                `${greeting(request.first_name ?? "")}\n\n${declineBody}`
-              )
+              isDuplicate
+                ? declineRequest(request, {
+                    intro: declineIntro,
+                    outro: declineOutro,
+                  })
+                : declineRequest(request, {
+                    message: `${greeting(request.first_name ?? "")}\n\n${declineBody}`,
+                  })
             }
           >
             decline
