@@ -359,7 +359,6 @@ const JoinRequestsTable = ({
             // cell if the only match came from something else (e.g. email) so a
             // flagged row is never left with no visible marker
             const nameFlag = nameMatched || (dups.length > 0 && !artistMatched)
-            const artistFlag = artistMatched
 
             return (
               <div
@@ -405,7 +404,7 @@ const JoinRequestsTable = ({
                     </span>
                   </div>
                   <div className={classnames(styles.tableCell, styles.dupCell)}>
-                    {artistFlag && (
+                    {artistMatched && (
                       <span
                         className={styles.dupFlag}
                         tabIndex={0}
