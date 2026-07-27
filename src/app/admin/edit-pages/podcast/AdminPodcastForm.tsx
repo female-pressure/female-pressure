@@ -1,0 +1,397 @@
+"use client"
+
+import classnames from "classnames"
+import { useEffect, useState } from "react"
+import { useRouter } from "next/navigation"
+
+import type Podcast from "@/interfaces/models/podcast"
+import type { AdminMemberSearchOption } from "@/interfaces/models/search"
+import type { ParsedPodcastDraft } from "@/lib/podcastSoundcloud"
+import { getPodcastEmbedSrc } from "@/lib/podcastSoundcloud"
+import formStyles from "@/components/form/Form.module.scss"
+import MemberSearchField from "@/components/form/MemberSearchField"
+import SoundCloudPlayer from "./SoundCloudPlayer"
+import styles from "./AdminPodcastForm.module.scss"
+
+type PodcastFormState = {
+  number: string
+  recording_artist: string
+  description_html: string
+  tracklistText: string
+  podcast_link: string
+  is_special: boolean
+  special_title: string
+  selectedMember: AdminMemberSearchOption | null
+}
+
+type Props = {
+  podcastToEdit: Podcast | null
+  onCancelEdit: () => void
+  onSaved: () => void
+}
+
+const emptyPodcastForm = (): PodcastFormState => ({
+  number: "",
+  recording_artist: "",
+  description_html: "",
+  tracklistText: "",
+  podcast_link: "",
+  is_special: false,
+  special_title: "",
+  selectedMember: null,
+})
+
+const draftToForm = (draft: ParsedPodcastDraft): PodcastFormState => ({
+  number: draft.number.toString(),
+  recording_artist: draft.recording_artist,
+  description_html: draft.description_html,
+  tracklistText: draft.tracklist.join("\n"),
+  podcast_link: draft.podcast_link,
+  is_special: false,
+  special_title: "",
+  selectedMember: null,
+})
+
+const podcastToForm = (podcast: Podcast): PodcastFormState => ({
+  number: podcast.number.toString(),
+  recording_artist: podcast.recording_artist ?? "",
+  description_html: podcast.description_html,
+  tracklistText: podcast.tracklist.join("\n"),
+  podcast_link: podcast.podcast_link ?? "",
+  is_special: podcast.is_special,
+  special_title: podcast.special_title ?? "",
+  selectedMember:
+    podcast.member_id && podcast.slug
+      ? {
+          member_id: podcast.member_id,
+          display_name:
+            podcast.member_display_name ?? podcast.recording_artist ?? "",
+          slug: podcast.slug,
+        }
+      : null,
+})
+
+const AdminPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
+  const router = useRouter()
+  const [soundcloudUrl, setSoundcloudUrl] = useState("")
+  const [form, setForm] = useState<PodcastFormState>(emptyPodcastForm)
+  const [error, setError] = useState<string | null>(null)
+  const [success, setSuccess] = useState<string | null>(null)
+  const [isFetching, setIsFetching] = useState(false)
+  const [isSaving, setIsSaving] = useState(false)
+
+  useEffect(() => {
+    if (!podcastToEdit) {
+      return
+    }
+
+    setSoundcloudUrl("")
+    setForm(podcastToForm(podcastToEdit))
+    setError(null)
+    setSuccess(null)
+  }, [podcastToEdit])
+
+  const updateForm = (patch: Partial<PodcastFormState>) => {
+    setForm((current) => ({ ...current, ...patch }))
+  }
+
+  const handleFetch = async () => {
+    setError(null)
+    setSuccess(null)
+    setIsFetching(true)
+
+    try {
+      const response = await fetch("/api/admin/podcast/fetch", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: soundcloudUrl }),
+      })
+
+      const data = (await response.json()) as {
+        draft?: ParsedPodcastDraft
+        error?: string
+      }
+
+      if (!response.ok) {
+        throw new Error(data.error ?? "failed to fetch podcast data")
+      }
+
+      if (!data.draft) {
+        throw new Error("no podcast draft returned")
+      }
+
+      onCancelEdit()
+      setForm(draftToForm(data.draft))
+    } catch (fetchError) {
+      setForm(emptyPodcastForm())
+      setError(
+        fetchError instanceof Error
+          ? fetchError.message
+          : "failed to fetch podcast data"
+      )
+    } finally {
+      setIsFetching(false)
+    }
+  }
+
+  const handleSave = async () => {
+    setError(null)
+    setSuccess(null)
+    setIsSaving(true)
+
+    const formPayload = {
+      number: Number.parseInt(form.number, 10),
+      recording_artist: form.recording_artist.trim(),
+      podcast_link: form.podcast_link.trim(),
+      member_id: form.selectedMember?.member_id ?? null,
+      is_special: form.is_special,
+      special_title: form.special_title.trim(),
+      description_html: form.description_html.trim(),
+      tracklist: form.tracklistText
+        .split("\n")
+        .map((line) => line.trim())
+        .filter(Boolean),
+    }
+    const payload = podcastToEdit
+      ? {
+          ...formPayload,
+          recording_artist: formPayload.recording_artist || null,
+          podcast_link: formPayload.podcast_link || null,
+          special_title: formPayload.is_special
+            ? formPayload.special_title || null
+            : null,
+        }
+      : formPayload
+
+    try {
+      const endpoint = podcastToEdit
+        ? `/api/admin/podcast/${podcastToEdit.number}/${podcastToEdit.is_special}`
+        : "/api/admin/podcast"
+      const response = await fetch(endpoint, {
+        method: podcastToEdit ? "PUT" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      })
+
+      const data = (await response.json()) as { error?: string }
+
+      if (!response.ok) {
+        throw new Error(data.error ?? "failed to save podcast")
+      }
+
+      setSuccess(
+        `${podcastToEdit ? "updated" : "saved"} podcast #${payload.number}`
+      )
+      setSoundcloudUrl("")
+      setForm(emptyPodcastForm())
+      onSaved()
+      router.refresh()
+    } catch (saveError) {
+      setError(
+        saveError instanceof Error
+          ? saveError.message
+          : "failed to save podcast"
+      )
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
+  return (
+    <div className={styles.formWrapper}>
+      <div className={formStyles.formGroup}>
+        <label htmlFor="soundcloud_url" className={formStyles.label}>
+          soundcloud url
+        </label>
+        <input
+          id="soundcloud_url"
+          type="url"
+          value={soundcloudUrl}
+          onChange={(event) => setSoundcloudUrl(event.target.value)}
+          placeholder="https://soundcloud.com/femalepressure/f-p-podcast-episode-183-freya-algiz"
+          className={formStyles.input}
+        />
+        <button
+          type="button"
+          className={classnames(
+            formStyles.submitButton,
+            formStyles.accountSettings
+          )}
+          onClick={handleFetch}
+          disabled={!soundcloudUrl.trim() || isFetching}
+        >
+          {isFetching ? "fetching…" : "fetch"}
+        </button>
+      </div>
+
+      {success && <p className={styles.successMessage}>{success}</p>}
+
+      {form && (
+        <>
+          <h2 className={styles.sectionHeading}>
+            {podcastToEdit ? `edit podcast #${podcastToEdit.number}` : "review"}
+          </h2>
+
+          <div className={formStyles.formGroup}>
+            <label htmlFor="podcast_number" className={formStyles.label}>
+              episode number
+            </label>
+            <input
+              id="podcast_number"
+              type="number"
+              min={1}
+              value={form.number}
+              onChange={(event) => updateForm({ number: event.target.value })}
+              className={formStyles.input}
+            />
+          </div>
+
+          <div className={formStyles.formGroup}>
+            <label htmlFor="recording_artist" className={formStyles.label}>
+              recording artist
+            </label>
+            <MemberSearchField
+              value={form.recording_artist}
+              selectedMember={form.selectedMember}
+              onChange={(value) =>
+                updateForm({
+                  recording_artist: value,
+                  selectedMember: null,
+                })
+              }
+              onSelect={(member) => updateForm({ selectedMember: member })}
+              onClearSelection={() => updateForm({ selectedMember: null })}
+            />
+          </div>
+
+          <div className={formStyles.formGroup}>
+            <span className={formStyles.label}>player</span>
+            {getPodcastEmbedSrc(form.podcast_link) ? (
+              <SoundCloudPlayer
+                embed={form.podcast_link}
+                title={`podcast #${form.number} preview`}
+              />
+            ) : (
+              <p className={formStyles.errorMessage}>
+                no valid soundcloud embed found
+              </p>
+            )}
+          </div>
+
+          <div className={formStyles.formGroup}>
+            <label htmlFor="podcast_link" className={formStyles.label}>
+              embed code
+            </label>
+            <textarea
+              id="podcast_link"
+              placeholder="paste the soundcloud embed code"
+              value={form.podcast_link}
+              onChange={(event) =>
+                updateForm({ podcast_link: event.target.value })
+              }
+              className={`${formStyles.textarea} ${styles.embedTextarea}`}
+            />
+          </div>
+
+          <div className={formStyles.formGroup}>
+            <label htmlFor="description_html" className={formStyles.label}>
+              description
+            </label>
+            <textarea
+              id="description_html"
+              placeholder="add a podcast description"
+              value={form.description_html}
+              onChange={(event) =>
+                updateForm({ description_html: event.target.value })
+              }
+              className={`${formStyles.textarea} ${styles.descriptionTextarea}`}
+            />
+          </div>
+
+          <div className={formStyles.formGroup}>
+            <label htmlFor="tracklist" className={formStyles.label}>
+              tracklist (one track per line)
+            </label>
+            <textarea
+              id="tracklist"
+              placeholder="add each track on a separate line. line breaks will be preserved on the podcast page."
+              value={form.tracklistText}
+              onChange={(event) =>
+                updateForm({ tracklistText: event.target.value })
+              }
+              className={`${formStyles.textarea} ${styles.tracklistTextarea}`}
+            />
+          </div>
+
+          <div className={formStyles.formGroup}>
+            <div className={formStyles.checkBoxWrapper}>
+              <input
+                id="is_special"
+                type="checkbox"
+                checked={form.is_special}
+                onChange={(event) =>
+                  updateForm({ is_special: event.target.checked })
+                }
+              />
+              <label htmlFor="is_special" className={formStyles.labelRight}>
+                this podcast is a special edition
+              </label>
+            </div>
+          </div>
+
+          {form.is_special && (
+            <div className={formStyles.formGroup}>
+              <label htmlFor="special_title" className={formStyles.label}>
+                special edition title
+              </label>
+              <input
+                id="special_title"
+                type="text"
+                value={form.special_title}
+                onChange={(event) =>
+                  updateForm({ special_title: event.target.value })
+                }
+                required
+                className={formStyles.input}
+              />
+            </div>
+          )}
+
+          <button
+            type="button"
+            className={formStyles.submitButton}
+            onClick={handleSave}
+            disabled={isSaving}
+          >
+            {isSaving
+              ? "saving…"
+              : podcastToEdit
+                ? "save changes"
+                : "add new podcast"}
+          </button>
+          {podcastToEdit && (
+            <button
+              type="button"
+              className={classnames(
+                formStyles.submitButton,
+                formStyles.warning,
+                formStyles.noTopMargin
+              )}
+              onClick={() => {
+                setForm(emptyPodcastForm())
+                setError(null)
+                onCancelEdit()
+              }}
+              disabled={isSaving}
+            >
+              discard edits
+            </button>
+          )}
+          {error && <p className={formStyles.errorMessage}>{error}</p>}
+        </>
+      )}
+    </div>
+  )
+}
+
+export default AdminPodcastForm

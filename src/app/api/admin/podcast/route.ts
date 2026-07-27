@@ -1,0 +1,90 @@
+import { NextResponse, type NextRequest } from "next/server"
+import { z } from "zod"
+import { auth } from "@/lib/auth-server"
+import {
+  insertPodcast,
+  podcastExists,
+  podcastMemberExists,
+} from "@/db/models/podcastModel"
+
+const podcastSaveSchema = z
+  .object({
+    number: z.number().int().positive(),
+    recording_artist: z.string().trim().min(1),
+    podcast_link: z.string().trim().min(1),
+    member_id: z.number().int().positive().nullable(),
+    is_special: z.boolean(),
+    special_title: z.string().trim(),
+    description_html: z.string().trim().min(1),
+    tracklist: z.array(z.string().trim().min(1)).min(1),
+  })
+  .refine(({ is_special, special_title }) => !is_special || !!special_title, {
+    message: "special edition title is required",
+    path: ["special_title"],
+  })
+
+export async function POST(req: NextRequest) {
+  const session = await auth()
+  if (!session?.user?.memberId) {
+    return NextResponse.json({ error: "unauthorized" }, { status: 401 })
+  }
+
+  if (!session.user.isAdmin) {
+    return NextResponse.json({ error: "forbidden" }, { status: 403 })
+  }
+
+  try {
+    const parsed = podcastSaveSchema.safeParse(await req.json())
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: parsed.error.issues[0]?.message ?? "invalid podcast data" },
+        { status: 400 }
+      )
+    }
+
+    const {
+      number,
+      recording_artist,
+      podcast_link,
+      member_id,
+      is_special,
+      special_title,
+      description_html,
+      tracklist,
+    } = parsed.data
+
+    if (member_id && !(await podcastMemberExists(member_id))) {
+      return NextResponse.json(
+        { error: "selected member does not exist" },
+        { status: 400 }
+      )
+    }
+
+    if (await podcastExists(number, is_special)) {
+      return NextResponse.json(
+        {
+          error: `${is_special ? "special edition " : ""}podcast #${number} already exists`,
+        },
+        { status: 409 }
+      )
+    }
+
+    await insertPodcast({
+      number,
+      is_special,
+      special_title: is_special ? special_title : null,
+      member_id,
+      recording_artist,
+      podcast_link,
+      description_html,
+      tracklist,
+      comment: null,
+    })
+
+    return NextResponse.json({ success: true })
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "failed to save podcast"
+    return NextResponse.json({ error: message }, { status: 500 })
+  }
+}

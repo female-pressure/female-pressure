@@ -1,0 +1,198 @@
+export interface SoundCloudOembedResponse {
+  title: string
+  description: string
+  html: string
+}
+
+export interface ParsedPodcastDraft {
+  number: number
+  recording_artist: string
+  description_html: string
+  tracklist: string[]
+  podcast_link: string
+}
+
+const SOUNDCLOUD_HOSTS = new Set(["soundcloud.com", "www.soundcloud.com"])
+
+const TITLE_PATTERN =
+  /episode\s+(\d+)\s*[_–-]\s*(.+?)\s+by\s+female:?pressure\s*$/i
+
+const TRACKLIST_SPLIT = /\n\s*TRACKLIST:\s*\n/i
+
+const URL_LINE = /^https?:\/\//i
+
+export function isSoundCloudPageUrl(url: string): boolean {
+  try {
+    const parsed = new URL(url.trim())
+    return SOUNDCLOUD_HOSTS.has(parsed.hostname)
+  } catch {
+    return false
+  }
+}
+
+export function isSoundCloudSetUrl(url: string): boolean {
+  try {
+    return new URL(url.trim()).pathname.includes("/sets/")
+  } catch {
+    return false
+  }
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+}
+
+export function plainTextSectionToHtml(text: string): string {
+  const lines = text
+    .trim()
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean)
+
+  return lines
+    .map((line) => {
+      if (URL_LINE.test(line)) {
+        const escaped = escapeHtml(line)
+        return `<a href="${escaped}" title="${escaped}">${escaped}</a>`
+      }
+      return escapeHtml(line)
+    })
+    .join("<br>\n")
+}
+
+export function parsePodcastTitle(title: string): {
+  number: number
+  recording_artist: string
+} | null {
+  const match = title.trim().match(TITLE_PATTERN)
+  if (!match) {
+    return null
+  }
+
+  const number = Number.parseInt(match[1], 10)
+  const recording_artist = match[2].trim()
+
+  if (!Number.isFinite(number) || recording_artist.length === 0) {
+    return null
+  }
+
+  return { number, recording_artist }
+}
+
+export function splitDescription(description: string): {
+  bioText: string
+  tracklist: string[]
+} {
+  const parts = description.split(TRACKLIST_SPLIT)
+  const bioText = parts[0]?.trim() ?? ""
+  const tracklistText = parts[1]?.trim() ?? ""
+
+  const tracklist = tracklistText
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean)
+
+  return { bioText, tracklist }
+}
+
+export function isPodcastEmbed(value: string): boolean {
+  const trimmed = value.trim()
+  return (
+    trimmed.startsWith("<iframe") ||
+    trimmed.includes("w.soundcloud.com/player") ||
+    trimmed.includes("player?url=")
+  )
+}
+
+export function isPodcastIframeHtml(value: string): boolean {
+  return value.trim().toLowerCase().startsWith("<iframe")
+}
+
+export function extractIframeSrc(html: string): string | null {
+  const match = html.trim().match(/<iframe[^>]+src="([^"]+)"/i)
+  return match?.[1]?.replaceAll("&amp;", "&") ?? null
+}
+
+export function getPodcastEmbedSrc(value: string): string | null {
+  const trimmed = value.trim()
+  if (!trimmed) {
+    return null
+  }
+
+  if (isPodcastIframeHtml(trimmed)) {
+    return extractIframeSrc(trimmed)
+  }
+
+  if (
+    trimmed.includes("w.soundcloud.com/player") ||
+    trimmed.includes("player?url=")
+  ) {
+    return trimmed
+  }
+
+  return null
+}
+
+export function parseSoundCloudOembed(
+  oembed: SoundCloudOembedResponse
+): ParsedPodcastDraft {
+  const titleParts = parsePodcastTitle(oembed.title)
+  if (!titleParts) {
+    throw new Error(
+      `could not parse episode number and artist from title: ${oembed.title}`
+    )
+  }
+
+  const podcast_link = extractIframeSrc(oembed.html)
+  if (!podcast_link) {
+    throw new Error(
+      "soundcloud oembed response did not include an iframe embed"
+    )
+  }
+
+  const { bioText, tracklist } = splitDescription(oembed.description)
+  const description_html = plainTextSectionToHtml(bioText)
+
+  if (!description_html) {
+    throw new Error("description is empty after parsing")
+  }
+
+  return {
+    number: titleParts.number,
+    recording_artist: titleParts.recording_artist,
+    description_html,
+    tracklist,
+    podcast_link,
+  }
+}
+
+export async function fetchSoundCloudOembed(
+  pageUrl: string
+): Promise<SoundCloudOembedResponse> {
+  if (!isSoundCloudPageUrl(pageUrl)) {
+    throw new Error("url must be a soundcloud.com link")
+  }
+
+  if (isSoundCloudSetUrl(pageUrl)) {
+    throw new Error("url must be a single track, not a playlist or set")
+  }
+
+  const oembedUrl = `https://soundcloud.com/oembed?format=json&url=${encodeURIComponent(pageUrl.trim())}`
+  const response = await fetch(oembedUrl)
+
+  if (!response.ok) {
+    throw new Error(`soundcloud oembed request failed (${response.status})`)
+  }
+
+  const data = (await response.json()) as SoundCloudOembedResponse
+
+  if (!data.title || !data.description || !data.html) {
+    throw new Error("soundcloud oembed response is missing required fields")
+  }
+
+  return data
+}

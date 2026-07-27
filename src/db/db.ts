@@ -2,7 +2,7 @@ import * as pgpass from "pgpass"
 import { Pool, PoolClient } from "pg"
 
 type QueryValues = (
-  | (string | string[] | number | number[] | null)
+  | (string | string[] | number | number[] | boolean | null)
   | (string | null)[][]
 )[]
 

@@ -1,19 +1,24 @@
+import { connection } from "next/server"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import type { Metadata } from "next"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
-import React from "react"
+import { podcastItems } from "@/db/models/podcastModel"
+import AdminPodcastManager from "./AdminPodcastManager"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "admin podcasts",
   description: "edit podcast page",
 })
 
-export default function AdminEditPagesPodcastPage() {
+export default async function AdminEditPagesPodcastPage() {
+  await connection()
+  const podcasts = await podcastItems()
+
   return (
     <>
       <ScrollToTopOnMount />
-      <h1>edit podcast page</h1>
-      <p>todo</p>
+      <h1>admin podcast</h1>
+      <AdminPodcastManager podcasts={podcasts} />
     </>
   )
 }

@@ -5,19 +5,25 @@ import searchIcon from "../../../public/symbols/searchIcon.svg"
 import clearIcon from "../../../public/symbols/xSymbol.svg"
 
 type Props = {
+  id?: string
+  name?: string
   placeholder?: string
   autoFocus?: boolean
   value: string
   onChange: (value: string) => void
+  onFocus?: () => void
   type: "embedded" | "full-width"
 }
 
 const SearchInput: React.FC<Props> = ({
   autoFocus = false,
+  id,
+  name = "search",
   placeholder = "Search...",
   value,
   type,
   onChange,
+  onFocus,
 }) => {
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -42,14 +48,16 @@ const SearchInput: React.FC<Props> = ({
     <div className={styles.searchInputContainer}>
       <input
         ref={inputRef}
+        id={id}
         type="text"
-        name="search"
+        name={name}
         autoFocus={autoFocus}
         autoComplete="off"
         value={value}
         placeholder={placeholder}
         className={styles.searchInput}
         onChange={handleInputChange}
+        onFocus={onFocus}
         style={
           type === "embedded" ? { fontSize: "14px" } : { fontSize: "16px" }
         }

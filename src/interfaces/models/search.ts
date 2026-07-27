@@ -57,6 +57,12 @@ interface MemberSearchResult {
   results: Member[]
 }
 
+interface AdminMemberSearchOption {
+  member_id: number
+  display_name: string
+  slug: string
+}
+
 interface SitemapMember {
   name: string
   slug: string
@@ -76,4 +82,5 @@ export type {
   MemberSearchResult,
   SortOrder,
   SitemapMember,
+  AdminMemberSearchOption,
 }
