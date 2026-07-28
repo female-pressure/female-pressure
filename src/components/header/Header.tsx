@@ -1,7 +1,5 @@
 "use client"
 
-import type AdminLevel from "@/interfaces/AdminLevel"
-
 import React from "react"
 import { useSession } from "@/lib/auth-client"
 import { usePathname } from "next/navigation"
@@ -39,7 +37,7 @@ const Header = () => {
             isLoggedIn={isLoggedIn}
             isLoading={isLoading}
             isAdmin={isAdmin}
-            adminLevel={data?.user?.role as AdminLevel}
+            role={data?.user?.role ?? null}
           />
         ) : (
           <HeaderDesktop

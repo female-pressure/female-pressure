@@ -22,6 +22,7 @@ import type FormError from "@/interfaces/FormError"
 import type { AdminMemberSearchOption } from "@/interfaces/models/search"
 import addSymbol from "../../../../../public/symbols/addSymbol.svg"
 import { buildUrl } from "@/lib/app"
+import { COMING_SOON_INFO, COMING_SOON_LABEL } from "@/lib/events"
 import styles from "./events.module.scss"
 
 type WebLink = { url: string; service: string | null }
@@ -46,6 +47,7 @@ type EventFormState = {
   city: string
   info: string
   infoLinks: WebLink[]
+  infoComingSoon: boolean
   startWord: string | null
   artists: ArtistRow[]
 }
@@ -55,7 +57,7 @@ type Props = {
   connectors: string[]
   eventToEdit: Events | null
   onCancelEdit: () => void
-  onSaved: () => void
+  onSaved: (saved: { date: string; event: string; location: string }) => void
 }
 
 const INTRO_OPTIONS = [
@@ -78,6 +80,7 @@ const emptyForm = (): EventFormState => ({
   city: "",
   info: "",
   infoLinks: [],
+  infoComingSoon: false,
   startWord: null,
   artists: [],
 })
@@ -101,8 +104,9 @@ const eventToForm = (event: Events): EventFormState => ({
   location: event.location,
   locationLinks: event.loc_link ? [{ url: event.loc_link, service: null }] : [],
   city: event.city ?? "",
-  info: event.info ?? "",
+  info: event.info === COMING_SOON_INFO ? "" : (event.info ?? ""),
   infoLinks: event.info_link ? [{ url: event.info_link, service: null }] : [],
+  infoComingSoon: event.info === COMING_SOON_INFO,
   startWord: event.start_word,
   artists: event.lineup.map((artist) => ({
     id: makeId(),
@@ -254,8 +258,8 @@ const EditEventsForm = ({
       location: form.location.trim(),
       loc_link: form.locationLinks[0]?.url ?? null,
       city: form.city.trim() || null,
-      info: form.info.trim() || null,
-      info_link: form.infoLinks[0]?.url ?? null,
+      info: form.infoComingSoon ? COMING_SOON_INFO : form.info.trim() || null,
+      info_link: form.infoComingSoon ? null : (form.infoLinks[0]?.url ?? null),
       start_word: form.startWord,
       artists,
     }
@@ -293,7 +297,11 @@ const EditEventsForm = ({
       })
       setForm(emptyForm())
       setDraft(emptyDraft())
-      onSaved()
+      onSaved({
+        date: payload.date,
+        event: payload.event,
+        location: payload.location,
+      })
       router.refresh()
     } catch (saveError) {
       setFlash({
@@ -320,6 +328,7 @@ const EditEventsForm = ({
     form.location ||
     form.city ||
     form.info ||
+    form.infoComingSoon ||
     form.startWord ||
     previewArtists.length
   )
@@ -422,29 +431,56 @@ const EditEventsForm = ({
         <div />
 
         <div className={formStyles.formGroup}>
-          <label htmlFor="event_info" className={formStyles.label}>
-            more info at:
-          </label>
-          <input
-            id="event_info"
-            type="text"
-            value={form.info}
-            onChange={(event) => updateForm({ info: event.target.value })}
-            placeholder="enter name of info page"
-            className={formStyles.input}
-          />
+          <div className={styles.infoModeToggle} role="group">
+            <button
+              type="button"
+              className={classnames(styles.infoModeButton, {
+                [styles.infoModeButtonActive]: !form.infoComingSoon,
+              })}
+              aria-pressed={!form.infoComingSoon}
+              onClick={() => updateForm({ infoComingSoon: false })}
+            >
+              more info at:
+            </button>
+            <button
+              type="button"
+              className={classnames(styles.infoModeButton, {
+                [styles.infoModeButtonActive]: form.infoComingSoon,
+              })}
+              aria-pressed={form.infoComingSoon}
+              onClick={() => updateForm({ infoComingSoon: true })}
+            >
+              coming soon...
+            </button>
+          </div>
+          {!form.infoComingSoon && (
+            <input
+              id="event_info"
+              type="text"
+              value={form.info}
+              onChange={(event) => updateForm({ info: event.target.value })}
+              placeholder="enter name of info page"
+              className={formStyles.input}
+            />
+          )}
         </div>
 
-        <div className={formStyles.formGroup}>
-          <span className={formStyles.label}>info link</span>
-          <WebLinkGroupField
-            links={form.infoLinks}
-            setLinks={(infoLinks) => updateForm({ infoLinks })}
-            maxFields={1}
-            placeholder="add a web link"
-            sortable={false}
-          />
-        </div>
+        {!form.infoComingSoon && (
+          <div className={formStyles.formGroup}>
+            <span
+              className={classnames(formStyles.label, styles.infoLinkLabel)}
+            >
+              info link
+            </span>
+            <WebLinkGroupField
+              links={form.infoLinks}
+              setLinks={(infoLinks) => updateForm({ infoLinks })}
+              maxFields={1}
+              placeholder="add a web link"
+              sortable={false}
+            />
+          </div>
+        )}
       </div>
 
       <div className={classnames(formStyles.formGroup, styles.fieldBlock)}>
@@ -624,7 +660,9 @@ const EditEventsForm = ({
                     ]
                   </p>
                 )}
-                {form.info && (
+                {form.infoComingSoon ? (
+                  <p>{COMING_SOON_LABEL}</p>
+                ) : form.info ? (
                   <p>
                     more info at:{" "}
                     {form.infoLinks[0]?.url ? (
@@ -641,7 +679,7 @@ const EditEventsForm = ({
                       form.info
                     )}
                   </p>
-                )}
+                ) : null}
               </div>
             </div>
           </section>
@@ -653,7 +691,7 @@ const EditEventsForm = ({
         className={classnames(formStyles.submitButton, styles.submitButton)}
         disabled={isSaving}
       >
-        {isSaving ? "saving…" : eventToEdit ? "save changes" : "add new event"}
+        {isSaving ? "saving…" : eventToEdit ? "save changes" : "save event"}
       </button>
       {eventToEdit && (
         <button

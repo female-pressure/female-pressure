@@ -5,14 +5,14 @@ import type { Role } from "@/interfaces/Role"
 // access to its own level and every level below it (the ">=" rule).
 export const ADMIN_LEVELS: AdminLevel[] = ["approval", "admin", "superadmin"]
 
-// True when `status` meets or exceeds `minimum`. Takes the full Role (which
+// True when `role` meets or exceeds `minimum`. Takes the full Role (which
 // includes the non-admin "member"); non-admin values aren't in ADMIN_LEVELS, so
 // indexOf returns -1 and the check is false.
 export function hasAdminLevel(
-  status: Role | null | undefined,
+  role: Role | null | undefined,
   minimum: AdminLevel
 ): boolean {
-  const have = ADMIN_LEVELS.indexOf(status as AdminLevel)
+  const have = ADMIN_LEVELS.indexOf(role as AdminLevel)
   return have >= ADMIN_LEVELS.indexOf(minimum)
 }
 

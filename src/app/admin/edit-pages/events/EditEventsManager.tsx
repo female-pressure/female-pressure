@@ -8,7 +8,11 @@ import type { Route } from "next"
 import type Events from "@/interfaces/models/events"
 import EditEventsForm from "./EditEventsForm"
 import ConfirmModal from "@/components/shared/ConfirmModal"
+import PageSizeSelector from "@/components/search/PageSizeSelector"
+import { PaginationFooter } from "@/components/admin/PaginationFooter"
+import type { PageSize } from "@/interfaces/models/search"
 import { buildUrl } from "@/lib/app"
+import { COMING_SOON_INFO, COMING_SOON_LABEL } from "@/lib/events"
 import styles from "./events.module.scss"
 
 type Props = {
@@ -17,7 +21,7 @@ type Props = {
   connectors: string[]
 }
 
-const eventKey = (event: Events) =>
+const eventKey = (event: Pick<Events, "date" | "event" | "location">) =>
   `${event.date.slice(0, 10)}\u0000${event.event}\u0000${event.location}`
 
 const EditEventsManager = ({ events, intros, connectors }: Props) => {
@@ -29,6 +33,16 @@ const EditEventsManager = ({ events, intros, connectors }: Props) => {
   const [deleteError, setDeleteError] = useState<string | null>(null)
   const [eventToDelete, setEventToDelete] = useState<Events | null>(null)
   const [showPastEvents, setShowPastEvents] = useState(false)
+  const [pageSize, setPageSize] = useState<PageSize>(10)
+  const [currentPage, setCurrentPage] = useState(0)
+  const [justSavedKey, setJustSavedKey] = useState<string | null>(null)
+  const [highlightKey, setHighlightKey] = useState<string | null>(null)
+  const highlightRowRef = useRef<HTMLDivElement>(null)
+
+  const handlePageSizeChange = (nextPageSize: PageSize) => {
+    setPageSize(nextPageSize)
+    setCurrentPage(0)
+  }
 
   useEffect(() => {
     setItems(events)
@@ -87,8 +101,65 @@ const EditEventsManager = ({ events, intros, connectors }: Props) => {
   }
 
   const today = new Date().toISOString().slice(0, 10)
-  const currentEvents = items.filter((event) => event.date >= today)
-  const pastEvents = items.filter((event) => event.date < today).reverse()
+
+  const sortedEvents = [...items].sort((a, b) =>
+    a.date < b.date ? 1 : a.date > b.date ? -1 : 0
+  )
+  const upcomingEvents = sortedEvents.filter((event) => event.date >= today)
+  const hasPastEvents = sortedEvents.length > upcomingEvents.length
+  const displayEvents = showPastEvents ? sortedEvents : upcomingEvents
+
+  const pages =
+    pageSize === "all" ? 0 : Math.ceil(displayEvents.length / pageSize)
+  const pagedEvents =
+    pageSize === "all"
+      ? displayEvents
+      : displayEvents.slice(
+          currentPage * pageSize,
+          currentPage * pageSize + pageSize
+        )
+
+  useEffect(() => {
+    if (pages > 0 && currentPage > pages - 1) {
+      setCurrentPage(pages - 1)
+    }
+  }, [currentPage, pages])
+
+  // after a save, once the refreshed event is in the list, page to it and
+  // highlight it so a just-saved (possibly past) event is never lost from view.
+  useEffect(() => {
+    if (!justSavedKey) {
+      return
+    }
+    const index = displayEvents.findIndex(
+      (event) => eventKey(event) === justSavedKey
+    )
+    if (index === -1) {
+      return
+    }
+    if (pageSize !== "all") {
+      setCurrentPage(Math.floor(index / pageSize))
+    }
+    setHighlightKey(justSavedKey)
+    setJustSavedKey(null)
+  }, [displayEvents, justSavedKey, pageSize])
+
+  useEffect(() => {
+    if (!highlightKey) {
+      return
+    }
+    const frame = requestAnimationFrame(() => {
+      highlightRowRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      })
+    })
+    const timer = setTimeout(() => setHighlightKey(null), 3000)
+    return () => {
+      cancelAnimationFrame(frame)
+      clearTimeout(timer)
+    }
+  }, [highlightKey])
 
   const renderEventRows = (eventsToRender: Events[]) =>
     eventsToRender.map((event) => {
@@ -96,12 +167,15 @@ const EditEventsManager = ({ events, intros, connectors }: Props) => {
       const isEditing =
         !!eventToEdit && eventKey(eventToEdit) === eventKey(event)
 
+      const isHighlight = highlightKey === key
+
       return (
         <div
           key={key}
+          ref={isHighlight ? highlightRowRef : undefined}
           className={`${styles.eventTableRow} ${
             isEditing ? styles.eventTableRowEditing : ""
-          }`}
+          } ${isHighlight ? styles.eventTableRowHighlight : ""}`}
         >
           <span className={styles.eventDate}>{event.date.slice(0, 10)}</span>
           <div className={styles.eventData}>
@@ -142,7 +216,9 @@ const EditEventsManager = ({ events, intros, connectors }: Props) => {
               ))}
               ]
             </p>
-            {event.info && (
+            {event.info === COMING_SOON_INFO ? (
+              <p>{COMING_SOON_LABEL}</p>
+            ) : event.info ? (
               <p>
                 more info at:{" "}
                 {event.info_link ? (
@@ -159,7 +235,7 @@ const EditEventsManager = ({ events, intros, connectors }: Props) => {
                   event.info
                 )}
               </p>
-            )}
+            ) : null}
           </div>
           <span className={styles.eventActions}>
             <button type="button" onClick={() => handleEdit(event)}>
@@ -181,25 +257,50 @@ const EditEventsManager = ({ events, intros, connectors }: Props) => {
           connectors={connectors}
           eventToEdit={eventToEdit}
           onCancelEdit={() => setEventToEdit(null)}
-          onSaved={() => setEventToEdit(null)}
+          onSaved={(saved) => {
+            setEventToEdit(null)
+            if (saved.date.slice(0, 10) < today) {
+              setShowPastEvents(true)
+            }
+            setJustSavedKey(eventKey(saved))
+          }}
         />
       </div>
 
       <section className={styles.eventSection}>
-        <h2>next events</h2>
+        <h2>{showPastEvents ? "all events" : "next events"}</h2>
+        <div className={styles.pageSizeControlRow}>
+          <span className={styles.pageSizeControlLabel}>show</span>
+          <PageSizeSelector
+            pageSize={pageSize}
+            setPageSize={handlePageSizeChange}
+          />
+        </div>
         <div className={styles.eventTable}>
-          {currentEvents.length > 0 ? (
-            renderEventRows(currentEvents)
+          {displayEvents.length > 0 ? (
+            renderEventRows(pagedEvents)
           ) : (
             <div className={styles.emptyEventRow}>nothing coming up...</div>
           )}
-          {showPastEvents && renderEventRows(pastEvents)}
         </div>
-        {pastEvents.length > 0 && (
+        <PaginationFooter
+          pages={pages}
+          currentPage={currentPage}
+          setCurrentPage={setCurrentPage}
+          pageSize={pageSize}
+          onShowAll={() => {
+            setCurrentPage(0)
+            handlePageSizeChange("all")
+          }}
+        />
+        {hasPastEvents && (
           <button
             type="button"
             className={styles.pastEventsButton}
-            onClick={() => setShowPastEvents((current) => !current)}
+            onClick={() => {
+              setShowPastEvents((current) => !current)
+              setCurrentPage(0)
+            }}
           >
             {showPastEvents ? "hide past events" : "show past events"}
           </button>

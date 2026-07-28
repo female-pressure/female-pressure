@@ -162,6 +162,19 @@ $event-column-gap: 20px;
   background-color: rgba(v.$admin-accent, 0.15);
 }
 
+.eventTableRowHighlight {
+  animation: eventRowFlash 3s ease-out;
+}
+
+@keyframes eventRowFlash {
+  0% {
+    background-color: var(--fp-accent, #{v.$admin-accent});
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
 .emptyEventRow {
   font-style: italic;
   padding: 10px;
@@ -215,6 +228,57 @@ $event-column-gap: 20px;
 
 .deleteError {
   color: v.$error;
+}
+
+.pageSizeControlRow {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  margin-top: v.$small-gap;
+}
+
+.pageSizeControlLabel {
+  text-transform: lowercase;
+}
+
+.infoModeToggle {
+  display: inline-flex;
+  align-items: stretch;
+  width: fit-content;
+  height: 26px;
+  box-sizing: border-box;
+  border: 2px solid var(--fp-accent, #{v.$mint});
+  margin-bottom: 0.5rem;
+}
+
+.infoModeButton {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  font-size: 14px;
+  text-transform: lowercase;
+  cursor: pointer;
+
+  & + & {
+    border-left: 2px solid var(--fp-accent, #{v.$mint});
+  }
+}
+
+.infoModeButtonActive {
+  background: var(--fp-accent, #{v.$mint});
+  color: black;
+}
+
+.infoLinkLabel {
+  display: flex;
+  align-items: flex-end;
+  min-height: 26px;
+  box-sizing: border-box;
 }
 
 .pastEventsButton {
