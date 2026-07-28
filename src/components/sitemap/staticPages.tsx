@@ -1,9 +1,10 @@
 import type { MetadataRoute } from "next"
 import fs from "fs"
 import path from "path"
+import { getBaseUrl } from "@/lib/app"
 const baseDir = "src/app/projects"
 const excludeDirs: string[] = []
-const baseUrl = process.env.BASE_URL || "http://localhost:3000"
+const baseUrl = getBaseUrl()
 
 export async function staticPages(): Promise<MetadataRoute.Sitemap> {
   const fullPath = path.join(process.cwd(), baseDir)

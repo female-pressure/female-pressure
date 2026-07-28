@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next"
 import { getSitemapData } from "@/db/models/memberModel"
 import { staticPages } from "@/components/sitemap/staticPages"
-const baseUrl = process.env.BASE_URL || "http://localhost:3000"
+import { getBaseUrl } from "@/lib/app"
+const baseUrl = getBaseUrl()
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const sitemapData = await getSitemapData()

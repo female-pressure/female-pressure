@@ -7,6 +7,7 @@ import GlobalFlashMessage from "@/components/GlobalFlashMessage"
 import AdminGradientToggle from "@/components/AdminGradientToggle"
 import Header from "@/components/header/Header"
 import Footer from "@/components/footer/Footer"
+import { getBaseUrl } from "@/lib/app"
 
 import { config } from "@fortawesome/fontawesome-svg-core"
 import "@fortawesome/fontawesome-svg-core/styles.css"
@@ -33,6 +34,7 @@ const gravity = localFont({
 })
 
 export const metadata: Metadata = {
+  metadataBase: new URL(getBaseUrl()),
   title: {
     template: "%s : female:pressure",
     default: "female:pressure",
@@ -44,7 +46,7 @@ export const metadata: Metadata = {
       template: "%s : female:pressure",
       default: "female:pressure",
     },
-    url: `${process.env.BASE_URL || "http://localhost:3000"}/`,
+    url: `${getBaseUrl()}/`,
 
     siteName: "female:pressure",
     type: "website",

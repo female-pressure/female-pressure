@@ -6,6 +6,7 @@ import { connection } from "next/server"
 import { notFound } from "next/navigation"
 import { cache } from "react"
 import { auth } from "@/lib/auth-server"
+import { getBaseUrl } from "@/lib/app"
 import ProfileData from "@/components/p/ProfileData"
 import { getMemberProfileData } from "@/db/models/memberModel"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
@@ -60,7 +61,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     keywords: `${member.name}, ${member?.workfields ? member?.workfields.join(", ") : ""} ${member?.genres ? member?.genres.join(", ") : ""}`,
     openGraph: {
       title: member.name,
-      url: `${process.env.BASE_URL || "http://localhost:3000"}/p/${member.slug}`,
+      url: `${getBaseUrl()}/p/${member.slug}`,
     },
     twitter: {
       title: member.name,
