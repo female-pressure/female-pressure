@@ -22,14 +22,6 @@ const LoginWrapper = ({
     className={classnames(styles.authDropdown, noPadding && styles.noPadding)}
   >
     <div className={styles.formWrapper}>
-      {/* shown only in the login dropdown (which passes setOpen), not on the full login page */}
-      {setOpen && (
-        <p>
-          previous website member?
-          <br />
-          your existing login still works.
-        </p>
-      )}
       <LoginForm
         acceptsUsername={true}
         redirectTo={redirectTo}
@@ -52,6 +44,13 @@ const LoginWrapper = ({
 
       <hr className={styles.separator} />
       <div className={styles.joinNetwork} style={{ textAlign: "center" }}>
+        {setOpen && (
+          <p>
+            previous website member?
+            <br />
+            your login still works!
+          </p>
+        )}
         <span>not a member yet? </span>
         <Link
           href="/join"
