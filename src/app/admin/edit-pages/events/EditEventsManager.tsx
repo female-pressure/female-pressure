@@ -67,7 +67,8 @@ const EditEventsManager = ({ events, intros, connectors }: Props) => {
       })
       const data = (await response.json()) as { error?: string }
       if (!response.ok) {
-        throw new Error(data.error ?? "failed to delete event")
+        setDeleteError(data.error ?? "failed to delete event")
+        return
       }
 
       setItems((current) => current.filter((item) => eventKey(item) !== key))

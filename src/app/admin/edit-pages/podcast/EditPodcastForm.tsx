@@ -113,11 +113,15 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
       }
 
       if (!response.ok) {
-        throw new Error(data.error ?? "failed to fetch podcast data")
+        setForm(emptyPodcastForm())
+        setError(data.error ?? "failed to fetch podcast data")
+        return
       }
 
       if (!data.draft) {
-        throw new Error("no podcast draft returned")
+        setForm(emptyPodcastForm())
+        setError("no podcast draft returned")
+        return
       }
 
       onCancelEdit()
@@ -176,7 +180,8 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
       const data = (await response.json()) as { error?: string }
 
       if (!response.ok) {
-        throw new Error(data.error ?? "failed to save podcast")
+        setError(data.error ?? "failed to save podcast")
+        return
       }
 
       setSuccess(

@@ -280,7 +280,11 @@ const EditEventsForm = ({
       const data = (await response.json()) as { error?: string }
 
       if (!response.ok) {
-        throw new Error(data.error ?? "failed to save event")
+        setFlash({
+          message: data.error ?? "failed to save event",
+          variant: "error",
+        })
+        return
       }
 
       setFlash({

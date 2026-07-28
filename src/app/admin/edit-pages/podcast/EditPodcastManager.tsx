@@ -53,7 +53,8 @@ const EditPodcastManager = ({ podcasts }: Props) => {
       )
       const data = (await response.json()) as { error?: string }
       if (!response.ok) {
-        throw new Error(data.error ?? "failed to delete podcast")
+        setDeleteError(data.error ?? "failed to delete podcast")
+        return
       }
 
       setItems((current) => current.filter((item) => podcastKey(item) !== key))
