@@ -36,7 +36,7 @@
     "classnames": "^2.5.1",
     "js-cookie": "^3.0.7",
     "neverthrow": "^8.2.0",
-    "next": "16.2.6",
+    "next": "16.2.11",
     "node-pg-migrate": "^8.0.4",
     "nodemailer": "^9.0.1",
     "pg": "^8.22.0",
