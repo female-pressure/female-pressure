@@ -32,3 +32,11 @@
   justify-content: center;
   cursor: pointer;
 }
+
+.searchInputError {
+  color: v.$error;
+
+  &::placeholder {
+    color: v.$error;
+  }
+}

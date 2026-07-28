@@ -11,7 +11,7 @@ import { getPodcastEmbedSrc } from "@/lib/podcastSoundcloud"
 import formStyles from "@/components/form/Form.module.scss"
 import MemberSearchField from "@/components/form/MemberSearchField"
 import SoundCloudPlayer from "./SoundCloudPlayer"
-import styles from "./AdminPodcastForm.module.scss"
+import styles from "./EditPodcastForm.module.scss"
 
 type PodcastFormState = {
   number: string
@@ -71,7 +71,7 @@ const podcastToForm = (podcast: Podcast): PodcastFormState => ({
       : null,
 })
 
-const AdminPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
+const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
   const router = useRouter()
   const [soundcloudUrl, setSoundcloudUrl] = useState("")
   const [form, setForm] = useState<PodcastFormState>(emptyPodcastForm)
@@ -394,4 +394,4 @@ const AdminPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
   )
 }
 
-export default AdminPodcastForm
+export default EditPodcastForm

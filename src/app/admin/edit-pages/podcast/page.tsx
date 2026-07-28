@@ -3,7 +3,7 @@ import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import type { Metadata } from "next"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
 import { podcastItems } from "@/db/models/podcastModel"
-import AdminPodcastManager from "./AdminPodcastManager"
+import EditPodcastManager from "./EditPodcastManager"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "admin podcasts",
@@ -17,8 +17,10 @@ export default async function AdminEditPagesPodcastPage() {
   return (
     <>
       <ScrollToTopOnMount />
-      <h1>admin podcast</h1>
-      <AdminPodcastManager podcasts={podcasts} />
+      <div className="contentWidth">
+        <h1>edit podcast</h1>
+        <EditPodcastManager podcasts={podcasts} />
+      </div>
     </>
   )
 }

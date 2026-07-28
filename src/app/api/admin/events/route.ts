@@ -5,7 +5,6 @@ import {
   deleteEvent,
   eventExists,
   eventMembersExist,
-  getEventFormOptions,
   insertEvent,
   updateEvent,
 } from "@/db/models/eventsModel"
@@ -58,21 +57,6 @@ const eventKeySchema = z.object({
 const validateEventReferences = async (
   event: z.infer<typeof eventSaveSchema>
 ): Promise<string | null> => {
-  const options = await getEventFormOptions()
-  if (!options.intros.includes(event.start_word)) {
-    return "select a valid lineup intro"
-  }
-
-  const invalidConnector = event.artists
-    .slice(1)
-    .some(
-      ({ connector }) =>
-        connector === null || !options.connectors.includes(connector)
-    )
-  if (invalidConnector) {
-    return "select a valid lineup connector"
-  }
-
   const memberIds = event.artists.flatMap(({ member_id }) =>
     member_id ? [member_id] : []
   )

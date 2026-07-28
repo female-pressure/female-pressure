@@ -23,7 +23,7 @@
   max-height: 220px;
   overflow-y: auto;
   border: 1px solid var(--fp-accent, #{v.$mint});
-  background-color: v.$dropdown-background;
+  background-color: var(--fp-tinted-bg, #{v.$dropdown-background});
   box-shadow: 0 4px 4px 1px rgba(0, 0, 0, 0.23);
 
   button {
@@ -31,6 +31,7 @@
     flex-direction: column;
     width: 100%;
     padding: 8px;
+    font-size: 14px;
     border: 0;
     background: transparent;
     color: var(--fp-accent-text, #{v.$teal});
@@ -54,18 +55,37 @@
 }
 
 .selectedMember {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
   margin-top: 6px;
-  color: var(--fp-accent-text, #{v.$teal});
+  color: black;
   font-size: 14px;
+}
 
-  button {
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: v.$error;
-    cursor: pointer;
-  }
+.unlink {
+  margin-left: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  color: var(--fp-accent-text, #19b8d0);
+  cursor: pointer;
+}
+
+// when a trailing overlay (e.g. add button) is present, reserve room on the
+// right so the search/clear icon sits to its left instead of underneath it
+.searchControlWithTrailing {
+  padding-right: 48px;
+}
+
+.searchControlError {
+  border-color: v.$error;
+}
+
+// 40x40 slot sitting on top of the field's right border
+.trailing {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 40px;
+  height: 40px;
 }

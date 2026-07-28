@@ -1,0 +1,239 @@
+@use "../../../../styles/variables.module" as v;
+
+// form, existing-events list and preview all share this width (2 x 400 + gap)
+$event-content-width: 820px;
+$event-column-gap: 20px;
+
+.formWrapper {
+  width: 100%;
+  max-width: $event-content-width;
+}
+
+// two-column field grid: two 400px columns with a 20px gap (= 820px).
+// row-gap keeps the fields tighter than the shared formGroup margin.
+.fieldGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 400px));
+  column-gap: $event-column-gap;
+  row-gap: v.$small-gap;
+  max-width: $event-content-width;
+  margin-bottom: v.$small-gap;
+
+  > div {
+    margin-bottom: 0;
+  }
+}
+
+.dateInput {
+  max-width: 135px;
+}
+
+.formWrapper .fieldBlock {
+  margin-bottom: v.$small-gap;
+}
+
+.lineup {
+  display: flex;
+  flex-direction: column;
+  gap: v.$small-gap;
+}
+
+// name field + trailing delimiter + remove, sat next to the drag handle
+.artistRowContent {
+  display: flex;
+  flex: 1;
+  gap: v.$small-gap;
+  align-items: flex-start;
+}
+
+// the add-artist field (no handle) is a full 400px
+.artistNameField {
+  width: 400px;
+  max-width: 400px;
+}
+
+// a committed row carries a drag handle, so the field shrinks by the handle
+// width (10px) + list gap (8px) to keep handle + field at 400px overall
+.artistNameFieldNarrow {
+  width: calc(400px - 18px);
+  max-width: calc(400px - 18px);
+}
+
+.delimiterField {
+  flex: 0 0 auto;
+}
+
+.addArtistRow {
+  width: 400px;
+  max-width: 400px;
+}
+
+// mirrors the addable-field add symbol (AddableField.module.scss .addSymbolWrapper)
+.addArtistButton {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background-color: var(--fp-accent, #{v.$mint});
+  cursor: pointer;
+
+  img {
+    filter: brightness(0);
+  }
+}
+
+.addArtistButtonError {
+  background-color: v.$error;
+
+  img {
+    filter: invert(1);
+  }
+}
+
+.previewBlock {
+  margin-top: v.$mid-gap;
+  max-width: $event-content-width;
+}
+
+.eventPreview {
+  padding: v.$small-gap;
+  border: 2px solid var(--fp-accent, #{v.$admin-accent});
+
+  p {
+    margin: 0 0 v.$mini-gap;
+    overflow-wrap: anywhere;
+  }
+
+  p:last-child {
+    margin-bottom: 0;
+  }
+}
+
+// preview mirrors a list row: date column + data column (no action buttons)
+.previewRow {
+  display: grid;
+  grid-template-columns: minmax(120px, 0.5fr) minmax(0, 2fr);
+  align-items: start;
+  gap: v.$small-gap;
+}
+
+.formWrapper .submitButton {
+  margin-top: v.$small-gap;
+}
+
+.discardButton {
+  margin-left: v.$small-gap;
+}
+
+.eventSection {
+  margin-top: v.$large-gap;
+  max-width: $event-content-width;
+}
+
+.eventTable {
+  width: 100%;
+  border-top: 2px solid var(--fp-accent, #{v.$admin-accent});
+}
+
+.eventTableRow {
+  display: grid;
+  grid-template-columns: minmax(120px, 0.5fr) minmax(0, 2fr) auto;
+  align-items: start;
+  gap: v.$small-gap;
+  padding: 10px;
+  border-bottom: 2px solid var(--fp-accent, #{v.$admin-accent});
+}
+
+.eventTableRowEditing {
+  background-color: rgba(v.$admin-accent, 0.15);
+}
+
+.emptyEventRow {
+  font-style: italic;
+  padding: 10px;
+  border-bottom: 2px solid var(--fp-accent, #{v.$admin-accent});
+}
+
+.eventDate,
+.eventData {
+  min-width: 0;
+}
+
+.eventDate {
+  color: v.$admin-accent-text;
+  font-size: 20px;
+}
+
+.eventData p {
+  margin: 0 0 v.$mini-gap;
+}
+
+.eventData p:last-child {
+  margin-bottom: 0;
+}
+
+.eventActions {
+  display: flex;
+  flex-direction: column;
+  gap: v.$mini-gap;
+
+  button {
+    min-width: 150px;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 0;
+    background-color: rgba(v.$admin-accent, 0.5);
+    color: black;
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+  }
+
+  button:last-child {
+    background-color: rgba(v.$error, 0.5);
+  }
+}
+
+.deleteError {
+  color: v.$error;
+}
+
+.pastEventsButton {
+  // mirrors the inactive settings toggle (admin-members AdminMembers.module.scss)
+  display: block;
+  width: 180px;
+  height: 35px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  margin-top: v.$mid-gap;
+  margin-left: auto;
+  border: 2px solid black;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  font-size: 16px;
+  text-transform: lowercase;
+  cursor: pointer;
+}
+
+@media (max-width: v.$tablet) {
+  .fieldGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .eventTableRow {
+    grid-template-columns: auto 1fr;
+  }
+
+  .eventActions {
+    grid-column: 1 / -1;
+  }
+}

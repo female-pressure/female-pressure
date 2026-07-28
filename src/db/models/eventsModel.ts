@@ -25,9 +25,8 @@ interface EventFormOptions {
   connectors: string[]
 }
 
-// Temporary until event connector values have their own database catalog.
-// Delimiters include the spaces required when the public lineup is concatenated.
-const EVENT_CONNECTORS = [", ", " & ", " b2b ", ",/w "]
+// delimiters include the spaces required when the public lineup is concatenated.
+const EVENT_CONNECTORS = [", ", " b2b ", ", w/ "]
 
 const getEvents = async (): Promise<Events[]> => {
   const query = `
