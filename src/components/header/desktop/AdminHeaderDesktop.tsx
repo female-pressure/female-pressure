@@ -1,5 +1,5 @@
 "use client"
-import type AdminLevel from "@/interfaces/AdminLevel"
+import type { Role } from "@/interfaces/Role"
 import type AdminMenuItem from "@/interfaces/AdminMenuItem"
 
 import React, { useEffect, useRef, useState } from "react"
@@ -22,7 +22,7 @@ interface Props {
   isLoggedIn: boolean
   isLoading: boolean
   isAdmin: boolean
-  adminLevel: AdminLevel
+  role: Role | null
 }
 
 const menuItems: AdminMenuItem[] = [
@@ -171,7 +171,7 @@ export default function AdminHeaderDesktop({
   isLoggedIn,
   isLoading,
   isAdmin,
-  adminLevel,
+  role,
 }: Props) {
   const pathname = usePathname()
   const activeMenuItem =
@@ -223,7 +223,7 @@ export default function AdminHeaderDesktop({
       {menuItems
         .filter((item) => item.id !== "admin" && item.id !== "login")
         .map((item, idx) => {
-          const accessible = canAccess(item, adminLevel)
+          const accessible = canAccess(item, role)
           const isDropdownOpen = openDropdownId === item.id
           const dropdownHeight = item.dropdownItems
             ? `${item.dropdownItems.length * 60}px`

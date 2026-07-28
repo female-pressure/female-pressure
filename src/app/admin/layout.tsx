@@ -1,5 +1,3 @@
-import type AdminLevel from "@/interfaces/AdminLevel"
-
 import { connection } from "next/server"
 import { forbidden } from "next/navigation"
 import AdminHeaderDesktop from "@/components/header/desktop/AdminHeaderDesktop"
@@ -23,14 +21,14 @@ export default async function AdminLayout({
     return
   }
 
-  const adminLevel = session.user.role as AdminLevel
+  const role = session.user.role
   return (
     <div className={styles.adminLayout}>
       <AdminHeaderDesktop
         isLoggedIn={isLoggedIn}
         isLoading={false}
         isAdmin={isAdmin}
-        adminLevel={adminLevel}
+        role={role}
       />
       <main>{children}</main>
     </div>
