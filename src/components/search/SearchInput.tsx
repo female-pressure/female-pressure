@@ -3,6 +3,7 @@ import MaskedIcon from "@/components/shared/MaskedIcon"
 import styles from "./SearchInput.module.scss"
 import searchIcon from "../../../public/symbols/searchIcon.svg"
 import clearIcon from "../../../public/symbols/xSymbol.svg"
+import classnames from "classnames"
 
 type Props = {
   id?: string
@@ -12,7 +13,9 @@ type Props = {
   value: string
   onChange: (value: string) => void
   onFocus?: () => void
+  onBlur?: () => void
   type: "embedded" | "full-width"
+  error?: boolean
 }
 
 const SearchInput: React.FC<Props> = ({
@@ -24,6 +27,8 @@ const SearchInput: React.FC<Props> = ({
   type,
   onChange,
   onFocus,
+  onBlur,
+  error = false,
 }) => {
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -55,9 +60,12 @@ const SearchInput: React.FC<Props> = ({
         autoComplete="off"
         value={value}
         placeholder={placeholder}
-        className={styles.searchInput}
+        className={classnames(styles.searchInput, {
+          [styles.searchInputError]: error,
+        })}
         onChange={handleInputChange}
         onFocus={onFocus}
+        onBlur={onBlur}
         style={
           type === "embedded" ? { fontSize: "14px" } : { fontSize: "16px" }
         }
@@ -69,14 +77,22 @@ const SearchInput: React.FC<Props> = ({
             onClick={handleClear}
             alt="clear search"
             size={18}
-            color="var(--fp-accent-text, #3bc0a3)"
+            color={
+              error
+                ? "var(--fp-error, #f82e65)"
+                : "var(--fp-accent-text, #3bc0a3)"
+            }
           />
         ) : (
           <MaskedIcon
             src={searchIcon}
             alt="search icon"
             size={20}
-            color="var(--fp-accent-text, #3bc0a3)"
+            color={
+              error
+                ? "var(--fp-error, #f82e65)"
+                : "var(--fp-accent-text, #3bc0a3)"
+            }
           />
         )}
       </div>

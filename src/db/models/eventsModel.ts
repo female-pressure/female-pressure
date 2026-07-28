@@ -25,9 +25,8 @@ interface EventFormOptions {
   connectors: string[]
 }
 
-// Temporary until event connector values have their own database catalog.
-// Delimiters include the spaces required when the public lineup is concatenated.
-const EVENT_CONNECTORS = [", ", " & ", " b2b ", ",/w "]
+// delimiters include the spaces required when the public lineup is concatenated.
+const EVENT_CONNECTORS = [", ", " b2b ", ", w/ "]
 
 const getEvents = async (): Promise<Events[]> => {
   const query = `
@@ -50,12 +49,16 @@ const getEvents = async (): Promise<Events[]> => {
                             'artist', ea.artist,
                             'delimiter', ea.delimiter,
                             'member_id', ea.member_id,
-                            'slug', m.slug
+                            'slug', m.slug,
+                            'display_name', dn.name
                        ) 
                        ORDER BY ea.rank
                     ) AS lineup
              FROM eventartists ea
              LEFT JOIN members m USING (member_id) 
+             LEFT JOIN names dn
+                  ON dn.member_id = ea.member_id
+                  AND dn.name_type = 'display_name'
              GROUP BY ea.date
                   , ea.event
                   , ea.location

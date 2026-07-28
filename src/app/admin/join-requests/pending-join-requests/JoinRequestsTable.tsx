@@ -11,6 +11,7 @@ import JoinRequestDetail from "./JoinRequestDetail"
 import { formatDate } from "@/lib/timeFormat"
 import { useSortedPager } from "@/hooks/useSortedPager"
 import { PaginationFooter } from "@/components/admin/PaginationFooter"
+import ConfirmModal from "@/components/shared/ConfirmModal"
 
 import styles from "./JoinRequestsTable.module.scss"
 import formStyles from "@/components/form/Form.module.scss"
@@ -54,7 +55,6 @@ const JoinRequestsTable = ({
     null
   )
   const [showDeleteSuccess, setShowDeleteSuccess] = useState(false)
-  const deleteModalRef = useRef<HTMLDivElement | null>(null)
   const previousSelectedId = useRef<number>(null)
   const selectedRowGroupRef = useRef<HTMLDivElement | null>(null)
 
@@ -121,25 +121,6 @@ const JoinRequestsTable = ({
     document.addEventListener("mousedown", handleOutsideClick)
     return () => document.removeEventListener("mousedown", handleOutsideClick)
   }, [selectedId])
-
-  useEffect(() => {
-    if (!requestToDelete) {
-      return
-    }
-
-    const handleOutsideClick = (event: MouseEvent) => {
-      if (
-        deleteModalRef.current &&
-        !deleteModalRef.current.contains(event.target as Node)
-      ) {
-        setRequestToDelete(null)
-        setDeleteRequestError(null)
-      }
-    }
-
-    document.addEventListener("mousedown", handleOutsideClick)
-    return () => document.removeEventListener("mousedown", handleOutsideClick)
-  }, [requestToDelete])
 
   async function handleRowSelect(memberId: number) {
     const response = await fetch(`/api/admin/member/${memberId}/lock`)
@@ -494,46 +475,19 @@ const JoinRequestsTable = ({
       />
 
       {requestToDelete && (
-        <div className={styles.confirmDeleteOverlay}>
-          <div className={styles.confirmDeleteModal} ref={deleteModalRef}>
-            <h2 className={styles.confirmDeleteHeading}>
-              delete join request?
-            </h2>
-            <p className={styles.confirmDeleteText}>
-              this will permanently remove the pending join request.
-            </p>
-            {deleteRequestError && (
-              <p className={styles.confirmDeleteError}>{deleteRequestError}</p>
-            )}
-            <div className={styles.confirmDeleteButtons}>
-              <button
-                type="button"
-                className={classnames(
-                  styles.detailActionButton,
-                  styles.confirmDeleteButton
-                )}
-                onClick={handleDeleteJoinRequest}
-                disabled={isDeletingRequest}
-              >
-                delete request
-              </button>
-              <button
-                type="button"
-                className={classnames(
-                  styles.detailActionButton,
-                  styles.confirmCancelButton
-                )}
-                onClick={() => {
-                  setRequestToDelete(null)
-                  setDeleteRequestError(null)
-                }}
-                disabled={isDeletingRequest}
-              >
-                cancel
-              </button>
-            </div>
-          </div>
-        </div>
+        <ConfirmModal
+          heading="delete join request?"
+          confirmLabel={isDeletingRequest ? "deleting…" : "delete request"}
+          error={deleteRequestError}
+          busy={isDeletingRequest}
+          onConfirm={handleDeleteJoinRequest}
+          onCancel={() => {
+            setRequestToDelete(null)
+            setDeleteRequestError(null)
+          }}
+        >
+          this will permanently remove the pending join request.
+        </ConfirmModal>
       )}
 
       {showDeleteSuccess && (

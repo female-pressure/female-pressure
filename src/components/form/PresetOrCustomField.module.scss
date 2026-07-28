@@ -1,0 +1,36 @@
+.selectWide {
+  width: 100%;
+  max-width: 400px;
+}
+
+.selectNarrow {
+  width: 135px;
+}
+
+.customStack {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.inputWide {
+  flex: 0 0 400px;
+  max-width: 400px;
+}
+
+.inputNarrow {
+  flex: 0 0 135px;
+  width: 135px;
+}
+
+.backButton {
+  flex: 0 0 auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  color: var(--fp-accent-text, #19b8d0);
+  white-space: nowrap;
+  cursor: pointer;
+}

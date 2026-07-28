@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 
 import type Podcast from "@/interfaces/models/podcast"
-import AdminPodcastForm from "./AdminPodcastForm"
+import EditPodcastForm from "./EditPodcastForm"
 import styles from "./page.module.scss"
 
 type Props = {
@@ -14,7 +14,7 @@ type Props = {
 const podcastKey = (podcast: Podcast) =>
   `${podcast.number}-${podcast.is_special}`
 
-const AdminPodcastManager = ({ podcasts }: Props) => {
+const EditPodcastManager = ({ podcasts }: Props) => {
   const router = useRouter()
   const editorRef = useRef<HTMLDivElement>(null)
   const [items, setItems] = useState(podcasts)
@@ -53,7 +53,8 @@ const AdminPodcastManager = ({ podcasts }: Props) => {
       )
       const data = (await response.json()) as { error?: string }
       if (!response.ok) {
-        throw new Error(data.error ?? "failed to delete podcast")
+        setDeleteError(data.error ?? "failed to delete podcast")
+        return
       }
 
       setItems((current) => current.filter((item) => podcastKey(item) !== key))
@@ -73,7 +74,7 @@ const AdminPodcastManager = ({ podcasts }: Props) => {
   return (
     <>
       <div ref={editorRef}>
-        <AdminPodcastForm
+        <EditPodcastForm
           podcastToEdit={podcastToEdit}
           onCancelEdit={() => setPodcastToEdit(null)}
           onSaved={() => setPodcastToEdit(null)}
@@ -121,4 +122,4 @@ const AdminPodcastManager = ({ podcasts }: Props) => {
   )
 }
 
-export default AdminPodcastManager
+export default EditPodcastManager

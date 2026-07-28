@@ -6,8 +6,10 @@ import { useRouter } from "next/navigation"
 import type { Route } from "next"
 
 import type Events from "@/interfaces/models/events"
-import AdminEventForm from "./AdminEventForm"
-import styles from "./page.module.scss"
+import EditEventsForm from "./EditEventsForm"
+import ConfirmModal from "@/components/shared/ConfirmModal"
+import { buildUrl } from "@/lib/app"
+import styles from "./events.module.scss"
 
 type Props = {
   events: Events[]
@@ -18,13 +20,14 @@ type Props = {
 const eventKey = (event: Events) =>
   `${event.date.slice(0, 10)}\u0000${event.event}\u0000${event.location}`
 
-const AdminEventManager = ({ events, intros, connectors }: Props) => {
+const EditEventsManager = ({ events, intros, connectors }: Props) => {
   const router = useRouter()
   const editorRef = useRef<HTMLDivElement>(null)
   const [items, setItems] = useState(events)
   const [eventToEdit, setEventToEdit] = useState<Events | null>(null)
   const [deletingKey, setDeletingKey] = useState<string | null>(null)
   const [deleteError, setDeleteError] = useState<string | null>(null)
+  const [eventToDelete, setEventToDelete] = useState<Events | null>(null)
   const [showPastEvents, setShowPastEvents] = useState(false)
 
   useEffect(() => {
@@ -39,16 +42,16 @@ const AdminEventManager = ({ events, intros, connectors }: Props) => {
     })
   }
 
-  const handleDelete = async (event: Events) => {
-    if (
-      !window.confirm(
-        `delete ${event.event} at ${event.location} on ${event.date.slice(0, 10)}?`
-      )
-    ) {
+  const requestDelete = (event: Events) => {
+    setDeleteError(null)
+    setEventToDelete(event)
+  }
+
+  const confirmDelete = async () => {
+    if (!eventToDelete) {
       return
     }
-
-    const key = eventKey(event)
+    const key = eventKey(eventToDelete)
     setDeletingKey(key)
     setDeleteError(null)
 
@@ -57,20 +60,22 @@ const AdminEventManager = ({ events, intros, connectors }: Props) => {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          date: event.date.slice(0, 10),
-          event: event.event,
-          location: event.location,
+          date: eventToDelete.date.slice(0, 10),
+          event: eventToDelete.event,
+          location: eventToDelete.location,
         }),
       })
       const data = (await response.json()) as { error?: string }
       if (!response.ok) {
-        throw new Error(data.error ?? "failed to delete event")
+        setDeleteError(data.error ?? "failed to delete event")
+        return
       }
 
       setItems((current) => current.filter((item) => eventKey(item) !== key))
       if (eventToEdit && eventKey(eventToEdit) === key) {
         setEventToEdit(null)
       }
+      setEventToDelete(null)
       router.refresh()
     } catch (error) {
       setDeleteError(
@@ -106,6 +111,7 @@ const AdminEventManager = ({ events, intros, connectors }: Props) => {
                 <Link
                   className="clickLink"
                   href={event.loc_link as Route}
+                  title={event.loc_link}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -124,6 +130,7 @@ const AdminEventManager = ({ events, intros, connectors }: Props) => {
                     <Link
                       className="clickLink"
                       href={`/p/${artist.slug}` as Route}
+                      title={buildUrl(`p/${artist.slug}`)}
                     >
                       {artist.artist}
                     </Link>
@@ -142,6 +149,7 @@ const AdminEventManager = ({ events, intros, connectors }: Props) => {
                   <Link
                     className="clickLink"
                     href={event.info_link as Route}
+                    title={event.info_link}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
@@ -157,12 +165,8 @@ const AdminEventManager = ({ events, intros, connectors }: Props) => {
             <button type="button" onClick={() => handleEdit(event)}>
               edit
             </button>
-            <button
-              type="button"
-              onClick={() => handleDelete(event)}
-              disabled={deletingKey === key}
-            >
-              {deletingKey === key ? "deleting…" : "delete"}
+            <button type="button" onClick={() => requestDelete(event)}>
+              delete
             </button>
           </span>
         </div>
@@ -172,7 +176,7 @@ const AdminEventManager = ({ events, intros, connectors }: Props) => {
   return (
     <>
       <div ref={editorRef}>
-        <AdminEventForm
+        <EditEventsForm
           intros={intros}
           connectors={connectors}
           eventToEdit={eventToEdit}
@@ -182,16 +186,15 @@ const AdminEventManager = ({ events, intros, connectors }: Props) => {
       </div>
 
       <section className={styles.eventSection}>
-        <h2>current &amp; upcoming events</h2>
+        <h2>next events</h2>
         <div className={styles.eventTable}>
           {currentEvents.length > 0 ? (
             renderEventRows(currentEvents)
           ) : (
-            <div className={styles.emptyEventRow}>no current events</div>
+            <div className={styles.emptyEventRow}>nothing coming up...</div>
           )}
           {showPastEvents && renderEventRows(pastEvents)}
         </div>
-        {deleteError && <p className={styles.deleteError}>{deleteError}</p>}
         {pastEvents.length > 0 && (
           <button
             type="button"
@@ -202,8 +205,25 @@ const AdminEventManager = ({ events, intros, connectors }: Props) => {
           </button>
         )}
       </section>
+
+      {eventToDelete && (
+        <ConfirmModal
+          heading="delete event?"
+          confirmLabel={deletingKey ? "deleting…" : "delete event"}
+          error={deleteError}
+          busy={deletingKey !== null}
+          onConfirm={confirmDelete}
+          onCancel={() => {
+            setEventToDelete(null)
+            setDeleteError(null)
+          }}
+        >
+          this will permanently remove {eventToDelete.event} at{" "}
+          {eventToDelete.location} on {eventToDelete.date.slice(0, 10)}.
+        </ConfirmModal>
+      )}
     </>
   )
 }
 
-export default AdminEventManager
+export default EditEventsManager

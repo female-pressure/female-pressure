@@ -11,7 +11,7 @@ import { getPodcastEmbedSrc } from "@/lib/podcastSoundcloud"
 import formStyles from "@/components/form/Form.module.scss"
 import MemberSearchField from "@/components/form/MemberSearchField"
 import SoundCloudPlayer from "./SoundCloudPlayer"
-import styles from "./AdminPodcastForm.module.scss"
+import styles from "./EditPodcastForm.module.scss"
 
 type PodcastFormState = {
   number: string
@@ -71,7 +71,7 @@ const podcastToForm = (podcast: Podcast): PodcastFormState => ({
       : null,
 })
 
-const AdminPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
+const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
   const router = useRouter()
   const [soundcloudUrl, setSoundcloudUrl] = useState("")
   const [form, setForm] = useState<PodcastFormState>(emptyPodcastForm)
@@ -113,11 +113,15 @@ const AdminPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
       }
 
       if (!response.ok) {
-        throw new Error(data.error ?? "failed to fetch podcast data")
+        setForm(emptyPodcastForm())
+        setError(data.error ?? "failed to fetch podcast data")
+        return
       }
 
       if (!data.draft) {
-        throw new Error("no podcast draft returned")
+        setForm(emptyPodcastForm())
+        setError("no podcast draft returned")
+        return
       }
 
       onCancelEdit()
@@ -176,7 +180,8 @@ const AdminPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
       const data = (await response.json()) as { error?: string }
 
       if (!response.ok) {
-        throw new Error(data.error ?? "failed to save podcast")
+        setError(data.error ?? "failed to save podcast")
+        return
       }
 
       setSuccess(
@@ -394,4 +399,4 @@ const AdminPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
   )
 }
 
-export default AdminPodcastForm
+export default EditPodcastForm

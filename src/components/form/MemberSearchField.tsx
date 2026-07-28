@@ -1,9 +1,14 @@
 "use client"
 
+import classnames from "classnames"
+import Link from "next/link"
+import type { Route } from "next"
 import { useEffect, useRef, useState } from "react"
+import type { ReactNode } from "react"
 
 import type { AdminMemberSearchOption } from "@/interfaces/models/search"
 import SearchInput from "@/components/search/SearchInput"
+import { buildUrl } from "@/lib/app"
 import styles from "./MemberSearchField.module.scss"
 
 type Props = {
@@ -15,6 +20,9 @@ type Props = {
   id?: string
   name?: string
   placeholder?: string
+  error?: boolean
+  // node overlaid on the field's right border (e.g. an add button)
+  trailing?: ReactNode
 }
 
 const MemberSearchField = ({
@@ -26,9 +34,12 @@ const MemberSearchField = ({
   id = "recording_artist",
   name = "recording_artist",
   placeholder = "search members or enter an artist name",
+  trailing,
+  error = false,
 }: Props) => {
   const containerRef = useRef<HTMLDivElement>(null)
   const requestRef = useRef<AbortController | null>(null)
+  const focusedRef = useRef(false)
   const [results, setResults] = useState<AdminMemberSearchOption[]>([])
   const [isOpen, setIsOpen] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
@@ -38,7 +49,7 @@ const MemberSearchField = ({
     const term = value.trim()
     requestRef.current?.abort()
 
-    if (term.length < 2 || selectedMember) {
+    if (term.length < 2 || selectedMember || !focusedRef.current) {
       setResults([])
       setIsLoading(false)
       setIsOpen(false)
@@ -131,29 +142,48 @@ const MemberSearchField = ({
       className={styles.memberSearch}
       onKeyDown={handleKeyDown}
     >
-      <div className={styles.searchControl}>
+      <div
+        className={classnames(styles.searchControl, {
+          [styles.searchControlWithTrailing]: !!trailing,
+          [styles.searchControlError]: error,
+        })}
+      >
         <SearchInput
           id={id}
           name={name}
           value={value}
           onChange={onChange}
           onFocus={() => {
-            if (!selectedMember && value.trim().length >= 2) {
-              setIsOpen(true)
-            }
+            focusedRef.current = true
+          }}
+          onBlur={() => {
+            focusedRef.current = false
           }}
           placeholder={placeholder}
           type="full-width"
+          error={error}
         />
       </div>
 
+      {trailing && <div className={styles.trailing}>{trailing}</div>}
+
       {selectedMember && (
         <div className={styles.selectedMember}>
-          <span>
-            linked member: {selectedMember.display_name} (/
-            {selectedMember.slug})
-          </span>
-          <button type="button" onClick={onClearSelection}>
+          linked member:{" "}
+          <Link
+            className="clickLink"
+            href={`/p/${selectedMember.slug}` as Route}
+            title={buildUrl(`p/${selectedMember.slug}`)}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {selectedMember.display_name}
+          </Link>
+          <button
+            type="button"
+            className={styles.unlink}
+            onClick={onClearSelection}
+          >
             unlink
           </button>
         </div>
@@ -178,7 +208,6 @@ const MemberSearchField = ({
                 onMouseEnter={() => setActiveIndex(index)}
               >
                 <span>{member.display_name}</span>
-                <small>/{member.slug}</small>
               </button>
             ))
           )}

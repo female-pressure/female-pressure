@@ -3,7 +3,7 @@ import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import type { Metadata } from "next"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
 import { getEventFormOptions, getEvents } from "@/db/models/eventsModel"
-import AdminEventManager from "./AdminEventManager"
+import EditEventsManager from "./EditEventsManager"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "admin events",
@@ -20,8 +20,8 @@ export default async function AdminEditPagesEventsPage() {
   return (
     <>
       <ScrollToTopOnMount />
-      <h1>admin next events</h1>
-      <AdminEventManager
+      <h1>edit events</h1>
+      <EditEventsManager
         events={events}
         intros={intros}
         connectors={connectors}
