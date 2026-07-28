@@ -40,6 +40,16 @@
   margin-bottom: 0;
 }
 
+.pastEventsHeading {
+  margin-top: v.$mid-gap;
+  margin-bottom: 10px;
+}
+
+.pastEventsNote {
+  font-size: 16px;
+  margin-bottom: v.$small-gap;
+}
+
 .pastEventsButton {
   display: block;
   width: 180px;
