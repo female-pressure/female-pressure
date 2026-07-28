@@ -3,6 +3,7 @@ interface Artist {
   slug: string | null
   artist: string
   delimiter: string | null
+  display_name: string | null
 }
 
 interface Events {

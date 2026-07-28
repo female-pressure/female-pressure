@@ -9,11 +9,13 @@ import type { Route } from "next"
 
 import formStyles from "@/components/form/Form.module.scss"
 import InputError from "@/components/form/InputError"
+import CitySearchField from "@/components/form/CitySearchField"
 import MemberSearchField from "@/components/form/MemberSearchField"
 import PresetOrCustomField from "@/components/form/PresetOrCustomField"
 import WebLinkGroupField from "@/components/form/WebLinkGroupField"
 import DragHandle from "@/components/shared/DragHandle"
 import FlashMessage from "@/components/shared/FlashMessage"
+import InfoBubble from "@/components/shared/InfoBubble"
 import SortableFieldList from "@/components/shared/SortableFieldList"
 import type Events from "@/interfaces/models/events"
 import type FormError from "@/interfaces/FormError"
@@ -110,7 +112,7 @@ const eventToForm = (event: Events): EventFormState => ({
       artist.member_id && artist.slug
         ? {
             member_id: artist.member_id,
-            display_name: artist.artist,
+            display_name: artist.display_name ?? artist.artist,
             slug: artist.slug,
           }
         : null,
@@ -406,16 +408,10 @@ const EditEventsForm = ({
         </div>
 
         <div className={formStyles.formGroup}>
-          <label htmlFor="event_city" className={formStyles.label}>
-            city
-          </label>
-          <input
-            id="event_city"
-            type="text"
+          <span className={formStyles.label}>city</span>
+          <CitySearchField
             value={form.city}
-            onChange={(event) => updateForm({ city: event.target.value })}
-            placeholder="enter name of the city, where the event takes place"
-            className={formStyles.input}
+            onChange={(city) => updateForm({ city })}
           />
         </div>
 
@@ -460,10 +456,19 @@ const EditEventsForm = ({
       </div>
 
       <div className={classnames(formStyles.formGroup, styles.fieldBlock)}>
-        <span className={formStyles.label}>
-          artist
-          <span className={formStyles.asterisk}>*</span>
-        </span>
+        <div
+          className={classnames(formStyles.labelGroup, styles.artistLabelGroup)}
+        >
+          <span className={formStyles.label}>
+            artists
+            <span className={formStyles.asterisk}>*</span>
+          </span>
+          <InfoBubble>
+            to add a band or alias: search for and select the member you want to
+            link, then edit the name to the band or alias. the lineup shows your
+            text and links to their profile.
+          </InfoBubble>
+        </div>
         <div className={styles.lineup}>
           <SortableFieldList
             items={form.artists}
@@ -475,7 +480,9 @@ const EditEventsForm = ({
                 form.artists[form.artists.length - 1]?.id === item.id
               return (
                 <>
-                  <DragHandle {...handleProps} />
+                  <div className={styles.dragHandleCell}>
+                    <DragHandle {...handleProps} />
+                  </div>
                   <div className={styles.artistRowContent}>
                     <div className={styles.artistNameFieldNarrow}>
                       <MemberSearchField
@@ -487,10 +494,7 @@ const EditEventsForm = ({
                           if (value.trim() === "") {
                             removeArtist(item.id)
                           } else {
-                            updateArtistById(item.id, {
-                              artist: value,
-                              selectedMember: null,
-                            })
+                            updateArtistById(item.id, { artist: value })
                           }
                         }}
                         onSelect={(selectedMember) =>
@@ -532,7 +536,7 @@ const EditEventsForm = ({
               value={draft.artist}
               selectedMember={draft.selectedMember}
               onChange={(value) => {
-                setDraft({ artist: value, selectedMember: null })
+                setDraft((current) => ({ ...current, artist: value }))
                 clearError("artists")
               }}
               onSelect={(selectedMember) =>

@@ -40,6 +40,23 @@
   margin-bottom: 0;
 }
 
+.pastEventsButton {
+  display: block;
+  width: 180px;
+  height: 35px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  margin-top: v.$mid-gap;
+  margin-left: auto;
+  border: 2px solid black;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  font-size: 16px;
+  text-transform: lowercase;
+  cursor: pointer;
+}
+
 @media #{b.$tablet} {
   .eventItem {
     flex-direction: column;

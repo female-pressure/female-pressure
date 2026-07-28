@@ -38,6 +38,17 @@ $event-column-gap: 20px;
   gap: v.$small-gap;
 }
 
+.artistLabelGroup {
+  max-width: 400px;
+}
+
+.dragHandleCell {
+  align-self: flex-start;
+  height: 40px;
+  display: flex;
+  align-items: center;
+}
+
 // name field + trailing delimiter + remove, sat next to the drag handle
 .artistRowContent {
   display: flex;
