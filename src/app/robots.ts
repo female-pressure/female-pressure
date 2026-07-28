@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next"
+import { getBaseUrl } from "@/lib/app"
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -6,6 +7,6 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: "*",
       disallow: "/",
     },
-    sitemap: `${process.env.BASE_URL || "http://localhost:3000"}/sitemap.xml`,
+    sitemap: `${getBaseUrl()}/sitemap.xml`,
   }
 }
