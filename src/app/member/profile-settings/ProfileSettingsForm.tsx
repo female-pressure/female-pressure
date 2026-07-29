@@ -357,6 +357,9 @@ const ProfileSettingsForm = ({
     return false
   }, [JSON.stringify(formData), JSON.stringify(state.profile), profile])
 
+  const canFormBeSaved =
+    !isFormPending && isFormValid && hasFormChanged && !isLocked
+
   return (
     <div className={profileStyles.memberSettings}>
       <form action={formAction} className={styles.formWrapper}>
@@ -818,11 +821,12 @@ const ProfileSettingsForm = ({
           </FlashMessage>
 
           <SubmitButton
-            disabled={
-              isFormPending || !isFormValid || !hasFormChanged || isLocked
-            }
+            disabled={!canFormBeSaved}
             value={isFormPending ? "saving" : "save changes"}
-            className={styles.submitButton}
+            className={classnames(
+              styles.submitButton,
+              canFormBeSaved && styles.floatingButton
+            )}
           />
         </fieldset>
       </form>
