@@ -5846,10 +5846,10 @@ react-is@^18.3.1:
   resolved "https://registry.yarnpkg.com/react-is/-/react-is-18.3.1.tgz#e83557dc12eae63a99e003a46388b1dcbb44db7e"
   integrity sha512-/LLMVyas0ljjAtoYiPqYiL8VWXzUUdThrmU5+n20DZv+a+ClRoevUzw5JxU+Ieh5/c87ytoTBV9G1FiKfNJdmg==
 
-react-server-dom-turbopack@^19.2.6:
-  version "19.2.6"
-  resolved "https://registry.yarnpkg.com/react-server-dom-turbopack/-/react-server-dom-turbopack-19.2.6.tgz#accc9cb5d245aef47e40ec6a4a233e9b2eb7b4cf"
-  integrity sha512-925iKluNTYzFPmIm0/3vWR9VeZP4EgDEQOX8gVMXVIOuhCCRPO6WqUhrHEvcX6Fb7wqpXEpEt9RxvojFhrpZ4g==
+react-server-dom-turbopack@^19.2.8:
+  version "19.2.8"
+  resolved "https://registry.yarnpkg.com/react-server-dom-turbopack/-/react-server-dom-turbopack-19.2.8.tgz#3bd01c535dc83acf80b8c6ca14f0c3a2d7e66b66"
+  integrity sha512-ff4bxfO2iz4z6GLZ8plk9EIaidqCYKAApMO6gEcTgB3waNV+sHcDjfxaoDdyWaphpKZ7eLO/NPRi1DDuJC2PJw==
   dependencies:
     acorn-loose "^8.3.0"
     neo-async "^2.6.1"
