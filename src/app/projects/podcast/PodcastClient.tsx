@@ -6,6 +6,7 @@ import styles from "./podcast.module.scss"
 import { range } from "@/lib/lists"
 import type Podcast from "@/interfaces/models/podcast"
 import { isPodcastEmbed, isPodcastIframeHtml } from "@/lib/podcastSoundcloud"
+import ClampedContent from "@/components/shared/ClampedContent"
 
 type Props = {
   items: Podcast[]
@@ -105,7 +106,7 @@ export default function PodcastClient({ items }: Props) {
           onClick={() => handleRangeSelect(null)}
           className={selectedRange === null ? styles.active : ""}
         >
-          all episodes
+          all
         </button>
         {ranges.map((r) => (
           <button
@@ -195,9 +196,14 @@ export default function PodcastClient({ items }: Props) {
                 </div>
               )}
 
-              <div
+              <ClampedContent
                 className={styles.podcastDescription}
-                dangerouslySetInnerHTML={{ __html: item.description_html }}
+                toggleClassName={styles.clampToggle}
+                inlineMore
+                lines={4}
+                moreLabel="read more"
+                lessLabel="read less"
+                html={item.description_html}
               />
 
               {item.tracklist.length > 0 && (
@@ -205,14 +211,20 @@ export default function PodcastClient({ items }: Props) {
                   <span className={styles.podcastTracklistLabel}>
                     tracklist:
                   </span>
-                  <div className={styles.podcastTracklist}>
+                  <ClampedContent
+                    className={styles.podcastTracklist}
+                    toggleClassName={styles.clampToggle}
+                    lines={8}
+                    moreLabel="show more"
+                    lessLabel="show less"
+                  >
                     {item.tracklist.map((track, i) => (
                       <div
                         key={i}
                         dangerouslySetInnerHTML={{ __html: track }}
                       />
                     ))}
-                  </div>
+                  </ClampedContent>
                 </div>
               )}
 
