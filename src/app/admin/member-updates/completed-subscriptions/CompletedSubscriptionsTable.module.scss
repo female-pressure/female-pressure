@@ -2,11 +2,11 @@ $completed-subscriptions-grid: minmax(140px, 1.2fr) minmax(120px, 0.8fr)
   minmax(180px, 1.5fr) minmax(160px, 1.2fr) minmax(240px, 2fr)
   minmax(120px, 1fr);
 
-.tableHeader {
+.tableHeader.tableHeader {
   grid-template-columns: $completed-subscriptions-grid;
 }
 
-.tableRow {
+.tableRow.tableRow {
   grid-template-columns: $completed-subscriptions-grid;
   cursor: default;
 }

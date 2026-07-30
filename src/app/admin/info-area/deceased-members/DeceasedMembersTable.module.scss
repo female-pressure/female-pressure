@@ -38,8 +38,8 @@ $deceased-members-grid: 120px minmax(160px, 1.1fr) minmax(150px, 1fr)
   gap: 10px;
 }
 
-.tableHeader,
-.tableRow {
+.tableHeader.tableHeader,
+.tableRow.tableRow {
   grid-template-columns: $deceased-members-grid;
 }
 

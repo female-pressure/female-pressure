@@ -83,7 +83,7 @@ interface Props {
   maxCatalogLimits: MaxCatalogLimits
 }
 
-function getSortValue(member: AdminMemberRow, key: SortKey) {
+function getSortValue(member: AdminMemberRow, key: SortKey | "comment") {
   switch (key) {
     case "member_id":
       return member.member_id
@@ -97,6 +97,8 @@ function getSortValue(member: AdminMemberRow, key: SortKey) {
       return member.country ?? ""
     case "member_status":
       return member.member_status
+    case "comment":
+      return member.comment ? 0 : 1
     default:
       return ""
   }
@@ -325,12 +327,19 @@ const AdminMembersTable = ({
     setCurrentPage,
     toggleSort,
     handlePageSizeChange,
-  } = useSortedPager<AdminMemberRow, SortKey>(
+  } = useSortedPager<AdminMemberRow, SortKey | "comment">(
     filteredMembers,
     "member_id",
     "desc",
     getSortValue
   )
+
+  const commentActive = sortKey === "comment"
+  const handleCommentSort = () => {
+    if (!commentActive) {
+      toggleSort("comment")
+    }
+  }
 
   useEffect(() => {
     setCurrentPage(0)
@@ -624,12 +633,26 @@ const AdminMembersTable = ({
                   )}
                 >
                   {header.icon ? (
-                    <Image
-                      src={commentIcon}
-                      alt={header.label}
-                      width={22}
-                      height={22}
-                    />
+                    <button
+                      type="button"
+                      onClick={(event) => {
+                        event.stopPropagation()
+                        handleCommentSort()
+                      }}
+                      className={tableStyles.sortIconButton}
+                      aria-label="sort by comment"
+                      aria-pressed={commentActive}
+                    >
+                      <MaskedIcon
+                        src={commentIcon}
+                        width={22}
+                        height={22}
+                        color={
+                          commentActive ? "var(--fp-accent-text)" : "black"
+                        }
+                        alt=""
+                      />
+                    </button>
                   ) : header.sortable === false ? (
                     <span className={tableStyles.headerLabel}>
                       {header.label}
@@ -664,7 +687,7 @@ const AdminMembersTable = ({
                 <div className={tableStyles.emptyState}>no members found</div>
               )}
               {pagedMembers.map((member) => {
-                const hasComment = !!(member.comment ?? "").trim()
+                const hasComment = !!(member.comment ?? "")
 
                 return (
                   <div

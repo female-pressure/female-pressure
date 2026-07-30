@@ -9,16 +9,19 @@ import { useSortedPager } from "@/hooks/useSortedPager"
 import { PaginationFooter } from "@/components/admin/PaginationFooter"
 import AdminSortIcon from "@/components/vectors/AdminSortIcon"
 import CopyIcon from "@/components/shared/CopyIcon"
+import MaskedIcon from "@/components/shared/MaskedIcon"
 
 import styles from "../../join-requests/pending-join-requests/JoinRequestsTable.module.scss"
 import deletedProfilesStyles from "./DeletedProfilesTable.module.scss"
 import DeletedProfileDetail from "./DeletedProfileDetail"
+import commentIcon from "../../../../../public/symbols/commentIcon.svg"
 
-type SortKey = "ts" | "display_name"
-type StaticColumnKey = "member_id" | "greeting_name" | "email_address"
+type SortKey = "ts" | "display_name" | "member_id"
+type StaticColumnKey = "greeting_name" | "email_address"
 type HeaderConfig =
   | { key: SortKey; label: string; sortable: true }
   | { key: StaticColumnKey; label: string; sortable: false }
+  | { key: "comment"; label: string; sortable: false; icon: true }
 
 interface Props {
   profiles: DeletedProfile[]
@@ -26,18 +29,23 @@ interface Props {
 
 const HEADERS: HeaderConfig[] = [
   { key: "ts", label: "timestamp", sortable: true },
-  { key: "member_id", label: "member id", sortable: false },
+  { key: "member_id", label: "id", sortable: true },
   { key: "display_name", label: "display name", sortable: true },
   { key: "greeting_name", label: "greeting name", sortable: false },
   { key: "email_address", label: "email address", sortable: false },
+  { key: "comment", label: "comment", sortable: false, icon: true },
 ]
 
-function getSortValue(profile: DeletedProfile, key: SortKey) {
+function getSortValue(profile: DeletedProfile, key: SortKey | "comment") {
   switch (key) {
     case "ts":
       return new Date(profile.ts).getTime()
     case "display_name":
       return profile.display_name ?? ""
+    case "member_id":
+      return profile.member_id
+    case "comment":
+      return profile.comment ? 0 : 1
     default:
       return ""
   }
@@ -72,12 +80,19 @@ const DeletedProfilesTable = ({ profiles }: Props) => {
     setCurrentPage,
     toggleSort,
     handlePageSizeChange,
-  } = useSortedPager<DeletedProfile, SortKey>(
+  } = useSortedPager<DeletedProfile, SortKey | "comment">(
     profiles,
     "ts",
     "desc",
     getSortValue
   )
+
+  const commentActive = sortKey === "comment"
+  const handleCommentSort = () => {
+    if (!commentActive) {
+      toggleSort("comment")
+    }
+  }
 
   useEffect(() => {
     if (pages > 0 && currentPage > pages - 1) {
@@ -138,33 +153,66 @@ const DeletedProfilesTable = ({ profiles }: Props) => {
             deletedProfilesStyles.tableHeader
           )}
         >
-          {HEADERS.map(({ key, label, sortable }) => (
-            <div
-              key={key}
-              className={classnames(
-                styles.tableCell,
-                sortable && styles.headerCellWithSort
-              )}
-            >
-              <span className={styles.headerLabel}>{label}</span>
-              {sortable ? (
-                <button
-                  type="button"
-                  onClick={(event) => {
-                    event.stopPropagation()
-                    toggleSort(key)
-                  }}
-                  className={styles.sortIconButton}
-                  aria-label={`sort by ${label}`}
+          {HEADERS.map(({ key, label, sortable }) => {
+            if (key === "comment") {
+              return (
+                <div
+                  key={key}
+                  className={classnames(
+                    styles.tableCell,
+                    styles.headerIconCell
+                  )}
                 >
-                  <AdminSortIcon
-                    active={sortKey === key}
-                    direction={sortDirection}
-                  />
-                </button>
-              ) : null}
-            </div>
-          ))}
+                  <button
+                    type="button"
+                    onClick={(event) => {
+                      event.stopPropagation()
+                      handleCommentSort()
+                    }}
+                    className={styles.sortIconButton}
+                    aria-label="sort by comment"
+                    aria-pressed={commentActive}
+                  >
+                    <MaskedIcon
+                      src={commentIcon}
+                      width={22}
+                      height={22}
+                      color={commentActive ? "var(--fp-accent-text)" : "black"}
+                      alt=""
+                    />
+                  </button>
+                </div>
+              )
+            }
+
+            return (
+              <div
+                key={key}
+                className={classnames(
+                  styles.tableCell,
+                  sortable && styles.headerCellWithSort
+                )}
+              >
+                <span className={styles.headerLabel}>{label}</span>
+                {sortable ? (
+                  <button
+                    type="button"
+                    onClick={(event) => {
+                      event.stopPropagation()
+                      toggleSort(key)
+                    }}
+                    className={styles.sortIconButton}
+                    aria-label={`sort by ${label}`}
+                  >
+                    <AdminSortIcon
+                      active={sortKey === key}
+                      direction={sortDirection}
+                    />
+                  </button>
+                ) : null}
+              </div>
+            )
+          })}
         </div>
 
         <div className={styles.tableBody}>
@@ -235,6 +283,22 @@ const DeletedProfilesTable = ({ profiles }: Props) => {
                     ) : (
                       "-"
                     )}
+                  </div>
+                  <div
+                    className={classnames(
+                      styles.tableCell,
+                      styles.headerIconCell
+                    )}
+                  >
+                    {(profile.comment ?? "") ? (
+                      <MaskedIcon
+                        src={commentIcon}
+                        width={22}
+                        height={22}
+                        color="black"
+                        alt="has comment"
+                      />
+                    ) : null}
                   </div>
                 </div>
                 {isSelected && <DeletedProfileDetail profile={profile} />}

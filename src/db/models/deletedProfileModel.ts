@@ -11,6 +11,7 @@ export async function fetchDeletedProfiles(): Promise<DeletedProfile[]> {
           , COALESCE(l.email, l.email_tobe) AS email_address
           , l.web_link
           , l.leave_motive
+          , l.comment
      FROM log l
      WHERE l.action = 'delete row'
      AND l.member_status >= 'member'

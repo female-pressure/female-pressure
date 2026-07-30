@@ -7,6 +7,7 @@ import React, { useEffect, useRef, useState } from "react"
 import Image from "next/image"
 import PageSizeSelector from "@/components/search/PageSizeSelector"
 import AdminSortIcon from "@/components/vectors/AdminSortIcon"
+import MaskedIcon from "@/components/shared/MaskedIcon"
 import JoinRequestDetail from "./JoinRequestDetail"
 import { formatDate } from "@/lib/timeFormat"
 import { useSortedPager } from "@/hooks/useSortedPager"
@@ -25,7 +26,7 @@ interface Props {
   variant?: "complete" | "incomplete"
 }
 
-function getSortValue(request: JoinRequest, key: SortKey) {
+function getSortValue(request: JoinRequest, key: SortKey | "comment") {
   switch (key) {
     case "created":
       return new Date(request.created).getTime()
@@ -33,6 +34,8 @@ function getSortValue(request: JoinRequest, key: SortKey) {
       return request.artist_name ?? ""
     case "special_gender":
       return request.special_gender ? 1 : 0
+    case "comment":
+      return request.comment ? 0 : 1
     default:
       return ""
   }
@@ -68,12 +71,19 @@ const JoinRequestsTable = ({
     setCurrentPage,
     toggleSort,
     handlePageSizeChange,
-  } = useSortedPager<JoinRequest, SortKey>(
+  } = useSortedPager<JoinRequest, SortKey | "comment">(
     tableRequests,
     "created",
     "asc",
     getSortValue
   )
+
+  const commentActive = sortKey === "comment"
+  const handleCommentSort = () => {
+    if (!commentActive) {
+      toggleSort("comment")
+    }
+  }
 
   useEffect(() => {
     async function handleDetailClosed() {
@@ -286,7 +296,24 @@ const JoinRequestsTable = ({
               )}
             >
               {icon ? (
-                <Image src={commentIcon} alt={label} width={22} height={22} />
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    handleCommentSort()
+                  }}
+                  className={styles.sortIconButton}
+                  aria-label="sort by comment"
+                  aria-pressed={commentActive}
+                >
+                  <MaskedIcon
+                    src={commentIcon}
+                    width={22}
+                    height={22}
+                    color={commentActive ? "var(--fp-accent-text)" : "black"}
+                    alt=""
+                  />
+                </button>
               ) : sortable ? (
                 <>
                   <span className={styles.headerLabel}>{label}</span>
@@ -321,7 +348,7 @@ const JoinRequestsTable = ({
             const isGenderMissing =
               request.special_gender === false ||
               request.special_gender === null
-            const hasComment = !!(request.comment ?? "").trim()
+            const hasComment = !!(request.comment ?? "")
             const fullName =
               [request.first_name, request.last_name]
                 .filter((name): name is string => Boolean(name))
