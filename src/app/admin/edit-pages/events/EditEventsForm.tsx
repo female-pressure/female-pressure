@@ -49,6 +49,7 @@ type EventFormState = {
   infoLinks: WebLink[]
   infoComingSoon: boolean
   startWord: string | null
+  trailingWord: string
   artists: ArtistRow[]
 }
 
@@ -82,6 +83,7 @@ const emptyForm = (): EventFormState => ({
   infoLinks: [],
   infoComingSoon: false,
   startWord: null,
+  trailingWord: "",
   artists: [],
 })
 
@@ -108,10 +110,14 @@ const eventToForm = (event: Events): EventFormState => ({
   infoLinks: event.info_link ? [{ url: event.info_link, service: null }] : [],
   infoComingSoon: event.info === COMING_SOON_INFO,
   startWord: event.start_word,
-  artists: event.lineup.map((artist) => ({
+  trailingWord: (event.lineup[event.lineup.length - 1]?.delimiter ?? "").trim(),
+  // The last artist's stored delimiter *is* the trailing word (held in
+  // trailingWord above), so null it out here — otherwise it lingers as a stale
+  // connector value the moment this artist stops being last (e.g. on reorder).
+  artists: event.lineup.map((artist, index) => ({
     id: makeId(),
     artist: artist.artist,
-    delimiter: artist.delimiter,
+    delimiter: index === event.lineup.length - 1 ? null : artist.delimiter,
     selectedMember:
       artist.member_id && artist.slug
         ? {
@@ -178,7 +184,19 @@ const EditEventsForm = ({
   }
 
   const reorderArtists = (reordered: ArtistRow[]) => {
-    setForm((current) => ({ ...current, artists: reordered }))
+    // The trailing word belongs to the last position, not to a specific artist,
+    // so a reorder must not let it teleport onto whoever is now last. Clear it and
+    // let the new last artist start with an empty trailing word. Any artist that
+    // stops being last needs a connector; default the empty ones to ", ".
+    setForm((current) => ({
+      ...current,
+      trailingWord: "",
+      artists: reordered.map((artist, index) =>
+        index < reordered.length - 1 && !artist.delimiter
+          ? { ...artist, delimiter: ", " }
+          : artist
+      ),
+    }))
   }
 
   // add the drafted artist to the lineup (via the + button or Enter)
@@ -190,7 +208,12 @@ const EditEventsForm = ({
     setForm((current) => ({
       ...current,
       artists: [
-        ...current.artists,
+        // the artist that stops being last becomes a connector; default it to ", "
+        ...current.artists.map((artist, index) =>
+          index === current.artists.length - 1 && !artist.delimiter
+            ? { ...artist, delimiter: ", " }
+            : artist
+        ),
         {
           id: makeId(),
           artist: name,
@@ -261,6 +284,7 @@ const EditEventsForm = ({
       info: form.infoComingSoon ? COMING_SOON_INFO : form.info.trim() || null,
       info_link: form.infoComingSoon ? null : (form.infoLinks[0]?.url ?? null),
       start_word: form.startWord,
+      trailing_word: form.trailingWord.trim() || null,
       artists,
     }
 
@@ -549,8 +573,21 @@ const EditEventsForm = ({
                         placeholder="search or type an artist name"
                       />
                     </div>
-                    {!isLast && (
-                      <div className={styles.delimiterField}>
+                    <div className={styles.delimiterField}>
+                      {isLast ? (
+                        <input
+                          type="text"
+                          value={form.trailingWord}
+                          onChange={(event) =>
+                            updateForm({ trailingWord: event.target.value })
+                          }
+                          placeholder="trailing word"
+                          className={classnames(
+                            formStyles.input,
+                            styles.trailingWordInput
+                          )}
+                        />
+                      ) : (
                         <PresetOrCustomField
                           value={item.delimiter}
                           onChange={(delimiter) =>
@@ -561,8 +598,8 @@ const EditEventsForm = ({
                           placeholder="connector"
                           customPlaceholder="custom"
                         />
-                      </div>
-                    )}
+                      )}
+                    </div>
                   </div>
                 </>
               )
@@ -657,6 +694,9 @@ const EditEventsForm = ({
                           : null}
                       </span>
                     ))}
+                    {previewArtists.length > 0 && form.trailingWord.trim()
+                      ? ` ${form.trailingWord.trim()}`
+                      : null}
                     ]
                   </p>
                 )}

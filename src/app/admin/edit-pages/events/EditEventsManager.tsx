@@ -26,7 +26,6 @@ const eventKey = (event: Pick<Events, "date" | "event" | "location">) =>
 
 const EditEventsManager = ({ events, intros, connectors }: Props) => {
   const router = useRouter()
-  const editorRef = useRef<HTMLDivElement>(null)
   const [items, setItems] = useState(events)
   const [eventToEdit, setEventToEdit] = useState<Events | null>(null)
   const [deletingKey, setDeletingKey] = useState<string | null>(null)
@@ -52,7 +51,7 @@ const EditEventsManager = ({ events, intros, connectors }: Props) => {
     setDeleteError(null)
     setEventToEdit(event)
     requestAnimationFrame(() => {
-      editorRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
+      window.scrollTo({ top: 0, behavior: "smooth" })
     })
   }
 
@@ -251,7 +250,7 @@ const EditEventsManager = ({ events, intros, connectors }: Props) => {
 
   return (
     <>
-      <div ref={editorRef}>
+      <div>
         <EditEventsForm
           intros={intros}
           connectors={connectors}

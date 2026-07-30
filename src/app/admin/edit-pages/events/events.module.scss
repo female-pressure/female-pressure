@@ -70,6 +70,10 @@ $event-column-gap: 20px;
   max-width: calc(400px - 18px);
 }
 
+.formWrapper .trailingWordInput {
+  width: 135px;
+}
+
 .delimiterField {
   flex: 0 0 auto;
 }

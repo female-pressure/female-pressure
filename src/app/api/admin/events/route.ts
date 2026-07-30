@@ -27,6 +27,7 @@ const eventSaveSchema = z
     info: z.string().trim().nullable(),
     info_link: urlValidator.nullable(),
     start_word: z.string().trim().min(1),
+    trailing_word: z.string().trim().min(1).nullable(),
     artists: z.array(eventArtistSchema).min(1),
   })
   .superRefine(({ artists }, ctx) => {

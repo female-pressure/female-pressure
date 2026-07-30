@@ -18,7 +18,7 @@ type Props = {
 type EditionRange = { label: string; min: number; max: number }
 
 const RANGE_SIZE = 50
-const PAGE_SIZE = 25
+const PAGE_SIZE = 10
 
 const podcastKey = (podcast: Pick<Podcast, "number" | "is_special">) =>
   `${podcast.number}-${podcast.is_special}`
@@ -64,7 +64,6 @@ const podcastTitleText = (podcast: Podcast): string => {
 
 const EditPodcastManager = ({ podcasts }: Props) => {
   const router = useRouter()
-  const editorRef = useRef<HTMLDivElement>(null)
   const [items, setItems] = useState(podcasts)
   const [podcastToEdit, setPodcastToEdit] = useState<Podcast | null>(null)
   const [deletingKey, setDeletingKey] = useState<string | null>(null)
@@ -163,7 +162,7 @@ const EditPodcastManager = ({ podcasts }: Props) => {
     setDeleteError(null)
     setPodcastToEdit(podcast)
     requestAnimationFrame(() => {
-      editorRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
+      window.scrollTo({ top: 0, behavior: "smooth" })
     })
   }
 
@@ -229,7 +228,7 @@ const EditPodcastManager = ({ podcasts }: Props) => {
 
   return (
     <>
-      <div ref={editorRef}>
+      <div>
         <EditPodcastForm
           podcastToEdit={podcastToEdit}
           onCancelEdit={() => setPodcastToEdit(null)}
