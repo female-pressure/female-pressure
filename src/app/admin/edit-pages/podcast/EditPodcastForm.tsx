@@ -10,6 +10,9 @@ import type { ParsedPodcastDraft } from "@/lib/podcastSoundcloud"
 import { getPodcastEmbedSrc } from "@/lib/podcastSoundcloud"
 import formStyles from "@/components/form/Form.module.scss"
 import MemberSearchField from "@/components/form/MemberSearchField"
+import AutoGrowTextarea from "@/components/form/AutoGrowTextarea"
+import InfoBubble from "@/components/shared/InfoBubble"
+import FlashMessage from "@/components/shared/FlashMessage"
 import SoundCloudPlayer from "./SoundCloudPlayer"
 import styles from "./EditPodcastForm.module.scss"
 
@@ -27,7 +30,7 @@ type PodcastFormState = {
 type Props = {
   podcastToEdit: Podcast | null
   onCancelEdit: () => void
-  onSaved: () => void
+  onSaved: (saved: { number: number; is_special: boolean }) => void
 }
 
 const emptyPodcastForm = (): PodcastFormState => ({
@@ -79,6 +82,7 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
   const [success, setSuccess] = useState<string | null>(null)
   const [isFetching, setIsFetching] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
+  const [artistSearchToken, setArtistSearchToken] = useState(0)
 
   useEffect(() => {
     if (!podcastToEdit) {
@@ -124,8 +128,10 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
         return
       }
 
-      onCancelEdit()
       setForm(draftToForm(data.draft))
+      // propose a matching member for the fetched recording artist, with the
+      // dropdown open, so it can be linked in one click
+      setArtistSearchToken((token) => token + 1)
     } catch (fetchError) {
       setForm(emptyPodcastForm())
       setError(
@@ -184,12 +190,10 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
         return
       }
 
-      setSuccess(
-        `${podcastToEdit ? "updated" : "saved"} podcast #${payload.number}`
-      )
+      setSuccess(podcastToEdit ? "podcast updated" : "podcast saved")
       setSoundcloudUrl("")
       setForm(emptyPodcastForm())
-      onSaved()
+      onSaved({ number: payload.number, is_special: payload.is_special })
       router.refresh()
     } catch (saveError) {
       setError(
@@ -204,17 +208,23 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
 
   return (
     <div className={styles.formWrapper}>
+      <h2>
+        {podcastToEdit
+          ? `edit podcast #${podcastToEdit.number}`
+          : "add a new podcast"}
+      </h2>
       <div className={formStyles.formGroup}>
         <label htmlFor="soundcloud_url" className={formStyles.label}>
           soundcloud url
+          {!podcastToEdit && <span className={formStyles.asterisk}>*</span>}
         </label>
         <input
           id="soundcloud_url"
           type="url"
           value={soundcloudUrl}
           onChange={(event) => setSoundcloudUrl(event.target.value)}
-          placeholder="https://soundcloud.com/femalepressure/f-p-podcast-episode-183-freya-algiz"
-          className={formStyles.input}
+          placeholder="https://soundcloud.com/femalepressure/episode-url"
+          className={classnames(formStyles.input, styles.wideInput)}
         />
         <button
           type="button"
@@ -229,44 +239,65 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
         </button>
       </div>
 
-      {success && <p className={styles.successMessage}>{success}</p>}
+      <FlashMessage isVisible={success !== null} variant="success">
+        {success ?? ""}
+      </FlashMessage>
 
       {form && (
         <>
-          <h2 className={styles.sectionHeading}>
-            {podcastToEdit ? `edit podcast #${podcastToEdit.number}` : "review"}
-          </h2>
+          <div className={styles.fieldRow}>
+            <div
+              className={classnames(formStyles.formGroup, styles.artistField)}
+            >
+              <div
+                className={classnames(
+                  formStyles.labelGroup,
+                  styles.artistLabelGroup
+                )}
+              >
+                <label htmlFor="recording_artist" className={formStyles.label}>
+                  recording artist
+                  {!podcastToEdit && (
+                    <span className={formStyles.asterisk}>*</span>
+                  )}
+                </label>
+                <InfoBubble>
+                  to link a band or alias: search for and select the member you
+                  want to link, then edit the name to the band or alias. the
+                  recording artist shows your text and links to their profile.
+                </InfoBubble>
+              </div>
+              <MemberSearchField
+                value={form.recording_artist}
+                selectedMember={form.selectedMember}
+                onChange={(value) => updateForm({ recording_artist: value })}
+                onSelect={(member) =>
+                  updateForm({
+                    recording_artist: member.display_name,
+                    selectedMember: member,
+                  })
+                }
+                onClearSelection={() => updateForm({ selectedMember: null })}
+                searchToken={artistSearchToken}
+              />
+            </div>
 
-          <div className={formStyles.formGroup}>
-            <label htmlFor="podcast_number" className={formStyles.label}>
-              episode number
-            </label>
-            <input
-              id="podcast_number"
-              type="number"
-              min={1}
-              value={form.number}
-              onChange={(event) => updateForm({ number: event.target.value })}
-              className={formStyles.input}
-            />
-          </div>
-
-          <div className={formStyles.formGroup}>
-            <label htmlFor="recording_artist" className={formStyles.label}>
-              recording artist
-            </label>
-            <MemberSearchField
-              value={form.recording_artist}
-              selectedMember={form.selectedMember}
-              onChange={(value) =>
-                updateForm({
-                  recording_artist: value,
-                  selectedMember: null,
-                })
-              }
-              onSelect={(member) => updateForm({ selectedMember: member })}
-              onClearSelection={() => updateForm({ selectedMember: null })}
-            />
+            <div
+              className={classnames(formStyles.formGroup, styles.numberField)}
+            >
+              <label htmlFor="podcast_number" className={formStyles.label}>
+                episode number
+                <span className={formStyles.asterisk}>*</span>
+              </label>
+              <input
+                id="podcast_number"
+                type="number"
+                min={1}
+                value={form.number}
+                onChange={(event) => updateForm({ number: event.target.value })}
+                className={classnames(formStyles.input, styles.noSpinner)}
+              />
+            </div>
           </div>
 
           <div className={formStyles.formGroup}>
@@ -286,8 +317,9 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
           <div className={formStyles.formGroup}>
             <label htmlFor="podcast_link" className={formStyles.label}>
               embed code
+              {!podcastToEdit && <span className={formStyles.asterisk}>*</span>}
             </label>
-            <textarea
+            <AutoGrowTextarea
               id="podcast_link"
               placeholder="paste the soundcloud embed code"
               value={form.podcast_link}
@@ -301,8 +333,9 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
           <div className={formStyles.formGroup}>
             <label htmlFor="description_html" className={formStyles.label}>
               description
+              <span className={formStyles.asterisk}>*</span>
             </label>
-            <textarea
+            <AutoGrowTextarea
               id="description_html"
               placeholder="add a podcast description"
               value={form.description_html}
@@ -315,11 +348,12 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
 
           <div className={formStyles.formGroup}>
             <label htmlFor="tracklist" className={formStyles.label}>
-              tracklist (one track per line)
+              tracklist
+              <span className={formStyles.asterisk}>*</span>
             </label>
-            <textarea
+            <AutoGrowTextarea
               id="tracklist"
-              placeholder="add each track on a separate line. line breaks will be preserved on the podcast page."
+              placeholder="add one track per line"
               value={form.tracklistText}
               onChange={(event) =>
                 updateForm({ tracklistText: event.target.value })
@@ -357,14 +391,14 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
                   updateForm({ special_title: event.target.value })
                 }
                 required
-                className={formStyles.input}
+                className={classnames(formStyles.input, styles.wideInput)}
               />
             </div>
           )}
 
           <button
             type="button"
-            className={formStyles.submitButton}
+            className={classnames(formStyles.submitButton, styles.saveButton)}
             onClick={handleSave}
             disabled={isSaving}
           >
