@@ -3,7 +3,7 @@ import { z } from "zod"
 import { auth } from "@/lib/auth-server"
 import { findAdminMembersByName } from "@/db/models/searchModel"
 
-const searchTermSchema = z.string().trim().min(2).max(100)
+const searchTermSchema = z.string().trim().min(1).max(100)
 
 export async function GET(req: NextRequest) {
   const session = await auth()

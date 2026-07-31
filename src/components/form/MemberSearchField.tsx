@@ -62,7 +62,7 @@ const MemberSearchField = ({
     }
 
     if (
-      term.length < 2 ||
+      term.length < 1 ||
       selectedMember ||
       (!focusedRef.current && !triggered)
     ) {
