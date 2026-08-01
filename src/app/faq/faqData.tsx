@@ -36,6 +36,19 @@ const faqData = [
         ),
       },
       {
+        question: "can a label, brand, company, or collective be listed?",
+        answer: (
+          <p>
+            no. female:pressure is a directory of individual people, not labels,
+            brands, companies, or collectives. if you run or belong to one,
+            you're welcome to join as a person and then add it under
+            "affiliations" in your profile [this field is meant for a crew or
+            collective you are part of, a record label, an agency etc.], along
+            with any related websites under "web links".
+          </p>
+        ),
+      },
+      {
         question: "how can i join the network?",
         answer: (
           <p>
