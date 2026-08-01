@@ -52,6 +52,7 @@
 
 .podcastArtistDesktop {
   color: v.$ocean;
+  font-size: 20px;
 
   @media (max-width: 680px) {
     display: none;
@@ -116,12 +117,18 @@
 }
 
 .podcastDescription {
-  margin-bottom: 1rem;
+  font-size: 14px;
+  line-height: 1.5;
   word-break: break-word;
   @include html-link;
 }
 
+.clampToggle {
+  color: v.$ocean;
+}
+
 .podcastTracklistWrapper {
+  margin-top: 1rem;
   margin-bottom: 1rem;
 }
 

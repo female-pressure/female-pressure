@@ -16,7 +16,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable"
 import { CSS } from "@dnd-kit/utilities"
-import { useState } from "react"
+import { useId, useState } from "react"
 import styles from "./SortableFieldList.module.scss"
 import type { DragEndEvent, DragStartEvent } from "@dnd-kit/core"
 import type { ComponentPropsWithRef, ReactNode } from "react"
@@ -47,6 +47,7 @@ export default function SortableFieldList<T>({
   className,
 }: SortableFieldListProps<T>) {
   const [activeId, setActiveId] = useState<string | null>(null)
+  const dndId = useId()
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
@@ -79,6 +80,7 @@ export default function SortableFieldList<T>({
 
   return (
     <DndContext
+      id={dndId}
       sensors={sensors}
       collisionDetection={closestCenter}
       onDragStart={handleDragStart}

@@ -17,7 +17,7 @@ const SOUNDCLOUD_HOSTS = new Set(["soundcloud.com", "www.soundcloud.com"])
 const TITLE_PATTERN =
   /episode\s+(\d+)\s*[_–-]\s*(.+?)\s+by\s+female:?pressure\s*$/i
 
-const TRACKLIST_SPLIT = /\n\s*TRACKLIST:\s*\n/i
+const TRACKLIST_SPLIT = /\n\s*TRACKLIST:?\s*\n/i
 
 const URL_LINE = /^https?:\/\//i
 
@@ -117,6 +117,20 @@ export function extractIframeSrc(html: string): string | null {
   return match?.[1]?.replaceAll("&amp;", "&") ?? null
 }
 
+// force the classic (compact) soundcloud player: artwork shown whole as a
+// small square on the left, rather than the tall visual player that crops the
+// artwork into a wide background banner.
+export function forceClassicPlayer(src: string): string {
+  try {
+    const url = new URL(src)
+    url.searchParams.set("visual", "false")
+    url.searchParams.set("show_artwork", "true")
+    return url.toString()
+  } catch {
+    return src
+  }
+}
+
 export function getPodcastEmbedSrc(value: string): string | null {
   const trimmed = value.trim()
   if (!trimmed) {
@@ -147,12 +161,13 @@ export function parseSoundCloudOembed(
     )
   }
 
-  const podcast_link = extractIframeSrc(oembed.html)
-  if (!podcast_link) {
+  const rawEmbedSrc = extractIframeSrc(oembed.html)
+  if (!rawEmbedSrc) {
     throw new Error(
       "soundcloud oembed response did not include an iframe embed"
     )
   }
+  const podcast_link = forceClassicPlayer(rawEmbedSrc)
 
   const { bioText, tracklist } = splitDescription(oembed.description)
   const description_html = plainTextSectionToHtml(bioText)

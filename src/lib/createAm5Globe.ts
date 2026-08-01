@@ -365,6 +365,81 @@ export function createAm5Globe(opts: GlobeOptions) {
     startRotation()
   }
 
+  // Zoom controls (+/−) — interactive globe only. The native amCharts control
+  // ships with just plus and minus; its home button is hidden by the default
+  // theme and we leave it that way (a page reload is the "zoom out fully").
+  if (opts.interactive) {
+    const zoomControl = am5map.ZoomControl.new(root, {})
+    chart.set("zoomControl", zoomControl)
+
+    // Pin to the bottom-right of the globe with a small inset (vertical +/−).
+    zoomControl.setAll({
+      x: am5.p100,
+      centerX: am5.p100,
+      y: am5.p100,
+      centerY: am5.p100,
+      dx: -12,
+      dy: -12,
+    })
+
+    // Zooming stops the auto-spin — and cancels the pending start if the user
+    // zooms during the initial 3s delay before rotation kicks in.
+    const pauseRotation = () => {
+      if (rotationTimeout !== undefined) {
+        clearTimeout(rotationTimeout)
+      }
+      stopRotation()
+    }
+    zoomControl.plusButton.events.on("click", pauseRotation)
+    zoomControl.minusButton.events.on("click", pauseRotation)
+
+    // Styling: white square buttons with a teal glyph and a soft drop shadow;
+    // press inverts to a teal fill with a white glyph, tightens the shadow,
+    // and dips the button 1px.
+    const white = am5.color(0xffffff)
+    const black = am5.color(0x000000)
+    const teal = am5.color(0x3bc0a3) // press — the h1 / globe menu tab ($teal)
+    const disabledGrey = am5.color(0xd9d9d9) // deactivated-button grey ($admin-tab-deactivated)
+
+    const styleButton = (button: am5.Button) => {
+      button.setAll({
+        setStateOnChildren: true,
+        width: 30,
+        height: 30,
+      })
+      // White button, teal glyph, with a soft drop shadow so it lifts off the white globe.
+      const bg = button.get("background") as am5.RoundedRectangle
+      bg.setAll({
+        fill: white,
+        fillOpacity: 1,
+        strokeOpacity: 0,
+        cornerRadiusTL: 0,
+        cornerRadiusTR: 0,
+        cornerRadiusBL: 0,
+        cornerRadiusBR: 0,
+        shadowColor: black,
+        shadowOpacity: 0.1,
+        shadowBlur: 10,
+        shadowOffsetX: 0,
+        shadowOffsetY: 4,
+      })
+
+      bg.states.create("hover", { fill: white })
+      bg.states.create("down", { fill: teal, shadowBlur: 5, shadowOffsetY: 2 })
+      bg.states.create("disabled", { fill: disabledGrey })
+
+      const icon = button.get("icon") as am5.Graphics
+      icon.set("stroke", teal)
+      icon.set("scale", 2) // enlarge the +/− glyph (drawn small by default)
+      icon.states.create("hover", { stroke: teal })
+      icon.states.create("down", { stroke: white })
+      icon.states.create("disabled", { stroke: black })
+    }
+
+    styleButton(zoomControl.plusButton)
+    styleButton(zoomControl.minusButton)
+  }
+
   const dispose = () => {
     if (rotationTimeout !== undefined) {
       clearTimeout(rotationTimeout)

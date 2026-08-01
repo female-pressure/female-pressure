@@ -4,6 +4,32 @@
   margin-top: v.$large-gap;
 }
 
+.editionTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: v.$small-gap;
+}
+
+.editionTab {
+  padding: 4px 10px;
+  border: 2px solid var(--fp-accent, #{v.$admin-accent});
+  background: transparent;
+  color: black;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--fp-accent, #{v.$admin-accent});
+  }
+}
+
+.editionTabActive {
+  background-color: var(--fp-accent, #{v.$admin-accent});
+  font-weight: bold;
+}
+
 .podcastTable {
   width: 100%;
   border-top: 2px solid var(--fp-accent, #{v.$admin-accent});
@@ -22,6 +48,19 @@
   background-color: rgba(v.$admin-accent, 0.15);
 }
 
+.podcastRowHighlight {
+  animation: podcastRowFlash 3s ease-out;
+}
+
+@keyframes podcastRowFlash {
+  0% {
+    background-color: var(--fp-accent, #{v.$admin-accent});
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
 .podcastNumber,
 .podcastTitle {
   min-width: 0;
@@ -38,7 +77,7 @@
   gap: v.$mini-gap;
 
   button {
-    min-width: 75px;
+    min-width: 150px;
     padding: 8px 12px;
     border: 0;
     border-radius: 0;

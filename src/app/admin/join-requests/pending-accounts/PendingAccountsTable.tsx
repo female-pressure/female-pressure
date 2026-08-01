@@ -7,6 +7,7 @@ import React, { useEffect, useRef, useState } from "react"
 import Image from "next/image"
 import PageSizeSelector from "@/components/search/PageSizeSelector"
 import AdminSortIcon from "@/components/vectors/AdminSortIcon"
+import MaskedIcon from "@/components/shared/MaskedIcon"
 import { PaginationFooter } from "@/components/admin/PaginationFooter"
 import { formatDate } from "@/lib/timeFormat"
 import { useSortedPager } from "@/hooks/useSortedPager"
@@ -38,7 +39,7 @@ function getFullName(account: PendingAccount) {
   )
 }
 
-function getSortValue(account: PendingAccount, key: SortKey) {
+function getSortValue(account: PendingAccount, key: SortKey | "comment") {
   switch (key) {
     case "created":
       return new Date(account.created).getTime()
@@ -52,6 +53,8 @@ function getSortValue(account: PendingAccount, key: SortKey) {
       return account.approved ? new Date(account.approved).getTime() : 0
     case "approved_by":
       return account.approved_by ?? ""
+    case "comment":
+      return account.comment ? 0 : 1
     default:
       return ""
   }
@@ -71,12 +74,19 @@ const PendingAccountsTable = (props: Props) => {
     setCurrentPage,
     toggleSort,
     handlePageSizeChange,
-  } = useSortedPager<PendingAccount, SortKey>(
+  } = useSortedPager<PendingAccount, SortKey | "comment">(
     accounts,
     "approved",
     "desc",
     getSortValue
   )
+
+  const commentActive = sortKey === "comment"
+  const handleCommentSort = () => {
+    if (!commentActive) {
+      toggleSort("comment")
+    }
+  }
 
   const updateSelectedAccount = (account: PendingAccount) =>
     setAccounts((xs) =>
@@ -163,13 +173,24 @@ const PendingAccountsTable = (props: Props) => {
               )}
             >
               {key === "comment" ? (
-                <Image
-                  src={commentIcon}
-                  alt={label}
-                  width={22}
-                  height={22}
-                  className={pendingAccountStyles.commentIcon}
-                />
+                <button
+                  type="button"
+                  onClick={(event) => {
+                    event.stopPropagation()
+                    handleCommentSort()
+                  }}
+                  className={styles.sortIconButton}
+                  aria-label="sort by comment"
+                  aria-pressed={commentActive}
+                >
+                  <MaskedIcon
+                    src={commentIcon}
+                    width={22}
+                    height={22}
+                    color={commentActive ? "var(--fp-accent-text)" : "black"}
+                    alt=""
+                  />
+                </button>
               ) : sortable ? (
                 <>
                   <span className={styles.headerLabel}>{label}</span>
@@ -202,7 +223,7 @@ const PendingAccountsTable = (props: Props) => {
           {pagedAccounts.map((account) => {
             const fullName = getFullName(account)
             const artistName = account.artist_name ?? "-"
-            const hasComment = !!(account.comment ?? "").trim()
+            const hasComment = !!(account.comment ?? "")
             const isSelected = account.member_id === selectedId
 
             return (

@@ -23,6 +23,10 @@ type Props = {
   error?: boolean
   // node overlaid on the field's right border (e.g. an add button)
   trailing?: ReactNode
+  // bump this to force a search of the current value and open the dropdown
+  // even when the field is not focused (e.g. after a soundcloud fetch fills
+  // the name). left undefined by callers that don't need it.
+  searchToken?: number
 }
 
 const MemberSearchField = ({
@@ -36,10 +40,12 @@ const MemberSearchField = ({
   placeholder = "search members or enter an artist name",
   trailing,
   error = false,
+  searchToken,
 }: Props) => {
   const containerRef = useRef<HTMLDivElement>(null)
   const requestRef = useRef<AbortController | null>(null)
   const focusedRef = useRef(false)
+  const lastSearchTokenRef = useRef(searchToken)
   const [results, setResults] = useState<AdminMemberSearchOption[]>([])
   const [isOpen, setIsOpen] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
@@ -49,7 +55,17 @@ const MemberSearchField = ({
     const term = value.trim()
     requestRef.current?.abort()
 
-    if (term.length < 2 || selectedMember || !focusedRef.current) {
+    const triggered =
+      searchToken !== undefined && searchToken !== lastSearchTokenRef.current
+    if (triggered) {
+      lastSearchTokenRef.current = searchToken
+    }
+
+    if (
+      term.length < 1 ||
+      selectedMember ||
+      (!focusedRef.current && !triggered)
+    ) {
       setResults([])
       setIsLoading(false)
       setIsOpen(false)
@@ -91,7 +107,7 @@ const MemberSearchField = ({
       window.clearTimeout(timeout)
       controller.abort()
     }
-  }, [selectedMember, value])
+  }, [selectedMember, value, searchToken])
 
   useEffect(() => {
     if (!isOpen) {

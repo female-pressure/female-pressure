@@ -6,4 +6,5 @@ export type DeletedProfile = {
   email_address: string | null
   web_link: string | null
   leave_motive: string | null
+  comment: string | null
 }

@@ -24,7 +24,7 @@ $event-column-gap: 20px;
   }
 }
 
-.dateInput {
+.formWrapper .dateInput {
   max-width: 135px;
 }
 
@@ -68,6 +68,10 @@ $event-column-gap: 20px;
 .artistNameFieldNarrow {
   width: calc(400px - 18px);
   max-width: calc(400px - 18px);
+}
+
+.formWrapper .trailingWordInput {
+  width: 135px;
 }
 
 .delimiterField {
@@ -274,10 +278,17 @@ $event-column-gap: 20px;
   color: black;
 }
 
-.infoLinkLabel {
+.formWrapper .infoLinkLabel {
+  // Occupy the same height as the info-mode toggle stack in the left column
+  // (26px toggle + 0.5rem margin) so this field's top lines up with the
+  // "enter name of info page" input beside it. Scoped under .formWrapper to
+  // beat the shared .label rule — at equal specificity, bundle order could
+  // otherwise drop align-items/height. flex-end keeps the label text sitting
+  // just above its field instead of floating high in the box.
   display: flex;
   align-items: flex-end;
-  min-height: 26px;
+  height: 26px;
+  margin-bottom: 0.5rem;
   box-sizing: border-box;
 }
 

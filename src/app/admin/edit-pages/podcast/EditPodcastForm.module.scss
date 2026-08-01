@@ -1,29 +1,69 @@
+@use "../../../../styles/variables.module" as v;
+
 .formWrapper {
-  max-width: 640px;
+  max-width: v.$content-max-width;
 }
 
-.tracklistTextarea {
-  min-height: 220px;
+.formWrapper > div {
+  margin-bottom: v.$small-gap;
+}
+
+.formWrapper textarea,
+.formWrapper .wideInput {
+  max-width: 100%;
+}
+
+.artistLabelGroup {
+  max-width: 400px;
+}
+
+.fieldRow {
+  display: flex;
+  gap: v.$small-gap;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.fieldRow > div {
+  margin-bottom: 0;
+}
+
+.artistField {
+  width: 400px;
+  max-width: 100%;
+}
+
+.numberField {
+  width: 135px;
+  max-width: 100%;
+}
+
+.formWrapper .descriptionTextarea,
+.formWrapper .tracklistTextarea {
+  height: auto;
+  min-height: 100px;
+  overflow: hidden;
   font-family: inherit;
 }
 
-.descriptionTextarea {
-  min-height: 160px;
+.formWrapper .embedTextarea {
+  height: auto;
+  min-height: 60px;
+  overflow: hidden;
   font-family: inherit;
 }
 
-.embedTextarea {
-  min-height: 120px;
-  font-family: inherit;
+.noSpinner {
+  appearance: textfield;
+  -moz-appearance: textfield;
+
+  &::-webkit-outer-spin-button,
+  &::-webkit-inner-spin-button {
+    appearance: none;
+    margin: 0;
+  }
 }
 
-.sectionHeading {
-  margin-top: 2rem;
-  margin-bottom: 0.75rem;
-  font-size: 1rem;
-}
-
-.successMessage {
-  color: #1a7f37;
-  margin-top: 0.75rem;
+.formWrapper .saveButton {
+  margin-top: v.$small-gap;
 }

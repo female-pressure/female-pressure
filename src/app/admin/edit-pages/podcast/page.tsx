@@ -18,7 +18,7 @@ export default async function AdminEditPagesPodcastPage() {
     <>
       <ScrollToTopOnMount />
       <div className="contentWidth">
-        <h1>edit podcast</h1>
+        <h1>edit podcasts</h1>
         <EditPodcastManager podcasts={podcasts} />
       </div>
     </>

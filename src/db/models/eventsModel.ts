@@ -17,6 +17,7 @@ interface EventInsert {
   info: string | null
   info_link: string | null
   start_word: string
+  trailing_word: string | null
   artists: EventArtistInsert[]
 }
 
@@ -124,7 +125,14 @@ const insertEventArtists = async (
   executor: Executor
 ): Promise<void> => {
   for (const [index, artist] of event.artists.entries()) {
-    const delimiter = event.artists[index + 1]?.connector ?? null
+    const isLastArtist = index === event.artists.length - 1
+    // the last artist has no successor, so its delimiter carries the optional
+    // trailing word (e.g. "live"); a leading space keeps it off the name
+    const delimiter = isLastArtist
+      ? event.trailing_word
+        ? ` ${event.trailing_word}`
+        : null
+      : (event.artists[index + 1]?.connector ?? null)
     await runUpdateQuery(
       `
         INSERT INTO eventartists (

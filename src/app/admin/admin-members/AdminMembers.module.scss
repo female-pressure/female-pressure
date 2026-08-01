@@ -128,8 +128,8 @@ $admin-members-grid: 60px minmax(160px, 1fr) minmax(150px, 1fr)
   width: 100%;
 }
 
-.tableHeader,
-.tableRow {
+.tableHeader.tableHeader,
+.tableRow.tableRow {
   grid-template-columns: $admin-members-grid;
 }
 

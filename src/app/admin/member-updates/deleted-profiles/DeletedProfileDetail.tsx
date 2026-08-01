@@ -37,14 +37,36 @@ export default function DeletedProfileDetail({ profile }: Props) {
 
       <div className={styles.detailDivider} />
 
-      <div className={styles.detailField}>
-        <span className={styles.detailLabel}>leave motive</span>
-        <textarea
-          className={classnames(deletedProfilesStyles.detailTextArea)}
-          rows={3}
-          readOnly
-          defaultValue={profile.leave_motive ?? ""}
-        />
+      <div className={deletedProfilesStyles.detailRow}>
+        <div
+          className={classnames(
+            styles.detailField,
+            deletedProfilesStyles.motiveField
+          )}
+        >
+          <span className={styles.detailLabel}>leave motive</span>
+          <textarea
+            className={classnames(deletedProfilesStyles.detailTextArea)}
+            rows={3}
+            readOnly
+            defaultValue={profile.leave_motive ?? ""}
+          />
+        </div>
+
+        <div
+          className={classnames(
+            styles.detailField,
+            deletedProfilesStyles.commentField
+          )}
+        >
+          <span className={styles.detailLabel}>comment</span>
+          <textarea
+            className={classnames(deletedProfilesStyles.detailTextArea)}
+            rows={3}
+            readOnly
+            defaultValue={profile.comment ?? ""}
+          />
+        </div>
       </div>
     </div>
   )
