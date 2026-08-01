@@ -105,6 +105,20 @@ const JoinRequestsTable = ({
   }, [selectedId])
 
   useEffect(() => {
+    if (!selectedId) {
+      return
+    }
+    const releaseLock = () => {
+      fetch(`/api/admin/member/${selectedId}/lock`, {
+        method: "DELETE",
+        keepalive: true,
+      })
+    }
+    window.addEventListener("pagehide", releaseLock)
+    return () => window.removeEventListener("pagehide", releaseLock)
+  }, [selectedId])
+
+  useEffect(() => {
     setTableRequests(requests)
   }, [requests])
 

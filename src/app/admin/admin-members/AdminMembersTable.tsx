@@ -352,12 +352,24 @@ const AdminMembersTable = ({
     ) {
       fetch(`/api/admin/member/${selectedMemberId}/lock`, { method: "POST" })
     }
-    if (previousSelectedMemberId.current) {
-      fetch(`/api/admin/member/${previousSelectedMemberId.current}/lock`, {
+    previousSelectedMemberId.current = selectedMemberId
+  }, [selectedMemberId])
+
+  useEffect(() => {
+    if (!selectedMemberId) {
+      return
+    }
+    const releaseLock = () => {
+      fetch(`/api/admin/member/${selectedMemberId}/lock`, {
         method: "DELETE",
+        keepalive: true,
       })
     }
-    previousSelectedMemberId.current = selectedMemberId
+    window.addEventListener("pagehide", releaseLock)
+    return () => {
+      window.removeEventListener("pagehide", releaseLock)
+      releaseLock()
+    }
   }, [selectedMemberId])
 
   const toggleFilter = (filter: OpenFilter) => {
