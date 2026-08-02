@@ -21,6 +21,7 @@ interface Props {
   availablePronouns: string[]
   availableWorkFields: WorkFields
   maxCatalogLimits: MaxCatalogLimits
+  slugChangeInterval: string
   adminStatuses: string[]
   onBack: () => void
 }
@@ -33,6 +34,7 @@ const AdminMemberEditPanel = ({
   availablePronouns,
   availableWorkFields,
   maxCatalogLimits,
+  slugChangeInterval,
   adminStatuses,
   onBack,
 }: Props) => {
@@ -113,6 +115,7 @@ const AdminMemberEditPanel = ({
           memberId={memberId}
           member={formData}
           adminStatuses={adminStatuses}
+          slugChangeInterval={slugChangeInterval}
           onDeleted={onBack}
         />
       )}

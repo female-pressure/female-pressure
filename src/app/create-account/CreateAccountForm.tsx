@@ -43,6 +43,7 @@ interface CreateAccountProps {
   availableWorkFields: WorkFields
   availablePronouns: string[]
   maxCatalogLimits: MaxCatalogLimits
+  slugChangeInterval: string
   token: string
   memberId: number
   email: string
@@ -77,6 +78,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
   availableWorkFields,
   disclose,
   maxCatalogLimits,
+  slugChangeInterval,
   token,
   memberId,
   email,
@@ -387,7 +389,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
             </label>
             <InfoBubble>
               this is your primary listing name and the basis for your profile
-              link. you can only change it every 6 months.
+              link. you can only change it every {slugChangeInterval}.
             </InfoBubble>
           </div>
           <input

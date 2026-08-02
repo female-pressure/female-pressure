@@ -81,6 +81,7 @@ interface Props {
   availablePronouns: string[]
   availableStatuses: { member: string[]; admin: string[] }
   maxCatalogLimits: MaxCatalogLimits
+  slugChangeInterval: string
 }
 
 function getSortValue(member: AdminMemberRow, key: SortKey | "comment") {
@@ -228,6 +229,7 @@ const AdminMembersTable = ({
   availablePronouns,
   availableStatuses,
   maxCatalogLimits,
+  slugChangeInterval,
 }: Props) => {
   const router = useRouter()
   const [term, setTerm] = useState("")
@@ -451,6 +453,7 @@ const AdminMembersTable = ({
             availablePronouns={availablePronouns}
             availableWorkFields={availableWorkFields}
             maxCatalogLimits={maxCatalogLimits}
+            slugChangeInterval={slugChangeInterval}
             adminStatuses={availableStatuses.admin}
             onBack={closeEditPanel}
           />

@@ -8,3 +8,9 @@ export interface MaxCatalogLimits {
   genres: number
   locations: number
 }
+
+export interface CatalogInterval {
+  months: number
+  days: number
+  minutes: number
+}

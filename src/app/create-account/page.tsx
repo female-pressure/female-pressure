@@ -12,7 +12,11 @@ import Welcome from "./Welcome"
 
 import { getWorkFields, getGenres } from "@/db/models/searchModel"
 import { getPronouns } from "@/db/models/pronounsCatalogModel"
-import { getMaxCatalog } from "@/db/models/maxCatalogModel"
+import {
+  getMaxCatalog,
+  getMaxCatalogInterval,
+} from "@/db/models/maxCatalogModel"
+import { formatDuration } from "@/lib/timeFormat"
 import { checkAccountHash } from "@/db/models/memberApplicationModel"
 
 export const metadata: Metadata = GenerateMetaData({
@@ -74,6 +78,9 @@ const CreateAccountPage = async ({ searchParams }: Props) => {
   const availableGenres = await getGenres()
   const availablePronouns = await getPronouns()
   const maxCatalogLimits = await getMaxCatalog()
+  const slugChangeInterval = formatDuration(
+    await getMaxCatalogInterval("names", "slug_update")
+  )
 
   return (
     <>
@@ -85,6 +92,7 @@ const CreateAccountPage = async ({ searchParams }: Props) => {
         availableGenres={availableGenres}
         availablePronouns={availablePronouns}
         maxCatalogLimits={maxCatalogLimits}
+        slugChangeInterval={slugChangeInterval}
         token={token}
         memberId={member_id}
         email={email}

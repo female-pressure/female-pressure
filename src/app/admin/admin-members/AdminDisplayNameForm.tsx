@@ -27,9 +27,14 @@ import layout from "./AdminAccountEditForm.module.scss"
 interface Props {
   memberId: string
   member: Member
+  slugChangeInterval: string
 }
 
-const AdminDisplayNameForm = ({ memberId, member }: Props) => {
+const AdminDisplayNameForm = ({
+  memberId,
+  member,
+  slugChangeInterval,
+}: Props) => {
   const isDeceased = member.year_deceased != null
   const [displayName, setDisplayName] = useState(member.display_name)
   const [profileSlug, setProfileSlug] = useState(member.slug)
@@ -194,7 +199,7 @@ const AdminDisplayNameForm = ({ memberId, member }: Props) => {
               </label>
               <label className={classnames(styles.label, styles.warningText)}>
                 please keep in mind that a member's profile url can be changed
-                only once every 6 months.
+                only once every {slugChangeInterval}.
               </label>
               <SubmitButton
                 value="yes, change the display name"
@@ -251,7 +256,7 @@ const AdminDisplayNameForm = ({ memberId, member }: Props) => {
             <br />
             2. change the member's display name
             <br />
-            3. set the interval back to 6 mons [don't skip this!]
+            3. set the interval back to {slugChangeInterval} [don't skip this!]
           </div>
         </aside>
       </div>

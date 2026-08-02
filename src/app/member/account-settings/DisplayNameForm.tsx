@@ -20,9 +20,10 @@ import styles from "@/components/form/Form.module.scss"
 
 interface Props {
   profile: Member
+  slugChangeInterval: string
 }
 
-const DisplayNameForm = ({ profile }: Props) => {
+const DisplayNameForm = ({ profile, slugChangeInterval }: Props) => {
   const [displayName, setDisplayName] = useState(profile.display_name)
   const [profileSlug, setProfileSlug] = useState(profile.slug)
   const [inputDisplayName, setInputDisplayName] = useState("")
@@ -182,7 +183,8 @@ const DisplayNameForm = ({ profile }: Props) => {
             is 50 characters.
             <br />
             <br />
-            you can update your profile url only once every 6 months.
+            you can update your profile url only once every {slugChangeInterval}
+            .
           </InfoBubble>
         </div>
         <input
@@ -219,7 +221,7 @@ const DisplayNameForm = ({ profile }: Props) => {
             </label>
             <label className={classNames(styles.label, styles.warningText)}>
               please keep in mind that you can change your profile url only once
-              every 6 months!
+              every {slugChangeInterval}!
             </label>
             <SubmitButton
               value="yes, change my display name"

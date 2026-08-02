@@ -1,4 +1,7 @@
-import type { MaxCatalogLimits } from "@/interfaces/models/maxCatalog"
+import type {
+  MaxCatalogLimits,
+  CatalogInterval,
+} from "@/interfaces/models/maxCatalog"
 
 import { runQuery, fetchOne } from "../db"
 
@@ -21,19 +24,29 @@ const getMaxCatalog = async (): Promise<MaxCatalogLimits> => {
 const getMaxCatalogInterval = async (
   tableName: string,
   type: string
-): Promise<number> => {
+): Promise<CatalogInterval> => {
   const query = `
-    SELECT EXTRACT(EPOCH FROM interval) / 60 AS minutes
+    SELECT EXTRACT(YEAR FROM interval) * 12 + EXTRACT(MONTH FROM interval) AS months
+         , EXTRACT(DAY FROM interval) AS days
+         , EXTRACT(HOUR FROM interval) * 60 + EXTRACT(MINUTE FROM interval) AS minutes
       FROM max_catalog
      WHERE table_name = $1
        AND type = $2
   `
-  const result = await runQuery<{ minutes: string }>(query, [tableName, type])
+  const result = await runQuery<{
+    months: string
+    days: string
+    minutes: string
+  }>(query, [tableName, type])
   const row = await fetchOne(result)
   if (!row) {
     throw new Error(`max_catalog: no entry for ${tableName}/${type}`)
   }
-  return Math.round(Number(row.minutes))
+  return {
+    months: Number(row.months),
+    days: Number(row.days),
+    minutes: Number(row.minutes),
+  }
 }
 
 export { getMaxCatalog, getMaxCatalogInterval }

@@ -9,7 +9,11 @@ import {
 import { getGenres, getWorkFields } from "@/db/models/searchModel"
 import { getLocations } from "@/db/models/geoModel"
 import { getPronouns } from "@/db/models/pronounsCatalogModel"
-import { getMaxCatalog } from "@/db/models/maxCatalogModel"
+import {
+  getMaxCatalog,
+  getMaxCatalogInterval,
+} from "@/db/models/maxCatalogModel"
+import { formatDuration } from "@/lib/timeFormat"
 import AdminMembersTable from "./AdminMembersTable"
 
 export const metadata: Metadata = GenerateMetaData({
@@ -39,6 +43,9 @@ export default async function AdminMembersPage() {
     getMemberStatuses(),
     getMaxCatalog(),
   ])
+  const slugChangeInterval = formatDuration(
+    await getMaxCatalogInterval("names", "slug_update")
+  )
 
   return (
     <>
@@ -51,6 +58,7 @@ export default async function AdminMembersPage() {
         availablePronouns={availablePronouns}
         availableStatuses={availableStatuses}
         maxCatalogLimits={maxCatalogLimits}
+        slugChangeInterval={slugChangeInterval}
       />
     </>
   )

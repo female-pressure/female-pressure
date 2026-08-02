@@ -17,6 +17,7 @@ interface Props {
   memberId: string
   member: Member
   adminStatuses: string[]
+  slugChangeInterval: string
   onDeleted: () => void
 }
 
@@ -24,6 +25,7 @@ const AdminAccountEditForm = ({
   memberId,
   member,
   adminStatuses,
+  slugChangeInterval,
   onDeleted,
 }: Props) => {
   const showEditableProfileFields = isMemberEditable(member.member_status)
@@ -34,11 +36,16 @@ const AdminAccountEditForm = ({
       <div className={styles.accountSections}>
         {showEditableProfileFields && (
           <>
-            <AdminDisplayNameForm memberId={memberId} member={member} />
+            <AdminDisplayNameForm
+              memberId={memberId}
+              member={member}
+              slugChangeInterval={slugChangeInterval}
+            />
             <AdminSlugEditForm
               memberId={memberId}
               slugRaw={member.slug_raw}
               slugCount={member.slug_cnt}
+              slugChangeInterval={slugChangeInterval}
             />
           </>
         )}
