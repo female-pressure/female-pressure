@@ -5,6 +5,7 @@ import type {
   PendingAccount,
 } from "@/interfaces/models/memberApplication"
 import type { MailingListRequest } from "@/interfaces/models/mailingListRequest"
+import type AdminLevel from "@/interfaces/AdminLevel"
 
 import { Result, err } from "neverthrow"
 import { z } from "zod"
@@ -478,9 +479,56 @@ async function completeMailingListRequest(memberId: string) {
   return updatedRows.length > 0
 }
 
+async function createAdminOnlyInvite(
+  data: {
+    email: string
+    first_name: string
+    last_name: string
+    admin_status: AdminLevel
+  },
+  adminId: string,
+  emailVerificationToken: string
+): Promise<MemberId | null> {
+  const queryString = `
+   INSERT INTO members (
+          email_tobe
+        , first_name
+        , last_name
+        , invited
+        , admin_id
+        , gdpr_consent
+        , special_gender
+        , email_verify_hash
+        , member_status
+      )
+      VALUES (
+          $1
+        , $2
+        , $3
+        , $4::fp_admin.admin_status
+        , $5
+        , false
+        , false
+        , crypt($6, gen_salt('bf'))
+        , 'applicant'
+      )
+      RETURNING member_id
+  `
+  const result = await runQuery<{ member_id: number }>(queryString, [
+    data.email,
+    data.first_name,
+    data.last_name,
+    data.admin_status,
+    adminId,
+    emailVerificationToken,
+  ])
+  return result[0] ? result[0].member_id.toString() : null
+}
+
 export {
   approveMemberApplication,
   createAccount,
+  createAdminOnlyInvite,
   createMemberApplication,
   deleteMemberApplication,
   checkAccountHash,

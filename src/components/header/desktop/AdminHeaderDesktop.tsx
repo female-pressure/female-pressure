@@ -155,6 +155,13 @@ const menuItems: AdminMenuItem[] = [
     path: "/admin/admin-members",
     color: "#8EE7F6",
     minimumRequiredAdminLevel: ADMIN_SECTION_MIN_LEVEL["admin-members"],
+    dropdownItems: [
+      { name: "member list", action: "/admin/admin-members" as Route },
+      {
+        name: "invite admin_only",
+        action: "/admin/admin-members/invite-admin-only" as Route,
+      },
+    ],
   },
   {
     id: "login",

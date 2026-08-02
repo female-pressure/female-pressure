@@ -244,3 +244,18 @@ export const discloseLevelSchema = object({
   ),
   value: literal(discloseValues),
 })
+
+export const inviteAdminOnlySchema = object({
+  email: string()
+    .trim()
+    .min(1, "please provide an email address")
+    .email("please enter a valid email address")
+    .toLowerCase(),
+  first_name: stringMax(50).min(1, "please provide a first name"),
+  last_name: stringMax(50).min(1, "please provide a last name"),
+  admin_status: union([
+    literal("approval"),
+    literal("admin"),
+    literal("superadmin"),
+  ]),
+})
