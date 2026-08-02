@@ -189,6 +189,7 @@ const fetchAdminMemberById = async function (
          , m.member_id
          , m.member_status
          , m.admin_status
+         , m.invited
          , n.display_name
          , m.first_name
          , m.last_name

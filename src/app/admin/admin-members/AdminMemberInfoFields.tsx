@@ -16,60 +16,70 @@ const AdminMemberInfoFields = ({ member }: Props) => {
       <div className={styles.dateRow}>
         <div className={styles.dateField}>
           <span className={formStyles.label}>created</span>
-          <div className={styles.dateValue}>{member.created ?? "—"}</div>
+          <div className={styles.dateValue}>{member.created ?? "\u2014"}</div>
         </div>
         <div className={styles.dateField}>
           <span className={formStyles.label}>approved</span>
-          <div className={styles.dateValue}>{member.approved ?? "—"}</div>
+          <div className={styles.dateValue}>{member.approved ?? "\u2014"}</div>
         </div>
       </div>
       <div className={styles.dateRow}>
         <div className={styles.dateField}>
           <span className={formStyles.label}>member since</span>
-          <div className={styles.dateValue}>{member.member_since ?? "—"}</div>
+          <div className={styles.dateValue}>
+            {member.member_since ?? "\u2014"}
+          </div>
         </div>
         <div className={styles.dateField}>
           <span className={formStyles.label}>last updated</span>
-          <div className={styles.dateValue}>{member.last_updated ?? "—"}</div>
-        </div>
-      </div>
-
-      <div className={styles.stackedField}>
-        <span className={formStyles.label}>special gender</span>
-        <div className={styles.stackedValue}>
-          <div
-            className={classnames(
-              formStyles.checkBoxWrapper,
-              styles.checkboxOverride,
-              isGenderMissing && styles.checkboxMissing
-            )}
-          >
-            <input
-              type="checkbox"
-              checked={member.special_gender}
-              readOnly
-              tabIndex={-1}
-              aria-label="special gender yes or no"
-              onClick={(event) => event.preventDefault()}
-              onKeyDown={(event) => {
-                if (event.key === " " || event.key === "Enter") {
-                  event.preventDefault()
-                }
-              }}
-            />
+          <div className={styles.dateValue}>
+            {member.last_updated ?? "\u2014"}
           </div>
         </div>
       </div>
-      <div className={styles.stackedField}>
-        <span className={formStyles.label}>gender explanation</span>
-        <div className={styles.stackedValue}>
-          {member.gender_explain ?? "—"}
-        </div>
-      </div>
-      <div className={styles.stackedField}>
-        <span className={formStyles.label}>join motive</span>
-        <div className={styles.stackedValue}>{member.join_motive ?? "—"}</div>
-      </div>
+
+      {!member.invited && (
+        <>
+          <div className={styles.stackedField}>
+            <span className={formStyles.label}>special gender</span>
+            <div className={styles.stackedValue}>
+              <div
+                className={classnames(
+                  formStyles.checkBoxWrapper,
+                  styles.checkboxOverride,
+                  isGenderMissing && styles.checkboxMissing
+                )}
+              >
+                <input
+                  type="checkbox"
+                  checked={member.special_gender}
+                  readOnly
+                  tabIndex={-1}
+                  aria-label="special gender yes or no"
+                  onClick={(event) => event.preventDefault()}
+                  onKeyDown={(event) => {
+                    if (event.key === " " || event.key === "Enter") {
+                      event.preventDefault()
+                    }
+                  }}
+                />
+              </div>
+            </div>
+          </div>
+          <div className={styles.stackedField}>
+            <span className={formStyles.label}>gender explanation</span>
+            <div className={styles.stackedValue}>
+              {member.gender_explain ?? "\u2014"}
+            </div>
+          </div>
+          <div className={styles.stackedField}>
+            <span className={formStyles.label}>join motive</span>
+            <div className={styles.stackedValue}>
+              {member.join_motive ?? "\u2014"}
+            </div>
+          </div>
+        </>
+      )}
     </div>
   )
 }

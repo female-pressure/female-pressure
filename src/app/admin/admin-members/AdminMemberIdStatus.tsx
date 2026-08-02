@@ -19,6 +19,9 @@ const AdminMemberIdStatus = ({ member }: Props) => (
       <label className={formStyles.label}>member status</label>
       <div className={styles.memberStatusValue}>
         {member.member_status.replace(/_/g, " ")}
+        {member.invited && (
+          <span className={styles.invitedNote}> · invited</span>
+        )}
       </div>
     </div>
   </div>
