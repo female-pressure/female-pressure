@@ -3,7 +3,7 @@ import { auth } from "@/lib/auth-server"
 import { getMemberProfileData } from "@/db/models/memberModel"
 import ViewProfileClient from "./ViewProfileClient"
 import { stripMemberEmails } from "./emailWire"
-import { forbidden, notFound } from "next/navigation"
+import { forbidden, notFound, redirect } from "next/navigation"
 
 // MIGRATED: Was export const dynamic = 'force-dynamic' (incompatible with Cache Components)
 // Now using await connection() to opt into dynamic rendering
@@ -23,6 +23,11 @@ export default async function MyProfilePreviewPage() {
 
   const memberData = await getMemberProfileData(slug, "member", memberId)
   if (!memberData) {
+    // admin_only members have no public /p/[slug]. send an admin viewer to the
+    // admin-facing profile
+    if (session.user.isAdmin) {
+      redirect(`/admin/p/${slug}`)
+    }
     notFound()
   }
 

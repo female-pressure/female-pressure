@@ -36,6 +36,7 @@ const AdminDisplayNameForm = ({
   slugChangeInterval,
 }: Props) => {
   const isDeceased = member.year_deceased != null
+  const isAdminOnly = member.member_status === "admin_only"
   const [displayName, setDisplayName] = useState(member.display_name)
   const [profileSlug, setProfileSlug] = useState(member.slug)
   const [inputDisplayName, setInputDisplayName] = useState("")
@@ -159,7 +160,7 @@ const AdminDisplayNameForm = ({
         <div className={classnames(isDeceased && "deceased")}>
           <p className={styles.displayNameText}>{displayName}</p>
         </div>
-        <ProfileUrlCopy slug={profileSlug} />
+        <ProfileUrlCopy slug={profileSlug} isAdminOnly={isAdminOnly} />
       </div>
 
       <div className={layout.field}>
@@ -192,7 +193,7 @@ const AdminDisplayNameForm = ({
           </button>
           {previewSlug && (
             <p className={styles.slugPreview}>
-              femalepressure.net/p/{previewSlug}
+              femalepressure.net/{isAdminOnly ? "admin/p" : "p"}/{previewSlug}
             </p>
           )}
           {notice && <p className={layout.slugPreviewNotice}>{notice}</p>}

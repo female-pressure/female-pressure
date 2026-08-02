@@ -10,6 +10,7 @@ interface Props {
 
 const AdminMemberInfoFields = ({ member }: Props) => {
   const isGenderMissing = !member.special_gender
+  const isAdminOnly = member.member_status === "admin_only"
 
   return (
     <div className={styles.infoGrid}>
@@ -38,7 +39,7 @@ const AdminMemberInfoFields = ({ member }: Props) => {
         </div>
       </div>
 
-      {!member.invited && (
+      {!member.invited && !isAdminOnly && (
         <>
           <div className={styles.stackedField}>
             <span className={formStyles.label}>special gender</span>

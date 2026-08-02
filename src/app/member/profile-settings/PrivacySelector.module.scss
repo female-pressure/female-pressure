@@ -41,6 +41,11 @@
   z-index: 1;
 }
 
+.readOnly .privacyButton {
+  opacity: 0.55;
+  cursor: default;
+}
+
 .tagContainer {
   margin-top: 10px;
 }

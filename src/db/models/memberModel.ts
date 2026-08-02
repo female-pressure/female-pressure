@@ -642,16 +642,21 @@ async function getMemberStatus(
  */
 async function getMemberProfileData(
   slug: string,
-  accessMode: "public" | "member" | "self" = "public",
+  accessMode: "public" | "member" | "self" | "admin" = "public",
   memberId: string,
   role: Role = "member"
 ): Promise<MemberProfileData | null> {
   const disclose =
-    accessMode === "self" || role === "admin" || role === "superadmin"
+    accessMode === "self" ||
+    accessMode === "admin" ||
+    role === "admin" ||
+    role === "superadmin"
       ? "private"
       : accessMode === "member"
         ? "members"
         : "public"
+
+  const minStatus = accessMode === "admin" ? "admin_only" : "member"
 
   const queryString = `
     SELECT n.name
@@ -756,7 +761,7 @@ async function getMemberProfileData(
         GROUP BY c.member_id
            ) wg ON wg.member_id = m.member_id
      WHERE slug = $1
-           AND member_status >= 'member'
+           AND member_status >= '${minStatus}'
   `
   const time = Date.now()
   const result = await runQuery(queryString, [slug, disclose, memberId])

@@ -268,7 +268,11 @@ const AdminsTable = ({ admins, initialRole }: Props) => {
                         <span>
                           {admin.display_name && admin.profile_slug ? (
                             <Link
-                              href={`/p/${admin.profile_slug}` as Route}
+                              href={
+                                (admin.member_status === "admin_only"
+                                  ? `/admin/p/${admin.profile_slug}`
+                                  : `/p/${admin.profile_slug}`) as Route
+                              }
                               className="clickLink"
                               target="_blank"
                               rel="noopener noreferrer"

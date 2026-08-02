@@ -45,6 +45,8 @@ import adminStyles from "./AdminMembers.module.scss"
 
 type FormState = "success" | "validation-error" | "backend-error" | null
 
+const DISCLOSURE_NOTE = "disclosure is always private for admin_only members."
+
 interface AdminProfileEditFormProps {
   memberId: string
   profile: Member
@@ -399,6 +401,7 @@ const AdminProfileEditForm = ({
     )?.toString() ?? "")
 
   const isDeceased = profile.member_status === "deceased_member"
+  const isAdminOnly = profile.member_status === "admin_only"
 
   // applicants and approved members are managed in the join/approval flow, so
   // their profile opens read-only here (the comment field, on the account tab,
@@ -465,7 +468,7 @@ const AdminProfileEditForm = ({
               )}
             </div>
           )}
-          {show(hasAliases) && (
+          {!isAdminOnly && show(hasAliases) && (
             <div className={styles.formGroup}>
               <div className={styles.labelGroup}>
                 <label className={styles.label}>aliases</label>
@@ -496,7 +499,7 @@ const AdminProfileEditForm = ({
               {errors?.aliases && <InputError error={errors.aliases} />}
             </div>
           )}
-          {show(hasBands) && (
+          {!isAdminOnly && show(hasBands) && (
             <div className={styles.formGroup}>
               <div className={styles.labelGroup}>
                 <label className={styles.label}>in bands</label>
@@ -658,7 +661,7 @@ const AdminProfileEditForm = ({
             </div>
           )}
 
-          {!isDeceased && show(hasBooking) && (
+          {!isDeceased && !isAdminOnly && show(hasBooking) && (
             <div className={styles.formGroup}>
               <div className={styles.labelGroup}>
                 <label className={styles.label}>booking contact</label>
@@ -695,6 +698,7 @@ const AdminProfileEditForm = ({
               <label htmlFor="first_name" className={styles.label}>
                 first name<span className={styles.asterisk}>*</span>
               </label>
+              {isAdminOnly && <InfoBubble>{DISCLOSURE_NOTE}</InfoBubble>}
             </div>
             <input
               type="text"
@@ -712,6 +716,7 @@ const AdminProfileEditForm = ({
             <PrivacySelector
               value={formData.disclose.firstName}
               onChange={(value) => handleDiscloseChange("firstName", value)}
+              readOnly={isAdminOnly}
             />
 
             <br />
@@ -720,6 +725,7 @@ const AdminProfileEditForm = ({
               <label htmlFor="last_name" className={styles.label}>
                 last name<span className={styles.asterisk}>*</span>
               </label>
+              {isAdminOnly && <InfoBubble>{DISCLOSURE_NOTE}</InfoBubble>}
             </div>
             <input
               type="text"
@@ -737,6 +743,7 @@ const AdminProfileEditForm = ({
             <PrivacySelector
               value={formData.disclose.lastName}
               onChange={(value) => handleDiscloseChange("lastName", value)}
+              readOnly={isAdminOnly}
             />
 
             {show(hasNickname) && (
@@ -747,6 +754,7 @@ const AdminProfileEditForm = ({
                   <label htmlFor="nickname" className={styles.label}>
                     nickname
                   </label>
+                  {isAdminOnly && <InfoBubble>{DISCLOSURE_NOTE}</InfoBubble>}
                 </div>
                 <input
                   type="text"
@@ -765,6 +773,7 @@ const AdminProfileEditForm = ({
                 <PrivacySelector
                   value={formData.disclose.nickname}
                   onChange={(value) => handleDiscloseChange("nickname", value)}
+                  readOnly={isAdminOnly}
                 />
               </>
             )}
@@ -776,6 +785,7 @@ const AdminProfileEditForm = ({
                 <label htmlFor="pronouns" className={styles.label}>
                   pronouns
                 </label>
+                {isAdminOnly && <InfoBubble>{DISCLOSURE_NOTE}</InfoBubble>}
               </div>
               <CustomSelect
                 selected={formData.pronouns}
@@ -788,6 +798,7 @@ const AdminProfileEditForm = ({
               <PrivacySelector
                 value={formData.disclose.pronouns}
                 onChange={(value) => handleDiscloseChange("pronouns", value)}
+                readOnly={isAdminOnly}
               />
             </div>
           )}
@@ -805,9 +816,11 @@ const AdminProfileEditForm = ({
                   )}
                 </label>
                 <InfoBubble>
-                  {isUnverifiedEmail
-                    ? "this email address is not verified."
-                    : "admins can change the disclosure of a member's email but cannot change the address itself."}
+                  {isAdminOnly
+                    ? DISCLOSURE_NOTE
+                    : isUnverifiedEmail
+                      ? "this email address is not verified."
+                      : "admins can change the disclosure of a member's email but cannot change the address itself."}
                 </InfoBubble>
               </div>
               <div
@@ -836,6 +849,7 @@ const AdminProfileEditForm = ({
                         ? "private"
                         : undefined
                     }
+                    readOnly={isAdminOnly}
                   />
                   {errors?.discloseEmail && (
                     <InputError error={errors.discloseEmail} />
@@ -854,8 +868,14 @@ const AdminProfileEditForm = ({
                 <InfoBubble>
                   please enter the phone number in international format,
                   starting with + followed by the country code [e.g. +43 1
-                  10000]. only the plus sign, numbers, and spaces are
-                  allowed.{" "}
+                  10000]. only the plus sign, numbers, and spaces are allowed.{" "}
+                  {isAdminOnly && (
+                    <>
+                      <br />
+                      <br />
+                      {DISCLOSURE_NOTE}
+                    </>
+                  )}
                 </InfoBubble>
               </div>
               <input
@@ -875,6 +895,7 @@ const AdminProfileEditForm = ({
               <PrivacySelector
                 value={formData.disclose.phone}
                 onChange={(value) => handleDiscloseChange("phone", value)}
+                readOnly={isAdminOnly}
               />
             </div>
           )}
@@ -885,6 +906,7 @@ const AdminProfileEditForm = ({
                 <label htmlFor="blurb" className={styles.label}>
                   blurb
                 </label>
+                {isAdminOnly && <InfoBubble>{DISCLOSURE_NOTE}</InfoBubble>}
               </div>
               <textarea
                 id="blurb"
@@ -909,6 +931,7 @@ const AdminProfileEditForm = ({
               <PrivacySelector
                 value={formData.disclose.blurb}
                 onChange={(value) => handleDiscloseChange("blurb", value)}
+                readOnly={isAdminOnly}
               />
             </>
           )}

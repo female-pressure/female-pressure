@@ -7,15 +7,23 @@ interface PrivacySelectorProps {
   value: PrivacyLevel
   onChange: (value: PrivacyLevel) => void
   disabled?: PrivacyLevel
+  // deactivate the whole control (all three buttons), e.g. for admin_only
+  // members in the admin members profile settings panel
+  readOnly?: boolean
 }
 
 const PrivacySelector = ({
   disabled,
   value,
   onChange,
+  readOnly = false,
 }: PrivacySelectorProps) => {
   return (
-    <div className={styles.privacySelector}>
+    <div
+      className={[styles.privacySelector, readOnly ? styles.readOnly : ""].join(
+        " "
+      )}
+    >
       <button
         type="button"
         className={[
@@ -23,7 +31,7 @@ const PrivacySelector = ({
           value === "private" ? styles.selected : "",
         ].join(" ")}
         onClick={() => onChange("private")}
-        disabled={disabled === "private"}
+        disabled={readOnly || disabled === "private"}
       >
         private
       </button>
@@ -34,7 +42,7 @@ const PrivacySelector = ({
           value === "members" ? styles.selected : "",
         ].join(" ")}
         onClick={() => onChange("members")}
-        disabled={disabled === "members"}
+        disabled={readOnly || disabled === "members"}
       >
         members
       </button>
@@ -45,7 +53,7 @@ const PrivacySelector = ({
           value === "public" ? styles.selected : "",
         ].join(" ")}
         onClick={() => onChange("public")}
-        disabled={disabled === "public"}
+        disabled={readOnly || disabled === "public"}
       >
         public
       </button>
