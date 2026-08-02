@@ -53,6 +53,7 @@ const AccountSettingsForm = ({
   slugChangeInterval,
 }: Props) => {
   const { email = "", greeting_name = "" } = profile
+  const isAdminOnly = profile.member_status === "admin_only"
 
   const notice = useSearchParams().get("notice")
 
@@ -91,12 +92,13 @@ const AccountSettingsForm = ({
           <EmailForm
             currentEmail={email}
             greetingName={greeting_name || "member"}
+            isAdminOnly={isAdminOnly}
           />
         </Lockable>
       )}
       <PasswordChangeForm />
       <Lockable locked={isLocked}>
-        <MailingListForm />
+        <MailingListForm isAdminOnly={isAdminOnly} />
       </Lockable>
       <DeleteAccountForm />
     </>

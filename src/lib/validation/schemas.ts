@@ -94,6 +94,19 @@ export const memberProfileSettingsSchema = object({
   }),
 })
 
+// admin_only members have no public profile, so a web link is optional for them
+export const adminOnlyProfileSettingsSchema =
+  memberProfileSettingsSchema.extend({
+    links: nullable(
+      array(
+        object({
+          url: urlValidator,
+          service: nullable(string()),
+        })
+      )
+    ),
+  })
+
 export const joinFormSchema = object({
   email: string()
     .trim()

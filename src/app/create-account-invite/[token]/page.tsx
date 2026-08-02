@@ -3,6 +3,8 @@ import type VerifyEmailMember from "@/interfaces/VerifyEmailMember"
 
 import { connection } from "next/server"
 
+import { auth } from "@/lib/auth-server"
+
 import { decryptObject } from "@/lib/crypto"
 import { getInviteAccountData } from "@/db/models/memberApplicationModel"
 import { getWorkFields, getGenres } from "@/db/models/searchModel"
@@ -14,6 +16,7 @@ import { formatDuration } from "@/lib/timeFormat"
 
 import FlowResult from "@/components/member/FlowResult"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
+import SignOutAndReturn from "@/components/shared/SignOutAndReturn"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
 import InviteCreateAccountForm from "./InviteCreateAccountForm"
 
@@ -27,7 +30,17 @@ interface Props {
 
 const InviteCreateAccountPage = async ({ params }: Props) => {
   await connection()
+
+  // a create-account link is a logged-out flow: sign a logged-in visitor out
+  // and return them here so they complete it logged out (the invite token,
+  // not the session, authenticates this page)
+  const session = await auth()
+  const isLoggedIn = !!session?.user?.memberId
+
   const { token } = await params
+  if (isLoggedIn) {
+    return <SignOutAndReturn to={`/create-account-invite/${token}`} />
+  }
 
   let decrypted: VerifyEmailMember | null
   try {
@@ -76,7 +89,6 @@ const InviteCreateAccountPage = async ({ params }: Props) => {
   return (
     <>
       <ScrollToTopOnMount />
-      <h1>create your account</h1>
       <InviteCreateAccountForm
         token={token}
         greetingName={invite.first_name}
