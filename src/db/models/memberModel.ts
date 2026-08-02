@@ -166,7 +166,7 @@ const fetchMemberById = async function (
         GROUP BY c.member_id
            ) wg ON wg.member_id = m.member_id
      WHERE m.member_id = $1
-       AND (member_status = 'admin_only' OR member_status >= 'member')
+       AND member_status > 'approved'
   `
   const result = await runQuery(queryString, [memberId], executor)
   if (result.length < 1 || result.length > 1) {
@@ -504,7 +504,7 @@ async function getMember(memberId: string): Promise<Member> {
          , COALESCE(nickname, first_name) AS greeting_name
       FROM members
      WHERE member_id = $1
-       AND (member_status = 'admin_only' OR member_status >= 'member')
+       AND member_status > 'approved'
   `
   const result = await runQuery(queryString, [memberId])
   if (result.length < 1 || result.length > 1) {
