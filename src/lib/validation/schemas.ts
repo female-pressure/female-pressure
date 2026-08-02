@@ -259,3 +259,30 @@ export const inviteAdminOnlySchema = object({
     literal("superadmin"),
   ]),
 })
+
+export const inviteCreateAccountSchema = object({
+  token: string(),
+  first_name: stringMax(50).min(1, nameRequiredErrorMessage),
+  last_name: stringMax(50).min(1, nameRequiredErrorMessage),
+  display_name: displayNameValidator,
+  nickname: nullable(stringMax(50)),
+  locations: array(
+    object({
+      geo_id: union([number().transform((n) => n.toString()), string()]),
+      name: string(),
+    })
+  )
+    .min(1, "you must have at least one city associated with your profile")
+    .max(3, "you can't have more than 3 locations"),
+  workfields: array(string()).min(1, "please select at least one work field"),
+  website: urlValidator.or(literal("")),
+  password: passwordValidator,
+  confirmPassword: string(),
+  gdprConsent: boolean().refine(
+    (value) => value,
+    "please agree to the GDPR privacy notice"
+  ),
+}).refine(({ password, confirmPassword }) => password === confirmPassword, {
+  message: "passwords don't match",
+  path: ["confirmPassword"],
+})

@@ -12,7 +12,9 @@ interface Props {
 const JoinButton = ({ isLoggedIn }: Props) => {
   const pathname = usePathname()
   const isJoinFlow =
-    pathname?.startsWith("/join") || pathname?.startsWith("/create-account")
+    pathname?.startsWith("/join") ||
+    pathname?.startsWith("/create-account") ||
+    pathname?.startsWith("/member/verify-email")
 
   if (isLoggedIn || isJoinFlow) {
     return null

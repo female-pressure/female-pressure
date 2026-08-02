@@ -1,0 +1,316 @@
+"use client"
+
+import type { WorkFields, Genres } from "@/interfaces/models/search"
+import type { MaxCatalogLimits } from "@/interfaces/models/maxCatalog"
+import type FormError from "@/interfaces/FormError"
+
+import React, { useState, useRef, useEffect, useActionState } from "react"
+import classnames from "classnames"
+
+import { deleteKey } from "@/lib/object"
+import { submitInviteAccount, type InviteAccountResult } from "./actions"
+
+import InputError from "@/components/form/InputError"
+import LocationsField from "@/components/form/LocationsField"
+import WorkFieldsAndGenresField from "@/components/form/WorkfieldsAndGenresField"
+import Password from "@/components/member/Password"
+import GdprCheckbox from "@/components/member/GdprCheckbox"
+import SubmitButton from "@/components/form/SubmitButton"
+import FlashMessage from "@/components/shared/FlashMessage"
+import FlowNode from "@/components/member/FlowNode"
+import LoginForm from "@/components/member/LoginForm"
+
+import styles from "@/components/form/Form.module.scss"
+
+interface Props {
+  token: string
+  greetingName: string
+  firstName: string
+  lastName: string
+  availableWorkFields: WorkFields
+  availableGenres: Genres
+  maxCatalogLimits: MaxCatalogLimits
+  linkValidity: string
+}
+
+interface FormState {
+  display_name: string
+  first_name: string
+  last_name: string
+  nickname: string
+  locations: Array<{ geo_id: string; name: string }>
+  workfields: string[]
+  website: string
+  password: string
+  confirmPassword: string
+  gdprConsent: boolean
+}
+
+const InviteCreateAccountForm = ({
+  token,
+  greetingName,
+  firstName,
+  lastName,
+  availableWorkFields,
+  availableGenres,
+  maxCatalogLimits,
+  linkValidity,
+}: Props) => {
+  const [formData, setFormData] = useState<FormState>({
+    display_name: "",
+    first_name: firstName,
+    last_name: lastName,
+    nickname: "",
+    locations: [],
+    workfields: [],
+    website: "",
+    password: "",
+    confirmPassword: "",
+    gdprConsent: false,
+  })
+  const [errors, setErrors] = useState<FormError>({})
+
+  const [locationsOpen, setLocationsOpen] = useState(false)
+  const [workFieldsOpen, setWorkFieldsOpen] = useState(false)
+  const locationRef = useRef<HTMLDivElement>(null)
+  const workFieldsRef = useRef<HTMLDivElement>(null)
+  const genresRef = useRef<HTMLDivElement>(null)
+
+  const submitWithData = async (prevState: InviteAccountResult) =>
+    submitInviteAccount(prevState, {
+      ...formData,
+      nickname: formData.nickname || null,
+      token,
+    })
+
+  const [state, formAction, pending] = useActionState(submitWithData, {
+    success: false,
+    errors: {},
+  } satisfies InviteAccountResult)
+
+  useEffect(() => {
+    if (!state.success && Object.keys(state.errors).length > 0) {
+      setErrors(state.errors)
+    }
+  }, [state])
+
+  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = event.target
+    setFormData((data) => ({ ...data, [name]: value }))
+    setErrors((prev) => deleteKey(prev, name))
+  }
+
+  const setLocations = (locations: Array<{ geo_id: string; name: string }>) => {
+    setFormData((data) => ({ ...data, locations }))
+    setErrors((prev) => deleteKey(prev, "locations"))
+  }
+
+  const removeLocation = (index: number) => {
+    setFormData((data) => ({
+      ...data,
+      locations: data.locations.filter((_, i) => i !== index),
+    }))
+  }
+
+  const handleWorkFieldSelect = (selected: string[]) => {
+    if (selected.length <= maxCatalogLimits.work_fields) {
+      setFormData((data) => ({ ...data, workfields: selected }))
+      setErrors((prev) => deleteKey(prev, "workfields"))
+    }
+  }
+
+  if (state.success) {
+    return (
+      <FlowNode className={styles.formWrapper}>
+        <h2>account created</h2>
+        <p>welcome, {greetingName}! your admin account is ready.</p>
+        <LoginForm redirectTo="/" acceptsUsername={false} disableAutofill />
+      </FlowNode>
+    )
+  }
+
+  return (
+    <form action={formAction} className={styles.formWrapper} noValidate>
+      <div className={styles.formGroup}>
+        <label htmlFor="display_name" className={styles.label}>
+          display name<span className={styles.asterisk}>*</span>
+        </label>
+        <input
+          type="text"
+          id="display_name"
+          name="display_name"
+          value={formData.display_name}
+          onChange={handleChange}
+          placeholder="display name"
+          className={classnames(
+            styles.input,
+            errors?.display_name && styles.inputError
+          )}
+        />
+        {errors?.display_name && <InputError error={errors.display_name} />}
+      </div>
+
+      <div className={styles.formGroup}>
+        <label htmlFor="first_name" className={styles.label}>
+          first name<span className={styles.asterisk}>*</span>
+        </label>
+        <input
+          type="text"
+          id="first_name"
+          name="first_name"
+          value={formData.first_name}
+          onChange={handleChange}
+          placeholder="first name"
+          className={classnames(
+            styles.input,
+            errors?.first_name && styles.inputError
+          )}
+        />
+        {errors?.first_name && <InputError error={errors.first_name} />}
+      </div>
+
+      <div className={styles.formGroup}>
+        <label htmlFor="last_name" className={styles.label}>
+          last name<span className={styles.asterisk}>*</span>
+        </label>
+        <input
+          type="text"
+          id="last_name"
+          name="last_name"
+          value={formData.last_name}
+          onChange={handleChange}
+          placeholder="last name"
+          className={classnames(
+            styles.input,
+            errors?.last_name && styles.inputError
+          )}
+        />
+        {errors?.last_name && <InputError error={errors.last_name} />}
+      </div>
+
+      <div className={styles.formGroup}>
+        <label htmlFor="nickname" className={styles.label}>
+          nickname
+        </label>
+        <input
+          type="text"
+          id="nickname"
+          name="nickname"
+          value={formData.nickname}
+          onChange={handleChange}
+          placeholder="nickname"
+          className={styles.input}
+        />
+      </div>
+
+      <LocationsField
+        locations={formData.locations}
+        setLocations={setLocations}
+        removeLocation={removeLocation}
+        locationsOpen={locationsOpen}
+        setLocationsOpen={setLocationsOpen}
+        locationRef={locationRef}
+        maxCatalogLimits={maxCatalogLimits}
+        errors={errors}
+        onType={() => setErrors((prev) => deleteKey(prev, "locations"))}
+      />
+
+      <WorkFieldsAndGenresField
+        availableWorkFields={availableWorkFields}
+        availableGenres={availableGenres}
+        selectedWorkFields={formData.workfields}
+        selectedGenres={[]}
+        handleWorkFieldSelect={handleWorkFieldSelect}
+        handleGenreSelect={() => {}}
+        workFieldsOpen={workFieldsOpen}
+        setWorkFieldsOpen={setWorkFieldsOpen}
+        genresOpen={false}
+        setGenresOpen={() => {}}
+        workFieldsRef={workFieldsRef}
+        genresRef={genresRef}
+        maxCatalogLimits={maxCatalogLimits}
+        errors={errors}
+        showGenres={false}
+      />
+
+      <div className={styles.formGroup}>
+        <label htmlFor="website" className={styles.label}>
+          web link
+        </label>
+        <input
+          type="url"
+          id="website"
+          name="website"
+          value={formData.website}
+          onChange={handleChange}
+          placeholder="website"
+          className={classnames(
+            styles.input,
+            errors?.website && styles.inputError
+          )}
+        />
+        {errors?.website && <InputError error={errors.website} />}
+      </div>
+
+      <div className={styles.formGroup}>
+        <label htmlFor="password" className={styles.label}>
+          password<span className={styles.asterisk}>*</span>
+        </label>
+        <Password
+          value={formData.password}
+          onChange={handleChange}
+          error={!!errors?.password}
+          placeholder="enter password"
+          name="password"
+        />
+        {errors?.password && <InputError error={errors.password} />}
+      </div>
+
+      <div className={styles.formGroup}>
+        <label htmlFor="confirmPassword" className={styles.label}>
+          confirm password<span className={styles.asterisk}>*</span>
+        </label>
+        <Password
+          value={formData.confirmPassword}
+          onChange={handleChange}
+          error={!!errors?.confirmPassword}
+          placeholder="confirm password"
+          name="confirmPassword"
+        />
+        {errors?.confirmPassword && (
+          <InputError error={errors.confirmPassword} />
+        )}
+      </div>
+
+      <div className={styles.formGroup} style={{ marginBottom: 0 }}>
+        <GdprCheckbox
+          checked={formData.gdprConsent}
+          errorMessage={errors?.gdprConsent}
+          onChange={(checked) => {
+            setFormData((data) => ({ ...data, gdprConsent: checked }))
+            setErrors((prev) => deleteKey(prev, "gdprConsent"))
+          }}
+        />
+        {errors?.gdprConsent && <InputError error={errors.gdprConsent} />}
+      </div>
+
+      <FlashMessage
+        isVisible={!!(errors?.form || errors?.general)}
+        variant="error"
+        callback={() => {
+          setErrors((prev) => deleteKey(prev, "form"))
+          setErrors((prev) => deleteKey(prev, "general"))
+        }}
+      >
+        {(errors?.form ?? errors?.general ?? []).join(", ")}
+      </FlashMessage>
+
+      <SubmitButton value="create account" disabled={pending} />
+      <p className={styles.footnote}>
+        the link stays valid for another {linkValidity}.
+      </p>
+    </form>
+  )
+}
+
+export default InviteCreateAccountForm

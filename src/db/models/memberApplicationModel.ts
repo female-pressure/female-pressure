@@ -11,7 +11,11 @@ import { Result, err } from "neverthrow"
 import { z } from "zod"
 import { createAccountSchema, joinFormSchema } from "@/lib/validation/schemas"
 import { pool, fetchOne, runQuery } from "../db"
-import { setupMemberProfile } from "./memberModel"
+import {
+  setupMemberProfile,
+  setupAdminOnlyProfile,
+  type InviteAccountData,
+} from "./memberModel"
 
 /*
  * https://node-postgres.com/features/transactions
@@ -525,10 +529,54 @@ async function createAdminOnlyInvite(
   return result[0] ? result[0].member_id.toString() : null
 }
 
+async function getInviteAccountData(
+  memberId: string,
+  randomString: string
+): Promise<{
+  member_id: number
+  email: string
+  first_name: string
+  last_name: string
+  expired: boolean
+  matched: boolean
+} | null> {
+  const query = `
+      SELECT m.member_id
+           , m.email
+           , m.first_name
+           , m.last_name
+           , m.account_until < current_timestamp AS expired
+           , m.email_verify_hash = crypt($2, m.email_verify_hash) AS matched
+        FROM members m
+       WHERE m.member_id = $1
+         AND m.member_status = 'approved'
+         AND m.invited IS NOT NULL
+       LIMIT 1
+  `
+  return fetchOne(await runQuery(query, [memberId, randomString]))
+}
+
+async function createAdminOnlyAccount(
+  memberId: string,
+  randomString: string,
+  data: InviteAccountData
+): Promise<Result<Member, Error[]>> {
+  const check = await getInviteAccountData(memberId, randomString)
+  if (!check || !check.matched) {
+    return err([new Error("invalid or already-used invite link")])
+  }
+  if (check.expired) {
+    return err([new Error("the account-creation link has expired")])
+  }
+  return await setupAdminOnlyProfile(memberId, data)
+}
+
 export {
   approveMemberApplication,
   createAccount,
   createAdminOnlyInvite,
+  createAdminOnlyAccount,
+  getInviteAccountData,
   createMemberApplication,
   deleteMemberApplication,
   checkAccountHash,

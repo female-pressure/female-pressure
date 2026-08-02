@@ -194,6 +194,7 @@ const checkVerifyEmailHash = async function (params: VerifyEmailMember) {
          , email_verify_hash = crypt($2, email_verify_hash) AS matched
          , email_tobe
          , member_status
+         , invited
       FROM members
      WHERE member_id = $1
      LIMIT 1
@@ -206,6 +207,7 @@ const checkVerifyEmailHash = async function (params: VerifyEmailMember) {
     has_verify_hash: boolean
     matched: boolean
     member_status: MemberStatus
+    invited: string | null
   }>(query, filter)
   return fetchOne(result)
 }
