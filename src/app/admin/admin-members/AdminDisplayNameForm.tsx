@@ -142,6 +142,11 @@ const AdminDisplayNameForm = ({
       setShowConfirmation(false)
       return
     }
+    if (result.displayNameError) {
+      setErrors({ ...errors, displayName: [result.displayNameError] })
+      setShowConfirmation(false)
+      return
+    }
     setNotice(result.notice)
     startTransition(reset)
     setShowConfirmation(true)

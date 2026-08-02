@@ -76,29 +76,43 @@ export async function updateDisplayNameAsAdmin(
   return { success: true, profile: result.value }
 }
 
-// informational only — the block is enforced at save time, so the preview
-// ignores block_until and just reports the resulting slug
 export async function previewSlugAsAdmin(
   memberId: string,
   displayName: string
 ) {
   const authError = await requireSuperadmin()
   if (authError) {
-    return { slug: "", notice: null, error: null }
+    return { slug: "", notice: null, error: null, displayNameError: null }
   }
 
   // the member may have deleted their profile mid-edit; surface that as a flash
   // (error) rather than a silently empty preview or an inline notice
   if (!(await memberExists(memberId))) {
-    return { slug: "", notice: null, error: memberDeletedDuringEditError }
+    return {
+      slug: "",
+      notice: null,
+      error: memberDeletedDuringEditError,
+      displayNameError: null,
+    }
   }
 
-  const [slug, , slugCount] = await getSlugPreview(memberId, displayName.trim())
+  const [slug, blockedUntil, slugCount] = await getSlugPreview(
+    memberId,
+    displayName.trim()
+  )
+  if (blockedUntil && new Date(blockedUntil) > new Date()) {
+    return {
+      slug,
+      notice: null,
+      error: null,
+      displayNameError: new BlockedUntilError(blockedUntil).message,
+    }
+  }
   const notice =
     slugCount !== null
       ? "this display name produces a profile url that's already taken, so a number is appended to keep it unique."
       : null
-  return { slug, notice, error: null }
+  return { slug, notice, error: null, displayNameError: null }
 }
 
 export async function updateMemberSlugAsAdmin(
