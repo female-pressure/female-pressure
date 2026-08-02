@@ -26,7 +26,7 @@ export async function submitInviteAccount(
 
   const { token, ...data } = parsed.data
 
-  let decrypted: VerifyEmailMember | null = null
+  let decrypted: VerifyEmailMember | null
   try {
     decrypted = decryptObject<VerifyEmailMember>(
       Buffer.from(token, "base64").toString("ascii")
@@ -34,7 +34,7 @@ export async function submitInviteAccount(
   } catch {
     decrypted = null
   }
-  if (!decrypted?.memberId || !decrypted?.randomString) {
+  if (!decrypted || !decrypted.memberId || !decrypted.randomString) {
     return { success: false, errors: { general: ["invalid or expired link"] } }
   }
 

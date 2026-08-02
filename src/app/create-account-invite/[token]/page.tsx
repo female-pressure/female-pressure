@@ -29,7 +29,7 @@ const InviteCreateAccountPage = async ({ params }: Props) => {
   await connection()
   const { token } = await params
 
-  let decrypted: VerifyEmailMember | null = null
+  let decrypted: VerifyEmailMember | null
   try {
     decrypted = decryptObject<VerifyEmailMember>(
       Buffer.from(token, "base64").toString("ascii")
@@ -37,7 +37,7 @@ const InviteCreateAccountPage = async ({ params }: Props) => {
   } catch {
     decrypted = null
   }
-  if (!decrypted?.memberId || !decrypted?.randomString) {
+  if (!decrypted || !decrypted.memberId || !decrypted.randomString) {
     return (
       <FlowResult status="error" title="link invalid">
         sorry, the link you have clicked is invalid.

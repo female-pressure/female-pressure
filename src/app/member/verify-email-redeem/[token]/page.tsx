@@ -34,16 +34,17 @@ const VerifyEmailRedeem = async ({ params }: Props) => {
 
   const { token } = await params
 
-  let decrypted
+  let decrypted: VerifyEmailMember | null
   try {
-    const decoded = Buffer.from(token, "base64").toString("ascii")
-    decrypted = decryptObject<VerifyEmailMember>(decoded)
-    if (!decrypted) {
-      throw new Error("invalid member object")
-    }
+    decrypted = decryptObject<VerifyEmailMember>(
+      Buffer.from(token, "base64").toString("ascii")
+    )
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error(error)
+    decrypted = null
+  }
+  if (!decrypted) {
     return (
       <FlowResult status="error" title="link invalid">
         sorry, the link you have clicked is invalid.
