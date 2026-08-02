@@ -373,6 +373,7 @@ async function fetchJoinRequests(): Promise<JoinRequest[]> {
              AND dn.name_type = 'display_name'::name_type
           ) dpq ON true
      WHERE member_status = 'applicant'
+       AND invited IS NULL
   ORDER BY m.created DESC
   `
   return await runQuery(queryString)
@@ -417,6 +418,7 @@ async function fetchPendingAccounts(): Promise<PendingAccount[]> {
         ON a.member_id = l.admin_id
        AND a.name_type = 'display_name'
      WHERE m.member_status = 'approved'
+       AND m.invited IS NULL
   ORDER BY m.approved DESC
   `
   return await runQuery<PendingAccount>(queryString)
