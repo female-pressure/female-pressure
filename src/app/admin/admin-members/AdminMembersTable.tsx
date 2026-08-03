@@ -37,6 +37,7 @@ import tableStyles from "../join-requests/pending-join-requests/JoinRequestsTabl
 import selectorStyles from "@/components/search/search.module.scss"
 import styles from "./AdminMembers.module.scss"
 import AdminMemberEditPanel from "./AdminMemberEditPanel"
+import AdminInfoBubble from "./AdminInfoBubble"
 
 type SortKey =
   | "member_id"
@@ -61,6 +62,16 @@ function formatStatusLabel(status: string) {
   return STATUS_LABELS[status] ?? status.replace(/_/g, " ")
 }
 
+// invite-origin rows get a small "i" bubble in the table (tooltip spells it out;
+// the word also appears in the detail view). tooltip/search show the invited
+// admin level.
+function invitedNote(member: AdminMemberRow): string | null {
+  if (!member.invited) {
+    return null
+  }
+  return `invited: ${formatStatusLabel(member.invited)}`
+}
+
 const HEADERS: HeaderConfig[] = [
   { key: "member_id", label: "id" },
   { key: "display_name", label: "display name" },
@@ -81,6 +92,7 @@ interface Props {
   availablePronouns: string[]
   availableStatuses: { member: string[]; admin: string[] }
   maxCatalogLimits: MaxCatalogLimits
+  slugChangeInterval: string
 }
 
 function getSortValue(member: AdminMemberRow, key: SortKey | "comment") {
@@ -124,6 +136,7 @@ function matchesTerm(member: AdminMemberRow, term: string) {
     member.city,
     member.country,
     formatStatusLabel(member.member_status),
+    invitedNote(member),
     member.admin_status ? formatStatusLabel(member.admin_status) : null,
     member.email,
     member.phone,
@@ -228,6 +241,7 @@ const AdminMembersTable = ({
   availablePronouns,
   availableStatuses,
   maxCatalogLimits,
+  slugChangeInterval,
 }: Props) => {
   const router = useRouter()
   const [term, setTerm] = useState("")
@@ -451,6 +465,7 @@ const AdminMembersTable = ({
             availablePronouns={availablePronouns}
             availableWorkFields={availableWorkFields}
             maxCatalogLimits={maxCatalogLimits}
+            slugChangeInterval={slugChangeInterval}
             adminStatuses={availableStatuses.admin}
             onBack={closeEditPanel}
           />
@@ -751,7 +766,15 @@ const AdminMembersTable = ({
                       ) : null}
                     </div>
                     <div className={tableStyles.tableCell}>
-                      {formatStatusLabel(member.member_status)}
+                      <span className={styles.statusWithFlag}>
+                        {formatStatusLabel(member.member_status)}
+                        {member.invited && (
+                          <AdminInfoBubble
+                            variant="invited"
+                            title={invitedNote(member) ?? undefined}
+                          />
+                        )}
+                      </span>
                     </div>
                     <div
                       className={tableStyles.tableCell}

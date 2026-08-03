@@ -11,12 +11,15 @@ import AdminStatusForm from "./AdminStatusForm"
 import AdminMemberCommentField from "./AdminMemberCommentField"
 import AdminDeleteMemberForm from "./AdminDeleteMemberForm"
 
+import formStyles from "@/components/form/Form.module.scss"
 import styles from "./AdminAccountEditForm.module.scss"
+import adminStyles from "./AdminMembers.module.scss"
 
 interface Props {
   memberId: string
   member: Member
   adminStatuses: string[]
+  slugChangeInterval: string
   onDeleted: () => void
 }
 
@@ -24,6 +27,7 @@ const AdminAccountEditForm = ({
   memberId,
   member,
   adminStatuses,
+  slugChangeInterval,
   onDeleted,
 }: Props) => {
   const showEditableProfileFields = isMemberEditable(member.member_status)
@@ -34,21 +38,37 @@ const AdminAccountEditForm = ({
       <div className={styles.accountSections}>
         {showEditableProfileFields && (
           <>
-            <AdminDisplayNameForm memberId={memberId} member={member} />
+            <AdminDisplayNameForm
+              memberId={memberId}
+              member={member}
+              slugChangeInterval={slugChangeInterval}
+            />
             <AdminSlugEditForm
               memberId={memberId}
               slugRaw={member.slug_raw}
               slugCount={member.slug_cnt}
+              slugChangeInterval={slugChangeInterval}
             />
           </>
         )}
-        {canBeMadeAdmin(member.member_status) && (
+        {canBeMadeAdmin(member.member_status) ? (
           <AdminStatusForm
             memberId={memberId}
             adminStatus={member.admin_status}
             adminStatuses={adminStatuses}
           />
-        )}
+        ) : member.invited &&
+          (member.member_status === "applicant" ||
+            member.member_status === "approved") ? (
+          <div className={`${styles.field} ${adminStyles.readOnlyFieldset}`}>
+            <div className={styles.control}>
+              <label className={formStyles.label}>admin status</label>
+              <div className={formStyles.input}>
+                {member.invited.replace(/_/g, " ")}
+              </div>
+            </div>
+          </div>
+        ) : null}
         <AdminMemberInfoFields member={member} />
         <AdminMemberCommentField memberId={memberId} comment={member.comment} />
         {isMemberEditable(member.member_status) && (

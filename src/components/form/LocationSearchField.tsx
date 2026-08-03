@@ -17,6 +17,7 @@ interface Props {
   ref: React.RefObject<HTMLDivElement | null>
   hasError?: boolean
   disabled?: boolean
+  onType?: () => void
 }
 
 const LocationSearchField = (props: Props) => {
@@ -141,7 +142,10 @@ const LocationSearchField = (props: Props) => {
         id="location"
         name="location"
         value={term}
-        onChange={(e) => setTerm(e.target.value)}
+        onChange={(e) => {
+          setTerm(e.target.value)
+          props.onType?.()
+        }}
         onFocus={() => props.setIsDropdownOpen(true)}
         onKeyUp={handleKeyUp}
         onKeyDown={handleKeyDown}

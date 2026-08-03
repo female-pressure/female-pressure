@@ -2,17 +2,24 @@ import type { Metadata } from "next"
 import { cookies } from "next/headers"
 import { notFound } from "next/navigation"
 import { connection } from "next/server"
+
+import { auth } from "@/lib/auth-server"
 import React from "react"
 
 import FlowResult from "@/components/member/FlowResult"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
+import SignOutAndReturn from "@/components/shared/SignOutAndReturn"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
 import CreateAccountForm from "./CreateAccountForm"
 import Welcome from "./Welcome"
 
 import { getWorkFields, getGenres } from "@/db/models/searchModel"
 import { getPronouns } from "@/db/models/pronounsCatalogModel"
-import { getMaxCatalog } from "@/db/models/maxCatalogModel"
+import {
+  getMaxCatalog,
+  getMaxCatalogInterval,
+} from "@/db/models/maxCatalogModel"
+import { formatDuration } from "@/lib/timeFormat"
 import { checkAccountHash } from "@/db/models/memberApplicationModel"
 
 export const metadata: Metadata = GenerateMetaData({
@@ -25,11 +32,21 @@ interface Props {
 
 const CreateAccountPage = async ({ searchParams }: Props) => {
   await connection()
+
+  // a create-account link is a logged-out flow: sign a logged-in visitor out
+  // and return them here so they complete it logged out (the token, not the
+  // session, authenticates this page)
+  const session = await auth()
+  const isLoggedIn = !!session?.user?.memberId
+
   const cookieStore = await cookies()
 
   const { token } = await searchParams
   if (!token) {
     return notFound()
+  }
+  if (isLoggedIn) {
+    return <SignOutAndReturn to={`/create-account?token=${token}`} />
   }
 
   // the welcome cookie is set by the CreateAccountForm when all went down well
@@ -74,6 +91,9 @@ const CreateAccountPage = async ({ searchParams }: Props) => {
   const availableGenres = await getGenres()
   const availablePronouns = await getPronouns()
   const maxCatalogLimits = await getMaxCatalog()
+  const slugChangeInterval = formatDuration(
+    await getMaxCatalogInterval("names", "slug_update")
+  )
 
   return (
     <>
@@ -85,6 +105,7 @@ const CreateAccountPage = async ({ searchParams }: Props) => {
         availableGenres={availableGenres}
         availablePronouns={availablePronouns}
         maxCatalogLimits={maxCatalogLimits}
+        slugChangeInterval={slugChangeInterval}
         token={token}
         memberId={member_id}
         email={email}

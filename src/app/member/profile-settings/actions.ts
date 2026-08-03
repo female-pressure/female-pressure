@@ -8,7 +8,10 @@ import {
   isRecordLockedByAdmin,
   updateMemberProfile,
 } from "@/db/models/memberModel"
-import { memberProfileSettingsSchema } from "@/lib/validation/schemas"
+import {
+  memberProfileSettingsSchema,
+  adminOnlyProfileSettingsSchema,
+} from "@/lib/validation/schemas"
 import { recordLockedByAdminError } from "@/lib/validation/errorMessages"
 
 const removalSuffix = (count: number, limit: number) =>
@@ -90,7 +93,11 @@ export async function update(profileData: Member, limits: MaxCatalogLimits) {
     return { success: false, errors: limitErrors }
   }
 
-  const validatedFields = memberProfileSettingsSchema.safeParse(profileData)
+  const schema =
+    profileData.member_status === "admin_only"
+      ? adminOnlyProfileSettingsSchema
+      : memberProfileSettingsSchema
+  const validatedFields = schema.safeParse(profileData)
 
   // Return early if the form data is invalid
   if (!validatedFields.success) {
@@ -101,7 +108,10 @@ export async function update(profileData: Member, limits: MaxCatalogLimits) {
   }
 
   try {
-    const result = await updateMemberProfile(memberId, validatedFields.data)
+    const result = await updateMemberProfile(memberId, {
+      ...validatedFields.data,
+      links: validatedFields.data.links ?? [],
+    })
     if (result.isErr()) {
       return { success: false, error: result.error.map((e) => e.message) }
     }

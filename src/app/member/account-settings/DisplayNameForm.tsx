@@ -20,9 +20,11 @@ import styles from "@/components/form/Form.module.scss"
 
 interface Props {
   profile: Member
+  slugChangeInterval: string
 }
 
-const DisplayNameForm = ({ profile }: Props) => {
+const DisplayNameForm = ({ profile, slugChangeInterval }: Props) => {
+  const isAdminOnly = profile.member_status === "admin_only"
   const [displayName, setDisplayName] = useState(profile.display_name)
   const [profileSlug, setProfileSlug] = useState(profile.slug)
   const [inputDisplayName, setInputDisplayName] = useState("")
@@ -163,26 +165,32 @@ const DisplayNameForm = ({ profile }: Props) => {
     <form action={action} className={styles.formWrapper} noValidate>
       <div className={styles.formGroup}>
         <div className={styles.labelGroup}>
-          <label className={styles.label}>display / artist name</label>
+          <label className={styles.label}>
+            {isAdminOnly ? "display name" : "display / artist name"}
+          </label>
           <InfoBubble>
             these are your current display name and your profile url.
           </InfoBubble>
         </div>
         <div>
           <p className={styles.displayNameText}>{displayName}</p>
-          <ProfileUrlCopy slug={profileSlug} />
+          <ProfileUrlCopy slug={profileSlug} isAdminOnly={isAdminOnly} />
         </div>
         <div className={styles.labelGroup}>
           <label htmlFor="display_name" className={styles.label}>
-            change display / artist name
+            {isAdminOnly
+              ? "change display name"
+              : "change display / artist name"}
           </label>
           <InfoBubble>
             changing your display name may also update your profile url. click
-            below to preview it. the maximum length of a display / artist name
+            below to preview it. the maximum length of a{" "}
+            {isAdminOnly ? "display name" : "display / artist name"}
             is 50 characters.
             <br />
             <br />
-            you can update your profile url only once every 6 months.
+            you can update your profile url only once every {slugChangeInterval}
+            .
           </InfoBubble>
         </div>
         <input
@@ -196,7 +204,11 @@ const DisplayNameForm = ({ profile }: Props) => {
             styles.input,
             errors?.display_name && styles.inputError
           )}
-          placeholder="enter new display / artist name"
+          placeholder={
+            isAdminOnly
+              ? "enter new display name"
+              : "enter new display / artist name"
+          }
         />
         {errors?.display_name && <InputError error={errors.display_name} />}
         <button
@@ -208,7 +220,7 @@ const DisplayNameForm = ({ profile }: Props) => {
         </button>
         {previewSlug && (
           <p className={styles.slugPreview}>
-            femalepressure.net/p/{previewSlug}
+            femalepressure.net/{isAdminOnly ? "admin/p" : "p"}/{previewSlug}
           </p>
         )}
         {notice && <div style={{ marginBottom: "20px" }}>{notice}</div>}
@@ -219,7 +231,7 @@ const DisplayNameForm = ({ profile }: Props) => {
             </label>
             <label className={classNames(styles.label, styles.warningText)}>
               please keep in mind that you can change your profile url only once
-              every 6 months!
+              every {slugChangeInterval}!
             </label>
             <SubmitButton
               value="yes, change my display name"
@@ -248,7 +260,9 @@ const DisplayNameForm = ({ profile }: Props) => {
             onClick={handleDisplayNameButtonClick}
             disabled={!!errors?.display_name}
           >
-            change display / artist name
+            {isAdminOnly
+              ? "change display name"
+              : "change display / artist name"}
           </button>
         )}
         <FormFlash
@@ -256,7 +270,7 @@ const DisplayNameForm = ({ profile }: Props) => {
           success={state.success}
           reset={reset}
         >
-          display / artist name updated.
+          {`${isAdminOnly ? "display name" : "display / artist name"} updated.`}
         </FormFlash>
       </div>
     </form>

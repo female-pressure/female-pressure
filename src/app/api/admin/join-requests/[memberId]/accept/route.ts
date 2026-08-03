@@ -64,7 +64,6 @@ export async function POST(req: NextRequest, context: RouteContext) {
     const validity = formatDuration(validityMinutes)
 
     const body = composeAcceptEmail({
-      firstName: result.first_name ?? "",
       intro,
       outro,
       link: createAccountLink,

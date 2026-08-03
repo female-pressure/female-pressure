@@ -13,12 +13,14 @@ import { Result, ok, err } from "neverthrow"
 import {
   runQuery,
   runUpdateQuery,
+  withTransaction,
   DataBaseError,
   MemberNotFoundError,
   type Executor,
 } from "../db"
 import {
   createAccountSchema,
+  inviteCreateAccountSchema,
   memberProfileSettingsSchema,
 } from "@/lib/validation/schemas"
 import { baseSelect, baseJoins } from "./searchModel"
@@ -27,6 +29,10 @@ import { updateSettings } from "./updateSettings"
 type MemberUpdateError = DataBaseError
 
 type CreateAccountData = Omit<z.infer<typeof createAccountSchema>, "token">
+export type InviteAccountData = Omit<
+  z.infer<typeof inviteCreateAccountSchema>,
+  "token"
+>
 type MemberProfileSettingsData = z.infer<typeof memberProfileSettingsSchema>
 
 interface UpdateableMemberColumns {
@@ -90,6 +96,7 @@ const fetchMemberById = async function (
          , m.slug_cnt
          , m.comment
          , m.member_id
+         , m.member_status
          , n.display_name
          , m.first_name
          , m.last_name
@@ -166,7 +173,7 @@ const fetchMemberById = async function (
         GROUP BY c.member_id
            ) wg ON wg.member_id = m.member_id
      WHERE m.member_id = $1
-       AND (member_status = 'admin_only' OR member_status >= 'member')
+       AND member_status > 'approved'
   `
   const result = await runQuery(queryString, [memberId], executor)
   if (result.length < 1 || result.length > 1) {
@@ -189,6 +196,7 @@ const fetchAdminMemberById = async function (
          , m.member_id
          , m.member_status
          , m.admin_status
+         , m.invited
          , n.display_name
          , m.first_name
          , m.last_name
@@ -356,6 +364,107 @@ async function setupMemberProfile(
   return ok(result)
 }
 
+async function setupAdminOnlyProfile(
+  memberId: string,
+  data: InviteAccountData
+): Promise<Result<Member, MemberUpdateError[]>> {
+  try {
+    await withTransaction(async (client) => {
+      // 1. record the invitee's consent first, so the display_name -> slug
+      // cascade passes the trigger's gdpr edit guard (they were gdpr=false)
+      const consent = await runUpdateQuery(
+        `UPDATE members
+            SET gdpr_consent = true
+          WHERE member_id = $1
+            AND member_status = 'approved'`,
+        [memberId],
+        client
+      )
+      if (!consent) {
+        throw new DataBaseError("account cannot be created in this state")
+      }
+      // 2. profile data in the historized tables
+      const settingsErrors = [
+        ...(await updateSettings(
+          memberId,
+          "names",
+          "display_name",
+          [data.display_name],
+          client
+        )),
+        ...(await updateSettings(
+          memberId,
+          "geo_conn",
+          "all",
+          data.locations.map(({ geo_id }) => geo_id),
+          client
+        )),
+        ...(await updateSettings(
+          memberId,
+          "fieldsgenres_conn",
+          "work field",
+          data.workfields ?? [],
+          client
+        )),
+        ...(data.website
+          ? await updateSettings(
+              memberId,
+              "names",
+              "link",
+              [data.website],
+              client
+            )
+          : []),
+      ]
+      if (settingsErrors.length > 0) {
+        throw settingsErrors[0]
+      }
+      // 3. advance approved -> admin_only (pw_hash + status together; the trigger
+      // copies invited -> admin_status, nulls the token, clears account_until)
+      const advanced = await runUpdateQuery(
+        `UPDATE members
+            SET nickname = $2
+              , pw_hash = crypt($3, gen_salt('bf'))
+              , first_name = $4
+              , last_name = $5
+              , disclose_email = 'private'
+              , disclose_first_name = 'private'
+              , disclose_last_name = 'private'
+              , disclose_nickname = 'private'
+              , disclose_phone = 'private'
+              , disclose_pronouns = 'private'
+              , disclose_blurb = 'private'
+              , member_status = 'admin_only'
+          WHERE member_id = $1
+            AND member_status = 'approved'`,
+        [
+          memberId,
+          data.nickname || null,
+          data.password,
+          data.first_name,
+          data.last_name,
+        ],
+        client
+      )
+      if (!advanced) {
+        throw new DataBaseError("account could not be created")
+      }
+    })
+  } catch (error) {
+    return err([
+      error instanceof DataBaseError
+        ? error
+        : new DataBaseError((error as Error).message),
+    ])
+  }
+
+  const result = await fetchMemberById(memberId)
+  if (result === null) {
+    return err([new DataBaseError("member not found")])
+  }
+  return ok(result)
+}
+
 async function updateMemberProfile(
   memberId: string,
   data: MemberProfileSettingsData,
@@ -504,7 +613,7 @@ async function getMember(memberId: string): Promise<Member> {
          , COALESCE(nickname, first_name) AS greeting_name
       FROM members
      WHERE member_id = $1
-       AND (member_status = 'admin_only' OR member_status >= 'member')
+       AND member_status > 'approved'
   `
   const result = await runQuery(queryString, [memberId])
   if (result.length < 1 || result.length > 1) {
@@ -533,16 +642,21 @@ async function getMemberStatus(
  */
 async function getMemberProfileData(
   slug: string,
-  accessMode: "public" | "member" | "self" = "public",
+  accessMode: "public" | "member" | "self" | "admin" = "public",
   memberId: string,
   role: Role = "member"
 ): Promise<MemberProfileData | null> {
   const disclose =
-    accessMode === "self" || role === "admin" || role === "superadmin"
+    accessMode === "self" ||
+    accessMode === "admin" ||
+    role === "admin" ||
+    role === "superadmin"
       ? "private"
       : accessMode === "member"
         ? "members"
         : "public"
+
+  const minStatus = accessMode === "admin" ? "admin_only" : "member"
 
   const queryString = `
     SELECT n.name
@@ -647,7 +761,7 @@ async function getMemberProfileData(
         GROUP BY c.member_id
            ) wg ON wg.member_id = m.member_id
      WHERE slug = $1
-           AND member_status >= 'member'
+           AND member_status >= '${minStatus}'
   `
   const time = Date.now()
   const result = await runQuery(queryString, [slug, disclose, memberId])
@@ -843,6 +957,7 @@ export {
   setSubscribeToMailinglist,
   hasRecentMailingListRequest,
   setupMemberProfile,
+  setupAdminOnlyProfile,
   unfollowMember,
   updateMember,
   updateMemberProfile,

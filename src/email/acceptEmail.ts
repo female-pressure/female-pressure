@@ -1,11 +1,10 @@
 // The account-creation link is the one part of this email that MUST always be
-// present and correct. To make that impossible to get wrong, the link, the
-// instruction line that introduces it and the validity notice are composed
-// here and are NOT part of the admin-editable text. Admins only edit the intro
-// (welcome) and the outro (closing / personal note); everything else is
-// assembled by composeAcceptEmail(). This module is imported by both the admin
-// UI (for the live preview) and the send endpoint, so the preview and the sent
-// email can never drift apart.
+// present and correct. Therefore, the link, the instruction line that introduces it
+// and the validity notice are composed here and are NOT part of the admin-editable text.
+// Admins only edit the intro (welcome) and the outro (closing / personal note);
+// everything else is assembled by composeAcceptEmail(). This module is imported by
+// both the admin UI (for the live preview) and the send endpoint, so the preview and
+// the sent email can never drift apart.
 
 // Editable defaults shown in the admin panel.
 export const ACCEPT_INTRO_DEFAULT =
@@ -29,26 +28,22 @@ export const acceptValidityLine = (validity: string): string =>
   `this link will remain valid for ${validity}.`
 
 interface ComposeAcceptEmailInput {
-  firstName: string
   intro: string
   outro: string
   link: string
   validity: string
 }
 
-// Assemble the final email body. The greeting, the instruction+link block and
-// the validity line are always included in this fixed order; only `intro` and
-// `outro` come from the admin. Empty admin segments are dropped so the spacing
-// stays clean.
+// Assemble the final email body. The instruction+link block and the validity
+// line are always included in this fixed order; only `intro` and `outro` come from the admin.
+// Empty admin segments are dropped so the spacing stays clean.
 export const composeAcceptEmail = ({
-  firstName,
   intro,
   outro,
   link,
   validity,
 }: ComposeAcceptEmailInput): string => {
   const blocks = [
-    greeting(firstName),
     intro.trim(),
     `${ACCEPT_LINK_INSTRUCTION}\n${link}`,
     acceptValidityLine(validity),

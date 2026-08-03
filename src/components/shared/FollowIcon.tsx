@@ -8,6 +8,7 @@ interface Props {
   isDeceased: boolean
   slug: string
   className?: string
+  color?: string
 }
 
 const GRAY = "#A9A9A9"
@@ -15,7 +16,7 @@ const GREEN = "#4BE18D"
 
 const FollowIcon = (props: Props) => {
   const [isFollowed, setIsFollowed] = useState(props.isFollowed)
-  const color = props.isDeceased ? GRAY : GREEN
+  const color = props.isDeceased ? GRAY : (props.color ?? GREEN)
 
   const handleOnClick = async (ev: React.MouseEvent) => {
     ev.preventDefault()

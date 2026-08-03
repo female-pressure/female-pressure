@@ -11,6 +11,7 @@ interface Props {
   setCurrentPage: (page: number) => void
   pageSize: PageSize
   onShowAll: () => void
+  scrollToTopOnChange?: boolean
 }
 
 export function PaginationFooter({
@@ -19,6 +20,7 @@ export function PaginationFooter({
   setCurrentPage,
   pageSize,
   onShowAll,
+  scrollToTopOnChange = true,
 }: Props) {
   if (pages <= 1) {
     return null
@@ -30,6 +32,7 @@ export function PaginationFooter({
         pages={pages}
         currentPage={currentPage}
         setCurrentPage={setCurrentPage}
+        scrollToTopOnChange={scrollToTopOnChange}
       />
       {pageSize !== "all" && (
         <div className={styles.showAllPagesBtn} onClick={onShowAll}>

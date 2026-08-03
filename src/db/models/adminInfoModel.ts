@@ -46,6 +46,7 @@ export interface AdminRow {
   display_name: string | null
   profile_slug: string | null
   admin_status: string
+  member_status: string
   email: string | null
   phone: string | null
   locations: string[]
@@ -442,6 +443,7 @@ async function fetchAdmins(): Promise<AdminRow[]> {
          , n.name                             AS display_name
          , m.slug                             AS profile_slug
          , m.admin_status
+         , m.member_status
          , m.email
          , m.phone
          , g.locations

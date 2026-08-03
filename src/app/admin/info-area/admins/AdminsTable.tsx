@@ -13,7 +13,12 @@ import adminStyles from "./AdminsTable.module.scss"
 
 import type { AdminRow } from "@/db/models/adminInfoModel"
 
-type SortKey = "member_id" | "greeting" | "display_name" | "admin_status"
+type SortKey =
+  | "member_id"
+  | "greeting"
+  | "display_name"
+  | "admin_status"
+  | "member_status"
 type SortDirection = "asc" | "desc"
 type AdminStatusFilter = "all" | "approval" | "admin" | "superadmin"
 
@@ -39,6 +44,8 @@ function getSortValue(admin: AdminRow, key: SortKey) {
       return admin.display_name ?? ""
     case "admin_status":
       return admin.admin_status ?? ""
+    case "member_status":
+      return admin.member_status ?? ""
     default:
       return ""
   }
@@ -174,6 +181,7 @@ const AdminsTable = ({ admins, initialRole }: Props) => {
               { key: "greeting", label: "greeting name" },
               { key: "display_name", label: "display name" },
               { key: "admin_status", label: "admin status" },
+              { key: "member_status", label: "member status" },
             ] as { key: SortKey; label: string }[]
           ).map(({ key, label }) => (
             <div
@@ -232,6 +240,7 @@ const AdminsTable = ({ admins, initialRole }: Props) => {
                   <div className={styles.tableCell}>{admin.greeting}</div>
                   <div className={styles.tableCell}>{admin.display_name}</div>
                   <div className={styles.tableCell}>{admin.admin_status}</div>
+                  <div className={styles.tableCell}>{admin.member_status}</div>
                 </div>
 
                 {isSelected && (
@@ -259,7 +268,11 @@ const AdminsTable = ({ admins, initialRole }: Props) => {
                         <span>
                           {admin.display_name && admin.profile_slug ? (
                             <Link
-                              href={`/p/${admin.profile_slug}` as Route}
+                              href={
+                                (admin.member_status === "admin_only"
+                                  ? `/admin/p/${admin.profile_slug}`
+                                  : `/p/${admin.profile_slug}`) as Route
+                              }
                               className="clickLink"
                               target="_blank"
                               rel="noopener noreferrer"

@@ -27,10 +27,16 @@ import layout from "./AdminAccountEditForm.module.scss"
 interface Props {
   memberId: string
   member: Member
+  slugChangeInterval: string
 }
 
-const AdminDisplayNameForm = ({ memberId, member }: Props) => {
+const AdminDisplayNameForm = ({
+  memberId,
+  member,
+  slugChangeInterval,
+}: Props) => {
   const isDeceased = member.year_deceased != null
+  const isAdminOnly = member.member_status === "admin_only"
   const [displayName, setDisplayName] = useState(member.display_name)
   const [profileSlug, setProfileSlug] = useState(member.slug)
   const [inputDisplayName, setInputDisplayName] = useState("")
@@ -137,6 +143,11 @@ const AdminDisplayNameForm = ({ memberId, member }: Props) => {
       setShowConfirmation(false)
       return
     }
+    if (result.displayNameError) {
+      setErrors({ ...errors, displayName: [result.displayNameError] })
+      setShowConfirmation(false)
+      return
+    }
     setNotice(result.notice)
     startTransition(reset)
     setShowConfirmation(true)
@@ -149,7 +160,7 @@ const AdminDisplayNameForm = ({ memberId, member }: Props) => {
         <div className={classnames(isDeceased && "deceased")}>
           <p className={styles.displayNameText}>{displayName}</p>
         </div>
-        <ProfileUrlCopy slug={profileSlug} />
+        <ProfileUrlCopy slug={profileSlug} isAdminOnly={isAdminOnly} />
       </div>
 
       <div className={layout.field}>
@@ -182,7 +193,7 @@ const AdminDisplayNameForm = ({ memberId, member }: Props) => {
           </button>
           {previewSlug && (
             <p className={styles.slugPreview}>
-              femalepressure.net/p/{previewSlug}
+              femalepressure.net/{isAdminOnly ? "admin/p" : "p"}/{previewSlug}
             </p>
           )}
           {notice && <p className={layout.slugPreviewNotice}>{notice}</p>}
@@ -194,7 +205,7 @@ const AdminDisplayNameForm = ({ memberId, member }: Props) => {
               </label>
               <label className={classnames(styles.label, styles.warningText)}>
                 please keep in mind that a member's profile url can be changed
-                only once every 6 months.
+                only once every {slugChangeInterval}.
               </label>
               <SubmitButton
                 value="yes, change the display name"
@@ -251,7 +262,7 @@ const AdminDisplayNameForm = ({ memberId, member }: Props) => {
             <br />
             2. change the member's display name
             <br />
-            3. set the interval back to 6 mons [don't skip this!]
+            3. set the interval back to {slugChangeInterval} [don't skip this!]
           </div>
         </aside>
       </div>

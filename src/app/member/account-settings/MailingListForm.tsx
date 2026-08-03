@@ -10,7 +10,7 @@ import { initState } from "."
 
 import styles from "@/components/form/Form.module.scss"
 
-const MailingListForm = () => {
+const MailingListForm = ({ isAdminOnly }: { isAdminOnly: boolean }) => {
   const [state, formAction, pending, reset] = useResettableActionState(
     subscribeToMailingList,
     initState()
@@ -40,18 +40,20 @@ const MailingListForm = () => {
           disabled={pending}
           className={styles.buttonOnly}
         />
-        <p className={styles.discordInvite}>
-          female:pressure members are also welcome to join our{" "}
-          <Link
-            href="https://discord.gg/vUP6rxYUTH"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="clickLink"
-          >
-            discord community server
-          </Link>
-          .
-        </p>
+        {!isAdminOnly && (
+          <p className={styles.discordInvite}>
+            female:pressure members are also welcome to join our{" "}
+            <Link
+              href="https://discord.gg/vUP6rxYUTH"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="clickLink"
+            >
+              discord community server
+            </Link>
+            .
+          </p>
+        )}
       </div>
 
       <FormFlash

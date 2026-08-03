@@ -17,6 +17,7 @@ interface LocationsFieldProps {
   locationRef: React.RefObject<HTMLDivElement | null>
   maxCatalogLimits: MaxCatalogLimits
   errors?: FormError
+  onType?: () => void
   infoBubble?: React.ReactNode
 }
 
@@ -29,6 +30,7 @@ export const LocationsField: React.FC<LocationsFieldProps> = ({
   locationRef,
   maxCatalogLimits,
   errors,
+  onType,
   infoBubble = (
     <InfoBubble>
       you can add up to {maxCatalogLimits.locations} locations and you must have
@@ -52,6 +54,7 @@ export const LocationsField: React.FC<LocationsFieldProps> = ({
       setLocations={setLocations}
       isDropdownOpen={locationsOpen}
       setIsDropdownOpen={setLocationsOpen}
+      onType={onType}
       placeholder={
         locations.length >= maxCatalogLimits.locations
           ? "maximum number of locations reached"

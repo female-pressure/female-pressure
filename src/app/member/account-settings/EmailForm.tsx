@@ -18,6 +18,7 @@ import styles from "@/components/form/Form.module.scss"
 interface Props {
   currentEmail: string
   greetingName: string
+  isAdminOnly?: boolean
 }
 
 interface FormState {
@@ -29,7 +30,11 @@ interface FormState {
 
 const initialState: FormState = {}
 
-export default function EmailForm({ currentEmail, greetingName }: Props) {
+export default function EmailForm({
+  currentEmail,
+  greetingName,
+  isAdminOnly,
+}: Props) {
   const [email, setEmail] = useState("")
   const [message, setMessage] = useState<string | undefined>(undefined)
   const [errors, setErrors] = useState<FormError | undefined>()
@@ -83,7 +88,9 @@ export default function EmailForm({ currentEmail, greetingName }: Props) {
             email
           </label>
           <InfoBubble>
-            this is the primary email associated with your account.
+            {isAdminOnly
+              ? "this is the email associated with your account."
+              : "this is the primary email associated with your account."}
           </InfoBubble>
         </div>
         <p>{currentEmail}</p>

@@ -94,6 +94,19 @@ export const memberProfileSettingsSchema = object({
   }),
 })
 
+// admin_only members have no public profile, so a web link is optional for them
+export const adminOnlyProfileSettingsSchema =
+  memberProfileSettingsSchema.extend({
+    links: nullable(
+      array(
+        object({
+          url: urlValidator,
+          service: nullable(string()),
+        })
+      )
+    ),
+  })
+
 export const joinFormSchema = object({
   email: string()
     .trim()
@@ -243,4 +256,46 @@ export const discloseLevelSchema = object({
       })[name]
   ),
   value: literal(discloseValues),
+})
+
+export const inviteAdminOnlySchema = object({
+  email: string()
+    .trim()
+    .min(1, "please provide an email address")
+    .email("please enter a valid email address")
+    .toLowerCase(),
+  first_name: stringMax(50).min(1, "please provide a first name"),
+  last_name: stringMax(50).min(1, "please provide a last name"),
+  admin_status: union([
+    literal("approval"),
+    literal("admin"),
+    literal("superadmin"),
+  ]),
+})
+
+export const inviteCreateAccountSchema = object({
+  token: string(),
+  first_name: stringMax(50).min(1, nameRequiredErrorMessage),
+  last_name: stringMax(50).min(1, nameRequiredErrorMessage),
+  display_name: displayNameValidator,
+  nickname: nullable(stringMax(50)),
+  locations: array(
+    object({
+      geo_id: union([number().transform((n) => n.toString()), string()]),
+      name: string(),
+    })
+  )
+    .min(1, "you must have at least one city associated with your profile")
+    .max(3, "you can't have more than 3 locations"),
+  workfields: array(string()).min(1, "please select at least one work field"),
+  website: urlValidator.or(literal("")),
+  password: passwordValidator,
+  confirmPassword: string(),
+  gdprConsent: boolean().refine(
+    (value) => value,
+    "please agree to the GDPR privacy notice"
+  ),
+}).refine(({ password, confirmPassword }) => password === confirmPassword, {
+  message: "passwords don't match",
+  path: ["confirmPassword"],
 })

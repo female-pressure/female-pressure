@@ -5,12 +5,17 @@ import type {
   PendingAccount,
 } from "@/interfaces/models/memberApplication"
 import type { MailingListRequest } from "@/interfaces/models/mailingListRequest"
+import type AdminLevel from "@/interfaces/AdminLevel"
 
 import { Result, err } from "neverthrow"
 import { z } from "zod"
 import { createAccountSchema, joinFormSchema } from "@/lib/validation/schemas"
 import { pool, fetchOne, runQuery } from "../db"
-import { setupMemberProfile } from "./memberModel"
+import {
+  setupMemberProfile,
+  setupAdminOnlyProfile,
+  type InviteAccountData,
+} from "./memberModel"
 
 /*
  * https://node-postgres.com/features/transactions
@@ -389,6 +394,7 @@ async function fetchJoinRequests(): Promise<JoinRequest[]> {
              AND dn.name_type = 'display_name'::name_type
           ) dpq ON true
      WHERE member_status = 'applicant'
+       AND invited IS NULL
   ORDER BY m.created DESC
   `
   return await runQuery(queryString)
@@ -433,6 +439,7 @@ async function fetchPendingAccounts(): Promise<PendingAccount[]> {
         ON a.member_id = l.admin_id
        AND a.name_type = 'display_name'
      WHERE m.member_status = 'approved'
+       AND m.invited IS NULL
   ORDER BY m.approved DESC
   `
   return await runQuery<PendingAccount>(queryString)
@@ -499,9 +506,100 @@ async function completeMailingListRequest(memberId: string) {
   return updatedRows.length > 0
 }
 
+async function createAdminOnlyInvite(
+  data: {
+    email: string
+    first_name: string
+    last_name: string
+    admin_status: AdminLevel
+  },
+  adminId: string,
+  emailVerificationToken: string
+): Promise<MemberId | null> {
+  const queryString = `
+   INSERT INTO members (
+          email_tobe
+        , first_name
+        , last_name
+        , invited
+        , admin_id
+        , gdpr_consent
+        , special_gender
+        , email_verify_hash
+        , member_status
+      )
+      VALUES (
+          $1
+        , $2
+        , $3
+        , $4::fp_admin.admin_status
+        , $5
+        , false
+        , false
+        , crypt($6, gen_salt('bf'))
+        , 'applicant'
+      )
+      RETURNING member_id
+  `
+  const result = await runQuery<{ member_id: number }>(queryString, [
+    data.email,
+    data.first_name,
+    data.last_name,
+    data.admin_status,
+    adminId,
+    emailVerificationToken,
+  ])
+  return result[0] ? result[0].member_id.toString() : null
+}
+
+async function getInviteAccountData(
+  memberId: string,
+  randomString: string
+): Promise<{
+  member_id: number
+  email: string
+  first_name: string
+  last_name: string
+  expired: boolean
+  matched: boolean
+} | null> {
+  const query = `
+      SELECT m.member_id
+           , m.email
+           , m.first_name
+           , m.last_name
+           , m.account_until < current_timestamp AS expired
+           , m.email_verify_hash = crypt($2, m.email_verify_hash) AS matched
+        FROM members m
+       WHERE m.member_id = $1
+         AND m.member_status = 'approved'
+         AND m.invited IS NOT NULL
+       LIMIT 1
+  `
+  return fetchOne(await runQuery(query, [memberId, randomString]))
+}
+
+async function createAdminOnlyAccount(
+  memberId: string,
+  randomString: string,
+  data: InviteAccountData
+): Promise<Result<Member, Error[]>> {
+  const check = await getInviteAccountData(memberId, randomString)
+  if (!check || !check.matched) {
+    return err([new Error("invalid or already-used invite link")])
+  }
+  if (check.expired) {
+    return err([new Error("the account-creation link has expired")])
+  }
+  return await setupAdminOnlyProfile(memberId, data)
+}
+
 export {
   approveMemberApplication,
   createAccount,
+  createAdminOnlyInvite,
+  createAdminOnlyAccount,
+  getInviteAccountData,
   createMemberApplication,
   deleteMemberApplication,
   deleteApprovedMember,

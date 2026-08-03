@@ -143,6 +143,10 @@ $admin-members-grid: 60px minmax(160px, 1fr) minmax(150px, 1fr)
       background-color: transparent;
     }
 
+    .statusWithFlag span {
+      background-color: #fff;
+    }
+
     :global(.clickLink):hover {
       background-color: v.$mint;
     }
@@ -153,6 +157,7 @@ $admin-members-grid: 60px minmax(160px, 1fr) minmax(150px, 1fr)
   display: flex;
   flex-direction: column;
   gap: 24px;
+  padding-bottom: 40px;
 }
 
 .backButton,
@@ -303,4 +308,14 @@ $admin-members-grid: 60px minmax(160px, 1fr) minmax(150px, 1fr)
   .controlSelectors {
     flex-wrap: wrap;
   }
+}
+
+.invitedNote {
+  color: v.$admin-accent-text;
+}
+
+.statusWithFlag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }

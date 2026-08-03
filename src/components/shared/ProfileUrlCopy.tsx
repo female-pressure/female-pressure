@@ -1,3 +1,4 @@
+import type { Route } from "next"
 import { useState } from "react"
 import Link from "next/link"
 import { buildUrl } from "@/lib/app"
@@ -7,13 +8,16 @@ import styles from "../../components/form/Form.module.scss"
 
 interface Props {
   slug: string
+  // admin_only members have no public profile; their url is the admin-facing one
+  isAdminOnly?: boolean
 }
 
-const ProfileUrlCopy = ({ slug }: Props) => {
+const ProfileUrlCopy = ({ slug, isAdminOnly = false }: Props) => {
   const [copied, setCopied] = useState(false)
+  const path = isAdminOnly ? `admin/p/${slug}` : `p/${slug}`
 
   const handleCopyUrl = () => {
-    const url = buildUrl(`p/${slug}`)
+    const url = buildUrl(path)
     navigator.clipboard.writeText(url)
     setCopied(true)
     setTimeout(() => setCopied(false), 200)
@@ -23,11 +27,11 @@ const ProfileUrlCopy = ({ slug }: Props) => {
     <div className={styles.profileUrlWrapper}>
       <CopyIcon copied={copied} onClick={handleCopyUrl} />
       <Link
-        href={`/p/${slug}`}
+        href={`/${path}` as Route}
         className="clickLink"
-        title={`femalepressure.net/p/${slug}`}
+        title={`femalepressure.net/${path}`}
       >
-        femalepressure.net/p/{slug}
+        femalepressure.net/{path}
       </Link>
     </div>
   )

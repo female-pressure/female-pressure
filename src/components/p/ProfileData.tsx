@@ -13,11 +13,14 @@ import styles from "./ProfileData.module.scss"
 type Props = {
   member: MemberProfileData
   compact?: boolean
+  admin?: boolean
 }
 
-const ProfileData: React.FC<Props> = memo(({ member, compact }) => (
+const ProfileData: React.FC<Props> = memo(({ member, compact, admin }) => (
   <div
-    className={`${styles.profileContainer} ${member.year_deceased ? "deceased" : ""}`}
+    className={`${styles.profileContainer} ${admin ? styles.admin : ""} ${
+      member.year_deceased ? "deceased" : ""
+    }`}
   >
     <div className={styles.nameContainer}>
       <h1 style={{ marginBottom: compact ? "20px" : "40px" }}>
@@ -34,6 +37,7 @@ const ProfileData: React.FC<Props> = memo(({ member, compact }) => (
           isDeceased={!!member.year_deceased}
           slug={member.slug}
           className={styles.followIcon}
+          color={admin ? "#50e0e5" : undefined}
         />
       )}
     </div>

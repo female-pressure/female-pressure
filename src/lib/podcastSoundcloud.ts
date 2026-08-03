@@ -15,7 +15,7 @@ export interface ParsedPodcastDraft {
 const SOUNDCLOUD_HOSTS = new Set(["soundcloud.com", "www.soundcloud.com"])
 
 const TITLE_PATTERN =
-  /episode\s+(\d+)\s*[_–-]\s*(.+?)\s+by\s+female:?pressure\s*$/i
+  /episode\s*[_–-]?\s*(\d+)\s*[_–-]?\s*(.+?)\s+by\s+female:?pressure\s*$/i
 
 const TRACKLIST_SPLIT = /\n\s*TRACKLIST:?\s*\n/i
 
@@ -163,9 +163,7 @@ export function parseSoundCloudOembed(
 
   const rawEmbedSrc = extractIframeSrc(oembed.html)
   if (!rawEmbedSrc) {
-    throw new Error(
-      "soundcloud oembed response did not include an iframe embed"
-    )
+    throw new Error("soundcloud response did not include an iframe embed")
   }
   const podcast_link = forceClassicPlayer(rawEmbedSrc)
 
@@ -200,13 +198,13 @@ export async function fetchSoundCloudOembed(
   const response = await fetch(oembedUrl)
 
   if (!response.ok) {
-    throw new Error(`soundcloud oembed request failed (${response.status})`)
+    throw new Error(`soundcloud request failed (${response.status})`)
   }
 
   const data = (await response.json()) as SoundCloudOembedResponse
 
   if (!data.title || !data.description || !data.html) {
-    throw new Error("soundcloud oembed response is missing required fields")
+    throw new Error("soundcloud response is missing required fields")
   }
 
   return data

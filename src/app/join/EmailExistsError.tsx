@@ -13,7 +13,7 @@ const EmailExistsError = () => (
     </Link>{" "}
     instead, or{" "}
     <Link href="/search" className="errorLink" scroll={true}>
-      search for yourself
+      search for your profile
     </Link>{" "}
     to double check.
   </>

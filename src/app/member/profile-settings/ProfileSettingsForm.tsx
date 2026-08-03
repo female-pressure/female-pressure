@@ -16,7 +16,10 @@ import {
   invalidUrlError,
   nonEmptyNameError,
 } from "@/lib/validation/errorMessages"
-import { memberProfileSettingsSchema } from "@/lib/validation/schemas"
+import {
+  memberProfileSettingsSchema,
+  adminOnlyProfileSettingsSchema,
+} from "@/lib/validation/schemas"
 import { profileSettingsValidators as fieldValidators } from "../../../lib/validation/validators"
 
 import { useResettableActionState } from "@/hooks/action"
@@ -60,6 +63,7 @@ const ProfileSettingsForm = ({
   maxCatalogLimits,
   isLocked = false,
 }: ProfileSettingsFormProps) => {
+  const isAdminOnly = profile.member_status === "admin_only"
   const [formData, setFormData] = useState<Member>(profile)
   const [errors, setErrors] = useState<FormError>({})
   const [locationsOpen, setLocationsOpen] = useState(false)
@@ -317,7 +321,10 @@ const ProfileSettingsForm = ({
   const normalizePhone = (value: string) => value.trim().replace(/\s+/g, " ")
 
   const isFormValid = useMemo(() => {
-    const result = memberProfileSettingsSchema.safeParse(formData)
+    const schema = isAdminOnly
+      ? adminOnlyProfileSettingsSchema
+      : memberProfileSettingsSchema
+    const result = schema.safeParse(formData)
     return (
       result.success &&
       (formData.aliases || []).every((a) => aliasValidator.safeParse(a).success)
@@ -386,80 +393,93 @@ const ProfileSettingsForm = ({
           <div className={styles.formGroup}>
             <div className={styles.labelGroup}>
               <label htmlFor="display_name" className={styles.label}>
-                display / artist name<span className={styles.asterisk}>*</span>
+                {isAdminOnly ? "display name" : "display / artist name"}
+                <span className={styles.asterisk}>*</span>
               </label>
-              <InfoBubble>
-                this is your primary listing name. if you want to change it,
-                please go to your account settings. changing your display name
-                will also change the link to your public profile.
-              </InfoBubble>
+              {isAdminOnly ? (
+                <InfoBubble>
+                  this is the name we use for your locked_by in the admin tables
+                  and your profile url. you can change it in the account
+                  settings.
+                </InfoBubble>
+              ) : (
+                <InfoBubble>
+                  this is your primary listing name. if you want to change it,
+                  please go to your account settings. changing your display name
+                  will also change the link to your public profile.
+                </InfoBubble>
+              )}
             </div>
             <div>
               <p className={styles.displayNameText}>{profile.display_name}</p>
-              <ProfileUrlCopy slug={profile.slug} />
+              {!isAdminOnly && <ProfileUrlCopy slug={profile.slug} />}
             </div>
           </div>
 
-          <div className={styles.formGroup}>
-            <div className={styles.labelGroup}>
-              <label className={styles.label}>aliases</label>
-              <InfoBubble>
-                you can add up to {maxCatalogLimits.aliases} aliases / other
-                artist names you use. the maximum length of a name is 50
-                characters.
-                <br />
-                <br />
-                grab and drag to sort by importance.
-              </InfoBubble>
+          {!isAdminOnly && (
+            <div className={styles.formGroup}>
+              <div className={styles.labelGroup}>
+                <label className={styles.label}>aliases</label>
+                <InfoBubble>
+                  you can add up to {maxCatalogLimits.aliases} aliases / other
+                  artist names you use. the maximum length of a name is 50
+                  characters.
+                  <br />
+                  <br />
+                  grab and drag to sort by importance.
+                </InfoBubble>
+              </div>
+              <AddableField
+                values={formData.aliases || []}
+                onChange={(aliases) => {
+                  setFormData({ ...formData, aliases })
+                  setErrors((prev) => deleteKey(prev, "aliases"))
+                }}
+                placeholder="add alias name"
+                maxFields={maxCatalogLimits.aliases}
+                hasError={!!errors?.aliases}
+                onValidate={(value) => {
+                  const result = aliasValidator.safeParse(value)
+                  return result.success
+                    ? null
+                    : result.error.issues[0]?.message || "invalid value"
+                }}
+              />
+              {errors?.aliases && <InputError error={errors.aliases} />}
             </div>
-            <AddableField
-              values={formData.aliases || []}
-              onChange={(aliases) => {
-                setFormData({ ...formData, aliases })
-                setErrors((prev) => deleteKey(prev, "aliases"))
-              }}
-              placeholder="add alias name"
-              maxFields={maxCatalogLimits.aliases}
-              hasError={!!errors?.aliases}
-              onValidate={(value) => {
-                const result = aliasValidator.safeParse(value)
-                return result.success
-                  ? null
-                  : result.error.issues[0]?.message || "invalid value"
-              }}
-            />
-            {errors?.aliases && <InputError error={errors.aliases} />}
-          </div>
-          <div className={styles.formGroup}>
-            <div className={styles.labelGroup}>
-              <label className={styles.label}>in bands</label>
-              <InfoBubble>
-                you can add up to {maxCatalogLimits.bands} bands or performance
-                groups you are part of. the maximum length of a name is 50
-                characters.
-                <br />
-                <br />
-                grab and drag to sort by importance.
-              </InfoBubble>
+          )}
+          {!isAdminOnly && (
+            <div className={styles.formGroup}>
+              <div className={styles.labelGroup}>
+                <label className={styles.label}>in bands</label>
+                <InfoBubble>
+                  you can add up to {maxCatalogLimits.bands} bands or
+                  performance groups you are part of. the maximum length of a
+                  name is 50 characters.
+                  <br />
+                  <br />
+                  grab and drag to sort by importance.
+                </InfoBubble>
+              </div>
+              <AddableField
+                values={formData.bands || []}
+                onChange={(bands) => {
+                  setFormData({ ...formData, bands })
+                  setErrors((prev) => deleteKey(prev, "bands"))
+                }}
+                placeholder="add band name"
+                maxFields={maxCatalogLimits.bands}
+                hasError={!!errors?.bands}
+                onValidate={(value) => {
+                  const result = fieldValidators.bandName.safeParse(value)
+                  return result.success
+                    ? null
+                    : result.error.issues[0]?.message || "invalid value"
+                }}
+              />
+              {errors?.bands && <InputError error={errors.bands} />}
             </div>
-            <AddableField
-              values={formData.bands || []}
-              onChange={(bands) => {
-                setFormData({ ...formData, bands })
-                setErrors((prev) => deleteKey(prev, "bands"))
-              }}
-              placeholder="add band name"
-              maxFields={maxCatalogLimits.bands}
-              hasError={!!errors?.bands}
-              onValidate={(value) => {
-                const result = fieldValidators.bandName.safeParse(value)
-                return result.success
-                  ? null
-                  : result.error.issues[0]?.message || "invalid value"
-              }}
-            />
-            {errors?.bands && <InputError error={errors.bands} />}
-          </div>
+          )}
 
           <LocationsField
             locations={formData.locations}
@@ -492,7 +512,8 @@ const ProfileSettingsForm = ({
           <div className={styles.formGroup}>
             <div className={styles.labelGroup}>
               <label className={styles.label}>
-                web links<span className={styles.asterisk}>*</span>
+                web links
+                {!isAdminOnly && <span className={styles.asterisk}>*</span>}
               </label>
               <InfoBubble>
                 you can add up to {maxCatalogLimits.links} links to your profile
@@ -552,49 +573,57 @@ const ProfileSettingsForm = ({
             {errors?.affiliations && <InputError error={errors.affiliations} />}
           </div>
 
-          <div className={styles.formGroup}>
-            <div className={styles.labelGroup}>
-              <label className={styles.label}>booking contact</label>
-              <InfoBubble>
-                you can add up to {maxCatalogLimits.booking_contacts} booking
-                contacts for different regions or projects.
-                <br />
-                <br />
-                each contact must include the agent or agency name and one of
-                the following: link, email address, or phone number.
-                <br />
-                <br />
-                links must start with http:// or https://.
-                <br />
-                phone numbers must start with + and country code [only + sign,
-                digits, and spaces].
-              </InfoBubble>
+          {!isAdminOnly && (
+            <div className={styles.formGroup}>
+              <div className={styles.labelGroup}>
+                <label className={styles.label}>booking contact</label>
+                <InfoBubble>
+                  you can add up to {maxCatalogLimits.booking_contacts} booking
+                  contacts for different regions or projects.
+                  <br />
+                  <br />
+                  each contact must include the agent or agency name and one of
+                  the following: link, email address, or phone number.
+                  <br />
+                  <br />
+                  links must start with http:// or https://.
+                  <br />
+                  phone numbers must start with + and country code [only + sign,
+                  digits, and spaces].
+                </InfoBubble>
+              </div>
+              <BookingContactGroup
+                value={formData.booking || []}
+                onChange={setBookingContacts}
+                maxFields={maxCatalogLimits.booking_contacts}
+                hasError={!!errors?.booking}
+                setFieldError={(error) =>
+                  setErrors((prev) =>
+                    error ? { ...prev, booking: [error] } : { ...prev }
+                  )
+                }
+              />
+              {errors?.booking && <InputError error={errors.booking} />}
             </div>
-            <BookingContactGroup
-              value={formData.booking || []}
-              onChange={setBookingContacts}
-              maxFields={maxCatalogLimits.booking_contacts}
-              hasError={!!errors?.booking}
-              setFieldError={(error) =>
-                setErrors((prev) =>
-                  error ? { ...prev, booking: [error] } : { ...prev }
-                )
-              }
-            />
-            {errors?.booking && <InputError error={errors.booking} />}
-          </div>
+          )}
 
           <div className={styles.formGroup}>
             <div className={styles.labelGroup}>
               <label htmlFor="first_name" className={styles.label}>
                 first name<span className={styles.asterisk}>*</span>
               </label>
-              <InfoBubble>
-                you can choose whether you want to disclose your first name to
-                other members [default setting], only to the admins [private],
-                or whether to show it on your public profile [public]. the
-                maximum length of a name is 50 characters.
-              </InfoBubble>
+              {isAdminOnly ? (
+                <InfoBubble>
+                  this info is only shown to other admins.
+                </InfoBubble>
+              ) : (
+                <InfoBubble>
+                  you can choose whether you want to disclose your first name to
+                  other members [default setting], only to the admins [private],
+                  or whether to show it on your public profile [public]. the
+                  maximum length of a name is 50 characters.
+                </InfoBubble>
+              )}
             </div>
             <input
               type="text"
@@ -609,23 +638,32 @@ const ProfileSettingsForm = ({
               )}
             />
             {errors?.first_name && <InputError error={errors.first_name} />}
-            <PrivacySelector
-              value={formData.disclose.firstName}
-              onChange={(value) => handleDiscloseChange("firstName", value)}
-            />
+            {!isAdminOnly && (
+              <PrivacySelector
+                value={formData.disclose.firstName}
+                onChange={(value) => handleDiscloseChange("firstName", value)}
+              />
+            )}
 
             <br />
+            {isAdminOnly && <br />}
 
             <div className={styles.labelGroup}>
               <label htmlFor="last_name" className={styles.label}>
                 last name<span className={styles.asterisk}>*</span>
               </label>
-              <InfoBubble>
-                you can choose whether you want to disclose your last name to
-                other members, only to the admins [private, default setting], or
-                whether to show it on your public profile [public]. the maximum
-                length of a name is 50 characters.
-              </InfoBubble>
+              {isAdminOnly ? (
+                <InfoBubble>
+                  this info is only shown to other admins.
+                </InfoBubble>
+              ) : (
+                <InfoBubble>
+                  you can choose whether you want to disclose your last name to
+                  other members, only to the admins [private, default setting],
+                  or whether to show it on your public profile [public]. the
+                  maximum length of a name is 50 characters.
+                </InfoBubble>
+              )}
             </div>
             <input
               type="text"
@@ -640,23 +678,32 @@ const ProfileSettingsForm = ({
               )}
             />
             {errors?.last_name && <InputError error={errors.last_name} />}
-            <PrivacySelector
-              value={formData.disclose.lastName}
-              onChange={(value) => handleDiscloseChange("lastName", value)}
-            />
+            {!isAdminOnly && (
+              <PrivacySelector
+                value={formData.disclose.lastName}
+                onChange={(value) => handleDiscloseChange("lastName", value)}
+              />
+            )}
 
             <br />
+            {isAdminOnly && <br />}
 
             <div className={styles.labelGroup}>
               <label htmlFor="nickname" className={styles.label}>
                 nickname
               </label>
-              <InfoBubble>
-                you can choose whether you want to disclose your nickname to
-                other members [default setting], only to the admins [private],
-                or whether to show it on your public profile [public]. the
-                maximum length of a name is 50 characters.
-              </InfoBubble>
+              {isAdminOnly ? (
+                <InfoBubble>
+                  this info is only shown to other admins.
+                </InfoBubble>
+              ) : (
+                <InfoBubble>
+                  you can choose whether you want to disclose your nickname to
+                  other members [default setting], only to the admins [private],
+                  or whether to show it on your public profile [public]. the
+                  maximum length of a name is 50 characters.
+                </InfoBubble>
+              )}
             </div>
             <input
               type="text"
@@ -672,10 +719,12 @@ const ProfileSettingsForm = ({
               placeholder="nickname"
             />
             {errors?.nickname && <InputError error={errors.nickname} />}
-            <PrivacySelector
-              value={formData.disclose.nickname}
-              onChange={(value) => handleDiscloseChange("nickname", value)}
-            />
+            {!isAdminOnly && (
+              <PrivacySelector
+                value={formData.disclose.nickname}
+                onChange={(value) => handleDiscloseChange("nickname", value)}
+              />
+            )}
           </div>
 
           <div className={styles.formGroup}>
@@ -683,14 +732,20 @@ const ProfileSettingsForm = ({
               <label htmlFor="pronouns" className={styles.label}>
                 pronouns
               </label>
-              <InfoBubble>
-                you can select the set of pronouns you want other people to use
-                when they talk or write about you. <br />
-                <br />
-                you can choose whether you want to disclose your pronouns to
-                other members [default setting], only to the admins [private],
-                or whether to show them on your public profile [public].
-              </InfoBubble>
+              {isAdminOnly ? (
+                <InfoBubble>
+                  this info is only shown to other admins.
+                </InfoBubble>
+              ) : (
+                <InfoBubble>
+                  you can select the set of pronouns you want other people to
+                  use when they talk or write about you. <br />
+                  <br />
+                  you can choose whether you want to disclose your pronouns to
+                  other members [default setting], only to the admins [private],
+                  or whether to show them on your public profile [public].
+                </InfoBubble>
+              )}
             </div>
             <CustomSelect
               selected={formData.pronouns}
@@ -700,55 +755,66 @@ const ProfileSettingsForm = ({
               placeholder="select your pronouns"
             />
             {errors?.pronouns && <InputError error={errors.pronouns} />}
-            <PrivacySelector
-              value={formData.disclose.pronouns}
-              onChange={(value) => handleDiscloseChange("pronouns", value)}
-            />
-          </div>
-
-          <div className={styles.formGroup}>
-            <div className={styles.labelGroup}>
-              <label htmlFor="email" className={styles.label}>
-                email<span className={styles.asterisk}>*</span>
-              </label>
-              <InfoBubble>
-                this is the email associated with your account. if you want to
-                change it, please go to your account settings. <br />
-                <br />
-                you can choose whether you want to disclose your email address
-                to other members [default setting], or only to the admins
-                [private], or whether to show it in the contact section of your
-                public profile [public].
-              </InfoBubble>
-            </div>
-            <div>{formData.email}</div>
-            <PrivacySelector
-              value={formData.disclose.email}
-              onChange={(value) => handleDiscloseChange("email", value)}
-              disabled={
-                (formData.links || []).length === 0 ? "private" : undefined
-              }
-            />
-            {errors?.discloseEmail && (
-              <InputError error={errors.discloseEmail} />
+            {!isAdminOnly && (
+              <PrivacySelector
+                value={formData.disclose.pronouns}
+                onChange={(value) => handleDiscloseChange("pronouns", value)}
+              />
             )}
           </div>
+
+          {!isAdminOnly && (
+            <div className={styles.formGroup}>
+              <div className={styles.labelGroup}>
+                <label htmlFor="email" className={styles.label}>
+                  email<span className={styles.asterisk}>*</span>
+                </label>
+                <InfoBubble>
+                  this is the email associated with your account. if you want to
+                  change it, please go to your account settings. <br />
+                  <br />
+                  you can choose whether you want to disclose your email address
+                  to other members [default setting], or only to the admins
+                  [private], or whether to show it in the contact section of
+                  your public profile [public].
+                </InfoBubble>
+              </div>
+              <div>{formData.email}</div>
+              <PrivacySelector
+                value={formData.disclose.email}
+                onChange={(value) => handleDiscloseChange("email", value)}
+                disabled={
+                  (formData.links || []).length === 0 ? "private" : undefined
+                }
+              />
+              {errors?.discloseEmail && (
+                <InputError error={errors.discloseEmail} />
+              )}
+            </div>
+          )}
 
           <div className={styles.formGroup}>
             <div className={styles.labelGroup}>
               <label htmlFor="phone" className={styles.label}>
                 phone number
               </label>
-              <InfoBubble>
-                please enter the phone number in international format, starting
-                with + followed by your country code [e.g. +43 1 10000]. only
-                the plus sign, numbers, and spaces are allowed. <br />
-                <br />
-                you can choose whether you want to disclose your phone number to
-                other members [default setting], only to the admins [private],
-                or whether to show it in the contact section of your public
-                profile [public].
-              </InfoBubble>
+              {isAdminOnly ? (
+                <InfoBubble>
+                  this info is only shown to other admins.
+                </InfoBubble>
+              ) : (
+                <InfoBubble>
+                  please enter the phone number in international format,
+                  starting with + followed by your country code [e.g. +43 1
+                  10000]. only the plus sign, numbers, and spaces are allowed.{" "}
+                  <br />
+                  <br />
+                  you can choose whether you want to disclose your phone number
+                  to other members [default setting], only to the admins
+                  [private], or whether to show it in the contact section of
+                  your public profile [public].
+                </InfoBubble>
+              )}
             </div>
             <input
               type="tel"
@@ -764,28 +830,34 @@ const ProfileSettingsForm = ({
               placeholder="add your phone number"
             />
             {errors?.phone && <InputError error={errors.phone} />}
-            <PrivacySelector
-              value={formData.disclose.phone}
-              onChange={(value) => handleDiscloseChange("phone", value)}
-            />
+            {!isAdminOnly && (
+              <PrivacySelector
+                value={formData.disclose.phone}
+                onChange={(value) => handleDiscloseChange("phone", value)}
+              />
+            )}
           </div>
 
           <div className={styles.labelGroup}>
             <label htmlFor="blurb" className={styles.label}>
               blurb
             </label>
-            <InfoBubble>
-              this is a place for a short message or personal note, whether to
-              other members, to the admins, or just to yourself. you may also
-              use it as a brief description on your public profile.
-              <br />
-              <br />
-              the maximum length is 303 characters.
-              <br />
-              <br />
-              you can choose who can see your blurb: all members [default], only
-              admins [private], or everyone [public].
-            </InfoBubble>
+            {isAdminOnly ? (
+              <InfoBubble>this info is only shown to other admins.</InfoBubble>
+            ) : (
+              <InfoBubble>
+                this is a place for a short message or personal note, whether to
+                other members, to the admins, or just to yourself. you may also
+                use it as a brief description on your public profile.
+                <br />
+                <br />
+                the maximum length is 303 characters.
+                <br />
+                <br />
+                you can choose who can see your blurb: all members [default],
+                only admins [private], or everyone [public].
+              </InfoBubble>
+            )}
           </div>
           <textarea
             id="blurb"
@@ -807,10 +879,12 @@ const ProfileSettingsForm = ({
           />
 
           {errors?.blurb && <InputError error={errors.blurb} />}
-          <PrivacySelector
-            value={formData.disclose.blurb}
-            onChange={(value) => handleDiscloseChange("blurb", value)}
-          />
+          {!isAdminOnly && (
+            <PrivacySelector
+              value={formData.disclose.blurb}
+              onChange={(value) => handleDiscloseChange("blurb", value)}
+            />
+          )}
 
           <FlashMessage
             isVisible={flashMessage !== null}

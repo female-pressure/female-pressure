@@ -1,7 +1,17 @@
 import styles from "./AdminInfoBubble.module.scss"
 
-const AdminInfoBubble = () => (
-  <span className={`${styles.bubble} ${styles.error}`} aria-hidden="true">
+interface Props {
+  variant?: "error" | "invited"
+  title?: string
+}
+
+const AdminInfoBubble = ({ variant = "error", title }: Props) => (
+  <span
+    className={`${styles.bubble} ${styles[variant]}`}
+    title={title}
+    aria-label={title}
+    aria-hidden={title ? undefined : true}
+  >
     i
   </span>
 )

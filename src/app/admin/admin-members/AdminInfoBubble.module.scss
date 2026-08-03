@@ -18,3 +18,11 @@
   border-color: $error;
   color: $error;
 }
+
+.invited {
+  border-radius: 0;
+  border-color: $admin-accent-text;
+  color: $admin-accent-text;
+  background: #fff;
+  cursor: help;
+}

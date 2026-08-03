@@ -24,6 +24,16 @@ export async function PUT(req: Request) {
     )
   }
 
+  if (member.member_status === "admin_only") {
+    return NextResponse.json(
+      {
+        success: false,
+        error: "disclosure is not applicable for this account",
+      },
+      { status: 403 }
+    )
+  }
+
   if (await isRecordLockedByAdmin(memberId)) {
     return NextResponse.json(
       { success: false, error: recordLockedByAdminError },

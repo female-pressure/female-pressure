@@ -49,7 +49,7 @@ const loginWithUsername = async function (
          , slug
       FROM members
      WHERE old_login = $1
-       AND (member_status = 'admin_only' OR member_status >= 'member')
+       AND member_status > 'approved'
        AND pw_hash = fp_admin.crypt($2, pw_hash)
   `
   const filter = [username, password]
@@ -75,7 +75,7 @@ const loginWithEmail = async function (
          , slug
       FROM members
      WHERE email = $1
-       AND (member_status = 'admin_only' OR member_status >= 'member')
+       AND member_status > 'approved'
        AND pw_hash = fp_admin.crypt($2, pw_hash)
   `
   const filter = [email, password]
@@ -194,6 +194,7 @@ const checkVerifyEmailHash = async function (params: VerifyEmailMember) {
          , email_verify_hash = crypt($2, email_verify_hash) AS matched
          , email_tobe
          , member_status
+         , invited
       FROM members
      WHERE member_id = $1
      LIMIT 1
@@ -206,6 +207,7 @@ const checkVerifyEmailHash = async function (params: VerifyEmailMember) {
     has_verify_hash: boolean
     matched: boolean
     member_status: MemberStatus
+    invited: string | null
   }>(query, filter)
   return fetchOne(result)
 }
@@ -290,7 +292,7 @@ const getMemberById = async function (
          , admin_status >= 'approval' AS "isAdmin"
       FROM members
      WHERE member_id = $1
-       AND (member_status = 'admin_only' OR member_status >= 'member')
+       AND member_status > 'approved'
   `
   const result = await runQuery<SessionMember>(query, [memberId])
   return fetchOne(result)

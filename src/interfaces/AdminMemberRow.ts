@@ -8,6 +8,7 @@ export interface AdminMemberRow {
   country: string | null
   member_status: string
   admin_status: string | null
+  invited: string | null
   year_deceased: number | null
   comment: string | null
   email: string | null

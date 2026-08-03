@@ -39,7 +39,6 @@ export async function POST(req: NextRequest, context: RouteContext) {
     const body =
       typeof payload?.intro === "string" && typeof payload?.outro === "string"
         ? composeDeclineDuplicateEmail({
-            firstName: applicant.first_name ?? "",
             intro: payload.intro,
             outro: payload.outro,
           })

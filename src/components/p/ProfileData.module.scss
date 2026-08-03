@@ -41,6 +41,17 @@
   white-space: nowrap;
 }
 
+.admin {
+  .key {
+    color: v.$admin-accent-text;
+  }
+
+  .aliases .key,
+  .bands .key {
+    color: v.$admin-accent-text;
+  }
+}
+
 .valueContainer {
   display: flex;
   flex-wrap: wrap;

@@ -11,6 +11,7 @@ import {
   checkVerifyEmailHash,
   redeemVerifyEmailHash,
 } from "@/db/models/authModel"
+import ClientRedirect from "./ClientRedirect"
 import FlowNode from "@/components/member/FlowNode"
 import FlowResult from "@/components/member/FlowResult"
 import LoginForm from "@/components/member/LoginForm"
@@ -31,23 +32,19 @@ interface Props {
 const VerifyEmailRedeem = async ({ params }: Props) => {
   await connection()
 
-  // when a user exists in the session already, we know they have changed the
-  // email address from the account settings
-  const session = await auth()
-  const isLoggedIn = !!(session && session.user && session.user.memberId)
-
   const { token } = await params
 
-  let decrypted
+  let decrypted: VerifyEmailMember | null
   try {
-    const decoded = Buffer.from(token, "base64").toString("ascii")
-    decrypted = decryptObject<VerifyEmailMember>(decoded)
-    if (!decrypted) {
-      throw new Error("invalid member object")
-    }
+    decrypted = decryptObject<VerifyEmailMember>(
+      Buffer.from(token, "base64").toString("ascii")
+    )
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error(error)
+    decrypted = null
+  }
+  if (!decrypted) {
     return (
       <FlowResult status="error" title="link invalid">
         sorry, the link you have clicked is invalid.
@@ -82,6 +79,14 @@ const VerifyEmailRedeem = async ({ params }: Props) => {
     )
   }
 
+  // an invited member whose email is already verified is 'approved'; send them
+  // straight to the create-account form. do NOT re-redeem (email_tobe is now
+  // null, which the trigger rejects) and skip the email_verify_until check —
+  // the form re-checks the account_until window.
+  if (result.invited && result.member_status === "approved") {
+    return <ClientRedirect to={`/create-account-invite/${token}`} />
+  }
+
   if (result.expired) {
     return (
       <FlowResult status="error" title="link expired">
@@ -111,6 +116,22 @@ const VerifyEmailRedeem = async ({ params }: Props) => {
       </FlowResult>
     )
   }
+
+  // first-time invite verify just advanced applicant -> approved; go to the
+  // create-account form to finish onboarding
+  if (result.invited) {
+    return <ClientRedirect to={`/create-account-invite/${token}`} />
+  }
+
+  // every invited member has already been redirected above, so only non-invite
+  // verifications reach this point. the session is looked up here rather than at
+  // the top so the invite path skips this query entirely.
+  //
+  // being logged in here is the email-change case: an existing member verifying a
+  // new address they set in account settings. that's why the screens below sign
+  // them out and ask them to log in again with the new email.
+  const session = await auth()
+  const isLoggedIn = !!(session && session.user && session.user.memberId)
 
   return (
     <>

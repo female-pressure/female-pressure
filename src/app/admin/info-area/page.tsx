@@ -10,6 +10,11 @@ import {
 } from "@/db/models/adminInfoModel"
 import TrendChart, { type ChartColorVar } from "./TrendChart"
 import OverviewTrendChart from "./OverviewTrendChart"
+import { connection } from "next/server"
+import { auth } from "@/lib/auth-server"
+import { hasAdminLevel, ADMIN_SECTION_MIN_LEVEL } from "@/lib/adminAccess"
+import Link from "next/link"
+import type { Route } from "next"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "admin info area",
@@ -17,6 +22,12 @@ export const metadata: Metadata = GenerateMetaData({
 })
 
 export default async function AdminInfoAreaPage() {
+  await connection()
+  const session = await auth()
+  const canSeeAdminMembers = hasAdminLevel(
+    session?.user?.role,
+    ADMIN_SECTION_MIN_LEVEL["admin-members"]
+  )
   const infoMetrics = await getAdminInfoMetrics()
   const monthLabels = [
     "jan",
@@ -113,7 +124,11 @@ export default async function AdminInfoAreaPage() {
       value: `${infoMetrics.approvedMembersWithoutAccount}`,
       link: "/admin/join-requests/pending-accounts",
     },
-    { title: "total number of members", value: `${infoMetrics.totalMembers}` },
+    {
+      title: "total number of members",
+      value: `${infoMetrics.totalMembers}`,
+      link: canSeeAdminMembers ? "/admin/admin-members" : undefined,
+    },
     {
       title: "number of approval admins",
       value: `${infoMetrics.approvalAdmins}`,
@@ -231,13 +246,13 @@ export default async function AdminInfoAreaPage() {
           )
 
           return metric.link ? (
-            <a
-              href={metric.link}
+            <Link
+              href={metric.link as Route}
               key={metric.title}
               className={styles.cardLink}
             >
               {card}
-            </a>
+            </Link>
           ) : (
             <React.Fragment key={metric.title}>{card}</React.Fragment>
           )

@@ -18,6 +18,7 @@ interface Props {
   memberId: string
   slugRaw?: string | null
   slugCount?: number | null
+  slugChangeInterval: string
 }
 
 const sanitizeSlugRaw = (value: string) => value.replace(/[^a-z0-9-]/g, "")
@@ -29,11 +30,12 @@ const sanitizeSlugCount = (value: string) => {
     : normalized.replace(/\D/g, "")
 }
 
-const AdminSlugEditForm = ({ memberId, slugRaw, slugCount }: Props) => {
-  // prefill straight from the stored members columns. a null slug_cnt means no
-  // appended number, so the count field stays empty — never derive it from the
-  // slug, or a slug_raw that ends in digits (e.g. "mango42") would get its
-  // number doubled into "mango4242" on save.
+const AdminSlugEditForm = ({
+  memberId,
+  slugRaw,
+  slugCount,
+  slugChangeInterval,
+}: Props) => {
   const [slugRawValue, setSlugRawValue] = useState(slugRaw ?? "")
   const [slugCountValue, setSlugCountValue] = useState(
     slugCount === null || slugCount === undefined ? "" : slugCount.toString()
@@ -175,7 +177,7 @@ const AdminSlugEditForm = ({ memberId, slugRaw, slugCount }: Props) => {
             <br />
             2. change the slug
             <br />
-            3. set the interval back to 6 mons [don't skip this!]
+            3. set the interval back to {slugChangeInterval} [don't skip this!]
           </div>
         </aside>
       </div>

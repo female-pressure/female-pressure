@@ -20,6 +20,7 @@ import flashStyles from "@/components/shared/FlashMessage.module.scss"
 interface Props {
   profile: Member
   isLocked?: boolean
+  slugChangeInterval: string
 }
 
 /*
@@ -46,8 +47,13 @@ const Lockable = ({
   </fieldset>
 )
 
-const AccountSettingsForm = ({ profile, isLocked = false }: Props) => {
+const AccountSettingsForm = ({
+  profile,
+  isLocked = false,
+  slugChangeInterval,
+}: Props) => {
   const { email = "", greeting_name = "" } = profile
+  const isAdminOnly = profile.member_status === "admin_only"
 
   const notice = useSearchParams().get("notice")
 
@@ -76,19 +82,23 @@ const AccountSettingsForm = ({ profile, isLocked = false }: Props) => {
       )}
 
       <Lockable locked={isLocked}>
-        <DisplayNameForm profile={profile} />
+        <DisplayNameForm
+          profile={profile}
+          slugChangeInterval={slugChangeInterval}
+        />
       </Lockable>
       {email && (
         <Lockable locked={isLocked}>
           <EmailForm
             currentEmail={email}
             greetingName={greeting_name || "member"}
+            isAdminOnly={isAdminOnly}
           />
         </Lockable>
       )}
       <PasswordChangeForm />
       <Lockable locked={isLocked}>
-        <MailingListForm />
+        <MailingListForm isAdminOnly={isAdminOnly} />
       </Lockable>
       <DeleteAccountForm />
     </>
