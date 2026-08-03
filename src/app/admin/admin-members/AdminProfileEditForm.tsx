@@ -400,6 +400,12 @@ const AdminProfileEditForm = ({
       : profile.year_deceased
     )?.toString() ?? "")
 
+  const canFormBeSaved =
+    !isFormPending &&
+    isFormValid &&
+    isYearDeceasedValid &&
+    (hasFormChanged || yearDeceasedChanged)
+
   const isDeceased = profile.member_status === "deceased_member"
   const isAdminOnly = profile.member_status === "admin_only"
 
@@ -950,14 +956,12 @@ const AdminProfileEditForm = ({
 
         {editable && (
           <SubmitButton
-            disabled={
-              isFormPending ||
-              !isFormValid ||
-              !isYearDeceasedValid ||
-              (!hasFormChanged && !yearDeceasedChanged)
-            }
+            disabled={!canFormBeSaved}
             value={isFormPending ? "saving" : "save changes"}
-            className={styles.submitButton}
+            className={classnames(
+              styles.submitButton,
+              canFormBeSaved && styles.floatingButton
+            )}
           />
         )}
       </form>
