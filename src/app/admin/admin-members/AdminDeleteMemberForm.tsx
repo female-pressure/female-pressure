@@ -1,6 +1,6 @@
 "use client"
 
-import { startTransition, useState } from "react"
+import { startTransition, useEffect, useRef, useState } from "react"
 import classnames from "classnames"
 
 import {
@@ -21,6 +21,19 @@ const AdminDeleteMemberForm = ({ memberId, onDeleted }: Props) => {
   const [confirming, setConfirming] = useState(false)
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  const confirmRef = useRef<HTMLButtonElement>(null)
+
+  // the confirm step opens at the very bottom of the account form; bring it
+  // fully into view so the warning and both buttons are visible on click
+  useEffect(() => {
+    if (confirming) {
+      confirmRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      })
+    }
+  }, [confirming])
 
   function handleStartDelete() {
     setError(null)
@@ -88,6 +101,7 @@ const AdminDeleteMemberForm = ({ memberId, onDeleted }: Props) => {
             </button>
             <button
               type="button"
+              ref={confirmRef}
               disabled={pending}
               className={classnames(
                 styles.submitButton,
