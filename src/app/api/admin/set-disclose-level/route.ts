@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 import { auth } from "@/lib/auth-server"
-import { updateMemberDiscloseLevel } from "@/db/models/memberModel"
+import { updateMemberDiscloseLevelAsAdmin } from "@/db/models/memberModel"
 import { discloseLevelSchema } from "@/lib/validation/schemas"
 
 export async function PUT(req: Request) {
@@ -31,7 +31,7 @@ export async function PUT(req: Request) {
     )
   }
   const { name, value } = result.data
-  const rowCount = await updateMemberDiscloseLevel(
+  const rowCount = await updateMemberDiscloseLevelAsAdmin(
     memberId.toString(),
     name,
     value

@@ -25,6 +25,7 @@ import {
 } from "@/lib/validation/schemas"
 import { baseSelect, baseJoins } from "./searchModel"
 import { updateSettings } from "./updateSettings"
+import { withLegacyConsentBypass } from "@/db/legacyConsent"
 
 type MemberUpdateError = DataBaseError
 
@@ -594,14 +595,29 @@ async function updateMemberProfile(
 async function updateMemberDiscloseLevel(
   memberId: string,
   name: string,
-  value: DiscloseLevel
+  value: DiscloseLevel,
+  executor?: Executor
 ) {
   const query = `
     UPDATE members
        SET disclose_${name} = $2
      WHERE member_id = $1
   `
-  return await runUpdateQuery(query, [memberId, value])
+  return await runUpdateQuery(query, [memberId, value], executor)
+}
+
+// admin path: a legacy member (gdpr_consent = false) is otherwise blocked by the
+// members edit-guard trigger, so run the single disclose update inside the same
+// consent-bypass transaction the full admin save uses. Consented members hit no
+// flip, so this stays a plain update for them.
+async function updateMemberDiscloseLevelAsAdmin(
+  memberId: string,
+  name: string,
+  value: DiscloseLevel
+) {
+  return withLegacyConsentBypass(memberId, (client) =>
+    updateMemberDiscloseLevel(memberId, name, value, client)
+  )
 }
 
 async function getMember(memberId: string): Promise<Member> {
@@ -962,4 +978,5 @@ export {
   updateMember,
   updateMemberProfile,
   updateMemberDiscloseLevel,
+  updateMemberDiscloseLevelAsAdmin,
 }
