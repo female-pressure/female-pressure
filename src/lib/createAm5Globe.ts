@@ -394,12 +394,11 @@ export function createAm5Globe(opts: GlobeOptions) {
     zoomControl.minusButton.events.on("click", pauseRotation)
 
     // Styling: white square buttons with a teal glyph and a soft drop shadow;
-    // press inverts to a teal fill with a white glyph, tightens the shadow,
-    // and dips the button 1px.
+    // press inverts to a teal fill with a white glyph and tightens the shadow.
+    // Disabled buttons fade to 50% opacity (non-interactive).
     const white = am5.color(0xffffff)
     const black = am5.color(0x000000)
     const teal = am5.color(0x3bc0a3) // press — the h1 / globe menu tab ($teal)
-    const disabledGrey = am5.color(0xd9d9d9) // deactivated-button grey ($admin-tab-deactivated)
 
     const styleButton = (button: am5.Button) => {
       button.setAll({
@@ -407,7 +406,12 @@ export function createAm5Globe(opts: GlobeOptions) {
         width: 30,
         height: 30,
       })
-      // White button, teal glyph, with a soft drop shadow so it lifts off the white globe.
+      // When disabled (e.g. − at min zoom): a faded, non-interactive version
+      // of the active button rather than a grey square.
+      button.states.create("disabled", { opacity: 0.5, forceInactive: true })
+
+      // White button, teal glyph, with a soft drop shadow tuned to the site's
+      // save buttons (0 4px 10px @ 0.1) so it lifts off the white globe.
       const bg = button.get("background") as am5.RoundedRectangle
       bg.setAll({
         fill: white,
@@ -423,17 +427,21 @@ export function createAm5Globe(opts: GlobeOptions) {
         shadowOffsetX: 0,
         shadowOffsetY: 4,
       })
-
+      // Pin hover to the resting white so amCharts' native hover colour is
+      // overridden and hovering shows no change. On press: teal fill and a
+      // slight shadow tighten (0 2px 5px).
       bg.states.create("hover", { fill: white })
       bg.states.create("down", { fill: teal, shadowBlur: 5, shadowOffsetY: 2 })
-      bg.states.create("disabled", { fill: disabledGrey })
+      // Keep the active white fill when disabled — the fade comes from the
+      // button's opacity state above, not a grey swap.
+      bg.states.create("disabled", { fill: white })
 
       const icon = button.get("icon") as am5.Graphics
       icon.set("stroke", teal)
       icon.set("scale", 2) // enlarge the +/− glyph (drawn small by default)
       icon.states.create("hover", { stroke: teal })
       icon.states.create("down", { stroke: white })
-      icon.states.create("disabled", { stroke: black })
+      icon.states.create("disabled", { stroke: teal })
     }
 
     styleButton(zoomControl.plusButton)
