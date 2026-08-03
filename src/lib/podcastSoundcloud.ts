@@ -163,9 +163,7 @@ export function parseSoundCloudOembed(
 
   const rawEmbedSrc = extractIframeSrc(oembed.html)
   if (!rawEmbedSrc) {
-    throw new Error(
-      "soundcloud response did not include an iframe embed"
-    )
+    throw new Error("soundcloud response did not include an iframe embed")
   }
   const podcast_link = forceClassicPlayer(rawEmbedSrc)
 

@@ -226,9 +226,7 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
           placeholder="https://soundcloud.com/femalepressure/episode-url"
           className={classnames(formStyles.input, styles.wideInput)}
         />
-        {fetchError && (
-          <p className={formStyles.errorMessage}>{fetchError}</p>
-        )}
+        {fetchError && <p className={formStyles.errorMessage}>{fetchError}</p>}
         <button
           type="button"
           className={classnames(
