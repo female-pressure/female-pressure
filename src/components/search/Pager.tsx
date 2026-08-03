@@ -8,9 +8,15 @@ interface Props {
   pages: number
   currentPage: number
   setCurrentPage: (currentPage: number) => void
+  scrollToTopOnChange?: boolean
 }
 
-const Pager = ({ currentPage, pages, setCurrentPage }: Props) => {
+const Pager = ({
+  currentPage,
+  pages,
+  setCurrentPage,
+  scrollToTopOnChange = true,
+}: Props) => {
   const firstPage =
     pages > WINDOW && currentPage > WINDOW / 2
       ? Math.min(pages - WINDOW, currentPage - WINDOW / 2)
@@ -20,7 +26,9 @@ const Pager = ({ currentPage, pages, setCurrentPage }: Props) => {
 
   const clickHandler = (setPage: number) => {
     setCurrentPage(setPage)
-    window.scrollTo({ top: 0 })
+    if (scrollToTopOnChange) {
+      window.scrollTo({ top: 0 })
+    }
   }
 
   return (

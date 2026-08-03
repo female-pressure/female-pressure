@@ -37,10 +37,21 @@ const EditEventsManager = ({ events, intros, connectors }: Props) => {
   const [justSavedKey, setJustSavedKey] = useState<string | null>(null)
   const [highlightKey, setHighlightKey] = useState<string | null>(null)
   const highlightRowRef = useRef<HTMLDivElement>(null)
+  const eventSectionRef = useRef<HTMLElement>(null)
 
   const handlePageSizeChange = (nextPageSize: PageSize) => {
     setPageSize(nextPageSize)
     setCurrentPage(0)
+  }
+
+  const handlePagerChange = (page: number) => {
+    setCurrentPage(page)
+    requestAnimationFrame(() => {
+      eventSectionRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      })
+    })
   }
 
   useEffect(() => {
@@ -266,7 +277,7 @@ const EditEventsManager = ({ events, intros, connectors }: Props) => {
         />
       </div>
 
-      <section className={styles.eventSection}>
+      <section ref={eventSectionRef} className={styles.eventSection}>
         <h2>{showPastEvents ? "all events" : "next events"}</h2>
         <div className={styles.pageSizeControlRow}>
           <span className={styles.pageSizeControlLabel}>show</span>
@@ -285,8 +296,9 @@ const EditEventsManager = ({ events, intros, connectors }: Props) => {
         <PaginationFooter
           pages={pages}
           currentPage={currentPage}
-          setCurrentPage={setCurrentPage}
+          setCurrentPage={handlePagerChange}
           pageSize={pageSize}
+          scrollToTopOnChange={false}
           onShowAll={() => {
             setCurrentPage(0)
             handlePageSizeChange("all")

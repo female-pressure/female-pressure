@@ -71,6 +71,7 @@ const EditPodcastManager = ({ podcasts }: Props) => {
   const [justSavedKey, setJustSavedKey] = useState<string | null>(null)
   const [highlightKey, setHighlightKey] = useState<string | null>(null)
   const highlightRowRef = useRef<HTMLDivElement>(null)
+  const podcastSectionRef = useRef<HTMLElement>(null)
 
   const ranges = useMemo(
     () => buildRanges(items.map((item) => item.number)),
@@ -226,6 +227,16 @@ const EditPodcastManager = ({ podcasts }: Props) => {
     )
   }
 
+  const handlePagerChange = (page: number) => {
+    setCurrentPage(page)
+    requestAnimationFrame(() => {
+      podcastSectionRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      })
+    })
+  }
+
   return (
     <>
       <div>
@@ -241,7 +252,7 @@ const EditPodcastManager = ({ podcasts }: Props) => {
         />
       </div>
 
-      <section className={styles.podcastSection}>
+      <section ref={podcastSectionRef} className={styles.podcastSection}>
         <h2>podcasts</h2>
 
         {ranges.length > 1 && (
@@ -309,7 +320,8 @@ const EditPodcastManager = ({ podcasts }: Props) => {
           <Pager
             pages={pages}
             currentPage={currentPage}
-            setCurrentPage={setCurrentPage}
+            setCurrentPage={handlePagerChange}
+            scrollToTopOnChange={false}
           />
         )}
 

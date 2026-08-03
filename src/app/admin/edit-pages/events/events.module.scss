@@ -146,6 +146,7 @@ $event-column-gap: 20px;
 .eventSection {
   margin-top: v.$large-gap;
   max-width: $event-content-width;
+  scroll-margin-top: 120px;
 }
 
 .eventTable {
