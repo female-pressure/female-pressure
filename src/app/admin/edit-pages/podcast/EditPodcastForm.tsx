@@ -79,6 +79,7 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
   const [soundcloudUrl, setSoundcloudUrl] = useState("")
   const [form, setForm] = useState<PodcastFormState>(emptyPodcastForm)
   const [error, setError] = useState<string | null>(null)
+  const [fetchError, setFetchError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
   const [isFetching, setIsFetching] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
@@ -92,6 +93,7 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
     setSoundcloudUrl("")
     setForm(podcastToForm(podcastToEdit))
     setError(null)
+    setFetchError(null)
     setSuccess(null)
   }, [podcastToEdit])
 
@@ -100,7 +102,7 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
   }
 
   const handleFetch = async () => {
-    setError(null)
+    setFetchError(null)
     setSuccess(null)
     setIsFetching(true)
 
@@ -118,13 +120,13 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
 
       if (!response.ok) {
         setForm(emptyPodcastForm())
-        setError(data.error ?? "failed to fetch podcast data")
+        setFetchError(data.error ?? "failed to fetch podcast data")
         return
       }
 
       if (!data.draft) {
         setForm(emptyPodcastForm())
-        setError("no podcast draft returned")
+        setFetchError("no podcast draft returned")
         return
       }
 
@@ -132,12 +134,10 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
       // propose a matching member for the fetched recording artist, with the
       // dropdown open, so it can be linked in one click
       setArtistSearchToken((token) => token + 1)
-    } catch (fetchError) {
+    } catch (err) {
       setForm(emptyPodcastForm())
-      setError(
-        fetchError instanceof Error
-          ? fetchError.message
-          : "failed to fetch podcast data"
+      setFetchError(
+        err instanceof Error ? err.message : "failed to fetch podcast data"
       )
     } finally {
       setIsFetching(false)
@@ -226,6 +226,9 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
           placeholder="https://soundcloud.com/femalepressure/episode-url"
           className={classnames(formStyles.input, styles.wideInput)}
         />
+        {fetchError && (
+          <p className={formStyles.errorMessage}>{fetchError}</p>
+        )}
         <button
           type="button"
           className={classnames(
@@ -241,6 +244,9 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
 
       <FlashMessage isVisible={success !== null} variant="success">
         {success ?? ""}
+      </FlashMessage>
+      <FlashMessage isVisible={error !== null} variant="error">
+        {error ?? ""}
       </FlashMessage>
 
       {form && (
@@ -419,6 +425,7 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
               onClick={() => {
                 setForm(emptyPodcastForm())
                 setError(null)
+                setFetchError(null)
                 onCancelEdit()
               }}
               disabled={isSaving}
@@ -426,7 +433,6 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
               discard edits
             </button>
           )}
-          {error && <p className={formStyles.errorMessage}>{error}</p>}
         </>
       )}
     </div>
