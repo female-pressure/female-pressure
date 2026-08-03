@@ -7,6 +7,8 @@ import { sendMail } from "@/lib/email"
 import { createRandomString } from "@/lib/auth"
 import { DataBaseError } from "@/db/db"
 import { resetCreateAccountHash } from "@/db/models/memberApplicationModel"
+import { getMaxCatalogInterval } from "@/db/models/maxCatalogModel"
+import { formatDuration } from "@/lib/timeFormat"
 
 export async function resendCreateAccountLink(
   email: string,
@@ -23,7 +25,13 @@ export async function resendCreateAccountLink(
     throw new DataBaseError("could not set a new create-account-hash")
   }
   const createAccountLink = buildUrl("create-account", { token })
+  const linkValidity = formatDuration(
+    await getMaxCatalogInterval("members", "create_account")
+  )
 
-  sendMail(email, CreateAccountLinkEmail(greetingName, createAccountLink))
+  sendMail(
+    email,
+    CreateAccountLinkEmail(greetingName, createAccountLink, linkValidity)
+  )
   return account_until
 }

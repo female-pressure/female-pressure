@@ -215,12 +215,12 @@ const JoinRequestsTable = ({
     )
   }
 
-  async function acceptRequest(
+  async function approveRequest(
     { member_id }: JoinRequest,
     { intro, outro }: { intro: string; outro: string }
   ) {
     const response = await fetch(
-      `/api/admin/join-requests/${member_id}/accept`,
+      `/api/admin/join-requests/${member_id}/approve`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -494,7 +494,7 @@ const JoinRequestsTable = ({
                     request={request}
                     linkValidity={linkValidity}
                     deleteRequest={deleteRequest}
-                    acceptRequest={acceptRequest}
+                    approveRequest={approveRequest}
                     declineRequest={declineRequest}
                   />
                 )}

@@ -112,7 +112,7 @@ export async function requestEmailChange(
   }
 
   {
-    const result = sendVerificationEmail(email, greetingName, token)
+    const result = await sendVerificationEmail(email, greetingName, token)
     if (result.isErr()) {
       return {
         error: result.error.message,

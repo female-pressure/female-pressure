@@ -4,10 +4,12 @@ import type { EmailAddress } from "@/interfaces/Email"
 import { Result, ResultAsync, err, ok, okAsync, errAsync } from "neverthrow"
 
 import { createVerifyEmailHash } from "@/db/models/authModel"
+import { getMaxCatalogInterval } from "@/db/models/maxCatalogModel"
 import { buildUrl } from "./app"
 import { createRandomString } from "./auth"
 import { encryptObject } from "./crypto"
 import { sendMail } from "./email"
+import { formatDuration } from "./timeFormat"
 import {
   VerifyMemberEmailFactory,
   VerifyApplicantEmailFactory,
@@ -69,7 +71,7 @@ export async function generateToken(
   return okAsync(token)
 }
 
-export function sendVerificationEmail(
+export async function sendVerificationEmail(
   emailAddress: EmailAddress,
   greetingName: string,
   token: EmailVerificationToken,
@@ -80,7 +82,14 @@ export function sendVerificationEmail(
     memberType === "member"
       ? VerifyMemberEmailFactory
       : VerifyApplicantEmailFactory
-  const verifyEmailMessage = emailFactory(greetingName, verifyEmailLink)
+  const linkValidity = formatDuration(
+    await getMaxCatalogInterval("members", "email_verify")
+  )
+  const verifyEmailMessage = emailFactory(
+    greetingName,
+    verifyEmailLink,
+    linkValidity
+  )
   try {
     sendMail(emailAddress, verifyEmailMessage)
   } catch (e) {
