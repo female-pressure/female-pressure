@@ -48,15 +48,18 @@ export default function JoinRequestDetail({
   const [declineBody, setDeclineBody] = useState("")
   const [declineIntro, setDeclineIntro] = useState("")
   const [declineOutro, setDeclineOutro] = useState("")
+  const [useDuplicateTemplate, setUseDuplicateTemplate] = useState(false)
 
   const isDuplicate = (request.possible_duplicates?.length ?? 0) > 0
 
   useEffect(() => {
-    setAcceptIntro(ACCEPT_INTRO_DEFAULT)
+    const hello = greeting(request.first_name ?? "")
+    setAcceptIntro(`${hello}\n\n${ACCEPT_INTRO_DEFAULT}`)
     setAcceptOutro(ACCEPT_OUTRO_DEFAULT)
-    setDeclineBody(DECLINE_BODY_DEFAULT)
-    setDeclineIntro(DECLINE_DUP_INTRO_DEFAULT)
+    setDeclineBody(`${hello}\n\n${DECLINE_BODY_DEFAULT}`)
+    setDeclineIntro(`${hello}\n\n${DECLINE_DUP_INTRO_DEFAULT}`)
     setDeclineOutro(DECLINE_DUP_OUTRO_DEFAULT)
+    setUseDuplicateTemplate(isDuplicate)
   }, [request.member_id])
   return (
     <div
@@ -183,9 +186,6 @@ export default function JoinRequestDetail({
           <div className={styles.detailField}>
             <span className={styles.detailLabel}>approve</span>
             <div className={styles.approveComposer}>
-              <p className={styles.composerFixedLine}>
-                {greeting(request.first_name ?? "")}
-              </p>
               <textarea
                 className={classnames(
                   styles.detailTextarea,
@@ -193,7 +193,7 @@ export default function JoinRequestDetail({
                   styles.composerIntro
                 )}
                 aria-label="approval message intro"
-                rows={3}
+                rows={5}
                 value={acceptIntro}
                 onChange={(e) => setAcceptIntro(e.target.value)}
               />
@@ -241,12 +241,38 @@ export default function JoinRequestDetail({
         </div>
         <div className={styles.detailColumn}>
           <div className={styles.detailField}>
-            <span className={styles.detailLabel}>decline</span>
+            {isDuplicate ? (
+              <div className={styles.declineTabs} role="tablist">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={useDuplicateTemplate}
+                  className={classnames(
+                    styles.declineTab,
+                    useDuplicateTemplate && styles.declineTabActive
+                  )}
+                  onClick={() => setUseDuplicateTemplate(true)}
+                >
+                  duplicate decline
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={!useDuplicateTemplate}
+                  className={classnames(
+                    styles.declineTab,
+                    !useDuplicateTemplate && styles.declineTabActive
+                  )}
+                  onClick={() => setUseDuplicateTemplate(false)}
+                >
+                  standard decline
+                </button>
+              </div>
+            ) : (
+              <span className={styles.detailLabel}>decline</span>
+            )}
             <div className={styles.approveComposer}>
-              <p className={styles.composerFixedLine}>
-                {greeting(request.first_name ?? "")}
-              </p>
-              {isDuplicate ? (
+              {useDuplicateTemplate ? (
                 <>
                   <textarea
                     className={classnames(
@@ -255,7 +281,7 @@ export default function JoinRequestDetail({
                       styles.composerIntro
                     )}
                     aria-label="decline message intro"
-                    rows={8}
+                    rows={10}
                     value={declineIntro}
                     onChange={(e) => setDeclineIntro(e.target.value)}
                   />
@@ -304,13 +330,13 @@ export default function JoinRequestDetail({
             )}
             disabled={!request.email_verified}
             onClick={() =>
-              isDuplicate
+              useDuplicateTemplate
                 ? declineRequest(request, {
                     intro: declineIntro,
                     outro: declineOutro,
                   })
                 : declineRequest(request, {
-                    message: `${greeting(request.first_name ?? "")}\n\n${declineBody}`,
+                    message: declineBody,
                   })
             }
           >

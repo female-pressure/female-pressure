@@ -190,13 +190,13 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
   border: 1px solid var(--fp-accent, #{v.$mint});
   padding: 20px;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
-  min-height: 640px;
+  min-height: 660px;
   display: flex;
   flex-direction: column;
 }
 
 .detailPanelTall {
-  min-height: 720px;
+  min-height: 760px;
 }
 
 .detailTopGrid {
@@ -471,6 +471,31 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
 .declineTextarea {
   background-color: rgba(248, 46, 101, 0.1);
   border-color: #f82e65;
+}
+
+.declineTabs {
+  display: flex;
+  gap: 6px;
+  margin-top: -8px;
+  margin-bottom: 2px;
+}
+
+.declineTab {
+  flex: 1;
+  border: 1px solid #ccc;
+  background: none;
+  color: rgba(0, 0, 0, 0.6);
+  padding: 3px 8px;
+  font-size: 12px;
+  line-height: 1.2;
+  cursor: pointer;
+  text-align: center;
+  text-transform: lowercase;
+}
+
+.declineTabActive {
+  color: black;
+  border-color: black;
 }
 
 .detailLabel {
