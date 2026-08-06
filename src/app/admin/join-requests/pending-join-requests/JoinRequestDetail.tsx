@@ -7,13 +7,13 @@ import Link from "next/link"
 import CommentField from "@/components/admin/CommentField"
 import { DECLINE_BODY_DEFAULT } from "./messages"
 import {
-  ACCEPT_INTRO_DEFAULT,
-  ACCEPT_OUTRO_DEFAULT,
-  ACCEPT_LINK_INSTRUCTION,
+  APPROVE_INTRO_DEFAULT,
+  APPROVE_OUTRO_DEFAULT,
+  APPROVE_LINK_INSTRUCTION,
   LINK_PLACEHOLDER,
   greeting,
-  acceptValidityLine,
-} from "@/email/acceptEmail"
+  approveValidityLine,
+} from "@/email/ApproveEmail"
 import {
   DECLINE_DUP_INTRO_DEFAULT,
   DECLINE_DUP_OUTRO_DEFAULT,
@@ -26,7 +26,7 @@ interface Props {
   request: JoinRequest
   linkValidity: string
   deleteRequest: (request: JoinRequest) => void
-  acceptRequest: (
+  approveRequest: (
     request: JoinRequest,
     segments: { intro: string; outro: string }
   ) => void
@@ -34,17 +34,19 @@ interface Props {
     request: JoinRequest,
     payload: { message: string } | { intro: string; outro: string }
   ) => void
+  onDeclineTemplateChange?: (useDuplicate: boolean) => void
 }
 
 export default function JoinRequestDetail({
   request,
   linkValidity,
-  acceptRequest,
+  approveRequest,
   declineRequest,
   deleteRequest,
+  onDeclineTemplateChange,
 }: Props) {
-  const [acceptIntro, setAcceptIntro] = useState("")
-  const [acceptOutro, setAcceptOutro] = useState("")
+  const [approveIntro, setApproveIntro] = useState("")
+  const [approveOutro, setApproveOutro] = useState("")
   const [declineBody, setDeclineBody] = useState("")
   const [declineIntro, setDeclineIntro] = useState("")
   const [declineOutro, setDeclineOutro] = useState("")
@@ -54,18 +56,23 @@ export default function JoinRequestDetail({
 
   useEffect(() => {
     const hello = greeting(request.first_name ?? "")
-    setAcceptIntro(`${hello}\n\n${ACCEPT_INTRO_DEFAULT}`)
-    setAcceptOutro(ACCEPT_OUTRO_DEFAULT)
+    setApproveIntro(`${hello}\n\n${APPROVE_INTRO_DEFAULT}`)
+    setApproveOutro(APPROVE_OUTRO_DEFAULT)
     setDeclineBody(`${hello}\n\n${DECLINE_BODY_DEFAULT}`)
     setDeclineIntro(`${hello}\n\n${DECLINE_DUP_INTRO_DEFAULT}`)
     setDeclineOutro(DECLINE_DUP_OUTRO_DEFAULT)
     setUseDuplicateTemplate(isDuplicate)
   }, [request.member_id])
+
+  useEffect(() => {
+    onDeclineTemplateChange?.(useDuplicateTemplate)
+  }, [useDuplicateTemplate, onDeclineTemplateChange])
   return (
     <div
       className={classnames(
         styles.detailPanel,
-        isDuplicate && styles.detailPanelTall
+        isDuplicate && styles.detailPanelWarning,
+        useDuplicateTemplate && styles.detailPanelDupTemplate
       )}
     >
       <div className={styles.detailTopGrid}>
@@ -194,19 +201,19 @@ export default function JoinRequestDetail({
                 )}
                 aria-label="approval message intro"
                 rows={5}
-                value={acceptIntro}
-                onChange={(e) => setAcceptIntro(e.target.value)}
+                value={approveIntro}
+                onChange={(e) => setApproveIntro(e.target.value)}
               />
               <div
                 className={styles.composerFixed}
                 aria-label="account link section — always sent, not editable"
               >
                 <p className={styles.composerFixedLine}>
-                  {ACCEPT_LINK_INSTRUCTION}
+                  {APPROVE_LINK_INSTRUCTION}
                 </p>
                 <p className={styles.composerFixedLine}>{LINK_PLACEHOLDER}</p>
                 <p className={styles.composerFixedLine}>
-                  {acceptValidityLine(linkValidity)}
+                  {approveValidityLine(linkValidity)}
                 </p>
               </div>
               <textarea
@@ -217,8 +224,8 @@ export default function JoinRequestDetail({
                 )}
                 aria-label="approval message closing"
                 rows={3}
-                value={acceptOutro}
-                onChange={(e) => setAcceptOutro(e.target.value)}
+                value={approveOutro}
+                onChange={(e) => setApproveOutro(e.target.value)}
               />
             </div>
           </div>
@@ -230,9 +237,9 @@ export default function JoinRequestDetail({
             )}
             disabled={!request.email_verified}
             onClick={() =>
-              acceptRequest(request, {
-                intro: acceptIntro,
-                outro: acceptOutro,
+              approveRequest(request, {
+                intro: approveIntro,
+                outro: approveOutro,
               })
             }
           >
@@ -241,36 +248,32 @@ export default function JoinRequestDetail({
         </div>
         <div className={styles.detailColumn}>
           <div className={styles.detailField}>
-            {isDuplicate ? (
-              <div className={styles.declineTabs} role="tablist">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={useDuplicateTemplate}
-                  className={classnames(
-                    styles.declineTab,
-                    useDuplicateTemplate && styles.declineTabActive
-                  )}
-                  onClick={() => setUseDuplicateTemplate(true)}
-                >
-                  duplicate decline
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={!useDuplicateTemplate}
-                  className={classnames(
-                    styles.declineTab,
-                    !useDuplicateTemplate && styles.declineTabActive
-                  )}
-                  onClick={() => setUseDuplicateTemplate(false)}
-                >
-                  standard decline
-                </button>
-              </div>
-            ) : (
-              <span className={styles.detailLabel}>decline</span>
-            )}
+            <div className={styles.declineTabs} role="tablist">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={!useDuplicateTemplate}
+                className={classnames(
+                  styles.declineTab,
+                  !useDuplicateTemplate && styles.declineTabActive
+                )}
+                onClick={() => setUseDuplicateTemplate(false)}
+              >
+                standard decline
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={useDuplicateTemplate}
+                className={classnames(
+                  styles.declineTab,
+                  useDuplicateTemplate && styles.declineTabActive
+                )}
+                onClick={() => setUseDuplicateTemplate(true)}
+              >
+                duplicate decline
+              </button>
+            </div>
             <div className={styles.approveComposer}>
               {useDuplicateTemplate ? (
                 <>

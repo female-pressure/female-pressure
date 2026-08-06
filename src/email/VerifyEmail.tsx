@@ -3,7 +3,8 @@ import footer from "./footer"
 
 const VerifyMemberEmailFactory = (
   greetingName: string,
-  verifyEmailLink: string
+  verifyEmailLink: string,
+  linkValidity: string
 ): Email => ({
   subject: "verify your email address",
   body: `dear ${greetingName},
@@ -13,7 +14,7 @@ we need to verify your email address before you can access your account on femal
 please verify your address by clicking the link below:
 ${verifyEmailLink}
 
-this link will expire in 60 minutes.
+this link will remain valid for maximum ${linkValidity}.
 
 best wishes,
 machine@femalepressure.net
@@ -23,7 +24,8 @@ machine@femalepressure.net
 
 const VerifyApplicantEmailFactory = (
   greetingName: string,
-  verifyEmailLink: string
+  verifyEmailLink: string,
+  linkValidity: string
 ): Email => ({
   subject: "verify your email address",
   body: `dear ${greetingName},
@@ -33,7 +35,7 @@ we need to verify your email address before we can review your application.
 please verify your address by clicking the link below:
 ${verifyEmailLink}
 
-this link will expire in 60 minutes.
+this link will remain valid for maximum ${linkValidity}.
 
 best wishes,
 machine@femalepressure.net

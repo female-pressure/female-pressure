@@ -9,7 +9,7 @@ import { sendMail } from "@/lib/email"
 import { approveMemberApplication } from "@/db/models/memberApplicationModel"
 import { getMaxCatalogInterval } from "@/db/models/maxCatalogModel"
 import { formatDuration } from "@/lib/timeFormat"
-import { composeAcceptEmail } from "@/email/acceptEmail"
+import { composeApproveEmail } from "@/email/ApproveEmail"
 
 type RouteContext = {
   params: Promise<{ memberId: string }>
@@ -18,7 +18,7 @@ type RouteContext = {
 // The admin only supplies the two free-text segments. The greeting, the
 // account-creation link, its instruction line and the validity notice are all
 // composed server-side so the link can never be edited away.
-const acceptBodySchema = z.object({
+const approveBodySchema = z.object({
   intro: z.string().max(5000),
   outro: z.string().max(5000),
 })
@@ -35,7 +35,7 @@ export async function POST(req: NextRequest, context: RouteContext) {
 
   try {
     const { memberId } = await context.params
-    const { intro, outro } = acceptBodySchema.parse(await req.json())
+    const { intro, outro } = approveBodySchema.parse(await req.json())
 
     const token = createRandomString(64)
     const result = await approveMemberApplication(memberId, token)
@@ -63,7 +63,7 @@ export async function POST(req: NextRequest, context: RouteContext) {
     )
     const validity = formatDuration(validityMinutes)
 
-    const body = composeAcceptEmail({
+    const body = composeApproveEmail({
       intro,
       outro,
       link: createAccountLink,

@@ -1,5 +1,5 @@
 // The approval-email text now lives in the shared composer at
-// "@/email/acceptEmail" (the account-creation link must be server-owned, so it
+// "@/email/ApproveEmail" (the account-creation link must be server-owned, so it
 // cannot live in a client-editable template anymore). The decline message has
 // no link to protect, so it stays here — but only the body: the greeting is
 // composed from the shared greeting() helper and shown fixed in the UI, exactly

@@ -3,7 +3,8 @@ import footer from "./footer"
 
 const CreateAccountLinkEmail = (
   greetingName: string,
-  createAccountLink: string
+  createAccountLink: string,
+  linkValidity: string
 ): Email => ({
   subject: "create your account",
   body: `dear ${greetingName},
@@ -11,7 +12,7 @@ const CreateAccountLinkEmail = (
 please create your account by clicking the link below:
 ${createAccountLink}
 
-this link will remain valid for 7 days.
+this link will remain valid for maximum ${linkValidity} and becomes invalid as soon as you have created your account.
 
 
 best wishes,

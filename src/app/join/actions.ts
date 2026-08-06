@@ -71,7 +71,7 @@ export async function submitJoinForm(formData: unknown) {
     "base64"
   )
   {
-    const result = sendVerificationEmail(
+    const result = await sendVerificationEmail(
       email,
       data!.first_name,
       token,
