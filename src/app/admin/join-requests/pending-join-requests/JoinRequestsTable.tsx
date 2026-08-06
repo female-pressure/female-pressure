@@ -50,6 +50,8 @@ const JoinRequestsTable = ({
 }: Props) => {
   const [tableRequests, setTableRequests] = useState(requests)
   const [selectedId, setSelectedId] = useState<number | null>(null)
+  const [selectedDeclineIsDuplicate, setSelectedDeclineIsDuplicate] =
+    useState(false)
   const [requestToDelete, setRequestToDelete] = useState<JoinRequest | null>(
     null
   )
@@ -86,21 +88,25 @@ const JoinRequestsTable = ({
   }
 
   useEffect(() => {
-    async function handleDetailClosed() {
+    const previousId = previousSelectedId.current
+
+    async function releaseThenReload(memberId: number) {
+      // release admin lock first, then refresh — otherwise the refetched list can
+      // still show this row as locked by admin
+      await fetch(`/api/admin/member/${memberId}/lock`, { method: "DELETE" })
       await reloadRequests()
     }
-    if (selectedId === null && previousSelectedId.current !== null) {
-      handleDetailClosed()
-    }
 
-    if (selectedId && previousSelectedId.current !== selectedId) {
+    if (selectedId && previousId !== selectedId) {
       fetch(`/api/admin/member/${selectedId}/lock`, { method: "POST" })
     }
-    if (previousSelectedId.current) {
-      fetch(`/api/admin/member/${previousSelectedId.current}/lock`, {
-        method: "DELETE",
-      })
+
+    if (selectedId === null && previousId !== null) {
+      releaseThenReload(previousId)
+    } else if (previousId) {
+      fetch(`/api/admin/member/${previousId}/lock`, { method: "DELETE" })
     }
+
     previousSelectedId.current = selectedId
   }, [selectedId])
 
@@ -154,6 +160,12 @@ const JoinRequestsTable = ({
     const { result } = await response.json()
     if (result) {
       return
+    }
+    if (selectedId !== memberId) {
+      const request = tableRequests.find((r) => r.member_id === memberId)
+      setSelectedDeclineIsDuplicate(
+        (request?.possible_duplicates?.length ?? 0) > 0
+      )
     }
     setSelectedId((prev) => (prev === memberId ? null : memberId))
   }
@@ -248,6 +260,9 @@ const JoinRequestsTable = ({
     if (!response.ok) {
       return
     }
+    setTableRequests((previous) =>
+      previous.filter((request) => request.member_id !== member_id)
+    )
     setSelectedId(null)
   }
 
@@ -256,7 +271,7 @@ const JoinRequestsTable = ({
     setRequestToDelete(request)
   }
 
-  const selectedIsDuplicate =
+  const selectedHasWarning =
     (tableRequests.find((request) => request.member_id === selectedId)
       ?.possible_duplicates?.length ?? 0) > 0
 
@@ -264,10 +279,11 @@ const JoinRequestsTable = ({
     <div
       className={classnames(
         styles.wrapper,
+        selectedId !== null && styles.wrapperDetailOpen,
+        selectedId !== null && selectedHasWarning && styles.wrapperWarning,
         selectedId !== null &&
-          (selectedIsDuplicate
-            ? styles.wrapperDetailOpenTall
-            : styles.wrapperDetailOpen)
+          selectedDeclineIsDuplicate &&
+          styles.wrapperDupTemplate
       )}
     >
       <div className={styles.pageSizeControlRow}>
@@ -496,6 +512,7 @@ const JoinRequestsTable = ({
                     deleteRequest={deleteRequest}
                     approveRequest={approveRequest}
                     declineRequest={declineRequest}
+                    onDeclineTemplateChange={setSelectedDeclineIsDuplicate}
                   />
                 )}
               </div>

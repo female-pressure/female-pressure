@@ -72,6 +72,8 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
 }
 
 .tableRowLocked {
+  cursor: default;
+
   .tableCell {
     opacity: 0.3;
   }
@@ -86,11 +88,17 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
 }
 
 .wrapperDetailOpen {
-  padding-bottom: 680px;
+  padding-bottom: calc(
+    680px + var(--jr-warning-extra, 0px) + var(--jr-template-extra, 0px)
+  );
 }
 
-.wrapperDetailOpenTall {
-  padding-bottom: 780px;
+.wrapperWarning {
+  --jr-warning-extra: 60px;
+}
+
+.wrapperDupTemplate {
+  --jr-template-extra: 40px;
 }
 
 .tableCell {
@@ -190,13 +198,19 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
   border: 1px solid var(--fp-accent, #{v.$mint});
   padding: 20px;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
-  min-height: 660px;
+  min-height: calc(
+    660px + var(--jr-warning-extra, 0px) + var(--jr-template-extra, 0px)
+  );
   display: flex;
   flex-direction: column;
 }
 
-.detailPanelTall {
-  min-height: 760px;
+.detailPanelWarning {
+  --jr-warning-extra: 60px;
+}
+
+.detailPanelDupTemplate {
+  --jr-template-extra: 40px;
 }
 
 .detailTopGrid {

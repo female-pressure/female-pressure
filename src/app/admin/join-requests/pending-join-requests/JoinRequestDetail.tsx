@@ -34,6 +34,7 @@ interface Props {
     request: JoinRequest,
     payload: { message: string } | { intro: string; outro: string }
   ) => void
+  onDeclineTemplateChange?: (useDuplicate: boolean) => void
 }
 
 export default function JoinRequestDetail({
@@ -42,6 +43,7 @@ export default function JoinRequestDetail({
   approveRequest,
   declineRequest,
   deleteRequest,
+  onDeclineTemplateChange,
 }: Props) {
   const [approveIntro, setApproveIntro] = useState("")
   const [approveOutro, setApproveOutro] = useState("")
@@ -61,11 +63,16 @@ export default function JoinRequestDetail({
     setDeclineOutro(DECLINE_DUP_OUTRO_DEFAULT)
     setUseDuplicateTemplate(isDuplicate)
   }, [request.member_id])
+
+  useEffect(() => {
+    onDeclineTemplateChange?.(useDuplicateTemplate)
+  }, [useDuplicateTemplate, onDeclineTemplateChange])
   return (
     <div
       className={classnames(
         styles.detailPanel,
-        isDuplicate && styles.detailPanelTall
+        isDuplicate && styles.detailPanelWarning,
+        useDuplicateTemplate && styles.detailPanelDupTemplate
       )}
     >
       <div className={styles.detailTopGrid}>
@@ -241,36 +248,32 @@ export default function JoinRequestDetail({
         </div>
         <div className={styles.detailColumn}>
           <div className={styles.detailField}>
-            {isDuplicate ? (
-              <div className={styles.declineTabs} role="tablist">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={useDuplicateTemplate}
-                  className={classnames(
-                    styles.declineTab,
-                    useDuplicateTemplate && styles.declineTabActive
-                  )}
-                  onClick={() => setUseDuplicateTemplate(true)}
-                >
-                  duplicate decline
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={!useDuplicateTemplate}
-                  className={classnames(
-                    styles.declineTab,
-                    !useDuplicateTemplate && styles.declineTabActive
-                  )}
-                  onClick={() => setUseDuplicateTemplate(false)}
-                >
-                  standard decline
-                </button>
-              </div>
-            ) : (
-              <span className={styles.detailLabel}>decline</span>
-            )}
+            <div className={styles.declineTabs} role="tablist">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={!useDuplicateTemplate}
+                className={classnames(
+                  styles.declineTab,
+                  !useDuplicateTemplate && styles.declineTabActive
+                )}
+                onClick={() => setUseDuplicateTemplate(false)}
+              >
+                standard decline
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={useDuplicateTemplate}
+                className={classnames(
+                  styles.declineTab,
+                  useDuplicateTemplate && styles.declineTabActive
+                )}
+                onClick={() => setUseDuplicateTemplate(true)}
+              >
+                duplicate decline
+              </button>
+            </div>
             <div className={styles.approveComposer}>
               {useDuplicateTemplate ? (
                 <>
