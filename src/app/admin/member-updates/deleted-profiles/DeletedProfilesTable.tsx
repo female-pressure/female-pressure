@@ -4,7 +4,7 @@ import type { DeletedProfile } from "@/interfaces/models/deletedProfile"
 
 import classnames from "classnames"
 import React, { useEffect, useRef, useState } from "react"
-import PageSizeSelector from "@/components/search/PageSizeSelector"
+import PageSizeControl from "@/components/admin/PageSizeControl"
 import { useSortedPager } from "@/hooks/useSortedPager"
 import { PaginationFooter } from "@/components/admin/PaginationFooter"
 import AdminSortIcon from "@/components/vectors/AdminSortIcon"
@@ -138,13 +138,7 @@ const DeletedProfilesTable = ({ profiles }: Props) => {
         selectedProfileKey !== null && deletedProfilesStyles.wrapperDetailOpen
       )}
     >
-      <div className={styles.pageSizeControlRow}>
-        <span className={styles.pageSizeControlLabel}>show</span>
-        <PageSizeSelector
-          pageSize={pageSize}
-          setPageSize={handlePageSizeChange}
-        />
-      </div>
+      <PageSizeControl pageSize={pageSize} setPageSize={handlePageSizeChange} />
 
       <div className={styles.tableContainer}>
         <div

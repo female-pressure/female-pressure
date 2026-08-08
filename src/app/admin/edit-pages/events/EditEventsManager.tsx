@@ -8,7 +8,7 @@ import type { Route } from "next"
 import type Events from "@/interfaces/models/events"
 import EditEventsForm from "./EditEventsForm"
 import ConfirmModal from "@/components/shared/ConfirmModal"
-import PageSizeSelector from "@/components/search/PageSizeSelector"
+import PageSizeControl from "@/components/admin/PageSizeControl"
 import { PaginationFooter } from "@/components/admin/PaginationFooter"
 import type { PageSize } from "@/interfaces/models/search"
 import { buildUrl } from "@/lib/app"
@@ -279,13 +279,11 @@ const EditEventsManager = ({ events, intros, connectors }: Props) => {
 
       <section ref={eventSectionRef} className={styles.eventSection}>
         <h2>{showPastEvents ? "all events" : "next events"}</h2>
-        <div className={styles.pageSizeControlRow}>
-          <span className={styles.pageSizeControlLabel}>show</span>
-          <PageSizeSelector
-            pageSize={pageSize}
-            setPageSize={handlePageSizeChange}
-          />
-        </div>
+        <PageSizeControl
+          pageSize={pageSize}
+          setPageSize={handlePageSizeChange}
+          className={styles.pageSizeControlSpacing}
+        />
         <div className={styles.eventTable}>
           {displayEvents.length > 0 ? (
             renderEventRows(pagedEvents)

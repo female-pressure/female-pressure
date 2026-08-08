@@ -124,14 +124,16 @@ const EventsList = ({ events }: { events: Events[] }) => {
             <p className={styles.pastEventsNote}>
               this is only a partial archive, it will grow over time.
             </p>
-            <div className={searchStyles.pageSizeContainer}>
+            <div
+              className={`${searchStyles.pageSizeContainer} ${styles.pastPageSize}`}
+            >
               show:{" "}
               <PageSizeSelector
                 pageSize={pageSize}
                 setPageSize={handlePageSizeChange}
               />
             </div>
-            {pagedPast.map(renderEvent)}
+            <div>{pagedPast.map(renderEvent)}</div>
             {pastPages > 1 && (
               <>
                 <Pager

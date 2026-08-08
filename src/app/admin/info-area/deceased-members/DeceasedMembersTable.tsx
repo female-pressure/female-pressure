@@ -1,6 +1,5 @@
 "use client"
 
-import type { PageSize } from "@/interfaces/models/search"
 import type { Route } from "next"
 import type { DeceasedMemberRow } from "@/db/models/adminInfoModel"
 
@@ -8,7 +7,7 @@ import classnames from "classnames"
 import Image from "next/image"
 import Link from "next/link"
 import React, { useEffect, useMemo, useState } from "react"
-import PageSizeSelector from "@/components/search/PageSizeSelector"
+import PageSizeControl from "@/components/admin/PageSizeControl"
 import SearchInput from "@/components/search/SearchInput"
 import AdminSortIcon from "@/components/vectors/AdminSortIcon"
 import { PaginationFooter } from "@/components/admin/PaginationFooter"
@@ -112,7 +111,13 @@ const DeceasedMembersTable = ({ members }: Props) => {
   }, [filteredMembers.length, pageSize, setCurrentPage, sortDirection, sortKey])
 
   return (
-    <div className={classnames(tableStyles.wrapper, styles.wrapper)}>
+    <div
+      className={classnames(
+        tableStyles.wrapper,
+        styles.wrapper,
+        tableStyles.wrapperRoomy
+      )}
+    >
       <div className={styles.searchControl}>
         <SearchInput
           autoFocus
@@ -149,15 +154,10 @@ const DeceasedMembersTable = ({ members }: Props) => {
           )}
         </div>
         <div className={styles.controlSelectors}>
-          <div className={tableStyles.pageSizeControlRow}>
-            <span className={tableStyles.pageSizeControlLabel}>show</span>
-            <PageSizeSelector
-              pageSize={pageSize}
-              setPageSize={(nextPageSize: PageSize) =>
-                handlePageSizeChange(nextPageSize)
-              }
-            />
-          </div>
+          <PageSizeControl
+            pageSize={pageSize}
+            setPageSize={handlePageSizeChange}
+          />
         </div>
       </div>
 

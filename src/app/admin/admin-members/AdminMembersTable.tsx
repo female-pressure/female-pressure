@@ -1,11 +1,6 @@
 "use client"
 
-import type {
-  Continent,
-  Genres,
-  PageSize,
-  WorkFields,
-} from "@/interfaces/models/search"
+import type { Continent, Genres, WorkFields } from "@/interfaces/models/search"
 import type { MaxCatalogLimits } from "@/interfaces/models/maxCatalog"
 import type { Member } from "@/interfaces/models/members"
 import type { AdminMemberRow } from "@/interfaces/AdminMemberRow"
@@ -16,7 +11,7 @@ import { useRouter } from "next/navigation"
 import React, { useEffect, useMemo, useRef, useState } from "react"
 import FilterTree from "@/components/search/FilterTree"
 import LocationFilterTree from "@/components/search/LocationFilterTree"
-import PageSizeSelector from "@/components/search/PageSizeSelector"
+import PageSizeControl from "@/components/admin/PageSizeControl"
 import SearchInput from "@/components/search/SearchInput"
 import AdminSortIcon from "@/components/vectors/AdminSortIcon"
 import MaskedIcon from "@/components/shared/MaskedIcon"
@@ -456,7 +451,7 @@ const AdminMembersTable = ({
   }
 
   return (
-    <div className={tableStyles.wrapper}>
+    <div className={classnames(tableStyles.wrapper, tableStyles.wrapperRoomy)}>
       {selectedMemberId !== null ? (
         selectedMember ? (
           <AdminMemberEditPanel
@@ -630,15 +625,10 @@ const AdminMembersTable = ({
                 adminStatusFilters={adminStatusFilters}
                 toggleStatusFilter={toggleStatusFilter}
               />
-              <div className={tableStyles.pageSizeControlRow}>
-                <span className={tableStyles.pageSizeControlLabel}>show</span>
-                <PageSizeSelector
-                  pageSize={pageSize}
-                  setPageSize={(nextPageSize: PageSize) =>
-                    handlePageSizeChange(nextPageSize)
-                  }
-                />
-              </div>
+              <PageSizeControl
+                pageSize={pageSize}
+                setPageSize={handlePageSizeChange}
+              />
             </div>
           </div>
 

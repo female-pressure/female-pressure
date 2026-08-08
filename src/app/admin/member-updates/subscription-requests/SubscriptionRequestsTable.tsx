@@ -6,7 +6,7 @@ import classnames from "classnames"
 import Link from "next/link"
 import type { Route } from "next"
 import React, { useEffect, useState } from "react"
-import PageSizeSelector from "@/components/search/PageSizeSelector"
+import PageSizeControl from "@/components/admin/PageSizeControl"
 import AdminSortIcon from "@/components/vectors/AdminSortIcon"
 import CopyIcon from "@/components/shared/CopyIcon"
 import { formatDate } from "@/lib/timeFormat"
@@ -126,13 +126,7 @@ const SubscriptionRequestsTable = ({ requests }: Props) => {
 
   return (
     <div className={styles.wrapper}>
-      <div className={styles.pageSizeControlRow}>
-        <span className={styles.pageSizeControlLabel}>show</span>
-        <PageSizeSelector
-          pageSize={pageSize}
-          setPageSize={handlePageSizeChange}
-        />
-      </div>
+      <PageSizeControl pageSize={pageSize} setPageSize={handlePageSizeChange} />
 
       <div className={styles.tableContainer}>
         <div

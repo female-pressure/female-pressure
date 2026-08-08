@@ -405,7 +405,6 @@
   justify-content: end;
   white-space: nowrap;
   position: relative;
-  left: -10px;
 }
 
 .pager {
@@ -486,16 +485,13 @@
 .pageSizeSelector {
   position: relative;
   display: inline-block;
-  width: 40px;
 }
 
 .selectorButton {
   cursor: pointer;
-  width: 100px;
   text-align: left;
   display: flex;
   align-items: center;
-  margin-left: 5px;
 }
 
 .dropdownList {

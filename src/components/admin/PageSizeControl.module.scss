@@ -1,0 +1,10 @@
+.pageSizeControlRow {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+}
+
+.pageSizeControlLabel {
+  text-transform: lowercase;
+}

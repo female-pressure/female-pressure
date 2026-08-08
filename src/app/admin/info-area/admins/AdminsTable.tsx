@@ -4,7 +4,7 @@ import type { PageSize } from "@/interfaces/models/search"
 import type { Route } from "next"
 import React, { useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
-import PageSizeSelector from "@/components/search/PageSizeSelector"
+import PageSizeControl from "@/components/admin/PageSizeControl"
 import AdminSortIcon from "@/components/vectors/AdminSortIcon"
 import { PaginationFooter } from "@/components/admin/PaginationFooter"
 
@@ -164,13 +164,10 @@ const AdminsTable = ({ admins, initialRole }: Props) => {
             </button>
           ))}
         </div>
-        <div className={adminStyles.pageSizeControlRow}>
-          <span className={styles.pageSizeControlLabel}>show</span>
-          <PageSizeSelector
-            pageSize={pageSize}
-            setPageSize={handlePageSizeChange}
-          />
-        </div>
+        <PageSizeControl
+          pageSize={pageSize}
+          setPageSize={handlePageSizeChange}
+        />
       </div>
 
       <div className={styles.tableContainer}>
