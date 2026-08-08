@@ -5,7 +5,7 @@ import type { JoinRequest } from "@/interfaces/models/memberApplication"
 import classnames from "classnames"
 import React, { useEffect, useRef, useState } from "react"
 import Image from "next/image"
-import PageSizeSelector from "@/components/search/PageSizeSelector"
+import PageSizeControl from "@/components/admin/PageSizeControl"
 import AdminSortIcon from "@/components/vectors/AdminSortIcon"
 import MaskedIcon from "@/components/shared/MaskedIcon"
 import JoinRequestDetail from "./JoinRequestDetail"
@@ -286,13 +286,7 @@ const JoinRequestsTable = ({
           styles.wrapperDupTemplate
       )}
     >
-      <div className={styles.pageSizeControlRow}>
-        <span className={styles.pageSizeControlLabel}>show</span>
-        <PageSizeSelector
-          pageSize={pageSize}
-          setPageSize={handlePageSizeChange}
-        />
-      </div>
+      <PageSizeControl pageSize={pageSize} setPageSize={handlePageSizeChange} />
 
       <div className={styles.tableContainer}>
         <div className={styles.tableHeader}>

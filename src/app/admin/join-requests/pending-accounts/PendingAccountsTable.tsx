@@ -5,7 +5,7 @@ import type { PendingAccount } from "@/interfaces/models/memberApplication"
 import classnames from "classnames"
 import React, { useEffect, useRef, useState } from "react"
 import Image from "next/image"
-import PageSizeSelector from "@/components/search/PageSizeSelector"
+import PageSizeControl from "@/components/admin/PageSizeControl"
 import AdminSortIcon from "@/components/vectors/AdminSortIcon"
 import MaskedIcon from "@/components/shared/MaskedIcon"
 import { PaginationFooter } from "@/components/admin/PaginationFooter"
@@ -138,13 +138,7 @@ const PendingAccountsTable = (props: Props) => {
             : pendingAccountStyles.wrapperDetailOpen)
       )}
     >
-      <div className={styles.pageSizeControlRow}>
-        <span className={styles.pageSizeControlLabel}>show</span>
-        <PageSizeSelector
-          pageSize={pageSize}
-          setPageSize={handlePageSizeChange}
-        />
-      </div>
+      <PageSizeControl pageSize={pageSize} setPageSize={handlePageSizeChange} />
 
       <div className={styles.tableContainer}>
         <div className={pendingAccountStyles.tableHeader}>

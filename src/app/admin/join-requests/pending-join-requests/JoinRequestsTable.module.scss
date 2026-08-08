@@ -7,19 +7,12 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
 .wrapper {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: v.$page-size-gap;
   padding-bottom: 24px;
 }
 
-.pageSizeControlRow {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 8px;
-}
-
-.pageSizeControlLabel {
-  text-transform: lowercase;
+.wrapperRoomy {
+  gap: 24px;
 }
 
 .controls {

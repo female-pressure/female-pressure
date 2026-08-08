@@ -235,16 +235,9 @@ $event-column-gap: 20px;
   color: v.$error;
 }
 
-.pageSizeControlRow {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 8px;
+.pageSizeControlSpacing {
   margin-top: v.$small-gap;
-}
-
-.pageSizeControlLabel {
-  text-transform: lowercase;
+  margin-bottom: v.$page-size-gap;
 }
 
 .infoModeToggle {
