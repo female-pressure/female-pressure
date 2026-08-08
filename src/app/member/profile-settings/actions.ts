@@ -46,7 +46,8 @@ export async function update(profileData: Member, limits: MaxCatalogLimits) {
         removalSuffix(bandCount, limits.bands),
     ]
   }
-  const affiliationCount = profileData.affiliations?.length ?? 0
+  const affiliationCount =
+    profileData.affiliations?.filter((a) => a.name.trim()).length ?? 0
   if (affiliationCount > limits.affiliations) {
     limitErrors.affiliations = [
       `you can have a maximum of ${limits.affiliations} affiliation${limits.affiliations === 1 ? "" : "s"}. ` +

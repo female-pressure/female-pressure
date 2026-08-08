@@ -117,8 +117,22 @@ const ProfileData: React.FC<Props> = memo(({ member, compact, admin }) => (
       <div className={`${styles.keyValueWrapper} ${styles.affiliations}`}>
         <div className={styles.key}>affiliations</div>
         <div className={styles.value}>
-          {member.affiliations.map((affiliation, index) => (
-            <div key={index}>{affiliation}</div>
+          {member.affiliations.map(({ name, url }, index) => (
+            <div key={index}>
+              {url ? (
+                <a
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={url}
+                  className="clickLink"
+                >
+                  {name}
+                </a>
+              ) : (
+                name
+              )}
+            </div>
           ))}
         </div>
       </div>

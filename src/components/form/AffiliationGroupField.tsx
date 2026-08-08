@@ -1,0 +1,340 @@
+"use client"
+
+import { useEffect, useState } from "react"
+import classnames from "classnames"
+import Image from "next/image"
+
+import {
+  duplicateEntryError,
+  invalidUrlError,
+} from "@/lib/validation/errorMessages"
+import { urlValidator } from "@/lib/validation/validators"
+
+import InputError from "./InputError"
+import MaskedIcon from "@/components/shared/MaskedIcon"
+import ServiceIcon from "@/components/p/ServiceIcon"
+import SortableFieldList from "@/components/shared/SortableFieldList"
+import DragHandle from "@/components/shared/DragHandle"
+
+import addSymbol from "../../../public/symbols/addSymbol.svg"
+import xSymbol from "../../../public/symbols/xSymbol.svg"
+import xSymbolError from "../../../public/symbols/xSymbolError.svg"
+
+import addableStyles from "./AddableField.module.scss"
+import webLinkStyles from "./WebLinkGroupField.module.scss"
+import formStyles from "./Form.module.scss"
+import styles from "./AffiliationGroupField.module.scss"
+
+export interface Affiliation {
+  name: string
+  url: string | null
+}
+
+interface Props {
+  values: Affiliation[]
+  onChange: (values: Affiliation[]) => void
+  maxFields: number
+  hasError?: boolean
+  readOnly?: boolean
+  placeholder?: string
+}
+
+interface Entry {
+  id: string
+  value: Affiliation
+}
+
+const makeId = () =>
+  typeof crypto !== "undefined" && "randomUUID" in crypto
+    ? crypto.randomUUID()
+    : `id-${Math.random().toString(36).slice(2)}`
+
+const isValidUrl = (url: string | null | undefined): boolean =>
+  !!url && urlValidator.safeParse(url).success
+
+const AffiliationGroupField = (props: Props) => {
+  const values = props.values ?? []
+  const placeholder = props.placeholder ?? "affiliation"
+
+  const [ids, setIds] = useState<string[]>(() => values.map(() => makeId()))
+  const [lastEditedIndex, setLastEditedIndex] = useState<number | null>(null)
+  const [currentName, setCurrentName] = useState("")
+  const [currentNameError, setCurrentNameError] = useState<string | null>(null)
+  // ids of rows whose url failed validation on blur (validate on blur, not while typing)
+  const [urlErrorIds, setUrlErrorIds] = useState<Set<string>>(() => new Set())
+
+  // stable per-row ids for drag-and-drop, kept in lockstep with values
+  useEffect(() => {
+    setIds((prev) =>
+      prev.length === values.length
+        ? prev
+        : values.map((_, i) => prev[i] ?? makeId())
+    )
+  }, [values.length])
+
+  const setUrlError = (id: string, hasError: boolean) =>
+    setUrlErrorIds((prev) => {
+      if (prev.has(id) === hasError) {
+        return prev
+      }
+      const next = new Set(prev)
+      if (hasError) {
+        next.add(id)
+      } else {
+        next.delete(id)
+      }
+      return next
+    })
+
+  const normalizeName = (s: string) => s.trim().toLowerCase()
+
+  const isDuplicateName = (name: string, skipIndex?: number): boolean => {
+    const n = normalizeName(name)
+    if (!n) {
+      return false
+    }
+    return values
+      .filter((_, i) => i !== skipIndex)
+      .some((v) => normalizeName(v.name) === n)
+  }
+
+  // duplicate name only flags on the row being edited (matches web-links UX)
+  const getNameError = (row: Affiliation, index: number): string | null =>
+    lastEditedIndex === index &&
+    row.name.trim() !== "" &&
+    isDuplicateName(row.name, index)
+      ? duplicateEntryError
+      : null
+
+  const updateRow = (index: number, patch: Partial<Affiliation>) => {
+    setLastEditedIndex(index)
+    props.onChange(values.map((v, i) => (i === index ? { ...v, ...patch } : v)))
+  }
+
+  const removeRow = (index: number, id: string) => {
+    setLastEditedIndex(null)
+    setUrlError(id, false)
+    setIds((prev) => prev.filter((_, i) => i !== index))
+    props.onChange(values.filter((_, i) => i !== index))
+  }
+
+  const handleReorder = (reordered: Entry[]) => {
+    setLastEditedIndex(null)
+    setIds(reordered.map((e) => e.id))
+    props.onChange(reordered.map((e) => e.value))
+  }
+
+  const addAffiliation = (name: string) => {
+    const trimmed = name.trim()
+    if (!trimmed) {
+      return
+    }
+    if (isDuplicateName(trimmed)) {
+      setCurrentNameError(duplicateEntryError)
+      return
+    }
+    setIds((prev) => [...prev, makeId()])
+    props.onChange([...values, { name: trimmed, url: null }])
+    setCurrentName("")
+    setCurrentNameError(null)
+    setLastEditedIndex(null)
+  }
+
+  const canAddMore = values.length < props.maxFields
+
+  const entries: Entry[] = values.map((value, index) => ({
+    id: ids[index] ?? `tmp-${index}`,
+    value,
+  }))
+
+  // optional link sub-field: generic weblink icon becomes an "open in new tab"
+  // shortcut once the url is valid; validation runs on blur, not while typing
+  const renderUrlInput = (row: Affiliation, index: number, id: string) => {
+    const valid = isValidUrl(row.url)
+    const urlError = urlErrorIds.has(id)
+    return (
+      <>
+        <div className={webLinkStyles.webLinkInputContainer}>
+          <div
+            className={classnames(
+              webLinkStyles.inputIconLeft,
+              urlError && "errorIcon"
+            )}
+          >
+            {valid ? (
+              <a
+                href={row.url as string}
+                target="_blank"
+                rel="noreferrer noopener"
+                className={webLinkStyles.iconLink}
+                title={row.url as string}
+                aria-label="open link in a new tab"
+              >
+                <ServiceIcon service="web" size={18} />
+              </a>
+            ) : (
+              <ServiceIcon service="web" size={18} />
+            )}
+          </div>
+          <input
+            type="text"
+            value={row.url ?? ""}
+            onChange={(e) => {
+              updateRow(index, { url: e.target.value || null })
+              setUrlError(id, false)
+            }}
+            onBlur={(e) => {
+              const trimmed = e.target.value.trim()
+              updateRow(index, { url: trimmed || null })
+              setUrlError(id, trimmed !== "" && !isValidUrl(trimmed))
+              // show the start of a long link, not the end
+              e.currentTarget.scrollLeft = 0
+            }}
+            placeholder="add affiliation link [optional]"
+            className={classnames(
+              formStyles.input,
+              urlError && formStyles.inputError
+            )}
+            readOnly={props.readOnly}
+          />
+        </div>
+        {urlError && <InputError error={invalidUrlError} />}
+      </>
+    )
+  }
+
+  const renderNameInput = (
+    row: Affiliation,
+    index: number,
+    id: string,
+    nameError: string | null
+  ) => (
+    <div className={addableStyles.addableInputGroup}>
+      <input
+        type="text"
+        value={row.name}
+        onChange={(e) => updateRow(index, { name: e.target.value })}
+        onBlur={(e) => {
+          if (e.target.value.trim() === "") {
+            removeRow(index, id)
+            return
+          }
+          setLastEditedIndex(index)
+        }}
+        placeholder={placeholder}
+        className={classnames(
+          formStyles.input,
+          addableStyles.inputWithIcon,
+          nameError && formStyles.inputError
+        )}
+        readOnly={props.readOnly}
+      />
+      {!props.readOnly &&
+        (nameError ? (
+          <Image
+            src={xSymbolError}
+            alt="remove affiliation"
+            width={18}
+            height={18}
+            onClick={() => removeRow(index, id)}
+            className={addableStyles.inputIcon}
+          />
+        ) : (
+          <MaskedIcon
+            src={xSymbol}
+            alt="remove affiliation"
+            width={18}
+            height={18}
+            onClick={() => removeRow(index, id)}
+            color="var(--fp-accent-text, #3bc0a3)"
+            className={addableStyles.inputIcon}
+          />
+        ))}
+    </div>
+  )
+
+  const renderRow = (row: Affiliation, index: number, id: string) => {
+    const nameError = getNameError(row, index)
+    return (
+      <div className={styles.affiliationUnit}>
+        {renderNameInput(row, index, id, nameError)}
+        {nameError && <InputError error={nameError} />}
+        {renderUrlInput(row, index, id)}
+      </div>
+    )
+  }
+
+  return (
+    <div className={styles.affiliationField}>
+      {entries.length > 0 &&
+        (props.readOnly ? (
+          entries.map(({ id, value }, index) => (
+            <div key={id}>{renderRow(value, index, id)}</div>
+          ))
+        ) : (
+          <SortableFieldList
+            items={entries}
+            getId={(e) => e.id}
+            onReorder={handleReorder}
+            layout="stack"
+            renderItem={({ item, handleProps }) => {
+              const index = entries.findIndex((e) => e.id === item.id)
+              return (
+                <>
+                  <DragHandle {...handleProps} />
+                  <div className={addableStyles.sortableRowContent}>
+                    {renderRow(item.value, index, item.id)}
+                  </div>
+                </>
+              )
+            }}
+          />
+        ))}
+
+      {!props.readOnly && canAddMore && (
+        <div>
+          <div className={addableStyles.addableInputGroup}>
+            <input
+              type="text"
+              value={currentName}
+              onChange={(e) => {
+                setCurrentName(e.target.value)
+                if (currentNameError) {
+                  setCurrentNameError(null)
+                }
+              }}
+              placeholder={placeholder}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault()
+                  addAffiliation(currentName)
+                }
+              }}
+              onBlur={() => {
+                if (currentName.trim()) {
+                  addAffiliation(currentName)
+                }
+              }}
+              className={classnames(
+                formStyles.input,
+                addableStyles.inputWithIcon,
+                currentNameError && formStyles.inputError
+              )}
+            />
+            <div
+              className={classnames(addableStyles.addSymbolWrapper, {
+                [addableStyles.errorState]: currentNameError,
+              })}
+              onClick={() => addAffiliation(currentName)}
+            >
+              <Image src={addSymbol} alt="add" width={18} height={18} />
+            </div>
+          </div>
+          {currentNameError && <InputError error={currentNameError} />}
+        </div>
+      )}
+    </div>
+  )
+}
+
+export default AffiliationGroupField

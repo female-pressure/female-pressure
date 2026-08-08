@@ -86,6 +86,12 @@ begin
 		/* return error for wrong array dimensions */
 		if array_length(p_arr, 1) is null then
 			raise exception 'array % for table % type % must not be empty (member_id %)', p_arr, p_table, p_type, p_id;
+		elsif p_table = 'names' and p_type = 'affiliation' then
+			if array_ndims(p_arr) <> 2 then
+				raise exception 'array for affiliation % needs 2 dimensions (member_id %)', p_arr, p_id;
+			elsif array_length(p_arr, 2) is null or array_length(p_arr, 2) <> 2 then
+				raise exception 'array for affiliation % needs 2 values in dimension 2 (member_id %)', p_arr, p_id;
+			end if;
 		elsif p_table = 'names' and p_type = 'booking_contact' then
 			if array_ndims(p_arr) <> 2 then
 				raise exception 'array for booking_contact % needs 2 dimensions (member_id %)', p_arr, p_id;
@@ -133,6 +139,9 @@ begin
 			case p_type
 				when 'booking_contact' then
 					select array_agg(array[name, web_link, email, phone, region_project] order by rank) into old_arr
+					from names where member_id = p_id and name_type = p_type::name_type;
+				when 'affiliation' then
+					select array_agg(array[name, web_link] order by rank) into old_arr
 					from names where member_id = p_id and name_type = p_type::name_type;
 				when 'link' then
 					select array_agg(web_link order by rank) into old_arr
@@ -182,6 +191,9 @@ begin
 						update names set (name, web_link, email, phone, region_project) =
 							(p_arr[1][1], p_arr[1][2], p_arr[1][3], p_arr[1][4], p_arr[1][5])
 						where member_id = p_id and name_type = p_type::name_type and rank = 1;
+					when 'affiliation' then
+						update names set (name, web_link) = (p_arr[1][1], p_arr[1][2])
+						where member_id = p_id and name_type = p_type::name_type and rank = 1;
 					when 'link' then
 						update names set web_link = p_arr[1]
 						where member_id = p_id and name_type = p_type::name_type and rank = 1;
@@ -227,6 +239,10 @@ begin
 						x.name, x.web_link, x.email, x.phone, x.region_project, x.rank + rank_add
 					from unnest(p_arr[:][1:1], p_arr[:][2:2], p_arr[:][3:3], p_arr[:][4:4], p_arr[:][5:5]) 
 						with ordinality x (name, web_link, email, phone, region_project, rank);
+				when 'affiliation' then
+					insert into names (member_id, name_type, name, web_link, rank)
+					select p_id as member_id, p_type::name_type as name_type, x.name, x.web_link, x.rank + rank_add
+					from unnest(p_arr[:][1:1], p_arr[:][2:2]) with ordinality x (name, web_link, rank);
 				when 'link' then
 					insert into names (member_id, name_type, web_link, rank)
 					select p_id as member_id, p_type::name_type as name_type, x.web_link, x.rank + rank_add

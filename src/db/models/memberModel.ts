@@ -145,7 +145,7 @@ const fetchMemberById = async function (
                     FILTER (WHERE name_type = 'alias') AS aliases
                , JSON_AGG(name ORDER BY rank)
                     FILTER (WHERE name_type = 'band') AS bands
-               , JSON_AGG(name ORDER BY rank)
+               , JSON_AGG(JSON_BUILD_OBJECT('name', name, 'url', web_link) ORDER BY rank)
                     FILTER (WHERE name_type = 'affiliation') AS affiliations
                , JSON_AGG(JSON_BUILD_OBJECT(
                               'url', web_link,
@@ -252,7 +252,7 @@ const fetchAdminMemberById = async function (
                     FILTER (WHERE name_type = 'alias') AS aliases
                , JSON_AGG(name ORDER BY rank)
                     FILTER (WHERE name_type = 'band') AS bands
-               , JSON_AGG(name ORDER BY rank)
+               , JSON_AGG(JSON_BUILD_OBJECT('name', name, 'url', web_link) ORDER BY rank)
                     FILTER (WHERE name_type = 'affiliation') AS affiliations
                , JSON_AGG(JSON_BUILD_OBJECT(
                               'url', web_link,
@@ -534,7 +534,9 @@ async function updateMemberProfile(
       memberId,
       "names",
       "affiliation",
-      data.affiliations ?? [],
+      (data.affiliations ?? [])
+        .filter(({ name }) => !!name.trim())
+        .map(({ name, url }) => [name, url ? decodeURI(url) : null]),
       executor
     )),
     ...(await updateSettings(
@@ -756,7 +758,7 @@ async function getMemberProfileData(
                               'phone', phone
                           ) ORDER BY rank)
                     FILTER (WHERE name_type = 'booking_contact') AS booking
-               , JSON_AGG(name ORDER BY rank)
+               , JSON_AGG(JSON_BUILD_OBJECT('name', name, 'url', web_link) ORDER BY rank)
                     FILTER (WHERE name_type = 'affiliation') AS affiliations
                , JSON_AGG(JSON_BUILD_OBJECT(
                               'url', web_link,

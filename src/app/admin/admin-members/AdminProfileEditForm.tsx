@@ -27,6 +27,7 @@ import { updateMemberProfileAsAdmin } from "./adminProfileActions"
 import AdminMemberIdStatus from "./AdminMemberIdStatus"
 
 import AddableField from "@/components/form/AddableField"
+import AffiliationGroupField from "@/components/form/AffiliationGroupField"
 import BookingContactGroup from "@/components/form/BookingContactGroup"
 import CharacterCounter from "@/components/form/CharacterCounter"
 import CustomSelect from "@/components/form/CustomSelect"
@@ -642,10 +643,14 @@ const AdminProfileEditForm = ({
                   characters.
                   <br />
                   <br />
+                  you can add a link to the affiliation. please enter valid
+                  links starting with https:// or http://.
+                  <br />
+                  <br />
                   grab and drag to sort by importance.
                 </InfoBubble>
               </div>
-              <AddableField
+              <AffiliationGroupField
                 values={formData.affiliations || []}
                 onChange={(affiliations) => {
                   setFormData({ ...formData, affiliations })
@@ -654,12 +659,6 @@ const AdminProfileEditForm = ({
                 placeholder="affiliation"
                 maxFields={maxCatalogLimits.affiliations}
                 hasError={!!errors?.affiliations}
-                onValidate={(value) => {
-                  const result = fieldValidators.affiliation.safeParse(value)
-                  return result.success
-                    ? null
-                    : result.error.issues[0]?.message || "invalid value"
-                }}
               />
               {errors?.affiliations && (
                 <InputError error={errors.affiliations} />

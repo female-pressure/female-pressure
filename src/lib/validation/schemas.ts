@@ -53,7 +53,14 @@ export const memberProfileSettingsSchema = object({
     string().max(303, "the maximum length of the blurb is 303 characters")
   ),
   aliases: nullable(array(stringMax(50).min(1, nonEmptyNameError))),
-  affiliations: nullable(array(stringMax(50).min(1, nonEmptyNameError))),
+  affiliations: nullable(
+    array(
+      object({
+        name: stringMax(50).min(1, nonEmptyNameError),
+        url: nullable(urlValidator),
+      })
+    )
+  ),
   bands: nullable(array(stringMax(50).min(1, nonEmptyNameError))),
   locations: array(
     object({

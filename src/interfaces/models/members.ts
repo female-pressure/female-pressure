@@ -43,7 +43,7 @@ export interface Member {
   locations: Array<{ name: string; geo_id: string }>
   aliases: string[] | null
   bands: string[] | null
-  affiliations: string[] | null
+  affiliations: Array<{ name: string; url: string | null }> | null
   links: Array<{
     url: string
     service: string | null
@@ -85,7 +85,7 @@ export interface MemberProfileData {
   location: string[]
   workfields: string[]
   genres: string[]
-  affiliations: string[]
+  affiliations: Array<{ name: string; url: string | null }>
   links: Array<{
     url: string
     service: string

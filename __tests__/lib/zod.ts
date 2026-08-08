@@ -22,7 +22,10 @@ describe("memberProfileSettingsSchema", () => {
       ],
       workfields: ["guitar", "vocals"],
       genres: ["rock", "pop"],
-      affiliations: ["Musician Association"],
+      affiliations: [
+        { name: "Musician Association", url: null },
+        { name: "Rhythm Collective", url: "https://example.org" },
+      ],
       booking: null,
       links: [{ url: "https://www.example.com", service: "website" }],
       phone: "+123 456 7890",
