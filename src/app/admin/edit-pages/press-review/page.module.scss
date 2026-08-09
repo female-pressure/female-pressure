@@ -31,6 +31,25 @@
   font-weight: bold;
 }
 
+// search box sits under the year tabs: pick a year, then search within it (the
+// default "all years" makes an unfiltered search span everything).
+.searchRow {
+  margin-bottom: v.$small-gap;
+}
+
+.searchControl {
+  border: 2px solid var(--fp-accent, #{v.$admin-accent});
+  background: white;
+  padding: 8px 10px;
+  height: 40px;
+}
+
+.searchCount {
+  margin-top: v.$mini-gap;
+  font-size: 13px;
+  color: v.$deceased;
+}
+
 .pressTable {
   width: 100%;
   border-top: 2px solid var(--fp-accent, #{v.$admin-accent});
@@ -81,7 +100,8 @@
 }
 
 .pressMedium {
-  font-weight: bold;
+  // normal weight so the article link stands out more than the medium
+  font-weight: normal;
 }
 
 .pressArticle {

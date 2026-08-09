@@ -1,7 +1,7 @@
 @use "../../../../styles/variables.module" as v;
 
 // key | title | count | save | delete — fixed columns for each category row
-// [the add-fields row reuses the first two for its key/name inputs]
+// (the add-fields row reuses the first two for its key/name inputs)
 $cat-grid: 180px minmax(0, 1fr) 90px 150px 150px;
 
 .categoryList {

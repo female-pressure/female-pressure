@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"
 
 import ConfirmModal from "@/components/shared/ConfirmModal"
 import Pager from "@/components/search/Pager"
+import SearchInput from "@/components/search/SearchInput"
 import EditPressReviewForm, {
   type Country,
   type PressItem,
@@ -29,6 +30,12 @@ const formatMonth = (date: Date) =>
 const pressKey = (item: Pick<PressItem, "date" | "journal" | "article">) =>
   `${toDateStr(item.date)} ${item.journal} ${item.article}`
 
+const pressMatchesTerm = (item: PressItem, term: string) =>
+  item.journal.toLowerCase().includes(term) ||
+  item.article.toLowerCase().includes(term) ||
+  (item.art_link ?? "").toLowerCase().includes(term) ||
+  (item.author ?? "").toLowerCase().includes(term)
+
 const EditPressReviewManager = ({ items, countries }: Props) => {
   const router = useRouter()
   const [rows, setRows] = useState(items)
@@ -37,6 +44,7 @@ const EditPressReviewManager = ({ items, countries }: Props) => {
   const [deletingKey, setDeletingKey] = useState<string | null>(null)
   const [deleteError, setDeleteError] = useState<string | null>(null)
   const [selectedYear, setSelectedYear] = useState<number | null>(null)
+  const [searchTerm, setSearchTerm] = useState("")
   const [currentPage, setCurrentPage] = useState(0)
   const [justSavedKey, setJustSavedKey] = useState<string | null>(null)
   const [highlightKey, setHighlightKey] = useState<string | null>(null)
@@ -67,13 +75,23 @@ const EditPressReviewManager = ({ items, countries }: Props) => {
     }
   }, [years, selectedYear])
 
-  const visibleRows = useMemo(
+  // rows in the selected year (or all years) — the base the search narrows within
+  const yearRows = useMemo(
     () =>
       selectedYear === null
         ? sortedRows
         : sortedRows.filter((row) => row.date.getFullYear() === selectedYear),
     [sortedRows, selectedYear]
   )
+
+  // then filter by the search term across medium, article, link and author
+  const visibleRows = useMemo(() => {
+    const term = searchTerm.trim().toLowerCase()
+    if (term === "") {
+      return yearRows
+    }
+    return yearRows.filter((row) => pressMatchesTerm(row, term))
+  }, [yearRows, searchTerm])
 
   const pages = Math.ceil(visibleRows.length / PAGE_SIZE)
   const pagedRows = visibleRows.slice(
@@ -176,6 +194,11 @@ const EditPressReviewManager = ({ items, countries }: Props) => {
     setCurrentPage(0)
   }
 
+  const handleSearchChange = (value: string) => {
+    setSearchTerm(value)
+    setCurrentPage(0)
+  }
+
   const handlePagerChange = (page: number) => {
     setCurrentPage(page)
     requestAnimationFrame(() => {
@@ -195,6 +218,7 @@ const EditPressReviewManager = ({ items, countries }: Props) => {
           onCancelEdit={() => setItemToEdit(null)}
           onSaved={(saved) => {
             setItemToEdit(null)
+            setSearchTerm("")
             setSelectedYear(Number(saved.date.slice(0, 4)))
             setJustSavedKey(`${saved.date} ${saved.journal} ${saved.article}`)
           }}
@@ -230,9 +254,29 @@ const EditPressReviewManager = ({ items, countries }: Props) => {
           </div>
         )}
 
+        <div className={styles.searchRow}>
+          <div className={styles.searchControl}>
+            <SearchInput
+              type="full-width"
+              placeholder="search by medium, article, link or author…"
+              value={searchTerm}
+              onChange={handleSearchChange}
+            />
+          </div>
+          {searchTerm.trim() !== "" && (
+            <div className={styles.searchCount}>
+              showing {visibleRows.length} of {yearRows.length}
+            </div>
+          )}
+        </div>
+
         <div className={styles.pressTable}>
           {pagedRows.length === 0 ? (
-            <div className={styles.emptyRow}>no press items yet…</div>
+            <div className={styles.emptyRow}>
+              {searchTerm.trim() !== "" || selectedYear !== null
+                ? "no matching press items…"
+                : "no press items yet…"}
+            </div>
           ) : (
             pagedRows.map((item) => {
               const key = pressKey(item)
