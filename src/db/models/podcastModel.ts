@@ -54,19 +54,23 @@ const podcastExists = async (
   number: number,
   isSpecial: boolean
 ): Promise<boolean> => {
-  const rows = await runQuery<{ exists: number }>(
-    `SELECT 1 AS exists FROM fp_admin.podcasts WHERE number = $1 AND is_special = $2 LIMIT 1`,
+  const rows = await runQuery<{ exists: boolean }>(
+    `SELECT EXISTS (
+       SELECT FROM fp_admin.podcasts WHERE number = $1 AND is_special = $2
+     ) AS exists`,
     [number, isSpecial]
   )
-  return rows.length > 0
+  return rows[0]?.exists ?? false
 }
 
 const podcastMemberExists = async (memberId: number): Promise<boolean> => {
-  const rows = await runQuery<{ exists: number }>(
-    `SELECT 1 AS exists FROM members WHERE member_id = $1 AND member_status >= 'member' LIMIT 1`,
+  const rows = await runQuery<{ exists: boolean }>(
+    `SELECT EXISTS (
+       SELECT FROM members WHERE member_id = $1 AND member_status >= 'member'
+     ) AS exists`,
     [memberId]
   )
-  return rows.length > 0
+  return rows[0]?.exists ?? false
 }
 
 const insertPodcast = async (podcast: PodcastInsert): Promise<void> => {

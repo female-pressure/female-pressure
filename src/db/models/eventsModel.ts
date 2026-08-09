@@ -89,17 +89,16 @@ const eventExists = async (
   event: string,
   location: string
 ): Promise<boolean> => {
-  const rows = await runQuery<{ exists: number }>(
+  const rows = await runQuery<{ exists: boolean }>(
     `
-      SELECT 1 AS exists
-      FROM events
-      WHERE date = $1 AND event = $2 AND location = $3
-      LIMIT 1
+      SELECT EXISTS (
+        SELECT FROM events WHERE date = $1 AND event = $2 AND location = $3
+      ) AS exists
     `,
     [date, event, location]
   )
 
-  return rows.length > 0
+  return rows[0]?.exists ?? false
 }
 
 const eventMembersExist = async (memberIds: number[]): Promise<boolean> => {
