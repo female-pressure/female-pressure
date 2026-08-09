@@ -290,7 +290,7 @@ const EditPressReviewForm = ({
 
       <button
         type="button"
-        className={classnames(formStyles.submitButton, styles.saveButton)}
+        className={formStyles.submitButton}
         onClick={handleSave}
         disabled={isSaving}
       >

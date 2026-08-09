@@ -402,7 +402,7 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
 
           <button
             type="button"
-            className={classnames(formStyles.submitButton, styles.saveButton)}
+            className={formStyles.submitButton}
             onClick={handleSave}
             disabled={isSaving}
           >
