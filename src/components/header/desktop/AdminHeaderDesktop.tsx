@@ -107,8 +107,8 @@ const menuItems: AdminMenuItem[] = [
         action: "/admin/edit-pages/links" as Route,
       },
       {
-        name: "press",
-        action: "/admin/edit-pages/press" as Route,
+        name: "press review",
+        action: "/admin/edit-pages/press-review" as Route,
       },
       {
         name: "podcast",
@@ -146,6 +146,10 @@ const menuItems: AdminMenuItem[] = [
       {
         name: "maximums",
         action: "/admin/edit-catalogs/maximums" as Route,
+      },
+      {
+        name: "link categories",
+        action: "/admin/edit-catalogs/link-categories" as Route,
       },
     ],
   },

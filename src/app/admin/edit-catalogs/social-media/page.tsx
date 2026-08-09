@@ -4,7 +4,7 @@ import GenerateMetaData from "@/components/shared/GenerateMetaData"
 import React from "react"
 
 export const metadata: Metadata = GenerateMetaData({
-  title: "admin social media",
+  title: "edit social media catalog",
   description: "edit social media catalog",
 })
 

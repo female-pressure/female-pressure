@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { useClickOutside } from "@/hooks/useClickOutside"
 import classnames from "classnames"
 import MaskedIcon from "@/components/shared/MaskedIcon"
@@ -11,6 +11,11 @@ interface Props {
   onChange: (value: string | null) => void
   placeholder?: string
   className?: string
+  searchable?: boolean
+  searchPlaceholder?: string
+  // caps the scrollable option list; pass a taller value to fit a known-small
+  // list (e.g. the link categories) without scrolling
+  optionListMaxHeight?: number
 }
 
 const CustomSelect = ({
@@ -19,25 +24,198 @@ const CustomSelect = ({
   selected,
   onChange,
   className,
+  searchable = false,
+  searchPlaceholder = "type to search",
+  optionListMaxHeight,
 }: Props) => {
   const [isOpen, setIsOpen] = useState(false)
+  const [query, setQuery] = useState("")
+  const [isFiltering, setIsFiltering] = useState(false)
+  const [activeIndex, setActiveIndex] = useState(-1)
   const dropdownRef = useRef<HTMLDivElement>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
+  const activeItemRef = useRef<HTMLDivElement>(null)
 
-  useClickOutside([dropdownRef], [() => setIsOpen(false)], [isOpen])
+  const close = () => {
+    setIsOpen(false)
+    setIsFiltering(false)
+    setQuery("")
+    setActiveIndex(-1)
+  }
+
+  useClickOutside([dropdownRef], [close], [isOpen])
 
   const selectedOption = options.find((option) => option.value === selected)
-  const displayValue = selectedOption ? selectedOption.label : placeholder
+
+  const filteredOptions = useMemo(() => {
+    const term = query.trim().toLowerCase()
+    if (!searchable || !isFiltering || !term) {
+      return options
+    }
+    return options.filter((option) => option.label.toLowerCase().includes(term))
+  }, [options, query, searchable, isFiltering])
+
+  useEffect(() => {
+    activeItemRef.current?.scrollIntoView({ block: "nearest" })
+  }, [activeIndex])
 
   const handleOptionClick = (value: string | null) => {
     onChange(value)
-    setIsOpen(false)
+    close()
   }
 
+  const openList = () => {
+    setIsOpen(true)
+    setActiveIndex(options.findIndex((option) => option.value === selected))
+  }
+
+  const toggleList = () => {
+    if (isOpen) {
+      close()
+    } else {
+      openList()
+    }
+  }
+
+  const handleKeyDown = (event: React.KeyboardEvent) => {
+    if (event.key === "ArrowDown") {
+      event.preventDefault()
+      if (!isOpen) {
+        openList()
+        return
+      }
+      setActiveIndex((current) =>
+        Math.min(current + 1, filteredOptions.length - 1)
+      )
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault()
+      if (!isOpen) {
+        openList()
+        return
+      }
+      setActiveIndex((current) => Math.max(current - 1, 0))
+    } else if (event.key === "Enter") {
+      event.preventDefault()
+      if (!isOpen) {
+        openList()
+        return
+      }
+      const option = filteredOptions[activeIndex]
+      if (option) {
+        handleOptionClick(option.value)
+      }
+    } else if (event.key === "Escape") {
+      if (isOpen) {
+        event.preventDefault()
+        close()
+      }
+    } else if (event.key === " " && !searchable) {
+      // space toggles a non-searchable select (like a native select); in
+      // searchable mode space is a normal search character
+      event.preventDefault()
+      toggleList()
+    }
+  }
+
+  const arrow = (
+    <MaskedIcon
+      src={dropdownArrow}
+      alt="dropdown arrow"
+      width={18}
+      height={10}
+      color="var(--fp-accent-text, #3bc0a3)"
+      className={classnames(styles.dropdownArrow, {
+        [styles.rotated180]: isOpen,
+      })}
+    />
+  )
+
+  const optionList = (
+    <div
+      className={styles.optionList}
+      style={
+        optionListMaxHeight ? { maxHeight: optionListMaxHeight } : undefined
+      }
+    >
+      {placeholder && !isFiltering && (
+        <div
+          key="__placeholder__"
+          className={classnames(styles.dropdownItem, {
+            [styles.selected]: selected === null,
+          })}
+          onClick={() => handleOptionClick(null)}
+        >
+          {placeholder}
+        </div>
+      )}
+      {filteredOptions.length === 0 ? (
+        <div className={styles.noResults}>no matches</div>
+      ) : (
+        filteredOptions.map(({ value, label }, index) => (
+          <div
+            key={value}
+            ref={index === activeIndex ? activeItemRef : undefined}
+            className={classnames(styles.dropdownItem, {
+              [styles.selected]: value === selected,
+              [styles.active]: index === activeIndex,
+            })}
+            onMouseEnter={() => setActiveIndex(index)}
+            onClick={() => handleOptionClick(value)}
+          >
+            {label}
+          </div>
+        ))
+      )}
+    </div>
+  )
+
+  if (searchable) {
+    const inputValue = isFiltering ? query : (selectedOption?.label ?? "")
+    return (
+      <div className={styles.customSelectContainer} ref={dropdownRef}>
+        <div
+          className={classnames(styles.selectTrigger, className)}
+          onClick={() => {
+            openList()
+            inputRef.current?.focus()
+          }}
+        >
+          <input
+            ref={inputRef}
+            type="text"
+            className={styles.searchTriggerInput}
+            value={inputValue}
+            placeholder={
+              isOpen ? searchPlaceholder : (placeholder ?? searchPlaceholder)
+            }
+            autoComplete="off"
+            onFocus={(event) => {
+              openList()
+              event.target.select()
+            }}
+            onChange={(event) => {
+              setQuery(event.target.value)
+              setIsFiltering(true)
+              setIsOpen(true)
+              setActiveIndex(0)
+            }}
+            onKeyDown={handleKeyDown}
+          />
+          {arrow}
+        </div>
+        {isOpen && <div className={styles.dropdown}>{optionList}</div>}
+      </div>
+    )
+  }
+
+  const displayValue = selectedOption ? selectedOption.label : placeholder
   return (
     <div className={styles.customSelectContainer} ref={dropdownRef}>
       <div
         className={classnames(styles.selectTrigger, className)}
-        onClick={() => setIsOpen(!isOpen)}
+        tabIndex={0}
+        onClick={toggleList}
+        onKeyDown={handleKeyDown}
       >
         <span
           className={classnames(styles.selectValue, {
@@ -46,44 +224,9 @@ const CustomSelect = ({
         >
           {displayValue}
         </span>
-        <MaskedIcon
-          src={dropdownArrow}
-          alt="dropdown arrow"
-          width={18}
-          height={10}
-          color="var(--fp-accent-text, #3bc0a3)"
-          className={classnames(styles.dropdownArrow, {
-            [styles.rotated180]: isOpen,
-          })}
-        />
+        {arrow}
       </div>
-
-      {isOpen && (
-        <div className={styles.dropdown}>
-          {placeholder && (
-            <div
-              key="__placeholder__"
-              className={classnames(styles.dropdownItem, {
-                [styles.selected]: selected === null,
-              })}
-              onClick={() => handleOptionClick(null)}
-            >
-              {placeholder}
-            </div>
-          )}
-          {options.map(({ value, label }) => (
-            <div
-              key={value}
-              className={classnames(styles.dropdownItem, {
-                [styles.selected]: value === selected,
-              })}
-              onClick={() => handleOptionClick(value)}
-            >
-              {label}
-            </div>
-          ))}
-        </div>
-      )}
+      {isOpen && <div className={styles.dropdown}>{optionList}</div>}
     </div>
   )
 }

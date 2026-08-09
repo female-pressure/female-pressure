@@ -3,6 +3,20 @@ import type { Continent, Location } from "@/interfaces/models/search"
 import { log } from "@/lib/log"
 import { runQuery } from "../db"
 
+export interface Country {
+  iso2: string
+  name: string
+}
+
+const getCountries = async (): Promise<Country[]> => {
+  const queryString = `
+    SELECT iso2, country AS name
+    FROM geo.countries
+    ORDER BY country
+  `
+  return await runQuery<Country>(queryString)
+}
+
 const getLocations = async (): Promise<{ continents: Continent[] }> => {
   const queryString = `
     SELECT cont_code AS code
@@ -68,4 +82,4 @@ const findLocationsByTerm = async (term: string): Promise<Location[]> => {
   return result
 }
 
-export { findLocationsByTerm, getLocations }
+export { findLocationsByTerm, getCountries, getLocations }

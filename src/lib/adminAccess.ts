@@ -28,5 +28,3 @@ export const ADMIN_SECTION_MIN_LEVEL = {
   "edit-catalogs": "superadmin",
   "admin-members": "superadmin",
 } as const satisfies Record<string, AdminLevel>
-
-export type AdminSection = keyof typeof ADMIN_SECTION_MIN_LEVEL

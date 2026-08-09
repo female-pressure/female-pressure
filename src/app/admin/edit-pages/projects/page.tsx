@@ -4,7 +4,7 @@ import GenerateMetaData from "@/components/shared/GenerateMetaData"
 import React from "react"
 
 export const metadata: Metadata = GenerateMetaData({
-  title: "admin projects",
+  title: "edit projects page",
   description: "edit projects page",
 })
 

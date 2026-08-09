@@ -6,7 +6,7 @@ import { getEventFormOptions, getEvents } from "@/db/models/eventsModel"
 import EditEventsManager from "./EditEventsManager"
 
 export const metadata: Metadata = GenerateMetaData({
-  title: "admin events",
+  title: "edit events",
   description: "edit events page",
 })
 

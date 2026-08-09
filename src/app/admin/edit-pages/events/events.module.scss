@@ -135,10 +135,6 @@ $event-column-gap: 20px;
   gap: v.$small-gap;
 }
 
-.formWrapper .submitButton {
-  margin-top: v.$small-gap;
-}
-
 .discardButton {
   margin-left: v.$small-gap;
 }
@@ -147,6 +143,23 @@ $event-column-gap: 20px;
   margin-top: v.$large-gap;
   max-width: $event-content-width;
   scroll-margin-top: 120px;
+}
+
+.searchRow {
+  margin-bottom: v.$small-gap;
+}
+
+.searchControl {
+  border: 2px solid var(--fp-accent, #{v.$admin-accent});
+  background: white;
+  padding: 8px 10px;
+  height: 40px;
+}
+
+.searchCount {
+  margin-top: v.$mini-gap;
+  font-size: 13px;
+  color: v.$deceased;
 }
 
 .eventTable {
@@ -274,11 +287,6 @@ $event-column-gap: 20px;
 
 .formWrapper .infoLinkLabel {
   // Occupy the same height as the info-mode toggle stack in the left column
-  // (26px toggle + 0.5rem margin) so this field's top lines up with the
-  // "enter name of info page" input beside it. Scoped under .formWrapper to
-  // beat the shared .label rule — at equal specificity, bundle order could
-  // otherwise drop align-items/height. flex-end keeps the label text sitting
-  // just above its field instead of floating high in the box.
   display: flex;
   align-items: flex-end;
   height: 26px;

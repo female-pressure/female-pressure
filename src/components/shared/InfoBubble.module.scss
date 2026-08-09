@@ -40,6 +40,17 @@
   }
 }
 
+// transparent bridge over the 6px gap so the pointer can travel from the icon
+// into the tooltip (e.g. to click a link inside) without it disappearing
+.tooltip::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 0;
+  right: 0;
+  height: 6px;
+}
+
 .infoBubble:hover .tooltip {
   visibility: visible;
   z-index: 100;

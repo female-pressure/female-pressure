@@ -21,9 +21,9 @@ export const getIconLinks = cache(async (): Promise<IconLink[]> => {
 
   try {
     const query = `
-      SELECT mc.name, 
-           , mc.icon_svg,
-           , array_agg(md.dom_part) AS dom_parts
+      SELECT mc.name,
+             mc.icon_svg,
+             array_agg(md.dom_part) AS dom_parts
         FROM media_catalog mc
    LEFT JOIN media_dom md
              ON mc.name = md.name
@@ -46,7 +46,9 @@ export const getIconLinks = cache(async (): Promise<IconLink[]> => {
   }
 })
 
-// Add a revalidation function for manual cache clearing
+// TODO: replace with Next.js `revalidateTag`-based invalidation once the
+// social-media catalog admin page exists. This in-memory cache is per-worker,
+// so the manual reset below only clears the current worker's copy.
 export const revalidateIconLinks = () => {
   cachedData = null
   lastFetchTime = 0

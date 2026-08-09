@@ -1,0 +1,51 @@
+@use "../../../../styles/variables.module" as v;
+
+.formWrapper {
+  max-width: v.$content-max-width;
+}
+
+.formWrapper > div {
+  margin-bottom: v.$small-gap;
+}
+
+.formWrapper .wideInput {
+  max-width: 100%;
+}
+
+.fieldRow {
+  display: flex;
+  gap: v.$small-gap;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.fieldRow > div {
+  margin-bottom: 0;
+}
+
+.categoryField {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.languageField {
+  width: 120px;
+  max-width: 100%;
+}
+
+.formWrapper .languageInput {
+  max-width: 120px;
+}
+
+// the web link field's input inherits the shared 400px input cap; let it fill
+// the 700px form width like the other fields
+.linkField input {
+  max-width: 100%;
+}
+
+.tooltipLink {
+  color: black;
+  font-weight: bold;
+  text-decoration: underline;
+  word-break: break-word;
+}

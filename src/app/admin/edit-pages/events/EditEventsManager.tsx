@@ -8,6 +8,7 @@ import type { Route } from "next"
 import type Events from "@/interfaces/models/events"
 import EditEventsForm from "./EditEventsForm"
 import ConfirmModal from "@/components/shared/ConfirmModal"
+import SearchInput from "@/components/search/SearchInput"
 import PageSizeControl from "@/components/admin/PageSizeControl"
 import { PaginationFooter } from "@/components/admin/PaginationFooter"
 import type { PageSize } from "@/interfaces/models/search"
@@ -24,6 +25,13 @@ type Props = {
 const eventKey = (event: Pick<Events, "date" | "event" | "location">) =>
   `${event.date.slice(0, 10)}\u0000${event.event}\u0000${event.location}`
 
+// search matches the event title, location, city and any artist in the lineup
+const eventMatchesTerm = (event: Events, term: string) =>
+  event.event.toLowerCase().includes(term) ||
+  event.location.toLowerCase().includes(term) ||
+  (event.city ?? "").toLowerCase().includes(term) ||
+  event.lineup.some((artist) => artist.artist.toLowerCase().includes(term))
+
 const EditEventsManager = ({ events, intros, connectors }: Props) => {
   const router = useRouter()
   const [items, setItems] = useState(events)
@@ -32,6 +40,8 @@ const EditEventsManager = ({ events, intros, connectors }: Props) => {
   const [deleteError, setDeleteError] = useState<string | null>(null)
   const [eventToDelete, setEventToDelete] = useState<Events | null>(null)
   const [showPastEvents, setShowPastEvents] = useState(false)
+  const [searchTerm, setSearchTerm] = useState("")
+  const [toggleBeforeSearch, setToggleBeforeSearch] = useState(false)
   const [pageSize, setPageSize] = useState<PageSize>(10)
   const [currentPage, setCurrentPage] = useState(0)
   const [justSavedKey, setJustSavedKey] = useState<string | null>(null)
@@ -41,6 +51,22 @@ const EditEventsManager = ({ events, intros, connectors }: Props) => {
 
   const handlePageSizeChange = (nextPageSize: PageSize) => {
     setPageSize(nextPageSize)
+    setCurrentPage(0)
+  }
+
+  const handleSearchChange = (value: string) => {
+    const wasActive = searchTerm.trim() !== ""
+    const isActive = value.trim() !== ""
+    // search reaches past events: on activating a search, remember the current
+    // toggle and reveal past events so matches aren't hidden; on clearing it,
+    // restore the toggle to what it was before the search
+    if (!wasActive && isActive) {
+      setToggleBeforeSearch(showPastEvents)
+      setShowPastEvents(true)
+    } else if (wasActive && !isActive) {
+      setShowPastEvents(toggleBeforeSearch)
+    }
+    setSearchTerm(value)
     setCurrentPage(0)
   }
 
@@ -117,7 +143,12 @@ const EditEventsManager = ({ events, intros, connectors }: Props) => {
   )
   const upcomingEvents = sortedEvents.filter((event) => event.date >= today)
   const hasPastEvents = sortedEvents.length > upcomingEvents.length
-  const displayEvents = showPastEvents ? sortedEvents : upcomingEvents
+  const baseEvents = showPastEvents ? sortedEvents : upcomingEvents
+  const searchTermLower = searchTerm.trim().toLowerCase()
+  const displayEvents =
+    searchTermLower === ""
+      ? baseEvents
+      : baseEvents.filter((event) => eventMatchesTerm(event, searchTermLower))
 
   const pages =
     pageSize === "all" ? 0 : Math.ceil(displayEvents.length / pageSize)
@@ -269,6 +300,7 @@ const EditEventsManager = ({ events, intros, connectors }: Props) => {
           onCancelEdit={() => setEventToEdit(null)}
           onSaved={(saved) => {
             setEventToEdit(null)
+            setSearchTerm("")
             if (saved.date.slice(0, 10) < today) {
               setShowPastEvents(true)
             }
@@ -279,6 +311,21 @@ const EditEventsManager = ({ events, intros, connectors }: Props) => {
 
       <section ref={eventSectionRef} className={styles.eventSection}>
         <h2>{showPastEvents ? "all events" : "next events"}</h2>
+        <div className={styles.searchRow}>
+          <div className={styles.searchControl}>
+            <SearchInput
+              type="full-width"
+              placeholder="search events by title, location, city or artist…"
+              value={searchTerm}
+              onChange={handleSearchChange}
+            />
+          </div>
+          {searchTerm.trim() !== "" && (
+            <div className={styles.searchCount}>
+              showing {displayEvents.length} of {baseEvents.length}
+            </div>
+          )}
+        </div>
         <PageSizeControl
           pageSize={pageSize}
           setPageSize={handlePageSizeChange}
@@ -288,7 +335,11 @@ const EditEventsManager = ({ events, intros, connectors }: Props) => {
           {displayEvents.length > 0 ? (
             renderEventRows(pagedEvents)
           ) : (
-            <div className={styles.emptyEventRow}>nothing coming up...</div>
+            <div className={styles.emptyEventRow}>
+              {searchTerm.trim() !== ""
+                ? "no matching events…"
+                : "nothing coming up..."}
+            </div>
           )}
         </div>
         <PaginationFooter

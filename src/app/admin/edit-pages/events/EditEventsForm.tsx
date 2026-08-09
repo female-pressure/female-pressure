@@ -405,6 +405,7 @@ const EditEventsForm = ({
               clearError("date")
             }}
             placeholder="yyyy-mm-dd"
+            autoComplete="off"
             className={classnames(formStyles.input, styles.dateInput, {
               [formStyles.inputError]: errors.date,
             })}
@@ -728,7 +729,7 @@ const EditEventsForm = ({
 
       <button
         type="submit"
-        className={classnames(formStyles.submitButton, styles.submitButton)}
+        className={formStyles.submitButton}
         disabled={isSaving}
       >
         {isSaving ? "saving…" : eventToEdit ? "save changes" : "save event"}
