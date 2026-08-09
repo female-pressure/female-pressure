@@ -17,8 +17,6 @@ export interface ProjectKey {
   project: string
 }
 
-// Values written on insert/update. `year` is derived (see computeYear), not
-// supplied by the caller.
 export interface ProjectInsert {
   year_from: number
   year_to: number | null
@@ -27,19 +25,6 @@ export interface ProjectInsert {
   link: string | null
   description: string
   current: boolean | null
-}
-
-// mirrors the table's `year` DEFAULT expression: the column's default only fires
-// on INSERT, so we set `year` explicitly on both insert and update to keep it in
-// step with year_from / year_to.
-const computeYear = (yearFrom: number, yearTo: number | null): string => {
-  if (yearTo === null) {
-    return `since ${yearFrom}`
-  }
-  if (yearFrom === yearTo) {
-    return `${yearFrom}`
-  }
-  return `${yearFrom} - ${yearTo}`
 }
 
 const getCurrentProjects = async (): Promise<Project[]> => {
@@ -103,13 +88,12 @@ const insertProject = async (item: ProjectInsert): Promise<void> => {
   await runUpdateQuery(
     `
 INSERT INTO projects
-  (year_from, year_to, year, project, img, link, description, current)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+  (year_from, year_to, project, img, link, description, current)
+VALUES ($1, $2, $3, $4, $5, $6, $7)
     `,
     [
       item.year_from,
       item.year_to,
-      computeYear(item.year_from, item.year_to),
       item.project,
       item.img,
       item.link,
@@ -129,18 +113,16 @@ const updateProject = async (
 UPDATE projects
    SET year_from = $1
      , year_to = $2
-     , year = $3
-     , project = $4
-     , img = $5
-     , link = $6
-     , description = $7
-     , current = $8
- WHERE year_from = $9 AND project = $10
+     , project = $3
+     , img = $4
+     , link = $5
+     , description = $6
+     , current = $7
+ WHERE year_from = $8 AND project = $9
     `,
     [
       item.year_from,
       item.year_to,
-      computeYear(item.year_from, item.year_to),
       item.project,
       item.img,
       item.link,
