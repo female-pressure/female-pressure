@@ -7,7 +7,7 @@ import { getCountries } from "@/db/models/geoModel"
 import EditPressReviewManager from "./EditPressReviewManager"
 
 export const metadata: Metadata = GenerateMetaData({
-  title: "admin press review",
+  title: "edit press review",
   description: "edit press review page",
 })
 

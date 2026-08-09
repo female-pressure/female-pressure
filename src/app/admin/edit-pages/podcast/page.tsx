@@ -6,7 +6,7 @@ import { podcastItems } from "@/db/models/podcastModel"
 import EditPodcastManager from "./EditPodcastManager"
 
 export const metadata: Metadata = GenerateMetaData({
-  title: "admin podcasts",
+  title: "edit podcasts",
   description: "edit podcast page",
 })
 

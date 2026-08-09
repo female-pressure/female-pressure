@@ -13,6 +13,9 @@ interface Props {
   className?: string
   searchable?: boolean
   searchPlaceholder?: string
+  // caps the scrollable option list; pass a taller value to fit a known-small
+  // list (e.g. the link categories) without scrolling
+  optionListMaxHeight?: number
 }
 
 const CustomSelect = ({
@@ -23,6 +26,7 @@ const CustomSelect = ({
   className,
   searchable = false,
   searchPlaceholder = "type to search",
+  optionListMaxHeight,
 }: Props) => {
   const [isOpen, setIsOpen] = useState(false)
   const [query, setQuery] = useState("")
@@ -127,7 +131,12 @@ const CustomSelect = ({
   )
 
   const optionList = (
-    <div className={styles.optionList}>
+    <div
+      className={styles.optionList}
+      style={
+        optionListMaxHeight ? { maxHeight: optionListMaxHeight } : undefined
+      }
+    >
       {placeholder && !isFiltering && (
         <div
           key="__placeholder__"

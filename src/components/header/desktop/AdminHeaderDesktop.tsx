@@ -147,6 +147,10 @@ const menuItems: AdminMenuItem[] = [
         name: "maximums",
         action: "/admin/edit-catalogs/maximums" as Route,
       },
+      {
+        name: "link categories",
+        action: "/admin/edit-catalogs/link-categories" as Route,
+      },
     ],
   },
   {

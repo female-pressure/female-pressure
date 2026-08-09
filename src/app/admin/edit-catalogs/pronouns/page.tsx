@@ -4,7 +4,7 @@ import GenerateMetaData from "@/components/shared/GenerateMetaData"
 import React from "react"
 
 export const metadata: Metadata = GenerateMetaData({
-  title: "admin pronouns",
+  title: "edit pronouns",
   description: "edit pronouns catalog",
 })
 
