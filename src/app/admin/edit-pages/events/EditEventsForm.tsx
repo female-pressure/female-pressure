@@ -405,6 +405,7 @@ const EditEventsForm = ({
               clearError("date")
             }}
             placeholder="yyyy-mm-dd"
+            autoComplete="off"
             className={classnames(formStyles.input, styles.dateInput, {
               [formStyles.inputError]: errors.date,
             })}

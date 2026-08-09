@@ -7,6 +7,7 @@ import type { Route } from "next"
 
 import type Podcast from "@/interfaces/models/podcast"
 import EditPodcastForm from "./EditPodcastForm"
+import ConfirmModal from "@/components/shared/ConfirmModal"
 import Pager from "@/components/search/Pager"
 import { buildUrl } from "@/lib/app"
 import styles from "./page.module.scss"
@@ -68,6 +69,7 @@ const EditPodcastManager = ({ podcasts }: Props) => {
   const [podcastToEdit, setPodcastToEdit] = useState<Podcast | null>(null)
   const [deletingKey, setDeletingKey] = useState<string | null>(null)
   const [deleteError, setDeleteError] = useState<string | null>(null)
+  const [podcastToDelete, setPodcastToDelete] = useState<Podcast | null>(null)
   const [justSavedKey, setJustSavedKey] = useState<string | null>(null)
   const [highlightKey, setHighlightKey] = useState<string | null>(null)
   const highlightRowRef = useRef<HTMLDivElement>(null)
@@ -167,18 +169,23 @@ const EditPodcastManager = ({ podcasts }: Props) => {
     })
   }
 
-  const handleDelete = async (podcast: Podcast) => {
-    if (!window.confirm(`delete ${podcastTitleText(podcast)}?`)) {
+  const requestDelete = (podcast: Podcast) => {
+    setDeleteError(null)
+    setPodcastToDelete(podcast)
+  }
+
+  const confirmDelete = async () => {
+    if (!podcastToDelete) {
       return
     }
 
-    const key = podcastKey(podcast)
+    const key = podcastKey(podcastToDelete)
     setDeletingKey(key)
     setDeleteError(null)
 
     try {
       const response = await fetch(
-        `/api/admin/podcast/${podcast.number}/${podcast.is_special}`,
+        `/api/admin/podcast/${podcastToDelete.number}/${podcastToDelete.is_special}`,
         { method: "DELETE" }
       )
       const data = (await response.json()) as { error?: string }
@@ -191,6 +198,7 @@ const EditPodcastManager = ({ podcasts }: Props) => {
       if (podcastToEdit && podcastKey(podcastToEdit) === key) {
         setPodcastToEdit(null)
       }
+      setPodcastToDelete(null)
       router.refresh()
     } catch (error) {
       setDeleteError(
@@ -303,12 +311,8 @@ const EditPodcastManager = ({ podcasts }: Props) => {
                   <button type="button" onClick={() => handleEdit(podcast)}>
                     edit
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => handleDelete(podcast)}
-                    disabled={deletingKey === key}
-                  >
-                    {deletingKey === key ? "deleting…" : "delete"}
+                  <button type="button" onClick={() => requestDelete(podcast)}>
+                    delete
                   </button>
                 </span>
               </div>
@@ -324,9 +328,23 @@ const EditPodcastManager = ({ podcasts }: Props) => {
             scrollToTopOnChange={false}
           />
         )}
-
-        {deleteError && <p className={styles.deleteError}>{deleteError}</p>}
       </section>
+
+      {podcastToDelete && (
+        <ConfirmModal
+          heading="delete podcast?"
+          confirmLabel={deletingKey ? "deleting…" : "delete podcast"}
+          error={deleteError}
+          busy={deletingKey !== null}
+          onConfirm={confirmDelete}
+          onCancel={() => {
+            setPodcastToDelete(null)
+            setDeleteError(null)
+          }}
+        >
+          this will permanently remove {podcastTitleText(podcastToDelete)}.
+        </ConfirmModal>
+      )}
     </>
   )
 }

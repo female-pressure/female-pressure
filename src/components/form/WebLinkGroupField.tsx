@@ -337,7 +337,7 @@ const WebLinkGroupField = (props: Props) => {
             >
               <ServiceIcon
                 service={detectServiceFromUrl(currentLink ?? "")}
-                size={20}
+                size={18}
               />
             </div>
             <div

@@ -1,0 +1,143 @@
+@use "../../../../styles/variables.module" as v;
+
+.pressSection {
+  margin-top: v.$large-gap;
+  scroll-margin-top: 120px;
+}
+
+.yearTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: v.$small-gap;
+}
+
+.yearTab {
+  padding: 4px 10px;
+  border: 2px solid var(--fp-accent, #{v.$admin-accent});
+  background: transparent;
+  color: black;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--fp-accent, #{v.$admin-accent});
+  }
+}
+
+.yearTabActive {
+  background-color: var(--fp-accent, #{v.$admin-accent});
+  font-weight: bold;
+}
+
+.pressTable {
+  width: 100%;
+  border-top: 2px solid var(--fp-accent, #{v.$admin-accent});
+}
+
+.emptyRow {
+  padding: 10px;
+  border-bottom: 2px solid var(--fp-accent, #{v.$admin-accent});
+  font-style: italic;
+}
+
+.pressRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: v.$small-gap;
+  padding: 10px;
+  border-bottom: 2px solid var(--fp-accent, #{v.$admin-accent});
+}
+
+.pressRowEditing {
+  background-color: rgba(v.$admin-accent, 0.15);
+}
+
+.pressRowHighlight {
+  animation: pressRowFlash 3s ease-out;
+}
+
+@keyframes pressRowFlash {
+  0% {
+    background-color: var(--fp-accent, #{v.$admin-accent});
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+.pressInfo {
+  min-width: 0;
+}
+
+.pressHeadline {
+  word-break: break-word;
+}
+
+.pressDate {
+  color: v.$ocean;
+}
+
+.pressMedium {
+  font-weight: bold;
+}
+
+.pressArticle {
+  margin-top: 0.5rem;
+  word-break: break-word;
+}
+
+.pressAuthor {
+  margin-top: 0.5rem;
+  font-size: 14px;
+  font-style: italic;
+}
+
+.pressActions {
+  display: flex;
+  flex-direction: column;
+  gap: v.$mini-gap;
+
+  button {
+    min-width: 150px;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 0;
+    background-color: rgba(v.$admin-accent, 0.5);
+    color: black;
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+  }
+
+  button:last-child {
+    background-color: rgba(v.$error, 0.5);
+    color: black;
+  }
+}
+
+.deleteError {
+  color: v.$error;
+}
+
+@media (max-width: v.$tablet) {
+  .pressRow {
+    grid-template-columns: 1fr;
+  }
+
+  .pressActions {
+    flex-direction: row;
+    flex-wrap: wrap;
+
+    button {
+      min-width: 120px;
+    }
+  }
+}
