@@ -8,6 +8,7 @@ import type { Route } from "next"
 import type Podcast from "@/interfaces/models/podcast"
 import EditPodcastForm from "./EditPodcastForm"
 import ConfirmModal from "@/components/shared/ConfirmModal"
+import SearchInput from "@/components/search/SearchInput"
 import Pager from "@/components/search/Pager"
 import { buildUrl } from "@/lib/app"
 import styles from "./page.module.scss"
@@ -23,6 +24,10 @@ const PAGE_SIZE = 10
 
 const podcastKey = (podcast: Pick<Podcast, "number" | "is_special">) =>
   `${podcast.number}-${podcast.is_special}`
+
+// strip html tags to plain text so the description is searchable without
+// matching tag/attribute noise; a space keeps adjacent words apart
+const stripHtml = (html: string) => html.replace(/<[^>]*>/g, " ")
 
 // newest range first, e.g. 151–200, 101–150, ... only for ranges that hold
 // at least one podcast.
@@ -70,6 +75,7 @@ const EditPodcastManager = ({ podcasts }: Props) => {
   const [deletingKey, setDeletingKey] = useState<string | null>(null)
   const [deleteError, setDeleteError] = useState<string | null>(null)
   const [podcastToDelete, setPodcastToDelete] = useState<Podcast | null>(null)
+  const [searchTerm, setSearchTerm] = useState("")
   const [justSavedKey, setJustSavedKey] = useState<string | null>(null)
   const [highlightKey, setHighlightKey] = useState<string | null>(null)
   const highlightRowRef = useRef<HTMLDivElement>(null)
@@ -88,32 +94,67 @@ const EditPodcastManager = ({ podcasts }: Props) => {
     setItems(podcasts)
   }, [podcasts])
 
-  // keep a valid range selected as the data changes
+  // keep a valid selection as the data changes; null means the "all" chip and
+  // must be preserved (don't snap it back to a range)
   useEffect(() => {
-    if (ranges.length === 0) {
-      setSelectedRange(null)
-      return
-    }
     setSelectedRange((current) => {
-      if (
-        current &&
-        ranges.some((r) => r.min === current.min && r.max === current.max)
-      ) {
+      if (current === null) {
+        return null
+      }
+      if (ranges.some((r) => r.min === current.min && r.max === current.max)) {
         return current
       }
-      return ranges[0]
+      return ranges[0] ?? null
     })
   }, [ranges])
 
+  // a lowercase search blob per podcast: number, artist, special title, member
+  // display name, tracklist, and the description with its html tags stripped
+  const searchIndex = useMemo(
+    () =>
+      new Map(
+        items.map((podcast) => {
+          const tracklist = podcast.tracklist.join(" ").toLowerCase()
+          const description = stripHtml(podcast.description_html).toLowerCase()
+          // keep tracklist / description separate so a match can be attributed
+          // to them in the row; blob is the full haystack used for filtering
+          const blob = [
+            String(podcast.number),
+            podcast.recording_artist ?? "",
+            podcast.special_title ?? "",
+            podcast.member_display_name ?? "",
+            tracklist,
+            description,
+          ]
+            .join(" ")
+            .toLowerCase()
+          return [podcastKey(podcast), { blob, tracklist, description }]
+        })
+      ),
+    [items]
+  )
+
+  const searchTermLower = searchTerm.trim().toLowerCase()
+  const isSearching = searchTermLower !== ""
+
   const rangeItems = useMemo(() => {
-    const inRange = selectedRange
-      ? items.filter(
-          (item) =>
-            item.number >= selectedRange.min && item.number <= selectedRange.max
+    // while searching, span every edition range; otherwise honour the selected
+    // range tab
+    const base = isSearching
+      ? items.filter((item) =>
+          (searchIndex.get(podcastKey(item))?.blob ?? "").includes(
+            searchTermLower
+          )
         )
-      : items
-    return [...inRange].sort((a, b) => b.number - a.number)
-  }, [items, selectedRange])
+      : selectedRange
+        ? items.filter(
+            (item) =>
+              item.number >= selectedRange.min &&
+              item.number <= selectedRange.max
+          )
+        : items
+    return [...base].sort((a, b) => b.number - a.number)
+  }, [items, selectedRange, isSearching, searchTermLower, searchIndex])
 
   const pages = Math.ceil(rangeItems.length / PAGE_SIZE)
   const pagedItems = rangeItems.slice(
@@ -245,6 +286,11 @@ const EditPodcastManager = ({ podcasts }: Props) => {
     })
   }
 
+  const handleSearchChange = (value: string) => {
+    setSearchTerm(value)
+    setCurrentPage(0)
+  }
+
   return (
     <>
       <div>
@@ -253,6 +299,7 @@ const EditPodcastManager = ({ podcasts }: Props) => {
           onCancelEdit={() => setPodcastToEdit(null)}
           onSaved={(saved) => {
             setPodcastToEdit(null)
+            setSearchTerm("")
             setSelectedRange(rangeForNumber(saved.number))
             setCurrentPage(0)
             setJustSavedKey(podcastKey(saved))
@@ -263,8 +310,36 @@ const EditPodcastManager = ({ podcasts }: Props) => {
       <section ref={podcastSectionRef} className={styles.podcastSection}>
         <h2>podcasts</h2>
 
-        {ranges.length > 1 && (
+        <div className={styles.searchRow}>
+          <div className={styles.searchControl}>
+            <SearchInput
+              type="full-width"
+              placeholder="search podcasts by number, artist, title, member or tracklist…"
+              value={searchTerm}
+              onChange={handleSearchChange}
+            />
+          </div>
+          {isSearching && (
+            <div className={styles.searchCount}>
+              showing {rangeItems.length} of {items.length}
+            </div>
+          )}
+        </div>
+
+        {!isSearching && ranges.length > 1 && (
           <div className={styles.editionTabs}>
+            <button
+              type="button"
+              className={`${styles.editionTab} ${
+                selectedRange === null ? styles.editionTabActive : ""
+              }`}
+              onClick={() => {
+                setSelectedRange(null)
+                setCurrentPage(0)
+              }}
+            >
+              all
+            </button>
             {ranges.map((r) => {
               const isActive =
                 !!selectedRange &&
@@ -290,11 +365,35 @@ const EditPodcastManager = ({ podcasts }: Props) => {
         )}
 
         <div className={styles.podcastTable}>
+          {pagedItems.length === 0 && (
+            <div className={styles.emptyRow}>
+              {isSearching ? "no matching podcasts…" : "no podcasts yet…"}
+            </div>
+          )}
           {pagedItems.map((podcast) => {
             const key = podcastKey(podcast)
             const isEditing =
               !!podcastToEdit && podcastKey(podcastToEdit) === key
             const isHighlight = highlightKey === key
+            // note when a match came from a field not shown in the row
+            const entry = searchIndex.get(key)
+            const inTracklist =
+              isSearching &&
+              !!entry &&
+              entry.tracklist.includes(searchTermLower)
+            const inDescription =
+              isSearching &&
+              !!entry &&
+              entry.description.includes(searchTermLower)
+            const quotedTerm = `“${searchTerm.trim()}”`
+            const foundNote =
+              inTracklist && inDescription
+                ? `found ${quotedTerm} in tracklist and description`
+                : inTracklist
+                  ? `found ${quotedTerm} in tracklist`
+                  : inDescription
+                    ? `found ${quotedTerm} in description`
+                    : null
             return (
               <div
                 key={key}
@@ -306,6 +405,9 @@ const EditPodcastManager = ({ podcasts }: Props) => {
                 <span className={styles.podcastNumber}>#{podcast.number}</span>
                 <span className={styles.podcastTitle}>
                   {renderTitle(podcast)}
+                  {foundNote && (
+                    <span className={styles.foundNote}>{foundNote}</span>
+                  )}
                 </span>
                 <span className={styles.podcastActions}>
                   <button type="button" onClick={() => handleEdit(podcast)}>

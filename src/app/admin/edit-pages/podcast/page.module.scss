@@ -31,9 +31,32 @@
   font-weight: bold;
 }
 
+.searchRow {
+  margin-bottom: v.$small-gap;
+}
+
+.searchControl {
+  border: 2px solid var(--fp-accent, #{v.$admin-accent});
+  background: white;
+  padding: 8px 10px;
+  height: 40px;
+}
+
+.searchCount {
+  margin-top: v.$mini-gap;
+  font-size: 13px;
+  color: v.$deceased;
+}
+
 .podcastTable {
   width: 100%;
   border-top: 2px solid var(--fp-accent, #{v.$admin-accent});
+}
+
+.emptyRow {
+  font-style: italic;
+  padding: 10px;
+  border-bottom: 2px solid var(--fp-accent, #{v.$admin-accent});
 }
 
 .podcastRow {
@@ -65,6 +88,14 @@
 .podcastNumber,
 .podcastTitle {
   min-width: 0;
+}
+
+.foundNote {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 13px;
+  font-style: italic;
+  color: v.$deceased;
 }
 
 .podcastNumber {
