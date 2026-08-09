@@ -4,6 +4,8 @@ import Link from "next/link"
 import Image from "next/image"
 
 import { getProjects } from "@/db/models/projectsModel"
+import { buildAssetUrl } from "@/lib/app"
+import { ANIMATED_EYE_IMAGES, JAPAN_LOGO } from "@/lib/projectImages"
 import type Project from "../../interfaces/models/projects"
 import AnimatedEye from "@/components/shared/AnimatedEye"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
@@ -17,11 +19,6 @@ export const metadata: Metadata = GenerateMetaData({
   description:
     "the female:pressure network's special projects over the years, starting in 2005.",
 })
-
-const AnimatedEyeImages = {
-  FactsDots: "2013-FACTS-dots.gif",
-  DiversityDots: "2013-FACTS-press_release-dots.gif",
-}
 
 const isExternalLink = (url: string): boolean =>
   url.startsWith("http://") || url.startsWith("https://")
@@ -50,19 +47,20 @@ const ProjectsPage = async () => {
                 : {})}
             >
               <div>
-                {project.img === AnimatedEyeImages.FactsDots ? (
+                {project.img === ANIMATED_EYE_IMAGES.factsDots ? (
                   <AnimatedEye className={styles.image} />
-                ) : project.img === AnimatedEyeImages.DiversityDots ? (
+                ) : project.img === ANIMATED_EYE_IMAGES.diversityDots ? (
                   <AnimatedEye mirrored className={styles.image} />
                 ) : (
                   <Image
-                    src={`/project-logos/${project.img}`}
+                    src={buildAssetUrl(`images/project-logos/${project.img}`)}
                     alt={project.project}
                     className={`${styles.image} ${
-                      project.img === "2009-japan.svg" ? styles.japanImage : ""
+                      project.img === JAPAN_LOGO ? styles.japanImage : ""
                     }`}
                     width={0}
                     height={0}
+                    unoptimized
                   />
                 )}
               </div>

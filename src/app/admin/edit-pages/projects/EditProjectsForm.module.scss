@@ -1,0 +1,102 @@
+@use "../../../../styles/variables.module" as v;
+
+.formWrapper {
+  max-width: v.$content-max-width;
+}
+
+.formWrapper > div {
+  margin-bottom: v.$small-gap;
+}
+
+.formWrapper .wideInput {
+  max-width: 100%;
+}
+
+.formWrapper .descriptionInput {
+  height: 200px;
+}
+
+.firstRow {
+  display: flex;
+  gap: v.$small-gap;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.firstRow > div {
+  margin-bottom: 0;
+}
+
+// project name grows to fill the row (start/end years are fixed-width)
+.nameField {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.formWrapper .nameInput {
+  max-width: 100%;
+}
+
+.formWrapper .yearInput {
+  max-width: 135px;
+}
+
+.browseRow {
+  display: flex;
+  align-items: center;
+  gap: v.$small-gap;
+  flex-wrap: wrap;
+}
+
+.browseButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100px;
+  height: 30px;
+  background-color: white;
+  color: black;
+  border: 2px solid black;
+  cursor: pointer;
+}
+
+// keep the native input accessible/tabbable but visually hidden; the label is
+// the button, and clicking it opens the picker
+.hiddenFileInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+.fileName {
+  font-size: 13px;
+  color: v.$deceased;
+  word-break: break-all;
+}
+
+.preview {
+  margin-top: v.$mini-gap;
+  display: flex;
+  align-items: center;
+  gap: v.$small-gap;
+}
+
+.previewImage {
+  width: 100px;
+  height: 100px;
+  object-fit: contain;
+  border: 2px solid var(--fp-accent, #{v.$admin-accent});
+  background: white;
+}
+
+.previewNote {
+  font-size: 13px;
+  color: v.$deceased;
+  word-break: break-all;
+}

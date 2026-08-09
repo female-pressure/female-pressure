@@ -8,6 +8,9 @@ import { useRouter } from "next/navigation"
 import Link from "next/link"
 import Image from "next/image"
 import HomeBoxHeader from "./HomeBoxHeader"
+import AnimatedEye from "@/components/shared/AnimatedEye"
+import { buildAssetUrl } from "@/lib/app"
+import { ANIMATED_EYE_IMAGES } from "@/lib/projectImages"
 import cardStyles from "./CurrentProject.module.scss"
 import homeBoxStyles from "./HomeBox.module.scss"
 import arrowRight from "../../../public/symbols/arrow-right.svg"
@@ -43,14 +46,21 @@ const ProjectComponent = ({ data, initialIndex }: Props) => {
         onClick={handleWidgetClick}
       >
         <div>
-          <Image
-            src={`/project-logos/${data[counter].img}`}
-            alt={data[counter].project}
-            className={cardStyles.image}
-            width={110}
-            height={110}
-            priority
-          />
+          {currentProject.img === ANIMATED_EYE_IMAGES.factsDots ? (
+            <AnimatedEye className={cardStyles.image} />
+          ) : currentProject.img === ANIMATED_EYE_IMAGES.diversityDots ? (
+            <AnimatedEye mirrored className={cardStyles.image} />
+          ) : (
+            <Image
+              src={buildAssetUrl(`images/project-logos/${currentProject.img}`)}
+              alt={currentProject.project}
+              className={cardStyles.image}
+              width={110}
+              height={110}
+              unoptimized
+              priority
+            />
+          )}
         </div>
         <div className={cardStyles.textColumn}>
           <div className={cardStyles.info}>

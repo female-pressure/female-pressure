@@ -1,0 +1,129 @@
+@use "../../../../styles/variables.module" as v;
+
+.projectsSection {
+  margin-top: v.$large-gap;
+  max-width: v.$content-max-width;
+  scroll-margin-top: 120px;
+}
+
+.projectsTable {
+  width: 100%;
+  border-top: 2px solid var(--fp-accent, #{v.$admin-accent});
+}
+
+.emptyRow {
+  padding: 10px;
+  border-bottom: 2px solid var(--fp-accent, #{v.$admin-accent});
+  font-style: italic;
+}
+
+.projectRow {
+  display: grid;
+  grid-template-columns: 100px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: v.$small-gap;
+  padding: 10px;
+  border-bottom: 2px solid var(--fp-accent, #{v.$admin-accent});
+}
+
+.projectRowEditing {
+  background-color: rgba(v.$admin-accent, 0.15);
+}
+
+.projectRowHighlight {
+  animation: projectRowFlash 3s ease-out;
+}
+
+@keyframes projectRowFlash {
+  0% {
+    background-color: var(--fp-accent, #{v.$admin-accent});
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+.projectLogo {
+  width: 100px;
+}
+
+.logoImage {
+  display: block;
+  width: 100px;
+  height: auto;
+}
+
+.japanLogo {
+  margin-top: -18px;
+}
+
+.projectInfo {
+  min-width: 0;
+}
+
+.projectName {
+  font-weight: bold;
+  word-break: break-word;
+}
+
+.currentBadge {
+  margin-left: v.$mini-gap;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: normal;
+  background-color: rgba(v.$admin-accent, 0.5);
+}
+
+.projectYear {
+  margin-top: 0.25rem;
+  font-size: 14px;
+  color: v.$admin-accent-text;
+}
+
+.projectActions {
+  display: flex;
+  flex-direction: column;
+  gap: v.$mini-gap;
+
+  button {
+    min-width: 150px;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 0;
+    background-color: rgba(v.$admin-accent, 0.5);
+    color: black;
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+  }
+
+  button:last-child {
+    background-color: rgba(v.$error, 0.5);
+    color: black;
+  }
+}
+
+.deleteError {
+  color: v.$error;
+}
+
+@media (max-width: v.$tablet) {
+  .projectRow {
+    grid-template-columns: 100px 1fr;
+  }
+
+  .projectActions {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    flex-wrap: wrap;
+
+    button {
+      min-width: 120px;
+    }
+  }
+}
