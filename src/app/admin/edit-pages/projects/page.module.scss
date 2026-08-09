@@ -19,7 +19,7 @@
 
 .projectRow {
   display: grid;
-  grid-template-columns: 100px minmax(0, 1fr) auto;
+  grid-template-columns: 90px minmax(0, 1fr) auto;
   align-items: center;
   gap: v.$small-gap;
   padding: 10px;
@@ -44,17 +44,17 @@
 }
 
 .projectLogo {
-  width: 100px;
+  width: 90px;
 }
 
 .logoImage {
   display: block;
-  width: 100px;
+  width: 90px;
   height: auto;
 }
 
 .japanLogo {
-  margin-top: -18px;
+  margin-top: -16px;
 }
 
 .projectInfo {
@@ -114,7 +114,7 @@
 
 @media (max-width: v.$tablet) {
   .projectRow {
-    grid-template-columns: 100px 1fr;
+    grid-template-columns: 90px 1fr;
   }
 
   .projectActions {
