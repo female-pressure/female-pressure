@@ -5,7 +5,12 @@ import classnames from "classnames"
 import Link from "next/link"
 import { useState } from "react"
 import CommentField from "@/components/admin/CommentField"
-import { resendCreateAccountLink } from "./actions"
+import { resendCreateAccountLink, revokeApproval } from "./actions"
+import {
+  revokeGreeting,
+  REVOKE_EMAIL_INTRO,
+  REVOKE_EMAIL_CLOSING,
+} from "@/email/RevokeApprovalEmail"
 
 import styles from "../pending-join-requests/JoinRequestsTable.module.scss"
 import pendingAccountStyles from "./PendingAccountsTable.module.scss"
@@ -13,15 +18,23 @@ import pendingAccountStyles from "./PendingAccountsTable.module.scss"
 interface Props {
   account: PendingAccount
   updateAccount: (account: PendingAccount) => void
+  canRevoke: boolean
+  removeAccount: (memberId: number) => void
 }
 
 export default function PendingAccountDetail({
   account,
   updateAccount,
+  canRevoke,
+  removeAccount,
 }: Props) {
   const { email, first_name } = account
   const [pending, setPending] = useState(false)
   const [sent, setSent] = useState(false)
+  const [showRevokeModal, setShowRevokeModal] = useState(false)
+  const [revokeReason, setRevokeReason] = useState("")
+  const [revoking, setRevoking] = useState(false)
+  const [revokeError, setRevokeError] = useState<string | null>(null)
 
   async function handleResendCreateAccountLinkButtonClick() {
     setPending(true)
@@ -31,8 +44,38 @@ export default function PendingAccountDetail({
     setSent(true)
   }
 
+  function closeRevokeModal() {
+    if (revoking) {
+      return
+    }
+    setShowRevokeModal(false)
+    setRevokeReason("")
+    setRevokeError(null)
+  }
+
+  async function handleRevokeConfirm() {
+    const trimmed = revokeReason.trim()
+    if (!trimmed || revoking) {
+      return
+    }
+    setRevoking(true)
+    setRevokeError(null)
+    const result = await revokeApproval(account.member_id.toString(), trimmed)
+    setRevoking(false)
+    if (result.ok) {
+      removeAccount(account.member_id)
+    } else {
+      setRevokeError(result.error)
+    }
+  }
+
   return (
-    <div className={pendingAccountStyles.detailPanel}>
+    <div
+      className={classnames(
+        pendingAccountStyles.detailPanel,
+        canRevoke && pendingAccountStyles.detailPanelTall
+      )}
+    >
       <div
         className={classnames(
           styles.detailTopGrid,
@@ -155,6 +198,15 @@ export default function PendingAccountDetail({
         </div>
 
         <div className={pendingAccountStyles.resendButtonColumn}>
+          {canRevoke && (
+            <button
+              onClick={() => setShowRevokeModal(true)}
+              type="button"
+              className={pendingAccountStyles.revokeButton}
+            >
+              revoke approval
+            </button>
+          )}
           {email && (
             <button
               onClick={handleResendCreateAccountLinkButtonClick}
@@ -168,6 +220,63 @@ export default function PendingAccountDetail({
           )}
         </div>
       </div>
+
+      {showRevokeModal && (
+        <div className={styles.confirmDeleteOverlay}>
+          <div className={pendingAccountStyles.revokeModal}>
+            <h2 className={pendingAccountStyles.revokeHeading}>
+              revoke approval?
+            </h2>
+            <p className={pendingAccountStyles.revokeText}>
+              this deletes the approved member and sends the email below. it
+              cannot be undone, use it only for genuine errors!
+            </p>
+            <div className={pendingAccountStyles.revokePreviewLabel}>
+              you are required to give a reason in the text area below:
+            </div>
+            <div className={pendingAccountStyles.revokePreview}>
+              <p className={pendingAccountStyles.revokePreviewLine}>
+                {revokeGreeting(first_name)}
+              </p>
+              <p className={pendingAccountStyles.revokePreviewLine}>
+                {REVOKE_EMAIL_INTRO}
+              </p>
+              <textarea
+                className={pendingAccountStyles.revokeReasonTextarea}
+                rows={4}
+                value={revokeReason}
+                onChange={(e) => setRevokeReason(e.target.value)}
+                placeholder="give a reason for revoking the approval"
+                aria-label="reason for revoking the approval"
+              />
+              <p className={pendingAccountStyles.revokePreviewLine}>
+                {REVOKE_EMAIL_CLOSING}
+              </p>
+            </div>
+            {revokeError && (
+              <p className={pendingAccountStyles.revokeError}>{revokeError}</p>
+            )}
+            <div className={pendingAccountStyles.revokeButtons}>
+              <button
+                type="button"
+                className={pendingAccountStyles.revokeConfirmButton}
+                onClick={handleRevokeConfirm}
+                disabled={revoking || !revokeReason.trim()}
+              >
+                {revoking ? "revoking…" : "revoke and notify"}
+              </button>
+              <button
+                type="button"
+                className={pendingAccountStyles.revokeCancelButton}
+                onClick={closeRevokeModal}
+                disabled={revoking}
+              >
+                cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

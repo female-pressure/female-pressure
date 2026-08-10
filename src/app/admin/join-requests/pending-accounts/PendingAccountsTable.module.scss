@@ -41,6 +41,11 @@ $pending-accounts-grid: minmax(120px, 0.8fr) minmax(160px, 1.2fr)
   padding-bottom: 490px;
 }
 
+// Reserve extra space below when the revoke button adds a second stacked row.
+.wrapperDetailOpenTall {
+  padding-bottom: 550px;
+}
+
 .commentIcon {
   display: block;
 }
@@ -59,6 +64,12 @@ $pending-accounts-grid: minmax(120px, 0.8fr) minmax(160px, 1.2fr)
   min-height: 0;
   max-height: 470px;
   overflow: auto;
+}
+
+// Taller panel when the revoke button is shown (admin/superadmin), so the
+// stacked button isn't clipped. Must follow .detailPanel to win on max-height.
+.detailPanelTall {
+  max-height: 540px;
 }
 
 .detailTopGrid {
@@ -107,4 +118,130 @@ $pending-accounts-grid: minmax(120px, 0.8fr) minmax(160px, 1.2fr)
   border: none;
   box-shadow: 0 4px 10px 1px rgba(0, 0, 0, 0.1);
   cursor: pointer;
+}
+
+.revokeButton {
+  grid-column: 3;
+  grid-row: 2;
+  height: 40px;
+  background-color: v.$admin-delete;
+  color: white;
+  line-height: 1;
+  font-weight: normal;
+  font-size: 16px;
+  border: none;
+  box-shadow: 0 4px 10px 1px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+}
+
+.revokeModal {
+  width: 440px;
+  max-width: 100%;
+  max-height: 88vh;
+  overflow-y: auto;
+  background-color: v.$admin-tab-join-requests;
+  color: white;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
+  padding: 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.revokeHeading {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.15;
+  text-transform: lowercase;
+}
+
+.revokeText {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.4;
+  text-transform: lowercase;
+}
+
+.revokePreview {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  background-color: white;
+}
+
+.revokePreviewLabel {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.35;
+  opacity: 0.85;
+  text-transform: lowercase;
+}
+
+.revokePreviewLine {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.4;
+  white-space: pre-line;
+  text-transform: lowercase;
+  color: black;
+}
+
+.revokeReasonTextarea {
+  width: 100%;
+  min-height: 100px;
+  box-sizing: border-box;
+  border: 1px solid v.$admin-decline;
+  // lighter shade of the revoke button red (v.$admin-delete = #db0303)
+  background-color: rgba(219, 3, 3, 0.1);
+  padding: 8px;
+  resize: none;
+  font-size: 16px;
+  font-family: inherit;
+  color: black;
+
+  &::placeholder {
+    color: v.$admin-delete;
+  }
+}
+
+.revokeError {
+  margin: 0;
+  font-size: 14px;
+  color: #ffd2dc;
+  text-transform: lowercase;
+}
+
+.revokeButtons {
+  margin-top: 6px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.revokeConfirmButton {
+  background-color: v.$admin-delete;
+  color: white;
+  border: none;
+  padding: 10px 12px;
+  font-size: 16px;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.revokeCancelButton {
+  background-color: white;
+  color: black;
+  border: none;
+  padding: 10px 12px;
+  font-size: 16px;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: not-allowed;
+  }
 }

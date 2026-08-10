@@ -28,6 +28,7 @@ type SortKey =
 
 interface Props {
   accounts: PendingAccount[]
+  canRevoke: boolean
 }
 
 function getFullName(account: PendingAccount) {
@@ -92,6 +93,11 @@ const PendingAccountsTable = (props: Props) => {
       xs.map((x) => (x.member_id === selectedId ? account : x))
     )
 
+  const removeAccount = (memberId: number) => {
+    setAccounts((xs) => xs.filter((x) => x.member_id !== memberId))
+    setSelectedId(null)
+  }
+
   useEffect(() => setAccounts(props.accounts), [])
 
   useEffect(() => {
@@ -126,7 +132,10 @@ const PendingAccountsTable = (props: Props) => {
     <div
       className={classnames(
         styles.wrapper,
-        selectedId !== null && pendingAccountStyles.wrapperDetailOpen
+        selectedId !== null &&
+          (props.canRevoke
+            ? pendingAccountStyles.wrapperDetailOpenTall
+            : pendingAccountStyles.wrapperDetailOpen)
       )}
     >
       <PageSizeControl pageSize={pageSize} setPageSize={handlePageSizeChange} />
@@ -298,6 +307,8 @@ const PendingAccountsTable = (props: Props) => {
                   <PendingAccountDetail
                     account={account}
                     updateAccount={updateSelectedAccount}
+                    canRevoke={props.canRevoke}
+                    removeAccount={removeAccount}
                   />
                 )}
               </div>
