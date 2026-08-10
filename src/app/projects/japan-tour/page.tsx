@@ -20,7 +20,8 @@ export default () => {
       <div className="titleWrapper">
         <h1>japan tour 2009</h1>
         <Image
-          src="/project-logos/2009-japan.svg"
+          src={buildAssetUrl("images/project-logos/2009-japan.svg")}
+          unoptimized={true}
           alt="tour mascot"
           width={100}
           height={139}

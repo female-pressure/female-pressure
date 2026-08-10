@@ -339,7 +339,10 @@ const EditProjectsForm = ({ projectToEdit, onCancelEdit, onSaved }: Props) => {
             checked={form.current}
             onChange={(event) => updateForm({ current: event.target.checked })}
           />
-          <label htmlFor="project_current" className={formStyles.labelRight}>
+          <label
+            htmlFor="project_current"
+            className={classnames(formStyles.labelRight, styles.currentLabel)}
+          >
             project is current
           </label>
         </div>

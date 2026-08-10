@@ -273,7 +273,7 @@ export default () => {
           <br />
           <Link href="/">
             <Image
-              src="/project-logos/logo-old-color.svg"
+              src={buildAssetUrl("images/project-logos/logo-old-color.svg")}
               unoptimized={true}
               width="110"
               height="110"
@@ -507,7 +507,7 @@ export default () => {
           <br />
           <Link href="/">
             <Image
-              src="/project-logos/logo-old-color.svg"
+              src={buildAssetUrl("images/project-logos/logo-old-color.svg")}
               unoptimized={true}
               width="110"
               height="110"
@@ -759,7 +759,7 @@ export default () => {
           <br />
           <Link href="/">
             <Image
-              src="/project-logos/logo-old-color.svg"
+              src={buildAssetUrl("images/project-logos/logo-old-color.svg")}
               unoptimized={true}
               width="110"
               height="110"
@@ -993,7 +993,7 @@ export default () => {
           <br />
           <Link href="/">
             <Image
-              src="/project-logos/logo-old-color.svg"
+              src={buildAssetUrl("images/project-logos/logo-old-color.svg")}
               unoptimized={true}
               width="110"
               height="110"
@@ -1241,7 +1241,7 @@ export default () => {
           <br />
           <Link href="/">
             <Image
-              src="/project-logos/logo-old-color.svg"
+              src={buildAssetUrl("images/project-logos/logo-old-color.svg")}
               unoptimized={true}
               width="110"
               height="110"
@@ -1496,7 +1496,7 @@ export default () => {
           <br />
           <Link href="/">
             <Image
-              src="/project-logos/logo-old-color.svg"
+              src={buildAssetUrl("images/project-logos/logo-old-color.svg")}
               unoptimized={true}
               width="110"
               height="110"
@@ -1735,7 +1735,7 @@ export default () => {
           <br />
           <Link href="/">
             <Image
-              src="/project-logos/logo-old-color.svg"
+              src={buildAssetUrl("images/project-logos/logo-old-color.svg")}
               unoptimized={true}
               width="110"
               height="110"
@@ -1943,7 +1943,7 @@ export default () => {
           <br />
           <Link href="/">
             <Image
-              src="/project-logos/logo-old-color.svg"
+              src={buildAssetUrl("images/project-logos/logo-old-color.svg")}
               unoptimized={true}
               width="110"
               height="110"
@@ -2180,7 +2180,7 @@ export default () => {
           <br />
           <Link href="/">
             <Image
-              src="/project-logos/logo-old-color.svg"
+              src={buildAssetUrl("images/project-logos/logo-old-color.svg")}
               unoptimized={true}
               width="110"
               height="110"
@@ -2422,7 +2422,7 @@ export default () => {
           <br />
           <Link href="/">
             <Image
-              src="/project-logos/logo-old-color.svg"
+              src={buildAssetUrl("images/project-logos/logo-old-color.svg")}
               unoptimized={true}
               width="110"
               height="110"

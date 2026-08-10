@@ -22,7 +22,8 @@ export default () => {
         <div className="titleWrapper">
           <h1>FACTS 2017</h1>
           <Image
-            src="/project-logos/2017-FACTS.svg"
+            src={buildAssetUrl("images/project-logos/2017-FACTS.svg")}
+            unoptimized={true}
             alt="FACTS 2017 logo"
             width={100}
             height={100}

@@ -376,7 +376,13 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
                   updateForm({ is_special: event.target.checked })
                 }
               />
-              <label htmlFor="is_special" className={formStyles.labelRight}>
+              <label
+                htmlFor="is_special"
+                className={classnames(
+                  formStyles.labelRight,
+                  styles.specialLabel
+                )}
+              >
                 this podcast is a special edition
               </label>
             </div>

@@ -20,7 +20,8 @@ export default async () => {
       <div className="titleWrapper">
         <h1>open:sounds</h1>
         <Image
-          src="/project-logos/2005-opensounds.svg"
+          src={buildAssetUrl("images/project-logos/2005-opensounds.svg")}
+          unoptimized={true}
           alt="open:sounds logo"
           width={100}
           height={100}

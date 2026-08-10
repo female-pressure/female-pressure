@@ -30,7 +30,8 @@ export default async () => {
           title="https://www.youtube.com/playlist?list=PLB46C048B2CC675EE"
         >
           <Image
-            src="/project-logos/2008-dvd1.svg"
+            src={buildAssetUrl("images/project-logos/2008-dvd1.svg")}
+            unoptimized={true}
             alt="dvd1 logo"
             width={100}
             height={100}

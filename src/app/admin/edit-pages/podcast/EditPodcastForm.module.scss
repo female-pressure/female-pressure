@@ -53,6 +53,11 @@
   font-family: inherit;
 }
 
+// match the form field labels (14px) rather than the default body text size
+.specialLabel {
+  font-size: 14px;
+}
+
 .noSpinner {
   appearance: textfield;
   -moz-appearance: textfield;

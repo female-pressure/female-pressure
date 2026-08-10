@@ -25,7 +25,8 @@ export default async () => {
       <div className="titleWrapper">
         <h1>die vorspiel&shy;service</h1>
         <Image
-          src="/project-logos/2009-vorspielservice.svg"
+          src={buildAssetUrl("images/project-logos/2009-vorspielservice.svg")}
+          unoptimized={true}
           alt="die vorspielservice logo"
           width={100}
           height={100}

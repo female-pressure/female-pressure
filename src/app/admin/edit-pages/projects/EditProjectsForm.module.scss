@@ -41,6 +41,11 @@
   max-width: 135px;
 }
 
+// match the form field labels (14px) rather than the default body text size
+.currentLabel {
+  font-size: 14px;
+}
+
 .browseRow {
   display: flex;
   align-items: center;

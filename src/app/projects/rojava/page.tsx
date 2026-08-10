@@ -29,7 +29,8 @@ export default async () => {
           title="https://femalepressure.bandcamp.com/album/music-awareness-solidarity-w-rojava-revolution"
         >
           <Image
-            src="/project-logos/2016-rojava.svg"
+            src={buildAssetUrl("images/project-logos/2016-rojava.svg")}
+            unoptimized={true}
             alt="#rojava logo"
             width={100}
             height={100}

@@ -1,5 +1,6 @@
 import { connection } from "next/server"
 import Image from "next/image"
+import { buildAssetUrl } from "@/lib/app"
 import { podcastItems } from "@/db/models/podcastModel"
 import PodcastClient from "./PodcastClient"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
@@ -69,7 +70,8 @@ const PodcastPage = async () => {
           rel="noopener noreferrer"
         >
           <Image
-            src="/project-logos/2018-podcast.svg"
+            src={buildAssetUrl("images/project-logos/2018-podcast.svg")}
+            unoptimized={true}
             alt="female:pressure podcast logo"
             width={100}
             height={100}
