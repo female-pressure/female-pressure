@@ -14,8 +14,6 @@ import classNames from "classnames"
 
 import styles from "./home.module.scss"
 
-export const dynamic = "force-dynamic"
-
 export default async function Home() {
   const currentProjects = await getCurrentProjects()
   const randomMember = await getRandomMember()

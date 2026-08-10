@@ -114,7 +114,7 @@ export interface CountryData {
   value?: number
 }
 
-export interface GlobeOptions {
+interface GlobeOptions {
   rootElement: HTMLElement
   data: CountryData[]
   interactive?: boolean

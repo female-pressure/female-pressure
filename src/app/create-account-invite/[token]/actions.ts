@@ -11,9 +11,7 @@ export type InviteAccountResult =
   | { success: true }
   | { success: false; errors: Record<string, string[]> }
 
-export type InviteCreateAccountFormData = z.input<
-  typeof inviteCreateAccountSchema
->
+type InviteCreateAccountFormData = z.input<typeof inviteCreateAccountSchema>
 
 export async function submitInviteAccount(
   prevState: InviteAccountResult,

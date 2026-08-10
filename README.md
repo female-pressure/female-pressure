@@ -85,6 +85,14 @@ to fetch the dump.
 ./dev fix
 ```
 
+### Find unused files, dependencies and exports
+
+Runs [knip](https://knip.dev/) to report unused files, dependencies and exports.
+
+```sh
+./dev knip
+```
+
 ### Sync dependencies
 
 Dependencies may be updated in the project. Use the sync command to

@@ -21,7 +21,7 @@ interface LocationsFieldProps {
   infoBubble?: React.ReactNode
 }
 
-export const LocationsField: React.FC<LocationsFieldProps> = ({
+const LocationsField: React.FC<LocationsFieldProps> = ({
   locations,
   setLocations,
   removeLocation,

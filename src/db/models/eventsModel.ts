@@ -247,5 +247,3 @@ export {
   insertEvent,
   updateEvent,
 }
-
-export type { EventFormOptions, EventInsert }

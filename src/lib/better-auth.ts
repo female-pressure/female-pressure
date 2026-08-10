@@ -1,9 +1,6 @@
 import { betterAuth } from "better-auth"
 import { pool } from "@/db/db"
-import { fpAuthPlugin, isAdminRole } from "./auth-plugin"
-
-// Re-export isAdminRole from auth-plugin
-export { isAdminRole }
+import { fpAuthPlugin } from "./auth-plugin"
 
 export const auth = betterAuth({
   database: pool,
@@ -21,5 +18,3 @@ export const auth = betterAuth({
     fpAuthPlugin(),
   ],
 })
-
-export type Auth = typeof auth

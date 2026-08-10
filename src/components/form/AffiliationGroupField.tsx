@@ -25,7 +25,7 @@ import webLinkStyles from "./WebLinkGroupField.module.scss"
 import formStyles from "./Form.module.scss"
 import styles from "./AffiliationGroupField.module.scss"
 
-export interface Affiliation {
+interface Affiliation {
   name: string
   url: string | null
 }

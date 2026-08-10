@@ -27,7 +27,7 @@ export type ProjectItem = {
   current: boolean | null
 }
 
-export type ProjectKey = {
+type ProjectKey = {
   year_from: number
   project: string
 }

@@ -24,7 +24,7 @@ export type LinkItem = {
   language: string
 }
 
-export type LinkKey = {
+type LinkKey = {
   category: string
   link_name: string
 }

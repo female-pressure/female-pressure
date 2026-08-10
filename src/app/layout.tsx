@@ -9,12 +9,7 @@ import Header from "@/components/header/Header"
 import Footer from "@/components/footer/Footer"
 import { getBaseUrl } from "@/lib/app"
 
-import { config } from "@fortawesome/fontawesome-svg-core"
-import "@fortawesome/fontawesome-svg-core/styles.css"
-
 import "@/styles/global.scss"
-
-config.autoAddCss = false
 
 const gravity = localFont({
   src: [

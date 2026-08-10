@@ -268,7 +268,7 @@ const checkEmailExists = async function (email: string): Promise<boolean> {
  * Get member by ID for session validation.
  * Returns current role/status from database on every request.
  */
-export interface SessionMember {
+interface SessionMember {
   memberId: string
   email: string
   slug: string

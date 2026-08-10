@@ -1,7 +1,7 @@
 import { cache } from "react"
 import { runQuery } from "../db"
 
-export interface IconLink {
+interface IconLink {
   name: string
   icon_svg: string
   dom_parts: string[]

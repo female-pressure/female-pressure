@@ -1,6 +1,6 @@
 import { fetchOne, runQuery } from "../db"
 
-export interface AdminInfoMetrics {
+interface AdminInfoMetrics {
   pendingJoinRequests: number
   pendingMailingListRequests: number
   approvedMembersWithoutAccount: number

@@ -1,25 +1,14 @@
 import { runQuery, runUpdateQuery } from "../db"
 import type PressReview from "../../interfaces/models/pressReview"
 
-// A press row as stored: journal and article are the required parts of the
-// primary key; art_link, iso2 and author are optional (nullable) in the table.
-export interface PressReviewRow {
-  date: Date
-  journal: string
-  article: string
-  art_link: string | null
-  iso2: string | null
-  author: string | null
-}
-
 // The composite primary key (date, journal, article) identifying a row.
-export interface PressReviewKey {
+interface PressReviewKey {
   date: string
   journal: string
   article: string
 }
 
-export interface PressReviewInsert {
+interface PressReviewInsert {
   date: string
   journal: string
   article: string

@@ -14,7 +14,7 @@ interface CustomUser {
 }
 
 // Create the auth client (no plugins needed - we use custom endpoints)
-export const authClient = createAuthClient({
+const authClient = createAuthClient({
   baseURL: process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000",
 })
 

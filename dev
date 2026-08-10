@@ -15,7 +15,7 @@ main() {
     fi
 
     case $1 in
-        build|check|format|fix|psql|setup|shell|start|stop|sync|db-export)
+        build|check|format|fix|knip|psql|setup|shell|start|stop|sync|db-export)
             $1
             ;;
         deploy)
@@ -62,6 +62,7 @@ Commands:
     start     Start containers
     stop      Stop containers
     check     Run syntaxchecks, typechecks and unittests
+    knip      Find unused files, dependencies and exports
     build     Build the app locally
     deploy    Deploy to <target>
     format    Format code with prettier
@@ -156,6 +157,10 @@ run_tests() {
 
 fix() {
   run yarn format
+}
+
+knip() {
+    run yarn knip
 }
 
 build() {

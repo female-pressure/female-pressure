@@ -3,7 +3,7 @@ import type { Role } from "@/interfaces/Role"
 
 // The admin hierarchy, least to most privileged. A member's admin_status grants
 // access to its own level and every level below it (the ">=" rule).
-export const ADMIN_LEVELS: AdminLevel[] = ["approval", "admin", "superadmin"]
+const ADMIN_LEVELS: AdminLevel[] = ["approval", "admin", "superadmin"]
 
 // True when `role` meets or exceeds `minimum`. Takes the full Role (which
 // includes the non-admin "member"); non-admin values aren't in ADMIN_LEVELS, so

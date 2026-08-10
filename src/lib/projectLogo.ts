@@ -1,7 +1,7 @@
 import { promises as fs } from "fs"
 import path from "path"
 
-export const MAX_LOGO_BYTES = 3 * 1024 * 1024
+const MAX_LOGO_BYTES = 3 * 1024 * 1024
 
 // mime → stored filename extension
 const EXTENSION: Record<string, string> = {
@@ -35,7 +35,7 @@ const projectLogoDir = (): string => {
 // this removes the known SVG script vectors before the file is written. It's a
 // targeted strip (not a full DOM sanitizer): <script> / <foreignObject>
 // elements, on* event-handler attributes, and javascript: href / xlink:href.
-export const sanitizeSvg = (svg: string): string =>
+const sanitizeSvg = (svg: string): string =>
   svg
     .replace(/<\s*(script|foreignObject)\b[\s\S]*?<\s*\/\s*\1\s*>/gi, "")
     .replace(/<\s*(script|foreignObject)\b[^>]*?\/\s*>/gi, "")

@@ -11,7 +11,7 @@ export type CreateAccountResult =
       errors: Record<string, string[]>
     }
 
-export type CreateAccountFormData = z.input<typeof createAccountSchema>
+type CreateAccountFormData = z.input<typeof createAccountSchema>
 
 export async function createAccountAction(
   prevState: CreateAccountResult,

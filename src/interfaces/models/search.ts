@@ -31,12 +31,6 @@ interface Member {
   year_deceased?: string | null
 }
 
-interface FilterData {
-  genres: Genres
-  workfields: WorkFields
-  locations: { continents: Continent[] }
-}
-
 type SortOrder = "followed"
 
 interface SearchState {
@@ -73,7 +67,6 @@ type PageSize = 10 | 25 | 50 | "all"
 export type {
   Continent,
   Location,
-  FilterData,
   Genres,
   Member,
   PageSize,

@@ -24,7 +24,7 @@ export type PressItem = {
   author: string | null
 }
 
-export type PressKey = {
+type PressKey = {
   date: string
   journal: string
   article: string

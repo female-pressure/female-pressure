@@ -3,7 +3,7 @@ import type { Continent, Location } from "@/interfaces/models/search"
 import { log } from "@/lib/log"
 import { runQuery } from "../db"
 
-export interface Country {
+interface Country {
   iso2: string
   name: string
 }

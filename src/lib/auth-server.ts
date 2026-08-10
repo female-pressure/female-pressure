@@ -13,7 +13,7 @@ import { hasAdminLevel } from "@/lib/adminAccess"
 
 export class AuthenticationError extends Error {}
 
-export interface SessionUser {
+interface SessionUser {
   memberId?: string
   slug?: string
   role: Role
@@ -22,7 +22,7 @@ export interface SessionUser {
   name?: string
 }
 
-export interface Session {
+interface Session {
   user: SessionUser
   needsRefresh?: boolean // Flag to indicate if cookie should be refreshed
   sessionToken?: string // Token for refreshing

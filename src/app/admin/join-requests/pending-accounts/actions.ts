@@ -15,7 +15,7 @@ import {
 import { getMaxCatalogInterval } from "@/db/models/maxCatalogModel"
 import { formatDuration } from "@/lib/timeFormat"
 
-export type RevokeApprovalResult = { ok: true } | { ok: false; error: string }
+type RevokeApprovalResult = { ok: true } | { ok: false; error: string }
 
 export async function resendCreateAccountLink(
   email: string,

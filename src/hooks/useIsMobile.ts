@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-export const MOBILE_BREAKPOINT = 880
+const MOBILE_BREAKPOINT = 880
 
 export function useIsMobile() {
   const [isMobile, setIsMobile] = useState(false)

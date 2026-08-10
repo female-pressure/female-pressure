@@ -15,7 +15,7 @@ const SESSION_DURATION_MS = 30 * 24 * 60 * 60 * 1000
 // Refresh threshold: 1 day in milliseconds
 const REFRESH_THRESHOLD_MS = 24 * 60 * 60 * 1000
 
-export interface DbSession {
+interface DbSession {
   member_id: number
   token: string // stored as SHA-256 hash
   expires_at: Date
@@ -33,7 +33,7 @@ function hashToken(token: string): string {
 /**
  * Generate a random session token
  */
-export function generateSessionToken(): string {
+function generateSessionToken(): string {
   return `fp_${crypto.randomBytes(32).toString("hex")}`
 }
 

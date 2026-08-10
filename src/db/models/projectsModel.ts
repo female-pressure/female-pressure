@@ -1,7 +1,7 @@
 import { runQuery, runUpdateQuery } from "../db"
 import type Project from "../../interfaces/models/projects"
 
-export interface ProjectAdminRow {
+interface ProjectAdminRow {
   year_from: number
   year_to: number | null
   year: string
@@ -12,12 +12,12 @@ export interface ProjectAdminRow {
   current: boolean | null
 }
 
-export interface ProjectKey {
+interface ProjectKey {
   year_from: number
   project: string
 }
 
-export interface ProjectInsert {
+interface ProjectInsert {
   year_from: number
   year_to: number | null
   project: string

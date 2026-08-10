@@ -1,7 +1,7 @@
 import { runQuery, runUpdateQuery } from "../db"
 import type { Category } from "@/interfaces/models/links"
 
-export interface AdminLink {
+interface AdminLink {
   category: string
   cat_title: string
   link_name: string
@@ -9,24 +9,24 @@ export interface AdminLink {
   language: string
 }
 
-export interface LinkKey {
+interface LinkKey {
   category: string
   link_name: string
 }
 
-export interface LinkInsert {
+interface LinkInsert {
   category: string
   link_name: string
   link: string
   language: string
 }
 
-export interface CategoryItem {
+interface CategoryItem {
   category: string
   cat_title: string
 }
 
-export interface CategoryWithCount {
+interface CategoryWithCount {
   category: string
   cat_title: string
   link_count: number

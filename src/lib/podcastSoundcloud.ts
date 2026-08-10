@@ -1,4 +1,4 @@
-export interface SoundCloudOembedResponse {
+interface SoundCloudOembedResponse {
   title: string
   description: string
   html: string
@@ -21,7 +21,7 @@ const TRACKLIST_SPLIT = /\n\s*TRACKLIST:?\s*\n/i
 
 const URL_LINE = /^https?:\/\//i
 
-export function isSoundCloudPageUrl(url: string): boolean {
+function isSoundCloudPageUrl(url: string): boolean {
   try {
     const parsed = new URL(url.trim())
     return SOUNDCLOUD_HOSTS.has(parsed.hostname)
@@ -30,7 +30,7 @@ export function isSoundCloudPageUrl(url: string): boolean {
   }
 }
 
-export function isSoundCloudSetUrl(url: string): boolean {
+function isSoundCloudSetUrl(url: string): boolean {
   try {
     return new URL(url.trim()).pathname.includes("/sets/")
   } catch {
@@ -46,7 +46,7 @@ function escapeHtml(value: string): string {
     .replaceAll('"', "&quot;")
 }
 
-export function plainTextSectionToHtml(text: string): string {
+function plainTextSectionToHtml(text: string): string {
   const lines = text
     .trim()
     .split("\n")
@@ -64,7 +64,7 @@ export function plainTextSectionToHtml(text: string): string {
     .join("<br>\n")
 }
 
-export function parsePodcastTitle(title: string): {
+function parsePodcastTitle(title: string): {
   number: number
   recording_artist: string
 } | null {
@@ -83,7 +83,7 @@ export function parsePodcastTitle(title: string): {
   return { number, recording_artist }
 }
 
-export function splitDescription(description: string): {
+function splitDescription(description: string): {
   bioText: string
   tracklist: string[]
 } {
@@ -112,7 +112,7 @@ export function isPodcastIframeHtml(value: string): boolean {
   return value.trim().toLowerCase().startsWith("<iframe")
 }
 
-export function extractIframeSrc(html: string): string | null {
+function extractIframeSrc(html: string): string | null {
   const match = html.trim().match(/<iframe[^>]+src="([^"]+)"/i)
   return match?.[1]?.replaceAll("&amp;", "&") ?? null
 }
@@ -120,7 +120,7 @@ export function extractIframeSrc(html: string): string | null {
 // force the classic (compact) soundcloud player: artwork shown whole as a
 // small square on the left, rather than the tall visual player that crops the
 // artwork into a wide background banner.
-export function forceClassicPlayer(src: string): string {
+function forceClassicPlayer(src: string): string {
   try {
     const url = new URL(src)
     url.searchParams.set("visual", "false")

@@ -32,9 +32,7 @@ interface WorkFieldsAndGenresFieldProps {
   genresInfo?: React.ReactNode
 }
 
-export const WorkFieldsAndGenresField: React.FC<
-  WorkFieldsAndGenresFieldProps
-> = ({
+const WorkFieldsAndGenresField: React.FC<WorkFieldsAndGenresFieldProps> = ({
   availableWorkFields,
   availableGenres,
   selectedWorkFields,

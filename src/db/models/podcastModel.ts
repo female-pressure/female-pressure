@@ -1,7 +1,7 @@
 import { runQuery, runUpdateQuery } from "../db"
 import type Podcast from "../../interfaces/models/podcast"
 
-export interface PodcastInsert {
+interface PodcastInsert {
   number: number
   is_special: boolean
   special_title: string | null
@@ -13,7 +13,7 @@ export interface PodcastInsert {
   comment: string | null
 }
 
-export interface PodcastUpdate {
+interface PodcastUpdate {
   number: number
   is_special: boolean
   special_title: string | null
