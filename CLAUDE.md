@@ -9,6 +9,7 @@ This project uses a custom `./dev` script for development tasks:
 - `./dev` - Start the Next.js development server with Turbopack (equivalent to `yarn dev`)
 - `./dev setup` - Initial setup of dev containers and dependencies (creates .envrc, builds containers, installs dependencies)
 - `./dev check` - Run format check, linting, typecheck, and tests
+- `./dev knip` - Find unused files, dependencies, and exports (knip)
 - `./dev test [module]` - Run tests (optionally for a specific module)
 - `./dev build` - Build the application for production with Turbopack
 - `./dev fix` - Format code with prettier (alias for `./dev format`)
@@ -20,6 +21,8 @@ This project uses a custom `./dev` script for development tasks:
 - `./dev shell` - Drop into a bash shell in the dev container
 - `./dev sync` - Sync/install JavaScript dependencies in the dev container
 - `./dev rebuild [container]` - Rebuild specific container or all containers
+- `./dev migrate <command>` - Run database migrations via node-pg-migrate (create, up, down, redo)
+- `./dev db-export` - Export source of database functions, procedures, types, and views to db-source/
 - `./dev deploy <target>` - Deploy to staging (production deployment via separate script)
 
 ### Direct yarn commands
@@ -33,6 +36,9 @@ This project uses a custom `./dev` script for development tasks:
 - `yarn test:watch` - Jest in watch mode
 - `yarn format` - Format code with prettier
 - `yarn check-format` - Check code formatting without making changes
+- `yarn knip` - Find unused files, dependencies, and exports
+- `yarn db-export` - Export database object source code (runs `scripts/export-db-functions.js`)
+- `yarn migrate:up` / `migrate:down` / `migrate:redo` / `migrate:create` - Database migrations via node-pg-migrate
 
 ## Architecture Overview
 
@@ -44,7 +50,7 @@ This project uses a custom `./dev` script for development tasks:
 - **Build Tool**: Turbopack (enabled for both dev and production builds)
 - **Development**: Docker Compose with dev containers and direnv configuration
 - **Validation**: Zod v4 for schemas and form validation
-- **Icons**: Font Awesome via React component library
+- **Icons**: Inline SVG icon components (`src/components/vectors/`) plus static SVGs in `/public/icons` and `/public/symbols`
 - **Charts**: AmCharts5 for interactive world map visualization
 
 ### Project Structure
@@ -52,7 +58,7 @@ This project uses a custom `./dev` script for development tasks:
 #### Core Application (`src/app/`)
 
 - **App Router**: Next.js 16.2 app directory with typed routes and Cache Components enabled
-- **Routes**: `/about`, `/admin` (admin-members, edit-catalogs, edit-pages, info-area, join-requests, member-updates), `/code-of-conduct`, `/create-account`, `/event-guidelines`, `/events`, `/faq`, `/feedback`, `/gdpr`, `/home`, `/interactive-globe`, `/join`, `/links`, `/member`, `/merch`, `/p` (profiles), `/pictures`, `/press-review`, `/projects`, `/search`
+- **Routes**: `/about`, `/admin` (admin-members, edit-catalogs, edit-pages, info-area, join-requests, member-updates), `/code-of-conduct`, `/create-account`, `/create-account-invite`, `/event-guidelines`, `/events`, `/faq`, `/feedback`, `/gdpr`, `/home`, `/interactive-globe`, `/join`, `/links`, `/member`, `/merch`, `/p` (profiles), `/pictures`, `/press-review`, `/projects`, `/search`
 - **API Routes** (`src/app/api/`):
   - `/auth/*` - better-auth handler (`[...all]`) plus custom `login`, `logout`, `logout-all` routes
   - `/admin` - admin-only data endpoints
@@ -80,7 +86,7 @@ This project uses a custom `./dev` script for development tasks:
 
 #### Authentication System
 
-- **Provider**: better-auth v1.6 with email/password credentials
+- **Provider**: better-auth v1.6 with a custom `fp-auth` plugin (built-in email/password is disabled); authenticates email or legacy username + password against the members table
 - **Session Management**: Database-backed sessions (see `sessionModel`) with custom user properties (memberId, role, slug)
 - **Email Verification**: Custom flow with encrypted tokens using crypto utilities
 - **Member System**: Role-based access (member/admin status) with custom callbacks
@@ -104,14 +110,13 @@ This project uses a custom `./dev` script for development tasks:
 - **Member Profile**: Comprehensive profile management, preview, and display with follow functionality
 - **Map Integration**: AmCharts5 for interactive world map in `/interactive-globe`
 - **Shared Components**: Common UI elements in `src/components/shared/`
-- **Context**: React Context for global state in `src/context/`
 - **Hooks**: Custom React hooks in `src/hooks/`
 
 #### Database Patterns
 
 - **Typed Queries**: Custom generic `runQuery<T>()` and `runUpdateQuery()` functions with TypeScript return types
 - **Model Separation**: Domain-specific models with clear responsibilities (21 model files)
-- **Validation**: Zod v4 schemas in `src/lib/zod.ts` for form and API validation
+- **Validation**: Zod v4 schemas in `src/lib/validation/` (`schemas.ts`, `validators.ts`) for form and API validation
 - **Error Handling**: Custom error types (AuthenticationFailure, etc.) for different error scenarios
 - **Interfaces**: TypeScript interfaces in `src/interfaces/` and `src/interfaces/models/` for type safety
 
@@ -120,6 +125,7 @@ This project uses a custom `./dev` script for development tasks:
 #### Docker Setup
 
 - **Compose File**: `.devcontainer/docker-compose.yml` defines two services: `app` and `db`
+- **Node Version**: v24.14.0, pinned consistently via `.nvmrc`, the Dockerfile `NODE_VERSION` arg, and the CI workflow
 - **App Container**: Node.js development environment with workspace mounted at `/workspace`
 - **DB Container**: PostgreSQL with persistent volume (`db-data`) and health checks
 - **Secrets**: Database password managed via Docker secrets (`db/password.txt`)
@@ -145,7 +151,7 @@ This project uses a custom `./dev` script for development tasks:
   - Custom rule: `no-console: 2` (error level) to prevent console statements
 - **Prettier**: Version 3.8 for code formatting (configured via `.prettierrc`)
 - **TypeScript**: Version 5 with strict configuration
-  - Target: ES2015
+  - Target: ES2017
   - Module resolution: bundler
   - Incremental builds enabled
   - Next.js plugin for typed routes and IDE integration
@@ -165,7 +171,7 @@ This project uses a custom `./dev` script for development tasks:
 - **Email System**: Nodemailer v9 for email verification and password reset flows
 - **Crypto**: Custom encryption utilities (`src/lib/crypto.ts`) for sensitive data (tokens, member IDs)
 - **Search**: Advanced search functionality with location filtering and geographic queries
-- **Validation**: Centralized Zod schemas in `src/lib/validation.ts` and `src/lib/zod.ts`
+- **Validation**: Centralized Zod schemas in `src/lib/validation/` (`schemas.ts`, `validators.ts`, with reusable messages in `errorMessages.ts`)
 - **Service Layer**: Utility functions in `src/lib/service.ts` for common operations
 
 ### Project Conventions
@@ -186,8 +192,19 @@ This project uses a custom `./dev` script for development tasks:
 
 ### Public Assets
 
+Only a small set of static assets is served locally from `/public/`. Larger media (images, PDFs, merch, uploaded project logos) now lives on the `assets.femalepressure.net` subdomain and is referenced via the `buildAssetUrl` helper (`src/lib/app.ts`, base `https://assets.femalepressure.net`).
+
 - **Fonts**: Custom Gravity font (regular and bold) in `/public/fonts/`
-- **Images**: Project images, pictures, and media in `/public/images/`
-- **Icons**: SVG icons and symbols in `/public/icons/` and `/public/symbols/`
-- **PDFs**: Documentation and resources in `/public/PDFs/`
-- **Merch**: Merchandise images in `/public/merch/`
+- **Icons**: SVG icons in `/public/icons/`
+- **Symbols**: SVG symbols in `/public/symbols/`
+- **Footer**: Footer assets in `/public/footer/`
+- **App icon/manifest**: `fp-main-logo.svg` and `web-app-manifest-*.png` at the `/public/` root
+- **Remote assets**: Images, PDFs, merch, and uploaded project logos served from `https://assets.femalepressure.net` via `buildAssetUrl`; project-logo uploads are written to the server's assets directory (`ASSETS_DIR`, see `src/lib/projectLogo.ts`)
+
+### Asset Subdomain (`assets.femalepressure.net`)
+
+Large and binary media are deliberately kept out of the repository and out of `/public/`. Instead they are hosted on the `assets.femalepressure.net` subdomain and referenced through the `buildAssetUrl(filename, path?)` helper in `src/lib/app.ts`, which joins the base `https://assets.femalepressure.net` with an optional path segment and the filename. This keeps the Next.js app and the git history free of heavy media while letting pages link to it with a single helper call.
+
+Media served from the subdomain includes project imagery (for example `images/japan/...` and `images/pussyriot/...`), uploaded project logos under `images/project-logos/...`, audio such as the opensounds tracklist (`opensounds/cd1/*.mp3`), PDF material like the FACTS survey reports and press releases, and merch images. Everything is addressed by relative path passed to `buildAssetUrl`.
+
+Uploads flow the other way through `src/lib/projectLogo.ts`, which validates and sanitizes an uploaded logo before writing it into the assets doc-root on the server (the absolute path behind the subdomain, configured via the `ASSETS_DIR` environment variable). Sanitizing matters as defence in depth because a file served raw from the assets domain would otherwise run any active content (such as script embedded in an SVG).
