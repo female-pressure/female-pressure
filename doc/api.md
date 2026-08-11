@@ -1,444 +1,84 @@
-# API Documentation
-
-This document describes the REST API endpoints available in the female:pressure application.
-
-## Base URL
-
-All API endpoints are prefixed with `/api/`
-
-## Authentication
-
-The application uses NextAuth.js for authentication. Most endpoints require authentication via session cookies or JWT tokens.
-
-## Endpoints
-
-### Authentication API
-
-#### `POST /api/auth/login`
-
-Authenticate user credentials.
-
-**Request Body:**
-
-```json
-{
-  "email": "string",
-  "password": "string"
-}
-```
-
-**Response:**
-
-- **200 OK**: Authentication successful
-
-```json
-{
-  "result": "authentication_result"
-}
-```
-
-- **400 Bad Request**: Invalid request data (ZodError)
-- **401 Unauthorized**: Authentication failed
-
-**Errors:**
-
-- Invalid email/password format
-- Invalid credentials
-- Account not found
-
----
-
-#### `POST /api/auth/reset-password-request`
-
-Request password reset for a user account.
-
-**Request Body:**
-
-```json
-{
-  "email": "string"
-}
-```
-
-**Response:**
-
-- **200 OK**: Reset email sent successfully
-
-```json
-{
-  "nextState": "success"
-}
-```
-
-- **200 OK**: Old member account detected
-
-```json
-{
-  "nextState": "old-member",
-  "token": "base64_encoded_token"
-}
-```
-
-- **200 OK**: Member status returned
-
-```json
-{
-  "nextState": "member_status"
-}
-```
-
-- **404 Not Found**: Email does not exist
-- **500 Internal Server Error**: Multiple records found
-
----
-
-#### `POST /api/auth/reset-password`
-
-Reset user password using token.
-
-**Request Body:**
-
-```json
-{
-  "token": "string",
-  "password": "string"
-}
-```
-
-**Response:**
-
-- **200 OK**: Password reset successful
-
-```json
-{
-  "message": "password saved, please proceed to login"
-}
-```
-
-- **400 Bad Request**: Invalid token, missing data, or password too short
-
-**Validation:**
-
-- Password minimum length: 8 characters
-- Token must be valid and not expired
-
----
-
-#### `POST /api/auth/verify-email-request`
-
-Request email verification for member account.
-
-**Request Body:**
-
-```json
-{
-  "email": "string",
-  "token": "string"
-}
-```
-
-**Response:**
-
-- **200 OK**: Verification email sent
-
-```json
-{
-  "success": true
-}
-```
-
-- **200 OK**: Error occurred
-
-```json
-{
-  "success": false,
-  "errors": ["error_message"]
-}
-```
-
-**Token Validation:**
-
-- Token must be base64 encoded encrypted member data
-- Member must exist in database
-- GDPR consent must be given
-- Email verification hash valid for 60 minutes
-
-**Error Cases:**
-
-- Invalid token/member data
-- Member not found
-- Email already associated with another account
-- Database constraint violations
-- Email sending failures
-
----
-
-#### `POST /api/auth/old-login-reset-password-request`
-
-Handle password reset for legacy user accounts.
-
-**Request Body:**
-
-```json
-{
-  "oldLogin": "string",
-  "token": "string"
-}
-```
-
-**Response:**
-
-- **200 OK**: Old login verified
-
-```json
-{
-  "redirectTo": "/member/verify-email/{token}"
-}
-```
-
-- **200 OK**: Invalid token
-
-```json
-{
-  "success": false,
-  "errors": ["invalid token. please start the process again."]
-}
-```
-
-- **404 Not Found**: Username not found
-- **500 Internal Server Error**: Multiple records found
-
----
-
-#### `GET|POST /api/auth/[...nextauth]`
-
-NextAuth.js authentication handlers. Handles OAuth flows, session management, and authentication callbacks.
-
-**Supported Methods:** GET, POST  
-**Path:** Dynamic route handling NextAuth.js authentication
-
-### Member API
-
-#### `POST /api/member-follow/{slug}`
-
-Follow a member by their profile slug.
-
-**Authentication:** Required (session)
-
-**Path Parameters:**
-
-- `slug`: Member profile slug
-
-**Response:**
-
-- **200 OK**: Follow action successful
-
-```json
-{
-  "result": "follow_result"
-}
-```
-
-- **404 Not Found**: User not authenticated or member not found
-
----
-
-#### `DELETE /api/member-follow/{slug}`
-
-Unfollow a member by their profile slug.
-
-**Authentication:** Required (session)
-
-**Path Parameters:**
-
-- `slug`: Member profile slug
-
-**Response:**
-
-- **200 OK**: Unfollow action successful
-
-```json
-{
-  "result": "unfollow_result"
-}
-```
-
-- **404 Not Found**: User not authenticated or member not found
-
----
-
-#### `GET /api/member-profile`
-
-Get icon links for member profiles.
-
-**Response:**
-
-- **200 OK**: Icon links retrieved
-
-```json
-{
-  "iconLinks": "icon_links_data"
-}
-```
-
----
-
-#### `GET /api/member/random`
-
-Get a random member profile.
-
-**Response:**
-
-- **200 OK**: Random member data
-
-```json
-{
-  "randomMember": "member_data"
-}
-```
-
-### Search API
-
-#### `POST /api/member-search`
-
-Search for members with various filters and criteria.
-
-**Authentication:** Optional (affects results if logged in)
-
-**Request Body:**
-
-```json
-{
-  "term": "string",
-  "genreCategoryFilters": ["string"],
-  "genreFilters": ["string"],
-  "workfieldFilters": ["string"],
-  "locationFilters": [["continents"], ["countries"], ["cities"]],
-  "offset": "number",
-  "limit": "number",
-  "order": "string"
-}
-```
-
-**Query Parameters:**
-
-- `term`: Search term (minimum 2 characters)
-- `genreCategoryFilters`: Array of genre category filters
-- `genreFilters`: Array of genre filters
-- `workfieldFilters`: Array of work field filters
-- `locationFilters`: Three-level location filters [continent, country, city]
-- `offset`: Pagination offset (default: 0)
-- `limit`: Results limit (default: 10,000)
-- `order`: Sort order ("followed" for followed members first)
-
-**Response:**
-
-- **200 OK**: Search results
-
-```json
-{
-  "total": "number",
-  "results": ["member_search_results"]
-}
-```
-
-**Search Logic:**
-
-- Requires either search term (≥2 chars) or at least one filter
-- Maximum 10,000 results
-- Supports pagination with offset/limit
-- "followed" order prioritizes followed members (requires authentication)
-
----
-
-#### `POST /api/location-search`
-
-Search for geographic locations.
-
-**Request Body:**
-
-```json
-{
-  "term": "string"
-}
-```
-
-**Query Parameters:**
-
-- `term`: Location search term (minimum 2 characters)
-
-**Response:**
-
-- **200 OK**: Location results (max 25)
-
-```json
-["location_data_array"]
-```
-
-**Search Constraints:**
-
-- Minimum search term length: 2 characters
-- Maximum results: 25 locations
-- Returns empty array for invalid/short terms
-
-## Data Models
-
-### Request/Response Types
-
-#### Authentication Data Types
-
-- **Email**: Valid email address format
-- **Password**: Minimum 8 characters for resets
-- **Token**: Base64 encoded encrypted data
-
-#### Member Search
-
-- **Filters**: Arrays of filter values
-- **LocationFilters**: Three-tier structure [continent, country, city]
-- **Pagination**: Offset-based with configurable limits
-
-#### Error Responses
-
-```json
-{
-  "error": "string",
-  "errors": ["string"],
-  "success": false
-}
-```
-
-## Security Considerations
-
-### Authentication Security
-
-- JWT-based sessions via NextAuth.js
-- Encrypted member tokens for sensitive operations
-- Password reset tokens with expiration (configurable)
-- Email verification with 60-minute validity
-
-### Input Validation
-
-- Zod schema validation for all inputs
-- Minimum length requirements for search terms
-- SQL injection protection via parameterized queries
-- GDPR consent validation for email operations
-
-### Rate Limiting
-
-- Search result limits (10,000 members, 25 locations)
-- Token expiration for security operations
-- Database constraint enforcement
-
-## Error Handling
-
-### Common HTTP Status Codes
-
-- **200 OK**: Successful operation
-- **400 Bad Request**: Invalid input data or validation errors
-- **401 Unauthorized**: Authentication failed or required
-- **404 Not Found**: Resource not found or user not authorized
-- **500 Internal Server Error**: Database errors or unexpected failures
-
-### Error Response Format
-
-Most endpoints return structured error responses with detailed messages for client-side error handling and user feedback.
+# API reference
+
+Internal reference for the route handlers under `src/app/api`. These endpoints are consumed by the application's own frontend, not published as a public API. The source of truth is always the route handlers and their Zod schemas; this file is a map, not a contract, so keep payload detail in the code and use this to see what exists and who may call it.
+
+Last reconciled with the code: 2026-08-11.
+
+## authentication model
+
+Authentication uses **better-auth** with a custom `fp-auth` plugin (`src/lib/auth-plugin.ts`) that authenticates against the members table and creates database-backed sessions. The session is an opaque `fp-session` httpOnly cookie mapped to a row in the sessions table. There is no OAuth and no JWT.
+
+Server code reads the session via `auth()` in `src/lib/auth-server.ts`, which returns `{ user: { memberId, role, isAdmin, slug } }` or `null`. Three access tiers appear below:
+
+- **public** — no session required.
+- **session** — any logged-in member (`session.user` present).
+- **admin** / **superadmin** — logged-in member whose role clears the required admin level (`hasAdminLevel` / `requireSuperadmin`).
+
+Login flows through `POST /api/auth/login`, which wraps the plugin's `sign-in/fp` endpoint and sets the cookie. `/member/*` and `/admin/*` pages are additionally gated at the edge by `src/proxy.ts`.
+
+## auth endpoints
+
+| method | path | auth | purpose |
+| --- | --- | --- | --- |
+| POST | `/api/auth/login` | public | authenticate with email or legacy username + password; sets `fp-session`. returns `{ redirectTo }` instead if the email is unverified |
+| GET | `/api/auth/get-session` | session | return the current session (rolling refresh); clears the cookie if the session is invalid |
+| POST | `/api/auth/logout` | session | end the current session |
+| POST, DELETE | `/api/auth/logout-all` | session | end all of the member's sessions. an admin may pass `memberId` to log out another user |
+| POST | `/api/auth/reset-password-request` | public | start a password reset by email; also detects legacy accounts |
+| POST | `/api/auth/reset-password` | public (token) | set a new password with a valid token (min 8 chars) |
+| POST | `/api/auth/old-login-reset-password-request` | public (token) | reset path for legacy username accounts |
+| POST | `/api/auth/verify-email-request` | public (token) | request/redeem email verification; requires GDPR consent, hash valid 60 min |
+| GET, POST | `/api/auth/[...all]` | mixed | better-auth catch-all; exposes the plugin endpoints (`sign-in/fp`, `sign-out/fp`, `sign-out-all/fp`) |
+
+## member and content endpoints
+
+| method | path | auth | purpose |
+| --- | --- | --- | --- |
+| GET | `/api/member/random` | public | a random member profile for the showcase |
+| GET | `/api/member-profile` | public | icon-link catalog used on profiles |
+| POST | `/api/member-follow/{slug}` | session | follow a member by slug |
+| DELETE | `/api/member-follow/{slug}` | session | unfollow a member by slug |
+| GET | `/api/profile-preview` | session | preview a profile at a given access level (`self` / `member` / `public`) |
+| PUT | `/api/member/set-disclose-level` | session | member sets their own profile disclosure level; blocked while an admin holds the edit lock |
+| POST | `/api/feedback` | public | send a feedback email |
+
+## search endpoints
+
+| method | path | auth | purpose |
+| --- | --- | --- | --- |
+| POST | `/api/member-search` | public | member search. needs a term (min 2 chars) or at least one filter; capped at 10,000 results. a session enables the `followed` ordering |
+| POST | `/api/location-search` | public | geographic location search. term min 2 chars, max 25 results |
+
+Filters on member search: `term`, `genreCategoryFilters[]`, `genreFilters[]`, `workfieldFilters[]`, `locationFilters` (`[continents[], countries[], cities[]]`), plus `offset`, `limit`, `order`.
+
+## admin endpoints
+
+All require an admin session unless marked superadmin. Page-level admin sections are also guarded by `requireAdminLevel` in their layouts.
+
+| method | path | auth | purpose |
+| --- | --- | --- | --- |
+| POST, PUT, DELETE | `/api/admin/events` | admin | manage events |
+| POST, PUT, DELETE | `/api/admin/links` | admin | manage links |
+| POST, PUT, DELETE | `/api/admin/link-categories` | superadmin | manage link categories |
+| POST, PUT, DELETE | `/api/admin/press-review` | admin | manage press-review entries |
+| POST, PUT, DELETE | `/api/admin/projects` | admin | manage projects |
+| POST | `/api/admin/podcast` | admin | create a podcast entry |
+| PUT, DELETE | `/api/admin/podcast/{number}/{isSpecial}` | admin | update or delete a podcast episode |
+| POST | `/api/admin/podcast/fetch` | admin | fetch podcast metadata from the source |
+| GET | `/api/admin/join-requests` | admin | list pending join requests |
+| POST | `/api/admin/join-requests/{memberId}/approve` | admin | approve an applicant |
+| POST | `/api/admin/join-requests/{memberId}/decline` | admin | decline an applicant |
+| DELETE | `/api/admin/join-requests/{memberId}` | admin | delete a join request |
+| POST | `/api/admin/mailing-list-requests/{memberId}/complete` | admin | mark a mailing-list request complete |
+| GET | `/api/admin/member-search` | admin | member search for admin views |
+| GET | `/api/admin/member/{memberId}` | admin | member detail for admin views |
+| GET, POST | `/api/admin/member/{memberId}/comment` | admin | read or add an admin comment on a member |
+| GET, POST, DELETE | `/api/admin/member/{memberId}/lock` | admin | read, acquire, or release the admin edit lock on a member |
+| PUT | `/api/admin/set-disclose-level` | superadmin | set a member's disclosure level as an admin |
+
+## conventions
+
+- Inputs are validated with Zod (`src/lib/validation`, `src/lib/zod.ts`); malformed bodies return 400 with the flattened error.
+- Queries are parameterized (`runQuery` / `runUpdateQuery` in `src/db/db.ts`).
+- Common statuses: 200 ok, 400 invalid input, 401 not authenticated, 403 not authorized, 404 not found, 500 server error.
+- The result caps (10,000 members, 25 locations) are output limits, not rate limiting; there is no request rate limiting in these handlers.
