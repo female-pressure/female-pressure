@@ -5,18 +5,18 @@ import Image from "next/image"
 import { useRouter } from "next/navigation"
 
 import ConfirmModal from "@/components/shared/ConfirmModal"
-import Pager from "@/components/search/Pager"
+import PageSizeControl from "@/components/admin/PageSizeControl"
+import { PaginationFooter } from "@/components/admin/PaginationFooter"
 import AnimatedEye from "@/components/shared/AnimatedEye"
 import { buildAssetUrl } from "@/lib/app"
 import { ANIMATED_EYE_IMAGES, JAPAN_LOGO } from "@/lib/projectImages"
+import type { PageSize } from "@/interfaces/models/search"
 import EditProjectsForm, { type ProjectItem } from "./EditProjectsForm"
 import styles from "./page.module.scss"
 
 type Props = {
   projects: ProjectItem[]
 }
-
-const PAGE_SIZE = 10
 
 const projectKey = (item: Pick<ProjectItem, "year_from" | "project">) =>
   `${item.year_from} ${item.project}`
@@ -32,6 +32,7 @@ const EditProjectsManager = ({ projects }: Props) => {
   )
   const [deletingKey, setDeletingKey] = useState<string | null>(null)
   const [deleteError, setDeleteError] = useState<string | null>(null)
+  const [pageSize, setPageSize] = useState<PageSize>(10)
   const [currentPage, setCurrentPage] = useState(0)
   const [justSavedKey, setJustSavedKey] = useState<string | null>(null)
   const [highlightKey, setHighlightKey] = useState<string | null>(null)
@@ -51,11 +52,19 @@ const EditProjectsManager = ({ projects }: Props) => {
     [rows]
   )
 
-  const pages = Math.ceil(sortedRows.length / PAGE_SIZE)
-  const pagedRows = sortedRows.slice(
-    currentPage * PAGE_SIZE,
-    currentPage * PAGE_SIZE + PAGE_SIZE
-  )
+  const handlePageSizeChange = (nextPageSize: PageSize) => {
+    setPageSize(nextPageSize)
+    setCurrentPage(0)
+  }
+
+  const pages = pageSize === "all" ? 0 : Math.ceil(sortedRows.length / pageSize)
+  const pagedRows =
+    pageSize === "all"
+      ? sortedRows
+      : sortedRows.slice(
+          currentPage * pageSize,
+          currentPage * pageSize + pageSize
+        )
 
   useEffect(() => {
     if (pages > 0 && currentPage > pages - 1) {
@@ -74,10 +83,12 @@ const EditProjectsManager = ({ projects }: Props) => {
     if (index === -1) {
       return
     }
-    setCurrentPage(Math.floor(index / PAGE_SIZE))
+    if (pageSize !== "all") {
+      setCurrentPage(Math.floor(index / pageSize))
+    }
     setHighlightKey(justSavedKey)
     setJustSavedKey(null)
-  }, [sortedRows, justSavedKey])
+  }, [sortedRows, justSavedKey, pageSize])
 
   useEffect(() => {
     if (!highlightKey) {
@@ -174,6 +185,12 @@ const EditProjectsManager = ({ projects }: Props) => {
       <section ref={listSectionRef} className={styles.projectsSection}>
         <h2>projects</h2>
 
+        <PageSizeControl
+          pageSize={pageSize}
+          setPageSize={handlePageSizeChange}
+          className={styles.pageSizeControlSpacing}
+        />
+
         <div className={styles.projectsTable}>
           {pagedRows.length === 0 ? (
             <div className={styles.emptyRow}>no projects yet…</div>
@@ -235,14 +252,17 @@ const EditProjectsManager = ({ projects }: Props) => {
           )}
         </div>
 
-        {pages > 1 && (
-          <Pager
-            pages={pages}
-            currentPage={currentPage}
-            setCurrentPage={handlePagerChange}
-            scrollToTopOnChange={false}
-          />
-        )}
+        <PaginationFooter
+          pages={pages}
+          currentPage={currentPage}
+          setCurrentPage={handlePagerChange}
+          pageSize={pageSize}
+          scrollToTopOnChange={false}
+          onShowAll={() => {
+            setCurrentPage(0)
+            handlePageSizeChange("all")
+          }}
+        />
 
         {deleteError && <p className={styles.deleteError}>{deleteError}</p>}
       </section>

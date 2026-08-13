@@ -6,6 +6,11 @@
   scroll-margin-top: 120px;
 }
 
+.pageSizeControlSpacing {
+  margin-top: v.$small-gap;
+  margin-bottom: v.$page-size-gap;
+}
+
 .projectsTable {
   width: 100%;
   border-top: 2px solid var(--fp-accent, #{v.$admin-accent});
