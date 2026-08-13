@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation"
 import ConfirmModal from "@/components/shared/ConfirmModal"
 import Flash from "@/components/shared/Flash"
 import { useFlash } from "@/hooks/useFlash"
+import { useHighlightRow } from "@/hooks/useHighlightRow"
 import Pager from "@/components/search/Pager"
 import SearchInput from "@/components/search/SearchInput"
 import EditPressReviewForm, {
@@ -50,8 +51,7 @@ const EditPressReviewManager = ({ items, countries }: Props) => {
   const [searchTerm, setSearchTerm] = useState("")
   const [currentPage, setCurrentPage] = useState(0)
   const [justSavedKey, setJustSavedKey] = useState<string | null>(null)
-  const [highlightKey, setHighlightKey] = useState<string | null>(null)
-  const highlightRowRef = useRef<HTMLDivElement>(null)
+  const { highlightKey, setHighlightKey, highlightRowRef } = useHighlightRow()
   const listSectionRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
@@ -122,23 +122,6 @@ const EditPressReviewManager = ({ items, countries }: Props) => {
     setHighlightKey(justSavedKey)
     setJustSavedKey(null)
   }, [visibleRows, justSavedKey])
-
-  useEffect(() => {
-    if (!highlightKey) {
-      return
-    }
-    const frame = requestAnimationFrame(() => {
-      highlightRowRef.current?.scrollIntoView({
-        behavior: "smooth",
-        block: "center",
-      })
-    })
-    const timer = setTimeout(() => setHighlightKey(null), 3000)
-    return () => {
-      cancelAnimationFrame(frame)
-      clearTimeout(timer)
-    }
-  }, [highlightKey])
 
   const handleEdit = (item: PressItem) => {
     setDeleteError(null)

@@ -10,6 +10,7 @@ import EditPodcastForm from "./EditPodcastForm"
 import ConfirmModal from "@/components/shared/ConfirmModal"
 import Flash from "@/components/shared/Flash"
 import { useFlash } from "@/hooks/useFlash"
+import { useHighlightRow } from "@/hooks/useHighlightRow"
 import SearchInput from "@/components/search/SearchInput"
 import Pager from "@/components/search/Pager"
 import { buildUrl } from "@/lib/app"
@@ -80,8 +81,7 @@ const EditPodcastManager = ({ podcasts }: Props) => {
   const [podcastToDelete, setPodcastToDelete] = useState<Podcast | null>(null)
   const [searchTerm, setSearchTerm] = useState("")
   const [justSavedKey, setJustSavedKey] = useState<string | null>(null)
-  const [highlightKey, setHighlightKey] = useState<string | null>(null)
-  const highlightRowRef = useRef<HTMLDivElement>(null)
+  const { highlightKey, setHighlightKey, highlightRowRef } = useHighlightRow()
   const podcastSectionRef = useRef<HTMLElement>(null)
 
   const ranges = useMemo(
@@ -187,23 +187,6 @@ const EditPodcastManager = ({ podcasts }: Props) => {
     setHighlightKey(justSavedKey)
     setJustSavedKey(null)
   }, [rangeItems, justSavedKey])
-
-  useEffect(() => {
-    if (!highlightKey) {
-      return
-    }
-    const frame = requestAnimationFrame(() => {
-      highlightRowRef.current?.scrollIntoView({
-        behavior: "smooth",
-        block: "center",
-      })
-    })
-    const timer = setTimeout(() => setHighlightKey(null), 3000)
-    return () => {
-      cancelAnimationFrame(frame)
-      clearTimeout(timer)
-    }
-  }, [highlightKey])
 
   const handleEdit = (podcast: Podcast) => {
     setDeleteError(null)

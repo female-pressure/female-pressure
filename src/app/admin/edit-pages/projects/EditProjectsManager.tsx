@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation"
 import ConfirmModal from "@/components/shared/ConfirmModal"
 import Flash from "@/components/shared/Flash"
 import { useFlash } from "@/hooks/useFlash"
+import { useHighlightRow } from "@/hooks/useHighlightRow"
 import PageSizeControl from "@/components/admin/PageSizeControl"
 import { PaginationFooter } from "@/components/admin/PaginationFooter"
 import AnimatedEye from "@/components/shared/AnimatedEye"
@@ -38,8 +39,7 @@ const EditProjectsManager = ({ projects }: Props) => {
   const [pageSize, setPageSize] = useState<PageSize>(10)
   const [currentPage, setCurrentPage] = useState(0)
   const [justSavedKey, setJustSavedKey] = useState<string | null>(null)
-  const [highlightKey, setHighlightKey] = useState<string | null>(null)
-  const highlightRowRef = useRef<HTMLDivElement>(null)
+  const { highlightKey, setHighlightKey, highlightRowRef } = useHighlightRow()
   const listSectionRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
@@ -92,23 +92,6 @@ const EditProjectsManager = ({ projects }: Props) => {
     setHighlightKey(justSavedKey)
     setJustSavedKey(null)
   }, [sortedRows, justSavedKey, pageSize])
-
-  useEffect(() => {
-    if (!highlightKey) {
-      return
-    }
-    const frame = requestAnimationFrame(() => {
-      highlightRowRef.current?.scrollIntoView({
-        behavior: "smooth",
-        block: "center",
-      })
-    })
-    const timer = setTimeout(() => setHighlightKey(null), 3000)
-    return () => {
-      cancelAnimationFrame(frame)
-      clearTimeout(timer)
-    }
-  }, [highlightKey])
 
   const handleEdit = (project: ProjectItem) => {
     setDeleteError(null)
