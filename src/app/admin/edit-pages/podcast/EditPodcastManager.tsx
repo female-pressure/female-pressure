@@ -11,6 +11,9 @@ import ConfirmModal from "@/components/shared/ConfirmModal"
 import Flash from "@/components/shared/Flash"
 import { useFlash } from "@/hooks/useFlash"
 import { useHighlightRow } from "@/hooks/useHighlightRow"
+import { scrollToRef } from "@/lib/scroll"
+import { useRowDelete } from "@/hooks/useRowDelete"
+import { deleteJson } from "@/lib/http"
 import SearchInput from "@/components/search/SearchInput"
 import Pager from "@/components/search/Pager"
 import { buildUrl } from "@/lib/app"
@@ -76,9 +79,29 @@ const EditPodcastManager = ({ podcasts }: Props) => {
   const { flash, clearFlash, showSuccess } = useFlash()
   const [items, setItems] = useState(podcasts)
   const [podcastToEdit, setPodcastToEdit] = useState<Podcast | null>(null)
-  const [deletingKey, setDeletingKey] = useState<string | null>(null)
-  const [deleteError, setDeleteError] = useState<string | null>(null)
-  const [podcastToDelete, setPodcastToDelete] = useState<Podcast | null>(null)
+  const {
+    itemToDelete: podcastToDelete,
+    deletingKey,
+    deleteError,
+    clearDeleteError,
+    requestDelete,
+    cancelDelete,
+    confirmDelete,
+  } = useRowDelete<Podcast>({
+    keyOf: podcastKey,
+    request: (item) =>
+      deleteJson(`/api/admin/podcast/${item.number}/${item.is_special}`),
+    onDeleted: (item) => {
+      const key = podcastKey(item)
+      setItems((current) => current.filter((row) => podcastKey(row) !== key))
+      if (podcastToEdit && podcastKey(podcastToEdit) === key) {
+        setPodcastToEdit(null)
+      }
+      showSuccess("podcast deleted")
+      router.refresh()
+    },
+    errorMessage: "failed to delete podcast",
+  })
   const [searchTerm, setSearchTerm] = useState("")
   const [justSavedKey, setJustSavedKey] = useState<string | null>(null)
   const { highlightKey, setHighlightKey, highlightRowRef } = useHighlightRow()
@@ -189,52 +212,11 @@ const EditPodcastManager = ({ podcasts }: Props) => {
   }, [rangeItems, justSavedKey])
 
   const handleEdit = (podcast: Podcast) => {
-    setDeleteError(null)
+    clearDeleteError()
     setPodcastToEdit(podcast)
     requestAnimationFrame(() => {
       window.scrollTo({ top: 0, behavior: "smooth" })
     })
-  }
-
-  const requestDelete = (podcast: Podcast) => {
-    setDeleteError(null)
-    setPodcastToDelete(podcast)
-  }
-
-  const confirmDelete = async () => {
-    if (!podcastToDelete) {
-      return
-    }
-
-    const key = podcastKey(podcastToDelete)
-    setDeletingKey(key)
-    setDeleteError(null)
-
-    try {
-      const response = await fetch(
-        `/api/admin/podcast/${podcastToDelete.number}/${podcastToDelete.is_special}`,
-        { method: "DELETE" }
-      )
-      const data = (await response.json()) as { error?: string }
-      if (!response.ok) {
-        setDeleteError(data.error ?? "failed to delete podcast")
-        return
-      }
-
-      setItems((current) => current.filter((item) => podcastKey(item) !== key))
-      if (podcastToEdit && podcastKey(podcastToEdit) === key) {
-        setPodcastToEdit(null)
-      }
-      setPodcastToDelete(null)
-      showSuccess("podcast deleted")
-      router.refresh()
-    } catch (error) {
-      setDeleteError(
-        error instanceof Error ? error.message : "failed to delete podcast"
-      )
-    } finally {
-      setDeletingKey(null)
-    }
   }
 
   const renderTitle = (podcast: Podcast) => {
@@ -265,12 +247,7 @@ const EditPodcastManager = ({ podcasts }: Props) => {
 
   const handlePagerChange = (page: number) => {
     setCurrentPage(page)
-    requestAnimationFrame(() => {
-      podcastSectionRef.current?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      })
-    })
+    scrollToRef(podcastSectionRef)
   }
 
   const handleSearchChange = (value: string) => {
@@ -427,12 +404,9 @@ const EditPodcastManager = ({ podcasts }: Props) => {
           error={deleteError}
           busy={deletingKey !== null}
           onConfirm={confirmDelete}
-          onCancel={() => {
-            setPodcastToDelete(null)
-            setDeleteError(null)
-          }}
+          onCancel={cancelDelete}
         >
-          this will permanently remove {podcastTitleText(podcastToDelete)}.
+          this will permanently remove {podcastTitleText(podcastToDelete)}
         </ConfirmModal>
       )}
     </>

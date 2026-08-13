@@ -11,6 +11,9 @@ import ConfirmModal from "@/components/shared/ConfirmModal"
 import Flash from "@/components/shared/Flash"
 import { useFlash } from "@/hooks/useFlash"
 import { useHighlightRow } from "@/hooks/useHighlightRow"
+import { scrollToRef } from "@/lib/scroll"
+import { useRowDelete } from "@/hooks/useRowDelete"
+import { deleteJson } from "@/lib/http"
 import SearchInput from "@/components/search/SearchInput"
 import PageSizeControl from "@/components/admin/PageSizeControl"
 import { PaginationFooter } from "@/components/admin/PaginationFooter"
@@ -39,9 +42,33 @@ const EditEventsManager = ({ events, intros, connectors }: Props) => {
   const { flash, clearFlash, showSuccess } = useFlash()
   const [items, setItems] = useState(events)
   const [eventToEdit, setEventToEdit] = useState<Events | null>(null)
-  const [deletingKey, setDeletingKey] = useState<string | null>(null)
-  const [deleteError, setDeleteError] = useState<string | null>(null)
-  const [eventToDelete, setEventToDelete] = useState<Events | null>(null)
+  const {
+    itemToDelete: eventToDelete,
+    deletingKey,
+    deleteError,
+    clearDeleteError,
+    requestDelete,
+    cancelDelete,
+    confirmDelete,
+  } = useRowDelete<Events>({
+    keyOf: eventKey,
+    request: (item) =>
+      deleteJson("/api/admin/events", {
+        date: item.date.slice(0, 10),
+        event: item.event,
+        location: item.location,
+      }),
+    onDeleted: (item) => {
+      const key = eventKey(item)
+      setItems((current) => current.filter((row) => eventKey(row) !== key))
+      if (eventToEdit && eventKey(eventToEdit) === key) {
+        setEventToEdit(null)
+      }
+      showSuccess("event deleted")
+      router.refresh()
+    },
+    errorMessage: "failed to delete event",
+  })
   const [showPastEvents, setShowPastEvents] = useState(false)
   const [searchTerm, setSearchTerm] = useState("")
   const [toggleBeforeSearch, setToggleBeforeSearch] = useState(false)
@@ -74,12 +101,7 @@ const EditEventsManager = ({ events, intros, connectors }: Props) => {
 
   const handlePagerChange = (page: number) => {
     setCurrentPage(page)
-    requestAnimationFrame(() => {
-      eventSectionRef.current?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      })
-    })
+    scrollToRef(eventSectionRef)
   }
 
   useEffect(() => {
@@ -87,56 +109,11 @@ const EditEventsManager = ({ events, intros, connectors }: Props) => {
   }, [events])
 
   const handleEdit = (event: Events) => {
-    setDeleteError(null)
+    clearDeleteError()
     setEventToEdit(event)
     requestAnimationFrame(() => {
       window.scrollTo({ top: 0, behavior: "smooth" })
     })
-  }
-
-  const requestDelete = (event: Events) => {
-    setDeleteError(null)
-    setEventToDelete(event)
-  }
-
-  const confirmDelete = async () => {
-    if (!eventToDelete) {
-      return
-    }
-    const key = eventKey(eventToDelete)
-    setDeletingKey(key)
-    setDeleteError(null)
-
-    try {
-      const response = await fetch("/api/admin/events", {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          date: eventToDelete.date.slice(0, 10),
-          event: eventToDelete.event,
-          location: eventToDelete.location,
-        }),
-      })
-      const data = (await response.json()) as { error?: string }
-      if (!response.ok) {
-        setDeleteError(data.error ?? "failed to delete event")
-        return
-      }
-
-      setItems((current) => current.filter((item) => eventKey(item) !== key))
-      if (eventToEdit && eventKey(eventToEdit) === key) {
-        setEventToEdit(null)
-      }
-      setEventToDelete(null)
-      showSuccess("event deleted")
-      router.refresh()
-    } catch (error) {
-      setDeleteError(
-        error instanceof Error ? error.message : "failed to delete event"
-      )
-    } finally {
-      setDeletingKey(null)
-    }
   }
 
   const today = new Date().toISOString().slice(0, 10)
@@ -361,13 +338,10 @@ const EditEventsManager = ({ events, intros, connectors }: Props) => {
           error={deleteError}
           busy={deletingKey !== null}
           onConfirm={confirmDelete}
-          onCancel={() => {
-            setEventToDelete(null)
-            setDeleteError(null)
-          }}
+          onCancel={cancelDelete}
         >
           this will permanently remove {eventToDelete.event} at{" "}
-          {eventToDelete.location} on {eventToDelete.date.slice(0, 10)}.
+          {eventToDelete.location} on {eventToDelete.date.slice(0, 10)}
         </ConfirmModal>
       )}
     </>

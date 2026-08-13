@@ -7,6 +7,9 @@ import ConfirmModal from "@/components/shared/ConfirmModal"
 import Flash from "@/components/shared/Flash"
 import { useFlash } from "@/hooks/useFlash"
 import { useHighlightRow } from "@/hooks/useHighlightRow"
+import { scrollToRef } from "@/lib/scroll"
+import { useRowDelete } from "@/hooks/useRowDelete"
+import { deleteJson } from "@/lib/http"
 import Pager from "@/components/search/Pager"
 import SearchInput from "@/components/search/SearchInput"
 import EditPressReviewForm, {
@@ -44,9 +47,33 @@ const EditPressReviewManager = ({ items, countries }: Props) => {
   const { flash, clearFlash, showSuccess } = useFlash()
   const [rows, setRows] = useState(items)
   const [itemToEdit, setItemToEdit] = useState<PressItem | null>(null)
-  const [itemToDelete, setItemToDelete] = useState<PressItem | null>(null)
-  const [deletingKey, setDeletingKey] = useState<string | null>(null)
-  const [deleteError, setDeleteError] = useState<string | null>(null)
+  const {
+    itemToDelete,
+    deletingKey,
+    deleteError,
+    clearDeleteError,
+    requestDelete,
+    cancelDelete,
+    confirmDelete,
+  } = useRowDelete<PressItem>({
+    keyOf: pressKey,
+    request: (item) =>
+      deleteJson("/api/admin/press-review", {
+        date: toDateStr(item.date),
+        journal: item.journal,
+        article: item.article,
+      }),
+    onDeleted: (item) => {
+      const key = pressKey(item)
+      setRows((current) => current.filter((row) => pressKey(row) !== key))
+      if (itemToEdit && pressKey(itemToEdit) === key) {
+        setItemToEdit(null)
+      }
+      showSuccess("press item deleted")
+      router.refresh()
+    },
+    errorMessage: "failed to delete press item",
+  })
   const [selectedYear, setSelectedYear] = useState<number | null>(null)
   const [searchTerm, setSearchTerm] = useState("")
   const [currentPage, setCurrentPage] = useState(0)
@@ -124,56 +151,11 @@ const EditPressReviewManager = ({ items, countries }: Props) => {
   }, [visibleRows, justSavedKey])
 
   const handleEdit = (item: PressItem) => {
-    setDeleteError(null)
+    clearDeleteError()
     setItemToEdit(item)
     requestAnimationFrame(() => {
       window.scrollTo({ top: 0, behavior: "smooth" })
     })
-  }
-
-  const requestDelete = (item: PressItem) => {
-    setDeleteError(null)
-    setItemToDelete(item)
-  }
-
-  const confirmDelete = async () => {
-    if (!itemToDelete) {
-      return
-    }
-    const key = pressKey(itemToDelete)
-    setDeletingKey(key)
-    setDeleteError(null)
-
-    try {
-      const response = await fetch("/api/admin/press-review", {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          date: toDateStr(itemToDelete.date),
-          journal: itemToDelete.journal,
-          article: itemToDelete.article,
-        }),
-      })
-      const data = (await response.json()) as { error?: string }
-      if (!response.ok) {
-        setDeleteError(data.error ?? "failed to delete press item")
-        return
-      }
-
-      setRows((current) => current.filter((row) => pressKey(row) !== key))
-      if (itemToEdit && pressKey(itemToEdit) === key) {
-        setItemToEdit(null)
-      }
-      setItemToDelete(null)
-      showSuccess("press item deleted")
-      router.refresh()
-    } catch (error) {
-      setDeleteError(
-        error instanceof Error ? error.message : "failed to delete press item"
-      )
-    } finally {
-      setDeletingKey(null)
-    }
   }
 
   const handleYearChange = (year: number | null) => {
@@ -188,12 +170,7 @@ const EditPressReviewManager = ({ items, countries }: Props) => {
 
   const handlePagerChange = (page: number) => {
     setCurrentPage(page)
-    requestAnimationFrame(() => {
-      listSectionRef.current?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      })
-    })
+    scrollToRef(listSectionRef)
   }
 
   return (
@@ -339,13 +316,10 @@ const EditPressReviewManager = ({ items, countries }: Props) => {
           error={deleteError}
           busy={deletingKey !== null}
           onConfirm={confirmDelete}
-          onCancel={() => {
-            setItemToDelete(null)
-            setDeleteError(null)
-          }}
+          onCancel={cancelDelete}
         >
           this will permanently remove “{itemToDelete.article}” (
-          {itemToDelete.journal}, {formatMonth(itemToDelete.date)}).
+          {itemToDelete.journal}, {formatMonth(itemToDelete.date)})
         </ConfirmModal>
       )}
     </>

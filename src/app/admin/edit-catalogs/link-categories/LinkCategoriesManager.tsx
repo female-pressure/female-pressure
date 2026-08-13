@@ -250,7 +250,7 @@ const LinkCategoriesManager = ({ categories }: Props) => {
           onCancel={() => setCategoryToDelete(null)}
         >
           this will permanently remove the “{categoryToDelete.cat_title}”
-          category.
+          category
         </ConfirmModal>
       )}
     </section>

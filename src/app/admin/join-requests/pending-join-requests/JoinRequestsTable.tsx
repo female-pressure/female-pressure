@@ -538,7 +538,7 @@ const JoinRequestsTable = ({
             setDeleteRequestError(null)
           }}
         >
-          this will permanently remove the pending join request.
+          this will permanently remove the pending join request
         </ConfirmModal>
       )}
 

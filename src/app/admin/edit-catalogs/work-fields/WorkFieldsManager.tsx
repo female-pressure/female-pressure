@@ -677,7 +677,7 @@ const WorkFieldsManager = ({ categories }: Props) => {
             clearFlash()
           }}
         >
-          this will permanently remove “{entryToDelete.name}”.
+          this will permanently remove “{entryToDelete.name}”
         </ConfirmModal>
       )}
     </>

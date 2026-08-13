@@ -8,6 +8,9 @@ import ConfirmModal from "@/components/shared/ConfirmModal"
 import Flash from "@/components/shared/Flash"
 import { useFlash } from "@/hooks/useFlash"
 import { useHighlightRow } from "@/hooks/useHighlightRow"
+import { scrollToRef } from "@/lib/scroll"
+import { useRowDelete } from "@/hooks/useRowDelete"
+import { deleteJson } from "@/lib/http"
 import PageSizeControl from "@/components/admin/PageSizeControl"
 import { PaginationFooter } from "@/components/admin/PaginationFooter"
 import AnimatedEye from "@/components/shared/AnimatedEye"
@@ -31,11 +34,32 @@ const EditProjectsManager = ({ projects }: Props) => {
   const { flash, clearFlash, showSuccess } = useFlash()
   const [rows, setRows] = useState(projects)
   const [projectToEdit, setProjectToEdit] = useState<ProjectItem | null>(null)
-  const [projectToDelete, setProjectToDelete] = useState<ProjectItem | null>(
-    null
-  )
-  const [deletingKey, setDeletingKey] = useState<string | null>(null)
-  const [deleteError, setDeleteError] = useState<string | null>(null)
+  const {
+    itemToDelete: projectToDelete,
+    deletingKey,
+    deleteError,
+    clearDeleteError,
+    requestDelete,
+    cancelDelete,
+    confirmDelete,
+  } = useRowDelete<ProjectItem>({
+    keyOf: projectKey,
+    request: (item) =>
+      deleteJson("/api/admin/projects", {
+        year_from: item.year_from,
+        project: item.project,
+      }),
+    onDeleted: (item) => {
+      const key = projectKey(item)
+      setRows((current) => current.filter((row) => projectKey(row) !== key))
+      if (projectToEdit && projectKey(projectToEdit) === key) {
+        setProjectToEdit(null)
+      }
+      showSuccess("project deleted")
+      router.refresh()
+    },
+    errorMessage: "failed to delete project",
+  })
   const [pageSize, setPageSize] = useState<PageSize>(10)
   const [currentPage, setCurrentPage] = useState(0)
   const [justSavedKey, setJustSavedKey] = useState<string | null>(null)
@@ -94,65 +118,16 @@ const EditProjectsManager = ({ projects }: Props) => {
   }, [sortedRows, justSavedKey, pageSize])
 
   const handleEdit = (project: ProjectItem) => {
-    setDeleteError(null)
+    clearDeleteError()
     setProjectToEdit(project)
     requestAnimationFrame(() => {
       window.scrollTo({ top: 0, behavior: "smooth" })
     })
   }
 
-  const requestDelete = (project: ProjectItem) => {
-    setDeleteError(null)
-    setProjectToDelete(project)
-  }
-
-  const confirmDelete = async () => {
-    if (!projectToDelete) {
-      return
-    }
-    const key = projectKey(projectToDelete)
-    setDeletingKey(key)
-    setDeleteError(null)
-
-    try {
-      const response = await fetch("/api/admin/projects", {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          year_from: projectToDelete.year_from,
-          project: projectToDelete.project,
-        }),
-      })
-      const data = (await response.json()) as { error?: string }
-      if (!response.ok) {
-        setDeleteError(data.error ?? "failed to delete project")
-        return
-      }
-
-      setRows((current) => current.filter((row) => projectKey(row) !== key))
-      if (projectToEdit && projectKey(projectToEdit) === key) {
-        setProjectToEdit(null)
-      }
-      setProjectToDelete(null)
-      showSuccess("project deleted")
-      router.refresh()
-    } catch (error) {
-      setDeleteError(
-        error instanceof Error ? error.message : "failed to delete project"
-      )
-    } finally {
-      setDeletingKey(null)
-    }
-  }
-
   const handlePagerChange = (page: number) => {
     setCurrentPage(page)
-    requestAnimationFrame(() => {
-      listSectionRef.current?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      })
-    })
+    scrollToRef(listSectionRef)
   }
 
   return (
@@ -262,13 +237,10 @@ const EditProjectsManager = ({ projects }: Props) => {
           error={deleteError}
           busy={deletingKey !== null}
           onConfirm={confirmDelete}
-          onCancel={() => {
-            setProjectToDelete(null)
-            setDeleteError(null)
-          }}
+          onCancel={cancelDelete}
         >
           this will permanently remove “{projectToDelete.project}” [
-          {projectToDelete.year}].
+          {projectToDelete.year}]
         </ConfirmModal>
       )}
     </>
