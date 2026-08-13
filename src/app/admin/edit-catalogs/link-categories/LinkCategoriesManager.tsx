@@ -5,8 +5,9 @@ import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 
 import formStyles from "@/components/form/Form.module.scss"
-import FlashMessage from "@/components/shared/FlashMessage"
+import Flash from "@/components/shared/Flash"
 import ConfirmModal from "@/components/shared/ConfirmModal"
+import { useFlash } from "@/hooks/useFlash"
 import styles from "./LinkCategories.module.scss"
 
 type CategoryWithCount = {
@@ -39,8 +40,7 @@ const LinkCategoriesManager = ({ categories }: Props) => {
   const [deletingKey, setDeletingKey] = useState<string | null>(null)
   const [categoryToDelete, setCategoryToDelete] =
     useState<CategoryWithCount | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [success, setSuccess] = useState<string | null>(null)
+  const { flash, clearFlash, showSuccess, showError, errorMessage } = useFlash()
 
   useEffect(() => {
     setTitles(titlesFromProps(categories))
@@ -51,10 +51,10 @@ const LinkCategoriesManager = ({ categories }: Props) => {
 
   const handleSaveTitle = async (category: string) => {
     const catTitle = (titles[category] ?? "").trim()
-    setError(null)
-    setSuccess(null)
+    clearFlash()
+    clearFlash()
     if (!catTitle) {
-      setError("a category title can't be empty")
+      showError("a category title can't be empty")
       return
     }
 
@@ -67,13 +67,13 @@ const LinkCategoriesManager = ({ categories }: Props) => {
       })
       const data = (await response.json()) as { error?: string }
       if (!response.ok) {
-        setError(data.error ?? "failed to update category")
+        showError(data.error ?? "failed to update category")
         return
       }
-      setSuccess("category updated")
+      showSuccess("category updated")
       router.refresh()
     } catch (updateError) {
-      setError(
+      showError(
         updateError instanceof Error
           ? updateError.message
           : "failed to update category"
@@ -86,14 +86,14 @@ const LinkCategoriesManager = ({ categories }: Props) => {
   const handleAdd = async () => {
     const category = newKey.trim()
     const catTitle = newTitle.trim()
-    setError(null)
-    setSuccess(null)
+    clearFlash()
+    clearFlash()
     if (!category) {
-      setError("please enter a category key")
+      showError("please enter a category key")
       return
     }
     if (!catTitle) {
-      setError("please enter a category title")
+      showError("please enter a category title")
       return
     }
 
@@ -106,15 +106,15 @@ const LinkCategoriesManager = ({ categories }: Props) => {
       })
       const data = (await response.json()) as { error?: string }
       if (!response.ok) {
-        setError(data.error ?? "failed to add category")
+        showError(data.error ?? "failed to add category")
         return
       }
-      setSuccess("category added")
+      showSuccess("category added")
       setNewKey("")
       setNewTitle("")
       router.refresh()
     } catch (addError) {
-      setError(
+      showError(
         addError instanceof Error ? addError.message : "failed to add category"
       )
     } finally {
@@ -128,7 +128,7 @@ const LinkCategoriesManager = ({ categories }: Props) => {
     }
     const category = categoryToDelete.category
     setDeletingKey(category)
-    setError(null)
+    clearFlash()
 
     try {
       const response = await fetch("/api/admin/link-categories", {
@@ -138,14 +138,14 @@ const LinkCategoriesManager = ({ categories }: Props) => {
       })
       const data = (await response.json()) as { error?: string }
       if (!response.ok) {
-        setError(data.error ?? "failed to delete category")
+        showError(data.error ?? "failed to delete category")
         return
       }
-      setSuccess("category deleted")
+      showSuccess("category deleted")
       setCategoryToDelete(null)
       router.refresh()
     } catch (deleteError) {
-      setError(
+      showError(
         deleteError instanceof Error
           ? deleteError.message
           : "failed to delete category"
@@ -157,20 +157,7 @@ const LinkCategoriesManager = ({ categories }: Props) => {
 
   return (
     <section>
-      <FlashMessage
-        isVisible={success !== null}
-        variant="success"
-        callback={() => setSuccess(null)}
-      >
-        {success ?? ""}
-      </FlashMessage>
-      <FlashMessage
-        isVisible={error !== null}
-        variant="error"
-        callback={() => setError(null)}
-      >
-        {error ?? ""}
-      </FlashMessage>
+      <Flash flash={flash} onClear={clearFlash} />
 
       <div className={styles.categoryList}>
         {categories.map((category) => {
@@ -257,7 +244,7 @@ const LinkCategoriesManager = ({ categories }: Props) => {
         <ConfirmModal
           heading="delete category?"
           confirmLabel={deletingKey ? "deleting…" : "delete category"}
-          error={error}
+          error={errorMessage}
           busy={deletingKey !== null}
           onConfirm={confirmDelete}
           onCancel={() => setCategoryToDelete(null)}

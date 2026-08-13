@@ -5,6 +5,8 @@ import Image from "next/image"
 import { useRouter } from "next/navigation"
 
 import ConfirmModal from "@/components/shared/ConfirmModal"
+import Flash from "@/components/shared/Flash"
+import { useFlash } from "@/hooks/useFlash"
 import PageSizeControl from "@/components/admin/PageSizeControl"
 import { PaginationFooter } from "@/components/admin/PaginationFooter"
 import AnimatedEye from "@/components/shared/AnimatedEye"
@@ -25,6 +27,7 @@ const logoUrl = (img: string) => buildAssetUrl(`images/project-logos/${img}`)
 
 const EditProjectsManager = ({ projects }: Props) => {
   const router = useRouter()
+  const { flash, clearFlash, showSuccess } = useFlash()
   const [rows, setRows] = useState(projects)
   const [projectToEdit, setProjectToEdit] = useState<ProjectItem | null>(null)
   const [projectToDelete, setProjectToDelete] = useState<ProjectItem | null>(
@@ -148,6 +151,7 @@ const EditProjectsManager = ({ projects }: Props) => {
         setProjectToEdit(null)
       }
       setProjectToDelete(null)
+      showSuccess("project deleted")
       router.refresh()
     } catch (error) {
       setDeleteError(
@@ -183,6 +187,7 @@ const EditProjectsManager = ({ projects }: Props) => {
       </div>
 
       <section ref={listSectionRef} className={styles.projectsSection}>
+        <Flash flash={flash} onClear={clearFlash} />
         <h2>projects</h2>
 
         <PageSizeControl

@@ -8,6 +8,8 @@ import type { Route } from "next"
 import type Events from "@/interfaces/models/events"
 import EditEventsForm from "./EditEventsForm"
 import ConfirmModal from "@/components/shared/ConfirmModal"
+import Flash from "@/components/shared/Flash"
+import { useFlash } from "@/hooks/useFlash"
 import SearchInput from "@/components/search/SearchInput"
 import PageSizeControl from "@/components/admin/PageSizeControl"
 import { PaginationFooter } from "@/components/admin/PaginationFooter"
@@ -25,7 +27,6 @@ type Props = {
 const eventKey = (event: Pick<Events, "date" | "event" | "location">) =>
   `${event.date.slice(0, 10)}\u0000${event.event}\u0000${event.location}`
 
-// search matches the event title, location, city and any artist in the lineup
 const eventMatchesTerm = (event: Events, term: string) =>
   event.event.toLowerCase().includes(term) ||
   event.location.toLowerCase().includes(term) ||
@@ -34,6 +35,7 @@ const eventMatchesTerm = (event: Events, term: string) =>
 
 const EditEventsManager = ({ events, intros, connectors }: Props) => {
   const router = useRouter()
+  const { flash, clearFlash, showSuccess } = useFlash()
   const [items, setItems] = useState(events)
   const [eventToEdit, setEventToEdit] = useState<Events | null>(null)
   const [deletingKey, setDeletingKey] = useState<string | null>(null)
@@ -126,6 +128,7 @@ const EditEventsManager = ({ events, intros, connectors }: Props) => {
         setEventToEdit(null)
       }
       setEventToDelete(null)
+      showSuccess("event deleted")
       router.refresh()
     } catch (error) {
       setDeleteError(
@@ -310,6 +313,7 @@ const EditEventsManager = ({ events, intros, connectors }: Props) => {
       </div>
 
       <section ref={eventSectionRef} className={styles.eventSection}>
+        <Flash flash={flash} onClear={clearFlash} />
         <h2>{showPastEvents ? "all events" : "next events"}</h2>
         <div className={styles.searchRow}>
           <div className={styles.searchControl}>

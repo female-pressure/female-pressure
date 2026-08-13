@@ -7,7 +7,8 @@ import { useRouter } from "next/navigation"
 import CustomSelect from "@/components/form/CustomSelect"
 import WebLinkGroupField from "@/components/form/WebLinkGroupField"
 import formStyles from "@/components/form/Form.module.scss"
-import FlashMessage from "@/components/shared/FlashMessage"
+import Flash from "@/components/shared/Flash"
+import { useFlash } from "@/hooks/useFlash"
 import InfoBubble from "@/components/shared/InfoBubble"
 import styles from "./EditLinkForm.module.scss"
 
@@ -67,8 +68,7 @@ const EditLinkForm = ({
 }: Props) => {
   const router = useRouter()
   const [form, setForm] = useState<LinkFormState>(emptyForm)
-  const [error, setError] = useState<string | null>(null)
-  const [success, setSuccess] = useState<string | null>(null)
+  const { flash, clearFlash, showSuccess, showError } = useFlash()
   const [isSaving, setIsSaving] = useState(false)
 
   useEffect(() => {
@@ -76,8 +76,8 @@ const EditLinkForm = ({
       return
     }
     setForm(itemToForm(linkToEdit))
-    setError(null)
-    setSuccess(null)
+    clearFlash()
+    clearFlash()
   }, [linkToEdit])
 
   const updateForm = (patch: Partial<LinkFormState>) => {
@@ -86,7 +86,7 @@ const EditLinkForm = ({
 
   const resetForm = () => {
     setForm(emptyForm())
-    setError(null)
+    clearFlash()
   }
 
   const categoryOptions = categories.map((category) => ({
@@ -95,27 +95,27 @@ const EditLinkForm = ({
   }))
 
   const handleSave = async () => {
-    setError(null)
-    setSuccess(null)
+    clearFlash()
+    clearFlash()
 
     const linkName = form.link_name.trim()
     const link = form.linkLinks[0]?.url ?? ""
     const language = form.language.trim()
 
     if (!linkName) {
-      setError("please enter the link title")
+      showError("please enter the link title")
       return
     }
     if (!form.category) {
-      setError("please choose a category")
+      showError("please choose a category")
       return
     }
     if (!link) {
-      setError("please add the web link")
+      showError("please add the web link")
       return
     }
     if (!language) {
-      setError("please enter a language code")
+      showError("please enter a language code")
       return
     }
 
@@ -146,16 +146,16 @@ const EditLinkForm = ({
 
       const data = (await response.json()) as { error?: string }
       if (!response.ok) {
-        setError(data.error ?? "failed to save link")
+        showError(data.error ?? "failed to save link")
         return
       }
 
-      setSuccess(linkToEdit ? "link updated" : "link saved")
+      showSuccess(linkToEdit ? "link updated" : "link saved")
       setForm(emptyForm())
       onSaved({ category: item.category, link_name: linkName })
       router.refresh()
     } catch (saveError) {
-      setError(
+      showError(
         saveError instanceof Error ? saveError.message : "failed to save link"
       )
     } finally {
@@ -167,20 +167,7 @@ const EditLinkForm = ({
     <div className={styles.formWrapper}>
       <h2>{linkToEdit ? "edit existing link" : "add a new link"}</h2>
 
-      <FlashMessage
-        isVisible={success !== null}
-        variant="success"
-        callback={() => setSuccess(null)}
-      >
-        {success ?? ""}
-      </FlashMessage>
-      <FlashMessage
-        isVisible={error !== null}
-        variant="error"
-        callback={() => setError(null)}
-      >
-        {error ?? ""}
-      </FlashMessage>
+      <Flash flash={flash} onClear={clearFlash} />
 
       <div className={formStyles.formGroup}>
         <label htmlFor="link_name" className={formStyles.label}>

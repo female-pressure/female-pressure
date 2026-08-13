@@ -7,7 +7,8 @@ import { useRouter } from "next/navigation"
 import CustomSelect from "@/components/form/CustomSelect"
 import WebLinkGroupField from "@/components/form/WebLinkGroupField"
 import formStyles from "@/components/form/Form.module.scss"
-import FlashMessage from "@/components/shared/FlashMessage"
+import Flash from "@/components/shared/Flash"
+import { useFlash } from "@/hooks/useFlash"
 import styles from "./EditPressReviewForm.module.scss"
 
 export type Country = {
@@ -96,8 +97,7 @@ const EditPressReviewForm = ({
 }: Props) => {
   const router = useRouter()
   const [form, setForm] = useState<PressFormState>(emptyForm)
-  const [error, setError] = useState<string | null>(null)
-  const [success, setSuccess] = useState<string | null>(null)
+  const { flash, clearFlash, showSuccess, showError } = useFlash()
   const [isSaving, setIsSaving] = useState(false)
 
   useEffect(() => {
@@ -105,8 +105,8 @@ const EditPressReviewForm = ({
       return
     }
     setForm(itemToForm(itemToEdit))
-    setError(null)
-    setSuccess(null)
+    clearFlash()
+    clearFlash()
   }, [itemToEdit])
 
   const updateForm = (patch: Partial<PressFormState>) => {
@@ -115,7 +115,7 @@ const EditPressReviewForm = ({
 
   const resetForm = () => {
     setForm(emptyForm())
-    setError(null)
+    clearFlash()
   }
 
   const countryOptions = countries.map((country) => ({
@@ -124,23 +124,23 @@ const EditPressReviewForm = ({
   }))
 
   const handleSave = async () => {
-    setError(null)
-    setSuccess(null)
+    clearFlash()
+    clearFlash()
 
     const date = form.date.trim()
     const journal = form.journal.trim()
     const article = form.article.trim()
 
     if (!isValidDate(date)) {
-      setError("please enter a valid date as yyyy-mm-dd")
+      showError("please enter a valid date as yyyy-mm-dd")
       return
     }
     if (!journal) {
-      setError("please enter the medium / journal")
+      showError("please enter the medium / journal")
       return
     }
     if (!article) {
-      setError("please enter the article or broadcast title")
+      showError("please enter the article or broadcast title")
       return
     }
 
@@ -174,16 +174,16 @@ const EditPressReviewForm = ({
 
       const data = (await response.json()) as { error?: string }
       if (!response.ok) {
-        setError(data.error ?? "failed to save press item")
+        showError(data.error ?? "failed to save press item")
         return
       }
 
-      setSuccess(itemToEdit ? "press item updated" : "press item saved")
+      showSuccess(itemToEdit ? "press item updated" : "press item saved")
       setForm(emptyForm())
       onSaved({ date: item.date, journal, article })
       router.refresh()
     } catch (saveError) {
-      setError(
+      showError(
         saveError instanceof Error
           ? saveError.message
           : "failed to save press item"
@@ -197,20 +197,7 @@ const EditPressReviewForm = ({
     <div className={styles.formWrapper}>
       <h2>{itemToEdit ? "edit press item" : "add a new press item"}</h2>
 
-      <FlashMessage
-        isVisible={success !== null}
-        variant="success"
-        callback={() => setSuccess(null)}
-      >
-        {success ?? ""}
-      </FlashMessage>
-      <FlashMessage
-        isVisible={error !== null}
-        variant="error"
-        callback={() => setError(null)}
-      >
-        {error ?? ""}
-      </FlashMessage>
+      <Flash flash={flash} onClear={clearFlash} />
 
       <div className={formStyles.formGroup}>
         <label htmlFor="press_date" className={formStyles.label}>

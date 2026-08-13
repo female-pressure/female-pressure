@@ -12,7 +12,8 @@ import formStyles from "@/components/form/Form.module.scss"
 import MemberSearchField from "@/components/form/MemberSearchField"
 import AutoGrowTextarea from "@/components/form/AutoGrowTextarea"
 import InfoBubble from "@/components/shared/InfoBubble"
-import FlashMessage from "@/components/shared/FlashMessage"
+import Flash from "@/components/shared/Flash"
+import { useFlash } from "@/hooks/useFlash"
 import SoundCloudPlayer from "./SoundCloudPlayer"
 import styles from "./EditPodcastForm.module.scss"
 
@@ -78,9 +79,8 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
   const router = useRouter()
   const [soundcloudUrl, setSoundcloudUrl] = useState("")
   const [form, setForm] = useState<PodcastFormState>(emptyPodcastForm)
-  const [error, setError] = useState<string | null>(null)
+  const { flash, clearFlash, showSuccess, showError } = useFlash()
   const [fetchError, setFetchError] = useState<string | null>(null)
-  const [success, setSuccess] = useState<string | null>(null)
   const [isFetching, setIsFetching] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
   const [artistSearchToken, setArtistSearchToken] = useState(0)
@@ -92,9 +92,9 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
 
     setSoundcloudUrl("")
     setForm(podcastToForm(podcastToEdit))
-    setError(null)
+    clearFlash()
     setFetchError(null)
-    setSuccess(null)
+    clearFlash()
   }, [podcastToEdit])
 
   const updateForm = (patch: Partial<PodcastFormState>) => {
@@ -103,7 +103,7 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
 
   const handleFetch = async () => {
     setFetchError(null)
-    setSuccess(null)
+    clearFlash()
     setIsFetching(true)
 
     try {
@@ -145,8 +145,8 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
   }
 
   const handleSave = async () => {
-    setError(null)
-    setSuccess(null)
+    clearFlash()
+    clearFlash()
     setIsSaving(true)
 
     const formPayload = {
@@ -186,17 +186,17 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
       const data = (await response.json()) as { error?: string }
 
       if (!response.ok) {
-        setError(data.error ?? "failed to save podcast")
+        showError(data.error ?? "failed to save podcast")
         return
       }
 
-      setSuccess(podcastToEdit ? "podcast updated" : "podcast saved")
+      showSuccess(podcastToEdit ? "podcast updated" : "podcast saved")
       setSoundcloudUrl("")
       setForm(emptyPodcastForm())
       onSaved({ number: payload.number, is_special: payload.is_special })
       router.refresh()
     } catch (saveError) {
-      setError(
+      showError(
         saveError instanceof Error
           ? saveError.message
           : "failed to save podcast"
@@ -240,20 +240,7 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
         </button>
       </div>
 
-      <FlashMessage
-        isVisible={success !== null}
-        variant="success"
-        callback={() => setSuccess(null)}
-      >
-        {success ?? ""}
-      </FlashMessage>
-      <FlashMessage
-        isVisible={error !== null}
-        variant="error"
-        callback={() => setError(null)}
-      >
-        {error ?? ""}
-      </FlashMessage>
+      <Flash flash={flash} onClear={clearFlash} />
 
       {form && (
         <>
@@ -436,7 +423,7 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
               )}
               onClick={() => {
                 setForm(emptyPodcastForm())
-                setError(null)
+                clearFlash()
                 setFetchError(null)
                 onCancelEdit()
               }}

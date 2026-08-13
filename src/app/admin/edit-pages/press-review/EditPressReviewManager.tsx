@@ -4,6 +4,8 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 
 import ConfirmModal from "@/components/shared/ConfirmModal"
+import Flash from "@/components/shared/Flash"
+import { useFlash } from "@/hooks/useFlash"
 import Pager from "@/components/search/Pager"
 import SearchInput from "@/components/search/SearchInput"
 import EditPressReviewForm, {
@@ -38,6 +40,7 @@ const pressMatchesTerm = (item: PressItem, term: string) =>
 
 const EditPressReviewManager = ({ items, countries }: Props) => {
   const router = useRouter()
+  const { flash, clearFlash, showSuccess } = useFlash()
   const [rows, setRows] = useState(items)
   const [itemToEdit, setItemToEdit] = useState<PressItem | null>(null)
   const [itemToDelete, setItemToDelete] = useState<PressItem | null>(null)
@@ -179,6 +182,7 @@ const EditPressReviewManager = ({ items, countries }: Props) => {
         setItemToEdit(null)
       }
       setItemToDelete(null)
+      showSuccess("press item deleted")
       router.refresh()
     } catch (error) {
       setDeleteError(
@@ -226,6 +230,7 @@ const EditPressReviewManager = ({ items, countries }: Props) => {
       </div>
 
       <section ref={listSectionRef} className={styles.pressSection}>
+        <Flash flash={flash} onClear={clearFlash} />
         <h2>press items</h2>
 
         {years.length > 1 && (

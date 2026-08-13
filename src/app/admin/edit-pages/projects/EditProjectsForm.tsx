@@ -6,7 +6,8 @@ import { useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 
 import formStyles from "@/components/form/Form.module.scss"
-import FlashMessage from "@/components/shared/FlashMessage"
+import Flash from "@/components/shared/Flash"
+import { useFlash } from "@/hooks/useFlash"
 import AnimatedEye from "@/components/shared/AnimatedEye"
 import InfoBubble from "@/components/shared/InfoBubble"
 import CharacterCounter from "@/components/form/CharacterCounter"
@@ -72,8 +73,7 @@ const EditProjectsForm = ({ projectToEdit, onCancelEdit, onSaved }: Props) => {
   const [form, setForm] = useState<ProjectFormState>(emptyForm)
   const [imageFile, setImageFile] = useState<File | null>(null)
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [success, setSuccess] = useState<string | null>(null)
+  const { flash, clearFlash, showSuccess, showError } = useFlash()
   const [isSaving, setIsSaving] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
@@ -86,8 +86,8 @@ const EditProjectsForm = ({ projectToEdit, onCancelEdit, onSaved }: Props) => {
     if (fileInputRef.current) {
       fileInputRef.current.value = ""
     }
-    setError(null)
-    setSuccess(null)
+    clearFlash()
+    clearFlash()
   }, [projectToEdit])
 
   // preview the freshly-picked file; revoke the object url when it changes/unmounts
@@ -115,41 +115,41 @@ const EditProjectsForm = ({ projectToEdit, onCancelEdit, onSaved }: Props) => {
   const resetForm = () => {
     setForm(emptyForm())
     clearFileInput()
-    setError(null)
+    clearFlash()
   }
 
   const handleSave = async () => {
-    setError(null)
-    setSuccess(null)
+    clearFlash()
+    clearFlash()
 
     const yearFromText = form.year_from.trim()
     const yearFrom = Number(yearFromText)
     if (yearFromText === "" || !Number.isInteger(yearFrom)) {
-      setError("please enter a start year")
+      showError("please enter a start year")
       return
     }
     const yearToText = form.year_to.trim()
     const yearTo = yearToText === "" ? null : Number(yearToText)
     if (yearTo !== null && !Number.isInteger(yearTo)) {
-      setError("the end year must be a number")
+      showError("the end year must be a number")
       return
     }
     if (yearTo !== null && yearTo < yearFrom) {
-      setError("the end year can't be before the start year")
+      showError("the end year can't be before the start year")
       return
     }
     const project = form.project.trim()
     if (!project) {
-      setError("please enter the project name")
+      showError("please enter the project name")
       return
     }
     const description = form.description.trim()
     if (!description) {
-      setError("please enter a description")
+      showError("please enter a description")
       return
     }
     if (!projectToEdit && !imageFile) {
-      setError("please choose an image for the project")
+      showError("please choose an image for the project")
       return
     }
 
@@ -179,16 +179,16 @@ const EditProjectsForm = ({ projectToEdit, onCancelEdit, onSaved }: Props) => {
       })
       const data = (await response.json()) as { error?: string }
       if (!response.ok) {
-        setError(data.error ?? "failed to save project")
+        showError(data.error ?? "failed to save project")
         return
       }
-      setSuccess(projectToEdit ? "project updated" : "project saved")
+      showSuccess(projectToEdit ? "project updated" : "project saved")
       setForm(emptyForm())
       clearFileInput()
       onSaved({ year_from: yearFrom, project })
       router.refresh()
     } catch (saveError) {
-      setError(
+      showError(
         saveError instanceof Error
           ? saveError.message
           : "failed to save project"
@@ -207,20 +207,7 @@ const EditProjectsForm = ({ projectToEdit, onCancelEdit, onSaved }: Props) => {
     <div className={styles.formWrapper}>
       <h2>{projectToEdit ? "edit project" : "add a new project"}</h2>
 
-      <FlashMessage
-        isVisible={success !== null}
-        variant="success"
-        callback={() => setSuccess(null)}
-      >
-        {success ?? ""}
-      </FlashMessage>
-      <FlashMessage
-        isVisible={error !== null}
-        variant="error"
-        callback={() => setError(null)}
-      >
-        {error ?? ""}
-      </FlashMessage>
+      <Flash flash={flash} onClear={clearFlash} />
 
       <div className={styles.firstRow}>
         <div className={classnames(formStyles.formGroup, styles.nameField)}>

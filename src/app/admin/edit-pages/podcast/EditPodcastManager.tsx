@@ -8,6 +8,8 @@ import type { Route } from "next"
 import type Podcast from "@/interfaces/models/podcast"
 import EditPodcastForm from "./EditPodcastForm"
 import ConfirmModal from "@/components/shared/ConfirmModal"
+import Flash from "@/components/shared/Flash"
+import { useFlash } from "@/hooks/useFlash"
 import SearchInput from "@/components/search/SearchInput"
 import Pager from "@/components/search/Pager"
 import { buildUrl } from "@/lib/app"
@@ -70,6 +72,7 @@ const podcastTitleText = (podcast: Podcast): string => {
 
 const EditPodcastManager = ({ podcasts }: Props) => {
   const router = useRouter()
+  const { flash, clearFlash, showSuccess } = useFlash()
   const [items, setItems] = useState(podcasts)
   const [podcastToEdit, setPodcastToEdit] = useState<Podcast | null>(null)
   const [deletingKey, setDeletingKey] = useState<string | null>(null)
@@ -240,6 +243,7 @@ const EditPodcastManager = ({ podcasts }: Props) => {
         setPodcastToEdit(null)
       }
       setPodcastToDelete(null)
+      showSuccess("podcast deleted")
       router.refresh()
     } catch (error) {
       setDeleteError(
@@ -308,6 +312,7 @@ const EditPodcastManager = ({ podcasts }: Props) => {
       </div>
 
       <section ref={podcastSectionRef} className={styles.podcastSection}>
+        <Flash flash={flash} onClear={clearFlash} />
         <h2>podcasts</h2>
 
         <div className={styles.searchRow}>

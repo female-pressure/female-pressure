@@ -8,8 +8,9 @@ import { useRouter } from "next/navigation"
 import CustomSelect from "@/components/form/CustomSelect"
 import SearchInput from "@/components/search/SearchInput"
 import formStyles from "@/components/form/Form.module.scss"
-import FlashMessage from "@/components/shared/FlashMessage"
+import Flash from "@/components/shared/Flash"
 import ConfirmModal from "@/components/shared/ConfirmModal"
+import { useFlash } from "@/hooks/useFlash"
 import styles from "./WorkFields.module.scss"
 
 type WorkField = {
@@ -88,8 +89,7 @@ const WorkFieldsManager = ({ categories }: Props) => {
   const [newCategory, setNewCategory] = useState("")
   const [isAddingCategory, setIsAddingCategory] = useState(false)
 
-  const [error, setError] = useState<string | null>(null)
-  const [success, setSuccess] = useState<string | null>(null)
+  const { flash, clearFlash, showSuccess, showError, errorMessage } = useFlash()
   const [activeTab, setActiveTab] = useState<"fields" | "categories">("fields")
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
   const [searchTerm, setSearchTerm] = useState("")
@@ -162,8 +162,8 @@ const WorkFieldsManager = ({ categories }: Props) => {
     body: { name: string; newName?: string; newParent?: string },
     successMessage: string
   ) => {
-    setError(null)
-    setSuccess(null)
+    clearFlash()
+    clearFlash()
     setSavingKey(originalName)
     try {
       const response = await fetch("/api/admin/work-fields", {
@@ -173,13 +173,13 @@ const WorkFieldsManager = ({ categories }: Props) => {
       })
       const data = (await response.json()) as { error?: string }
       if (!response.ok) {
-        setError(data.error ?? "failed to update work field")
+        showError(data.error ?? "failed to update work field")
         return
       }
-      setSuccess(successMessage)
+      showSuccess(successMessage)
       router.refresh()
     } catch (updateError) {
-      setError(
+      showError(
         updateError instanceof Error
           ? updateError.message
           : "failed to update work field"
@@ -193,7 +193,7 @@ const WorkFieldsManager = ({ categories }: Props) => {
     const nextName = (names[originalName] ?? "").trim()
     const nextParent = parents[originalName] ?? currentParent
     if (!nextName) {
-      setError("a work field name can't be empty")
+      showError("a work field name can't be empty")
       return
     }
     const renamed = nextName !== originalName
@@ -215,7 +215,7 @@ const WorkFieldsManager = ({ categories }: Props) => {
   const handleSaveCategory = (originalName: string) => {
     const nextName = (names[originalName] ?? "").trim()
     if (!nextName) {
-      setError("a category name can't be empty")
+      showError("a category name can't be empty")
       return
     }
     if (nextName === originalName) {
@@ -230,14 +230,14 @@ const WorkFieldsManager = ({ categories }: Props) => {
 
   const handleAddField = async () => {
     const name = newField.trim()
-    setError(null)
-    setSuccess(null)
+    clearFlash()
+    clearFlash()
     if (!name) {
-      setError("please enter a work field name")
+      showError("please enter a work field name")
       return
     }
     if (!newFieldParent) {
-      setError("please choose a category")
+      showError("please choose a category")
       return
     }
     setIsAddingField(true)
@@ -249,14 +249,14 @@ const WorkFieldsManager = ({ categories }: Props) => {
       })
       const data = (await response.json()) as { error?: string }
       if (!response.ok) {
-        setError(data.error ?? "failed to add work field")
+        showError(data.error ?? "failed to add work field")
         return
       }
-      setSuccess("work field added")
+      showSuccess("work field added")
       setNewField("")
       router.refresh()
     } catch (addError) {
-      setError(
+      showError(
         addError instanceof Error
           ? addError.message
           : "failed to add work field"
@@ -268,10 +268,10 @@ const WorkFieldsManager = ({ categories }: Props) => {
 
   const handleAddCategory = async () => {
     const name = newCategory.trim()
-    setError(null)
-    setSuccess(null)
+    clearFlash()
+    clearFlash()
     if (!name) {
-      setError("please enter a category name")
+      showError("please enter a category name")
       return
     }
     setIsAddingCategory(true)
@@ -283,14 +283,14 @@ const WorkFieldsManager = ({ categories }: Props) => {
       })
       const data = (await response.json()) as { error?: string }
       if (!response.ok) {
-        setError(data.error ?? "failed to add category")
+        showError(data.error ?? "failed to add category")
         return
       }
-      setSuccess("category added")
+      showSuccess("category added")
       setNewCategory("")
       router.refresh()
     } catch (addError) {
-      setError(
+      showError(
         addError instanceof Error ? addError.message : "failed to add category"
       )
     } finally {
@@ -304,7 +304,7 @@ const WorkFieldsManager = ({ categories }: Props) => {
     }
     const { name, kind } = entryToDelete
     setDeletingKey(name)
-    setError(null)
+    clearFlash()
     try {
       const response = await fetch("/api/admin/work-fields", {
         method: "DELETE",
@@ -313,16 +313,16 @@ const WorkFieldsManager = ({ categories }: Props) => {
       })
       const data = (await response.json()) as { error?: string }
       if (!response.ok) {
-        setError(data.error ?? "failed to delete work field")
+        showError(data.error ?? "failed to delete work field")
         return
       }
-      setSuccess(
+      showSuccess(
         kind === "category" ? "category deleted" : "work field deleted"
       )
       setEntryToDelete(null)
       router.refresh()
     } catch (deleteError) {
-      setError(
+      showError(
         deleteError instanceof Error
           ? deleteError.message
           : "failed to delete work field"
@@ -334,20 +334,7 @@ const WorkFieldsManager = ({ categories }: Props) => {
 
   return (
     <>
-      <FlashMessage
-        isVisible={success !== null}
-        variant="success"
-        callback={() => setSuccess(null)}
-      >
-        {success ?? ""}
-      </FlashMessage>
-      <FlashMessage
-        isVisible={error !== null}
-        variant="error"
-        callback={() => setError(null)}
-      >
-        {error ?? ""}
-      </FlashMessage>
+      <Flash flash={flash} onClear={clearFlash} />
 
       <div className={styles.tabToggle}>
         <button
@@ -682,12 +669,12 @@ const WorkFieldsManager = ({ categories }: Props) => {
                 ? "delete category"
                 : "delete work field"
           }
-          error={error}
+          error={errorMessage}
           busy={deletingKey !== null}
           onConfirm={confirmDelete}
           onCancel={() => {
             setEntryToDelete(null)
-            setError(null)
+            clearFlash()
           }}
         >
           this will permanently remove “{entryToDelete.name}”.

@@ -1,0 +1,26 @@
+import { useState } from "react"
+
+type FlashVariant = "success" | "error" | "warning" | "notice"
+
+export type FlashState = { message: string; variant: FlashVariant } | null
+
+/**
+ * Owns a single flash message (message + variant) plus the helpers to set and
+ * clear it. Pair with the <Flash> component, which renders it and clears the
+ * state on dismiss/timeout — so callers never hand-write the clear callback and
+ * a dismissed message can't replay on navigation.
+ */
+export function useFlash() {
+  const [flash, setFlash] = useState<FlashState>(null)
+
+  return {
+    flash,
+    clearFlash: () => setFlash(null),
+    showSuccess: (message: string) => setFlash({ message, variant: "success" }),
+    showError: (message: string) => setFlash({ message, variant: "error" }),
+    showWarning: (message: string) => setFlash({ message, variant: "warning" }),
+    showNotice: (message: string) => setFlash({ message, variant: "notice" }),
+    // for callers that also surface the error elsewhere (e.g. inside a modal)
+    errorMessage: flash?.variant === "error" ? flash.message : null,
+  }
+}

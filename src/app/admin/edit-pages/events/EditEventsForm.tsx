@@ -14,7 +14,8 @@ import MemberSearchField from "@/components/form/MemberSearchField"
 import PresetOrCustomField from "@/components/form/PresetOrCustomField"
 import WebLinkGroupField from "@/components/form/WebLinkGroupField"
 import DragHandle from "@/components/shared/DragHandle"
-import FlashMessage from "@/components/shared/FlashMessage"
+import Flash from "@/components/shared/Flash"
+import { useFlash } from "@/hooks/useFlash"
 import InfoBubble from "@/components/shared/InfoBubble"
 import SortableFieldList from "@/components/shared/SortableFieldList"
 import type Events from "@/interfaces/models/events"
@@ -139,17 +140,14 @@ const EditEventsForm = ({
   const [form, setForm] = useState<EventFormState>(emptyForm)
   const [draft, setDraft] = useState<Draft>(emptyDraft)
   const [errors, setErrors] = useState<FormError>({})
-  const [flash, setFlash] = useState<{
-    message: string
-    variant: "success" | "error"
-  } | null>(null)
+  const { flash, clearFlash, showSuccess, showError } = useFlash()
   const [isSaving, setIsSaving] = useState(false)
 
   useEffect(() => {
     setForm(eventToEdit ? eventToForm(eventToEdit) : emptyForm())
     setDraft(emptyDraft())
     setErrors({})
-    setFlash(null)
+    clearFlash()
   }, [eventToEdit])
 
   const clearError = (key: string) => {
@@ -256,7 +254,7 @@ const EditEventsForm = ({
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    setFlash(null)
+    clearFlash()
 
     const validationErrors = validate()
     if (Object.keys(validationErrors).length > 0) {
@@ -308,17 +306,11 @@ const EditEventsForm = ({
       const data = (await response.json()) as { error?: string }
 
       if (!response.ok) {
-        setFlash({
-          message: data.error ?? "failed to save event",
-          variant: "error",
-        })
+        showError(data.error ?? "failed to save event")
         return
       }
 
-      setFlash({
-        message: eventToEdit ? "event updated" : "event saved",
-        variant: "success",
-      })
+      showSuccess(eventToEdit ? "event updated" : "event saved")
       setForm(emptyForm())
       setDraft(emptyDraft())
       onSaved({
@@ -328,13 +320,9 @@ const EditEventsForm = ({
       })
       router.refresh()
     } catch (saveError) {
-      setFlash({
-        message:
-          saveError instanceof Error
-            ? saveError.message
-            : "failed to save event",
-        variant: "error",
-      })
+      showError(
+        saveError instanceof Error ? saveError.message : "failed to save event"
+      )
     } finally {
       setIsSaving(false)
     }
@@ -359,13 +347,7 @@ const EditEventsForm = ({
 
   return (
     <form className={styles.formWrapper} onSubmit={handleSubmit} noValidate>
-      <FlashMessage
-        isVisible={flash !== null}
-        variant={flash?.variant}
-        callback={() => setFlash(null)}
-      >
-        {flash?.message ?? ""}
-      </FlashMessage>
+      <Flash flash={flash} onClear={clearFlash} />
 
       <h2>{eventToEdit ? "edit event" : "add a new event"}</h2>
 
