@@ -197,10 +197,18 @@ const EditPressReviewForm = ({
     <div className={styles.formWrapper}>
       <h2>{itemToEdit ? "edit press item" : "add a new press item"}</h2>
 
-      <FlashMessage isVisible={success !== null} variant="success">
+      <FlashMessage
+        isVisible={success !== null}
+        variant="success"
+        callback={() => setSuccess(null)}
+      >
         {success ?? ""}
       </FlashMessage>
-      <FlashMessage isVisible={error !== null} variant="error">
+      <FlashMessage
+        isVisible={error !== null}
+        variant="error"
+        callback={() => setError(null)}
+      >
         {error ?? ""}
       </FlashMessage>
 

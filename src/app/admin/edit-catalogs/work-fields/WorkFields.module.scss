@@ -1,0 +1,279 @@
+@use "../../../../styles/variables.module" as v;
+
+// field row: name | move-category | member count | save | delete
+// name and category share the space equally, matching the add-a-work-field row
+$field-grid: minmax(0, 1fr) minmax(0, 1fr) 160px 100px 100px;
+// tab row modelled on the edit-members detail-panel toggle, sized to read as h2
+.tabToggle {
+  display: flex;
+  align-items: center;
+  gap: v.$mini-gap;
+  width: 100%;
+  max-width: 500px;
+  margin-bottom: v.$large-gap;
+}
+
+.tabButton {
+  flex: 1 1 0;
+  box-sizing: border-box;
+  padding: 6px 12px;
+  border: 2px solid black;
+  background: none;
+  font-family: inherit;
+  text-transform: lowercase;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.tabButtonActive {
+  background: var(--fp-accent-text, #{v.$admin-accent-text});
+  border-color: var(--fp-accent-text, #{v.$admin-accent-text});
+  color: white;
+}
+
+.addSection {
+  margin-bottom: v.$large-gap;
+
+  h2 {
+    margin-bottom: v.$small-gap;
+  }
+}
+
+.editSection {
+  margin-top: v.$large-gap;
+}
+
+// category filter pills + field search, mirroring the edit-links page
+.categoryChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: v.$small-gap;
+}
+
+.categoryChip {
+  padding: 4px 10px;
+  border: 2px solid var(--fp-accent, #{v.$admin-accent});
+  background: transparent;
+  color: black;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--fp-accent, #{v.$admin-accent});
+  }
+}
+
+.categoryChipActive {
+  background-color: var(--fp-accent, #{v.$admin-accent});
+  font-weight: bold;
+}
+
+.searchRow {
+  margin-bottom: v.$small-gap;
+}
+
+.searchControl {
+  border: 2px solid var(--fp-accent, #{v.$admin-accent});
+  background: white;
+  padding: 8px 10px;
+  height: 40px;
+}
+
+.searchCount {
+  margin-top: v.$mini-gap;
+  font-size: 13px;
+  color: v.$deceased;
+}
+
+// same column tracks as the field rows below (the trailing count/save/delete
+// columns stay empty here), so the two add fields line up with and match the
+// width of the work field name + category columns beneath them
+.addRow {
+  display: grid;
+  grid-template-columns: $field-grid;
+  gap: v.$small-gap;
+  align-items: end;
+  margin-bottom: v.$small-gap;
+}
+
+// a label stacked above its input / select. no flex gap — the shared .label
+// already carries its own margin-bottom
+.addField {
+  display: flex;
+  flex-direction: column;
+}
+
+.catalog {
+  display: flex;
+  flex-direction: column;
+  gap: v.$large-gap;
+}
+
+.categoryGroup {
+  display: flex;
+  flex-direction: column;
+  gap: v.$mini-gap;
+}
+
+.categoryHeader {
+  display: flex;
+  align-items: baseline;
+  gap: v.$small-gap;
+  flex-wrap: wrap;
+
+  h3 {
+    margin: 0;
+  }
+}
+
+.headerCount {
+  font-size: 13px;
+  color: v.$deceased;
+  white-space: nowrap;
+}
+
+.fieldList {
+  display: flex;
+  flex-direction: column;
+  gap: v.$mini-gap;
+}
+
+.fieldRow {
+  display: grid;
+  grid-template-columns: $field-grid;
+  gap: v.$small-gap;
+  align-items: center;
+}
+
+.emptyRow {
+  font-size: 13px;
+  color: v.$deceased;
+}
+
+// categories section
+.categoryList {
+  display: flex;
+  flex-direction: column;
+  gap: v.$mini-gap;
+}
+
+// name input keeps the default 400px form width, the count sits right beside it,
+// and the save/delete actions stay on the same row (the row grows wider than
+// 700px as needed rather than wrapping)
+.categoryRow {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: v.$small-gap;
+}
+
+.categoryList .nameInput.nameInput {
+  flex: 0 1 400px;
+  max-width: 100%;
+}
+
+.categoryRow .count {
+  flex-shrink: 0;
+}
+
+.categoryActions {
+  display: flex;
+  gap: v.$small-gap;
+  flex-shrink: 0;
+}
+
+.count {
+  font-size: 13px;
+  color: v.$deceased;
+  white-space: nowrap;
+}
+
+// give the member count a little breathing room from the category selector
+.fieldRow .count {
+  padding-left: v.$small-gap;
+}
+
+.memberLink {
+  color: v.$admin-accent-text;
+  text-decoration: underline;
+
+  &:hover {
+    text-decoration: none;
+  }
+}
+
+// beat the shared .input 400px cap (equal specificity) so inputs fill their
+// grid column
+.nameInput.nameInput {
+  max-width: 100%;
+}
+
+.save,
+.delete {
+  min-width: 100px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 0;
+  color: black;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
+
+// same soft accent / error tints as the link-categories action buttons
+.save {
+  background-color: rgba(v.$admin-accent, 0.5);
+}
+
+.delete {
+  background-color: rgba(v.$error, 0.5);
+}
+
+.addCategory {
+  margin-top: v.$large-gap;
+
+  h2 {
+    margin-bottom: v.$small-gap;
+  }
+}
+
+.addCategoryFields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: v.$small-gap;
+  align-items: center;
+  max-width: v.$content-max-width;
+  margin-bottom: v.$small-gap;
+}
+
+// the add-category input matches the 400px default form width too
+.addCategory .nameInput.nameInput {
+  max-width: 400px;
+}
+
+@media (max-width: v.$small-tablet) {
+  .addRow {
+    grid-template-columns: 1fr;
+  }
+
+  .fieldRow {
+    grid-template-columns: 1fr auto;
+  }
+
+  .fieldRow .count,
+  .fieldRow .nameInput.nameInput {
+    grid-column: 1 / -1;
+  }
+
+  // let the category row wrap again on narrow screens
+  .categoryRow {
+    flex-wrap: wrap;
+  }
+}

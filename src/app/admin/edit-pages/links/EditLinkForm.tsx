@@ -167,10 +167,18 @@ const EditLinkForm = ({
     <div className={styles.formWrapper}>
       <h2>{linkToEdit ? "edit existing link" : "add a new link"}</h2>
 
-      <FlashMessage isVisible={success !== null} variant="success">
+      <FlashMessage
+        isVisible={success !== null}
+        variant="success"
+        callback={() => setSuccess(null)}
+      >
         {success ?? ""}
       </FlashMessage>
-      <FlashMessage isVisible={error !== null} variant="error">
+      <FlashMessage
+        isVisible={error !== null}
+        variant="error"
+        callback={() => setError(null)}
+      >
         {error ?? ""}
       </FlashMessage>
 

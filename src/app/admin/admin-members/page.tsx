@@ -21,15 +21,17 @@ export const metadata: Metadata = GenerateMetaData({
   description: "admin member pages",
 })
 
-export default async function AdminMembersPage() {
+export default async function AdminMembersPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ workfield?: string }>
+}) {
+  const { workfield } = await searchParams
+  const initialWorkFields = workfield ? [workfield] : []
   const [
     members,
     availableGenres,
     availableLocations,
-    // Admin uses the full catalog everywhere: both the members-table filters
-    // (an admin benefits from seeing work fields/genres that return 0 results)
-    // and the per-member profile edit forms. No connected/hide-unused variant
-    // here — that is only for the public search, where empty options frustrate.
     availableWorkFields,
     availablePronouns,
     availableStatuses,
@@ -51,6 +53,7 @@ export default async function AdminMembersPage() {
     <>
       <ScrollToTopOnMount />
       <AdminMembersTable
+        key={workfield ?? "all"}
         members={members}
         availableGenres={availableGenres}
         availableLocations={availableLocations}
@@ -59,6 +62,7 @@ export default async function AdminMembersPage() {
         availableStatuses={availableStatuses}
         maxCatalogLimits={maxCatalogLimits}
         slugChangeInterval={slugChangeInterval}
+        initialWorkFields={initialWorkFields}
       />
     </>
   )

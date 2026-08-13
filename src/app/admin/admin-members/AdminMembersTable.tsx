@@ -88,6 +88,9 @@ interface Props {
   availableStatuses: { member: string[]; admin: string[] }
   maxCatalogLimits: MaxCatalogLimits
   slugChangeInterval: string
+  // pre-selected work-field filter (e.g. arriving from a work field's member
+  // count on the edit work fields page via ?workfield=)
+  initialWorkFields?: string[]
 }
 
 function getSortValue(member: AdminMemberRow, key: SortKey | "comment") {
@@ -237,6 +240,7 @@ const AdminMembersTable = ({
   availableStatuses,
   maxCatalogLimits,
   slugChangeInterval,
+  initialWorkFields = [],
 }: Props) => {
   const router = useRouter()
   const [term, setTerm] = useState("")
@@ -251,7 +255,8 @@ const AdminMembersTable = ({
     string[]
   >([])
   const [selectedGenres, setSelectedGenres] = useState<string[]>([])
-  const [selectedWorkFields, setSelectedWorkFields] = useState<string[]>([])
+  const [selectedWorkFields, setSelectedWorkFields] =
+    useState<string[]>(initialWorkFields)
   const [selectedMember, setSelectedMember] = useState<Member | null>(null)
   const [selectedMemberId, setSelectedMemberId] = useState<number | null>(null)
   const [isLoadingMember, setIsLoadingMember] = useState(false)

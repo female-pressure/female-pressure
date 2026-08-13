@@ -157,10 +157,18 @@ const LinkCategoriesManager = ({ categories }: Props) => {
 
   return (
     <section>
-      <FlashMessage isVisible={success !== null} variant="success">
+      <FlashMessage
+        isVisible={success !== null}
+        variant="success"
+        callback={() => setSuccess(null)}
+      >
         {success ?? ""}
       </FlashMessage>
-      <FlashMessage isVisible={error !== null} variant="error">
+      <FlashMessage
+        isVisible={error !== null}
+        variant="error"
+        callback={() => setError(null)}
+      >
         {error ?? ""}
       </FlashMessage>
 

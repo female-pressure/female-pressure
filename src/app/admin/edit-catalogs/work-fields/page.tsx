@@ -1,19 +1,24 @@
+import { connection } from "next/server"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import type { Metadata } from "next"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
-import React from "react"
+import { workFieldCatalog } from "@/db/models/fieldsGenresModel"
+import WorkFieldsManager from "./WorkFieldsManager"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "edit work fields",
-  description: "edit work fields",
+  description: "edit work fields catalog",
 })
 
-export default function AdminEditCatalogsWorkFieldsPage() {
+export default async function AdminEditCatalogsWorkFieldsPage() {
+  await connection()
+  const categories = await workFieldCatalog()
+
   return (
     <>
       <ScrollToTopOnMount />
       <h1>edit work fields</h1>
-      <p>todo</p>
+      <WorkFieldsManager categories={categories} />
     </>
   )
 }
