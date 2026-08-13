@@ -10,7 +10,9 @@ CREATE TABLE fp_admin.log (
   display_name text,
   web_link text,
   member_status member_status NOT NULL,
+  created timestamp with time zone,
   approved timestamp with time zone,
+  member_since timestamp with time zone,
   admin_id integer,
   email text,
   email_tobe text,
@@ -35,8 +37,10 @@ COMMENT ON COLUMN fp_admin.log.action IS 'description of the action, eventually 
 COMMENT ON COLUMN fp_admin.log.display_name IS 'the concerned member''s display name from table names';
 COMMENT ON COLUMN fp_admin.log.web_link IS 'the concerned member''s primary web_link from table names';
 COMMENT ON COLUMN fp_admin.log.member_status IS 'the concerned member''s member_status';
-COMMENT ON COLUMN fp_admin.log.approved IS 'the concerned member''s timestamp of approval';
-COMMENT ON COLUMN fp_admin.log.admin_id IS 'the member_id of the approving admin or the admin who probably set the lock (reason locked_expired)';
+COMMENT ON COLUMN fp_admin.log.created IS 'the concerned member''s timestamp when the members table record was created - details see comment on members.created';
+COMMENT ON COLUMN fp_admin.log.approved IS 'the concerned member''s timestamp of approval - details see comment on members.approved';
+COMMENT ON COLUMN fp_admin.log.member_since IS 'the concerned member''s timestamp when member_status was updated to member - details see comment on members.member_since';
+COMMENT ON COLUMN fp_admin.log.admin_id IS 'if set, the member_id of the admin who triggered the in log.action referenced action. set by app';
 COMMENT ON COLUMN fp_admin.log.email IS 'the concerned member''s email';
 COMMENT ON COLUMN fp_admin.log.email_tobe IS 'the concerned member''s email_tobe';
 COMMENT ON COLUMN fp_admin.log.first_name IS 'the concerned member''s first_name';
@@ -48,6 +52,6 @@ COMMENT ON COLUMN fp_admin.log.join_motive IS 'A short description why the membe
 COMMENT ON COLUMN fp_admin.log.leave_motive IS 'A short description why the member wanted to leave (delete account)';
 COMMENT ON COLUMN fp_admin.log.subscribe_ml IS 'logged for applicants, on approval. description see members.subscribe_ml';
 COMMENT ON COLUMN fp_admin.log.workfields IS 'logged for applicants, on approval. array of workfields - no reference on table fieldsgenres, because log is history, not reflecting changes of workfields';
-COMMENT ON COLUMN fp_admin.log.comment IS 'members.commemt field, logged when applicants are approved';
+COMMENT ON COLUMN fp_admin.log.comment IS 'members.comment field, logged when applicants are approved and on delete from members table';
 
 COMMENT ON TABLE fp_admin.log IS 'log of member related actions taken by maintenance.sh + all approved and deleted members (insert via trigger)';

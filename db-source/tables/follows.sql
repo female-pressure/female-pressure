@@ -1,5 +1,6 @@
 -- Table: fp_admin.follows
--- some ❤ or 👍 or ... to show appreciation inter members - the icon decides the app. not migrated
+-- A members possibility to bookmark other members she/he finds interesting. As this is most probably combined with somehow liking this other member, the symbol for bookmarking is a ❤
+-- As this table's only use is to bookmark other members, the name is a bit misleading. It has nothing to do with followers etc. in social media platforms. not migrated
 
 CREATE TABLE fp_admin.follows (
   follower_id integer NOT NULL,
@@ -13,7 +14,8 @@ ALTER TABLE fp_admin.follows
 ALTER TABLE fp_admin.follows
   ADD CONSTRAINT follows_follower_id_fkey FOREIGN KEY (follower_id) REFERENCES members(member_id) ON DELETE CASCADE;
 
-COMMENT ON COLUMN fp_admin.follows.follower_id IS 'member_id of the member showing appreciation';
-COMMENT ON COLUMN fp_admin.follows.being_followed_id IS 'member_id of the appreciated member';
+COMMENT ON COLUMN fp_admin.follows.follower_id IS 'member_id of the member setting a bookmark (and probably liking) for another member or her/himself';
+COMMENT ON COLUMN fp_admin.follows.being_followed_id IS 'member_id of the bookmarked (and probably liked) member';
 
-COMMENT ON TABLE fp_admin.follows IS 'some ❤ or 👍 or ... to show appreciation inter members - the icon decides the app. not migrated';
+COMMENT ON TABLE fp_admin.follows IS 'A members possibility to bookmark other members she/he finds interesting. As this is most probably combined with somehow liking this other member, the symbol for bookmarking is a ❤
+As this table''s only use is to bookmark other members, the name is a bit misleading. It has nothing to do with followers etc. in social media platforms. not migrated';

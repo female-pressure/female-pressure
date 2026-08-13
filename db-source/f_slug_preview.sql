@@ -25,7 +25,7 @@ declare
 	hist_timestamp timestamp with time zone;
 begin
 	/* check IN parameters */
-	if not exists (select from fp_admin.members m where m.member_id = slug_preview.member_id) then
+	if not exists (select from members m where m.member_id = slug_preview.member_id) then
 		raise exception 'parameter member_id % does not exist', slug_preview.member_id;
 	elsif display_name <> trim(display_name) or display_name ~ '^\s*$' then   -- if the condition evaluates to null it is considered not true
 		raise exception 'display_name ''%'' must contain at least 1 visible character and must not start or end with blanks', display_name;
@@ -35,27 +35,30 @@ begin
 	is_sequence := slug_raw is null;
 	/* get OLD values - for sequence case and for upd_block_until */
 	select n.name as display_name, m.slug_raw, m.slug_cnt, m.slug into OLD
-	from fp_admin.members m
+	from members m
 	left join names n on n.member_id = m.member_id and n.name_type = 'display_name'::name_type
 	where m.member_id = slug_preview.member_id;
-/* handle the sequence case */
+	/* handle the sequence case */
 	if is_sequence then
-		/* check if the slug of the old_display_name was built using the members_slug_raw_seq */
-		old_fn_slug_raw := slug_raw(OLD.display_name);
-		/* if yes, return the OLD values */
-		if old_fn_slug_raw is null then
-			slug_raw := OLD.slug_raw;
-			slug_cnt := OLD.slug_cnt;
-			slug := OLD.slug;
-			-- upd_block_until is initialized with null
-			RETURN;
+		/* check if the slug of the old_display_name was built using the members_slug_raw_seq
+			-> but only if OLD.display_name is not null! */
+		if OLD.display_name is not null then
+			old_fn_slug_raw := slug_raw(OLD.display_name);
+			/* if yes, return the OLD values */
+			if old_fn_slug_raw is null then
+				slug_raw := OLD.slug_raw;
+				slug_cnt := OLD.slug_cnt;
+				slug := OLD.slug;
+				-- upd_block_until is initialized with null
+				RETURN;
+			end if;
 		end if;
 		/* get the new sequence value for the slug_raw (the OLD value did not use the sequence) */
 		select (last_value + is_called::int)::text into slug_raw
-		from fp_admin.members_slug_raw_seq;
+		from members_slug_raw_seq;
 	end if;
 	/* check if the new slug exists (excluding the current member_id) and set the slug_cnt */
-	if exists(select from fp_admin.members m where m.member_id <> slug_preview.member_id and m.slug = slug_preview.slug_raw) then
+	if exists(select from members m where m.member_id <> slug_preview.member_id and m.slug = slug_preview.slug_raw) then
 		/* select all slugs like slug_preview.slug_raw with trailing digits 
 			sort them by digits and return the lowest rank < digits as gap,
 			the max rank + 1 as no_gap and return 1 if nothing is found */

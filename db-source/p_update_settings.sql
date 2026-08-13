@@ -12,10 +12,12 @@
 -- 	b) insert/update names, display_name: array[display_name]
 -- 	c) insert/update/delete names, booking_contact: array[[name1, web_link1, email1, phone1, region_project1],[name2, ...], ...]
 -- 		-> the array for booking_contact contains sub-arrays where each must have 5 items. these items may contain null values.
--- 	d) insert/update/delete names, link: array[web_link1, web_link2, ...]
--- 	e) insert/update/delete names, any other type: array[name1, name2, ...]
--- 	f) insert/update/delete fieldsgenres_conn, both types: array[name1, name2, ...]
--- 	g) insert/update geo_conn, all: array[geo_id1, geo_id2, ...]
+-- 	d) insert/update/delete names, affiliation: array[[name1, web_link1],[name2, web_link2], ...]
+-- 		-> the array for affiliation contains sub-arrays where each must have 2 items, name and web_link. the web_link may be null.
+-- 	e) insert/update/delete names, link: array[web_link1, web_link2, ...]
+-- 	f) insert/update/delete names, any other type: array[name1, name2, ...]
+-- 	g) insert/update/delete fieldsgenres_conn, both types: array[name1, name2, ...]
+-- 	h) insert/update geo_conn, all: array[geo_id1, geo_id2, ...]
 -- checks: IN parameters must meet the description above. names in p_arr for types "work field" and "music genre" must match the type
 -- invocation: call update_settings(p_id, p_table, p_type, p_arr);
 
@@ -86,17 +88,13 @@ begin
 		/* return error for wrong array dimensions */
 		if array_length(p_arr, 1) is null then
 			raise exception 'array % for table % type % must not be empty (member_id %)', p_arr, p_table, p_type, p_id;
-		elsif p_table = 'names' and p_type = 'affiliation' then
-			if array_ndims(p_arr) <> 2 then
-				raise exception 'array for affiliation % needs 2 dimensions (member_id %)', p_arr, p_id;
-			elsif array_length(p_arr, 2) is null or array_length(p_arr, 2) <> 2 then
-				raise exception 'array for affiliation % needs 2 values in dimension 2 (member_id %)', p_arr, p_id;
-			end if;
-		elsif p_table = 'names' and p_type = 'booking_contact' then
+		elsif p_table = 'names' and p_type = any('{booking_contact, affiliation}') then
 			if array_ndims(p_arr) <> 2 then
 				raise exception 'array for booking_contact % needs 2 dimensions (member_id %)', p_arr, p_id;
-			elsif array_length(p_arr, 2) is null or array_length(p_arr, 2) <> 5 then
+			elsif p_type = 'booking_contact' and (array_length(p_arr, 2) is null or array_length(p_arr, 2) <> 5) then
 				raise exception 'array for booking_contact % needs 5 values in dimensions 2 (member_id %)', p_arr, p_id;
+			elsif p_type = 'affiliation' and (array_length(p_arr, 2) is null or array_length(p_arr, 2) <> 2) then
+				raise exception 'array for affiliation % needs 2 values in dimensions 2 (member_id %)', p_arr, p_id;
 			end if;
 		elsif array_ndims(p_arr) <> 1 then
 			raise exception 'array % for table % type % needs only 1 dimension (member_id %)', p_arr, p_table, p_type, p_id;
@@ -192,7 +190,8 @@ begin
 							(p_arr[1][1], p_arr[1][2], p_arr[1][3], p_arr[1][4], p_arr[1][5])
 						where member_id = p_id and name_type = p_type::name_type and rank = 1;
 					when 'affiliation' then
-						update names set (name, web_link) = (p_arr[1][1], p_arr[1][2])
+						update names set (name, web_link) =
+							(p_arr[1][1], p_arr[1][2])
 						where member_id = p_id and name_type = p_type::name_type and rank = 1;
 					when 'link' then
 						update names set web_link = p_arr[1]
@@ -241,8 +240,10 @@ begin
 						with ordinality x (name, web_link, email, phone, region_project, rank);
 				when 'affiliation' then
 					insert into names (member_id, name_type, name, web_link, rank)
-					select p_id as member_id, p_type::name_type as name_type, x.name, x.web_link, x.rank + rank_add
-					from unnest(p_arr[:][1:1], p_arr[:][2:2]) with ordinality x (name, web_link, rank);
+					select p_id as member_id, p_type::name_type as name_type, 
+						x.name, x.web_link, x.rank + rank_add
+					from unnest(p_arr[:][1:1], p_arr[:][2:2]) 
+						with ordinality x (name, web_link, rank);
 				when 'link' then
 					insert into names (member_id, name_type, web_link, rank)
 					select p_id as member_id, p_type::name_type as name_type, x.web_link, x.rank + rank_add

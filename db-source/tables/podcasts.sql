@@ -11,10 +11,12 @@ CREATE TABLE fp_admin.podcasts (
   description_html text NOT NULL,
   tracklist text[] NOT NULL,
   comment text,
+  cover text,
   CONSTRAINT podcasts_pkey PRIMARY KEY (number, is_special),
   CONSTRAINT podcasts_check CHECK ((is_special = (special_title IS NOT NULL))),
   CONSTRAINT podcasts_check1 CHECK (((member_id IS NULL) OR (recording_artist IS NOT NULL))),
   CONSTRAINT podcasts_comment_check CHECK (((comment <> ''::text) AND (comment = btrim(comment)))),
+  CONSTRAINT podcasts_cover_check CHECK ((cover ~ '^\S+.*\.[A-Za-z0-9]{2,4}$'::text)),
   CONSTRAINT podcasts_description_html_check CHECK (((description_html <> ''::text) AND (description_html = btrim(description_html)))),
   CONSTRAINT podcasts_recording_artist_check CHECK (((recording_artist <> ''::text) AND (recording_artist = btrim(recording_artist)))),
   CONSTRAINT podcasts_special_title_check CHECK (((special_title <> ''::text) AND (special_title = btrim(special_title)))),
@@ -33,5 +35,7 @@ COMMENT ON COLUMN fp_admin.podcasts.podcast_link IS 'link to the podcast, usuall
 COMMENT ON COLUMN fp_admin.podcasts.description_html IS 'description as html, including artist link(s)';
 COMMENT ON COLUMN fp_admin.podcasts.tracklist IS 'tracklist items including link-html, optional track numbers in different formats as on website';
 COMMENT ON COLUMN fp_admin.podcasts.comment IS 'comment after tracklist - text including html of optional embedded links';
+COMMENT ON COLUMN fp_admin.podcasts.cover IS 'name of the cover image file in the filesystem. must not contain blanks, can contain a path; nullable for now, maybe in the future not null when all images are fetched from soundcloud
+probable content will be editionnumber-ispecial?X-cover.[extension of the soundcloud file]';
 
 COMMENT ON TABLE fp_admin.podcasts IS 'female:pressure podcasts -> initial load from https://femalepressure.wordpress.com/podcast/, using scrape_load.js';

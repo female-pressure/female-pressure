@@ -11,7 +11,7 @@ CREATE TABLE fp_admin.sessions (
 );
 
 ALTER TABLE fp_admin.sessions
-  ADD CONSTRAINT sessions_member_id_fkey FOREIGN KEY (member_id) REFERENCES members(member_id);
+  ADD CONSTRAINT sessions_member_id_fkey FOREIGN KEY (member_id) REFERENCES members(member_id) ON DELETE CASCADE;
 
 COMMENT ON COLUMN fp_admin.sessions.token IS 'primary key, the unique token from the app''s session manangement';
 COMMENT ON COLUMN fp_admin.sessions.member_id IS 'foreign key referencing the members table';

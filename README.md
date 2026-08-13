@@ -163,6 +163,24 @@ Filename usually follows the pattern `2024-11-01.fp_db_t.sql` and are announced 
 ./dev seed <filename>
 ```
 
+### Schema snapshot
+
+The `db-source/` directory holds a readable snapshot of the database objects
+(functions, procedures, triggers, views, materialized views, enums and tables),
+one SQL file per object. It is meant for reference and diffing only, not as a way
+to apply changes.
+
+Regenerate it with the dev script's **db-export** command:
+
+```
+./dev db-export
+```
+
+This reads the **local** development database inside the dev-container, so the
+snapshot reflects whatever your local database currently holds. Seed or apply your
+changes locally first (see **seed** above) if you want the snapshot to match
+production.
+
 ### Triggers
 
 The update_members function guards data entry and updates to the members table. It raises
