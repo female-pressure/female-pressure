@@ -181,6 +181,22 @@ snapshot reflects whatever your local database currently holds. Seed or apply yo
 changes locally first (see **seed** above) if you want the snapshot to match
 production.
 
+### Detect link languages
+
+Reads every link in the local database, fetches each URL and writes a review CSV
+proposing an ISO2 language code per link, to help maintain `links.language`. It
+only ever runs a `SELECT` — nothing is written to the database. Seed the local
+database first (see **seed** above).
+
+```
+./dev detect-links
+```
+
+The CSV is written to your **Desktop** as `links-language-proposals.csv` (it is
+git-ignored and never committed). Review the rows where `changed = yes`, trusting
+`high` confidence and scrutinising `low` / `platform(...)` rows; social-media
+links carry no reliable language signal and are left blank on purpose.
+
 ### Triggers
 
 The update_members function guards data entry and updates to the members table. It raises

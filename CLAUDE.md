@@ -23,6 +23,7 @@ This project uses a custom `./dev` script for development tasks:
 - `./dev rebuild [container]` - Rebuild specific container or all containers
 - `./dev migrate <command>` - Run database migrations via node-pg-migrate (create, up, down, redo)
 - `./dev db-export` - Export source of database functions, procedures, types, and views to db-source/
+- `./dev detect-links` - Detect the language of each link and write a review CSV to your Desktop (reads the local dev database via `scripts/detect-links-language.js`; read-only)
 - `./dev deploy <target>` - Deploy to staging (production deployment via separate script)
 
 ### Direct yarn commands

@@ -15,7 +15,7 @@ main() {
     fi
 
     case $1 in
-        build|check|format|fix|knip|psql|setup|shell|start|stop|sync|db-export)
+        build|check|format|fix|knip|psql|setup|shell|start|stop|sync|db-export|detect-links)
             $1
             ;;
         deploy)
@@ -74,6 +74,9 @@ Commands:
     db-export Write source code of functions, procedures, types and views
               currently defined in the database to db-sources/
     migrate   Run migration commands: create, up, down, redo
+    detect-links
+              Detect the language of each link and write a review CSV
+              to your Desktop (reads the local dev database)
 EOF
 }
 
@@ -224,6 +227,20 @@ sync() {
 
 db-export() {
     run yarn db-export
+}
+
+detect-links() {
+    info "Detecting link languages (writing CSV to ~/Desktop)"
+    run node scripts/detect-links-language.js
+    if [ -f links-language-proposals.csv ]
+    then
+        mkdir -p "$HOME/Desktop"
+        mv -f links-language-proposals.csv "$HOME/Desktop/links-language-proposals.csv"
+        info "Wrote $HOME/Desktop/links-language-proposals.csv"
+    else
+        error "detector produced no CSV"
+        exit "$ERROR"
+    fi
 }
 
 # helpers
