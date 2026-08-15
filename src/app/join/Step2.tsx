@@ -374,7 +374,7 @@ export default function Step2({
               onChange={handleChange}
               maxLength={maxLength}
               style={{ height: "250px" }}
-              placeholder="details about your response..."
+              placeholder="details about your response…"
               className={classnames(
                 styles.textarea,
                 errors.genderDetail && styles.inputError
@@ -400,7 +400,7 @@ export default function Step2({
             name="joinMotive"
             value={formData.joinMotive}
             onChange={handleChange}
-            placeholder="your motivation [optional]..."
+            placeholder="your motivation [optional]…"
             maxLength={maxLength}
             style={{ height: "250px" }}
             className={classnames(

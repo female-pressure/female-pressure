@@ -103,7 +103,7 @@ const EditLinkForm = ({
     const language = form.language.trim()
 
     if (!linkName) {
-      showError("please enter the link title")
+      showError("please enter the link text")
       return
     }
     if (!form.category) {
@@ -171,12 +171,13 @@ const EditLinkForm = ({
 
       <div className={formStyles.formGroup}>
         <label htmlFor="link_name" className={formStyles.label}>
-          link title
+          link text
           <span className={formStyles.asterisk}>*</span>
         </label>
         <input
           id="link_name"
           type="text"
+          placeholder="enter name of linked website"
           value={form.link_name}
           onChange={(event) => updateForm({ link_name: event.target.value })}
           className={classnames(formStyles.input, styles.wideInput)}

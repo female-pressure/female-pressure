@@ -107,7 +107,7 @@ export default function DeleteAccountForm() {
               maxLength={1500}
               style={{ height: "400px" }}
               className={classnames(styles.textarea, styles.leave)}
-              placeholder="share your thoughts here [optional]..."
+              placeholder="share your thoughts here [optional]…"
             />
             <CharacterCounter
               currentLength={leaveMotive.length}

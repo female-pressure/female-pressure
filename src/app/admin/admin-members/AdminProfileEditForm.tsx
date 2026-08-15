@@ -461,7 +461,7 @@ const AdminProfileEditForm = ({
                 inputMode="numeric"
                 pattern="[0-9]*"
                 maxLength={4}
-                placeholder="YYYY"
+                placeholder="yyyy"
                 value={yearDeceased}
                 onChange={(event) =>
                   setYearDeceased(
@@ -709,6 +709,7 @@ const AdminProfileEditForm = ({
               type="text"
               id="first_name"
               name="first_name"
+              placeholder="enter first name"
               value={formData.first_name || ""}
               onChange={handleChange}
               onBlur={handleBlur}
@@ -736,6 +737,7 @@ const AdminProfileEditForm = ({
               type="text"
               id="last_name"
               name="last_name"
+              placeholder="enter last name"
               value={formData.last_name || ""}
               onChange={handleChange}
               onBlur={handleBlur}

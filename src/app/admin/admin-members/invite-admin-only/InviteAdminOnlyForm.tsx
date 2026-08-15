@@ -71,6 +71,7 @@ const InviteAdminOnlyForm = () => {
           type="text"
           id="first_name"
           name="first_name"
+          placeholder="enter first name"
           value={firstName}
           onChange={(e) => {
             setFirstName(e.target.value)
@@ -92,6 +93,7 @@ const InviteAdminOnlyForm = () => {
           type="text"
           id="last_name"
           name="last_name"
+          placeholder="enter last name"
           value={lastName}
           onChange={(e) => {
             setLastName(e.target.value)
@@ -113,6 +115,7 @@ const InviteAdminOnlyForm = () => {
           type="email"
           id="email"
           name="email"
+          placeholder="enter email address"
           value={email}
           onChange={(e) => {
             setEmail(e.target.value)

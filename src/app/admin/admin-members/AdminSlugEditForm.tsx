@@ -104,6 +104,7 @@ const AdminSlugEditForm = ({
             id="slug_raw"
             name="slug_raw"
             type="text"
+            placeholder="enter slug raw"
             value={slugRawValue}
             onChange={(event) => {
               setSlugRawValue(sanitizeSlugRaw(event.target.value))
@@ -134,6 +135,7 @@ const AdminSlugEditForm = ({
             id="slug_count"
             name="slug_cnt"
             type="text"
+            placeholder="enter slug count [if applicable]"
             value={slugCountValue}
             onChange={(event) => {
               setSlugCountValue(sanitizeSlugCount(event.target.value))

@@ -121,7 +121,7 @@ const DeceasedMembersTable = ({ members }: Props) => {
       <div className={styles.searchControl}>
         <SearchInput
           autoFocus
-          placeholder="search deceased members by names, work fields, music genres, former locations..."
+          placeholder="search deceased members by names, work fields, music genres, former locations…"
           value={term}
           onChange={setTerm}
           type="full-width"

@@ -373,6 +373,7 @@ const WorkFieldsManager = ({ categories }: Props) => {
                   type="text"
                   value={newField}
                   onChange={(event) => setNewField(event.target.value)}
+                  placeholder="enter work field"
                   className={classnames(formStyles.input, styles.nameInput)}
                 />
               </div>
@@ -639,6 +640,7 @@ const WorkFieldsManager = ({ categories }: Props) => {
                   type="text"
                   value={newCategory}
                   onChange={(event) => setNewCategory(event.target.value)}
+                  placeholder="enter work field category"
                   className={classnames(formStyles.input, styles.nameInput)}
                 />
               </div>

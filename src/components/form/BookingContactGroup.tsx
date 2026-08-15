@@ -483,7 +483,7 @@ const BookingContactGroup = ({
                     styles.bookingInput,
                     fieldErrors[index]?.region && formStyles.inputError
                   )}
-                  placeholder="insert region or project"
+                  placeholder="enter region or project"
                 />
                 {fieldErrors[index]?.region && (
                   <InputError error={fieldErrors[index]?.region} />
@@ -509,7 +509,7 @@ const BookingContactGroup = ({
                     styles.bookingInput,
                     fieldErrors[index]?.name && formStyles.inputError
                   )}
-                  placeholder="insert name of agent or agency*"
+                  placeholder="enter name of agent or agency*"
                 />
                 {fieldErrors[index]?.name && (
                   <InputError error={fieldErrors[index]?.name} />
@@ -535,7 +535,7 @@ const BookingContactGroup = ({
                     styles.bookingInput,
                     fieldErrors[index]?.contact && formStyles.inputError
                   )}
-                  placeholder="insert booking email, phone or web link*"
+                  placeholder="enter booking email, phone or web link*"
                 />
                 {fieldErrors[index]?.contact && (
                   <InputError error={fieldErrors[index]?.contact} />

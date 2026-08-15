@@ -226,6 +226,7 @@ const EditPressReviewForm = ({
             type="text"
             value={form.journal}
             onChange={(event) => updateForm({ journal: event.target.value })}
+            placeholder="enter name of medium"
             className={classnames(formStyles.input, styles.wideInput)}
           />
         </div>
@@ -253,6 +254,7 @@ const EditPressReviewForm = ({
           type="text"
           value={form.article}
           onChange={(event) => updateForm({ article: event.target.value })}
+          placeholder="enter title of the piece"
           className={classnames(formStyles.input, styles.wideInput)}
         />
       </div>
@@ -272,13 +274,14 @@ const EditPressReviewForm = ({
 
       <div className={formStyles.formGroup}>
         <label htmlFor="press_author" className={formStyles.label}>
-          author(s)
+          author[s]
         </label>
         <input
           id="press_author"
           type="text"
           value={form.author}
           onChange={(event) => updateForm({ author: event.target.value })}
+          placeholder="enter author / interviewer / creator"
           className={classnames(formStyles.input, styles.wideInput)}
         />
       </div>

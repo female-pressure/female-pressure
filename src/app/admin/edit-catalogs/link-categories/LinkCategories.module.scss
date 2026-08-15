@@ -78,7 +78,11 @@ $cat-grid: 180px minmax(0, 1fr) 90px 150px 150px;
   display: grid;
   grid-template-columns: $cat-grid;
   gap: v.$small-gap;
-  align-items: center;
+  align-items: end;
+}
+
+.addFields > div {
+  margin-bottom: 0;
 }
 
 @media (max-width: v.$small-tablet) {

@@ -391,6 +391,7 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
               <input
                 id="special_title"
                 type="text"
+                placeholder="enter podcast title"
                 value={form.special_title}
                 onChange={(event) =>
                   updateForm({ special_title: event.target.value })

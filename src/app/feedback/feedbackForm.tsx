@@ -236,7 +236,7 @@ const FeedbackForm = () => {
                 onChange={handleChange}
                 onBlur={handleBlur}
                 maxLength={2000}
-                placeholder="write us here..."
+                placeholder="write us here…"
                 style={{ height: "300px" }}
                 className={`${styles.textarea} ${
                   errors.message ? styles.inputError : ""
