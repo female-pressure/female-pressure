@@ -33,6 +33,8 @@ import selectorStyles from "@/components/search/search.module.scss"
 import styles from "./AdminMembers.module.scss"
 import AdminMemberEditPanel from "./AdminMemberEditPanel"
 import AdminInfoBubble from "./AdminInfoBubble"
+import Flash from "@/components/shared/Flash"
+import { useFlash } from "@/hooks/useFlash"
 
 type SortKey =
   | "member_id"
@@ -448,11 +450,18 @@ const AdminMembersTable = ({
     }
   }
 
+  const { flash, clearFlash, deleteSuccess } = useFlash()
+
   const closeEditPanel = () => {
     setSelectedMemberId(null)
     setSelectedMember(null)
     setLoadMemberError(null)
     router.refresh()
+  }
+
+  const handleMemberDeleted = () => {
+    closeEditPanel()
+    deleteSuccess("member deleted")
   }
 
   return (
@@ -468,6 +477,7 @@ const AdminMembersTable = ({
             slugChangeInterval={slugChangeInterval}
             adminStatuses={availableStatuses.admin}
             onBack={closeEditPanel}
+            onDeleted={handleMemberDeleted}
           />
         ) : (
           <div className={styles.editPanel}>
@@ -792,6 +802,8 @@ const AdminMembersTable = ({
           />
         </>
       )}
+
+      <Flash flash={flash} onClear={clearFlash} />
     </div>
   )
 }

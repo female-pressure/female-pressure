@@ -76,7 +76,7 @@ const podcastTitleText = (podcast: Podcast): string => {
 
 const EditPodcastManager = ({ podcasts }: Props) => {
   const router = useRouter()
-  const { flash, clearFlash, showSuccess } = useFlash()
+  const { flash, clearFlash, deleteSuccess } = useFlash()
   const [items, setItems] = useState(podcasts)
   const [podcastToEdit, setPodcastToEdit] = useState<Podcast | null>(null)
   const {
@@ -97,7 +97,7 @@ const EditPodcastManager = ({ podcasts }: Props) => {
       if (podcastToEdit && podcastKey(podcastToEdit) === key) {
         setPodcastToEdit(null)
       }
-      showSuccess("podcast deleted")
+      deleteSuccess("podcast deleted")
       router.refresh()
     },
     errorMessage: "failed to delete podcast",

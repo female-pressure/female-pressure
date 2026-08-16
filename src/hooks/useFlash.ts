@@ -1,6 +1,6 @@
 import { useState } from "react"
 
-type FlashVariant = "success" | "error" | "warning" | "notice"
+type FlashVariant = "success" | "error" | "warning" | "notice" | "deleted"
 
 export type FlashState = { message: string; variant: FlashVariant } | null
 
@@ -20,6 +20,8 @@ export function useFlash() {
     showError: (message: string) => setFlash({ message, variant: "error" }),
     showWarning: (message: string) => setFlash({ message, variant: "warning" }),
     showNotice: (message: string) => setFlash({ message, variant: "notice" }),
+    deleteSuccess: (message: string) =>
+      setFlash({ message, variant: "deleted" }),
     // for callers that also surface the error elsewhere (e.g. inside a modal)
     errorMessage: flash?.variant === "error" ? flash.message : null,
   }

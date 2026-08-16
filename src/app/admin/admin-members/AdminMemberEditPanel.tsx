@@ -24,6 +24,7 @@ interface Props {
   slugChangeInterval: string
   adminStatuses: string[]
   onBack: () => void
+  onDeleted: () => void
 }
 
 type SettingsPanel = "profile" | "account"
@@ -37,6 +38,7 @@ const AdminMemberEditPanel = ({
   slugChangeInterval,
   adminStatuses,
   onBack,
+  onDeleted,
 }: Props) => {
   // the action/model layer keys members by string id (it matches the
   // session-derived adminMemberId). member.member_id is the int PK, so convert
@@ -116,7 +118,7 @@ const AdminMemberEditPanel = ({
           member={formData}
           adminStatuses={adminStatuses}
           slugChangeInterval={slugChangeInterval}
-          onDeleted={onBack}
+          onDeleted={onDeleted}
         />
       )}
     </div>

@@ -44,7 +44,7 @@ const pressMatchesTerm = (item: PressItem, term: string) =>
 
 const EditPressReviewManager = ({ items, countries }: Props) => {
   const router = useRouter()
-  const { flash, clearFlash, showSuccess } = useFlash()
+  const { flash, clearFlash, deleteSuccess } = useFlash()
   const [rows, setRows] = useState(items)
   const [itemToEdit, setItemToEdit] = useState<PressItem | null>(null)
   const {
@@ -69,7 +69,7 @@ const EditPressReviewManager = ({ items, countries }: Props) => {
       if (itemToEdit && pressKey(itemToEdit) === key) {
         setItemToEdit(null)
       }
-      showSuccess("press item deleted")
+      deleteSuccess("press item deleted")
       router.refresh()
     },
     errorMessage: "failed to delete press item",

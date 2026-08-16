@@ -35,6 +35,11 @@
   color: black;
 }
 
+.deletedFlashMessage {
+  background-color: v.$admin-tab-join-requests;
+  color: white;
+}
+
 .message {
   flex: 1;
   text-align: center;

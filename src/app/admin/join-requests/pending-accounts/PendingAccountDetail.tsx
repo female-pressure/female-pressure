@@ -20,6 +20,7 @@ interface Props {
   updateAccount: (account: PendingAccount) => void
   canRevoke: boolean
   removeAccount: (memberId: number) => void
+  onRevoked: () => void
 }
 
 export default function PendingAccountDetail({
@@ -27,6 +28,7 @@ export default function PendingAccountDetail({
   updateAccount,
   canRevoke,
   removeAccount,
+  onRevoked,
 }: Props) {
   const { email, first_name } = account
   const [pending, setPending] = useState(false)
@@ -64,6 +66,7 @@ export default function PendingAccountDetail({
     setRevoking(false)
     if (result.ok) {
       removeAccount(account.member_id)
+      onRevoked()
     } else {
       setRevokeError(result.error)
     }

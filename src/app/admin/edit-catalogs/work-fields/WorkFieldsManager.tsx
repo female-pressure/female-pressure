@@ -89,7 +89,14 @@ const WorkFieldsManager = ({ categories }: Props) => {
   const [newCategory, setNewCategory] = useState("")
   const [isAddingCategory, setIsAddingCategory] = useState(false)
 
-  const { flash, clearFlash, showSuccess, showError, errorMessage } = useFlash()
+  const {
+    flash,
+    clearFlash,
+    showSuccess,
+    deleteSuccess,
+    showError,
+    errorMessage,
+  } = useFlash()
   const [activeTab, setActiveTab] = useState<"fields" | "categories">("fields")
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
   const [searchTerm, setSearchTerm] = useState("")
@@ -316,7 +323,7 @@ const WorkFieldsManager = ({ categories }: Props) => {
         showError(data.error ?? "failed to delete work field")
         return
       }
-      showSuccess(
+      deleteSuccess(
         kind === "category" ? "category deleted" : "work field deleted"
       )
       setEntryToDelete(null)

@@ -11,6 +11,8 @@ import MaskedIcon from "@/components/shared/MaskedIcon"
 import { PaginationFooter } from "@/components/admin/PaginationFooter"
 import { formatDate } from "@/lib/timeFormat"
 import { useSortedPager } from "@/hooks/useSortedPager"
+import Flash from "@/components/shared/Flash"
+import { useFlash } from "@/hooks/useFlash"
 
 import formStyles from "@/components/form/Form.module.scss"
 import styles from "../pending-join-requests/JoinRequestsTable.module.scss"
@@ -92,6 +94,8 @@ const PendingAccountsTable = (props: Props) => {
     setAccounts((xs) =>
       xs.map((x) => (x.member_id === selectedId ? account : x))
     )
+
+  const { flash, clearFlash, deleteSuccess } = useFlash()
 
   const removeAccount = (memberId: number) => {
     setAccounts((xs) => xs.filter((x) => x.member_id !== memberId))
@@ -309,6 +313,7 @@ const PendingAccountsTable = (props: Props) => {
                     updateAccount={updateSelectedAccount}
                     canRevoke={props.canRevoke}
                     removeAccount={removeAccount}
+                    onRevoked={() => deleteSuccess("approval revoked")}
                   />
                 )}
               </div>
@@ -327,6 +332,8 @@ const PendingAccountsTable = (props: Props) => {
           handlePageSizeChange("all")
         }}
       />
+
+      <Flash flash={flash} onClear={clearFlash} />
     </div>
   )
 }

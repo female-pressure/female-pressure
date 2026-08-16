@@ -13,6 +13,8 @@ import { formatDate } from "@/lib/timeFormat"
 import { useSortedPager } from "@/hooks/useSortedPager"
 import { PaginationFooter } from "@/components/admin/PaginationFooter"
 import ConfirmModal from "@/components/shared/ConfirmModal"
+import Flash from "@/components/shared/Flash"
+import { useFlash } from "@/hooks/useFlash"
 
 import styles from "./JoinRequestsTable.module.scss"
 import formStyles from "@/components/form/Form.module.scss"
@@ -59,7 +61,7 @@ const JoinRequestsTable = ({
   const [deleteRequestError, setDeleteRequestError] = useState<string | null>(
     null
   )
-  const [showDeleteSuccess, setShowDeleteSuccess] = useState(false)
+  const { flash, clearFlash, deleteSuccess } = useFlash()
   const previousSelectedId = useRef<number>(null)
   const selectedRowGroupRef = useRef<HTMLDivElement | null>(null)
 
@@ -198,8 +200,7 @@ const JoinRequestsTable = ({
         setSelectedId(null)
       }
       setRequestToDelete(null)
-      setShowDeleteSuccess(true)
-      setTimeout(() => setShowDeleteSuccess(false), 4000)
+      deleteSuccess("join request deleted")
     } finally {
       setIsDeletingRequest(false)
     }
@@ -542,11 +543,7 @@ const JoinRequestsTable = ({
         </ConfirmModal>
       )}
 
-      {showDeleteSuccess && (
-        <div className={styles.confirmDeleteOverlay}>
-          <div className={styles.deleteSuccessBanner}>join request deleted</div>
-        </div>
-      )}
+      <Flash flash={flash} onClear={clearFlash} />
     </div>
   )
 }

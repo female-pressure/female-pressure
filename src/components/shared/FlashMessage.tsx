@@ -7,7 +7,7 @@ interface Props {
   children: React.ReactNode
   isVisible?: boolean
   duration?: number // Duration in seconds
-  variant?: "success" | "error" | "warning" | "notice"
+  variant?: "success" | "error" | "warning" | "notice" | "deleted"
   callback?: () => void
 }
 
@@ -27,6 +27,7 @@ export default function FlashMessage({
     error: 10,
     warning: 7,
     notice: 0,
+    deleted: 4,
   }
   const durationToUse = duration || defaultDurations[variant]
 
@@ -77,7 +78,9 @@ export default function FlashMessage({
         ? style.warningFlashMessage
         : variant === "notice"
           ? style.noticeFlashMessage
-          : ""
+          : variant === "deleted"
+            ? style.deletedFlashMessage
+            : ""
 
   return (
     <div className={`${style.flashMessage} ${variantClass}`} ref={messageRef}>

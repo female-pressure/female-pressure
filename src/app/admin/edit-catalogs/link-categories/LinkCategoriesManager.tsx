@@ -41,7 +41,14 @@ const LinkCategoriesManager = ({ categories }: Props) => {
   const [deletingKey, setDeletingKey] = useState<string | null>(null)
   const [categoryToDelete, setCategoryToDelete] =
     useState<CategoryWithCount | null>(null)
-  const { flash, clearFlash, showSuccess, showError, errorMessage } = useFlash()
+  const {
+    flash,
+    clearFlash,
+    showSuccess,
+    deleteSuccess,
+    showError,
+    errorMessage,
+  } = useFlash()
 
   useEffect(() => {
     setTitles(titlesFromProps(categories))
@@ -146,7 +153,7 @@ const LinkCategoriesManager = ({ categories }: Props) => {
         showError(data.error ?? "failed to delete category")
         return
       }
-      showSuccess("category deleted")
+      deleteSuccess("category deleted")
       setCategoryToDelete(null)
       router.refresh()
     } catch (deleteError) {

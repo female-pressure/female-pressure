@@ -31,7 +31,7 @@ const logoUrl = (img: string) => buildAssetUrl(`images/project-logos/${img}`)
 
 const EditProjectsManager = ({ projects }: Props) => {
   const router = useRouter()
-  const { flash, clearFlash, showSuccess } = useFlash()
+  const { flash, clearFlash, deleteSuccess } = useFlash()
   const [rows, setRows] = useState(projects)
   const [projectToEdit, setProjectToEdit] = useState<ProjectItem | null>(null)
   const {
@@ -55,7 +55,7 @@ const EditProjectsManager = ({ projects }: Props) => {
       if (projectToEdit && projectKey(projectToEdit) === key) {
         setProjectToEdit(null)
       }
-      showSuccess("project deleted")
+      deleteSuccess("project deleted")
       router.refresh()
     },
     errorMessage: "failed to delete project",

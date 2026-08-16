@@ -39,7 +39,7 @@ const eventMatchesTerm = (event: Events, term: string) =>
 
 const EditEventsManager = ({ events, intros, connectors }: Props) => {
   const router = useRouter()
-  const { flash, clearFlash, showSuccess } = useFlash()
+  const { flash, clearFlash, deleteSuccess } = useFlash()
   const [items, setItems] = useState(events)
   const [eventToEdit, setEventToEdit] = useState<Events | null>(null)
   const {
@@ -64,7 +64,7 @@ const EditEventsManager = ({ events, intros, connectors }: Props) => {
       if (eventToEdit && eventKey(eventToEdit) === key) {
         setEventToEdit(null)
       }
-      showSuccess("event deleted")
+      deleteSuccess("event deleted")
       router.refresh()
     },
     errorMessage: "failed to delete event",
