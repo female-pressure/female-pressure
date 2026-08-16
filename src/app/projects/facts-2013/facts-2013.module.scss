@@ -1,0 +1,191 @@
+@use "../../../styles/facts-shared" as *;
+@use "../../../styles/variables.module" as v;
+
+$facts-teal: #008183;
+$eyes-green: #35ce50;
+
+.facts2013 {
+  .factsFigureDescription {
+    color: $facts-teal;
+  }
+}
+
+.clickLinkFacts {
+  color: black;
+  font-weight: bold;
+  text-decoration: none;
+  transition:
+    color 0.3s,
+    background-color 0.3s;
+
+  &:hover {
+    background-color: $facts-teal;
+    color: white;
+  }
+}
+
+// the animated eye sits where the other project pages put their logo image.
+// it lives in a wrapper rather than taking the global .logoImage class directly,
+// so it never has to out-specify AnimatedEye's own position: relative.
+.titleEye {
+  position: absolute;
+  top: -30px;
+  right: 0;
+  width: 100px;
+
+  @media (max-width: 701px) {
+    width: 90px;
+  }
+}
+
+.archiveNote {
+  max-width: v.$content-max-width;
+  margin-bottom: v.$large-gap;
+  color: $facts-teal;
+}
+
+.tabToggle {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 500px;
+  margin-bottom: v.$large-gap;
+}
+
+.tabButton {
+  flex: 1 1 0;
+  box-sizing: border-box;
+  padding: 6px 12px;
+  border: 2px solid black;
+  background: none;
+  font-family: inherit;
+  text-transform: lowercase;
+  font-size: 20px;
+  cursor: pointer;
+
+  // the two buttons share one seam instead of stacking two 2px borders
+  + .tabButton {
+    margin-left: -2px;
+  }
+}
+
+.tabButtonActive {
+  // sits above its neighbour so the shared seam takes the active colour
+  position: relative;
+  z-index: 1;
+  background: $facts-teal;
+  border-color: $facts-teal;
+  color: white;
+}
+
+// --- graphics panel -------------------------------------------------------
+
+.graphic {
+  margin: 0 0 v.$large-gap 0;
+}
+
+.reportLink {
+  margin-bottom: v.$large-gap;
+}
+
+// --- numbers panel --------------------------------------------------------
+
+.numbersIntro {
+  max-width: v.$content-max-width;
+  margin-bottom: v.$large-gap;
+}
+
+.section {
+  margin-bottom: v.$large-gap;
+}
+
+.sectionTitle {
+  text-transform: lowercase;
+}
+
+.country {
+  margin: v.$small-gap 0 v.$mini-gap 0;
+  font-size: 1.1rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: $facts-teal;
+}
+
+.entryList {
+  display: flex;
+  flex-direction: column;
+  gap: v.$small-gap;
+  max-width: v.$content-max-width;
+}
+
+.entryName {
+  margin: 0;
+  font-weight: bold;
+}
+
+.entryLine {
+  margin: 0;
+}
+
+.plainList {
+  padding-left: 1.5rem;
+  max-width: v.$content-max-width;
+
+  li {
+    display: list-item;
+    list-style-type: disc;
+
+    &::before {
+      display: none;
+    }
+
+    &::marker {
+      color: $eyes-green;
+    }
+  }
+}
+
+// --- comments -------------------------------------------------------------
+
+.comments {
+  margin-top: v.$large-gap;
+  max-width: v.$content-max-width;
+}
+
+.commentList {
+  display: flex;
+  flex-direction: column;
+  gap: v.$small-gap;
+}
+
+.comment {
+  border-left: 2px solid $eyes-green;
+  padding-left: v.$small-gap;
+}
+
+.commentReply {
+  margin-left: v.$small-gap;
+}
+
+.commentMeta {
+  margin: 0 0 0.25rem 0;
+  font-size: 0.875rem;
+  color: v.$deceased;
+}
+
+.commentAuthor {
+  font-weight: bold;
+  color: black;
+}
+
+.commentText {
+  margin: 0;
+  white-space: pre-line;
+}
+
+@media (max-width: v.$small-tablet) {
+  .tabButton {
+    font-size: 17px;
+  }
+}
