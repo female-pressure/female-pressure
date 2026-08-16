@@ -15,10 +15,13 @@ interface Props {
 const SearchResultListRow = ({ slug, member, isLoggedIn }: Props) => (
   <Link
     key={slug}
-    href={`/p/${slug}`}
+    href={
+      member.member_status === "admin_only" ? `/admin/p/${slug}` : `/p/${slug}`
+    }
     className={classnames(
       styles.tableRow,
       isLoggedIn && styles.loggedIn,
+      member.member_status === "admin_only" && styles.adminRow,
       member.year_deceased && "deceased"
     )}
   >
@@ -30,6 +33,7 @@ const SearchResultListRow = ({ slug, member, isLoggedIn }: Props) => (
           slug={member.slug}
           isFollowed={!!member.followed}
           isDeceased={!!member.year_deceased}
+          color={member.member_status === "admin_only" ? "#50e0e5" : undefined}
         />
       </div>
     )}

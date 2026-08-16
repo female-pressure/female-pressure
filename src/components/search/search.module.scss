@@ -874,6 +874,21 @@
     }
   }
 
+  .tableRow.adminRow:hover {
+    background-color: v.$admin-accent;
+    border-bottom-color: v.$admin-accent;
+  }
+
+  // hovering an admin_only row also turns its adjacent separators admin blue:
+  // the row above it (its bottom border) and the header if the admin row is first
+  .tableRow:has(+ .tableRow.adminRow:hover) {
+    border-bottom-color: v.$admin-accent;
+  }
+
+  .tableHeader:has(+ .tableBody > .tableRow.adminRow:first-child:hover) {
+    border-bottom-color: v.$admin-accent;
+  }
+
   .bands * {
     color: v.$ocean;
     font-weight: 400;

@@ -29,6 +29,7 @@ interface Member {
   workfields: string[] | null
   musicgenres: string[] | null
   year_deceased?: string | null
+  member_status?: string | null
 }
 
 type SortOrder = "followed"

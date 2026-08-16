@@ -823,6 +823,7 @@ const fetchFollowedMembers = async (
   const query = `
      ${baseSelect}
          , true as followed
+         , m.member_status
       FROM members m
       JOIN follows f
            ON f.being_followed_id = m.member_id
