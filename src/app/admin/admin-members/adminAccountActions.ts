@@ -17,6 +17,9 @@ import {
   getMemberStatus,
   updateMember,
 } from "@/db/models/memberModel"
+import { deleteInvitedMember } from "@/db/models/memberApplicationModel"
+import { sendMail } from "@/lib/email"
+import { InviteRevokedEmail } from "@/email/InviteRevokedEmail"
 import { canBeMadeAdmin, isMemberEditable } from "@/lib/memberStatus"
 import { deleteAllSessionsForMember } from "@/db/models/sessionModel"
 import { withLegacyConsentBypass } from "@/db/legacyConsent"
@@ -284,6 +287,31 @@ export async function deleteMemberAsAdmin(memberId: string) {
   if (!result) {
     return { success: false, error: "member could not be deleted" }
   }
+  return { success: true }
+}
+
+// Revokes a pending admin_only invite (superadmin only): hard-deletes the
+// incomplete invited row and emails the invitee that the invitation is no
+// longer valid. Mirrors revokeApproval for normal pending accounts.
+export async function revokeInvite(memberId: string) {
+  const authError = await requireSuperadmin()
+  if (authError) {
+    return { success: false, error: authError }
+  }
+
+  const member = await deleteInvitedMember(memberId)
+  if (!member) {
+    return {
+      success: false,
+      error:
+        "this invite can no longer be revoked; the member may have already completed onboarding",
+    }
+  }
+
+  if (member.email) {
+    sendMail(member.email, InviteRevokedEmail(member.first_name ?? ""))
+  }
+
   return { success: true }
 }
 

@@ -464,6 +464,11 @@ const AdminMembersTable = ({
     deleteSuccess("member deleted")
   }
 
+  const handleInviteRevoked = () => {
+    closeEditPanel()
+    deleteSuccess("invite revoked")
+  }
+
   return (
     <div className={classnames(tableStyles.wrapper, tableStyles.wrapperRoomy)}>
       {selectedMemberId !== null ? (
@@ -478,6 +483,7 @@ const AdminMembersTable = ({
             adminStatuses={availableStatuses.admin}
             onBack={closeEditPanel}
             onDeleted={handleMemberDeleted}
+            onRevoked={handleInviteRevoked}
           />
         ) : (
           <div className={styles.editPanel}>

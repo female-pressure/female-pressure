@@ -10,6 +10,7 @@ import AdminSlugEditForm from "./AdminSlugEditForm"
 import AdminStatusForm from "./AdminStatusForm"
 import AdminMemberCommentField from "./AdminMemberCommentField"
 import AdminDeleteMemberForm from "./AdminDeleteMemberForm"
+import AdminRevokeInviteForm from "./AdminRevokeInviteForm"
 
 import formStyles from "@/components/form/Form.module.scss"
 import styles from "./AdminAccountEditForm.module.scss"
@@ -21,6 +22,7 @@ interface Props {
   adminStatuses: string[]
   slugChangeInterval: string
   onDeleted: () => void
+  onRevoked: () => void
 }
 
 const AdminAccountEditForm = ({
@@ -29,6 +31,7 @@ const AdminAccountEditForm = ({
   adminStatuses,
   slugChangeInterval,
   onDeleted,
+  onRevoked,
 }: Props) => {
   const showEditableProfileFields = isMemberEditable(member.member_status)
 
@@ -60,14 +63,17 @@ const AdminAccountEditForm = ({
         ) : member.invited &&
           (member.member_status === "applicant" ||
             member.member_status === "approved") ? (
-          <div className={`${styles.field} ${adminStyles.readOnlyFieldset}`}>
-            <div className={styles.control}>
-              <label className={formStyles.label}>admin status</label>
-              <div className={formStyles.input}>
-                {member.invited.replace(/_/g, " ")}
+          <>
+            <div className={`${styles.field} ${adminStyles.readOnlyFieldset}`}>
+              <div className={styles.control}>
+                <label className={formStyles.label}>admin status</label>
+                <div className={formStyles.input}>
+                  {member.invited.replace(/_/g, " ")}
+                </div>
               </div>
             </div>
-          </div>
+            <AdminRevokeInviteForm memberId={memberId} onRevoked={onRevoked} />
+          </>
         ) : null}
         <AdminMemberInfoFields member={member} />
         <AdminMemberCommentField memberId={memberId} comment={member.comment} />

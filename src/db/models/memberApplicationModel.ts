@@ -174,6 +174,26 @@ async function deleteApprovedMember(
   return fetchOne(result)
 }
 
+// Revokes a pending admin_only invite: hard-deletes the invited row while it is
+// still incomplete (applicant = link not yet clicked, approved = clicked, in the
+// create-account window).Returns the address to notify (email once swapped in, otherwise email_tobe).
+async function deleteInvitedMember(
+  memberId: string
+): Promise<{ email: string | null; first_name: string | null } | null> {
+  const query = `
+    DELETE FROM members
+          WHERE member_id = $1
+            AND invited IS NOT NULL
+            AND member_status IN ('applicant', 'approved')
+      RETURNING COALESCE(email, email_tobe) AS email, first_name
+  `
+  const result = await runQuery<{
+    email: string | null
+    first_name: string | null
+  }>(query, [memberId])
+  return fetchOne(result)
+}
+
 async function createAccount(
   data: CreateAccountData
 ): Promise<Result<Member, Error[]>> {
@@ -603,6 +623,7 @@ export {
   createMemberApplication,
   deleteMemberApplication,
   deleteApprovedMember,
+  deleteInvitedMember,
   checkAccountHash,
   completeMailingListRequest,
   fetchCompletedMailingListRequests,
