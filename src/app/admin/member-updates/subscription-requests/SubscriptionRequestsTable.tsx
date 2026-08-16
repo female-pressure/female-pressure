@@ -13,6 +13,7 @@ import { formatDate } from "@/lib/timeFormat"
 import { useSortedPager } from "@/hooks/useSortedPager"
 import { PaginationFooter } from "@/components/admin/PaginationFooter"
 
+import Modal from "@/components/shared/Modal"
 import styles from "../../join-requests/pending-join-requests/JoinRequestsTable.module.scss"
 import subscriptionStyles from "./SubscriptionRequestsTable.module.scss"
 import adminStyles from "../../admin.module.scss"
@@ -116,6 +117,14 @@ const SubscriptionRequestsTable = ({ requests }: Props) => {
   function openCompleteConfirmation(request: MailingListRequest) {
     setCompleteRequestError(null)
     setRequestToComplete(request)
+  }
+
+  function closeCompleteModal() {
+    if (isCompletingRequest) {
+      return
+    }
+    setRequestToComplete(null)
+    setCompleteRequestError(null)
   }
 
   async function handleCopyEmail(email: string, memberId: number) {
@@ -264,7 +273,7 @@ const SubscriptionRequestsTable = ({ requests }: Props) => {
       />
 
       {requestToComplete && (
-        <div className={styles.confirmDeleteOverlay}>
+        <Modal onClose={closeCompleteModal} label="subscription done?">
           <div className={styles.confirmDeleteModal}>
             <h2 className={styles.confirmDeleteHeading}>subscription done?</h2>
             <p className={styles.confirmDeleteText}>
@@ -293,17 +302,14 @@ const SubscriptionRequestsTable = ({ requests }: Props) => {
                   styles.detailActionButton,
                   styles.confirmCancelButton
                 )}
-                onClick={() => {
-                  setRequestToComplete(null)
-                  setCompleteRequestError(null)
-                }}
+                onClick={closeCompleteModal}
                 disabled={isCompletingRequest}
               >
                 cancel
               </button>
             </div>
           </div>
-        </div>
+        </Modal>
       )}
     </div>
   )

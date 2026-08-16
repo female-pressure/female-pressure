@@ -5,6 +5,7 @@ import classnames from "classnames"
 import Link from "next/link"
 import { useState } from "react"
 import CommentField from "@/components/admin/CommentField"
+import Modal from "@/components/shared/Modal"
 import { resendCreateAccountLink, revokeApproval } from "./actions"
 import {
   revokeGreeting,
@@ -225,7 +226,7 @@ export default function PendingAccountDetail({
       </div>
 
       {showRevokeModal && (
-        <div className={styles.confirmDeleteOverlay}>
+        <Modal onClose={closeRevokeModal} label="revoke approval?">
           <div className={pendingAccountStyles.revokeModal}>
             <h2 className={pendingAccountStyles.revokeHeading}>
               revoke approval?
@@ -278,7 +279,7 @@ export default function PendingAccountDetail({
               </button>
             </div>
           </div>
-        </div>
+        </Modal>
       )}
     </div>
   )

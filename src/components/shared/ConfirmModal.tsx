@@ -1,8 +1,8 @@
 "use client"
 
-import { useEffect, useRef } from "react"
 import classnames from "classnames"
 
+import Modal from "./Modal"
 import styles from "./ConfirmModal.module.scss"
 
 interface Props {
@@ -24,24 +24,9 @@ const ConfirmModal = ({
   error,
   busy = false,
 }: Props) => {
-  const modalRef = useRef<HTMLDivElement | null>(null)
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        modalRef.current &&
-        !modalRef.current.contains(event.target as Node)
-      ) {
-        onCancel()
-      }
-    }
-    document.addEventListener("mousedown", handleClickOutside)
-    return () => document.removeEventListener("mousedown", handleClickOutside)
-  }, [onCancel])
-
   return (
-    <div className={styles.overlay}>
-      <div className={styles.modal} ref={modalRef}>
+    <Modal onClose={onCancel} label={heading}>
+      <div className={styles.modal}>
         <h2 className={styles.heading}>{heading}</h2>
         <p className={styles.text}>{children}</p>
         {error && <p className={styles.error}>{error}</p>}
@@ -64,7 +49,7 @@ const ConfirmModal = ({
           </button>
         </div>
       </div>
-    </div>
+    </Modal>
   )
 }
 

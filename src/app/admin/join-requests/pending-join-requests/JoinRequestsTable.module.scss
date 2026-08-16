@@ -337,17 +337,6 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
   cursor: pointer;
 }
 
-.confirmDeleteOverlay {
-  position: fixed;
-  inset: 0;
-  z-index: 120;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: rgba(0, 0, 0, 0.25);
-  padding: 16px;
-}
-
 .confirmDeleteModal {
   width: 340px;
   height: 310px;
