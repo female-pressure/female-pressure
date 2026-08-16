@@ -273,11 +273,10 @@ export const inviteAdminOnlySchema = object({
     .toLowerCase(),
   first_name: stringMax(50).min(1, "please provide a first name"),
   last_name: stringMax(50).min(1, "please provide a last name"),
-  admin_status: union([
-    literal("approval"),
-    literal("admin"),
-    literal("superadmin"),
-  ]),
+  admin_status: union(
+    [literal("approval"), literal("admin"), literal("superadmin")],
+    { error: "please select an admin status" }
+  ),
 })
 
 export const inviteCreateAccountSchema = object({

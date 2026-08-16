@@ -10,6 +10,8 @@ interface Props {
   selected: string | null
   onChange: (value: string | null) => void
   placeholder?: string
+  error?: boolean
+  onOpen?: () => void
   className?: string
   searchable?: boolean
   searchPlaceholder?: string
@@ -23,6 +25,8 @@ const CustomSelect = ({
   placeholder,
   selected,
   onChange,
+  error = false,
+  onOpen,
   className,
   searchable = false,
   searchPlaceholder = "type to search",
@@ -67,6 +71,7 @@ const CustomSelect = ({
   const openList = () => {
     setIsOpen(true)
     setActiveIndex(options.findIndex((option) => option.value === selected))
+    onOpen?.()
   }
 
   const toggleList = () => {
@@ -123,7 +128,7 @@ const CustomSelect = ({
       alt="dropdown arrow"
       width={18}
       height={10}
-      color="var(--fp-accent-text, #3bc0a3)"
+      color={error ? "#f82e65" : "var(--fp-accent-text, #3bc0a3)"}
       className={classnames(styles.dropdownArrow, {
         [styles.rotated180]: isOpen,
       })}
@@ -174,7 +179,9 @@ const CustomSelect = ({
     return (
       <div className={styles.customSelectContainer} ref={dropdownRef}>
         <div
-          className={classnames(styles.selectTrigger, className)}
+          className={classnames(styles.selectTrigger, className, {
+            [styles.errorTrigger]: error,
+          })}
           onClick={() => {
             openList()
             inputRef.current?.focus()
@@ -212,7 +219,9 @@ const CustomSelect = ({
   return (
     <div className={styles.customSelectContainer} ref={dropdownRef}>
       <div
-        className={classnames(styles.selectTrigger, className)}
+        className={classnames(styles.selectTrigger, className, {
+          [styles.errorTrigger]: error,
+        })}
         tabIndex={0}
         onClick={toggleList}
         onKeyDown={handleKeyDown}
@@ -220,6 +229,7 @@ const CustomSelect = ({
         <span
           className={classnames(styles.selectValue, {
             [styles.hasValue]: !!selectedOption,
+            [styles.errorValue]: error,
           })}
         >
           {displayValue}

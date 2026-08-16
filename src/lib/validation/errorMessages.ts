@@ -12,14 +12,14 @@ const aliasMatchesDisplayNameError =
 const nonEmptyNameError = "please enter a name"
 
 const invalidTokenError = "invalid token. please start the process again."
-const multipleRecordsFoundError = "multiple records found for your request."
+const multipleRecordsFoundError = "multiple records found for your request"
 
 const recordLockedByAdminError =
   "your profile is currently being edited by an admin, please try again in a few minutes"
 
 const memberDeletedDuringEditError = "this member profile was deleted"
 
-const memberAlreadyDeletedError = "this member profile was already deleted."
+const memberAlreadyDeletedError = "this member profile was already deleted"
 
 const internalServerError =
   "an unexpected error occurred. please try again later."

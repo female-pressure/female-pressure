@@ -23,7 +23,7 @@ const InviteAdminOnlyForm = () => {
   const [firstName, setFirstName] = useState("")
   const [lastName, setLastName] = useState("")
   const [email, setEmail] = useState("")
-  const [adminStatus, setAdminStatus] = useState<string | null>("approval")
+  const [adminStatus, setAdminStatus] = useState<string | null>(null)
   const [errors, setErrors] = useState<Record<string, string>>({})
 
   useEffect(() => {
@@ -31,7 +31,7 @@ const InviteAdminOnlyForm = () => {
       setFirstName("")
       setLastName("")
       setEmail("")
-      setAdminStatus("approval")
+      setAdminStatus(null)
       setErrors({})
     } else if (state.errors) {
       setErrors(state.errors)
@@ -60,7 +60,7 @@ const InviteAdminOnlyForm = () => {
         errorMessage={state.error}
         reset={reset}
       >
-        the invitation email has been sent.
+        the invitation email has been sent
       </FormFlash>
 
       <div className={styles.formGroup}>
@@ -131,11 +131,14 @@ const InviteAdminOnlyForm = () => {
           admin status<span className={styles.asterisk}>*</span>
         </label>
         <CustomSelect
+          placeholder="select admin status"
+          error={!!errors.admin_status}
           selected={adminStatus}
           onChange={(value) => {
             setAdminStatus(value)
             clearError("admin_status")
           }}
+          onOpen={() => clearError("admin_status")}
           options={[
             { value: "approval", label: "approval" },
             { value: "admin", label: "admin" },

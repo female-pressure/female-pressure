@@ -249,7 +249,7 @@ const AdminDisplayNameForm = ({
               startTransition(reset)
             }}
           >
-            display name updated.
+            display name updated
           </FormFlash>
         </div>
 

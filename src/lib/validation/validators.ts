@@ -61,7 +61,7 @@ const slugCountValidator = string()
     if (val !== null && !Number.isInteger(val)) {
       ctx.addIssue({
         code: "custom",
-        message: "slug_count must be a whole number or empty.",
+        message: "slug_count must be an integer or empty",
       })
     }
   })
@@ -71,7 +71,7 @@ const passwordValidator = string().min(
 )
 const emailAddressValidator = string()
   .trim()
-  .min(1, { message: "your email is required." })
+  .min(1, { message: "your email is required" })
   .max(320, {
     message: "the email address can not be longer than 320 characters",
   })

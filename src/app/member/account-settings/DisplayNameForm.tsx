@@ -270,7 +270,7 @@ const DisplayNameForm = ({ profile, slugChangeInterval }: Props) => {
           success={state.success}
           reset={reset}
         >
-          {`${isAdminOnly ? "display name" : "display / artist name"} updated.`}
+          {`${isAdminOnly ? "display name" : "display / artist name"} updated`}
         </FormFlash>
       </div>
     </form>
