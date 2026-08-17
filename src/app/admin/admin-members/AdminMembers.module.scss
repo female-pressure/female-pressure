@@ -179,6 +179,7 @@ $admin-members-grid: 60px minmax(160px, 1fr) minmax(150px, 1fr)
   align-self: stretch;
   flex: 1 1 0;
   box-sizing: border-box;
+  position: relative;
   height: 35px;
   padding: 0 12px;
   border: 2px solid black;
@@ -189,10 +190,18 @@ $admin-members-grid: 60px minmax(160px, 1fr) minmax(150px, 1fr)
   cursor: pointer;
 }
 
+.settingsToggleButton + .settingsToggleButton {
+  margin-left: -2px;
+}
+
+.settingsBackButton + .settingsToggleButton {
+  margin-left: 16px;
+}
+
 .settingsToggle {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 0;
   width: 100%;
   max-width: 400px;
 }
@@ -213,6 +222,7 @@ $admin-members-grid: 60px minmax(160px, 1fr) minmax(150px, 1fr)
 }
 
 .settingsToggleButtonActive {
+  z-index: 1;
   background: var(--fp-accent-text, #{v.$mint});
   border-color: var(--fp-accent-text, #{v.$mint});
   color: white;

@@ -7,7 +7,7 @@ $field-grid: minmax(0, 1fr) minmax(0, 1fr) 160px 100px 100px;
 .tabToggle {
   display: flex;
   align-items: center;
-  gap: v.$mini-gap;
+  gap: 0;
   width: 100%;
   max-width: 500px;
   margin-bottom: v.$large-gap;
@@ -16,6 +16,7 @@ $field-grid: minmax(0, 1fr) minmax(0, 1fr) 160px 100px 100px;
 .tabButton {
   flex: 1 1 0;
   box-sizing: border-box;
+  position: relative;
   padding: 6px 12px;
   border: 2px solid black;
   background: none;
@@ -25,7 +26,12 @@ $field-grid: minmax(0, 1fr) minmax(0, 1fr) 160px 100px 100px;
   cursor: pointer;
 }
 
+.tabButton + .tabButton {
+  margin-left: -2px;
+}
+
 .tabButtonActive {
+  z-index: 1;
   background: var(--fp-accent-text, #{v.$admin-accent-text});
   border-color: var(--fp-accent-text, #{v.$admin-accent-text});
   color: white;
