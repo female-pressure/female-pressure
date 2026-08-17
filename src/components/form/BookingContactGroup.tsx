@@ -443,7 +443,7 @@ const BookingContactGroup = ({
       }
     }
 
-    const groupHasError = (index: number) => !!fieldErrors[index]
+  const groupHasError = (index: number) => !!fieldErrors[index]
   const unassignedError = hasError && Object.keys(fieldErrors).length === 0
 
   return (
