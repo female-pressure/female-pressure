@@ -11,6 +11,7 @@ import {
   checkVerifyEmailHash,
   redeemVerifyEmailHash,
 } from "@/db/models/authModel"
+import { deleteAllSessionsForMember } from "@/db/models/sessionModel"
 import ClientRedirect from "./ClientRedirect"
 import FlowNode from "@/components/member/FlowNode"
 import FlowResult from "@/components/member/FlowResult"
@@ -131,7 +132,16 @@ const VerifyEmailRedeem = async ({ params }: Props) => {
   // new address they set in account settings. that's why the screens below sign
   // them out and ask them to log in again with the new email.
   const session = await auth()
-  const isLoggedIn = !!(session && session.user && session.user.memberId)
+  const memberId = session?.user?.memberId
+  const isLoggedIn = !!memberId
+
+  // an email change invalidates every existing session, not just this device:
+  // <SignOut /> below only drops the current one, so other devices would stay
+  // logged in on the changed account. the screens below ask for a fresh login
+  // with the new address anyway.
+  if (memberId) {
+    await deleteAllSessionsForMember(memberId)
+  }
 
   return (
     <>

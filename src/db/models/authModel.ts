@@ -160,15 +160,26 @@ const verifyPasswordResetHash = async function (
   return await runQuery(query, filter)
 }
 
-const resetPassword = async function (token: string, password: string) {
+/**
+ * Set a new password from a reset link. Returns the member id of the account
+ * that was reset (so the caller can revoke that member's sessions), or null
+ * when the token is unknown or expired.
+ */
+const resetPassword = async function (
+  token: string,
+  password: string
+): Promise<MemberId | null> {
   const query = `
     UPDATE members
        SET pw_hash = crypt($2, gen_salt('bf'))
      WHERE pw_reset_hash = crypt($1, pw_reset_hash)
        AND pw_reset_until > current_timestamp
+    RETURNING member_id
   `
   const filter = [token, password]
-  return await runUpdateQuery(query, filter)
+  const result = await runQuery<{ member_id: number }>(query, filter)
+  const row = await fetchOne(result)
+  return row ? String(row.member_id) : null
 }
 
 const createVerifyEmailHash = async function (

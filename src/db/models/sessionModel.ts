@@ -143,6 +143,24 @@ export async function deleteAllSessionsForMember(
 }
 
 /**
+ * Delete all sessions for a member except the one identified by the given raw
+ * token. Used after a password change so the acting device stays logged in
+ * while every other device is revoked.
+ */
+export async function deleteOtherSessionsForMember(
+  memberId: string,
+  currentToken: string
+): Promise<number> {
+  const tokenHash = hashToken(currentToken)
+  const query = `
+    DELETE FROM sessions
+     WHERE member_id = $1
+       AND token <> $2
+  `
+  return (await runUpdateQuery(query, [memberId, tokenHash])) ?? 0
+}
+
+/**
  * Delete expired sessions (cleanup)
  */
 export async function deleteExpiredSessions(): Promise<number> {
