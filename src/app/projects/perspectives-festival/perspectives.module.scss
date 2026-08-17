@@ -1,0 +1,284 @@
+@use "../../../styles/variables.module" as v;
+
+// same teal the FACTS pages use for captions, and the same tab treatment as
+// facts-2013, so the two migrated archive pages read as a pair
+$facts-teal: #008183;
+// the green of the animated eye (AnimatedEye.module.scss `.green`)
+$eyes-green: #35ce50;
+
+.programmeHeading {
+  margin-bottom: v.$small-gap;
+}
+
+.perspectives {
+  .dateline {
+    margin: -1rem 0 v.$small-gap 0;
+    color: $facts-teal;
+    font-weight: bold;
+  }
+
+  .about {
+    max-width: v.$content-max-width;
+    margin-bottom: v.$large-gap;
+  }
+}
+
+// this page's link style, replacing the global .clickLink. matches facts-2013
+.clickLinkFestival {
+  color: black;
+  font-weight: bold;
+  text-decoration: none;
+  transition:
+    color 0.3s,
+    background-color 0.3s;
+
+  &:hover {
+    background-color: $facts-teal;
+    color: white;
+  }
+}
+
+// --- posters --------------------------------------------------------------
+
+.posters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: v.$small-gap;
+  max-width: v.$content-max-width;
+  margin-bottom: v.$large-gap;
+}
+
+.poster {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+// --- tab row, same shape as the facts-2013 toggle -------------------------
+
+.tabToggle {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 500px;
+  margin-bottom: v.$large-gap;
+}
+
+.tabButton {
+  flex: 1 1 0;
+  box-sizing: border-box;
+  padding: 6px 12px;
+  border: 2px solid black;
+  background: none;
+  font-family: inherit;
+  text-transform: lowercase;
+  font-size: 20px;
+  cursor: pointer;
+
+  // the two buttons share one seam instead of stacking two 2px borders
+  + .tabButton {
+    margin-left: -2px;
+  }
+}
+
+// the inner day/night toggle sits under an h3, so it steps down from the
+// edition toggle rather than competing with the heading above it
+.tabToggleSmall {
+  max-width: 400px;
+  margin-bottom: v.$mid-gap;
+}
+
+.tabButtonSmall {
+  font-size: 16px;
+}
+
+.tabButtonActive {
+  // sits above its neighbour so the shared seam takes the active colour
+  position: relative;
+  z-index: 1;
+  background: $facts-teal;
+  border-color: $facts-teal;
+  color: white;
+}
+
+// --- shared block scaffolding --------------------------------------------
+
+.section {
+  margin-bottom: v.$large-gap;
+  max-width: v.$content-max-width;
+}
+
+.intro p {
+  max-width: v.$content-max-width;
+}
+
+// --- talks ----------------------------------------------------------------
+
+.day {
+  margin: v.$large-gap 0 v.$small-gap 0;
+  font-size: 1.1rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: $facts-teal;
+}
+
+.talk {
+  margin-bottom: v.$small-gap;
+  padding-left: v.$small-gap;
+  border-left: 2px solid $eyes-green;
+}
+
+.talkTime {
+  margin: 0;
+  font-weight: bold;
+}
+
+.talkTitle {
+  margin: 0;
+  font-weight: bold;
+}
+
+.talkSpeakers {
+  margin: 0 0 0.5rem 0;
+  font-style: italic;
+}
+
+.talkDescription {
+  margin: 0;
+}
+
+// --- workshops ------------------------------------------------------------
+
+.workshopSection {
+  margin-top: v.$large-gap;
+}
+
+.workshopSectionTitle {
+  text-transform: lowercase;
+  color: $facts-teal;
+}
+
+.workshop {
+  margin-bottom: v.$large-gap;
+  padding-left: v.$small-gap;
+  border-left: 2px solid $eyes-green;
+}
+
+.workshopDate {
+  margin: 0;
+  font-weight: bold;
+}
+
+.workshopTitle {
+  margin: 0;
+  font-weight: bold;
+}
+
+.workshopBy {
+  margin: 0 0 0.5rem 0;
+  font-style: italic;
+}
+
+.fieldLabel {
+  font-style: italic;
+}
+
+.field {
+  margin: 0 0 0.5rem 0;
+}
+
+.instructor {
+  margin: 0 0 0.5rem 0;
+}
+
+.linkList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  margin: 0 0 0.5rem 0;
+  word-break: break-word;
+}
+
+.fee {
+  margin-top: v.$small-gap;
+  font-style: italic;
+}
+
+// --- line-up --------------------------------------------------------------
+
+.act {
+  margin-bottom: v.$large-gap;
+  max-width: v.$content-max-width;
+}
+
+// natural width, capped per image in the component so nothing is ever upscaled
+// past its own resolution
+.actPhoto {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+.actName {
+  margin: 0;
+  font-weight: bold;
+}
+
+.actRole {
+  margin: 0 0 0.5rem 0;
+  font-style: italic;
+  color: $facts-teal;
+}
+
+.actBio {
+  margin: 0 0 0.5rem 0;
+}
+
+// --- 2015 -----------------------------------------------------------------
+
+.lineup2015 {
+  padding-left: 1.5rem;
+
+  li {
+    display: list-item;
+    list-style-type: disc;
+
+    &::before {
+      display: none;
+    }
+
+    &::marker {
+      color: $eyes-green;
+    }
+  }
+}
+
+.country {
+  color: v.$deceased;
+}
+
+.videoLink {
+  margin-bottom: 0.25rem;
+}
+
+.credits {
+  max-width: v.$content-max-width;
+  margin-top: 0;
+  font-size: 0.875rem;
+  color: v.$deceased;
+}
+
+.funding {
+  max-width: v.$content-max-width;
+  margin-top: v.$small-gap;
+  font-size: 0.875rem;
+  color: v.$deceased;
+}
+
+@media (max-width: v.$small-tablet) {
+  .posters {
+    grid-template-columns: 1fr;
+  }
+}

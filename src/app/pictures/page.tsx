@@ -120,14 +120,14 @@ export default () => {
             height="770"
           />
           <figcaption>
-            female:pressure presents:{" "}
             <Link
               className="clickLink"
-              href="https://femalepressure.wordpress.com/festival2013/"
-              target="_blank"
+              href="/projects/perspectives-festival"
+              scroll={true}
             >
-              perspectives festival 2013
-            </Link>
+              perspectives festival lineup
+            </Link>{" "}
+            2013
           </figcaption>
         </figure>
 
@@ -141,14 +141,14 @@ export default () => {
             height="770"
           />
           <figcaption>
+            female:pressure presents:{" "}
             <Link
               className="clickLink"
-              href="https://femalepressure.wordpress.com/artists/"
-              target="_blank"
+              href="/projects/perspectives-festival"
+              scroll={true}
             >
-              perpsectives festival lineup
-            </Link>{" "}
-            2013
+              perspectives festival 2013
+            </Link>
           </figcaption>
         </figure>
 
