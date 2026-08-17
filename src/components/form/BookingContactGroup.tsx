@@ -5,13 +5,13 @@ import type { BookingContact } from "@/interfaces/models/members"
 import classnames from "classnames"
 import { useState, useEffect } from "react"
 import Image from "next/image"
-import { guessContactType } from "@/lib/service"
 import {
   bookingRegionValidator,
   bookingNameValidator,
+  optionalEmailAddressValidator,
+  phoneValidator,
   urlValidator,
 } from "@/lib/validation/validators"
-import { validateContact, ValidationError } from "@/lib/validation"
 import { duplicateEntryError } from "@/lib/validation/errorMessages"
 
 import InputError from "@/components/form/InputError"
@@ -32,6 +32,27 @@ const createEmptyContact = (): BookingContact => ({
   web_link: null,
   phone: null,
 })
+
+const contactFields = ["email", "web_link", "phone"] as const
+type ContactValueField = (typeof contactFields)[number]
+type EditableField = "region" | "name" | ContactValueField
+
+const missingContactError = "please enter a booking email, phone or web link"
+
+const isContactValueField = (
+  field: EditableField
+): field is ContactValueField =>
+  (contactFields as readonly string[]).includes(field)
+
+type FieldErrors = {
+  region?: string
+  name?: string
+  email?: string
+  web_link?: string
+  phone?: string
+  // group level slot: duplicates and the "at least one value" rule
+  contact?: string
+}
 
 interface Props {
   value: BookingContact[]
@@ -54,7 +75,7 @@ const BookingContactGroup = ({
   const [focusedIndex, setFocusedIndex] = useState<number | null>(null)
   const [lastEditedIndex, setLastEditedIndex] = useState<number | null>(null)
   const [fieldErrors, setFieldErrors] = useState<{
-    [index: number]: { region?: string; name?: string; contact?: string }
+    [index: number]: FieldErrors
   }>({})
 
   const [modifiedRows, setModifiedRows] = useState<{
@@ -95,21 +116,17 @@ const BookingContactGroup = ({
   const normalizePhone = (val: string | null | undefined) =>
     (val ?? "").trim().replace(/\s+/g, " ")
 
-  // Check only the contact value for duplicates (email / web link / phone).
   const getContactKey = (contact: BookingContact) => {
-    const email = normalizeEmail(contact.email)
-    if (email) {
-      return `email:${email}`
+    const firstValue =
+      normalizeWebLink(contact.web_link) ||
+      normalizeEmail(contact.email) ||
+      normalizePhone(contact.phone)
+    if (!firstValue) {
+      return ""
     }
-    const web = normalizeWebLink(contact.web_link)
-    if (web) {
-      return `web:${web}`
-    }
-    const phone = normalizePhone(contact.phone)
-    if (phone) {
-      return `phone:${phone}`
-    }
-    return ""
+    const name = (contact.name ?? "").trim().toLowerCase()
+    const region = (contact.region ?? "").trim().toLowerCase()
+    return `${name}|${firstValue}|${region}`
   }
 
   const isContactDuplicate = (list: BookingContact[], index: number) => {
@@ -154,7 +171,7 @@ const BookingContactGroup = ({
       return
     }
 
-    // Preserve other contact errors (e.g. invalid email/url) if present.
+    // Preserve other group level errors (e.g. the missing value rule) if present.
     if (
       fieldErrors[index]?.contact &&
       fieldErrors[index]?.contact !== duplicateEntryError
@@ -176,6 +193,20 @@ const BookingContactGroup = ({
       }
       const next = { ...prev }
       delete next[index]
+      return next
+    })
+  }
+
+  const clearFieldError = (index: number, field: keyof FieldErrors) => {
+    setFieldErrors((prev) => {
+      if (!prev[index]?.[field]) {
+        return prev
+      }
+      const next = { ...prev, [index]: { ...prev[index] } }
+      delete next[index][field]
+      if (Object.keys(next[index]).length === 0) {
+        delete next[index]
+      }
       return next
     })
   }
@@ -216,12 +247,15 @@ const BookingContactGroup = ({
 
   const handleContactChange = (
     index: number,
-    field: keyof BookingContact,
+    field: EditableField,
     value: string
   ) => {
     const newContacts = [...contacts]
-    // keep `region` and `name` as string (never null) to match parent state type
-    newContacts[index] = { ...newContacts[index], [field]: value ?? "" }
+    if (field === "region" || field === "name") {
+      newContacts[index] = { ...newContacts[index], [field]: value ?? "" }
+    } else {
+      newContacts[index] = { ...newContacts[index], [field]: value || null }
+    }
 
     if (lastEditedIndex !== index) {
       // Clear any old "duplicate" marker when the user starts editing a different row.
@@ -247,68 +281,65 @@ const BookingContactGroup = ({
 
     checkAndSetDuplicatesForIndex(newContacts, index)
 
+    clearFieldError(index, field)
+
+    // typing any contact value satisfies the "at least one" rule again
     if (
-      (field === "region" || field === "name") &&
-      fieldErrors[index]?.[field]
+      field !== "region" &&
+      field !== "name" &&
+      fieldErrors[index]?.contact === missingContactError
     ) {
-      const newErrors = { ...fieldErrors }
-      if (newErrors[index]) {
-        delete newErrors[index][field]
-        if (Object.keys(newErrors[index]).length === 0) {
-          delete newErrors[index]
-        }
-      }
-      setFieldErrors(newErrors)
+      clearFieldError(index, "contact")
     }
   }
 
   const validateBookingField = (
     index: number,
-    field: "region" | "name",
+    field: EditableField,
     value: string
-  ): boolean => {
-    const validator =
-      field === "region" ? bookingRegionValidator : bookingNameValidator
+  ): string | undefined => {
+    // each contact field is optional on its own, so an empty one never errors
+    if (field !== "region" && field !== "name" && value.trim() === "") {
+      return undefined
+    }
 
-    const result = validator.safeParse(value ?? "")
+    const validators = {
+      region: bookingRegionValidator,
+      name: bookingNameValidator,
+      email: optionalEmailAddressValidator,
+      web_link: urlValidator,
+      phone: phoneValidator,
+    }
+
+    const result = validators[field].safeParse(value ?? "")
 
     if (!result.success) {
-      const newErrors = { ...fieldErrors }
-      if (!newErrors[index]) {
-        newErrors[index] = {}
-      }
-      newErrors[index][field] = result.error.issues[0]?.message
-      setFieldErrors(newErrors)
-      return false
+      const message = result.error.issues[0]?.message
+      setFieldErrors((prev) => ({
+        ...prev,
+        [index]: { ...(prev[index] || {}), [field]: message },
+      }))
+      return message
     }
-    return true
+    return undefined
   }
 
   const finalizeGroup = (index: number) => {
     const contact = contacts[index]
-    const errors: { region?: string; name?: string; contact?: string } = {}
+    const errors: FieldErrors = {}
 
-    const regionValid = validateBookingField(
-      index,
-      "region",
-      contact.region || ""
-    )
-    if (!regionValid) {
-      errors.region = fieldErrors[index]?.region
-    }
+    const fields: EditableField[] = ["region", "name", ...contactFields]
+    fields.forEach((field) => {
+      const message = validateBookingField(index, field, contact[field] || "")
+      if (message) {
+        errors[field] = message
+      }
+    })
 
-    const nameValid = validateBookingField(index, "name", contact.name || "")
-    if (!nameValid) {
-      errors.name = fieldErrors[index]?.name
-    }
-
-    const result = validateContact(contact)
-    if (result instanceof ValidationError) {
-      errors.contact = result.message
-    } else {
-      const nextContacts = [...contacts]
-      nextContacts[index] = { ...contact, ...result }
-      setContacts(nextContacts)
+    if (!isComplete(contact)) {
+      errors.contact = missingContactError
+    } else if (isContactDuplicate(contacts, index)) {
+      errors.contact = duplicateEntryError
     }
 
     const hasAnyError = Object.keys(errors).length > 0
@@ -345,10 +376,7 @@ const BookingContactGroup = ({
     onChange(next.filter((c) => !isEmpty(c)))
   }
 
-  const handleFieldBlur = (
-    index: number,
-    field: "region" | "name" | "contact"
-  ) => {
+  const handleFieldBlur = (index: number, field: EditableField) => {
     setFocusedIndex(null)
     const contact = contacts[index]
 
@@ -361,18 +389,7 @@ const BookingContactGroup = ({
       return
     }
 
-    if (field === "region" || field === "name") {
-      validateBookingField(index, field, contact[field] || "")
-    } else if (field === "contact") {
-      const value = contact.email || contact.phone || contact.web_link || ""
-      const result = validateContact({ ...contact, ...getContactFields(value) })
-      if (result instanceof ValidationError) {
-        setFieldErrors((prev) => ({
-          ...prev,
-          [index]: { ...(prev[index] || {}), contact: result.message },
-        }))
-      }
-    }
+    validateBookingField(index, field, contact[field] || "")
 
     if (isComplete(contact)) {
       finalizeGroup(index)
@@ -401,50 +418,16 @@ const BookingContactGroup = ({
     onChange(next.filter((c) => !isEmpty(c)))
   }
 
-  const getContactFields = (value: string) => {
-    const type = guessContactType(value)
-    switch (type) {
-      case "email":
-        return { email: value, phone: null, web_link: null }
-      case "phone":
-        return { email: null, phone: value, web_link: null }
-      default:
-        return { email: null, phone: null, web_link: value }
-    }
-  }
-
-  const getContactChangeHandler =
-    (index: number) => (e: React.ChangeEvent<HTMLInputElement>) => {
-      const value = e.target.value
-      const newContacts = [...contacts]
-      newContacts[index] = { ...newContacts[index], ...getContactFields(value) }
-      setContacts(newContacts)
-      onChange(newContacts.filter((c) => !isEmpty(c)))
-
-      setModifiedRows((prev) => ({ ...prev, [index]: true }))
-
-      if (lastEditedIndex !== index) {
-        if (lastEditedIndex !== null) {
-          clearDuplicateError(lastEditedIndex)
-        }
-        setLastEditedIndex(index)
-      }
-
-      checkAndSetDuplicatesForIndex(newContacts, index)
-
-      // Clear only the contact error for this field
-      if (fieldErrors[index]?.contact) {
-        const newErrors = { ...fieldErrors }
-        delete newErrors[index].contact
-        if (Object.keys(newErrors[index]).length === 0) {
-          delete newErrors[index]
-        }
-        setFieldErrors(newErrors)
-      }
-    }
-
   const groupHasError = (index: number) => !!fieldErrors[index]
   const unassignedError = hasError && Object.keys(fieldErrors).length === 0
+
+  const inputFields: Array<{ field: EditableField; placeholder: string }> = [
+    { field: "region", placeholder: "enter region or project" },
+    { field: "name", placeholder: "enter name of agent or agency" },
+    { field: "email", placeholder: "enter email and/or..." },
+    { field: "web_link", placeholder: "...web link and/or..." },
+    { field: "phone", placeholder: "...phone number of booking contact*" },
+  ]
 
   return (
     <div className={styles.bookingContactField}>
@@ -454,6 +437,11 @@ const BookingContactGroup = ({
           (groupHasError(index) || unassignedError) && !isEmpty(contact)
 
         const buttonDisabled = groupError && state === "ready"
+
+        // the group has no contact value at all: the rule is about all three
+        // fields together, so all three are marked
+        const missingContact =
+          fieldErrors[index]?.contact === missingContactError
 
         const buttonStateClass = classnames(styles.buttonWrapper, {
           [styles.ready]: !buttonDisabled && state === "ready",
@@ -480,84 +468,39 @@ const BookingContactGroup = ({
             <div
               style={{ display: "flex", flexDirection: "column", gap: "10px" }}
             >
-              <div>
-                <input
-                  type="text"
-                  value={contact.region || ""}
-                  onChange={(e) =>
-                    handleContactChange(index, "region", e.target.value)
-                  }
-                  onFocus={() => handleContactFocus(index)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault()
-                      finalizeGroup(index)
+              {inputFields.map(({ field, placeholder }) => (
+                <div key={field}>
+                  <input
+                    type="text"
+                    value={contact[field] || ""}
+                    onChange={(e) =>
+                      handleContactChange(index, field, e.target.value)
                     }
-                  }}
-                  onBlur={() => handleFieldBlur(index, "region")}
-                  className={classnames(
-                    formStyles.input,
-                    styles.bookingInput,
-                    fieldErrors[index]?.region && formStyles.inputError
+                    onFocus={() => handleContactFocus(index)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault()
+                        finalizeGroup(index)
+                      }
+                    }}
+                    onBlur={() => handleFieldBlur(index, field)}
+                    className={classnames(
+                      formStyles.input,
+                      styles.bookingInput,
+                      (fieldErrors[index]?.[field] ||
+                        (missingContact && isContactValueField(field))) &&
+                        formStyles.inputError
+                    )}
+                    placeholder={placeholder}
+                  />
+                  {fieldErrors[index]?.[field] && (
+                    <InputError error={fieldErrors[index]?.[field]} />
                   )}
-                  placeholder="enter region or project"
-                />
-                {fieldErrors[index]?.region && (
-                  <InputError error={fieldErrors[index]?.region} />
-                )}
-              </div>
-              <div>
-                <input
-                  type="text"
-                  value={contact.name || ""}
-                  onChange={(e) =>
-                    handleContactChange(index, "name", e.target.value)
-                  }
-                  onFocus={() => handleContactFocus(index)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault()
-                      finalizeGroup(index)
-                    }
-                  }}
-                  onBlur={() => handleFieldBlur(index, "name")}
-                  className={classnames(
-                    formStyles.input,
-                    styles.bookingInput,
-                    fieldErrors[index]?.name && formStyles.inputError
-                  )}
-                  placeholder="enter name of agent or agency"
-                />
-                {fieldErrors[index]?.name && (
-                  <InputError error={fieldErrors[index]?.name} />
-                )}
-              </div>
-              <div>
-                <input
-                  type="text"
-                  value={
-                    contact.email || contact.web_link || contact.phone || ""
-                  }
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault()
-                      finalizeGroup(index)
-                    }
-                  }}
-                  onChange={getContactChangeHandler(index)}
-                  onFocus={() => handleContactFocus(index)}
-                  onBlur={() => handleFieldBlur(index, "contact")}
-                  className={classnames(
-                    formStyles.input,
-                    styles.bookingInput,
-                    fieldErrors[index]?.contact && formStyles.inputError
-                  )}
-                  placeholder="enter booking email, phone or web link*"
-                />
-                {fieldErrors[index]?.contact && (
-                  <InputError error={fieldErrors[index]?.contact} />
-                )}
-              </div>
+                </div>
+              ))}
+              {fieldErrors[index]?.contact && (
+                <InputError error={fieldErrors[index]?.contact} />
+              )}
             </div>
 
             {/* Add/Clear button */}

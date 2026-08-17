@@ -676,8 +676,8 @@ const AdminProfileEditForm = ({
                   <br />
                   <br />
                   each contact can include the agent or agency name and must
-                  have one of the following: link, email address, or phone
-                  number.
+                  have at least one of the following: link, email address, or
+                  phone number.
                   <br />
                   <br />
                   links must start with http:// or https://.
