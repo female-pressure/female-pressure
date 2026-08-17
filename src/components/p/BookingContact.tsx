@@ -46,8 +46,8 @@ const BookingContact = ({
       <span className={styles.contactInfo}>
         {contactValues.map((entry, index) => (
           <Fragment key={index}>
-            {index > 0 && ", "}
-            {entry}
+            {index > 0 && <span className={styles.delimiter}>, </span>}
+            <span className={styles.contactValue}>{entry}</span>
           </Fragment>
         ))}
       </span>

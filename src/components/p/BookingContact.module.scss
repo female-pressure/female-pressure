@@ -18,3 +18,18 @@
     display: block;
   }
 }
+
+// below small-tablet every contact value gets its own line, so the commas
+// between them are dropped
+.contactValue {
+  display: inline;
+  @media #{bp.$small-tablet} {
+    display: block;
+  }
+}
+
+.delimiter {
+  @media #{bp.$small-tablet} {
+    display: none;
+  }
+}
