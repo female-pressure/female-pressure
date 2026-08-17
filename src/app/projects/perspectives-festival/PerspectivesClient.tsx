@@ -41,7 +41,7 @@ const POSTERS = [
 const Edition2013Header = () => (
   <>
     <p className={styles.dateline}>
-      12. / 13. september 2013 :// about blank, berlin
+      12-13 september 2013 :// about blank, berlin
     </p>
 
     <div className={styles.posters}>
