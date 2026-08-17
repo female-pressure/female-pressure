@@ -40,10 +40,7 @@ const phoneValidator = string()
 const stringMax = (max = 50) =>
   string().trim().max(max, maximumLength50CharactersError)
 const bookingRegionValidator = nullable(stringMax(50))
-const bookingNameValidator = stringMax(50).min(
-  1,
-  "please enter the name of your agent or agency"
-)
+const bookingNameValidator = nullable(stringMax(50))
 const displayNameValidator = stringMax(50).min(
   1,
   "you must have a display name / artist name"
@@ -86,6 +83,21 @@ const emailAddressValidator = string()
       })
     }
   })
+// a booking contact may use a link or phone instead of an email, so this field
+// accepts null and "" - anything else has to pass emailAddressValidator
+const optionalEmailAddressValidator = nullable(
+  string()
+    .trim()
+    .transform((val) => (val === "" ? null : val))
+    .superRefine((val, ctx) => {
+      if (!val) {
+        return
+      }
+      if (!emailAddressValidator.safeParse(val).success) {
+        ctx.addIssue({ code: "custom", message: invalidEmailError })
+      }
+    })
+)
 const profileSettingsValidators = {
   affiliation: stringMax(50),
   alias: stringMax(50),
@@ -97,6 +109,7 @@ export {
   bookingRegionValidator,
   displayNameValidator,
   emailAddressValidator,
+  optionalEmailAddressValidator,
   passwordValidator,
   phoneValidator,
   profileSettingsValidators,

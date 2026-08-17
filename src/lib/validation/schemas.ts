@@ -14,6 +14,7 @@ import {
   bookingRegionValidator,
   displayNameValidator,
   emailAddressValidator,
+  optionalEmailAddressValidator,
   passwordValidator,
   phoneValidator,
   urlValidator,
@@ -76,11 +77,14 @@ export const memberProfileSettingsSchema = object({
     array(
       object({
         region: bookingRegionValidator.transform((v) => (v ? v : null)),
-        name: bookingNameValidator,
-        email: nullable(string().trim()),
+        name: bookingNameValidator.transform((v) => (v ? v : null)),
+        email: optionalEmailAddressValidator,
         web_link: nullable(urlValidator),
         phone: nullable(phoneValidator),
-      })
+      }).refine(
+        (contact) => !!(contact.email || contact.web_link || contact.phone),
+        "please enter a booking email, phone or web link"
+      )
     )
   ),
   links: array(

@@ -7,7 +7,7 @@
 -- alias - all names allowed except the display_name
 -- band - name of a band. can be ident with the display_name or with an alias
 -- affiliation - record label/crew name/... eg. hard wax or drömfakultäten (they are no band)
--- booking_contact - name must be set and at least one of web_link, email, phone. region_project is optional
+-- booking_contact - one of web_link, email, phone is mandatory. region_project and name are optional
 -- link - personal web_links. the first with rank 1 is the primary link. 1 web_link must be set, name field can be null, other fields must be null
 
 CREATE TYPE fp_admin.name_type AS ENUM (

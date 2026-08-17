@@ -572,9 +572,9 @@ async function updateMemberProfile(
       "names",
       "booking_contact",
       (data.booking ?? [])
-        .filter(({ name }) => !!name.trim())
+        .filter(({ email, web_link, phone }) => !!(email || web_link || phone))
         .map(({ region, name, email, web_link, phone }) => [
-          name,
+          name?.trim() ? name.trim() : null,
           web_link ? decodeURI(web_link) : null,
           email,
           phone,

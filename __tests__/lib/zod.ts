@@ -79,6 +79,178 @@ describe("memberProfileSettingsSchema", () => {
     const result = memberProfileSettingsSchema.safeParse(data)
     expect(result.data?.bands).toBeNull()
   })
+
+  it("should accept a booking contact without a name and store it as null", () => {
+    const data = {
+      first_name: "Jean",
+      last_name: "Doe",
+      nickname: "JD",
+      pronouns: "she/her",
+      blurb: "I am a musician",
+      aliases: null,
+      bands: null,
+      locations: [{ geo_id: "360630", name: "Cairo" }],
+      workfields: ["guitar"],
+      genres: null,
+      affiliations: null,
+      booking: [
+        {
+          region: "europe",
+          name: "",
+          email: "booking@example.com",
+          web_link: null,
+          phone: null,
+        },
+      ],
+      links: [{ url: "https://www.example.com", service: "website" }],
+      phone: null,
+      disclose: {
+        email: "public",
+        firstName: "public",
+        lastName: "public",
+        phone: "public",
+        pronouns: "public",
+        blurb: "public",
+        nickname: "public",
+      },
+    }
+    const result = memberProfileSettingsSchema.safeParse(data)
+    expect(result.success).toBe(true)
+    // the database rejects an empty name, so it must be null, not ""
+    expect(result.data?.booking?.[0].name).toBeNull()
+  })
+
+  it("should reject an invalid booking email and null an empty one", () => {
+    const withBookingEmail = (
+      email: string,
+      webLink: string | null = null
+    ) => ({
+      first_name: "Jean",
+      last_name: "Doe",
+      nickname: "JD",
+      pronouns: "she/her",
+      blurb: "I am a musician",
+      aliases: null,
+      bands: null,
+      locations: [{ geo_id: "360630", name: "Cairo" }],
+      workfields: ["guitar"],
+      genres: null,
+      affiliations: null,
+      booking: [
+        {
+          region: null,
+          name: "the agency",
+          email,
+          web_link: webLink,
+          phone: null,
+        },
+      ],
+      links: [{ url: "https://www.example.com", service: "website" }],
+      phone: null,
+      disclose: {
+        email: "public",
+        firstName: "public",
+        lastName: "public",
+        phone: "public",
+        pronouns: "public",
+        blurb: "public",
+        nickname: "public",
+      },
+    })
+
+    // an invalid address must keep the form invalid, otherwise the save button
+    // activates and the address only fails on the database mail domain
+    expect(
+      memberProfileSettingsSchema.safeParse(withBookingEmail("sus@")).success
+    ).toBe(false)
+
+    const valid = memberProfileSettingsSchema.safeParse(
+      withBookingEmail("sus@example.com")
+    )
+    expect(valid.success).toBe(true)
+    expect(valid.data?.booking?.[0].email).toBe("sus@example.com")
+
+    // empty is allowed as long as the group still has another contact value
+    const empty = memberProfileSettingsSchema.safeParse(
+      withBookingEmail("", "https://booking.example.com")
+    )
+    expect(empty.success).toBe(true)
+    expect(empty.data?.booking?.[0].email).toBeNull()
+  })
+
+  it("should reject a booking contact without any contact value", () => {
+    const withBooking = (booking: {
+      region: string | null
+      name: string
+      email: string | null
+      web_link: string | null
+      phone: string | null
+    }) => ({
+      first_name: "Jean",
+      last_name: "Doe",
+      nickname: "JD",
+      pronouns: "she/her",
+      blurb: "I am a musician",
+      aliases: null,
+      bands: null,
+      locations: [{ geo_id: "360630", name: "Cairo" }],
+      workfields: ["guitar"],
+      genres: null,
+      affiliations: null,
+      booking: [booking],
+      links: [{ url: "https://www.example.com", service: "website" }],
+      phone: null,
+      disclose: {
+        email: "public",
+        firstName: "public",
+        lastName: "public",
+        phone: "public",
+        pronouns: "public",
+        blurb: "public",
+        nickname: "public",
+      },
+    })
+
+    // a name alone would be dropped before the insert and the member would
+    // believe the contact was saved, so the form has to stay invalid
+    const nameOnly = memberProfileSettingsSchema.safeParse(
+      withBooking({
+        region: null,
+        name: "the agency",
+        email: null,
+        web_link: null,
+        phone: null,
+      })
+    )
+    expect(nameOnly.success).toBe(false)
+    expect(nameOnly.error?.issues[0]?.message).toBe(
+      "please enter a booking email, phone or web link"
+    )
+
+    // same for a region on its own
+    const regionOnly = memberProfileSettingsSchema.safeParse(
+      withBooking({
+        region: "europe",
+        name: "",
+        email: null,
+        web_link: null,
+        phone: null,
+      })
+    )
+    expect(regionOnly.success).toBe(false)
+
+    // with a phone number the same group is fine
+    const withPhone = memberProfileSettingsSchema.safeParse(
+      withBooking({
+        region: null,
+        name: "the agency",
+        email: null,
+        web_link: null,
+        phone: "+43 660 1234567",
+      })
+    )
+    expect(withPhone.success).toBe(true)
+  })
 })
 
 describe("signInSchema", () => {

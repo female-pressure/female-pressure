@@ -56,7 +56,7 @@ export interface Member {
 
 export interface BookingContact {
   region: string | null
-  name: string
+  name: string | null
   email: string | null
   web_link: string | null
   phone: string | null

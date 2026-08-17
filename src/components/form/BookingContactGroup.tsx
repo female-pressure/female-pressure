@@ -78,7 +78,7 @@ const BookingContactGroup = ({
     !contact.phone
 
   const isComplete = (contact: BookingContact): boolean =>
-    !!(contact.name && (contact.email || contact.web_link || contact.phone))
+    !!(contact.email || contact.web_link || contact.phone)
 
   const normalizeEmail = (val: string | null | undefined) =>
     (val ?? "").trim().toLowerCase()
@@ -297,7 +297,7 @@ const BookingContactGroup = ({
       errors.region = fieldErrors[index]?.region
     }
 
-    const nameValid = validateBookingField(index, "name", contact.name)
+    const nameValid = validateBookingField(index, "name", contact.name || "")
     if (!nameValid) {
       errors.name = fieldErrors[index]?.name
     }
@@ -318,8 +318,18 @@ const BookingContactGroup = ({
         ...prev,
         [index]: errors,
       }))
-      // Passing all field errors so that error flash message appears correctly
-      setFieldError?.("please fix your booking contacts")
+      // Count the groups in error, including this one, so the message reads
+      // singular for one group and plural for several.
+      const otherGroupsWithErrors = Object.keys(fieldErrors).filter(
+        (key) =>
+          Number(key) !== index &&
+          Object.keys(fieldErrors[Number(key)] ?? {}).length > 0
+      ).length
+      setFieldError?.(
+        otherGroupsWithErrors > 0
+          ? "please fix your booking contacts"
+          : "please fix your booking contact"
+      )
       return
     }
 
@@ -433,28 +443,35 @@ const BookingContactGroup = ({
       }
     }
 
+    const groupHasError = (index: number) => !!fieldErrors[index]
+  const unassignedError = hasError && Object.keys(fieldErrors).length === 0
+
   return (
     <div className={styles.bookingContactField}>
       {contacts.map((contact, index) => {
         const state = getGroupState(contact, index)
+        const groupError =
+          (groupHasError(index) || unassignedError) && !isEmpty(contact)
+
+        const buttonDisabled = groupError && state === "ready"
 
         const buttonStateClass = classnames(styles.buttonWrapper, {
-          [styles.ready]: state === "ready",
+          [styles.ready]: !buttonDisabled && state === "ready",
           [styles.finalized]: state === "finalized",
-          [styles.empty]: state === "empty",
+          [styles.empty]: buttonDisabled || state === "empty",
         })
 
         const imageStateClass = classnames({
-          [styles.ready]: state === "ready",
+          [styles.ready]: !buttonDisabled && state === "ready",
           [styles.finalized]: state === "finalized",
-          [styles.empty]: state === "empty",
+          [styles.empty]: buttonDisabled || state === "empty",
         })
 
         return (
           <div
             key={index}
             className={classnames(styles.bookingContactGroup, {
-              [styles.error]: hasError && !isEmpty(contact),
+              [styles.error]: groupError,
             })}
             style={{
               marginBottom: index < contacts.length - 1 ? "20px" : "10px",
@@ -509,7 +526,7 @@ const BookingContactGroup = ({
                     styles.bookingInput,
                     fieldErrors[index]?.name && formStyles.inputError
                   )}
-                  placeholder="enter name of agent or agency*"
+                  placeholder="enter name of agent or agency"
                 />
                 {fieldErrors[index]?.name && (
                   <InputError error={fieldErrors[index]?.name} />
@@ -548,6 +565,9 @@ const BookingContactGroup = ({
               className={buttonStateClass}
               onMouseDown={(e) => {
                 e.preventDefault()
+                if (buttonDisabled) {
+                  return
+                }
                 if (state === "ready") {
                   finalizeGroup(index)
                 } else if (state === "finalized") {
@@ -555,7 +575,7 @@ const BookingContactGroup = ({
                 }
               }}
             >
-              {state === "finalized" && !hasError ? (
+              {state === "finalized" && !groupError ? (
                 <MaskedIcon
                   src={xSymbol}
                   alt="clear"
@@ -568,7 +588,7 @@ const BookingContactGroup = ({
                   src={
                     state === "finalized"
                       ? xSymbolError
-                      : state === "empty"
+                      : buttonDisabled || state === "empty"
                         ? addSymbolGrey
                         : addSymbol
                   }
