@@ -9,10 +9,8 @@ import {
   invalidPhoneNumberError,
   invalidUrlError,
 } from "./errorMessages"
-import { phoneValidator } from "./validators"
+import { emailAddressValidator, phoneValidator } from "./validators"
 
-const emailRegex =
-  /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
 const webLinkRegex =
   /https?:\/\/(www\.)?[-a-zA-Z0-9@:%._+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b([-a-zA-Z0-9()@:%_+.~#?&\/=]*)/
 
@@ -27,7 +25,7 @@ function validateContact(
 
   switch (type) {
     case "email":
-      if (emailRegex.test(value)) {
+      if (emailAddressValidator.safeParse(value).success) {
         return { email: value, phone: null, web_link: null }
       }
       return new ValidationError(invalidEmailError)

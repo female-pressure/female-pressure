@@ -119,11 +119,7 @@ export const adminOnlyProfileSettingsSchema =
   })
 
 export const joinFormSchema = object({
-  email: string()
-    .trim()
-    .min(1, "please provide your email address")
-    .email("please enter a valid email address")
-    .toLowerCase(),
+  email: emailAddressValidator.toLowerCase(),
   first_name: stringMax(50).min(1, "please provide your first name"),
   last_name: stringMax(50).min(1, "please provide your last name"),
   artistName: stringMax(50),
@@ -270,11 +266,7 @@ export const discloseLevelSchema = object({
 })
 
 export const inviteAdminOnlySchema = object({
-  email: string()
-    .trim()
-    .min(1, "please provide an email address")
-    .email("please enter a valid email address")
-    .toLowerCase(),
+  email: emailAddressValidator.toLowerCase(),
   first_name: stringMax(50).min(1, "please provide a first name"),
   last_name: stringMax(50).min(1, "please provide a last name"),
   admin_status: union(
