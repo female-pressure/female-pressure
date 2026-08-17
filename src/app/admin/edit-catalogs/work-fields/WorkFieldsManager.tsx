@@ -11,7 +11,7 @@ import formStyles from "@/components/form/Form.module.scss"
 import Flash from "@/components/shared/Flash"
 import ConfirmModal from "@/components/shared/ConfirmModal"
 import { useFlash } from "@/hooks/useFlash"
-import styles from "./WorkFields.module.scss"
+import styles from "@/styles/catalog-editor.module.scss"
 
 type WorkField = {
   name: string
@@ -365,6 +365,16 @@ const WorkFieldsManager = ({ categories }: Props) => {
           categories
         </button>
       </div>
+
+      {/* TODO: remove this warning before going into production, once the
+          legacy migration is finished. renaming a category is safe here,
+          unlike on the edit music genres page, because a work field category
+          is never a target of the migration's name mapping */}
+      <p className={styles.warning}>
+        until the legacy migration is finished, do not rename a work field!
+        adding new ones, moving a work field to another category and renaming
+        categories are okay.
+      </p>
 
       {activeTab === "fields" && (
         <>

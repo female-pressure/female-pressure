@@ -24,10 +24,16 @@ export const metadata: Metadata = GenerateMetaData({
 export default async function AdminMembersPage({
   searchParams,
 }: {
-  searchParams: Promise<{ workfield?: string }>
+  searchParams: Promise<{
+    workfield?: string
+    genre?: string
+    genrecategory?: string
+  }>
 }) {
-  const { workfield } = await searchParams
+  const { workfield, genre, genrecategory } = await searchParams
   const initialWorkFields = workfield ? [workfield] : []
+  const initialGenres = genre ? [genre] : []
+  const initialGenreCategories = genrecategory ? [genrecategory] : []
   const [
     members,
     availableGenres,
@@ -53,7 +59,10 @@ export default async function AdminMembersPage({
     <>
       <ScrollToTopOnMount />
       <AdminMembersTable
-        key={workfield ?? "all"}
+        // a category name is the same string in ?genre= and ?genrecategory=,
+        // so the key has to say which param it came from, or the table keeps
+        // its old state instead of remounting with the new preselection
+        key={`${workfield ?? ""}|${genre ?? ""}|${genrecategory ?? ""}`}
         members={members}
         availableGenres={availableGenres}
         availableLocations={availableLocations}
@@ -63,6 +72,8 @@ export default async function AdminMembersPage({
         maxCatalogLimits={maxCatalogLimits}
         slugChangeInterval={slugChangeInterval}
         initialWorkFields={initialWorkFields}
+        initialGenres={initialGenres}
+        initialGenreCategories={initialGenreCategories}
       />
     </>
   )

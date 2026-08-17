@@ -82,6 +82,7 @@ const HEADERS: HeaderConfig[] = [
 
 interface Props {
   members: AdminMemberRow[]
+  // full catalog — feeds both the genre filter tree and the member edit forms
   availableGenres: Genres
   availableLocations: { continents: Continent[] }
   // full catalog — used for both the table filters and the member edit forms
@@ -93,6 +94,11 @@ interface Props {
   // pre-selected work-field filter (e.g. arriving from a work field's member
   // count on the edit work fields page via ?workfield=)
   initialWorkFields?: string[]
+  // pre-selected music-genre filters, arriving from the edit music genres page:
+  // ?genre= from a genre's or a category's own member count, ?genrecategory=
+  // from a category's family count on the categories tab
+  initialGenres?: string[]
+  initialGenreCategories?: string[]
 }
 
 function getSortValue(member: AdminMemberRow, key: SortKey | "comment") {
@@ -243,6 +249,8 @@ const AdminMembersTable = ({
   maxCatalogLimits,
   slugChangeInterval,
   initialWorkFields = [],
+  initialGenres = [],
+  initialGenreCategories = [],
 }: Props) => {
   const router = useRouter()
   const [term, setTerm] = useState("")
@@ -255,8 +263,8 @@ const AdminMembersTable = ({
   const [selectedCities, setSelectedCities] = useState<string[]>([])
   const [selectedGenreCategories, setSelectedGenreCategories] = useState<
     string[]
-  >([])
-  const [selectedGenres, setSelectedGenres] = useState<string[]>([])
+  >(initialGenreCategories)
+  const [selectedGenres, setSelectedGenres] = useState<string[]>(initialGenres)
   const [selectedWorkFields, setSelectedWorkFields] =
     useState<string[]>(initialWorkFields)
   const [selectedMember, setSelectedMember] = useState<Member | null>(null)
@@ -281,9 +289,10 @@ const AdminMembersTable = ({
 
   const categoryGenreSelections = useMemo(
     () =>
-      selectedGenreCategories.flatMap(
-        (category) => availableGenres[category] ?? []
-      ),
+      selectedGenreCategories.flatMap((category) => [
+        category,
+        ...(availableGenres[category] ?? []),
+      ]),
     [availableGenres, selectedGenreCategories]
   )
 
@@ -544,6 +553,7 @@ const AdminMembersTable = ({
               toggleOpen={() => toggleFilter("genre")}
               isParentSelectable
               availableFilters={availableGenres}
+              injectParentAsChildren
               selectedParents={selectedGenreCategories}
               selectedChildren={selectedGenres}
               setSelectedParents={setSelectedGenreCategories}
@@ -596,7 +606,9 @@ const AdminMembersTable = ({
                         ? getCountryName(availableLocations, tag) || tag
                         : isContinent
                           ? getContinentName(availableLocations, tag) || tag
-                          : tag
+                          : isGenreCategory
+                            ? `[${tag}]`
+                            : tag
 
                     return (
                       <div

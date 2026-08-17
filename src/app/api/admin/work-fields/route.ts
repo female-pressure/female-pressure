@@ -5,10 +5,10 @@ import {
   categoryChildCount,
   deleteEntry,
   entryExists,
-  fieldMemberCount,
+  entryMemberCount,
   insertCategory,
   insertField,
-  moveField,
+  moveEntry,
   renameEntry,
   workFieldEntryKind,
 } from "@/db/models/fieldsGenresModel"
@@ -129,7 +129,7 @@ export async function PUT(req: NextRequest) {
           { status: 400 }
         )
       }
-      const moved = await moveField(name, newParent)
+      const moved = await moveEntry(name, newParent)
       if (!moved) {
         return NextResponse.json(
           { error: "work field not found" },
@@ -193,7 +193,7 @@ export async function DELETE(req: NextRequest) {
           { status: 409 }
         )
       }
-    } else if ((await fieldMemberCount(name)) > 0) {
+    } else if ((await entryMemberCount(name)) > 0) {
       return NextResponse.json(
         {
           error:

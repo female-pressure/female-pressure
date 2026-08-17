@@ -1,0 +1,13 @@
+// the shared catalog editor chrome is imported straight into the manager as a
+// css module, so this file only carries what is specific to music genres
+@use "../../../../styles/variables.module" as v;
+
+.categoryCounts {
+  font-size: 13px;
+  color: v.$deceased;
+}
+
+.categoryRow .categoryCounts {
+  flex: 1 1 auto;
+  min-width: 0;
+}

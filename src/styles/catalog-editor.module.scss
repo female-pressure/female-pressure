@@ -1,8 +1,20 @@
-@use "../../../../styles/variables.module" as v;
+@use "variables.module" as v;
 
-// field row: name | move-category | member count | save | delete
-// name and category share the space equally, matching the add-a-work-field row
+// Shared chrome for the admin edit-catalogs editors (edit work fields and edit
+// music genres). Both managers import this module directly, so the two pages
+// use one and the same set of scoped class names and never layer their
+// stylesheets on each other (see the admin table grid CSS ordering notes).
+//
+// A page that needs something extra puts it in its own module under a class
+// name that does not exist here (edit music genres does this for
+// .categoryCounts). Do not redefine a class from this file in a page module:
+// both would carry the same specificity and the winner would depend on
+// stylesheet injection order.
+
+// entry row: name | move-category | member count | save | delete
+// name and category share the space equally, matching the add-an-entry row
 $field-grid: minmax(0, 1fr) minmax(0, 1fr) 160px 100px 100px;
+
 // tab row modelled on the edit-members detail-panel toggle, sized to read as h2
 .tabToggle {
   display: flex;
@@ -49,7 +61,7 @@ $field-grid: minmax(0, 1fr) minmax(0, 1fr) 160px 100px 100px;
   margin-top: v.$large-gap;
 }
 
-// category filter pills + field search, mirroring the edit-links page
+// category filter pills + entry search, mirroring the edit-links page
 .categoryChips {
   display: flex;
   flex-wrap: wrap;
@@ -93,9 +105,9 @@ $field-grid: minmax(0, 1fr) minmax(0, 1fr) 160px 100px 100px;
   color: v.$deceased;
 }
 
-// same column tracks as the field rows below (the trailing count/save/delete
+// same column tracks as the entry rows below (the trailing count/save/delete
 // columns stay empty here), so the two add fields line up with and match the
-// width of the work field name + category columns beneath them
+// width of the name + category columns beneath them
 .addRow {
   display: grid;
   grid-template-columns: $field-grid;
@@ -262,6 +274,18 @@ $field-grid: minmax(0, 1fr) minmax(0, 1fr) 160px 100px 100px;
 // the add-category input matches the 400px default form width too
 .addCategory .nameInput.nameInput {
   max-width: 400px;
+}
+
+// the pre-launch rename caution both catalog editors show above their tabs.
+// on work fields only the leaves are migration mapping targets, on music genres
+// the categories are too, so the two pages word it differently.
+// TODO: remove together with the warning markup before going into production
+.warning {
+  max-width: v.$content-max-width;
+  margin-bottom: v.$large-gap;
+  padding: 8px 10px;
+  border: 2px solid v.$error;
+  font-size: 16px;
 }
 
 @media (max-width: v.$small-tablet) {

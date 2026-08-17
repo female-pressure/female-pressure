@@ -89,7 +89,13 @@ async function getGenres(opts?: { connected: boolean }): Promise<Genres> {
   // as a child too — but only when the bare category is actually selected by
   // someone, so we never offer a filter that matches nobody. A category appears
   // whenever it has a selected subgenre or the bare category itself is selected.
-  // Full catalog (no opts) skips all of this.
+  //
+  // The full catalog (no opts) skips the injection: consumers that want the
+  // category offered as its own child pass injectParentAsChildren to FilterTree
+  // instead (the admin members filter does). It does list every category,
+  // including ones with no genres in them yet, so a category created on the
+  // edit music genres page can be selected right away rather than staying
+  // invisible until it has a child.
   const connectedGenres = `
         SELECT parent, JSON_AGG(name ORDER BY name) AS names
           FROM (
@@ -112,13 +118,24 @@ async function getGenres(opts?: { connected: boolean }): Promise<Genres> {
                ) child_rows
       GROUP BY parent`
 
+  // LEFT JOIN rather than filtering on path[3], so a category with no genres in
+  // it still comes back, with an empty child list
   const fullGenres = `
-          SELECT parent
-              , JSON_AGG(name ORDER BY name) AS names
-           FROM fieldsgenres_v
-          WHERE path[3] IS NOT NULL
-            AND path[1] = 'music genre'
-       GROUP BY parent`
+        SELECT cat.name AS parent
+             , COALESCE(
+                 JSON_AGG(child.name ORDER BY child.name)
+                   FILTER (WHERE child.name IS NOT NULL),
+                 '[]'::json
+               ) AS names
+          FROM fieldsgenres_v cat
+          LEFT JOIN fieldsgenres_v child
+            ON child.parent = cat.name
+           AND child.path[1] = 'music genre'
+           AND child.path[3] IS NOT NULL
+         WHERE cat.path[1] = 'music genre'
+           AND cat.path[2] IS NOT NULL
+           AND cat.path[3] IS NULL
+      GROUP BY cat.name`
 
   const queryString = `
 SELECT JSON_OBJECT_AGG(
