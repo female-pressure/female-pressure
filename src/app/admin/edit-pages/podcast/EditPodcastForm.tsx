@@ -146,13 +146,13 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
 
   const handleSave = async () => {
     clearFlash()
-    clearFlash()
     setIsSaving(true)
 
     const formPayload = {
       number: Number.parseInt(form.number, 10),
       recording_artist: form.recording_artist.trim(),
-      podcast_link: form.podcast_link.trim(),
+      podcast_link:
+        getPodcastEmbedSrc(form.podcast_link) ?? form.podcast_link.trim(),
       member_id: form.selectedMember?.member_id ?? null,
       is_special: form.is_special,
       special_title: form.special_title.trim(),

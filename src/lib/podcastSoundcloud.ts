@@ -138,14 +138,15 @@ export function getPodcastEmbedSrc(value: string): string | null {
   }
 
   if (isPodcastIframeHtml(trimmed)) {
-    return extractIframeSrc(trimmed)
+    const src = extractIframeSrc(trimmed)
+    return src ? forceClassicPlayer(src) : null
   }
 
   if (
     trimmed.includes("w.soundcloud.com/player") ||
     trimmed.includes("player?url=")
   ) {
-    return trimmed
+    return forceClassicPlayer(trimmed)
   }
 
   return null
