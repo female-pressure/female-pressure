@@ -5,7 +5,7 @@ import Image from "next/image"
 import Link from "next/link"
 import classnames from "classnames"
 
-import { buildAssetUrl } from "@/lib/app"
+import { buildAssetUrl, buildUrl } from "@/lib/app"
 import { lineup } from "./lineupData"
 import type { LineupLink } from "./lineupData"
 import {
@@ -222,6 +222,7 @@ const Edition2015 = () => (
             <Link
               className={styles.clickLinkFestival}
               href={`/p/${act.profile}`}
+              title={buildUrl(`p/${act.profile}`)}
               scroll={true}
             >
               {act.name}
@@ -230,6 +231,7 @@ const Edition2015 = () => (
             <a
               className={styles.clickLinkFestival}
               href={act.url}
+              title={act.url}
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -250,6 +252,7 @@ const Edition2015 = () => (
       <Link
         className={styles.clickLinkFestival}
         href={`/p/${festival2015.panel.curatedByProfile}`}
+        title={buildUrl(`p/${festival2015.panel.curatedByProfile}`)}
         scroll={true}
       >
         {festival2015.panel.curatedBy}
@@ -261,6 +264,7 @@ const Edition2015 = () => (
       <a
         className={styles.clickLinkFestival}
         href={festival2015.video.url}
+        title={festival2015.video.url}
         target="_blank"
         rel="noopener noreferrer"
       >
