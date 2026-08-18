@@ -17,50 +17,65 @@ const Imprint: React.FC = () => {
     <>
       <ScrollToTopOnMount />
       <div className="contentWidth">
-        <h1>imprint</h1>
+        <h1>imprint / legal notice</h1>
         <section>
-          <h3>media owner and person responsible for content</h3>
-          <p>susanne kirchmayr, vienna, austria.</p>
+          <h4>disclosure pursuant to § 25 medieng</h4>
+        </section>
+        <section>
+          <h3>media owner</h3>
+          <div>susanne kirchmayr</div>
+        </section>
+
+        <section>
+          <h3>place of residence</h3>
+          <div>vienna, austria</div>
         </section>
 
         <section>
           <h3>contact</h3>
-          <p>
+          <div>
             <PublicEmail className="clickLink" {...EMAILS.info} />
-          </p>
+          </div>
         </section>
 
         <section>
-          <h3>what this website is for</h3>
-          <p>
-            female:pressure is a non-commercial, grass-roots, transnational
-            network and database of women, transgender, transfeminine,
-            transmasculine, intersex, genderqueer, gender nonconforming,
-            a-gender and non-binary people operating in electronic music, sound
-            practice, and the digital arts. the website makes their work visible
-            and searchable, and documents the network’s own projects and
-            history.
-          </p>
-        </section>
-
-        <section>
-          <h3>basic direction</h3>
-          <p>
-            this website is independent and non-commercial. it exists to raise
-            the visibility of its members and to support equality and diversity
-            in electronic music and the digital arts.
-          </p>
+          <h3>website purpose</h3>
+          <div>
+            female:pressure is a non-commercial, independent, grass-roots,
+            transnational network and database for women and marginalized
+            genders in electronic music, sound practice, and the digital arts.
+            the website exists to raise the visibility of its members and to
+            support equality and diversity in electronic music and the digital
+            arts. It also documents the network’s own projects and history.
+          </div>
         </section>
 
         <section>
           <h3>personal data</h3>
-          <p>
+          <div>
             how we handle personal data is set out in the{" "}
             <Link scroll href="/gdpr" className="clickLink">
               GDPR privacy notice
             </Link>
             .
-          </p>
+          </div>
+        </section>
+
+        <section>
+          <h3>
+            reservation of rights regarding AI training & text and data mining
+            [TDM]
+          </h3>
+          <div>
+            female:pressure explicitly reserves its rights regarding text and
+            data mining in accordance with article 4[3] of the EU Copyright
+            Directive [Directive [EU] 2019/790] and § 42h of the Austrian
+            Copyright Act [UrhG]. automated data extraction [scraping],
+            harvesting, or harvesting of personal profiles, names, or contact
+            data for the purpose of training machine learning models, artificial
+            intelligence tools, or commercial databases is strictly prohibited
+            without explicit written permission.
+          </div>
         </section>
       </div>
     </>

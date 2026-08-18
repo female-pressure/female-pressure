@@ -137,9 +137,8 @@ const GDPR: React.FC = () => {
           <ul>
             <li>join the network on our Website;</li>
             <li>create and edit your profile on our Website;</li>
-            <li>subscribe to our mailing list;</li>
-            <li>enter a survey; or</li>
-            <li>give us some feedback</li>
+            <li>subscribe to our independent discussion mailing list; or</li>
+            <li>give us some feedback via our website contact form</li>
           </ul>
         </section>
 
@@ -172,12 +171,14 @@ const GDPR: React.FC = () => {
               who the network is open to.
             </li>
             <li>
-              If you contact us, we may keep a record of that correspondence.
+              Join & Leave Motives: When you apply to join or choose to delete
+              your profile, you may optionally provide your reasons for joining
+              or leaving. We collect this qualitative feedback to understand
+              community needs, protect the network's mission, and improve the
+              platform.
             </li>
             <li>
-              We or our agents on our behalf may also ask you to complete
-              surveys that we use for research purposes, although you do not
-              have to respond to them.
+              If you contact us, we may keep a record of that correspondence.
             </li>
             <li>
               Our admins may keep notes about members, for example about a join
