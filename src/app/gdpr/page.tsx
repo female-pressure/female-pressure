@@ -17,6 +17,7 @@ const GDPR: React.FC = () => {
       <ScrollToTopOnMount />
       <div className="contentWidth">
         <h1>gdpr privacy notice</h1>
+        <p>last updated: 18 august 2026</p>
         <section>
           <h2>introduction</h2>
           <p>

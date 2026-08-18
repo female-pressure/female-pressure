@@ -217,7 +217,7 @@ export default () => {
       <section>
         <div className="responsiveVideoWrapper">
           <iframe
-            src="https://www.youtube.com/embed/C6SxpQKh11Y?si=C23zNR1y0qYJhsKM"
+            src="https://www.youtube-nocookie.com/embed/C6SxpQKh11Y?si=C23zNR1y0qYJhsKM"
             title="YouTube video player"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             referrerPolicy="strict-origin-when-cross-origin"

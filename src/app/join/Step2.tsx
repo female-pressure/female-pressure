@@ -452,8 +452,8 @@ export default function Step2({
               className={errors.gdprConsent ? styles.error : ""}
             />
             <label htmlFor="gdprConsent" className={styles.labelRight}>
-              i agree that my personal data is processed and stored as laid out
-              in the{" "}
+              i agree that female:pressure may process and store my personal
+              data as described in the{" "}
               <Link
                 href="/gdpr"
                 className="clickLink"

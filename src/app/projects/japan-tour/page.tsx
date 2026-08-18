@@ -760,7 +760,7 @@ export default () => {
         <h2>tour documentary</h2>
         <div className="responsiveVideoWrapper">
           <iframe
-            src="https://www.youtube.com/embed/a-DjsLntdWA"
+            src="https://www.youtube-nocookie.com/embed/a-DjsLntdWA"
             title="youtube video: female:pressure japan tour documentary"
           ></iframe>
         </div>

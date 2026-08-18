@@ -28,7 +28,8 @@ const GdprCheckbox: React.FC<GdprCheckboxProps> = ({
         className={errorMessage === undefined ? undefined : styles.error}
       />
       <label htmlFor="gdprAgreement" className={styles.labelRight}>
-        i agree that my personal data is processed and stored as laid out in the{" "}
+        i agree that female:pressure may process and store my personal data as
+        described in the{" "}
         <Link className="clickLink" href="/gdpr">
           GDPR privacy notice
         </Link>
