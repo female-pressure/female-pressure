@@ -34,11 +34,15 @@ const GDPR: React.FC = () => {
             We process your personal data on different grounds depending on what
             the processing is for. Some of it we need in order to run your
             membership at all: your login, your session, and the emails we send
-            you about your account. Some of it we process only because you have
-            told us we may, by ticking the consent box when you apply to join,
-            and that includes publishing your profile. A small amount we process
-            to keep the Website running safely, such as the records our server
-            keeps of requests made to it. Wherever we rely on your consent, you
+            you about your account [Art. 6(1)(b) GDPR, performance of a
+            contract]. Some of it we process only because you have told us we
+            may, by ticking the consent box when you apply to join, and that
+            includes publishing your profile [Art. 6(1)(a) GDPR, consent]. A
+            small amount we process because we have a legitimate interest in
+            keeping the Website running safely, preventing misuse, and being
+            able to administer the network, such as the records our server keeps
+            of requests made to it and the notes our admins keep about members
+            [Art. 6(1)(f) GDPR, legitimate interests]. Wherever we rely on your
             can withdraw it at any time, and the section on withdrawing your
             consent explains how.
           </p>
@@ -294,17 +298,18 @@ const GDPR: React.FC = () => {
             from the member database. For one year afterwards we keep the full
             record of your membership in an internal log, so that we can
             recognise you if you come back, uphold our code of conduct, and
-            answer questions about past decisions. Only the admins of the
-            network can see it. After that year we erase everything in it that
-            could identify you personally: your email address, your real name,
-            your nickname, your contact details, anything you wrote about why
-            you left, and any notes our admins made about you. What stays is a
-            small record that you were once part of the network: your artist
-            name, the period of your membership, your work fields, and your
-            primary web link. female:pressure has existed since 1998, and this
-            record is what lets us describe our own history accurately. If you
-            would rather not appear even in that record, write to us and we will
-            remove you from it.
+            answer questions about past decisions [Art. 6(1)(f) GDPR, legitimate
+            interests]. Only the admins of the network can see it. After that
+            year we erase everything in it that could identify you personally:
+            your email address, your real name, your nickname, your contact
+            details, anything you wrote about why you left, and any notes our
+            admins made about you. What stays is a small record that you were
+            once part of the network: your artist name, the period of your
+            membership, your work fields, and your primary web link.
+            female:pressure has existed since 1998, and this record is what lets
+            us describe our own history accurately [Art. 89(1) GDPR, archiving
+            in the public interest]. If you would rather not appear even in that
+            record, write to us and we will remove you from it.
           </p>
           <p>
             d. If we do not accept your application, we delete it. For one year
@@ -314,6 +319,36 @@ const GDPR: React.FC = () => {
             and all that remains is that an application was made and when, which
             we use to keep count over time.
           </p>
+        </section>
+
+        <section>
+          <h2>how long we keep your data</h2>
+          <ul>
+            <li>
+              Your profile and your account, for as long as you are a member.
+              What happens when you delete your profile is described above.
+            </li>
+            <li>
+              A join application we did not accept, for one year, and after that
+              only as a count.
+            </li>
+            <li>
+              Notes our admins keep about you, for as long as you are a member,
+              and for one year after you leave.
+            </li>
+            <li>
+              The records our server keeps of requests made to it, for 90 days.
+              We keep them so that we can notice and investigate technical
+              problems and misuse, and we delete them after that.
+            </li>
+            <li>
+              Emails you send us are deleted once the matter they concern is
+              dealt with. We do not work to a fixed schedule, so some
+              correspondence stays longer than that. If you would like something
+              you sent us removed, write to us and we will remove it.
+            </li>
+            <li>Your mailing list subscription, until you unsubscribe.</li>
+          </ul>
         </section>
 
         <section>

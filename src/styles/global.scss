@@ -191,6 +191,8 @@ ul {
     position: relative;
     padding-left: 20px;
     margin-bottom: 5px;
+    line-height: 22px;
+    font-weight: 100;
 
     &::before {
       content: "●";

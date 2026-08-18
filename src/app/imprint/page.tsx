@@ -17,65 +17,63 @@ const Imprint: React.FC = () => {
     <>
       <ScrollToTopOnMount />
       <div className="contentWidth">
-        <h1>imprint / legal notice</h1>
-        <section>
-          <h4>disclosure pursuant to § 25 medieng</h4>
-        </section>
+        <h1>imprint/legal notice</h1>
+        <p>disclosure pursuant to § 25 medieng</p>
         <section>
           <h3>media owner</h3>
-          <div>susanne kirchmayr</div>
+          <p>susanne kirchmayr</p>
         </section>
 
         <section>
           <h3>place of residence</h3>
-          <div>vienna, austria</div>
+          <p>vienna, austria</p>
         </section>
 
         <section>
           <h3>contact</h3>
-          <div>
+          <p>
             <PublicEmail className="clickLink" {...EMAILS.info} />
-          </div>
+          </p>
         </section>
 
         <section>
           <h3>website purpose</h3>
-          <div>
+          <p>
             female:pressure is a non-commercial, independent, grass-roots,
-            transnational network and database for women and marginalized
-            genders in electronic music, sound practice, and the digital arts.
-            the website exists to raise the visibility of its members and to
-            support equality and diversity in electronic music and the digital
-            arts. It also documents the network’s own projects and history.
-          </div>
+            transnational network and database for women, non-binary,
+            transgender, gender non-conforming, and other marginalized genders
+            in electronic music, sound practice, and the digital arts. the
+            website exists to raise the visibility of its members and to support
+            equality and diversity in electronic music and the digital arts. it
+            also documents the network’s own projects and history.
+          </p>
         </section>
 
         <section>
           <h3>personal data</h3>
-          <div>
+          <p>
             how we handle personal data is set out in the{" "}
             <Link scroll href="/gdpr" className="clickLink">
               GDPR privacy notice
             </Link>
             .
-          </div>
+          </p>
         </section>
 
         <section>
           <h3>
-            reservation of rights regarding AI training & text and data mining
-            [TDM]
+            reservation of rights regarding ai training & text and data mining
           </h3>
-          <div>
+          <p>
             female:pressure explicitly reserves its rights regarding text and
-            data mining in accordance with article 4[3] of the EU Copyright
-            Directive [Directive [EU] 2019/790] and § 42h of the Austrian
-            Copyright Act [UrhG]. automated data extraction [scraping],
+            data mining [tdm] in accordance with article 4(3) of the eu
+            copyright directive [directive (EU) 2019/790] and § 42h of the
+            austrian copyright act [urhg]. automated data extraction [scraping],
             harvesting, or harvesting of personal profiles, names, or contact
             data for the purpose of training machine learning models, artificial
             intelligence tools, or commercial databases is strictly prohibited
             without explicit written permission.
-          </div>
+          </p>
         </section>
       </div>
     </>
