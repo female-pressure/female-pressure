@@ -186,15 +186,17 @@ sup {
 ul {
   margin-bottom: v.$small-gap;
   padding: 5px 0;
+  list-style: none;
   li {
-    display: flex;
-    align-items: flex-start;
+    position: relative;
+    padding-left: 20px;
     margin-bottom: 5px;
 
     &::before {
       content: "●";
       color: v.$teal;
-      margin-right: 10px;
+      position: absolute;
+      left: 0;
     }
   }
 }

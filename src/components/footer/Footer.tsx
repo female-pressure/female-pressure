@@ -233,9 +233,13 @@ const Footer = () => {
           alt="female:pressure logo"
         />
         <div className={styles.copyrightText}>
-          © {CURRENT_YEAR} female:pressure —{" "}
+          © {CURRENT_YEAR} -{" "}
           <Link scroll className={styles.hoverLink} href="/gdpr">
             GDPR
+          </Link>{" "}
+          -{" "}
+          <Link scroll className={styles.hoverLink} href="/imprint">
+            imprint
           </Link>
         </div>
       </div>

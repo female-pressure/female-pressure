@@ -10,7 +10,7 @@ import GenerateMetaData from "@/components/shared/GenerateMetaData"
 export const metadata: Metadata = GenerateMetaData({
   title: "podcast",
   description:
-    "female:pressure podcast series — listen to mixes by artists from our network.",
+    "female:pressure podcast series: listen to mixes by artists from our network.",
 })
 
 const radioStations = [

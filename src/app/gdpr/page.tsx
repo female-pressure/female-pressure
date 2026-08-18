@@ -30,9 +30,16 @@ const GDPR: React.FC = () => {
             female:pressure; and to "you" and "your" are to you, the visitor.
           </p>
           <p>
-            By registering on this Website or by sending an email to us, you
-            consent to the collection, use and transfer of your information
-            under the terms of this privacy policy.
+            We process your personal data on different grounds depending on what
+            the processing is for. Some of it we need in order to run your
+            membership at all: your login, your session, and the emails we send
+            you about your account. Some of it we process only because you have
+            told us we may, by ticking the consent box when you apply to join,
+            and that includes publishing your profile. A small amount we process
+            to keep the Website running safely, such as the records our server
+            keeps of requests made to it. Wherever we rely on your consent, you
+            can withdraw it at any time, and the section on withdrawing your
+            consent explains how.
           </p>
         </section>
 
@@ -40,9 +47,10 @@ const GDPR: React.FC = () => {
           <h2>gdpr</h2>
           <p>
             The EU General Data Protection Regulation [GDPR] effective from May
-            2018 gives all EU citizens more rights and protections for their
-            personal data, to minimize the possibility of theft and fraud. These
-            regulations include provisions for the following areas:
+            2018 gives everyone in the EU and the EEA more rights and
+            protections for their personal data, whatever their citizenship, to
+            minimize the possibility of theft and fraud. These regulations
+            include provisions for the following areas:
           </p>
           <ul>
             <li>
@@ -86,11 +94,11 @@ const GDPR: React.FC = () => {
         <section>
           <h2>controller</h2>
           <p>
-            female:pressure is the controller and responsible for your personal
-            data [collectively referred to as "female:pressure", "we", "us" or
-            "our" in this privacy notice]. If you have any questions about this
-            privacy notice, including any requests to exercise your legal
-            rights, please contact us at{" "}
+            The controller responsible for your personal data is Susanne
+            Kirchmayr, Vienna, Austria. In this privacy notice she is referred
+            to as "female:pressure", "we", "us" or "our". If you have any
+            questions about this privacy notice, including any requests to
+            exercise your legal rights, please contact us at{" "}
             <PublicEmail className="clickLink" {...EMAILS.info} />.
           </p>
           <p>
@@ -142,13 +150,25 @@ const GDPR: React.FC = () => {
             <li>
               Information that you provide when you fill in forms on our site,
               such as your name, email address, city of residence, website,
-              social media channels, pronouns, and phone number. We ask you to
-              consent to this privacy notice when you create a profile in our
-              database before submitting your information. One of the purposes
-              of collecting this data is to ensure we can provide appropriate
-              and purposeful data on our Website. We may also ask you for
+              social media channels, pronouns, and phone number. We ask for your
+              consent in the join application, before you send us any of this.
+              Members who joined before this Website existed were asked for it
+              the first time they signed in here. One of the purposes of
+              collecting this data is to ensure we can provide appropriate and
+              purposeful data on our Website. We may also ask you for
               information when you register for our mailing list and when you
               provide feedback for our site.
+            </li>
+            <li>
+              We record your answer to the question we ask when you join
+              [whether or not you belong to one of the gender categories this
+              network is open to] only as a yes or a no. We do not ask which of
+              the categories applies to you, and we do not store your gender
+              identity. If you answer no, we also store the reasons you give for
+              wanting to join anyway. If we do not accept your application, that
+              text is deleted along with it. If we do accept you, we keep it,
+              because those are the cases that might one day lead us to rethink
+              who the network is open to.
             </li>
             <li>
               If you contact us, we may keep a record of that correspondence.
@@ -157,6 +177,12 @@ const GDPR: React.FC = () => {
               We or our agents on our behalf may also ask you to complete
               surveys that we use for research purposes, although you do not
               have to respond to them.
+            </li>
+            <li>
+              Our admins may keep notes about members, for example about a join
+              request or a conversation with you. We use them to run the network
+              and to keep track of things over time. You can ask us at any time
+              what the notes about you say, and we will tell you.
             </li>
           </ul>
         </section>
@@ -170,10 +196,9 @@ const GDPR: React.FC = () => {
             from emails or other correspondence that you send to us.
           </p>
           <p>
-            b. With your consent to this privacy notice when creating a profile
-            in our database you agree to make the following information about
-            you publicly available in search results or in the "featured artist"
-            section:
+            b. When you apply to join, you tick a box to give your consent. On
+            that basis, the following information about you is made publicly
+            available in search results or in the "featured artist" section:
           </p>
           <ul>
             <li>your artist name</li>
@@ -184,15 +209,17 @@ const GDPR: React.FC = () => {
             </li>
             <li>your music genres [if applicable]</li>
             <li>your email address [if you choose to disclose it publicly]</li>
-            <li>your affiliations [if applicable]</li>
+            <li>
+              your affiliations and any links you add to them [if applicable]
+            </li>
             <li>your booking information [if applicable]</li>
             <li>any other information you choose to make public</li>
           </ul>
           <p>
-            c. With your consent to this privacy notice you also agree to make
-            additional information available to other signed in members of the
-            female:pressure network if you choose to do so in the settings of
-            your profile. This includes the following:
+            c. You can also choose, in the settings of your profile, to make
+            further information visible to other signed in members of the
+            female:pressure network. None of it is shown unless you choose to
+            show it. This includes the following:
           </p>
 
           <ul>
@@ -240,10 +267,9 @@ const GDPR: React.FC = () => {
             privacy notice of every website you visit.
           </p>
           <p>
-            f. We will fully cooperate with any law enforcement authorities or
-            court order requesting or directing us to disclose the identity of
-            or locate anyone posting any defamatory, obscene or otherwise
-            illegal material onto the Website.
+            f. Where we are required to do so by law, or by a binding order from
+            a court or public authority, we will disclose the information we
+            hold. We will not hand over member data on an informal request.
           </p>
         </section>
 
@@ -254,13 +280,68 @@ const GDPR: React.FC = () => {
             and our Internet Service Provider employ security measures to
             protect your information from access by unauthorized persons and
             against unlawful processing, accidental loss, destruction and
-            damage. We will only retain your information for a reasonable period
-            or for so long as either you or legislation permits.
+            damage.
           </p>
           <p>
             b. If your personal information changes, please advise us of the
             relevant changes as soon as possible by emailing us at{" "}
             <PublicEmail className="clickLink" {...EMAILS.info} />.
+          </p>
+          <p>
+            c. When you delete your profile, we remove it from the Website and
+            from the member database. For one year afterwards we keep the full
+            record of your membership in an internal log, so that we can
+            recognise you if you come back, uphold our code of conduct, and
+            answer questions about past decisions. Only the admins of the
+            network can see it. After that year we erase everything in it that
+            could identify you personally: your email address, your real name,
+            your nickname, your contact details, anything you wrote about why
+            you left, and any notes our admins made about you. What stays is a
+            small record that you were once part of the network: your artist
+            name, the period of your membership, your work fields, and your
+            primary web link. female:pressure has existed since 1998, and this
+            record is what lets us describe our own history accurately. If you
+            would rather not appear even in that record, write to us and we will
+            remove you from it.
+          </p>
+          <p>
+            d. If we do not accept your application, we delete it. For one year
+            we keep a record of the request itself, so that we can see how many
+            people applied and notice if someone keeps reapplying after we have
+            said no. After that year we remove everything that identifies you,
+            and all that remains is that an application was made and when, which
+            we use to keep count over time.
+          </p>
+        </section>
+
+        <section>
+          <h2>who else sees your data</h2>
+          <p>
+            We do not sell your data and we do not share it for advertising.
+            Beyond what you choose to make public on your profile, it reaches
+            only:
+          </p>
+          <ul>
+            <li>
+              Hetzner Online GmbH in Germany, which hosts the server the Website
+              and its database run on, and which also carries the account emails
+              we send you. Your data stays within the EU.
+            </li>
+            <li>
+              the members of the female:pressure team who administer the network
+              and can see profile data in the admin area.
+            </li>
+            <li>
+              authorities, where we are required by law or by a binding order to
+              disclose something.
+            </li>
+          </ul>
+          <p>
+            Anything you choose to make public on your profile can be read by
+            anyone on the internet, including search engines such as Google,
+            which may keep a copy in their index for some time after you change
+            or delete it. Please bear that in mind when choosing what to make
+            public.
           </p>
         </section>
 
@@ -269,8 +350,126 @@ const GDPR: React.FC = () => {
           <p>
             We only use strictly necessary, first-party session cookies during
             user sessions and for authentication. If you just browse the site
-            without logging in, you are not receiving any cookie.
+            without logging in, you are not receiving any cookie from us.
           </p>
+        </section>
+
+        <section>
+          <h2>embedded media players</h2>
+          <p>
+            Some pages on our Website present music and video hosted by third
+            parties: SoundCloud, YouTube, Vimeo and Bandcamp. These players do
+            not load automatically. In their place we show a still image with a
+            button, and nothing at all is requested from the provider until you
+            press it.
+          </p>
+          <p>
+            If you press the button, the player is loaded directly from the
+            provider. At that moment your IP address, information about your
+            browser and device, and the address of the page you are viewing are
+            transmitted to that provider, and the provider may set its own
+            cookies or read information already stored on your device. If you
+            hold an account with that provider and are signed in, it may connect
+            this activity to your account. This processing takes place under the
+            provider’s own responsibility. We have no control over it and no
+            access to the data collected.
+          </p>
+          <p>
+            The legal basis is your consent [Art. 6(1)(a) GDPR]. Giving it is
+            entirely voluntary and the rest of the page works without it. These
+            providers are based in the United States, so your consent also
+            covers the transfer of your data to a third country [Art. 49(1)(a)
+            GDPR], where the level of data protection may be lower than in the
+            EU and access by local authorities cannot be ruled out.
+          </p>
+          <p>
+            You consent to one provider at a time, and only for as long as you
+            are on the site: your choice is kept in your browser’s session
+            storage and is discarded when you close the tab, after which every
+            player asks again. Nothing about it reaches our server. You can
+            withdraw your consent at any time with effect for the future by
+            closing the tab, or by clearing this site’s storage in your browser.
+            Withdrawing does not affect the lawfulness of anything processed
+            beforehand. Cookies the provider itself has already set stay on your
+            device until you delete them in your browser.
+          </p>
+          <p>
+            To see what each provider does with your data, please read their
+            privacy notices:
+          </p>
+          <ul>
+            <li>
+              <Link
+                href="https://soundcloud.com/pages/privacy"
+                passHref
+                target="_blank"
+                rel="noopener noreferrer"
+                className="clickLink"
+              >
+                SoundCloud
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="https://policies.google.com/privacy"
+                passHref
+                target="_blank"
+                rel="noopener noreferrer"
+                className="clickLink"
+              >
+                YouTube [Google]
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="https://vimeo.com/privacy"
+                passHref
+                target="_blank"
+                rel="noopener noreferrer"
+                className="clickLink"
+              >
+                Vimeo
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="https://bandcamp.com/privacy"
+                passHref
+                target="_blank"
+                rel="noopener noreferrer"
+                className="clickLink"
+              >
+                Bandcamp
+              </Link>
+            </li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>withdrawing your consent</h2>
+          <p>
+            Where we rely on your consent, you can withdraw it at any time.
+            Withdrawing does not make anything we did beforehand unlawful.
+          </p>
+          <ul>
+            <li>
+              To stop your profile being publicly visible, change the disclosure
+              settings in your profile, or delete your profile entirely in your
+              account settings.
+            </li>
+            <li>
+              To leave the mailing list, use the unsubscribe link in any of our
+              emails, or write to us.
+            </li>
+            <li>
+              To withdraw consent for an embedded player, see the section above.
+            </li>
+            <li>
+              For anything else, write to us at{" "}
+              <PublicEmail className="clickLink" {...EMAILS.info} /> and we will
+              act on it.
+            </li>
+          </ul>
         </section>
 
         <section>
@@ -301,12 +500,13 @@ const GDPR: React.FC = () => {
         </section>
 
         <section>
-          <h2>users 16 and under</h2>
+          <h2>young members</h2>
           <p>
-            If you are aged 16 or under, please get your parent/guardian’s
-            permission beforehand whenever you provide personal information to
-            our website. Users without this consent are not allowed to provide
-            us with personal information.
+            There is no minimum age for joining female:pressure. If you are 16
+            or younger, please ask a parent or guardian to agree before you send
+            us any personal information. The age at which you can decide this
+            for yourself differs from country to country, so if you are unsure,
+            write to us and we will work it out with you.
           </p>
         </section>
       </div>

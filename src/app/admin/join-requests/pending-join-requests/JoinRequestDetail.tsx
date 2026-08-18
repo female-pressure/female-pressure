@@ -206,7 +206,7 @@ export default function JoinRequestDetail({
               />
               <div
                 className={styles.composerFixed}
-                aria-label="account link section — always sent, not editable"
+                aria-label="account link section, always sent, not editable"
               >
                 <p className={styles.composerFixedLine}>
                   {APPROVE_LINK_INSTRUCTION}
@@ -290,7 +290,7 @@ export default function JoinRequestDetail({
                   />
                   <div
                     className={styles.composerFixed}
-                    aria-label="link section — always sent, not editable"
+                    aria-label="link section, always sent, not editable"
                   >
                     {DECLINE_LINK_PLACEHOLDERS.split("\n").map((line) => (
                       <p key={line} className={styles.composerFixedLine}>

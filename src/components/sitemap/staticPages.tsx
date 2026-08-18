@@ -35,7 +35,6 @@ export async function staticPages(): Promise<MetadataRoute.Sitemap> {
     "projects",
     "search",
     "feedback",
-    "merch",
     "pictures",
     "press-review",
   ]
