@@ -81,7 +81,8 @@ export default function ViewProfileClient({ slug, initialData }: Props) {
         >
           your profile
         </Link>{" "}
-        appears to you and admins [private], other members, and public visitors.
+        appears to you and admins [private], other members [members], and public
+        visitors [public].
       </div>
       <div className={styles.tabWrapper}>
         <PrivacySelector value={accessMode} onChange={setAccessMode} />
