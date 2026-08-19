@@ -382,9 +382,22 @@ const AdminProfileEditForm = ({
       "disclose",
     ]
 
+    // the database returns null for an empty list and for an unset text
+    // field, while the form holds [] or "". treat those as equal, or filling
+    // a field and clearing it again leaves the form dirty.
+    const normalize = (value: unknown) =>
+      value === null ||
+      value === undefined ||
+      value === "" ||
+      (Array.isArray(value) && value.length === 0)
+        ? null
+        : value
+
     for (const field of fieldsToCompare) {
-      const currentValue = formData[field]
-      const initialValue = state.profile ? state.profile[field] : profile[field]
+      const currentValue = normalize(formData[field])
+      const initialValue = normalize(
+        state.profile ? state.profile[field] : profile[field]
+      )
 
       if (JSON.stringify(currentValue) !== JSON.stringify(initialValue)) {
         return true
