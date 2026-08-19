@@ -14,7 +14,6 @@ CREATE TABLE fp_admin.names (
   search_name text DEFAULT lt_unaccent((name)::text),
   booking_key text DEFAULT ((COALESCE((name)::text, ''::text) || COALESCE((web_link)::text, (email)::text, (phone)::text)) || COALESCE(region_project, ''::text)),
   CONSTRAINT names_pkey PRIMARY KEY (member_id, name_type, rank),
-  CONSTRAINT names_member_id_name_type_web_link_key UNIQUE (member_id, name_type, web_link),
   CONSTRAINT names_check CHECK ((((name_type = ANY ('{display_name,alias,band,affiliation}'::name_type[])) AND (name IS NOT NULL)) OR ((name_type = 'booking_contact'::name_type) AND ((web_link IS NOT NULL) OR (email IS NOT NULL) OR (phone IS NOT NULL))) OR ((name_type = 'link'::name_type) AND (web_link IS NOT NULL) AND (email IS NULL) AND (phone IS NULL) AND (region_project IS NULL)))),
   CONSTRAINT names_name_check CHECK ((((name)::text <> ''::text) AND ((name)::text = btrim((name)::text)))),
   CONSTRAINT names_rank_check CHECK ((((rank > 0) AND (name_type <> 'display_name'::name_type)) OR (rank = 1))),
@@ -33,11 +32,13 @@ CREATE UNIQUE INDEX names_member_id_name_idx ON fp_admin.names USING btree (memb
 
 CREATE UNIQUE INDEX names_member_id_name_type_name_idx ON fp_admin.names USING btree (member_id, name_type, name) WHERE (name_type <> 'booking_contact'::name_type);
 
+CREATE UNIQUE INDEX names_member_id_name_type_web_link_idx ON fp_admin.names USING btree (member_id, name_type, web_link) WHERE (name_type <> 'booking_contact'::name_type);
+
 COMMENT ON COLUMN fp_admin.names.member_id IS 'foreign key referencing members.member_id';
 COMMENT ON COLUMN fp_admin.names.name_type IS 'ENUM Type: display_name, alias, band, affiliation, booking_contact, link - details see docs/db_types.html';
 COMMENT ON COLUMN fp_admin.names.rank IS 'rank within member_id and name_type, unique not null. for display_name always 1.';
 COMMENT ON COLUMN fp_admin.names.name IS 'the name belonging to this name_type entry, caseinsensitive - not null for all name_types except link and booking_contact';
-COMMENT ON COLUMN fp_admin.names.web_link IS 'not null with name_type link, possible for all other name_types - syntax see domain link in docs/db_types.html';
+COMMENT ON COLUMN fp_admin.names.web_link IS 'not null with name_type link, possible for all other name_types - unique per member and name_type except for booking_contact - syntax see domain link in docs/db_types.html';
 COMMENT ON COLUMN fp_admin.names.web_link_sm IS 'always set by trigger: name of the social medium this web_link belongs to - set if the domain matches a dom_part in media_dom';
 COMMENT ON COLUMN fp_admin.names.email IS 'email address, basically used for the booking_contact name_type - syntax see domain mail in docs/db_types.html';
 COMMENT ON COLUMN fp_admin.names.phone IS 'international numbers only - syntax see domain tel in docs/db_types.html';

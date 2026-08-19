@@ -8,6 +8,7 @@ import Image from "next/image"
 import {
   bookingRegionValidator,
   bookingNameValidator,
+  normalizeUrlForStorage,
   optionalEmailAddressValidator,
   phoneValidator,
   urlValidator,
@@ -324,8 +325,8 @@ const BookingContactGroup = ({
     return undefined
   }
 
-  const finalizeGroup = (index: number) => {
-    const contact = contacts[index]
+  const finalizeGroup = (index: number, list: BookingContact[] = contacts) => {
+    const contact = list[index]
     const errors: FieldErrors = {}
 
     const fields: EditableField[] = ["region", "name", ...contactFields]
@@ -338,7 +339,7 @@ const BookingContactGroup = ({
 
     if (!isComplete(contact)) {
       errors.contact = missingContactError
-    } else if (isContactDuplicate(contacts, index)) {
+    } else if (isContactDuplicate(list, index)) {
       errors.contact = duplicateEntryError
     }
 
@@ -371,14 +372,34 @@ const BookingContactGroup = ({
     })
 
     setFocusedIndex(null)
-    const next = addEmptyGroup(contacts, null)
+    const next = addEmptyGroup(list, null)
     setContacts(next)
     onChange(next.filter((c) => !isEmpty(c)))
   }
 
   const handleFieldBlur = (index: number, field: EditableField) => {
     setFocusedIndex(null)
-    const contact = contacts[index]
+
+    // the url is normalized when it is saved (host lowercased, trailing slash
+    // on a bare domain). apply it here so the field shows what will be stored
+    // rather than changing after the save. the rest of this handler works from
+    // the updated list, since setContacts has not landed yet.
+    let list = contacts
+    if (field === "web_link") {
+      const typed = (list[index]?.web_link ?? "").trim()
+      if (typed) {
+        const normalized = normalizeUrlForStorage(typed)
+        if (normalized !== list[index]?.web_link) {
+          list = list.map((c, i) =>
+            i === index ? { ...c, web_link: normalized } : c
+          )
+          setContacts(list)
+          onChange(list.filter((c) => !isEmpty(c)))
+        }
+      }
+    }
+
+    const contact = list[index]
 
     // Accidental focus/blur on an empty row shouldn't create sticky errors.
     if (isEmpty(contact)) {
@@ -392,7 +413,7 @@ const BookingContactGroup = ({
     validateBookingField(index, field, contact[field] || "")
 
     if (isComplete(contact)) {
-      finalizeGroup(index)
+      finalizeGroup(index, list)
     }
   }
 
@@ -424,9 +445,12 @@ const BookingContactGroup = ({
   const inputFields: Array<{ field: EditableField; placeholder: string }> = [
     { field: "region", placeholder: "enter region or project" },
     { field: "name", placeholder: "enter name of agent or agency" },
-    { field: "email", placeholder: "enter email and/or..." },
-    { field: "web_link", placeholder: "...web link and/or..." },
-    { field: "phone", placeholder: "...phone number of booking contact*" },
+    { field: "email", placeholder: "enter email…" },
+    { field: "web_link", placeholder: "…and/or web link…" },
+    {
+      field: "phone",
+      placeholder: "…and/or phone number of booking contact *",
+    },
   ]
 
   return (
@@ -483,7 +507,12 @@ const BookingContactGroup = ({
                         finalizeGroup(index)
                       }
                     }}
-                    onBlur={() => handleFieldBlur(index, field)}
+                    onBlur={(e) => {
+                      if (field === "web_link") {
+                        e.currentTarget.scrollLeft = 0
+                      }
+                      handleFieldBlur(index, field)
+                    }}
                     className={classnames(
                       formStyles.input,
                       styles.bookingInput,

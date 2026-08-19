@@ -8,6 +8,7 @@ import React, { useState, useRef, useEffect, useActionState } from "react"
 import classnames from "classnames"
 
 import { deleteKey } from "@/lib/object"
+import { normalizeUrlForStorage } from "@/lib/validation/validators"
 import { submitInviteAccount, type InviteAccountResult } from "./actions"
 
 import InputError from "@/components/form/InputError"
@@ -245,6 +246,12 @@ const InviteCreateAccountForm = ({
             name="website"
             value={formData.website}
             onChange={handleChange}
+            onBlur={(e) =>
+              setFormData((data) => ({
+                ...data,
+                website: normalizeUrlForStorage(e.target.value.trim()),
+              }))
+            }
             placeholder="website"
             className={classnames(
               styles.input,

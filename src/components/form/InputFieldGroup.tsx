@@ -16,6 +16,7 @@ interface Props {
   required?: boolean
   value: string
   onChange: (ev: React.ChangeEvent<HTMLInputElement>) => void
+  onBlur?: (ev: React.FocusEvent<HTMLInputElement>) => void
   error?: React.ReactNode
   autoComplete?: string
 }
@@ -30,6 +31,7 @@ const InputFieldGroup = ({
   required = false,
   value,
   onChange,
+  onBlur,
   error,
   autoComplete,
 }: Props) => (
@@ -47,6 +49,7 @@ const InputFieldGroup = ({
       name={name}
       value={value}
       onChange={onChange}
+      onBlur={onBlur}
       placeholder={placeholder}
       autoComplete={autoComplete}
       className={classnames(styles.input, !!error && styles.inputError)}

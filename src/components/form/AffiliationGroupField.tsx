@@ -6,9 +6,13 @@ import Image from "next/image"
 
 import {
   duplicateEntryError,
+  duplicateLinkError,
   invalidUrlError,
 } from "@/lib/validation/errorMessages"
-import { urlValidator } from "@/lib/validation/validators"
+import {
+  normalizeUrlForStorage,
+  urlValidator,
+} from "@/lib/validation/validators"
 
 import InputError from "./InputError"
 import MaskedIcon from "@/components/shared/MaskedIcon"
@@ -86,6 +90,28 @@ const AffiliationGroupField = (props: Props) => {
       return next
     })
 
+  const normalizeUrl = (url: string | null | undefined): string => {
+    const trimmed = (url ?? "").trim()
+    if (!trimmed) {
+      return ""
+    }
+    const parsed = urlValidator.safeParse(trimmed)
+    return parsed.success ? parsed.data : trimmed.toLowerCase()
+  }
+
+  const isDuplicateUrl = (
+    url: string | null | undefined,
+    skipIndex?: number
+  ): boolean => {
+    const u = normalizeUrl(url)
+    if (!u) {
+      return false
+    }
+    return values
+      .filter((_, i) => i !== skipIndex)
+      .some((v) => normalizeUrl(v.url) === u)
+  }
+
   const normalizeName = (s: string) => s.trim().toLowerCase()
 
   const isDuplicateName = (name: string, skipIndex?: number): boolean => {
@@ -151,9 +177,12 @@ const AffiliationGroupField = (props: Props) => {
   // shortcut once the url is valid; validation runs on blur, not while typing
   const renderUrlInput = (row: Affiliation, index: number, id: string) => {
     const valid = isValidUrl(row.url)
-    const urlError = urlErrorIds.has(id)
+    // duplicate only flags on the row being edited, as the name check does
+    const duplicate =
+      lastEditedIndex === index && isDuplicateUrl(row.url, index)
+    const urlError = urlErrorIds.has(id) || duplicate
     return (
-      <>
+      <div>
         <div className={webLinkStyles.webLinkInputContainer}>
           <div
             className={classnames(
@@ -185,7 +214,7 @@ const AffiliationGroupField = (props: Props) => {
             }}
             onBlur={(e) => {
               const trimmed = e.target.value.trim()
-              updateRow(index, { url: trimmed || null })
+              updateRow(index, { url: normalizeUrlForStorage(trimmed) || null })
               setUrlError(id, trimmed !== "" && !isValidUrl(trimmed))
               // show the start of a long link, not the end
               e.currentTarget.scrollLeft = 0
@@ -198,8 +227,12 @@ const AffiliationGroupField = (props: Props) => {
             readOnly={props.readOnly}
           />
         </div>
-        {urlError && <InputError error={invalidUrlError} />}
-      </>
+        {urlError && (
+          <InputError
+            error={duplicate ? duplicateLinkError : invalidUrlError}
+          />
+        )}
+      </div>
     )
   }
 
@@ -257,8 +290,10 @@ const AffiliationGroupField = (props: Props) => {
     const nameError = getNameError(row, index)
     return (
       <div className={styles.affiliationUnit}>
-        {renderNameInput(row, index, id, nameError)}
-        {nameError && <InputError error={nameError} />}
+        <div>
+          {renderNameInput(row, index, id, nameError)}
+          {nameError && <InputError error={nameError} />}
+        </div>
         {renderUrlInput(row, index, id)}
       </div>
     )
@@ -325,9 +360,21 @@ const AffiliationGroupField = (props: Props) => {
               className={classnames(addableStyles.addSymbolWrapper, {
                 [addableStyles.errorState]: currentNameError,
               })}
-              onClick={() => addAffiliation(currentName)}
+              onClick={() => {
+                if (currentNameError) {
+                  setCurrentName("")
+                  setCurrentNameError(null)
+                  return
+                }
+                addAffiliation(currentName)
+              }}
             >
-              <Image src={addSymbol} alt="add" width={18} height={18} />
+              <Image
+                src={currentNameError ? xSymbol : addSymbol}
+                alt={currentNameError ? "clear" : "add"}
+                width={18}
+                height={18}
+              />
             </div>
           </div>
           {currentNameError && <InputError error={currentNameError} />}

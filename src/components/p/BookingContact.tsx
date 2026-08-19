@@ -3,6 +3,11 @@ import { splitEmail } from "@/lib/publicEmail"
 import PublicEmail from "@/components/shared/PublicEmail"
 import styles from "./BookingContact.module.scss"
 
+// a bare domain reads better without its trailing slash. Deeper paths keep theirs,
+// where the two forms can resolve to different things.
+const displayUrl = (url: string) =>
+  url.replace(/^(https?:\/\/[^/?#]+)\/$/, "$1")
+
 const BookingContact = ({
   region,
   name,
@@ -19,7 +24,7 @@ const BookingContact = ({
         rel="noopener noreferrer"
         className="clickLink"
       >
-        {web_link}
+        {displayUrl(web_link)}
       </a>
     ) : null,
     phone ? (

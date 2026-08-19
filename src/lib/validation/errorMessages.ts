@@ -7,6 +7,7 @@ const invalidPhoneNumberError = "please enter a valid phone number"
 const invalidUrlError = "please enter a valid link including http"
 const maximumLength50CharactersError = "the maximum length is 50 characters"
 const duplicateEntryError = "this value has already been added"
+const duplicateLinkError = "this link has already been added"
 const aliasMatchesDisplayNameError =
   "an alias can't be the same as your display name"
 const nonEmptyNameError = "please enter a name"
@@ -29,6 +30,7 @@ const emailExistsCode = "email-exists"
 export {
   aliasMatchesDisplayNameError,
   duplicateEntryError,
+  duplicateLinkError,
   invalidEmailError,
   invalidUrlError,
   invalidPhoneNumberError,
