@@ -1,5 +1,12 @@
+@use "@/styles/breakpoints.module" as bp;
 @use "@/styles/variables.module" as v;
 
+// below mobile the region moves up onto the "booking" label's line, where
+// ProfileData renders it as part of the group's heading
 .region {
   color: v.$teal;
+
+  @media #{bp.$mobile} {
+    display: none;
+  }
 }

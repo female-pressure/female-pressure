@@ -91,9 +91,30 @@
   }
 }
 
+// the region belongs to the group's heading below mobile, where it shares the
+// label's line, and to the value column above it. it is rendered in both places
+// and one is hidden at each breakpoint
+.keyRegion {
+  display: none;
+}
+
 .booking {
-  .value > div:not(:last-child) {
-    margin-bottom: 10px;
+  row-gap: 20px;
+
+  @media #{b.$mobile} {
+    row-gap: 0;
+
+    > .value:not(:last-child) {
+      margin-bottom: 20px;
+    }
+
+    > .key {
+      white-space: normal;
+    }
+
+    .keyRegion {
+      display: inline;
+    }
   }
 }
 

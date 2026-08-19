@@ -139,12 +139,19 @@ const ProfileData: React.FC<Props> = memo(({ member, compact, admin }) => (
     )}
     {member.booking && member.booking.length > 0 && (
       <div className={`${styles.keyValueWrapper} ${styles.booking}`}>
-        <div className={styles.key}>booking</div>
-        <div className={styles.value}>
-          {member.booking.map((contact, index) => (
-            <BookingContact {...contact} key={index} />
-          ))}
-        </div>
+        {member.booking.map((contact, index) => (
+          <React.Fragment key={index}>
+            <div className={styles.key}>
+              booking
+              {contact.region && (
+                <span className={styles.keyRegion}> {contact.region}</span>
+              )}
+            </div>
+            <div className={styles.value}>
+              <BookingContact {...contact} />
+            </div>
+          </React.Fragment>
+        ))}
       </div>
     )}
     {(member.first_name || member.last_name) && (
