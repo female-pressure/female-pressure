@@ -1,5 +1,4 @@
 import type { BookingContact } from "@/interfaces/models/members"
-import { Fragment } from "react"
 import { splitEmail } from "@/lib/publicEmail"
 import PublicEmail from "@/components/shared/PublicEmail"
 import styles from "./BookingContact.module.scss"
@@ -36,21 +35,11 @@ const BookingContact = ({
 
   return (
     <div>
-      {region && <div>{region}: </div>}
-      {name && (
-        <span className={styles.nameWrapper}>
-          {name}
-          <span className={styles.colon}>: </span>
-        </span>
-      )}
-      <span className={styles.contactInfo}>
-        {contactValues.map((entry, index) => (
-          <Fragment key={index}>
-            {index > 0 && <span className={styles.delimiter}>, </span>}
-            <span className={styles.contactValue}>{entry}</span>
-          </Fragment>
-        ))}
-      </span>
+      {region && <div className={styles.region}>{region}</div>}
+      {name && <div>{name}</div>}
+      {contactValues.map((entry, index) => (
+        <div key={index}>{entry}</div>
+      ))}
     </div>
   )
 }
