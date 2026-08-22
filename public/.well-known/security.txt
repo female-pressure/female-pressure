@@ -1,0 +1,4 @@
+# renew the Expires date below before it lapses, then update this file
+Contact: mailto:info@femalepressure.net
+Expires: 2027-08-18T00:00:00.000Z
+Preferred-Languages: en, de
