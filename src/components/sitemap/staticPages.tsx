@@ -29,7 +29,7 @@ export async function staticPages(): Promise<MetadataRoute.Sitemap> {
     "events",
     "faq",
     "imprint",
-    "gdpr",
+    "privacy",
     "interactive-globe",
     "links",
     "projects",

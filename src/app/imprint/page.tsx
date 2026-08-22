@@ -52,9 +52,9 @@ const Imprint: React.FC = () => {
         <section>
           <h3>personal data</h3>
           <p>
-            how we handle personal data is set out in the{" "}
-            <Link scroll href="/gdpr" className="clickLink">
-              GDPR privacy notice
+            how we handle personal data is set out in our{" "}
+            <Link scroll href="/privacy" className="clickLink">
+              privacy notice
             </Link>
             .
           </p>

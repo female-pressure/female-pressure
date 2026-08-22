@@ -6,7 +6,10 @@ import {
   PHASE_PRODUCTION_SERVER,
 } from "next/constants"
 
-export default async (phase: string, { defaultConfig }: { defaultConfig: NextConfig }) => {
+export default async (
+  phase: string,
+  { defaultConfig }: { defaultConfig: NextConfig }
+) => {
   const config: NextConfig = {
     ...defaultConfig,
     turbopack: {},

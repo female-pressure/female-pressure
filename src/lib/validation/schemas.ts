@@ -36,7 +36,7 @@ export const verifyEmailSchema = object({
   email: emailAddressValidator,
   gdprConsent: boolean().refine(
     (c) => c,
-    "please confirm that you consent with our GDPR privacy notice"
+    "please confirm that you consent with our privacy notice"
   ),
   token: string(),
 })
@@ -136,7 +136,7 @@ export const joinFormSchema = object({
   mailingList: boolean(),
   gdprConsent: boolean().refine(
     (value) => value,
-    "please agree to the GDPR privacy notice"
+    "please agree to our privacy notice"
   ),
 }).refine(
   (data) => {
@@ -295,7 +295,7 @@ export const inviteCreateAccountSchema = object({
   confirmPassword: string(),
   gdprConsent: boolean().refine(
     (value) => value,
-    "please agree to the GDPR privacy notice"
+    "please agree to our privacy notice"
   ),
 }).refine(({ password, confirmPassword }) => password === confirmPassword, {
   message: "passwords don't match",

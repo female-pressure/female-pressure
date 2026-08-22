@@ -462,12 +462,12 @@ export default function Step2({
               i agree that female:pressure may process and store my personal
               data as described in the{" "}
               <Link
-                href="/gdpr"
+                href="/privacy"
                 className="clickLink"
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                GDPR privacy notice
+                privacy notice
               </Link>
               <span className={styles.asterisk}>*</span>
             </label>

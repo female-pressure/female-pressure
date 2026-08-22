@@ -8,7 +8,7 @@ import PublicEmail from "@/components/shared/PublicEmail"
 import { EMAILS } from "@/lib/publicEmail"
 
 export const metadata: Metadata = GenerateMetaData({
-  title: "the female:pressure gdpr privacy notice",
+  title: "the female:pressure privacy notice",
 })
 
 const GDPR: React.FC = () => {
@@ -16,7 +16,7 @@ const GDPR: React.FC = () => {
     <>
       <ScrollToTopOnMount />
       <div className="contentWidth">
-        <h1>gdpr privacy notice</h1>
+        <h1>privacy notice</h1>
         <p>last updated: 18 august 2026</p>
         <section>
           <h2>introduction</h2>
@@ -24,9 +24,9 @@ const GDPR: React.FC = () => {
             female:pressure is committed to preserving the privacy of every
             visitor to its Website. However, the main purpose of the database on
             the Website is to raise the visibility of artists and make links to
-            their work publicly available. Please read this privacy policy to
+            their work publicly available. Please read this privacy notice to
             understand how we use and protect the personal information that you
-            provide to us. All references in this privacy policy: to the
+            provide to us. All references in this privacy notice: to the
             "Website" refer to this website; to "we", "us" and "our" refer to
             female:pressure; and to "you" and "your" are to you, the visitor.
           </p>
@@ -510,9 +510,9 @@ const GDPR: React.FC = () => {
         </section>
 
         <section>
-          <h2>changes to our privacy policy</h2>
+          <h2>changes to our privacy notice</h2>
           <p>
-            Any changes to our privacy policy in the future will be posted to
+            Any changes to our privacy notice in the future will be posted to
             the Website and, where appropriate, sent to you by email
             notification.
           </p>
