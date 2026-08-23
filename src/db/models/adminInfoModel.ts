@@ -446,12 +446,14 @@ async function fetchAdmins(): Promise<AdminRow[]> {
          , m.member_status
          , m.email
          , m.phone
-         , g.locations
+         , COALESCE(g.locations, '[]'::json) AS locations
     FROM members m
-    JOIN names n
+    -- LEFT (not inner): an admin with no display_name or no location must still
+    -- be listed here, not silently vanish from the admins table
+    LEFT JOIN names n
        ON n.member_id = m.member_id
        AND n.name_type = 'display_name'
-    JOIN (
+    LEFT JOIN (
         SELECT c.member_id
             , JSON_AGG(g.name || ' – ' || g.country
                      ORDER BY c.rank) AS locations
