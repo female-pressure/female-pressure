@@ -46,7 +46,7 @@ const footerLinks: FooterLinks = {
     { name: "faq", page: "/faq" },
     {
       name: "blog",
-      link: "https://femalepressure.wordpress.com/category/related-content/",
+      link: "https://archive.femalepressure.net/wordpress/blog/",
     },
     { name: "press review", page: "/press-review" },
     { name: "pictures", page: "/pictures" },
