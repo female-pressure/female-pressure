@@ -12,7 +12,10 @@ import {
 } from "@/db/models/memberModel"
 import { isMemberEditable } from "@/lib/memberStatus"
 import { withLegacyConsentBypass } from "@/db/legacyConsent"
-import { memberProfileSettingsSchema } from "@/lib/validation/schemas"
+import {
+  adminOnlyProfileSettingsSchema,
+  memberProfileSettingsSchema,
+} from "@/lib/validation/schemas"
 import { memberDeletedDuringEditError } from "@/lib/validation/errorMessages"
 
 const removalSuffix = (count: number, limit: number) =>
@@ -117,7 +120,11 @@ export async function updateMemberProfileAsAdmin(
     return { success: false, errors: limitErrors }
   }
 
-  const validatedFields = memberProfileSettingsSchema.safeParse(profileData)
+  const schema =
+    status === "admin_only"
+      ? adminOnlyProfileSettingsSchema
+      : memberProfileSettingsSchema
+  const validatedFields = schema.safeParse(profileData)
 
   // Return early if the form data is invalid
   if (!validatedFields.success) {
@@ -135,7 +142,11 @@ export async function updateMemberProfileAsAdmin(
     // tables aren't gdpr-gated.
     const result = await withLegacyConsentBypass(memberId, async (client) => {
       await updateMember(memberId, { year_deceased }, client)
-      return updateMemberProfile(memberId, validatedFields.data, client)
+      return updateMemberProfile(
+        memberId,
+        { ...validatedFields.data, links: validatedFields.data.links ?? [] },
+        client
+      )
     })
     if (result.isErr()) {
       if (result.error.some((e) => e instanceof MemberNotFoundError)) {

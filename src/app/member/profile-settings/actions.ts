@@ -5,6 +5,7 @@ import type { MaxCatalogLimits } from "@/interfaces/models/maxCatalog"
 
 import { auth } from "@/lib/auth-server"
 import {
+  getMemberStatus,
   isRecordLockedByAdmin,
   updateMemberProfile,
 } from "@/db/models/memberModel"
@@ -94,8 +95,11 @@ export async function update(profileData: Member, limits: MaxCatalogLimits) {
     return { success: false, errors: limitErrors }
   }
 
+  // the status decides which rules apply, so it is read from the database --
+  // never from the submitted payload, which the browser controls
+  const status = await getMemberStatus(memberId)
   const schema =
-    profileData.member_status === "admin_only"
+    status === "admin_only"
       ? adminOnlyProfileSettingsSchema
       : memberProfileSettingsSchema
   const validatedFields = schema.safeParse(profileData)

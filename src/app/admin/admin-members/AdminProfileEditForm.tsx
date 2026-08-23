@@ -18,7 +18,10 @@ import {
   memberDeletedDuringEditError,
   nonEmptyNameError,
 } from "@/lib/validation/errorMessages"
-import { memberProfileSettingsSchema } from "@/lib/validation/schemas"
+import {
+  adminOnlyProfileSettingsSchema,
+  memberProfileSettingsSchema,
+} from "@/lib/validation/schemas"
 import {
   profileSettingsValidators as fieldValidators,
   urlValidator,
@@ -353,13 +356,18 @@ const AdminProfileEditForm = ({
 
   const normalizePhone = (value: string) => value.trim().replace(/\s+/g, " ")
 
+  const isAdminOnly = profile.member_status === "admin_only"
+
   const isFormValid = useMemo(() => {
-    const result = memberProfileSettingsSchema.safeParse(formData)
+    const schema = isAdminOnly
+      ? adminOnlyProfileSettingsSchema
+      : memberProfileSettingsSchema
+    const result = schema.safeParse(formData)
     return (
       result.success &&
       (formData.aliases || []).every((a) => aliasValidator.safeParse(a).success)
     )
-  }, [formData])
+  }, [formData, isAdminOnly])
 
   // Check if form data has changed from initial state
   const hasFormChanged = useMemo(() => {
@@ -470,7 +478,6 @@ const AdminProfileEditForm = ({
     (hasFormChanged || yearDeceasedChanged)
 
   const isDeceased = profile.member_status === "deceased_member"
-  const isAdminOnly = profile.member_status === "admin_only"
 
   // applicants and approved members are managed in the join/approval flow, so
   // their profile opens read-only here (the comment field, on the account tab,
