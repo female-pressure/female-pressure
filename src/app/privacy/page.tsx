@@ -17,7 +17,7 @@ const GDPR: React.FC = () => {
       <ScrollToTopOnMount />
       <div className="contentWidth">
         <h1>privacy notice</h1>
-        <p>last updated: 18 august 2026</p>
+        <p>last updated: 23 august 2026</p>
         <section>
           <h2>introduction</h2>
           <p>
@@ -164,22 +164,19 @@ const GDPR: React.FC = () => {
               provide feedback for our site.
             </li>
             <li>
-              We record your answer to the question we ask when you join
-              [whether or not you belong to one of the gender categories this
-              network is open to] only as a yes or a no. We do not ask which of
-              the categories applies to you, and we do not store your gender
-              identity. If you answer no, we also store the reasons you give for
-              wanting to join anyway. If we do not accept your application, that
-              text is deleted along with it. If we do accept you, we keep it,
-              because those are the cases that might one day lead us to rethink
-              who the network is open to.
+              We record your answer to the gender question we ask when you join
+              only as a yes or a no. We do not ask which part of it applies to
+              you, and we do not store your gender identity. If you answer no,
+              we also store the reasons you give for wanting to join anyway. If
+              we do not accept your application, that text is deleted along with
+              it. If we do accept you, we keep it, because those are the cases
+              that might one day lead us to rethink who the network is open to.
             </li>
             <li>
-              Join & Leave Motives: When you apply to join or choose to delete
-              your profile, you may optionally provide your reasons for joining
-              or leaving. We collect this qualitative feedback to understand
-              community needs, protect the network's mission, and improve the
-              platform.
+              When you apply to join or choose to delete your profile, you can
+              optionally provide your reasons for joining or leaving. We collect
+              this feedback to understand what draws people to the network and
+              what makes them leave, and it helps us decide what to change.
             </li>
             <li>
               If you contact us, we may keep a record of that correspondence.
@@ -305,7 +302,8 @@ const GDPR: React.FC = () => {
             details, anything you wrote about why you left, and any notes our
             admins made about you. What stays is a small record that you were
             once part of the network: your artist name, the period of your
-            membership, your work fields, and your primary web link.
+            membership, your work fields, your primary web link, and, if you
+            answered no to our gender question, the explanation you gave.
             female:pressure has existed since 1998, and this record is what lets
             us describe our own history accurately [Art. 89(1) GDPR, archiving
             in the public interest]. If you would rather not appear even in that
