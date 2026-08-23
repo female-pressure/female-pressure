@@ -107,7 +107,6 @@ const AdminProfileEditForm = ({
     null,
     memberId,
     formData,
-    maxCatalogLimits,
     yearDeceased
   )
   const [state, formAction, isFormPending, resetForm] =

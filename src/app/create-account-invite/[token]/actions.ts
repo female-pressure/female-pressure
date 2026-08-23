@@ -5,6 +5,8 @@ import { type z } from "zod"
 
 import { createAdminOnlyAccount } from "@/db/models/memberApplicationModel"
 import { inviteCreateAccountSchema } from "@/lib/validation/schemas"
+import { checkCatalogLimits } from "@/lib/validation/catalogLimits"
+import { getMaxCatalog } from "@/db/models/maxCatalogModel"
 import { decryptObject } from "@/lib/crypto"
 
 export type InviteAccountResult =
@@ -23,6 +25,11 @@ export async function submitInviteAccount(
   }
 
   const { token, ...data } = parsed.data
+
+  const limitErrors = checkCatalogLimits(data, await getMaxCatalog())
+  if (Object.keys(limitErrors).length > 0) {
+    return { success: false, errors: limitErrors }
+  }
 
   let decrypted: VerifyEmailMember | null
   try {

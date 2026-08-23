@@ -9,14 +9,19 @@ import Step3 from "./Step3"
 import { submitJoinForm } from "./actions"
 
 import type { WorkFields } from "@/interfaces/models/search"
+import type { MaxCatalogLimits } from "@/interfaces/models/maxCatalog"
 
 interface Props {
   availableWorkFields: WorkFields
+  maxCatalogLimits: MaxCatalogLimits
 }
 
 type MemberApplication = z.infer<typeof joinFormSchema>
 
-export default function JoinFlow({ availableWorkFields }: Props) {
+export default function JoinFlow({
+  availableWorkFields,
+  maxCatalogLimits,
+}: Props) {
   const [step, setStep] = useState<number>(1)
   const [email, setEmail] = useState<string>()
   const [pending, setPending] = useState(false)
@@ -61,6 +66,7 @@ export default function JoinFlow({ availableWorkFields }: Props) {
         {step === 2 && (
           <Step2
             availableWorkFields={availableWorkFields}
+            maxCatalogLimits={maxCatalogLimits}
             onSubmit={handleStep2Submit}
             pending={pending}
             serverErrors={serverErrors}

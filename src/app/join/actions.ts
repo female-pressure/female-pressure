@@ -7,7 +7,11 @@ import { joinFormSchema } from "@/lib/validation/schemas"
 import { createRandomString } from "@/lib/auth"
 import { encryptObject } from "@/lib/crypto"
 import { sendVerificationEmail } from "@/lib/emailVerification"
-import { getMaxCatalogInterval } from "@/db/models/maxCatalogModel"
+import {
+  getMaxCatalog,
+  getMaxCatalogInterval,
+} from "@/db/models/maxCatalogModel"
+import { checkCatalogLimits } from "@/lib/validation/catalogLimits"
 import { formatDuration } from "@/lib/timeFormat"
 import { emailExistsCode } from "@/lib/validation/errorMessages"
 
@@ -32,6 +36,17 @@ export async function submitJoinForm(formData: unknown) {
 
   // extract email from form data (even if validation failed)
   const { email } = data!
+
+  // the join form asks for fewer work fields than a full profile allows, so the
+  // join-specific cap replaces the catalog one for this check
+  const limits = await getMaxCatalog()
+  const limitErrors = checkCatalogLimits(data!, {
+    ...limits,
+    work_fields: limits.join_work_fields,
+  })
+  Object.entries(limitErrors).forEach(([key, messages]) => {
+    errors[key] = messages[0]
+  })
 
   const emailExists = await checkEmailExists(email)
   if (emailExists) {

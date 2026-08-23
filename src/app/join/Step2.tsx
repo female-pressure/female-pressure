@@ -21,6 +21,7 @@ import CharacterCounter from "@/components/form/CharacterCounter"
 import InputFieldGroup from "@/components/form/InputFieldGroup"
 import InfoBubble from "@/components/shared/InfoBubble"
 import type { WorkFields } from "@/interfaces/models/search"
+import type { MaxCatalogLimits } from "@/interfaces/models/maxCatalog"
 import FilterTree from "@/components/search/FilterTree"
 import Image from "next/image"
 import clearSymbol from "../../../public/symbols/clearSymbol.svg"
@@ -33,6 +34,7 @@ type MemberApplication = z.infer<typeof joinFormSchema>
 
 interface Props {
   availableWorkFields: WorkFields
+  maxCatalogLimits: MaxCatalogLimits
   onSubmit: (data: MemberApplication) => void
   pending: boolean
   serverErrors?: { [key: string]: string }
@@ -40,6 +42,7 @@ interface Props {
 
 export default function Step2({
   availableWorkFields,
+  maxCatalogLimits,
   onSubmit,
   pending,
   serverErrors = {},
@@ -73,6 +76,11 @@ export default function Step2({
   )
 
   const handleWorkFieldSelect = (selected: string[]) => {
+    // refuse the addition at the cap, matching the profile-settings selector
+    const isAdding = selected.length > selectedWorkFields.length
+    if (isAdding && selected.length > maxCatalogLimits.join_work_fields) {
+      return
+    }
     setSelectedWorkFields(selected)
     if (errors.workfields) {
       setErrors(deleteKey(errors, "workfields"))
@@ -263,8 +271,8 @@ export default function Step2({
               main work fields<span className={styles.asterisk}>*</span>
             </label>
             <InfoBubble>
-              please select 1-3 main work fields. you can add more later when
-              you create your account.
+              please select 1-{maxCatalogLimits.join_work_fields} main work
+              fields. you can add more later when you create your account.
             </InfoBubble>
           </div>
           <FilterTree
@@ -279,7 +287,7 @@ export default function Step2({
                 )}
               >
                 {workFieldsOpen
-                  ? `you have selected ${selectedWorkFields.length} work fields`
+                  ? `you have selected ${selectedWorkFields.length} of ${maxCatalogLimits.join_work_fields} work field${maxCatalogLimits.join_work_fields > 1 ? "s" : ""}`
                   : selectedWorkFields.length === 0
                     ? "please select at least one work field."
                     : `${selectedWorkFields.length} work field${selectedWorkFields.length > 1 ? "s" : ""} selected`}
@@ -297,7 +305,7 @@ export default function Step2({
             hasError={!!errors.workfields && !workFieldsOpen}
             isMobileModal={true}
             selectedCount={selectedWorkFields.length}
-            maxLimit={3}
+            maxLimit={maxCatalogLimits.join_work_fields}
           />
           {selectedWorkFields.length > 0 && (
             <div className={profileStyles.tagContainer}>

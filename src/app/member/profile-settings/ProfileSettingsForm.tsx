@@ -95,7 +95,7 @@ const ProfileSettingsForm = ({
       .refine((value) => value.trim() !== "", { message: nonEmptyNameError })
   }, [profile.display_name])
 
-  const updateWithAdditionalData = update.bind(null, formData, maxCatalogLimits)
+  const updateWithAdditionalData = update.bind(null, formData)
   const [state, formAction, isFormPending, resetForm] =
     useResettableActionState(updateWithAdditionalData, {
       error: undefined,
