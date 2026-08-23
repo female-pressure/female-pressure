@@ -14,7 +14,7 @@
 -- - automatic inserts to other tables:
 -- 	on update of slug into hist_attributes,
 -- 	on update of member_status to member into ml_requests if subscribe_ml is set (does not apply to member_status admin_only),
--- 	on delete into log: fields are member_id, reason, actor, action = 'delete row', display_name, web_link, member_status, created, approved, member_since, admin_id (set if app updated it before delete), email, email_tobe, first_name, last_name, nickname, workfields, leave_motive, members.comment
+-- 	on delete into log: fields are member_id, reason, actor, action = 'delete row', display_name, web_link, member_status, created, approved, member_since, admin_id (set if app updated it before delete), email, email_tobe, first_name, last_name, nickname, special_gender, gender_explain, workfields, leave_motive, members.comment
 
 CREATE OR REPLACE FUNCTION fp_admin.update_members()
  RETURNS trigger
@@ -94,7 +94,8 @@ begin
 							raise exception 'id %: on approval of an invited the account_hash must be null!', NEW.member_id;
 						end if;
 					end if;
-					if NEW.member_status = 'admin_only'::member_status or NEW.member_status = 'member'::member_status then
+					if NEW.member_status = any('{admin_only, member}'::member_status[]) then
+						-- -> no link check here, already done on NEW.member_status approved
 						if NEW.account_hash is distinct from OLD.account_hash then
 							raise exception 'id %: on create account account_hash must not be updated!', NEW.member_id;
 						elsif NEW.account_until < current_timestamp then
@@ -418,9 +419,9 @@ begin
 		-- DELETE
 		when 'DELETE' then -- delete only
 			-- insert to table log
-			insert into log (
-				member_id, reason, actor, action, display_name, web_link, member_status, created, approved, member_since,
-				admin_id, email, email_tobe, first_name, last_name, nickname, workfields, leave_motive, comment)
+			insert into log (member_id, reason, actor, action, display_name, web_link, member_status,
+				created, approved, member_since, admin_id, email, email_tobe, first_name, last_name, nickname,
+				special_gender, gender_explain, workfields, leave_motive, comment)
 			select 
 				OLD.member_id, 
 				'APP/manual', 
@@ -442,6 +443,8 @@ begin
 				OLD.first_name, 
 				OLD.last_name, 
 				OLD.nickname,
+				OLD.special_gender,
+				OLD.gender_explain,
 				(select array_agg(c.name order by c.rank)
 					from fieldsgenres_conn c join fieldsgenres_v v using(name)
 					where c.member_id = OLD.member_id and v.path[1] = 'work field'
