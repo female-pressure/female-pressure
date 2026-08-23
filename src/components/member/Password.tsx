@@ -24,6 +24,7 @@ export default function Password(props: Props) {
     onBlur,
     placeholder,
     name = "password",
+    autoComplete,
   } = props
   const [isPasswordVisible, setIsPasswordVisible] = useState(false)
   return (
@@ -41,6 +42,7 @@ export default function Password(props: Props) {
           error && styles.inputError
         )}
         onBlur={onBlur}
+        autoComplete={autoComplete}
       />
       <a onClick={() => setIsPasswordVisible(!isPasswordVisible)}>
         <Eye open={!isPasswordVisible} color={error ? "#F82E65" : "#3BC0A3"} />

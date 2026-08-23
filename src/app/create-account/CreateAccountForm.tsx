@@ -381,7 +381,19 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
 
   return (
     <div className={styles.formWrapper}>
-      <form action={formAction} className={styles.formWrapper}>
+      <form
+        action={formAction}
+        className={styles.formWrapper}
+        autoComplete="off"
+      >
+        {/* Hidden dummy field to prevent browser autofill */}
+        <input
+          type="password"
+          name="fakePassword"
+          autoComplete="new-password"
+          style={{ display: "none" }}
+        />
+
         <div className={styles.formGroup}>
           <div className={styles.labelGroup}>
             <label htmlFor="display_name" className={styles.label}>
@@ -395,6 +407,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
           <input
             type="text"
             id="display_name"
+            autoComplete="off"
             name="display_name"
             value={formData.display_name}
             onChange={handleChange}
@@ -467,6 +480,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
           <input
             type="text"
             id="first_name"
+            autoComplete="off"
             name="first_name"
             value={formData.first_name}
             onChange={handleChange}
@@ -499,6 +513,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
           <input
             type="text"
             id="last_name"
+            autoComplete="off"
             name="last_name"
             value={formData.last_name}
             onChange={handleChange}
@@ -531,6 +546,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
           <input
             type="text"
             id="nickname"
+            autoComplete="off"
             name="nickname"
             value={formData.nickname || ""}
             onChange={handleChange}
@@ -578,6 +594,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
           </div>
           <Password
             name="password"
+            autoComplete="new-password"
             value={formData.password}
             onChange={handleChange}
             onBlur={handleBlur}
@@ -595,6 +612,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
           </div>
           <Password
             name="confirmPassword"
+            autoComplete="new-password"
             value={formData.confirmPassword}
             onChange={handleChange}
             onBlur={handleBlur}

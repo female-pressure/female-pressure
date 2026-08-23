@@ -666,12 +666,12 @@ const AdminProfileEditForm = ({
               <div className={styles.labelGroup}>
                 <label className={styles.label}>
                   {editable ? "web links" : "web link"}
-                  <span className={styles.asterisk}>*</span>
+                  {!isAdminOnly && <span className={styles.asterisk}>*</span>}
                 </label>
                 <InfoBubble>
-                  you can add up to {maxCatalogLimits.links} links and there
-                  must be at least one. please enter valid links starting with
-                  https:// or http://.
+                  you can add up to {maxCatalogLimits.links} links
+                  {!isAdminOnly && " and there must be at least one"}. please
+                  enter valid links starting with https:// or http://.
                   <br />
                   <br />
                   grab and drag to sort by importance.

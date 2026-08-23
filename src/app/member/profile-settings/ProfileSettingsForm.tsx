@@ -583,7 +583,7 @@ const ProfileSettingsForm = ({
               </label>
               <InfoBubble>
                 you can add up to {maxCatalogLimits.links} links to your profile
-                and you must have at least one.
+                {!isAdminOnly && " and you must have at least one"}.
                 <br />
                 <br />
                 please enter valid links starting with https:// or http://.
