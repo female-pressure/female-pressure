@@ -45,28 +45,16 @@ const isContactValueField = (
 ): field is ContactValueField =>
   (contactFields as readonly string[]).includes(field)
 
-// every field of a group can be revealed on demand, so each placeholder has to
-// stand on its own
-type FieldMeta = {
-  field: EditableField
-  placeholder: string
-  label: string
-}
-
-const optionalFieldMeta: FieldMeta[] = [
-  {
-    field: "region",
-    placeholder: "enter region or project",
-    label: "region/project",
-  },
-  {
-    field: "name",
-    placeholder: "enter name of agent or agency",
-    label: "agent/agency",
-  },
+const baseFields: Array<{ field: EditableField; placeholder: string }> = [
+  { field: "region", placeholder: "enter region or project" },
+  { field: "name", placeholder: "enter name of agent or agency" },
 ]
 
-const contactFieldMeta: FieldMeta[] = [
+const contactFieldMeta: Array<{
+  field: ContactValueField
+  placeholder: string
+  label: string
+}> = [
   { field: "email", placeholder: "enter booking email", label: "email" },
   {
     field: "web_link",
@@ -74,11 +62,6 @@ const contactFieldMeta: FieldMeta[] = [
     label: "web link",
   },
   { field: "phone", placeholder: "enter booking phone number", label: "phone" },
-]
-
-const revealableFields: EditableField[] = [
-  ...optionalFieldMeta.map(({ field }) => field),
-  ...contactFields,
 ]
 
 const fieldKey = (index: number, field: EditableField) => `${index}:${field}`
@@ -125,7 +108,7 @@ const BookingContactGroup = ({
   // a field folds back to its button once focus leaves the group while it is
   // still empty.
   const [revealed, setRevealed] = useState<{
-    [index: number]: Partial<Record<EditableField, boolean>>
+    [index: number]: Partial<Record<ContactValueField, boolean>>
   }>({})
 
   const inputRefs = useRef<Record<string, HTMLInputElement | null>>({})
@@ -169,37 +152,27 @@ const BookingContactGroup = ({
   const hasRevealedContactField = (index: number): boolean =>
     contactFields.some((field) => revealed[index]?.[field])
 
-  // any field is on screen when it holds a value, when the user opened it, or
-  // when it carries an error. the contact fields add two rules of their own:
-  // all three are offered while the group has no contact value at all and the
-  // "at least one" error is showing, and email is the single ready-to-type
-  // field of a group that has no contact value yet — until the user opens one
-  // of the other two, which is a clear enough statement that they do not want
-  // the email field, so it steps aside and offers itself as a button instead
+  // a contact field is on screen when it holds a value, when the user opened
+  // it, when it carries an error, and while the group has no contact value at
+  // all and the "at least one" error is showing. email is additionally the
+  // single ready-to-type field of a group that has no contact value yet —
+  // until the user opens one of the other two, which is a clear enough
+  // statement that they do not want the email field, so it steps aside and
+  // offers itself as a button instead
   const isFieldVisible = (
     contact: BookingContact,
     index: number,
-    field: EditableField
-  ): boolean => {
-    if (
-      contact[field] ||
-      revealed[index]?.[field] ||
-      fieldErrors[index]?.[field]
-    ) {
-      return true
-    }
-    if (!isContactValueField(field)) {
-      return false
-    }
-    return (
-      fieldErrors[index]?.contact === missingContactError ||
-      (field === "email" &&
-        hasNoContactValue(contact) &&
-        !hasRevealedContactField(index))
-    )
-  }
+    field: ContactValueField
+  ): boolean =>
+    !!contact[field] ||
+    !!revealed[index]?.[field] ||
+    !!fieldErrors[index]?.[field] ||
+    fieldErrors[index]?.contact === missingContactError ||
+    (field === "email" &&
+      hasNoContactValue(contact) &&
+      !hasRevealedContactField(index))
 
-  const revealField = (index: number, field: EditableField) => {
+  const revealField = (index: number, field: ContactValueField) => {
     const key = fieldKey(index, field)
     pendingFocusRef.current = key
     // the new field is the only one the group needs to remember: anything the
@@ -213,11 +186,10 @@ const BookingContactGroup = ({
 
   const renderRevealRow = (
     index: number,
-    fields: FieldMeta[],
-    extraClass?: string
+    fields: Array<{ field: ContactValueField; label: string }>
   ) =>
     fields.length > 0 ? (
-      <div className={classnames(styles.revealRow, extraClass)}>
+      <div className={styles.revealRow}>
         {fields.map(({ field, label }) => (
           <button
             key={field}
@@ -254,8 +226,8 @@ const BookingContactGroup = ({
         return prev
       }
       const contact = contacts[index]
-      const next: Partial<Record<EditableField, boolean>> = {}
-      revealableFields.forEach((field) => {
+      const next: Partial<Record<ContactValueField, boolean>> = {}
+      contactFields.forEach((field) => {
         if (current[field] && contact?.[field]) {
           next[field] = true
         }
@@ -650,23 +622,21 @@ const BookingContactGroup = ({
         const missingContact =
           fieldErrors[index]?.contact === missingContactError
 
-        const visible = (meta: FieldMeta[]) =>
-          meta.filter(({ field }) => isFieldVisible(contact, index, field))
-        const hidden = (meta: FieldMeta[]) =>
-          meta.filter(({ field }) => !isFieldVisible(contact, index, field))
-
-        const hiddenOptionalFields = hidden(optionalFieldMeta)
-        const hiddenContactFields = hidden(contactFieldMeta)
-        const inputFields: FieldMeta[] = [
-          ...visible(optionalFieldMeta),
-          ...visible(contactFieldMeta),
+        const hiddenContactFields = contactFieldMeta.filter(
+          ({ field }) => !isFieldVisible(contact, index, field)
+        )
+        const inputFields: Array<{
+          field: EditableField
+          placeholder: string
+        }> = [
+          ...baseFields,
+          ...contactFieldMeta
+            .filter(({ field }) => isFieldVisible(contact, index, field))
+            .map(({ field, placeholder }) => ({
+              field: field as EditableField,
+              placeholder,
+            })),
         ]
-
-        // with a button row at the foot of the group there is no full width
-        // input down there any more, so the row can share the bottom band with
-        // the add/clear square instead of clearing it
-        const endsWithRevealRow =
-          hiddenContactFields.length > 0 && !fieldErrors[index]?.contact
 
         const buttonStateClass = classnames(styles.buttonWrapper, {
           [styles.ready]: !buttonDisabled && state === "ready",
@@ -685,7 +655,6 @@ const BookingContactGroup = ({
             key={index}
             className={classnames(styles.bookingContactGroup, {
               [styles.error]: groupError,
-              [styles.tightBottom]: endsWithRevealRow,
             })}
             onBlur={(event) =>
               handleGroupBlur(index, event.currentTarget, event.relatedTarget)
@@ -697,7 +666,6 @@ const BookingContactGroup = ({
             <div
               style={{ display: "flex", flexDirection: "column", gap: "10px" }}
             >
-              {renderRevealRow(index, hiddenOptionalFields)}
               {inputFields.map(({ field, placeholder }) => (
                 <div key={field}>
                   <input
@@ -736,15 +704,15 @@ const BookingContactGroup = ({
                   )}
                 </div>
               ))}
-              {renderRevealRow(
-                index,
-                hiddenContactFields,
-                endsWithRevealRow ? styles.bottomRevealRow : undefined
-              )}
               {fieldErrors[index]?.contact && (
                 <InputError error={fieldErrors[index]?.contact} />
               )}
             </div>
+
+            {/* the buttons for the contact fields that are not on screen sit
+                in the foot of the group, on the same line as the add/clear
+                square, so offering them costs the group no height */}
+            {renderRevealRow(index, hiddenContactFields)}
 
             {/* Add/Clear button */}
             <div

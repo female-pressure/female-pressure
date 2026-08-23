@@ -14,10 +14,6 @@
     outline: 2px solid v.$error;
     background-color: rgba(v.$error, 0.1);
   }
-
-  &.tightBottom {
-    padding-bottom: 24px;
-  }
 }
 
 .bookingInput {
@@ -29,14 +25,15 @@
 }
 
 .revealRow {
+  position: absolute;
+  left: 10px;
+  right: 50px;
+  bottom: 5px;
+  height: 40px;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 15px;
-}
-
-.bottomRevealRow {
-  padding-right: 45px;
+  overflow: hidden;
 }
 
 .revealButton {
@@ -44,7 +41,8 @@
   border: 0;
   background: none;
   font: inherit;
-  font-size: 14px;
+  font-size: 16px;
+  line-height: 1;
   color: var(--fp-accent-text, #{v.$teal});
   white-space: nowrap;
   cursor: pointer;
