@@ -3,7 +3,7 @@
 import type { BookingContact } from "@/interfaces/models/members"
 
 import classnames from "classnames"
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import Image from "next/image"
 import {
   bookingRegionValidator,
@@ -45,6 +45,44 @@ const isContactValueField = (
 ): field is ContactValueField =>
   (contactFields as readonly string[]).includes(field)
 
+// every field of a group can be revealed on demand, so each placeholder has to
+// stand on its own
+type FieldMeta = {
+  field: EditableField
+  placeholder: string
+  label: string
+}
+
+const optionalFieldMeta: FieldMeta[] = [
+  {
+    field: "region",
+    placeholder: "enter region or project",
+    label: "region/project",
+  },
+  {
+    field: "name",
+    placeholder: "enter name of agent or agency",
+    label: "agent/agency",
+  },
+]
+
+const contactFieldMeta: FieldMeta[] = [
+  { field: "email", placeholder: "enter booking email", label: "email" },
+  {
+    field: "web_link",
+    placeholder: "enter booking web link",
+    label: "web link",
+  },
+  { field: "phone", placeholder: "enter booking phone number", label: "phone" },
+]
+
+const revealableFields: EditableField[] = [
+  ...optionalFieldMeta.map(({ field }) => field),
+  ...contactFields,
+]
+
+const fieldKey = (index: number, field: EditableField) => `${index}:${field}`
+
 type FieldErrors = {
   region?: string
   name?: string
@@ -83,6 +121,29 @@ const BookingContactGroup = ({
     [index: number]: boolean
   }>({})
 
+  // fields the user opened by hand on a group that has no value for them yet.
+  // a field folds back to its button once focus leaves the group while it is
+  // still empty.
+  const [revealed, setRevealed] = useState<{
+    [index: number]: Partial<Record<EditableField, boolean>>
+  }>({})
+
+  const inputRefs = useRef<Record<string, HTMLInputElement | null>>({})
+  // the ref mirrors the state so the group blur handler can see a reveal that
+  // is still in flight: opening a field unmounts the button that had focus,
+  // and the resulting blur must not fold the new field away again
+  const pendingFocusRef = useRef<string | null>(null)
+  const [pendingFocus, setPendingFocus] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!pendingFocus) {
+      return
+    }
+    inputRefs.current[pendingFocus]?.focus()
+    pendingFocusRef.current = null
+    setPendingFocus(null)
+  }, [pendingFocus])
+
   // initialize with existing contacts or an empty group if no contacts exist yet
   useEffect(() => {
     let next: BookingContact[] =
@@ -101,6 +162,116 @@ const BookingContactGroup = ({
 
   const isComplete = (contact: BookingContact): boolean =>
     !!(contact.email || contact.web_link || contact.phone)
+
+  const hasNoContactValue = (contact: BookingContact): boolean =>
+    !contact.email && !contact.web_link && !contact.phone
+
+  const hasRevealedContactField = (index: number): boolean =>
+    contactFields.some((field) => revealed[index]?.[field])
+
+  // any field is on screen when it holds a value, when the user opened it, or
+  // when it carries an error. the contact fields add two rules of their own:
+  // all three are offered while the group has no contact value at all and the
+  // "at least one" error is showing, and email is the single ready-to-type
+  // field of a group that has no contact value yet — until the user opens one
+  // of the other two, which is a clear enough statement that they do not want
+  // the email field, so it steps aside and offers itself as a button instead
+  const isFieldVisible = (
+    contact: BookingContact,
+    index: number,
+    field: EditableField
+  ): boolean => {
+    if (
+      contact[field] ||
+      revealed[index]?.[field] ||
+      fieldErrors[index]?.[field]
+    ) {
+      return true
+    }
+    if (!isContactValueField(field)) {
+      return false
+    }
+    return (
+      fieldErrors[index]?.contact === missingContactError ||
+      (field === "email" &&
+        hasNoContactValue(contact) &&
+        !hasRevealedContactField(index))
+    )
+  }
+
+  const revealField = (index: number, field: EditableField) => {
+    const key = fieldKey(index, field)
+    pendingFocusRef.current = key
+    // the new field is the only one the group needs to remember: anything the
+    // user actually filled stays on screen because it holds a value, and
+    // anything they opened and left empty closes again. clicking through the
+    // buttons therefore swaps one empty field for the next instead of piling
+    // them up
+    setRevealed((prev) => ({ ...prev, [index]: { [field]: true } }))
+    setPendingFocus(key)
+  }
+
+  const renderRevealRow = (
+    index: number,
+    fields: FieldMeta[],
+    extraClass?: string
+  ) =>
+    fields.length > 0 ? (
+      <div className={classnames(styles.revealRow, extraClass)}>
+        {fields.map(({ field, label }) => (
+          <button
+            key={field}
+            type="button"
+            className={styles.revealButton}
+            // keep the focus where it is, so opening a field never moves the
+            // row out from under the pointer
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => revealField(index, field)}
+          >
+            + {label}
+          </button>
+        ))}
+      </div>
+    ) : null
+
+  // fold opened-but-empty fields back once focus leaves the whole group, so
+  // moving between the fields of one group never makes them disappear
+  const handleGroupBlur = (
+    index: number,
+    groupElement: HTMLElement,
+    nextTarget: Element | null
+  ) => {
+    if (pendingFocusRef.current) {
+      return
+    }
+    if (nextTarget && groupElement.contains(nextTarget)) {
+      return
+    }
+
+    setRevealed((prev) => {
+      const current = prev[index]
+      if (!current) {
+        return prev
+      }
+      const contact = contacts[index]
+      const next: Partial<Record<EditableField, boolean>> = {}
+      revealableFields.forEach((field) => {
+        if (current[field] && contact?.[field]) {
+          next[field] = true
+        }
+      })
+      if (Object.keys(next).length === Object.keys(current).length) {
+        return prev
+      }
+      const updated = { ...prev }
+      if (Object.keys(next).length === 0) {
+        delete updated[index]
+      } else {
+        updated[index] = next
+      }
+      return updated
+    })
+  }
 
   const normalizeEmail = (val: string | null | undefined) =>
     (val ?? "").trim().toLowerCase()
@@ -435,23 +606,35 @@ const BookingContactGroup = ({
     const withoutTarget = contacts.filter((_, i) => i !== index)
     const nonEmpty = withoutTarget.filter((c) => !isEmpty(c))
     const next = addEmptyGroup(nonEmpty, focusedIndex)
+
+    // the surviving groups move up, so the revealed flags have to move with
+    // them or they land on a different group
+    const movedIndexes = new Map<number, number>()
+    let position = 0
+    contacts.forEach((contact, i) => {
+      if (i === index || isEmpty(contact)) {
+        return
+      }
+      movedIndexes.set(i, position)
+      position += 1
+    })
+    setRevealed((prev) => {
+      const updated: typeof prev = {}
+      Object.entries(prev).forEach(([key, fields]) => {
+        const movedTo = movedIndexes.get(Number(key))
+        if (movedTo !== undefined) {
+          updated[movedTo] = fields
+        }
+      })
+      return updated
+    })
+
     setContacts(next)
     onChange(next.filter((c) => !isEmpty(c)))
   }
 
   const groupHasError = (index: number) => !!fieldErrors[index]
   const unassignedError = hasError && Object.keys(fieldErrors).length === 0
-
-  const inputFields: Array<{ field: EditableField; placeholder: string }> = [
-    { field: "region", placeholder: "enter region or project" },
-    { field: "name", placeholder: "enter name of agent or agency" },
-    { field: "email", placeholder: "enter email…" },
-    { field: "web_link", placeholder: "…and/or web link…" },
-    {
-      field: "phone",
-      placeholder: "…and/or phone number of booking contact *",
-    },
-  ]
 
   return (
     <div className={styles.bookingContactField}>
@@ -466,6 +649,24 @@ const BookingContactGroup = ({
         // fields together, so all three are marked
         const missingContact =
           fieldErrors[index]?.contact === missingContactError
+
+        const visible = (meta: FieldMeta[]) =>
+          meta.filter(({ field }) => isFieldVisible(contact, index, field))
+        const hidden = (meta: FieldMeta[]) =>
+          meta.filter(({ field }) => !isFieldVisible(contact, index, field))
+
+        const hiddenOptionalFields = hidden(optionalFieldMeta)
+        const hiddenContactFields = hidden(contactFieldMeta)
+        const inputFields: FieldMeta[] = [
+          ...visible(optionalFieldMeta),
+          ...visible(contactFieldMeta),
+        ]
+
+        // with a button row at the foot of the group there is no full width
+        // input down there any more, so the row can share the bottom band with
+        // the add/clear square instead of clearing it
+        const endsWithRevealRow =
+          hiddenContactFields.length > 0 && !fieldErrors[index]?.contact
 
         const buttonStateClass = classnames(styles.buttonWrapper, {
           [styles.ready]: !buttonDisabled && state === "ready",
@@ -484,7 +685,11 @@ const BookingContactGroup = ({
             key={index}
             className={classnames(styles.bookingContactGroup, {
               [styles.error]: groupError,
+              [styles.tightBottom]: endsWithRevealRow,
             })}
+            onBlur={(event) =>
+              handleGroupBlur(index, event.currentTarget, event.relatedTarget)
+            }
             style={{
               marginBottom: index < contacts.length - 1 ? "20px" : "10px",
             }}
@@ -492,10 +697,14 @@ const BookingContactGroup = ({
             <div
               style={{ display: "flex", flexDirection: "column", gap: "10px" }}
             >
+              {renderRevealRow(index, hiddenOptionalFields)}
               {inputFields.map(({ field, placeholder }) => (
                 <div key={field}>
                   <input
                     type="text"
+                    ref={(element) => {
+                      inputRefs.current[fieldKey(index, field)] = element
+                    }}
                     value={contact[field] || ""}
                     onChange={(e) =>
                       handleContactChange(index, field, e.target.value)
@@ -527,6 +736,11 @@ const BookingContactGroup = ({
                   )}
                 </div>
               ))}
+              {renderRevealRow(
+                index,
+                hiddenContactFields,
+                endsWithRevealRow ? styles.bottomRevealRow : undefined
+              )}
               {fieldErrors[index]?.contact && (
                 <InputError error={fieldErrors[index]?.contact} />
               )}
