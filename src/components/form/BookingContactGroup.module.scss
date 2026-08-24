@@ -7,9 +7,6 @@
 .bookingContactGroup {
   position: relative;
   width: 100%;
-  // admin context sets --fp-tinted-bg on .adminLayout; member context leaves it
-  // unset and falls back to #ebf9f6. .error below is two classes, so the error
-  // background still wins over this single-class rule in both contexts
   background-color: var(--fp-tinted-bg, #ebf9f6);
   padding: 10px 10px 50px 10px;
 
@@ -25,6 +22,30 @@
   &:last-child {
     margin-bottom: 0 !important;
   }
+}
+
+.revealRow {
+  position: absolute;
+  left: 10px;
+  right: 50px;
+  bottom: 5px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  overflow: hidden;
+}
+
+.revealButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--fp-accent-text, #{v.$teal});
+  white-space: nowrap;
+  cursor: pointer;
 }
 
 // Button states

@@ -36,7 +36,7 @@ export const verifyEmailSchema = object({
   email: emailAddressValidator,
   gdprConsent: boolean().refine(
     (c) => c,
-    "please confirm that you consent with our GDPR privacy notice"
+    "please confirm that you consent with our privacy notice"
   ),
   token: string(),
 })
@@ -68,9 +68,7 @@ export const memberProfileSettingsSchema = object({
       geo_id: union([number().transform((n) => n.toString()), string()]),
       name: string(),
     })
-  )
-    .min(1, "you must have at least one city associated with your profile")
-    .max(3, "you can't have more than 3 locations"),
+  ).min(1, "you must have at least one city associated with your profile"),
   workfields: array(string()).min(1, "please select at least one work field"),
   genres: nullable(array(string())),
   booking: nullable(
@@ -124,9 +122,7 @@ export const joinFormSchema = object({
   last_name: stringMax(50).min(1, "please provide your last name"),
   artistName: stringMax(50),
   website: urlValidator,
-  workfields: array(string())
-    .min(1, "please select at least one work field")
-    .max(3, "please select no more than 3 work fields"),
+  workfields: array(string()).min(1, "please select at least one work field"),
   joinMotive: string().trim().optional(),
   genderQuestion: string().min(
     1,
@@ -136,7 +132,7 @@ export const joinFormSchema = object({
   mailingList: boolean(),
   gdprConsent: boolean().refine(
     (value) => value,
-    "please agree to the GDPR privacy notice"
+    "please agree to our privacy notice"
   ),
 }).refine(
   (data) => {
@@ -225,9 +221,7 @@ export const createAccountSchema = object({
       geo_id: union([number().transform((n) => n.toString()), string()]),
       name: string(),
     })
-  )
-    .min(1, "you must have at least one city associated with your profile")
-    .max(3, "you can't have more than 3 locations"),
+  ).min(1, "you must have at least one city associated with your profile"),
   workfields: array(string()).min(1, "please select at least one work field"),
   genres: nullable(array(string())),
   disclose: object({
@@ -286,16 +280,14 @@ export const inviteCreateAccountSchema = object({
       geo_id: union([number().transform((n) => n.toString()), string()]),
       name: string(),
     })
-  )
-    .min(1, "you must have at least one city associated with your profile")
-    .max(3, "you can't have more than 3 locations"),
+  ).min(1, "you must have at least one city associated with your profile"),
   workfields: array(string()).min(1, "please select at least one work field"),
   website: urlValidator.or(literal("")),
   password: passwordValidator,
   confirmPassword: string(),
   gdprConsent: boolean().refine(
     (value) => value,
-    "please agree to the GDPR privacy notice"
+    "please agree to our privacy notice"
   ),
 }).refine(({ password, confirmPassword }) => password === confirmPassword, {
   message: "passwords don't match",

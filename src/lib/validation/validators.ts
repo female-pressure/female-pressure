@@ -11,6 +11,15 @@ const urlValidator = url({
   message: invalidUrlError,
   normalize: true,
 })
+
+// the value urlValidator would store, so a form can show it on blur instead of
+// letting it appear after a save. returns the input untouched when it is not a
+// valid url.
+const normalizeUrlForStorage = (value: string) => {
+  const parsed = urlValidator.safeParse(value)
+  return parsed.success ? parsed.data : value
+}
+
 const phoneValidator = string()
   .transform((val) => (val?.trim() === "" ? null : val))
   .superRefine((val, ctx) => {
@@ -109,6 +118,7 @@ export {
   bookingRegionValidator,
   displayNameValidator,
   emailAddressValidator,
+  normalizeUrlForStorage,
   optionalEmailAddressValidator,
   passwordValidator,
   phoneValidator,

@@ -6,7 +6,10 @@ import {
   PHASE_PRODUCTION_SERVER,
 } from "next/constants"
 
-export default async (phase: string, { defaultConfig }: { defaultConfig: NextConfig }) => {
+export default async (
+  phase: string,
+  { defaultConfig }: { defaultConfig: NextConfig }
+) => {
   const config: NextConfig = {
     ...defaultConfig,
     turbopack: {},
@@ -37,6 +40,13 @@ export default async (phase: string, { defaultConfig }: { defaultConfig: NextCon
               key: "Referrer-Policy",
               value: "strict-origin-when-cross-origin",
             },
+            {
+              // text and data mining rights are reserved, per Art. 4(3) of
+              // Directive (EU) 2019/790 and § 42h UrhG. see also
+              // /.well-known/tdmrep.json and the imprint page.
+              key: "tdm-reservation",
+              value: "1",
+            },
           ],
         },
       ]
@@ -44,6 +54,12 @@ export default async (phase: string, { defaultConfig }: { defaultConfig: NextCon
 
     async redirects() {
       return [
+        {
+          // password managers follow this to offer "change password"
+          source: "/.well-known/change-password",
+          destination: "/member/account-settings",
+          permanent: false,
+        },
         {
           source: "/japan.html",
           destination: "/projects/japan-tour",

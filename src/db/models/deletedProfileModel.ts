@@ -15,6 +15,7 @@ export async function fetchDeletedProfiles(): Promise<DeletedProfile[]> {
      FROM log l
      WHERE l.action = 'delete row'
      AND l.member_status >= 'member'
+     AND l.ts > current_timestamp - interval '1 year'
      ORDER BY l.ts DESC
   `
   return await runQuery<DeletedProfile>(queryString)

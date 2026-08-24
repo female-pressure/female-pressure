@@ -8,6 +8,7 @@ import React, { useState, useRef, useEffect, useActionState } from "react"
 import classnames from "classnames"
 
 import { deleteKey } from "@/lib/object"
+import { normalizeUrlForStorage } from "@/lib/validation/validators"
 import { submitInviteAccount, type InviteAccountResult } from "./actions"
 
 import InputError from "@/components/form/InputError"
@@ -132,7 +133,20 @@ const InviteCreateAccountForm = ({
   return (
     <>
       <h1>create your account</h1>
-      <form action={formAction} className={styles.formWrapper} noValidate>
+      <form
+        action={formAction}
+        className={styles.formWrapper}
+        noValidate
+        autoComplete="off"
+      >
+        {/* Hidden dummy field to prevent browser autofill */}
+        <input
+          type="password"
+          name="fakePassword"
+          autoComplete="new-password"
+          style={{ display: "none" }}
+        />
+
         <div className={styles.formGroup}>
           <label htmlFor="display_name" className={styles.label}>
             display name<span className={styles.asterisk}>*</span>
@@ -140,6 +154,7 @@ const InviteCreateAccountForm = ({
           <input
             type="text"
             id="display_name"
+            autoComplete="off"
             name="display_name"
             value={formData.display_name}
             onChange={handleChange}
@@ -159,6 +174,7 @@ const InviteCreateAccountForm = ({
           <input
             type="text"
             id="first_name"
+            autoComplete="off"
             name="first_name"
             value={formData.first_name}
             onChange={handleChange}
@@ -178,6 +194,7 @@ const InviteCreateAccountForm = ({
           <input
             type="text"
             id="last_name"
+            autoComplete="off"
             name="last_name"
             value={formData.last_name}
             onChange={handleChange}
@@ -197,6 +214,7 @@ const InviteCreateAccountForm = ({
           <input
             type="text"
             id="nickname"
+            autoComplete="off"
             name="nickname"
             value={formData.nickname}
             onChange={handleChange}
@@ -242,9 +260,16 @@ const InviteCreateAccountForm = ({
           <input
             type="url"
             id="website"
+            autoComplete="off"
             name="website"
             value={formData.website}
             onChange={handleChange}
+            onBlur={(e) =>
+              setFormData((data) => ({
+                ...data,
+                website: normalizeUrlForStorage(e.target.value.trim()),
+              }))
+            }
             placeholder="website"
             className={classnames(
               styles.input,
@@ -264,6 +289,7 @@ const InviteCreateAccountForm = ({
             error={!!errors?.password}
             placeholder="enter password"
             name="password"
+            autoComplete="new-password"
           />
           {errors?.password && <InputError error={errors.password} />}
         </div>
@@ -278,6 +304,7 @@ const InviteCreateAccountForm = ({
             error={!!errors?.confirmPassword}
             placeholder="confirm password"
             name="confirmPassword"
+            autoComplete="new-password"
           />
           {errors?.confirmPassword && (
             <InputError error={errors.confirmPassword} />

@@ -102,13 +102,13 @@ export default async () => {
         <div className="videoGrid">
           <div className="responsiveVideoWrapper">
             <iframe
-              src="https://www.youtube.com/embed/ku6uG9mJKbo"
+              src="https://www.youtube-nocookie.com/embed/ku6uG9mJKbo"
               title="youtube video: female:pressure presents: die vorspielservice"
             ></iframe>
           </div>
           <div className="responsiveVideoWrapper">
             <iframe
-              src="https://www.youtube.com/embed/MSVCGs-ZSkg"
+              src="https://www.youtube-nocookie.com/embed/MSVCGs-ZSkg"
               title="youtube video: die vorspielservice at café publik, st. pölten"
             ></iframe>
           </div>

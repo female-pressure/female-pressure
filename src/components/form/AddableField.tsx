@@ -275,9 +275,22 @@ const AddableField = ({
               className={classnames(styles.addSymbolWrapper, {
                 [styles.errorState]: currentInputError,
               })}
-              onClick={() => handleAdd(currentInput)}
+              onClick={() => {
+                // the entry cannot be added, so the button clears it instead
+                if (currentInputError) {
+                  setCurrentInput("")
+                  setCurrentInputError(null)
+                  return
+                }
+                handleAdd(currentInput)
+              }}
             >
-              <Image src={addSymbol} alt="add" width={18} height={18} />
+              <Image
+                src={currentInputError ? clearSymbol : addSymbol}
+                alt={currentInputError ? "clear" : "add"}
+                width={18}
+                height={18}
+              />
             </div>
           </div>
           {currentInputError && <InputError error={currentInputError} />}

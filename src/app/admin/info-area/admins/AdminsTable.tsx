@@ -235,7 +235,9 @@ const AdminsTable = ({ admins, initialRole }: Props) => {
                 >
                   <div className={styles.tableCell}>{admin.member_id}</div>
                   <div className={styles.tableCell}>{admin.greeting}</div>
-                  <div className={styles.tableCell}>{admin.display_name}</div>
+                  <div className={styles.tableCell}>
+                    {admin.display_name ?? "-"}
+                  </div>
                   <div className={styles.tableCell}>{admin.admin_status}</div>
                   <div className={styles.tableCell}>{admin.member_status}</div>
                 </div>

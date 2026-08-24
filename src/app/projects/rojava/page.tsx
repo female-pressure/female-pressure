@@ -157,7 +157,7 @@ export default async () => {
         <div className="videoGrid">
           <div className="responsiveVideoWrapper">
             <iframe
-              src="https://www.youtube.com/embed/4HA43LrjcOA?si=J__KE3ce7U262TWc"
+              src="https://www.youtube-nocookie.com/embed/4HA43LrjcOA?si=J__KE3ce7U262TWc"
               title="youtube video player: shengal by adir jan"
               style={{ border: "none" }}
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"

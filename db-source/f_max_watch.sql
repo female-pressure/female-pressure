@@ -1,7 +1,8 @@
 -- Function: fp_admin.max_watch()
 -- - keeps the maximums defined in table max_catalog (tables names, fieldsgenres_conn, geo_conn)
 -- - kepps the interval(s) defined in table max_catalog (after an update of members.slug the interval must be kept until a new update can happen) 
--- - prevents the delete of display_name, last work field and last location
+-- - prevents the delete of display_name, last work field and last location for members with member_status >= admin_only
+-- - prevents the delete of the last link for members with member_status > admin_only (for admin_only links are optional)
 -- - checks update of display_name in combination with a possible update of the slug (which is built from the display_name):
 --     -> prevents the update if it calls for a new slug and the last slug update (see table hist_attributes) is less than max_catalog.interval ago.
 -- - updates members.slug_raw and members.slug_cnt using function slug_preview if a new display_name calls for a new slug.
@@ -68,7 +69,7 @@ begin
 						select member_status into m_status
 						from members where member_id = NEW.member_id;
 						if m_status > 'approved'::member_status then
-							raise exception 'insert of display_name only for member_status < member possible, not for % (member_id %)',
+							raise exception 'insert of display_name only for member_status < admin_only possible, not for % (member_id %)',
 								m_status::text, NEW.member_id;
 						end if;
 						/* update members.slug_raw and members.slug_cnt (members.slug is the concatenation of those fields)
@@ -167,16 +168,20 @@ begin
 			if not exists(select from members where member_id = OLD.member_id) then
 				-- return if the delete was a cascaded delete from members
 				return OLD;
-			elsif (select member_status < 'member'::member_status from members where member_id = OLD.member_id) then
-				-- return if the member_status < member
+			end if;
+			select member_status into m_status
+			from members where member_id = OLD.member_id;
+			-- return if the member_status < admin_only
+			if m_status < 'admin_only'::member_status then
 				return OLD;
 			end if;
-			/* prevent delete of last display_name, link, work field and location */
+			/* prevent delete of last display_name, link, work field and location
+				-> for members with member_status admin_only are links optional  */
 			case TG_TABLE_NAME
 				when 'names' then
 					if OLD.name_type = 'display_name' then
 						raise exception 'member_id %: the display_name cannot be deleted', OLD.member_id;
-					elsif OLD.name_type = 'link' then
+					elsif OLD.name_type = 'link' and m_status > 'admin_only'::member_status then
 						if (select count(*) from names where member_id = OLD.member_id and name_type = OLD.name_type) = 1 then
 							raise exception 'member_id %: the last link cannot be deleted', OLD.member_id;
 						end if;

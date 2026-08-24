@@ -1,20 +1,12 @@
 @use "@/styles/breakpoints.module" as bp;
+@use "@/styles/variables.module" as v;
 
-.colon {
-  display: inline;
-  @media #{bp.$small-tablet} {
-    display: none !important;
-  }
-}
+// below mobile the region moves up onto the "booking" label's line, where
+// ProfileData renders it as part of the group's heading
+.region {
+  color: v.$teal;
 
-.nameWrapper {
-  display: inline;
-  white-space: nowrap;
-}
-
-.contactInfo {
-  display: inline;
-  @media #{bp.$small-tablet} {
-    display: block;
+  @media #{bp.$mobile} {
+    display: none;
   }
 }

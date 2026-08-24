@@ -217,7 +217,7 @@ const EditProjectsForm = ({ projectToEdit, onCancelEdit, onSaved }: Props) => {
               <span className={formStyles.asterisk}>*</span>
             </label>
             <InfoBubble>
-              keep it short — it shows on a card. about 20 characters, like
+              keep it short, it shows on a card. about 20 characters, like
               “perspectives festival” or “refuge radio show”.
             </InfoBubble>
           </div>

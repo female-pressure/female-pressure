@@ -7,6 +7,7 @@ export interface MaxCatalogLimits {
   work_fields: number
   genres: number
   locations: number
+  join_work_fields: number
 }
 
 export interface CatalogInterval {

@@ -37,7 +37,8 @@
   background-color: v.$error;
 
   img {
-    filter: invert(1);
+    // white, whatever colour the symbol itself carries
+    filter: brightness(0) invert(1);
   }
 }
 

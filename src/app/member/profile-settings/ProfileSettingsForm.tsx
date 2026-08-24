@@ -20,7 +20,10 @@ import {
   memberProfileSettingsSchema,
   adminOnlyProfileSettingsSchema,
 } from "@/lib/validation/schemas"
-import { profileSettingsValidators as fieldValidators } from "../../../lib/validation/validators"
+import {
+  profileSettingsValidators as fieldValidators,
+  urlValidator,
+} from "../../../lib/validation/validators"
 
 import { useResettableActionState } from "@/hooks/action"
 import { useClickOutside } from "@/hooks/useClickOutside"
@@ -92,7 +95,7 @@ const ProfileSettingsForm = ({
       .refine((value) => value.trim() !== "", { message: nonEmptyNameError })
   }, [profile.display_name])
 
-  const updateWithAdditionalData = update.bind(null, formData, maxCatalogLimits)
+  const updateWithAdditionalData = update.bind(null, formData)
   const [state, formAction, isFormPending, resetForm] =
     useResettableActionState(updateWithAdditionalData, {
       error: undefined,
@@ -152,8 +155,10 @@ const ProfileSettingsForm = ({
   }, [state])
 
   useEffect(() => {
-    setFormData({ ...formData, ...state.profile })
-  }, [JSON.stringify(state.profile)])
+    if (state.success) {
+      setFormData((prev) => ({ ...prev, ...state.profile }))
+    }
+  }, [state])
 
   useEffect(() => {
     if (state.errors) {
@@ -353,9 +358,22 @@ const ProfileSettingsForm = ({
       "disclose",
     ]
 
+    // the database returns null for an empty list and for an unset text
+    // field, while the form holds [] or "". treat those as equal, or filling
+    // a field and clearing it again leaves the form dirty.
+    const normalize = (value: unknown) =>
+      value === null ||
+      value === undefined ||
+      value === "" ||
+      (Array.isArray(value) && value.length === 0)
+        ? null
+        : value
+
     for (const field of fieldsToCompare) {
-      const currentValue = formData[field]
-      const initialValue = state.profile ? state.profile[field] : profile[field]
+      const currentValue = normalize(formData[field])
+      const initialValue = normalize(
+        state.profile ? state.profile[field] : profile[field]
+      )
 
       if (JSON.stringify(currentValue) !== JSON.stringify(initialValue)) {
         return true
@@ -365,8 +383,55 @@ const ProfileSettingsForm = ({
     return false
   }, [JSON.stringify(formData), JSON.stringify(state.profile), profile])
 
+  // the database refuses a repeated affiliation name, affiliation url, web
+  // link or booking contact. mirror those rules here so the save button stays
+  // off rather than the save failing on a constraint.
+  const hasDuplicates = useMemo(() => {
+    const repeats = (list: string[]) => {
+      const kept = list.filter(Boolean)
+      return new Set(kept).size !== kept.length
+    }
+
+    const urlKey = (url: string | null | undefined) => {
+      const trimmed = (url ?? "").trim()
+      if (!trimmed) {
+        return ""
+      }
+      const parsed = urlValidator.safeParse(trimmed)
+      return parsed.success ? parsed.data : trimmed.toLowerCase()
+    }
+
+    const affiliations = formData.affiliations ?? []
+
+    return (
+      repeats(affiliations.map((a) => a.name.trim().toLowerCase())) ||
+      repeats(affiliations.map((a) => urlKey(a.url))) ||
+      repeats((formData.links ?? []).map((l) => urlKey(l.url))) ||
+      repeats(
+        (formData.booking ?? []).map((c) => {
+          const value =
+            urlKey(c.web_link) ||
+            (c.email ?? "").trim().toLowerCase() ||
+            (c.phone ?? "").trim().replace(/\s+/g, " ")
+          if (!value) {
+            return ""
+          }
+          return [
+            (c.name ?? "").trim().toLowerCase(),
+            value,
+            (c.region ?? "").trim().toLowerCase(),
+          ].join("|")
+        })
+      )
+    )
+  }, [formData])
+
   const canFormBeSaved =
-    !isFormPending && isFormValid && hasFormChanged && !isLocked
+    !isFormPending &&
+    isFormValid &&
+    hasFormChanged &&
+    !isLocked &&
+    !hasDuplicates
 
   return (
     <div className={profileStyles.memberSettings}>
@@ -518,7 +583,7 @@ const ProfileSettingsForm = ({
               </label>
               <InfoBubble>
                 you can add up to {maxCatalogLimits.links} links to your profile
-                and you must have at least one.
+                {!isAdminOnly && " and you must have at least one"}.
                 <br />
                 <br />
                 please enter valid links starting with https:// or http://.
@@ -582,8 +647,8 @@ const ProfileSettingsForm = ({
                   <br />
                   <br />
                   each contact can include the agent or agency name and must
-                  have one of the following: link, email address, or phone
-                  number.
+                  have at least one of the following: link, email address, or
+                  phone number.
                   <br />
                   <br />
                   links must start with http:// or https://.

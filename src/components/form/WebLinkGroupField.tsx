@@ -4,10 +4,13 @@ import { useEffect, useState } from "react"
 
 import { detectServiceFromUrl } from "@/lib/service"
 import {
-  duplicateEntryError,
+  duplicateLinkError,
   invalidUrlError,
 } from "@/lib/validation/errorMessages"
-import { urlValidator } from "@/lib/validation/validators"
+import {
+  normalizeUrlForStorage,
+  urlValidator,
+} from "@/lib/validation/validators"
 
 import InputError from "./InputError"
 import MaskedIcon from "@/components/shared/MaskedIcon"
@@ -91,7 +94,7 @@ const WebLinkGroupField = (props: Props) => {
     }
 
     if (isDuplicateUrl(value)) {
-      setCurrentLinkError(duplicateEntryError)
+      setCurrentLinkError(duplicateLinkError)
       return false
     }
 
@@ -113,9 +116,10 @@ const WebLinkGroupField = (props: Props) => {
     if (!validateCurrentLink(trimmed)) {
       return
     }
-    const service = detectServiceFromUrl(trimmed)
+    const normalized = normalizeUrlForStorage(trimmed)
+    const service = detectServiceFromUrl(normalized)
     setIds((prev) => [...prev, makeId()])
-    props.setLinks([...(props.links ?? []), { url: trimmed, service }])
+    props.setLinks([...(props.links ?? []), { url: normalized, service }])
   }
 
   const removeLink = (index: number) => {
@@ -141,7 +145,7 @@ const WebLinkGroupField = (props: Props) => {
 
     // Only show duplicate on the field that was just edited.
     if (lastEditedIndex === index && isDuplicateUrl(trimmed, index)) {
-      return duplicateEntryError
+      return duplicateLinkError
     }
 
     const result = urlValidator.safeParse(trimmed)
@@ -206,9 +210,10 @@ const WebLinkGroupField = (props: Props) => {
                 return
               }
 
+              const normalized = normalizeUrlForStorage(trimmed)
               const nextLinks = [...links]
-              const nextService = detectServiceFromUrl(trimmed) || "weblink"
-              nextLinks[index] = { url: trimmed, service: nextService }
+              const nextService = detectServiceFromUrl(normalized) || "weblink"
+              nextLinks[index] = { url: normalized, service: nextService }
               props.setLinks(nextLinks)
             }}
             placeholder="web link"
@@ -347,6 +352,12 @@ const WebLinkGroupField = (props: Props) => {
                   addableStyles.errorState
               )}
               onClick={(e) => {
+                // the link cannot be added, so the button clears it instead
+                if (currentLinkError) {
+                  setCurrentLink("")
+                  setCurrentLinkError(null)
+                  return
+                }
                 const input = e.currentTarget.parentElement?.querySelector(
                   "input"
                 ) as HTMLInputElement
@@ -360,7 +371,12 @@ const WebLinkGroupField = (props: Props) => {
                 }
               }}
             >
-              <Image src={addSymbol} alt="add" width={18} height={18} />
+              <Image
+                src={currentLinkError ? xSymbol : addSymbol}
+                alt={currentLinkError ? "clear" : "add"}
+                width={18}
+                height={18}
+              />
             </div>
           </div>
           {currentLinkError && <InputError error={currentLinkError} />}

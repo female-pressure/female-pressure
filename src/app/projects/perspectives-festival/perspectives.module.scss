@@ -123,6 +123,12 @@ $eyes-green: #35ce50;
   color: $facts-teal;
 }
 
+// the first day follows the intro paragraph rather than another day's talks,
+// so it does not need the full separation the others get
+.dayFirst {
+  margin-top: v.$mid-gap;
+}
+
 .talk {
   margin-bottom: v.$small-gap;
   padding-left: v.$small-gap;
@@ -180,7 +186,12 @@ $eyes-green: #35ce50;
   font-style: italic;
 }
 
+// used both as the lead-in span of a .field paragraph and as the standalone
+// "instructor:" line. block puts the text it introduces on the next line, and
+// the explicit margin stops the standalone one inheriting the global p gap
 .fieldLabel {
+  display: block;
+  margin: 0 0 0.25rem 0;
   font-style: italic;
 }
 
@@ -195,6 +206,9 @@ $eyes-green: #35ce50;
 .linkList {
   display: flex;
   flex-direction: column;
+  // without this the column stretches each link to the full width, so the
+  // hover background runs right across the page instead of hugging the text
+  align-items: flex-start;
   gap: 0.125rem;
   margin: 0 0 0.5rem 0;
   word-break: break-word;
@@ -268,6 +282,12 @@ $eyes-green: #35ce50;
   margin-top: 0;
   font-size: 0.875rem;
   color: v.$deceased;
+}
+
+// each funder on its own line, inside one paragraph so the two lines stay
+// tight instead of picking up the global paragraph gap between them
+.fundingLine {
+  display: block;
 }
 
 .funding {

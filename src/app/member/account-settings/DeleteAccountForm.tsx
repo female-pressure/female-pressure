@@ -14,7 +14,11 @@ import styles from "@/components/form/Form.module.scss"
 
 import { initState } from "."
 
-export default function DeleteAccountForm() {
+interface Props {
+  isAdminOnly?: boolean
+}
+
+export default function DeleteAccountForm({ isAdminOnly = false }: Props) {
   const [showConfirmation, setShowConfirmation] = useState(false)
   const [leaveMotive, setLeaveMotive] = useState("")
   const [state, action, pending, reset] = useResettableActionState(
@@ -96,24 +100,28 @@ export default function DeleteAccountForm() {
               are you sure that you want to delete your account? this will
               permanently delete your profile from the website.
             </label>
-            <label className={classnames(styles.label, styles.error)}>
-              please tell us why you’re leaving so we can improve:
-            </label>
-            <textarea
-              id="leaveMotive"
-              name="leaveMotive"
-              value={leaveMotive}
-              onChange={(e) => setLeaveMotive(e.target.value)}
-              maxLength={1500}
-              style={{ height: "400px" }}
-              className={classnames(styles.textarea, styles.leave)}
-              placeholder="share your thoughts here [optional]…"
-            />
-            <CharacterCounter
-              currentLength={leaveMotive.length}
-              maxLength={1500}
-              className={classnames(styles.delete)} // keep your custom delete style
-            />
+            {!isAdminOnly && (
+              <>
+                <label className={classnames(styles.label, styles.error)}>
+                  please tell us why you’re leaving so we can improve:
+                </label>
+                <textarea
+                  id="leaveMotive"
+                  name="leaveMotive"
+                  value={leaveMotive}
+                  onChange={(e) => setLeaveMotive(e.target.value)}
+                  maxLength={1500}
+                  style={{ height: "400px" }}
+                  className={classnames(styles.textarea, styles.leave)}
+                  placeholder="share your thoughts here [optional]…"
+                />
+                <CharacterCounter
+                  currentLength={leaveMotive.length}
+                  maxLength={1500}
+                  className={classnames(styles.delete)} // keep your custom delete style
+                />
+              </>
+            )}
             <SubmitButton
               value="yes, delete my account"
               className={classnames(styles.delete, styles.accountSettings)}

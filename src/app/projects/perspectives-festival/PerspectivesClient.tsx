@@ -5,7 +5,7 @@ import Image from "next/image"
 import Link from "next/link"
 import classnames from "classnames"
 
-import { buildAssetUrl } from "@/lib/app"
+import { buildAssetUrl, buildUrl } from "@/lib/app"
 import { lineup } from "./lineupData"
 import type { LineupLink } from "./lineupData"
 import {
@@ -41,7 +41,7 @@ const POSTERS = [
 const Edition2013Header = () => (
   <>
     <p className={styles.dateline}>
-      12. / 13. september 2013 :// about blank, berlin
+      12-13 september 2013 :// about blank, berlin
     </p>
 
     <div className={styles.posters}>
@@ -67,13 +67,13 @@ const Edition2013Header = () => (
       >
         study
       </Link>{" "}
-      released by the female:pressure collective, which has received much
-      attention in the media recently, demonstrates that even today, 80 per cent
-      of the artists featured on the agendas of the biggest music festivals are
-      male, while female acts are represented by a mere 10 per cent. When asked
-      about the reasons for this glaring inequality, curators often claim that
-      there are simply not enough female artists. This is an argument that fails
-      to reflect our current social reality and, at the same time, disregards a
+      released by the female:pressure network, which has received much attention
+      in the media recently, demonstrates that even today, 80 per cent of the
+      artists featured on the lineups of the biggest music festivals are male,
+      while female acts are represented by a mere 10 per cent. When asked about
+      the reasons for this glaring inequality, curators often claim that there
+      are simply not enough female artists. This is an argument that fails to
+      reflect our current social reality and, at the same time, disregards a
       significant source of creative and economic potential. The situation in
       Berlin is no exception. Within this context, we are launching our upcoming
       festival female:pressure PERSPECTIVES with the objective of reinforcing
@@ -82,7 +82,7 @@ const Edition2013Header = () => (
       individual perspectives of many different female artists on electronic
       music. Our intention is also to initiate a dialogue and exchange with
       international and local festival curators and artists through workshops
-      and talks, explore the foundational dynamics and develop mutually
+      and talks, explore the foundational dynamics, and develop mutually
       beneficial solutions for the future.
     </p>
   </>
@@ -118,9 +118,11 @@ const Talks = () => (
       ))}
     </div>
 
-    {talkDays.map((day) => (
+    {talkDays.map((day, index) => (
       <div key={day.day}>
-        <h3 className={styles.day}>{day.day}</h3>
+        <h3 className={classnames(styles.day, index === 0 && styles.dayFirst)}>
+          {day.day}
+        </h3>
         {day.items.map((talk) => (
           <div key={talk.time + talk.title} className={styles.talk}>
             <p className={styles.talkTime}>{talk.time}</p>
@@ -215,7 +217,29 @@ const Edition2015 = () => (
     <ul className={styles.lineup2015}>
       {festival2015.lineup.map((act) => (
         <li key={act.name}>
-          {act.name}
+          {act.namePrefix}
+          {act.profile ? (
+            <Link
+              className={styles.clickLinkFestival}
+              href={`/p/${act.profile}`}
+              title={buildUrl(`p/${act.profile}`)}
+              scroll={true}
+            >
+              {act.name}
+            </Link>
+          ) : act.url ? (
+            <a
+              className={styles.clickLinkFestival}
+              href={act.url}
+              title={act.url}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {act.name}
+            </a>
+          ) : (
+            act.name
+          )}
           {act.country ? (
             <span className={styles.country}> [{act.country}]</span>
           ) : null}
@@ -225,13 +249,22 @@ const Edition2015 = () => (
 
     <p>
       Panel talk "{festival2015.panel.title}", curated by{" "}
-      {festival2015.panel.curatedBy}.
+      <Link
+        className={styles.clickLinkFestival}
+        href={`/p/${festival2015.panel.curatedByProfile}`}
+        title={buildUrl(`p/${festival2015.panel.curatedByProfile}`)}
+        scroll={true}
+      >
+        {festival2015.panel.curatedBy}
+      </Link>
+      .
     </p>
 
     <p className={styles.videoLink}>
       <a
         className={styles.clickLinkFestival}
         href={festival2015.video.url}
+        title={festival2015.video.url}
         target="_blank"
         rel="noopener noreferrer"
       >
@@ -240,7 +273,13 @@ const Edition2015 = () => (
     </p>
     <p className={styles.credits}>{festival2015.credits.join(", ")}</p>
 
-    <p className={styles.funding}>{festival2015.funding}</p>
+    <p className={styles.funding}>
+      {festival2015.funding.map((line) => (
+        <span key={line} className={styles.fundingLine}>
+          {line}
+        </span>
+      ))}
+    </p>
   </section>
 )
 

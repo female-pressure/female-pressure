@@ -15,6 +15,7 @@ const getMaxCatalog = async (): Promise<MaxCatalogLimits> => {
       , (array_agg(maximum) filter (WHERE TYPE = 'work field'))[1] AS work_fields
       , (array_agg(maximum) filter (WHERE TYPE = 'music genre'))[1] AS genres
       , (array_agg(maximum) filter (WHERE TABLE_NAME = 'geo_conn'))[1] AS locations
+      , (array_agg(maximum) filter (WHERE TYPE = 'join_work_fields'))[1] AS join_work_fields
     FROM max_catalog
   `
   const result = await runQuery<MaxCatalogLimits>(query)

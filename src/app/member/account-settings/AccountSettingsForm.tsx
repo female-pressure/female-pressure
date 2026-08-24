@@ -100,7 +100,7 @@ const AccountSettingsForm = ({
       <Lockable locked={isLocked}>
         <MailingListForm isAdminOnly={isAdminOnly} />
       </Lockable>
-      <DeleteAccountForm />
+      <DeleteAccountForm isAdminOnly={isAdminOnly} />
     </>
   )
 }

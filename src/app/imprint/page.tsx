@@ -1,0 +1,83 @@
+import React from "react"
+import Link from "next/link"
+
+import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
+import type { Metadata } from "next"
+import GenerateMetaData from "@/components/shared/GenerateMetaData"
+import PublicEmail from "@/components/shared/PublicEmail"
+import { EMAILS } from "@/lib/publicEmail"
+
+export const metadata: Metadata = GenerateMetaData({
+  title: "imprint",
+  description: "the female:pressure imprint",
+})
+
+const Imprint: React.FC = () => {
+  return (
+    <>
+      <ScrollToTopOnMount />
+      <div className="contentWidth">
+        <h1>imprint/legal notice</h1>
+        <p>disclosure pursuant to § 25 medieng</p>
+        <section>
+          <h3>media owner</h3>
+          <p>susanne kirchmayr</p>
+        </section>
+
+        <section>
+          <h3>place of residence</h3>
+          <p>vienna, austria</p>
+        </section>
+
+        <section>
+          <h3>contact</h3>
+          <p>
+            <PublicEmail className="clickLink" {...EMAILS.info} />
+          </p>
+        </section>
+
+        <section>
+          <h3>website purpose</h3>
+          <p>
+            female:pressure is a non-commercial, independent, grass-roots,
+            transnational network and database for women, non-binary,
+            transgender, gender non-conforming, and other marginalized genders
+            in electronic music, sound practice, and the digital arts. the
+            website exists to raise the visibility of its members and to support
+            equality and diversity in electronic music and the digital arts. it
+            also documents the network’s own projects and history.
+          </p>
+        </section>
+
+        <section>
+          <h3>personal data</h3>
+          <p>
+            how we handle personal data is set out in our{" "}
+            <Link scroll href="/privacy" className="clickLink">
+              privacy notice
+            </Link>
+            .
+          </p>
+        </section>
+
+        <section>
+          <h3>
+            reservation of rights regarding ai training & text and data mining
+          </h3>
+          <p>
+            female:pressure explicitly reserves its rights regarding text and
+            data mining [tdm] in accordance with article 4(3) of the eu
+            copyright directive [directive (EU) 2019/790] and § 42h of the
+            austrian copyright act [urhg]. automated data extraction [scraping],
+            harvesting, or harvesting of personal profiles, names, or contact
+            data for the purpose of training machine learning models, artificial
+            intelligence tools, or commercial databases is strictly prohibited
+            without explicit written permission.
+          </p>
+        </section>
+      </div>
+    </>
+  )
+}
+
+export default Imprint

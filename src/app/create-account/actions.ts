@@ -2,6 +2,8 @@
 
 import { createAccount } from "@/db/models/memberApplicationModel"
 import { createAccountSchema } from "@/lib/validation/schemas"
+import { checkCatalogLimits } from "@/lib/validation/catalogLimits"
+import { getMaxCatalog } from "@/db/models/maxCatalogModel"
 import { type z } from "zod"
 
 export type CreateAccountResult =
@@ -31,6 +33,14 @@ export async function createAccountAction(
       success: false,
       errors: { general: ["no token provided"] },
     }
+  }
+
+  const limitErrors = checkCatalogLimits(
+    validatedFields.data,
+    await getMaxCatalog()
+  )
+  if (Object.keys(limitErrors).length > 0) {
+    return { success: false, errors: limitErrors }
   }
 
   try {

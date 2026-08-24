@@ -217,7 +217,7 @@ export default () => {
       <section>
         <div className="responsiveVideoWrapper">
           <iframe
-            src="https://www.youtube.com/embed/C6SxpQKh11Y?si=C23zNR1y0qYJhsKM"
+            src="https://www.youtube-nocookie.com/embed/C6SxpQKh11Y?si=C23zNR1y0qYJhsKM"
             title="YouTube video player"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             referrerPolicy="strict-origin-when-cross-origin"
@@ -231,9 +231,9 @@ export default () => {
           1. BACKGROUND
         </h2>
         <p>
-          The female:pressure FACTS survey is a continuous project—undertaken by
-          volunteer members of the female:pressure network—that quantifies the
-          gender distribution of artists performing at electronic music
+          The female:pressure FACTS survey is a continuous project, undertaken
+          by volunteer members of the female:pressure network, that quantifies
+          the gender distribution of artists performing at electronic music
           festivals worldwide. FACTS 2020 is the fourth edition of the survey,
           which was first published in 2013 and updated in 2015 and 2017.
         </p>

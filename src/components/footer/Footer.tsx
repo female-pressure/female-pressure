@@ -32,6 +32,7 @@ interface FooterLinks {
 
 const footerLinks: FooterLinks = {
   siteNav: [
+    { name: "join", page: "/join" },
     { name: "search", page: "/search" },
     { name: "interactive globe", page: "/interactive-globe" },
     { name: "projects", page: "/projects" },
@@ -41,16 +42,17 @@ const footerLinks: FooterLinks = {
     { name: "login", page: "/member/login" },
   ],
   resources: [
-    { name: "join", page: "/join" },
     { name: "code of conduct", page: "/code-of-conduct" },
     { name: "faq", page: "/faq" },
     {
       name: "blog",
-      link: "https://femalepressure.wordpress.com/category/related-content/",
+      link: "https://archive.femalepressure.net/wordpress/blog/",
     },
     { name: "press review", page: "/press-review" },
     { name: "pictures", page: "/pictures" },
     { name: "event guidelines", page: "/event-guidelines" },
+    { name: "privacy", page: "/privacy" },
+    { name: "imprint", page: "/imprint" },
   ],
   links: [
     {
@@ -233,10 +235,7 @@ const Footer = () => {
           alt="female:pressure logo"
         />
         <div className={styles.copyrightText}>
-          © {CURRENT_YEAR} female:pressure —{" "}
-          <Link scroll className={styles.hoverLink} href="/gdpr">
-            GDPR
-          </Link>
+          © {CURRENT_YEAR} female:pressure
         </div>
       </div>
     </footer>
