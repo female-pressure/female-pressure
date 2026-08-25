@@ -17,7 +17,7 @@ const GDPR: React.FC = () => {
       <ScrollToTopOnMount />
       <div className="contentWidth">
         <h1>privacy notice</h1>
-        <p>last updated: 23 august 2026</p>
+        <p>last updated: 25 august 2026</p>
         <section>
           <h2>introduction</h2>
           <p>
@@ -168,9 +168,10 @@ const GDPR: React.FC = () => {
               only as a yes or a no. We do not ask which part of it applies to
               you, and we do not store your gender identity. If you answer no,
               we also store the reasons you give for wanting to join anyway. If
-              we do not accept your application, that text is deleted along with
-              it. If we do accept you, we keep it, because those are the cases
-              that might one day lead us to rethink who the network is open to.
+              we do not accept your application, that text is deleted with the
+              rest of your application data within a year. If we do accept you,
+              we keep it, because those are the cases that might one day lead us
+              to rethink who the network is open to.
             </li>
             <li>
               When you apply to join or choose to delete your profile, you can
