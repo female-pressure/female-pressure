@@ -170,7 +170,7 @@ copy-files() {
 restart-app() {
     log "restart the node app"
 
-    run-remote "$monit restart node-$environment-server"
+    run-remote "$monit restart node-server"
 }
 
 
