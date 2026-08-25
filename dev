@@ -5,6 +5,9 @@ set -e -o pipefail
 export COMPOSE_FILE=.devcontainer/docker-compose.yml
 export ERROR=2
 
+# where the database dumps live on the server, relative to the ssh user's home
+remote_dumps_dir=prod/postgres/dumps
+
 project_root=$(dirname "$0")
 
 
@@ -118,11 +121,11 @@ seed() {
         if [ -z "$dumpfile" ]
         then
             info 'no dumpfile specified. trying to find the latest dump for you...'
-            dumpfile=$(run_remote ls -t test/postgres/dumps | head -n 1)
+            dumpfile=$(run_remote ls -t "$remote_dumps_dir" | head -n 1)
         fi
 
         info "Downloading database dump $dumpfile from $PRODUCTION_HOST"
-        scp -P "$PRODUCTION_PORT" "$PRODUCTION_USER"@"$PRODUCTION_HOST":"test/postgres/dumps/$dumpfile" db/
+        scp -P "$PRODUCTION_PORT" "$PRODUCTION_USER"@"$PRODUCTION_HOST":"$remote_dumps_dir/$dumpfile" db/
     fi
 
     if [ "${dumpfile##*.}" = gz ]
