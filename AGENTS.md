@@ -1,0 +1,173 @@
+# AGENTS.md
+
+Guidance for AI coding agents working in this repository. Claude Code reads `CLAUDE.md`, which imports this file; other tools read this file directly. Keep it short: prefer pointing at the directory to look in over listing its contents, because lists here go stale silently.
+
+## Development Commands
+
+This project uses a custom `./dev` script for development tasks:
+
+- `./dev` - Start the Next.js development server with Turbopack (equivalent to `yarn dev`)
+- `./dev setup` - Initial setup of dev containers and dependencies (creates .envrc, builds containers, installs dependencies)
+- `./dev check` - Run format check, linting, typecheck, and tests
+- `./dev knip` - Find unused files, dependencies, and exports (knip)
+- `./dev test [module]` - Run tests (optionally for a specific module)
+- `./dev build` - Build the application for production with Turbopack
+- `./dev fix` - Format code with prettier (alias for `./dev format`)
+- `./dev format` - Format code with prettier
+- `./dev start` / `./dev stop` - Start or stop docker containers
+- `./dev seed [filename]` - Load database dump from production server (auto-detects latest if not specified)
+- `./dev psql` - Access PostgreSQL shell in the dev container
+- `./dev shell` - Drop into a bash shell in the dev container
+- `./dev sync` - Sync/install JavaScript dependencies in the dev container
+- `./dev rebuild [container]` - Rebuild specific container or all containers
+- `./dev migrate <command>` - Run database migrations via node-pg-migrate (create, up, down, redo)
+- `./dev db-export` - Export source of database functions, procedures, types, and views to db-source/
+- `./dev detect-links` - Detect the language of each link and write a review CSV to your Desktop (reads the local dev database via `scripts/detect-links-language.js`; read-only)
+- `./dev deploy <target>` - Deploy to staging (production deployment via separate script)
+
+Raw yarn scripts are in `package.json`. Prefer `./dev`, which wraps them with the right container and environment.
+
+## Architecture Overview
+
+### Stack
+
+- **Frontend**: Next.js 16 (App Router, Cache Components mode) with React 19, TypeScript, SCSS modules
+- **Backend**: Next.js API routes with better-auth
+- **Database**: PostgreSQL with custom models, typed queries, and triggers
+- **Build Tool**: Turbopack (enabled for both dev and production builds)
+- **Development**: Docker Compose with dev containers and direnv configuration
+- **Validation**: Zod v4 for schemas and form validation
+- **Icons**: Inline SVG icon components (`src/components/vectors/`) plus static SVGs in `/public/icons` and `/public/symbols`
+- **Charts**: AmCharts5 for the interactive world map in `/interactive-globe`
+
+### Project Structure
+
+#### Core Application (`src/app/`)
+
+- **App Router**: Next.js app directory, Cache Components enabled, typed routes on
+- **Routes** mirror the directories under `src/app/`, and API routes those under `src/app/api/`. Run `ls` rather than trusting a list. Two need explaining: **`/p/[slug]`** serves member profiles, kept to one letter so urls stay short, and namespaced so a member slug can never collide with a top-level route name. **`/admin/p/[slug]`** is the admin-facing view of the same profile, and the only way to reach an `admin_only` member, because `/p/[slug]` 404s for them deliberately.
+- **Authentication**: better-auth with email/password credentials, database-backed sessions (`sessionModel`), and email verification
+- **Database Layer**: Custom PostgreSQL connection pool in `src/db/`, environment-based configuration
+- **Models**: one file per domain in `src/db/models/`
+- **Components**: organised by feature in `src/components/`
+
+Four consequences of this Next version that older training data gets wrong:
+
+- **`params` and `searchParams` are Promises.** Await them: `const { slug } = await params`. Ten files already do.
+- **Cache Components is on.** Data access is not cached by default; opt in with `"use cache"`. Anything dynamic needs a `<Suspense>` boundary or the build fails.
+- **Typed routes are on.** A mistyped `href` is a type error, not a 404. Run `./dev check` after adding or renaming a route, since it regenerates the route types.
+- **`authInterrupts` is on**, which is what makes `forbidden()` / `unauthorized()` and `src/app/forbidden.tsx` work.
+
+#### Database Integration
+
+- **Connection**: PostgreSQL connection pool via environment variables (PGHOST, PGUSER, PGDATABASE, PGOPTIONS); password via `.pgpass` and Docker secrets
+- **Schema**: `fp_admin` (configured through PGOPTIONS)
+- **Query Functions**: custom generic typed `runQuery<T>()` and `runUpdateQuery()` in `src/db/db.ts`
+- **Custom Triggers**: the `update_members` database function validates member writes; `db-source/` holds exported source for functions, procedures, types and views
+- **Validation**: Zod v4 schemas in `src/lib/validation/` (`schemas.ts`, `validators.ts`, reusable copy in `errorMessages.ts`) for both forms and API
+- **Interfaces**: TypeScript interfaces in `src/interfaces/` and `src/interfaces/models/`
+- **Development**: local PostgreSQL in Docker, seeded from production dumps via `./dev seed`
+
+#### Authentication System
+
+- **Provider**: better-auth with a custom `fp-auth` plugin (built-in email/password is disabled); authenticates email or legacy username plus password against the members table
+- **Session Management**: database-backed sessions (`sessionModel`) with custom user properties (memberId, role, slug)
+- **Email Verification**: custom flow with encrypted tokens (`src/lib/crypto.ts`)
+- **Member System**: role-based access (member/admin status) with custom callbacks
+- **Experimental**: `authInterrupts` enabled for better UX during sign-in flows
+- **Config**: server setup in `src/lib/` (`auth.ts`, `auth-server.ts`, `better-auth.ts`, `auth-plugin.ts`); client in `src/lib/auth-client.ts`; route handler at `src/app/api/auth/[...all]/route.ts`; custom sign-in logic in `src/db/models/authModel.ts`
+
+### Key Conventions
+
+#### Styling
+
+- **SCSS Modules**: component-specific styles in `.module.scss` files
+- **Global Styles**: `src/app/global.scss`; shared styles, breakpoints and mixins in `src/styles/`
+- **Typography**: custom Gravity font (regular and bold) loaded via next/font/local from `/public/fonts/`
+- **Responsive**: mobile-first, using the SCSS breakpoints and mixins
+
+#### Writing User-Facing Text
+
+Applies to everything a visitor or member can read: site copy, UI labels, buttons, tooltips, validation and error messages, and emails. The admin area counts. Code comments and git commit messages are exempt from all of it.
+
+- **All lowercase prose**, including headings, link text and button labels. Keep casing that carries meaning: `female:pressure` (with its colon), AFAB, DIY, GDPR, proper nouns.
+- **No em-dashes, anywhere.** Use a comma, a colon, a full stop, or square brackets, and restructure the sentence if it needs it.
+- **Square brackets `[ ]` for asides and glosses**, not parentheses: "AFAB [assigned female at birth]". Parentheses remain normal in code comments and commit messages.
+- **Contractions are fine** (don't, can't, you'll).
+- **Voice**: warm, plain, non-hierarchical, DIY. Prefer repeating a noun over being clever, because much of the audience reads English as a second language.
+- **Spelling** is mixed British/American across pages. Match the surrounding page; do not normalise globally.
+
+Markup rules for `.tsx` pages:
+
+- **Use raw `'` and `"` in JSX text, never `&apos;` / `&quot;`.** Entities break the whitespace after an inline component. `react/no-unescaped-entities` is off here deliberately. Convert old entities when you touch a file; never add new ones.
+- **Never hardcode a `mailto:`.** Use `<PublicEmail className="clickLink" {...EMAILS.info} />`, or `PublicEmailText` for inline text, with a key from `EMAILS` (`@/lib/publicEmail`). This is the anti-scraping display path.
+- Links use the `clickLink` class. Internal: Next `<Link scroll>`. External: add `target="_blank" rel="noopener noreferrer"`.
+- Deep-link anchors: put the `id` on the `<h2>`. Global CSS has `h2[id] { scroll-margin-top: 120px; }` so anchors clear the sticky header.
+
+How the network describes itself (the identity line, the realms it names) is decided per page and is not settled. Do not invent one; ask.
+
+#### Component Architecture
+
+- **Form Components**: reusable, validated form fields in `src/components/form/` with Zod schemas
+- **Shared Components**: common UI elements in `src/components/shared/`
+- **Hooks**: custom React hooks in `src/hooks/`
+
+### Development Environment
+
+#### Docker
+
+`.devcontainer/docker-compose.yml` defines two services, `app` and `db`. The app container mounts the workspace at `/workspace` and is exposed on port 3000; it waits for the database to report healthy. The database has a persistent volume (`db-data`) and its password comes from a Docker secret at `db/password.txt`. Production dumps live in `db/` and load via `./dev seed`.
+
+Node is pinned to v24.14.0 in three places that must stay in agreement: `.nvmrc`, the Dockerfile `NODE_VERSION` arg, and the CI workflow.
+
+Environment variables come from `.envrc` via direnv (DATABASE_HOST, DATABASE_PORT, DATABASE_USER, DATABASE_DB, APP_SECRET_KEY, AUTH_SECRET).
+
+#### Testing
+
+Jest with `next/jest` (`jest.config.ts`), jsdom environment, V8 coverage. Tests live in `__tests__/` at the project root. The `@/` alias maps to `src/` in both app and tests.
+
+#### Code Quality
+
+ESLint 9 flat config (`eslint.config.js`) with TypeScript, React jsx-runtime, and Next.js core-web-vitals rules. Prettier for formatting (`.prettierrc`). TypeScript strict, module resolution `bundler`, incremental builds, extra type root at `src/types`.
+
+Two rules that are deliberate and easy to trip over:
+
+- `no-console` is an **error**. No console statements.
+- `react/no-unescaped-entities` is **off** on purpose (see the markup rules above).
+
+## Important Notes
+
+### Configuration & Environment
+
+- **Base URL**: `BASE_URL` is set in local dev via `.envrc`; `NEXT_PUBLIC_BASE_URL` is set per environment at build time by `./deploy`. `src/lib/app.ts` reads the first and falls back to the second. Used for email links and redirects.
+- **Environment Management**: direnv (`.envrc`) for local development
+- **Secrets**: APP_SECRET_KEY, AUTH_SECRET and the database password come from environment variables and Docker secrets, never from the repository
+
+### Key Features & Utilities
+
+- **Email System**: Nodemailer for email verification and password reset flows
+- **Crypto**: custom encryption utilities (`src/lib/crypto.ts`) for tokens and member IDs
+- **Search**: advanced search with location filtering and geographic queries
+- **Service Layer**: shared helpers in `src/lib/service.ts`
+
+### Project Conventions
+
+- **File Structure**: strict adherence to Next.js App Router conventions
+- **Path Aliases**: use the `@/` prefix for imports from `src/`
+- **Legacy Redirects**: comprehensive mapping in `next.config.ts` for old HTML URLs (.html to new routes)
+
+### Production & Deployment
+
+- **Build Output**: standalone mode (`output: "standalone"`)
+- **Turbopack**: used for both development and production builds
+- **Package Manager**: Yarn (version pinned in the `packageManager` field)
+- **Deployment**: `./deploy` script; production deployment runs through the GitHub Actions workflow
+- **Remote Access**: production server access is required for database dumps (PRODUCTION_HOST, PRODUCTION_PORT, PRODUCTION_USER)
+
+### Assets
+
+Only a small set of static files is served locally from `/public/`: the Gravity fonts (`/public/fonts/`), icons (`/public/icons/`), symbols (`/public/symbols/`), footer assets (`/public/footer/`), and the app icon and manifest at the root (`fp-main-logo.svg`, `web-app-manifest-*.png`).
+
+Everything large or binary is deliberately kept out of the repository and out of `/public/`. It is hosted on the `assets.femalepressure.net` subdomain and referenced through `buildAssetUrl(filename, path?)` in `src/lib/app.ts`, which joins the base URL with an optional path segment and the filename. This keeps the app and the git history free of heavy media. Served that way: project imagery (`images/japan/...`, `images/pussyriot/...`), uploaded project logos (`images/project-logos/...`), audio such as the opensounds tracklist (`opensounds/cd1/*.mp3`), and PDFs including the FACTS survey reports and press releases.
+
+Uploads flow the other way through `src/lib/projectLogo.ts`, which validates and sanitizes a logo before writing it into the assets doc-root on the server (the absolute path behind the subdomain, set via `ASSETS_DIR`). Sanitizing matters as defence in depth: a file served raw from the assets domain would otherwise run any active content it carried, such as script embedded in an SVG.
