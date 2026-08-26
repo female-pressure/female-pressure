@@ -1,9 +1,10 @@
 import type {
   MaxCatalogLimits,
   CatalogInterval,
+  MaxCatalogEntry,
 } from "@/interfaces/models/maxCatalog"
 
-import { runQuery, fetchOne } from "../db"
+import { runQuery, runUpdateQuery, fetchOne } from "../db"
 
 const getMaxCatalog = async (): Promise<MaxCatalogLimits> => {
   const query = `
@@ -50,4 +51,60 @@ const getMaxCatalogInterval = async (
   }
 }
 
-export { getMaxCatalog, getMaxCatalogInterval }
+/**
+ * Every max_catalog row as stored: composite key (table_name, type) plus the
+ * one value column that is set. The check constraint guarantees maximum XOR
+ * interval; interval is returned as text so postgres-interval objects never
+ * leak into the admin form.
+ */
+const getMaxCatalogEntries = async (): Promise<MaxCatalogEntry[]> => {
+  const query = `
+    SELECT m.table_name
+         , m.type
+         , m.maximum
+         , m.interval::text AS interval
+      FROM max_catalog m
+     ORDER BY m.table_name, m.type
+  `
+  return await runQuery<MaxCatalogEntry>(query)
+}
+
+const updateMaxCatalogMaximum = async (
+  tableName: string,
+  type: string,
+  maximum: number
+): Promise<boolean> => {
+  const query = `
+    UPDATE max_catalog
+       SET maximum = $3
+     WHERE table_name = $1
+       AND type = $2
+       AND interval IS NULL
+  `
+  const rowCount = await runUpdateQuery(query, [tableName, type, maximum])
+  return rowCount === 1
+}
+
+const updateMaxCatalogInterval = async (
+  tableName: string,
+  type: string,
+  interval: string
+): Promise<boolean> => {
+  const query = `
+    UPDATE max_catalog
+       SET interval = $3::interval
+     WHERE table_name = $1
+       AND type = $2
+       AND maximum IS NULL
+  `
+  const rowCount = await runUpdateQuery(query, [tableName, type, interval])
+  return rowCount === 1
+}
+
+export {
+  getMaxCatalog,
+  getMaxCatalogInterval,
+  getMaxCatalogEntries,
+  updateMaxCatalogMaximum,
+  updateMaxCatalogInterval,
+}

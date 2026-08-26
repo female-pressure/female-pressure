@@ -15,3 +15,10 @@ export interface CatalogInterval {
   days: number
   minutes: number
 }
+
+export interface MaxCatalogEntry {
+  table_name: string
+  type: string
+  maximum: number | null
+  interval: string | null
+}

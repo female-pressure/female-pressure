@@ -1,0 +1,91 @@
+@use "../../../../styles/variables.module" as v;
+
+// type | kind | value | save
+$entry-grid: minmax(140px, 0.9fr) 90px minmax(0, 1fr) 150px;
+
+.hint {
+  margin-bottom: v.$large-gap;
+}
+
+.catalog {
+  display: flex;
+  flex-direction: column;
+  gap: v.$large-gap;
+}
+
+.tableGroup {
+  display: flex;
+  flex-direction: column;
+  gap: v.$mini-gap;
+}
+
+.tableHeader {
+  display: flex;
+  align-items: baseline;
+  gap: v.$small-gap;
+  flex-wrap: wrap;
+
+  h2 {
+    margin: 0;
+  }
+}
+
+.entryList {
+  display: flex;
+  flex-direction: column;
+  gap: v.$mini-gap;
+}
+
+.entryRow {
+  display: grid;
+  grid-template-columns: $entry-grid;
+  gap: v.$small-gap;
+  align-items: center;
+}
+
+.entryType {
+  font-size: 14px;
+  color: v.$admin-accent-text;
+  word-break: break-word;
+}
+
+.entryKind {
+  font-size: 13px;
+  color: v.$deceased;
+  white-space: nowrap;
+}
+
+// beat the shared .input 400px cap (equal specificity) so the inputs fill their
+// grid column
+.valueInput.valueInput {
+  max-width: 100%;
+}
+
+.save {
+  min-width: 150px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 0;
+  color: black;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+  background-color: rgba(v.$admin-accent, 0.5);
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
+
+@media (max-width: v.$small-tablet) {
+  .entryRow {
+    grid-template-columns: 1fr auto;
+  }
+
+  .entryType,
+  .entryKind,
+  .valueInput.valueInput {
+    grid-column: 1 / -1;
+  }
+}
