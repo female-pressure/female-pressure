@@ -119,8 +119,11 @@ const passwordValidator = string().min(
 // which RFC 5322 section 3.2.3 allows in atext, and caps at 63 octets where
 // RFC 5321 section 4.5.3.1.1 allows 64. when the domain changes, change this
 // regex and localPartMaxOctets with it, in the same commit.
+// the only deviation from the domain's text: ^ moved ahead of the first
+// lookahead, which is equivalent because a lookahead is zero-width. the original
+// ordering trips webstorm's anchor inspection.
 const dbMailRegex =
-  /(?=[^@]{1,63}@)^(?!\.)(?:[a-z0-9_+-]|\.(?!\.))+(?<!\.)@(?=.{4,253}$)(?:(?!-)[a-z0-9-]{1,63}(?<!-)\.)+(?!-)[a-z0-9-]{1,63}(?<![0-9-])$/i
+  /^(?=[^@]{1,63}@)(?!\.)(?:[a-z0-9_+-]|\.(?!\.))+(?<!\.)@(?=.{4,253}$)(?:(?!-)[a-z0-9-]{1,63}(?<!-)\.)+(?!-)[a-z0-9-]{1,63}(?<![0-9-])$/i
 
 const localPartMaxOctets = 63
 
