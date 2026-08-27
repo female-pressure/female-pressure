@@ -437,6 +437,17 @@ p.discordInvite {
   }
 }
 
+.saveBlockedNote {
+  color: v.$error;
+  white-space: pre-line;
+  margin-top: v.$mid-gap;
+  margin-bottom: v.$small-gap;
+}
+
+.submitButtonWithNote {
+  margin-top: 0;
+}
+
 .floatingButton {
   position: sticky;
   bottom: 40px;

@@ -6,6 +6,7 @@ import { requireSuperadmin } from "@/lib/auth-server"
 import { MemberNotFoundError } from "@/db/db"
 import {
   getMemberStatus,
+  hasLastName,
   updateMember,
   updateMemberProfile,
 } from "@/db/models/memberModel"
@@ -13,10 +14,7 @@ import { isMemberEditable } from "@/lib/memberStatus"
 import { getMaxCatalog } from "@/db/models/maxCatalogModel"
 import { checkCatalogLimits } from "@/lib/validation/catalogLimits"
 import { withLegacyConsentBypass } from "@/db/legacyConsent"
-import {
-  adminOnlyProfileSettingsSchema,
-  memberProfileSettingsSchema,
-} from "@/lib/validation/schemas"
+import { adminProfileSchemaFor } from "@/lib/validation/schemas"
 import { memberDeletedDuringEditError } from "@/lib/validation/errorMessages"
 
 export async function updateMemberProfileAsAdmin(
@@ -59,10 +57,10 @@ export async function updateMemberProfileAsAdmin(
     return { success: false, errors: limitErrors }
   }
 
-  const schema =
-    status === "admin_only"
-      ? adminOnlyProfileSettingsSchema
-      : memberProfileSettingsSchema
+  // the last-name rule depends on what is already stored, read here rather than
+  // taken from the payload
+  const lastNameMissing = !(await hasLastName(memberId))
+  const schema = adminProfileSchemaFor(status === "admin_only", lastNameMissing)
   const validatedFields = schema.safeParse(profileData)
 
   // Return early if the form data is invalid

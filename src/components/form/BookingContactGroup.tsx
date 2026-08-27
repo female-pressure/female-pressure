@@ -8,6 +8,7 @@ import Image from "next/image"
 import {
   bookingRegionValidator,
   bookingNameValidator,
+  normalizePhone,
   normalizeUrlForStorage,
   optionalEmailAddressValidator,
   phoneValidator,
@@ -257,14 +258,13 @@ const BookingContactGroup = ({
     return parsed.success ? parsed.data : trimmed.toLowerCase()
   }
 
-  const normalizePhone = (val: string | null | undefined) =>
-    (val ?? "").trim().replace(/\s+/g, " ")
+  const phoneKey = (val: string | null | undefined) => normalizePhone(val ?? "")
 
   const getContactKey = (contact: BookingContact) => {
     const firstValue =
       normalizeWebLink(contact.web_link) ||
       normalizeEmail(contact.email) ||
-      normalizePhone(contact.phone)
+      phoneKey(contact.phone)
     if (!firstValue) {
       return ""
     }
@@ -502,8 +502,8 @@ const BookingContactGroup = ({
       ).length
       setFieldError?.(
         otherGroupsWithErrors > 0
-          ? "please fix your booking contacts"
-          : "please fix your booking contact"
+          ? "please fix the booking contacts"
+          : "please fix the booking contact"
       )
       return
     }
@@ -535,6 +535,23 @@ const BookingContactGroup = ({
         if (normalized !== list[index]?.web_link) {
           list = list.map((c, i) =>
             i === index ? { ...c, web_link: normalized } : c
+          )
+          setContacts(list)
+          onChange(list.filter((c) => !isEmpty(c)))
+        }
+      }
+    }
+
+    // same reasoning as the url above: show what will be stored. this one also
+    // keeps the value inside what the fp_admin.tel domain accepts, so a stray
+    // space does not turn into a constraint error on save.
+    if (field === "phone") {
+      const typed = list[index]?.phone ?? ""
+      if (typed) {
+        const normalized = normalizePhone(typed)
+        if (normalized !== list[index]?.phone) {
+          list = list.map((c, i) =>
+            i === index ? { ...c, phone: normalized } : c
           )
           setContacts(list)
           onChange(list.filter((c) => !isEmpty(c)))

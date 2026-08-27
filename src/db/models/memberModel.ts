@@ -19,9 +19,9 @@ import {
   type Executor,
 } from "../db"
 import {
+  adminMemberProfileSchema,
   createAccountSchema,
   inviteCreateAccountSchema,
-  memberProfileSettingsSchema,
 } from "@/lib/validation/schemas"
 import { baseSelect, baseJoins } from "./searchModel"
 import { updateSettings } from "./updateSettings"
@@ -34,12 +34,19 @@ export type InviteAccountData = Omit<
   z.infer<typeof inviteCreateAccountSchema>,
   "token"
 >
-type MemberProfileSettingsData = z.infer<typeof memberProfileSettingsSchema>
+// inferred from the admin variant, which is the wider of the two: it allows a
+// null last name for the legacy members who have none. the member schema's
+// output assigns to it, so both callers fit.
+type MemberProfileSettingsData = z.infer<typeof adminMemberProfileSchema>
 
 interface UpdateableMemberColumns {
   leave_motive: string
   first_name: string
-  last_name: string
+  // nullable: the column is, roughly 160 legacy members have no last name, and
+  // the admin panel is allowed to save one of those profiles without inventing
+  // a name (see adminMemberProfileSchema). a member editing their own profile
+  // still has to have one.
+  last_name: string | null
   nickname: string
   phone: string
   pronouns: string
@@ -640,6 +647,22 @@ async function getMember(memberId: string): Promise<Member> {
   return result[0] as Member
 }
 
+// whether this member currently has a last name, so the admin panel can tolerate
+// a missing one (roughly 160 legacy rows) without allowing an existing one to be
+// deleted. read from the database, never from the submitted payload, which the
+// browser controls.
+async function hasLastName(
+  memberId: string,
+  executor?: Executor
+): Promise<boolean> {
+  const result = await runQuery<{ last_name: string | null }>(
+    `SELECT last_name FROM members WHERE member_id = $1`,
+    [memberId],
+    executor
+  )
+  return result[0]?.last_name != null
+}
+
 async function getMemberStatus(
   memberId: string,
   executor?: Executor
@@ -979,6 +1002,7 @@ export {
   setupAdminOnlyProfile,
   unfollowMember,
   updateMember,
+  hasLastName,
   updateMemberProfile,
   updateMemberDiscloseLevel,
   updateMemberDiscloseLevelAsAdmin,

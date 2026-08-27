@@ -1,10 +1,21 @@
 import { describe, expect, it } from "@jest/globals"
 import {
+  apostropheEmailError,
+  invalidEmailError,
+} from "@/lib/validation/errorMessages"
+import {
+  adminMemberProfileSchema,
+  adminProfileSchemaFor,
   changePasswordSchema,
   memberProfileSettingsSchema,
   signInSchema,
   joinFormSchema,
 } from "@/lib/validation/schemas"
+import {
+  emailAddressValidator,
+  normalizePhone,
+  optionalEmailAddressValidator,
+} from "@/lib/validation/validators"
 
 describe("memberProfileSettingsSchema", () => {
   it("should validate a valid form data", () => {
@@ -323,5 +334,263 @@ describe("joinFormSchema", () => {
     }
     const result = joinFormSchema.safeParse(data)
     expect(result.error?.issues.map((i) => i.path[0])).toContain("genderDetail")
+  })
+})
+
+describe("phoneValidator", () => {
+  const parse = (value: string) =>
+    memberProfileSettingsSchema.shape.phone.safeParse(value)
+
+  // these mirror the tel_check constraint on the fp_admin.tel domain. if one of
+  // them starts failing, the app and the database have drifted apart again.
+  it.each([
+    ["+43 664 1234567", "spaces between groups"],
+    ["+1-212-5551234", "hyphens between groups"],
+    ["+43 664-1234567", "a mix of both"],
+    ["+431234567", "no separators at all"],
+    ["+12345678", "the 8 digit lower bound"],
+    ["+123456789012345", "the 15 digit upper bound"],
+  ])("accepts %s (%s)", (value) => {
+    expect(parse(value).success).toBe(true)
+  })
+
+  it.each([
+    ["+ 43 664 1234567", "a space between the + and the country code"],
+    ["+43  664 1234567", "two spaces in a row"],
+    ["+43 664 1234567 ", "a trailing space"],
+    ["+43--664 1234567", "two hyphens in a row"],
+    ["0043 664 1234567", "no leading +"],
+    ["+1234567", "only 7 digits"],
+    ["+1234567890123456", "16 digits"],
+    ["+43 (664) 1234567", "brackets"],
+  ])("rejects %s (%s)", (value) => {
+    expect(parse(value).success).toBe(false)
+  })
+
+  it("treats an empty value as no phone number", () => {
+    expect(parse("").success).toBe(true)
+  })
+})
+
+describe("normalizePhone", () => {
+  it("removes a space between the + and the country code", () => {
+    expect(normalizePhone("+ 43 664 1234567")).toBe("+43 664 1234567")
+  })
+
+  it("collapses repeated spaces and trims", () => {
+    expect(normalizePhone("  +43   664  1234567 ")).toBe("+43 664 1234567")
+  })
+
+  it("leaves spacing around a hyphen alone, because there is no obvious repair", () => {
+    expect(normalizePhone("+43 - 664 1234567")).toBe("+43 - 664 1234567")
+  })
+
+  // pasted numbers carry these; nobody types them. between digits they can only
+  // ever have meant a hyphen, and fp_admin.tel accepts none of them.
+  it.each([
+    ["\u2010", "hyphen U+2010"],
+    ["\u2011", "non-breaking hyphen"],
+    ["\u2012", "figure dash"],
+    ["\u2013", "en dash"],
+    ["\u2014", "em dash"],
+    ["\u2015", "horizontal bar"],
+    ["\u2212", "minus sign"],
+  ])("folds %s (%s) to a plain hyphen", (char) => {
+    expect(normalizePhone(`+43${char}664${char}1234567`)).toBe(
+      "+43-664-1234567"
+    )
+  })
+
+  it("strips the soft hyphen, which is invisible on screen", () => {
+    expect(normalizePhone("+43\u00AD664 1234567")).toBe("+43664 1234567")
+  })
+
+  it("collapses a non-breaking space like any other space", () => {
+    expect(normalizePhone("+43\u00A0664 1234567")).toBe("+43 664 1234567")
+  })
+
+  it("repairs a pasted number end to end", () => {
+    const pasted = "+\u00A043\u2013664\u20131234567"
+    expect(normalizePhone(pasted)).toBe("+43-664-1234567")
+    expect(
+      memberProfileSettingsSchema.shape.phone.safeParse(normalizePhone(pasted))
+        .success
+    ).toBe(true)
+  })
+})
+
+describe("memberProfileSettingsSchema last_name", () => {
+  // ~160 members migrated from the legacy site have no last name. they are
+  // expected to add one, so the schema keeps it required and the form tells
+  // them which field is holding the save button.
+  it("rejects a missing last name", () => {
+    expect(
+      memberProfileSettingsSchema.shape.last_name.safeParse(null).success
+    ).toBe(false)
+    expect(
+      memberProfileSettingsSchema.shape.last_name.safeParse("").success
+    ).toBe(false)
+  })
+
+  it("accepts a last name", () => {
+    expect(
+      memberProfileSettingsSchema.shape.last_name.safeParse("Doe").success
+    ).toBe(true)
+  })
+})
+
+describe("emailAddressValidator", () => {
+  const parse = (value: string) => emailAddressValidator.safeParse(value)
+
+  it.each([
+    "jane@example.com",
+    "a+tag@example.com",
+    "jean-luc.picard@example.co.uk",
+    "first_last@sub.example.org",
+    "UPPER@Example.COM",
+  ])("accepts %s", (value) => {
+    expect(parse(value).success).toBe(true)
+  })
+
+  // these mirror the mail_check1 constraint on the fp_admin.mail domain. if one
+  // starts passing, the app has drifted looser than the database and the
+  // address will fail on write instead of on the field.
+  it.each([
+    ["user@example-.com", "a trailing hyphen in a domain label"],
+    ["user@-example.com", "a leading hyphen in a domain label"],
+    ["user..name@example.com", "two dots in a row"],
+    [".user@example.com", "a leading dot"],
+    ["user.@example.com", "a trailing dot"],
+    ["user@localhost", "no dot in the domain"],
+    ["a@b.c", "a domain shorter than 4 characters"],
+    ["user@example.c0m", "a digit in the tld"],
+    ["first!last@example.com", "an atext character neither validator allows"],
+    [`${"x".repeat(64)}@example.com`, "a 64 octet local part"],
+  ])("rejects %s (%s)", (value) => {
+    expect(parse(value).success).toBe(false)
+  })
+
+  // the two rules that are narrower than the RFCs and are open with andreas.
+  // when the fp_admin.mail domain is relaxed, move these two into the accepted
+  // list above and update dbMailRegex / localPartMaxOctets in the same commit.
+  it("rejects an apostrophe, matching the database (RFC 5322 allows it)", () => {
+    expect(parse("o'brien@example.com").success).toBe(false)
+  })
+
+  it("rejects a 64 octet local part, matching the database (RFC 5321 allows it)", () => {
+    expect(parse(`${"x".repeat(63)}@example.com`).success).toBe(true)
+    expect(parse(`${"x".repeat(64)}@example.com`).success).toBe(false)
+  })
+})
+
+describe("booking contact email", () => {
+  // optionalEmailAddressValidator must keep delegating to emailAddressValidator
+  // rather than growing rules of its own: names.email is the same fp_admin.mail
+  // domain as members.email, so it needs the same mirror.
+  const parse = (value: string | null) =>
+    optionalEmailAddressValidator.safeParse(value)
+
+  it("accepts an empty contact, since a booking may use a link or phone", () => {
+    expect(parse(null).success).toBe(true)
+    expect(parse("").success).toBe(true)
+  })
+
+  it("applies the same rules as the account email field", () => {
+    expect(parse("jane@example.com").success).toBe(true)
+    expect(parse("user@example-.com").success).toBe(false)
+    expect(parse("o'brien@example.com").success).toBe(false)
+    expect(parse(`${"x".repeat(64)}@example.com`).success).toBe(false)
+  })
+})
+
+describe("memberProfileSettingsSchema pronouns", () => {
+  // mirrors members.pronouns: character varying(40) plus members_pronouns_check
+  const parse = (value: string) =>
+    memberProfileSettingsSchema.shape.pronouns.safeParse(value)
+
+  it("accepts a catalog-sized value", () => {
+    expect(parse("she/her").success).toBe(true)
+  })
+
+  it("caps at 40 characters, matching the column", () => {
+    expect(parse("x".repeat(40)).success).toBe(true)
+    expect(parse("x".repeat(41)).success).toBe(false)
+  })
+
+  it("trims, so the value can never fail the TRIM check", () => {
+    const result = parse("  she/her  ")
+    expect(result.success).toBe(true)
+    expect(result.data).toBe("she/her")
+  })
+})
+
+describe("adminMemberProfileSchema last_name", () => {
+  // an admin maintaining one of the ~160 legacy profiles with no last name must
+  // be able to save a link fix without inventing a name. the database only
+  // requires a last name on INSERT (update_members trigger), not on UPDATE.
+  it("accepts a missing last name in the admin panel", () => {
+    expect(
+      adminMemberProfileSchema.shape.last_name.safeParse(null).success
+    ).toBe(true)
+    expect(adminMemberProfileSchema.shape.last_name.safeParse("").success).toBe(
+      true
+    )
+  })
+
+  it("still requires one in the member's own form", () => {
+    expect(
+      memberProfileSettingsSchema.shape.last_name.safeParse(null).success
+    ).toBe(false)
+    expect(
+      memberProfileSettingsSchema.shape.last_name.safeParse("").success
+    ).toBe(false)
+  })
+})
+
+describe("adminProfileSchemaFor", () => {
+  // a last name that was never recorded may stay empty in the admin panel; one
+  // that exists must not be removable. the database only requires a last name
+  // on INSERT (update_members trigger), so this is the app's own guard.
+  it("accepts a missing last name when the member never had one", () => {
+    const schema = adminProfileSchemaFor(false, true)
+    expect(schema.shape.last_name.safeParse(null).success).toBe(true)
+    expect(schema.shape.last_name.safeParse("").success).toBe(true)
+  })
+
+  it("refuses to clear a last name the member has", () => {
+    const schema = adminProfileSchemaFor(false, false)
+    expect(schema.shape.last_name.safeParse(null).success).toBe(false)
+    expect(schema.shape.last_name.safeParse("").success).toBe(false)
+    expect(schema.shape.last_name.safeParse("Doe").success).toBe(true)
+  })
+
+  it("applies the same rule to admin_only members", () => {
+    expect(
+      adminProfileSchemaFor(true, true).shape.last_name.safeParse(null).success
+    ).toBe(true)
+    expect(
+      adminProfileSchemaFor(true, false).shape.last_name.safeParse(null).success
+    ).toBe(false)
+  })
+})
+
+describe("the apostrophe message", () => {
+  const messageFor = (value: string) =>
+    emailAddressValidator.safeParse(value).error?.issues[0]?.message
+
+  it("names the apostrophe when that is the only problem", () => {
+    expect(messageFor("o'brien@example.com")).toBe(apostropheEmailError)
+  })
+
+  it("falls back to the generic message when something else is wrong too", () => {
+    expect(messageFor("o'brien@example-.com")).toBe(invalidEmailError)
+    expect(messageFor("user@example-.com")).toBe(invalidEmailError)
+  })
+
+  it("reaches booking contact emails as well", () => {
+    expect(
+      optionalEmailAddressValidator.safeParse("o'brien@example.com").error
+        ?.issues[0]?.message
+    ).toBe(apostropheEmailError)
   })
 })

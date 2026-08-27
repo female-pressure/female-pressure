@@ -19,10 +19,12 @@ import {
   nonEmptyNameError,
 } from "@/lib/validation/errorMessages"
 import {
-  adminOnlyProfileSettingsSchema,
+  adminProfileSchemaFor,
   memberProfileSettingsSchema,
 } from "@/lib/validation/schemas"
+import { fieldLabel } from "@/lib/validation/fieldLabels"
 import {
+  normalizePhone,
   profileSettingsValidators as fieldValidators,
   urlValidator,
 } from "@/lib/validation/validators"
@@ -199,12 +201,71 @@ const AdminProfileEditForm = ({
 
   const nullEmptyString = (value: string) => (value === "" ? null : value)
 
+  const isAdminOnly = profile.member_status === "admin_only"
+
+  // a last name that was never recorded may stay empty here; one that exists
+  // must not be removable. taken from the loaded profile; the server re-decides
+  // from the database on save.
+  const lastNameMissing = profile.last_name === null
+  const adminSchema = adminProfileSchemaFor(isAdminOnly, lastNameMissing)
+
+  const singleFieldValidators = {
+    first_name: memberProfileSettingsSchema.shape.first_name,
+    last_name: adminSchema.shape.last_name,
+    nickname: memberProfileSettingsSchema.shape.nickname,
+    phone: memberProfileSettingsSchema.shape.phone,
+  }
+
+  const validateField = (name: string, value: string) => {
+    const validator =
+      singleFieldValidators[name as keyof typeof singleFieldValidators]
+    if (!validator) {
+      return
+    }
+    const result = validator.safeParse(value)
+    setErrors((prev) =>
+      result.success
+        ? deleteKey(prev, name)
+        : {
+            ...prev,
+            [name]: [result.error.issues[0]?.message || "invalid value"],
+          }
+    )
+  }
+
+  // a value that was already invalid when the panel opened gets its message
+  // straight away, so the field itself carries the outline and the explanation
+  // instead of only the note above the save button.
+  useEffect(() => {
+    Object.keys(singleFieldValidators).forEach((name) => {
+      const value = formData[name as keyof typeof formData]
+      validateField(name, typeof value === "string" ? value : "")
+    })
+    // runs once, on mount
+  }, [])
+
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
     const { name, value } = e.target
-    setFormData({ ...formData, [name]: nullEmptyString(value) })
 
+    // a value that lands in a field nobody is typing in was not typed: browser
+    // autofill, a paste into an unfocused field, an extension. it never gets a
+    // blur, so it has to be normalized and checked here. otherwise it sits in
+    // state invalid and invisible, and the save button stays off with nothing
+    // on the page to explain why.
+    const wasTyped = document.activeElement === e.target
+    const stored = !wasTyped && name === "phone" ? normalizePhone(value) : value
+
+    setFormData({ ...formData, [name]: nullEmptyString(stored) })
+
+    if (!wasTyped) {
+      validateField(name, stored)
+      return
+    }
+
+    // while the admin is typing, an error is cleared but not raised: a
+    // half-typed value is not a mistake yet. blur decides.
     if (errors && errors[name]) {
       setErrors(deleteKey(errors, name))
     }
@@ -215,62 +276,17 @@ const AdminProfileEditForm = ({
   ) => {
     const { name, value } = e.target
 
-    // Validate based on field name using schema field validators
-    if (name === "first_name") {
-      const result =
-        memberProfileSettingsSchema.shape.first_name.safeParse(value)
-      if (!result.success) {
-        setErrors({
-          ...errors,
-          [name]: [result.error.issues[0]?.message || "invalid value"],
-        })
-      } else if (errors) {
-        // clear error if validation passes
-        setErrors(deleteKey(errors, name))
-      }
-    } else if (name === "last_name") {
-      const result =
-        memberProfileSettingsSchema.shape.last_name.safeParse(value)
-      if (!result.success) {
-        setErrors({
-          ...errors,
-          [name]: [result.error.issues[0]?.message || "invalid value"],
-        })
-      } else if (errors) {
-        // clear error if validation passes
-        setErrors(deleteKey(errors, name))
-      }
-    } else if (name === "nickname") {
-      const result = memberProfileSettingsSchema.shape.nickname.safeParse(value)
-      if (!result.success) {
-        setErrors({
-          ...errors,
-          [name]: [result.error.issues[0]?.message || "invalid value"],
-        })
-      } else if (errors) {
-        // clear error if validation passes
-        setErrors(deleteKey(errors, name))
-      }
-    } else if (name === "phone") {
+    if (name === "phone") {
       const normalized = normalizePhone(value)
-
       setFormData((prev) => ({
         ...prev,
         phone: nullEmptyString(normalized),
       }))
-
-      const result =
-        memberProfileSettingsSchema.shape.phone.safeParse(normalized)
-      if (!result.success) {
-        setErrors({
-          ...errors,
-          [name]: [result.error.issues[0]?.message || "invalid value"],
-        })
-      } else if (errors) {
-        // clear error if validation passes
-        setErrors(deleteKey(errors, name))
-      }
+      validateField(name, normalized)
+      return
     }
+
+    validateField(name, value)
   }
 
   const handleDiscloseChange = async (name: string, value: DiscloseLevel) => {
@@ -353,20 +369,26 @@ const AdminProfileEditForm = ({
     setErrors((prev) => deleteKey(prev, "booking"))
   }
 
-  const normalizePhone = (value: string) => value.trim().replace(/\s+/g, " ")
-
-  const isAdminOnly = profile.member_status === "admin_only"
-
-  const isFormValid = useMemo(() => {
-    const schema = isAdminOnly
-      ? adminOnlyProfileSettingsSchema
-      : memberProfileSettingsSchema
-    const result = schema.safeParse(formData)
-    return (
-      result.success &&
-      (formData.aliases || []).every((a) => aliasValidator.safeParse(a).success)
-    )
+  // which fields fail the schema, so the note above the save button can name
+  // them. a value nobody ever focuses (a legacy profile with no last name, a
+  // number left behind by browser autofill) is otherwise invisible: the button
+  // simply stays off with nothing on the page to explain it.
+  const invalidFields = useMemo(() => {
+    const result = adminSchema.safeParse(formData)
+    const fields = result.success
+      ? []
+      : [...new Set(result.error.issues.map((issue) => String(issue.path[0])))]
+    if (
+      !(formData.aliases || []).every(
+        (a) => aliasValidator.safeParse(a).success
+      )
+    ) {
+      fields.push("aliases")
+    }
+    return fields
   }, [formData, isAdminOnly])
+
+  const isFormValid = invalidFields.length === 0
 
   // Check if form data has changed from initial state
   const hasFormChanged = useMemo(() => {
@@ -468,6 +490,10 @@ const AdminProfileEditForm = ({
       )
     )
   }, [formData])
+
+  // the form is dirty but something in it will not pass, so the save button is
+  // off and the note below it says which field
+  const saveBlocked = hasFormChanged && !isFormValid
 
   const canFormBeSaved =
     !isFormPending &&
@@ -750,8 +776,8 @@ const AdminProfileEditForm = ({
                   <br />
                   links must start with http:// or https://.
                   <br />
-                  phone numbers must start with + and country code [only + sign,
-                  digits, and spaces].
+                  phone numbers must start with + and country code, then only
+                  digits, spaces and hyphens [-].
                 </InfoBubble>
               </div>
               <BookingContactGroup
@@ -780,6 +806,7 @@ const AdminProfileEditForm = ({
               type="text"
               id="first_name"
               name="first_name"
+              autoComplete="off"
               placeholder="enter first name"
               value={formData.first_name || ""}
               onChange={handleChange}
@@ -800,7 +827,8 @@ const AdminProfileEditForm = ({
 
             <div className={styles.labelGroup}>
               <label htmlFor="last_name" className={styles.label}>
-                last name<span className={styles.asterisk}>*</span>
+                last name
+                {!lastNameMissing && <span className={styles.asterisk}>*</span>}
               </label>
               {isAdminOnly && <InfoBubble>{DISCLOSURE_NOTE}</InfoBubble>}
             </div>
@@ -808,6 +836,7 @@ const AdminProfileEditForm = ({
               type="text"
               id="last_name"
               name="last_name"
+              autoComplete="off"
               placeholder="enter last name"
               value={formData.last_name || ""}
               onChange={handleChange}
@@ -838,6 +867,7 @@ const AdminProfileEditForm = ({
                   type="text"
                   id="nickname"
                   name="nickname"
+                  autoComplete="off"
                   value={formData.nickname || ""}
                   onChange={handleChange}
                   onBlur={handleBlur}
@@ -946,7 +976,8 @@ const AdminProfileEditForm = ({
                 <InfoBubble>
                   please enter the phone number in international format,
                   starting with + followed by the country code [e.g. +43 1
-                  10000]. only the plus sign, numbers, and spaces are allowed.{" "}
+                  10000]. after the + and country code, only numbers, spaces and
+                  hyphens [-] are allowed.{" "}
                   {isAdminOnly && (
                     <>
                       <br />
@@ -960,6 +991,7 @@ const AdminProfileEditForm = ({
                 type="tel"
                 id="phone"
                 name="phone"
+                autoComplete="off"
                 value={formData.phone || ""}
                 onChange={handleChange}
                 onBlur={handleBlur}
@@ -989,6 +1021,7 @@ const AdminProfileEditForm = ({
               <textarea
                 id="blurb"
                 name="blurb"
+                autoComplete="off"
                 value={formData.blurb || ""}
                 onChange={handleChange}
                 maxLength={303}
@@ -1027,14 +1060,24 @@ const AdminProfileEditForm = ({
         </FlashMessage>
 
         {editable && (
-          <SubmitButton
-            disabled={!canFormBeSaved}
-            value={isFormPending ? "saving" : "save changes"}
-            className={classnames(
-              styles.submitButton,
-              canFormBeSaved && styles.floatingButton
+          <>
+            {saveBlocked && (
+              <p className={styles.saveBlockedNote} aria-live="polite">
+                please check {invalidFields.map(fieldLabel).join(", ")} before
+                saving
+              </p>
             )}
-          />
+
+            <SubmitButton
+              disabled={!canFormBeSaved}
+              value={isFormPending ? "saving" : "save changes"}
+              className={classnames(
+                styles.submitButton,
+                saveBlocked && styles.submitButtonWithNote,
+                canFormBeSaved && styles.floatingButton
+              )}
+            />
+          </>
         )}
       </form>
     </div>

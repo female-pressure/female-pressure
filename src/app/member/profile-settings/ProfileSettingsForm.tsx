@@ -20,7 +20,9 @@ import {
   memberProfileSettingsSchema,
   adminOnlyProfileSettingsSchema,
 } from "@/lib/validation/schemas"
+import { fieldLabel } from "@/lib/validation/fieldLabels"
 import {
+  normalizePhone,
   profileSettingsValidators as fieldValidators,
   urlValidator,
 } from "../../../lib/validation/validators"
@@ -178,12 +180,64 @@ const ProfileSettingsForm = ({
 
   const nullEmptyString = (value: string) => (value === "" ? null : value)
 
+  const singleFieldValidators = {
+    first_name: memberProfileSettingsSchema.shape.first_name,
+    last_name: memberProfileSettingsSchema.shape.last_name,
+    nickname: memberProfileSettingsSchema.shape.nickname,
+    phone: memberProfileSettingsSchema.shape.phone,
+  }
+
+  const validateField = (name: string, value: string) => {
+    const validator =
+      singleFieldValidators[name as keyof typeof singleFieldValidators]
+    if (!validator) {
+      return
+    }
+    const result = validator.safeParse(value)
+    setErrors((prev) =>
+      result.success
+        ? deleteKey(prev, name)
+        : {
+            ...prev,
+            [name]: [result.error.issues[0]?.message || "invalid value"],
+          }
+    )
+  }
+
+  // a value that was already invalid when the page opened gets its message
+  // straight away, so the field itself carries the outline and the explanation
+  // instead of only the warning at the top. members migrated from the legacy
+  // site with no last name are the case this exists for.
+  useEffect(() => {
+    Object.keys(singleFieldValidators).forEach((name) => {
+      const value = formData[name as keyof typeof formData]
+      validateField(name, typeof value === "string" ? value : "")
+    })
+    // runs once, on mount
+  }, [])
+
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
     const { name, value } = e.target
-    setFormData({ ...formData, [name]: nullEmptyString(value) })
 
+    // a value that lands in a field nobody is typing in was not typed: browser
+    // autofill, a paste into an unfocused field, an extension. it never gets a
+    // blur, so it has to be normalized and checked here. otherwise it sits in
+    // state invalid and invisible, and the save button stays off with nothing
+    // on the page to explain why.
+    const wasTyped = document.activeElement === e.target
+    const stored = !wasTyped && name === "phone" ? normalizePhone(value) : value
+
+    setFormData({ ...formData, [name]: nullEmptyString(stored) })
+
+    if (!wasTyped) {
+      validateField(name, stored)
+      return
+    }
+
+    // while the member is typing, an error is cleared but not raised: a
+    // half-typed value is not a mistake yet. blur decides.
     if (errors && errors[name]) {
       setErrors(deleteKey(errors, name))
     }
@@ -194,62 +248,17 @@ const ProfileSettingsForm = ({
   ) => {
     const { name, value } = e.target
 
-    // Validate based on field name using schema field validators
-    if (name === "first_name") {
-      const result =
-        memberProfileSettingsSchema.shape.first_name.safeParse(value)
-      if (!result.success) {
-        setErrors({
-          ...errors,
-          [name]: [result.error.issues[0]?.message || "invalid value"],
-        })
-      } else if (errors) {
-        // clear error if validation passes
-        setErrors(deleteKey(errors, name))
-      }
-    } else if (name === "last_name") {
-      const result =
-        memberProfileSettingsSchema.shape.last_name.safeParse(value)
-      if (!result.success) {
-        setErrors({
-          ...errors,
-          [name]: [result.error.issues[0]?.message || "invalid value"],
-        })
-      } else if (errors) {
-        // clear error if validation passes
-        setErrors(deleteKey(errors, name))
-      }
-    } else if (name === "nickname") {
-      const result = memberProfileSettingsSchema.shape.nickname.safeParse(value)
-      if (!result.success) {
-        setErrors({
-          ...errors,
-          [name]: [result.error.issues[0]?.message || "invalid value"],
-        })
-      } else if (errors) {
-        // clear error if validation passes
-        setErrors(deleteKey(errors, name))
-      }
-    } else if (name === "phone") {
+    if (name === "phone") {
       const normalized = normalizePhone(value)
-
       setFormData((prev) => ({
         ...prev,
         phone: nullEmptyString(normalized),
       }))
-
-      const result =
-        memberProfileSettingsSchema.shape.phone.safeParse(normalized)
-      if (!result.success) {
-        setErrors({
-          ...errors,
-          [name]: [result.error.issues[0]?.message || "invalid value"],
-        })
-      } else if (errors) {
-        // clear error if validation passes
-        setErrors(deleteKey(errors, name))
-      }
+      validateField(name, normalized)
+      return
     }
+
+    validateField(name, value)
   }
 
   const handleDiscloseChange = async (name: string, value: DiscloseLevel) => {
@@ -324,18 +333,42 @@ const ProfileSettingsForm = ({
     setErrors((prev) => deleteKey(prev, "booking"))
   }
 
-  const normalizePhone = (value: string) => value.trim().replace(/\s+/g, " ")
-
-  const isFormValid = useMemo(() => {
+  // which fields fail the schema, so the note above the save button can name
+  // them. a value nobody ever focuses (a legacy profile with no last name, a
+  // number left behind by browser autofill) is otherwise invisible: the button
+  // simply stays off with nothing on the page to explain it.
+  const invalidFields = useMemo(() => {
     const schema = isAdminOnly
       ? adminOnlyProfileSettingsSchema
       : memberProfileSettingsSchema
     const result = schema.safeParse(formData)
-    return (
-      result.success &&
-      (formData.aliases || []).every((a) => aliasValidator.safeParse(a).success)
-    )
-  }, [formData])
+    const fields = result.success
+      ? []
+      : [...new Set(result.error.issues.map((issue) => String(issue.path[0])))]
+    if (
+      !(formData.aliases || []).every(
+        (a) => aliasValidator.safeParse(a).success
+      )
+    ) {
+      fields.push("aliases")
+    }
+    return fields
+  }, [formData, isAdminOnly])
+
+  const isFormValid = invalidFields.length === 0
+
+  // what was already invalid when the page opened. useState's initialiser runs
+  // on the first render only, so this captures the loaded profile.
+  const [invalidOnLoad] = useState(() => invalidFields)
+
+  // the warning at the top is about the state the profile arrived in, so a
+  // field the member breaks while editing must never raise it: the banner sits
+  // above everything and would shove the page down mid-keystroke. that case
+  // gets the inline error on blur and the note above the save button instead.
+  // a field fixed during the session drops out of here, so the banner clears.
+  const loadProblems = invalidFields.filter((field) =>
+    invalidOnLoad.includes(field)
+  )
 
   // Check if form data has changed from initial state
   const hasFormChanged = useMemo(() => {
@@ -426,6 +459,10 @@ const ProfileSettingsForm = ({
     )
   }, [formData])
 
+  // the form is dirty but something in it will not pass, so the save button is
+  // off and the note below it says which field
+  const saveBlocked = hasFormChanged && !isFormValid
+
   const canFormBeSaved =
     !isFormPending &&
     isFormValid &&
@@ -446,6 +483,19 @@ const ProfileSettingsForm = ({
             <span className={flashStyles.message}>
               an admin is currently updating your profile. editing is paused for
               a few minutes [please check back shortly].
+            </span>
+          </div>
+        )}
+        {!isLocked && loadProblems.length > 0 && (
+          <div
+            className={classnames(
+              flashStyles.flashMessage,
+              flashStyles.warningFlashMessage
+            )}
+          >
+            <span className={flashStyles.message}>
+              please check the following before you can save changes:{" "}
+              {loadProblems.map(fieldLabel).join(", ")}
             </span>
           </div>
         )}
@@ -653,8 +703,8 @@ const ProfileSettingsForm = ({
                   <br />
                   links must start with http:// or https://.
                   <br />
-                  phone numbers must start with + and country code [only + sign,
-                  digits, and spaces].
+                  phone numbers must start with + and country code, then only
+                  digits, spaces and hyphens [-].
                 </InfoBubble>
               </div>
               <BookingContactGroup
@@ -694,6 +744,7 @@ const ProfileSettingsForm = ({
               type="text"
               id="first_name"
               name="first_name"
+              autoComplete="off"
               placeholder="enter first name"
               value={formData.first_name || ""}
               onChange={handleChange}
@@ -735,6 +786,7 @@ const ProfileSettingsForm = ({
               type="text"
               id="last_name"
               name="last_name"
+              autoComplete="off"
               placeholder="enter last name"
               value={formData.last_name || ""}
               onChange={handleChange}
@@ -776,6 +828,7 @@ const ProfileSettingsForm = ({
               type="text"
               id="nickname"
               name="nickname"
+              autoComplete="off"
               value={formData.nickname || ""}
               onChange={handleChange}
               onBlur={handleBlur}
@@ -873,8 +926,8 @@ const ProfileSettingsForm = ({
                 <InfoBubble>
                   please enter the phone number in international format,
                   starting with + followed by your country code [e.g. +43 1
-                  10000]. only the plus sign, numbers, and spaces are allowed.{" "}
-                  <br />
+                  10000]. after the + and country code, only numbers, spaces and
+                  hyphens [-] are allowed. <br />
                   <br />
                   you can choose whether you want to disclose your phone number
                   to other members [default setting], only to the admins
@@ -887,6 +940,7 @@ const ProfileSettingsForm = ({
               type="tel"
               id="phone"
               name="phone"
+              autoComplete="off"
               value={formData.phone || ""}
               onChange={handleChange}
               onBlur={handleBlur}
@@ -929,6 +983,7 @@ const ProfileSettingsForm = ({
           <textarea
             id="blurb"
             name="blurb"
+            autoComplete="off"
             value={formData.blurb || ""}
             onChange={handleChange}
             maxLength={303}
@@ -961,11 +1016,19 @@ const ProfileSettingsForm = ({
             {flashMessage?.message}
           </FlashMessage>
 
+          {saveBlocked && (
+            <p className={styles.saveBlockedNote} aria-live="polite">
+              please check {invalidFields.map(fieldLabel).join(", ")} before
+              saving
+            </p>
+          )}
+
           <SubmitButton
             disabled={!canFormBeSaved}
             value={isFormPending ? "saving" : "save changes"}
             className={classnames(
               styles.submitButton,
+              saveBlocked && styles.submitButtonWithNote,
               canFormBeSaved && styles.floatingButton
             )}
           />
