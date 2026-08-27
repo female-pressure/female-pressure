@@ -11,6 +11,7 @@ import RecursiveDropdownField from "./RecursiveDropdownField"
 import closeIcon from "../../../public/symbols/xSymbol.svg"
 import arrowDownIcon from "../../../public/symbols/arrow-down.svg"
 import styles from "./search.module.scss"
+import { useCoarsePointer } from "@/hooks/useCoarsePointer"
 
 interface Props {
   title: "location"
@@ -27,6 +28,7 @@ interface Props {
 }
 
 const LocationFilterTree = (props: Props) => {
+  const isCoarsePointer = useCoarsePointer()
   const [term, setTerm] = useState<string>("")
   const [openContinents, setOpenContinents] = useState<string[]>([])
   const [openCountries, setOpenCountries] = useState<string[]>([])
@@ -203,7 +205,8 @@ const LocationFilterTree = (props: Props) => {
           }}
         >
           <SearchInput
-            autoFocus={props.isOpen}
+            // on a touch device the keyboard would cover the list you came to browse
+            autoFocus={props.isOpen && !isCoarsePointer}
             placeholder={`search for a ${props.title}`}
             value={term}
             onChange={setTerm}

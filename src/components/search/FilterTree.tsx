@@ -9,6 +9,7 @@ import DropdownField from "./DropdownField"
 import arrowDownIcon from "../../../public/symbols/arrow-down.svg"
 import closeIcon from "../../../public/symbols/xSymbol.svg"
 import styles from "./search.module.scss"
+import { useCoarsePointer } from "@/hooks/useCoarsePointer"
 
 interface Props {
   title: "music genre" | "work field"
@@ -30,6 +31,7 @@ interface Props {
 }
 
 const FilterTree = (props: Props) => {
+  const isCoarsePointer = useCoarsePointer()
   const [term, setTerm] = useState<string>("")
   const [openParents, setOpenParents] = useState<string[]>([])
   const [initialParents, setInitialParents] = useState<string[]>([])
@@ -250,7 +252,8 @@ const FilterTree = (props: Props) => {
           }}
         >
           <SearchInput
-            autoFocus={props.isOpen}
+            // on a touch device the keyboard would cover the list you came to browse
+            autoFocus={props.isOpen && !isCoarsePointer}
             placeholder={`search for a ${props.title}`}
             value={term}
             onChange={setTerm}
