@@ -25,10 +25,12 @@ interface Props {
   setSelectedCountries: (selected: string[]) => void
   setSelectedCities: (selected: string[]) => void
   resultCount: number
+  presentation?: "panel" | "sheet"
 }
 
 const LocationFilterTree = (props: Props) => {
   const isCoarsePointer = useCoarsePointer()
+  const isSheet = props.presentation === "sheet"
   const [term, setTerm] = useState<string>("")
   const [openContinents, setOpenContinents] = useState<string[]>([])
   const [openCountries, setOpenCountries] = useState<string[]>([])
@@ -52,6 +54,22 @@ const LocationFilterTree = (props: Props) => {
       setInitialCities([...props.selectedCities])
     }
   }, [props.isOpen])
+
+  useEffect(() => {
+    if (!isSheet) {
+      return
+    }
+
+    if (props.isOpen) {
+      document.body.classList.add("sheet-open")
+    } else {
+      document.body.classList.remove("sheet-open")
+    }
+
+    return () => {
+      document.body.classList.remove("sheet-open")
+    }
+  }, [isSheet, props.isOpen])
 
   const handleParentToggle =
     (setOpenParents: typeof setOpenContinents | typeof setOpenCountries) =>
@@ -128,11 +146,6 @@ const LocationFilterTree = (props: Props) => {
     props.toggleOpen()
   }
 
-  // Close the open dropdown from the keyboard. Uses a document-level listener
-  // rather than an onKeyDown on the wrapper because once an item is ticked the
-  // focus leaves the search field and the clicked rows are not focusable, so key
-  // events would no longer reach the wrapper. handleSave/handleCancel are in the
-  // deps so the listener always sees the current selection, never a stale one.
   useEffect(() => {
     if (!props.isOpen) {
       return
@@ -154,7 +167,11 @@ const LocationFilterTree = (props: Props) => {
 
   return (
     <div
-      className={styles.dropdownWrapper}
+      className={classnames(
+        styles.dropdownWrapper,
+        isSheet && styles.sheet,
+        isSheet && props.isOpen && styles.sheetOpen
+      )}
       onFocus={() => setIsFocused(true)}
       onBlur={() => setIsFocused(false)}
     >

@@ -303,7 +303,8 @@ export default function Step2({
             setSelectedChildren={handleWorkFieldSelect}
             resultCount={selectedWorkFields.length}
             hasError={!!errors.workfields && !workFieldsOpen}
-            isMobileModal={true}
+            presentation="sheet"
+            mode="picker"
             selectedCount={selectedWorkFields.length}
             maxLimit={maxCatalogLimits.join_work_fields}
           />
