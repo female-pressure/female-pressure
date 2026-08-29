@@ -20,6 +20,7 @@ const fieldLabels: Record<string, string> = {
   links: "web links",
   phone: "phone number",
   disclose: "privacy settings",
+  year_deceased: "deceased year",
 }
 
 export const fieldLabel = (name: string) => fieldLabels[name] ?? name

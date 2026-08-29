@@ -24,9 +24,13 @@ import {
 } from "@/lib/validation/schemas"
 import { fieldLabel } from "@/lib/validation/fieldLabels"
 import {
+  firstYearDeceased,
+  isYearDeceasedValid,
+  latestYearDeceased,
   normalizePhone,
   profileSettingsValidators as fieldValidators,
   urlValidator,
+  yearDeceasedError,
 } from "@/lib/validation/validators"
 
 import { useResettableActionState } from "@/hooks/action"
@@ -439,8 +443,7 @@ const AdminProfileEditForm = ({
   // year_deceased lives in its own state (admin-only, kept out of formData and
   // the shared schema), so it carries its own validity and change checks that
   // feed the save button alongside the profile fields
-  const isYearDeceasedValid =
-    yearDeceased === "" || /^\d{4}$/.test(yearDeceased)
+  const hasValidYearDeceased = isYearDeceasedValid(yearDeceased)
   const yearDeceasedChanged =
     yearDeceased !==
     ((state.profile
@@ -492,17 +495,27 @@ const AdminProfileEditForm = ({
   }, [formData])
 
   // the form is dirty but something in it will not pass, so the save button is
-  // off and the note below it says which field
-  const saveBlocked = hasFormChanged && !isFormValid
+  // off and the note below it says which field. year_deceased is not in
+  // formData, so it is appended here rather than coming out of the schema.
+  const blockedFields = hasValidYearDeceased
+    ? invalidFields
+    : [...invalidFields, "year_deceased"]
+  const saveBlocked =
+    (hasFormChanged || yearDeceasedChanged) && blockedFields.length > 0
 
   const canFormBeSaved =
     !isFormPending &&
     isFormValid &&
-    isYearDeceasedValid &&
+    hasValidYearDeceased &&
     !hasDuplicates &&
     (hasFormChanged || yearDeceasedChanged)
 
   const isDeceased = profile.member_status === "deceased_member"
+
+  // the database only lets a year be set from member_status member (the trigger
+  // then flips it to deceased_member) and cleared again from deceased_member.
+  // offering the field on any other status just fails on write.
+  const canSetYearDeceased = isDeceased || profile.member_status === "member"
 
   // applicants and approved members are managed in the join/approval flow, so
   // their profile opens read-only here (the comment field, on the account tab,
@@ -515,7 +528,6 @@ const AdminProfileEditForm = ({
   // can still be filled in
   const show = (hasValue: boolean) => editable || hasValue
 
-  const hasYearDeceased = yearDeceased !== ""
   const hasAliases = (formData.aliases?.length ?? 0) > 0
   const hasBands = (formData.bands?.length ?? 0) > 0
   const hasLocations = (formData.locations?.length ?? 0) > 0
@@ -543,11 +555,24 @@ const AdminProfileEditForm = ({
             !editable && adminStyles.readOnlyFieldset
           )}
         >
-          {show(hasYearDeceased) && (
+          {canSetYearDeceased && (
             <div className={styles.formGroup}>
-              <label htmlFor="year_deceased" className={styles.label}>
-                deceased
-              </label>
+              <div
+                className={classnames(
+                  styles.labelGroup,
+                  adminStyles.yearLabelGroup
+                )}
+              >
+                <label htmlFor="year_deceased" className={styles.label}>
+                  deceased
+                </label>
+                <InfoBubble>
+                  setting a year marks this member as deceased [the status
+                  changes to deceased_member and any admin status is removed].
+                  clearing it sets the status back to member. the year has to be
+                  between {firstYearDeceased} and {latestYearDeceased()}.
+                </InfoBubble>
+              </div>
               <input
                 id="year_deceased"
                 name="year_deceased"
@@ -557,12 +582,24 @@ const AdminProfileEditForm = ({
                 maxLength={4}
                 placeholder="yyyy"
                 value={yearDeceased}
-                onChange={(event) =>
+                onChange={(event) => {
                   setYearDeceased(
                     event.target.value.replace(/\D/g, "").slice(0, 4)
                   )
+                  setErrors((prev) => deleteKey(prev, "year_deceased"))
+                }}
+                onBlur={(event) =>
+                  setErrors((prev) =>
+                    isYearDeceasedValid(event.target.value)
+                      ? deleteKey(prev, "year_deceased")
+                      : { ...prev, year_deceased: [yearDeceasedError()] }
+                  )
                 }
-                className={classnames(styles.input, adminStyles.yearInput)}
+                className={classnames(
+                  styles.input,
+                  adminStyles.yearInput,
+                  errors?.year_deceased && styles.inputError
+                )}
               />
               {errors?.year_deceased && (
                 <InputError error={errors.year_deceased} />
@@ -1063,7 +1100,7 @@ const AdminProfileEditForm = ({
           <>
             {saveBlocked && (
               <p className={styles.saveBlockedNote} aria-live="polite">
-                please check {invalidFields.map(fieldLabel).join(", ")} before
+                please check {blockedFields.map(fieldLabel).join(", ")} before
                 saving
               </p>
             )}

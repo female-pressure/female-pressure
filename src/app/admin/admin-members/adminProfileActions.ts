@@ -1,5 +1,9 @@
 "use server"
 
+import {
+  isYearDeceasedValid,
+  yearDeceasedError,
+} from "@/lib/validation/validators"
 import type { Member } from "@/interfaces/models/members"
 
 import { describeDatabaseError } from "@/lib/validation/databaseErrors"
@@ -41,12 +45,12 @@ export async function updateMemberProfileAsAdmin(
 
   // year_deceased is superadmin-only, so it stays out of the shared member
   // schema and is validated here: empty clears it (null), otherwise it has to
-  // be four digits.
+  // pass the range the database checks -- see isYearDeceasedValid.
   const trimmedYear = yearDeceased.trim()
-  if (trimmedYear !== "" && !/^\d{4}$/.test(trimmedYear)) {
+  if (!isYearDeceasedValid(trimmedYear)) {
     return {
       success: false,
-      errors: { year_deceased: ["enter a four digit year or leave it empty"] },
+      errors: { year_deceased: [yearDeceasedError()] },
     }
   }
   const year_deceased = trimmedYear === "" ? null : Number(trimmedYear)

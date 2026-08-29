@@ -18,10 +18,14 @@ import {
 import {
   decodeWebLink,
   emailAddressValidator,
+  firstYearDeceased,
+  isYearDeceasedValid,
+  latestYearDeceased,
   normalizeUrlForStorage,
   urlValidator,
   normalizePhone,
   optionalEmailAddressValidator,
+  yearDeceasedError,
 } from "@/lib/validation/validators"
 
 describe("memberProfileSettingsSchema", () => {
@@ -786,5 +790,54 @@ describe("links carrying credentials", () => {
     expect(
       urlValidator.safeParse("https://example.com/x?to=a@b.com").success
     ).toBe(true)
+  })
+})
+
+// mirrors the database check on members.year_deceased:
+// (year_deceased >= 1990) AND (year_deceased <= EXTRACT(year FROM CURRENT_DATE)).
+// the upper bound moves with the year, so the tests compute it rather than
+// naming one -- a fixed year here would turn red on 1 january.
+describe("isYearDeceasedValid", () => {
+  const thisYear = new Date().getFullYear()
+
+  it("accepts an empty value, which clears the year", () => {
+    expect(isYearDeceasedValid("")).toBe(true)
+    expect(isYearDeceasedValid("   ")).toBe(true)
+  })
+
+  it.each([String(firstYearDeceased), "1991", "2000", String(thisYear)])(
+    "accepts %s",
+    (value) => {
+      expect(isYearDeceasedValid(value)).toBe(true)
+    }
+  )
+
+  it.each([
+    String(firstYearDeceased - 1),
+    String(thisYear + 1),
+    "0000",
+    "1234",
+  ])("refuses %s, outside the range the database allows", (value) => {
+    expect(isYearDeceasedValid(value)).toBe(false)
+  })
+
+  it.each(["999", "12345", "19a9", "20 0", "-1990", "1990.0"])(
+    "refuses %s, which is not four digits",
+    (value) => {
+      expect(isYearDeceasedValid(value)).toBe(false)
+    }
+  )
+
+  it("trims before checking, as the server action does", () => {
+    expect(isYearDeceasedValid(` ${thisYear} `)).toBe(true)
+  })
+
+  it("tracks the current year rather than a fixed upper bound", () => {
+    expect(latestYearDeceased()).toBe(thisYear)
+  })
+
+  it("names both bounds in its message", () => {
+    expect(yearDeceasedError()).toContain(String(firstYearDeceased))
+    expect(yearDeceasedError()).toContain(String(thisYear))
   })
 })

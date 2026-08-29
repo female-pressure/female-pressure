@@ -171,6 +171,30 @@ const normalizePhone = (value: string) =>
     // a space between the + and the country code is never meaningful
     .replace(/^\+\s/, "+")
 
+// members.year_deceased is checked in the database as
+// (year_deceased >= 1990) AND (year_deceased <= EXTRACT(year FROM CURRENT_DATE)).
+// mirrored here so an admin gets a message on the field rather than a constraint
+// error. the upper bound moves with the year, so it is computed, not fixed.
+const firstYearDeceased = 1990
+const latestYearDeceased = () => new Date().getFullYear()
+
+// empty is valid: it means the member is not marked as deceased
+const isYearDeceasedValid = (value: string) => {
+  const year = value.trim()
+  if (year === "") {
+    return true
+  }
+  if (!/^\d{4}$/.test(year)) {
+    return false
+  }
+  return (
+    Number(year) >= firstYearDeceased && Number(year) <= latestYearDeceased()
+  )
+}
+
+const yearDeceasedError = () =>
+  `please enter a year between ${firstYearDeceased} and ${latestYearDeceased()}, or leave it empty`
+
 const stringMax = (max = 50) =>
   string().trim().max(max, `the maximum length is ${max} characters`)
 const bookingRegionValidator = nullable(stringMax(50))
@@ -266,6 +290,9 @@ export {
   displayNameValidator,
   emailAddressValidator,
   decodeWebLink,
+  firstYearDeceased,
+  isYearDeceasedValid,
+  latestYearDeceased,
   normalizePhone,
   normalizeUrlForStorage,
   optionalEmailAddressValidator,
@@ -276,4 +303,5 @@ export {
   slugValidator,
   stringMax,
   urlValidator,
+  yearDeceasedError,
 }
