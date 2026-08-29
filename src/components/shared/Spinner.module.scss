@@ -62,3 +62,60 @@ $green-dot: #35ce50;
     font-size: 4rem;
   }
 }
+
+.spinner {
+  &.slow {
+    animation-duration: 4s;
+
+    &::after {
+      animation-duration: 2s;
+    }
+
+    &::before {
+      animation-duration: 1.5s;
+    }
+  }
+
+  &.slower {
+    animation-duration: 6s;
+
+    &::after {
+      animation-duration: 3s;
+    }
+
+    &::before {
+      animation-duration: 2s;
+    }
+  }
+
+  &.slowest {
+    animation-duration: 8s;
+
+    &::after {
+      animation-duration: 4s;
+    }
+
+    &::before {
+      animation-duration: 3s;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    &,
+    &.slow,
+    &.slower,
+    &.slowest {
+      animation-duration: 8s;
+
+      &::after {
+        animation-duration: 4s;
+      }
+
+      &::before {
+        animation-duration: 3s;
+      }
+    }
+  }
+}

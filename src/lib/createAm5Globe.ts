@@ -357,11 +357,17 @@ export function createAm5Globe(opts: GlobeOptions) {
     })
   }
 
-  const rotationTimeout = opts.delayAnimation
-    ? setTimeout(startRotation, 3000)
-    : undefined
+  // Respect the OS "reduce motion" setting
+  const prefersReducedMotion =
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
-  if (!opts.delayAnimation) {
+  const rotationTimeout =
+    opts.delayAnimation && !prefersReducedMotion
+      ? setTimeout(startRotation, 3000)
+      : undefined
+
+  if (!opts.delayAnimation && !prefersReducedMotion) {
     startRotation()
   }
 
