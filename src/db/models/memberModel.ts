@@ -1,4 +1,5 @@
 import type DiscloseLevel from "@/interfaces/DiscloseLevel"
+import { genericDatabaseError } from "@/lib/validation/databaseErrors"
 import type { Member, MemberProfileData } from "@/interfaces/models/members"
 import type { Role } from "@/interfaces/Role"
 import type MemberStatus from "@/interfaces/MemberStatus"
@@ -463,7 +464,9 @@ async function setupAdminOnlyProfile(
     return err([
       error instanceof DataBaseError
         ? error
-        : new DataBaseError((error as Error).message),
+        : // postgres's own text must not reach the page. the raw error goes to
+          // the log with a reference the member can quote.
+          new DataBaseError(genericDatabaseError(error)),
     ])
   }
 

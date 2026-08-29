@@ -1,0 +1,91 @@
+import type FormError from "@/interfaces/FormError"
+
+import { randomBytes } from "crypto"
+
+import {
+  internalServerErrorWithReference,
+  invalidEmailError,
+  invalidPhoneNumberError,
+  invalidUrlError,
+} from "./errorMessages"
+
+// postgres error codes, https://www.postgresql.org/docs/15/errcodes-appendix.html
+const checkViolation = "23514"
+
+// a short code shown to the member and logged beside the raw error, so a
+// screenshot is enough for an admin to find the exact failure in
+// ~/prod/node_server/. no i, l, o, 0 or 1, which are misread when copied by hand.
+const referenceAlphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
+const newReference = () =>
+  Array.from(randomBytes(6))
+    .map((byte) => referenceAlphabet[byte % referenceAlphabet.length])
+    .join("")
+
+interface PostgresError extends Error {
+  code?: string
+  // set when the value failed a domain's constraint rather than a table's
+  datatype_name?: string
+}
+
+const isPostgresError = (error: unknown): error is PostgresError =>
+  error instanceof Error && typeof (error as PostgresError).code === "string"
+
+// a domain violation names the domain, not the column, so the field is inferred
+// from which form field uses that domain. the message is the same one the member
+// would have seen had the app caught it, rather than a second vocabulary for the
+// same problem.
+const fieldByDomain: Record<string, { field: string; message: string }> = {
+  tel: { field: "phone", message: invalidPhoneNumberError },
+  mail: { field: "email", message: invalidEmailError },
+  link: { field: "links", message: invalidUrlError },
+}
+
+/**
+ * Turn a database error into something a member can act on.
+ *
+ * Postgres's own message names schemas, domains and constraints
+ * ("value for domain fp_admin.link violates check constraint
+ * link_check2_decode") and says nothing anyone can do anything about, so it must
+ * never reach the page. Where the error identifies a domain we know, this
+ * returns a field error, which puts the field into its error state with an
+ * inline message and shows the ordinary "there were some errors" flash.
+ * Everything else gets the generic flash.
+ *
+ * The app mirrors all three domains, so reaching this at all means the mirror
+ * and the domain have drifted. The raw error still goes to the server log.
+ */
+const describeDatabaseError = (
+  error: unknown
+): { errors: FormError } | { error: string } => {
+  const known =
+    isPostgresError(error) &&
+    error.code === checkViolation &&
+    error.datatype_name
+      ? fieldByDomain[error.datatype_name]
+      : undefined
+
+  if (known) {
+    // the member can fix this one themselves, so no reference is needed. it is
+    // still logged: reaching here means the app accepted a value the domain
+    // refused, so a mirror has drifted.
+    // eslint-disable-next-line no-console
+    console.error("[mirror drift]", error)
+    return { errors: { [known.field]: [known.message] } }
+  }
+
+  return { error: genericDatabaseError(error) }
+}
+
+/**
+ * The message for a failure nobody can act on, with a reference logged beside
+ * the raw error. Exported for the few places that build their own error result
+ * rather than throwing.
+ */
+const genericDatabaseError = (error: unknown): string => {
+  const reference = newReference()
+  // eslint-disable-next-line no-console
+  console.error(`[${reference}]`, error)
+  return internalServerErrorWithReference(reference)
+}
+
+export { describeDatabaseError, genericDatabaseError }

@@ -15,6 +15,7 @@ import {
   adminOnlyProfileSettingsSchema,
 } from "@/lib/validation/schemas"
 import { recordLockedByAdminError } from "@/lib/validation/errorMessages"
+import { describeDatabaseError } from "@/lib/validation/databaseErrors"
 
 export async function update(profileData: Member) {
   const session = await auth()
@@ -62,8 +63,6 @@ export async function update(profileData: Member) {
     }
     return { success: true, profile: result.value }
   } catch (error: unknown) {
-    // eslint-disable-next-line no-console
-    console.error(error)
-    return { success: false, error: (error as Error).message }
+    return { success: false, ...describeDatabaseError(error) }
   }
 }

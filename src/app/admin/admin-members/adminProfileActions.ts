@@ -2,6 +2,7 @@
 
 import type { Member } from "@/interfaces/models/members"
 
+import { describeDatabaseError } from "@/lib/validation/databaseErrors"
 import { requireSuperadmin } from "@/lib/auth-server"
 import { MemberNotFoundError } from "@/db/db"
 import {
@@ -93,8 +94,6 @@ export async function updateMemberProfileAsAdmin(
     }
     return { success: true, profile: result.value }
   } catch (error: unknown) {
-    // eslint-disable-next-line no-console
-    console.error(error)
-    return { success: false, error: (error as Error).message }
+    return { success: false, ...describeDatabaseError(error) }
   }
 }

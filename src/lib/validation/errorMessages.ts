@@ -3,7 +3,16 @@
 const firstNameRequiredError = "we need the first name"
 const lastNameRequiredError = "we need the last name"
 const invalidEmailError = "please enter a valid email address"
+const invalidPhoneNumberError = "please enter a valid phone number"
 const invalidUrlError = "please enter a valid link including http"
+// the one url problem with no obvious repair: which # starts the fragment is a
+// choice only the member can make. bare brackets and a lone % are encoded for
+// them on blur instead (see encodeReservedLiterals).
+const multipleFragmentsError = "a link can only contain one # sign"
+// https://female-pressure.net@evil.com/ reads as a female:pressure link and goes
+// to evil.com, because everything before the @ is a username. profile links are
+// public and clickable, so this is refused rather than explained away.
+const credentialsInUrlError = "a link can't contain an @ sign before the domain"
 const duplicateEntryError = "this value has already been added"
 const duplicateLinkError = "this link has already been added"
 const aliasMatchesDisplayNameError =
@@ -22,6 +31,12 @@ const memberAlreadyDeletedError = "this member profile was already deleted"
 
 const internalServerError =
   "an unexpected error occurred. please try again later."
+// the same thing with a reference the member can quote. the raw database error
+// is logged beside this code, so an admin can find the exact failure from a
+// screenshot without the message itself having to describe our schema on a
+// public form.
+const internalServerErrorWithReference = (reference: string) =>
+  `an unexpected error occurred [code ${reference}]`
 
 const emailExistsCode = "email-exists"
 
@@ -30,7 +45,10 @@ export {
   duplicateEntryError,
   duplicateLinkError,
   invalidEmailError,
+  invalidPhoneNumberError,
   invalidUrlError,
+  credentialsInUrlError,
+  multipleFragmentsError,
   firstNameRequiredError,
   lastNameRequiredError,
   nonEmptyNameError,
@@ -44,6 +62,7 @@ export {
   memberAlreadyDeletedError,
   // general errors
   internalServerError,
+  internalServerErrorWithReference,
   // join flow: email already in use (code, resolved to a rich message client-side)
   emailExistsCode,
 }

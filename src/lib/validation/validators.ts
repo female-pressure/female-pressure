@@ -1,18 +1,51 @@
 import { nullable, regexes, string, url } from "zod"
-import { invalidEmailError, invalidUrlError } from "./errorMessages"
+import {
+  credentialsInUrlError,
+  invalidEmailError,
+  invalidUrlError,
+  multipleFragmentsError,
+} from "./errorMessages"
+
+// mirrors link_check2_decode on the fp_admin.link domain. tested against the
+// decoded value, because that is what gets written (see decodeWebLink).
+const linkCheck2Regex =
+  /([\][]|%(?!(25|3F|23|5B|5D|21|24|26|27|28|29|2A|2B|2C|3B|3D|3A|40|2F))|#[^#]*#)/i
 
 const urlValidator = url({
   protocol: /^https?$/,
   hostname: regexes.domain,
   message: invalidUrlError,
   normalize: true,
+}).superRefine((value, ctx) => {
+  // RFC 3986 allows user:password@ before the host. link_check1_auth leaves that
+  // alternative out, and so does this: it is the url-spoofing trick, and profile
+  // links are public and clickable.
+  if (/^https?:\/\/[^/?#]*@/i.test(value)) {
+    ctx.addIssue({ code: "custom", message: credentialsInUrlError })
+    return
+  }
+  if (linkCheck2Regex.test(decodeWebLink(value))) {
+    ctx.addIssue({ code: "custom", message: multipleFragmentsError })
+  }
 })
+
+// two characters a member can only have meant one way, repaired on blur rather
+// than refused: a lone % (one not introducing an escape) has to be written %25,
+// and a bare square bracket %5B or %5D, or link_check2_decode rejects the value.
+// telling someone to type %5B is asking too much; there is exactly one thing
+// they meant. a second # is not repaired, because which one is the fragment is
+// a real choice.
+const encodeReservedLiterals = (value: string) =>
+  value
+    .replace(/%(?![0-9a-f]{2})/gi, "%25")
+    .replace(/\[/g, "%5B")
+    .replace(/\]/g, "%5D")
 
 // the value urlValidator would store, so a form can show it on blur instead of
 // letting it appear after a save. returns the input untouched when it is not a
 // valid url.
 const normalizeUrlForStorage = (value: string) => {
-  const parsed = urlValidator.safeParse(value)
+  const parsed = urlValidator.safeParse(encodeReservedLiterals(value))
   return parsed.success ? parsed.data : value
 }
 

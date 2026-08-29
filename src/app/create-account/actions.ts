@@ -1,5 +1,6 @@
 "use server"
 
+import { genericDatabaseError } from "@/lib/validation/databaseErrors"
 import { createAccount } from "@/db/models/memberApplicationModel"
 import { createAccountSchema } from "@/lib/validation/schemas"
 import { checkCatalogLimits } from "@/lib/validation/catalogLimits"
@@ -57,11 +58,9 @@ export async function createAccountAction(
       success: true,
     }
   } catch (error: unknown) {
-    // eslint-disable-next-line no-console
-    console.error(error)
     return {
       success: false,
-      errors: { general: [(error as Error).message] },
+      errors: { general: [genericDatabaseError(error)] },
     }
   }
 }

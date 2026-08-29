@@ -7,9 +7,19 @@ import {
   signInSchema,
   joinFormSchema,
 } from "@/lib/validation/schemas"
+import { describeDatabaseError } from "@/lib/validation/databaseErrors"
+import {
+  credentialsInUrlError,
+  invalidEmailError,
+  invalidPhoneNumberError,
+  invalidUrlError,
+  multipleFragmentsError,
+} from "@/lib/validation/errorMessages"
 import {
   decodeWebLink,
   emailAddressValidator,
+  normalizeUrlForStorage,
+  urlValidator,
   normalizePhone,
   optionalEmailAddressValidator,
 } from "@/lib/validation/validators"
@@ -651,5 +661,130 @@ describe("decodeWebLink", () => {
     expect(decodeWebLink("https://example.com/x?q=a&b=c")).toBe(
       "https://example.com/x?q=a&b=c"
     )
+  })
+})
+
+describe("urls the link domain would refuse", () => {
+  // repaired on blur, because there is exactly one thing the member meant
+  it.each([
+    ["https://example.com/path[1]", "https://example.com/path%5B1%5D"],
+    ["https://example.com/100%", "https://example.com/100%25"],
+    ["https://example.com/a[b]c", "https://example.com/a%5Bb%5Dc"],
+  ])("encodes %s on blur", (typed, stored) => {
+    expect(normalizeUrlForStorage(typed)).toBe(stored)
+  })
+
+  it("leaves an escape that is already correct alone", () => {
+    expect(normalizeUrlForStorage("https://example.com/a%20b")).toBe(
+      "https://example.com/a%20b"
+    )
+    expect(normalizeUrlForStorage("https://example.com/a%2Fb")).toBe(
+      "https://example.com/a%2Fb"
+    )
+  })
+
+  // not repairable: which # starts the fragment is the member's choice
+  it("refuses a second # with a message naming it", () => {
+    const result = urlValidator.safeParse("https://example.com/#a#b")
+    expect(result.success).toBe(false)
+    expect(result.error?.issues[0]?.message).toBe(multipleFragmentsError)
+  })
+
+  // what is stored has to survive decoding and still satisfy the domain
+  it.each([
+    "https://example.com/path[1]",
+    "https://example.com/100%",
+    "https://example.com/a b",
+    "https://example.com/über",
+    "https://example.com/x?q=a&b=c",
+  ])("%s survives blur, validation and decoding", (typed) => {
+    const stored = normalizeUrlForStorage(typed)
+    expect(urlValidator.safeParse(stored).success).toBe(true)
+    const written = decodeWebLink(stored)
+    const linkCheck2 =
+      /([\][]|%(?!(25|3F|23|5B|5D|21|24|26|27|28|29|2A|2B|2C|3B|3D|3A|40|2F))|#[^#]*#)/i
+    expect(linkCheck2.test(written)).toBe(false)
+  })
+})
+
+describe("describeDatabaseError", () => {
+  const pgError = (code: string, datatype_name?: string) =>
+    Object.assign(
+      new Error(
+        'value for domain fp_admin.link violates check constraint "link_check2_decode"'
+      ),
+      { code, datatype_name }
+    )
+
+  // the whole point: postgres's own text names schemas, domains and constraints
+  // and must never reach the page
+  it("never returns the raw postgres message", () => {
+    const result = describeDatabaseError(pgError("23514", "link"))
+    expect(JSON.stringify(result)).not.toContain("fp_admin")
+    expect(JSON.stringify(result)).not.toContain("constraint")
+  })
+
+  it.each([
+    ["tel", "phone", invalidPhoneNumberError],
+    ["mail", "email", invalidEmailError],
+    ["link", "links", invalidUrlError],
+  ])("maps the %s domain to the %s field", (domain, field, message) => {
+    expect(describeDatabaseError(pgError("23514", domain))).toEqual({
+      errors: { [field]: [message] },
+    })
+  })
+
+  // the fallback carries a reference the member can quote, logged beside the raw
+  // error so a screenshot is enough to find the failure in the server log
+  const withCode = /^an unexpected error occurred \[code [A-Z2-9]{6}\]$/
+
+  it.each([
+    ["an unknown domain", pgError("23514", "something_else")],
+    ["any other error code", pgError("23505", "mail")],
+    ["something that is not a postgres error", new Error("boom")],
+    ["something that is not an error at all", "boom"],
+  ])("falls back with a reference for %s", (_label, error) => {
+    const result = describeDatabaseError(error)
+    expect("error" in result && result.error).toMatch(withCode)
+  })
+
+  it("gives a different reference each time", () => {
+    const first = describeDatabaseError(new Error("boom"))
+    const second = describeDatabaseError(new Error("boom"))
+    expect("error" in first && first.error).not.toBe(
+      "error" in second && second.error
+    )
+  })
+
+  it("uses no characters that are misread when copied by hand", () => {
+    const result = describeDatabaseError(new Error("boom"))
+    const code = ("error" in result ? result.error : "").match(
+      /\[code ([^\]]+)\]/
+    )?.[1]
+    expect(code).not.toMatch(/[ILO01]/)
+  })
+})
+
+describe("links carrying credentials", () => {
+  // https://female-pressure.net@evil.com/ reads as a female:pressure link and
+  // navigates to evil.com. link_check1_auth omits the userinfo alternative that
+  // RFC 3986 allows, and the app now does too.
+  it.each([
+    "https://female-pressure.net@evil.com/",
+    "https://user:pw@example.com/x",
+    "http://anything@example.com",
+  ])("refuses %s", (value) => {
+    const result = urlValidator.safeParse(value)
+    expect(result.success).toBe(false)
+    expect(result.error?.issues[0]?.message).toBe(credentialsInUrlError)
+  })
+
+  it("still accepts an @ after the domain", () => {
+    expect(
+      urlValidator.safeParse("https://example.com/@artistname").success
+    ).toBe(true)
+    expect(
+      urlValidator.safeParse("https://example.com/x?to=a@b.com").success
+    ).toBe(true)
   })
 })
