@@ -129,6 +129,8 @@ interface GlobeOptions {
   /** Instead of an opaque sphere, hide the far-side countries as the globe
    *  rotates. Keeps the globe transparent so a page gradient shows through. */
   cullBackface?: boolean
+  /** Start rotating on its own. Defaults to true. */
+  autoRotate?: boolean
   onCountryClick?: (id: string) => void
 }
 
@@ -347,28 +349,45 @@ export function createAm5Globe(opts: GlobeOptions) {
 
   // Native amCharts rotation (the approach used by all their globe demos).
   const startRotation = () => {
+    // Safe to call when already rotating: the running animation is dropped
+    // and a new one starts from the current position.
+    stopRotation()
+
+    // Resume from wherever the globe is now: it may have been dragged, or
+    // paused part-way round. Starting from initialRotationX would snap it back.
+    const currentRotationX = chart.get("rotationX") ?? initialRotationX
+
     rotationAnimation = chart.animate({
       key: "rotationX",
-      from: initialRotationX,
-      to: initialRotationX + 360,
+      from: currentRotationX,
+      to: currentRotationX + 360,
       duration: ROTATION_PERIOD_MS,
       loops: Infinity,
       easing: am5.ease.linear,
     })
   }
 
-  // Respect the OS "reduce motion" setting
-  const prefersReducedMotion =
-    typeof window !== "undefined" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  // Auto-rotation is opt-out. The caller decides (it reads the OS "reduce
+  // motion" setting and any pause control), so this module stays free of
+  // browser preferences.
+  const autoRotate = opts.autoRotate !== false
 
-  const rotationTimeout =
-    opts.delayAnimation && !prefersReducedMotion
+  let rotationTimeout =
+    autoRotate && opts.delayAnimation
       ? setTimeout(startRotation, 3000)
       : undefined
 
-  if (!opts.delayAnimation && !prefersReducedMotion) {
+  if (autoRotate && !opts.delayAnimation) {
     startRotation()
+  }
+
+  // Stop rotating, and cancel a start that has not fired yet.
+  const pauseRotation = () => {
+    if (rotationTimeout !== undefined) {
+      clearTimeout(rotationTimeout)
+      rotationTimeout = undefined
+    }
+    stopRotation()
   }
 
   // Zoom controls (+/−) — interactive globe only. The native amCharts control
@@ -390,12 +409,6 @@ export function createAm5Globe(opts: GlobeOptions) {
 
     // Zooming stops the auto-spin — and cancels the pending start if the user
     // zooms during the initial 3s delay before rotation kicks in.
-    const pauseRotation = () => {
-      if (rotationTimeout !== undefined) {
-        clearTimeout(rotationTimeout)
-      }
-      stopRotation()
-    }
     zoomControl.plusButton.events.on("click", pauseRotation)
     zoomControl.minusButton.events.on("click", pauseRotation)
 
@@ -465,5 +478,5 @@ export function createAm5Globe(opts: GlobeOptions) {
     root.dispose()
   }
 
-  return { root, chart, polygonSeries, dispose }
+  return { root, chart, polygonSeries, dispose, startRotation, pauseRotation }
 }

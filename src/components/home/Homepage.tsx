@@ -7,7 +7,8 @@ import FeaturedArtist from "./FeaturedArtist"
 import Heading from "./Heading"
 import HomeBox from "./HomeBox"
 import LinkButton from "./LinkButton"
-import Globe from "../globe/Globe"
+import HomeGlobe from "./HomeGlobe"
+import GlobeRotationToggle from "./GlobeRotationToggle"
 import MemberCount from "../shared/MemberCount"
 import HomeClientWrapper from "./HomeClientWrapper" // New client-only component
 import classNames from "classnames"
@@ -47,10 +48,16 @@ export default async function Home() {
             />
           </HomeBox>
 
-          <MemberCount
-            memberCount={memberCount}
-            className={styles.mobileShow}
-          />
+          <div className={styles.memberCountRow}>
+            <MemberCount
+              memberCount={memberCount}
+              className={classNames(
+                styles.mobileShow,
+                styles.memberCountRowItem
+              )}
+            />
+            <GlobeRotationToggle className={styles.toggleInRow} />
+          </div>
 
           {/* Only visible on mobile and if user is NOT logged in */}
           <HomeClientWrapper />
@@ -60,9 +67,8 @@ export default async function Home() {
       </section>
 
       <div className={styles.mapContainer}>
-        <div>
-          <Globe data={mapData} variant="home" height="800px" />
-        </div>
+        <HomeGlobe data={mapData} />
+        <GlobeRotationToggle className={styles.toggleFloating} />
       </div>
     </>
   )
