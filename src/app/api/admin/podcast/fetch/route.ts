@@ -26,6 +26,8 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ draft })
   } catch (error) {
+    // eslint-disable-next-line no-console
+    console.error(error)
     const message =
       error instanceof Error ? error.message : "failed to fetch podcast data"
     return NextResponse.json({ error: message }, { status: 400 })
