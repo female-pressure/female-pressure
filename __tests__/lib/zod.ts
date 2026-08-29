@@ -736,7 +736,7 @@ describe("describeDatabaseError", () => {
 
   // the fallback carries a reference the member can quote, logged beside the raw
   // error so a screenshot is enough to find the failure in the server log
-  const withCode = /^an unexpected error occurred \[code [A-Z2-9]{6}\]$/
+  const withCode = /^an unexpected error occurred \[code [A-Z2-9]{6}]$/
 
   it.each([
     ["an unknown domain", pgError("23514", "something_else")],
@@ -759,7 +759,7 @@ describe("describeDatabaseError", () => {
   it("uses no characters that are misread when copied by hand", () => {
     const result = describeDatabaseError(new Error("boom"))
     const code = ("error" in result ? result.error : "").match(
-      /\[code ([^\]]+)\]/
+      /\[code ([^\]]+)]/
     )?.[1]
     expect(code).not.toMatch(/[ILO01]/)
   })

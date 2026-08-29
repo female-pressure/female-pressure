@@ -39,7 +39,7 @@ const encodeReservedLiterals = (value: string) =>
   value
     .replace(/%(?![0-9a-f]{2})/gi, "%25")
     .replace(/\[/g, "%5B")
-    .replace(/\]/g, "%5D")
+    .replace(/]/g, "%5D")
 
 // the value urlValidator would store, so a form can show it on blur instead of
 // letting it appear after a save. returns the input untouched when it is not a
