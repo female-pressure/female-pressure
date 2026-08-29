@@ -18,6 +18,7 @@ import {
   MemberNotFoundError,
   type Executor,
 } from "../db"
+import { decodeWebLink } from "@/lib/validation/validators"
 import {
   adminMemberProfileSchema,
   createAccountSchema,
@@ -543,14 +544,14 @@ async function updateMemberProfile(
       "affiliation",
       (data.affiliations ?? [])
         .filter(({ name }) => !!name.trim())
-        .map(({ name, url }) => [name, url ? decodeURI(url) : null]),
+        .map(({ name, url }) => [name, url ? decodeWebLink(url) : null]),
       executor
     )),
     ...(await updateSettings(
       memberId,
       "names",
       "link",
-      (data.links || []).map(({ url }) => decodeURI(url)),
+      (data.links || []).map(({ url }) => decodeWebLink(url)),
       executor
     )),
     ...(await updateSettings(
@@ -582,7 +583,7 @@ async function updateMemberProfile(
         .filter(({ email, web_link, phone }) => !!(email || web_link || phone))
         .map(({ region, name, email, web_link, phone }) => [
           name?.trim() ? name.trim() : null,
-          web_link ? decodeURI(web_link) : null,
+          web_link ? decodeWebLink(web_link) : null,
           email,
           phone,
           region,

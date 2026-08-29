@@ -16,6 +16,69 @@ const normalizeUrlForStorage = (value: string) => {
   return parsed.success ? parsed.data : value
 }
 
+// the percent-escapes the fp_admin.link domain permits to survive: RFC 3986
+// section 2.2's reserved set (gen-delims and sub-delims) plus % itself. the rule
+// is that reserved characters may stay encoded, because decoding them would
+// change what the url means, and everything else is stored decoded.
+const reservedEscapes = new Set([
+  "25",
+  "21",
+  "23",
+  "24",
+  "26",
+  "27",
+  "28",
+  "29",
+  "2A",
+  "2B",
+  "2C",
+  "2F",
+  "3A",
+  "3B",
+  "3D",
+  "3F",
+  "40",
+  "5B",
+  "5D",
+])
+
+// decode a url into the form the database expects.
+//
+// javascript's decodeURI cannot be used for this: its reserved set is RFC
+// 2396's, which RFC 3986 superseded in 2005, so it also decodes ! ' ( ) * [ ]
+// and % itself. those are exactly the escapes link_check2_decode permits, so
+// decodeURI produces values the domain then refuses. a url containing a percent
+// sign could not be saved at all.
+//
+// escapes are decoded in runs so a multi-byte sequence (%C3%BC) decodes as one
+// character rather than two invalid halves.
+const decodeWebLink = (value: string) =>
+  value.replace(/(?:%[0-9a-f]{2})+/gi, (run) => {
+    let out = ""
+    let pending = ""
+    const flush = () => {
+      if (!pending) {
+        return
+      }
+      try {
+        out += decodeURIComponent(pending)
+      } catch {
+        out += pending
+      }
+      pending = ""
+    }
+    for (const escape of run.match(/%[0-9a-f]{2}/gi) ?? []) {
+      if (reservedEscapes.has(escape.slice(1).toUpperCase())) {
+        flush()
+        out += escape
+      } else {
+        pending += escape
+      }
+    }
+    flush()
+    return out
+  })
+
 const phoneValidator = string()
   .transform((val) => (val?.trim() === "" ? null : val))
   .superRefine((val, ctx) => {
@@ -169,6 +232,7 @@ export {
   bookingRegionValidator,
   displayNameValidator,
   emailAddressValidator,
+  decodeWebLink,
   normalizePhone,
   normalizeUrlForStorage,
   optionalEmailAddressValidator,

@@ -8,6 +8,7 @@ import {
   joinFormSchema,
 } from "@/lib/validation/schemas"
 import {
+  decodeWebLink,
   emailAddressValidator,
   normalizePhone,
   optionalEmailAddressValidator,
@@ -588,5 +589,67 @@ describe("adminProfileSchemaFor", () => {
     expect(
       adminProfileSchemaFor(true, false).shape.last_name.safeParse(null).success
     ).toBe(false)
+  })
+})
+
+describe("decodeWebLink", () => {
+  // the form the fp_admin.link domain expects: RFC 3986 reserved characters may
+  // stay percent-encoded, everything else is stored decoded. javascript's
+  // decodeURI uses RFC 2396's older reserved set and decodes eight escapes the
+  // domain permits, which is why a url with a percent sign could not be saved.
+  it.each([
+    "%25",
+    "%21",
+    "%23",
+    "%24",
+    "%26",
+    "%27",
+    "%28",
+    "%29",
+    "%2A",
+    "%2B",
+    "%2C",
+    "%2F",
+    "%3A",
+    "%3B",
+    "%3D",
+    "%3F",
+    "%40",
+    "%5B",
+    "%5D",
+  ])("keeps the reserved escape %s", (escape) => {
+    expect(decodeWebLink(`https://example.com/a${escape}b`)).toBe(
+      `https://example.com/a${escape}b`
+    )
+  })
+
+  it("decodes everything else", () => {
+    expect(decodeWebLink("https://example.com/a%20b")).toBe(
+      "https://example.com/a b"
+    )
+  })
+
+  it("decodes a multi-byte sequence as one character", () => {
+    expect(decodeWebLink("https://example.com/%C3%BCber")).toBe(
+      "https://example.com/über"
+    )
+  })
+
+  it("handles a run mixing preserved and decodable escapes", () => {
+    expect(decodeWebLink("https://example.com/%C3%BC%5B%20%5D")).toBe(
+      "https://example.com/ü%5B %5D"
+    )
+  })
+
+  it("leaves a malformed escape alone rather than throwing", () => {
+    expect(decodeWebLink("https://example.com/%E0%A4%A")).toBe(
+      "https://example.com/%E0%A4%A"
+    )
+  })
+
+  it("is unchanged for a url with nothing to decode", () => {
+    expect(decodeWebLink("https://example.com/x?q=a&b=c")).toBe(
+      "https://example.com/x?q=a&b=c"
+    )
   })
 })
