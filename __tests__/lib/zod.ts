@@ -1,9 +1,5 @@
 import { describe, expect, it } from "@jest/globals"
 import {
-  apostropheEmailError,
-  invalidEmailError,
-} from "@/lib/validation/errorMessages"
-import {
   adminMemberProfileSchema,
   adminProfileSchemaFor,
   changePasswordSchema,
@@ -463,23 +459,44 @@ describe("emailAddressValidator", () => {
     ["user.@example.com", "a trailing dot"],
     ["user@localhost", "no dot in the domain"],
     ["a@b.c", "a domain shorter than 4 characters"],
-    ["user@example.c0m", "a digit in the tld"],
     ["first!last@example.com", "an atext character neither validator allows"],
-    [`${"x".repeat(64)}@example.com`, "a 64 octet local part"],
+    [`${"x".repeat(65)}@example.com`, "a 65 octet local part"],
   ])("rejects %s (%s)", (value) => {
     expect(parse(value).success).toBe(false)
   })
 
-  // the two rules that are narrower than the RFCs and are open with andreas.
-  // when the fp_admin.mail domain is relaxed, move these two into the accepted
-  // list above and update dbMailRegex / localPartMaxOctets in the same commit.
-  it("rejects an apostrophe, matching the database (RFC 5322 allows it)", () => {
-    expect(parse("o'brien@example.com").success).toBe(false)
+  // the domain was widened on 2026-08-29 to allow both. kept as named cases
+  // because they are what the RFCs require and what it used to refuse.
+  it("accepts an apostrophe (RFC 5322 atext)", () => {
+    expect(parse("o'brien@example.com").success).toBe(true)
+    expect(parse("d'angelo.rec@sub.example.co.uk").success).toBe(true)
   })
 
-  it("rejects a 64 octet local part, matching the database (RFC 5321 allows it)", () => {
-    expect(parse(`${"x".repeat(63)}@example.com`).success).toBe(true)
-    expect(parse(`${"x".repeat(64)}@example.com`).success).toBe(false)
+  it("accepts a 64 octet local part, refuses 65 (RFC 5321 4.5.3.1.1)", () => {
+    expect(parse(`${"x".repeat(64)}@example.com`).success).toBe(true)
+    expect(parse(`${"x".repeat(65)}@example.com`).success).toBe(false)
+  })
+
+  // zod's .email() used to run alongside the mirror and refused all of these,
+  // because its tld rule allows letters only and punycoded idn tlds contain
+  // digits. user@example.c0m is the same rule seen from the other side: a typo,
+  // accepted deliberately, because refusing it means refusing the idn tlds too
+  // and a typo'd address never becomes an account (the verification mail cannot
+  // be delivered).
+  it.each([
+    ["user@example.xn--p1ai", "punycoded .rf"],
+    ["user@example.xn--fiqs8s", "punycoded .zhongguo"],
+    ["user@xn--mnchen-3ya.de", "punycoded host label"],
+    ["user@example.c0m", "a digit in the tld, as the domain allows"],
+  ])("accepts %s (%s)", (value) => {
+    expect(parse(value).success).toBe(true)
+  })
+
+  it("bounds the whole address at 254 (RFC 5321 4.5.3.1.3)", () => {
+    expect(parse(`${"x".repeat(64)}@${"a".repeat(60)}.com`).success).toBe(true)
+    expect(parse(`${"x".repeat(64)}@${"a".repeat(240)}.com`).success).toBe(
+      false
+    )
   })
 })
 
@@ -498,8 +515,8 @@ describe("booking contact email", () => {
   it("applies the same rules as the account email field", () => {
     expect(parse("jane@example.com").success).toBe(true)
     expect(parse("user@example-.com").success).toBe(false)
-    expect(parse("o'brien@example.com").success).toBe(false)
-    expect(parse(`${"x".repeat(64)}@example.com`).success).toBe(false)
+    expect(parse("o'brien@example.com").success).toBe(true)
+    expect(parse(`${"x".repeat(65)}@example.com`).success).toBe(false)
   })
 })
 
@@ -571,26 +588,5 @@ describe("adminProfileSchemaFor", () => {
     expect(
       adminProfileSchemaFor(true, false).shape.last_name.safeParse(null).success
     ).toBe(false)
-  })
-})
-
-describe("the apostrophe message", () => {
-  const messageFor = (value: string) =>
-    emailAddressValidator.safeParse(value).error?.issues[0]?.message
-
-  it("names the apostrophe when that is the only problem", () => {
-    expect(messageFor("o'brien@example.com")).toBe(apostropheEmailError)
-  })
-
-  it("falls back to the generic message when something else is wrong too", () => {
-    expect(messageFor("o'brien@example-.com")).toBe(invalidEmailError)
-    expect(messageFor("user@example-.com")).toBe(invalidEmailError)
-  })
-
-  it("reaches booking contact emails as well", () => {
-    expect(
-      optionalEmailAddressValidator.safeParse("o'brien@example.com").error
-        ?.issues[0]?.message
-    ).toBe(apostropheEmailError)
   })
 })

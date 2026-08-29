@@ -3,12 +3,6 @@
 const firstNameRequiredError = "we need the first name"
 const lastNameRequiredError = "we need the last name"
 const invalidEmailError = "please enter a valid email address"
-// an apostrophe is legal per RFC 5322 and google workspace issues addresses
-// containing one, but the fp_admin.mail domain does not accept it. saying so
-// specifically matters: a generic "invalid email address" would leave someone
-// staring at an address they know is correct, with no way to act on it.
-const apostropheEmailError =
-  "sorry, we don't support email addresses with an apostrophe. if that's your only address, please use the feedback form and we'll sort it out."
 const invalidUrlError = "please enter a valid link including http"
 const duplicateEntryError = "this value has already been added"
 const duplicateLinkError = "this link has already been added"
@@ -35,7 +29,6 @@ export {
   aliasMatchesDisplayNameError,
   duplicateEntryError,
   duplicateLinkError,
-  apostropheEmailError,
   invalidEmailError,
   invalidUrlError,
   firstNameRequiredError,

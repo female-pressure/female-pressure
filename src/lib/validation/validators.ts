@@ -1,9 +1,5 @@
 import { nullable, regexes, string, url } from "zod"
-import {
-  apostropheEmailError,
-  invalidEmailError,
-  invalidUrlError,
-} from "./errorMessages"
+import { invalidEmailError, invalidUrlError } from "./errorMessages"
 
 const urlValidator = url({
   protocol: /^https?$/,
@@ -108,37 +104,26 @@ const passwordValidator = string().min(
   8,
   "minimum password length is 8 characters"
 )
-// mirrors the mail_check1 constraint on the fp_admin.mail domain in the
-// database, so the app can never accept an address postgres will refuse. that
-// case would surface as a constraint error on save, which nothing handles: the
-// member sees a generic failure and no one finds out why. the domain is citext,
-// hence the i flag.
-//
-// two of its rules are narrower than the RFCs and are open with andreas
-// (ticket: apostrophe + 64 octets). the local part forbids the apostrophe,
-// which RFC 5322 section 3.2.3 allows in atext, and caps at 63 octets where
-// RFC 5321 section 4.5.3.1.1 allows 64. when the domain changes, change this
-// regex and localPartMaxOctets with it, in the same commit.
-// the only deviation from the domain's text: ^ moved ahead of the first
-// lookahead, which is equivalent because a lookahead is zero-width. the original
-// ordering trips webstorm's anchor inspection.
+// mirrors the mail_check constraint on the fp_admin.mail domain in the database,
+// so the app can never accept an address postgres will refuse.
 const dbMailRegex =
-  /^(?=[^@]{1,63}@)(?!\.)(?:[a-z0-9_+-]|\.(?!\.))+(?<!\.)@(?=.{4,253}$)(?:(?!-)[a-z0-9-]{1,63}(?<!-)\.)+(?!-)[a-z0-9-]{1,63}(?<![0-9-])$/i
+  /^(?=.{6,254}$)(?=[^@]{1,64}@)(?!\.)(?:[a-z0-9_+'-]|\.(?!\.))+(?<!\.)@(?=.{4,253}$)(?:(?!-)[a-z0-9-]{1,63}(?<!-)\.)+(?!-)[a-z0-9-]{1,63}(?<![0-9-])$/i
 
-const localPartMaxOctets = 63
+const localPartMaxOctets = 64
 
-// zod's .email() is kept alongside the mirror rather than replaced by it. the
-// two are stricter in different places: the domain accepts a digit in the tld
-// (user@example.c0m) where zod does not, and zod accepts a trailing hyphen in a
-// label (user@example-.com) where the domain does not. requiring both means the
-// app is never looser than the database on any axis.
+// deliberately no zod .email() here. its only rule the domain lacks is "no digit
+// in the tld", which also refuses every punycoded idn tld: example.xn--p1ai
+// (.rf) and example.xn--fiqs8s (.zhongguo) are real and the domain accepts them.
+// what it caught in exchange was a typo'd tld, which never becomes an account
+// anyway because the verification email cannot be delivered. so the rule costs
+// members in 86 countries and buys nothing. dbMailRegex is the whole rule; the
+// checks above it exist only to give a kinder message than a generic rejection.
 const emailAddressValidator = string()
   .trim()
   .min(1, { message: "please enter an email address" })
-  .max(320, {
-    message: "the email address can not be longer than 320 characters",
+  .max(254, {
+    message: "the email address can not be longer than 254 characters",
   })
-  .email(invalidEmailError)
   .superRefine((value, ctx) => {
     const [localPart] = value.split("@")
     if (localPart?.length && localPart.length > localPartMaxOctets) {
@@ -149,17 +134,7 @@ const emailAddressValidator = string()
       return
     }
     if (!dbMailRegex.test(value)) {
-      // if taking the apostrophes out would make it valid, the apostrophe is
-      // the whole problem, and the member deserves to be told that rather than
-      // "invalid email address" about an address they know is correct.
-      const apostropheIsTheProblem =
-        value.includes("'") && dbMailRegex.test(value.replace(/'/g, ""))
-      ctx.addIssue({
-        code: "custom",
-        message: apostropheIsTheProblem
-          ? apostropheEmailError
-          : invalidEmailError,
-      })
+      ctx.addIssue({ code: "custom", message: invalidEmailError })
     }
   })
 // a booking contact may use a link or phone instead of an email, so this field
