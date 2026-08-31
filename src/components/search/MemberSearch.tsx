@@ -321,6 +321,7 @@ const MemberSearch = (props: Props) => {
           setSelectedCountries={handleFilterChange(setSelectedCountries)}
           setSelectedContinents={handleFilterChange(setSelectedContinents)}
           resultCount={total}
+          presentation="sheet"
         />
         <FilterTree
           title="work field"
@@ -333,6 +334,8 @@ const MemberSearch = (props: Props) => {
           setSelectedParents={() => {}}
           setSelectedChildren={handleFilterChange(setSelectedWorkFields)}
           resultCount={total}
+          presentation="sheet"
+          mode="filter"
         />
         <FilterTree
           title="music genre"
@@ -350,6 +353,8 @@ const MemberSearch = (props: Props) => {
           setSelectedParents={setGenreCategory}
           setSelectedChildren={handleFilterChange(setSelectedGenres)}
           resultCount={total}
+          presentation="sheet"
+          mode="filter"
         />
       </div>
       {activeSearch ? (

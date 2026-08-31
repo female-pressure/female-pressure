@@ -1,24 +1,116 @@
 import { nullable, regexes, string, url } from "zod"
 import {
+  credentialsInUrlError,
   invalidEmailError,
   invalidUrlError,
-  maximumLength50CharactersError,
+  multipleFragmentsError,
 } from "./errorMessages"
+
+// mirrors link_check2_decode on the fp_admin.link domain. tested against the
+// decoded value, because that is what gets written (see decodeWebLink).
+const linkCheck2Regex =
+  /([\][]|%(?!(25|3F|23|5B|5D|21|24|26|27|28|29|2A|2B|2C|3B|3D|3A|40|2F))|#[^#]*#)/i
 
 const urlValidator = url({
   protocol: /^https?$/,
   hostname: regexes.domain,
   message: invalidUrlError,
   normalize: true,
+}).superRefine((value, ctx) => {
+  // RFC 3986 allows user:password@ before the host. link_check1_auth leaves that
+  // alternative out, and so does this: it is the url-spoofing trick, and profile
+  // links are public and clickable.
+  if (/^https?:\/\/[^/?#]*@/i.test(value)) {
+    ctx.addIssue({ code: "custom", message: credentialsInUrlError })
+    return
+  }
+  if (linkCheck2Regex.test(decodeWebLink(value))) {
+    ctx.addIssue({ code: "custom", message: multipleFragmentsError })
+  }
 })
+
+// two characters a member can only have meant one way, repaired on blur rather
+// than refused: a lone % (one not introducing an escape) has to be written %25,
+// and a bare square bracket %5B or %5D, or link_check2_decode rejects the value.
+// telling someone to type %5B is asking too much; there is exactly one thing
+// they meant. a second # is not repaired, because which one is the fragment is
+// a real choice.
+const encodeReservedLiterals = (value: string) =>
+  value
+    .replace(/%(?![0-9a-f]{2})/gi, "%25")
+    .replace(/\[/g, "%5B")
+    .replace(/]/g, "%5D")
 
 // the value urlValidator would store, so a form can show it on blur instead of
 // letting it appear after a save. returns the input untouched when it is not a
 // valid url.
 const normalizeUrlForStorage = (value: string) => {
-  const parsed = urlValidator.safeParse(value)
+  const parsed = urlValidator.safeParse(encodeReservedLiterals(value))
   return parsed.success ? parsed.data : value
 }
+
+// the percent-escapes the fp_admin.link domain permits to survive: RFC 3986
+// section 2.2's reserved set (gen-delims and sub-delims) plus % itself. the rule
+// is that reserved characters may stay encoded, because decoding them would
+// change what the url means, and everything else is stored decoded.
+const reservedEscapes = new Set([
+  "25",
+  "21",
+  "23",
+  "24",
+  "26",
+  "27",
+  "28",
+  "29",
+  "2A",
+  "2B",
+  "2C",
+  "2F",
+  "3A",
+  "3B",
+  "3D",
+  "3F",
+  "40",
+  "5B",
+  "5D",
+])
+
+// decode a url into the form the database expects.
+//
+// javascript's decodeURI cannot be used for this: its reserved set is RFC
+// 2396's, which RFC 3986 superseded in 2005, so it also decodes ! ' ( ) * [ ]
+// and % itself. those are exactly the escapes link_check2_decode permits, so
+// decodeURI produces values the domain then refuses. a url containing a percent
+// sign could not be saved at all.
+//
+// escapes are decoded in runs so a multi-byte sequence (%C3%BC) decodes as one
+// character rather than two invalid halves.
+const decodeWebLink = (value: string) =>
+  value.replace(/(?:%[0-9a-f]{2})+/gi, (run) => {
+    let out = ""
+    let pending = ""
+    const flush = () => {
+      if (!pending) {
+        return
+      }
+      try {
+        out += decodeURIComponent(pending)
+      } catch {
+        out += pending
+      }
+      pending = ""
+    }
+    for (const escape of run.match(/%[0-9a-f]{2}/gi) ?? []) {
+      if (reservedEscapes.has(escape.slice(1).toUpperCase())) {
+        flush()
+        out += escape
+      } else {
+        pending += escape
+      }
+    }
+    flush()
+    return out
+  })
 
 const phoneValidator = string()
   .transform((val) => (val?.trim() === "" ? null : val))
@@ -27,12 +119,16 @@ const phoneValidator = string()
       return
     } // allow null
 
-    const formatOk = /^\+[0-9 ]+$/.test(val)
+    // mirrors the tel_check constraint on the fp_admin.tel domain in the
+    // database. keep the two identical: a value the app accepts and the
+    // domain rejects fails on write with a constraint error rather than a
+    // message on the field.
+    const formatOk = /^\+[0-9]+(?:[ -]?[0-9]+)*$/.test(val)
     if (!formatOk) {
       ctx.addIssue({
         code: "custom",
         message:
-          "please start with + and country code and use only +, digits, and spaces",
+          "please start with + and country code, then use only digits, spaces and hyphens [-]",
       })
       return
     }
@@ -41,22 +137,75 @@ const phoneValidator = string()
     if (digits.length < 8 || digits.length > 15) {
       ctx.addIssue({
         code: "custom",
-        message: "please enter a valid phone number with 8–15 digits",
+        message: "please enter a valid phone number with 8-15 digits",
       })
     }
   })
 
+// the value phoneValidator will store, applied on blur so the field shows what
+// will be saved.
+//
+// the repairs here are the ones with exactly one possible intent, so they are
+// made silently. anything with a real choice behind it stays an error: "+43 -
+// 664" is not touched, because dropping the hyphen and dropping the spaces are
+// both plausible and guessing would be wrong.
+//
+// nobody types the look-alike dashes, they arrive by paste from a website, a
+// contact card or a document (word and google docs autocorrect "-" into an en
+// dash). a member cannot tell them apart from a hyphen by looking, and the soft
+// hyphen is invisible even then, so rejecting them would mean an error message
+// about a character the member cannot see. between digits they can only ever
+// have meant a hyphen.
+const softHyphen = /\u00AD/g
+// U+2010 hyphen, U+2011 non-breaking hyphen, U+2012 figure dash, U+2013 en
+// dash, U+2014 em dash, U+2015 horizontal bar, U+2212 minus sign
+const dashLookAlikes = /[\u2010-\u2015\u2212]/g
+
+const normalizePhone = (value: string) =>
+  value
+    .replace(softHyphen, "")
+    .replace(dashLookAlikes, "-")
+    .trim()
+    // \s covers the non-breaking space, which pasted numbers often carry
+    .replace(/\s+/g, " ")
+    // a space between the + and the country code is never meaningful
+    .replace(/^\+\s/, "+")
+
+// members.year_deceased is checked in the database as
+// (year_deceased >= 1990) AND (year_deceased <= EXTRACT(year FROM CURRENT_DATE)).
+// mirrored here so an admin gets a message on the field rather than a constraint
+// error. the upper bound moves with the year, so it is computed, not fixed.
+const firstYearDeceased = 1990
+const latestYearDeceased = () => new Date().getFullYear()
+
+// empty is valid: it means the member is not marked as deceased
+const isYearDeceasedValid = (value: string) => {
+  const year = value.trim()
+  if (year === "") {
+    return true
+  }
+  if (!/^\d{4}$/.test(year)) {
+    return false
+  }
+  return (
+    Number(year) >= firstYearDeceased && Number(year) <= latestYearDeceased()
+  )
+}
+
+const yearDeceasedError = () =>
+  `please enter a year between ${firstYearDeceased} and ${latestYearDeceased()}, or leave it empty`
+
 const stringMax = (max = 50) =>
-  string().trim().max(max, maximumLength50CharactersError)
+  string().trim().max(max, `the maximum length is ${max} characters`)
 const bookingRegionValidator = nullable(stringMax(50))
 const bookingNameValidator = nullable(stringMax(50))
 const displayNameValidator = stringMax(50).min(
   1,
-  "you must have a display name / artist name"
+  "please enter a display name / artist name"
 )
 const slugValidator = string().regex(
   /^[a-z0-9](-?[a-z0-9]+)*$/,
-  "allowed characters are lowercase letters, digits and single dashes, not at the start or end."
+  "allowed characters are lowercase letters, digits and single hyphens [-], not at the start or end"
 )
 const slugCountValidator = string()
   .transform((val) => {
@@ -75,21 +224,37 @@ const passwordValidator = string().min(
   8,
   "minimum password length is 8 characters"
 )
+// mirrors the mail_check constraint on the fp_admin.mail domain in the database,
+// so the app can never accept an address postgres will refuse.
+const dbMailRegex =
+  /^(?=.{6,254}$)(?=[^@]{1,64}@)(?!\.)(?:[a-z0-9_+'-]|\.(?!\.))+(?<!\.)@(?=.{4,253}$)(?:(?!-)[a-z0-9-]{1,63}(?<!-)\.)+(?!-)[a-z0-9-]{1,63}(?<![0-9-])$/i
+
+const localPartMaxOctets = 64
+
+// deliberately no zod .email() here. its only rule the domain lacks is "no digit
+// in the tld", which also refuses every punycoded idn tld: example.xn--p1ai
+// (.rf) and example.xn--fiqs8s (.zhongguo) are real and the domain accepts them.
+// what it caught in exchange was a typo'd tld, which never becomes an account
+// anyway because the verification email cannot be delivered. so the rule costs
+// members in 86 countries and buys nothing. dbMailRegex is the whole rule; the
+// checks above it exist only to give a kinder message than a generic rejection.
 const emailAddressValidator = string()
   .trim()
-  .min(1, { message: "your email is required" })
-  .max(320, {
-    message: "the email address can not be longer than 320 characters",
+  .min(1, { message: "please enter an email address" })
+  .max(254, {
+    message: "the email address can not be longer than 254 characters",
   })
-  .email(invalidEmailError)
   .superRefine((value, ctx) => {
     const [localPart] = value.split("@")
-    if (localPart?.length && localPart.length > 64) {
+    if (localPart?.length && localPart.length > localPartMaxOctets) {
       ctx.addIssue({
         code: "custom",
-        message:
-          "the part before the @ sign can not be longer than 64 characters",
+        message: `the part before the @ sign can not be longer than ${localPartMaxOctets} characters`,
       })
+      return
+    }
+    if (!dbMailRegex.test(value)) {
+      ctx.addIssue({ code: "custom", message: invalidEmailError })
     }
   })
 // a booking contact may use a link or phone instead of an email, so this field
@@ -102,8 +267,14 @@ const optionalEmailAddressValidator = nullable(
       if (!val) {
         return
       }
-      if (!emailAddressValidator.safeParse(val).success) {
-        ctx.addIssue({ code: "custom", message: invalidEmailError })
+      // pass the real message through rather than flattening every failure to
+      // "invalid email address": the apostrophe case has something useful to say
+      const result = emailAddressValidator.safeParse(val)
+      if (!result.success) {
+        ctx.addIssue({
+          code: "custom",
+          message: result.error.issues[0]?.message ?? invalidEmailError,
+        })
       }
     })
 )
@@ -118,6 +289,11 @@ export {
   bookingRegionValidator,
   displayNameValidator,
   emailAddressValidator,
+  decodeWebLink,
+  firstYearDeceased,
+  isYearDeceasedValid,
+  latestYearDeceased,
+  normalizePhone,
   normalizeUrlForStorage,
   optionalEmailAddressValidator,
   passwordValidator,
@@ -127,4 +303,5 @@ export {
   slugValidator,
   stringMax,
   urlValidator,
+  yearDeceasedError,
 }

@@ -1,10 +1,32 @@
 import { describe, expect, it } from "@jest/globals"
 import {
+  adminMemberProfileSchema,
+  adminProfileSchemaFor,
   changePasswordSchema,
   memberProfileSettingsSchema,
   signInSchema,
   joinFormSchema,
 } from "@/lib/validation/schemas"
+import { describeDatabaseError } from "@/lib/validation/databaseErrors"
+import {
+  credentialsInUrlError,
+  invalidEmailError,
+  invalidPhoneNumberError,
+  invalidUrlError,
+  multipleFragmentsError,
+} from "@/lib/validation/errorMessages"
+import {
+  decodeWebLink,
+  emailAddressValidator,
+  firstYearDeceased,
+  isYearDeceasedValid,
+  latestYearDeceased,
+  normalizeUrlForStorage,
+  urlValidator,
+  normalizePhone,
+  optionalEmailAddressValidator,
+  yearDeceasedError,
+} from "@/lib/validation/validators"
 
 describe("memberProfileSettingsSchema", () => {
   it("should validate a valid form data", () => {
@@ -323,5 +345,499 @@ describe("joinFormSchema", () => {
     }
     const result = joinFormSchema.safeParse(data)
     expect(result.error?.issues.map((i) => i.path[0])).toContain("genderDetail")
+  })
+})
+
+describe("phoneValidator", () => {
+  const parse = (value: string) =>
+    memberProfileSettingsSchema.shape.phone.safeParse(value)
+
+  // these mirror the tel_check constraint on the fp_admin.tel domain. if one of
+  // them starts failing, the app and the database have drifted apart again.
+  it.each([
+    ["+43 664 1234567", "spaces between groups"],
+    ["+1-212-5551234", "hyphens between groups"],
+    ["+43 664-1234567", "a mix of both"],
+    ["+431234567", "no separators at all"],
+    ["+12345678", "the 8 digit lower bound"],
+    ["+123456789012345", "the 15 digit upper bound"],
+  ])("accepts %s (%s)", (value) => {
+    expect(parse(value).success).toBe(true)
+  })
+
+  it.each([
+    ["+ 43 664 1234567", "a space between the + and the country code"],
+    ["+43  664 1234567", "two spaces in a row"],
+    ["+43 664 1234567 ", "a trailing space"],
+    ["+43--664 1234567", "two hyphens in a row"],
+    ["0043 664 1234567", "no leading +"],
+    ["+1234567", "only 7 digits"],
+    ["+1234567890123456", "16 digits"],
+    ["+43 (664) 1234567", "brackets"],
+  ])("rejects %s (%s)", (value) => {
+    expect(parse(value).success).toBe(false)
+  })
+
+  it("treats an empty value as no phone number", () => {
+    expect(parse("").success).toBe(true)
+  })
+})
+
+describe("normalizePhone", () => {
+  it("removes a space between the + and the country code", () => {
+    expect(normalizePhone("+ 43 664 1234567")).toBe("+43 664 1234567")
+  })
+
+  it("collapses repeated spaces and trims", () => {
+    expect(normalizePhone("  +43   664  1234567 ")).toBe("+43 664 1234567")
+  })
+
+  it("leaves spacing around a hyphen alone, because there is no obvious repair", () => {
+    expect(normalizePhone("+43 - 664 1234567")).toBe("+43 - 664 1234567")
+  })
+
+  // pasted numbers carry these; nobody types them. between digits they can only
+  // ever have meant a hyphen, and fp_admin.tel accepts none of them.
+  it.each([
+    ["\u2010", "hyphen U+2010"],
+    ["\u2011", "non-breaking hyphen"],
+    ["\u2012", "figure dash"],
+    ["\u2013", "en dash"],
+    ["\u2014", "em dash"],
+    ["\u2015", "horizontal bar"],
+    ["\u2212", "minus sign"],
+  ])("folds %s (%s) to a plain hyphen", (char) => {
+    expect(normalizePhone(`+43${char}664${char}1234567`)).toBe(
+      "+43-664-1234567"
+    )
+  })
+
+  it("strips the soft hyphen, which is invisible on screen", () => {
+    expect(normalizePhone("+43\u00AD664 1234567")).toBe("+43664 1234567")
+  })
+
+  it("collapses a non-breaking space like any other space", () => {
+    expect(normalizePhone("+43\u00A0664 1234567")).toBe("+43 664 1234567")
+  })
+
+  it("repairs a pasted number end to end", () => {
+    const pasted = "+\u00A043\u2013664\u20131234567"
+    expect(normalizePhone(pasted)).toBe("+43-664-1234567")
+    expect(
+      memberProfileSettingsSchema.shape.phone.safeParse(normalizePhone(pasted))
+        .success
+    ).toBe(true)
+  })
+})
+
+describe("memberProfileSettingsSchema last_name", () => {
+  // ~160 members migrated from the legacy site have no last name. they are
+  // expected to add one, so the schema keeps it required and the form tells
+  // them which field is holding the save button.
+  it("rejects a missing last name", () => {
+    expect(
+      memberProfileSettingsSchema.shape.last_name.safeParse(null).success
+    ).toBe(false)
+    expect(
+      memberProfileSettingsSchema.shape.last_name.safeParse("").success
+    ).toBe(false)
+  })
+
+  it("accepts a last name", () => {
+    expect(
+      memberProfileSettingsSchema.shape.last_name.safeParse("Doe").success
+    ).toBe(true)
+  })
+})
+
+describe("emailAddressValidator", () => {
+  const parse = (value: string) => emailAddressValidator.safeParse(value)
+
+  it.each([
+    "jane@example.com",
+    "a+tag@example.com",
+    "jean-luc.picard@example.co.uk",
+    "first_last@sub.example.org",
+    "UPPER@Example.COM",
+  ])("accepts %s", (value) => {
+    expect(parse(value).success).toBe(true)
+  })
+
+  // these mirror the mail_check1 constraint on the fp_admin.mail domain. if one
+  // starts passing, the app has drifted looser than the database and the
+  // address will fail on write instead of on the field.
+  it.each([
+    ["user@example-.com", "a trailing hyphen in a domain label"],
+    ["user@-example.com", "a leading hyphen in a domain label"],
+    ["user..name@example.com", "two dots in a row"],
+    [".user@example.com", "a leading dot"],
+    ["user.@example.com", "a trailing dot"],
+    ["user@localhost", "no dot in the domain"],
+    ["a@b.c", "a domain shorter than 4 characters"],
+    ["first!last@example.com", "an atext character neither validator allows"],
+    [`${"x".repeat(65)}@example.com`, "a 65 octet local part"],
+  ])("rejects %s (%s)", (value) => {
+    expect(parse(value).success).toBe(false)
+  })
+
+  // the domain was widened on 2026-08-29 to allow both. kept as named cases
+  // because they are what the RFCs require and what it used to refuse.
+  it("accepts an apostrophe (RFC 5322 atext)", () => {
+    expect(parse("o'brien@example.com").success).toBe(true)
+    expect(parse("d'angelo.rec@sub.example.co.uk").success).toBe(true)
+  })
+
+  it("accepts a 64 octet local part, refuses 65 (RFC 5321 4.5.3.1.1)", () => {
+    expect(parse(`${"x".repeat(64)}@example.com`).success).toBe(true)
+    expect(parse(`${"x".repeat(65)}@example.com`).success).toBe(false)
+  })
+
+  // zod's .email() used to run alongside the mirror and refused all of these,
+  // because its tld rule allows letters only and punycoded idn tlds contain
+  // digits. user@example.c0m is the same rule seen from the other side: a typo,
+  // accepted deliberately, because refusing it means refusing the idn tlds too
+  // and a typo'd address never becomes an account (the verification mail cannot
+  // be delivered).
+  it.each([
+    ["user@example.xn--p1ai", "punycoded .rf"],
+    ["user@example.xn--fiqs8s", "punycoded .zhongguo"],
+    ["user@xn--mnchen-3ya.de", "punycoded host label"],
+    ["user@example.c0m", "a digit in the tld, as the domain allows"],
+  ])("accepts %s (%s)", (value) => {
+    expect(parse(value).success).toBe(true)
+  })
+
+  it("bounds the whole address at 254 (RFC 5321 4.5.3.1.3)", () => {
+    expect(parse(`${"x".repeat(64)}@${"a".repeat(60)}.com`).success).toBe(true)
+    expect(parse(`${"x".repeat(64)}@${"a".repeat(240)}.com`).success).toBe(
+      false
+    )
+  })
+})
+
+describe("booking contact email", () => {
+  // optionalEmailAddressValidator must keep delegating to emailAddressValidator
+  // rather than growing rules of its own: names.email is the same fp_admin.mail
+  // domain as members.email, so it needs the same mirror.
+  const parse = (value: string | null) =>
+    optionalEmailAddressValidator.safeParse(value)
+
+  it("accepts an empty contact, since a booking may use a link or phone", () => {
+    expect(parse(null).success).toBe(true)
+    expect(parse("").success).toBe(true)
+  })
+
+  it("applies the same rules as the account email field", () => {
+    expect(parse("jane@example.com").success).toBe(true)
+    expect(parse("user@example-.com").success).toBe(false)
+    expect(parse("o'brien@example.com").success).toBe(true)
+    expect(parse(`${"x".repeat(65)}@example.com`).success).toBe(false)
+  })
+})
+
+describe("memberProfileSettingsSchema pronouns", () => {
+  // mirrors members.pronouns: character varying(40) plus members_pronouns_check
+  const parse = (value: string) =>
+    memberProfileSettingsSchema.shape.pronouns.safeParse(value)
+
+  it("accepts a catalog-sized value", () => {
+    expect(parse("she/her").success).toBe(true)
+  })
+
+  it("caps at 40 characters, matching the column", () => {
+    expect(parse("x".repeat(40)).success).toBe(true)
+    expect(parse("x".repeat(41)).success).toBe(false)
+  })
+
+  it("trims, so the value can never fail the TRIM check", () => {
+    const result = parse("  she/her  ")
+    expect(result.success).toBe(true)
+    expect(result.data).toBe("she/her")
+  })
+})
+
+describe("adminMemberProfileSchema last_name", () => {
+  // an admin maintaining one of the ~160 legacy profiles with no last name must
+  // be able to save a link fix without inventing a name. the database only
+  // requires a last name on INSERT (update_members trigger), not on UPDATE.
+  it("accepts a missing last name in the admin panel", () => {
+    expect(
+      adminMemberProfileSchema.shape.last_name.safeParse(null).success
+    ).toBe(true)
+    expect(adminMemberProfileSchema.shape.last_name.safeParse("").success).toBe(
+      true
+    )
+  })
+
+  it("still requires one in the member's own form", () => {
+    expect(
+      memberProfileSettingsSchema.shape.last_name.safeParse(null).success
+    ).toBe(false)
+    expect(
+      memberProfileSettingsSchema.shape.last_name.safeParse("").success
+    ).toBe(false)
+  })
+})
+
+describe("adminProfileSchemaFor", () => {
+  // a last name that was never recorded may stay empty in the admin panel; one
+  // that exists must not be removable. the database only requires a last name
+  // on INSERT (update_members trigger), so this is the app's own guard.
+  it("accepts a missing last name when the member never had one", () => {
+    const schema = adminProfileSchemaFor(false, true)
+    expect(schema.shape.last_name.safeParse(null).success).toBe(true)
+    expect(schema.shape.last_name.safeParse("").success).toBe(true)
+  })
+
+  it("refuses to clear a last name the member has", () => {
+    const schema = adminProfileSchemaFor(false, false)
+    expect(schema.shape.last_name.safeParse(null).success).toBe(false)
+    expect(schema.shape.last_name.safeParse("").success).toBe(false)
+    expect(schema.shape.last_name.safeParse("Doe").success).toBe(true)
+  })
+
+  it("applies the same rule to admin_only members", () => {
+    expect(
+      adminProfileSchemaFor(true, true).shape.last_name.safeParse(null).success
+    ).toBe(true)
+    expect(
+      adminProfileSchemaFor(true, false).shape.last_name.safeParse(null).success
+    ).toBe(false)
+  })
+})
+
+describe("decodeWebLink", () => {
+  // the form the fp_admin.link domain expects: RFC 3986 reserved characters may
+  // stay percent-encoded, everything else is stored decoded. javascript's
+  // decodeURI uses RFC 2396's older reserved set and decodes eight escapes the
+  // domain permits, which is why a url with a percent sign could not be saved.
+  it.each([
+    "%25",
+    "%21",
+    "%23",
+    "%24",
+    "%26",
+    "%27",
+    "%28",
+    "%29",
+    "%2A",
+    "%2B",
+    "%2C",
+    "%2F",
+    "%3A",
+    "%3B",
+    "%3D",
+    "%3F",
+    "%40",
+    "%5B",
+    "%5D",
+  ])("keeps the reserved escape %s", (escape) => {
+    expect(decodeWebLink(`https://example.com/a${escape}b`)).toBe(
+      `https://example.com/a${escape}b`
+    )
+  })
+
+  it("decodes everything else", () => {
+    expect(decodeWebLink("https://example.com/a%20b")).toBe(
+      "https://example.com/a b"
+    )
+  })
+
+  it("decodes a multi-byte sequence as one character", () => {
+    expect(decodeWebLink("https://example.com/%C3%BCber")).toBe(
+      "https://example.com/über"
+    )
+  })
+
+  it("handles a run mixing preserved and decodable escapes", () => {
+    expect(decodeWebLink("https://example.com/%C3%BC%5B%20%5D")).toBe(
+      "https://example.com/ü%5B %5D"
+    )
+  })
+
+  it("leaves a malformed escape alone rather than throwing", () => {
+    expect(decodeWebLink("https://example.com/%E0%A4%A")).toBe(
+      "https://example.com/%E0%A4%A"
+    )
+  })
+
+  it("is unchanged for a url with nothing to decode", () => {
+    expect(decodeWebLink("https://example.com/x?q=a&b=c")).toBe(
+      "https://example.com/x?q=a&b=c"
+    )
+  })
+})
+
+describe("urls the link domain would refuse", () => {
+  // repaired on blur, because there is exactly one thing the member meant
+  it.each([
+    ["https://example.com/path[1]", "https://example.com/path%5B1%5D"],
+    ["https://example.com/100%", "https://example.com/100%25"],
+    ["https://example.com/a[b]c", "https://example.com/a%5Bb%5Dc"],
+  ])("encodes %s on blur", (typed, stored) => {
+    expect(normalizeUrlForStorage(typed)).toBe(stored)
+  })
+
+  it("leaves an escape that is already correct alone", () => {
+    expect(normalizeUrlForStorage("https://example.com/a%20b")).toBe(
+      "https://example.com/a%20b"
+    )
+    expect(normalizeUrlForStorage("https://example.com/a%2Fb")).toBe(
+      "https://example.com/a%2Fb"
+    )
+  })
+
+  // not repairable: which # starts the fragment is the member's choice
+  it("refuses a second # with a message naming it", () => {
+    const result = urlValidator.safeParse("https://example.com/#a#b")
+    expect(result.success).toBe(false)
+    expect(result.error?.issues[0]?.message).toBe(multipleFragmentsError)
+  })
+
+  // what is stored has to survive decoding and still satisfy the domain
+  it.each([
+    "https://example.com/path[1]",
+    "https://example.com/100%",
+    "https://example.com/a b",
+    "https://example.com/über",
+    "https://example.com/x?q=a&b=c",
+  ])("%s survives blur, validation and decoding", (typed) => {
+    const stored = normalizeUrlForStorage(typed)
+    expect(urlValidator.safeParse(stored).success).toBe(true)
+    const written = decodeWebLink(stored)
+    const linkCheck2 =
+      /([\][]|%(?!(25|3F|23|5B|5D|21|24|26|27|28|29|2A|2B|2C|3B|3D|3A|40|2F))|#[^#]*#)/i
+    expect(linkCheck2.test(written)).toBe(false)
+  })
+})
+
+describe("describeDatabaseError", () => {
+  const pgError = (code: string, datatype_name?: string) =>
+    Object.assign(
+      new Error(
+        'value for domain fp_admin.link violates check constraint "link_check2_decode"'
+      ),
+      { code, datatype_name }
+    )
+
+  // the whole point: postgres's own text names schemas, domains and constraints
+  // and must never reach the page
+  it("never returns the raw postgres message", () => {
+    const result = describeDatabaseError(pgError("23514", "link"))
+    expect(JSON.stringify(result)).not.toContain("fp_admin")
+    expect(JSON.stringify(result)).not.toContain("constraint")
+  })
+
+  it.each([
+    ["tel", "phone", invalidPhoneNumberError],
+    ["mail", "email", invalidEmailError],
+    ["link", "links", invalidUrlError],
+  ])("maps the %s domain to the %s field", (domain, field, message) => {
+    expect(describeDatabaseError(pgError("23514", domain))).toEqual({
+      errors: { [field]: [message] },
+    })
+  })
+
+  // the fallback carries a reference the member can quote, logged beside the raw
+  // error so a screenshot is enough to find the failure in the server log
+  const withCode = /^an unexpected error occurred \[code [A-Z2-9]{6}]$/
+
+  it.each([
+    ["an unknown domain", pgError("23514", "something_else")],
+    ["any other error code", pgError("23505", "mail")],
+    ["something that is not a postgres error", new Error("boom")],
+    ["something that is not an error at all", "boom"],
+  ])("falls back with a reference for %s", (_label, error) => {
+    const result = describeDatabaseError(error)
+    expect("error" in result && result.error).toMatch(withCode)
+  })
+
+  it("gives a different reference each time", () => {
+    const first = describeDatabaseError(new Error("boom"))
+    const second = describeDatabaseError(new Error("boom"))
+    expect("error" in first && first.error).not.toBe(
+      "error" in second && second.error
+    )
+  })
+
+  it("uses no characters that are misread when copied by hand", () => {
+    const result = describeDatabaseError(new Error("boom"))
+    const code = ("error" in result ? result.error : "").match(
+      /\[code ([^\]]+)]/
+    )?.[1]
+    expect(code).not.toMatch(/[ILO01]/)
+  })
+})
+
+describe("links carrying credentials", () => {
+  // https://female-pressure.net@evil.com/ reads as a female:pressure link and
+  // navigates to evil.com. link_check1_auth omits the userinfo alternative that
+  // RFC 3986 allows, and the app now does too.
+  it.each([
+    "https://female-pressure.net@evil.com/",
+    "https://user:pw@example.com/x",
+    "http://anything@example.com",
+  ])("refuses %s", (value) => {
+    const result = urlValidator.safeParse(value)
+    expect(result.success).toBe(false)
+    expect(result.error?.issues[0]?.message).toBe(credentialsInUrlError)
+  })
+
+  it("still accepts an @ after the domain", () => {
+    expect(
+      urlValidator.safeParse("https://example.com/@artistname").success
+    ).toBe(true)
+    expect(
+      urlValidator.safeParse("https://example.com/x?to=a@b.com").success
+    ).toBe(true)
+  })
+})
+
+// mirrors the database check on members.year_deceased:
+// (year_deceased >= 1990) AND (year_deceased <= EXTRACT(year FROM CURRENT_DATE)).
+// the upper bound moves with the year, so the tests compute it rather than
+// naming one -- a fixed year here would turn red on 1 january.
+describe("isYearDeceasedValid", () => {
+  const thisYear = new Date().getFullYear()
+
+  it("accepts an empty value, which clears the year", () => {
+    expect(isYearDeceasedValid("")).toBe(true)
+    expect(isYearDeceasedValid("   ")).toBe(true)
+  })
+
+  it.each([String(firstYearDeceased), "1991", "2000", String(thisYear)])(
+    "accepts %s",
+    (value) => {
+      expect(isYearDeceasedValid(value)).toBe(true)
+    }
+  )
+
+  it.each([
+    String(firstYearDeceased - 1),
+    String(thisYear + 1),
+    "0000",
+    "1234",
+  ])("refuses %s, outside the range the database allows", (value) => {
+    expect(isYearDeceasedValid(value)).toBe(false)
+  })
+
+  it.each(["999", "12345", "19a9", "20 0", "-1990", "1990.0"])(
+    "refuses %s, which is not four digits",
+    (value) => {
+      expect(isYearDeceasedValid(value)).toBe(false)
+    }
+  )
+
+  it("trims before checking, as the server action does", () => {
+    expect(isYearDeceasedValid(` ${thisYear} `)).toBe(true)
+  })
+
+  it("tracks the current year rather than a fixed upper bound", () => {
+    expect(latestYearDeceased()).toBe(thisYear)
+  })
+
+  it("names both bounds in its message", () => {
+    expect(yearDeceasedError()).toContain(String(firstYearDeceased))
+    expect(yearDeceasedError()).toContain(String(thisYear))
   })
 })

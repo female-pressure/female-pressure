@@ -106,6 +106,8 @@ export async function POST(req: NextRequest) {
     await insertEvent(event)
     return NextResponse.json({ success: true })
   } catch (error) {
+    // eslint-disable-next-line no-console
+    console.error(error)
     const message =
       error instanceof Error ? error.message : "failed to save event"
     return NextResponse.json({ error: message }, { status: 500 })
@@ -169,6 +171,8 @@ export async function PUT(req: NextRequest) {
 
     return NextResponse.json({ success: true })
   } catch (error) {
+    // eslint-disable-next-line no-console
+    console.error(error)
     const message =
       error instanceof Error ? error.message : "failed to update event"
     return NextResponse.json({ error: message }, { status: 500 })
@@ -201,6 +205,8 @@ export async function DELETE(req: NextRequest) {
 
     return NextResponse.json({ success: true })
   } catch (error) {
+    // eslint-disable-next-line no-console
+    console.error(error)
     const message =
       error instanceof Error ? error.message : "failed to delete event"
     return NextResponse.json({ error: message }, { status: 500 })

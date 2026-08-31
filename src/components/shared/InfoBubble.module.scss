@@ -1,11 +1,23 @@
+@use "../../styles/mixins.module" as m;
 @use "../../styles/variables.module" as v;
 
 .infoBubble {
   position: relative;
   height: 16px;
   width: 16px;
-  cursor: help;
   margin-left: auto;
+}
+
+.trigger {
+  display: block;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: help;
+  @include m.touch-target(44px, 44px, $offset-y: -6px);
 }
 
 .infoIcon {
@@ -40,8 +52,6 @@
   }
 }
 
-// transparent bridge over the 6px gap so the pointer can travel from the icon
-// into the tooltip (e.g. to click a link inside) without it disappearing
 .tooltip::before {
   content: "";
   position: absolute;
@@ -51,7 +61,14 @@
   height: 6px;
 }
 
-.infoBubble:hover .tooltip {
+@media (hover: hover) {
+  .infoBubble:hover .tooltip {
+    visibility: visible;
+    z-index: 100;
+  }
+}
+
+.tooltip.open {
   visibility: visible;
   z-index: 100;
 }

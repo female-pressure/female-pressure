@@ -92,6 +92,7 @@ const InviteCreateAccountPage = async ({ params }: Props) => {
       <InviteCreateAccountForm
         token={token}
         greetingName={invite.first_name}
+        email={invite.email}
         firstName={invite.first_name}
         lastName={invite.last_name}
         availableWorkFields={availableWorkFields}

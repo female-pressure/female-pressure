@@ -21,7 +21,11 @@ import {
   stringMax,
 } from "./validators"
 
-import { nameRequiredErrorMessage, nonEmptyNameError } from "./errorMessages"
+import {
+  firstNameRequiredError,
+  lastNameRequiredError,
+  nonEmptyNameError,
+} from "./errorMessages"
 
 type Disclosure = "public" | "members" | "private"
 const discloseValues: Disclosure[] = ["public", "private", "members"]
@@ -46,10 +50,17 @@ export const passwordForgotSchema = object({
 })
 
 export const memberProfileSettingsSchema = object({
-  first_name: stringMax(50).min(1, nameRequiredErrorMessage),
-  last_name: stringMax(50).min(1, nameRequiredErrorMessage),
+  first_name: stringMax(50).min(1, firstNameRequiredError),
+  // required here as well as in the join form. members migrated from the legacy
+  // site may have no last name, and are expected to add one: the save button
+  // stays off until they do, and the note above it says so.
+  last_name: stringMax(50).min(1, lastNameRequiredError),
   nickname: nullable(stringMax(50)),
-  pronouns: nullable(string()),
+  // members.pronouns is character varying(40) with members_pronouns_check
+  // (non-empty and equal to its own TRIM). stringMax gives both the cap and the
+  // trim. only catalog values can be chosen today, but free-text pronouns are a
+  // postponed feature and this has to be right when it lands.
+  pronouns: nullable(stringMax(40)),
   blurb: nullable(
     string().max(303, "the maximum length of the blurb is 303 characters")
   ),
@@ -68,7 +79,7 @@ export const memberProfileSettingsSchema = object({
       geo_id: union([number().transform((n) => n.toString()), string()]),
       name: string(),
     })
-  ).min(1, "you must have at least one city associated with your profile"),
+  ).min(1, "please add at least one location"),
   workfields: array(string()).min(1, "please select at least one work field"),
   genres: nullable(array(string())),
   booking: nullable(
@@ -115,6 +126,33 @@ export const adminOnlyProfileSettingsSchema =
       )
     ),
   })
+
+// an admin maintaining another member's entry may not know their last name and
+// must not invent one. blocking every other edit (a dead link, a stale entry, a
+// removal) until a name is researched would defeat the point of admin access,
+// and roughly 160 members migrated from the legacy site have no last name. the
+// column is nullable, so this stays inside what the database allows. a member
+// editing their own profile is still required to have one.
+export const adminMemberProfileSchema = memberProfileSettingsSchema.extend({
+  last_name: nullable(stringMax(50)),
+})
+
+// which schema the admin panel validates against. an admin maintaining another
+// member's entry may not know a last name that was never recorded and must not
+// invent one, but a name that exists must not be removable: that is data loss,
+// not maintenance. so the rule depends on what is already stored, decided from
+// the database rather than from the submitted payload.
+export const adminProfileSchemaFor = (
+  isAdminOnly: boolean,
+  lastNameMissing: boolean
+) => {
+  const base = isAdminOnly
+    ? adminOnlyProfileSettingsSchema
+    : memberProfileSettingsSchema
+  return lastNameMissing
+    ? base.extend({ last_name: nullable(stringMax(50)) })
+    : base
+}
 
 export const joinFormSchema = object({
   email: emailAddressValidator.toLowerCase(),
@@ -210,8 +248,8 @@ export const changePasswordSchema = object({
 
 export const createAccountSchema = object({
   token: string(),
-  first_name: stringMax(50).min(1, nameRequiredErrorMessage),
-  last_name: stringMax(50).min(1, nameRequiredErrorMessage),
+  first_name: stringMax(50).min(1, firstNameRequiredError),
+  last_name: stringMax(50).min(1, lastNameRequiredError),
   nickname: nullable(stringMax(50)),
   display_name: displayNameValidator,
   password: passwordValidator,
@@ -221,7 +259,7 @@ export const createAccountSchema = object({
       geo_id: union([number().transform((n) => n.toString()), string()]),
       name: string(),
     })
-  ).min(1, "you must have at least one city associated with your profile"),
+  ).min(1, "please add at least one location"),
   workfields: array(string()).min(1, "please select at least one work field"),
   genres: nullable(array(string())),
   disclose: object({
@@ -271,8 +309,8 @@ export const inviteAdminOnlySchema = object({
 
 export const inviteCreateAccountSchema = object({
   token: string(),
-  first_name: stringMax(50).min(1, nameRequiredErrorMessage),
-  last_name: stringMax(50).min(1, nameRequiredErrorMessage),
+  first_name: stringMax(50).min(1, firstNameRequiredError),
+  last_name: stringMax(50).min(1, lastNameRequiredError),
   display_name: displayNameValidator,
   nickname: nullable(stringMax(50)),
   locations: array(
@@ -280,7 +318,7 @@ export const inviteCreateAccountSchema = object({
       geo_id: union([number().transform((n) => n.toString()), string()]),
       name: string(),
     })
-  ).min(1, "you must have at least one city associated with your profile"),
+  ).min(1, "please add at least one location"),
   workfields: array(string()).min(1, "please select at least one work field"),
   website: urlValidator.or(literal("")),
   password: passwordValidator,

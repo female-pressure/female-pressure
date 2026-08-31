@@ -97,7 +97,8 @@ const WorkFieldsAndGenresField: React.FC<WorkFieldsAndGenresFieldProps> = ({
                       : `choose max. ${maxCatalogLimits.work_fields} work fields`}
               </span>
             }
-            isMobileModal={true}
+            presentation="sheet"
+            mode="picker"
             selectedCount={selectedWorkFields.length}
             maxLimit={maxCatalogLimits.work_fields}
             isOpen={workFieldsOpen}
@@ -152,7 +153,8 @@ const WorkFieldsAndGenresField: React.FC<WorkFieldsAndGenresFieldProps> = ({
                     : `choose max. ${maxCatalogLimits.genres} music genres`}
               </span>
             }
-            isMobileModal={true}
+            presentation="sheet"
+            mode="picker"
             selectedCount={selectedGenres.length}
             maxLimit={maxCatalogLimits.genres}
             isOpen={genresOpen}

@@ -60,7 +60,7 @@ const LocationsField: React.FC<LocationsFieldProps> = ({
           ? "maximum number of locations reached"
           : locations.length === 0
             ? "please select at least one location."
-            : `search and select max. ${maxCatalogLimits.locations} cities`
+            : `search and select max. ${maxCatalogLimits.locations} locations`
       }
       hasError={!!errors?.locations}
       disabled={locations.length >= maxCatalogLimits.locations}

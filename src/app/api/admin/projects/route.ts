@@ -124,6 +124,8 @@ export async function POST(req: NextRequest) {
     try {
       img = await saveProjectLogo(file, logoBase(data.year_from, data.project))
     } catch (imageError) {
+      // eslint-disable-next-line no-console
+      console.error(imageError)
       return NextResponse.json(
         {
           error:
@@ -138,6 +140,8 @@ export async function POST(req: NextRequest) {
     await insertProject({ ...data, img })
     return NextResponse.json({ success: true })
   } catch (error) {
+    // eslint-disable-next-line no-console
+    console.error(error)
     const message =
       error instanceof Error ? error.message : "failed to save project"
     return NextResponse.json({ error: message }, { status: 500 })
@@ -197,6 +201,8 @@ export async function PUT(req: NextRequest) {
           logoBase(data.year_from, data.project)
         )
       } catch (imageError) {
+        // eslint-disable-next-line no-console
+        console.error(imageError)
         return NextResponse.json(
           {
             error:
@@ -228,6 +234,8 @@ export async function PUT(req: NextRequest) {
 
     return NextResponse.json({ success: true })
   } catch (error) {
+    // eslint-disable-next-line no-console
+    console.error(error)
     const message =
       error instanceof Error ? error.message : "failed to update project"
     return NextResponse.json({ error: message }, { status: 500 })
@@ -262,6 +270,8 @@ export async function DELETE(req: NextRequest) {
 
     return NextResponse.json({ success: true })
   } catch (error) {
+    // eslint-disable-next-line no-console
+    console.error(error)
     const message =
       error instanceof Error ? error.message : "failed to delete project"
     return NextResponse.json({ error: message }, { status: 500 })

@@ -1,0 +1,22 @@
+// Grows an element's tappable area on touch devices without changing layout.
+//
+// $width / $height: the tap area you want, ~44px being the guideline for a
+// fingertip. $offset-x / $offset-y shift it off-centre, for when centring
+// would run into a neighbouring control.
+//
+// Do not use on an element that already carries its own ::after.
+@mixin touch-target($width: 44px, $height: 44px, $offset-x: 0, $offset-y: 0) {
+  position: relative;
+
+  @media (pointer: coarse) {
+    &::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: $width;
+      height: $height;
+      transform: translate(-50%, -50%) translate($offset-x, $offset-y);
+    }
+  }
+}

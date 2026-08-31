@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { auth as betterAuth } from "@/lib/better-auth"
 import { auth } from "@/lib/auth-server"
+import { genericDatabaseError } from "@/lib/validation/databaseErrors"
 
 export async function POST(req: NextRequest) {
   try {
@@ -30,8 +31,11 @@ export async function POST(req: NextRequest) {
 
     return newResponse
   } catch (error) {
-    const errorMessage =
-      error instanceof Error ? error.message : "Sign out failed"
-    return NextResponse.json({ error: errorMessage }, { status: 500 })
+    // as in the login route: the error's own text can name schemas, tables and
+    // constraints, so it is logged behind a reference instead of returned
+    return NextResponse.json(
+      { error: genericDatabaseError(error) },
+      { status: 500 }
+    )
   }
 }

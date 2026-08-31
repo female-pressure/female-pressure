@@ -9,6 +9,7 @@ import DropdownField from "./DropdownField"
 import arrowDownIcon from "../../../public/symbols/arrow-down.svg"
 import closeIcon from "../../../public/symbols/xSymbol.svg"
 import styles from "./search.module.scss"
+import { useCoarsePointer } from "@/hooks/useCoarsePointer"
 
 interface Props {
   title: "music genre" | "work field"
@@ -23,13 +24,17 @@ interface Props {
   setSelectedParents: (selected: string[]) => void
   setSelectedChildren: (selected: string[]) => void
   resultCount: number
-  isMobileModal?: boolean
+  presentation?: "panel" | "sheet"
+  mode?: "filter" | "picker"
   selectedCount?: number
   maxLimit?: number
   hasError?: boolean
 }
 
 const FilterTree = (props: Props) => {
+  const isCoarsePointer = useCoarsePointer()
+  const isSheet = props.presentation === "sheet"
+  const isPicker = props.mode === "picker"
   const [term, setTerm] = useState<string>("")
   const [openParents, setOpenParents] = useState<string[]>([])
   const [initialParents, setInitialParents] = useState<string[]>([])
@@ -51,25 +56,23 @@ const FilterTree = (props: Props) => {
     }
   }, [props.isOpen])
 
-  // Toggle body class for scroll prevention
   useEffect(() => {
-    if (!props.isMobileModal) {
+    if (!isSheet) {
       return
     }
 
     if (props.isOpen) {
-      document.body.classList.add("mobile-modal-open")
+      document.body.classList.add("sheet-open")
     } else {
-      document.body.classList.remove("mobile-modal-open")
+      document.body.classList.remove("sheet-open")
     }
 
     return () => {
-      document.body.classList.remove("mobile-modal-open")
+      document.body.classList.remove("sheet-open")
     }
-  }, [props.isMobileModal, props.isOpen])
+  }, [isSheet, props.isOpen])
 
   const handleCancel = () => {
-    // Revert to initial selection
     props.setSelectedParents(initialParents)
     props.setSelectedChildren(initialChildren)
     props.toggleOpen()
@@ -81,12 +84,7 @@ const FilterTree = (props: Props) => {
   }
 
   // Close the open dropdown from the keyboard: Enter keeps the selection, Escape
-  // reverts to what it was when the tree opened. A document-level listener is
-  // used rather than an onKeyDown on the wrapper because once you tick an item
-  // the focus leaves the search field, and the clicked rows are not focusable —
-  // so key events would no longer reach the wrapper. handleSave/handleCancel are
-  // in the deps so the listener always sees the current selection, never a stale
-  // one.
+  // reverts to what it was when the tree opened.
   useEffect(() => {
     if (!props.isOpen) {
       return
@@ -176,8 +174,8 @@ const FilterTree = (props: Props) => {
     <div
       className={classnames(
         styles.dropdownWrapper,
-        props.isMobileModal && styles.mobileModal,
-        props.isMobileModal && props.isOpen && styles.mobileModalOpen
+        isSheet && styles.sheet,
+        isSheet && props.isOpen && styles.sheetOpen
       )}
       onFocus={() => setIsFocused(true)}
       onBlur={() => setIsFocused(false)}
@@ -224,14 +222,12 @@ const FilterTree = (props: Props) => {
             alt="Close"
             width={24}
             height={24}
-            onClick={props.isMobileModal ? handleCancel : props.toggleOpen}
+            onClick={isPicker ? handleCancel : props.toggleOpen}
           />
           <div className={styles.filterTitle}>
-            {props.isMobileModal
-              ? `edit ${props.title}s`
-              : `filter by ${props.title}`}
+            {isPicker ? `edit ${props.title}s` : `filter by ${props.title}`}
           </div>
-          {props.isMobileModal && (
+          {isPicker && (
             <div className={styles.mobileSubHeader}>
               <p style={{ marginBottom: "0px" }}>
                 you have selected {props.selectedCount} of max. {props.maxLimit}{" "}
@@ -250,7 +246,8 @@ const FilterTree = (props: Props) => {
           }}
         >
           <SearchInput
-            autoFocus={props.isOpen}
+            // on a touch device the keyboard would cover the list you came to browse
+            autoFocus={props.isOpen && !isCoarsePointer}
             placeholder={`search for a ${props.title}`}
             value={term}
             onChange={setTerm}
@@ -281,17 +278,17 @@ const FilterTree = (props: Props) => {
         <div
           className={classnames(
             styles.showResultsButton,
-            props.isMobileModal && props.selectedCount === 0 && styles.disabled
+            isPicker && props.selectedCount === 0 && styles.disabled
           )}
           onClick={
-            props.isMobileModal && props.selectedCount === 0
+            isPicker && props.selectedCount === 0
               ? undefined
-              : props.isMobileModal
+              : isPicker
                 ? handleSave
                 : props.toggleOpen
           }
         >
-          {props.isMobileModal
+          {isPicker
             ? `save ${props.title}s`
             : `show ${props.resultCount} ${Number(props.resultCount) === 1 ? "result" : "results"}`}
         </div>

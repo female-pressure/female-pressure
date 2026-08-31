@@ -1,11 +1,17 @@
 "use server"
 
+import {
+  isYearDeceasedValid,
+  yearDeceasedError,
+} from "@/lib/validation/validators"
 import type { Member } from "@/interfaces/models/members"
 
+import { describeDatabaseError } from "@/lib/validation/databaseErrors"
 import { requireSuperadmin } from "@/lib/auth-server"
 import { MemberNotFoundError } from "@/db/db"
 import {
   getMemberStatus,
+  hasLastName,
   updateMember,
   updateMemberProfile,
 } from "@/db/models/memberModel"
@@ -13,10 +19,7 @@ import { isMemberEditable } from "@/lib/memberStatus"
 import { getMaxCatalog } from "@/db/models/maxCatalogModel"
 import { checkCatalogLimits } from "@/lib/validation/catalogLimits"
 import { withLegacyConsentBypass } from "@/db/legacyConsent"
-import {
-  adminOnlyProfileSettingsSchema,
-  memberProfileSettingsSchema,
-} from "@/lib/validation/schemas"
+import { adminProfileSchemaFor } from "@/lib/validation/schemas"
 import { memberDeletedDuringEditError } from "@/lib/validation/errorMessages"
 
 export async function updateMemberProfileAsAdmin(
@@ -42,12 +45,12 @@ export async function updateMemberProfileAsAdmin(
 
   // year_deceased is superadmin-only, so it stays out of the shared member
   // schema and is validated here: empty clears it (null), otherwise it has to
-  // be four digits.
+  // pass the range the database checks -- see isYearDeceasedValid.
   const trimmedYear = yearDeceased.trim()
-  if (trimmedYear !== "" && !/^\d{4}$/.test(trimmedYear)) {
+  if (!isYearDeceasedValid(trimmedYear)) {
     return {
       success: false,
-      errors: { year_deceased: ["enter a four digit year or leave it empty"] },
+      errors: { year_deceased: [yearDeceasedError()] },
     }
   }
   const year_deceased = trimmedYear === "" ? null : Number(trimmedYear)
@@ -59,10 +62,10 @@ export async function updateMemberProfileAsAdmin(
     return { success: false, errors: limitErrors }
   }
 
-  const schema =
-    status === "admin_only"
-      ? adminOnlyProfileSettingsSchema
-      : memberProfileSettingsSchema
+  // the last-name rule depends on what is already stored, read here rather than
+  // taken from the payload
+  const lastNameMissing = !(await hasLastName(memberId))
+  const schema = adminProfileSchemaFor(status === "admin_only", lastNameMissing)
   const validatedFields = schema.safeParse(profileData)
 
   // Return early if the form data is invalid
@@ -95,8 +98,6 @@ export async function updateMemberProfileAsAdmin(
     }
     return { success: true, profile: result.value }
   } catch (error: unknown) {
-    // eslint-disable-next-line no-console
-    console.error(error)
-    return { success: false, error: (error as Error).message }
+    return { success: false, ...describeDatabaseError(error) }
   }
 }

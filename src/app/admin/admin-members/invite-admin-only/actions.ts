@@ -1,5 +1,6 @@
 "use server"
 
+import { genericDatabaseError } from "@/lib/validation/databaseErrors"
 import { ZodError } from "zod"
 
 import { auth } from "@/lib/auth-server"
@@ -71,9 +72,7 @@ export async function inviteAdminOnly(
     }
     memberId = result
   } catch (error: unknown) {
-    // eslint-disable-next-line no-console
-    console.error(error)
-    return { success: false, error: (error as Error).message }
+    return { success: false, error: genericDatabaseError(error) }
   }
 
   const token = Buffer.from(encryptObject({ randomString, memberId })).toString(

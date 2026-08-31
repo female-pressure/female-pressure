@@ -83,6 +83,8 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ success: true })
   } catch (error) {
+    // eslint-disable-next-line no-console
+    console.error(error)
     const message =
       error instanceof Error ? error.message : "failed to save podcast"
     return NextResponse.json({ error: message }, { status: 500 })

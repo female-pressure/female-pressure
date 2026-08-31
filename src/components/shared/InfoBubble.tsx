@@ -1,5 +1,8 @@
+"use client"
+
 import classnames from "classnames"
 import Image from "next/image"
+import { useEffect, useId, useRef, useState } from "react"
 import infoWarning from "../../../public/symbols/infoWarning.svg"
 import styles from "./InfoBubble.module.scss"
 
@@ -8,8 +11,6 @@ interface Props {
   warning?: boolean
 }
 
-// inlined so the disc can follow the accent via currentColor; the "i" stays
-// black. the warning keeps its own two-tone svg since it never themes.
 const InfoIcon = ({ className }: { className?: string }) => (
   <svg
     className={className}
@@ -33,14 +34,58 @@ const InfoIcon = ({ className }: { className?: string }) => (
 )
 
 const InfoBubble = ({ children, warning }: Props) => {
+  const [open, setOpen] = useState(false)
+  const wrapperRef = useRef<HTMLDivElement>(null)
+  const tooltipId = useId()
+
+  useEffect(() => {
+    if (!open) {
+      return
+    }
+
+    const closeOnOutside = (event: PointerEvent) => {
+      if (!wrapperRef.current?.contains(event.target as Node)) {
+        setOpen(false)
+      }
+    }
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false)
+      }
+    }
+
+    document.addEventListener("pointerdown", closeOnOutside)
+    document.addEventListener("keydown", closeOnEscape)
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutside)
+      document.removeEventListener("keydown", closeOnEscape)
+    }
+  }, [open])
+
   return (
-    <div className={styles.infoBubble}>
-      {warning ? (
-        <Image src={infoWarning} alt="warning" width={16} height={16} />
-      ) : (
-        <InfoIcon className={styles.infoIcon} />
-      )}
-      <div className={classnames(styles.tooltip, warning && styles.warning)}>
+    <div className={styles.infoBubble} ref={wrapperRef}>
+      <button
+        type="button"
+        className={styles.trigger}
+        aria-expanded={open}
+        aria-controls={tooltipId}
+        aria-label="more information"
+        onClick={() => setOpen((wasOpen) => !wasOpen)}
+      >
+        {warning ? (
+          <Image src={infoWarning} alt="warning" width={16} height={16} />
+        ) : (
+          <InfoIcon className={styles.infoIcon} />
+        )}
+      </button>
+      <div
+        id={tooltipId}
+        className={classnames(
+          styles.tooltip,
+          warning && styles.warning,
+          open && styles.open
+        )}
+      >
         {children}
       </div>
     </div>

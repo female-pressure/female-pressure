@@ -22,6 +22,8 @@ export async function GET(req: NextRequest) {
     const results = await findAdminMembersByName(parsed.data)
     return NextResponse.json({ results })
   } catch (error) {
+    // eslint-disable-next-line no-console
+    console.error(error)
     const message =
       error instanceof Error ? error.message : "failed to search members"
     return NextResponse.json({ error: message }, { status: 500 })
