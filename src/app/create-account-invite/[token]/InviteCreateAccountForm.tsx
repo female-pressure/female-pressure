@@ -26,6 +26,7 @@ import styles from "@/components/form/Form.module.scss"
 interface Props {
   token: string
   greetingName: string
+  email: string
   firstName: string
   lastName: string
   availableWorkFields: WorkFields
@@ -50,6 +51,7 @@ interface FormState {
 const InviteCreateAccountForm = ({
   token,
   greetingName,
+  email,
   firstName,
   lastName,
   availableWorkFields,
@@ -277,6 +279,11 @@ const InviteCreateAccountForm = ({
             )}
           />
           {errors?.website && <InputError error={errors.website} />}
+        </div>
+
+        <div className={styles.formGroup}>
+          <label className={styles.label}>email</label>
+          <div>{email}</div>
         </div>
 
         <div className={styles.formGroup}>
