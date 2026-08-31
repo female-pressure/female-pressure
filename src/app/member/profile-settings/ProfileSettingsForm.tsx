@@ -861,6 +861,9 @@ const ProfileSettingsForm = ({
                   you can select the set of pronouns you want other people to
                   use when they talk or write about you. <br />
                   <br />
+                  if your pronouns are not in the list, please write to
+                  info@femalepressure.net and we can add them. <br />
+                  <br />
                   you can choose whether you want to disclose your pronouns to
                   other members [default setting], only to the admins [private],
                   or whether to show them on your public profile [public].
