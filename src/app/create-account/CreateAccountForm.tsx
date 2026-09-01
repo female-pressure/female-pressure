@@ -41,7 +41,6 @@ interface CreateAccountProps {
   initialWorkFields: string[]
   availableGenres: Genres
   availableWorkFields: WorkFields
-  availablePronouns: string[]
   maxCatalogLimits: MaxCatalogLimits
   slugChangeInterval: string
   token: string

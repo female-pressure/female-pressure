@@ -14,7 +14,6 @@ import CreateAccountForm from "./CreateAccountForm"
 import Welcome from "./Welcome"
 
 import { getWorkFields, getGenres } from "@/db/models/searchModel"
-import { getPronouns } from "@/db/models/pronounsCatalogModel"
 import {
   getMaxCatalog,
   getMaxCatalogInterval,
@@ -89,7 +88,6 @@ const CreateAccountPage = async ({ searchParams }: Props) => {
   } = result
   const availableWorkFields = await getWorkFields()
   const availableGenres = await getGenres()
-  const availablePronouns = await getPronouns()
   const maxCatalogLimits = await getMaxCatalog()
   const slugChangeInterval = formatDuration(
     await getMaxCatalogInterval("names", "slug_update")
@@ -103,7 +101,6 @@ const CreateAccountPage = async ({ searchParams }: Props) => {
         initialWorkFields={workfields ?? []}
         availableWorkFields={availableWorkFields}
         availableGenres={availableGenres}
-        availablePronouns={availablePronouns}
         maxCatalogLimits={maxCatalogLimits}
         slugChangeInterval={slugChangeInterval}
         token={token}

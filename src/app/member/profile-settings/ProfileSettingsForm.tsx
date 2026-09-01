@@ -876,6 +876,7 @@ const ProfileSettingsForm = ({
               options={availablePronouns.map((p) => ({ label: p, value: p }))}
               className={styles.input}
               placeholder="select your pronouns"
+              optionListMaxHeight={500}
             />
             {errors?.pronouns && <InputError error={errors.pronouns} />}
             {!isAdminOnly && (
