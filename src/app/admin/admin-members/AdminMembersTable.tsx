@@ -7,7 +7,7 @@ import type { AdminMemberRow } from "@/interfaces/AdminMemberRow"
 
 import classnames from "classnames"
 import Image from "next/image"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import React, { useEffect, useMemo, useRef, useState } from "react"
 import FilterTree from "@/components/search/FilterTree"
 import LocationFilterTree from "@/components/search/LocationFilterTree"
@@ -99,6 +99,9 @@ interface Props {
   // from a category's family count on the categories tab
   initialGenres?: string[]
   initialGenreCategories?: string[]
+  // pre-selected pronouns filter, arriving from a set's member count on the
+  // edit pronouns page via ?pronouns=
+  initialPronouns?: string[]
 }
 
 function getSortValue(member: AdminMemberRow, key: SortKey | "comment") {
@@ -239,6 +242,76 @@ const StatusFilterSelector = ({
   )
 }
 
+interface PronounsFilterSelectorProps {
+  availablePronouns: string[]
+  selectedPronouns: string[]
+  togglePronounsFilter: (pronouns: string) => void
+}
+
+const PronounsFilterSelector = ({
+  availablePronouns,
+  selectedPronouns,
+  togglePronounsFilter,
+}: PronounsFilterSelectorProps) => {
+  const [isOpen, setIsOpen] = useState(false)
+  const dropdownRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!isOpen) {
+      return
+    }
+
+    const handleClickOutside = (event: PointerEvent) => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
+        setIsOpen(false)
+      }
+    }
+
+    document.addEventListener("pointerdown", handleClickOutside)
+    return () => document.removeEventListener("pointerdown", handleClickOutside)
+  }, [isOpen])
+
+  return (
+    <div className={styles.pronounsSelect} ref={dropdownRef}>
+      <button
+        type="button"
+        className={classnames(
+          selectorStyles.selectorButton,
+          styles.pronounsButton
+        )}
+        onClick={() => setIsOpen(!isOpen)}
+      >
+        filter by pronouns
+        <MaskedIcon
+          src={openArrow}
+          alt="open pronouns filter"
+          width={14}
+          height={8}
+          color="black"
+          style={{ marginLeft: "10px" }}
+        />
+      </button>
+      {isOpen && (
+        <div className={styles.pronounsList}>
+          {availablePronouns.map((pronouns) => (
+            <label key={pronouns} className={styles.pronounsItem}>
+              <input
+                type="checkbox"
+                checked={selectedPronouns.includes(pronouns)}
+                onChange={() => togglePronounsFilter(pronouns)}
+              />
+              {pronouns}
+            </label>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
 const AdminMembersTable = ({
   members,
   availableGenres,
@@ -251,6 +324,7 @@ const AdminMembersTable = ({
   initialWorkFields = [],
   initialGenres = [],
   initialGenreCategories = [],
+  initialPronouns = [],
 }: Props) => {
   const router = useRouter()
   const [term, setTerm] = useState("")
@@ -267,6 +341,20 @@ const AdminMembersTable = ({
   const [selectedGenres, setSelectedGenres] = useState<string[]>(initialGenres)
   const [selectedWorkFields, setSelectedWorkFields] =
     useState<string[]>(initialWorkFields)
+  const [selectedPronouns, setSelectedPronouns] =
+    useState<string[]>(initialPronouns)
+  const pronounsParam = useSearchParams().get("pronouns")
+
+  // ?pronouns= arrives from a set's member count on the edit pronouns page.
+  // initialPronouns covers the first render, but coming back to this table from
+  // that page does not always remount it - the client keeps the state the admin
+  // left behind - so the preselection has to react to the parameter itself
+  useEffect(() => {
+    if (pronounsParam === null) {
+      return
+    }
+    setSelectedPronouns([pronounsParam])
+  }, [pronounsParam])
   const [selectedMember, setSelectedMember] = useState<Member | null>(null)
   const [selectedMemberId, setSelectedMemberId] = useState<number | null>(null)
   const [isLoadingMember, setIsLoadingMember] = useState(false)
@@ -321,12 +409,18 @@ const AdminMembersTable = ({
           ...categoryGenreSelections,
         ])
 
+        const matchesPronouns =
+          selectedPronouns.length === 0 ||
+          (member.pronouns !== null &&
+            selectedPronouns.includes(member.pronouns))
+
         return (
           matchesStatus &&
           matchesTerm(member, term) &&
           matchesLocation &&
           matchesWorkFields &&
-          matchesGenres
+          matchesGenres &&
+          matchesPronouns
         )
       }),
     [
@@ -336,6 +430,7 @@ const AdminMembersTable = ({
       selectedContinents,
       selectedCountries,
       selectedGenres,
+      selectedPronouns,
       selectedWorkFields,
       selectedStatusFilters,
       term,
@@ -406,6 +501,30 @@ const AdminMembersTable = ({
       previousStatusFilters.includes(statusFilter)
         ? previousStatusFilters.filter((filter) => filter !== statusFilter)
         : [...previousStatusFilters, statusFilter]
+    )
+  }
+
+  const togglePronounsFilter = (pronouns: string) => {
+    // the parameter only describes the preselection this table arrived with.
+    // once the admin changes the filter it is dropped with a shallow history
+    // update - no navigation, so every other filter survives - and clicking the
+    // same member count again becomes a real change of the parameter, which the
+    // effect above picks up
+    const params = new URLSearchParams(window.location.search)
+    if (params.has("pronouns")) {
+      params.delete("pronouns")
+      const query = params.toString()
+      window.history.replaceState(
+        null,
+        "",
+        `${window.location.pathname}${query ? `?${query}` : ""}`
+      )
+    }
+
+    setSelectedPronouns((previousPronouns) =>
+      previousPronouns.includes(pronouns)
+        ? previousPronouns.filter((filter) => filter !== pronouns)
+        : [...previousPronouns, pronouns]
     )
   }
 
@@ -570,7 +689,8 @@ const AdminMembersTable = ({
               </div>
               {(term ||
                 filters.length > 0 ||
-                selectedStatusFilters.length > 0) && (
+                selectedStatusFilters.length > 0 ||
+                selectedPronouns.length > 0) && (
                 <div className={styles.filterPills}>
                   {term && (
                     <div
@@ -648,6 +768,19 @@ const AdminMembersTable = ({
                       </div>
                     )
                   })}
+                  {selectedPronouns.map((pronouns) => (
+                    <div key={pronouns} className={selectorStyles.tag}>
+                      <span>{pronouns}</span>
+                      <MaskedIcon
+                        src={checkboxXThin}
+                        alt="clear symbol"
+                        className={selectorStyles.removeTagButton}
+                        size={16}
+                        color="black"
+                        onClick={() => togglePronounsFilter(pronouns)}
+                      />
+                    </div>
+                  ))}
                 </div>
               )}
             </div>
@@ -657,6 +790,11 @@ const AdminMembersTable = ({
                 memberStatusFilters={memberStatusFilters}
                 adminStatusFilters={adminStatusFilters}
                 toggleStatusFilter={toggleStatusFilter}
+              />
+              <PronounsFilterSelector
+                availablePronouns={availablePronouns}
+                selectedPronouns={selectedPronouns}
+                togglePronounsFilter={togglePronounsFilter}
               />
               <PageSizeControl
                 pageSize={pageSize}

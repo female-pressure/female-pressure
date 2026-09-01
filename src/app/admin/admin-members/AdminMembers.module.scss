@@ -45,14 +45,16 @@ $admin-members-grid: 60px minmax(160px, 1fr) minmax(150px, 1fr)
   gap: 10px;
 }
 
-.statusSelect {
+.statusSelect,
+.pronounsSelect {
   position: relative;
   display: inline-block;
   width: auto;
   text-transform: lowercase;
 }
 
-.statusButton {
+.statusButton,
+.pronounsButton {
   display: flex;
   align-items: center;
   width: auto;
@@ -65,7 +67,8 @@ $admin-members-grid: 60px minmax(160px, 1fr) minmax(150px, 1fr)
   cursor: pointer;
 }
 
-.statusList {
+.statusList,
+.pronounsList {
   position: absolute;
   top: 100%;
   left: 5px;
@@ -79,7 +82,8 @@ $admin-members-grid: 60px minmax(160px, 1fr) minmax(150px, 1fr)
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 }
 
-.statusItem {
+.statusItem,
+.pronounsItem {
   display: flex;
   align-items: center;
   gap: 8px;

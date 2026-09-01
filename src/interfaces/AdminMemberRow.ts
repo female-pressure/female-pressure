@@ -13,6 +13,7 @@ export interface AdminMemberRow {
   comment: string | null
   email: string | null
   phone: string | null
+  pronouns: string | null
   locations: string[]
   location_geo_ids: string[]
   location_country_codes: string[]

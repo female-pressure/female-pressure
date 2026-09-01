@@ -107,12 +107,12 @@ const menuItems: AdminMenuItem[] = [
         action: "/admin/edit-pages/links" as Route,
       },
       {
-        name: "press review",
-        action: "/admin/edit-pages/press-review" as Route,
-      },
-      {
         name: "podcast",
         action: "/admin/edit-pages/podcast" as Route,
+      },
+      {
+        name: "press review",
+        action: "/admin/edit-pages/press-review" as Route,
       },
       {
         name: "projects",
@@ -128,8 +128,12 @@ const menuItems: AdminMenuItem[] = [
     minimumRequiredAdminLevel: ADMIN_SECTION_MIN_LEVEL["edit-catalogs"],
     dropdownItems: [
       {
-        name: "work fields",
-        action: "/admin/edit-catalogs/work-fields" as Route,
+        name: "link categories",
+        action: "/admin/edit-catalogs/link-categories" as Route,
+      },
+      {
+        name: "maximums",
+        action: "/admin/edit-catalogs/maximums" as Route,
       },
       {
         name: "music genres",
@@ -140,16 +144,8 @@ const menuItems: AdminMenuItem[] = [
         action: "/admin/edit-catalogs/pronouns" as Route,
       },
       {
-        name: "social media",
-        action: "/admin/edit-catalogs/social-media" as Route,
-      },
-      {
-        name: "maximums",
-        action: "/admin/edit-catalogs/maximums" as Route,
-      },
-      {
-        name: "link categories",
-        action: "/admin/edit-catalogs/link-categories" as Route,
+        name: "work fields",
+        action: "/admin/edit-catalogs/work-fields" as Route,
       },
     ],
   },

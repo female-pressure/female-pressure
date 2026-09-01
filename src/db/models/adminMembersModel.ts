@@ -17,6 +17,7 @@ async function fetchSingleMembers(): Promise<AdminMemberRow[]> {
          , m.comment
          , m.email
          , m.phone
+         , m.pronouns
          , COALESCE(g.locations, '[]'::json) AS locations
          , COALESCE(g.geo_ids, '[]'::json) AS location_geo_ids
          , COALESCE(g.country_codes, '[]'::json) AS location_country_codes

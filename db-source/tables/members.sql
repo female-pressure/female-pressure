@@ -64,7 +64,6 @@ CREATE TABLE fp_admin.members (
   CONSTRAINT members_last_name_check CHECK (((last_name <> ''::text) AND (last_name = TRIM(BOTH FROM last_name)))),
   CONSTRAINT members_leave_motive_check CHECK (((leave_motive <> ''::text) AND (leave_motive = TRIM(BOTH FROM leave_motive)))),
   CONSTRAINT members_nickname_check CHECK (((nickname <> ''::text) AND (nickname = TRIM(BOTH FROM nickname)))),
-  CONSTRAINT members_pronouns_check CHECK ((((pronouns)::text <> ''::text) AND ((pronouns)::text = TRIM(BOTH FROM pronouns)))),
   CONSTRAINT members_pw_hash_member_status_check CHECK (((pw_hash IS NULL) = (member_status < 'admin_only'::member_status))),
   CONSTRAINT members_slug_raw_check CHECK ((slug_raw ~ '^[a-z0-9](-?[a-z0-9]+)*$'::text)),
   CONSTRAINT members_ts_check CHECK (((created < approved) AND (created <= member_since) AND (approved < member_since))),
@@ -73,6 +72,9 @@ CREATE TABLE fp_admin.members (
 
 ALTER TABLE fp_admin.members
   ADD CONSTRAINT members_admin_id_fkey FOREIGN KEY (admin_id) REFERENCES members(member_id) ON DELETE SET NULL;
+
+ALTER TABLE fp_admin.members
+  ADD CONSTRAINT members_pronouns_fkey FOREIGN KEY (pronouns) REFERENCES pronouns_catalog(pronouns);
 
 CREATE INDEX members_member_status_member_id_idx ON fp_admin.members USING btree (member_status, member_id);
 
@@ -104,7 +106,7 @@ COMMENT ON COLUMN fp_admin.members.nickname IS 'serious nickname, how the artist
 COMMENT ON COLUMN fp_admin.members.disclose_nickname IS 'migration: if nickname is null then members (default), else private (decided by indigo)';
 COMMENT ON COLUMN fp_admin.members.phone IS 'field is not migrated, just to be filled by the members';
 COMMENT ON COLUMN fp_admin.members.disclose_phone IS 'default: members. field not migrated, so this is just a suggestion for the user.';
-COMMENT ON COLUMN fp_admin.members.pronouns IS 'value is either from the pronouns_catalog or individual pronouns entered by the member. nullable, app logic decides upon stored value.';
+COMMENT ON COLUMN fp_admin.members.pronouns IS 'a value from the pronouns_catalog';
 COMMENT ON COLUMN fp_admin.members.disclose_pronouns IS 'default: members';
 COMMENT ON COLUMN fp_admin.members.blurb IS 'some text or message members want to share with other members. can be used for a note to self or public message, too, if disclosure is private or public respectively. new, no migration';
 COMMENT ON COLUMN fp_admin.members.disclose_blurb IS 'default: members';

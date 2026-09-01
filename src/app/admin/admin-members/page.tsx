@@ -1,7 +1,7 @@
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import type { Metadata } from "next"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
-import React from "react"
+import React, { Suspense } from "react"
 import {
   fetchSingleMembers,
   getMemberStatuses,
@@ -28,10 +28,12 @@ export default async function AdminMembersPage({
     workfield?: string
     genre?: string
     genrecategory?: string
+    pronouns?: string
   }>
 }) {
-  const { workfield, genre, genrecategory } = await searchParams
+  const { workfield, genre, genrecategory, pronouns } = await searchParams
   const initialWorkFields = workfield ? [workfield] : []
+  const initialPronouns = pronouns ? [pronouns] : []
   const initialGenres = genre ? [genre] : []
   const initialGenreCategories = genrecategory ? [genrecategory] : []
   const [
@@ -58,23 +60,26 @@ export default async function AdminMembersPage({
   return (
     <>
       <ScrollToTopOnMount />
-      <AdminMembersTable
-        // a category name is the same string in ?genre= and ?genrecategory=,
-        // so the key has to say which param it came from, or the table keeps
-        // its old state instead of remounting with the new preselection
-        key={`${workfield ?? ""}|${genre ?? ""}|${genrecategory ?? ""}`}
-        members={members}
-        availableGenres={availableGenres}
-        availableLocations={availableLocations}
-        availableWorkFields={availableWorkFields}
-        availablePronouns={availablePronouns}
-        availableStatuses={availableStatuses}
-        maxCatalogLimits={maxCatalogLimits}
-        slugChangeInterval={slugChangeInterval}
-        initialWorkFields={initialWorkFields}
-        initialGenres={initialGenres}
-        initialGenreCategories={initialGenreCategories}
-      />
+      <Suspense fallback={null}>
+        <AdminMembersTable
+          // a category name is the same string in ?genre= and ?genrecategory=,
+          // so the key has to say which param it came from, or the table keeps
+          // its old state instead of remounting with the new preselection
+          key={`${workfield ?? ""}|${genre ?? ""}|${genrecategory ?? ""}|${pronouns ?? ""}`}
+          members={members}
+          availableGenres={availableGenres}
+          availableLocations={availableLocations}
+          availableWorkFields={availableWorkFields}
+          availablePronouns={availablePronouns}
+          availableStatuses={availableStatuses}
+          maxCatalogLimits={maxCatalogLimits}
+          slugChangeInterval={slugChangeInterval}
+          initialWorkFields={initialWorkFields}
+          initialGenres={initialGenres}
+          initialGenreCategories={initialGenreCategories}
+          initialPronouns={initialPronouns}
+        />
+      </Suspense>
     </>
   )
 }
