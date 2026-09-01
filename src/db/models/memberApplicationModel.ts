@@ -572,6 +572,35 @@ async function createAdminOnlyInvite(
   return result[0] ? result[0].member_id.toString() : null
 }
 
+/*
+ * Re-issues the invite token for a pending invite that has NOT been clicked
+ * yet. Deliberately does not touch email_verify_until -- the update_members
+ * trigger owns that column and stamps invite_verify (7 days) for an invited
+ * row; writing it here would trip the trigger's "reserved for trigger" guard.
+ *
+ * Restricted to member_status = 'applicant': once the invitee has verified
+ * their email the row is 'approved' and their blocker is an expired
+ * account_until, which a new email_verify_hash would not reopen.
+ */
+async function reissueInviteToken(memberId: string, token: string) {
+  const query = `
+      UPDATE members
+         SET email_verify_hash = crypt($2, gen_salt('bf'))
+       WHERE member_id = $1
+             AND invited IS NOT NULL
+             AND member_status = 'applicant'
+   RETURNING member_id
+           , first_name
+           , COALESCE(email, email_tobe) AS email
+  `
+  const result = await runQuery<{
+    member_id: number
+    first_name: string | null
+    email: string | null
+  }>(query, [memberId, token])
+  return result[0] ?? null
+}
+
 async function getInviteAccountData(
   memberId: string,
   randomString: string
@@ -618,6 +647,7 @@ export {
   approveMemberApplication,
   createAccount,
   createAdminOnlyInvite,
+  reissueInviteToken,
   createAdminOnlyAccount,
   getInviteAccountData,
   createMemberApplication,

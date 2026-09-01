@@ -91,6 +91,7 @@ interface Props {
   availableStatuses: { member: string[]; admin: string[] }
   maxCatalogLimits: MaxCatalogLimits
   slugChangeInterval: string
+  inviteValidity: string
   // pre-selected work-field filter (e.g. arriving from a work field's member
   // count on the edit work fields page via ?workfield=)
   initialWorkFields?: string[]
@@ -321,6 +322,7 @@ const AdminMembersTable = ({
   availableStatuses,
   maxCatalogLimits,
   slugChangeInterval,
+  inviteValidity,
   initialWorkFields = [],
   initialGenres = [],
   initialGenreCategories = [],
@@ -608,6 +610,7 @@ const AdminMembersTable = ({
             availableWorkFields={availableWorkFields}
             maxCatalogLimits={maxCatalogLimits}
             slugChangeInterval={slugChangeInterval}
+            inviteValidity={inviteValidity}
             adminStatuses={availableStatuses.admin}
             onBack={closeEditPanel}
             onDeleted={handleMemberDeleted}

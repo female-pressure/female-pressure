@@ -17,9 +17,18 @@ import {
   getMemberStatus,
   updateMember,
 } from "@/db/models/memberModel"
-import { deleteInvitedMember } from "@/db/models/memberApplicationModel"
+import {
+  deleteInvitedMember,
+  reissueInviteToken,
+} from "@/db/models/memberApplicationModel"
 import { sendMail } from "@/lib/email"
 import { InviteRevokedEmail } from "@/email/InviteRevokedEmail"
+import { InviteAdminOnlyEmail } from "@/email/InviteAdminOnlyEmail"
+import { getMaxCatalogInterval } from "@/db/models/maxCatalogModel"
+import { formatDuration } from "@/lib/timeFormat"
+import { createRandomString } from "@/lib/auth"
+import { encryptObject } from "@/lib/crypto"
+import { buildUrl } from "@/lib/app"
 import { canBeMadeAdmin, isMemberEditable } from "@/lib/memberStatus"
 import { deleteAllSessionsForMember } from "@/db/models/sessionModel"
 import { withLegacyConsentBypass } from "@/db/legacyConsent"
@@ -310,6 +319,56 @@ export async function revokeInvite(memberId: string) {
 
   if (member.email) {
     sendMail(member.email, InviteRevokedEmail(member.first_name ?? ""))
+  }
+
+  return { success: true }
+}
+
+/*
+ * Sends a fresh invite link to an invitee who never clicked the first one.
+ * Mirrors the original send in invite-admin-only/actions.ts: same token shape,
+ * same email template, same validity text. The trigger re-stamps
+ * email_verify_until from invite_verify when the hash changes.
+ */
+export async function resendInvite(memberId: string) {
+  const authError = await requireSuperadmin()
+  if (authError) {
+    return { success: false, error: authError }
+  }
+
+  const randomString = createRandomString(64)
+  const member = await reissueInviteToken(memberId, randomString)
+  if (!member) {
+    return {
+      success: false,
+      error:
+        "this invite can no longer be resent; the invitee may have already opened the link or completed onboarding",
+    }
+  }
+  if (!member.email) {
+    return { success: false, error: "no email address on this invite" }
+  }
+
+  const token = Buffer.from(encryptObject({ randomString, memberId })).toString(
+    "base64"
+  )
+  const inviteLink = buildUrl(`member/verify-email-redeem/${token}`)
+  const linkValidity = formatDuration(
+    await getMaxCatalogInterval("members", "invite_verify")
+  )
+
+  try {
+    await sendMail(
+      member.email,
+      InviteAdminOnlyEmail(member.first_name ?? "", inviteLink, linkValidity)
+    )
+  } catch (error: unknown) {
+    // eslint-disable-next-line no-console
+    console.error(error)
+    return {
+      success: false,
+      error: "the new link was created but the email could not be sent",
+    }
   }
 
   return { success: true }

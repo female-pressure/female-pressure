@@ -5,6 +5,7 @@ import classnames from "classnames"
 import Link from "next/link"
 import { useState } from "react"
 import CommentField from "@/components/admin/CommentField"
+import ConfirmModal from "@/components/shared/ConfirmModal"
 import Modal from "@/components/shared/Modal"
 import { resendCreateAccountLink, revokeApproval } from "./actions"
 import {
@@ -13,6 +14,8 @@ import {
   REVOKE_EMAIL_CLOSING,
 } from "@/email/RevokeApprovalEmail"
 
+import formStyles from "@/components/form/Form.module.scss"
+import adminStyles from "../../admin.module.scss"
 import styles from "../pending-join-requests/JoinRequestsTable.module.scss"
 import pendingAccountStyles from "./PendingAccountsTable.module.scss"
 
@@ -34,6 +37,8 @@ export default function PendingAccountDetail({
   const { email, first_name } = account
   const [pending, setPending] = useState(false)
   const [sent, setSent] = useState(false)
+  const [confirmingResend, setConfirmingResend] = useState(false)
+  const [resendError, setResendError] = useState<string | null>(null)
   const [showRevokeModal, setShowRevokeModal] = useState(false)
   const [revokeReason, setRevokeReason] = useState("")
   const [revoking, setRevoking] = useState(false)
@@ -41,10 +46,18 @@ export default function PendingAccountDetail({
 
   async function handleResendCreateAccountLinkButtonClick() {
     setPending(true)
-    const { account_until } = await resendCreateAccountLink(email, first_name)
-    updateAccount({ ...account, account_until })
+    setResendError(null)
+    try {
+      const { account_until } = await resendCreateAccountLink(email, first_name)
+      updateAccount({ ...account, account_until })
+      setSent(true)
+      setConfirmingResend(false)
+    } catch (e: unknown) {
+      // eslint-disable-next-line no-console
+      console.error(e)
+      setResendError("the link could not be sent")
+    }
     setPending(false)
-    setSent(true)
   }
 
   function closeRevokeModal() {
@@ -202,28 +215,51 @@ export default function PendingAccountDetail({
         </div>
 
         <div className={pendingAccountStyles.resendButtonColumn}>
-          {canRevoke && (
-            <button
-              onClick={() => setShowRevokeModal(true)}
-              type="button"
-              className={pendingAccountStyles.revokeButton}
-            >
-              revoke approval
-            </button>
-          )}
           {email && (
             <button
-              onClick={handleResendCreateAccountLinkButtonClick}
+              onClick={() => setConfirmingResend(true)}
               type="button"
-              className={classnames(pendingAccountStyles.resendButton)}
+              className={classnames(
+                formStyles.submitButton,
+                adminStyles.resendButton
+              )}
               disabled={pending || sent}
               title={`valid until ${account.account_until}`}
             >
               {sent ? "create account link sent" : "resend create account link"}
             </button>
           )}
+          {canRevoke && (
+            <button
+              onClick={() => setShowRevokeModal(true)}
+              type="button"
+              className={classnames(
+                formStyles.submitButton,
+                adminStyles.revokeButton
+              )}
+            >
+              revoke approval
+            </button>
+          )}
         </div>
       </div>
+
+      {confirmingResend && (
+        <ConfirmModal
+          heading="resend create account link?"
+          confirmLabel={pending ? "sending…" : "send a new link"}
+          error={resendError}
+          busy={pending}
+          onConfirm={handleResendCreateAccountLinkButtonClick}
+          onCancel={() => {
+            setConfirmingResend(false)
+            setResendError(null)
+          }}
+        >
+          this emails the member a new create account link. the previous link
+          stops working immediately.
+        </ConfirmModal>
+      )}
 
       {showRevokeModal && (
         <Modal onClose={closeRevokeModal} label="revoke approval?">
