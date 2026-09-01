@@ -1,16 +1,26 @@
 @use "../../../../styles/variables.module" as v;
 
+$row-width: 700px;
 // type | kind | value | save
-$entry-grid: minmax(140px, 0.9fr) 90px minmax(0, 1fr) 150px;
+$entry-grid: minmax(120px, 160px) 72px minmax(0, 1fr) 150px;
 
 .hint {
-  margin-bottom: v.$large-gap;
+  max-width: $row-width;
+  margin-bottom: v.$mini-gap;
+}
+
+.examples {
+  max-width: $row-width;
+  margin: 0 0 v.$large-gap;
+  font-size: 14px;
+  color: v.$deceased;
 }
 
 .catalog {
   display: flex;
   flex-direction: column;
   gap: v.$large-gap;
+  max-width: $row-width;
 }
 
 .tableGroup {
@@ -39,8 +49,9 @@ $entry-grid: minmax(140px, 0.9fr) 90px minmax(0, 1fr) 150px;
 .entryRow {
   display: grid;
   grid-template-columns: $entry-grid;
-  gap: v.$small-gap;
+  gap: v.$mini-gap;
   align-items: center;
+  width: 100%;
 }
 
 .entryType {
@@ -59,6 +70,17 @@ $entry-grid: minmax(140px, 0.9fr) 90px minmax(0, 1fr) 150px;
 // grid column
 .valueInput.valueInput {
   max-width: 100%;
+}
+
+.noSpinner {
+  appearance: textfield;
+  -moz-appearance: textfield;
+
+  &::-webkit-outer-spin-button,
+  &::-webkit-inner-spin-button {
+    appearance: none;
+    margin: 0;
+  }
 }
 
 .save {

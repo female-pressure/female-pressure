@@ -64,7 +64,7 @@ export async function PUT(req: NextRequest) {
       return NextResponse.json(
         {
           error:
-            "please enter a valid interval, e.g. 6 months, 1 day, 15 minutes, 1 second",
+            "please enter a valid interval, e.g. 6 months, 1 day, 12 hours, 15 minutes, 1 second",
         },
         { status: 400 }
       )

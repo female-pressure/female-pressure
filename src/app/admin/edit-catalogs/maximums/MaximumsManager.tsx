@@ -28,9 +28,7 @@ const isMaximumEntry = (entry: MaxCatalogEntry) => entry.maximum !== null
 const valueFromEntry = (entry: MaxCatalogEntry) =>
   isMaximumEntry(entry) ? String(entry.maximum) : (entry.interval ?? "")
 
-const valuesFromProps = (
-  entries: MaxCatalogEntry[]
-): Record<string, string> =>
+const valuesFromProps = (entries: MaxCatalogEntry[]): Record<string, string> =>
   Object.fromEntries(
     entries.map((entry) => [entryKey(entry), valueFromEntry(entry)])
   )
@@ -129,9 +127,17 @@ const MaximumsManager = ({ entries }: Props) => {
       <div className={classnames(formStyles.labelGroup, styles.hint)}>
         <span className={formStyles.label}>interval format</span>
         <InfoBubble>
-          postgres syntax, e.g. 6 months, 1 day, 15 minutes, 1 second
+          postgres duration syntax. write a number and a unit, or combine them
+          [1 day 12 hours].
+          <br />
+          <br />
+          after saving, postgres may rewrite the same duration into its own form
+          [15 minutes becomes 00:15:00, 6 months becomes 6 mons].
         </InfoBubble>
       </div>
+      <p className={styles.examples}>
+        examples: 6 months, 1 day, 12 hours, 15 minutes, 1 second
+      </p>
 
       <div className={styles.catalog}>
         {groups.map((group) => (
@@ -167,11 +173,12 @@ const MaximumsManager = ({ entries }: Props) => {
                       title={
                         maximumRow
                           ? undefined
-                          : "postgres interval, e.g. 6 months, 1 day, 15 minutes, 1 second"
+                          : "postgres duration, e.g. 6 months, 1 day, 12 hours, 15 minutes, 1 second"
                       }
                       className={classnames(
                         formStyles.input,
-                        styles.valueInput
+                        styles.valueInput,
+                        maximumRow && styles.noSpinner
                       )}
                     />
                     <button
