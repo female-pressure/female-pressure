@@ -1,4 +1,4 @@
-import { describe, expect, it } from "@jest/globals"
+import { afterAll, beforeAll, describe, expect, it, jest } from "@jest/globals"
 import {
   adminMemberProfileSchema,
   adminProfileSchemaFor,
@@ -719,6 +719,17 @@ describe("describeDatabaseError", () => {
       ),
       { code, datatype_name }
     )
+
+  // every case below drives describeDatabaseError down a path that logs by
+  // design, so the output is expected rather than a failure. silenced for this
+  // block only, so unexpected console noise elsewhere still shows up.
+  beforeAll(() => {
+    jest.spyOn(console, "error").mockImplementation(() => {})
+  })
+
+  afterAll(() => {
+    jest.restoreAllMocks()
+  })
 
   // the whole point: postgres's own text names schemas, domains and constraints
   // and must never reach the page
