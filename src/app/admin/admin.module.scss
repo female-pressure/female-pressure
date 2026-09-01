@@ -21,6 +21,20 @@
   }
 }
 
+.resendButton {
+  background-color: $admin-resend;
+  color: white;
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.revokeButton {
+  background-color: $admin-delete;
+  color: white;
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
 .adminCheckboxWrapper {
   display: flex;
   justify-content: center;

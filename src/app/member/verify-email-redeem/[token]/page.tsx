@@ -73,9 +73,9 @@ const VerifyEmailRedeem = async ({ params }: Props) => {
   if (!result.matched) {
     return (
       <FlowResult status="error" title="link invalid">
-        sorry, the link you have clicked has become invalid. please check your
-        inbox for a more recent verification link email or start the process
-        again.
+        {result.invited
+          ? "sorry, the link you have clicked has become invalid. please check your inbox for a more recent invitation email, or ask the admin who invited you to send a new one."
+          : "sorry, the link you have clicked has become invalid. please check your inbox for a more recent verification link email or start the process again."}
       </FlowResult>
     )
   }
@@ -91,8 +91,9 @@ const VerifyEmailRedeem = async ({ params }: Props) => {
   if (result.expired) {
     return (
       <FlowResult status="error" title="link expired">
-        sorry, the link you have clicked has expired. please start the process
-        again.
+        {result.invited
+          ? "sorry, the link you have clicked has expired. please ask the admin who invited you to send a new one."
+          : "sorry, the link you have clicked has expired. please start the process again."}
       </FlowResult>
     )
   }

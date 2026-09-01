@@ -11,6 +11,7 @@ import AdminStatusForm from "./AdminStatusForm"
 import AdminMemberCommentField from "./AdminMemberCommentField"
 import AdminDeleteMemberForm from "./AdminDeleteMemberForm"
 import AdminRevokeInviteForm from "./AdminRevokeInviteForm"
+import AdminResendInviteForm from "./AdminResendInviteForm"
 
 import formStyles from "@/components/form/Form.module.scss"
 import styles from "./AdminAccountEditForm.module.scss"
@@ -21,6 +22,7 @@ interface Props {
   member: Member
   adminStatuses: string[]
   slugChangeInterval: string
+  inviteValidity: string
   onDeleted: () => void
   onRevoked: () => void
 }
@@ -30,6 +32,7 @@ const AdminAccountEditForm = ({
   member,
   adminStatuses,
   slugChangeInterval,
+  inviteValidity,
   onDeleted,
   onRevoked,
 }: Props) => {
@@ -72,6 +75,14 @@ const AdminAccountEditForm = ({
                 </div>
               </div>
             </div>
+            {/* resend only while unclicked: once verified the row is
+                approved and the blocker is account_until, not the link */}
+            {member.member_status === "applicant" && (
+              <AdminResendInviteForm
+                memberId={memberId}
+                inviteValidity={inviteValidity}
+              />
+            )}
             <AdminRevokeInviteForm memberId={memberId} onRevoked={onRevoked} />
           </>
         ) : null}

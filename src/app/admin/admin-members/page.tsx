@@ -56,6 +56,9 @@ export default async function AdminMembersPage({
   const slugChangeInterval = formatDuration(
     await getMaxCatalogInterval("names", "slug_update")
   )
+  const inviteValidity = formatDuration(
+    await getMaxCatalogInterval("members", "invite_verify")
+  )
 
   return (
     <>
@@ -74,6 +77,7 @@ export default async function AdminMembersPage({
           availableStatuses={availableStatuses}
           maxCatalogLimits={maxCatalogLimits}
           slugChangeInterval={slugChangeInterval}
+          inviteValidity={inviteValidity}
           initialWorkFields={initialWorkFields}
           initialGenres={initialGenres}
           initialGenreCategories={initialGenreCategories}

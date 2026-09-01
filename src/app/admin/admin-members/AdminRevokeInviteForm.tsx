@@ -7,6 +7,7 @@ import ConfirmModal from "@/components/shared/ConfirmModal"
 import { revokeInvite } from "./adminAccountActions"
 
 import formStyles from "@/components/form/Form.module.scss"
+import adminStyles from "../admin.module.scss"
 import layout from "./AdminAccountEditForm.module.scss"
 
 interface Props {
@@ -34,13 +35,12 @@ const AdminRevokeInviteForm = ({ memberId, onRevoked }: Props) => {
   return (
     <div className={layout.field}>
       <div className={layout.control}>
-        <label className={classnames(formStyles.label, formStyles.error)}>
-          revoke invite
-        </label>
         <button
           type="button"
-          className={classnames(formStyles.submitButton, formStyles.warning)}
-          style={{ marginTop: 0 }}
+          className={classnames(
+            formStyles.submitButton,
+            adminStyles.revokeButton
+          )}
           onClick={() => setConfirming(true)}
         >
           revoke invite

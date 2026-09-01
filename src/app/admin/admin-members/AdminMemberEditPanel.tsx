@@ -22,6 +22,7 @@ interface Props {
   availableWorkFields: WorkFields
   maxCatalogLimits: MaxCatalogLimits
   slugChangeInterval: string
+  inviteValidity: string
   adminStatuses: string[]
   onBack: () => void
   onDeleted: () => void
@@ -37,6 +38,7 @@ const AdminMemberEditPanel = ({
   availableWorkFields,
   maxCatalogLimits,
   slugChangeInterval,
+  inviteValidity,
   adminStatuses,
   onBack,
   onDeleted,
@@ -120,6 +122,7 @@ const AdminMemberEditPanel = ({
           member={formData}
           adminStatuses={adminStatuses}
           slugChangeInterval={slugChangeInterval}
+          inviteValidity={inviteValidity}
           onDeleted={onDeleted}
           onRevoked={onRevoked}
         />

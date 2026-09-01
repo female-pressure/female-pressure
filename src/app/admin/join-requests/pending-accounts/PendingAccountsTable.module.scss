@@ -102,36 +102,10 @@ $pending-accounts-grid: minmax(120px, 0.8fr) minmax(160px, 1.2fr)
 }
 
 .resendButtonColumn {
-  display: grid;
-  grid-template-columns: minmax(290px, 1fr) minmax(100px, 1fr) minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
   gap: 16px;
-}
-
-.resendButton {
-  grid-column: 3;
-  height: 40px;
-  background-color: #666666;
-  color: white;
-  line-height: 1;
-  font-weight: normal;
-  font-size: 16px;
-  border: none;
-  box-shadow: 0 4px 10px 1px rgba(0, 0, 0, 0.1);
-  cursor: pointer;
-}
-
-.revokeButton {
-  grid-column: 3;
-  grid-row: 2;
-  height: 40px;
-  background-color: v.$admin-delete;
-  color: white;
-  line-height: 1;
-  font-weight: normal;
-  font-size: 16px;
-  border: none;
-  box-shadow: 0 4px 10px 1px rgba(0, 0, 0, 0.1);
-  cursor: pointer;
 }
 
 .revokeModal {
