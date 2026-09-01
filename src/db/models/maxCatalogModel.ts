@@ -1,7 +1,9 @@
 import type {
   MaxCatalogLimits,
   CatalogInterval,
+  IntervalParts,
   MaxCatalogEntry,
+  MaxCatalogUsage,
 } from "@/interfaces/models/maxCatalog"
 
 import { runQuery, runUpdateQuery, fetchOne } from "../db"
@@ -63,10 +65,83 @@ const getMaxCatalogEntries = async (): Promise<MaxCatalogEntry[]> => {
          , m.type
          , m.maximum
          , m.interval::text AS interval
+         , CASE WHEN m.interval IS NULL THEN NULL ELSE
+             JSON_BUILD_OBJECT(
+               'years',   EXTRACT(YEAR   FROM m.interval)::int
+             , 'months',  EXTRACT(MONTH  FROM m.interval)::int
+             , 'days',    EXTRACT(DAY    FROM m.interval)::int
+             , 'hours',   EXTRACT(HOUR   FROM m.interval)::int
+             , 'minutes', EXTRACT(MINUTE FROM m.interval)::int
+             , 'seconds', EXTRACT(SECOND FROM m.interval)::int
+             ) END AS interval_parts
       FROM max_catalog m
      ORDER BY m.table_name, m.type
   `
   return await runQuery<MaxCatalogEntry>(query)
+}
+
+// what members actually hold per capped catalog. the over_maximum view answers
+// a different question - who is over a maximum right now - which is normally
+// nobody, since max_watch refuses the insert that would exceed it
+const getMaxCatalogUsage = async (): Promise<MaxCatalogUsage[]> => {
+  const query = `
+    WITH counts AS (
+      SELECT 'names' AS table_name, n.name_type::text AS type, n.member_id, COUNT(*) AS cnt
+        FROM names n
+       GROUP BY n.name_type, n.member_id
+      UNION ALL
+      SELECT 'fieldsgenres_conn', v.path[1], c.member_id, COUNT(*)
+        FROM fieldsgenres_conn c
+        JOIN fieldsgenres_v v USING (name)
+       GROUP BY v.path[1], c.member_id
+      UNION ALL
+      SELECT 'geo_conn', 'all', g.member_id, COUNT(*)
+        FROM geo_conn g
+       GROUP BY g.member_id
+    ), spread AS (
+      SELECT table_name, type, cnt, COUNT(*)::int AS members
+        FROM counts
+       GROUP BY table_name, type, cnt
+    )
+    SELECT table_name
+         , type
+         , MAX(cnt)::int AS highest
+         , JSON_OBJECT_AGG(cnt, members) AS spread
+      FROM spread
+     GROUP BY table_name, type
+  `
+  return await runQuery<MaxCatalogUsage>(query)
+}
+
+/**
+ * Parses a typed interval the way the database will store it, so the admin can
+ * be shown what it means before it is written: "1" is one second, "90" is a
+ * minute and a half. Also reports whether it is longer than zero, since
+ * postgres accepts "0" and negatives and a zero-length validity would expire
+ * every link the moment it was sent. Throws on invalid syntax, which the route
+ * turns into a readable message.
+ */
+const describeInterval = async (
+  value: string
+): Promise<{ positive: boolean; parts: IntervalParts }> => {
+  const query = `
+    SELECT $1::interval > INTERVAL '0' AS positive
+         , EXTRACT(YEAR   FROM $1::interval)::int AS years
+         , EXTRACT(MONTH  FROM $1::interval)::int AS months
+         , EXTRACT(DAY    FROM $1::interval)::int AS days
+         , EXTRACT(HOUR   FROM $1::interval)::int AS hours
+         , EXTRACT(MINUTE FROM $1::interval)::int AS minutes
+         , EXTRACT(SECOND FROM $1::interval)::int AS seconds
+  `
+  const rows = await runQuery<{ positive: boolean } & IntervalParts>(query, [
+    value,
+  ])
+  const row = rows[0]
+  if (!row) {
+    throw new Error("the interval could not be read")
+  }
+  const { positive, ...parts } = row
+  return { positive, parts }
 }
 
 const updateMaxCatalogMaximum = async (
@@ -105,6 +180,8 @@ export {
   getMaxCatalog,
   getMaxCatalogInterval,
   getMaxCatalogEntries,
+  getMaxCatalogUsage,
+  describeInterval,
   updateMaxCatalogMaximum,
   updateMaxCatalogInterval,
 }

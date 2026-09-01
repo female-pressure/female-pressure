@@ -1,43 +1,41 @@
 @use "../../../../styles/variables.module" as v;
 
 $row-width: 700px;
-// type | kind | value | save
-$entry-grid: minmax(120px, 160px) 72px minmax(0, 1fr) 150px;
+// what it controls | value | save | usage and cautions.
+// 310 + 200 + 150 with two 20px gaps is exactly the 700px content width; the
+// last column sits beyond it, to the right
+$entry-grid: minmax(0, 310px) 200px 150px minmax(0, 260px);
 
-.hint {
+// the one-level undo for the last saved change
+.undoRow {
   max-width: $row-width;
-  margin-bottom: v.$mini-gap;
+  margin-bottom: v.$small-gap;
 }
 
-.examples {
+.undo {
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 0;
+  background-color: rgba(v.$admin-accent, 0.5);
+  color: black;
+  font: inherit;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
+
+.section {
+  margin-bottom: v.$large-gap;
+}
+
+.sectionNote {
   max-width: $row-width;
-  margin: 0 0 v.$large-gap;
+  margin: 0 0 v.$small-gap;
   font-size: 14px;
   color: v.$deceased;
-}
-
-.catalog {
-  display: flex;
-  flex-direction: column;
-  gap: v.$large-gap;
-  max-width: $row-width;
-}
-
-.tableGroup {
-  display: flex;
-  flex-direction: column;
-  gap: v.$mini-gap;
-}
-
-.tableHeader {
-  display: flex;
-  align-items: baseline;
-  gap: v.$small-gap;
-  flex-wrap: wrap;
-
-  h2 {
-    margin: 0;
-  }
 }
 
 .entryList {
@@ -49,27 +47,65 @@ $entry-grid: minmax(120px, 160px) 72px minmax(0, 1fr) 150px;
 .entryRow {
   display: grid;
   grid-template-columns: $entry-grid;
-  gap: v.$mini-gap;
-  align-items: center;
+  gap: v.$small-gap;
+  align-items: start;
   width: 100%;
 }
 
-.entryType {
+// every column is aligned to the top of the 40px input, so the secondary lines
+// (the stored form, the usage note) hang below it instead of shifting the row
+.entryName {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding-top: 9px;
+}
+
+.entryLabel {
   font-size: 14px;
-  color: v.$admin-accent-text;
   word-break: break-word;
 }
 
-.entryKind {
-  font-size: 13px;
+// the row as it is stored, for anyone reading the table in psql
+.entryIdent {
+  font-size: 12px;
   color: v.$deceased;
-  white-space: nowrap;
+  word-break: break-word;
+}
+
+// a caution that belongs to one row, e.g. a value the privacy page also states
+.entryCaution {
+  font-size: 12px;
+  color: v.$admin-accent-text;
+}
+
+// opens in a new tab: the page is mid-edit and navigating away loses the field
+.cautionLink {
+  color: v.$admin-accent-text;
+  text-decoration: underline;
+
+  &:hover {
+    text-decoration: none;
+  }
+}
+
+.entryValue {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
 
 // beat the shared .input 400px cap (equal specificity) so the inputs fill their
 // grid column
 .valueInput.valueInput {
   max-width: 100%;
+}
+
+// the plain reading of what postgres stored, e.g. 03:00:00 -> 3 hours
+.human {
+  font-size: 12px;
+  color: v.$deceased;
 }
 
 .noSpinner {
@@ -83,8 +119,31 @@ $entry-grid: minmax(120px, 160px) 72px minmax(0, 1fr) 150px;
   }
 }
 
+// how many members hold how many, beside the save button
+// everything that sits right of the save button, aligned with the input's text
+.rowAside {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-self: start;
+  padding-top: 11px;
+  min-width: 0;
+}
+
+.usage {
+  font-size: 13px;
+  color: v.$deceased;
+}
+
+.overWarning {
+  color: v.$error;
+  font-weight: bold;
+}
+
 .save {
+  align-self: start;
   min-width: 150px;
+  height: 40px;
   padding: 8px 12px;
   border: 0;
   border-radius: 0;
@@ -105,9 +164,9 @@ $entry-grid: minmax(120px, 160px) 72px minmax(0, 1fr) 150px;
     grid-template-columns: 1fr auto;
   }
 
-  .entryType,
-  .entryKind,
-  .valueInput.valueInput {
+  .entryName,
+  .entryValue,
+  .rowAside {
     grid-column: 1 / -1;
   }
 }
