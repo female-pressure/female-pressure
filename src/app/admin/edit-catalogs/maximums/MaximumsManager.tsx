@@ -430,7 +430,7 @@ const MaximumsManager = ({ entries, usage }: Props) => {
           <div className={styles.entryList}>{intervals.map(renderRow)}</div>
         </div>
       ) : (
-        <div className={styles.section}>
+        <div className={classnames(styles.section, styles.narrow)}>
           <p className={styles.sectionNote}>
             the database enforces the maximum numbers. lowering one does not
             remove what members already have, but a member who is over the new

@@ -1,10 +1,18 @@
 @use "../../../../styles/variables.module" as v;
 
-$row-width: 700px;
+// the wider of the two admin content widths, as used by the events editor
+$row-width: 820px;
 // what it controls | value | save | usage and cautions.
-// 310 + 200 + 150 with two 20px gaps is exactly the 700px content width; the
-// last column sits beyond it, to the right
-$entry-grid: minmax(0, 310px) 200px 150px minmax(0, 260px);
+// the interval labels are long ("invited admin: create-account link validity"),
+// so that section uses the 820px content width: 430 + 200 + 150 with two 20px
+// gaps. the maximum labels are short, so a 430px column strands the number far
+// from the word it belongs to - that section uses 700px instead. the last
+// column sits beyond either width, to the right
+$entry-grid: minmax(0, 430px) 200px 150px minmax(0, 260px);
+// a two-digit number needs 135px, the width the year and date inputs use on
+// the other admin edit pages - and shrinking the column, not just the input,
+// brings the save button along with it
+$entry-grid-narrow: minmax(0, 310px) 135px 150px minmax(0, 260px);
 
 // the one-level undo for the last saved change
 .undoRow {
@@ -29,6 +37,18 @@ $entry-grid: minmax(0, 310px) 200px 150px minmax(0, 260px);
 
 .section {
   margin-bottom: v.$large-gap;
+}
+
+// the maximum numbers, kept to the narrower content width
+.narrow {
+  .entryRow {
+    grid-template-columns: $entry-grid-narrow;
+  }
+
+  .sectionNote,
+  .undoRow {
+    max-width: 700px;
+  }
 }
 
 .sectionNote {
@@ -62,7 +82,7 @@ $entry-grid: minmax(0, 310px) 200px 150px minmax(0, 260px);
 }
 
 .entryLabel {
-  font-size: 14px;
+  font-size: 16px;
   word-break: break-word;
 }
 
@@ -120,13 +140,16 @@ $entry-grid: minmax(0, 310px) 200px 150px minmax(0, 260px);
 }
 
 // how many members hold how many, beside the save button
-// everything that sits right of the save button, aligned with the input's text
+// everything that sits right of the save button, centred against the 40px
+// field rather than the whole row - the row also carries the "stored as" line
+// underneath, and centring on that pushes a two-line caution too far down
 .rowAside {
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: 2px;
   align-self: start;
-  padding-top: 11px;
+  min-height: 40px;
   min-width: 0;
 }
 

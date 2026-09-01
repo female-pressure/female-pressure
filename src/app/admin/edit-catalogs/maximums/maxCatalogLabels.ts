@@ -25,6 +25,7 @@ const MAXIMUM_LABELS: Record<string, string> = {
 
 // each interval label leads with its subject, so alphabetical reads sensibly
 const INTERVAL_LABELS: Record<string, string> = {
+  "members::locked": "admins: member record lock",
   "members::create_account": "create-account link validity",
   "log::anonymize": "deleted member: log anonymization delay",
   "members::email_verify": "email verification link validity",
@@ -32,7 +33,6 @@ const INTERVAL_LABELS: Record<string, string> = {
   "members::invite_verify": "invited admin: verification link validity",
   "ml_requests::re_subscription":
     "mailing list re-subscription: waiting period",
-  "members::locked": "member record lock",
   "members::pw_reset": "password reset link validity",
   "names::slug_update": "slug change: waiting period",
 }
@@ -51,8 +51,7 @@ const ROW_NOTES: Record<string, RowNote> = {
     before: "the ",
     linkText: "privacy notice",
     href: "/privacy",
-    after:
-      " states this period in words in several places. change it there too.",
+    after: " states this period in several places. change it there too.",
   },
 }
 
