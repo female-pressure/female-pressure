@@ -56,10 +56,9 @@ export const memberProfileSettingsSchema = object({
   // stays off until they do, and the note above it says so.
   last_name: stringMax(50).min(1, lastNameRequiredError),
   nickname: nullable(stringMax(50)),
-  // members.pronouns is character varying(40) with members_pronouns_check
-  // (non-empty and equal to its own TRIM). stringMax gives both the cap and the
-  // trim. only catalog values can be chosen today, but free-text pronouns are a
-  // postponed feature and this has to be right when it lands.
+  // members.pronouns is character varying(40) and a foreign key to
+  // pronouns_catalog, so only catalog values are valid - free text was decided
+  // against. stringMax gives the cap and the trim, the fk is the real check.
   pronouns: nullable(stringMax(40)),
   blurb: nullable(
     string().max(303, "the maximum length of the blurb is 303 characters")
