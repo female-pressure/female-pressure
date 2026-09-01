@@ -228,9 +228,15 @@ begin
 					if NEW.old_login is null then
 						NEW.email_tobe := null;
 					end if;
-				else -- a new email_verify_hash was set
+				else -- a new email_verify_hash was set -> also possible for reinvited admin_only-to-be
+					-- if invited, take invite_verify, else email_verify
+					if NEW.invited is null then
+						interval_type := 'email_verify';
+					else
+						interval_type := 'invite_verify';
+					end if;
 					NEW.email_verify_until := current_timestamp
-											+ (select interval from max_catalog where type = 'email_verify');
+											+ (select interval from max_catalog where type = interval_type);
 				end if;
 			end if;
 			-- update pw_reset_until value if pw_reset_hash value is set/updated/unset
