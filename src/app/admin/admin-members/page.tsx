@@ -9,6 +9,7 @@ import {
 import { getGenres, getWorkFields } from "@/db/models/searchModel"
 import { getLocations } from "@/db/models/geoModel"
 import { getPronouns } from "@/db/models/pronounsCatalogModel"
+import { membersOverMaximum } from "@/db/models/maxCatalogModel"
 import {
   getMaxCatalog,
   getMaxCatalogInterval,
@@ -29,11 +30,16 @@ export default async function AdminMembersPage({
     genre?: string
     genrecategory?: string
     pronouns?: string
+    // "<table_name>:<type>" from a member count on the edit maximums page
+    over?: string
   }>
 }) {
-  const { workfield, genre, genrecategory, pronouns } = await searchParams
+  const { workfield, genre, genrecategory, pronouns, over } = await searchParams
   const initialWorkFields = workfield ? [workfield] : []
   const initialPronouns = pronouns ? [pronouns] : []
+  const [overTable, overType] = (over ?? "").split(":")
+  const initialOverIds =
+    overTable && overType ? await membersOverMaximum(overTable, overType) : []
   const initialGenres = genre ? [genre] : []
   const initialGenreCategories = genrecategory ? [genrecategory] : []
   const [
@@ -68,7 +74,7 @@ export default async function AdminMembersPage({
           // a category name is the same string in ?genre= and ?genrecategory=,
           // so the key has to say which param it came from, or the table keeps
           // its old state instead of remounting with the new preselection
-          key={`${workfield ?? ""}|${genre ?? ""}|${genrecategory ?? ""}|${pronouns ?? ""}`}
+          key={`${workfield ?? ""}|${genre ?? ""}|${genrecategory ?? ""}|${pronouns ?? ""}|${over ?? ""}`}
           members={members}
           availableGenres={availableGenres}
           availableLocations={availableLocations}
@@ -82,6 +88,8 @@ export default async function AdminMembersPage({
           initialGenres={initialGenres}
           initialGenreCategories={initialGenreCategories}
           initialPronouns={initialPronouns}
+          initialOverIds={initialOverIds}
+          overLabel={over ?? null}
         />
       </Suspense>
     </>

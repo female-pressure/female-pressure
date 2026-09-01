@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 
+import type { Route } from "next"
 import type {
   IntervalParts,
   MaxCatalogEntry,
@@ -79,23 +80,43 @@ const MaximumsManager = ({ entries, usage }: Props) => {
     [usage]
   )
 
-  // what a maximum would cost if it were saved as typed. nothing is shown for a
-  // catalog with no usage data, e.g. the join form number, which caps a choice
-  // rather than anything stored
+  // what a maximum costs, or would cost if saved as typed. nothing is shown for
+  // a catalog with no usage data, e.g. the join form number, which caps a
+  // choice rather than anything stored
   const usageNote = (entry: MaxCatalogEntry, typed: string) => {
     const row = usageByKey.get(entryKey(entry))
     if (!row) {
       return null
     }
+
+    // while a different number is being typed, say what saving it would cost -
+    // in both directions, so raising a maximum back clears the count at once
     const maximum = Number(typed)
-    if (Number.isInteger(maximum) && maximum > 0 && maximum < row.highest) {
+    const stored = entry.maximum ?? 0
+    if (maximum !== stored && Number.isInteger(maximum) && maximum > 0) {
       const over = membersOver(row, maximum)
+      return over > 0
+        ? {
+            text: `${over} member${over === 1 ? "" : "s"} would be over`,
+            warning: true,
+            href: null,
+          }
+        : { text: "no members would be over", warning: false, href: null }
+    }
+
+    // members already over the saved maximum cannot save their profile
+    // settings, so the number leads to the list of who they are
+    const over = membersOver(row, stored)
+    if (over > 0) {
       return {
-        text: `${over} member${over === 1 ? "" : "s"} would be over`,
+        text: `${over} member${over === 1 ? "" : "s"} over the maximum`,
         warning: true,
+        href: `/admin/admin-members?over=${encodeURIComponent(
+          `${entry.table_name}:${entry.type}`
+        )}` as Route,
       }
     }
-    return { text: `most in use: ${row.highest}`, warning: false }
+    return { text: `most in use: ${row.highest}`, warning: false, href: null }
   }
 
   const maximums = useMemo(
@@ -331,16 +352,24 @@ const MaximumsManager = ({ entries, usage }: Props) => {
               : "save"}
         </button>
         <div className={styles.rowAside}>
-          {note && (
-            <span
-              className={classnames(
-                styles.usage,
-                note.warning && styles.overWarning
-              )}
-            >
-              {note.text}
-            </span>
-          )}
+          {note &&
+            (note.href ? (
+              <Link
+                href={note.href}
+                className={classnames(styles.usage, styles.overLink)}
+              >
+                {note.text}
+              </Link>
+            ) : (
+              <span
+                className={classnames(
+                  styles.usage,
+                  note.warning && styles.overWarning
+                )}
+              >
+                {note.text}
+              </span>
+            ))}
           {caution && (
             <span className={styles.entryCaution}>
               {caution.before}

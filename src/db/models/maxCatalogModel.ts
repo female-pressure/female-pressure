@@ -80,6 +80,45 @@ const getMaxCatalogEntries = async (): Promise<MaxCatalogEntry[]> => {
   return await runQuery<MaxCatalogEntry>(query)
 }
 
+/**
+ * The members currently holding more than a maximum allows. Normally nobody:
+ * max_watch refuses the insert that would exceed a cap, so this only fills up
+ * after a maximum has been lowered - which is exactly when an admin needs the
+ * list, since those members cannot save their profile settings until they
+ * remove the extras.
+ */
+const membersOverMaximum = async (
+  tableName: string,
+  type: string
+): Promise<number[]> => {
+  const query = `
+    WITH counts AS (
+      SELECT 'names' AS table_name, n.name_type::text AS type, n.member_id, COUNT(*) AS cnt
+        FROM names n
+       GROUP BY n.name_type, n.member_id
+      UNION ALL
+      SELECT 'fieldsgenres_conn', v.path[1], c.member_id, COUNT(*)
+        FROM fieldsgenres_conn c
+        JOIN fieldsgenres_v v USING (name)
+       GROUP BY v.path[1], c.member_id
+      UNION ALL
+      SELECT 'geo_conn', 'all', g.member_id, COUNT(*)
+        FROM geo_conn g
+       GROUP BY g.member_id
+    )
+    SELECT c.member_id
+      FROM counts c
+      JOIN max_catalog m ON m.table_name = c.table_name AND m.type = c.type
+     WHERE m.maximum IS NOT NULL
+       AND c.cnt > m.maximum
+       AND c.table_name = $1
+       AND c.type = $2
+     ORDER BY c.member_id
+  `
+  const rows = await runQuery<{ member_id: number }>(query, [tableName, type])
+  return rows.map((row) => row.member_id)
+}
+
 // what members actually hold per capped catalog. the over_maximum view answers
 // a different question - who is over a maximum right now - which is normally
 // nobody, since max_watch refuses the insert that would exceed it
@@ -181,6 +220,7 @@ export {
   getMaxCatalogInterval,
   getMaxCatalogEntries,
   getMaxCatalogUsage,
+  membersOverMaximum,
   describeInterval,
   updateMaxCatalogMaximum,
   updateMaxCatalogInterval,

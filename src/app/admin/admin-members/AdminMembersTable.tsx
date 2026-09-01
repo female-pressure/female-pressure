@@ -103,7 +103,27 @@ interface Props {
   // pre-selected pronouns filter, arriving from a set's member count on the
   // edit pronouns page via ?pronouns=
   initialPronouns?: string[]
+  // member ids over a maximum, arriving from a member count on the edit
+  // maximums page via ?over=<table_name>:<type>, with the raw key as the label
+  initialOverIds?: number[]
+  overLabel?: string | null
 }
+
+// "names:alias" reads as "aliases" on the pill; anything unmapped falls back
+// to the type as stored
+const OVER_LABELS: Record<string, string> = {
+  "names:alias": "aliases",
+  "names:band": "band names",
+  "names:affiliation": "affiliations",
+  "names:link": "web links",
+  "names:booking_contact": "booking contacts",
+  "geo_conn:all": "locations",
+  "fieldsgenres_conn:work field": "work fields",
+  "fieldsgenres_conn:music genre": "music genres",
+}
+
+const overLabelText = (key: string) =>
+  OVER_LABELS[key] ?? key.split(":")[1] ?? key
 
 function getSortValue(member: AdminMemberRow, key: SortKey | "comment") {
   switch (key) {
@@ -327,6 +347,8 @@ const AdminMembersTable = ({
   initialGenres = [],
   initialGenreCategories = [],
   initialPronouns = [],
+  initialOverIds = [],
+  overLabel = null,
 }: Props) => {
   const router = useRouter()
   const [term, setTerm] = useState("")
@@ -345,7 +367,10 @@ const AdminMembersTable = ({
     useState<string[]>(initialWorkFields)
   const [selectedPronouns, setSelectedPronouns] =
     useState<string[]>(initialPronouns)
-  const pronounsParam = useSearchParams().get("pronouns")
+  const [overIds, setOverIds] = useState<number[]>(initialOverIds)
+  const searchParams = useSearchParams()
+  const pronounsParam = searchParams.get("pronouns")
+  const overParam = searchParams.get("over")
 
   // ?pronouns= arrives from a set's member count on the edit pronouns page.
   // initialPronouns covers the first render, but coming back to this table from
@@ -357,6 +382,15 @@ const AdminMembersTable = ({
     }
     setSelectedPronouns([pronounsParam])
   }, [pronounsParam])
+
+  // the ids are resolved server-side, so a repeat visit re-runs the query and
+  // shows who is over the maximum now rather than a frozen list
+  useEffect(() => {
+    if (overParam === null) {
+      return
+    }
+    setOverIds(initialOverIds)
+  }, [overParam, initialOverIds])
   const [selectedMember, setSelectedMember] = useState<Member | null>(null)
   const [selectedMemberId, setSelectedMemberId] = useState<number | null>(null)
   const [isLoadingMember, setIsLoadingMember] = useState(false)
@@ -411,6 +445,8 @@ const AdminMembersTable = ({
           ...categoryGenreSelections,
         ])
 
+        const matchesOver =
+          overIds.length === 0 || overIds.includes(member.member_id)
         const matchesPronouns =
           selectedPronouns.length === 0 ||
           (member.pronouns !== null &&
@@ -422,7 +458,8 @@ const AdminMembersTable = ({
           matchesLocation &&
           matchesWorkFields &&
           matchesGenres &&
-          matchesPronouns
+          matchesPronouns &&
+          matchesOver
         )
       }),
     [
@@ -433,6 +470,7 @@ const AdminMembersTable = ({
       selectedCountries,
       selectedGenres,
       selectedPronouns,
+      overIds,
       selectedWorkFields,
       selectedStatusFilters,
       term,
@@ -504,6 +542,20 @@ const AdminMembersTable = ({
         ? previousStatusFilters.filter((filter) => filter !== statusFilter)
         : [...previousStatusFilters, statusFilter]
     )
+  }
+
+  const clearOverFilter = () => {
+    const params = new URLSearchParams(window.location.search)
+    if (params.has("over")) {
+      params.delete("over")
+      const query = params.toString()
+      window.history.replaceState(
+        null,
+        "",
+        `${window.location.pathname}${query ? `?${query}` : ""}`
+      )
+    }
+    setOverIds([])
   }
 
   const togglePronounsFilter = (pronouns: string) => {
@@ -693,7 +745,8 @@ const AdminMembersTable = ({
               {(term ||
                 filters.length > 0 ||
                 selectedStatusFilters.length > 0 ||
-                selectedPronouns.length > 0) && (
+                selectedPronouns.length > 0 ||
+                overIds.length > 0) && (
                 <div className={styles.filterPills}>
                   {term && (
                     <div
@@ -771,6 +824,19 @@ const AdminMembersTable = ({
                       </div>
                     )
                   })}
+                  {overIds.length > 0 && overLabel && (
+                    <div className={selectorStyles.tag}>
+                      <span>over the {overLabelText(overLabel)} maximum</span>
+                      <MaskedIcon
+                        src={checkboxXThin}
+                        alt="clear symbol"
+                        className={selectorStyles.removeTagButton}
+                        size={16}
+                        color="black"
+                        onClick={clearOverFilter}
+                      />
+                    </div>
+                  )}
                   {selectedPronouns.map((pronouns) => (
                     <div key={pronouns} className={selectorStyles.tag}>
                       <span>{pronouns}</span>

@@ -140,6 +140,17 @@ $entry-grid: minmax(0, 310px) 200px 150px minmax(0, 260px);
   font-weight: bold;
 }
 
+// leads to the members who are over this maximum right now
+.overLink {
+  color: v.$error;
+  font-weight: bold;
+  text-decoration: underline;
+
+  &:hover {
+    text-decoration: none;
+  }
+}
+
 .save {
   align-self: start;
   min-width: 150px;
