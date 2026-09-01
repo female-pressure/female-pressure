@@ -23,6 +23,7 @@ db/*.pem
 
 # media files (served separately from server)
 /public/audio
+/public/assets
 
 # production
 /build

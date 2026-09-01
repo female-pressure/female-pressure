@@ -6,12 +6,14 @@ import {
   podcastExists,
   podcastMemberExists,
 } from "@/db/models/podcastModel"
+import { removePodcastCover, savePodcastCover } from "@/lib/podcastCover"
 
 const podcastSaveSchema = z
   .object({
     number: z.number().int().positive(),
     recording_artist: z.string().trim().min(1),
     podcast_link: z.string().trim().min(1),
+    cover_url: z.url(),
     member_id: z.number().int().positive().nullable(),
     is_special: z.boolean(),
     special_title: z.string().trim(),
@@ -46,6 +48,7 @@ export async function POST(req: NextRequest) {
       number,
       recording_artist,
       podcast_link,
+      cover_url,
       member_id,
       is_special,
       special_title,
@@ -69,17 +72,24 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    await insertPodcast({
-      number,
-      is_special,
-      special_title: is_special ? special_title : null,
-      member_id,
-      recording_artist,
-      podcast_link,
-      description_html,
-      tracklist,
-      comment: null,
-    })
+    const cover = await savePodcastCover(cover_url, number, is_special)
+    try {
+      await insertPodcast({
+        number,
+        is_special,
+        special_title: is_special ? special_title : null,
+        member_id,
+        recording_artist,
+        podcast_link,
+        cover,
+        description_html,
+        tracklist,
+        comment: null,
+      })
+    } catch (error) {
+      await removePodcastCover(cover).catch(() => undefined)
+      throw error
+    }
 
     return NextResponse.json({ success: true })
   } catch (error) {

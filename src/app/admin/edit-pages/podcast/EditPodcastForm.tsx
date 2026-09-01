@@ -2,6 +2,7 @@
 
 import classnames from "classnames"
 import { useEffect, useState } from "react"
+import Image from "next/image"
 import { useRouter } from "next/navigation"
 
 import type Podcast from "@/interfaces/models/podcast"
@@ -14,6 +15,7 @@ import AutoGrowTextarea from "@/components/form/AutoGrowTextarea"
 import InfoBubble from "@/components/shared/InfoBubble"
 import Flash from "@/components/shared/Flash"
 import { useFlash } from "@/hooks/useFlash"
+import { buildPodcastCoverUrl } from "@/lib/app"
 import SoundCloudPlayer from "./SoundCloudPlayer"
 import styles from "./EditPodcastForm.module.scss"
 
@@ -23,6 +25,7 @@ type PodcastFormState = {
   description_html: string
   tracklistText: string
   podcast_link: string
+  cover_url: string | null
   is_special: boolean
   special_title: string
   selectedMember: AdminMemberSearchOption | null
@@ -40,6 +43,7 @@ const emptyPodcastForm = (): PodcastFormState => ({
   description_html: "",
   tracklistText: "",
   podcast_link: "",
+  cover_url: null,
   is_special: false,
   special_title: "",
   selectedMember: null,
@@ -51,6 +55,7 @@ const draftToForm = (draft: ParsedPodcastDraft): PodcastFormState => ({
   description_html: draft.description_html,
   tracklistText: draft.tracklist.join("\n"),
   podcast_link: draft.podcast_link,
+  cover_url: draft.cover_url,
   is_special: false,
   special_title: "",
   selectedMember: null,
@@ -62,6 +67,7 @@ const podcastToForm = (podcast: Podcast): PodcastFormState => ({
   description_html: podcast.description_html,
   tracklistText: podcast.tracklist.join("\n"),
   podcast_link: podcast.podcast_link ?? "",
+  cover_url: null,
   is_special: podcast.is_special,
   special_title: podcast.special_title ?? "",
   selectedMember:
@@ -84,6 +90,9 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
   const [isFetching, setIsFetching] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
   const [artistSearchToken, setArtistSearchToken] = useState(0)
+  const coverPreview =
+    form.cover_url ??
+    (podcastToEdit?.cover ? buildPodcastCoverUrl(podcastToEdit.cover) : null)
 
   useEffect(() => {
     if (!podcastToEdit) {
@@ -153,6 +162,7 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
       recording_artist: form.recording_artist.trim(),
       podcast_link:
         getPodcastEmbedSrc(form.podcast_link) ?? form.podcast_link.trim(),
+      cover_url: form.cover_url,
       member_id: form.selectedMember?.member_id ?? null,
       is_special: form.is_special,
       special_title: form.special_title.trim(),
@@ -297,6 +307,32 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
                 className={classnames(formStyles.input, styles.noSpinner)}
               />
             </div>
+          </div>
+
+          <div className={formStyles.formGroup}>
+            <span className={formStyles.label}>cover</span>
+            {coverPreview ? (
+              <>
+                <Image
+                  src={coverPreview}
+                  alt={`podcast #${form.number} cover`}
+                  width={166}
+                  height={166}
+                  unoptimized
+                  className={styles.coverPreview}
+                />
+                {form.cover_url && (
+                  <span className={styles.coverNote}>
+                    fetched from SoundCloud; stored on the asset server when you
+                    save
+                  </span>
+                )}
+              </>
+            ) : (
+              <span className={styles.coverNote}>
+                no stored cover; fetch the SoundCloud URL to add one
+              </span>
+            )}
           </div>
 
           <div className={formStyles.formGroup}>

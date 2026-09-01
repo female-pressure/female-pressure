@@ -2,6 +2,7 @@ interface SoundCloudOembedResponse {
   title: string
   description: string
   html: string
+  thumbnail_url: string
 }
 
 export interface ParsedPodcastDraft {
@@ -10,6 +11,7 @@ export interface ParsedPodcastDraft {
   description_html: string
   tracklist: string[]
   podcast_link: string
+  cover_url: string
 }
 
 const SOUNDCLOUD_HOSTS = new Set(["soundcloud.com", "www.soundcloud.com"])
@@ -181,6 +183,7 @@ export function parseSoundCloudOembed(
     description_html,
     tracklist,
     podcast_link,
+    cover_url: oembed.thumbnail_url,
   }
 }
 
@@ -204,7 +207,7 @@ export async function fetchSoundCloudOembed(
 
   const data = (await response.json()) as SoundCloudOembedResponse
 
-  if (!data.title || !data.description || !data.html) {
+  if (!data.title || !data.description || !data.html || !data.thumbnail_url) {
     throw new Error("soundcloud response is missing required fields")
   }
 

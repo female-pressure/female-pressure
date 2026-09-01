@@ -38,6 +38,20 @@
   max-width: 100%;
 }
 
+.coverPreview {
+  display: block;
+  width: 166px;
+  height: 166px;
+  object-fit: cover;
+}
+
+.coverNote {
+  display: block;
+  margin-top: v.$mini-gap;
+  color: v.$deceased;
+  font-size: 13px;
+}
+
 .formWrapper .descriptionTextarea,
 .formWrapper .tracklistTextarea {
   height: auto;

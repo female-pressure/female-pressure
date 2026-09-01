@@ -5,6 +5,7 @@ interface Podcast {
   member_id: number | null
   member_display_name: string | null
   podcast_link: string | null
+  cover: string | null
   description_html: string
   tracklist: string[]
   comment: string | null

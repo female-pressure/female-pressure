@@ -16,6 +16,7 @@ services:
       PGUSER: ${DATABASE_USER}
       PGDATABASE: ${DATABASE_DB}
       PGOPTIONS: "-c search_path=fp_admin"
+      ASSETS_DIR: ${ASSETS_DIR:-/workspace/public/assets}
     ports:
       - 3000:3000
     depends_on:

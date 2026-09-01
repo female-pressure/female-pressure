@@ -42,5 +42,11 @@ export function buildAssetUrl(filename: string, path?: string) {
   return [...components, filename].join("/")
 }
 
+export function buildPodcastCoverUrl(cover: string) {
+  return process.env.NODE_ENV === "development"
+    ? `/assets/${cover}`
+    : buildAssetUrl(cover)
+}
+
 export const onProtectedPage = (urlPath: string) =>
   urlPath.startsWith("/member") || urlPath.startsWith("/admin")

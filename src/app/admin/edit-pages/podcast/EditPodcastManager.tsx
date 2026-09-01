@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useMemo, useRef, useState } from "react"
+import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import type { Route } from "next"
@@ -16,7 +17,7 @@ import { useRowDelete } from "@/hooks/useRowDelete"
 import { deleteJson } from "@/lib/http"
 import SearchInput from "@/components/search/SearchInput"
 import Pager from "@/components/search/Pager"
-import { buildUrl } from "@/lib/app"
+import { buildPodcastCoverUrl, buildUrl } from "@/lib/app"
 import styles from "./page.module.scss"
 
 type Props = {
@@ -367,6 +368,19 @@ const EditPodcastManager = ({ podcasts }: Props) => {
                   isEditing ? styles.podcastRowEditing : ""
                 } ${isHighlight ? styles.podcastRowHighlight : ""}`}
               >
+                <span className={styles.podcastCover}>
+                  {podcast.cover ? (
+                    <Image
+                      src={buildPodcastCoverUrl(podcast.cover)}
+                      alt={`podcast #${podcast.number} cover`}
+                      width={60}
+                      height={60}
+                      unoptimized
+                    />
+                  ) : (
+                    <span>no cover</span>
+                  )}
+                </span>
                 <span className={styles.podcastNumber}>#{podcast.number}</span>
                 <span className={styles.podcastTitle}>
                   {renderTitle(podcast)}
