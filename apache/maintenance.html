@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
-    <meta http-equiv="refresh" content="5" />
+    <noscript><meta http-equiv="refresh" content="24" /></noscript>
     <title>female:pressure</title>
     <style>
       /* Self-contained on purpose: this page is served by Apache while the
@@ -358,5 +358,35 @@ transform="scale(.78125)"/>
       </div>
       <div>© female:pressure</div>
     </footer>
+
+    <script>
+      // Ask quietly whether the site is back, and reload only when it is, so
+      // the page never interrupts a reader mid-sentence the way a meta refresh
+      // does. While node is down this request is answered by apache with
+      // 502/503; a 200 means it is serving again. Checks "/" rather than the
+      // current URL, so opening maintenance.html directly does not reload
+      // instantly. The noscript meta refresh in the head covers browsers with
+      // javascript turned off; its 24s is the interval at which the spinner's
+      // three animations line up, so that reload shows no jump.
+      ;(function () {
+        if (!window.fetch) return
+
+        function schedule() {
+          // a little jitter, so everyone waiting does not return in one burst
+          setTimeout(check, 2000 + Math.random() * 1000)
+        }
+
+        function check() {
+          fetch("/", { method: "HEAD", cache: "no-store" })
+            .then(function (response) {
+              if (response.ok) window.location.reload()
+            })
+            .catch(function () {})
+            .finally(schedule)
+        }
+
+        schedule()
+      })()
+    </script>
   </body>
 </html>
