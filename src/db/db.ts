@@ -9,8 +9,10 @@ type QueryValues = (
 type Executor = Pool | PoolClient
 
 class DataBaseError extends Error {
-  constructor(message: string) {
-    super(message)
+  // the cause carries postgres's own text where the message is a safe
+  // replacement for it, so the admin panels can still show the raw error
+  constructor(message: string, options?: ErrorOptions) {
+    super(message, options)
   }
 }
 

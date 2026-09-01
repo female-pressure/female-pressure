@@ -88,4 +88,18 @@ const genericDatabaseError = (error: unknown): string => {
   return internalServerErrorWithReference(reference)
 }
 
-export { describeDatabaseError, genericDatabaseError }
+/**
+ * The same decision as describeDatabaseError, flattened to a single string, for
+ * the places that carry an error as a value rather than as a form result: a
+ * known domain violation keeps the message the member can act on, everything
+ * else gets the generic reference. The field association is lost, so the
+ * message shows at form level rather than inline on the field.
+ */
+const databaseErrorMessage = (error: unknown): string => {
+  const described = describeDatabaseError(error)
+  return "error" in described
+    ? described.error
+    : Object.values(described.errors)[0][0]
+}
+
+export { databaseErrorMessage, describeDatabaseError, genericDatabaseError }

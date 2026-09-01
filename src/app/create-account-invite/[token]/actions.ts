@@ -8,6 +8,7 @@ import { inviteCreateAccountSchema } from "@/lib/validation/schemas"
 import { checkCatalogLimits } from "@/lib/validation/catalogLimits"
 import { getMaxCatalog } from "@/db/models/maxCatalogModel"
 import { decryptObject } from "@/lib/crypto"
+import { genericDatabaseError } from "@/lib/validation/databaseErrors"
 
 export type InviteAccountResult =
   | { success: true }
@@ -57,8 +58,9 @@ export async function submitInviteAccount(
     }
     return { success: true }
   } catch (error: unknown) {
-    // eslint-disable-next-line no-console
-    console.error(error)
-    return { success: false, errors: { general: [(error as Error).message] } }
+    return {
+      success: false,
+      errors: { general: [genericDatabaseError(error)] },
+    }
   }
 }

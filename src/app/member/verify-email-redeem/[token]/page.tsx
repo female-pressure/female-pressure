@@ -7,6 +7,7 @@ import { connection } from "next/server"
 
 import { auth } from "@/lib/auth-server"
 import { decryptObject } from "@/lib/crypto"
+import { genericDatabaseError } from "@/lib/validation/databaseErrors"
 import {
   checkVerifyEmailHash,
   redeemVerifyEmailHash,
@@ -110,7 +111,7 @@ const VerifyEmailRedeem = async ({ params }: Props) => {
       "duplicate key value violates unique constraint"
     )
       ? "this email address already exists. please choose another one."
-      : (e as Error).message
+      : genericDatabaseError(e)
     return (
       <FlowResult status="error" title="update failed">
         {message}
