@@ -491,6 +491,10 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
   color: v.$error;
 }
 
+.unverifiedEmail {
+  font-style: italic;
+}
+
 .detailPlaceholder {
   margin: 0;
   color: rgba(0, 0, 0, 0.6);

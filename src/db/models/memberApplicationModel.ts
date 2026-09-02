@@ -303,6 +303,7 @@ async function fetchJoinRequests(): Promise<JoinRequest[]> {
   const queryString = `
     SELECT m.member_id
          , m.email
+         , m.email_tobe
          , m.created
          , m.first_name
          , m.last_name
