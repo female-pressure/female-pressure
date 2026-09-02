@@ -54,6 +54,18 @@ $eyes-green: #35ce50;
   display: block;
 }
 
+.leadPoster {
+  width: 100%;
+  max-width: v.$content-max-width;
+  height: auto;
+  display: block;
+  margin-bottom: v.$large-gap;
+}
+
+.posters a {
+  display: block;
+}
+
 // --- tab row, same shape as the facts-2013 toggle -------------------------
 
 .tabToggle {
