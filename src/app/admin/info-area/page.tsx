@@ -223,7 +223,13 @@ export default async function AdminInfoAreaPage() {
                 <div className={styles.value}>
                   {metric.value.map((item) => (
                     <span className={styles.valueRow} key={item.name}>
-                      {item.name}{" "}
+                      {item.name}
+                      {item.country && (
+                        <span className={styles.valueDetail}>
+                          {" "}
+                          - {item.country}
+                        </span>
+                      )}{" "}
                       <span className={styles.valueCount}>
                         [{item.memberCount}]
                       </span>

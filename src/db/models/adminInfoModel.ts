@@ -27,6 +27,7 @@ interface AdminInfoMetrics {
 export interface TopTaxonomyMetric {
   name: string
   memberCount: number
+  country?: string
 }
 
 export interface TrendPoint {
@@ -171,7 +172,8 @@ const getTopLocationMetrics = async (): Promise<TopLocationMetricsRow> => {
     SELECT jsonb_agg(jsonb_build_object('name', country
                                     , 'memberCount', COUNT))
                 filter (WHERE agg = 'country') AS countries_with_most_members
-        , jsonb_agg(jsonb_build_object('name', name || ' - ' || country
+        , jsonb_agg(jsonb_build_object('name', name
+                                    , 'country', country
                                     , 'memberCount', COUNT))
                 filter (WHERE agg = 'city')  AS cities_with_most_members
     FROM (
@@ -504,4 +506,10 @@ async function fetchDeceasedMembers(): Promise<DeceasedMemberRow[]> {
   return await runQuery<DeceasedMemberRow>(query)
 }
 
-export { getAdminInfoMetrics, fetchAdmins, fetchDeceasedMembers }
+export {
+  getAdminInfoMetrics,
+  getTopTaxonomyMetrics,
+  getTopLocationMetrics,
+  fetchAdmins,
+  fetchDeceasedMembers,
+}
