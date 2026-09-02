@@ -246,3 +246,16 @@
     }
   }
 }
+
+/* sizes the loaded soundcloud player behind EmbedConsentPlayer */
+.consentPlayer {
+  height: 166px;
+
+  iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    overflow: hidden;
+  }
+}

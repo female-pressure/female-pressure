@@ -43,9 +43,7 @@ export function buildAssetUrl(filename: string, path?: string) {
 }
 
 export function buildPodcastCoverUrl(cover: string) {
-  return process.env.NODE_ENV === "development"
-    ? `/assets/${cover}`
-    : buildAssetUrl(cover)
+  return buildAssetUrl(cover)
 }
 
 export const onProtectedPage = (urlPath: string) =>

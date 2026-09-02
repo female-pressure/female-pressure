@@ -1,0 +1,117 @@
+@use "../../styles/variables.module" as v;
+
+/*
+ * The player wrapper carries no size of its own: the caller passes the class
+ * that already sizes that embed, so a loaded player looks exactly as it did
+ * before it was gated.
+ */
+.player {
+  position: relative;
+  width: 100%;
+}
+
+/*
+ * The facade sizes itself instead. A bandcamp player is only 120px tall, and a
+ * fixed height that short would clip the button and the disclosure line, so this
+ * is a floor rather than a fixed height.
+ */
+.facade {
+  display: flex;
+  align-items: stretch;
+  gap: 1rem;
+  width: 100%;
+  min-height: 120px;
+  margin-bottom: 1rem;
+  padding: 1rem;
+  box-sizing: border-box;
+  border: 2px solid v.$mint;
+  background-color: v.$pale-blue;
+}
+
+.coverButton {
+  flex: 0 0 166px;
+  width: 166px;
+  height: 166px;
+  margin: -1rem 0 -1rem -1rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.cover {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.facadeContent {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.loadButton {
+  margin-bottom: 0.5rem;
+  padding: 6px 14px;
+  border: 2px solid v.$mint;
+  background: white;
+  cursor: pointer;
+  font-size: 14px;
+  color: black;
+  border-radius: 0;
+
+  &:hover {
+    background-color: v.$mint;
+  }
+}
+
+.disclosure {
+  margin: 0;
+  font-size: 14px;
+  color: black;
+  line-height: 1.4;
+  max-width: 36rem;
+}
+
+.externalLink {
+  margin: 0;
+  font-size: 14px;
+  color: black;
+}
+
+/*
+ * The fill variant sits inside the caller's ratio box (.responsiveVideoWrapper
+ * is height 0 plus padding-bottom), so it has to be positioned to fill it.
+ * Centred, because at video size a left-aligned strip of text does not read as
+ * a player.
+ */
+.facadeFill {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  margin-bottom: 0;
+  align-items: center;
+  justify-content: center;
+
+  .facadeContent {
+    align-items: center;
+    text-align: center;
+  }
+}
+
+@media (max-width: v.$mobile) {
+  .facade {
+    flex-direction: column;
+  }
+
+  .coverButton {
+    width: calc(100% + 2rem);
+    height: auto;
+    aspect-ratio: 1;
+    margin: -1rem -1rem 0;
+  }
+}

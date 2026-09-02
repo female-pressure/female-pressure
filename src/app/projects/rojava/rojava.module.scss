@@ -1,6 +1,10 @@
 .bandcampEmbedRojava {
   position: relative;
   width: 100%;
+  /* bandcamp's own player caps its layout around this width and leaves the rest
+     of the iframe transparent, so without the cap the frame is wider than the
+     player that sits in it. same reason .soundcloudEmbedRojava has one. */
+  max-width: 700px;
   height: 540px;
 
   iframe {

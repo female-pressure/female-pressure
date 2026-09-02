@@ -9,6 +9,7 @@ import { buildAssetUrl } from "@/lib/app"
 import classnames from "classnames"
 
 import styles from "./rojava.module.scss"
+import EmbedConsentPlayer from "@/components/shared/EmbedConsentPlayer"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "#rojava",
@@ -90,12 +91,13 @@ export default async () => {
           </Link>
           .
         </p>
-        <div className={styles.bandcampEmbedRojava}>
-          <iframe
-            src="https://bandcamp.com/EmbeddedPlayer/album=4146770271/size=large/bgcol=ffffff/linkcol=e99708/artwork=small/transparent=true/"
-            title="bandcamp music player: pussy riot freedom-compilation: nikki by scifisol"
-          ></iframe>
-        </div>
+        <EmbedConsentPlayer
+          provider="bandcamp"
+          src="https://bandcamp.com/EmbeddedPlayer/album=4146770271/size=large/bgcol=ffffff/linkcol=e99708/artwork=small/transparent=true/"
+          title="bandcamp music player: pussy riot freedom-compilation: nikki by scifisol"
+          className={styles.bandcampEmbedRojava}
+          variant="fill"
+        />
       </section>
 
       <section>
@@ -155,33 +157,36 @@ export default async () => {
 
         <h2>selected submissions</h2>
         <div className="videoGrid">
-          <div className="responsiveVideoWrapper">
-            <iframe
-              src="https://www.youtube-nocookie.com/embed/4HA43LrjcOA?si=J__KE3ce7U262TWc"
-              title="youtube video player: shengal by adir jan"
-              style={{ border: "none" }}
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              referrerPolicy="strict-origin-when-cross-origin"
-              allowFullScreen
-            ></iframe>
-          </div>
-          <div className="responsiveVideoWrapper">
-            <iframe
-              src="https://player.vimeo.com/video/154703866?portrait=0"
-              title="vimeo video player: afraid of women by olivia louvel"
-              style={{ border: "none" }}
-              allow="autoplay; fullscreen; picture-in-picture"
-              allowFullScreen
-            ></iframe>
-          </div>
+          <EmbedConsentPlayer
+            provider="youtube"
+            src="https://www.youtube-nocookie.com/embed/4HA43LrjcOA?si=J__KE3ce7U262TWc"
+            variant="fill"
+            externalHref="https://www.youtube.com/watch?v=4HA43LrjcOA"
+            title="youtube video player: shengal by adir jan"
+            className="responsiveVideoWrapper"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerPolicy="strict-origin-when-cross-origin"
+            allowFullScreen
+          />
+          <EmbedConsentPlayer
+            provider="vimeo"
+            src="https://player.vimeo.com/video/154703866?portrait=0"
+            variant="fill"
+            externalHref="https://vimeo.com/154703866"
+            title="vimeo video player: afraid of women by olivia louvel"
+            className="responsiveVideoWrapper"
+            allow="autoplay; fullscreen; picture-in-picture"
+            allowFullScreen
+          />
         </div>
         <br />
-        <div className={styles.soundcloudEmbedRojava}>
-          <iframe
-            src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/playlists/188185859&color=%23ffd201&auto_play=false&hide_related=false&show_comments=true&show_user=true&show_reposts=false&show_teaser=false"
-            title="soundcloud music player: #rojava - music, awareness & solidarity playlist"
-          ></iframe>
-        </div>
+        <EmbedConsentPlayer
+          provider="soundcloud"
+          src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/playlists/188185859&color=%23ffd201&auto_play=false&hide_related=false&show_comments=true&show_user=true&show_reposts=false&show_teaser=false"
+          title="soundcloud music player: #rojava - music, awareness & solidarity playlist"
+          className={styles.soundcloudEmbedRojava}
+          variant="fill"
+        />
         <br />
         <p>From the liner notes of "Women &amp; The Gun":</p>
         <p>

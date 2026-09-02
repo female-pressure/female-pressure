@@ -5,9 +5,10 @@ import Link from "next/link"
 import type { Route } from "next"
 
 import ClampedContent from "@/components/shared/ClampedContent"
-import SoundCloudConsentPlayer from "@/components/shared/SoundCloudConsentPlayer"
+import EmbedConsentPlayer from "@/components/shared/EmbedConsentPlayer"
 import type Podcast from "@/interfaces/models/podcast"
-import { isPodcastEmbed } from "@/lib/podcastSoundcloud"
+import { buildPodcastCoverUrl } from "@/lib/app"
+import { getPodcastEmbedSrc, isPodcastEmbed } from "@/lib/podcastSoundcloud"
 import { range } from "@/lib/lists"
 
 import styles from "./podcast.module.scss"
@@ -187,10 +188,16 @@ export default function PodcastClient({ items }: PodcastClientProps) {
               </div>
 
               {podcast.podcast_link && isPodcastEmbed(podcast.podcast_link) ? (
-                <SoundCloudConsentPlayer
-                  embed={podcast.podcast_link}
+                <EmbedConsentPlayer
+                  provider="soundcloud"
+                  src={getPodcastEmbedSrc(podcast.podcast_link)}
+                  className={styles.consentPlayer}
+                  externalHref="https://soundcloud.com/femalepressure/sets/podcast"
+                  allow="autoplay"
                   title={`podcast #${podcast.number}${podcastTitle ? ` – ${podcastTitle}` : ""}${podcast.recording_artist ? ` by ${podcast.recording_artist}` : ""}`}
-                  cover={podcast.cover}
+                  cover={
+                    podcast.cover ? buildPodcastCoverUrl(podcast.cover) : null
+                  }
                 />
               ) : podcast.podcast_link ? (
                 <div className={styles.podcastLinkFallback}>
