@@ -11,6 +11,9 @@ import styles from "./EmbedConsentPlayer.module.scss"
 export type EmbedProvider = "bandcamp" | "soundcloud" | "vimeo" | "youtube"
 
 /*
+ * One component, two states: it renders a placeholder until the visitor
+ * consents, then the provider's player in its place.
+ *
  * Nothing is requested from the provider until the visitor clicks. The privacy
  * notice states exactly that, so the placeholder must never pull a thumbnail
  * from the provider either: any cover passed in has to come from our own assets.

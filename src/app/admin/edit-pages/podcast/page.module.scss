@@ -1,5 +1,15 @@
 @use "../../../../styles/variables.module" as v;
 
+// the cover thumbnail in a podcast row. the row is as tall as the stacked
+// edit/delete buttons, so this is sized to fill that height rather than the
+// 60px it used to be. one number, used by the grid column and the box itself.
+$cover-size: 80px;
+
+// the episode number column. fixed rather than a fraction of the free space:
+// each row is its own grid, so an auto or fr column would be a different width
+// per row and the titles would not line up down the page.
+$number-width: 60px;
+
 .podcastSection {
   margin-top: v.$large-gap;
   scroll-margin-top: 120px;
@@ -61,17 +71,24 @@
 
 .podcastRow {
   display: grid;
-  grid-template-columns: 60px minmax(90px, 0.4fr) minmax(0, 2fr) auto;
+  // the cover track is auto, not $cover-size, so it can hold the cover plus
+  // its right margin. a fixed track would clip the margin and leave the cover
+  // flush against the number.
+  grid-template-columns: auto $number-width minmax(0, 1fr) auto;
   align-items: start;
   gap: v.$small-gap;
+  // no gap before the title: it should sit straight after the episode number,
+  // so the spacing that is wanted is put on the cells themselves instead.
+  column-gap: 0;
   padding: 10px;
   border-bottom: 2px solid var(--fp-accent, #{v.$admin-accent});
 }
 
 .podcastCover {
   display: flex;
-  width: 60px;
-  height: 60px;
+  margin-right: v.$small-gap;
+  width: $cover-size;
+  height: $cover-size;
   align-items: center;
   justify-content: center;
   overflow: hidden;
@@ -107,6 +124,11 @@
 .podcastNumber,
 .podcastTitle {
   min-width: 0;
+}
+
+// keeps the title clear of the action buttons now that column-gap is 0
+.podcastTitle {
+  padding-right: v.$small-gap;
 }
 
 .foundNote {
@@ -156,7 +178,7 @@
 
 @media (max-width: v.$tablet) {
   .podcastRow {
-    grid-template-columns: 60px auto 1fr;
+    grid-template-columns: auto auto 1fr;
   }
 
   .podcastActions {

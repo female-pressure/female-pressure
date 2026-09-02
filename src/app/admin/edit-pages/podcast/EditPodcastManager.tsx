@@ -373,8 +373,8 @@ const EditPodcastManager = ({ podcasts }: Props) => {
                     <Image
                       src={buildPodcastCoverUrl(podcast.cover)}
                       alt={`podcast #${podcast.number} cover`}
-                      width={60}
-                      height={60}
+                      width={80}
+                      height={80}
                       unoptimized
                     />
                   ) : (
