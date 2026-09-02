@@ -27,7 +27,7 @@ import { InviteAdminOnlyEmail } from "@/email/InviteAdminOnlyEmail"
 import { getMaxCatalogInterval } from "@/db/models/maxCatalogModel"
 import { formatDuration } from "@/lib/timeFormat"
 import { createRandomString } from "@/lib/auth"
-import { encryptObject } from "@/lib/crypto"
+import { encodeToken } from "@/lib/verifyToken"
 import { buildUrl } from "@/lib/app"
 import { canBeMadeAdmin, isMemberEditable } from "@/lib/memberStatus"
 import { deleteAllSessionsForMember } from "@/db/models/sessionModel"
@@ -349,9 +349,7 @@ export async function resendInvite(memberId: string) {
     return { success: false, error: "no email address on this invite" }
   }
 
-  const token = Buffer.from(encryptObject({ randomString, memberId })).toString(
-    "base64"
-  )
+  const token = encodeToken({ randomString, memberId })
   const inviteLink = buildUrl(`member/verify-email-redeem/${token}`)
   const linkValidity = formatDuration(
     await getMaxCatalogInterval("members", "invite_verify")

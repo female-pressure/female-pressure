@@ -7,9 +7,9 @@ import { createVerifyEmailHash } from "@/db/models/authModel"
 import { getMaxCatalogInterval } from "@/db/models/maxCatalogModel"
 import { buildUrl } from "./app"
 import { createRandomString } from "./auth"
-import { encryptObject } from "./crypto"
 import { sendMail } from "./email"
 import { formatDuration } from "./timeFormat"
+import { encodeToken } from "./verifyToken"
 import {
   VerifyMemberEmailFactory,
   VerifyApplicantEmailFactory,
@@ -46,9 +46,7 @@ export async function generateToken(
   email: EmailAddress
 ): Promise<Result<EmailVerificationToken, EmailVerificationError>> {
   const randomString = createRandomString(64)
-  const token = Buffer.from(encryptObject({ randomString, memberId })).toString(
-    "base64"
-  )
+  const token = encodeToken({ randomString, memberId })
 
   const lowerCaseEmail = email.toLowerCase()
   const result = await ResultAsync.fromPromise(

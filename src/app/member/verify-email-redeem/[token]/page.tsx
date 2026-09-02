@@ -6,7 +6,7 @@ import Link from "next/link"
 import { connection } from "next/server"
 
 import { auth } from "@/lib/auth-server"
-import { decryptObject } from "@/lib/crypto"
+import { decodeToken } from "@/lib/verifyToken"
 import { genericDatabaseError } from "@/lib/validation/databaseErrors"
 import {
   checkVerifyEmailHash,
@@ -37,9 +37,7 @@ const VerifyEmailRedeem = async ({ params }: Props) => {
 
   let decrypted: VerifyEmailMember | null
   try {
-    decrypted = decryptObject<VerifyEmailMember>(
-      Buffer.from(token, "base64").toString("ascii")
-    )
+    decrypted = decodeToken<VerifyEmailMember>(token)
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error(error)

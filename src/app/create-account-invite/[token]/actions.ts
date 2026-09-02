@@ -7,7 +7,7 @@ import { createAdminOnlyAccount } from "@/db/models/memberApplicationModel"
 import { inviteCreateAccountSchema } from "@/lib/validation/schemas"
 import { checkCatalogLimits } from "@/lib/validation/catalogLimits"
 import { getMaxCatalog } from "@/db/models/maxCatalogModel"
-import { decryptObject } from "@/lib/crypto"
+import { decodeToken } from "@/lib/verifyToken"
 import { genericDatabaseError } from "@/lib/validation/databaseErrors"
 
 export type InviteAccountResult =
@@ -34,9 +34,7 @@ export async function submitInviteAccount(
 
   let decrypted: VerifyEmailMember | null
   try {
-    decrypted = decryptObject<VerifyEmailMember>(
-      Buffer.from(token, "base64").toString("ascii")
-    )
+    decrypted = decodeToken<VerifyEmailMember>(token)
   } catch {
     decrypted = null
   }

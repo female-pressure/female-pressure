@@ -7,7 +7,7 @@ import { checkEmailExists } from "@/db/models/authModel"
 import { createAdminOnlyInvite } from "@/db/models/memberApplicationModel"
 import { inviteAdminOnlySchema } from "@/lib/validation/schemas"
 import { createRandomString } from "@/lib/auth"
-import { encryptObject } from "@/lib/crypto"
+import { encodeToken } from "@/lib/verifyToken"
 import { buildUrl } from "@/lib/app"
 import { sendMail } from "@/lib/email"
 import { InviteAdminOnlyEmail } from "@/email/InviteAdminOnlyEmail"
@@ -76,9 +76,7 @@ export async function inviteAdminOnly(
     return { success: false, error: (error as Error).message }
   }
 
-  const token = Buffer.from(encryptObject({ randomString, memberId })).toString(
-    "base64"
-  )
+  const token = encodeToken({ randomString, memberId })
   // the invite link reuses the existing email-verify redeem route; the redeem
   // handler (6.2) branches invited rows onward to the create-account form
   const inviteLink = buildUrl(`member/verify-email-redeem/${token}`)
