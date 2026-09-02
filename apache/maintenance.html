@@ -371,6 +371,12 @@ transform="scale(.78125)"/>
       ;(function () {
         if (!window.fetch) return
 
+        // Opened directly, to look at it, rather than served as an error page:
+        // do not poll, or this would reload forever while the site is healthy.
+        if (/\/maintenance(-planned)?\.html$/.test(window.location.pathname)) {
+          return
+        }
+
         function schedule() {
           // a little jitter, so everyone waiting does not return in one burst
           setTimeout(check, 2000 + Math.random() * 1000)
