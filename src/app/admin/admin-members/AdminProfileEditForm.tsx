@@ -29,7 +29,7 @@ import {
   latestYearDeceased,
   normalizePhone,
   profileSettingsValidators as fieldValidators,
-  urlValidator,
+  urlKey,
   yearDeceasedError,
 } from "@/lib/validation/validators"
 
@@ -454,27 +454,31 @@ const AdminProfileEditForm = ({
   // the database refuses a repeated affiliation name, affiliation url, web
   // link or booking contact. mirror those rules here so the save button stays
   // off rather than the save failing on a constraint.
-  const hasDuplicates = useMemo(() => {
+  //
+  // the groups that collide, not just whether any do: a duplicate is not a
+  // schema failure, so it never reaches invalidFields, and naming the group
+  // here is what keeps the note below the button from going silent.
+  const duplicateFields = useMemo(() => {
     const repeats = (list: string[]) => {
       const kept = list.filter(Boolean)
       return new Set(kept).size !== kept.length
     }
 
-    const urlKey = (url: string | null | undefined) => {
-      const trimmed = (url ?? "").trim()
-      if (!trimmed) {
-        return ""
-      }
-      const parsed = urlValidator.safeParse(trimmed)
-      return parsed.success ? parsed.data : trimmed.toLowerCase()
+    const affiliations = formData.affiliations ?? []
+    const fields: string[] = []
+
+    if (
+      repeats(affiliations.map((a) => a.name.trim().toLowerCase())) ||
+      repeats(affiliations.map((a) => urlKey(a.url)))
+    ) {
+      fields.push("affiliations")
     }
 
-    const affiliations = formData.affiliations ?? []
+    if (repeats((formData.links ?? []).map((l) => urlKey(l.url)))) {
+      fields.push("links")
+    }
 
-    return (
-      repeats(affiliations.map((a) => a.name.trim().toLowerCase())) ||
-      repeats(affiliations.map((a) => urlKey(a.url))) ||
-      repeats((formData.links ?? []).map((l) => urlKey(l.url))) ||
+    if (
       repeats(
         (formData.booking ?? []).map((c) => {
           const value =
@@ -491,15 +495,23 @@ const AdminProfileEditForm = ({
           ].join("|")
         })
       )
-    )
+    ) {
+      fields.push("booking")
+    }
+
+    return fields
   }, [formData])
 
   // the form is dirty but something in it will not pass, so the save button is
   // off and the note below it says which field. year_deceased is not in
   // formData, so it is appended here rather than coming out of the schema.
-  const blockedFields = hasValidYearDeceased
-    ? invalidFields
-    : [...invalidFields, "year_deceased"]
+  const blockedFields = [
+    ...new Set([
+      ...invalidFields,
+      ...(hasValidYearDeceased ? [] : ["year_deceased"]),
+      ...duplicateFields,
+    ]),
+  ]
   const saveBlocked =
     (hasFormChanged || yearDeceasedChanged) && blockedFields.length > 0
 
@@ -507,7 +519,7 @@ const AdminProfileEditForm = ({
     !isFormPending &&
     isFormValid &&
     hasValidYearDeceased &&
-    !hasDuplicates &&
+    duplicateFields.length === 0 &&
     (hasFormChanged || yearDeceasedChanged)
 
   const isDeceased = profile.member_status === "deceased_member"

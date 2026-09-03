@@ -9,6 +9,7 @@ import {
 } from "@/lib/validation/errorMessages"
 import {
   normalizeUrlForStorage,
+  urlKey,
   urlValidator,
 } from "@/lib/validation/validators"
 
@@ -64,24 +65,15 @@ const WebLinkGroupField = (props: Props) => {
     )
   }, [links.length])
 
-  const normalizeUrlForCompare = (value: string) => {
-    const trimmed = value.trim()
-    if (!trimmed) {
-      return ""
-    }
-    const parsed = urlValidator.safeParse(trimmed)
-    return parsed.success ? parsed.data : trimmed.toLowerCase()
-  }
-
   const isDuplicateUrl = (url: string, skipIndex?: number) => {
-    const normalized = normalizeUrlForCompare(url)
+    const normalized = urlKey(url)
     if (!normalized) {
       return false
     }
 
     const existing = links
       .filter((_, i) => i !== skipIndex)
-      .map((link) => normalizeUrlForCompare(link.url))
+      .map((link) => urlKey(link.url))
       .filter(Boolean)
 
     return existing.includes(normalized)

@@ -24,7 +24,7 @@ import { fieldLabel } from "@/lib/validation/fieldLabels"
 import {
   normalizePhone,
   profileSettingsValidators as fieldValidators,
-  urlValidator,
+  urlKey,
 } from "../../../lib/validation/validators"
 
 import { useResettableActionState } from "@/hooks/action"
@@ -419,27 +419,31 @@ const ProfileSettingsForm = ({
   // the database refuses a repeated affiliation name, affiliation url, web
   // link or booking contact. mirror those rules here so the save button stays
   // off rather than the save failing on a constraint.
-  const hasDuplicates = useMemo(() => {
+  //
+  // the groups that collide, not just whether any do: a duplicate is not a
+  // schema failure, so it never reaches invalidFields, and naming the group
+  // here is what keeps the note below the button from going silent.
+  const duplicateFields = useMemo(() => {
     const repeats = (list: string[]) => {
       const kept = list.filter(Boolean)
       return new Set(kept).size !== kept.length
     }
 
-    const urlKey = (url: string | null | undefined) => {
-      const trimmed = (url ?? "").trim()
-      if (!trimmed) {
-        return ""
-      }
-      const parsed = urlValidator.safeParse(trimmed)
-      return parsed.success ? parsed.data : trimmed.toLowerCase()
+    const affiliations = formData.affiliations ?? []
+    const fields: string[] = []
+
+    if (
+      repeats(affiliations.map((a) => a.name.trim().toLowerCase())) ||
+      repeats(affiliations.map((a) => urlKey(a.url)))
+    ) {
+      fields.push("affiliations")
     }
 
-    const affiliations = formData.affiliations ?? []
+    if (repeats((formData.links ?? []).map((l) => urlKey(l.url)))) {
+      fields.push("links")
+    }
 
-    return (
-      repeats(affiliations.map((a) => a.name.trim().toLowerCase())) ||
-      repeats(affiliations.map((a) => urlKey(a.url))) ||
-      repeats((formData.links ?? []).map((l) => urlKey(l.url))) ||
+    if (
       repeats(
         (formData.booking ?? []).map((c) => {
           const value =
@@ -456,19 +460,24 @@ const ProfileSettingsForm = ({
           ].join("|")
         })
       )
-    )
+    ) {
+      fields.push("booking")
+    }
+
+    return fields
   }, [formData])
 
   // the form is dirty but something in it will not pass, so the save button is
   // off and the note below it says which field
-  const saveBlocked = hasFormChanged && !isFormValid
+  const blockedFields = [...new Set([...invalidFields, ...duplicateFields])]
+  const saveBlocked = hasFormChanged && blockedFields.length > 0
 
   const canFormBeSaved =
     !isFormPending &&
     isFormValid &&
     hasFormChanged &&
     !isLocked &&
-    !hasDuplicates
+    duplicateFields.length === 0
 
   return (
     <div className={profileStyles.memberSettings}>
@@ -1022,7 +1031,7 @@ const ProfileSettingsForm = ({
 
           {saveBlocked && (
             <p className={styles.saveBlockedNote} aria-live="polite">
-              please check {invalidFields.map(fieldLabel).join(", ")} before
+              please check {blockedFields.map(fieldLabel).join(", ")} before
               saving
             </p>
           )}

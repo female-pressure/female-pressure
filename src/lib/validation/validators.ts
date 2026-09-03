@@ -49,6 +49,37 @@ const normalizeUrlForStorage = (value: string) => {
   return parsed.success ? parsed.data : value
 }
 
+// the key the forms group links by: two entries are the same link when their
+// urlKey matches.
+//
+// deliberately more aggressive than the stored value. the database's
+// UNIQUE (member_id, name_type, web_link) index compares the stored string, so
+// it can only catch what normalisation already folds together — host case,
+// punycode, an empty path. it structurally cannot catch example.com against
+// www.example.com, which is the duplicate members actually add. this catches
+// those; the index stays as the second line of defence.
+//
+// the scheme is ignored (http and https are one site), a leading www. is
+// dropped, and a trailing / or a lone ? is dropped. everything else is
+// significant: path, query, fragment, port, and any other subdomain.
+//
+// a value that is not a valid url is compared as a lowercased string, so two
+// identical half-typed links still count as one.
+const urlKey = (url: string | null | undefined) => {
+  const trimmed = (url ?? "").trim()
+  if (!trimmed) {
+    return ""
+  }
+  const parsed = urlValidator.safeParse(trimmed)
+  if (!parsed.success) {
+    return trimmed.toLowerCase()
+  }
+  const { host, pathname, search, hash } = new URL(parsed.data)
+  const path = pathname.replace(/\/$/, "")
+  const query = search === "?" ? "" : search
+  return host.replace(/^www\./, "") + path + query + hash
+}
+
 // the percent-escapes the fp_admin.link domain permits to survive: RFC 3986
 // section 2.2's reserved set (gen-delims and sub-delims) plus % itself. the rule
 // is that reserved characters may stay encoded, because decoding them would
@@ -305,6 +336,7 @@ export {
   slugCountValidator,
   slugValidator,
   stringMax,
+  urlKey,
   urlValidator,
   yearDeceasedError,
 }

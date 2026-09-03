@@ -11,6 +11,7 @@ import {
 } from "@/lib/validation/errorMessages"
 import {
   normalizeUrlForStorage,
+  urlKey,
   urlValidator,
 } from "@/lib/validation/validators"
 
@@ -90,26 +91,17 @@ const AffiliationGroupField = (props: Props) => {
       return next
     })
 
-  const normalizeUrl = (url: string | null | undefined): string => {
-    const trimmed = (url ?? "").trim()
-    if (!trimmed) {
-      return ""
-    }
-    const parsed = urlValidator.safeParse(trimmed)
-    return parsed.success ? parsed.data : trimmed.toLowerCase()
-  }
-
   const isDuplicateUrl = (
     url: string | null | undefined,
     skipIndex?: number
   ): boolean => {
-    const u = normalizeUrl(url)
+    const u = urlKey(url)
     if (!u) {
       return false
     }
     return values
       .filter((_, i) => i !== skipIndex)
-      .some((v) => normalizeUrl(v.url) === u)
+      .some((v) => urlKey(v.url) === u)
   }
 
   const normalizeName = (s: string) => s.trim().toLowerCase()

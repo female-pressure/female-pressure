@@ -22,6 +22,7 @@ import {
   isYearDeceasedValid,
   latestYearDeceased,
   normalizeUrlForStorage,
+  urlKey,
   urlValidator,
   normalizePhone,
   optionalEmailAddressValidator,
@@ -850,5 +851,86 @@ describe("isYearDeceasedValid", () => {
   it("names both bounds in its message", () => {
     expect(yearDeceasedError()).toContain(String(firstYearDeceased))
     expect(yearDeceasedError()).toContain(String(thisYear))
+  })
+})
+
+describe("urlKey", () => {
+  it("has nothing to compare for an empty value", () => {
+    expect(urlKey(null)).toBe("")
+    expect(urlKey(undefined)).toBe("")
+    expect(urlKey("   ")).toBe("")
+  })
+
+  it("folds host case, as the unique index does", () => {
+    expect(urlKey("https://Example.com")).toBe(urlKey("https://example.com"))
+  })
+
+  it("folds an empty path onto a trailing slash", () => {
+    expect(urlKey("https://example.com")).toBe(urlKey("https://example.com/"))
+  })
+
+  it("folds an internationalised host onto its punycoded form", () => {
+    expect(urlKey("https://münchen.de")).toBe(
+      urlKey("https://xn--mnchen-3ya.de")
+    )
+  })
+
+  it("keeps different sites and different paths apart", () => {
+    expect(urlKey("https://example.com/a")).not.toBe(
+      urlKey("https://example.com/b")
+    )
+    expect(urlKey("https://example.com/a")).not.toBe(
+      urlKey("https://other.com/a")
+    )
+  })
+
+  it("compares a value that is not a valid url as a lowercased string", () => {
+    expect(urlKey("  Not A Url  ")).toBe(urlKey("not a url"))
+  })
+
+  it("treats http and https as one site", () => {
+    expect(urlKey("http://example.com")).toBe(urlKey("https://example.com"))
+  })
+
+  it("treats a leading www. as the same site", () => {
+    expect(urlKey("https://example.com")).toBe(
+      urlKey("https://www.example.com")
+    )
+    expect(urlKey("https://münchen.de")).toBe(urlKey("https://www.münchen.de"))
+    expect(urlKey("https://www.subvert.fm/electric-indigo")).toBe(
+      urlKey("https://subvert.fm/electric-indigo")
+    )
+  })
+
+  it("drops a trailing slash and a lone question mark", () => {
+    expect(urlKey("https://example.com/a/")).toBe(
+      urlKey("https://example.com/a")
+    )
+    expect(urlKey("https://example.com/x?")).toBe(
+      urlKey("https://example.com/x")
+    )
+  })
+
+  it("folds every spelling of one internationalised host together", () => {
+    const keys = [
+      "https://münchen.de",
+      "https://www.münchen.de",
+      "https://xn--mnchen-3ya.de/",
+      "https://WWW.München.de/",
+    ].map(urlKey)
+    expect(new Set(keys).size).toBe(1)
+    expect(keys[0]).toBe("xn--mnchen-3ya.de")
+  })
+
+  it("keeps a port, another subdomain and a real query significant", () => {
+    expect(urlKey("https://example.com/a")).not.toBe(
+      urlKey("https://example.com:8080/a")
+    )
+    expect(urlKey("https://example.com/a")).not.toBe(
+      urlKey("https://blog.example.com/a")
+    )
+    expect(urlKey("https://example.com/x")).not.toBe(
+      urlKey("https://example.com/x?q=1")
+    )
   })
 })
