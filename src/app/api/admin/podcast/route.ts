@@ -7,6 +7,7 @@ import {
   podcastMemberExists,
 } from "@/db/models/podcastModel"
 import { removePodcastCover, savePodcastCover } from "@/lib/podcastCover"
+import { logError } from "@/lib/log"
 
 const podcastSaveSchema = z
   .object({
@@ -93,8 +94,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ success: true })
   } catch (error) {
-    // eslint-disable-next-line no-console
-    console.error(error)
+    logError(error)
     const message =
       error instanceof Error ? error.message : "failed to save podcast"
     return NextResponse.json({ error: message }, { status: 500 })

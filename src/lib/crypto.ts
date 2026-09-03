@@ -1,4 +1,5 @@
 import * as crypto from "crypto"
+import { logError } from "@/lib/log"
 
 const algorithm = "aes-256-cbc"
 const rounds = 9921
@@ -29,8 +30,7 @@ function encryptObject<T extends Record<string, string | number>>(
     ])
     return iv.toString("base64") + ":" + encryptedData.toString("base64")
   } catch (err) {
-    // eslint-disable-next-line no-console
-    console.error(err)
+    logError(err)
     return ""
   }
 }
@@ -42,13 +42,11 @@ function decryptObject<T extends Record<string, string | number>>(
     throw new CryptoMissingValueError("APP_SECRET_KEY secret not set")
   }
   if (encData === undefined) {
-    // eslint-disable-next-line no-console
-    console.error(encData)
+    logError(encData)
     throw new TypeError("encData is undefined")
   }
   if (typeof encData !== "string") {
-    // eslint-disable-next-line no-console
-    console.error(encData)
+    logError(encData)
     throw new TypeError("encData not a string")
   }
   try {
@@ -65,8 +63,7 @@ function decryptObject<T extends Record<string, string | number>>(
     decryptedData = Buffer.concat([decryptedData, decipher.final()])
     return JSON.parse(decryptedData.toString())
   } catch (err) {
-    // eslint-disable-next-line no-console
-    console.error(err)
+    logError(err)
     return null
   }
 }

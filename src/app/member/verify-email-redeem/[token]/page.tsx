@@ -21,6 +21,7 @@ import GenerateMetaData from "@/components/shared/GenerateMetaData"
 import SignOut from "@/components/shared/SignOut"
 
 import styles from "@/components/member/LoginWrapper.module.scss"
+import { logError } from "@/lib/log"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "verify email",
@@ -39,8 +40,7 @@ const VerifyEmailRedeem = async ({ params }: Props) => {
   try {
     decrypted = decodeToken<VerifyEmailMember>(token)
   } catch (error) {
-    // eslint-disable-next-line no-console
-    console.error(error)
+    logError(error)
     decrypted = null
   }
   if (!decrypted) {

@@ -4,6 +4,7 @@ import {
   fetchSoundCloudOembed,
   parseSoundCloudOembed,
 } from "@/lib/podcastSoundcloud"
+import { logError } from "@/lib/log"
 
 export async function POST(req: NextRequest) {
   const session = await auth()
@@ -26,8 +27,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ draft })
   } catch (error) {
-    // eslint-disable-next-line no-console
-    console.error(error)
+    logError(error)
     const message =
       error instanceof Error ? error.message : "failed to fetch podcast data"
     return NextResponse.json({ error: message }, { status: 400 })

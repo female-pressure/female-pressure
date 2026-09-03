@@ -9,6 +9,7 @@ import {
 } from "@/db/models/pressReviewModel"
 import { auth } from "@/lib/auth-server"
 import { urlValidator } from "@/lib/validation/validators"
+import { logError } from "@/lib/log"
 
 const pressReviewSaveSchema = z.object({
   date: z.iso.date(),
@@ -58,8 +59,7 @@ export async function POST(req: NextRequest) {
     await insertPressReview(item)
     return NextResponse.json({ success: true })
   } catch (error) {
-    // eslint-disable-next-line no-console
-    console.error(error)
+    logError(error)
     const message =
       error instanceof Error ? error.message : "failed to save press item"
     return NextResponse.json({ error: message }, { status: 500 })
@@ -110,8 +110,7 @@ export async function PUT(req: NextRequest) {
 
     return NextResponse.json({ success: true })
   } catch (error) {
-    // eslint-disable-next-line no-console
-    console.error(error)
+    logError(error)
     const message =
       error instanceof Error ? error.message : "failed to update press item"
     return NextResponse.json({ error: message }, { status: 500 })
@@ -147,8 +146,7 @@ export async function DELETE(req: NextRequest) {
 
     return NextResponse.json({ success: true })
   } catch (error) {
-    // eslint-disable-next-line no-console
-    console.error(error)
+    logError(error)
     const message =
       error instanceof Error ? error.message : "failed to delete press item"
     return NextResponse.json({ error: message }, { status: 500 })

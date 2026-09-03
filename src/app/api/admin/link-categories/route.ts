@@ -9,6 +9,7 @@ import {
   updateCategory,
 } from "@/db/models/linksModel"
 import { requireSuperadmin } from "@/lib/auth-server"
+import { logError } from "@/lib/log"
 
 const categorySchema = z.object({
   category: z.string().trim().min(1),
@@ -56,8 +57,7 @@ export async function POST(req: NextRequest) {
     await insertCategory(category, cat_title)
     return NextResponse.json({ success: true })
   } catch (error) {
-    // eslint-disable-next-line no-console
-    console.error(error)
+    logError(error)
     const message =
       error instanceof Error ? error.message : "failed to save category"
     return NextResponse.json({ error: message }, { status: 500 })
@@ -87,8 +87,7 @@ export async function PUT(req: NextRequest) {
 
     return NextResponse.json({ success: true })
   } catch (error) {
-    // eslint-disable-next-line no-console
-    console.error(error)
+    logError(error)
     const message =
       error instanceof Error ? error.message : "failed to update category"
     return NextResponse.json({ error: message }, { status: 500 })
@@ -125,8 +124,7 @@ export async function DELETE(req: NextRequest) {
 
     return NextResponse.json({ success: true })
   } catch (error) {
-    // eslint-disable-next-line no-console
-    console.error(error)
+    logError(error)
     const message =
       error instanceof Error ? error.message : "failed to delete category"
     return NextResponse.json({ error: message }, { status: 500 })

@@ -9,7 +9,6 @@ import type {
 } from "@/interfaces/models/search"
 
 import { z } from "zod"
-import { log } from "@/lib/log"
 import { Result, ok, err } from "neverthrow"
 import {
   runQuery,
@@ -808,9 +807,7 @@ async function getMemberProfileData(
      WHERE slug = $1
            AND member_status >= '${minStatus}'
   `
-  const time = Date.now()
   const result = await runQuery(queryString, [slug, disclose, memberId])
-  log("memberProfileData query", Date.now() - time, "ms")
   if (result.length < 1) {
     return null
   }
@@ -872,9 +869,7 @@ async function getSitemapData(): Promise<SitemapMember[]> {
            AND n.name_type = 'display_name'
      WHERE member_status >= 'member'
   `
-  const time = Date.now()
   const results = await runQuery<SitemapMember>(queryString)
-  log("getSitemapData query", Date.now() - time, "ms")
 
   if (results.length < 1) {
     throw new Error("Members not found")

@@ -10,6 +10,7 @@ import {
 } from "@/db/models/linksModel"
 import { auth } from "@/lib/auth-server"
 import { urlValidator } from "@/lib/validation/validators"
+import { logError } from "@/lib/log"
 
 const linkSaveSchema = z.object({
   category: z.string().trim().min(1),
@@ -58,8 +59,7 @@ export async function POST(req: NextRequest) {
     await insertLink(item)
     return NextResponse.json({ success: true })
   } catch (error) {
-    // eslint-disable-next-line no-console
-    console.error(error)
+    logError(error)
     const message =
       error instanceof Error ? error.message : "failed to save link"
     return NextResponse.json({ error: message }, { status: 500 })
@@ -111,8 +111,7 @@ export async function PUT(req: NextRequest) {
 
     return NextResponse.json({ success: true })
   } catch (error) {
-    // eslint-disable-next-line no-console
-    console.error(error)
+    logError(error)
     const message =
       error instanceof Error ? error.message : "failed to update link"
     return NextResponse.json({ error: message }, { status: 500 })
@@ -144,8 +143,7 @@ export async function DELETE(req: NextRequest) {
 
     return NextResponse.json({ success: true })
   } catch (error) {
-    // eslint-disable-next-line no-console
-    console.error(error)
+    logError(error)
     const message =
       error instanceof Error ? error.message : "failed to delete link"
     return NextResponse.json({ error: message }, { status: 500 })

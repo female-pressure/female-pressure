@@ -10,6 +10,7 @@ import { approveMemberApplication } from "@/db/models/memberApplicationModel"
 import { getMaxCatalogInterval } from "@/db/models/maxCatalogModel"
 import { formatDuration } from "@/lib/timeFormat"
 import { composeApproveEmail } from "@/email/ApproveEmail"
+import { logError } from "@/lib/log"
 
 type RouteContext = {
   params: Promise<{ memberId: string }>
@@ -81,8 +82,7 @@ export async function POST(req: NextRequest, context: RouteContext) {
         { status: 400 }
       )
     }
-    // eslint-disable-next-line no-console
-    console.error(e)
+    logError(e)
     return NextResponse.json(
       { error: "join request could not be approved" },
       { status: 500 }

@@ -13,7 +13,6 @@ import type {
   AdminMemberSearchOption,
 } from "@/interfaces/models/search"
 
-import { log } from "@/lib/log"
 import { runQuery } from "../db"
 
 async function getMemberCount(): Promise<number> {
@@ -276,11 +275,8 @@ async function findMembersByTerm(
      LIMIT $2::bigint
   `
 
-  const time = Date.now()
   const results = await runQuery<Member>(searchQueryString, values)
-  log("memberSearch search query", Date.now() - time, "ms")
 
-  const time2 = Date.now()
   const countQueryString = `
     SELECT COUNT(DISTINCT m.member_id) as total, $1::bigint, $2::bigint
       FROM ${selectFrom} m
@@ -289,7 +285,6 @@ async function findMembersByTerm(
   const { total } = (
     await runQuery<{ total: number }>(countQueryString, countValues)
   )[0]
-  log("memberSearch count query", Date.now() - time2, "ms")
   return { total, results }
 }
 

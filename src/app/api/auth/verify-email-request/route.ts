@@ -3,6 +3,7 @@ import { consentToGdpr, getMember } from "@/db/models/memberModel"
 import { decryptObject } from "@/lib/crypto"
 import { verifyEmailSchema } from "@/lib/validation/schemas"
 import { initiateEmailVerification } from "@/lib/emailVerification"
+import { logError } from "@/lib/log"
 
 export async function POST(req: NextRequest) {
   try {
@@ -38,8 +39,7 @@ export async function POST(req: NextRequest) {
 
     const member = await getMember(memberId)
     if (!member) {
-      // eslint-disable-next-line no-console
-      console.error(`member ${memberId} not found in database`)
+      logError(`member ${memberId} not found in database`)
       return Response.json({
         success: false,
         errors: ["member not found in database"],

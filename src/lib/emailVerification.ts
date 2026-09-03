@@ -14,6 +14,7 @@ import {
   VerifyMemberEmailFactory,
   VerifyApplicantEmailFactory,
 } from "@/email/VerifyEmail"
+import { logError } from "@/lib/log"
 
 type EmailVerificationToken = string
 
@@ -85,8 +86,7 @@ export async function sendVerificationEmail(
   try {
     sendMail(emailAddress, verifyEmailMessage)
   } catch (e) {
-    // eslint-disable-next-line no-console
-    console.error(e)
+    logError(e)
     return err(new EmailVerificationError("email could not be sent"))
   }
   return ok()
@@ -113,8 +113,7 @@ function handleExceptions(e: unknown) {
     )
   }
 
-  // eslint-disable-next-line no-console
-  console.error(e)
+  logError(e)
 
   return err(
     new EmailVerificationError(

@@ -16,6 +16,7 @@ import {
   setupAdminOnlyProfile,
   type InviteAccountData,
 } from "./memberModel"
+import { logError } from "@/lib/log"
 
 /*
  * https://node-postgres.com/features/transactions
@@ -128,8 +129,7 @@ async function createMemberApplication(
     return memberId
   } catch (e) {
     await client.query("ROLLBACK")
-    // eslint-disable-next-line no-console
-    console.error(e)
+    logError(e)
     return null
   } finally {
     client.release()

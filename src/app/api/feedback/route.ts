@@ -1,6 +1,7 @@
 import { NextResponse, NextRequest } from "next/server"
 import { sendMail } from "@/lib/email"
 import FeedbackEmail from "@/email/FeedbackEmail"
+import { logError } from "@/lib/log"
 
 interface FeedbackData {
   name: string
@@ -84,8 +85,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ success: true })
   } catch (error) {
     // Log error for debugging
-    // eslint-disable-next-line no-console
-    console.error("Error processing feedback:", error)
+    logError("Error processing feedback:", error)
     return NextResponse.json(
       { error: "failed to send feedback" },
       { status: 500 }

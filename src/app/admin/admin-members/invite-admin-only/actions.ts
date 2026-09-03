@@ -14,6 +14,7 @@ import { InviteAdminOnlyEmail } from "@/email/InviteAdminOnlyEmail"
 import { getMaxCatalogInterval } from "@/db/models/maxCatalogModel"
 import { formatDuration } from "@/lib/timeFormat"
 import { emailExistsCode } from "@/lib/validation/errorMessages"
+import { logError } from "@/lib/log"
 
 export interface InviteAdminOnlyState {
   success?: boolean
@@ -71,8 +72,7 @@ export async function inviteAdminOnly(
     }
     memberId = result
   } catch (error: unknown) {
-    // eslint-disable-next-line no-console
-    console.error(error)
+    logError(error)
     return { success: false, error: (error as Error).message }
   }
 
@@ -90,8 +90,7 @@ export async function inviteAdminOnly(
       InviteAdminOnlyEmail(data.first_name, inviteLink, linkValidity)
     )
   } catch (error: unknown) {
-    // eslint-disable-next-line no-console
-    console.error(error)
+    logError(error)
     return {
       success: false,
       error: "invite created but the email could not be sent",

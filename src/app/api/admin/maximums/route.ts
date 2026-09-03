@@ -9,6 +9,7 @@ import {
 } from "@/db/models/maxCatalogModel"
 import { auth } from "@/lib/auth-server"
 import { ADMIN_SECTION_MIN_LEVEL, hasAdminLevel } from "@/lib/adminAccess"
+import { logError } from "@/lib/log"
 
 const updateSchema = z.discriminatedUnion("kind", [
   z.object({
@@ -73,8 +74,7 @@ export async function GET(req: NextRequest) {
     if (readable) {
       return readable
     }
-    // eslint-disable-next-line no-console
-    console.error(error)
+    logError(error)
     return NextResponse.json(
       { error: "failed to read the interval" },
       { status: 500 }

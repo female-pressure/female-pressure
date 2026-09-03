@@ -9,6 +9,7 @@ import {
   updatePodcast,
 } from "@/db/models/podcastModel"
 import { removePodcastCover, savePodcastCover } from "@/lib/podcastCover"
+import { logError } from "@/lib/log"
 
 type RouteContext = {
   params: Promise<{ number: string; isSpecial: string }>
@@ -143,8 +144,7 @@ export async function PUT(req: NextRequest, context: RouteContext) {
 
     return NextResponse.json({ success: true })
   } catch (error) {
-    // eslint-disable-next-line no-console
-    console.error(error)
+    logError(error)
     const message =
       error instanceof Error ? error.message : "failed to update podcast"
     return NextResponse.json({ error: message }, { status: 500 })
@@ -172,8 +172,7 @@ export async function DELETE(_: NextRequest, context: RouteContext) {
 
     return NextResponse.json({ success: true })
   } catch (error) {
-    // eslint-disable-next-line no-console
-    console.error(error)
+    logError(error)
     const message =
       error instanceof Error ? error.message : "failed to delete podcast"
     return NextResponse.json({ error: message }, { status: 500 })

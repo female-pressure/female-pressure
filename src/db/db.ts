@@ -1,5 +1,6 @@
 import * as pgpass from "pgpass"
 import { Pool, PoolClient } from "pg"
+import { logError } from "@/lib/log"
 
 type QueryValues = (
   | (string | string[] | number | number[] | boolean | null)
@@ -55,8 +56,7 @@ const pool = await connect(process.env.PGHOST ?? "", process.env.PGUSER ?? "")
  * event from going unhandled.
  */
 pool.on("error", (error) => {
-  // eslint-disable-next-line no-console
-  console.error("unexpected error on idle database client", error)
+  logError("unexpected error on idle database client", error)
 })
 
 /**

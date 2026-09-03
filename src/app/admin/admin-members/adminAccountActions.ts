@@ -37,6 +37,7 @@ import {
   slugCountValidator,
   slugValidator,
 } from "@/lib/validation/validators"
+import { logError } from "@/lib/log"
 
 export async function updateDisplayNameAsAdmin(
   memberId: string,
@@ -361,8 +362,7 @@ export async function resendInvite(memberId: string) {
       InviteAdminOnlyEmail(member.first_name ?? "", inviteLink, linkValidity)
     )
   } catch (error: unknown) {
-    // eslint-disable-next-line no-console
-    console.error(error)
+    logError(error)
     return {
       success: false,
       error: "the new link was created but the email could not be sent",
