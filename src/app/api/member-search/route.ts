@@ -1,6 +1,6 @@
 import { NextResponse, NextRequest } from "next/server"
 import { auth } from "@/lib/auth-server"
-import { findMembersByTerm } from "../../../db/models/searchModel"
+import { findMembersByTerm } from "@/db/models/searchModel"
 
 interface RequestData {
   term?: string

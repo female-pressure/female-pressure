@@ -50,13 +50,9 @@ function decryptObject<T extends Record<string, string | number>>(
     throw new TypeError("encData not a string")
   }
   try {
-    const parts = encData.split(":")
-    const firstPart = parts.shift()
-    if (firstPart === undefined) {
-      throw new Error("no iv found in ecrpyted string")
-    }
+    const [firstPart, ...rest] = encData.split(":")
     const iv = Buffer.from(firstPart, "base64")
-    const encryptedData = Buffer.from(parts.join(":"), "base64")
+    const encryptedData = Buffer.from(rest.join(":"), "base64")
     const key = crypto.pbkdf2Sync(secret, salt, rounds, keySize, "sha512")
     const decipher = crypto.createDecipheriv(algorithm, Buffer.from(key), iv)
     let decryptedData = decipher.update(encryptedData)
