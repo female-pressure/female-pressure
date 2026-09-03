@@ -46,17 +46,13 @@ export async function POST(req: NextRequest) {
   const filters = { continent, country, city, workfield, genre, genreCategory }
   const sortOrder = order === "followed" ? "followed" : undefined
 
-  try {
-    const { total, results } = await findMembersByTerm(
-      (term || "").trim(),
-      filters,
-      offset || 0,
-      limit || MAX_SEARCH_RESULTS,
-      sortOrder,
-      session?.user.memberId
-    )
-    return Response.json({ total, results })
-  } catch (error) {
-    throw error
-  }
+  const { total, results } = await findMembersByTerm(
+    (term || "").trim(),
+    filters,
+    offset || 0,
+    limit || MAX_SEARCH_RESULTS,
+    sortOrder,
+    session?.user.memberId
+  )
+  return Response.json({ total, results })
 }

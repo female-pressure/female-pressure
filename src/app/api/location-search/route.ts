@@ -20,10 +20,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ results: [] })
   }
 
-  try {
-    const locations = await findLocationsByTerm(term)
-    return Response.json(locations)
-  } catch (error) {
-    throw error
-  }
+  const locations = await findLocationsByTerm(term)
+  return Response.json(locations)
 }
