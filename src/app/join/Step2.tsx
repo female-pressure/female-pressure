@@ -8,7 +8,7 @@ import { ZodError, z } from "zod"
 import { deleteKey } from "@/lib/object"
 import { joinFormSchema } from "@/lib/validation/schemas"
 import { fromZodError } from "@/lib/validation"
-import { normalizeUrlForStorage } from "@/lib/validation/validators"
+import { normalizeUrlForDisplay } from "@/lib/validation/validators"
 import { emailExistsCode } from "@/lib/validation/errorMessages"
 import EmailExistsError from "./EmailExistsError"
 import { useClickOutside } from "@/hooks/useClickOutside"
@@ -258,7 +258,7 @@ export default function Step2({
           onBlur={(e) =>
             setFormData((prev) => ({
               ...prev,
-              website: normalizeUrlForStorage(e.target.value.trim()),
+              website: normalizeUrlForDisplay(e.target.value.trim()),
             }))
           }
           error={errors.website}

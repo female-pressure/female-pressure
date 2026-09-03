@@ -10,7 +10,7 @@ import {
   invalidUrlError,
 } from "@/lib/validation/errorMessages"
 import {
-  normalizeUrlForStorage,
+  normalizeUrlForDisplay,
   urlKey,
   urlValidator,
 } from "@/lib/validation/validators"
@@ -206,7 +206,7 @@ const AffiliationGroupField = (props: Props) => {
             }}
             onBlur={(e) => {
               const trimmed = e.target.value.trim()
-              updateRow(index, { url: normalizeUrlForStorage(trimmed) || null })
+              updateRow(index, { url: normalizeUrlForDisplay(trimmed) || null })
               setUrlError(id, trimmed !== "" && !isValidUrl(trimmed))
               // show the start of a long link, not the end
               e.currentTarget.scrollLeft = 0

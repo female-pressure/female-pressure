@@ -21,6 +21,7 @@ import {
   firstYearDeceased,
   isYearDeceasedValid,
   latestYearDeceased,
+  normalizeUrlForDisplay,
   normalizeUrlForStorage,
   urlKey,
   urlValidator,
@@ -931,6 +932,53 @@ describe("urlKey", () => {
     )
     expect(urlKey("https://example.com/x")).not.toBe(
       urlKey("https://example.com/x?q=1")
+    )
+  })
+})
+
+describe("normalizeUrlForDisplay", () => {
+  it("keeps an internationalised host readable while storage stays canonical", () => {
+    expect(normalizeUrlForStorage("http://münchen.de")).toBe(
+      "http://xn--mnchen-3ya.de/"
+    )
+    expect(normalizeUrlForDisplay("http://münchen.de")).toBe(
+      "http://münchen.de/"
+    )
+  })
+
+  it("still repairs what a member cannot be expected to type", () => {
+    expect(normalizeUrlForDisplay("https://münchen.de/a[1]")).toBe(
+      "https://münchen.de/a%5B1%5D"
+    )
+    expect(normalizeUrlForDisplay("https://münchen.de/100%")).toBe(
+      "https://münchen.de/100%25"
+    )
+  })
+
+  it("keeps the port and lowercases the host", () => {
+    expect(normalizeUrlForDisplay("http://MÜNCHEN.de:8080/x")).toBe(
+      "http://münchen.de:8080/x"
+    )
+  })
+
+  it("leaves an ascii url exactly as normalizeUrlForStorage does", () => {
+    for (const value of [
+      "https://example.com",
+      "https://www.example.com/a",
+      "https://example.com/a[1]",
+    ]) {
+      expect(normalizeUrlForDisplay(value)).toBe(normalizeUrlForStorage(value))
+    }
+  })
+
+  it("passes a value it cannot parse straight through", () => {
+    expect(normalizeUrlForDisplay("münchen.de")).toBe("münchen.de")
+    expect(normalizeUrlForDisplay("")).toBe("")
+  })
+
+  it("does not change what gets compared: urlKey still folds the two spellings", () => {
+    expect(urlKey(normalizeUrlForDisplay("http://münchen.de"))).toBe(
+      urlKey("https://xn--mnchen-3ya.de/")
     )
   })
 })

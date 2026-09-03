@@ -19,6 +19,7 @@ import {
   type Executor,
 } from "../db"
 import { decodeWebLink } from "@/lib/validation/validators"
+import { displayProfileWebLinks } from "@/lib/webLinkDisplay"
 import {
   adminMemberProfileSchema,
   createAccountSchema,
@@ -188,7 +189,7 @@ const fetchMemberById = async function (
   if (result.length < 1 || result.length > 1) {
     throw new Error("member not found")
   }
-  return result[0] as Member
+  return displayProfileWebLinks(result[0]) as Member
 }
 
 const fetchAdminMemberById = async function (
@@ -294,7 +295,7 @@ const fetchAdminMemberById = async function (
   if (result.length < 1 || result.length > 1) {
     throw new Error("member not found")
   }
-  return result[0] as Member
+  return displayProfileWebLinks(result[0]) as Member
 }
 
 /*
@@ -811,7 +812,7 @@ async function getMemberProfileData(
   if (result.length < 1) {
     return null
   }
-  return result[0] as MemberProfileData
+  return displayProfileWebLinks(result[0]) as MemberProfileData
 }
 
 const followMember = async (followerId: string, memberSlug: string) => {

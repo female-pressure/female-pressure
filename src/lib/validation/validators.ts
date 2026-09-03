@@ -49,6 +49,42 @@ const normalizeUrlForStorage = (value: string) => {
   return parsed.success ? parsed.data : value
 }
 
+// the same value, with the host left spelled the way the member typed it.
+//
+// normalizeUrlForStorage is what a field showed on blur, so a member who typed
+// münchen.de watched it turn into xn--mnchen-3ya.de and had no way to read it.
+// this keeps the repairs that are worth showing — the escapes, the trailing
+// slash, the lowercased path-less form — and undoes only the one transformation
+// nobody can read. storage is unaffected: the schema runs urlValidator at save,
+// so the database still gets the punycoded host. so does urlKey, which parses
+// before it compares.
+//
+// no decoder is involved, and a browser has none: the unicode spelling is the
+// one the member just typed, and new URL() encodes, so the two can be compared
+// without ever going the other way.
+const normalizeUrlForDisplay = (value: string) => {
+  const stored = normalizeUrlForStorage(value)
+  const typed = value.trim().match(/^[a-z][a-z0-9+.-]*:\/\/([^/?#]*)/i)?.[1]
+  if (!typed) {
+    return stored
+  }
+
+  try {
+    const storedHost = new URL(stored).host
+    if (new URL(`https://${typed}`).host !== storedHost) {
+      return stored
+    }
+    const at = stored.indexOf(storedHost)
+    return at < 0
+      ? stored
+      : stored.slice(0, at) +
+          typed.toLowerCase() +
+          stored.slice(at + storedHost.length)
+  } catch {
+    return stored
+  }
+}
+
 // the key the forms group links by: two entries are the same link when their
 // urlKey matches.
 //
@@ -328,6 +364,7 @@ export {
   isYearDeceasedValid,
   latestYearDeceased,
   normalizePhone,
+  normalizeUrlForDisplay,
   normalizeUrlForStorage,
   optionalEmailAddressValidator,
   passwordValidator,
