@@ -26,6 +26,9 @@ interface FormState {
   error?: string
   errors?: FormError
   success?: boolean
+  // set only when the address was saved without verification, i.e. the member
+  // changed nothing but the capitalisation. carries the newly stored spelling.
+  emailUpdated?: string
 }
 
 const initialState: FormState = {}
@@ -36,6 +39,7 @@ export default function EmailForm({
   isAdminOnly,
 }: Props) {
   const [email, setEmail] = useState("")
+  const [displayedEmail, setDisplayedEmail] = useState(currentEmail)
   const [message, setMessage] = useState<string | undefined>(undefined)
   const [errors, setErrors] = useState<FormError | undefined>()
 
@@ -55,6 +59,10 @@ export default function EmailForm({
   useEffect(() => startTransition(reset), [])
 
   useEffect(() => {
+    setDisplayedEmail(currentEmail)
+  }, [currentEmail])
+
+  useEffect(() => {
     if (state.errors === undefined) {
       return
     }
@@ -64,6 +72,17 @@ export default function EmailForm({
   useEffect(() => {
     setMessage(state.message)
   }, [state.message])
+
+  // a spelling change is stored immediately, so the address shown above the
+  // field is stale as soon as the action returns. swap it in and clear the
+  // input, the way DisplayNameForm does after a rename.
+  useEffect(() => {
+    if (!state.success || !state.emailUpdated) {
+      return
+    }
+    setDisplayedEmail(state.emailUpdated)
+    setEmail("")
+  }, [state.success, state.emailUpdated])
 
   const handleEmailBlur = (e: React.FocusEvent<HTMLInputElement>) => {
     const value = e.target.value.trim()
@@ -80,6 +99,18 @@ export default function EmailForm({
     }
   }
 
+  // the same address spelled differently is saved straight away: it is the same
+  // mailbox and it is already verified. the button and the info bubble have to
+  // say so, otherwise both promise an email that will never arrive.
+  const enteredEmail = email.trim()
+  const isSpellingChange =
+    enteredEmail !== "" &&
+    enteredEmail !== displayedEmail &&
+    enteredEmail.toLowerCase() === displayedEmail.toLowerCase()
+  const [idleLabel, pendingLabel] = isSpellingChange
+    ? ["save new spelling", "saving…"]
+    : ["send verification link", "sending…"]
+
   return (
     <form action={emailAction} className={styles.formWrapper} noValidate>
       <div className={styles.formGroup}>
@@ -93,17 +124,26 @@ export default function EmailForm({
               : "this is the primary email associated with your account."}
           </InfoBubble>
         </div>
-        <p>{currentEmail}</p>
+        <p>{displayedEmail}</p>
         <div className={styles.labelGroup}>
           <label htmlFor="email" className={styles.label}>
             change email address
           </label>
           <InfoBubble>
-            we will send a verification link to the new address.
-            <br />
-            <br />
-            your primary email won’t be updated until you confirm by clicking
-            the link in our email.
+            {isSpellingChange ? (
+              <>
+                this is the same address, only spelled differently. we will save
+                it right away, no verification needed.
+              </>
+            ) : (
+              <>
+                we will send a verification link to a new address.
+                <br />
+                <br />
+                it won’t become your primary email until you confirm by clicking
+                the link in our email.
+              </>
+            )}
           </InfoBubble>
         </div>
         <input type="hidden" name="greeting-name" value={greetingName} />
@@ -124,7 +164,7 @@ export default function EmailForm({
         {errors?.email && <InputError error={errors.email} />}
 
         <SubmitButton
-          value={pending ? "sending…" : "send verification link"}
+          value={pending ? pendingLabel : idleLabel}
           className={styles.accountSettings}
           disabled={pending}
         />

@@ -33,12 +33,7 @@ export async function initiateEmailVerification(
   }
 
   const token = result.value
-  return sendVerificationEmail(
-    email.toLowerCase(),
-    greetingName,
-    token,
-    memberType
-  )
+  return sendVerificationEmail(email, greetingName, token, memberType)
 }
 
 export async function generateToken(
@@ -48,9 +43,8 @@ export async function generateToken(
   const randomString = createRandomString(64)
   const token = encodeToken({ randomString, memberId })
 
-  const lowerCaseEmail = email.toLowerCase()
   const result = await ResultAsync.fromPromise(
-    createVerifyEmailHash(memberId, randomString, lowerCaseEmail),
+    createVerifyEmailHash(memberId, randomString, email),
     handleExceptions
   )
 

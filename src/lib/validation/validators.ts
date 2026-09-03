@@ -226,6 +226,9 @@ const passwordValidator = string().min(
 )
 // mirrors the mail_check constraint on the fp_admin.mail domain in the database,
 // so the app can never accept an address postgres will refuse.
+// the regex is deliberately case-insensitive and nothing here lowercases: an
+// address is stored the way it was typed. the domain's base type is citext, so
+// uniqueness and every comparison in the database fold case anyway.
 const dbMailRegex =
   /^(?=.{6,254}$)(?=[^@]{1,64}@)(?!\.)(?:[a-z0-9_+'-]|\.(?!\.))+(?<!\.)@(?=.{4,253}$)(?:(?!-)[a-z0-9-]{1,63}(?<!-)\.)+(?!-)[a-z0-9-]{1,63}(?<![0-9-])$/i
 

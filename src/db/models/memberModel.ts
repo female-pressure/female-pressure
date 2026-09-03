@@ -902,6 +902,34 @@ async function updateMember(
   )
 }
 
+/**
+ * Changes only the capitalisation of a member's verified email address, e.g.
+ * susanne@example.com -> Susanne@Example.com.
+ *
+ * `last_updated` deliberately does not move. The trigger sets it from
+ * `rec_old is distinct from rec_new`, a record comparison that also uses citext
+ * equality, so a case-only difference does not register there either.
+ */
+async function updateEmailSpelling(
+  memberId: string,
+  email: string,
+  executor?: Executor
+) {
+  const query = `
+    UPDATE members
+       SET email = $2
+     WHERE member_id = $1
+           AND email = $2
+ RETURNING email
+  `
+  const result = await runQuery<{ email: string }>(
+    query,
+    [memberId, email],
+    executor
+  )
+  return result[0]?.email ?? null
+}
+
 async function deleteMember(memberId: string) {
   const query = `
     DELETE FROM members
@@ -1006,6 +1034,7 @@ export {
   setupAdminOnlyProfile,
   unfollowMember,
   updateMember,
+  updateEmailSpelling,
   hasLastName,
   updateMemberProfile,
   updateMemberDiscloseLevel,

@@ -12,6 +12,7 @@ import {
   isRecordLockedByAdmin,
   setSubscribeToMailinglist,
   hasRecentMailingListRequest,
+  updateEmailSpelling,
   updateMember,
 } from "@/db/models/memberModel"
 import { BlockedUntilError, setDisplayName } from "@/db/models/nameModel"
@@ -83,21 +84,42 @@ export async function requestEmailChange(
   }
 
   const currentEmail = session.user.email
-  const email = formData.get("email") as string
   const greetingName = formData.get("greeting-name") as string
 
-  if (
-    typeof currentEmail === "string" &&
-    currentEmail.toLowerCase() === email.toLowerCase()
-  ) {
-    return {
-      errors: { email: ["email address is the same as your current one"] },
-    }
-  }
-
-  const result = emailAddressValidator.safeParse(email)
+  const result = emailAddressValidator.safeParse(
+    formData.get("email") as string
+  )
   if (!result.success) {
     return fromZodError(result.error)
+  }
+  const email = result.data
+
+  // three ways an entry can relate to the address on file. the same address
+  // spelled differently is a change the member is entitled to make, but it
+  // needs no verification.
+  if (typeof currentEmail === "string") {
+    if (email === currentEmail) {
+      return {
+        errors: { email: ["email address is the same as your current one"] },
+      }
+    }
+    if (email.toLowerCase() === currentEmail.toLowerCase()) {
+      const saved = await updateEmailSpelling(memberId, email)
+      if (saved === null) {
+        return {
+          errors: {
+            email: [
+              "your email address has changed in the meantime. please reload the page and try again.",
+            ],
+          },
+        }
+      }
+      return {
+        success: true,
+        emailUpdated: saved,
+        message: "your email address is now saved as " + saved,
+      }
+    }
   }
 
   let token
