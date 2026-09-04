@@ -104,7 +104,7 @@ export default async () => {
           <EmbedConsentPlayer
             provider="youtube"
             src="https://www.youtube-nocookie.com/embed/ku6uG9mJKbo"
-            variant="fill"
+            variant="overlay"
             externalHref="https://www.youtube.com/watch?v=ku6uG9mJKbo"
             title="youtube video: female:pressure presents: die vorspielservice"
             className="responsiveVideoWrapper"
@@ -113,7 +113,7 @@ export default async () => {
           <EmbedConsentPlayer
             provider="youtube"
             src="https://www.youtube-nocookie.com/embed/MSVCGs-ZSkg"
-            variant="fill"
+            variant="overlay"
             externalHref="https://www.youtube.com/watch?v=MSVCGs-ZSkg"
             title="youtube video: die vorspielservice at café publik, st. pölten"
             className="responsiveVideoWrapper"

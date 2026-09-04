@@ -96,7 +96,7 @@ export default async () => {
           src="https://bandcamp.com/EmbeddedPlayer/album=4146770271/size=large/bgcol=ffffff/linkcol=e99708/artwork=small/transparent=true/"
           title="bandcamp music player: pussy riot freedom-compilation: nikki by scifisol"
           className={styles.bandcampEmbedRojava}
-          variant="fill"
+          variant="overlay"
         />
       </section>
 
@@ -160,7 +160,7 @@ export default async () => {
           <EmbedConsentPlayer
             provider="youtube"
             src="https://www.youtube-nocookie.com/embed/4HA43LrjcOA?si=J__KE3ce7U262TWc"
-            variant="fill"
+            variant="overlay"
             externalHref="https://www.youtube.com/watch?v=4HA43LrjcOA"
             title="youtube video player: shengal by adir jan"
             className="responsiveVideoWrapper"
@@ -171,7 +171,7 @@ export default async () => {
           <EmbedConsentPlayer
             provider="vimeo"
             src="https://player.vimeo.com/video/154703866?portrait=0"
-            variant="fill"
+            variant="overlay"
             externalHref="https://vimeo.com/154703866"
             title="vimeo video player: afraid of women by olivia louvel"
             className="responsiveVideoWrapper"
@@ -185,7 +185,7 @@ export default async () => {
           src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/playlists/188185859&color=%23ffd201&auto_play=false&hide_related=false&show_comments=true&show_user=true&show_reposts=false&show_teaser=false"
           title="soundcloud music player: #rojava - music, awareness & solidarity playlist"
           className={styles.soundcloudEmbedRojava}
-          variant="fill"
+          variant="overlay"
         />
         <br />
         <p>From the liner notes of "Women &amp; The Gun":</p>

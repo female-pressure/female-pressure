@@ -219,7 +219,7 @@ export default () => {
         <EmbedConsentPlayer
           provider="youtube"
           src="https://www.youtube-nocookie.com/embed/C6SxpQKh11Y?si=C23zNR1y0qYJhsKM"
-          variant="fill"
+          variant="overlay"
           externalHref="https://www.youtube.com/watch?v=C6SxpQKh11Y"
           title="YouTube video player"
           className="responsiveVideoWrapper"

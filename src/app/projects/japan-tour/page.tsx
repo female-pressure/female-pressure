@@ -762,7 +762,7 @@ export default () => {
         <EmbedConsentPlayer
           provider="youtube"
           src="https://www.youtube-nocookie.com/embed/a-DjsLntdWA"
-          variant="fill"
+          variant="overlay"
           externalHref="https://www.youtube.com/watch?v=a-DjsLntdWA"
           title="youtube video: female:pressure japan tour documentary"
           className="responsiveVideoWrapper"

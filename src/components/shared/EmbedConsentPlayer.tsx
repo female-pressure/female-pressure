@@ -73,19 +73,20 @@ type Props = {
   src: string | null
   title: string
   /*
-   * className sizes the player and is the caller's existing wrapper class, so
-   * the loaded embed keeps exactly the dimensions it has today. The facade sizes
-   * itself instead of inheriting that, because a short player (bandcamp is
-   * 120px) would clip the button and the disclosure text.
+   * className sizes the embed and is the caller's existing wrapper class, so
+   * the loaded player keeps exactly the dimensions it has today. It wraps the
+   * placeholder too, so the facade occupies the same box as the player it
+   * replaces instead of collapsing to its own height.
    */
   className?: string
   iframeClassName?: string
   /*
-   * "card" is a self-sizing bordered box, right for a short audio player.
-   * "fill" makes the placeholder fill the caller's box instead, so a 16:9 video
-   * keeps its shape and reads as a video player rather than a strip of text.
+   * "row" is a left-aligned flow row, right for an audio player, with the cover
+   * beside the text. "overlay" covers the caller's ratio box instead, so a 16:9
+   * video keeps its shape and reads as a video player rather than a strip of
+   * text.
    */
-  variant?: "card" | "fill"
+  variant?: "row" | "overlay"
   /* absolute url of a cover image on our own assets domain, never the provider's */
   cover?: string | null
   coverAlt?: string
@@ -101,7 +102,7 @@ const EmbedConsentPlayer = ({
   title,
   className,
   iframeClassName,
-  variant = "card",
+  variant = "row",
   cover,
   coverAlt,
   externalHref,
@@ -149,8 +150,8 @@ const EmbedConsentPlayer = ({
           <Image
             src={cover}
             alt={coverAlt ?? ""}
-            width={166}
-            height={166}
+            width={146}
+            height={146}
             unoptimized
             className={styles.cover}
           />
@@ -186,15 +187,26 @@ const EmbedConsentPlayer = ({
     </>
   )
 
-  if (variant === "fill") {
-    return (
-      <div className={classes(styles.player, className)}>
-        <div className={classes(styles.facade, styles.facadeFill)}>{body}</div>
-      </div>
-    )
-  }
+  const isOverlay = variant === "overlay"
 
-  return <div className={styles.facade}>{body}</div>
+  return (
+    <div
+      className={classes(
+        styles.player,
+        isOverlay ? undefined : styles.rowBox,
+        className
+      )}
+    >
+      <div
+        className={classes(
+          styles.facade,
+          isOverlay ? styles.facadeOverlay : undefined
+        )}
+      >
+        {body}
+      </div>
+    </div>
+  )
 }
 
 export default EmbedConsentPlayer
