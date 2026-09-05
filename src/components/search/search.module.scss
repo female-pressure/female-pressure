@@ -7,12 +7,9 @@
 }
 
 .topSearch {
+  @include m.search-box;
   width: 100%;
-  border: 2px solid var(--fp-accent, #{v.$mint});
-  background: white;
   margin-bottom: 20px;
-  padding: 8px 10px;
-  height: 40px;
 }
 
 .filtersWrapper {

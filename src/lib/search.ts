@@ -3,6 +3,10 @@ import type {
   PageSize,
   SearchState,
 } from "@/interfaces/models/search"
+import type { Link } from "@/interfaces/models/links"
+import type Events from "@/interfaces/models/events"
+import type Podcast from "@/interfaces/models/podcast"
+import type PressReview from "@/interfaces/models/pressReview"
 
 type Locations = {
   continents: Continent[]
@@ -16,6 +20,69 @@ export const normalizeForSearch = (value: string): string =>
 
 const lcPartialMatch = (a: string, b: string): boolean =>
   normalizeForSearch(a).includes(normalizeForSearch(b))
+
+// --- text search matchers, shared by the admin editors and the public pages ---
+
+// strip html tags to plain text so a description is searchable without matching
+// tag/attribute noise; a space keeps adjacent words apart
+export const stripHtml = (html: string): string => html.replace(/<[^>]*>/g, " ")
+
+// the needle is already normalized; the haystack still has to be
+const containsNeedle = (
+  value: string | null | undefined,
+  needle: string
+): boolean => normalizeForSearch(value ?? "").includes(needle)
+
+// each matcher below takes the term as the user typed it, normalizes it once,
+// and returns a predicate to run over the rows
+
+export const linkMatcher = (term: string) => {
+  const needle = normalizeForSearch(term)
+  return (link: Link): boolean =>
+    containsNeedle(link.link_name, needle) || containsNeedle(link.link, needle)
+}
+
+export const eventMatcher = (term: string) => {
+  const needle = normalizeForSearch(term)
+  return (event: Events): boolean =>
+    containsNeedle(event.event, needle) ||
+    containsNeedle(event.location, needle) ||
+    containsNeedle(event.city, needle) ||
+    event.lineup.some((artist) => containsNeedle(artist.artist, needle))
+}
+
+export const pressMatcher = (term: string) => {
+  const needle = normalizeForSearch(term)
+  return (item: PressReview): boolean =>
+    containsNeedle(item.journal, needle) ||
+    containsNeedle(item.article, needle) ||
+    containsNeedle(item.art_link, needle) ||
+    containsNeedle(item.author, needle)
+}
+
+// one normalized haystack per episode; tracklist and description stay separate
+// so a row can say which hidden field a match came from
+export type PodcastSearchEntry = {
+  blob: string
+  tracklist: string
+  description: string
+}
+
+export const buildPodcastSearchEntry = (
+  podcast: Podcast
+): PodcastSearchEntry => {
+  const tracklist = normalizeForSearch(podcast.tracklist.join(" "))
+  const description = normalizeForSearch(stripHtml(podcast.description_html))
+  const blob = [
+    String(podcast.number),
+    normalizeForSearch(podcast.recording_artist ?? ""),
+    normalizeForSearch(podcast.special_title ?? ""),
+    normalizeForSearch(podcast.member_display_name ?? ""),
+    tracklist,
+    description,
+  ].join(" ")
+  return { blob, tracklist, description }
+}
 
 export const filterLocations =
   (locations: Locations) =>

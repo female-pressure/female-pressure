@@ -9,20 +9,12 @@ import WebLinkGroupField from "@/components/form/WebLinkGroupField"
 import formStyles from "@/components/form/Form.module.scss"
 import Flash from "@/components/shared/Flash"
 import { useFlash } from "@/hooks/useFlash"
+import type PressReview from "@/interfaces/models/pressReview"
 import styles from "./EditPressReviewForm.module.scss"
 
 export type Country = {
   iso2: string
   name: string
-}
-
-export type PressItem = {
-  date: Date
-  journal: string
-  article: string
-  art_link: string | null
-  iso2: string | null
-  author: string | null
 }
 
 type PressKey = {
@@ -43,7 +35,7 @@ type PressFormState = {
 }
 
 type Props = {
-  itemToEdit: PressItem | null
+  itemToEdit: PressReview | null
   countries: Country[]
   onCancelEdit: () => void
   onSaved: (saved: PressKey) => void
@@ -80,7 +72,7 @@ const emptyForm = (): PressFormState => ({
   author: "",
 })
 
-const itemToForm = (item: PressItem): PressFormState => ({
+const itemToForm = (item: PressReview): PressFormState => ({
   date: toDateStr(item.date),
   journal: item.journal,
   iso2: item.iso2 ?? "",

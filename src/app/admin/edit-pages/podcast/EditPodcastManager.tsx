@@ -18,6 +18,7 @@ import { deleteJson } from "@/lib/http"
 import SearchInput from "@/components/search/SearchInput"
 import Pager from "@/components/search/Pager"
 import { buildPodcastCoverUrl, buildUrl } from "@/lib/app"
+import { buildPodcastSearchEntry, normalizeForSearch } from "@/lib/search"
 import styles from "./page.module.scss"
 
 type Props = {
@@ -31,10 +32,6 @@ const PAGE_SIZE = 10
 
 const podcastKey = (podcast: Pick<Podcast, "number" | "is_special">) =>
   `${podcast.number}-${podcast.is_special}`
-
-// strip html tags to plain text so the description is searchable without
-// matching tag/attribute noise; a space keeps adjacent words apart
-const stripHtml = (html: string) => html.replace(/<[^>]*>/g, " ")
 
 // newest range first, e.g. 151–200, 101–150, ... only for ranges that hold
 // at least one podcast.
@@ -135,43 +132,28 @@ const EditPodcastManager = ({ podcasts }: Props) => {
     })
   }, [ranges])
 
-  // a lowercase search blob per podcast: number, artist, special title, member
+  // a normalized search blob per podcast: number, artist, special title, member
   // display name, tracklist, and the description with its html tags stripped
   const searchIndex = useMemo(
     () =>
       new Map(
-        items.map((podcast) => {
-          const tracklist = podcast.tracklist.join(" ").toLowerCase()
-          const description = stripHtml(podcast.description_html).toLowerCase()
-          // keep tracklist / description separate so a match can be attributed
-          // to them in the row; blob is the full haystack used for filtering
-          const blob = [
-            String(podcast.number),
-            podcast.recording_artist ?? "",
-            podcast.special_title ?? "",
-            podcast.member_display_name ?? "",
-            tracklist,
-            description,
-          ]
-            .join(" ")
-            .toLowerCase()
-          return [podcastKey(podcast), { blob, tracklist, description }]
-        })
+        items.map((podcast) => [
+          podcastKey(podcast),
+          buildPodcastSearchEntry(podcast),
+        ])
       ),
     [items]
   )
 
-  const searchTermLower = searchTerm.trim().toLowerCase()
-  const isSearching = searchTermLower !== ""
+  const searchNeedle = normalizeForSearch(searchTerm.trim())
+  const isSearching = searchNeedle !== ""
 
   const rangeItems = useMemo(() => {
     // while searching, span every edition range; otherwise honour the selected
     // range tab
     const base = isSearching
       ? items.filter((item) =>
-          (searchIndex.get(podcastKey(item))?.blob ?? "").includes(
-            searchTermLower
-          )
+          (searchIndex.get(podcastKey(item))?.blob ?? "").includes(searchNeedle)
         )
       : selectedRange
         ? items.filter(
@@ -181,7 +163,7 @@ const EditPodcastManager = ({ podcasts }: Props) => {
           )
         : items
     return [...base].sort((a, b) => b.number - a.number)
-  }, [items, selectedRange, isSearching, searchTermLower, searchIndex])
+  }, [items, selectedRange, isSearching, searchNeedle, searchIndex])
 
   const pages = Math.ceil(rangeItems.length / PAGE_SIZE)
   const pagedItems = rangeItems.slice(
@@ -344,13 +326,9 @@ const EditPodcastManager = ({ podcasts }: Props) => {
             // note when a match came from a field not shown in the row
             const entry = searchIndex.get(key)
             const inTracklist =
-              isSearching &&
-              !!entry &&
-              entry.tracklist.includes(searchTermLower)
+              isSearching && !!entry && entry.tracklist.includes(searchNeedle)
             const inDescription =
-              isSearching &&
-              !!entry &&
-              entry.description.includes(searchTermLower)
+              isSearching && !!entry && entry.description.includes(searchNeedle)
             const quotedTerm = `“${searchTerm.trim()}”`
             const foundNote =
               inTracklist && inDescription

@@ -1,3 +1,5 @@
+@use "variables.module" as v;
+
 // Grows an element's tappable area on touch devices without changing layout.
 //
 // $width / $height: the tap area you want, ~44px being the guideline for a
@@ -19,4 +21,11 @@
       transform: translate(-50%, -50%) translate($offset-x, $offset-y);
     }
   }
+}
+
+@mixin search-box {
+  border: 2px solid var(--fp-accent, #{v.$mint});
+  background: white;
+  padding: 8px 10px;
+  height: 40px;
 }

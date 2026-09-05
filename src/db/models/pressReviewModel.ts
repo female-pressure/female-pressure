@@ -2,21 +2,11 @@ import { runQuery, runUpdateQuery } from "../db"
 import type PressReview from "../../interfaces/models/pressReview"
 import { displayWebLink } from "@/lib/webLinkDisplay"
 
-// The composite primary key (date, journal, article) identifying a row.
-interface PressReviewKey {
-  date: string
-  journal: string
-  article: string
-}
+// same fields as a row, but the form sends the date as a yyyy-mm-dd string
+type PressReviewInsert = Omit<PressReview, "date"> & { date: string }
 
-interface PressReviewInsert {
-  date: string
-  journal: string
-  article: string
-  art_link: string | null
-  iso2: string | null
-  author: string | null
-}
+// The composite primary key (date, journal, article) identifying a row.
+type PressReviewKey = Pick<PressReviewInsert, "date" | "journal" | "article">
 
 const pressReviewItems = async (): Promise<PressReview[]> => {
   const query = `

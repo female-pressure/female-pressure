@@ -1,19 +1,11 @@
 "use client"
 
 import { useState } from "react"
+import type PressReview from "@/interfaces/models/pressReview"
 import styles from "./pressReview.module.scss"
 
-type PressItem = {
-  date: Date
-  journal: string
-  iso2: string
-  article: string
-  art_link?: string
-  author?: string
-}
-
 type Props = {
-  items: PressItem[]
+  items: PressReview[]
 }
 
 const formatDate = (date: Date) =>
@@ -32,7 +24,7 @@ export default function PressReviewClient({ items }: Props) {
     : items
 
   // Group items by year
-  const groupedByYear: Record<number, PressItem[]> = {}
+  const groupedByYear: Record<number, PressReview[]> = {}
   for (const item of filteredItems) {
     const year = item.date.getFullYear()
     if (!groupedByYear[year]) {
@@ -78,7 +70,9 @@ export default function PressReviewClient({ items }: Props) {
                       {formatDate(item.date)}&nbsp;
                     </span>
                     <span className={styles.pressMedium}>
-                      {item.journal} [{item.iso2}]&nbsp;
+                      {item.journal}
+                      {item.iso2 ? ` [${item.iso2}]` : ""}
+                      &nbsp;
                     </span>
                   </div>
                   <div className={styles.pressSubline}>

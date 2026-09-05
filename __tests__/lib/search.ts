@@ -1,9 +1,17 @@
 import { describe, expect, it } from "@jest/globals"
 import {
+  buildPodcastSearchEntry,
+  eventMatcher,
   filterLocations,
   getCityName,
   getCountryName,
-} from "../../src/lib/search"
+  linkMatcher,
+  pressMatcher,
+  stripHtml,
+} from "@/lib/search"
+import type Events from "../../src/interfaces/models/events"
+import type Podcast from "../../src/interfaces/models/podcast"
+import type PressReview from "../../src/interfaces/models/pressReview"
 
 const locations = {
   continents: [
@@ -59,5 +67,148 @@ describe("getCityName", () => {
 describe("getCountryName", () => {
   it("should get the name for country Ethopia", () => {
     expect(getCountryName(locations, "ET")).toEqual("Ethiopia")
+  })
+})
+
+const link = {
+  link_name: "Klangwerkstatt Wien",
+  link: "https://klangwerkstatt.example/über-uns",
+  language: "de",
+}
+
+const event: Events = {
+  date: "2026-09-12",
+  event: "Grüner Salon",
+  location: "Fluc",
+  loc_link: null,
+  city: "Wien",
+  info: null,
+  info_link: null,
+  start_word: "with",
+  lineup: [
+    {
+      member_id: null,
+      slug: null,
+      artist: "Björk",
+      delimiter: ", ",
+      display_name: null,
+    },
+  ],
+}
+
+const pressItem: PressReview = {
+  date: new Date("2026-03-08"),
+  journal: "Süddeutsche Zeitung",
+  article: "Frauen an den Reglern",
+  art_link: "https://sz.example/artikel",
+  iso2: "DE",
+  author: "Céline Weber",
+}
+
+const podcast: Podcast = {
+  number: 42,
+  is_special: false,
+  special_title: null,
+  member_id: null,
+  member_display_name: "Eléonore",
+  podcast_link: null,
+  cover: null,
+  description_html: "<p>a mix recorded in <b>Zürich</b></p>",
+  tracklist: ["01 Björk – Hyperballad"],
+  comment: null,
+  recording_artist: "Electric Indigo",
+  slug: null,
+}
+
+describe("linkMatcher", () => {
+  it("matches the link name regardless of case", () => {
+    expect(linkMatcher("KLANGwerkstatt")(link)).toBe(true)
+  })
+  it("matches the url", () => {
+    expect(linkMatcher("klangwerkstatt.example")(link)).toBe(true)
+  })
+  it("matches a url containing diacritics typed without them", () => {
+    expect(linkMatcher("uber-uns")(link)).toBe(true)
+  })
+  it("does not match an unrelated term", () => {
+    expect(linkMatcher("techno")(link)).toBe(false)
+  })
+})
+
+describe("eventMatcher", () => {
+  it("matches the event title typed without diacritics", () => {
+    expect(eventMatcher("gruner")(event)).toBe(true)
+  })
+  it("matches the location", () => {
+    expect(eventMatcher("fluc")(event)).toBe(true)
+  })
+  it("matches the city", () => {
+    expect(eventMatcher("wien")(event)).toBe(true)
+  })
+  it("matches an artist in the lineup", () => {
+    expect(eventMatcher("bjork")(event)).toBe(true)
+  })
+  it("does not match an unrelated term", () => {
+    expect(eventMatcher("linz")(event)).toBe(false)
+  })
+  it("tolerates a missing city", () => {
+    expect(eventMatcher("fluc")({ ...event, city: null })).toBe(true)
+  })
+})
+
+describe("pressMatcher", () => {
+  it("matches the medium typed without diacritics", () => {
+    expect(pressMatcher("suddeutsche")(pressItem)).toBe(true)
+  })
+  it("matches the article", () => {
+    expect(pressMatcher("reglern")(pressItem)).toBe(true)
+  })
+  it("matches the link", () => {
+    expect(pressMatcher("sz.example")(pressItem)).toBe(true)
+  })
+  it("matches the author", () => {
+    expect(pressMatcher("celine")(pressItem)).toBe(true)
+  })
+  it("tolerates a null link and author, as the database allows", () => {
+    expect(
+      pressMatcher("reglern")({
+        ...pressItem,
+        art_link: null,
+        author: null,
+      })
+    ).toBe(true)
+  })
+  it("does not match an unrelated term", () => {
+    expect(pressMatcher("wetter")(pressItem)).toBe(false)
+  })
+})
+
+describe("stripHtml", () => {
+  it("replaces tags with a space so words stay apart", () => {
+    expect(
+      stripHtml("<p>one</p><p>two</p>").split(/\s+/).filter(Boolean)
+    ).toEqual(["one", "two"])
+  })
+})
+
+describe("buildPodcastSearchEntry", () => {
+  const entry = buildPodcastSearchEntry(podcast)
+
+  it("puts the number, artist and member name in the blob", () => {
+    expect(entry.blob).toContain("42")
+    expect(entry.blob).toContain("electric indigo")
+    expect(entry.blob).toContain("eleonore")
+  })
+  it("keeps the tracklist separate and normalized", () => {
+    expect(entry.tracklist).toContain("bjork")
+    expect(entry.description).not.toContain("bjork")
+  })
+  it("keeps the description separate, without its html tags", () => {
+    expect(entry.description).toContain("zurich")
+    expect(entry.description).not.toContain("<b>")
+  })
+  it("has tracklist and description inside the blob", () => {
+    expect(entry.blob).toContain("hyperballad")
+    expect(entry.blob).toContain("zurich")
   })
 })

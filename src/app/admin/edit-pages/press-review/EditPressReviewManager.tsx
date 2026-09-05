@@ -12,14 +12,13 @@ import { useRowDelete } from "@/hooks/useRowDelete"
 import { deleteJson } from "@/lib/http"
 import Pager from "@/components/search/Pager"
 import SearchInput from "@/components/search/SearchInput"
-import EditPressReviewForm, {
-  type Country,
-  type PressItem,
-} from "./EditPressReviewForm"
+import { pressMatcher } from "@/lib/search"
+import EditPressReviewForm, { type Country } from "./EditPressReviewForm"
+import type PressReview from "@/interfaces/models/pressReview"
 import styles from "./page.module.scss"
 
 type Props = {
-  items: PressItem[]
+  items: PressReview[]
   countries: Country[]
 }
 
@@ -33,20 +32,14 @@ const toDateStr = (date: Date) =>
 const formatMonth = (date: Date) =>
   `${date.getFullYear()}/${pad(date.getMonth() + 1)}`
 
-const pressKey = (item: Pick<PressItem, "date" | "journal" | "article">) =>
+const pressKey = (item: Pick<PressReview, "date" | "journal" | "article">) =>
   `${toDateStr(item.date)} ${item.journal} ${item.article}`
-
-const pressMatchesTerm = (item: PressItem, term: string) =>
-  item.journal.toLowerCase().includes(term) ||
-  item.article.toLowerCase().includes(term) ||
-  (item.art_link ?? "").toLowerCase().includes(term) ||
-  (item.author ?? "").toLowerCase().includes(term)
 
 const EditPressReviewManager = ({ items, countries }: Props) => {
   const router = useRouter()
   const { flash, clearFlash, deleteSuccess } = useFlash()
   const [rows, setRows] = useState(items)
-  const [itemToEdit, setItemToEdit] = useState<PressItem | null>(null)
+  const [itemToEdit, setItemToEdit] = useState<PressReview | null>(null)
   const {
     itemToDelete,
     deletingKey,
@@ -55,7 +48,7 @@ const EditPressReviewManager = ({ items, countries }: Props) => {
     requestDelete,
     cancelDelete,
     confirmDelete,
-  } = useRowDelete<PressItem>({
+  } = useRowDelete<PressReview>({
     keyOf: pressKey,
     request: (item) =>
       deleteJson("/api/admin/press-review", {
@@ -116,11 +109,11 @@ const EditPressReviewManager = ({ items, countries }: Props) => {
 
   // then filter by the search term across medium, article, link and author
   const visibleRows = useMemo(() => {
-    const term = searchTerm.trim().toLowerCase()
+    const term = searchTerm.trim()
     if (term === "") {
       return yearRows
     }
-    return yearRows.filter((row) => pressMatchesTerm(row, term))
+    return yearRows.filter(pressMatcher(term))
   }, [yearRows, searchTerm])
 
   const pages = Math.ceil(visibleRows.length / PAGE_SIZE)
@@ -150,7 +143,7 @@ const EditPressReviewManager = ({ items, countries }: Props) => {
     setJustSavedKey(null)
   }, [visibleRows, justSavedKey])
 
-  const handleEdit = (item: PressItem) => {
+  const handleEdit = (item: PressReview) => {
     clearDeleteError()
     setItemToEdit(item)
     requestAnimationFrame(() => {
