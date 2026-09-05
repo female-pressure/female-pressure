@@ -7,6 +7,7 @@ import classnames from "classnames"
 import { useSearchParams } from "next/navigation"
 
 import FlashMessage from "../../../components/shared/FlashMessage"
+import FloatingMessage from "@/components/shared/FloatingMessage"
 
 import DisplayNameForm from "./DisplayNameForm"
 import EmailForm from "./EmailForm"
@@ -14,8 +15,9 @@ import PasswordChangeForm from "./PasswordChangeForm"
 import MailingListForm from "./MailingListForm"
 import DeleteAccountForm from "./DeleteAccountForm"
 
+import { profileLockedMessage } from "@/lib/validation/errorMessages"
+
 import styles from "@/components/form/Form.module.scss"
-import flashStyles from "@/components/shared/FlashMessage.module.scss"
 
 interface Props {
   profile: Member
@@ -67,19 +69,7 @@ const AccountSettingsForm = ({
         </FlashMessage>
       )}
 
-      {isLocked && (
-        <div
-          className={classnames(
-            flashStyles.flashMessage,
-            flashStyles.warningFlashMessage
-          )}
-        >
-          <span className={flashStyles.message}>
-            an admin is currently updating your profile. editing is paused for a
-            few minutes [please check back shortly].
-          </span>
-        </div>
-      )}
+      {isLocked && <FloatingMessage>{profileLockedMessage}</FloatingMessage>}
 
       <Lockable locked={isLocked}>
         <DisplayNameForm

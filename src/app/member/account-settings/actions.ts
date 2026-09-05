@@ -21,7 +21,7 @@ import { deleteAllSessionsForMember } from "@/db/models/sessionModel"
 import { generateToken, sendVerificationEmail } from "@/lib/emailVerification"
 import { fromZodError } from "@/lib/validation"
 import { changePasswordSchema } from "@/lib/validation/schemas"
-import { recordLockedByAdminError } from "@/lib/validation/errorMessages"
+import { profileLockedMessage } from "@/lib/validation/errorMessages"
 import {
   displayNameValidator,
   emailAddressValidator,
@@ -37,7 +37,7 @@ export async function updateDisplayName(state: unknown, formData: FormData) {
   const memberId = session.user.memberId
 
   if (await isRecordLockedByAdmin(memberId)) {
-    return { success: false, error: recordLockedByAdminError }
+    return { success: false, error: profileLockedMessage }
   }
 
   const { data, error, success } = displayNameValidator.safeParse(displayName)
@@ -80,7 +80,7 @@ export async function requestEmailChange(
   const { memberId } = session.user
 
   if (await isRecordLockedByAdmin(memberId)) {
-    return { error: recordLockedByAdminError }
+    return { error: profileLockedMessage }
   }
 
   const currentEmail = session.user.email
@@ -196,7 +196,7 @@ export async function subscribeToMailingList() {
   const { memberId } = session.user
 
   if (await isRecordLockedByAdmin(memberId)) {
-    return { warning: recordLockedByAdminError }
+    return { warning: profileLockedMessage }
   }
 
   if (await hasRecentMailingListRequest(memberId)) {

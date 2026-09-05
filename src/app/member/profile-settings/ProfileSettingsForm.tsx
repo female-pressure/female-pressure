@@ -15,6 +15,7 @@ import {
   aliasMatchesDisplayNameError,
   invalidUrlError,
   nonEmptyNameError,
+  profileLockedMessage,
 } from "@/lib/validation/errorMessages"
 import {
   memberProfileSettingsSchema,
@@ -39,6 +40,7 @@ import CustomSelect from "@/components/form/CustomSelect"
 import LocationsField from "@/components/form/LocationsField"
 import WorkFieldsAndGenresField from "@/components/form/WorkfieldsAndGenresField"
 import FlashMessage from "@/components/shared/FlashMessage"
+import FloatingMessage from "@/components/shared/FloatingMessage"
 import InfoBubble from "@/components/shared/InfoBubble"
 import InputError from "@/components/form/InputError"
 import ProfileUrlCopy from "@/components/shared/ProfileUrlCopy"
@@ -47,7 +49,6 @@ import WebLinkGroupField from "@/components/form/WebLinkGroupField"
 import PrivacySelector from "./PrivacySelector"
 
 import styles from "@/components/form/Form.module.scss"
-import flashStyles from "@/components/shared/FlashMessage.module.scss"
 import profileStyles from "./ProfileSettingsForm.module.scss"
 import type { WebLink } from "@/interfaces/models/webLink"
 
@@ -481,31 +482,12 @@ const ProfileSettingsForm = ({
   return (
     <div className={profileStyles.memberSettings}>
       <form action={formAction} className={styles.formWrapper}>
-        {isLocked && (
-          <div
-            className={classnames(
-              flashStyles.flashMessage,
-              flashStyles.warningFlashMessage
-            )}
-          >
-            <span className={flashStyles.message}>
-              an admin is currently updating your profile. editing is paused for
-              a few minutes [please check back shortly].
-            </span>
-          </div>
-        )}
+        {isLocked && <FloatingMessage>{profileLockedMessage}</FloatingMessage>}
         {!isLocked && loadProblems.length > 0 && (
-          <div
-            className={classnames(
-              flashStyles.flashMessage,
-              flashStyles.warningFlashMessage
-            )}
-          >
-            <span className={flashStyles.message}>
-              please check the following before you can save changes:{" "}
-              {loadProblems.map(fieldLabel).join(", ")}
-            </span>
-          </div>
+          <FloatingMessage>
+            please check the following before you can save changes:{" "}
+            {loadProblems.map(fieldLabel).join(", ")}
+          </FloatingMessage>
         )}
         <fieldset
           disabled={isLocked}

@@ -6,7 +6,7 @@ import {
   updateMemberDiscloseLevel,
 } from "@/db/models/memberModel"
 import { discloseLevelSchema } from "@/lib/validation/schemas"
-import { recordLockedByAdminError } from "@/lib/validation/errorMessages"
+import { profileLockedMessage } from "@/lib/validation/errorMessages"
 
 export async function PUT(req: Request) {
   const session = await auth()
@@ -36,7 +36,7 @@ export async function PUT(req: Request) {
 
   if (await isRecordLockedByAdmin(memberId)) {
     return NextResponse.json(
-      { success: false, error: recordLockedByAdminError },
+      { success: false, error: profileLockedMessage },
       { status: 403 }
     )
   }

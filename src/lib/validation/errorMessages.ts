@@ -22,7 +22,7 @@ const nonEmptyNameError = "please enter a name"
 const invalidTokenError = "invalid token. please start the process again."
 const multipleRecordsFoundError = "multiple records found for your request"
 
-const recordLockedByAdminError =
+const profileLockedMessage =
   "your profile is currently being edited by an admin, please try again in a few minutes"
 
 const memberDeletedDuringEditError = "this member profile was deleted"
@@ -55,8 +55,10 @@ export {
   // forgot password flow
   invalidTokenError,
   multipleRecordsFoundError,
-  // admin record lock
-  recordLockedByAdminError,
+  // the admin record lock as the member sees it: a standing notice on arrival,
+  // and on a save attempt when the admin took the lock after the member had
+  // already opened the page
+  profileLockedMessage,
   // admin editing a member who was deleted mid-edit
   memberDeletedDuringEditError,
   memberAlreadyDeletedError,

@@ -1,23 +1,11 @@
+@use "../../styles/mixins.module" as m;
 @use "../../styles/variables.module" as v;
 
 .flashMessage {
+  @include m.message-box;
+
   background-color: v.$logo;
   color: white;
-  box-shadow: 0 8px 20px 2px rgba(0, 0, 0, 0.15);
-  padding: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: normal;
-  font-size: 1rem;
-  box-sizing: border-box;
-  position: fixed;
-  top: 140px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 9999;
-  width: min(400px, calc(100vw - 40px));
-  min-height: 50px;
 }
 
 .errorFlashMessage {
@@ -26,7 +14,7 @@
 }
 
 .warningFlashMessage {
-  background-color: #e0ff4a;
+  background-color: v.$warning;
   color: black;
 }
 
@@ -38,13 +26,4 @@
 .deletedFlashMessage {
   background-color: v.$admin-tab-join-requests;
   color: white;
-}
-
-.message {
-  flex: 1;
-  text-align: center;
-  word-wrap: break-word;
-  overflow-wrap: break-word;
-  hyphens: none;
-  line-height: 1.4;
 }
