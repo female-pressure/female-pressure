@@ -277,6 +277,8 @@ export const createAccountSchema = object({
   path: ["confirmPassword"],
 })
 
+export type CreateAccountData = z.infer<typeof createAccountSchema>
+
 export const discloseLevelSchema = object({
   name: literal([
     "email",

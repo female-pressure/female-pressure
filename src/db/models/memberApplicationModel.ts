@@ -8,9 +8,8 @@ import type { MailingListRequest } from "@/interfaces/models/mailingListRequest"
 import type AdminLevel from "@/interfaces/AdminLevel"
 
 import { Result, err } from "neverthrow"
-import { z } from "zod"
 import {
-  createAccountSchema,
+  type CreateAccountData,
   type MemberApplication,
 } from "@/lib/validation/schemas"
 import { pool, fetchOne, runQuery } from "../db"
@@ -29,8 +28,6 @@ import { logError } from "@/lib/log"
  * means if you initialize or use transactions with the pool.query method you
  * will have problems. Do not use transactions with the pool.query method.
  */
-
-type CreateAccountData = z.infer<typeof createAccountSchema>
 
 type MemberId = string
 

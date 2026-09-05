@@ -22,8 +22,8 @@ import { decodeWebLink } from "@/lib/validation/validators"
 import { displayProfileWebLinks } from "@/lib/webLinkDisplay"
 import {
   adminMemberProfileSchema,
-  createAccountSchema,
   inviteCreateAccountSchema,
+  type CreateAccountData,
 } from "@/lib/validation/schemas"
 import { baseSelect, baseJoins } from "./searchModel"
 import { updateSettings } from "./updateSettings"
@@ -31,10 +31,15 @@ import { withLegacyConsentBypass } from "@/db/legacyConsent"
 
 type MemberUpdateError = DataBaseError
 
-type CreateAccountData = Omit<z.infer<typeof createAccountSchema>, "token">
-export type InviteAccountData = Omit<
-  z.infer<typeof inviteCreateAccountSchema>,
-  "token"
+// the token is consumed when the member is looked up by account_hash; what
+// happens after is given the member id and has no use for it
+type OmitToken<T> = Omit<T, "token">
+
+// the account payload without the token, for setupMemberProfile. named apart
+// from CreateAccountData, which still carries it
+type AccountSetupData = OmitToken<CreateAccountData>
+export type InviteAccountData = OmitToken<
+  z.infer<typeof inviteCreateAccountSchema>
 >
 // inferred from the admin variant, which is the wider of the two: it allows a
 // null last name for the legacy members who have none. the member schema's
@@ -306,7 +311,7 @@ const fetchAdminMemberById = async function (
  */
 async function setupMemberProfile(
   memberId: string,
-  data: CreateAccountData
+  data: AccountSetupData
 ): Promise<Result<Member, MemberUpdateError[]>> {
   const errors: Error[] = [
     /*
