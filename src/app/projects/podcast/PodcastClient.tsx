@@ -16,6 +16,7 @@ import type Podcast from "@/interfaces/models/podcast"
 import { buildPodcastCoverUrl } from "@/lib/app"
 import { getPodcastEmbedSrc, isPodcastEmbed } from "@/lib/podcastSoundcloud"
 import { range } from "@/lib/lists"
+import { buildEditionRanges, type EditionRange } from "@/lib/podcastEditions"
 
 import styles from "./podcast.module.scss"
 
@@ -23,51 +24,12 @@ type PodcastClientProps = {
   items: Podcast[]
 }
 
-type EditionRange = {
-  label: string
-  min: number
-  max: number
-}
-
-const RANGE_SIZE = 50
 const PAGE_SIZE = 5
 const PAGER_WINDOW = 10
 const HEADER_OFFSET = 200
 
 const podcastKey = (podcast: Pick<Podcast, "number" | "is_special">) =>
   `${podcast.number}-${podcast.is_special}`
-
-// Build newest-first filter tabs such as 151–200 and omit empty ranges.
-const buildEditionRanges = (numbers: number[]): EditionRange[] => {
-  if (numbers.length === 0) {
-    return []
-  }
-
-  const lowestNumber = Math.min(...numbers)
-  const highestNumber = Math.max(...numbers)
-  const editionRanges: EditionRange[] = []
-
-  for (
-    let upperBound = Math.ceil(highestNumber / RANGE_SIZE) * RANGE_SIZE;
-    upperBound > lowestNumber - RANGE_SIZE;
-    upperBound -= RANGE_SIZE
-  ) {
-    const lowerBound = upperBound - RANGE_SIZE + 1
-    const hasPodcasts = numbers.some(
-      (number) => number >= lowerBound && number <= upperBound
-    )
-
-    if (hasPodcasts) {
-      editionRanges.push({
-        label: `${lowerBound}–${upperBound}`,
-        min: lowerBound,
-        max: upperBound,
-      })
-    }
-  }
-
-  return editionRanges
-}
 
 export default function PodcastClient({ items }: PodcastClientProps) {
   const listRef = useRef<HTMLDivElement>(null)

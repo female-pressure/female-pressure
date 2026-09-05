@@ -19,6 +19,11 @@ import SearchInput from "@/components/search/SearchInput"
 import Pager from "@/components/search/Pager"
 import { buildPodcastCoverUrl, buildUrl } from "@/lib/app"
 import {
+  buildEditionRanges,
+  editionRangeFor,
+  type EditionRange,
+} from "@/lib/podcastEditions"
+import {
   buildPodcastSearchEntry,
   matchPodcasts,
   normalizeForSearch,
@@ -29,42 +34,10 @@ type Props = {
   podcasts: Podcast[]
 }
 
-type EditionRange = { label: string; min: number; max: number }
-
-const RANGE_SIZE = 50
 const PAGE_SIZE = 10
 
 const podcastKey = (podcast: Pick<Podcast, "number" | "is_special">) =>
   `${podcast.number}-${podcast.is_special}`
-
-// newest range first, e.g. 151–200, 101–150, ... only for ranges that hold
-// at least one podcast.
-const buildRanges = (numbers: number[]): EditionRange[] => {
-  if (numbers.length === 0) {
-    return []
-  }
-  const min = Math.min(...numbers)
-  const max = Math.max(...numbers)
-  const ranges: EditionRange[] = []
-  for (
-    let top = Math.ceil(max / RANGE_SIZE) * RANGE_SIZE;
-    top > min - RANGE_SIZE;
-    top -= RANGE_SIZE
-  ) {
-    const lo = top - RANGE_SIZE + 1
-    const hi = top
-    if (numbers.some((n) => n >= lo && n <= hi)) {
-      ranges.push({ label: `${lo}–${hi}`, min: lo, max: hi })
-    }
-  }
-  return ranges
-}
-
-const rangeForNumber = (n: number): EditionRange => {
-  const hi = Math.ceil(n / RANGE_SIZE) * RANGE_SIZE
-  const lo = hi - RANGE_SIZE + 1
-  return { label: `${lo}–${hi}`, min: lo, max: hi }
-}
 
 const podcastTitleText = (podcast: Podcast): string => {
   if (podcast.special_title) {
@@ -110,7 +83,7 @@ const EditPodcastManager = ({ podcasts }: Props) => {
   const podcastSectionRef = useRef<HTMLElement>(null)
 
   const ranges = useMemo(
-    () => buildRanges(items.map((item) => item.number)),
+    () => buildEditionRanges(items.map((item) => item.number)),
     [items]
   )
   const [selectedRange, setSelectedRange] = useState<EditionRange | null>(
@@ -253,7 +226,7 @@ const EditPodcastManager = ({ podcasts }: Props) => {
           onSaved={(saved) => {
             setPodcastToEdit(null)
             setSearchTerm("")
-            setSelectedRange(rangeForNumber(saved.number))
+            setSelectedRange(editionRangeFor(saved.number))
             setCurrentPage(0)
             setJustSavedKey(podcastKey(saved))
           }}
