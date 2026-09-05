@@ -93,7 +93,6 @@ const EditPressReviewForm = ({
     }
     setForm(itemToForm(itemToEdit))
     clearFlash()
-    clearFlash()
   }, [itemToEdit])
 
   const updateForm = (patch: Partial<PressFormState>) => {
@@ -111,7 +110,6 @@ const EditPressReviewForm = ({
   }))
 
   const handleSave = async () => {
-    clearFlash()
     clearFlash()
 
     const date = form.date.trim()

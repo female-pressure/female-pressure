@@ -64,7 +64,6 @@ const EditLinkForm = ({
     }
     setForm(itemToForm(linkToEdit))
     clearFlash()
-    clearFlash()
   }, [linkToEdit])
 
   const updateForm = (patch: Partial<LinkFormState>) => {
@@ -82,7 +81,6 @@ const EditLinkForm = ({
   }))
 
   const handleSave = async () => {
-    clearFlash()
     clearFlash()
 
     const linkName = form.link_name.trim()

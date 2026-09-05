@@ -72,7 +72,6 @@ const EditProjectsForm = ({ projectToEdit, onCancelEdit, onSaved }: Props) => {
       fileInputRef.current.value = ""
     }
     clearFlash()
-    clearFlash()
   }, [projectToEdit])
 
   // preview the freshly-picked file; revoke the object url when it changes/unmounts
@@ -104,7 +103,6 @@ const EditProjectsForm = ({ projectToEdit, onCancelEdit, onSaved }: Props) => {
   }
 
   const handleSave = async () => {
-    clearFlash()
     clearFlash()
 
     const yearFromText = form.year_from.trim()

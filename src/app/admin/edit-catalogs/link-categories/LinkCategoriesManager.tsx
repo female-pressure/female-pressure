@@ -84,7 +84,6 @@ const LinkCategoriesManager = ({ categories }: Props) => {
     const catTitle = (titles[category] ?? "").trim()
     const previousTitle = originalTitle(category)
     clearFlash()
-    clearFlash()
     if (!catTitle) {
       showError("a category title can't be empty")
       return
@@ -124,7 +123,6 @@ const LinkCategoriesManager = ({ categories }: Props) => {
   const handleAdd = async () => {
     const category = newKey.trim()
     const catTitle = newTitle.trim()
-    clearFlash()
     clearFlash()
     if (!category) {
       showError("please enter a category key")

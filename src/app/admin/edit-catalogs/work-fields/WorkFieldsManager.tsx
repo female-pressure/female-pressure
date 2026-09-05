@@ -227,7 +227,6 @@ const WorkFieldsManager = ({ categories }: Props) => {
     undoChange: UndoableChange<{ tab: "fields" | "categories" }>
   ) => {
     clearFlash()
-    clearFlash()
     setSavingKey(originalName)
     try {
       const response = await fetch("/api/admin/work-fields", {
@@ -330,7 +329,6 @@ const WorkFieldsManager = ({ categories }: Props) => {
   const handleAddField = async () => {
     const name = newField.trim()
     clearFlash()
-    clearFlash()
     if (!name) {
       showError("please enter a work field name")
       return
@@ -377,7 +375,6 @@ const WorkFieldsManager = ({ categories }: Props) => {
 
   const handleAddCategory = async () => {
     const name = newCategory.trim()
-    clearFlash()
     clearFlash()
     if (!name) {
       showError("please enter a category name")
