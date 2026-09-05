@@ -97,6 +97,8 @@
 
 .pressDate {
   color: v.$ocean;
+  // a little air before the medium; the markup only has a plain space
+  margin-right: 6px;
 }
 
 .pressMedium {
