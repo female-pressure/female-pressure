@@ -62,7 +62,7 @@ export const pressMatcher = (term: string) => {
 
 // one normalized haystack per episode; tracklist and description stay separate
 // so a row can say which hidden field a match came from
-export type PodcastSearchEntry = {
+type PodcastSearchEntry = {
   number: string
   blob: string
   tracklist: string
