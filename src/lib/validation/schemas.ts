@@ -7,6 +7,7 @@ import {
   object,
   string,
   union,
+  z,
 } from "zod"
 
 import {
@@ -207,6 +208,8 @@ export const feedbackFormSchema = object({
     message: "please enter a message with at least 10 characters",
   }),
 })
+
+export type FeedbackData = z.infer<typeof feedbackFormSchema>
 
 const passwordField = string()
   .trim()
