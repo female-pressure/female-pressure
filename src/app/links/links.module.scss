@@ -86,7 +86,39 @@
   }
 }
 
-.matchCount {
-  margin-left: 8px;
-  color: v.$teal;
+// a category holding matches wears the mint the page uses everywhere for "this
+// one is active" — the hover colour here, the selected chip elsewhere. declared
+// after the inert rule so it holds on hover too, where that rule would clear it
+.categoryTitleMatch {
+  &,
+  &:hover {
+    background-color: v.$mint;
+  }
+}
+
+.noTransition {
+  transition: none;
+}
+
+.clearPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 0;
+  margin-bottom: v.$small-gap;
+  padding: 5px;
+  height: 30px;
+  border: 2px solid v.$mint;
+  color: black;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  white-space: nowrap;
+  cursor: pointer;
+
+  // the label sits low on its line box, same nudge the member search's tag uses
+  span {
+    margin-top: -2px;
+  }
 }
