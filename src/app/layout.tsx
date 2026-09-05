@@ -4,7 +4,6 @@ import localFont from "next/font/local"
 import { Suspense } from "react"
 
 import GlobalFlashMessage from "@/components/GlobalFlashMessage"
-import AdminGradientToggle from "@/components/AdminGradientToggle"
 import Header from "@/components/header/Header"
 import Footer from "@/components/footer/Footer"
 import { getBaseUrl } from "@/lib/app"
@@ -69,7 +68,6 @@ export default function RootLayout({
     <html lang="en">
       <body className={gravity.className}>
         <Suspense fallback={null}>
-          <AdminGradientToggle />
           <Header />
           <GlobalFlashMessage />
           <main className="main">{children}</main>

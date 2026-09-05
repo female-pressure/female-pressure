@@ -61,10 +61,6 @@ body {
   @include background-gradient;
 }
 
-body.adminNoGradient {
-  background-image: none;
-}
-
 // body lock for the mobile search/filter sheet. lives here because css modules
 // in pure mode cannot target a fully global selector such as body.sheet-open.
 @media (max-width: 680px) {
