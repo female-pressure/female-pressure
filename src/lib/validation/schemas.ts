@@ -194,6 +194,8 @@ export const joinStep1Schema = object({
   ),
 })
 
+export type MemberApplication = z.infer<typeof joinFormSchema>
+
 export const feedbackFormSchema = object({
   name: string()
     .trim()

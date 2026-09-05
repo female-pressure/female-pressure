@@ -3,10 +3,13 @@
 import classnames from "classnames"
 import React, { useEffect, useState, useRef } from "react"
 import Link from "next/link"
-import { ZodError, z } from "zod"
+import { ZodError } from "zod"
 
 import { deleteKey } from "@/lib/object"
-import { joinFormSchema } from "@/lib/validation/schemas"
+import {
+  joinFormSchema,
+  type MemberApplication,
+} from "@/lib/validation/schemas"
 import { fromZodError } from "@/lib/validation"
 import { normalizeUrlForDisplay } from "@/lib/validation/validators"
 import { emailExistsCode } from "@/lib/validation/errorMessages"
@@ -29,8 +32,6 @@ import searchStyles from "@/components/search/search.module.scss"
 
 import styles from "@/components/form/Form.module.scss"
 import profileStyles from "@/app/member/profile-settings/ProfileSettingsForm.module.scss"
-
-type MemberApplication = z.infer<typeof joinFormSchema>
 
 interface Props {
   availableWorkFields: WorkFields

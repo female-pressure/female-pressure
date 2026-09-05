@@ -9,7 +9,10 @@ import type AdminLevel from "@/interfaces/AdminLevel"
 
 import { Result, err } from "neverthrow"
 import { z } from "zod"
-import { createAccountSchema, joinFormSchema } from "@/lib/validation/schemas"
+import {
+  createAccountSchema,
+  type MemberApplication,
+} from "@/lib/validation/schemas"
 import { pool, fetchOne, runQuery } from "../db"
 import {
   setupMemberProfile,
@@ -27,7 +30,6 @@ import { logError } from "@/lib/log"
  * will have problems. Do not use transactions with the pool.query method.
  */
 
-type MemberApplication = z.infer<typeof joinFormSchema>
 type CreateAccountData = z.infer<typeof createAccountSchema>
 
 type MemberId = string
