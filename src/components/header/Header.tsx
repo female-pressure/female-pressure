@@ -4,7 +4,6 @@ import React from "react"
 import { useSession } from "@/lib/auth-client"
 import { usePathname } from "next/navigation"
 
-import AdminHeaderDesktop from "./desktop/AdminHeaderDesktop"
 import HeaderDesktop from "./desktop/HeaderDesktop"
 import HeaderMobile from "./mobile/HeaderMobile"
 import styles from "./Header.module.scss"
@@ -30,16 +29,13 @@ const Header = () => {
       </div>
 
       {/* Desktop header — shown above $tablet, by CSS only.
-          admin-vs-regular stays in JS: it depends on auth + route, not viewport */}
+          on admin routes the admin layout renders the admin header itself, from
+          the real session, so this one stays out of the way — including while
+          the session is still loading, or the public header paints first and is
+          then replaced. a non-admin lands on the forbidden page, which has no
+          header of its own, so there it still renders */}
       <div className={styles.desktopOnly}>
-        {isAdmin && isAdminRoute ? (
-          <AdminHeaderDesktop
-            isLoggedIn={isLoggedIn}
-            isLoading={isLoading}
-            isAdmin={isAdmin}
-            role={data?.user?.role ?? null}
-          />
-        ) : (
+        {isAdminRoute && (isLoading || isAdmin) ? null : (
           <HeaderDesktop
             isLoggedIn={isLoggedIn}
             isLoading={isLoading}
