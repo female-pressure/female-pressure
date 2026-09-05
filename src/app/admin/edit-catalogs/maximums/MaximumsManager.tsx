@@ -15,6 +15,7 @@ import formStyles from "@/components/form/Form.module.scss"
 import ConfirmModal from "@/components/shared/ConfirmModal"
 import Flash from "@/components/shared/Flash"
 import { useFlash } from "@/hooks/useFlash"
+import { useUndoLastChange } from "@/hooks/useUndoLastChange"
 import tabStyles from "@/styles/catalog-editor.module.scss"
 import {
   entryKey,
@@ -30,15 +31,6 @@ import styles from "./Maximums.module.scss"
 type Props = {
   entries: MaxCatalogEntry[]
   usage: MaxCatalogUsage[]
-}
-
-// the last saved change, kept so it can be put back. these numbers have no
-// visible effect anywhere (nothing on screen says a password reset window went
-// from 15 minutes to 15 hours), so a mistake is otherwise unnoticeable
-type LastChange = {
-  entry: MaxCatalogEntry
-  previous: string
-  next: string
 }
 
 // intervals are edited in plain words - "3 hours", not the "03:00:00" postgres
@@ -68,8 +60,33 @@ const MaximumsManager = ({ entries, usage }: Props) => {
     reading: string
   } | null>(null)
   const [checkingKey, setCheckingKey] = useState<string | null>(null)
-  const [lastChange, setLastChange] = useState<LastChange | null>(null)
   const { flash, clearFlash, showSuccess, showError, errorMessage } = useFlash()
+
+  // the last saved change, kept so it can be put back. these numbers have no
+  // visible effect anywhere (nothing on screen says a password reset window
+  // went from 15 minutes to 15 hours), so a mistake is otherwise unnoticeable
+  const {
+    lastChange,
+    remember: rememberUndo,
+    clearUndo,
+    undo,
+    isUndoing,
+  } = useUndoLastChange<{ key: string; value: string }>({
+    endpoint: "/api/admin/maximums",
+    errorMessage: "failed to put the value back",
+    onError: showError,
+    onUndone: (change) => {
+      showSuccess(change.undoneMessage)
+      // the input still shows what was saved, so put the old value back in it
+      if (change.meta) {
+        setValues((current) => ({
+          ...current,
+          [change.meta!.key]: change.meta!.value,
+        }))
+      }
+      router.refresh()
+    },
+  })
 
   useEffect(() => {
     setValues(valuesFromProps(entries))
@@ -128,11 +145,25 @@ const MaximumsManager = ({ entries, usage }: Props) => {
     [entries]
   )
 
+  const bodyFor = (entry: MaxCatalogEntry, value: string) =>
+    isMaximumEntry(entry)
+      ? {
+          kind: "maximum",
+          table_name: entry.table_name,
+          type: entry.type,
+          maximum: Number(value),
+        }
+      : {
+          kind: "interval",
+          table_name: entry.table_name,
+          type: entry.type,
+          interval: value,
+        }
+
   const saveEntry = async (
     entry: MaxCatalogEntry,
     nextValue: string,
-    previousValue: string,
-    remember: boolean
+    previousValue: string
   ) => {
     const key = entryKey(entry)
     setSavingKey(key)
@@ -141,21 +172,7 @@ const MaximumsManager = ({ entries, usage }: Props) => {
       const response = await fetch("/api/admin/maximums", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(
-          isMaximumEntry(entry)
-            ? {
-                kind: "maximum",
-                table_name: entry.table_name,
-                type: entry.type,
-                maximum: Number(nextValue),
-              }
-            : {
-                kind: "interval",
-                table_name: entry.table_name,
-                type: entry.type,
-                interval: nextValue,
-              }
-        ),
+        body: JSON.stringify(bodyFor(entry, nextValue)),
       })
       const data = (await response.json()) as { error?: string }
       if (!response.ok) {
@@ -163,13 +180,16 @@ const MaximumsManager = ({ entries, usage }: Props) => {
         return
       }
 
-      if (remember) {
-        setLastChange({ entry, previous: previousValue, next: nextValue })
-        showSuccess(`${entryLabel(entry)}: ${previousValue} → ${nextValue}`)
-      } else {
-        setLastChange(null)
-        showSuccess(`${entryLabel(entry)} put back to ${nextValue}`)
-      }
+      showSuccess(`${entryLabel(entry)}: ${previousValue} → ${nextValue}`)
+      rememberUndo({
+        label: `undo set ${entryLabel(entry)} to ${nextValue}`,
+        undoneMessage: `${entryLabel(entry)} put back to ${previousValue}`,
+        // which of the two sections the button belongs above
+        anchor: isMaximumEntry(entry) ? "maximums" : "intervals",
+        meta: { key: entryKey(entry), value: previousValue },
+        method: "PUT",
+        body: bodyFor(entry, previousValue),
+      })
       router.refresh()
     } catch (updateError) {
       showError(
@@ -187,7 +207,7 @@ const MaximumsManager = ({ entries, usage }: Props) => {
   const requestSave = async (entry: MaxCatalogEntry) => {
     const nextValue = (values[entryKey(entry)] ?? "").trim()
     clearFlash()
-    setLastChange(null)
+    clearUndo()
 
     if (!nextValue) {
       showError(
@@ -246,26 +266,15 @@ const MaximumsManager = ({ entries, usage }: Props) => {
     }
     const entry = pending.entry
     const nextValue = (values[entryKey(entry)] ?? "").trim()
-    await saveEntry(entry, nextValue, valueFromEntry(entry), true)
+    await saveEntry(entry, nextValue, valueFromEntry(entry))
     setPending(null)
-  }
-
-  const handleUndo = async () => {
-    if (!lastChange) {
-      return
-    }
-    await saveEntry(
-      lastChange.entry,
-      lastChange.previous,
-      lastChange.next,
-      false
-    )
   }
 
   // shown directly above the rows of the section the change belongs to, so the
   // button sits next to the field it would put back
   const renderUndo = (forMaximums: boolean) => {
-    if (!lastChange || isMaximumEntry(lastChange.entry) !== forMaximums) {
+    const section = forMaximums ? "maximums" : "intervals"
+    if (!lastChange || lastChange.anchor !== section) {
       return null
     }
     return (
@@ -273,10 +282,10 @@ const MaximumsManager = ({ entries, usage }: Props) => {
         <button
           type="button"
           className={styles.undo}
-          onClick={handleUndo}
-          disabled={savingKey !== null}
+          onClick={undo}
+          disabled={savingKey !== null || isUndoing}
         >
-          undo: put {entryLabel(lastChange.entry)} back to {lastChange.previous}
+          {lastChange.label}
         </button>
       </div>
     )

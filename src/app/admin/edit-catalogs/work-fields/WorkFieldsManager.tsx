@@ -1,7 +1,7 @@
 "use client"
 
 import classnames from "classnames"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 
@@ -10,7 +10,12 @@ import SearchInput from "@/components/search/SearchInput"
 import formStyles from "@/components/form/Form.module.scss"
 import Flash from "@/components/shared/Flash"
 import ConfirmModal from "@/components/shared/ConfirmModal"
+import { scrollToRef } from "@/lib/scroll"
 import { useFlash } from "@/hooks/useFlash"
+import {
+  useUndoLastChange,
+  type UndoableChange,
+} from "@/hooks/useUndoLastChange"
 import styles from "@/styles/catalog-editor.module.scss"
 import type { WorkFieldCategory } from "@/db/models/fieldsGenresModel"
 
@@ -18,10 +23,12 @@ type Props = {
   categories: WorkFieldCategory[]
 }
 
-// pending delete: we keep the kind so the modal can word itself correctly
+// pending delete: the kind so the modal can word itself correctly, and for a
+// field its category, so undoing the delete can put it back where it was
 type DeleteTarget = {
   name: string
   kind: "category" | "field"
+  parent?: string
 }
 
 const memberCountLabel = (count: number) =>
@@ -86,6 +93,24 @@ const WorkFieldsManager = ({ categories }: Props) => {
     showError,
     errorMessage,
   } = useFlash()
+
+  const undoRowRef = useRef<HTMLDivElement>(null)
+
+  const {
+    lastChange: undoable,
+    remember: rememberUndo,
+    clearUndo,
+    undo,
+    isUndoing,
+  } = useUndoLastChange<{ tab: "fields" | "categories" }>({
+    endpoint: "/api/admin/work-fields",
+    errorMessage: "failed to undo the last change",
+    onError: showError,
+    onUndone: (change) => {
+      showSuccess(change.undoneMessage)
+      router.refresh()
+    },
+  })
   const [activeTab, setActiveTab] = useState<"fields" | "categories">("fields")
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
   const [searchTerm, setSearchTerm] = useState("")
@@ -144,6 +169,48 @@ const WorkFieldsManager = ({ categories }: Props) => {
           })
           .filter(({ fields }) => fields.length > 0)
 
+  // the undo belongs to the tab the change was made on and shows only there —
+  // switching tabs hides it, coming back brings it out again. within its tab it
+  // sits above the category the change was made in, falling back to the top
+  // when that category is not on screen (filtered out, or a category action)
+  const undoBelongsToTab = undoable?.meta?.tab === activeTab
+  const anchorOnScreen =
+    undoBelongsToTab &&
+    undoable?.anchor !== undefined &&
+    visibleCategories.some(({ category }) => category.name === undoable.anchor)
+
+  // bring the undo into view once it is on screen: a delete jumps the page to
+  // the top, and an edit deep in the list leaves the undo below the fold
+  useEffect(() => {
+    if (undoable && undoBelongsToTab) {
+      scrollToRef(undoRowRef, "center")
+    }
+  }, [undoable, undoBelongsToTab])
+
+  const renderUndo = (forAnchor?: string) => {
+    if (!undoable || !undoBelongsToTab) {
+      return null
+    }
+    const belongsHere = anchorOnScreen
+      ? undoable.anchor === forAnchor
+      : forAnchor === undefined
+    if (!belongsHere) {
+      return null
+    }
+    return (
+      <div className={styles.undoRow} ref={undoRowRef}>
+        <button
+          type="button"
+          className={styles.undo}
+          onClick={undo}
+          disabled={isUndoing || savingKey !== null || deletingKey !== null}
+        >
+          {undoable.label}
+        </button>
+      </div>
+    )
+  }
+
   const scopeFieldCount = inScopeCategories.reduce(
     (sum, category) => sum + category.fields.length,
     0
@@ -156,7 +223,8 @@ const WorkFieldsManager = ({ categories }: Props) => {
   const saveEntry = async (
     originalName: string,
     body: { name: string; newName?: string; newParent?: string },
-    successMessage: string
+    successMessage: string,
+    undoChange: UndoableChange<{ tab: "fields" | "categories" }>
   ) => {
     clearFlash()
     clearFlash()
@@ -173,6 +241,7 @@ const WorkFieldsManager = ({ categories }: Props) => {
         return
       }
       showSuccess(successMessage)
+      rememberUndo(undoChange)
       router.refresh()
     } catch (updateError) {
       showError(
@@ -204,7 +273,32 @@ const WorkFieldsManager = ({ categories }: Props) => {
         newName: renamed ? nextName : undefined,
         newParent: moved ? nextParent : undefined,
       },
-      "work field updated"
+      "work field updated",
+      {
+        // the label names the action just taken, and what it was done to
+        label:
+          renamed && moved
+            ? `undo rename work field “${originalName}” to “${nextName}” and move it to “${nextParent}”`
+            : renamed
+              ? `undo rename work field “${originalName}” to “${nextName}”`
+              : `undo move work field “${nextName}” to “${nextParent}”`,
+        undoneMessage:
+          renamed && moved
+            ? `“${originalName}” renamed back and moved back to “${currentParent}”`
+            : renamed
+              ? `renamed back to “${originalName}”`
+              : `“${nextName}” moved back to “${currentParent}”`,
+        // the row was listed under its old category while it was edited, so
+        // that is where the undo belongs — also for a move
+        anchor: currentParent,
+        meta: { tab: "fields" },
+        method: "PUT",
+        body: {
+          name: nextName,
+          newName: renamed ? originalName : undefined,
+          newParent: moved ? currentParent : undefined,
+        },
+      }
     )
   }
 
@@ -220,7 +314,16 @@ const WorkFieldsManager = ({ categories }: Props) => {
     saveEntry(
       originalName,
       { name: originalName, newName: nextName },
-      "category updated"
+      "category updated",
+      {
+        label: `undo rename category “${originalName}” to “${nextName}”`,
+        undoneMessage: `renamed back to “${originalName}”`,
+        // no anchor: a renamed category's undo belongs above the heading, with
+        // the other whole-page actions, not tucked against its own row
+        meta: { tab: "categories" },
+        method: "PUT",
+        body: { name: nextName, newName: originalName },
+      }
     )
   }
 
@@ -249,6 +352,16 @@ const WorkFieldsManager = ({ categories }: Props) => {
         return
       }
       showSuccess("work field added")
+      // the field lands in its category, which may not be the one being viewed
+      // — and the add form is at the top, which is where you still are, so the
+      // undo stays there rather than following the field down the page
+      rememberUndo({
+        label: `undo add work field “${name}”`,
+        undoneMessage: `“${name}” removed again`,
+        meta: { tab: "fields" },
+        method: "DELETE",
+        body: { name },
+      })
       setNewField("")
       router.refresh()
     } catch (addError) {
@@ -283,6 +396,9 @@ const WorkFieldsManager = ({ categories }: Props) => {
         return
       }
       showSuccess("category added")
+      // no undo: the new category is right there in the categories tab, empty
+      // and deletable. clearing keeps the row from offering an older action
+      clearUndo()
       setNewCategory("")
       router.refresh()
     } catch (addError) {
@@ -298,7 +414,7 @@ const WorkFieldsManager = ({ categories }: Props) => {
     if (!entryToDelete) {
       return
     }
-    const { name, kind } = entryToDelete
+    const { name, kind, parent } = entryToDelete
     setDeletingKey(name)
     clearFlash()
     try {
@@ -315,6 +431,22 @@ const WorkFieldsManager = ({ categories }: Props) => {
       deleteSuccess(
         kind === "category" ? "category deleted" : "work field deleted"
       )
+      rememberUndo({
+        label:
+          kind === "category"
+            ? `undo delete category “${name}”`
+            : `undo delete work field “${name}”`,
+        undoneMessage: `“${name}” restored`,
+        // a deleted field goes back to the category it came from; a deleted
+        // category has no group left, so its undo stays at the top
+        anchor: parent,
+        meta: { tab: kind === "category" ? "categories" : "fields" },
+        method: "POST",
+        body:
+          kind === "category"
+            ? { kind: "category", name }
+            : { kind: "field", name, parent },
+      })
       setEntryToDelete(null)
       router.refresh()
     } catch (deleteError) {
@@ -364,6 +496,8 @@ const WorkFieldsManager = ({ categories }: Props) => {
         adding new ones, moving a work field to another category and renaming
         categories are okay.
       </p>
+
+      {renderUndo()}
 
       {activeTab === "fields" && (
         <>
@@ -460,6 +594,7 @@ const WorkFieldsManager = ({ categories }: Props) => {
               ) : (
                 visibleCategories.map(({ category, fields }) => (
                   <div key={category.name} className={styles.categoryGroup}>
+                    {renderUndo(category.name)}
                     <div className={styles.categoryHeader}>
                       <h3>{category.name}</h3>
                       <span className={styles.headerCount}>
@@ -546,6 +681,7 @@ const WorkFieldsManager = ({ categories }: Props) => {
                                   setEntryToDelete({
                                     name: field.name,
                                     kind: "field",
+                                    parent: category.name,
                                   })
                                 }
                                 disabled={
@@ -583,52 +719,55 @@ const WorkFieldsManager = ({ categories }: Props) => {
                 categoryValue.trim() !== category.name
               const categoryDeletable = category.field_count === 0
               return (
-                <div key={category.name} className={styles.categoryRow}>
-                  <input
-                    type="text"
-                    value={categoryValue}
-                    onChange={(event) =>
-                      setNames((prev) => ({
-                        ...prev,
-                        [category.name]: event.target.value,
-                      }))
-                    }
-                    className={classnames(formStyles.input, styles.nameInput)}
-                  />
-                  <span className={styles.categoryActions}>
-                    <button
-                      type="button"
-                      className={styles.save}
-                      onClick={() => handleSaveCategory(category.name)}
-                      disabled={!categoryDirty || savingKey === category.name}
-                    >
-                      {savingKey === category.name ? "saving…" : "save"}
-                    </button>
-                    <button
-                      type="button"
-                      className={styles.delete}
-                      onClick={() =>
-                        setEntryToDelete({
-                          name: category.name,
-                          kind: "category",
-                        })
+                <div key={category.name}>
+                  {renderUndo(category.name)}
+                  <div className={styles.categoryRow}>
+                    <input
+                      type="text"
+                      value={categoryValue}
+                      onChange={(event) =>
+                        setNames((prev) => ({
+                          ...prev,
+                          [category.name]: event.target.value,
+                        }))
                       }
-                      disabled={
-                        !categoryDeletable || deletingKey === category.name
-                      }
-                      title={
-                        categoryDeletable
-                          ? undefined
-                          : "this category still has work fields; move or delete them first"
-                      }
-                    >
-                      delete
-                    </button>
-                  </span>
-                  <span className={styles.count}>
-                    {fieldCountLabel(category.field_count)} ·{" "}
-                    {memberCountLabel(category.member_count)}
-                  </span>
+                      className={classnames(formStyles.input, styles.nameInput)}
+                    />
+                    <span className={styles.categoryActions}>
+                      <button
+                        type="button"
+                        className={styles.save}
+                        onClick={() => handleSaveCategory(category.name)}
+                        disabled={!categoryDirty || savingKey === category.name}
+                      >
+                        {savingKey === category.name ? "saving…" : "save"}
+                      </button>
+                      <button
+                        type="button"
+                        className={styles.delete}
+                        onClick={() =>
+                          setEntryToDelete({
+                            name: category.name,
+                            kind: "category",
+                          })
+                        }
+                        disabled={
+                          !categoryDeletable || deletingKey === category.name
+                        }
+                        title={
+                          categoryDeletable
+                            ? undefined
+                            : "this category still has work fields; move or delete them first"
+                        }
+                      >
+                        delete
+                      </button>
+                    </span>
+                    <span className={styles.count}>
+                      {fieldCountLabel(category.field_count)} ·{" "}
+                      {memberCountLabel(category.member_count)}
+                    </span>
+                  </div>
                 </div>
               )
             })}
