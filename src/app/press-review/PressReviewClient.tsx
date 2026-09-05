@@ -100,6 +100,7 @@ export default function PressReviewClient({ items }: Props) {
                   href={item.art_link}
                   target="_blank"
                   rel="noopener noreferrer"
+                  title={item.art_link}
                   className={styles.pressItem}
                 >
                   {content}

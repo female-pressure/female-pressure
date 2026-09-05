@@ -1,5 +1,6 @@
 import { runQuery, runUpdateQuery } from "../db"
 import type { Category } from "@/interfaces/models/links"
+import { displayWebLink } from "@/lib/webLinkDisplay"
 
 interface AdminLink {
   category: string
@@ -50,7 +51,15 @@ SELECT
   ORDER BY c.cat_title
     `
 
-  return await runQuery(query)
+  // the host is stored punycoded; show it readable, as the profile pages do
+  const rows = await runQuery<Category>(query)
+  return rows.map((row) => ({
+    ...row,
+    links: row.links.map((link) => ({
+      ...link,
+      link: displayWebLink(link.link),
+    })),
+  }))
 }
 
 const linksAdminItems = async (): Promise<AdminLink[]> => {
@@ -61,7 +70,8 @@ SELECT l.category, c.cat_title, l.link_name, l.link, l.language
   ORDER BY c.cat_title, l.link_name
   `
 
-  return await runQuery(query)
+  const rows = await runQuery<AdminLink>(query)
+  return rows.map((row) => ({ ...row, link: displayWebLink(row.link) }))
 }
 
 const categoryItems = async (): Promise<CategoryItem[]> => {
