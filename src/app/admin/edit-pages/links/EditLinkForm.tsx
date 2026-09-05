@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation"
 
 import CustomSelect from "@/components/form/CustomSelect"
 import WebLinkGroupField from "@/components/form/WebLinkGroupField"
+import type { WebLink } from "@/interfaces/models/webLink"
 import formStyles from "@/components/form/Form.module.scss"
 import Flash from "@/components/shared/Flash"
 import { useFlash } from "@/hooks/useFlash"
@@ -25,8 +26,6 @@ export type LinkItem = {
   link: string
   language: string
 }
-
-type WebLink = { url: string; service: string | null }
 
 type LinkFormState = {
   link_name: string

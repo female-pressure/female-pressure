@@ -13,6 +13,7 @@ import CitySearchField from "@/components/form/CitySearchField"
 import MemberSearchField from "@/components/form/MemberSearchField"
 import PresetOrCustomField from "@/components/form/PresetOrCustomField"
 import WebLinkGroupField from "@/components/form/WebLinkGroupField"
+import type { WebLink } from "@/interfaces/models/webLink"
 import DragHandle from "@/components/shared/DragHandle"
 import Flash from "@/components/shared/Flash"
 import { useFlash } from "@/hooks/useFlash"
@@ -25,8 +26,6 @@ import addSymbol from "../../../../../public/symbols/addSymbol.svg"
 import { buildUrl } from "@/lib/app"
 import { COMING_SOON_INFO, COMING_SOON_LABEL } from "@/lib/events"
 import styles from "./events.module.scss"
-
-type WebLink = { url: string; service: string | null }
 
 type ArtistRow = {
   id: string

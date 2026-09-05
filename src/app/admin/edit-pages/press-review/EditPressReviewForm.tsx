@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation"
 
 import CustomSelect from "@/components/form/CustomSelect"
 import WebLinkGroupField from "@/components/form/WebLinkGroupField"
+import type { WebLink } from "@/interfaces/models/webLink"
 import formStyles from "@/components/form/Form.module.scss"
 import Flash from "@/components/shared/Flash"
 import { useFlash } from "@/hooks/useFlash"
@@ -18,8 +19,6 @@ type PressKey = {
   journal: string
   article: string
 }
-
-type WebLink = { url: string; service: string | null }
 
 type PressFormState = {
   date: string

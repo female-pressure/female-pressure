@@ -55,6 +55,7 @@ import PrivacySelector from "@/app/member/profile-settings/PrivacySelector"
 import styles from "@/components/form/Form.module.scss"
 import profileStyles from "@/app/member/profile-settings/ProfileSettingsForm.module.scss"
 import adminStyles from "./AdminMembers.module.scss"
+import type { WebLink } from "@/interfaces/models/webLink"
 
 type FormState = "success" | "validation-error" | "backend-error" | null
 
@@ -329,9 +330,7 @@ const AdminProfileEditForm = ({
     }
   }
 
-  const setLinks = (
-    links: Array<{ url: string; service: string | null }> | null
-  ) => {
+  const setLinks = (links: WebLink[] | null) => {
     setFormData({ ...formData, links })
     setErrors((prev) => deleteKey(prev, "links"))
   }

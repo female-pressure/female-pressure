@@ -49,6 +49,7 @@ import PrivacySelector from "./PrivacySelector"
 import styles from "@/components/form/Form.module.scss"
 import flashStyles from "@/components/shared/FlashMessage.module.scss"
 import profileStyles from "./ProfileSettingsForm.module.scss"
+import type { WebLink } from "@/interfaces/models/webLink"
 
 type FormState = "success" | "validation-error" | "backend-error" | null
 
@@ -289,9 +290,7 @@ const ProfileSettingsForm = ({
     }
   }
 
-  const setLinks = (
-    links: Array<{ url: string; service: string | null }> | null
-  ) => {
+  const setLinks = (links: WebLink[] | null) => {
     setFormData({ ...formData, links })
     setErrors((prev) => deleteKey(prev, "links"))
   }

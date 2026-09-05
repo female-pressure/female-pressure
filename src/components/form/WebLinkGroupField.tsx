@@ -25,9 +25,10 @@ import xSymbolError from "../../../public/symbols/xSymbolError.svg"
 import addableStyles from "./AddableField.module.scss"
 import styles from "./WebLinkGroupField.module.scss"
 import formStyles from "./Form.module.scss"
+import type { WebLink } from "@/interfaces/models/webLink"
 
 interface Props {
-  links: Array<{ url: string; service: string | null }>
+  links: WebLink[]
   setLinks: (links: Props["links"]) => void
   maxFields: number
   errors?: string[]
@@ -39,7 +40,7 @@ interface Props {
 
 interface WebLinkEntry {
   id: string
-  link: { url: string; service: string | null }
+  link: WebLink
 }
 
 const makeId = () =>
@@ -148,10 +149,7 @@ const WebLinkGroupField = (props: Props) => {
     return null
   }
 
-  const renderLinkBody = (
-    link: { url: string; service: string | null },
-    index: number
-  ) => {
+  const renderLinkBody = (link: WebLink, index: number) => {
     const service = link.service || detectServiceFromUrl(link.url)
     const linkError = getLinkError(link.url || "", index)
     // a valid, saved url makes the service icon a shortcut that opens the link
