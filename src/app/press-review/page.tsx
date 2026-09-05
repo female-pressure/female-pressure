@@ -19,11 +19,13 @@ const PressReviewPage = async () => {
     <>
       <ScrollToTopOnMount />
       <h1>press review</h1>
-      {items.length === 0 ? (
-        <div>no press review items found.</div>
-      ) : (
-        <PressReviewClient items={items} />
-      )}
+      <div className="contentWidth">
+        {items.length === 0 ? (
+          <div>no press review items found.</div>
+        ) : (
+          <PressReviewClient items={items} />
+        )}
+      </div>
     </>
   )
 }

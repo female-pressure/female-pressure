@@ -2,6 +2,8 @@
 
 import { useState } from "react"
 import type PressReview from "@/interfaces/models/pressReview"
+import SearchInput from "@/components/search/SearchInput"
+import { pressMatcher } from "@/lib/search"
 import styles from "./pressReview.module.scss"
 
 type Props = {
@@ -13,15 +15,23 @@ const formatDate = (date: Date) =>
 
 export default function PressReviewClient({ items }: Props) {
   const [selectedYear, setSelectedYear] = useState<number | null>(null)
+  const [searchTerm, setSearchTerm] = useState("")
 
   // Get available years from items
   const years = Array.from(
     new Set(items.map((item) => item.date.getFullYear()))
   ).sort((a, b) => b - a)
 
-  const filteredItems = selectedYear
-    ? items.filter((item) => item.date.getFullYear() === selectedYear)
-    : items
+  const trimmedSearch = searchTerm.trim()
+  const isSearching = trimmedSearch !== ""
+
+  // a search spans every year — the year tabs hide while it is active and come
+  // back with the selection intact
+  const filteredItems = isSearching
+    ? items.filter(pressMatcher(trimmedSearch))
+    : selectedYear
+      ? items.filter((item) => item.date.getFullYear() === selectedYear)
+      : items
 
   // Group items by year
   const groupedByYear: Record<number, PressReview[]> = {}
@@ -39,24 +49,46 @@ export default function PressReviewClient({ items }: Props) {
 
   return (
     <>
-      <div className={styles.pressFilter}>
-        {/*<span>filter by year:</span>*/}
-        <button
-          onClick={() => setSelectedYear(null)}
-          className={!selectedYear ? styles.active : ""}
-        >
-          all years
-        </button>
-        {years.map((year) => (
-          <button
-            key={year}
-            onClick={() => setSelectedYear(year)}
-            className={selectedYear === year ? styles.active : ""}
-          >
-            {year}
-          </button>
-        ))}
+      <div className={styles.searchRow}>
+        <div className={styles.searchBox}>
+          <SearchInput
+            placeholder="search by medium, article, link or author…"
+            value={searchTerm}
+            onChange={setSearchTerm}
+            type="full-width"
+          />
+        </div>
+        {isSearching && (
+          <div className={styles.searchCount}>
+            showing {filteredItems.length} of {items.length}
+          </div>
+        )}
       </div>
+
+      {!isSearching && (
+        <div className={styles.pressFilter}>
+          {/*<span>filter by year:</span>*/}
+          <button
+            onClick={() => setSelectedYear(null)}
+            className={!selectedYear ? styles.active : ""}
+          >
+            all years
+          </button>
+          {years.map((year) => (
+            <button
+              key={year}
+              onClick={() => setSelectedYear(year)}
+              className={selectedYear === year ? styles.active : ""}
+            >
+              {year}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {sortedYears.length === 0 && (
+        <p className={styles.searchEmpty}>no matching press review items…</p>
+      )}
 
       <div className={styles.pressList}>
         {sortedYears.map((year) => (
