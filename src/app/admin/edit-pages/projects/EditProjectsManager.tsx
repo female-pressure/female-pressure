@@ -17,14 +17,15 @@ import AnimatedEye from "@/components/shared/AnimatedEye"
 import { buildAssetUrl } from "@/lib/app"
 import { ANIMATED_EYE_IMAGES, JAPAN_LOGO } from "@/lib/projectImages"
 import type { PageSize } from "@/interfaces/models/search"
-import EditProjectsForm, { type ProjectItem } from "./EditProjectsForm"
+import EditProjectsForm from "./EditProjectsForm"
+import type { ProjectAdminRow } from "@/db/models/projectsModel"
 import styles from "./page.module.scss"
 
 type Props = {
-  projects: ProjectItem[]
+  projects: ProjectAdminRow[]
 }
 
-const projectKey = (item: Pick<ProjectItem, "year_from" | "project">) =>
+const projectKey = (item: Pick<ProjectAdminRow, "year_from" | "project">) =>
   `${item.year_from} ${item.project}`
 
 const logoUrl = (img: string) => buildAssetUrl(`images/project-logos/${img}`)
@@ -33,7 +34,9 @@ const EditProjectsManager = ({ projects }: Props) => {
   const router = useRouter()
   const { flash, clearFlash, deleteSuccess } = useFlash()
   const [rows, setRows] = useState(projects)
-  const [projectToEdit, setProjectToEdit] = useState<ProjectItem | null>(null)
+  const [projectToEdit, setProjectToEdit] = useState<ProjectAdminRow | null>(
+    null
+  )
   const {
     itemToDelete: projectToDelete,
     deletingKey,
@@ -42,7 +45,7 @@ const EditProjectsManager = ({ projects }: Props) => {
     requestDelete,
     cancelDelete,
     confirmDelete,
-  } = useRowDelete<ProjectItem>({
+  } = useRowDelete<ProjectAdminRow>({
     keyOf: projectKey,
     request: (item) =>
       deleteJson("/api/admin/projects", {
@@ -117,7 +120,7 @@ const EditProjectsManager = ({ projects }: Props) => {
     setJustSavedKey(null)
   }, [sortedRows, justSavedKey, pageSize])
 
-  const handleEdit = (project: ProjectItem) => {
+  const handleEdit = (project: ProjectAdminRow) => {
     clearDeleteError()
     setProjectToEdit(project)
     requestAnimationFrame(() => {

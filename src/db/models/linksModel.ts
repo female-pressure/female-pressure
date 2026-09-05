@@ -209,4 +209,4 @@ export {
   deleteCategory,
 }
 
-export type { CategoryWithCount, LinkKey }
+export type { AdminLink, CategoryWithCount, LinkKey }

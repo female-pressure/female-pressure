@@ -12,19 +12,11 @@ import Flash from "@/components/shared/Flash"
 import { useFlash } from "@/hooks/useFlash"
 import InfoBubble from "@/components/shared/InfoBubble"
 import styles from "./EditLinkForm.module.scss"
-import type { LinkKey } from "@/db/models/linksModel"
+import type { AdminLink, LinkKey } from "@/db/models/linksModel"
 
 export type Category = {
   category: string
   cat_title: string
-}
-
-export type LinkItem = {
-  category: string
-  cat_title: string
-  link_name: string
-  link: string
-  language: string
 }
 
 type LinkFormState = {
@@ -35,7 +27,7 @@ type LinkFormState = {
 }
 
 type Props = {
-  linkToEdit: LinkItem | null
+  linkToEdit: AdminLink | null
   categories: Category[]
   onCancelEdit: () => void
   onSaved: (saved: LinkKey) => void
@@ -48,7 +40,7 @@ const emptyForm = (): LinkFormState => ({
   language: "en",
 })
 
-const itemToForm = (item: LinkItem): LinkFormState => ({
+const itemToForm = (item: AdminLink): LinkFormState => ({
   link_name: item.link_name,
   linkLinks: item.link ? [{ url: item.link, service: null }] : [],
   category: item.category,
