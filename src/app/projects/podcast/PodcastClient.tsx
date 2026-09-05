@@ -6,6 +6,12 @@ import type { Route } from "next"
 
 import ClampedContent from "@/components/shared/ClampedContent"
 import EmbedConsentPlayer from "@/components/shared/EmbedConsentPlayer"
+import SearchInput from "@/components/search/SearchInput"
+import {
+  buildPodcastSearchEntry,
+  matchPodcasts,
+  normalizeForSearch,
+} from "@/lib/search"
 import type Podcast from "@/interfaces/models/podcast"
 import { buildPodcastCoverUrl } from "@/lib/app"
 import { getPodcastEmbedSrc, isPodcastEmbed } from "@/lib/podcastSoundcloud"
@@ -80,13 +86,38 @@ export default function PodcastClient({ items }: PodcastClientProps) {
   )
   const [currentPage, setCurrentPage] = useState(0)
   const [shouldScroll, setShouldScroll] = useState(false)
+  const [searchTerm, setSearchTerm] = useState("")
 
-  const visiblePodcasts = selectedRange
-    ? items.filter(
-        (item) =>
-          item.number >= selectedRange.min && item.number <= selectedRange.max
+  // a normalized haystack per episode: number, artist, special title, member
+  // display name, tracklist, and the description with its html tags stripped
+  const searchIndex = useMemo(
+    () =>
+      new Map(
+        items.map((podcast) => [
+          podcastKey(podcast),
+          buildPodcastSearchEntry(podcast),
+        ])
+      ),
+    [items]
+  )
+
+  const searchNeedle = normalizeForSearch(searchTerm.trim())
+  const isSearching = searchNeedle !== ""
+
+  // a search spans every edition — the range chips hide while it is active and
+  // come back with the selection intact
+  const visiblePodcasts = isSearching
+    ? matchPodcasts(
+        items,
+        (item) => searchIndex.get(podcastKey(item)),
+        searchTerm
       )
-    : items
+    : selectedRange
+      ? items.filter(
+          (item) =>
+            item.number >= selectedRange.min && item.number <= selectedRange.max
+        )
+      : items
 
   const totalPages = Math.ceil(visiblePodcasts.length / PAGE_SIZE)
   const paginatedPodcasts = visiblePodcasts.slice(
@@ -116,6 +147,11 @@ export default function PodcastClient({ items }: PodcastClientProps) {
     setCurrentPage(0)
   }
 
+  const handleSearchChange = (value: string) => {
+    setSearchTerm(value)
+    setCurrentPage(0)
+  }
+
   const firstPage =
     totalPages > PAGER_WINDOW && currentPage > PAGER_WINDOW / 2
       ? Math.min(totalPages - PAGER_WINDOW, currentPage - PAGER_WINDOW / 2)
@@ -124,28 +160,50 @@ export default function PodcastClient({ items }: PodcastClientProps) {
 
   return (
     <>
-      <div className={styles.podcastFilter}>
-        <button
-          onClick={() => handleRangeSelect(null)}
-          className={selectedRange === null ? styles.active : ""}
-        >
-          all
-        </button>
-        {editionRanges.map((editionRange) => (
-          <button
-            key={editionRange.label}
-            onClick={() => handleRangeSelect(editionRange)}
-            className={
-              selectedRange?.min === editionRange.min &&
-              selectedRange?.max === editionRange.max
-                ? styles.active
-                : ""
-            }
-          >
-            {editionRange.label}
-          </button>
-        ))}
+      <div className={styles.searchRow}>
+        <div className={styles.searchBox}>
+          <SearchInput
+            placeholder="search by #number, artist, title or tracklist…"
+            value={searchTerm}
+            onChange={handleSearchChange}
+            type="full-width"
+          />
+        </div>
+        {isSearching && (
+          <div className={styles.searchCount}>
+            showing {visiblePodcasts.length} of {items.length}
+          </div>
+        )}
       </div>
+
+      {!isSearching && (
+        <div className={styles.podcastFilter}>
+          <button
+            onClick={() => handleRangeSelect(null)}
+            className={selectedRange === null ? styles.active : ""}
+          >
+            all
+          </button>
+          {editionRanges.map((editionRange) => (
+            <button
+              key={editionRange.label}
+              onClick={() => handleRangeSelect(editionRange)}
+              className={
+                selectedRange?.min === editionRange.min &&
+                selectedRange?.max === editionRange.max
+                  ? styles.active
+                  : ""
+              }
+            >
+              {editionRange.label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {isSearching && visiblePodcasts.length === 0 && (
+        <p className={styles.searchEmpty}>no matching podcasts…</p>
+      )}
 
       <div className={styles.podcastList} ref={listRef}>
         {paginatedPodcasts.map((podcast) => {
@@ -153,6 +211,21 @@ export default function PodcastClient({ items }: PodcastClientProps) {
             podcast.is_special && podcast.special_title
               ? podcast.special_title
               : null
+          // note when a match came from content the row keeps clamped
+          const entry = searchIndex.get(podcastKey(podcast))
+          const inTracklist =
+            isSearching && !!entry && entry.tracklist.includes(searchNeedle)
+          const inDescription =
+            isSearching && !!entry && entry.description.includes(searchNeedle)
+          const quotedTerm = `“${searchTerm.trim()}”`
+          const foundNote =
+            inTracklist && inDescription
+              ? `found ${quotedTerm} in tracklist and description`
+              : inTracklist
+                ? `found ${quotedTerm} in tracklist`
+                : inDescription
+                  ? `found ${quotedTerm} in description`
+                  : null
           const artist = podcast.recording_artist ? (
             podcast.slug ? (
               <Link
@@ -184,6 +257,9 @@ export default function PodcastClient({ items }: PodcastClientProps) {
                 </div>
                 {artist && (
                   <div className={styles.podcastArtistMobile}>by {artist}</div>
+                )}
+                {foundNote && (
+                  <span className={styles.foundNote}>{foundNote}</span>
                 )}
               </div>
 

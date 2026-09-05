@@ -18,7 +18,11 @@ import { deleteJson } from "@/lib/http"
 import SearchInput from "@/components/search/SearchInput"
 import Pager from "@/components/search/Pager"
 import { buildPodcastCoverUrl, buildUrl } from "@/lib/app"
-import { buildPodcastSearchEntry, normalizeForSearch } from "@/lib/search"
+import {
+  buildPodcastSearchEntry,
+  matchPodcasts,
+  normalizeForSearch,
+} from "@/lib/search"
 import styles from "./page.module.scss"
 
 type Props = {
@@ -152,8 +156,10 @@ const EditPodcastManager = ({ podcasts }: Props) => {
     // while searching, span every edition range; otherwise honour the selected
     // range tab
     const base = isSearching
-      ? items.filter((item) =>
-          (searchIndex.get(podcastKey(item))?.blob ?? "").includes(searchNeedle)
+      ? matchPodcasts(
+          items,
+          (item) => searchIndex.get(podcastKey(item)),
+          searchTerm
         )
       : selectedRange
         ? items.filter(
@@ -163,7 +169,7 @@ const EditPodcastManager = ({ podcasts }: Props) => {
           )
         : items
     return [...base].sort((a, b) => b.number - a.number)
-  }, [items, selectedRange, isSearching, searchNeedle, searchIndex])
+  }, [items, selectedRange, isSearching, searchTerm, searchIndex])
 
   const pages = Math.ceil(rangeItems.length / PAGE_SIZE)
   const pagedItems = rangeItems.slice(
@@ -262,7 +268,7 @@ const EditPodcastManager = ({ podcasts }: Props) => {
           <div className={styles.searchControl}>
             <SearchInput
               type="full-width"
-              placeholder="search podcasts by number, artist, title, member or tracklist…"
+              placeholder="search podcasts by #number, artist, title, member or tracklist…"
               value={searchTerm}
               onChange={handleSearchChange}
             />

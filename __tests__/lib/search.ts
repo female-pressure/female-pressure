@@ -1,6 +1,7 @@
 import { describe, expect, it } from "@jest/globals"
 import {
   buildPodcastSearchEntry,
+  matchPodcasts,
   eventMatcher,
   filterLocations,
   getCityName,
@@ -210,5 +211,51 @@ describe("buildPodcastSearchEntry", () => {
   it("has tracklist and description inside the blob", () => {
     expect(entry.blob).toContain("hyperballad")
     expect(entry.blob).toContain("zurich")
+  })
+})
+
+describe("matchPodcasts", () => {
+  const episodes: Podcast[] = [
+    podcast,
+    {
+      ...podcast,
+      number: 10,
+      recording_artist: "Anna Schors",
+      description_html: "<p>recorded in 2019</p>",
+      tracklist: ["10. Someone – A Track"],
+    },
+    {
+      ...podcast,
+      number: 100,
+      recording_artist: "Someone Else",
+      description_html: "<p>a 10 minute intro, from 2019</p>",
+      tracklist: [],
+    },
+  ]
+  const index = new Map(
+    episodes.map((e) => [e.number, buildPodcastSearchEntry(e)])
+  )
+  const search = (term: string) =>
+    matchPodcasts(episodes, (e) => index.get(e.number), term).map(
+      (e) => e.number
+    )
+
+  it("takes #number as an episode number", () => {
+    expect(search("#10")).toEqual([10])
+  })
+  it("ignores leading zeros in an episode number", () => {
+    expect(search("#010")).toEqual([10])
+  })
+  it("finds nothing for a # with no such episode", () => {
+    expect(search("#2019")).toEqual([])
+  })
+  it("leaves a bare number to the full-text search", () => {
+    expect(search("10")).toEqual([10, 100])
+  })
+  it("searches the text for a year", () => {
+    expect(search("2019")).toEqual([10, 100])
+  })
+  it("still searches text for everything else", () => {
+    expect(search("schors")).toEqual([10])
   })
 })

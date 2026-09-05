@@ -63,6 +63,7 @@ export const pressMatcher = (term: string) => {
 // one normalized haystack per episode; tracklist and description stay separate
 // so a row can say which hidden field a match came from
 export type PodcastSearchEntry = {
+  number: string
   blob: string
   tracklist: string
   description: string
@@ -81,7 +82,29 @@ export const buildPodcastSearchEntry = (
     tracklist,
     description,
   ].join(" ")
-  return { blob, tracklist, description }
+  return { number: String(podcast.number), blob, tracklist, description }
+}
+
+// "#10" asks for an episode number and matches it exactly, finding nothing if
+// there is no such episode. every other term, a bare number included, is a
+// full-text search over the blob.
+const EPISODE_NUMBER = /^#(\d+)$/
+
+export const matchPodcasts = <T>(
+  items: T[],
+  entryOf: (item: T) => PodcastSearchEntry | undefined,
+  term: string
+): T[] => {
+  const trimmed = term.trim()
+  const episode = EPISODE_NUMBER.exec(trimmed)
+
+  if (episode) {
+    const wanted = Number(episode[1])
+    return items.filter((item) => Number(entryOf(item)?.number) === wanted)
+  }
+
+  const needle = normalizeForSearch(trimmed)
+  return items.filter((item) => (entryOf(item)?.blob ?? "").includes(needle))
 }
 
 export const filterLocations =
