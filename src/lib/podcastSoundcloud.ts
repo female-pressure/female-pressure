@@ -110,7 +110,7 @@ export function isPodcastEmbed(value: string): boolean {
   )
 }
 
-export function isPodcastIframeHtml(value: string): boolean {
+function isPodcastIframeHtml(value: string): boolean {
   return value.trim().toLowerCase().startsWith("<iframe")
 }
 
