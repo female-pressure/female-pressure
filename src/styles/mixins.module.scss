@@ -29,3 +29,18 @@
   padding: 8px 10px;
   height: 40px;
 }
+
+// Paints over the body gradient, for areas that want the plain background.
+// Tying it to an element means it applies only while that element is on screen —
+// unlike a rule keyed on the route, which outlives a soft navigation.
+//
+// Do not use on an element that already carries its own ::before.
+@mixin cover-background-gradient {
+  &::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background-color: white;
+  }
+}
