@@ -14,6 +14,7 @@ import CharacterCounter from "@/components/form/CharacterCounter"
 import { buildAssetUrl } from "@/lib/app"
 import { ANIMATED_EYE_IMAGES } from "@/lib/projectImages"
 import styles from "./EditProjectsForm.module.scss"
+import type { ProjectKey } from "@/db/models/projectsModel"
 
 const DESCRIPTION_MAX = 130
 
@@ -26,11 +27,6 @@ export type ProjectItem = {
   link: string | null
   description: string
   current: boolean | null
-}
-
-type ProjectKey = {
-  year_from: number
-  project: string
 }
 
 type Props = {

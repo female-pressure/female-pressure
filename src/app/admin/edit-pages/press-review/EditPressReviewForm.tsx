@@ -10,12 +10,8 @@ import formStyles from "@/components/form/Form.module.scss"
 import Flash from "@/components/shared/Flash"
 import { useFlash } from "@/hooks/useFlash"
 import type PressReview from "@/interfaces/models/pressReview"
+import type { Country } from "@/db/models/geoModel"
 import styles from "./EditPressReviewForm.module.scss"
-
-export type Country = {
-  iso2: string
-  name: string
-}
 
 type PressKey = {
   date: string

@@ -70,3 +70,4 @@ const findLocationsByTerm = async (term: string): Promise<Location[]> => {
 }
 
 export { findLocationsByTerm, getCountries, getLocations }
+export type { Country }

@@ -12,18 +12,7 @@ import Flash from "@/components/shared/Flash"
 import ConfirmModal from "@/components/shared/ConfirmModal"
 import { useFlash } from "@/hooks/useFlash"
 import styles from "@/styles/catalog-editor.module.scss"
-
-type WorkField = {
-  name: string
-  member_count: number
-}
-
-type WorkFieldCategory = {
-  name: string
-  field_count: number
-  member_count: number
-  fields: WorkField[]
-}
+import type { WorkFieldCategory } from "@/db/models/fieldsGenresModel"
 
 type Props = {
   categories: WorkFieldCategory[]

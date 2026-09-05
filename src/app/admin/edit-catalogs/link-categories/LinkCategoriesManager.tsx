@@ -10,12 +10,7 @@ import ConfirmModal from "@/components/shared/ConfirmModal"
 import InfoBubble from "@/components/shared/InfoBubble"
 import { useFlash } from "@/hooks/useFlash"
 import styles from "./LinkCategories.module.scss"
-
-type CategoryWithCount = {
-  category: string
-  cat_title: string
-  link_count: number
-}
+import type { CategoryWithCount } from "@/db/models/linksModel"
 
 type Props = {
   categories: CategoryWithCount[]

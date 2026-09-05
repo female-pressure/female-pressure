@@ -129,3 +129,5 @@ export {
   deletePronounsSet,
   updatePronounsOrder,
 }
+
+export type { PronounsWithCount }

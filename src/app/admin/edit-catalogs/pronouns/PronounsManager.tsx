@@ -13,12 +13,7 @@ import InfoBubble from "@/components/shared/InfoBubble"
 import SortableFieldList from "@/components/shared/SortableFieldList"
 import { useFlash } from "@/hooks/useFlash"
 import styles from "./Pronouns.module.scss"
-
-type PronounsWithCount = {
-  pronouns: string
-  rank: number
-  member_count: number
-}
+import type { PronounsWithCount } from "@/db/models/pronounsCatalogModel"
 
 type Props = {
   pronouns: PronounsWithCount[]

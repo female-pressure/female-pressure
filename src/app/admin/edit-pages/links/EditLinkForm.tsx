@@ -11,6 +11,7 @@ import Flash from "@/components/shared/Flash"
 import { useFlash } from "@/hooks/useFlash"
 import InfoBubble from "@/components/shared/InfoBubble"
 import styles from "./EditLinkForm.module.scss"
+import type { LinkKey } from "@/db/models/linksModel"
 
 export type Category = {
   category: string
@@ -23,11 +24,6 @@ export type LinkItem = {
   link_name: string
   link: string
   language: string
-}
-
-type LinkKey = {
-  category: string
-  link_name: string
 }
 
 type WebLink = { url: string; service: string | null }

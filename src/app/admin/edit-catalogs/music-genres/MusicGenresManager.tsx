@@ -13,21 +13,7 @@ import ConfirmModal from "@/components/shared/ConfirmModal"
 import { useFlash } from "@/hooks/useFlash"
 import styles from "@/styles/catalog-editor.module.scss"
 import genreStyles from "./MusicGenres.module.scss"
-
-type MusicGenre = {
-  name: string
-  member_count: number
-}
-
-type MusicGenreCategory = {
-  name: string
-  genre_count: number
-  // members who selected the bare category itself, e.g. plain "techno"
-  member_count: number
-  // distinct members across the category and all of its genres
-  family_member_count: number
-  genres: MusicGenre[]
-}
+import type { MusicGenreCategory } from "@/db/models/fieldsGenresModel"
 
 type Props = {
   categories: MusicGenreCategory[]

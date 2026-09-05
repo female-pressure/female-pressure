@@ -208,3 +208,5 @@ export {
   categoryHasLinks,
   deleteCategory,
 }
+
+export type { CategoryWithCount, LinkKey }

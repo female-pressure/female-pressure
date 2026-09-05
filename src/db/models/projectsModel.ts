@@ -155,3 +155,5 @@ export {
   updateProject,
   deleteProject,
 }
+
+export type { ProjectKey }

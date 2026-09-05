@@ -13,8 +13,9 @@ import { deleteJson } from "@/lib/http"
 import Pager from "@/components/search/Pager"
 import SearchInput from "@/components/search/SearchInput"
 import { pressMatcher } from "@/lib/search"
-import EditPressReviewForm, { type Country } from "./EditPressReviewForm"
+import EditPressReviewForm from "./EditPressReviewForm"
 import type PressReview from "@/interfaces/models/pressReview"
+import type { Country } from "@/db/models/geoModel"
 import styles from "./page.module.scss"
 
 type Props = {
