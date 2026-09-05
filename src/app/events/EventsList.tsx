@@ -11,6 +11,8 @@ import type Events from "@/interfaces/models/events"
 import type { PageSize } from "@/interfaces/models/search"
 import Pager from "@/components/search/Pager"
 import PageSizeSelector from "@/components/search/PageSizeSelector"
+import SearchInput from "@/components/search/SearchInput"
+import { eventMatcher } from "@/lib/search"
 import styles from "./events.module.scss"
 import searchStyles from "@/components/search/search.module.scss"
 
@@ -21,9 +23,30 @@ const EventsList = ({ events }: { events: Events[] }) => {
   const [showPast, setShowPast] = useState(false)
   const [pageSize, setPageSize] = useState<PageSize>(10)
   const [currentPage, setCurrentPage] = useState(0)
+  const [searchTerm, setSearchTerm] = useState("")
+  const [toggleBeforeSearch, setToggleBeforeSearch] = useState<boolean | null>(
+    null
+  )
 
   const handlePageSizeChange = (nextPageSize: PageSize) => {
     setPageSize(nextPageSize)
+    setCurrentPage(0)
+  }
+
+  // a search reaches into the past events, so it opens that section and puts
+  // the toggle back as it was once the search is cleared
+  const handleSearchChange = (value: string) => {
+    const wasActive = searchTerm.trim() !== ""
+    const isActive = value.trim() !== ""
+    if (isActive && !wasActive) {
+      setToggleBeforeSearch(showPast)
+      setShowPast(true)
+    }
+    if (!isActive && wasActive && toggleBeforeSearch !== null) {
+      setShowPast(toggleBeforeSearch)
+      setToggleBeforeSearch(null)
+    }
+    setSearchTerm(value)
     setCurrentPage(0)
   }
 
@@ -31,11 +54,21 @@ const EventsList = ({ events }: { events: Events[] }) => {
   const upcoming = events.filter((event) => event.date >= today)
   const past = events.filter((event) => event.date < today).reverse()
 
-  const pastPages = pageSize === "all" ? 0 : Math.ceil(past.length / pageSize)
+  const trimmedSearch = searchTerm.trim()
+  const isSearching = trimmedSearch !== ""
+  const matchesTerm = eventMatcher(trimmedSearch)
+  const upcomingShown = isSearching ? upcoming.filter(matchesTerm) : upcoming
+  const pastShown = isSearching ? past.filter(matchesTerm) : past
+
+  const pastPages =
+    pageSize === "all" ? 0 : Math.ceil(pastShown.length / pageSize)
   const pagedPast =
     pageSize === "all"
-      ? past
-      : past.slice(currentPage * pageSize, currentPage * pageSize + pageSize)
+      ? pastShown
+      : pastShown.slice(
+          currentPage * pageSize,
+          currentPage * pageSize + pageSize
+        )
 
   useEffect(() => {
     if (pastPages > 0 && currentPage > pastPages - 1) {
@@ -112,13 +145,30 @@ const EventsList = ({ events }: { events: Events[] }) => {
 
   return (
     <>
-      <div>
-        {upcoming.length > 0 ? (
-          upcoming.map(renderEvent)
-        ) : (
-          <p>no upcoming events</p>
+      <div className={styles.searchRow}>
+        <div className={styles.searchBox}>
+          <SearchInput
+            placeholder="search by title, location, city or artist…"
+            value={searchTerm}
+            onChange={handleSearchChange}
+            type="full-width"
+          />
+        </div>
+        {isSearching && (
+          <div className={styles.searchCount}>
+            showing {upcomingShown.length + pastShown.length} of {events.length}
+          </div>
         )}
-        {showPast && (
+      </div>
+      <div>
+        {upcomingShown.length > 0 ? (
+          upcomingShown.map(renderEvent)
+        ) : (
+          <p>
+            {isSearching ? "no matching upcoming events" : "no upcoming events"}
+          </p>
+        )}
+        {showPast && (!isSearching || pastShown.length > 0) && (
           <>
             <h2 className={styles.pastEventsHeading}>past events</h2>
             <p className={styles.pastEventsNote}>
@@ -152,7 +202,7 @@ const EventsList = ({ events }: { events: Events[] }) => {
           </>
         )}
       </div>
-      {past.length > 0 && (
+      {past.length > 0 && !isSearching && (
         <button
           type="button"
           className={styles.pastEventsButton}

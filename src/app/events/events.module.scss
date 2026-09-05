@@ -1,5 +1,6 @@
 @use "../../styles/breakpoints.module" as b;
 @use "../../styles/variables.module" as v;
+@use "../../styles/mixins.module" as m;
 
 .eventItem {
   display: flex;
@@ -130,4 +131,19 @@
   .eventInfo {
     margin-bottom: 10px;
   }
+}
+
+.searchRow {
+  margin-bottom: v.$small-gap;
+}
+
+.searchBox {
+  @include m.search-box;
+  width: 100%;
+}
+
+.searchCount {
+  margin-top: 4px;
+  font-size: 14px;
+  color: v.$ocean;
 }
