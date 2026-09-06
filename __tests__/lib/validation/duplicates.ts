@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@jest/globals"
-import { fieldsWithDuplicates } from "../../../src/lib/validation/duplicates"
+import { fieldsWithDuplicates } from "@/lib/validation/duplicates"
 
 const affiliation = (name: string, url: string | null = null) => ({ name, url })
 const link = (url: string) => ({ url, service: null })
@@ -17,7 +17,13 @@ const contact = (c: {
   web_link: c.web_link ?? null,
 })
 
-const empty = { affiliations: null, links: null, booking: null }
+const empty = {
+  aliases: null,
+  bands: null,
+  affiliations: null,
+  links: null,
+  booking: null,
+}
 
 describe("fieldsWithDuplicates", () => {
   it("finds nothing on an empty profile", () => {
@@ -32,6 +38,42 @@ describe("fieldsWithDuplicates", () => {
         links: [link("https://example.com/"), link("https://example.org/")],
       })
     ).toEqual([])
+  })
+
+  describe("aliases and bands", () => {
+    it("flags a repeated alias regardless of case and surrounding space", () => {
+      expect(
+        fieldsWithDuplicates({ ...empty, aliases: ["Indigo", " indigo "] })
+      ).toEqual(["aliases"])
+    })
+
+    it("flags a repeated band the same way", () => {
+      expect(
+        fieldsWithDuplicates({ ...empty, bands: ["Trio", "trio"] })
+      ).toEqual(["bands"])
+    })
+
+    it("keeps distinct entries apart", () => {
+      expect(
+        fieldsWithDuplicates({
+          ...empty,
+          aliases: ["indigo", "electric indigo"],
+          bands: ["trio", "quartet"],
+        })
+      ).toEqual([])
+    })
+
+    // a band may be identical to the display name or to an alias — see the
+    // name_type enum comment — so the two lists never collide with each other.
+    it("does not compare aliases against bands", () => {
+      expect(
+        fieldsWithDuplicates({
+          ...empty,
+          aliases: ["indigo"],
+          bands: ["indigo"],
+        })
+      ).toEqual([])
+    })
   })
 
   describe("affiliations", () => {
@@ -150,6 +192,8 @@ describe("fieldsWithDuplicates", () => {
   it("names every colliding group", () => {
     expect(
       fieldsWithDuplicates({
+        aliases: ["one", "one"],
+        bands: ["two", "two"],
         affiliations: [affiliation("one"), affiliation("one")],
         links: [link("https://example.com"), link("https://example.com")],
         booking: [
@@ -157,6 +201,6 @@ describe("fieldsWithDuplicates", () => {
           contact({ phone: "+43  1  234" }),
         ],
       })
-    ).toEqual(["affiliations", "links", "booking"])
+    ).toEqual(["aliases", "bands", "affiliations", "links", "booking"])
   })
 })

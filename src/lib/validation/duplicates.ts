@@ -7,6 +7,7 @@ import { urlKey } from "./validators"
  * indexes on fp_admin.names:
  *
  *   names_member_id_name_type_name_idx      UNIQUE (member_id, name_type, name)
+ *     — this is the one that covers aliases and bands
  *   names_member_id_name_type_web_link_idx  UNIQUE (member_id, name_type, web_link)
  *     both WHERE name_type <> 'booking_contact'
  *   names_member_id_region_project_name_email_web_link_phone_idx
@@ -21,7 +22,10 @@ import { urlKey } from "./validators"
 
 // the fields this reads. narrower than Member so a test can build a case
 // without inventing a whole profile.
-type ProfileGroups = Pick<Member, "affiliations" | "links" | "booking">
+type ProfileGroups = Pick<
+  Member,
+  "aliases" | "bands" | "affiliations" | "links" | "booking"
+>
 
 const repeats = (list: string[]) => {
   const kept = list.filter(Boolean)
@@ -39,6 +43,17 @@ const repeats = (list: string[]) => {
 function fieldsWithDuplicates(profile: ProfileGroups): string[] {
   const affiliations = profile.affiliations ?? []
   const fields: string[] = []
+
+  // plain string lists. AddableField already compares them with
+  // trim().toLowerCase() while the member types, so the same normalisation here
+  // keeps its red field and the greyed save button in agreement.
+  if (repeats((profile.aliases ?? []).map((a) => a.trim().toLowerCase()))) {
+    fields.push("aliases")
+  }
+
+  if (repeats((profile.bands ?? []).map((b) => b.trim().toLowerCase()))) {
+    fields.push("bands")
+  }
 
   if (
     repeats(affiliations.map((a) => a.name.trim().toLowerCase())) ||
