@@ -1,5 +1,5 @@
 import { runQuery } from "../db"
-import type Artist from "../../interfaces/models/artist"
+import type Artist from "@/interfaces/models/artist"
 
 const getRandomMember = async (): Promise<Artist> => {
   const query = `

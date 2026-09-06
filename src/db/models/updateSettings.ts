@@ -11,6 +11,7 @@ postgres shell with the command:
 
 */
 import { runQuery, DataBaseError, type Executor } from "../db"
+import { databaseErrorMessage } from "@/lib/validation/databaseErrors"
 
 async function updateSettings(
   memberId: string,
@@ -38,7 +39,9 @@ async function updateSettings(
       executor
     )
   } catch (error: unknown) {
-    return [error as Error]
+    // wrap here, at the one place the raw driver error is caught, so every
+    // DataBaseError travelling in a Result is safe to print
+    return [new DataBaseError(databaseErrorMessage(error), { cause: error })]
   }
 
   if (!result) {

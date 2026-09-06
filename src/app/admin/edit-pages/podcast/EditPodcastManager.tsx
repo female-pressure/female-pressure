@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useMemo, useRef, useState } from "react"
+import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import type { Route } from "next"
@@ -16,53 +17,27 @@ import { useRowDelete } from "@/hooks/useRowDelete"
 import { deleteJson } from "@/lib/http"
 import SearchInput from "@/components/search/SearchInput"
 import Pager from "@/components/search/Pager"
-import { buildUrl } from "@/lib/app"
+import { buildPodcastCoverUrl, buildUrl } from "@/lib/app"
+import {
+  buildEditionRanges,
+  editionRangeFor,
+  type EditionRange,
+} from "@/lib/podcastEditions"
+import {
+  buildPodcastSearchEntry,
+  matchPodcasts,
+  normalizeForSearch,
+} from "@/lib/search"
 import styles from "./page.module.scss"
 
 type Props = {
   podcasts: Podcast[]
 }
 
-type EditionRange = { label: string; min: number; max: number }
-
-const RANGE_SIZE = 50
 const PAGE_SIZE = 10
 
 const podcastKey = (podcast: Pick<Podcast, "number" | "is_special">) =>
   `${podcast.number}-${podcast.is_special}`
-
-// strip html tags to plain text so the description is searchable without
-// matching tag/attribute noise; a space keeps adjacent words apart
-const stripHtml = (html: string) => html.replace(/<[^>]*>/g, " ")
-
-// newest range first, e.g. 151–200, 101–150, ... only for ranges that hold
-// at least one podcast.
-const buildRanges = (numbers: number[]): EditionRange[] => {
-  if (numbers.length === 0) {
-    return []
-  }
-  const min = Math.min(...numbers)
-  const max = Math.max(...numbers)
-  const ranges: EditionRange[] = []
-  for (
-    let top = Math.ceil(max / RANGE_SIZE) * RANGE_SIZE;
-    top > min - RANGE_SIZE;
-    top -= RANGE_SIZE
-  ) {
-    const lo = top - RANGE_SIZE + 1
-    const hi = top
-    if (numbers.some((n) => n >= lo && n <= hi)) {
-      ranges.push({ label: `${lo}–${hi}`, min: lo, max: hi })
-    }
-  }
-  return ranges
-}
-
-const rangeForNumber = (n: number): EditionRange => {
-  const hi = Math.ceil(n / RANGE_SIZE) * RANGE_SIZE
-  const lo = hi - RANGE_SIZE + 1
-  return { label: `${lo}–${hi}`, min: lo, max: hi }
-}
 
 const podcastTitleText = (podcast: Podcast): string => {
   if (podcast.special_title) {
@@ -108,7 +83,7 @@ const EditPodcastManager = ({ podcasts }: Props) => {
   const podcastSectionRef = useRef<HTMLElement>(null)
 
   const ranges = useMemo(
-    () => buildRanges(items.map((item) => item.number)),
+    () => buildEditionRanges(items.map((item) => item.number)),
     [items]
   )
   const [selectedRange, setSelectedRange] = useState<EditionRange | null>(
@@ -134,43 +109,30 @@ const EditPodcastManager = ({ podcasts }: Props) => {
     })
   }, [ranges])
 
-  // a lowercase search blob per podcast: number, artist, special title, member
+  // a normalized search blob per podcast: number, artist, special title, member
   // display name, tracklist, and the description with its html tags stripped
   const searchIndex = useMemo(
     () =>
       new Map(
-        items.map((podcast) => {
-          const tracklist = podcast.tracklist.join(" ").toLowerCase()
-          const description = stripHtml(podcast.description_html).toLowerCase()
-          // keep tracklist / description separate so a match can be attributed
-          // to them in the row; blob is the full haystack used for filtering
-          const blob = [
-            String(podcast.number),
-            podcast.recording_artist ?? "",
-            podcast.special_title ?? "",
-            podcast.member_display_name ?? "",
-            tracklist,
-            description,
-          ]
-            .join(" ")
-            .toLowerCase()
-          return [podcastKey(podcast), { blob, tracklist, description }]
-        })
+        items.map((podcast) => [
+          podcastKey(podcast),
+          buildPodcastSearchEntry(podcast),
+        ])
       ),
     [items]
   )
 
-  const searchTermLower = searchTerm.trim().toLowerCase()
-  const isSearching = searchTermLower !== ""
+  const searchNeedle = normalizeForSearch(searchTerm.trim())
+  const isSearching = searchNeedle !== ""
 
   const rangeItems = useMemo(() => {
     // while searching, span every edition range; otherwise honour the selected
     // range tab
     const base = isSearching
-      ? items.filter((item) =>
-          (searchIndex.get(podcastKey(item))?.blob ?? "").includes(
-            searchTermLower
-          )
+      ? matchPodcasts(
+          items,
+          (item) => searchIndex.get(podcastKey(item)),
+          searchTerm
         )
       : selectedRange
         ? items.filter(
@@ -180,7 +142,7 @@ const EditPodcastManager = ({ podcasts }: Props) => {
           )
         : items
     return [...base].sort((a, b) => b.number - a.number)
-  }, [items, selectedRange, isSearching, searchTermLower, searchIndex])
+  }, [items, selectedRange, isSearching, searchTerm, searchIndex])
 
   const pages = Math.ceil(rangeItems.length / PAGE_SIZE)
   const pagedItems = rangeItems.slice(
@@ -264,7 +226,7 @@ const EditPodcastManager = ({ podcasts }: Props) => {
           onSaved={(saved) => {
             setPodcastToEdit(null)
             setSearchTerm("")
-            setSelectedRange(rangeForNumber(saved.number))
+            setSelectedRange(editionRangeFor(saved.number))
             setCurrentPage(0)
             setJustSavedKey(podcastKey(saved))
           }}
@@ -279,7 +241,7 @@ const EditPodcastManager = ({ podcasts }: Props) => {
           <div className={styles.searchControl}>
             <SearchInput
               type="full-width"
-              placeholder="search podcasts by number, artist, title, member or tracklist…"
+              placeholder="search podcasts by #number, artist, title, member or tracklist…"
               value={searchTerm}
               onChange={handleSearchChange}
             />
@@ -343,13 +305,9 @@ const EditPodcastManager = ({ podcasts }: Props) => {
             // note when a match came from a field not shown in the row
             const entry = searchIndex.get(key)
             const inTracklist =
-              isSearching &&
-              !!entry &&
-              entry.tracklist.includes(searchTermLower)
+              isSearching && !!entry && entry.tracklist.includes(searchNeedle)
             const inDescription =
-              isSearching &&
-              !!entry &&
-              entry.description.includes(searchTermLower)
+              isSearching && !!entry && entry.description.includes(searchNeedle)
             const quotedTerm = `“${searchTerm.trim()}”`
             const foundNote =
               inTracklist && inDescription
@@ -367,6 +325,19 @@ const EditPodcastManager = ({ podcasts }: Props) => {
                   isEditing ? styles.podcastRowEditing : ""
                 } ${isHighlight ? styles.podcastRowHighlight : ""}`}
               >
+                <span className={styles.podcastCover}>
+                  {podcast.cover ? (
+                    <Image
+                      src={buildPodcastCoverUrl(podcast.cover)}
+                      alt={`podcast #${podcast.number} cover`}
+                      width={80}
+                      height={80}
+                      unoptimized
+                    />
+                  ) : (
+                    <span>no cover</span>
+                  )}
+                </span>
                 <span className={styles.podcastNumber}>#{podcast.number}</span>
                 <span className={styles.podcastTitle}>
                   {renderTitle(podcast)}

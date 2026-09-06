@@ -1,5 +1,5 @@
 import { runQuery, runUpdateQuery } from "../db"
-import type Podcast from "../../interfaces/models/podcast"
+import type Podcast from "@/interfaces/models/podcast"
 
 interface PodcastInsert {
   number: number
@@ -8,6 +8,7 @@ interface PodcastInsert {
   member_id: number | null
   recording_artist: string
   podcast_link: string | null
+  cover: string
   description_html: string
   tracklist: string[]
   comment: string | null
@@ -20,6 +21,7 @@ interface PodcastUpdate {
   member_id: number | null
   recording_artist: string | null
   podcast_link: string | null
+  cover: string | null
   description_html: string
   tracklist: string[]
 }
@@ -33,6 +35,7 @@ SELECT
   p.member_id,
   member_name.name AS member_display_name,
   p.podcast_link,
+  p.cover,
   p.description_html,
   p.tracklist,
   p.comment,
@@ -73,13 +76,26 @@ const podcastMemberExists = async (memberId: number): Promise<boolean> => {
   return rows[0]?.exists ?? false
 }
 
+const podcastCover = async (
+  number: number,
+  isSpecial: boolean
+): Promise<string | null> => {
+  const rows = await runQuery<{ cover: string | null }>(
+    `SELECT cover
+       FROM fp_admin.podcasts
+      WHERE number = $1 AND is_special = $2`,
+    [number, isSpecial]
+  )
+  return rows[0]?.cover ?? null
+}
+
 const insertPodcast = async (podcast: PodcastInsert): Promise<void> => {
   await runUpdateQuery(
     `
 INSERT INTO fp_admin.podcasts (
   number, is_special, special_title, member_id,
-  recording_artist, podcast_link, description_html, tracklist, comment
-) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+  recording_artist, podcast_link, cover, description_html, tracklist, comment
+) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
     `,
     [
       podcast.number,
@@ -88,6 +104,7 @@ INSERT INTO fp_admin.podcasts (
       podcast.member_id,
       podcast.recording_artist,
       podcast.podcast_link,
+      podcast.cover,
       podcast.description_html,
       podcast.tracklist,
       podcast.comment,
@@ -110,9 +127,10 @@ SET
   member_id = $4,
   recording_artist = $5,
   podcast_link = $6,
-  description_html = $7,
-  tracklist = $8
-WHERE number = $9 AND is_special = $10
+  cover = $7,
+  description_html = $8,
+  tracklist = $9
+WHERE number = $10 AND is_special = $11
     `,
     [
       podcast.number,
@@ -121,6 +139,7 @@ WHERE number = $9 AND is_special = $10
       podcast.member_id,
       podcast.recording_artist,
       podcast.podcast_link,
+      podcast.cover,
       podcast.description_html,
       podcast.tracklist,
       originalNumber,
@@ -146,6 +165,7 @@ export {
   podcastItems,
   podcastExists,
   podcastMemberExists,
+  podcastCover,
   insertPodcast,
   updatePodcast,
   deletePodcast,

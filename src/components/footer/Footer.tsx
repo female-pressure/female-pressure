@@ -113,13 +113,17 @@ const footerLinks: FooterLinks = {
   ],
 }
 
-const Footer = () => {
+interface Props {
+  forAdminRoute?: boolean
+}
+
+const Footer = ({ forAdminRoute = false }: Props) => {
   const pathname = usePathname()
   const { status } = useSession()
   const isLoggedIn = status === "authenticated"
 
-  // footer is hidden on admin pages to set the admin area apart
-  if (pathname?.startsWith("/admin")) {
+  const isAdminRoute = pathname?.startsWith("/admin") ?? false
+  if (isAdminRoute !== forAdminRoute) {
     return null
   }
 

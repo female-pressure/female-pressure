@@ -26,15 +26,24 @@ import styles from "./perspectives.module.scss"
 const MAX_PHOTO_WIDTH = 480
 const MAX_PORTRAIT_WIDTH = 320
 
-// the two sides of the 2013 poster, already on assets for the pictures page
-const POSTERS = [
+const ASSET_PATH = "images/perspectives-festival"
+
+const POSTER = {
+  file: "PERSPECTIVES-2013-poster.jpg",
+  large: "PERSPECTIVES-2013-poster-large.jpg",
+  alt: "PERSPECTIVES festival 2013 poster",
+}
+
+const FLYER = [
   {
-    file: "POSTER-folded-RVB-2.jpg",
-    alt: "PERSPECTIVES festival poster, front",
+    file: "PERSPECTIVES-flyer-unfolded-1.jpg",
+    large: "PERSPECTIVES-flyer-unfolded-1-large.jpg",
+    alt: "PERSPECTIVES festival flyer, front",
   },
   {
-    file: "POSTER-folded-RVB-1.jpg",
-    alt: "PERSPECTIVES festival poster, back, with the line-up",
+    file: "PERSPECTIVES-flyer-unfolded-2.jpg",
+    large: "PERSPECTIVES-flyer-unfolded-2-large.jpg",
+    alt: "PERSPECTIVES festival flyer, back, with the line-up",
   },
 ]
 
@@ -44,17 +53,38 @@ const Edition2013Header = () => (
       12-13 september 2013 :// about blank, berlin
     </p>
 
+    <a
+      href={buildAssetUrl(`${ASSET_PATH}/${POSTER.large}`)}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      <Image
+        className={styles.leadPoster}
+        src={buildAssetUrl(`${ASSET_PATH}/${POSTER.file}`)}
+        alt={POSTER.alt}
+        width={1400}
+        height={1977}
+        unoptimized={true}
+      />
+    </a>
+
     <div className={styles.posters}>
-      {POSTERS.map((poster) => (
-        <Image
-          key={poster.file}
-          className={styles.poster}
-          src={buildAssetUrl(`images/pictures/${poster.file}`)}
-          alt={poster.alt}
-          width={544}
-          height={770}
-          unoptimized={true}
-        />
+      {FLYER.map((side) => (
+        <a
+          key={side.file}
+          href={buildAssetUrl(`${ASSET_PATH}/${side.large}`)}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <Image
+            className={styles.poster}
+            src={buildAssetUrl(`${ASSET_PATH}/${side.file}`)}
+            alt={side.alt}
+            width={1000}
+            height={1414}
+            unoptimized={true}
+          />
+        </a>
       ))}
     </div>
 

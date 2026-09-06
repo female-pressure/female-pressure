@@ -17,7 +17,7 @@ const GDPR: React.FC = () => {
       <ScrollToTopOnMount />
       <div className="contentWidth">
         <h1>privacy notice</h1>
-        <p>last updated: 25 august 2026</p>
+        <p>last updated: 2 september 2026</p>
         <section>
           <h2>introduction</h2>
           <p>
@@ -188,6 +188,13 @@ const GDPR: React.FC = () => {
               and to keep track of things over time. You can ask us at any time
               what the notes about you say, and we will tell you.
             </li>
+            <li>
+              When you are signed in, you can save other members' profiles for
+              quick access by clicking the heart icon. We store which profiles
+              you have saved. Only you can see your own saved list, nobody is
+              notified that you saved their profile, and the record disappears
+              if either profile is deleted.
+            </li>
           </ul>
         </section>
 
@@ -260,15 +267,13 @@ const GDPR: React.FC = () => {
             services.
           </p>
           <p>
-            e. We may contact you in regard to various services and events
-            operated and run by us and various services and events operated by
-            third parties who are in partnership with us. This Website may
-            include links to third-party websites, plug-ins and applications.
-            Clicking on those links or enabling those connections may allow
-            third parties to collect or share data about you. We do not control
-            these third-party websites and are not responsible for their privacy
-            statements. When you leave our Website, we encourage you to read the
-            privacy notice of every website you visit.
+            e. This Website may include links to third-party websites, plug-ins
+            and applications. Clicking on those links or enabling those
+            connections may allow third parties to collect or share data about
+            you. We do not control these third-party websites and are not
+            responsible for their privacy statements. When you leave our
+            Website, we encourage you to read the privacy notice of every
+            website you visit.
           </p>
           <p>
             f. Where we are required to do so by law, or by a binding order from

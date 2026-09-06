@@ -1,5 +1,6 @@
 import type DiscloseLevel from "../DiscloseLevel"
 import type MemberStatus from "../MemberStatus"
+import type { WebLink } from "./webLink"
 
 type Restricted<T> = T | null
 
@@ -44,10 +45,7 @@ export interface Member {
   aliases: string[] | null
   bands: string[] | null
   affiliations: Array<{ name: string; url: string | null }> | null
-  links: Array<{
-    url: string
-    service: string | null
-  }> | null
+  links: WebLink[] | null
   booking: BookingContact[] | null
   genres: string[] | null
   workfields: string[]

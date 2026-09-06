@@ -1,5 +1,6 @@
-import { useState, useEffect, useRef } from "react"
+import { useState, useRef } from "react"
 import type { PageSize } from "@/interfaces/models/search"
+import { useClickOutside } from "@/hooks/useClickOutside"
 import styles from "./search.module.scss"
 import Image from "next/image"
 import openArrow from "../../../public/symbols/arrow-down-black.svg"
@@ -20,26 +21,7 @@ const PageSizeSelector = ({ pageSize, setPageSize }: Props) => {
     setIsOpen(false)
   }
 
-  const handleClickOutside = (event: PointerEvent) => {
-    if (
-      dropdownRef.current &&
-      !dropdownRef.current.contains(event.target as Node)
-    ) {
-      setIsOpen(false)
-    }
-  }
-
-  // Close dropdown when clicking outside
-  useEffect(() => {
-    if (!isOpen) {
-      return
-    }
-
-    document.addEventListener("pointerdown", handleClickOutside)
-    return () => {
-      document.removeEventListener("pointerdown", handleClickOutside)
-    }
-  }, [isOpen])
+  useClickOutside([dropdownRef], [() => setIsOpen(false)], [isOpen])
 
   return (
     <div className={styles.pageSizeSelector} ref={dropdownRef}>

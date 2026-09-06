@@ -94,10 +94,25 @@ export async function updateMemberProfileAsAdmin(
       if (result.error.some((e) => e instanceof MemberNotFoundError)) {
         return { success: false, error: memberDeletedDuringEditError }
       }
-      return { success: false, error: result.error.map((e) => e.message) }
+      // admins read postgres's own text and look the failure up in the log,
+      // so they get the raw error where a member gets the safe message
+      return {
+        success: false,
+        error: result.error.map((e) =>
+          e.cause instanceof Error ? e.cause.message : e.message
+        ),
+      }
     }
     return { success: true, profile: result.value }
   } catch (error: unknown) {
-    return { success: false, ...describeDatabaseError(error) }
+    const described = describeDatabaseError(error)
+    // a domain violation the app should have caught still becomes an inline
+    // field error, same as for a member. anything else shows admins postgres's
+    // own text rather than a reference code: they can read it and look the
+    // failure up in the log. describeDatabaseError has logged it either way.
+    if ("errors" in described) {
+      return { success: false, ...described }
+    }
+    return { success: false, error: (error as Error).message }
   }
 }

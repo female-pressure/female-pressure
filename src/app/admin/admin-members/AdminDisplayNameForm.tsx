@@ -5,6 +5,7 @@ import type FormError from "@/interfaces/FormError"
 
 import { startTransition, useEffect, useState } from "react"
 import classnames from "classnames"
+import Link from "next/link"
 
 import { deleteKey } from "@/lib/object"
 import { useResettableActionState } from "@/hooks/action"
@@ -258,11 +259,29 @@ const AdminDisplayNameForm = ({
           <div>
             if a display name change is blocked, this is the admin procedure:
             <br />
-            1. set the slug_update interval in max_catalog to 1 sec
+            1. set the slug waiting period in{" "}
+            <Link
+              href="/admin/edit-catalogs/maximums"
+              target="_blank"
+              rel="noreferrer"
+              className="errorLink"
+            >
+              maximums
+            </Link>{" "}
+            to 1 sec
             <br />
             2. change the member's display name
             <br />
-            3. set the interval back to {slugChangeInterval} [don't skip this!]
+            3. set the interval in{" "}
+            <Link
+              href="/admin/edit-catalogs/maximums"
+              target="_blank"
+              rel="noreferrer"
+              className="errorLink"
+            >
+              maximums
+            </Link>{" "}
+            back to {slugChangeInterval} [don't skip this!]
           </div>
         </aside>
       </div>

@@ -1,0 +1,9 @@
+@use "../../styles/mixins.module" as m;
+@use "../../styles/variables.module" as v;
+
+.floatingMessage {
+  @include m.message-box;
+
+  background-color: v.$warning;
+  color: black;
+}

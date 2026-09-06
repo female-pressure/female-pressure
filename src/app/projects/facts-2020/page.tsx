@@ -7,6 +7,7 @@ import { buildAssetUrl } from "@/lib/app"
 import classnames from "classnames"
 
 import styles from "./facts-2020.module.scss"
+import EmbedConsentPlayer from "@/components/shared/EmbedConsentPlayer"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "FACTS 2020",
@@ -215,15 +216,17 @@ export default () => {
       </section>
 
       <section>
-        <div className="responsiveVideoWrapper">
-          <iframe
-            src="https://www.youtube-nocookie.com/embed/C6SxpQKh11Y?si=C23zNR1y0qYJhsKM"
-            title="YouTube video player"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            referrerPolicy="strict-origin-when-cross-origin"
-            allowFullScreen
-          />
-        </div>
+        <EmbedConsentPlayer
+          provider="youtube"
+          src="https://www.youtube-nocookie.com/embed/C6SxpQKh11Y?si=C23zNR1y0qYJhsKM"
+          variant="overlay"
+          externalHref="https://www.youtube.com/watch?v=C6SxpQKh11Y"
+          title="YouTube video player"
+          className="responsiveVideoWrapper"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          referrerPolicy="strict-origin-when-cross-origin"
+          allowFullScreen
+        />
       </section>
 
       <section>

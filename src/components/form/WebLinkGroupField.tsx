@@ -8,7 +8,8 @@ import {
   invalidUrlError,
 } from "@/lib/validation/errorMessages"
 import {
-  normalizeUrlForStorage,
+  normalizeUrlForDisplay,
+  urlKey,
   urlValidator,
 } from "@/lib/validation/validators"
 
@@ -22,11 +23,14 @@ import xSymbol from "../../../public/symbols/xSymbol.svg"
 import xSymbolError from "../../../public/symbols/xSymbolError.svg"
 
 import addableStyles from "./AddableField.module.scss"
+import { makeId } from "@/lib/id"
+
 import styles from "./WebLinkGroupField.module.scss"
 import formStyles from "./Form.module.scss"
+import type { WebLink } from "@/interfaces/models/webLink"
 
 interface Props {
-  links: Array<{ url: string; service: string | null }>
+  links: WebLink[]
   setLinks: (links: Props["links"]) => void
   maxFields: number
   errors?: string[]
@@ -38,13 +42,8 @@ interface Props {
 
 interface WebLinkEntry {
   id: string
-  link: { url: string; service: string | null }
+  link: WebLink
 }
-
-const makeId = () =>
-  typeof crypto !== "undefined" && "randomUUID" in crypto
-    ? crypto.randomUUID()
-    : `id-${Math.random().toString(36).slice(2)}`
 
 const WebLinkGroupField = (props: Props) => {
   const [currentLink, setCurrentLink] = useState<string>("")
@@ -64,24 +63,15 @@ const WebLinkGroupField = (props: Props) => {
     )
   }, [links.length])
 
-  const normalizeUrlForCompare = (value: string) => {
-    const trimmed = value.trim()
-    if (!trimmed) {
-      return ""
-    }
-    const parsed = urlValidator.safeParse(trimmed)
-    return parsed.success ? parsed.data : trimmed.toLowerCase()
-  }
-
   const isDuplicateUrl = (url: string, skipIndex?: number) => {
-    const normalized = normalizeUrlForCompare(url)
+    const normalized = urlKey(url)
     if (!normalized) {
       return false
     }
 
     const existing = links
       .filter((_, i) => i !== skipIndex)
-      .map((link) => normalizeUrlForCompare(link.url))
+      .map((link) => urlKey(link.url))
       .filter(Boolean)
 
     return existing.includes(normalized)
@@ -116,7 +106,7 @@ const WebLinkGroupField = (props: Props) => {
     if (!validateCurrentLink(trimmed)) {
       return
     }
-    const normalized = normalizeUrlForStorage(trimmed)
+    const normalized = normalizeUrlForDisplay(trimmed)
     const service = detectServiceFromUrl(normalized)
     setIds((prev) => [...prev, makeId()])
     props.setLinks([...(props.links ?? []), { url: normalized, service }])
@@ -156,10 +146,7 @@ const WebLinkGroupField = (props: Props) => {
     return null
   }
 
-  const renderLinkBody = (
-    link: { url: string; service: string | null },
-    index: number
-  ) => {
+  const renderLinkBody = (link: WebLink, index: number) => {
     const service = link.service || detectServiceFromUrl(link.url)
     const linkError = getLinkError(link.url || "", index)
     // a valid, saved url makes the service icon a shortcut that opens the link
@@ -210,7 +197,7 @@ const WebLinkGroupField = (props: Props) => {
                 return
               }
 
-              const normalized = normalizeUrlForStorage(trimmed)
+              const normalized = normalizeUrlForDisplay(trimmed)
               const nextLinks = [...links]
               const nextService = detectServiceFromUrl(normalized) || "weblink"
               nextLinks[index] = { url: normalized, service: nextService }

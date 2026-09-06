@@ -69,7 +69,7 @@ const Imprint: React.FC = () => {
             data mining [tdm] in accordance with article 4(3) of the eu
             copyright directive [directive (EU) 2019/790] and § 42h of the
             austrian copyright act [urhg]. automated data extraction [scraping],
-            harvesting, or harvesting of personal profiles, names, or contact
+            harvesting, or collection of personal profiles, names, or contact
             data for the purpose of training machine learning models, artificial
             intelligence tools, or commercial databases is strictly prohibited
             without explicit written permission.

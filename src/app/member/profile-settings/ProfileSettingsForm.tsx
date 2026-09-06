@@ -1,34 +1,29 @@
 "use client"
 
-import type { BookingContact, Member } from "@/interfaces/models/members"
+import type { Member } from "@/interfaces/models/members"
 import type { WorkFields, Genres } from "@/interfaces/models/search"
 import type { MaxCatalogLimits } from "@/interfaces/models/maxCatalog"
 import type DiscloseLevel from "@/interfaces/DiscloseLevel"
-import type FormError from "@/interfaces/FormError"
 
 import classnames from "classnames"
-import { startTransition, useState, useEffect, useRef, useMemo } from "react"
+import { startTransition, useState, useEffect, useMemo } from "react"
 import React from "react"
 
 import { deleteKey } from "@/lib/object"
 import {
-  aliasMatchesDisplayNameError,
   invalidUrlError,
-  nonEmptyNameError,
+  profileLockedMessage,
 } from "@/lib/validation/errorMessages"
 import {
   memberProfileSettingsSchema,
   adminOnlyProfileSettingsSchema,
 } from "@/lib/validation/schemas"
 import { fieldLabel } from "@/lib/validation/fieldLabels"
-import {
-  normalizePhone,
-  profileSettingsValidators as fieldValidators,
-  urlValidator,
-} from "../../../lib/validation/validators"
+import { fieldsWithDuplicates } from "@/lib/validation/duplicates"
+import { profileSettingsValidators as fieldValidators } from "@/lib/validation/validators"
 
 import { useResettableActionState } from "@/hooks/action"
-import { useClickOutside } from "@/hooks/useClickOutside"
+import { useProfileFormFields } from "@/hooks/useProfileFormFields"
 import { update } from "./actions"
 
 import AddableField from "@/components/form/AddableField"
@@ -39,6 +34,7 @@ import CustomSelect from "@/components/form/CustomSelect"
 import LocationsField from "@/components/form/LocationsField"
 import WorkFieldsAndGenresField from "@/components/form/WorkfieldsAndGenresField"
 import FlashMessage from "@/components/shared/FlashMessage"
+import FloatingMessage from "@/components/shared/FloatingMessage"
 import InfoBubble from "@/components/shared/InfoBubble"
 import InputError from "@/components/form/InputError"
 import ProfileUrlCopy from "@/components/shared/ProfileUrlCopy"
@@ -47,7 +43,6 @@ import WebLinkGroupField from "@/components/form/WebLinkGroupField"
 import PrivacySelector from "./PrivacySelector"
 
 import styles from "@/components/form/Form.module.scss"
-import flashStyles from "@/components/shared/FlashMessage.module.scss"
 import profileStyles from "./ProfileSettingsForm.module.scss"
 
 type FormState = "success" | "validation-error" | "backend-error" | null
@@ -70,32 +65,43 @@ const ProfileSettingsForm = ({
   isLocked = false,
 }: ProfileSettingsFormProps) => {
   const isAdminOnly = profile.member_status === "admin_only"
-  const [formData, setFormData] = useState<Member>(profile)
-  const [errors, setErrors] = useState<FormError>({})
-  const [locationsOpen, setLocationsOpen] = useState(false)
-  const [workFieldsOpen, setWorkFieldsOpen] = useState(false)
-  const [genresOpen, setGenresOpen] = useState(false)
-  const [selectedWorkFields, setSelectedWorkFields] = useState<string[]>(
-    profile.workfields || []
-  )
-  const [selectedGenres, setSelectedGenres] = useState<string[]>(
-    profile.genres || []
-  )
+
+  const {
+    formData,
+    setFormData,
+    errors,
+    setErrors,
+    selectedWorkFields,
+    selectedGenres,
+    locationsOpen,
+    setLocationsOpen,
+    workFieldsOpen,
+    setWorkFieldsOpen,
+    genresOpen,
+    setGenresOpen,
+    locationRef,
+    workFieldsRef,
+    genresRef,
+    aliasValidator,
+    handleChange,
+    handleBlur,
+    setLocations,
+    setLinks,
+    removeLocation,
+    handleWorkFieldSelect,
+    handleGenreSelect,
+    setBookingContacts,
+  } = useProfileFormFields({
+    profile,
+    maxCatalogLimits,
+    lastNameValidator: memberProfileSettingsSchema.shape.last_name,
+  })
+
   const [formState, setFormState] = useState<FormState>(null)
   const [flashMessage, setFlashMessage] = useState<{
     message: string
     variant: "error" | "success"
   } | null>(null)
-
-  const aliasValidator = useMemo(() => {
-    const trimmedDisplayName = profile.display_name?.trim() ?? ""
-    const normalizedDisplayName = trimmedDisplayName.toLowerCase()
-    return fieldValidators.alias
-      .refine((value) => value.trim().toLowerCase() !== normalizedDisplayName, {
-        message: aliasMatchesDisplayNameError,
-      })
-      .refine((value) => value.trim() !== "", { message: nonEmptyNameError })
-  }, [profile.display_name])
 
   const updateWithAdditionalData = update.bind(null, formData)
   const [state, formAction, isFormPending, resetForm] =
@@ -105,10 +111,6 @@ const ProfileSettingsForm = ({
       success: false,
       profile,
     })
-
-  const locationRef = useRef<HTMLDivElement>(null)
-  const workFieldsRef = useRef<HTMLDivElement>(null)
-  const genresRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     startTransition(resetForm)
@@ -168,99 +170,6 @@ const ProfileSettingsForm = ({
     }
   }, [JSON.stringify(state.errors)])
 
-  useClickOutside(
-    [locationRef, workFieldsRef, genresRef],
-    [
-      () => setLocationsOpen(false),
-      () => setWorkFieldsOpen(false),
-      () => setGenresOpen(false),
-    ],
-    [locationsOpen, workFieldsOpen, genresOpen]
-  )
-
-  const nullEmptyString = (value: string) => (value === "" ? null : value)
-
-  const singleFieldValidators = {
-    first_name: memberProfileSettingsSchema.shape.first_name,
-    last_name: memberProfileSettingsSchema.shape.last_name,
-    nickname: memberProfileSettingsSchema.shape.nickname,
-    phone: memberProfileSettingsSchema.shape.phone,
-  }
-
-  const validateField = (name: string, value: string) => {
-    const validator =
-      singleFieldValidators[name as keyof typeof singleFieldValidators]
-    if (!validator) {
-      return
-    }
-    const result = validator.safeParse(value)
-    setErrors((prev) =>
-      result.success
-        ? deleteKey(prev, name)
-        : {
-            ...prev,
-            [name]: [result.error.issues[0]?.message || "invalid value"],
-          }
-    )
-  }
-
-  // a value that was already invalid when the page opened gets its message
-  // straight away, so the field itself carries the outline and the explanation
-  // instead of only the warning at the top. members migrated from the legacy
-  // site with no last name are the case this exists for.
-  useEffect(() => {
-    Object.keys(singleFieldValidators).forEach((name) => {
-      const value = formData[name as keyof typeof formData]
-      validateField(name, typeof value === "string" ? value : "")
-    })
-    // runs once, on mount
-  }, [])
-
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => {
-    const { name, value } = e.target
-
-    // a value that lands in a field nobody is typing in was not typed: browser
-    // autofill, a paste into an unfocused field, an extension. it never gets a
-    // blur, so it has to be normalized and checked here. otherwise it sits in
-    // state invalid and invisible, and the save button stays off with nothing
-    // on the page to explain why.
-    const wasTyped = document.activeElement === e.target
-    const stored = !wasTyped && name === "phone" ? normalizePhone(value) : value
-
-    setFormData({ ...formData, [name]: nullEmptyString(stored) })
-
-    if (!wasTyped) {
-      validateField(name, stored)
-      return
-    }
-
-    // while the member is typing, an error is cleared but not raised: a
-    // half-typed value is not a mistake yet. blur decides.
-    if (errors && errors[name]) {
-      setErrors(deleteKey(errors, name))
-    }
-  }
-
-  const handleBlur = (
-    e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => {
-    const { name, value } = e.target
-
-    if (name === "phone") {
-      const normalized = normalizePhone(value)
-      setFormData((prev) => ({
-        ...prev,
-        phone: nullEmptyString(normalized),
-      }))
-      validateField(name, normalized)
-      return
-    }
-
-    validateField(name, value)
-  }
-
   const handleDiscloseChange = async (name: string, value: DiscloseLevel) => {
     const result = await fetch("/api/member/set-disclose-level", {
       method: "PUT",
@@ -280,57 +189,6 @@ const ProfileSettingsForm = ({
     } else {
       setFormState("backend-error")
     }
-  }
-
-  const setLocations = (locations: Array<{ geo_id: string; name: string }>) => {
-    setFormData({ ...formData, locations })
-    if (errors) {
-      setErrors(deleteKey(errors, "locations"))
-    }
-  }
-
-  const setLinks = (
-    links: Array<{ url: string; service: string | null }> | null
-  ) => {
-    setFormData({ ...formData, links })
-    setErrors((prev) => deleteKey(prev, "links"))
-  }
-
-  const removeLocation = (index: number) => {
-    setFormData({
-      ...formData,
-      locations: formData.locations.filter((_, i) => i !== index),
-    })
-    setErrors((prev) => deleteKey(prev, "locations"))
-  }
-
-  const handleWorkFieldSelect = (selected: string[]) => {
-    const isAdding = selected.length > selectedWorkFields.length
-    if (isAdding && selected.length > maxCatalogLimits.work_fields) {
-      return
-    }
-    setSelectedWorkFields(selected)
-    setFormData({ ...formData, workfields: selected })
-    if (errors) {
-      setErrors(deleteKey(errors, "workfields"))
-    }
-  }
-
-  const handleGenreSelect = (selected: string[]) => {
-    const isAdding = selected.length > selectedGenres.length
-    if (isAdding && selected.length > maxCatalogLimits.genres) {
-      return
-    }
-    setSelectedGenres(selected)
-    setFormData({ ...formData, genres: selected })
-    if (errors) {
-      setErrors(deleteKey(errors, "genres"))
-    }
-  }
-
-  const setBookingContacts = (booking: BookingContact[]) => {
-    setFormData({ ...formData, booking })
-    setErrors((prev) => deleteKey(prev, "booking"))
   }
 
   // which fields fail the schema, so the note above the save button can name
@@ -416,88 +274,34 @@ const ProfileSettingsForm = ({
     return false
   }, [JSON.stringify(formData), JSON.stringify(state.profile), profile])
 
-  // the database refuses a repeated affiliation name, affiliation url, web
-  // link or booking contact. mirror those rules here so the save button stays
-  // off rather than the save failing on a constraint.
-  const hasDuplicates = useMemo(() => {
-    const repeats = (list: string[]) => {
-      const kept = list.filter(Boolean)
-      return new Set(kept).size !== kept.length
-    }
-
-    const urlKey = (url: string | null | undefined) => {
-      const trimmed = (url ?? "").trim()
-      if (!trimmed) {
-        return ""
-      }
-      const parsed = urlValidator.safeParse(trimmed)
-      return parsed.success ? parsed.data : trimmed.toLowerCase()
-    }
-
-    const affiliations = formData.affiliations ?? []
-
-    return (
-      repeats(affiliations.map((a) => a.name.trim().toLowerCase())) ||
-      repeats(affiliations.map((a) => urlKey(a.url))) ||
-      repeats((formData.links ?? []).map((l) => urlKey(l.url))) ||
-      repeats(
-        (formData.booking ?? []).map((c) => {
-          const value =
-            urlKey(c.web_link) ||
-            (c.email ?? "").trim().toLowerCase() ||
-            (c.phone ?? "").trim().replace(/\s+/g, " ")
-          if (!value) {
-            return ""
-          }
-          return [
-            (c.name ?? "").trim().toLowerCase(),
-            value,
-            (c.region ?? "").trim().toLowerCase(),
-          ].join("|")
-        })
-      )
-    )
-  }, [formData])
+  // mirrors the unique indexes on names, so the save button stays off rather
+  // than the save failing on a constraint. see lib/validation/duplicates.
+  const duplicateFields = useMemo(
+    () => fieldsWithDuplicates(formData),
+    [formData]
+  )
 
   // the form is dirty but something in it will not pass, so the save button is
   // off and the note below it says which field
-  const saveBlocked = hasFormChanged && !isFormValid
+  const blockedFields = [...new Set([...invalidFields, ...duplicateFields])]
+  const saveBlocked = hasFormChanged && blockedFields.length > 0
 
   const canFormBeSaved =
     !isFormPending &&
     isFormValid &&
     hasFormChanged &&
     !isLocked &&
-    !hasDuplicates
+    duplicateFields.length === 0
 
   return (
     <div className={profileStyles.memberSettings}>
       <form action={formAction} className={styles.formWrapper}>
-        {isLocked && (
-          <div
-            className={classnames(
-              flashStyles.flashMessage,
-              flashStyles.warningFlashMessage
-            )}
-          >
-            <span className={flashStyles.message}>
-              an admin is currently updating your profile. editing is paused for
-              a few minutes [please check back shortly].
-            </span>
-          </div>
-        )}
+        {isLocked && <FloatingMessage>{profileLockedMessage}</FloatingMessage>}
         {!isLocked && loadProblems.length > 0 && (
-          <div
-            className={classnames(
-              flashStyles.flashMessage,
-              flashStyles.warningFlashMessage
-            )}
-          >
-            <span className={flashStyles.message}>
-              please check the following before you can save changes:{" "}
-              {loadProblems.map(fieldLabel).join(", ")}
-            </span>
-          </div>
+          <FloatingMessage>
+            please check the following before you can save changes:{" "}
+            {loadProblems.map(fieldLabel).join(", ")}
+          </FloatingMessage>
         )}
         <fieldset
           disabled={isLocked}
@@ -1022,7 +826,7 @@ const ProfileSettingsForm = ({
 
           {saveBlocked && (
             <p className={styles.saveBlockedNote} aria-live="polite">
-              please check {invalidFields.map(fieldLabel).join(", ")} before
+              please check {blockedFields.map(fieldLabel).join(", ")} before
               saving
             </p>
           )}

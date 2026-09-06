@@ -7,6 +7,7 @@ import Link from "next/link"
 import PageSizeControl from "@/components/admin/PageSizeControl"
 import AdminSortIcon from "@/components/vectors/AdminSortIcon"
 import { PaginationFooter } from "@/components/admin/PaginationFooter"
+import { useClickOutside } from "@/hooks/useClickOutside"
 
 import styles from "../../join-requests/pending-join-requests/JoinRequestsTable.module.scss"
 import adminStyles from "./AdminsTable.module.scss"
@@ -113,21 +114,11 @@ const AdminsTable = ({ admins, initialRole }: Props) => {
     }
   }, [currentPage, pages])
 
-  useEffect(() => {
-    if (selectedId === null) {
-      return
-    }
-    const handleOutsideClick = (event: MouseEvent) => {
-      if (!selectedRowGroupRef.current) {
-        return
-      }
-      if (!selectedRowGroupRef.current.contains(event.target as Node)) {
-        setSelectedId(null)
-      }
-    }
-    document.addEventListener("mousedown", handleOutsideClick)
-    return () => document.removeEventListener("mousedown", handleOutsideClick)
-  }, [selectedId])
+  useClickOutside(
+    [selectedRowGroupRef],
+    [() => setSelectedId(null)],
+    [selectedId !== null]
+  )
 
   const toggleSort = (nextKey: SortKey) => {
     if (nextKey === sortKey) {

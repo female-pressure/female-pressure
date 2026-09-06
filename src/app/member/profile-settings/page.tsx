@@ -18,7 +18,7 @@ export const metadata: Metadata = GenerateMetaData({
 
 const MemberSettingsPage = async () => {
   await connection()
-  const { member } = await redirectIfNotLoggedIn()
+  const { member } = await redirectIfNotLoggedIn("/member/profile-settings")
 
   const availableWorkFields = await getWorkFields()
   const availableGenres = await getGenres()

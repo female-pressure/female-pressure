@@ -1,9 +1,11 @@
 import { runQuery, runUpdateQuery } from "../db"
-import type Project from "../../interfaces/models/projects"
+import type Project from "@/interfaces/models/projects"
 
 interface ProjectAdminRow {
   year_from: number
   year_to: number | null
+  // nullable in the table, but computed by its default and never written by
+  // insertProject, so a row always has one
   year: string
   project: string
   img: string
@@ -155,3 +157,5 @@ export {
   updateProject,
   deleteProject,
 }
+
+export type { ProjectAdminRow, ProjectKey }

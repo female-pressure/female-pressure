@@ -1,7 +1,17 @@
 "use client"
 
-import { useEffect, useState, useRef } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
+import { useClickOutside } from "@/hooks/useClickOutside"
 import style from "./FlashMessage.module.scss"
+
+// notice is 0 on purpose: it stays until dismissed.
+const defaultDurations = {
+  success: 4,
+  error: 10,
+  warning: 7,
+  notice: 0,
+  deleted: 4,
+}
 
 interface Props {
   children: React.ReactNode
@@ -20,52 +30,36 @@ export default function FlashMessage({
 }: Props) {
   const [show, setShow] = useState(isVisible)
   const messageRef = useRef<HTMLDivElement>(null)
-  const timerRef = useRef<NodeJS.Timeout | null>(null)
 
-  const defaultDurations = {
-    success: 4,
-    error: 10,
-    warning: 7,
-    notice: 0,
-    deleted: 4,
-  }
-  const durationToUse = duration || defaultDurations[variant]
+  const durationToUse = duration ?? defaultDurations[variant]
 
-  function dismiss() {
+  // callback lives in a ref so dismiss can stay stable across renders. Callers
+  // pass an inline arrow, which changes identity on every parent render; with
+  // that in the timer's dependencies the timeout would be cleared and re-armed
+  // each time, and a message could outlive its duration indefinitely.
+  const callbackRef = useRef(callback)
+  useEffect(() => {
+    callbackRef.current = callback
+  })
+
+  const dismiss = useCallback(() => {
     setShow(false)
-    if (callback) {
-      callback()
-    }
-  }
+    callbackRef.current?.()
+  }, [])
 
   useEffect(() => {
-    if (timerRef.current) {
-      clearTimeout(timerRef.current)
-    }
     setShow(isVisible)
+  }, [isVisible])
 
-    if (isVisible && durationToUse > 0) {
-      timerRef.current = setTimeout(dismiss, durationToUse * 1000)
+  useEffect(() => {
+    if (!show || durationToUse <= 0) {
+      return
     }
+    const timer = setTimeout(dismiss, durationToUse * 1000)
+    return () => clearTimeout(timer)
+  }, [show, durationToUse, dismiss])
 
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        messageRef.current &&
-        !messageRef.current.contains(event.target as Node)
-      ) {
-        dismiss()
-      }
-    }
-
-    document.addEventListener("mousedown", handleClickOutside)
-
-    return () => {
-      if (timerRef.current) {
-        clearTimeout(timerRef.current)
-      }
-      document.removeEventListener("mousedown", handleClickOutside)
-    }
-  }, [isVisible, duration])
+  useClickOutside([messageRef], [dismiss], [show])
 
   if (!show) {
     return null

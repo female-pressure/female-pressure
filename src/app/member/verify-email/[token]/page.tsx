@@ -10,6 +10,7 @@ import FlowResult from "@/components/member/FlowResult"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import VerifyEmailProcess from "./VerifyEmailProcess"
+import { logError } from "@/lib/log"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "verify email",
@@ -28,8 +29,7 @@ const VerifyEmail = async ({ params }: Props) => {
     const decoded = Buffer.from(token, "base64").toString("ascii")
     decrypted = decryptObject<VerifyEmailMember>(decoded)
   } catch (e) {
-    // eslint-disable-next-line no-console
-    console.error(e)
+    logError(e)
     return (
       <FlowResult status="error" title="link invalid">
         sorry, the link you have clicked is invalid.

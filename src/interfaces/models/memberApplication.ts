@@ -13,6 +13,7 @@ export type JoinRequest = {
   last_name: string | null
   artist_name?: string | null
   email: string | null
+  email_tobe: string | null
   email_verified: string | null
   locked_by: string | null
   special_gender: boolean | null

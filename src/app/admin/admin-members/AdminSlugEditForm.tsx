@@ -2,6 +2,7 @@
 
 import { startTransition, useEffect, useState } from "react"
 import classnames from "classnames"
+import Link from "next/link"
 
 import { useResettableActionState } from "@/hooks/action"
 import { updateMemberSlugAsAdmin } from "./adminAccountActions"
@@ -175,11 +176,29 @@ const AdminSlugEditForm = ({
           <div>
             if a slug update is blocked, this is the admin procedure:
             <br />
-            1. set the slug_update interval in max_catalog to 1 sec
+            1. set the slug waiting period in{" "}
+            <Link
+              href="/admin/edit-catalogs/maximums"
+              target="_blank"
+              rel="noreferrer"
+              className="errorLink"
+            >
+              maximums
+            </Link>{" "}
+            to 1 sec
             <br />
             2. change the slug
             <br />
-            3. set the interval back to {slugChangeInterval} [don't skip this!]
+            3. set the interval in{" "}
+            <Link
+              href="/admin/edit-catalogs/maximums"
+              target="_blank"
+              rel="noreferrer"
+              className="errorLink"
+            >
+              maximums
+            </Link>{" "}
+            back to {slugChangeInterval} [don't skip this!]
           </div>
         </aside>
       </div>

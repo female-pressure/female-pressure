@@ -20,6 +20,7 @@ import { PaginationFooter } from "@/components/admin/PaginationFooter"
 import type { PageSize } from "@/interfaces/models/search"
 import { buildUrl } from "@/lib/app"
 import { COMING_SOON_INFO, COMING_SOON_LABEL } from "@/lib/events"
+import { eventMatcher } from "@/lib/search"
 import styles from "./events.module.scss"
 
 type Props = {
@@ -30,12 +31,6 @@ type Props = {
 
 const eventKey = (event: Pick<Events, "date" | "event" | "location">) =>
   `${event.date.slice(0, 10)}\u0000${event.event}\u0000${event.location}`
-
-const eventMatchesTerm = (event: Events, term: string) =>
-  event.event.toLowerCase().includes(term) ||
-  event.location.toLowerCase().includes(term) ||
-  (event.city ?? "").toLowerCase().includes(term) ||
-  event.lineup.some((artist) => artist.artist.toLowerCase().includes(term))
 
 const EditEventsManager = ({ events, intros, connectors }: Props) => {
   const router = useRouter()
@@ -124,11 +119,11 @@ const EditEventsManager = ({ events, intros, connectors }: Props) => {
   const upcomingEvents = sortedEvents.filter((event) => event.date >= today)
   const hasPastEvents = sortedEvents.length > upcomingEvents.length
   const baseEvents = showPastEvents ? sortedEvents : upcomingEvents
-  const searchTermLower = searchTerm.trim().toLowerCase()
+  const trimmedSearch = searchTerm.trim()
   const displayEvents =
-    searchTermLower === ""
+    trimmedSearch === ""
       ? baseEvents
-      : baseEvents.filter((event) => eventMatchesTerm(event, searchTermLower))
+      : baseEvents.filter(eventMatcher(trimmedSearch))
 
   const pages =
     pageSize === "all" ? 0 : Math.ceil(displayEvents.length / pageSize)

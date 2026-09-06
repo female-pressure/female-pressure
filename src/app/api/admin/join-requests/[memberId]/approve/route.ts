@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
 
 import footer from "@/email/footer"
-import { auth } from "@/lib/auth-server"
+import { requireAdminSection } from "@/lib/auth-server"
 import { buildUrl } from "@/lib/app"
 import { createRandomString } from "@/lib/auth"
 import { sendMail } from "@/lib/email"
@@ -10,6 +10,7 @@ import { approveMemberApplication } from "@/db/models/memberApplicationModel"
 import { getMaxCatalogInterval } from "@/db/models/maxCatalogModel"
 import { formatDuration } from "@/lib/timeFormat"
 import { composeApproveEmail } from "@/email/ApproveEmail"
+import { logError } from "@/lib/log"
 
 type RouteContext = {
   params: Promise<{ memberId: string }>
@@ -24,15 +25,10 @@ const approveBodySchema = z.object({
 })
 
 export async function POST(req: NextRequest, context: RouteContext) {
-  const session = await auth()
-  if (!session?.user?.memberId) {
-    return NextResponse.json({ error: "unauthorized" }, { status: 401 })
+  const { denied } = await requireAdminSection("join-requests")
+  if (denied) {
+    return denied
   }
-
-  if (!session?.user?.isAdmin) {
-    return NextResponse.json({ error: "forbidden" }, { status: 403 })
-  }
-
   try {
     const { memberId } = await context.params
     const { intro, outro } = approveBodySchema.parse(await req.json())
@@ -81,8 +77,7 @@ export async function POST(req: NextRequest, context: RouteContext) {
         { status: 400 }
       )
     }
-    // eslint-disable-next-line no-console
-    console.error(e)
+    logError(e)
     return NextResponse.json(
       { error: "join request could not be approved" },
       { status: 500 }

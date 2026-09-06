@@ -1,8 +1,9 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useRef, useState } from "react"
 
 import LocationSearchField from "@/components/form/LocationSearchField"
+import { useClickOutside } from "@/hooks/useClickOutside"
 import MaskedIcon from "@/components/shared/MaskedIcon"
 import xSymbol from "../../../public/symbols/xSymbol.svg"
 import styles from "./CitySearchField.module.scss"
@@ -24,21 +25,11 @@ const CitySearchField = ({
   const containerRef = useRef<HTMLDivElement | null>(null)
   const [isDropdownOpen, setIsDropdownOpen] = useState(false)
 
-  useEffect(() => {
-    if (!isDropdownOpen) {
-      return
-    }
-    const closeOnOutsideClick = (event: MouseEvent) => {
-      if (
-        containerRef.current &&
-        !containerRef.current.contains(event.target as Node)
-      ) {
-        setIsDropdownOpen(false)
-      }
-    }
-    document.addEventListener("mousedown", closeOnOutsideClick)
-    return () => document.removeEventListener("mousedown", closeOnOutsideClick)
-  }, [isDropdownOpen])
+  useClickOutside(
+    [containerRef],
+    [() => setIsDropdownOpen(false)],
+    [isDropdownOpen]
+  )
 
   if (value) {
     return (

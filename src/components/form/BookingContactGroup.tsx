@@ -9,9 +9,10 @@ import {
   bookingRegionValidator,
   bookingNameValidator,
   normalizePhone,
-  normalizeUrlForStorage,
+  normalizeUrlForDisplay,
   optionalEmailAddressValidator,
   phoneValidator,
+  urlKey,
   urlValidator,
 } from "@/lib/validation/validators"
 import { duplicateEntryError } from "@/lib/validation/errorMessages"
@@ -249,20 +250,11 @@ const BookingContactGroup = ({
   const normalizeEmail = (val: string | null | undefined) =>
     (val ?? "").trim().toLowerCase()
 
-  const normalizeWebLink = (val: string | null | undefined) => {
-    const trimmed = (val ?? "").trim()
-    if (!trimmed) {
-      return ""
-    }
-    const parsed = urlValidator.safeParse(trimmed)
-    return parsed.success ? parsed.data : trimmed.toLowerCase()
-  }
-
   const phoneKey = (val: string | null | undefined) => normalizePhone(val ?? "")
 
   const getContactKey = (contact: BookingContact) => {
     const firstValue =
-      normalizeWebLink(contact.web_link) ||
+      urlKey(contact.web_link) ||
       normalizeEmail(contact.email) ||
       phoneKey(contact.phone)
     if (!firstValue) {
@@ -531,7 +523,7 @@ const BookingContactGroup = ({
     if (field === "web_link") {
       const typed = (list[index]?.web_link ?? "").trim()
       if (typed) {
-        const normalized = normalizeUrlForStorage(typed)
+        const normalized = normalizeUrlForDisplay(typed)
         if (normalized !== list[index]?.web_link) {
           list = list.map((c, i) =>
             i === index ? { ...c, web_link: normalized } : c

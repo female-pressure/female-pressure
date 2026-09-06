@@ -53,6 +53,15 @@ export default function JoinRequestDetail({
   const [useDuplicateTemplate, setUseDuplicateTemplate] = useState(false)
 
   const isDuplicate = (request.possible_duplicates?.length ?? 0) > 0
+  // an applicant who has not verified yet has the address in email_tobe and a
+  // null email;
+  const isUnverifiedEmail = !request.email && !!request.email_tobe
+  const emailAddress = isUnverifiedEmail ? request.email_tobe : request.email
+  // nothing here can be acted on until the applicant has verified their email:
+  // the actions are refused server-side anyway, and the message drafts would
+  // never be sent. read-only rather than disabled keeps them selectable and
+  // picks up .detailTextarea:read-only { cursor: default }.
+  const canAct = !!request.email_verified
 
   useEffect(() => {
     const hello = greeting(request.first_name ?? "")
@@ -111,13 +120,18 @@ export default function JoinRequestDetail({
             styles.detailTopCellEmail
           )}
         >
-          <label className={styles.detailLabel}>email</label>
-          {request.email ? (
+          <label className={styles.detailLabel}>
+            {isUnverifiedEmail ? "unverified email" : "email"}
+          </label>
+          {emailAddress ? (
             <Link
-              href={`mailto:${request.email}` as Route}
-              className="clickLink"
+              href={`mailto:${emailAddress}` as Route}
+              className={classnames(
+                "clickLink",
+                isUnverifiedEmail && styles.unverifiedEmail
+              )}
             >
-              {request.email}
+              {emailAddress}
             </Link>
           ) : (
             <span>-</span>
@@ -200,6 +214,7 @@ export default function JoinRequestDetail({
                   styles.composerIntro
                 )}
                 aria-label="approval message intro"
+                readOnly={!canAct}
                 rows={5}
                 value={approveIntro}
                 onChange={(e) => setApproveIntro(e.target.value)}
@@ -223,6 +238,7 @@ export default function JoinRequestDetail({
                   styles.composerSegment
                 )}
                 aria-label="approval message closing"
+                readOnly={!canAct}
                 rows={3}
                 value={approveOutro}
                 onChange={(e) => setApproveOutro(e.target.value)}
@@ -235,7 +251,7 @@ export default function JoinRequestDetail({
               styles.detailActionButton,
               styles.approveButton
             )}
-            disabled={!request.email_verified}
+            disabled={!canAct}
             onClick={() =>
               approveRequest(request, {
                 intro: approveIntro,
@@ -284,6 +300,7 @@ export default function JoinRequestDetail({
                       styles.composerIntro
                     )}
                     aria-label="decline message intro"
+                    readOnly={!canAct}
                     rows={10}
                     value={declineIntro}
                     onChange={(e) => setDeclineIntro(e.target.value)}
@@ -305,6 +322,7 @@ export default function JoinRequestDetail({
                       styles.composerIntro
                     )}
                     aria-label="decline message closing"
+                    readOnly={!canAct}
                     rows={7}
                     value={declineOutro}
                     onChange={(e) => setDeclineOutro(e.target.value)}
@@ -318,6 +336,7 @@ export default function JoinRequestDetail({
                     styles.composerSegment
                   )}
                   aria-label="decline message"
+                  readOnly={!canAct}
                   rows={6}
                   value={declineBody}
                   onChange={(e) => setDeclineBody(e.target.value)}
@@ -331,7 +350,7 @@ export default function JoinRequestDetail({
               styles.detailActionButton,
               styles.declineButton
             )}
-            disabled={!request.email_verified}
+            disabled={!canAct}
             onClick={() =>
               useDuplicateTemplate
                 ? declineRequest(request, {
@@ -381,7 +400,7 @@ export default function JoinRequestDetail({
               styles.detailActionButton,
               styles.deleteButton
             )}
-            disabled={!request.email_verified}
+            disabled={!canAct}
             onClick={() => deleteRequest(request)}
           >
             delete request

@@ -1,6 +1,7 @@
 import type { Role } from "@/interfaces/Role"
 import type AdminLevel from "@/interfaces/AdminLevel"
 import { headers } from "next/headers"
+import { NextResponse } from "next/server"
 import { forbidden } from "next/navigation"
 import { getMemberById } from "@/db/models/authModel"
 import {
@@ -9,7 +10,7 @@ import {
   sessionNeedsRefresh,
 } from "@/db/models/sessionModel"
 import { SESSION_COOKIE_NAME, isAdminRole } from "@/lib/auth-plugin"
-import { hasAdminLevel } from "@/lib/adminAccess"
+import { ADMIN_SECTION_MIN_LEVEL, hasAdminLevel } from "@/lib/adminAccess"
 
 export class AuthenticationError extends Error {}
 
@@ -106,15 +107,63 @@ export async function auth(): Promise<Session | null> {
   }
 }
 
-export async function requireSuperadmin() {
+/**
+ * The superadmin rule, with the session for callers that need the acting
+ * admin's own id afterwards. One implementation, so requireSuperadmin below and
+ * anything that needs the session cannot drift apart.
+ */
+export async function requireSuperadminSession() {
   const session = await auth()
   if (!session?.user) {
-    return "not logged in"
+    return { problem: "not logged in" as const, session: null }
   }
   if (session.user.role !== "superadmin") {
-    return "not authorized"
+    return { problem: "not authorized" as const, session: null }
   }
-  return null
+  return { problem: null, session }
+}
+
+/**
+ * The same rule for the server actions, which put the message into their own
+ * { success, error } result: the problem, or null when the caller may proceed.
+ */
+export async function requireSuperadmin() {
+  const { problem } = await requireSuperadminSession()
+  return problem
+}
+
+/**
+ * Section guard for admin API routes. Returns the response to return when the
+ * caller may not proceed: 401 when nobody is logged in, 403 when someone is but
+ * their admin level is below the section's minimum.
+ *
+ * The level comes from ADMIN_SECTION_MIN_LEVEL, the same map the header menu
+ * and the section layouts read, so an endpoint can never disagree with the menu
+ * that offers it or the page that hosts it. Hardcoding a role here is what would
+ * let them drift.
+ *
+ * requireSuperadmin stays for the server actions, which want the role itself
+ * rather than a section, and shape their own { success, error } result.
+ */
+export async function requireAdminSection(
+  section: keyof typeof ADMIN_SECTION_MIN_LEVEL
+) {
+  const session = await auth()
+  // memberId rather than user, matching what the routes checked before this was
+  // shared, and what a route needing the admin's own id goes on to use
+  if (!session?.user?.memberId) {
+    return {
+      denied: NextResponse.json({ error: "not logged in" }, { status: 401 }),
+      session: null,
+    }
+  }
+  if (!hasAdminLevel(session.user.role, ADMIN_SECTION_MIN_LEVEL[section])) {
+    return {
+      denied: NextResponse.json({ error: "not authorized" }, { status: 403 }),
+      session: null,
+    }
+  }
+  return { denied: null, session, adminMemberId: session.user.memberId }
 }
 
 /**

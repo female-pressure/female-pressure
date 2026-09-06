@@ -9,6 +9,7 @@ import { buildAssetUrl } from "@/lib/app"
 import classnames from "classnames"
 
 import styles from "./vs.module.scss"
+import EmbedConsentPlayer from "@/components/shared/EmbedConsentPlayer"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "die vorspielservice",
@@ -100,18 +101,24 @@ export default async () => {
 
         <h2>media</h2>
         <div className="videoGrid">
-          <div className="responsiveVideoWrapper">
-            <iframe
-              src="https://www.youtube-nocookie.com/embed/ku6uG9mJKbo"
-              title="youtube video: female:pressure presents: die vorspielservice"
-            ></iframe>
-          </div>
-          <div className="responsiveVideoWrapper">
-            <iframe
-              src="https://www.youtube-nocookie.com/embed/MSVCGs-ZSkg"
-              title="youtube video: die vorspielservice at café publik, st. pölten"
-            ></iframe>
-          </div>
+          <EmbedConsentPlayer
+            provider="youtube"
+            src="https://www.youtube-nocookie.com/embed/ku6uG9mJKbo"
+            variant="overlay"
+            externalHref="https://www.youtube.com/watch?v=ku6uG9mJKbo"
+            title="youtube video: female:pressure presents: die vorspielservice"
+            className="responsiveVideoWrapper"
+            allowFullScreen
+          />
+          <EmbedConsentPlayer
+            provider="youtube"
+            src="https://www.youtube-nocookie.com/embed/MSVCGs-ZSkg"
+            variant="overlay"
+            externalHref="https://www.youtube.com/watch?v=MSVCGs-ZSkg"
+            title="youtube video: die vorspielservice at café publik, st. pölten"
+            className="responsiveVideoWrapper"
+            allowFullScreen
+          />
         </div>
         <br />
 

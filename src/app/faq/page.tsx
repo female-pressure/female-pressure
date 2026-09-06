@@ -1,4 +1,4 @@
-import type Category from "../../interfaces/models/faq"
+import type Category from "@/interfaces/models/faq"
 
 import { faqData } from "./faqData"
 import AccordionFAQ from "@/components/faq/AccordionFAQ"

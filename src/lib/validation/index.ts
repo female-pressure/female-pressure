@@ -1,4 +1,4 @@
-import type FormError from "../../interfaces/FormError"
+import type FormError from "@/interfaces/FormError"
 
 import { ZodError } from "zod"
 

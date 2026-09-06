@@ -14,27 +14,12 @@ import CharacterCounter from "@/components/form/CharacterCounter"
 import { buildAssetUrl } from "@/lib/app"
 import { ANIMATED_EYE_IMAGES } from "@/lib/projectImages"
 import styles from "./EditProjectsForm.module.scss"
+import type { ProjectAdminRow, ProjectKey } from "@/db/models/projectsModel"
 
 const DESCRIPTION_MAX = 130
 
-export type ProjectItem = {
-  year_from: number
-  year_to: number | null
-  year: string
-  project: string
-  img: string
-  link: string | null
-  description: string
-  current: boolean | null
-}
-
-type ProjectKey = {
-  year_from: number
-  project: string
-}
-
 type Props = {
-  projectToEdit: ProjectItem | null
+  projectToEdit: ProjectAdminRow | null
   onCancelEdit: () => void
   onSaved: (saved: ProjectKey) => void
 }
@@ -57,7 +42,7 @@ const emptyForm = (): ProjectFormState => ({
   current: false,
 })
 
-const itemToForm = (item: ProjectItem): ProjectFormState => ({
+const itemToForm = (item: ProjectAdminRow): ProjectFormState => ({
   year_from: String(item.year_from),
   year_to: item.year_to === null ? "" : String(item.year_to),
   project: item.project,
@@ -86,7 +71,6 @@ const EditProjectsForm = ({ projectToEdit, onCancelEdit, onSaved }: Props) => {
     if (fileInputRef.current) {
       fileInputRef.current.value = ""
     }
-    clearFlash()
     clearFlash()
   }, [projectToEdit])
 
@@ -119,7 +103,6 @@ const EditProjectsForm = ({ projectToEdit, onCancelEdit, onSaved }: Props) => {
   }
 
   const handleSave = async () => {
-    clearFlash()
     clearFlash()
 
     const yearFromText = form.year_from.trim()

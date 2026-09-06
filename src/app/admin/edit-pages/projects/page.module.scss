@@ -13,12 +13,12 @@
 
 .projectsTable {
   width: 100%;
-  border-top: 2px solid var(--fp-accent, #{v.$admin-accent});
+  border-top: 2px solid v.$admin-accent;
 }
 
 .emptyRow {
   padding: 10px;
-  border-bottom: 2px solid var(--fp-accent, #{v.$admin-accent});
+  border-bottom: 2px solid v.$admin-accent;
   font-style: italic;
 }
 
@@ -28,7 +28,7 @@
   align-items: center;
   gap: v.$small-gap;
   padding: 10px;
-  border-bottom: 2px solid var(--fp-accent, #{v.$admin-accent});
+  border-bottom: 2px solid v.$admin-accent;
 }
 
 .projectRowEditing {
@@ -41,7 +41,7 @@
 
 @keyframes projectRowFlash {
   0% {
-    background-color: var(--fp-accent, #{v.$admin-accent});
+    background-color: v.$admin-accent;
   }
   100% {
     background-color: transparent;

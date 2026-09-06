@@ -10,6 +10,7 @@ import { encryptObject } from "@/lib/crypto"
 import { sendMail } from "@/lib/email"
 import { formatDuration } from "@/lib/timeFormat"
 import ResetPasswordEmail from "@/email/ResetPassword"
+import { logError } from "@/lib/log"
 
 export async function POST(req: NextRequest) {
   try {
@@ -63,8 +64,7 @@ export async function POST(req: NextRequest) {
       linkValidity: formatDuration(validityMinutes),
     })
   } catch (e) {
-    // eslint-disable-next-line no-console
-    console.error(e)
+    logError(e)
     return NextResponse.json(
       { errors: ["internal-server-error"] },
       { status: 500 }

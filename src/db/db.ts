@@ -1,5 +1,6 @@
 import * as pgpass from "pgpass"
 import { Pool, PoolClient } from "pg"
+import { logError } from "@/lib/log"
 
 type QueryValues = (
   | (string | string[] | number | number[] | boolean | null)
@@ -9,8 +10,10 @@ type QueryValues = (
 type Executor = Pool | PoolClient
 
 class DataBaseError extends Error {
-  constructor(message: string) {
-    super(message)
+  // the cause carries postgres's own text where the message is a safe
+  // replacement for it, so the admin panels can still show the raw error
+  constructor(message: string, options?: ErrorOptions) {
+    super(message, options)
   }
 }
 
@@ -25,25 +28,42 @@ class MemberNotFoundError extends DataBaseError {
   }
 }
 
-async function connect(host: string, user: string): Promise<Pool> {
-  return new Promise((resolve, reject) =>
-    host === undefined || user === undefined
-      ? reject()
-      : pgpass({ host, user }, (password: string) =>
-          resolve(new Pool({ password }))
-        )
-  )
+/**
+ * database connection configuration is pulled from environment: PGHOST,
+ * PGUSER, PGDATABASE, PGPORT and PGOPTIONS, with the password read from the
+ * .pgpass file in the user's home directory.
+ *
+ * pg can read .pgpass itself, but only as a fallback when no password is
+ * given, and that fallback is deprecated and goes away in pg@9. Its
+ * replacement is this: a function on the pool, which pg calls when it needs
+ * the password.
+ *
+ * All four keys have to be passed. A .pgpass line is
+ * host:port:database:user:password and pgpass compares every one of them, so
+ * looking up host and user alone matches nothing and silently yields no
+ * password.
+ */
+const connInfo = {
+  host: process.env.PGHOST,
+  port: Number(process.env.PGPORT ?? 5432),
+  database: process.env.PGDATABASE,
+  user: process.env.PGUSER,
 }
 
-const pool = await connect(process.env.PGHOST ?? "", process.env.PGUSER ?? "")
-
-/**
- * database connection configuration is pulled from environment.
- * PGHOST, PGUSER, PGDATABASE, PGOPTIONS and the password from
- * the .pgpass file in the users home directory.
- * pg will automagically grab and digest them and set up the
- * database connection accordingly.
- */
+const pool = new Pool({
+  password: () =>
+    new Promise<string>((resolve, reject) =>
+      pgpass(connInfo, (password?: string) =>
+        password === undefined
+          ? reject(
+              new Error(
+                `no .pgpass entry for ${connInfo.host}:${connInfo.port}:${connInfo.database}:${connInfo.user}`
+              )
+            )
+          : resolve(password)
+      )
+    ),
+})
 
 /**
  * pg surfaces idle-client failures (the backend closing a connection, an
@@ -53,8 +73,7 @@ const pool = await connect(process.env.PGHOST ?? "", process.env.PGUSER ?? "")
  * event from going unhandled.
  */
 pool.on("error", (error) => {
-  // eslint-disable-next-line no-console
-  console.error("unexpected error on idle database client", error)
+  logError("unexpected error on idle database client", error)
 })
 
 /**

@@ -3,19 +3,152 @@ import type {
   PageSize,
   SearchState,
 } from "@/interfaces/models/search"
+import { UNACCENT_MAP } from "@/lib/unaccentMap.generated"
+import type { Link } from "@/interfaces/models/links"
+import type Events from "@/interfaces/models/events"
+import type Podcast from "@/interfaces/models/podcast"
+import type PressReview from "@/interfaces/models/pressReview"
 
 type Locations = {
   continents: Continent[]
 }
 
+// the map holds letters only, so nothing in the class needs escaping
+const UNACCENT_PATTERN = new RegExp(
+  `[${Object.keys(UNACCENT_MAP).join("")}]`,
+  "gu"
+)
+
+/**
+ * Fold a value the way `fp_admin.lt_unaccent` folds it in SQL: trimmed, lower
+ * case, unaccented. The NFD strip handles every accent Unicode writes as a
+ * separate combining mark; the generated map handles the letters it does not,
+ * which postgres's unaccent dictionary does fold (ss for the sharp s, o for
+ * the slashed o, ae for the ash). Keeping the two sides in step is what
+ * `yarn generate-unaccent-map` is for.
+ */
 export const normalizeForSearch = (value: string): string =>
   value
+    .trim()
+    .toLowerCase()
+    .replace(
+      UNACCENT_PATTERN,
+      (character) => UNACCENT_MAP[character] ?? character
+    )
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
+
+/**
+ * normalizeForSearch with every separator dropped, so "dj lag", "DJ-Lag" and
+ * "DJ_Lag" all become "djlag" and find each other. The SQL twin is
+ * `fp_admin.flat_name`.
+ */
+export const flattenForSearch = (value: string): string =>
+  normalizeForSearch(value).replace(/[^\p{L}\p{N}]+/gu, "")
+
+/**
+ * Build a matcher for one search term. Separator-insensitive, except when the
+ * term is nothing but separators - "@" has to keep matching email addresses
+ * instead of flattening to "" and matching every row.
+ */
+export const searchTermMatcher = (term: string) => {
+  const flatTerm = flattenForSearch(term)
+  if (flatTerm) {
+    return (value: string): boolean =>
+      flattenForSearch(value).includes(flatTerm)
+  }
+  const needle = normalizeForSearch(term)
+  return (value: string): boolean => normalizeForSearch(value).includes(needle)
+}
 
 const lcPartialMatch = (a: string, b: string): boolean =>
   normalizeForSearch(a).includes(normalizeForSearch(b))
+
+// --- text search matchers, shared by the admin editors and the public pages ---
+
+// strip html tags to plain text so a description is searchable without matching
+// tag/attribute noise; a space keeps adjacent words apart
+export const stripHtml = (html: string): string => html.replace(/<[^>]*>/g, " ")
+
+// the needle is already normalized; the haystack still has to be
+const containsNeedle = (
+  value: string | null | undefined,
+  needle: string
+): boolean => normalizeForSearch(value ?? "").includes(needle)
+
+// each matcher below takes the term as the user typed it, normalizes it once,
+// and returns a predicate to run over the rows
+
+export const linkMatcher = (term: string) => {
+  const needle = normalizeForSearch(term)
+  return (link: Link): boolean =>
+    containsNeedle(link.link_name, needle) || containsNeedle(link.link, needle)
+}
+
+export const eventMatcher = (term: string) => {
+  const needle = normalizeForSearch(term)
+  return (event: Events): boolean =>
+    containsNeedle(event.event, needle) ||
+    containsNeedle(event.location, needle) ||
+    containsNeedle(event.city, needle) ||
+    event.lineup.some((artist) => containsNeedle(artist.artist, needle))
+}
+
+export const pressMatcher = (term: string) => {
+  const needle = normalizeForSearch(term)
+  return (item: PressReview): boolean =>
+    containsNeedle(item.journal, needle) ||
+    containsNeedle(item.article, needle) ||
+    containsNeedle(item.art_link, needle) ||
+    containsNeedle(item.author, needle)
+}
+
+// one normalized haystack per episode; tracklist and description stay separate
+// so a row can say which hidden field a match came from
+type PodcastSearchEntry = {
+  number: string
+  blob: string
+  tracklist: string
+  description: string
+}
+
+export const buildPodcastSearchEntry = (
+  podcast: Podcast
+): PodcastSearchEntry => {
+  const tracklist = normalizeForSearch(podcast.tracklist.join(" "))
+  const description = normalizeForSearch(stripHtml(podcast.description_html))
+  const blob = [
+    String(podcast.number),
+    normalizeForSearch(podcast.recording_artist ?? ""),
+    normalizeForSearch(podcast.special_title ?? ""),
+    normalizeForSearch(podcast.member_display_name ?? ""),
+    tracklist,
+    description,
+  ].join(" ")
+  return { number: String(podcast.number), blob, tracklist, description }
+}
+
+// "#10" asks for an episode number and matches it exactly, finding nothing if
+// there is no such episode. every other term, a bare number included, is a
+// full-text search over the blob.
+const EPISODE_NUMBER = /^#(\d+)$/
+
+export const matchPodcasts = <T>(
+  items: T[],
+  entryOf: (item: T) => PodcastSearchEntry | undefined,
+  term: string
+): T[] => {
+  const trimmed = term.trim()
+  const episode = EPISODE_NUMBER.exec(trimmed)
+
+  if (episode) {
+    const wanted = Number(episode[1])
+    return items.filter((item) => Number(entryOf(item)?.number) === wanted)
+  }
+
+  const needle = normalizeForSearch(trimmed)
+  return items.filter((item) => (entryOf(item)?.blob ?? "").includes(needle))
+}
 
 export const filterLocations =
   (locations: Locations) =>

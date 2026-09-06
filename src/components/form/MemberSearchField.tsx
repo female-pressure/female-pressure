@@ -9,6 +9,7 @@ import type { ReactNode } from "react"
 import type { AdminMemberSearchOption } from "@/interfaces/models/search"
 import SearchInput from "@/components/search/SearchInput"
 import { buildUrl } from "@/lib/app"
+import { useClickOutside } from "@/hooks/useClickOutside"
 import styles from "./MemberSearchField.module.scss"
 
 type Props = {
@@ -109,19 +110,7 @@ const MemberSearchField = ({
     }
   }, [selectedMember, value, searchToken])
 
-  useEffect(() => {
-    if (!isOpen) {
-      return
-    }
-
-    const closeOnOutsideClick = (event: MouseEvent) => {
-      if (!containerRef.current?.contains(event.target as Node)) {
-        setIsOpen(false)
-      }
-    }
-    document.addEventListener("mousedown", closeOnOutsideClick)
-    return () => document.removeEventListener("mousedown", closeOnOutsideClick)
-  }, [isOpen])
+  useClickOutside([containerRef], [() => setIsOpen(false)], [isOpen])
 
   const selectMember = (member: AdminMemberSearchOption) => {
     onSelect(member)

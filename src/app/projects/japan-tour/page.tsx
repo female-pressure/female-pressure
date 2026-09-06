@@ -6,6 +6,7 @@ import GenerateMetaData from "@/components/shared/GenerateMetaData"
 import { buildAssetUrl } from "@/lib/app"
 
 import styles from "./japan.module.scss"
+import EmbedConsentPlayer from "@/components/shared/EmbedConsentPlayer"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "japan tour 2009",
@@ -758,12 +759,15 @@ export default () => {
         </div>
         <br />
         <h2>tour documentary</h2>
-        <div className="responsiveVideoWrapper">
-          <iframe
-            src="https://www.youtube-nocookie.com/embed/a-DjsLntdWA"
-            title="youtube video: female:pressure japan tour documentary"
-          ></iframe>
-        </div>
+        <EmbedConsentPlayer
+          provider="youtube"
+          src="https://www.youtube-nocookie.com/embed/a-DjsLntdWA"
+          variant="overlay"
+          externalHref="https://www.youtube.com/watch?v=a-DjsLntdWA"
+          title="youtube video: female:pressure japan tour documentary"
+          className="responsiveVideoWrapper"
+          allowFullScreen
+        />
       </section>
       <section>
         <h2>japan tour credits</h2>

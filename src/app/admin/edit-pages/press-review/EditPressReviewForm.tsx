@@ -6,32 +6,21 @@ import { useRouter } from "next/navigation"
 
 import CustomSelect from "@/components/form/CustomSelect"
 import WebLinkGroupField from "@/components/form/WebLinkGroupField"
+import type { WebLink } from "@/interfaces/models/webLink"
 import formStyles from "@/components/form/Form.module.scss"
 import Flash from "@/components/shared/Flash"
 import { useFlash } from "@/hooks/useFlash"
+import type PressReview from "@/interfaces/models/pressReview"
+import type { Country } from "@/db/models/geoModel"
+import { isValidDate } from "@/lib/validation/validators"
+
 import styles from "./EditPressReviewForm.module.scss"
-
-export type Country = {
-  iso2: string
-  name: string
-}
-
-export type PressItem = {
-  date: Date
-  journal: string
-  article: string
-  art_link: string | null
-  iso2: string | null
-  author: string | null
-}
 
 type PressKey = {
   date: string
   journal: string
   article: string
 }
-
-type WebLink = { url: string; service: string | null }
 
 type PressFormState = {
   date: string
@@ -43,32 +32,10 @@ type PressFormState = {
 }
 
 type Props = {
-  itemToEdit: PressItem | null
+  itemToEdit: PressReview | null
   countries: Country[]
   onCancelEdit: () => void
   onSaved: (saved: PressKey) => void
-}
-
-const pad = (value: number) => String(value).padStart(2, "0")
-
-// local-time formatting keeps the day/month consistent with how the public
-// press page reads the date (getFullYear / getMonth), avoiding any UTC shift.
-const toDateStr = (date: Date) =>
-  `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
-
-// full yyyy-mm-dd is entered and stored (like the events date field); the list
-// and public page display it as yyyy/mm.
-const isValidDate = (value: string) => {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-    return false
-  }
-  const [year, month, day] = value.split("-").map(Number)
-  const parsed = new Date(Date.UTC(year, month - 1, day))
-  return (
-    parsed.getUTCFullYear() === year &&
-    parsed.getUTCMonth() === month - 1 &&
-    parsed.getUTCDate() === day
-  )
 }
 
 const emptyForm = (): PressFormState => ({
@@ -80,8 +47,8 @@ const emptyForm = (): PressFormState => ({
   author: "",
 })
 
-const itemToForm = (item: PressItem): PressFormState => ({
-  date: toDateStr(item.date),
+const itemToForm = (item: PressReview): PressFormState => ({
+  date: item.date,
   journal: item.journal,
   iso2: item.iso2 ?? "",
   article: item.article,
@@ -106,7 +73,6 @@ const EditPressReviewForm = ({
     }
     setForm(itemToForm(itemToEdit))
     clearFlash()
-    clearFlash()
   }, [itemToEdit])
 
   const updateForm = (patch: Partial<PressFormState>) => {
@@ -124,7 +90,6 @@ const EditPressReviewForm = ({
   }))
 
   const handleSave = async () => {
-    clearFlash()
     clearFlash()
 
     const date = form.date.trim()
@@ -158,7 +123,7 @@ const EditPressReviewForm = ({
       const body = itemToEdit
         ? {
             original: {
-              date: toDateStr(itemToEdit.date),
+              date: itemToEdit.date,
               journal: itemToEdit.journal,
               article: itemToEdit.article,
             },

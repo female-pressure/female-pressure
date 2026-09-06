@@ -8,6 +8,7 @@ import { EMAILS } from "@/lib/publicEmail"
 import { buildAssetUrl } from "@/lib/app"
 
 import styles from "./pussyriot.module.scss"
+import EmbedConsentPlayer from "@/components/shared/EmbedConsentPlayer"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "pussy riot freedom compilation",
@@ -263,13 +264,14 @@ export default () => {
             children.
           </p>
           <h2>the tracks</h2>
-          <div className={styles.embedTrack}>
-            <iframe
-              className={styles.iframePussyRiot}
-              src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=1/transparent=true/"
-              title="bandcamp music player: pussy riot freedom-compilation: ice breaker by agf"
-            ></iframe>
-          </div>
+          <EmbedConsentPlayer
+            provider="bandcamp"
+            src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=1/transparent=true/"
+            title="bandcamp music player: pussy riot freedom-compilation: ice breaker by agf"
+            className={styles.embedTrack}
+            iframeClassName={styles.iframePussyRiot}
+            externalHref="https://femalepressure.bandcamp.com/album/pussy-riot-freedom-compilation"
+          />
           <p className="tracklisting">
             01. Ice Breaker [Pussy Riot Solid Version] - written &amp; performed
             by{" "}
@@ -300,13 +302,14 @@ export default () => {
             breaker. I hope my track miraculously, without him noticing melts
             Putin's heart.
           </p>
-          <div className={styles.embedTrack}>
-            <iframe
-              className={styles.iframePussyRiot}
-              src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=2/transparent=true/"
-              title="bandcamp music player: pussy riot freedom-compilation: atonal restistance by ipek ipekcioglu"
-            ></iframe>
-          </div>
+          <EmbedConsentPlayer
+            provider="bandcamp"
+            src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=2/transparent=true/"
+            title="bandcamp music player: pussy riot freedom-compilation: atonal restistance by ipek ipekcioglu"
+            className={styles.embedTrack}
+            iframeClassName={styles.iframePussyRiot}
+            externalHref="https://femalepressure.bandcamp.com/album/pussy-riot-freedom-compilation"
+          />
           <p>
             02. Atonal Resistance - written by{" "}
             <Link
@@ -321,13 +324,14 @@ export default () => {
             feat. Asia Karajan [TR/CY/DE]
           </p>
           <div className={styles.trackInfo}></div>
-          <div className={styles.embedTrack}>
-            <iframe
-              className={styles.iframePussyRiot}
-              src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=3/transparent=true/"
-              title="bandcamp music player: pussy riot freedom-compilation: mach mich gut by gudrun gut"
-            ></iframe>
-          </div>
+          <EmbedConsentPlayer
+            provider="bandcamp"
+            src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=3/transparent=true/"
+            title="bandcamp music player: pussy riot freedom-compilation: mach mich gut by gudrun gut"
+            className={styles.embedTrack}
+            iframeClassName={styles.iframePussyRiot}
+            externalHref="https://femalepressure.bandcamp.com/album/pussy-riot-freedom-compilation"
+          />
           <p>
             03. Mach Mich Gut - written by{" "}
             <Link
@@ -342,13 +346,14 @@ export default () => {
             [DE]
           </p>
           <div className={styles.trackInfo}></div>
-          <div className={styles.embedTrack}>
-            <iframe
-              className={styles.iframePussyRiot}
-              src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=4/transparent=true/"
-              title="bandcamp music player: pussy riot freedom-compilation: nikki by scifisol"
-            ></iframe>
-          </div>
+          <EmbedConsentPlayer
+            provider="bandcamp"
+            src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=4/transparent=true/"
+            title="bandcamp music player: pussy riot freedom-compilation: nikki by scifisol"
+            className={styles.embedTrack}
+            iframeClassName={styles.iframePussyRiot}
+            externalHref="https://femalepressure.bandcamp.com/album/pussy-riot-freedom-compilation"
+          />
           <p className="tracklisting">
             04. Nikki - written by{" "}
             <Link
@@ -377,13 +382,14 @@ export default () => {
             highlights the importance of it. I support them and applaud them for
             their courage.
           </p>
-          <div className={styles.embedTrack}>
-            <iframe
-              className={styles.iframePussyRiot}
-              src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=5/transparent=true/"
-              title="bandcamp music player: pussy riot freedom-compilation: doll divider by olivia louvel"
-            ></iframe>
-          </div>
+          <EmbedConsentPlayer
+            provider="bandcamp"
+            src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=5/transparent=true/"
+            title="bandcamp music player: pussy riot freedom-compilation: doll divider by olivia louvel"
+            className={styles.embedTrack}
+            iframeClassName={styles.iframePussyRiot}
+            externalHref="https://femalepressure.bandcamp.com/album/pussy-riot-freedom-compilation"
+          />
           <p className="tracklisting">
             05. Doll Divider - produced by{" "}
             <Link
@@ -411,13 +417,14 @@ export default () => {
             models to create an enhanced vivid distortion. Collectively these
             paintings are called "Processed Dolls".
           </p>
-          <div className={styles.embedTrack}>
-            <iframe
-              className={styles.iframePussyRiot}
-              src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=6/transparent=true/"
-              title="bandcamp music player: pussy riot freedom-compilation: v to the dub by caro c"
-            ></iframe>
-          </div>
+          <EmbedConsentPlayer
+            provider="bandcamp"
+            src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=6/transparent=true/"
+            title="bandcamp music player: pussy riot freedom-compilation: v to the dub by caro c"
+            className={styles.embedTrack}
+            iframeClassName={styles.iframePussyRiot}
+            externalHref="https://femalepressure.bandcamp.com/album/pussy-riot-freedom-compilation"
+          />
           <p className="tracklisting">
             06. V To The Dub [original wake up mix] - written by{" "}
             <Link
@@ -439,13 +446,14 @@ export default () => {
             vocals. Then I took this live arrangement into the recording studio
             with Robert Ohm and we added additional production using Cubase.
           </p>
-          <div className={styles.embedTrack}>
-            <iframe
-              className={styles.iframePussyRiot}
-              src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=7/transparent=true/"
-              title="bandcamp music player: pussy riot freedom-compilation: keeping you there by scr3amy"
-            ></iframe>
-          </div>
+          <EmbedConsentPlayer
+            provider="bandcamp"
+            src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=7/transparent=true/"
+            title="bandcamp music player: pussy riot freedom-compilation: keeping you there by scr3amy"
+            className={styles.embedTrack}
+            iframeClassName={styles.iframePussyRiot}
+            externalHref="https://femalepressure.bandcamp.com/album/pussy-riot-freedom-compilation"
+          />
           <p className="tracklisting">
             07. Keeping You There - written &amp; produced by Skr3amy [FR]
           </p>
@@ -461,13 +469,14 @@ export default () => {
             what's happening in Russia, with this mad man sending people to jail
             for political reasons.
           </p>
-          <div className={styles.embedTrack}>
-            <iframe
-              className={styles.iframePussyRiot}
-              src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=8/transparent=true/"
-              title="bandcamp music player: pussy riot freedom-compilation: rivolta by anna bolena & lady maru"
-            ></iframe>
-          </div>
+          <EmbedConsentPlayer
+            provider="bandcamp"
+            src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=8/transparent=true/"
+            title="bandcamp music player: pussy riot freedom-compilation: rivolta by anna bolena & lady maru"
+            className={styles.embedTrack}
+            iframeClassName={styles.iframePussyRiot}
+            externalHref="https://femalepressure.bandcamp.com/album/pussy-riot-freedom-compilation"
+          />
           <p className="tracklisting">
             08. Rivolta - written by{" "}
             <Link
@@ -492,13 +501,14 @@ export default () => {
             [IT]
           </p>
           <p className={styles.trackInfo}></p>
-          <div className={styles.embedTrack}>
-            <iframe
-              className={styles.iframePussyRiot}
-              src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=9/transparent=true/"
-              title="bandcamp music player: pussy riot freedom-compilation: where is nadeshda tolokonnikova? by chra"
-            ></iframe>
-          </div>
+          <EmbedConsentPlayer
+            provider="bandcamp"
+            src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=9/transparent=true/"
+            title="bandcamp music player: pussy riot freedom-compilation: where is nadeshda tolokonnikova? by chra"
+            className={styles.embedTrack}
+            iframeClassName={styles.iframePussyRiot}
+            externalHref="https://femalepressure.bandcamp.com/album/pussy-riot-freedom-compilation"
+          />
           <p className="tracklisting">
             09. Where is Nadeshda Tolokonnikova? - written by{" "}
             <Link
@@ -523,13 +533,14 @@ export default () => {
             recorded some train noise with my iphone and used a sine wave
             program and reaktor gaugear, logic and ableton live.
           </p>
-          <div className={styles.embedTrack}>
-            <iframe
-              className={styles.iframePussyRiot}
-              src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=10/transparent=true/"
-              title="bandcamp music player: pussy riot freedom-compilation: entmutigt by sonae"
-            ></iframe>
-          </div>
+          <EmbedConsentPlayer
+            provider="bandcamp"
+            src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=10/transparent=true/"
+            title="bandcamp music player: pussy riot freedom-compilation: entmutigt by sonae"
+            className={styles.embedTrack}
+            iframeClassName={styles.iframePussyRiot}
+            externalHref="https://femalepressure.bandcamp.com/album/pussy-riot-freedom-compilation"
+          />
           <p className="tracklisting">
             10. Entmutigt - written by{" "}
             <Link
@@ -544,13 +555,14 @@ export default () => {
             [DE]
           </p>
           <p className={styles.trackInfo}></p>
-          <div className={styles.embedTrack}>
-            <iframe
-              className={styles.iframePussyRiot}
-              src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=11/transparent=true/"
-              title="bandcamp music player: pussy riot freedom-compilation: letting go by alice rose"
-            ></iframe>
-          </div>
+          <EmbedConsentPlayer
+            provider="bandcamp"
+            src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=11/transparent=true/"
+            title="bandcamp music player: pussy riot freedom-compilation: letting go by alice rose"
+            className={styles.embedTrack}
+            iframeClassName={styles.iframePussyRiot}
+            externalHref="https://femalepressure.bandcamp.com/album/pussy-riot-freedom-compilation"
+          />
           <p className="tracklisting">
             11. Letting Go - written by{" "}
             <Link
@@ -565,13 +577,14 @@ export default () => {
             [DK/DE]
           </p>
           <p className={styles.trackInfo}></p>
-          <div className={styles.embedTrack}>
-            <iframe
-              className={styles.iframePussyRiot}
-              src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=12/transparent=true/"
-              title="bandcamp music player: pussy riot freedom-compilation: fashion by jennifer touch"
-            ></iframe>
-          </div>
+          <EmbedConsentPlayer
+            provider="bandcamp"
+            src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=12/transparent=true/"
+            title="bandcamp music player: pussy riot freedom-compilation: fashion by jennifer touch"
+            className={styles.embedTrack}
+            iframeClassName={styles.iframePussyRiot}
+            externalHref="https://femalepressure.bandcamp.com/album/pussy-riot-freedom-compilation"
+          />
           <p className="tracklisting">
             12. Fashion - written &amp; produced by{" "}
             <Link
@@ -586,13 +599,14 @@ export default () => {
             [DE]
           </p>
           <p className={styles.trackInfo}></p>
-          <div className={styles.embedTrack}>
-            <iframe
-              className={styles.iframePussyRiot}
-              src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=13/transparent=true/"
-              title="bandcamp music player: pussy riot freedom-compilation: small caverns and bright machines by a bad man"
-            ></iframe>
-          </div>
+          <EmbedConsentPlayer
+            provider="bandcamp"
+            src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=13/transparent=true/"
+            title="bandcamp music player: pussy riot freedom-compilation: small caverns and bright machines by a bad man"
+            className={styles.embedTrack}
+            iframeClassName={styles.iframePussyRiot}
+            externalHref="https://femalepressure.bandcamp.com/album/pussy-riot-freedom-compilation"
+          />
           <p className="tracklisting">
             13. Small Caverns And Bright Machines - written by{" "}
             <Link
@@ -607,13 +621,14 @@ export default () => {
             [UK]
           </p>
           <p className={styles.trackInfo}></p>
-          <div className={styles.embedTrack}>
-            <iframe
-              className={styles.iframePussyRiot}
-              src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=14/transparent=true/"
-              title="bandcamp music player: pussy riot freedom-compilation: cries and blisters by viy"
-            ></iframe>
-          </div>
+          <EmbedConsentPlayer
+            provider="bandcamp"
+            src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=14/transparent=true/"
+            title="bandcamp music player: pussy riot freedom-compilation: cries and blisters by viy"
+            className={styles.embedTrack}
+            iframeClassName={styles.iframePussyRiot}
+            externalHref="https://femalepressure.bandcamp.com/album/pussy-riot-freedom-compilation"
+          />
           <p className="tracklisting">
             14. Cries And Blisters - written by{" "}
             <Link
@@ -634,13 +649,14 @@ export default () => {
             of techno beats to create a short-circuit between the enjoyment of
             the music and the terrifying tragedy it recalls.
           </p>
-          <div className={styles.embedTrack}>
-            <iframe
-              className={styles.iframePussyRiot}
-              src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=15/transparent=true/"
-              title="bandcamp music player: pussy riot freedom-compilation: open the doors for all pussy riots by xyramat"
-            ></iframe>
-          </div>
+          <EmbedConsentPlayer
+            provider="bandcamp"
+            src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=15/transparent=true/"
+            title="bandcamp music player: pussy riot freedom-compilation: open the doors for all pussy riots by xyramat"
+            className={styles.embedTrack}
+            iframeClassName={styles.iframePussyRiot}
+            externalHref="https://femalepressure.bandcamp.com/album/pussy-riot-freedom-compilation"
+          />
           <p className="tracklisting">
             15. Open the doors for all pussy riots - written by{" "}
             <Link
@@ -657,13 +673,14 @@ export default () => {
           <p className={styles.trackInfo}>
             a work with the sound of a door in a prison
           </p>
-          <div className={styles.embedTrack}>
-            <iframe
-              className={styles.iframePussyRiot}
-              src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=16/transparent=true/"
-              title="bandcamp music player: pussy riot freedom-compilation: new day by vera bremerton"
-            ></iframe>
-          </div>
+          <EmbedConsentPlayer
+            provider="bandcamp"
+            src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=16/transparent=true/"
+            title="bandcamp music player: pussy riot freedom-compilation: new day by vera bremerton"
+            className={styles.embedTrack}
+            iframeClassName={styles.iframePussyRiot}
+            externalHref="https://femalepressure.bandcamp.com/album/pussy-riot-freedom-compilation"
+          />
           <p className="tracklisting">
             16. New Day - written by{" "}
             <Link
@@ -686,13 +703,14 @@ export default () => {
             desperate, but are then engulfed by the loud, high-pitched and
             strenuous chorus.
           </p>
-          <div className={styles.embedTrack}>
-            <iframe
-              className={styles.iframePussyRiot}
-              src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=17/transparent=true/"
-              title="bandcamp music player: pussy riot freedom-compilation: waiting by electric indigo"
-            ></iframe>
-          </div>
+          <EmbedConsentPlayer
+            provider="bandcamp"
+            src="https://bandcamp.com/EmbeddedPlayer/album=868599321/size=medium/bgcol=ffffff/linkcol=63b2cc/t=17/transparent=true/"
+            title="bandcamp music player: pussy riot freedom-compilation: waiting by electric indigo"
+            className={styles.embedTrack}
+            iframeClassName={styles.iframePussyRiot}
+            externalHref="https://femalepressure.bandcamp.com/album/pussy-riot-freedom-compilation"
+          />
           <p className="tracklisting">
             17. Waiting - written & produced by{" "}
             <Link

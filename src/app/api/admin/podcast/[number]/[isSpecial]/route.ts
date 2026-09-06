@@ -1,12 +1,15 @@
 import { NextResponse, type NextRequest } from "next/server"
 import { z } from "zod"
-import { auth } from "@/lib/auth-server"
+import { requireAdminSection } from "@/lib/auth-server"
 import {
   deletePodcast,
+  podcastCover,
   podcastExists,
   podcastMemberExists,
   updatePodcast,
 } from "@/db/models/podcastModel"
+import { removePodcastCover, savePodcastCover } from "@/lib/podcastCover"
+import { logError } from "@/lib/log"
 
 type RouteContext = {
   params: Promise<{ number: string; isSpecial: string }>
@@ -17,6 +20,7 @@ const podcastUpdateSchema = z
     number: z.number().int().positive(),
     recording_artist: z.string().trim().nullable(),
     podcast_link: z.string().trim().nullable(),
+    cover_url: z.url().nullable(),
     member_id: z.number().int().positive().nullable(),
     is_special: z.boolean(),
     special_title: z.string().trim().nullable(),
@@ -39,11 +43,9 @@ const podcastUpdateSchema = z
   )
 
 async function authorizeAndParseKey(context: RouteContext) {
-  const session = await auth()
-  if (!session?.user?.isAdmin) {
-    return {
-      error: NextResponse.json({ error: "forbidden" }, { status: 403 }),
-    }
+  const { denied } = await requireAdminSection("edit-pages")
+  if (denied) {
+    return { error: denied }
   }
 
   const { number: numberParam, isSpecial: isSpecialParam } =
@@ -111,21 +113,36 @@ export async function PUT(req: NextRequest, context: RouteContext) {
       )
     }
 
+    const existingCover = await podcastCover(key.number, key.isSpecial)
+    const cover = parsed.data.cover_url
+      ? await savePodcastCover(
+          parsed.data.cover_url,
+          parsed.data.number,
+          parsed.data.is_special
+        )
+      : existingCover
+
     const updated = await updatePodcast(key.number, key.isSpecial, {
       ...parsed.data,
+      cover,
       special_title: parsed.data.is_special ? parsed.data.special_title : null,
     })
     if (!updated) {
+      if (cover && cover !== existingCover) {
+        await removePodcastCover(cover)
+      }
       return NextResponse.json(
         { error: "podcast not found or already removed" },
         { status: 404 }
       )
     }
+    if (existingCover && cover !== existingCover) {
+      await removePodcastCover(existingCover).catch(() => undefined)
+    }
 
     return NextResponse.json({ success: true })
   } catch (error) {
-    // eslint-disable-next-line no-console
-    console.error(error)
+    logError(error)
     const message =
       error instanceof Error ? error.message : "failed to update podcast"
     return NextResponse.json({ error: message }, { status: 500 })
@@ -139,6 +156,7 @@ export async function DELETE(_: NextRequest, context: RouteContext) {
       return key.error
     }
 
+    const cover = await podcastCover(key.number, key.isSpecial)
     const deleted = await deletePodcast(key.number, key.isSpecial)
     if (!deleted) {
       return NextResponse.json(
@@ -146,11 +164,13 @@ export async function DELETE(_: NextRequest, context: RouteContext) {
         { status: 404 }
       )
     }
+    if (cover) {
+      await removePodcastCover(cover).catch(() => undefined)
+    }
 
     return NextResponse.json({ success: true })
   } catch (error) {
-    // eslint-disable-next-line no-console
-    console.error(error)
+    logError(error)
     const message =
       error instanceof Error ? error.message : "failed to delete podcast"
     return NextResponse.json({ error: message }, { status: 500 })

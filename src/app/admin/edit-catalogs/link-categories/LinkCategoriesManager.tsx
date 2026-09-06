@@ -1,7 +1,7 @@
 "use client"
 
 import classnames from "classnames"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 
 import formStyles from "@/components/form/Form.module.scss"
@@ -9,13 +9,11 @@ import Flash from "@/components/shared/Flash"
 import ConfirmModal from "@/components/shared/ConfirmModal"
 import InfoBubble from "@/components/shared/InfoBubble"
 import { useFlash } from "@/hooks/useFlash"
+import { useUndoLastChange } from "@/hooks/useUndoLastChange"
+import { scrollToRef } from "@/lib/scroll"
+import catalogStyles from "@/styles/catalog-editor.module.scss"
 import styles from "./LinkCategories.module.scss"
-
-type CategoryWithCount = {
-  category: string
-  cat_title: string
-  link_count: number
-}
+import type { CategoryWithCount } from "@/db/models/linksModel"
 
 type Props = {
   categories: CategoryWithCount[]
@@ -50,6 +48,31 @@ const LinkCategoriesManager = ({ categories }: Props) => {
     errorMessage,
   } = useFlash()
 
+  const undoRowRef = useRef<HTMLDivElement>(null)
+
+  const {
+    lastChange: undoable,
+    remember: rememberUndo,
+    clearUndo,
+    undo,
+    isUndoing,
+  } = useUndoLastChange({
+    endpoint: "/api/admin/link-categories",
+    errorMessage: "failed to undo the last change",
+    onError: showError,
+    onUndone: (change) => {
+      showSuccess(change.undoneMessage)
+      router.refresh()
+    },
+  })
+
+  // the list can be long, and the undo always renders above it
+  useEffect(() => {
+    if (undoable) {
+      scrollToRef(undoRowRef, "center")
+    }
+  }, [undoable])
+
   useEffect(() => {
     setTitles(titlesFromProps(categories))
   }, [categories])
@@ -59,7 +82,7 @@ const LinkCategoriesManager = ({ categories }: Props) => {
 
   const handleSaveTitle = async (category: string) => {
     const catTitle = (titles[category] ?? "").trim()
-    clearFlash()
+    const previousTitle = originalTitle(category)
     clearFlash()
     if (!catTitle) {
       showError("a category title can't be empty")
@@ -79,6 +102,12 @@ const LinkCategoriesManager = ({ categories }: Props) => {
         return
       }
       showSuccess("category updated")
+      rememberUndo({
+        label: `undo rename category “${previousTitle}” to “${catTitle}”`,
+        undoneMessage: `renamed back to “${previousTitle}”`,
+        method: "PUT",
+        body: { category, cat_title: previousTitle },
+      })
       router.refresh()
     } catch (updateError) {
       showError(
@@ -94,7 +123,6 @@ const LinkCategoriesManager = ({ categories }: Props) => {
   const handleAdd = async () => {
     const category = newKey.trim()
     const catTitle = newTitle.trim()
-    clearFlash()
     clearFlash()
     if (!category) {
       showError("please enter a category key")
@@ -122,6 +150,9 @@ const LinkCategoriesManager = ({ categories }: Props) => {
         return
       }
       showSuccess("category added")
+      // no undo: the new category is in the list, with no links and so
+      // deletable. clearing keeps the row from offering an older action
+      clearUndo()
       setNewKey("")
       setNewTitle("")
       router.refresh()
@@ -138,7 +169,7 @@ const LinkCategoriesManager = ({ categories }: Props) => {
     if (!categoryToDelete) {
       return
     }
-    const category = categoryToDelete.category
+    const { category, cat_title: deletedTitle } = categoryToDelete
     setDeletingKey(category)
     clearFlash()
 
@@ -154,6 +185,12 @@ const LinkCategoriesManager = ({ categories }: Props) => {
         return
       }
       deleteSuccess("category deleted")
+      rememberUndo({
+        label: `undo delete category “${deletedTitle}”`,
+        undoneMessage: `“${deletedTitle}” restored`,
+        method: "POST",
+        body: { category, cat_title: deletedTitle },
+      })
       setCategoryToDelete(null)
       router.refresh()
     } catch (deleteError) {
@@ -170,6 +207,19 @@ const LinkCategoriesManager = ({ categories }: Props) => {
   return (
     <section>
       <Flash flash={flash} onClear={clearFlash} />
+
+      {undoable && (
+        <div className={catalogStyles.undoRow} ref={undoRowRef}>
+          <button
+            type="button"
+            className={catalogStyles.undo}
+            onClick={undo}
+            disabled={isUndoing || savingKey !== null || deletingKey !== null}
+          >
+            {undoable.label}
+          </button>
+        </div>
+      )}
 
       <div className={styles.categoryList}>
         {categories.map((category) => {

@@ -13,6 +13,7 @@ import { formatDate } from "@/lib/timeFormat"
 import { useSortedPager } from "@/hooks/useSortedPager"
 import Flash from "@/components/shared/Flash"
 import { useFlash } from "@/hooks/useFlash"
+import { useClickOutside } from "@/hooks/useClickOutside"
 
 import formStyles from "@/components/form/Form.module.scss"
 import styles from "../pending-join-requests/JoinRequestsTable.module.scss"
@@ -110,23 +111,11 @@ const PendingAccountsTable = (props: Props) => {
     }
   }, [currentPage, pages, setCurrentPage])
 
-  useEffect(() => {
-    if (selectedId === null) {
-      return
-    }
-
-    const handleOutsideClick = (event: MouseEvent) => {
-      if (
-        selectedRowGroupRef.current &&
-        !selectedRowGroupRef.current.contains(event.target as Node)
-      ) {
-        setSelectedId(null)
-      }
-    }
-
-    document.addEventListener("mousedown", handleOutsideClick)
-    return () => document.removeEventListener("mousedown", handleOutsideClick)
-  }, [selectedId])
+  useClickOutside(
+    [selectedRowGroupRef],
+    [() => setSelectedId(null)],
+    [selectedId !== null]
+  )
 
   const handleRowSelect = (memberId: number) => {
     setSelectedId((prev) => (prev === memberId ? null : memberId))

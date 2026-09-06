@@ -1,3 +1,5 @@
+@use "./variables.module" as v;
+
 .factsCover {
   width: 100%;
   height: auto;
@@ -207,7 +209,7 @@
   font-size: 1rem;
   font-style: italic;
   margin: 2rem 0 0.5rem 0;
-  color: #077377;
+  color: v.$logo;
   max-width: 700px;
 }
 
@@ -215,7 +217,7 @@
   font-size: 1rem;
   font-style: italic;
   margin: 0.5rem 0 2rem 0;
-  color: #077377;
+  color: v.$logo;
   max-width: 700px;
 }
 

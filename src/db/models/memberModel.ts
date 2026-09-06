@@ -9,7 +9,6 @@ import type {
 } from "@/interfaces/models/search"
 
 import { z } from "zod"
-import { log } from "@/lib/log"
 import { Result, ok, err } from "neverthrow"
 import {
   runQuery,
@@ -20,10 +19,11 @@ import {
   type Executor,
 } from "../db"
 import { decodeWebLink } from "@/lib/validation/validators"
+import { displayProfileWebLinks } from "@/lib/webLinkDisplay"
 import {
   adminMemberProfileSchema,
-  createAccountSchema,
   inviteCreateAccountSchema,
+  type CreateAccountData,
 } from "@/lib/validation/schemas"
 import { baseSelect, baseJoins } from "./searchModel"
 import { updateSettings } from "./updateSettings"
@@ -31,10 +31,15 @@ import { withLegacyConsentBypass } from "@/db/legacyConsent"
 
 type MemberUpdateError = DataBaseError
 
-type CreateAccountData = Omit<z.infer<typeof createAccountSchema>, "token">
-export type InviteAccountData = Omit<
-  z.infer<typeof inviteCreateAccountSchema>,
-  "token"
+// the token is consumed when the member is looked up by account_hash; what
+// happens after is given the member id and has no use for it
+type OmitToken<T> = Omit<T, "token">
+
+// the account payload without the token, for setupMemberProfile. named apart
+// from CreateAccountData, which still carries it
+type AccountSetupData = OmitToken<CreateAccountData>
+export type InviteAccountData = OmitToken<
+  z.infer<typeof inviteCreateAccountSchema>
 >
 // inferred from the admin variant, which is the wider of the two: it allows a
 // null last name for the legacy members who have none. the member schema's
@@ -189,7 +194,7 @@ const fetchMemberById = async function (
   if (result.length < 1 || result.length > 1) {
     throw new Error("member not found")
   }
-  return result[0] as Member
+  return displayProfileWebLinks(result[0]) as Member
 }
 
 const fetchAdminMemberById = async function (
@@ -295,7 +300,7 @@ const fetchAdminMemberById = async function (
   if (result.length < 1 || result.length > 1) {
     throw new Error("member not found")
   }
-  return result[0] as Member
+  return displayProfileWebLinks(result[0]) as Member
 }
 
 /*
@@ -306,7 +311,7 @@ const fetchAdminMemberById = async function (
  */
 async function setupMemberProfile(
   memberId: string,
-  data: CreateAccountData
+  data: AccountSetupData
 ): Promise<Result<Member, MemberUpdateError[]>> {
   const errors: Error[] = [
     /*
@@ -808,13 +813,11 @@ async function getMemberProfileData(
      WHERE slug = $1
            AND member_status >= '${minStatus}'
   `
-  const time = Date.now()
   const result = await runQuery(queryString, [slug, disclose, memberId])
-  log("memberProfileData query", Date.now() - time, "ms")
   if (result.length < 1) {
     return null
   }
-  return result[0] as MemberProfileData
+  return displayProfileWebLinks(result[0]) as MemberProfileData
 }
 
 const followMember = async (followerId: string, memberSlug: string) => {
@@ -872,9 +875,7 @@ async function getSitemapData(): Promise<SitemapMember[]> {
            AND n.name_type = 'display_name'
      WHERE member_status >= 'member'
   `
-  const time = Date.now()
   const results = await runQuery<SitemapMember>(queryString)
-  log("getSitemapData query", Date.now() - time, "ms")
 
   if (results.length < 1) {
     throw new Error("Members not found")
@@ -900,6 +901,34 @@ async function updateMember(
     [memberId, ...Object.values(data)],
     executor
   )
+}
+
+/**
+ * Changes only the capitalisation of a member's verified email address, e.g.
+ * susanne@example.com -> Susanne@Example.com.
+ *
+ * `last_updated` deliberately does not move. The trigger sets it from
+ * `rec_old is distinct from rec_new`, a record comparison that also uses citext
+ * equality, so a case-only difference does not register there either.
+ */
+async function updateEmailSpelling(
+  memberId: string,
+  email: string,
+  executor?: Executor
+) {
+  const query = `
+    UPDATE members
+       SET email = $2
+     WHERE member_id = $1
+           AND email = $2
+ RETURNING email
+  `
+  const result = await runQuery<{ email: string }>(
+    query,
+    [memberId, email],
+    executor
+  )
+  return result[0]?.email ?? null
 }
 
 async function deleteMember(memberId: string) {
@@ -1006,6 +1035,7 @@ export {
   setupAdminOnlyProfile,
   unfollowMember,
   updateMember,
+  updateEmailSpelling,
   hasLastName,
   updateMemberProfile,
   updateMemberDiscloseLevel,

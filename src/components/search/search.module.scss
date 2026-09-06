@@ -7,12 +7,9 @@
 }
 
 .topSearch {
+  @include m.search-box;
   width: 100%;
-  border: 2px solid var(--fp-accent, #{v.$mint});
-  background: white;
   margin-bottom: 20px;
-  padding: 8px 10px;
-  height: 40px;
 }
 
 .filtersWrapper {
@@ -673,7 +670,7 @@
   }
 
   .showResultsButton.disabled {
-    background-color: #d9d9d9;
+    background-color: v.$admin-tab-deactivated;
     color: black;
     cursor: not-allowed;
   }
@@ -742,12 +739,6 @@
     font-size: 14px;
     color: black;
     margin-top: -20px;
-  }
-
-  :global(body.sheet-open) {
-    overflow: hidden !important;
-    position: fixed !important;
-    width: 100% !important;
   }
 
   .totalResults {

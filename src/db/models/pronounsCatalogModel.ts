@@ -1,3 +1,5 @@
+import type { PoolClient } from "pg"
+
 import { runQuery, runUpdateQuery, withTransaction } from "../db"
 
 interface PronounsWithCount {
@@ -61,7 +63,8 @@ const deletePronounsSet = async (pronouns: string): Promise<boolean> => {
 }
 
 /**
- * Renumbers the catalog to 10, 20, 30 … in the given order.
+ * Renumbers the catalog to 10, 20, 30 … in the given order, inside a
+ * transaction the caller opens.
  *
  * pronouns_catalog.rank is UNIQUE and not deferrable, so a duplicate is raised
  * per row rather than at the end of the statement: writing the final ranks in
@@ -71,52 +74,79 @@ const deletePronounsSet = async (pronouns: string): Promise<boolean> => {
  * Afterwards the sequence is set to the new maximum, so the next insert without
  * a rank (which takes the smallserial default) cannot land on an existing rank.
  */
-const updatePronounsOrder = async (ordered: string[]): Promise<void> => {
-  await withTransaction(async (client) => {
-    const rows = await runQuery<{ max: number; total: number }>(
-      `
+const renumber = async (
+  client: PoolClient,
+  ordered: string[]
+): Promise<void> => {
+  const rows = await runQuery<{ max: number; total: number }>(
+    `
 SELECT COALESCE(MAX(rank), 0)::int AS max, COUNT(pronouns)::int AS total
   FROM pronouns_catalog
-      `,
-      [],
-      client
-    )
+    `,
+    [],
+    client
+  )
 
-    const total = rows[0]?.total ?? 0
-    if (total !== ordered.length) {
-      throw new Error("the pronouns catalog changed, please reload the page")
-    }
+  const total = rows[0]?.total ?? 0
+  if (total !== ordered.length) {
+    throw new Error("the pronouns catalog changed, please reload the page")
+  }
 
-    const offset = (rows[0]?.max ?? 0) + ordered.length * 10
-    await runUpdateQuery(
-      `UPDATE pronouns_catalog SET rank = (rank + $1)::smallint`,
-      [offset],
-      client
-    )
+  const offset = (rows[0]?.max ?? 0) + ordered.length * 10
+  await runUpdateQuery(
+    `UPDATE pronouns_catalog SET rank = (rank + $1)::smallint`,
+    [offset],
+    client
+  )
 
-    const rowCount = await runUpdateQuery(
-      `
+  const rowCount = await runUpdateQuery(
+    `
 UPDATE pronouns_catalog p
    SET rank = (o.ord * 10)::smallint
   FROM unnest($1::varchar[]) WITH ORDINALITY AS o(pronouns, ord)
  WHERE p.pronouns = o.pronouns
-      `,
-      [ordered],
-      client
-    )
+    `,
+    [ordered],
+    client
+  )
 
-    if (rowCount !== ordered.length) {
-      throw new Error("the pronouns catalog changed, please reload the page")
-    }
+  if (rowCount !== ordered.length) {
+    throw new Error("the pronouns catalog changed, please reload the page")
+  }
 
-    await runQuery(
-      `
+  await runQuery(
+    `
 SELECT setval(pg_get_serial_sequence('pronouns_catalog', 'rank'),
               (SELECT MAX(rank) FROM pronouns_catalog))
-      `,
-      [],
+    `,
+    [],
+    client
+  )
+}
+
+const updatePronounsOrder = async (ordered: string[]): Promise<void> => {
+  await withTransaction(async (client) => {
+    await renumber(client, ordered)
+  })
+}
+
+/**
+ * Undoing a delete: the set goes back into the catalog and the whole catalog is
+ * renumbered to the order it held before. Its old rank number is not reused —
+ * a save of a new order renumbers everything, so that number may since belong
+ * to another set. `ordered` therefore names the place by its neighbours.
+ */
+const restorePronounsSet = async (
+  pronouns: string,
+  ordered: string[]
+): Promise<void> => {
+  await withTransaction(async (client) => {
+    await runUpdateQuery(
+      `INSERT INTO pronouns_catalog (pronouns) VALUES ($1)`,
+      [pronouns],
       client
     )
+    await renumber(client, ordered)
   })
 }
 
@@ -128,4 +158,7 @@ export {
   pronounsSetMemberCount,
   deletePronounsSet,
   updatePronounsOrder,
+  restorePronounsSet,
 }
+
+export type { PronounsWithCount }

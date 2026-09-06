@@ -12,24 +12,25 @@ import { useRowDelete } from "@/hooks/useRowDelete"
 import { deleteJson } from "@/lib/http"
 import Pager from "@/components/search/Pager"
 import SearchInput from "@/components/search/SearchInput"
-import EditLinkForm, { type Category, type LinkItem } from "./EditLinkForm"
+import EditLinkForm, { type Category } from "./EditLinkForm"
+import type { AdminLink } from "@/db/models/linksModel"
 import styles from "./page.module.scss"
 
 type Props = {
-  links: LinkItem[]
+  links: AdminLink[]
   categories: Category[]
 }
 
 const PAGE_SIZE = 10
 
-const linkKey = (item: Pick<LinkItem, "category" | "link_name">) =>
+const linkKey = (item: Pick<AdminLink, "category" | "link_name">) =>
   `${item.category}\u0000${item.link_name}`
 
 const EditLinksManager = ({ links, categories }: Props) => {
   const router = useRouter()
   const { flash, clearFlash, showSuccess } = useFlash()
   const [rows, setRows] = useState(links)
-  const [linkToEdit, setLinkToEdit] = useState<LinkItem | null>(null)
+  const [linkToEdit, setLinkToEdit] = useState<AdminLink | null>(null)
   const {
     itemToDelete,
     deletingKey,
@@ -38,7 +39,7 @@ const EditLinksManager = ({ links, categories }: Props) => {
     requestDelete,
     cancelDelete,
     confirmDelete,
-  } = useRowDelete<LinkItem>({
+  } = useRowDelete<AdminLink>({
     keyOf: linkKey,
     request: (item) =>
       deleteJson("/api/admin/links", {
@@ -125,7 +126,7 @@ const EditLinksManager = ({ links, categories }: Props) => {
     setJustSavedKey(null)
   }, [visibleRows, justSavedKey])
 
-  const handleEdit = (item: LinkItem) => {
+  const handleEdit = (item: AdminLink) => {
     clearDeleteError()
     setLinkToEdit(item)
     requestAnimationFrame(() => {

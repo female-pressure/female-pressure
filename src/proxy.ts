@@ -2,6 +2,17 @@ import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
 import { SESSION_COOKIE_NAME } from "@/lib/auth-plugin"
 
+// send them to login, remembering the page they were trying to reach so the
+// login form can return them there
+function redirectToLogin(request: NextRequest) {
+  const loginUrl = new URL("/member/login", request.url)
+  loginUrl.searchParams.set(
+    "next",
+    request.nextUrl.pathname + request.nextUrl.search
+  )
+  return NextResponse.redirect(loginUrl)
+}
+
 export function proxy(request: NextRequest) {
   // Check for session cookie
   const sessionCookie = request.cookies.get(SESSION_COOKIE_NAME)
@@ -25,14 +36,14 @@ export function proxy(request: NextRequest) {
     )
 
     if (!isPublicRoute && !sessionCookie) {
-      return NextResponse.redirect(new URL("/member/login", request.url))
+      return redirectToLogin(request)
     }
   }
 
   // Protect /admin routes
   if (pathname.startsWith("/admin")) {
     if (!sessionCookie) {
-      return NextResponse.redirect(new URL("/member/login", request.url))
+      return redirectToLogin(request)
     }
     // Note: Role-based authorization is handled in the admin layout and the
     // admin api endpoints – since we can't decode JWT in proxy

@@ -7,9 +7,10 @@ import {
   projectExists,
   updateProject,
 } from "@/db/models/projectsModel"
-import { auth } from "@/lib/auth-server"
+import { requireAdminSection } from "@/lib/auth-server"
 import { saveProjectLogo, slugify } from "@/lib/projectLogo"
 import { urlValidator } from "@/lib/validation/validators"
+import { logError } from "@/lib/log"
 
 const currentYear = new Date().getFullYear()
 
@@ -86,14 +87,10 @@ const logoBase = (yearFrom: number, project: string) =>
   `${yearFrom}-${slugify(project)}`
 
 export async function POST(req: NextRequest) {
-  const session = await auth()
-  if (!session?.user?.memberId) {
-    return NextResponse.json({ error: "unauthorized" }, { status: 401 })
+  const { denied } = await requireAdminSection("edit-pages")
+  if (denied) {
+    return denied
   }
-  if (!session.user.isAdmin) {
-    return NextResponse.json({ error: "forbidden" }, { status: 403 })
-  }
-
   try {
     const form = await req.formData()
     const parsed = saveSchema.safeParse(parseFields(form))
@@ -124,8 +121,7 @@ export async function POST(req: NextRequest) {
     try {
       img = await saveProjectLogo(file, logoBase(data.year_from, data.project))
     } catch (imageError) {
-      // eslint-disable-next-line no-console
-      console.error(imageError)
+      logError(imageError)
       return NextResponse.json(
         {
           error:
@@ -140,8 +136,7 @@ export async function POST(req: NextRequest) {
     await insertProject({ ...data, img })
     return NextResponse.json({ success: true })
   } catch (error) {
-    // eslint-disable-next-line no-console
-    console.error(error)
+    logError(error)
     const message =
       error instanceof Error ? error.message : "failed to save project"
     return NextResponse.json({ error: message }, { status: 500 })
@@ -149,11 +144,10 @@ export async function POST(req: NextRequest) {
 }
 
 export async function PUT(req: NextRequest) {
-  const session = await auth()
-  if (!session?.user?.isAdmin) {
-    return NextResponse.json({ error: "forbidden" }, { status: 403 })
+  const { denied } = await requireAdminSection("edit-pages")
+  if (denied) {
+    return denied
   }
-
   try {
     const form = await req.formData()
 
@@ -201,8 +195,7 @@ export async function PUT(req: NextRequest) {
           logoBase(data.year_from, data.project)
         )
       } catch (imageError) {
-        // eslint-disable-next-line no-console
-        console.error(imageError)
+        logError(imageError)
         return NextResponse.json(
           {
             error:
@@ -234,8 +227,7 @@ export async function PUT(req: NextRequest) {
 
     return NextResponse.json({ success: true })
   } catch (error) {
-    // eslint-disable-next-line no-console
-    console.error(error)
+    logError(error)
     const message =
       error instanceof Error ? error.message : "failed to update project"
     return NextResponse.json({ error: message }, { status: 500 })
@@ -243,11 +235,10 @@ export async function PUT(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
-  const session = await auth()
-  if (!session?.user?.isAdmin) {
-    return NextResponse.json({ error: "forbidden" }, { status: 403 })
+  const { denied } = await requireAdminSection("edit-pages")
+  if (denied) {
+    return denied
   }
-
   try {
     const parsed = keySchema.safeParse(await req.json())
     if (!parsed.success) {
@@ -270,8 +261,7 @@ export async function DELETE(req: NextRequest) {
 
     return NextResponse.json({ success: true })
   } catch (error) {
-    // eslint-disable-next-line no-console
-    console.error(error)
+    logError(error)
     const message =
       error instanceof Error ? error.message : "failed to delete project"
     return NextResponse.json({ error: message }, { status: 500 })

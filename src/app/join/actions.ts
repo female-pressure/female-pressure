@@ -6,7 +6,7 @@ import { checkEmailExists } from "@/db/models/authModel"
 import { createMemberApplication } from "@/db/models/memberApplicationModel"
 import { joinFormSchema } from "@/lib/validation/schemas"
 import { createRandomString } from "@/lib/auth"
-import { encryptObject } from "@/lib/crypto"
+import { encodeToken } from "@/lib/verifyToken"
 import { sendVerificationEmail } from "@/lib/emailVerification"
 import {
   getMaxCatalog,
@@ -81,9 +81,7 @@ export async function submitJoinForm(formData: unknown) {
     return { success: false, error: genericDatabaseError(error) }
   }
 
-  const token = Buffer.from(encryptObject({ randomString, memberId })).toString(
-    "base64"
-  )
+  const token = encodeToken({ randomString, memberId })
   {
     const result = await sendVerificationEmail(
       email,

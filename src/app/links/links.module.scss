@@ -1,4 +1,5 @@
 @use "../../styles/variables.module" as v;
+@use "../../styles/mixins.module" as m;
 
 .category {
   max-width: v.$content-max-width;
@@ -34,7 +35,10 @@
   div p {
     align-content: center;
     margin-bottom: 0;
-    border-bottom: 1px solid v.$mint;
+    // drawn as an inset shadow rather than a border: firefox mis-rasterises
+    // the 1px border here and paints some of the lines black until the row
+    // repaints (hovering fixes them)
+    box-shadow: inset 0 -1px 0 v.$mint;
     padding-left: 10px;
     padding-top: 8px;
     padding-bottom: 8px;
@@ -50,4 +54,71 @@
 .linkLanguage {
   margin-left: 8px;
   color: v.$teal;
+}
+
+.searchRow {
+  max-width: v.$content-max-width;
+  margin-bottom: v.$small-gap;
+}
+
+.searchBox {
+  @include m.search-box;
+  width: 100%;
+}
+
+.searchSummary {
+  margin-top: 4px;
+  font-size: 14px;
+  color: v.$ocean;
+}
+
+// a category with no matches stays in place as navigation, but reads as
+// out of play and does not open
+.categoryDimmed {
+  opacity: 0.45;
+}
+
+.categoryTitleInert {
+  cursor: default;
+
+  &:hover {
+    background-color: transparent;
+  }
+}
+
+// a category holding matches wears the mint the page uses everywhere for "this
+// one is active" — the hover colour here, the selected chip elsewhere. declared
+// after the inert rule so it holds on hover too, where that rule would clear it
+.categoryTitleMatch {
+  &,
+  &:hover {
+    background-color: v.$mint;
+  }
+}
+
+.noTransition {
+  transition: none;
+}
+
+.clearPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 0;
+  margin-bottom: v.$small-gap;
+  padding: 5px;
+  height: 30px;
+  border: 2px solid v.$mint;
+  color: black;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  white-space: nowrap;
+  cursor: pointer;
+
+  // the label sits low on its line box, same nudge the member search's tag uses
+  span {
+    margin-top: -2px;
+  }
 }

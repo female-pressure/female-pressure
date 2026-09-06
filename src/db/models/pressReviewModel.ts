@@ -1,31 +1,25 @@
 import { runQuery, runUpdateQuery } from "../db"
-import type PressReview from "../../interfaces/models/pressReview"
+import type PressReview from "@/interfaces/models/pressReview"
+import { displayWebLink } from "@/lib/webLinkDisplay"
+
+type PressReviewInsert = PressReview
 
 // The composite primary key (date, journal, article) identifying a row.
-interface PressReviewKey {
-  date: string
-  journal: string
-  article: string
-}
-
-interface PressReviewInsert {
-  date: string
-  journal: string
-  article: string
-  art_link: string | null
-  iso2: string | null
-  author: string | null
-}
+type PressReviewKey = Pick<PressReviewInsert, "date" | "journal" | "article">
 
 const pressReviewItems = async (): Promise<PressReview[]> => {
   const query = `
 SELECT
-    date, journal, article, art_link, iso2, author
+    date::text AS date, journal, article, art_link, iso2, author
   FROM press
   ORDER BY date DESC
     `
 
-  return await runQuery(query)
+  // the host is stored punycoded; show it readable, as the profile pages do
+  const rows = await runQuery<PressReview>(query)
+  return rows.map((row) =>
+    row.art_link ? { ...row, art_link: displayWebLink(row.art_link) } : row
+  )
 }
 
 const pressReviewExists = async (

@@ -5,7 +5,7 @@
   display: flex;
   flex-direction: column;
   width: calc((95vw / #{v.$columns}) * (#{v.$columns} - 2));
-  max-width: calc(1400px / #{v.$columns} * (#{v.$columns} - 2));
+  max-width: calc(#{v.$page-max-width} / #{v.$columns} * (#{v.$columns} - 2));
   /* footer height + top-margins + slack */
   min-height: calc(100vh - 364px - 150px - 20px);
   margin: 150px auto auto;
@@ -24,22 +24,8 @@
   background-repeat: no-repeat;
   background-position: bottom;
 }
-@mixin background-gradient-home {
-  background-image: linear-gradient(white, v.$footer);
-  background-size:
-    100vw calc(100vh - 300px),
-    100vw 650px;
-  background-repeat: no-repeat, no-repeat;
-  background-position:
-    center top 50px,
-    bottom;
-}
-
 :root {
-  --max-width: v.$page-max-width;
   --foreground-rgb: 0, 0, 0;
-  --background-start-rgb: white;
-  --background-end-rgb: v.$footer;
   --ocean: #{v.$ocean};
 }
 
@@ -52,17 +38,26 @@
 html,
 body {
   max-width: 100vw;
-  background-color: rgb(var(--background-start-rgb));
   -webkit-text-size-adjust: 100%;
 }
 
+// the background-color stays on body, not html: with html bare, body's
+// background propagates to the canvas, which is what lets it sit behind the
+// z-index -1 globe layer and cover the footer's bottom margin.
 body {
   color: rgb(var(--foreground-rgb));
+  background-color: white;
   @include background-gradient;
 }
 
-body.adminNoGradient {
-  background-image: none;
+// body lock for the mobile search/filter sheet. lives here because css modules
+// in pure mode cannot target a fully global selector such as body.sheet-open.
+@media (max-width: 680px) {
+  body.sheet-open {
+    overflow: hidden !important;
+    position: fixed !important;
+    width: 100% !important;
+  }
 }
 
 .contentWidth {

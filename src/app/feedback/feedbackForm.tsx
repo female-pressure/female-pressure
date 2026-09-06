@@ -7,7 +7,7 @@ import { deleteKey } from "@/lib/object"
 import { fromZodError } from "@/lib/validation"
 import styles from "@/components/form/Form.module.scss"
 import SubmitButton from "@/components/form/SubmitButton"
-import { feedbackFormSchema } from "@/lib/validation/schemas"
+import { feedbackFormSchema, type FeedbackData } from "@/lib/validation/schemas"
 import { ZodError } from "zod"
 import CharacterCounter from "@/components/form/CharacterCounter"
 import InputError from "@/components/form/InputError"
@@ -17,15 +17,8 @@ type FeedbackField = keyof typeof feedbackFormSchema.shape
 const isFeedbackField = (value: string): value is FeedbackField =>
   value in feedbackFormSchema.shape
 
-interface FeedbackFormData {
-  name: string
-  email: string
-  subject: string
-  message: string
-}
-
 const FeedbackForm = () => {
-  const [formData, setFormData] = useState<FeedbackFormData>({
+  const [formData, setFormData] = useState<FeedbackData>({
     name: "",
     email: "",
     subject: "",

@@ -9,7 +9,7 @@
 .searchControl {
   height: 40px;
   padding: 8px 10px;
-  border: 2px solid var(--fp-accent, #{v.$mint});
+  border: 2px solid v.$admin-accent;
   background-color: white;
   box-sizing: border-box;
 }
@@ -22,7 +22,7 @@
   left: 0;
   max-height: 220px;
   overflow-y: auto;
-  border: 1px solid var(--fp-accent, #{v.$mint});
+  border: 1px solid v.$admin-accent;
   background-color: var(--fp-tinted-bg, #{v.$dropdown-background});
   box-shadow: 0 4px 4px 1px rgba(0, 0, 0, 0.23);
 
@@ -34,7 +34,7 @@
     font-size: 14px;
     border: 0;
     background: transparent;
-    color: var(--fp-accent-text, #{v.$teal});
+    color: v.$admin-accent-text;
     text-align: left;
     cursor: pointer;
 
@@ -51,7 +51,7 @@
 
 .status {
   padding: 8px;
-  color: var(--fp-accent-text, #{v.$teal});
+  color: v.$admin-accent-text;
 }
 
 .selectedMember {
@@ -67,7 +67,7 @@
   background: none;
   font: inherit;
   font-size: 14px;
-  color: var(--fp-accent-text, #19b8d0);
+  color: v.$admin-accent-text;
   cursor: pointer;
 }
 

@@ -12,6 +12,12 @@ import PublicEmail from "@/components/shared/PublicEmail"
 import { EMAILS } from "@/lib/publicEmail"
 import { buildAssetUrl } from "@/lib/app"
 import { getMemberCount, getMembersPerCountry } from "@/db/models/searchModel"
+import {
+  getTopTaxonomyMetrics,
+  getTopLocationMetrics,
+} from "@/db/models/adminInfoModel"
+
+import styles from "./about.module.scss"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "about",
@@ -21,14 +27,44 @@ export const metadata: Metadata = GenerateMetaData({
 async function getAboutStats() {
   "use cache"
   cacheLife("days")
-  const memberCount = await getMemberCount()
-  const countryCount = (await getMembersPerCountry()).length
-  return { memberCount, countryCount }
+  const [memberCount, countries, topTaxonomy, topLocations] = await Promise.all(
+    [
+      getMemberCount(),
+      getMembersPerCountry(),
+      getTopTaxonomyMetrics(),
+      getTopLocationMetrics(),
+    ]
+  )
+  return {
+    memberCount,
+    countryCount: countries.length,
+    topWorkFields: topTaxonomy.top_work_fields,
+    topMusicGenres: topTaxonomy.top_music_genres,
+    countriesWithMostMembers: topLocations.countries_with_most_members,
+    citiesWithMostMembers: topLocations.cities_with_most_members,
+  }
 }
 
 export default async function AboutPage() {
   await connection()
-  const { memberCount, countryCount } = await getAboutStats()
+  const {
+    memberCount,
+    countryCount,
+    topWorkFields,
+    topMusicGenres,
+    countriesWithMostMembers,
+    citiesWithMostMembers,
+  } = await getAboutStats()
+
+  const numberTiles = [
+    { title: "top 3 work fields", rows: topWorkFields },
+    { title: "top 3 music genres", rows: topMusicGenres },
+    {
+      title: "countries with the most members",
+      rows: countriesWithMostMembers,
+    },
+    { title: "cities with the most members", rows: citiesWithMostMembers },
+  ]
 
   return (
     <>
@@ -82,7 +118,10 @@ export default async function AboutPage() {
             member profiles, a web form for new members to join the network, and
             a playful, interactive world map to explore our network. from 176
             listed artists in 19 countries back in 2001, we have grown to{" "}
-            {memberCount} members in {countryCount} countries today.
+            <span className={styles.stat}>
+              {memberCount} members in {countryCount} countries
+            </span>{" "}
+            today.
           </p>
 
           <p>
@@ -105,6 +144,29 @@ export default async function AboutPage() {
             historiography. raising visibility [and audibility] of players in
             these scenes is therefore one of our main goals.
           </p>
+        </section>
+
+        <section>
+          <h2>female:pressure in numbers</h2>
+          <div className={styles.numbers}>
+            {numberTiles.map((tile) => (
+              <article className={styles.card} key={tile.title}>
+                <h3 className={styles.title}>{tile.title}</h3>
+                <div className={styles.separator} />
+                <div>
+                  {tile.rows.map((item) => (
+                    <span className={styles.row} key={item.name}>
+                      {item.name}
+                      {item.country && (
+                        <span className={styles.detail}> - {item.country}</span>
+                      )}{" "}
+                      <span className={styles.count}>[{item.memberCount}]</span>
+                    </span>
+                  ))}
+                </div>
+              </article>
+            ))}
+          </div>
         </section>
 
         <section>

@@ -1,5 +1,15 @@
 @use "../../../../styles/variables.module" as v;
 
+// the cover thumbnail in a podcast row. the row is as tall as the stacked
+// edit/delete buttons, so this is sized to fill that height rather than the
+// 60px it used to be. one number, used by the grid column and the box itself.
+$cover-size: 80px;
+
+// the episode number column. fixed rather than a fraction of the free space:
+// each row is its own grid, so an auto or fr column would be a different width
+// per row and the titles would not line up down the page.
+$number-width: 60px;
+
 .podcastSection {
   margin-top: v.$large-gap;
   scroll-margin-top: 120px;
@@ -14,7 +24,7 @@
 
 .editionTab {
   padding: 4px 10px;
-  border: 2px solid var(--fp-accent, #{v.$admin-accent});
+  border: 2px solid v.$admin-accent;
   background: transparent;
   color: black;
   font: inherit;
@@ -22,12 +32,12 @@
   cursor: pointer;
 
   &:hover {
-    background-color: var(--fp-accent, #{v.$admin-accent});
+    background-color: v.$admin-accent;
   }
 }
 
 .editionTabActive {
-  background-color: var(--fp-accent, #{v.$admin-accent});
+  background-color: v.$admin-accent;
   font-weight: bold;
 }
 
@@ -36,7 +46,7 @@
 }
 
 .searchControl {
-  border: 2px solid var(--fp-accent, #{v.$admin-accent});
+  border: 2px solid v.$admin-accent;
   background: white;
   padding: 8px 10px;
   height: 40px;
@@ -50,22 +60,48 @@
 
 .podcastTable {
   width: 100%;
-  border-top: 2px solid var(--fp-accent, #{v.$admin-accent});
+  border-top: 2px solid v.$admin-accent;
 }
 
 .emptyRow {
   font-style: italic;
   padding: 10px;
-  border-bottom: 2px solid var(--fp-accent, #{v.$admin-accent});
+  border-bottom: 2px solid v.$admin-accent;
 }
 
 .podcastRow {
   display: grid;
-  grid-template-columns: minmax(90px, 0.4fr) minmax(0, 2fr) auto;
+  // the cover track is auto, not $cover-size, so it can hold the cover plus
+  // its right margin. a fixed track would clip the margin and leave the cover
+  // flush against the number.
+  grid-template-columns: auto $number-width minmax(0, 1fr) auto;
   align-items: start;
   gap: v.$small-gap;
+  // no gap before the title: it should sit straight after the episode number,
+  // so the spacing that is wanted is put on the cells themselves instead.
+  column-gap: 0;
   padding: 10px;
-  border-bottom: 2px solid var(--fp-accent, #{v.$admin-accent});
+  border-bottom: 2px solid v.$admin-accent;
+}
+
+.podcastCover {
+  display: flex;
+  margin-right: v.$small-gap;
+  width: $cover-size;
+  height: $cover-size;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background-color: rgba(v.$admin-accent, 0.15);
+  color: v.$deceased;
+  font-size: 11px;
+  text-align: center;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
 }
 
 .podcastRowEditing {
@@ -78,7 +114,7 @@
 
 @keyframes podcastRowFlash {
   0% {
-    background-color: var(--fp-accent, #{v.$admin-accent});
+    background-color: v.$admin-accent;
   }
   100% {
     background-color: transparent;
@@ -88,6 +124,11 @@
 .podcastNumber,
 .podcastTitle {
   min-width: 0;
+}
+
+// keeps the title clear of the action buttons now that column-gap is 0
+.podcastTitle {
+  padding-right: v.$small-gap;
 }
 
 .foundNote {
@@ -137,7 +178,7 @@
 
 @media (max-width: v.$tablet) {
   .podcastRow {
-    grid-template-columns: auto 1fr;
+    grid-template-columns: auto auto 1fr;
   }
 
   .podcastActions {

@@ -5,7 +5,7 @@ import { connection } from "next/server"
 
 import { auth } from "@/lib/auth-server"
 
-import { decryptObject } from "@/lib/crypto"
+import { decodeToken } from "@/lib/verifyToken"
 import { getInviteAccountData } from "@/db/models/memberApplicationModel"
 import { getWorkFields, getGenres } from "@/db/models/searchModel"
 import {
@@ -44,9 +44,7 @@ const InviteCreateAccountPage = async ({ params }: Props) => {
 
   let decrypted: VerifyEmailMember | null
   try {
-    decrypted = decryptObject<VerifyEmailMember>(
-      Buffer.from(token, "base64").toString("ascii")
-    )
+    decrypted = decodeToken<VerifyEmailMember>(token)
   } catch {
     decrypted = null
   }

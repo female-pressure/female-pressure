@@ -1,6 +1,13 @@
 @use "../../styles/variables.module" as *;
+@use "../../styles/mixins.module" as m;
 
 .adminLayout {
+  // the admin area has no body gradient. covering it, rather than switching it
+  // off by route, keeps this tied to the admin layout actually being on screen:
+  // next parks the previous page in the dom while you navigate, and a parked
+  // copy is hidden, so its cover doesn't paint either
+  @include m.cover-background-gradient;
+
   // inject the admin palette once, at the layout level — every admin page and
   // every reused/shared component rendered under .adminLayout inherits these
   --fp-accent: #{$admin-accent};

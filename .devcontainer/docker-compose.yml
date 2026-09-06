@@ -5,17 +5,18 @@ services:
       context: .
       target: dev
       args:
-        PGPASS: "${DATABASE_HOST}:${DATABASE_PORT}:${DATABASE_USER}:${DATABASE_DB}:${DATABASE_PASS}"
+        # host:port:database:user:password — the order .pgpass expects
+        PGPASS: "${DATABASE_HOST}:${DATABASE_PORT}:${DATABASE_DB}:${DATABASE_USER}:${DATABASE_PASS}"
     environment:
       NEXT_TELEMETRY_DISABLED: 1
       BASE_URL: http://localhost:3000
       APP_SECRET_KEY: ${APP_SECRET_KEY}
       AUTH_SECRET: ${AUTH_SECRET}
-      PGPASSWORD: /run/secrets/db-password
       PGHOST: ${DATABASE_HOST}
       PGUSER: ${DATABASE_USER}
       PGDATABASE: ${DATABASE_DB}
       PGOPTIONS: "-c search_path=fp_admin"
+      ASSETS_DIR: ${ASSETS_DIR:-/workspace/public/assets}
     ports:
       - 3000:3000
     depends_on:
@@ -33,7 +34,7 @@ services:
   db:
     restart: always
     user: postgres
-    image: postgres:15.18
+    image: postgres:15.19
     command: ["postgres", "-c", "timezone=Europe/Berlin"]
     secrets:
       - db-password

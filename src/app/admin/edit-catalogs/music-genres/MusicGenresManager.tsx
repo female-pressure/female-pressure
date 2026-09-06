@@ -1,7 +1,7 @@
 "use client"
 
 import classnames from "classnames"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 
@@ -10,33 +10,26 @@ import SearchInput from "@/components/search/SearchInput"
 import formStyles from "@/components/form/Form.module.scss"
 import Flash from "@/components/shared/Flash"
 import ConfirmModal from "@/components/shared/ConfirmModal"
+import { scrollToRef } from "@/lib/scroll"
 import { useFlash } from "@/hooks/useFlash"
+import {
+  useUndoLastChange,
+  type UndoableChange,
+} from "@/hooks/useUndoLastChange"
 import styles from "@/styles/catalog-editor.module.scss"
 import genreStyles from "./MusicGenres.module.scss"
-
-type MusicGenre = {
-  name: string
-  member_count: number
-}
-
-type MusicGenreCategory = {
-  name: string
-  genre_count: number
-  // members who selected the bare category itself, e.g. plain "techno"
-  member_count: number
-  // distinct members across the category and all of its genres
-  family_member_count: number
-  genres: MusicGenre[]
-}
+import type { MusicGenreCategory } from "@/db/models/fieldsGenresModel"
 
 type Props = {
   categories: MusicGenreCategory[]
 }
 
-// pending delete: we keep the kind so the modal can word itself correctly
+// pending delete: the kind so the modal can word itself correctly, and for a
+// genre its category, so undoing the delete can put it back where it was
 type DeleteTarget = {
   name: string
   kind: "category" | "genre"
+  parent?: string
 }
 
 const memberCountLabel = (count: number) =>
@@ -104,6 +97,24 @@ const MusicGenresManager = ({ categories }: Props) => {
     showError,
     errorMessage,
   } = useFlash()
+
+  const undoRowRef = useRef<HTMLDivElement>(null)
+
+  const {
+    lastChange: undoable,
+    remember: rememberUndo,
+    clearUndo,
+    undo,
+    isUndoing,
+  } = useUndoLastChange<{ tab: "genres" | "categories" }>({
+    endpoint: "/api/admin/music-genres",
+    errorMessage: "failed to undo the last change",
+    onError: showError,
+    onUndone: (change) => {
+      showSuccess(change.undoneMessage)
+      router.refresh()
+    },
+  })
   const [activeTab, setActiveTab] = useState<"genres" | "categories">("genres")
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
   const [searchTerm, setSearchTerm] = useState("")
@@ -161,6 +172,48 @@ const MusicGenresManager = ({ categories }: Props) => {
             return { category, genres }
           })
           .filter(({ genres }) => genres.length > 0)
+
+  // the undo belongs to the tab the change was made on and shows only there —
+  // switching tabs hides it, coming back brings it out again. within its tab it
+  // sits above the category the change was made in, falling back to the top
+  // when that category is not on screen (filtered out, or a category action)
+  const undoBelongsToTab = undoable?.meta?.tab === activeTab
+  const anchorOnScreen =
+    undoBelongsToTab &&
+    undoable?.anchor !== undefined &&
+    visibleCategories.some(({ category }) => category.name === undoable.anchor)
+
+  // bring the undo into view once it is on screen: a delete jumps the page to
+  // the top, and an edit deep in the list leaves the undo below the fold
+  useEffect(() => {
+    if (undoable && undoBelongsToTab) {
+      scrollToRef(undoRowRef, "center")
+    }
+  }, [undoable, undoBelongsToTab])
+
+  const renderUndo = (forAnchor?: string) => {
+    if (!undoable || !undoBelongsToTab) {
+      return null
+    }
+    const belongsHere = anchorOnScreen
+      ? undoable.anchor === forAnchor
+      : forAnchor === undefined
+    if (!belongsHere) {
+      return null
+    }
+    return (
+      <div className={styles.undoRow} ref={undoRowRef}>
+        <button
+          type="button"
+          className={styles.undo}
+          onClick={undo}
+          disabled={isUndoing || savingKey !== null || deletingKey !== null}
+        >
+          {undoable.label}
+        </button>
+      </div>
+    )
+  }
 
   const scopeGenreCount = inScopeCategories.reduce(
     (sum, category) => sum + category.genres.length,
@@ -228,7 +281,8 @@ const MusicGenresManager = ({ categories }: Props) => {
   const saveEntry = async (
     originalName: string,
     body: { name: string; newName?: string; newParent?: string },
-    successMessage: string
+    successMessage: string,
+    undoChange: UndoableChange<{ tab: "genres" | "categories" }>
   ) => {
     clearFlash()
     setSavingKey(originalName)
@@ -244,6 +298,7 @@ const MusicGenresManager = ({ categories }: Props) => {
         return
       }
       showSuccess(successMessage)
+      rememberUndo(undoChange)
       router.refresh()
     } catch (updateError) {
       showError(
@@ -275,7 +330,32 @@ const MusicGenresManager = ({ categories }: Props) => {
         newName: renamed ? nextName : undefined,
         newParent: moved ? nextParent : undefined,
       },
-      "music genre updated"
+      "music genre updated",
+      {
+        // the label names the action just taken, and what it was done to
+        label:
+          renamed && moved
+            ? `undo rename music genre “${originalName}” to “${nextName}” and move it to “${nextParent}”`
+            : renamed
+              ? `undo rename music genre “${originalName}” to “${nextName}”`
+              : `undo move music genre “${nextName}” to “${nextParent}”`,
+        undoneMessage:
+          renamed && moved
+            ? `“${originalName}” renamed back and moved back to “${currentParent}”`
+            : renamed
+              ? `renamed back to “${originalName}”`
+              : `“${nextName}” moved back to “${currentParent}”`,
+        // the row was listed under its old category while it was edited, so
+        // that is where the undo belongs — also for a move
+        anchor: currentParent,
+        meta: { tab: "genres" },
+        method: "PUT",
+        body: {
+          name: nextName,
+          newName: renamed ? originalName : undefined,
+          newParent: moved ? currentParent : undefined,
+        },
+      }
     )
   }
 
@@ -291,7 +371,16 @@ const MusicGenresManager = ({ categories }: Props) => {
     saveEntry(
       originalName,
       { name: originalName, newName: nextName },
-      "category updated"
+      "category updated",
+      {
+        label: `undo rename category “${originalName}” to “${nextName}”`,
+        undoneMessage: `renamed back to “${originalName}”`,
+        // no anchor: a renamed category's undo belongs above the heading, with
+        // the other whole-page actions, not tucked against its own row
+        meta: { tab: "categories" },
+        method: "PUT",
+        body: { name: nextName, newName: originalName },
+      }
     )
   }
 
@@ -319,6 +408,16 @@ const MusicGenresManager = ({ categories }: Props) => {
         return
       }
       showSuccess("music genre added")
+      // the genre lands in its category, which may not be the one being viewed
+      // — and the add form is at the top, which is where you still are, so the
+      // undo stays there rather than following the genre down the page
+      rememberUndo({
+        label: `undo add music genre “${name}”`,
+        undoneMessage: `“${name}” removed again`,
+        meta: { tab: "genres" },
+        method: "DELETE",
+        body: { name },
+      })
       setNewGenre("")
       router.refresh()
     } catch (addError) {
@@ -352,6 +451,9 @@ const MusicGenresManager = ({ categories }: Props) => {
         return
       }
       showSuccess("category added")
+      // no undo: the new category is right there in the categories tab, empty
+      // and deletable. clearing keeps the row from offering an older action
+      clearUndo()
       setNewCategory("")
       router.refresh()
     } catch (addError) {
@@ -367,7 +469,7 @@ const MusicGenresManager = ({ categories }: Props) => {
     if (!entryToDelete) {
       return
     }
-    const { name, kind } = entryToDelete
+    const { name, kind, parent } = entryToDelete
     setDeletingKey(name)
     clearFlash()
     try {
@@ -384,6 +486,22 @@ const MusicGenresManager = ({ categories }: Props) => {
       deleteSuccess(
         kind === "category" ? "category deleted" : "music genre deleted"
       )
+      rememberUndo({
+        label:
+          kind === "category"
+            ? `undo delete category “${name}”`
+            : `undo delete music genre “${name}”`,
+        undoneMessage: `“${name}” restored`,
+        // a deleted genre goes back to the category it came from; a deleted
+        // category has no group left, so its undo stays at the top
+        anchor: parent,
+        meta: { tab: kind === "category" ? "categories" : "genres" },
+        method: "POST",
+        body:
+          kind === "category"
+            ? { kind: "category", name }
+            : { kind: "genre", name, parent },
+      })
       setEntryToDelete(null)
       router.refresh()
     } catch (deleteError) {
@@ -425,6 +543,8 @@ const MusicGenresManager = ({ categories }: Props) => {
       </div>
 
       {renameWarning}
+
+      {renderUndo()}
 
       {activeTab === "genres" && (
         <>
@@ -521,6 +641,7 @@ const MusicGenresManager = ({ categories }: Props) => {
               ) : (
                 visibleCategories.map(({ category, genres }) => (
                   <div key={category.name} className={styles.categoryGroup}>
+                    {renderUndo(category.name)}
                     <div className={styles.categoryHeader}>
                       <h3>{category.name}</h3>
                       {categoryDirectCounts(category)}
@@ -604,6 +725,7 @@ const MusicGenresManager = ({ categories }: Props) => {
                                   setEntryToDelete({
                                     name: genre.name,
                                     kind: "genre",
+                                    parent: category.name,
                                   })
                                 }
                                 disabled={
@@ -643,51 +765,54 @@ const MusicGenresManager = ({ categories }: Props) => {
               const hasMembers = category.member_count > 0
               const categoryDeletable = !hasGenres && !hasMembers
               return (
-                <div key={category.name} className={styles.categoryRow}>
-                  <input
-                    type="text"
-                    value={categoryValue}
-                    onChange={(event) =>
-                      setNames((prev) => ({
-                        ...prev,
-                        [category.name]: event.target.value,
-                      }))
-                    }
-                    className={classnames(formStyles.input, styles.nameInput)}
-                  />
-                  <span className={styles.categoryActions}>
-                    <button
-                      type="button"
-                      className={styles.save}
-                      onClick={() => handleSaveCategory(category.name)}
-                      disabled={!categoryDirty || savingKey === category.name}
-                    >
-                      {savingKey === category.name ? "saving…" : "save"}
-                    </button>
-                    <button
-                      type="button"
-                      className={styles.delete}
-                      onClick={() =>
-                        setEntryToDelete({
-                          name: category.name,
-                          kind: "category",
-                        })
+                <div key={category.name}>
+                  {renderUndo(category.name)}
+                  <div className={styles.categoryRow}>
+                    <input
+                      type="text"
+                      value={categoryValue}
+                      onChange={(event) =>
+                        setNames((prev) => ({
+                          ...prev,
+                          [category.name]: event.target.value,
+                        }))
                       }
-                      disabled={
-                        !categoryDeletable || deletingKey === category.name
-                      }
-                      title={
-                        hasGenres
-                          ? "this category still has music genres, move or delete them first"
-                          : hasMembers
-                            ? "this category is still selected by members, it can't be deleted"
-                            : undefined
-                      }
-                    >
-                      delete
-                    </button>
-                  </span>
-                  {categoryFamilyCounts(category)}
+                      className={classnames(formStyles.input, styles.nameInput)}
+                    />
+                    <span className={styles.categoryActions}>
+                      <button
+                        type="button"
+                        className={styles.save}
+                        onClick={() => handleSaveCategory(category.name)}
+                        disabled={!categoryDirty || savingKey === category.name}
+                      >
+                        {savingKey === category.name ? "saving…" : "save"}
+                      </button>
+                      <button
+                        type="button"
+                        className={styles.delete}
+                        onClick={() =>
+                          setEntryToDelete({
+                            name: category.name,
+                            kind: "category",
+                          })
+                        }
+                        disabled={
+                          !categoryDeletable || deletingKey === category.name
+                        }
+                        title={
+                          hasGenres
+                            ? "this category still has music genres, move or delete them first"
+                            : hasMembers
+                              ? "this category is still selected by members, it can't be deleted"
+                              : undefined
+                        }
+                      >
+                        delete
+                      </button>
+                    </span>
+                    {categoryFamilyCounts(category)}
+                  </div>
                 </div>
               )
             })}

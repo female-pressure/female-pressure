@@ -1,0 +1,141 @@
+@use "../../styles/variables.module" as v;
+
+/*
+ * The wrapper carries no size of its own: the caller passes the class that
+ * already sizes that embed, and it wraps both states, so the placeholder and
+ * the loaded player occupy exactly the same box.
+ */
+.player {
+  position: relative;
+  width: 100%;
+}
+
+/*
+ * The facade keeps the gap the player does not need, so what has to match the
+ * player is the box plus that margin: height leaves room for it, and clicking
+ * load reflows nothing. Callers that set no height (the pussy riot bandcamp
+ * players) fall through to min-height, a floor rather than a height: a bandcamp
+ * player is only 120px tall and anything shorter would clip the button and the
+ * disclosure line.
+ */
+.facade {
+  display: flex;
+  align-items: stretch;
+  gap: 1rem;
+  width: 100%;
+  height: calc(100% - 1rem);
+  min-height: 120px;
+  margin-bottom: 1rem;
+  padding: 1rem;
+  box-sizing: border-box;
+  border: 2px solid v.$mint;
+  background-color: v.$pale-blue;
+}
+
+/*
+ * The cover bleeds to the border on three sides, so its height is the facade's
+ * inner height plus the padding it cancels, and stretch is what takes it there.
+ * The width is set rather than derived: object-fit crops the odd pixel, and a
+ * wrong width is a visible crop instead of a collapsed button.
+ */
+.coverButton {
+  flex: 0 0 146px;
+  width: 146px;
+  align-self: stretch;
+  margin: -1rem 0 -1rem -1rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.cover {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.facadeContent {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.loadButton {
+  margin-bottom: 0.5rem;
+  padding: 6px 14px;
+  border: 2px solid v.$mint;
+  background: white;
+  cursor: pointer;
+  font-size: 14px;
+  color: black;
+  border-radius: 0;
+
+  &:hover {
+    background-color: v.$mint;
+  }
+}
+
+.disclosure {
+  margin: 0;
+  font-size: 14px;
+  color: black;
+  line-height: 1.4;
+  max-width: 36rem;
+}
+
+.externalLink {
+  margin: 0;
+  font-size: 14px;
+  color: black;
+}
+
+/*
+ * The overlay variant sits inside the caller's ratio box
+ * (.responsiveVideoWrapper is height 0 plus padding-bottom), so it has to be
+ * positioned to fill it. Centred, because at video size a left-aligned strip of
+ * text does not read as a player.
+ */
+.facadeOverlay {
+  position: absolute;
+  inset: 0;
+  /* inset sizes this one; a height would win over it and leave the box short */
+  height: auto;
+  min-height: 0;
+  margin-bottom: 0;
+  align-items: center;
+  justify-content: center;
+
+  .facadeContent {
+    align-items: center;
+    text-align: center;
+  }
+}
+
+@media (max-width: v.$mobile) {
+  /*
+   * Stacked, the placeholder cannot stay inside the player's row height, so the
+   * caller's height has to go. The doubled class outranks that single-class
+   * height, and .rowBox keeps it off the loaded player and off the overlay
+   * variant, whose ratio box has to stay as it is.
+   */
+  .rowBox.rowBox {
+    height: auto;
+  }
+
+  .facade {
+    flex-direction: column;
+  }
+
+  /* flex-basis is a height in a column, so the 146px basis has to be reset */
+  .coverButton {
+    flex: 0 0 auto;
+    width: calc(100% + 2rem);
+    height: auto;
+    aspect-ratio: 1;
+    margin: -1rem -1rem 0;
+  }
+}

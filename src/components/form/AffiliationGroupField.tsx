@@ -10,7 +10,8 @@ import {
   invalidUrlError,
 } from "@/lib/validation/errorMessages"
 import {
-  normalizeUrlForStorage,
+  normalizeUrlForDisplay,
+  urlKey,
   urlValidator,
 } from "@/lib/validation/validators"
 
@@ -27,6 +28,8 @@ import xSymbolError from "../../../public/symbols/xSymbolError.svg"
 import addableStyles from "./AddableField.module.scss"
 import webLinkStyles from "./WebLinkGroupField.module.scss"
 import formStyles from "./Form.module.scss"
+import { makeId } from "@/lib/id"
+
 import styles from "./AffiliationGroupField.module.scss"
 
 interface Affiliation {
@@ -47,11 +50,6 @@ interface Entry {
   id: string
   value: Affiliation
 }
-
-const makeId = () =>
-  typeof crypto !== "undefined" && "randomUUID" in crypto
-    ? crypto.randomUUID()
-    : `id-${Math.random().toString(36).slice(2)}`
 
 const isValidUrl = (url: string | null | undefined): boolean =>
   !!url && urlValidator.safeParse(url).success
@@ -90,26 +88,17 @@ const AffiliationGroupField = (props: Props) => {
       return next
     })
 
-  const normalizeUrl = (url: string | null | undefined): string => {
-    const trimmed = (url ?? "").trim()
-    if (!trimmed) {
-      return ""
-    }
-    const parsed = urlValidator.safeParse(trimmed)
-    return parsed.success ? parsed.data : trimmed.toLowerCase()
-  }
-
   const isDuplicateUrl = (
     url: string | null | undefined,
     skipIndex?: number
   ): boolean => {
-    const u = normalizeUrl(url)
+    const u = urlKey(url)
     if (!u) {
       return false
     }
     return values
       .filter((_, i) => i !== skipIndex)
-      .some((v) => normalizeUrl(v.url) === u)
+      .some((v) => urlKey(v.url) === u)
   }
 
   const normalizeName = (s: string) => s.trim().toLowerCase()
@@ -214,7 +203,7 @@ const AffiliationGroupField = (props: Props) => {
             }}
             onBlur={(e) => {
               const trimmed = e.target.value.trim()
-              updateRow(index, { url: normalizeUrlForStorage(trimmed) || null })
+              updateRow(index, { url: normalizeUrlForDisplay(trimmed) || null })
               setUrlError(id, trimmed !== "" && !isValidUrl(trimmed))
               // show the start of a long link, not the end
               e.currentTarget.scrollLeft = 0

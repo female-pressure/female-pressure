@@ -1,12 +1,6 @@
 import type Email from "@/interfaces/Email"
 import footer from "./footer"
-
-interface FeedbackData {
-  name: string
-  email: string
-  subject: string
-  message: string
-}
+import type { FeedbackData } from "@/lib/validation/schemas"
 
 const FeedbackEmail = (feedbackData: FeedbackData): Email => ({
   subject: `feedback: ${feedbackData.subject}`,

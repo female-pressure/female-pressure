@@ -17,7 +17,7 @@ $col-grid: minmax(120px, 0.7fr) minmax(180px, 1.5fr) minmax(260px, 2.5fr)
 
 .filterButton {
   background: none;
-  border: 2px solid var(--fp-accent, #{v.$mint});
+  border: 2px solid v.$admin-accent;
   padding: 4px 10px;
   font-size: 14px;
   font-family: inherit;
@@ -29,13 +29,13 @@ $col-grid: minmax(120px, 0.7fr) minmax(180px, 1.5fr) minmax(260px, 2.5fr)
     color 0.1s ease;
 
   &:hover {
-    background-color: var(--fp-accent, #{v.$mint});
+    background-color: v.$admin-accent;
     color: black;
   }
 }
 
 .filterButtonActive {
-  background-color: var(--fp-accent, #{v.$mint});
+  background-color: v.$admin-accent;
   color: black;
 }
 
@@ -43,21 +43,21 @@ $col-grid: minmax(120px, 0.7fr) minmax(180px, 1.5fr) minmax(260px, 2.5fr)
   font-weight: bold;
   display: grid;
   grid-template-columns: $col-grid;
-  border-top: 2px solid var(--fp-accent, #{v.$mint});
-  border-bottom: 2px solid var(--fp-accent, #{v.$mint});
+  border-top: 2px solid v.$admin-accent;
+  border-bottom: 2px solid v.$admin-accent;
 }
 
 .tableRow {
   display: grid;
   grid-template-columns: $col-grid;
-  border-bottom: 2px solid var(--fp-accent, #{v.$mint});
+  border-bottom: 2px solid v.$admin-accent;
   transition:
     background-color 0.1s ease,
     color 0.1s ease;
   cursor: pointer;
 
   &:hover {
-    background-color: var(--fp-accent, #{v.$mint});
+    background-color: v.$admin-accent;
     color: black;
     * {
       color: black !important;
@@ -68,7 +68,7 @@ $col-grid: minmax(120px, 0.7fr) minmax(180px, 1.5fr) minmax(260px, 2.5fr)
 
 .tableRowSelected {
   @extend .tableRow;
-  background-color: var(--fp-accent, #{v.$mint});
+  background-color: v.$admin-accent;
 }
 
 .adminDetailPanel {
@@ -78,7 +78,7 @@ $col-grid: minmax(120px, 0.7fr) minmax(180px, 1.5fr) minmax(260px, 2.5fr)
   top: calc(100% - 2px);
   z-index: 20;
   background: white;
-  border: 1px solid var(--fp-accent, #{v.$mint});
+  border: 1px solid v.$admin-accent;
   padding: 20px;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
   display: flex;

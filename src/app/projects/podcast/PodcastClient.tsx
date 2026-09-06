@@ -2,71 +2,87 @@
 
 import { useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
-import styles from "./podcast.module.scss"
-import { range } from "@/lib/lists"
-import type Podcast from "@/interfaces/models/podcast"
-import { isPodcastEmbed, isPodcastIframeHtml } from "@/lib/podcastSoundcloud"
-import ClampedContent from "@/components/shared/ClampedContent"
+import type { Route } from "next"
 
-type Props = {
+import ClampedContent from "@/components/shared/ClampedContent"
+import EmbedConsentPlayer from "@/components/shared/EmbedConsentPlayer"
+import SearchInput from "@/components/search/SearchInput"
+import {
+  buildPodcastSearchEntry,
+  matchPodcasts,
+  normalizeForSearch,
+} from "@/lib/search"
+import type Podcast from "@/interfaces/models/podcast"
+import { buildPodcastCoverUrl } from "@/lib/app"
+import { getPodcastEmbedSrc, isPodcastEmbed } from "@/lib/podcastSoundcloud"
+import { range } from "@/lib/lists"
+import { buildEditionRanges, type EditionRange } from "@/lib/podcastEditions"
+
+import styles from "./podcast.module.scss"
+
+type PodcastClientProps = {
   items: Podcast[]
 }
 
-const RANGE_SIZE = 50
 const PAGE_SIZE = 5
 const PAGER_WINDOW = 10
 const HEADER_OFFSET = 200
 
-const buildRanges = (
-  numbers: number[]
-): { label: string; min: number; max: number }[] => {
-  if (numbers.length === 0) {
-    return []
-  }
-  const min = Math.min(...numbers)
-  const max = Math.max(...numbers)
-  const ranges: { label: string; min: number; max: number }[] = []
-  for (
-    let top = Math.ceil(max / RANGE_SIZE) * RANGE_SIZE;
-    top > min - RANGE_SIZE;
-    top -= RANGE_SIZE
-  ) {
-    const lo = top - RANGE_SIZE + 1
-    const hi = top
-    if (numbers.some((n) => n >= lo && n <= hi)) {
-      ranges.push({ label: `${lo}–${hi}`, min: lo, max: hi })
-    }
-  }
-  return ranges
-}
+const podcastKey = (podcast: Pick<Podcast, "number" | "is_special">) =>
+  `${podcast.number}-${podcast.is_special}`
 
-const isEmbedUrl = (value: string): boolean => isPodcastEmbed(value)
-
-export default function PodcastClient({ items }: Props) {
+export default function PodcastClient({ items }: PodcastClientProps) {
   const listRef = useRef<HTMLDivElement>(null)
 
-  const numbers = useMemo(
+  const podcastNumbers = useMemo(
     () => Array.from(new Set(items.map((item) => item.number))),
     [items]
   )
-  const ranges = useMemo(() => buildRanges(numbers), [numbers])
+  const editionRanges = useMemo(
+    () => buildEditionRanges(podcastNumbers),
+    [podcastNumbers]
+  )
 
-  const [selectedRange, setSelectedRange] = useState<{
-    min: number
-    max: number
-  } | null>(ranges[0] ?? null)
+  const [selectedRange, setSelectedRange] = useState<EditionRange | null>(
+    editionRanges[0] ?? null
+  )
   const [currentPage, setCurrentPage] = useState(0)
   const [shouldScroll, setShouldScroll] = useState(false)
+  const [searchTerm, setSearchTerm] = useState("")
 
-  const filteredItems = selectedRange
-    ? items.filter(
-        (item) =>
-          item.number >= selectedRange.min && item.number <= selectedRange.max
+  // a normalized haystack per episode: number, artist, special title, member
+  // display name, tracklist, and the description with its html tags stripped
+  const searchIndex = useMemo(
+    () =>
+      new Map(
+        items.map((podcast) => [
+          podcastKey(podcast),
+          buildPodcastSearchEntry(podcast),
+        ])
+      ),
+    [items]
+  )
+
+  const searchNeedle = normalizeForSearch(searchTerm.trim())
+  const isSearching = searchNeedle !== ""
+
+  // a search spans every edition — the range chips hide while it is active and
+  // come back with the selection intact
+  const visiblePodcasts = isSearching
+    ? matchPodcasts(
+        items,
+        (item) => searchIndex.get(podcastKey(item)),
+        searchTerm
       )
-    : items
+    : selectedRange
+      ? items.filter(
+          (item) =>
+            item.number >= selectedRange.min && item.number <= selectedRange.max
+        )
+      : items
 
-  const totalPages = Math.ceil(filteredItems.length / PAGE_SIZE)
-  const pagedItems = filteredItems.slice(
+  const totalPages = Math.ceil(visiblePodcasts.length / PAGE_SIZE)
+  const paginatedPodcasts = visiblePodcasts.slice(
     currentPage * PAGE_SIZE,
     (currentPage + 1) * PAGE_SIZE
   )
@@ -83,13 +99,18 @@ export default function PodcastClient({ items }: Props) {
     setShouldScroll(false)
   }, [shouldScroll])
 
-  const goToPage = (page: number) => {
+  const handlePageChange = (page: number) => {
     setCurrentPage(page)
     setShouldScroll(true)
   }
 
-  const handleRangeSelect = (r: { min: number; max: number } | null) => {
-    setSelectedRange(r)
+  const handleRangeSelect = (editionRange: EditionRange | null) => {
+    setSelectedRange(editionRange)
+    setCurrentPage(0)
+  }
+
+  const handleSearchChange = (value: string) => {
+    setSearchTerm(value)
     setCurrentPage(0)
   }
 
@@ -101,94 +122,131 @@ export default function PodcastClient({ items }: Props) {
 
   return (
     <>
-      <div className={styles.podcastFilter}>
-        <button
-          onClick={() => handleRangeSelect(null)}
-          className={selectedRange === null ? styles.active : ""}
-        >
-          all
-        </button>
-        {ranges.map((r) => (
-          <button
-            key={r.label}
-            onClick={() => handleRangeSelect(r)}
-            className={
-              selectedRange?.min === r.min && selectedRange?.max === r.max
-                ? styles.active
-                : ""
-            }
-          >
-            {r.label}
-          </button>
-        ))}
+      <div className={styles.searchRow}>
+        <div className={styles.searchBox}>
+          <SearchInput
+            placeholder="search by #number, artist, title or tracklist…"
+            value={searchTerm}
+            onChange={handleSearchChange}
+            type="full-width"
+          />
+        </div>
+        {isSearching && (
+          <div className={styles.searchCount}>
+            showing {visiblePodcasts.length} of {items.length}
+          </div>
+        )}
       </div>
 
+      {!isSearching && (
+        <div className={styles.podcastFilter}>
+          <button
+            onClick={() => handleRangeSelect(null)}
+            className={selectedRange === null ? styles.active : ""}
+          >
+            all
+          </button>
+          {editionRanges.map((editionRange) => (
+            <button
+              key={editionRange.label}
+              onClick={() => handleRangeSelect(editionRange)}
+              className={
+                selectedRange?.min === editionRange.min &&
+                selectedRange?.max === editionRange.max
+                  ? styles.active
+                  : ""
+              }
+            >
+              {editionRange.label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {isSearching && visiblePodcasts.length === 0 && (
+        <p className={styles.searchEmpty}>no matching podcasts…</p>
+      )}
+
       <div className={styles.podcastList} ref={listRef}>
-        {pagedItems.map((item) => {
-          const title =
-            item.is_special && item.special_title ? item.special_title : null
-          const artistName = item.recording_artist ? (
-            item.slug ? (
+        {paginatedPodcasts.map((podcast) => {
+          const podcastTitle =
+            podcast.is_special && podcast.special_title
+              ? podcast.special_title
+              : null
+          // note when a match came from content the row keeps clamped
+          const entry = searchIndex.get(podcastKey(podcast))
+          const inTracklist =
+            isSearching && !!entry && entry.tracklist.includes(searchNeedle)
+          const inDescription =
+            isSearching && !!entry && entry.description.includes(searchNeedle)
+          const quotedTerm = `“${searchTerm.trim()}”`
+          const foundNote =
+            inTracklist && inDescription
+              ? `found ${quotedTerm} in tracklist and description`
+              : inTracklist
+                ? `found ${quotedTerm} in tracklist`
+                : inDescription
+                  ? `found ${quotedTerm} in description`
+                  : null
+          const artist = podcast.recording_artist ? (
+            podcast.slug ? (
               <Link
-                href={`/p/${item.slug}`}
+                href={`/p/${podcast.slug}`}
                 className={styles.podcastArtistLink}
               >
-                {item.recording_artist}
+                {podcast.recording_artist}
               </Link>
             ) : (
-              <span>{item.recording_artist}</span>
+              <span>{podcast.recording_artist}</span>
             )
           ) : null
 
           return (
-            <div
-              key={`${item.number}-${item.is_special ? "special" : "regular"}`}
-              className={styles.podcastItem}
-            >
+            <div key={podcastKey(podcast)} className={styles.podcastItem}>
               <div className={styles.podcastHeader}>
                 <div className={styles.podcastHeaderMain}>
                   <span className={styles.podcastNumber}>
-                    podcast #{item.number}
+                    podcast #{podcast.number}
                   </span>
-                  {title && (
-                    <span className={styles.podcastTitle}>{title}</span>
+                  {podcastTitle && (
+                    <span className={styles.podcastTitle}>{podcastTitle}</span>
                   )}
-                  {artistName && (
+                  {artist && (
                     <span className={styles.podcastArtistDesktop}>
-                      by {artistName}
+                      by {artist}
                     </span>
                   )}
                 </div>
-                {artistName && (
-                  <div className={styles.podcastArtistMobile}>
-                    by {artistName}
-                  </div>
+                {artist && (
+                  <div className={styles.podcastArtistMobile}>by {artist}</div>
+                )}
+                {foundNote && (
+                  <span className={styles.foundNote}>{foundNote}</span>
                 )}
               </div>
 
-              {item.podcast_link && isPodcastIframeHtml(item.podcast_link) ? (
-                <div
-                  className={styles.podcastEmbed}
-                  dangerouslySetInnerHTML={{ __html: item.podcast_link }}
+              {podcast.podcast_link && isPodcastEmbed(podcast.podcast_link) ? (
+                <EmbedConsentPlayer
+                  provider="soundcloud"
+                  src={getPodcastEmbedSrc(podcast.podcast_link)}
+                  className={styles.consentPlayer}
+                  externalHref="https://soundcloud.com/femalepressure/sets/podcast"
+                  allow="autoplay"
+                  title={`podcast #${podcast.number}${podcastTitle ? ` – ${podcastTitle}` : ""}${podcast.recording_artist ? ` by ${podcast.recording_artist}` : ""}`}
+                  cover={
+                    podcast.cover ? buildPodcastCoverUrl(podcast.cover) : null
+                  }
                 />
-              ) : item.podcast_link && isEmbedUrl(item.podcast_link) ? (
-                <div className={styles.podcastEmbed}>
-                  <iframe
-                    allow="autoplay"
-                    src={item.podcast_link}
-                    title={`podcast #${item.number}${title ? ` – ${title}` : ""}`}
-                  />
-                </div>
-              ) : item.podcast_link ? (
+              ) : podcast.podcast_link ? (
                 <div className={styles.podcastLinkFallback}>
-                  <a
-                    href={item.podcast_link}
+                  <Link
+                    href={podcast.podcast_link as Route}
                     target="_blank"
                     rel="noopener noreferrer"
-                    title={item.podcast_link}
+                    title={podcast.podcast_link}
                   >
                     listen →
-                  </a>
+                  </Link>
                 </div>
               ) : (
                 <div className={styles.podcastUnavailable}>
@@ -203,10 +261,10 @@ export default function PodcastClient({ items }: Props) {
                 lines={4}
                 moreLabel="read more"
                 lessLabel="read less"
-                html={item.description_html}
+                html={podcast.description_html}
               />
 
-              {item.tracklist.length > 0 && (
+              {podcast.tracklist.length > 0 && (
                 <div className={styles.podcastTracklistWrapper}>
                   <span className={styles.podcastTracklistLabel}>
                     tracklist:
@@ -218,9 +276,9 @@ export default function PodcastClient({ items }: Props) {
                     moreLabel="show more"
                     lessLabel="show less"
                   >
-                    {item.tracklist.map((track, i) => (
+                    {podcast.tracklist.map((track, index) => (
                       <div
-                        key={i}
+                        key={index}
                         dangerouslySetInnerHTML={{ __html: track }}
                       />
                     ))}
@@ -228,10 +286,10 @@ export default function PodcastClient({ items }: Props) {
                 </div>
               )}
 
-              {item.comment && (
+              {podcast.comment && (
                 <div
                   className={styles.podcastComment}
-                  dangerouslySetInnerHTML={{ __html: item.comment }}
+                  dangerouslySetInnerHTML={{ __html: podcast.comment }}
                 />
               )}
             </div>
@@ -244,21 +302,27 @@ export default function PodcastClient({ items }: Props) {
           {/* Desktop pager */}
           <div className={styles.podcastPager}>
             {currentPage > 0 ? (
-              <span onClick={() => goToPage(currentPage - 1)}>&lt;</span>
+              <span onClick={() => handlePageChange(currentPage - 1)}>
+                &lt;
+              </span>
             ) : (
               <span />
             )}
-            {range(firstPage, lastPage).map((n: number) => (
+            {range(firstPage, lastPage).map((pageIndex: number) => (
               <span
-                key={n}
-                onClick={() => goToPage(n)}
-                className={n === currentPage ? styles.podcastPagerActive : ""}
+                key={pageIndex}
+                onClick={() => handlePageChange(pageIndex)}
+                className={
+                  pageIndex === currentPage ? styles.podcastPagerActive : ""
+                }
               >
-                {n + 1}
+                {pageIndex + 1}
               </span>
             ))}
             {currentPage < totalPages - 1 ? (
-              <span onClick={() => goToPage(currentPage + 1)}>&gt;</span>
+              <span onClick={() => handlePageChange(currentPage + 1)}>
+                &gt;
+              </span>
             ) : (
               <span />
             )}
@@ -267,7 +331,7 @@ export default function PodcastClient({ items }: Props) {
           {/* Mobile prev/next */}
           <div className={styles.podcastPagerMobile}>
             <button
-              onClick={() => goToPage(currentPage - 1)}
+              onClick={() => handlePageChange(currentPage - 1)}
               disabled={currentPage === 0}
             >
               &lt; prev
@@ -276,7 +340,7 @@ export default function PodcastClient({ items }: Props) {
               {currentPage + 1} / {totalPages}
             </span>
             <button
-              onClick={() => goToPage(currentPage + 1)}
+              onClick={() => handlePageChange(currentPage + 1)}
               disabled={currentPage === totalPages - 1}
             >
               next &gt;

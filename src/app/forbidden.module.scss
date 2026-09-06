@@ -1,5 +1,26 @@
 @use "../styles/variables.module" as v;
+@use "../styles/mixins.module" as m;
 
 .heading {
   color: v.$admin-accent-text;
+}
+
+// an admin who lands here came from the admin area and keeps its plain
+// background, in place of the public gradient
+.adminView {
+  @include m.cover-background-gradient;
+}
+
+// the page renders its own footer, so it sits inside .main instead of after it.
+// .main's min-height still leaves room for a footer that is no longer below it,
+// so fill the window here and push the footer to the bottom of that
+.page {
+  display: flex;
+  flex-direction: column;
+  /* .main's own top margin, so the page ends exactly at the window bottom */
+  min-height: calc(100vh - 150px);
+}
+
+.footer {
+  margin-top: auto;
 }

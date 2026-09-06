@@ -4,7 +4,7 @@ import Link from "next/link"
 import { buildUrl } from "@/lib/app"
 import CopyIcon from "@/components/shared/CopyIcon"
 
-import styles from "../../components/form/Form.module.scss"
+import styles from "@/components/form/Form.module.scss"
 
 interface Props {
   slug: string

@@ -1,6 +1,5 @@
 import type { Continent, Location } from "@/interfaces/models/search"
 
-import { log } from "@/lib/log"
 import { runQuery } from "../db"
 
 interface Country {
@@ -54,7 +53,6 @@ const getLocations = async (): Promise<{ continents: Continent[] }> => {
 }
 
 const findLocationsByTerm = async (term: string): Promise<Location[]> => {
-  performance.mark("location-search-started")
   const queryString = `
     SELECT geo_id
         , name
@@ -68,18 +66,8 @@ const findLocationsByTerm = async (term: string): Promise<Location[]> => {
         , g.country
         , g.state_admin nulls first
  `
-  performance.mark("location-search-query-start")
-  const result = await runQuery<Location>(queryString, [term])
-  performance.mark("location-search-query-finished")
-
-  log(
-    performance.measure("location-search-query", {
-      start: "location-search-query-start",
-      detail: `findLocationsByTerm ${term}`,
-      end: "location-search-query-finished",
-    })
-  )
-  return result
+  return runQuery<Location>(queryString, [term])
 }
 
 export { findLocationsByTerm, getCountries, getLocations }
+export type { Country }

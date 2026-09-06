@@ -8,6 +8,7 @@ import {
   invalidPhoneNumberError,
   invalidUrlError,
 } from "./errorMessages"
+import { logError } from "@/lib/log"
 
 // postgres error codes, https://www.postgresql.org/docs/15/errcodes-appendix.html
 const checkViolation = "23514"
@@ -68,8 +69,7 @@ const describeDatabaseError = (
     // the member can fix this one themselves, so no reference is needed. it is
     // still logged: reaching here means the app accepted a value the domain
     // refused, so a mirror has drifted.
-    // eslint-disable-next-line no-console
-    console.error("[mirror drift]", error)
+    logError("[mirror drift]", error)
     return { errors: { [known.field]: [known.message] } }
   }
 
@@ -83,9 +83,22 @@ const describeDatabaseError = (
  */
 const genericDatabaseError = (error: unknown): string => {
   const reference = newReference()
-  // eslint-disable-next-line no-console
-  console.error(`[${reference}]`, error)
+  logError(`[${reference}]`, error)
   return internalServerErrorWithReference(reference)
 }
 
-export { describeDatabaseError, genericDatabaseError }
+/**
+ * The same decision as describeDatabaseError, flattened to a single string, for
+ * the places that carry an error as a value rather than as a form result: a
+ * known domain violation keeps the message the member can act on, everything
+ * else gets the generic reference. The field association is lost, so the
+ * message shows at form level rather than inline on the field.
+ */
+const databaseErrorMessage = (error: unknown): string => {
+  const described = describeDatabaseError(error)
+  return "error" in described
+    ? described.error
+    : Object.values(described.errors)[0][0]
+}
+
+export { databaseErrorMessage, describeDatabaseError, genericDatabaseError }

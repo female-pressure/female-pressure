@@ -6,7 +6,8 @@ import Link from "next/link"
 import { connection } from "next/server"
 
 import { auth } from "@/lib/auth-server"
-import { decryptObject } from "@/lib/crypto"
+import { decodeToken } from "@/lib/verifyToken"
+import { genericDatabaseError } from "@/lib/validation/databaseErrors"
 import {
   checkVerifyEmailHash,
   redeemVerifyEmailHash,
@@ -21,6 +22,7 @@ import GenerateMetaData from "@/components/shared/GenerateMetaData"
 import SignOut from "@/components/shared/SignOut"
 
 import styles from "@/components/member/LoginWrapper.module.scss"
+import { logError } from "@/lib/log"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "verify email",
@@ -37,12 +39,9 @@ const VerifyEmailRedeem = async ({ params }: Props) => {
 
   let decrypted: VerifyEmailMember | null
   try {
-    decrypted = decryptObject<VerifyEmailMember>(
-      Buffer.from(token, "base64").toString("ascii")
-    )
+    decrypted = decodeToken<VerifyEmailMember>(token)
   } catch (error) {
-    // eslint-disable-next-line no-console
-    console.error(error)
+    logError(error)
     decrypted = null
   }
   if (!decrypted) {
@@ -111,7 +110,7 @@ const VerifyEmailRedeem = async ({ params }: Props) => {
       "duplicate key value violates unique constraint"
     )
       ? "this email address already exists. please choose another one."
-      : (e as Error).message
+      : genericDatabaseError(e)
     return (
       <FlowResult status="error" title="update failed">
         {message}

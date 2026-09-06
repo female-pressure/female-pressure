@@ -7,6 +7,7 @@ import {
   object,
   string,
   union,
+  z,
 } from "zod"
 
 import {
@@ -154,7 +155,7 @@ export const adminProfileSchemaFor = (
 }
 
 export const joinFormSchema = object({
-  email: emailAddressValidator.toLowerCase(),
+  email: emailAddressValidator,
   first_name: stringMax(50).min(1, "please provide your first name"),
   last_name: stringMax(50).min(1, "please provide your last name"),
   artistName: stringMax(50),
@@ -193,6 +194,8 @@ export const joinStep1Schema = object({
   ),
 })
 
+export type MemberApplication = z.infer<typeof joinFormSchema>
+
 export const feedbackFormSchema = object({
   name: string()
     .trim()
@@ -207,6 +210,8 @@ export const feedbackFormSchema = object({
     message: "please enter a message with at least 10 characters",
   }),
 })
+
+export type FeedbackData = z.infer<typeof feedbackFormSchema>
 
 const passwordField = string()
   .trim()
@@ -272,6 +277,8 @@ export const createAccountSchema = object({
   path: ["confirmPassword"],
 })
 
+export type CreateAccountData = z.infer<typeof createAccountSchema>
+
 export const discloseLevelSchema = object({
   name: literal([
     "email",
@@ -297,7 +304,7 @@ export const discloseLevelSchema = object({
 })
 
 export const inviteAdminOnlySchema = object({
-  email: emailAddressValidator.toLowerCase(),
+  email: emailAddressValidator,
   first_name: stringMax(50).min(1, "please provide a first name"),
   last_name: stringMax(50).min(1, "please provide a last name"),
   admin_status: union(

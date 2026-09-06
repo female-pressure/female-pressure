@@ -1,4 +1,4 @@
-import { describe, expect, it } from "@jest/globals"
+import { afterAll, beforeAll, describe, expect, it, jest } from "@jest/globals"
 import {
   adminMemberProfileSchema,
   adminProfileSchemaFor,
@@ -21,7 +21,9 @@ import {
   firstYearDeceased,
   isYearDeceasedValid,
   latestYearDeceased,
+  normalizeUrlForDisplay,
   normalizeUrlForStorage,
+  urlKey,
   urlValidator,
   normalizePhone,
   optionalEmailAddressValidator,
@@ -720,6 +722,17 @@ describe("describeDatabaseError", () => {
       { code, datatype_name }
     )
 
+  // every case below drives describeDatabaseError down a path that logs by
+  // design, so the output is expected rather than a failure. silenced for this
+  // block only, so unexpected console noise elsewhere still shows up.
+  beforeAll(() => {
+    jest.spyOn(console, "error").mockImplementation(() => {})
+  })
+
+  afterAll(() => {
+    jest.restoreAllMocks()
+  })
+
   // the whole point: postgres's own text names schemas, domains and constraints
   // and must never reach the page
   it("never returns the raw postgres message", () => {
@@ -839,5 +852,133 @@ describe("isYearDeceasedValid", () => {
   it("names both bounds in its message", () => {
     expect(yearDeceasedError()).toContain(String(firstYearDeceased))
     expect(yearDeceasedError()).toContain(String(thisYear))
+  })
+})
+
+describe("urlKey", () => {
+  it("has nothing to compare for an empty value", () => {
+    expect(urlKey(null)).toBe("")
+    expect(urlKey(undefined)).toBe("")
+    expect(urlKey("   ")).toBe("")
+  })
+
+  it("folds host case, as the unique index does", () => {
+    expect(urlKey("https://Example.com")).toBe(urlKey("https://example.com"))
+  })
+
+  it("folds an empty path onto a trailing slash", () => {
+    expect(urlKey("https://example.com")).toBe(urlKey("https://example.com/"))
+  })
+
+  it("folds an internationalised host onto its punycoded form", () => {
+    expect(urlKey("https://münchen.de")).toBe(
+      urlKey("https://xn--mnchen-3ya.de")
+    )
+  })
+
+  it("keeps different sites and different paths apart", () => {
+    expect(urlKey("https://example.com/a")).not.toBe(
+      urlKey("https://example.com/b")
+    )
+    expect(urlKey("https://example.com/a")).not.toBe(
+      urlKey("https://other.com/a")
+    )
+  })
+
+  it("compares a value that is not a valid url as a lowercased string", () => {
+    expect(urlKey("  Not A Url  ")).toBe(urlKey("not a url"))
+  })
+
+  it("treats http and https as one site", () => {
+    expect(urlKey("http://example.com")).toBe(urlKey("https://example.com"))
+  })
+
+  it("treats a leading www. as the same site", () => {
+    expect(urlKey("https://example.com")).toBe(
+      urlKey("https://www.example.com")
+    )
+    expect(urlKey("https://münchen.de")).toBe(urlKey("https://www.münchen.de"))
+    expect(urlKey("https://www.subvert.fm/electric-indigo")).toBe(
+      urlKey("https://subvert.fm/electric-indigo")
+    )
+  })
+
+  it("drops a trailing slash and a lone question mark", () => {
+    expect(urlKey("https://example.com/a/")).toBe(
+      urlKey("https://example.com/a")
+    )
+    expect(urlKey("https://example.com/x?")).toBe(
+      urlKey("https://example.com/x")
+    )
+  })
+
+  it("folds every spelling of one internationalised host together", () => {
+    const keys = [
+      "https://münchen.de",
+      "https://www.münchen.de",
+      "https://xn--mnchen-3ya.de/",
+      "https://WWW.München.de/",
+    ].map(urlKey)
+    expect(new Set(keys).size).toBe(1)
+    expect(keys[0]).toBe("xn--mnchen-3ya.de")
+  })
+
+  it("keeps a port, another subdomain and a real query significant", () => {
+    expect(urlKey("https://example.com/a")).not.toBe(
+      urlKey("https://example.com:8080/a")
+    )
+    expect(urlKey("https://example.com/a")).not.toBe(
+      urlKey("https://blog.example.com/a")
+    )
+    expect(urlKey("https://example.com/x")).not.toBe(
+      urlKey("https://example.com/x?q=1")
+    )
+  })
+})
+
+describe("normalizeUrlForDisplay", () => {
+  it("keeps an internationalised host readable while storage stays canonical", () => {
+    expect(normalizeUrlForStorage("http://münchen.de")).toBe(
+      "http://xn--mnchen-3ya.de/"
+    )
+    expect(normalizeUrlForDisplay("http://münchen.de")).toBe(
+      "http://münchen.de/"
+    )
+  })
+
+  it("still repairs what a member cannot be expected to type", () => {
+    expect(normalizeUrlForDisplay("https://münchen.de/a[1]")).toBe(
+      "https://münchen.de/a%5B1%5D"
+    )
+    expect(normalizeUrlForDisplay("https://münchen.de/100%")).toBe(
+      "https://münchen.de/100%25"
+    )
+  })
+
+  it("keeps the port and lowercases the host", () => {
+    expect(normalizeUrlForDisplay("http://MÜNCHEN.de:8080/x")).toBe(
+      "http://münchen.de:8080/x"
+    )
+  })
+
+  it("leaves an ascii url exactly as normalizeUrlForStorage does", () => {
+    for (const value of [
+      "https://example.com",
+      "https://www.example.com/a",
+      "https://example.com/a[1]",
+    ]) {
+      expect(normalizeUrlForDisplay(value)).toBe(normalizeUrlForStorage(value))
+    }
+  })
+
+  it("passes a value it cannot parse straight through", () => {
+    expect(normalizeUrlForDisplay("münchen.de")).toBe("münchen.de")
+    expect(normalizeUrlForDisplay("")).toBe("")
+  })
+
+  it("does not change what gets compared: urlKey still folds the two spellings", () => {
+    expect(urlKey(normalizeUrlForDisplay("http://münchen.de"))).toBe(
+      urlKey("https://xn--mnchen-3ya.de/")
+    )
   })
 })

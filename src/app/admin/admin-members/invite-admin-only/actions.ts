@@ -1,20 +1,20 @@
 "use server"
 
-import { genericDatabaseError } from "@/lib/validation/databaseErrors"
 import { ZodError } from "zod"
 
-import { auth } from "@/lib/auth-server"
+import { requireSuperadminSession } from "@/lib/auth-server"
 import { checkEmailExists } from "@/db/models/authModel"
 import { createAdminOnlyInvite } from "@/db/models/memberApplicationModel"
 import { inviteAdminOnlySchema } from "@/lib/validation/schemas"
 import { createRandomString } from "@/lib/auth"
-import { encryptObject } from "@/lib/crypto"
+import { encodeToken } from "@/lib/verifyToken"
 import { buildUrl } from "@/lib/app"
 import { sendMail } from "@/lib/email"
 import { InviteAdminOnlyEmail } from "@/email/InviteAdminOnlyEmail"
 import { getMaxCatalogInterval } from "@/db/models/maxCatalogModel"
 import { formatDuration } from "@/lib/timeFormat"
 import { emailExistsCode } from "@/lib/validation/errorMessages"
+import { logError } from "@/lib/log"
 
 export interface InviteAdminOnlyState {
   success?: boolean
@@ -27,9 +27,9 @@ export async function inviteAdminOnly(
   formData: FormData
 ): Promise<InviteAdminOnlyState> {
   // only a superadmin may invite; the acting superadmin becomes the row's admin_id
-  const session = await auth()
-  if (!session?.user || session.user.role !== "superadmin") {
-    return { success: false, error: "not authorized" }
+  const { problem, session } = await requireSuperadminSession()
+  if (problem) {
+    return { success: false, error: problem }
   }
   const adminId = session.user.memberId
   if (!adminId) {
@@ -72,12 +72,11 @@ export async function inviteAdminOnly(
     }
     memberId = result
   } catch (error: unknown) {
-    return { success: false, error: genericDatabaseError(error) }
+    logError(error)
+    return { success: false, error: (error as Error).message }
   }
 
-  const token = Buffer.from(encryptObject({ randomString, memberId })).toString(
-    "base64"
-  )
+  const token = encodeToken({ randomString, memberId })
   // the invite link reuses the existing email-verify redeem route; the redeem
   // handler (6.2) branches invited rows onward to the create-account form
   const inviteLink = buildUrl(`member/verify-email-redeem/${token}`)
@@ -91,8 +90,7 @@ export async function inviteAdminOnly(
       InviteAdminOnlyEmail(data.first_name, inviteLink, linkValidity)
     )
   } catch (error: unknown) {
-    // eslint-disable-next-line no-console
-    console.error(error)
+    logError(error)
     return {
       success: false,
       error: "invite created but the email could not be sent",

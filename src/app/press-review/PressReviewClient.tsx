@@ -1,40 +1,44 @@
 "use client"
 
 import { useState } from "react"
+import type PressReview from "@/interfaces/models/pressReview"
+import SearchInput from "@/components/search/SearchInput"
+import { pressMatcher } from "@/lib/search"
 import styles from "./pressReview.module.scss"
 
-type PressItem = {
-  date: Date
-  journal: string
-  iso2: string
-  article: string
-  art_link?: string
-  author?: string
-}
-
 type Props = {
-  items: PressItem[]
+  items: PressReview[]
 }
 
-const formatDate = (date: Date) =>
-  `${date.getFullYear()}/${String(date.getMonth() + 1).padStart(2, "0")}`
+// the date is a yyyy-mm-dd string; 2026-09-01 shows as 2026/09
+const formatDate = (date: string) => date.slice(0, 7).replace("-", "/")
+
+const yearOf = (date: string) => Number(date.slice(0, 4))
 
 export default function PressReviewClient({ items }: Props) {
   const [selectedYear, setSelectedYear] = useState<number | null>(null)
+  const [searchTerm, setSearchTerm] = useState("")
 
   // Get available years from items
   const years = Array.from(
-    new Set(items.map((item) => item.date.getFullYear()))
+    new Set(items.map((item) => yearOf(item.date)))
   ).sort((a, b) => b - a)
 
-  const filteredItems = selectedYear
-    ? items.filter((item) => item.date.getFullYear() === selectedYear)
-    : items
+  const trimmedSearch = searchTerm.trim()
+  const isSearching = trimmedSearch !== ""
+
+  // a search spans every year — the year tabs hide while it is active and come
+  // back with the selection intact
+  const filteredItems = isSearching
+    ? items.filter(pressMatcher(trimmedSearch))
+    : selectedYear
+      ? items.filter((item) => yearOf(item.date) === selectedYear)
+      : items
 
   // Group items by year
-  const groupedByYear: Record<number, PressItem[]> = {}
+  const groupedByYear: Record<number, PressReview[]> = {}
   for (const item of filteredItems) {
-    const year = item.date.getFullYear()
+    const year = yearOf(item.date)
     if (!groupedByYear[year]) {
       groupedByYear[year] = []
     }
@@ -47,24 +51,46 @@ export default function PressReviewClient({ items }: Props) {
 
   return (
     <>
-      <div className={styles.pressFilter}>
-        {/*<span>filter by year:</span>*/}
-        <button
-          onClick={() => setSelectedYear(null)}
-          className={!selectedYear ? styles.active : ""}
-        >
-          all years
-        </button>
-        {years.map((year) => (
-          <button
-            key={year}
-            onClick={() => setSelectedYear(year)}
-            className={selectedYear === year ? styles.active : ""}
-          >
-            {year}
-          </button>
-        ))}
+      <div className={styles.searchRow}>
+        <div className={styles.searchBox}>
+          <SearchInput
+            placeholder="search by medium, article, link or author…"
+            value={searchTerm}
+            onChange={setSearchTerm}
+            type="full-width"
+          />
+        </div>
+        {isSearching && (
+          <div className={styles.searchCount}>
+            showing {filteredItems.length} of {items.length}
+          </div>
+        )}
       </div>
+
+      {!isSearching && (
+        <div className={styles.pressFilter}>
+          {/*<span>filter by year:</span>*/}
+          <button
+            onClick={() => setSelectedYear(null)}
+            className={!selectedYear ? styles.active : ""}
+          >
+            all years
+          </button>
+          {years.map((year) => (
+            <button
+              key={year}
+              onClick={() => setSelectedYear(year)}
+              className={selectedYear === year ? styles.active : ""}
+            >
+              {year}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {sortedYears.length === 0 && (
+        <p className={styles.searchEmpty}>no matching press review items…</p>
+      )}
 
       <div className={styles.pressList}>
         {sortedYears.map((year) => (
@@ -78,7 +104,9 @@ export default function PressReviewClient({ items }: Props) {
                       {formatDate(item.date)}&nbsp;
                     </span>
                     <span className={styles.pressMedium}>
-                      {item.journal} [{item.iso2}]&nbsp;
+                      {item.journal}
+                      {item.iso2 ? ` [${item.iso2}]` : ""}
+                      &nbsp;
                     </span>
                   </div>
                   <div className={styles.pressSubline}>
@@ -100,6 +128,7 @@ export default function PressReviewClient({ items }: Props) {
                   href={item.art_link}
                   target="_blank"
                   rel="noopener noreferrer"
+                  title={item.art_link}
                   className={styles.pressItem}
                 >
                   {content}

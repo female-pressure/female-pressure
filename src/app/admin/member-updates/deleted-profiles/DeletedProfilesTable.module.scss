@@ -11,26 +11,26 @@ $deleted-profiles-grid: minmax(120px, 0.8fr) minmax(120px, 0.8fr)
 .tableRow {
   grid-template-columns: $deleted-profiles-grid;
   display: grid;
-  border-bottom: 2px solid var(--fp-accent, #{v.$mint});
+  border-bottom: 2px solid v.$admin-accent;
   transition:
     background-color 0.1s ease,
     color 0.1s ease;
   cursor: pointer;
 
   &:hover {
-    background-color: var(--fp-accent, #{v.$mint});
+    background-color: v.$admin-accent;
   }
 }
 
 .tableRowSelected {
   grid-template-columns: $deleted-profiles-grid;
   display: grid;
-  border-bottom: 2px solid var(--fp-accent, #{v.$mint});
+  border-bottom: 2px solid v.$admin-accent;
   transition:
     background-color 0.1s ease,
     color 0.1s ease;
   cursor: pointer;
-  background-color: var(--fp-accent, #{v.$mint});
+  background-color: v.$admin-accent;
 }
 
 .wrapperDetailOpen {
@@ -44,7 +44,7 @@ $deleted-profiles-grid: minmax(120px, 0.8fr) minmax(120px, 0.8fr)
   top: calc(100% - 2px);
   z-index: 20;
   background: white;
-  border: 1px solid var(--fp-accent, #{v.$mint});
+  border: 1px solid v.$admin-accent;
   padding: 20px;
   display: flex;
   flex-direction: column;

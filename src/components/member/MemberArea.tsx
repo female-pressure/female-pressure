@@ -1,8 +1,9 @@
 "use client"
 
-import React, { useRef, memo, useEffect } from "react"
+import React, { useRef, memo } from "react"
 import Image from "next/image"
 import classnames from "classnames"
+import { useClickOutside } from "@/hooks/useClickOutside"
 
 import CloseIcon from "./CloseIcon"
 import MemberAreaMenu from "./MemberAreaMenu"
@@ -32,21 +33,7 @@ const MemberArea: React.FC<MemberAreaProps> = memo(function MemberArea({
   const dropdownRef = useRef<HTMLDivElement>(null)
   const dropdownHeight = dropdownMinHeightPx ? `${dropdownMinHeightPx}px` : null
 
-  const handleOutsideClick = (e: MouseEvent) => {
-    if (
-      dropdownRef.current &&
-      !dropdownRef.current.contains(e.target as Node)
-    ) {
-      setOpen(false)
-    }
-  }
-
-  useEffect(() => {
-    document.addEventListener("mousedown", handleOutsideClick)
-    return () => {
-      document.removeEventListener("mousedown", handleOutsideClick)
-    }
-  }, [setOpen])
+  useClickOutside([dropdownRef], [() => setOpen(false)], [isOpen])
 
   return (
     <div

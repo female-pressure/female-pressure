@@ -1,7 +1,9 @@
 @use "../../styles/variables.module" as v;
+@use "../../styles/mixins.module" as m;
+@use "../../styles/breakpoints.module" as b;
 
 .pressList {
-  margin-top: -20px;
+  margin-top: v.$small-gap;
 }
 
 .pressYearGroup {
@@ -33,6 +35,7 @@
 .pressDate {
   font-weight: normal;
   color: v.$ocean;
+  margin-right: 6px;
 }
 
 .pressMedium {
@@ -71,10 +74,11 @@ a.pressItem {
   button {
     margin-right: 6px;
     margin-bottom: 4px;
-    padding: 2px 4px;
-    border: 1px solid v.$mint;
+    padding: 4px 10px;
+    border: 2px solid v.$mint;
     background: transparent;
     cursor: pointer;
+    font: inherit;
     font-size: 14px;
     color: black;
     border-radius: 0;
@@ -92,5 +96,33 @@ a.pressItem {
         font-weight: bold;
       }
     }
+  }
+}
+
+.searchRow {
+  margin-bottom: v.$small-gap;
+}
+
+.searchBox {
+  @include m.search-box;
+  width: 100%;
+}
+
+.searchCount {
+  margin-top: 4px;
+  font-size: 14px;
+  color: v.$ocean;
+}
+
+.searchEmpty {
+  margin-top: v.$small-gap;
+}
+
+// on small screens the container already indents by 24px; the row's own
+// padding pushed the text past the year headings and cost a further 10px
+// per side, so drop it there
+@media #{b.$small-tablet} {
+  .pressItem {
+    padding-inline: 0;
   }
 }

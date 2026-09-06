@@ -11,7 +11,8 @@ export default async function MyProfilePreviewPage() {
   await connection()
   const session = await auth()
   if (!session?.user) {
-    forbidden()
+    // not logged in is not a permissions problem — log in and come back here
+    redirect("/member/login?next=/member/view-profile")
   }
 
   const slug = session.user.slug

@@ -8,14 +8,17 @@ import type { MailingListRequest } from "@/interfaces/models/mailingListRequest"
 import type AdminLevel from "@/interfaces/AdminLevel"
 
 import { Result, err } from "neverthrow"
-import { z } from "zod"
-import { createAccountSchema, joinFormSchema } from "@/lib/validation/schemas"
+import {
+  type CreateAccountData,
+  type MemberApplication,
+} from "@/lib/validation/schemas"
 import { pool, fetchOne, runQuery } from "../db"
 import {
   setupMemberProfile,
   setupAdminOnlyProfile,
   type InviteAccountData,
 } from "./memberModel"
+import { logError } from "@/lib/log"
 
 /*
  * https://node-postgres.com/features/transactions
@@ -25,9 +28,6 @@ import {
  * means if you initialize or use transactions with the pool.query method you
  * will have problems. Do not use transactions with the pool.query method.
  */
-
-type MemberApplication = z.infer<typeof joinFormSchema>
-type CreateAccountData = z.infer<typeof createAccountSchema>
 
 type MemberId = string
 
@@ -128,8 +128,7 @@ async function createMemberApplication(
     return memberId
   } catch (e) {
     await client.query("ROLLBACK")
-    // eslint-disable-next-line no-console
-    console.error(e)
+    logError(e)
     return null
   } finally {
     client.release()
@@ -303,6 +302,7 @@ async function fetchJoinRequests(): Promise<JoinRequest[]> {
   const queryString = `
     SELECT m.member_id
          , m.email
+         , m.email_tobe
          , m.created
          , m.first_name
          , m.last_name

@@ -49,6 +49,73 @@ const normalizeUrlForStorage = (value: string) => {
   return parsed.success ? parsed.data : value
 }
 
+// the same value, with the host left spelled the way the member typed it.
+//
+// normalizeUrlForStorage is what a field showed on blur, so a member who typed
+// münchen.de watched it turn into xn--mnchen-3ya.de and had no way to read it.
+// this keeps the repairs that are worth showing — the escapes, the trailing
+// slash, the lowercased path-less form — and undoes only the one transformation
+// nobody can read. storage is unaffected: the schema runs urlValidator at save,
+// so the database still gets the punycoded host. so does urlKey, which parses
+// before it compares.
+//
+// no decoder is involved, and a browser has none: the unicode spelling is the
+// one the member just typed, and new URL() encodes, so the two can be compared
+// without ever going the other way.
+const normalizeUrlForDisplay = (value: string) => {
+  const stored = normalizeUrlForStorage(value)
+  const typed = value.trim().match(/^[a-z][a-z0-9+.-]*:\/\/([^/?#]*)/i)?.[1]
+  if (!typed) {
+    return stored
+  }
+
+  try {
+    const storedHost = new URL(stored).host
+    if (new URL(`https://${typed}`).host !== storedHost) {
+      return stored
+    }
+    const at = stored.indexOf(storedHost)
+    return at < 0
+      ? stored
+      : stored.slice(0, at) +
+          typed.toLowerCase() +
+          stored.slice(at + storedHost.length)
+  } catch {
+    return stored
+  }
+}
+
+// the key the forms group links by: two entries are the same link when their
+// urlKey matches.
+//
+// deliberately more aggressive than the stored value. the database's
+// UNIQUE (member_id, name_type, web_link) index compares the stored string, so
+// it can only catch what normalisation already folds together — host case,
+// punycode, an empty path. it structurally cannot catch example.com against
+// www.example.com, which is the duplicate members actually add. this catches
+// those; the index stays as the second line of defence.
+//
+// the scheme is ignored (http and https are one site), a leading www. is
+// dropped, and a trailing / or a lone ? is dropped. everything else is
+// significant: path, query, fragment, port, and any other subdomain.
+//
+// a value that is not a valid url is compared as a lowercased string, so two
+// identical half-typed links still count as one.
+const urlKey = (url: string | null | undefined) => {
+  const trimmed = (url ?? "").trim()
+  if (!trimmed) {
+    return ""
+  }
+  const parsed = urlValidator.safeParse(trimmed)
+  if (!parsed.success) {
+    return trimmed.toLowerCase()
+  }
+  const { host, pathname, search, hash } = new URL(parsed.data)
+  const path = pathname.replace(/\/$/, "")
+  const query = search === "?" ? "" : search
+  return host.replace(/^www\./, "") + path + query + hash
+}
+
 // the percent-escapes the fp_admin.link domain permits to survive: RFC 3986
 // section 2.2's reserved set (gen-delims and sub-delims) plus % itself. the rule
 // is that reserved characters may stay encoded, because decoding them would
@@ -192,6 +259,23 @@ const isYearDeceasedValid = (value: string) => {
   )
 }
 
+// a yyyy-mm-dd the calendar actually has: the regex alone accepts 2026-02-30.
+// built in UTC so the round-trip cannot be shifted by the browser's timezone,
+// which is only about checking the value here — the date itself is stored and
+// displayed as the string, never as a Date.
+const isValidDate = (value: string) => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return false
+  }
+  const [year, month, day] = value.split("-").map(Number)
+  const parsed = new Date(Date.UTC(year, month - 1, day))
+  return (
+    parsed.getUTCFullYear() === year &&
+    parsed.getUTCMonth() === month - 1 &&
+    parsed.getUTCDate() === day
+  )
+}
+
 const yearDeceasedError = () =>
   `please enter a year between ${firstYearDeceased} and ${latestYearDeceased()}, or leave it empty`
 
@@ -226,6 +310,9 @@ const passwordValidator = string().min(
 )
 // mirrors the mail_check constraint on the fp_admin.mail domain in the database,
 // so the app can never accept an address postgres will refuse.
+// the regex is deliberately case-insensitive and nothing here lowercases: an
+// address is stored the way it was typed. the domain's base type is citext, so
+// uniqueness and every comparison in the database fold case anyway.
 const dbMailRegex =
   /^(?=.{6,254}$)(?=[^@]{1,64}@)(?!\.)(?:[a-z0-9_+'-]|\.(?!\.))+(?<!\.)@(?=.{4,253}$)(?:(?!-)[a-z0-9-]{1,63}(?<!-)\.)+(?!-)[a-z0-9-]{1,63}(?<![0-9-])$/i
 
@@ -292,8 +379,10 @@ export {
   decodeWebLink,
   firstYearDeceased,
   isYearDeceasedValid,
+  isValidDate,
   latestYearDeceased,
   normalizePhone,
+  normalizeUrlForDisplay,
   normalizeUrlForStorage,
   optionalEmailAddressValidator,
   passwordValidator,
@@ -302,6 +391,7 @@ export {
   slugCountValidator,
   slugValidator,
   stringMax,
+  urlKey,
   urlValidator,
   yearDeceasedError,
 }

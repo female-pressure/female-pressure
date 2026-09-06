@@ -1,16 +1,5 @@
 @use "variables.module" as v;
 
-// Shared chrome for the admin edit-catalogs editors (edit work fields and edit
-// music genres). Both managers import this module directly, so the two pages
-// use one and the same set of scoped class names and never layer their
-// stylesheets on each other (see the admin table grid CSS ordering notes).
-//
-// A page that needs something extra puts it in its own module under a class
-// name that does not exist here (edit music genres does this for
-// .categoryCounts). Do not redefine a class from this file in a page module:
-// both would carry the same specificity and the winner would depend on
-// stylesheet injection order.
-
 // entry row: name | move-category | member count | save | delete
 // name and category share the space equally, matching the add-an-entry row
 $field-grid: minmax(0, 1fr) minmax(0, 1fr) 160px 100px 100px;
@@ -44,8 +33,8 @@ $field-grid: minmax(0, 1fr) minmax(0, 1fr) 160px 100px 100px;
 
 .tabButtonActive {
   z-index: 1;
-  background: var(--fp-accent-text, #{v.$admin-accent-text});
-  border-color: var(--fp-accent-text, #{v.$admin-accent-text});
+  background: v.$admin-accent-text;
+  border-color: v.$admin-accent-text;
   color: white;
 }
 
@@ -71,7 +60,7 @@ $field-grid: minmax(0, 1fr) minmax(0, 1fr) 160px 100px 100px;
 
 .categoryChip {
   padding: 4px 10px;
-  border: 2px solid var(--fp-accent, #{v.$admin-accent});
+  border: 2px solid v.$admin-accent;
   background: transparent;
   color: black;
   font: inherit;
@@ -79,12 +68,12 @@ $field-grid: minmax(0, 1fr) minmax(0, 1fr) 160px 100px 100px;
   cursor: pointer;
 
   &:hover {
-    background-color: var(--fp-accent, #{v.$admin-accent});
+    background-color: v.$admin-accent;
   }
 }
 
 .categoryChipActive {
-  background-color: var(--fp-accent, #{v.$admin-accent});
+  background-color: v.$admin-accent;
   font-weight: bold;
 }
 
@@ -93,7 +82,7 @@ $field-grid: minmax(0, 1fr) minmax(0, 1fr) 160px 100px 100px;
 }
 
 .searchControl {
-  border: 2px solid var(--fp-accent, #{v.$admin-accent});
+  border: 2px solid v.$admin-accent;
   background: white;
   padding: 8px 10px;
   height: 40px;
@@ -305,5 +294,26 @@ $field-grid: minmax(0, 1fr) minmax(0, 1fr) 160px 100px 100px;
   // let the category row wrap again on narrow screens
   .categoryRow {
     flex-wrap: wrap;
+  }
+}
+
+// the one-level undo for the last saved change. deliberately not a flash: it
+// stays until the next action or until it is used
+.undoRow {
+  margin-bottom: v.$small-gap;
+}
+
+.undo {
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 0;
+  background-color: rgba(v.$admin-accent, 0.5);
+  color: black;
+  font: inherit;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
   }
 }

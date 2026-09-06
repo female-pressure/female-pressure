@@ -14,7 +14,7 @@ import {
   memberProfileSettingsSchema,
   adminOnlyProfileSettingsSchema,
 } from "@/lib/validation/schemas"
-import { recordLockedByAdminError } from "@/lib/validation/errorMessages"
+import { profileLockedMessage } from "@/lib/validation/errorMessages"
 import { describeDatabaseError } from "@/lib/validation/databaseErrors"
 
 export async function update(profileData: Member) {
@@ -26,7 +26,7 @@ export async function update(profileData: Member) {
   const memberId = session.user.memberId
 
   if (await isRecordLockedByAdmin(memberId)) {
-    return { success: false, error: recordLockedByAdminError }
+    return { success: false, error: profileLockedMessage }
   }
 
   // caps come from max_catalog, fetched here rather than taken from the

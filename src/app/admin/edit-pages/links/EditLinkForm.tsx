@@ -6,31 +6,18 @@ import { useRouter } from "next/navigation"
 
 import CustomSelect from "@/components/form/CustomSelect"
 import WebLinkGroupField from "@/components/form/WebLinkGroupField"
+import type { WebLink } from "@/interfaces/models/webLink"
 import formStyles from "@/components/form/Form.module.scss"
 import Flash from "@/components/shared/Flash"
 import { useFlash } from "@/hooks/useFlash"
 import InfoBubble from "@/components/shared/InfoBubble"
 import styles from "./EditLinkForm.module.scss"
+import type { AdminLink, LinkKey } from "@/db/models/linksModel"
 
 export type Category = {
   category: string
   cat_title: string
 }
-
-export type LinkItem = {
-  category: string
-  cat_title: string
-  link_name: string
-  link: string
-  language: string
-}
-
-type LinkKey = {
-  category: string
-  link_name: string
-}
-
-type WebLink = { url: string; service: string | null }
 
 type LinkFormState = {
   link_name: string
@@ -40,7 +27,7 @@ type LinkFormState = {
 }
 
 type Props = {
-  linkToEdit: LinkItem | null
+  linkToEdit: AdminLink | null
   categories: Category[]
   onCancelEdit: () => void
   onSaved: (saved: LinkKey) => void
@@ -53,7 +40,7 @@ const emptyForm = (): LinkFormState => ({
   language: "en",
 })
 
-const itemToForm = (item: LinkItem): LinkFormState => ({
+const itemToForm = (item: AdminLink): LinkFormState => ({
   link_name: item.link_name,
   linkLinks: item.link ? [{ url: item.link, service: null }] : [],
   category: item.category,
@@ -77,7 +64,6 @@ const EditLinkForm = ({
     }
     setForm(itemToForm(linkToEdit))
     clearFlash()
-    clearFlash()
   }, [linkToEdit])
 
   const updateForm = (patch: Partial<LinkFormState>) => {
@@ -95,7 +81,6 @@ const EditLinkForm = ({
   }))
 
   const handleSave = async () => {
-    clearFlash()
     clearFlash()
 
     const linkName = form.link_name.trim()

@@ -313,11 +313,4 @@ export {
   deleteEntry,
 }
 
-export type {
-  WorkField,
-  WorkFieldCategory,
-  WorkFieldEntryKind,
-  MusicGenre,
-  MusicGenreCategory,
-  MusicGenreEntryKind,
-}
+export type { WorkFieldCategory, MusicGenreCategory }

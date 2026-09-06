@@ -1,4 +1,4 @@
-import type DatabaseError from "../interfaces/DatabaseError"
+import type DatabaseError from "@/interfaces/DatabaseError"
 import type { EmailAddress } from "@/interfaces/Email"
 
 import { Result, ResultAsync, err, ok, okAsync, errAsync } from "neverthrow"
@@ -7,13 +7,14 @@ import { createVerifyEmailHash } from "@/db/models/authModel"
 import { getMaxCatalogInterval } from "@/db/models/maxCatalogModel"
 import { buildUrl } from "./app"
 import { createRandomString } from "./auth"
-import { encryptObject } from "./crypto"
 import { sendMail } from "./email"
 import { formatDuration } from "./timeFormat"
+import { encodeToken } from "./verifyToken"
 import {
   VerifyMemberEmailFactory,
   VerifyApplicantEmailFactory,
 } from "@/email/VerifyEmail"
+import { logError } from "@/lib/log"
 
 type EmailVerificationToken = string
 
@@ -33,12 +34,7 @@ export async function initiateEmailVerification(
   }
 
   const token = result.value
-  return sendVerificationEmail(
-    email.toLowerCase(),
-    greetingName,
-    token,
-    memberType
-  )
+  return sendVerificationEmail(email, greetingName, token, memberType)
 }
 
 export async function generateToken(
@@ -46,13 +42,10 @@ export async function generateToken(
   email: EmailAddress
 ): Promise<Result<EmailVerificationToken, EmailVerificationError>> {
   const randomString = createRandomString(64)
-  const token = Buffer.from(encryptObject({ randomString, memberId })).toString(
-    "base64"
-  )
+  const token = encodeToken({ randomString, memberId })
 
-  const lowerCaseEmail = email.toLowerCase()
   const result = await ResultAsync.fromPromise(
-    createVerifyEmailHash(memberId, randomString, lowerCaseEmail),
+    createVerifyEmailHash(memberId, randomString, email),
     handleExceptions
   )
 
@@ -93,8 +86,7 @@ export async function sendVerificationEmail(
   try {
     sendMail(emailAddress, verifyEmailMessage)
   } catch (e) {
-    // eslint-disable-next-line no-console
-    console.error(e)
+    logError(e)
     return err(new EmailVerificationError("email could not be sent"))
   }
   return ok()
@@ -121,8 +113,7 @@ function handleExceptions(e: unknown) {
     )
   }
 
-  // eslint-disable-next-line no-console
-  console.error(e)
+  logError(e)
 
   return err(
     new EmailVerificationError(

@@ -1,6 +1,8 @@
 "use client"
 
+import { useSearchParams } from "next/navigation"
 import { useSession, signOut } from "@/lib/auth-client"
+import { safeReturnPath } from "@/lib/returnPath"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import LoginWrapper from "@/components/member/LoginWrapper"
 import SubmitButton from "@/components/form/SubmitButton"
@@ -9,6 +11,11 @@ import styles from "./LoginPage.module.scss"
 export default function loginPage() {
   const { status } = useSession()
   const isLoggedIn = status === "authenticated"
+
+  // the guards and the proxy send the page someone was trying to reach along
+  // as ?next=, so logging in returns them there instead of the home page
+  const searchParams = useSearchParams()
+  const returnTo = safeReturnPath(searchParams.get("next"))
 
   const handleLogout = async () => {
     await signOut()
@@ -35,7 +42,11 @@ export default function loginPage() {
       <ScrollToTopOnMount />
       <h1>login</h1>
       <div className={styles.loginPageContainer}>
-        <LoginWrapper noPadding showLineBreak={true} />
+        <LoginWrapper
+          noPadding
+          showLineBreak={true}
+          redirectTo={returnTo ?? undefined}
+        />
       </div>
     </>
   )

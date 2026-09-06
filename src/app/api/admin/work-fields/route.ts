@@ -12,7 +12,8 @@ import {
   renameEntry,
   workFieldEntryKind,
 } from "@/db/models/fieldsGenresModel"
-import { requireSuperadmin } from "@/lib/auth-server"
+import { requireAdminSection } from "@/lib/auth-server"
+import { logError } from "@/lib/log"
 
 const addSchema = z.discriminatedUnion("kind", [
   z.object({
@@ -36,22 +37,11 @@ const deleteSchema = z.object({
   name: z.string().trim().min(1),
 })
 
-const superadminGuard = async () => {
-  const problem = await requireSuperadmin()
-  if (!problem) {
-    return null
-  }
-  return NextResponse.json(
-    { error: problem },
-    { status: problem === "not logged in" ? 401 : 403 }
-  )
-}
-
 const nameTakenMessage =
   "that name is already used by another work field or music genre"
 
 export async function POST(req: NextRequest) {
-  const denied = await superadminGuard()
+  const { denied } = await requireAdminSection("edit-catalogs")
   if (denied) {
     return denied
   }
@@ -85,8 +75,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ success: true })
   } catch (error) {
-    // eslint-disable-next-line no-console
-    console.error(error)
+    logError(error)
     const message =
       error instanceof Error ? error.message : "failed to add work field"
     return NextResponse.json({ error: message }, { status: 500 })
@@ -94,7 +83,7 @@ export async function POST(req: NextRequest) {
 }
 
 export async function PUT(req: NextRequest) {
-  const denied = await superadminGuard()
+  const { denied } = await requireAdminSection("edit-catalogs")
   if (denied) {
     return denied
   }
@@ -155,8 +144,7 @@ export async function PUT(req: NextRequest) {
 
     return NextResponse.json({ success: true })
   } catch (error) {
-    // eslint-disable-next-line no-console
-    console.error(error)
+    logError(error)
     const message =
       error instanceof Error ? error.message : "failed to update work field"
     return NextResponse.json({ error: message }, { status: 500 })
@@ -164,7 +152,7 @@ export async function PUT(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
-  const denied = await superadminGuard()
+  const { denied } = await requireAdminSection("edit-catalogs")
   if (denied) {
     return denied
   }
@@ -217,8 +205,7 @@ export async function DELETE(req: NextRequest) {
 
     return NextResponse.json({ success: true })
   } catch (error) {
-    // eslint-disable-next-line no-console
-    console.error(error)
+    logError(error)
     const message =
       error instanceof Error ? error.message : "failed to delete work field"
     return NextResponse.json({ error: message }, { status: 500 })
