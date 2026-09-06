@@ -9,7 +9,7 @@
 // NFD leaves them alone. This file is exactly that set, read out of the
 // database.
 //
-// Source: PostgreSQL 15.18 (Debian 15.18-1.pgdg13+1)
+// Source: PostgreSQL 15.19 (Debian 15.19-1.pgdg13+2)
 // Entries: 309
 
 // one pair per line: the character, a space, what it folds to
