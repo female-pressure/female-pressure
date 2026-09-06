@@ -37,7 +37,7 @@ export async function updateDisplayName(state: unknown, formData: FormData) {
   const memberId = session.user.memberId
 
   if (await isRecordLockedByAdmin(memberId)) {
-    return { success: false, error: profileLockedMessage }
+    return { error: profileLockedMessage }
   }
 
   const { data, error, success } = displayNameValidator.safeParse(displayName)
@@ -78,10 +78,6 @@ export async function requestEmailChange(
   }
 
   const { memberId } = session.user
-
-  if (await isRecordLockedByAdmin(memberId)) {
-    return { error: profileLockedMessage }
-  }
 
   const currentEmail = session.user.email
   const greetingName = formData.get("greeting-name") as string
@@ -194,10 +190,6 @@ export async function subscribeToMailingList() {
   }
 
   const { memberId } = session.user
-
-  if (await isRecordLockedByAdmin(memberId)) {
-    return { warning: profileLockedMessage }
-  }
 
   if (await hasRecentMailingListRequest(memberId)) {
     return {
