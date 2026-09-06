@@ -2,7 +2,7 @@
 
 import { ZodError } from "zod"
 
-import { auth } from "@/lib/auth-server"
+import { requireSuperadminSession } from "@/lib/auth-server"
 import { checkEmailExists } from "@/db/models/authModel"
 import { createAdminOnlyInvite } from "@/db/models/memberApplicationModel"
 import { inviteAdminOnlySchema } from "@/lib/validation/schemas"
@@ -27,9 +27,9 @@ export async function inviteAdminOnly(
   formData: FormData
 ): Promise<InviteAdminOnlyState> {
   // only a superadmin may invite; the acting superadmin becomes the row's admin_id
-  const session = await auth()
-  if (!session?.user || session.user.role !== "superadmin") {
-    return { success: false, error: "not authorized" }
+  const { problem, session } = await requireSuperadminSession()
+  if (problem) {
+    return { success: false, error: problem }
   }
   const adminId = session.user.memberId
   if (!adminId) {
