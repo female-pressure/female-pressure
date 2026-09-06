@@ -1,4 +1,4 @@
-import type DatabaseError from "../interfaces/DatabaseError"
+import type DatabaseError from "@/interfaces/DatabaseError"
 import type { EmailAddress } from "@/interfaces/Email"
 
 import { Result, ResultAsync, err, ok, okAsync, errAsync } from "neverthrow"

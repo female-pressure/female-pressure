@@ -1,14 +1,14 @@
 "use client"
 
 import type { FAQItem } from "@/interfaces/models/faq"
-import type Category from "../../interfaces/models/faq"
+import type Category from "@/interfaces/models/faq"
 
 import React, { useState } from "react"
 import MaskedIcon from "@/components/shared/MaskedIcon"
 
 import { toggle } from "@/lib/lists"
 
-import styles from "../../app/faq/faq.module.scss"
+import styles from "@/app/faq/faq.module.scss"
 import unfoldIcon from "../../../public/symbols/unfold.svg"
 
 interface AccordionProps {

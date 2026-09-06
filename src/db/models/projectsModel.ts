@@ -1,5 +1,5 @@
 import { runQuery, runUpdateQuery } from "../db"
-import type Project from "../../interfaces/models/projects"
+import type Project from "@/interfaces/models/projects"
 
 interface ProjectAdminRow {
   year_from: number

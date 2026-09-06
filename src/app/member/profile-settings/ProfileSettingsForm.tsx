@@ -20,7 +20,7 @@ import {
 } from "@/lib/validation/schemas"
 import { fieldLabel } from "@/lib/validation/fieldLabels"
 import { fieldsWithDuplicates } from "@/lib/validation/duplicates"
-import { profileSettingsValidators as fieldValidators } from "../../../lib/validation/validators"
+import { profileSettingsValidators as fieldValidators } from "@/lib/validation/validators"
 
 import { useResettableActionState } from "@/hooks/action"
 import { useProfileFormFields } from "@/hooks/useProfileFormFields"

@@ -1,6 +1,6 @@
 "use client"
 
-import type Artist from "../../interfaces/models/artist"
+import type Artist from "@/interfaces/models/artist"
 import type { Route } from "next"
 import classnames from "classnames"
 import React, { useState } from "react"

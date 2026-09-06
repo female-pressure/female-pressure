@@ -1,5 +1,5 @@
 import { runQuery, runUpdateQuery } from "../db"
-import type PressReview from "../../interfaces/models/pressReview"
+import type PressReview from "@/interfaces/models/pressReview"
 import { displayWebLink } from "@/lib/webLinkDisplay"
 
 type PressReviewInsert = PressReview

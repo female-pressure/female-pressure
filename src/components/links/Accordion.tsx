@@ -8,7 +8,7 @@ import clearIcon from "../../../public/symbols/xSymbol.svg"
 import { linkMatcher } from "@/lib/search"
 import { toggle } from "@/lib/lists"
 
-import styles from "../../app/links/links.module.scss"
+import styles from "@/app/links/links.module.scss"
 
 interface AccordionProps {
   categories: Category[]

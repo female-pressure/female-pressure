@@ -6,7 +6,7 @@ import React from "react"
 import classnames from "classnames"
 import { useSearchParams } from "next/navigation"
 
-import FlashMessage from "../../../components/shared/FlashMessage"
+import FlashMessage from "@/components/shared/FlashMessage"
 import FloatingMessage from "@/components/shared/FloatingMessage"
 
 import DisplayNameForm from "./DisplayNameForm"

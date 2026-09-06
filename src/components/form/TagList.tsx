@@ -4,7 +4,7 @@ import classnames from "classnames"
 import SortableFieldList from "@/components/shared/SortableFieldList"
 import clearSymbol from "../../../public/symbols/clearSymbol.svg"
 import searchStyles from "../search/search.module.scss"
-import profileStyles from "../../app/member/profile-settings/ProfileSettingsForm.module.scss"
+import profileStyles from "@/app/member/profile-settings/ProfileSettingsForm.module.scss"
 
 interface TagItem {
   key: string

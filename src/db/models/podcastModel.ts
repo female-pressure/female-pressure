@@ -1,5 +1,5 @@
 import { runQuery, runUpdateQuery } from "../db"
-import type Podcast from "../../interfaces/models/podcast"
+import type Podcast from "@/interfaces/models/podcast"
 
 interface PodcastInsert {
   number: number

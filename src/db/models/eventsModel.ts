@@ -1,6 +1,6 @@
 import { runQuery, runUpdateQuery, withTransaction } from "../db"
 import type { Executor } from "../db"
-import type Events from "../../interfaces/models/events"
+import type Events from "@/interfaces/models/events"
 
 interface EventArtistInsert {
   artist: string

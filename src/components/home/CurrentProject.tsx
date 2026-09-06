@@ -1,6 +1,6 @@
 "use client"
 
-import type Project from "../../interfaces/models/projects"
+import type Project from "@/interfaces/models/projects"
 import type { Route } from "next"
 import classnames from "classnames"
 import React, { useState } from "react"
