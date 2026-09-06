@@ -15,6 +15,7 @@ import { PaginationFooter } from "@/components/admin/PaginationFooter"
 import ConfirmModal from "@/components/shared/ConfirmModal"
 import Flash from "@/components/shared/Flash"
 import { useFlash } from "@/hooks/useFlash"
+import { useClickOutside } from "@/hooks/useClickOutside"
 
 import styles from "./JoinRequestsTable.module.scss"
 import formStyles from "@/components/form/Form.module.scss"
@@ -136,23 +137,11 @@ const JoinRequestsTable = ({
     }
   }, [currentPage, pages])
 
-  useEffect(() => {
-    if (selectedId === null) {
-      return
-    }
-
-    const handleOutsideClick = (event: MouseEvent) => {
-      if (
-        selectedRowGroupRef.current &&
-        !selectedRowGroupRef.current.contains(event.target as Node)
-      ) {
-        setSelectedId(null)
-      }
-    }
-
-    document.addEventListener("mousedown", handleOutsideClick)
-    return () => document.removeEventListener("mousedown", handleOutsideClick)
-  }, [selectedId])
+  useClickOutside(
+    [selectedRowGroupRef],
+    [() => setSelectedId(null)],
+    [selectedId !== null]
+  )
 
   async function handleRowSelect(memberId: number) {
     const response = await fetch(`/api/admin/member/${memberId}/lock`)

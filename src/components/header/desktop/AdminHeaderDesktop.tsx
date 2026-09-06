@@ -6,6 +6,7 @@ import React, { useEffect, useRef, useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import { useClickOutside } from "@/hooks/useClickOutside"
 import type { Route } from "next"
 import classnames from "classnames"
 
@@ -192,18 +193,11 @@ export default function AdminHeaderDesktop({
     setOpenDropdownId(null)
   }, [pathname])
 
-  useEffect(() => {
-    const handleOutsideClick = (e: MouseEvent) => {
-      if (openDropdownId && openItemRef.current) {
-        if (!openItemRef.current.contains(e.target as Node)) {
-          setOpenDropdownId(null)
-        }
-      }
-    }
-
-    document.addEventListener("mousedown", handleOutsideClick)
-    return () => document.removeEventListener("mousedown", handleOutsideClick)
-  }, [openDropdownId])
+  useClickOutside(
+    [openItemRef],
+    [() => setOpenDropdownId(null)],
+    [openDropdownId !== null]
+  )
 
   return (
     <div className={headerStyles.header}>

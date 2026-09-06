@@ -10,6 +10,7 @@ import { PaginationFooter } from "@/components/admin/PaginationFooter"
 import AdminSortIcon from "@/components/vectors/AdminSortIcon"
 import CopyIcon from "@/components/shared/CopyIcon"
 import MaskedIcon from "@/components/shared/MaskedIcon"
+import { useClickOutside } from "@/hooks/useClickOutside"
 
 import styles from "../../join-requests/pending-join-requests/JoinRequestsTable.module.scss"
 import deletedProfilesStyles from "./DeletedProfilesTable.module.scss"
@@ -100,23 +101,11 @@ const DeletedProfilesTable = ({ profiles }: Props) => {
     }
   }, [currentPage, pages, setCurrentPage])
 
-  useEffect(() => {
-    if (selectedProfileKey === null) {
-      return
-    }
-
-    const handleOutsideClick = (event: MouseEvent) => {
-      if (
-        selectedRowGroupRef.current &&
-        !selectedRowGroupRef.current.contains(event.target as Node)
-      ) {
-        setSelectedProfileKey(null)
-      }
-    }
-
-    document.addEventListener("mousedown", handleOutsideClick)
-    return () => document.removeEventListener("mousedown", handleOutsideClick)
-  }, [selectedProfileKey])
+  useClickOutside(
+    [selectedRowGroupRef],
+    [() => setSelectedProfileKey(null)],
+    [selectedProfileKey !== null]
+  )
 
   async function handleCopyEmail(email: string | null, profileKey: string) {
     if (!email) {
