@@ -36,15 +36,6 @@ type Props = {
   onSaved: (saved: PressKey) => void
 }
 
-const pad = (value: number) => String(value).padStart(2, "0")
-
-// local-time formatting keeps the day/month consistent with how the public
-// press page reads the date (getFullYear / getMonth), avoiding any UTC shift.
-const toDateStr = (date: Date) =>
-  `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
-
-// full yyyy-mm-dd is entered and stored (like the events date field); the list
-// and public page display it as yyyy/mm.
 const isValidDate = (value: string) => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
     return false
@@ -68,7 +59,7 @@ const emptyForm = (): PressFormState => ({
 })
 
 const itemToForm = (item: PressReview): PressFormState => ({
-  date: toDateStr(item.date),
+  date: item.date,
   journal: item.journal,
   iso2: item.iso2 ?? "",
   article: item.article,
@@ -143,7 +134,7 @@ const EditPressReviewForm = ({
       const body = itemToEdit
         ? {
             original: {
-              date: toDateStr(itemToEdit.date),
+              date: itemToEdit.date,
               journal: itemToEdit.journal,
               article: itemToEdit.article,
             },

@@ -25,16 +25,12 @@ type Props = {
 
 const PAGE_SIZE = 10
 
-const pad = (value: number) => String(value).padStart(2, "0")
+const formatMonth = (date: string) => date.slice(0, 7).replace("-", "/")
 
-const toDateStr = (date: Date) =>
-  `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
-
-const formatMonth = (date: Date) =>
-  `${date.getFullYear()}/${pad(date.getMonth() + 1)}`
+const yearOf = (date: string) => Number(date.slice(0, 4))
 
 const pressKey = (item: Pick<PressReview, "date" | "journal" | "article">) =>
-  `${toDateStr(item.date)} ${item.journal} ${item.article}`
+  `${item.date} ${item.journal} ${item.article}`
 
 const EditPressReviewManager = ({ items, countries }: Props) => {
   const router = useRouter()
@@ -53,7 +49,7 @@ const EditPressReviewManager = ({ items, countries }: Props) => {
     keyOf: pressKey,
     request: (item) =>
       deleteJson("/api/admin/press-review", {
-        date: toDateStr(item.date),
+        date: item.date,
         journal: item.journal,
         article: item.article,
       }),
@@ -80,13 +76,16 @@ const EditPressReviewManager = ({ items, countries }: Props) => {
   }, [items])
 
   const sortedRows = useMemo(
-    () => [...rows].sort((a, b) => b.date.getTime() - a.date.getTime()),
+    () =>
+      [...rows].sort((a, b) =>
+        a.date < b.date ? 1 : a.date > b.date ? -1 : 0
+      ),
     [rows]
   )
 
   const years = useMemo(
     () =>
-      Array.from(new Set(sortedRows.map((row) => row.date.getFullYear()))).sort(
+      Array.from(new Set(sortedRows.map((row) => yearOf(row.date)))).sort(
         (a, b) => b - a
       ),
     [sortedRows]
@@ -104,7 +103,7 @@ const EditPressReviewManager = ({ items, countries }: Props) => {
     () =>
       selectedYear === null
         ? sortedRows
-        : sortedRows.filter((row) => row.date.getFullYear() === selectedYear),
+        : sortedRows.filter((row) => yearOf(row.date) === selectedYear),
     [sortedRows, selectedYear]
   )
 

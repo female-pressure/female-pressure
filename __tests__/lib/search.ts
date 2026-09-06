@@ -98,7 +98,7 @@ const event: Events = {
 }
 
 const pressItem: PressReview = {
-  date: new Date("2026-03-08"),
+  date: "2026-03-08",
   journal: "Süddeutsche Zeitung",
   article: "Frauen an den Reglern",
   art_link: "https://sz.example/artikel",

@@ -2,8 +2,7 @@ import { runQuery, runUpdateQuery } from "../db"
 import type PressReview from "../../interfaces/models/pressReview"
 import { displayWebLink } from "@/lib/webLinkDisplay"
 
-// same fields as a row, but the form sends the date as a yyyy-mm-dd string
-type PressReviewInsert = Omit<PressReview, "date"> & { date: string }
+type PressReviewInsert = PressReview
 
 // The composite primary key (date, journal, article) identifying a row.
 type PressReviewKey = Pick<PressReviewInsert, "date" | "journal" | "article">
@@ -11,7 +10,7 @@ type PressReviewKey = Pick<PressReviewInsert, "date" | "journal" | "article">
 const pressReviewItems = async (): Promise<PressReview[]> => {
   const query = `
 SELECT
-    date, journal, article, art_link, iso2, author
+    date::text AS date, journal, article, art_link, iso2, author
   FROM press
   ORDER BY date DESC
     `

@@ -1,5 +1,5 @@
 interface PressReview {
-  date: Date
+  date: string
   journal: string
   article: string
   art_link: string | null

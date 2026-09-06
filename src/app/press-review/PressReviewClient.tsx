@@ -10,8 +10,10 @@ type Props = {
   items: PressReview[]
 }
 
-const formatDate = (date: Date) =>
-  `${date.getFullYear()}/${String(date.getMonth() + 1).padStart(2, "0")}`
+// the date is a yyyy-mm-dd string; 2026-09-01 shows as 2026/09
+const formatDate = (date: string) => date.slice(0, 7).replace("-", "/")
+
+const yearOf = (date: string) => Number(date.slice(0, 4))
 
 export default function PressReviewClient({ items }: Props) {
   const [selectedYear, setSelectedYear] = useState<number | null>(null)
@@ -19,7 +21,7 @@ export default function PressReviewClient({ items }: Props) {
 
   // Get available years from items
   const years = Array.from(
-    new Set(items.map((item) => item.date.getFullYear()))
+    new Set(items.map((item) => yearOf(item.date)))
   ).sort((a, b) => b - a)
 
   const trimmedSearch = searchTerm.trim()
@@ -30,13 +32,13 @@ export default function PressReviewClient({ items }: Props) {
   const filteredItems = isSearching
     ? items.filter(pressMatcher(trimmedSearch))
     : selectedYear
-      ? items.filter((item) => item.date.getFullYear() === selectedYear)
+      ? items.filter((item) => yearOf(item.date) === selectedYear)
       : items
 
   // Group items by year
   const groupedByYear: Record<number, PressReview[]> = {}
   for (const item of filteredItems) {
-    const year = item.date.getFullYear()
+    const year = yearOf(item.date)
     if (!groupedByYear[year]) {
       groupedByYear[year] = []
     }
