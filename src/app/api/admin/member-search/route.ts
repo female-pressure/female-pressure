@@ -1,17 +1,16 @@
 import { NextResponse, type NextRequest } from "next/server"
 import { z } from "zod"
-import { auth } from "@/lib/auth-server"
+import { requireAdminSection } from "@/lib/auth-server"
 import { findAdminMembersByName } from "@/db/models/searchModel"
 import { logError } from "@/lib/log"
 
 const searchTermSchema = z.string().trim().min(1).max(100)
 
 export async function GET(req: NextRequest) {
-  const session = await auth()
-  if (!session?.user?.isAdmin) {
-    return NextResponse.json({ error: "forbidden" }, { status: 403 })
+  const { denied } = await requireAdminSection("edit-pages")
+  if (denied) {
+    return denied
   }
-
   const parsed = searchTermSchema.safeParse(
     req.nextUrl.searchParams.get("term") ?? ""
   )

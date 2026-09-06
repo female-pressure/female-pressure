@@ -7,8 +7,7 @@ import {
   updateMaxCatalogInterval,
   updateMaxCatalogMaximum,
 } from "@/db/models/maxCatalogModel"
-import { auth } from "@/lib/auth-server"
-import { ADMIN_SECTION_MIN_LEVEL, hasAdminLevel } from "@/lib/adminAccess"
+import { requireAdminSection } from "@/lib/auth-server"
 import { logError } from "@/lib/log"
 
 const updateSchema = z.discriminatedUnion("kind", [
@@ -30,15 +29,6 @@ const intervalSyntaxError = (error: unknown): boolean =>
   error instanceof Error &&
   error.message.includes("invalid input syntax for type interval")
 
-const adminGuard = async () => {
-  const session = await auth()
-  const minLevel = ADMIN_SECTION_MIN_LEVEL["edit-catalogs"]
-  if (!hasAdminLevel(session?.user?.role, minLevel)) {
-    return NextResponse.json({ error: "forbidden" }, { status: 403 })
-  }
-  return null
-}
-
 const intervalError = (error: unknown) =>
   intervalSyntaxError(error)
     ? NextResponse.json(
@@ -53,7 +43,7 @@ const intervalError = (error: unknown) =>
 // reads back what postgres makes of a typed interval, so the confirmation can
 // say "1 second" where the admin typed "1"
 export async function GET(req: NextRequest) {
-  const denied = await adminGuard()
+  const { denied } = await requireAdminSection("edit-catalogs")
   if (denied) {
     return denied
   }
@@ -83,10 +73,9 @@ export async function GET(req: NextRequest) {
 }
 
 export async function PUT(req: NextRequest) {
-  const session = await auth()
-  const minLevel = ADMIN_SECTION_MIN_LEVEL["edit-catalogs"]
-  if (!hasAdminLevel(session?.user?.role, minLevel)) {
-    return NextResponse.json({ error: "forbidden" }, { status: 403 })
+  const { denied } = await requireAdminSection("edit-catalogs")
+  if (denied) {
+    return denied
   }
 
   try {

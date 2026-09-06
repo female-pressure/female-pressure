@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
 
 import footer from "@/email/footer"
-import { auth } from "@/lib/auth-server"
+import { requireAdminSection } from "@/lib/auth-server"
 import { buildUrl } from "@/lib/app"
 import { createRandomString } from "@/lib/auth"
 import { sendMail } from "@/lib/email"
@@ -25,15 +25,10 @@ const approveBodySchema = z.object({
 })
 
 export async function POST(req: NextRequest, context: RouteContext) {
-  const session = await auth()
-  if (!session?.user?.memberId) {
-    return NextResponse.json({ error: "unauthorized" }, { status: 401 })
+  const { denied } = await requireAdminSection("join-requests")
+  if (denied) {
+    return denied
   }
-
-  if (!session?.user?.isAdmin) {
-    return NextResponse.json({ error: "forbidden" }, { status: 403 })
-  }
-
   try {
     const { memberId } = await context.params
     const { intro, outro } = approveBodySchema.parse(await req.json())

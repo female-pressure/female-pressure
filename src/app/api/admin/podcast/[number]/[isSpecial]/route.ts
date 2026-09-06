@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server"
 import { z } from "zod"
-import { auth } from "@/lib/auth-server"
+import { requireAdminSection } from "@/lib/auth-server"
 import {
   deletePodcast,
   podcastCover,
@@ -43,11 +43,9 @@ const podcastUpdateSchema = z
   )
 
 async function authorizeAndParseKey(context: RouteContext) {
-  const session = await auth()
-  if (!session?.user?.isAdmin) {
-    return {
-      error: NextResponse.json({ error: "forbidden" }, { status: 403 }),
-    }
+  const { denied } = await requireAdminSection("edit-pages")
+  if (denied) {
+    return { error: denied }
   }
 
   const { number: numberParam, isSpecial: isSpecialParam } =

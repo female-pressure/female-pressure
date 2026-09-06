@@ -1,13 +1,12 @@
 import { NextResponse } from "next/server"
-import { auth } from "@/lib/auth-server"
+import { requireAdminSection } from "@/lib/auth-server"
 import { fetchJoinRequests } from "@/db/models/memberApplicationModel"
 
 export async function GET() {
-  const session = await auth()
-  if (!session?.user?.isAdmin) {
-    return NextResponse.json({ error: "unauthorized" }, { status: 401 })
+  const { denied } = await requireAdminSection("join-requests")
+  if (denied) {
+    return denied
   }
-
   try {
     const result = await fetchJoinRequests()
     if (!result) {

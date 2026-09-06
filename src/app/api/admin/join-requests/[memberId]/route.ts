@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { auth } from "@/lib/auth-server"
+import { requireAdminSection } from "@/lib/auth-server"
 import { deleteMemberApplication } from "@/db/models/memberApplicationModel"
 
 type RouteContext = {
@@ -8,11 +8,10 @@ type RouteContext = {
 
 export async function DELETE(_: Request, context: RouteContext) {
   try {
-    const session = await auth()
-    if (!session?.user?.isAdmin) {
-      return NextResponse.json({ error: "forbidden" }, { status: 403 })
+    const { denied } = await requireAdminSection("join-requests")
+    if (denied) {
+      return denied
     }
-
     const { memberId } = await context.params
     if (!/^\d+$/.test(memberId)) {
       return NextResponse.json({ error: "invalid member id" }, { status: 400 })

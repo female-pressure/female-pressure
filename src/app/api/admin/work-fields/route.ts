@@ -12,7 +12,7 @@ import {
   renameEntry,
   workFieldEntryKind,
 } from "@/db/models/fieldsGenresModel"
-import { superadminGuard } from "@/lib/auth-server"
+import { requireAdminSection } from "@/lib/auth-server"
 import { logError } from "@/lib/log"
 
 const addSchema = z.discriminatedUnion("kind", [
@@ -41,7 +41,7 @@ const nameTakenMessage =
   "that name is already used by another work field or music genre"
 
 export async function POST(req: NextRequest) {
-  const denied = await superadminGuard()
+  const { denied } = await requireAdminSection("edit-catalogs")
   if (denied) {
     return denied
   }
@@ -83,7 +83,7 @@ export async function POST(req: NextRequest) {
 }
 
 export async function PUT(req: NextRequest) {
-  const denied = await superadminGuard()
+  const { denied } = await requireAdminSection("edit-catalogs")
   if (denied) {
     return denied
   }
@@ -152,7 +152,7 @@ export async function PUT(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
-  const denied = await superadminGuard()
+  const { denied } = await requireAdminSection("edit-catalogs")
   if (denied) {
     return denied
   }

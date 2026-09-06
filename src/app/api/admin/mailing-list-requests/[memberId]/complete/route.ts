@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server"
-import { auth } from "@/lib/auth-server"
-import { hasAdminLevel, ADMIN_SECTION_MIN_LEVEL } from "@/lib/adminAccess"
+import { requireAdminSection } from "@/lib/auth-server"
 import { completeMailingListRequest } from "@/db/models/memberApplicationModel"
 
 type RouteContext = {
@@ -9,10 +8,9 @@ type RouteContext = {
 
 export async function POST(_: Request, context: RouteContext) {
   try {
-    const session = await auth()
-    const minLevel = ADMIN_SECTION_MIN_LEVEL["member-updates"]
-    if (!hasAdminLevel(session?.user?.role, minLevel)) {
-      return NextResponse.json({ error: "forbidden" }, { status: 403 })
+    const { denied } = await requireAdminSection("member-updates")
+    if (denied) {
+      return denied
     }
 
     const { memberId } = await context.params

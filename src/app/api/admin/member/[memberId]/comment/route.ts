@@ -1,5 +1,5 @@
 import { NextResponse, NextRequest } from "next/server"
-import { auth } from "@/lib/auth-server"
+import { requireAdminSection } from "@/lib/auth-server"
 import { isMemberRecordLocked } from "@/db/models/memberModel"
 import { getComment, setComment } from "@/db/models/memberCommentModel"
 
@@ -9,16 +9,10 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Params }
 ) {
-  const session = await auth()
-  const adminMemberId = session?.user.memberId
-  if (!adminMemberId) {
-    return NextResponse.json({ error: "unauthorized" }, { status: 401 })
+  const { denied } = await requireAdminSection("join-requests")
+  if (denied) {
+    return denied
   }
-
-  if (!session?.user?.isAdmin) {
-    return NextResponse.json({ error: "forbidden" }, { status: 403 })
-  }
-
   const { memberId } = await params
   const comment = await getComment(memberId)
   return NextResponse.json({ comment })
@@ -28,16 +22,10 @@ export async function POST(
   request: NextRequest,
   { params }: { params: Params }
 ) {
-  const session = await auth()
-  const adminMemberId = session?.user.memberId
-  if (!adminMemberId) {
-    return NextResponse.json({ error: "unauthorized" }, { status: 401 })
+  const { denied, adminMemberId } = await requireAdminSection("join-requests")
+  if (denied) {
+    return denied
   }
-
-  if (!session?.user?.isAdmin) {
-    return NextResponse.json({ error: "forbidden" }, { status: 403 })
-  }
-
   const { memberId } = await params
   const isLocked = await isMemberRecordLocked(memberId, adminMemberId)
   if (isLocked) {

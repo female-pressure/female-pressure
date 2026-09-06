@@ -8,7 +8,7 @@ import {
   insertCategory,
   updateCategory,
 } from "@/db/models/linksModel"
-import { superadminGuard } from "@/lib/auth-server"
+import { requireAdminSection } from "@/lib/auth-server"
 import { logError } from "@/lib/log"
 
 const categorySchema = z.object({
@@ -21,7 +21,7 @@ const categoryKeySchema = z.object({
 })
 
 export async function POST(req: NextRequest) {
-  const denied = await superadminGuard()
+  const { denied } = await requireAdminSection("edit-catalogs")
   if (denied) {
     return denied
   }
@@ -54,7 +54,7 @@ export async function POST(req: NextRequest) {
 }
 
 export async function PUT(req: NextRequest) {
-  const denied = await superadminGuard()
+  const { denied } = await requireAdminSection("edit-catalogs")
   if (denied) {
     return denied
   }
@@ -84,7 +84,7 @@ export async function PUT(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
-  const denied = await superadminGuard()
+  const { denied } = await requireAdminSection("edit-catalogs")
   if (denied) {
     return denied
   }

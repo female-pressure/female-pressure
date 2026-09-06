@@ -1,13 +1,12 @@
 import { NextResponse } from "next/server"
-import { auth } from "@/lib/auth-server"
+import { requireAdminSection } from "@/lib/auth-server"
 import { updateMemberDiscloseLevelAsAdmin } from "@/db/models/memberModel"
 import { discloseLevelSchema } from "@/lib/validation/schemas"
 
 export async function PUT(req: Request) {
-  const session = await auth()
-
-  if (!session?.user) {
-    return NextResponse.json({ error: "unauthorized" }, { status: 401 })
+  const { denied, session } = await requireAdminSection("admin-members")
+  if (denied) {
+    return denied
   }
   if (session.user.role !== "superadmin") {
     return NextResponse.json({ error: "forbidden" }, { status: 403 })

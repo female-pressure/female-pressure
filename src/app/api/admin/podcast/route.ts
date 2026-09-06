@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server"
 import { z } from "zod"
-import { auth } from "@/lib/auth-server"
+import { requireAdminSection } from "@/lib/auth-server"
 import {
   insertPodcast,
   podcastExists,
@@ -27,15 +27,10 @@ const podcastSaveSchema = z
   })
 
 export async function POST(req: NextRequest) {
-  const session = await auth()
-  if (!session?.user?.memberId) {
-    return NextResponse.json({ error: "unauthorized" }, { status: 401 })
+  const { denied } = await requireAdminSection("edit-pages")
+  if (denied) {
+    return denied
   }
-
-  if (!session.user.isAdmin) {
-    return NextResponse.json({ error: "forbidden" }, { status: 403 })
-  }
-
   try {
     const parsed = podcastSaveSchema.safeParse(await req.json())
     if (!parsed.success) {

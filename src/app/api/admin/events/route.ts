@@ -8,7 +8,7 @@ import {
   insertEvent,
   updateEvent,
 } from "@/db/models/eventsModel"
-import { auth } from "@/lib/auth-server"
+import { requireAdminSection } from "@/lib/auth-server"
 import { urlValidator } from "@/lib/validation/validators"
 import { logError } from "@/lib/log"
 
@@ -70,14 +70,10 @@ const validateEventReferences = async (
 }
 
 export async function POST(req: NextRequest) {
-  const session = await auth()
-  if (!session?.user?.memberId) {
-    return NextResponse.json({ error: "unauthorized" }, { status: 401 })
+  const { denied } = await requireAdminSection("edit-pages")
+  if (denied) {
+    return denied
   }
-  if (!session.user.isAdmin) {
-    return NextResponse.json({ error: "forbidden" }, { status: 403 })
-  }
-
   try {
     const parsed = eventSaveSchema.safeParse(await req.json())
     if (!parsed.success) {
@@ -115,11 +111,10 @@ export async function POST(req: NextRequest) {
 }
 
 export async function PUT(req: NextRequest) {
-  const session = await auth()
-  if (!session?.user?.isAdmin) {
-    return NextResponse.json({ error: "forbidden" }, { status: 403 })
+  const { denied } = await requireAdminSection("edit-pages")
+  if (denied) {
+    return denied
   }
-
   try {
     const parsed = z
       .object({ original: eventKeySchema, event: eventSaveSchema })
@@ -179,11 +174,10 @@ export async function PUT(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
-  const session = await auth()
-  if (!session?.user?.isAdmin) {
-    return NextResponse.json({ error: "forbidden" }, { status: 403 })
+  const { denied } = await requireAdminSection("edit-pages")
+  if (denied) {
+    return denied
   }
-
   try {
     const parsed = eventKeySchema.safeParse(await req.json())
     if (!parsed.success) {

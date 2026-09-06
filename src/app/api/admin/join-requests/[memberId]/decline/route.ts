@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 
 import footer from "@/email/footer"
-import { auth } from "@/lib/auth-server"
+import { requireAdminSection } from "@/lib/auth-server"
 import { sendMail } from "@/lib/email"
 import { deleteMemberApplication } from "@/db/models/memberApplicationModel"
 import { composeDeclineDuplicateEmail } from "@/email/declineEmail"
@@ -12,15 +12,10 @@ type RouteContext = {
 }
 
 export async function POST(req: NextRequest, context: RouteContext) {
-  const session = await auth()
-  if (!session?.user?.memberId) {
-    return NextResponse.json({ error: "unauthorized" }, { status: 401 })
+  const { denied } = await requireAdminSection("join-requests")
+  if (denied) {
+    return denied
   }
-
-  if (!session?.user?.isAdmin) {
-    return NextResponse.json({ error: "forbidden" }, { status: 403 })
-  }
-
   try {
     const { memberId } = await context.params
     const applicant = await deleteMemberApplication(memberId)

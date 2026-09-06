@@ -9,7 +9,7 @@ import {
   pronounsSetMemberCount,
   updatePronounsOrder,
 } from "@/db/models/pronounsCatalogModel"
-import { superadminGuard } from "@/lib/auth-server"
+import { requireAdminSection } from "@/lib/auth-server"
 import { logError } from "@/lib/log"
 
 // pronouns_catalog.pronouns is varchar(40) and checked to be lower(btrim(…)),
@@ -35,7 +35,7 @@ const inUseMessage = (count: number) =>
     : `${count} members still use this set of pronouns; change their pronouns first`
 
 export async function POST(req: NextRequest) {
-  const denied = await superadminGuard()
+  const { denied } = await requireAdminSection("edit-catalogs")
   if (denied) {
     return denied
   }
@@ -68,7 +68,7 @@ export async function POST(req: NextRequest) {
 }
 
 export async function PATCH(req: NextRequest) {
-  const denied = await superadminGuard()
+  const { denied } = await requireAdminSection("edit-catalogs")
   if (denied) {
     return denied
   }
@@ -107,7 +107,7 @@ export async function PATCH(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
-  const denied = await superadminGuard()
+  const { denied } = await requireAdminSection("edit-catalogs")
   if (denied) {
     return denied
   }
