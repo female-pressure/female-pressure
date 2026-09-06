@@ -7,6 +7,7 @@ import {
   insertPronounsSet,
   pronounsSetExists,
   pronounsSetMemberCount,
+  restorePronounsSet,
   updatePronounsOrder,
 } from "@/db/models/pronounsCatalogModel"
 import { requireAdminSection } from "@/lib/auth-server"
@@ -25,6 +26,13 @@ const pronounsSchema = z.object({
   pronouns: pronounsValue,
 })
 
+// undoing a delete posts the set together with the order the catalog held
+// before it was deleted, so the set goes back to its old place rather than to
+// the end of the list
+const addSchema = pronounsSchema.extend({
+  restoreOrder: z.array(pronounsValue).min(1).optional(),
+})
+
 const orderSchema = z.object({
   ordered: z.array(pronounsValue).min(1),
 })
@@ -41,7 +49,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const parsed = pronounsSchema.safeParse(await req.json())
+    const parsed = addSchema.safeParse(await req.json())
     if (!parsed.success) {
       return NextResponse.json(
         { error: parsed.error.issues[0]?.message ?? "invalid pronouns" },
@@ -49,7 +57,7 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    const { pronouns } = parsed.data
+    const { pronouns, restoreOrder } = parsed.data
     if (await pronounsSetExists(pronouns)) {
       return NextResponse.json(
         { error: "this set of pronouns already exists" },
@@ -57,7 +65,27 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    await insertPronounsSet(pronouns)
+    if (!restoreOrder) {
+      await insertPronounsSet(pronouns)
+      return NextResponse.json({ success: true })
+    }
+
+    // the posted order must be exactly the catalog as it is now plus the set
+    // being restored - if it is not, the catalog was edited elsewhere while
+    // this page was open and the old place no longer means anything
+    const current = await getPronouns()
+    const restores =
+      restoreOrder.length === current.length + 1 &&
+      restoreOrder.includes(pronouns) &&
+      current.every((set) => restoreOrder.includes(set))
+    if (!restores) {
+      return NextResponse.json(
+        { error: "the pronouns catalog changed, please reload the page" },
+        { status: 409 }
+      )
+    }
+
+    await restorePronounsSet(pronouns, restoreOrder)
     return NextResponse.json({ success: true })
   } catch (error) {
     logError(error)

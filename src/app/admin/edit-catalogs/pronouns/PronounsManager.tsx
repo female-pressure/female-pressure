@@ -2,7 +2,7 @@
 
 import classnames from "classnames"
 import Link from "next/link"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 
 import formStyles from "@/components/form/Form.module.scss"
@@ -12,6 +12,9 @@ import Flash from "@/components/shared/Flash"
 import InfoBubble from "@/components/shared/InfoBubble"
 import SortableFieldList from "@/components/shared/SortableFieldList"
 import { useFlash } from "@/hooks/useFlash"
+import { useUndoLastChange } from "@/hooks/useUndoLastChange"
+import { scrollToRef } from "@/lib/scroll"
+import catalogStyles from "@/styles/catalog-editor.module.scss"
 import styles from "./Pronouns.module.scss"
 import type { PronounsWithCount } from "@/db/models/pronounsCatalogModel"
 
@@ -39,6 +42,43 @@ const PronounsManager = ({ pronouns }: Props) => {
     showError,
     errorMessage,
   } = useFlash()
+  const undoRowRef = useRef<HTMLDivElement>(null)
+
+  const {
+    lastChange: undoable,
+    remember: rememberUndo,
+    clearUndo,
+    undo,
+    isUndoing,
+  } = useUndoLastChange<{ order: string[] }>({
+    endpoint: "/api/admin/pronouns",
+    errorMessage: "failed to restore the set of pronouns",
+    onError: showError,
+    onUndone: (change) => {
+      // the restored set is back in the catalog at its old place. putting it
+      // back on screen in that order too keeps the sync effect below from
+      // treating it as new and appending it at the end
+      const order = change.meta?.order ?? []
+      setItems((previous) =>
+        order.map(
+          (value) =>
+            previous.find((item) => item.pronouns === value) ?? {
+              pronouns: value,
+              rank: 0,
+              member_count: 0,
+            }
+        )
+      )
+      showSuccess(change.undoneMessage)
+      router.refresh()
+    },
+  })
+
+  useEffect(() => {
+    if (undoable) {
+      scrollToRef(undoRowRef, "center")
+    }
+  }, [undoable])
 
   // adding or deleting refreshes the catalog, which must not throw away an
   // order that is dragged but not saved yet: what comes back is sorted by the
@@ -71,6 +111,9 @@ const PronounsManager = ({ pronouns }: Props) => {
   // admin saves, so trying an order out and dropping it again costs nothing
   const handleReorder = (reordered: PronounsWithCount[]) => {
     clearFlash()
+    // the pending undo names the place a deleted set had in the saved order,
+    // which a drag is about to make meaningless
+    clearUndo()
     setItems(reordered)
   }
 
@@ -96,6 +139,7 @@ const PronounsManager = ({ pronouns }: Props) => {
         return
       }
       showSuccess("order saved")
+      clearUndo()
       router.refresh()
     } catch (orderError) {
       showError(
@@ -129,6 +173,7 @@ const PronounsManager = ({ pronouns }: Props) => {
         return
       }
       showSuccess("pronouns added")
+      clearUndo()
       setNewPronouns("")
       router.refresh()
     } catch (addError) {
@@ -147,6 +192,9 @@ const PronounsManager = ({ pronouns }: Props) => {
       return
     }
     const value = pronounsToDelete.pronouns
+    // the saved order, still holding the set that is about to go: it is what
+    // puts the set back in its place when the delete is undone
+    const previousOrder = pronouns.map((item) => item.pronouns)
     setDeletingKey(value)
     clearFlash()
 
@@ -162,6 +210,13 @@ const PronounsManager = ({ pronouns }: Props) => {
         return
       }
       deleteSuccess("pronouns deleted")
+      rememberUndo({
+        label: `undo delete pronouns “${value}”`,
+        undoneMessage: `“${value}” restored`,
+        method: "POST",
+        body: { pronouns: value, restoreOrder: previousOrder },
+        meta: { order: previousOrder },
+      })
       setPronounsToDelete(null)
       router.refresh()
     } catch (deleteError) {
@@ -178,6 +233,19 @@ const PronounsManager = ({ pronouns }: Props) => {
   return (
     <section className={styles.pronounsEditor}>
       <Flash flash={flash} onClear={clearFlash} />
+
+      {undoable && (
+        <div className={catalogStyles.undoRow} ref={undoRowRef}>
+          <button
+            type="button"
+            className={catalogStyles.undo}
+            onClick={undo}
+            disabled={isUndoing || isSavingOrder || deletingKey !== null}
+          >
+            {undoable.label}
+          </button>
+        </div>
+      )}
 
       {items.length === 0 ? (
         <p className={styles.emptyState}>no pronouns yet…</p>
