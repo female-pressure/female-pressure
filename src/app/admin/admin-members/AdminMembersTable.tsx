@@ -21,7 +21,7 @@ import {
   getCityName,
   getContinentName,
   getCountryName,
-  normalizeForSearch,
+  searchTermMatcher,
 } from "@/lib/search"
 import openArrow from "../../../../public/symbols/arrow-down-black.svg"
 import clearSymbol from "../../../../public/symbols/clearSymbol.svg"
@@ -159,7 +159,7 @@ function matchesTerm(member: AdminMemberRow, term: string) {
   if (!term) {
     return true
   }
-  const normalizedTerm = normalizeForSearch(term)
+  const matches = searchTermMatcher(term)
   return [
     member.member_id.toString(),
     member.display_name,
@@ -176,10 +176,7 @@ function matchesTerm(member: AdminMemberRow, term: string) {
     ...member.workfields,
     ...member.musicgenres,
     ...member.other_names,
-  ].some(
-    (value) =>
-      value != null && normalizeForSearch(value).includes(normalizedTerm)
-  )
+  ].some((value) => value != null && matches(value))
 }
 
 interface StatusFilterSelectorProps {

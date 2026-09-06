@@ -4,10 +4,13 @@ import {
   matchPodcasts,
   eventMatcher,
   filterLocations,
+  flattenForSearch,
   getCityName,
   getCountryName,
   linkMatcher,
+  normalizeForSearch,
   pressMatcher,
+  searchTermMatcher,
   stripHtml,
 } from "@/lib/search"
 import type Events from "../../src/interfaces/models/events"
@@ -257,5 +260,70 @@ describe("matchPodcasts", () => {
   })
   it("still searches text for everything else", () => {
     expect(search("schors")).toEqual([10])
+  })
+})
+
+// These pairs pin the browser side of a rule the database also implements, as
+// fp_admin.lt_unaccent. The first three the NFD strip can fold on its own; the
+// rest need src/lib/unaccentMap.generated.ts, and fail if it was never built or
+// has gone stale. `yarn generate-unaccent-map --check` is the other half - it
+// pins the generated file to what postgres actually does.
+const FOLDING: [string, string][] = [
+  ["Björk", "bjork"],
+  ["annie tådne", "annie tadne"],
+  ["İstanbul", "istanbul"],
+  ["Straße", "strasse"],
+  ["karø goldt", "karo goldt"],
+  ["mædon", "maedon"],
+  ["zdrada pałki", "zdrada palki"],
+  ["þor", "thor"],
+]
+
+describe("normalizeForSearch", () => {
+  it.each(FOLDING)("folds %s to %s", (input, expected) => {
+    expect(normalizeForSearch(input)).toEqual(expected)
+  })
+  it("trims, the way lt_unaccent does", () => {
+    expect(normalizeForSearch("  Björk  ")).toEqual("bjork")
+  })
+  it("leaves separators alone", () => {
+    expect(normalizeForSearch("DJ_Lag")).toEqual("dj_lag")
+  })
+})
+
+describe("flattenForSearch", () => {
+  it.each([
+    ["DJ_Lag", "djlag"],
+    ["DJ-Lag", "djlag"],
+    ["dj lag", "djlag"],
+    ["M.I.A.", "mia"],
+    ["n•a•t•i", "nati"],
+    ["Ann & Lee", "annlee"],
+    ["Sarah 2000", "sarah2000"],
+    ["Straße", "strasse"],
+  ])("flattens %s to %s", (input, expected) => {
+    expect(flattenForSearch(input)).toEqual(expected)
+  })
+  it("returns an empty string when nothing but separators is left", () => {
+    expect(flattenForSearch("?!")).toEqual("")
+  })
+})
+
+describe("searchTermMatcher", () => {
+  it("finds a name whose separators the searcher left out", () => {
+    expect(searchTermMatcher("dj lag")("DJ_Lag")).toBe(true)
+  })
+  it("finds a name whose separators the searcher guessed wrong", () => {
+    expect(searchTermMatcher("DJ_Lag")("dj lag")).toBe(true)
+  })
+  it("folds the letters NFD cannot", () => {
+    expect(searchTermMatcher("strasse")("Straße")).toBe(true)
+  })
+  it("still matches on a term made only of separators", () => {
+    expect(searchTermMatcher("@")("me@example.com")).toBe(true)
+    expect(searchTermMatcher("@")("no address here")).toBe(false)
+  })
+  it("does not match an unrelated value", () => {
+    expect(searchTermMatcher("dj lag")("some other name")).toBe(false)
   })
 })

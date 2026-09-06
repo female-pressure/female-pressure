@@ -12,7 +12,7 @@ import SearchInput from "@/components/search/SearchInput"
 import AdminSortIcon from "@/components/vectors/AdminSortIcon"
 import { PaginationFooter } from "@/components/admin/PaginationFooter"
 import { useSortedPager } from "@/hooks/useSortedPager"
-import { normalizeForSearch } from "@/lib/search"
+import { searchTermMatcher } from "@/lib/search"
 import clearSymbol from "../../../../../public/symbols/clearSymbol.svg"
 
 import tableStyles from "../../join-requests/pending-join-requests/JoinRequestsTable.module.scss"
@@ -64,7 +64,7 @@ function matchesTerm(member: DeceasedMemberRow, term: string) {
   if (!term) {
     return true
   }
-  const normalizedTerm = normalizeForSearch(term)
+  const matches = searchTermMatcher(term)
   return [
     member.member_id.toString(),
     member.display_name,
@@ -75,10 +75,7 @@ function matchesTerm(member: DeceasedMemberRow, term: string) {
     member.year_deceased?.toString(),
     ...member.workfields,
     ...member.musicgenres,
-  ].some(
-    (value) =>
-      value != null && normalizeForSearch(value).includes(normalizedTerm)
-  )
+  ].some((value) => value != null && matches(value))
 }
 
 const DeceasedMembersTable = ({ members }: Props) => {
