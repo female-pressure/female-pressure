@@ -1,8 +1,5 @@
 import { describe, expect, it } from "@jest/globals"
-import {
-  buildEditionRanges,
-  editionRangeFor,
-} from "@/lib/podcastEditions"
+import { buildEditionRanges, editionRangeFor } from "@/lib/podcastEditions"
 
 describe("buildEditionRanges", () => {
   it("returns nothing without episodes", () => {

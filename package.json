@@ -5,9 +5,9 @@
   "type": "module",
   "scripts": {
     "build": "next build",
-    "check-format": "npx prettier --check src/ scripts/",
+    "check-format": "npx prettier --check src/ __tests__/ scripts/",
     "dev": "next dev",
-    "format": "npx prettier -w src/ scripts/",
+    "format": "npx prettier -w src/ __tests__/ scripts/",
     "knip": "knip",
     "lint": "eslint src/ __tests__/ scripts/",
     "start": "next start",
