@@ -4,7 +4,7 @@ $deceased-members-grid: 120px minmax(160px, 1.1fr) minmax(150px, 1fr)
   minmax(120px, 0.8fr) minmax(130px, 0.8fr) minmax(100px, 0.6fr);
 
 .searchControl {
-  border: 2px solid #50e0e5;
+  border: 2px solid v.$admin-accent;
   background: white;
   padding: 8px 10px;
   height: 40px;
@@ -46,7 +46,7 @@ $deceased-members-grid: 120px minmax(160px, 1.1fr) minmax(150px, 1fr)
 .tableRow {
   &:hover {
     cursor: default;
-    background-color: #50e0e5;
+    background-color: v.$admin-accent;
 
     *:not(a) {
       color: v.$deceased !important;

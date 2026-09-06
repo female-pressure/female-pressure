@@ -1,3 +1,5 @@
+@use "../../../styles/variables.module" as v;
+
 .grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -16,7 +18,7 @@
   color: black;
 
   &:hover {
-    background: #0083a5;
+    background: v.$admin-tab-info-area;
     color: white;
   }
 }

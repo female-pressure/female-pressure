@@ -39,8 +39,8 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
   font-weight: bold;
   display: grid;
   grid-template-columns: $join-requests-grid;
-  border-top: 2px solid var(--fp-accent, #{v.$mint});
-  border-bottom: 2px solid var(--fp-accent, #{v.$mint});
+  border-top: 2px solid v.$admin-accent;
+  border-bottom: 2px solid v.$admin-accent;
 }
 
 .tableBody {
@@ -52,7 +52,7 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
 .tableRow {
   display: grid;
   grid-template-columns: $join-requests-grid;
-  border-bottom: 2px solid var(--fp-accent, #{v.$mint});
+  border-bottom: 2px solid v.$admin-accent;
   transition:
     background-color 0.1s ease,
     color 0.1s ease;
@@ -61,7 +61,7 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
 
 .tableRowSelected {
   @extend .tableRow;
-  background-color: var(--fp-accent, #{v.$mint});
+  background-color: v.$admin-accent;
 }
 
 .tableRowLocked {
@@ -188,7 +188,7 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
   top: calc(100% - 2px);
   z-index: 20;
   background: white;
-  border: 1px solid var(--fp-accent, #{v.$mint});
+  border: 1px solid v.$admin-accent;
   padding: 20px;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
   min-height: calc(
@@ -275,7 +275,7 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
 }
 
 .detailDivider {
-  border-bottom: 1px solid var(--fp-accent, #{v.$mint});
+  border-bottom: 1px solid v.$admin-accent;
   margin: 20px 0;
 }
 
@@ -325,7 +325,7 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
   color: black;
 
   &:disabled {
-    background-color: #d9d9d9;
+    background-color: v.$admin-tab-deactivated;
     color: black;
     cursor: not-allowed;
   }
@@ -405,7 +405,7 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
 
 .approveTextarea {
   background-color: rgba(75, 225, 141, 0.1);
-  border-color: #4be18d;
+  border-color: v.$green;
 }
 
 .approveComposer {
@@ -452,7 +452,7 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
 
 .declineTextarea {
   background-color: rgba(248, 46, 101, 0.1);
-  border-color: #f82e65;
+  border-color: v.$error;
 }
 
 .declineTabs {

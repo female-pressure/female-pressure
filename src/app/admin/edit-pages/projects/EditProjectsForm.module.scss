@@ -96,7 +96,7 @@
   width: 100px;
   height: 100px;
   object-fit: contain;
-  border: 2px solid var(--fp-accent, #{v.$admin-accent});
+  border: 2px solid v.$admin-accent;
   background: white;
 }
 

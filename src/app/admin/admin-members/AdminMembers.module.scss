@@ -5,7 +5,7 @@ $admin-members-grid: 60px minmax(160px, 1fr) minmax(150px, 1fr)
   minmax(100px, 0.6fr) minmax(100px, 0.6fr);
 
 .searchControl {
-  border: 2px solid var(--fp-accent, #{v.$mint});
+  border: 2px solid v.$admin-accent;
   background: white;
   padding: 8px 10px;
   height: 40px;
@@ -128,7 +128,7 @@ $admin-members-grid: 60px minmax(160px, 1fr) minmax(150px, 1fr)
 }
 
 .statusSeparator {
-  border-top: 1px solid #d9d9d9;
+  border-top: 1px solid v.$admin-tab-deactivated;
   width: 100%;
 }
 
@@ -141,7 +141,7 @@ $admin-members-grid: 60px minmax(160px, 1fr) minmax(150px, 1fr)
   cursor: pointer;
 
   &:hover {
-    background-color: var(--fp-accent, #{v.$mint});
+    background-color: v.$admin-accent;
 
     * {
       background-color: transparent;
@@ -167,7 +167,7 @@ $admin-members-grid: 60px minmax(160px, 1fr) minmax(150px, 1fr)
 .backButton {
   align-self: flex-start;
   background: none;
-  border: 2px solid var(--fp-accent, #{v.$mint});
+  border: 2px solid v.$admin-accent;
   padding: 6px 12px;
   font-family: inherit;
   font-size: 16px;
@@ -176,7 +176,7 @@ $admin-members-grid: 60px minmax(160px, 1fr) minmax(150px, 1fr)
 }
 
 .backButton:hover {
-  background: var(--fp-accent, #{v.$mint});
+  background: v.$admin-accent;
 }
 
 .settingsToggleButton {
@@ -227,8 +227,8 @@ $admin-members-grid: 60px minmax(160px, 1fr) minmax(150px, 1fr)
 
 .settingsToggleButtonActive {
   z-index: 1;
-  background: var(--fp-accent-text, #{v.$mint});
-  border-color: var(--fp-accent-text, #{v.$mint});
+  background: v.$admin-accent-text;
+  border-color: v.$admin-accent-text;
   color: white;
 }
 
@@ -269,7 +269,7 @@ $admin-members-grid: 60px minmax(160px, 1fr) minmax(150px, 1fr)
 }
 
 .editSection {
-  border-top: 2px solid var(--fp-accent, #{v.$mint});
+  border-top: 2px solid v.$admin-accent;
   padding-top: 20px;
 }
 

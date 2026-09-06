@@ -24,7 +24,7 @@ $number-width: 60px;
 
 .editionTab {
   padding: 4px 10px;
-  border: 2px solid var(--fp-accent, #{v.$admin-accent});
+  border: 2px solid v.$admin-accent;
   background: transparent;
   color: black;
   font: inherit;
@@ -32,12 +32,12 @@ $number-width: 60px;
   cursor: pointer;
 
   &:hover {
-    background-color: var(--fp-accent, #{v.$admin-accent});
+    background-color: v.$admin-accent;
   }
 }
 
 .editionTabActive {
-  background-color: var(--fp-accent, #{v.$admin-accent});
+  background-color: v.$admin-accent;
   font-weight: bold;
 }
 
@@ -46,7 +46,7 @@ $number-width: 60px;
 }
 
 .searchControl {
-  border: 2px solid var(--fp-accent, #{v.$admin-accent});
+  border: 2px solid v.$admin-accent;
   background: white;
   padding: 8px 10px;
   height: 40px;
@@ -60,13 +60,13 @@ $number-width: 60px;
 
 .podcastTable {
   width: 100%;
-  border-top: 2px solid var(--fp-accent, #{v.$admin-accent});
+  border-top: 2px solid v.$admin-accent;
 }
 
 .emptyRow {
   font-style: italic;
   padding: 10px;
-  border-bottom: 2px solid var(--fp-accent, #{v.$admin-accent});
+  border-bottom: 2px solid v.$admin-accent;
 }
 
 .podcastRow {
@@ -81,7 +81,7 @@ $number-width: 60px;
   // so the spacing that is wanted is put on the cells themselves instead.
   column-gap: 0;
   padding: 10px;
-  border-bottom: 2px solid var(--fp-accent, #{v.$admin-accent});
+  border-bottom: 2px solid v.$admin-accent;
 }
 
 .podcastCover {
@@ -114,7 +114,7 @@ $number-width: 60px;
 
 @keyframes podcastRowFlash {
   0% {
-    background-color: var(--fp-accent, #{v.$admin-accent});
+    background-color: v.$admin-accent;
   }
   100% {
     background-color: transparent;

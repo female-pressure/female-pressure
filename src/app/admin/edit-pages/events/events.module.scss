@@ -92,7 +92,7 @@ $event-column-gap: 20px;
   justify-content: center;
   padding: 0;
   border: 0;
-  background-color: var(--fp-accent, #{v.$mint});
+  background-color: v.$admin-accent;
   cursor: pointer;
 
   img {
@@ -115,7 +115,7 @@ $event-column-gap: 20px;
 
 .eventPreview {
   padding: v.$small-gap;
-  border: 2px solid var(--fp-accent, #{v.$admin-accent});
+  border: 2px solid v.$admin-accent;
 
   p {
     margin: 0 0 v.$mini-gap;
@@ -146,7 +146,7 @@ $event-column-gap: 20px;
 }
 
 .searchControl {
-  border: 2px solid var(--fp-accent, #{v.$admin-accent});
+  border: 2px solid v.$admin-accent;
   background: white;
   padding: 8px 10px;
   height: 40px;
@@ -160,7 +160,7 @@ $event-column-gap: 20px;
 
 .eventTable {
   width: 100%;
-  border-top: 2px solid var(--fp-accent, #{v.$admin-accent});
+  border-top: 2px solid v.$admin-accent;
 }
 
 .eventTableRow {
@@ -169,7 +169,7 @@ $event-column-gap: 20px;
   align-items: start;
   gap: v.$small-gap;
   padding: 10px;
-  border-bottom: 2px solid var(--fp-accent, #{v.$admin-accent});
+  border-bottom: 2px solid v.$admin-accent;
 }
 
 .eventTableRowEditing {
@@ -182,7 +182,7 @@ $event-column-gap: 20px;
 
 @keyframes eventRowFlash {
   0% {
-    background-color: var(--fp-accent, #{v.$admin-accent});
+    background-color: v.$admin-accent;
   }
   100% {
     background-color: transparent;
@@ -192,7 +192,7 @@ $event-column-gap: 20px;
 .emptyEventRow {
   font-style: italic;
   padding: 10px;
-  border-bottom: 2px solid var(--fp-accent, #{v.$admin-accent});
+  border-bottom: 2px solid v.$admin-accent;
 }
 
 .eventDate,
@@ -255,7 +255,7 @@ $event-column-gap: 20px;
   width: fit-content;
   height: 26px;
   box-sizing: border-box;
-  border: 2px solid var(--fp-accent, #{v.$mint});
+  border: 2px solid v.$admin-accent;
   margin-bottom: 0.5rem;
 }
 
@@ -272,12 +272,12 @@ $event-column-gap: 20px;
   cursor: pointer;
 
   & + & {
-    border-left: 2px solid var(--fp-accent, #{v.$mint});
+    border-left: 2px solid v.$admin-accent;
   }
 }
 
 .infoModeButtonActive {
-  background: var(--fp-accent, #{v.$mint});
+  background: v.$admin-accent;
   color: black;
 }
 

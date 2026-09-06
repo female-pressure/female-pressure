@@ -14,7 +14,7 @@
 
 .yearTab {
   padding: 4px 10px;
-  border: 2px solid var(--fp-accent, #{v.$admin-accent});
+  border: 2px solid v.$admin-accent;
   background: transparent;
   color: black;
   font: inherit;
@@ -22,12 +22,12 @@
   cursor: pointer;
 
   &:hover {
-    background-color: var(--fp-accent, #{v.$admin-accent});
+    background-color: v.$admin-accent;
   }
 }
 
 .yearTabActive {
-  background-color: var(--fp-accent, #{v.$admin-accent});
+  background-color: v.$admin-accent;
   font-weight: bold;
 }
 
@@ -38,7 +38,7 @@
 }
 
 .searchControl {
-  border: 2px solid var(--fp-accent, #{v.$admin-accent});
+  border: 2px solid v.$admin-accent;
   background: white;
   padding: 8px 10px;
   height: 40px;
@@ -52,12 +52,12 @@
 
 .pressTable {
   width: 100%;
-  border-top: 2px solid var(--fp-accent, #{v.$admin-accent});
+  border-top: 2px solid v.$admin-accent;
 }
 
 .emptyRow {
   padding: 10px;
-  border-bottom: 2px solid var(--fp-accent, #{v.$admin-accent});
+  border-bottom: 2px solid v.$admin-accent;
   font-style: italic;
 }
 
@@ -67,7 +67,7 @@
   align-items: start;
   gap: v.$small-gap;
   padding: 10px;
-  border-bottom: 2px solid var(--fp-accent, #{v.$admin-accent});
+  border-bottom: 2px solid v.$admin-accent;
 }
 
 .pressRowEditing {
@@ -80,7 +80,7 @@
 
 @keyframes pressRowFlash {
   0% {
-    background-color: var(--fp-accent, #{v.$admin-accent});
+    background-color: v.$admin-accent;
   }
   100% {
     background-color: transparent;
