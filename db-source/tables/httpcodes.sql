@@ -7,11 +7,11 @@ CREATE TABLE fp_admin.httpcodes (
   description text NOT NULL,
   triggers_retry boolean,
   comment text,
-  category smallint DEFAULT 
+  category smallint GENERATED ALWAYS AS (
 CASE
     WHEN (status < 10) THEN (status)::integer
     ELSE (status / 100)
-END NOT NULL,
+END) STORED NOT NULL,
   CONSTRAINT httpcodes_pkey PRIMARY KEY (status)
 );
 

@@ -299,6 +299,7 @@ async function exportAll() {
           pg_catalog.format_type(a.atttypid, a.atttypmod) AS data_type,
           a.attnotnull AS not_null,
           pg_get_expr(ad.adbin, ad.adrelid) AS default_value,
+          a.attgenerated AS generated,
           col_description(c.oid, a.attnum) AS column_comment
         FROM pg_attribute a
         JOIN pg_class c ON a.attrelid = c.oid
@@ -316,7 +317,13 @@ async function exportAll() {
       const columnDefs = []
       for (const col of columnsResult.rows) {
         let colDef = `  ${col.column_name} ${col.data_type}`
-        if (col.default_value) {
+        // a stored generated column keeps its expression in pg_attrdef, exactly
+        // where a default lives, so attgenerated is the only thing telling the
+        // two apart. Without this the column is exported as a plain default:
+        // still valid SQL, but a writable column that drifts as rows change.
+        if (col.generated === "s") {
+          colDef += ` GENERATED ALWAYS AS (${col.default_value}) STORED`
+        } else if (col.default_value) {
           colDef += ` DEFAULT ${col.default_value}`
         }
         if (col.not_null) {

@@ -4,12 +4,12 @@
 CREATE TABLE fp_admin.projects (
   year_from smallint NOT NULL,
   year_to smallint,
-  year text DEFAULT 
+  year text GENERATED ALWAYS AS (
 CASE
     WHEN (year_to IS NULL) THEN ('since '::text || year_from)
     WHEN (year_from = year_to) THEN (year_from)::text
     ELSE ((year_from || ' - '::text) || year_to)
-END,
+END) STORED,
   project text NOT NULL,
   img text NOT NULL,
   link text,

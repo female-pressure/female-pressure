@@ -11,7 +11,7 @@ CREATE TABLE fp_admin.names (
   email mail,
   phone tel,
   region_project text,
-  search_name text DEFAULT lt_unaccent((name)::text),
+  search_name text GENERATED ALWAYS AS (lt_unaccent((name)::text)) STORED,
   CONSTRAINT names_pkey PRIMARY KEY (member_id, name_type, rank),
   CONSTRAINT names_check CHECK ((((name_type = ANY ('{display_name,alias,band,affiliation}'::name_type[])) AND (name IS NOT NULL)) OR ((name_type = 'booking_contact'::name_type) AND ((web_link IS NOT NULL) OR (email IS NOT NULL) OR (phone IS NOT NULL))) OR ((name_type = 'link'::name_type) AND (web_link IS NOT NULL) AND (email IS NULL) AND (phone IS NULL) AND (region_project IS NULL)))),
   CONSTRAINT names_name_check CHECK ((((name)::text <> ''::text) AND ((name)::text = btrim((name)::text)))),

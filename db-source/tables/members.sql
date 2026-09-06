@@ -48,7 +48,7 @@ CREATE TABLE fp_admin.members (
   subscribe_ml boolean,
   slug_raw text,
   slug_cnt smallint,
-  slug text DEFAULT COALESCE((slug_raw || (slug_cnt)::text), slug_raw),
+  slug text GENERATED ALWAYS AS (COALESCE((slug_raw || (slug_cnt)::text), slug_raw)) STORED,
   comment text,
   CONSTRAINT members_pkey PRIMARY KEY (member_id),
   CONSTRAINT members_email_key UNIQUE (email),
