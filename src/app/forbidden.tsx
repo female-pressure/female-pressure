@@ -27,7 +27,7 @@ export default async function ForbiddenPage() {
         access restricted
       </h1>
 
-      <p>you don't have permission to access this page.</p>
+      <p>you are not authorized to access this page.</p>
     </>
   )
 
