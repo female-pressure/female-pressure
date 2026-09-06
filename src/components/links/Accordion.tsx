@@ -6,6 +6,8 @@ import SearchInput from "@/components/search/SearchInput"
 import MaskedIcon from "@/components/shared/MaskedIcon"
 import clearIcon from "../../../public/symbols/xSymbol.svg"
 import { linkMatcher } from "@/lib/search"
+import { toggle } from "@/lib/lists"
+
 import styles from "../../app/links/links.module.scss"
 
 interface AccordionProps {
@@ -28,11 +30,7 @@ const Accordion: React.FC<AccordionProps> = ({ categories }) => {
   const [shouldScrollTop, setShouldScrollTop] = useState(false)
 
   const toggleCategory = (category: string) => {
-    setExpandedCategories((prev) =>
-      prev.includes(category)
-        ? prev.filter((c) => c !== category)
-        : [...prev, category]
-    )
+    setExpandedCategories((prev) => toggle(prev, category))
   }
 
   // a search opens the categories that match, so it remembers what was open

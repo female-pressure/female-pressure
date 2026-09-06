@@ -23,6 +23,8 @@ import xSymbol from "../../../public/symbols/xSymbol.svg"
 import xSymbolError from "../../../public/symbols/xSymbolError.svg"
 
 import addableStyles from "./AddableField.module.scss"
+import { makeId } from "@/lib/id"
+
 import styles from "./WebLinkGroupField.module.scss"
 import formStyles from "./Form.module.scss"
 import type { WebLink } from "@/interfaces/models/webLink"
@@ -42,11 +44,6 @@ interface WebLinkEntry {
   id: string
   link: WebLink
 }
-
-const makeId = () =>
-  typeof crypto !== "undefined" && "randomUUID" in crypto
-    ? crypto.randomUUID()
-    : `id-${Math.random().toString(36).slice(2)}`
 
 const WebLinkGroupField = (props: Props) => {
   const [currentLink, setCurrentLink] = useState<string>("")

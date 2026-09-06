@@ -12,6 +12,8 @@ import Flash from "@/components/shared/Flash"
 import { useFlash } from "@/hooks/useFlash"
 import type PressReview from "@/interfaces/models/pressReview"
 import type { Country } from "@/db/models/geoModel"
+import { isValidDate } from "@/lib/validation/validators"
+
 import styles from "./EditPressReviewForm.module.scss"
 
 type PressKey = {
@@ -34,19 +36,6 @@ type Props = {
   countries: Country[]
   onCancelEdit: () => void
   onSaved: (saved: PressKey) => void
-}
-
-const isValidDate = (value: string) => {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-    return false
-  }
-  const [year, month, day] = value.split("-").map(Number)
-  const parsed = new Date(Date.UTC(year, month - 1, day))
-  return (
-    parsed.getUTCFullYear() === year &&
-    parsed.getUTCMonth() === month - 1 &&
-    parsed.getUTCDate() === day
-  )
 }
 
 const emptyForm = (): PressFormState => ({

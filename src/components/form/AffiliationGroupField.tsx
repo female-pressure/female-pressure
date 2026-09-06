@@ -28,6 +28,8 @@ import xSymbolError from "../../../public/symbols/xSymbolError.svg"
 import addableStyles from "./AddableField.module.scss"
 import webLinkStyles from "./WebLinkGroupField.module.scss"
 import formStyles from "./Form.module.scss"
+import { makeId } from "@/lib/id"
+
 import styles from "./AffiliationGroupField.module.scss"
 
 interface Affiliation {
@@ -48,11 +50,6 @@ interface Entry {
   id: string
   value: Affiliation
 }
-
-const makeId = () =>
-  typeof crypto !== "undefined" && "randomUUID" in crypto
-    ? crypto.randomUUID()
-    : `id-${Math.random().toString(36).slice(2)}`
 
 const isValidUrl = (url: string | null | undefined): boolean =>
   !!url && urlValidator.safeParse(url).success

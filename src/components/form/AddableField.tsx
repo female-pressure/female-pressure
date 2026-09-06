@@ -13,6 +13,8 @@ import { duplicateEntryError } from "@/lib/validation/errorMessages"
 import clearSymbol from "../../../public/symbols/xSymbol.svg"
 import clearSymbolError from "../../../public/symbols/xSymbolError.svg"
 import addSymbol from "../../../public/symbols/addSymbol.svg"
+import { makeId } from "@/lib/id"
+
 import styles from "./AddableField.module.scss"
 import formStyles from "./Form.module.scss"
 
@@ -33,11 +35,6 @@ interface AddableEntry {
   id: string
   value: string
 }
-
-const makeId = () =>
-  typeof crypto !== "undefined" && "randomUUID" in crypto
-    ? crypto.randomUUID()
-    : `id-${Math.random().toString(36).slice(2)}`
 
 const AddableField = ({
   values = [],

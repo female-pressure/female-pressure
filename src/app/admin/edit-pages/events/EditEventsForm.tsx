@@ -25,6 +25,9 @@ import type { AdminMemberSearchOption } from "@/interfaces/models/search"
 import addSymbol from "../../../../../public/symbols/addSymbol.svg"
 import { buildUrl } from "@/lib/app"
 import { COMING_SOON_INFO, COMING_SOON_LABEL } from "@/lib/events"
+import { isValidDate } from "@/lib/validation/validators"
+import { makeId } from "@/lib/id"
+
 import styles from "./events.module.scss"
 
 type ArtistRow = {
@@ -68,11 +71,6 @@ const INTRO_OPTIONS = [
 
 const emptyDraft = (): Draft => ({ artist: "", selectedMember: null })
 
-const makeId = () =>
-  typeof crypto !== "undefined" && "randomUUID" in crypto
-    ? crypto.randomUUID()
-    : `artist-${Math.random().toString(36).slice(2)}`
-
 const emptyForm = (): EventFormState => ({
   date: "",
   event: "",
@@ -86,19 +84,6 @@ const emptyForm = (): EventFormState => ({
   trailingWord: "",
   artists: [],
 })
-
-const isValidDate = (value: string) => {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-    return false
-  }
-  const [year, month, day] = value.split("-").map(Number)
-  const parsed = new Date(Date.UTC(year, month - 1, day))
-  return (
-    parsed.getUTCFullYear() === year &&
-    parsed.getUTCMonth() === month - 1 &&
-    parsed.getUTCDate() === day
-  )
-}
 
 const eventToForm = (event: Events): EventFormState => ({
   date: event.date.slice(0, 10),
@@ -721,8 +706,7 @@ const EditEventsForm = ({
           className={classnames(
             formStyles.submitButton,
             formStyles.warning,
-            formStyles.noTopMargin,
-            styles.discardButton
+            formStyles.noTopMargin
           )}
           onClick={() => {
             setForm(emptyForm())

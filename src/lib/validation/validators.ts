@@ -259,6 +259,23 @@ const isYearDeceasedValid = (value: string) => {
   )
 }
 
+// a yyyy-mm-dd the calendar actually has: the regex alone accepts 2026-02-30.
+// built in UTC so the round-trip cannot be shifted by the browser's timezone,
+// which is only about checking the value here — the date itself is stored and
+// displayed as the string, never as a Date.
+const isValidDate = (value: string) => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return false
+  }
+  const [year, month, day] = value.split("-").map(Number)
+  const parsed = new Date(Date.UTC(year, month - 1, day))
+  return (
+    parsed.getUTCFullYear() === year &&
+    parsed.getUTCMonth() === month - 1 &&
+    parsed.getUTCDate() === day
+  )
+}
+
 const yearDeceasedError = () =>
   `please enter a year between ${firstYearDeceased} and ${latestYearDeceased()}, or leave it empty`
 
@@ -362,6 +379,7 @@ export {
   decodeWebLink,
   firstYearDeceased,
   isYearDeceasedValid,
+  isValidDate,
   latestYearDeceased,
   normalizePhone,
   normalizeUrlForDisplay,

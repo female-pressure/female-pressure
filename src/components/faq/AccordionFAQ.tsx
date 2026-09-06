@@ -6,6 +6,8 @@ import type Category from "../../interfaces/models/faq"
 import React, { useState } from "react"
 import MaskedIcon from "@/components/shared/MaskedIcon"
 
+import { toggle } from "@/lib/lists"
+
 import styles from "../../app/faq/faq.module.scss"
 import unfoldIcon from "../../../public/symbols/unfold.svg"
 
@@ -20,11 +22,7 @@ const Accordion: React.FC<AccordionProps> = ({ categories }) => {
   }>({})
 
   const toggleCategory = (category: string) => {
-    setExpandedCategories((prev) =>
-      prev.includes(category)
-        ? prev.filter((c) => c !== category)
-        : [...prev, category]
-    )
+    setExpandedCategories((prev) => toggle(prev, category))
   }
 
   const toggleQuestion = (categoryTitle: string, questionIndex: number) => {

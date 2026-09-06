@@ -30,6 +30,8 @@ import commentIcon from "../../../../public/symbols/commentIcon.svg"
 
 import tableStyles from "../join-requests/pending-join-requests/JoinRequestsTable.module.scss"
 import selectorStyles from "@/components/search/search.module.scss"
+import { useClickOutside } from "@/hooks/useClickOutside"
+
 import styles from "./AdminMembers.module.scss"
 import AdminMemberEditPanel from "./AdminMemberEditPanel"
 import AdminInfoBubble from "./AdminInfoBubble"
@@ -196,23 +198,7 @@ const StatusFilterSelector = ({
   const [isOpen, setIsOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
 
-  useEffect(() => {
-    if (!isOpen) {
-      return
-    }
-
-    const handleClickOutside = (event: PointerEvent) => {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
-      ) {
-        setIsOpen(false)
-      }
-    }
-
-    document.addEventListener("pointerdown", handleClickOutside)
-    return () => document.removeEventListener("pointerdown", handleClickOutside)
-  }, [isOpen])
+  useClickOutside([dropdownRef], [() => setIsOpen(false)], [isOpen])
 
   return (
     <div className={styles.statusSelect} ref={dropdownRef}>
@@ -277,23 +263,7 @@ const PronounsFilterSelector = ({
   const [isOpen, setIsOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
 
-  useEffect(() => {
-    if (!isOpen) {
-      return
-    }
-
-    const handleClickOutside = (event: PointerEvent) => {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
-      ) {
-        setIsOpen(false)
-      }
-    }
-
-    document.addEventListener("pointerdown", handleClickOutside)
-    return () => document.removeEventListener("pointerdown", handleClickOutside)
-  }, [isOpen])
+  useClickOutside([dropdownRef], [() => setIsOpen(false)], [isOpen])
 
   return (
     <div className={styles.pronounsSelect} ref={dropdownRef}>
