@@ -16,7 +16,7 @@
   flex-wrap: wrap;
   margin: auto auto v.$mid-gap;
   @media #{b.$desktop} {
-    width: calc(1400px / 7 * 5);
+    width: calc(#{v.$page-max-width} / 7 * 5);
   }
 }
 
