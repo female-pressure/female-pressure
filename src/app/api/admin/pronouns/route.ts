@@ -9,7 +9,7 @@ import {
   pronounsSetMemberCount,
   updatePronounsOrder,
 } from "@/db/models/pronounsCatalogModel"
-import { requireSuperadmin } from "@/lib/auth-server"
+import { superadminGuard } from "@/lib/auth-server"
 import { logError } from "@/lib/log"
 
 // pronouns_catalog.pronouns is varchar(40) and checked to be lower(btrim(…)),
@@ -28,17 +28,6 @@ const pronounsSchema = z.object({
 const orderSchema = z.object({
   ordered: z.array(pronounsValue).min(1),
 })
-
-const superadminGuard = async () => {
-  const problem = await requireSuperadmin()
-  if (!problem) {
-    return null
-  }
-  return NextResponse.json(
-    { error: problem },
-    { status: problem === "not logged in" ? 401 : 403 }
-  )
-}
 
 const inUseMessage = (count: number) =>
   count === 1

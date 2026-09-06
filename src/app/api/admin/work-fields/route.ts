@@ -12,7 +12,7 @@ import {
   renameEntry,
   workFieldEntryKind,
 } from "@/db/models/fieldsGenresModel"
-import { requireSuperadmin } from "@/lib/auth-server"
+import { superadminGuard } from "@/lib/auth-server"
 import { logError } from "@/lib/log"
 
 const addSchema = z.discriminatedUnion("kind", [
@@ -36,17 +36,6 @@ const updateSchema = z.object({
 const deleteSchema = z.object({
   name: z.string().trim().min(1),
 })
-
-const superadminGuard = async () => {
-  const problem = await requireSuperadmin()
-  if (!problem) {
-    return null
-  }
-  return NextResponse.json(
-    { error: problem },
-    { status: problem === "not logged in" ? 401 : 403 }
-  )
-}
 
 const nameTakenMessage =
   "that name is already used by another work field or music genre"

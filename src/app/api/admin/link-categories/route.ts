@@ -8,7 +8,7 @@ import {
   insertCategory,
   updateCategory,
 } from "@/db/models/linksModel"
-import { requireSuperadmin } from "@/lib/auth-server"
+import { superadminGuard } from "@/lib/auth-server"
 import { logError } from "@/lib/log"
 
 const categorySchema = z.object({
@@ -19,17 +19,6 @@ const categorySchema = z.object({
 const categoryKeySchema = z.object({
   category: z.string().trim().min(1),
 })
-
-const superadminGuard = async () => {
-  const problem = await requireSuperadmin()
-  if (!problem) {
-    return null
-  }
-  return NextResponse.json(
-    { error: problem },
-    { status: problem === "not logged in" ? 401 : 403 }
-  )
-}
 
 export async function POST(req: NextRequest) {
   const denied = await superadminGuard()

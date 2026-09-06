@@ -1,6 +1,7 @@
 import type { Role } from "@/interfaces/Role"
 import type AdminLevel from "@/interfaces/AdminLevel"
 import { headers } from "next/headers"
+import { NextResponse } from "next/server"
 import { forbidden } from "next/navigation"
 import { getMemberById } from "@/db/models/authModel"
 import {
@@ -113,6 +114,26 @@ export async function requireSuperadmin() {
     return "not authorized"
   }
   return null
+}
+
+/**
+ * The same check for API routes, which answer with a response rather than a
+ * result object: null when the caller may proceed, or the response to return
+ * when they may not. 401 when nobody is logged in, 403 when someone is but is
+ * not a superadmin.
+ *
+ * requireSuperadmin stays the one for server actions, which put the problem
+ * into their own { success, error } result instead.
+ */
+export async function superadminGuard() {
+  const problem = await requireSuperadmin()
+  if (!problem) {
+    return null
+  }
+  return NextResponse.json(
+    { error: problem },
+    { status: problem === "not logged in" ? 401 : 403 }
+  )
 }
 
 /**
