@@ -6,7 +6,7 @@ import {
   podcastCoverAssetPath,
   podcastCoverFilename,
   savePodcastCover,
-} from "../../src/lib/podcastCover"
+} from "@/lib/podcastCover"
 
 describe("podcast cover paths", () => {
   const originalAssetsDir = process.env.ASSETS_DIR

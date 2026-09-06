@@ -26,7 +26,9 @@ interface SessionUser {
 interface Session {
   user: SessionUser
   needsRefresh?: boolean // Flag to indicate if cookie should be refreshed
-  sessionToken?: string // Token for refreshing
+  // Raw token from the session cookie. Always set: auth() returns null when
+  // there is no cookie, so a Session always carries the token it was built from.
+  sessionToken: string
 }
 
 // Helper to parse cookies from header
@@ -97,7 +99,7 @@ export async function auth(): Promise<Session | null> {
         name: member.email,
       },
       needsRefresh,
-      sessionToken: needsRefresh ? sessionToken : undefined,
+      sessionToken,
     }
   } catch {
     // Session fetch failed, return null

@@ -1,5 +1,6 @@
 import { NextResponse, NextRequest } from "next/server"
 import { resetPassword } from "@/db/models/authModel"
+import { deleteAllSessionsForMember } from "@/db/models/sessionModel"
 
 interface RequestData {
   token: string
@@ -31,6 +32,8 @@ export async function POST(req: NextRequest) {
       { status: 400 }
     )
   }
+
+  await deleteAllSessionsForMember(result)
 
   return Response.json({ message: "password saved, please proceed to login" })
 }

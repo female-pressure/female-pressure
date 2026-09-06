@@ -16,7 +16,10 @@ import {
   updateMember,
 } from "@/db/models/memberModel"
 import { BlockedUntilError, setDisplayName } from "@/db/models/nameModel"
-import { deleteAllSessionsForMember } from "@/db/models/sessionModel"
+import {
+  deleteAllSessionsForMember,
+  deleteOtherSessionsForMember,
+} from "@/db/models/sessionModel"
 
 import { generateToken, sendVerificationEmail } from "@/lib/emailVerification"
 import { fromZodError } from "@/lib/validation"
@@ -172,6 +175,11 @@ export async function changePassword(state: unknown, formData: FormData) {
   }
 
   if (await updateCurrentPassword(memberId, currentPassword, newPassword)) {
+    // a password change revokes every other device, so a session someone else
+    // still holds does not outlive the old password. the acting device keeps
+    // its session and stays logged in.
+    await deleteOtherSessionsForMember(memberId, session.sessionToken)
+
     return {
       success: true,
     }
