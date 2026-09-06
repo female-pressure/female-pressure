@@ -22,10 +22,10 @@ import {
   adminOnlyProfileSettingsSchema,
 } from "@/lib/validation/schemas"
 import { fieldLabel } from "@/lib/validation/fieldLabels"
+import { fieldsWithDuplicates } from "@/lib/validation/duplicates"
 import {
   normalizePhone,
   profileSettingsValidators as fieldValidators,
-  urlKey,
 } from "../../../lib/validation/validators"
 
 import { useResettableActionState } from "@/hooks/action"
@@ -416,56 +416,12 @@ const ProfileSettingsForm = ({
     return false
   }, [JSON.stringify(formData), JSON.stringify(state.profile), profile])
 
-  // the database refuses a repeated affiliation name, affiliation url, web
-  // link or booking contact. mirror those rules here so the save button stays
-  // off rather than the save failing on a constraint.
-  //
-  // the groups that collide, not just whether any do: a duplicate is not a
-  // schema failure, so it never reaches invalidFields, and naming the group
-  // here is what keeps the note below the button from going silent.
-  const duplicateFields = useMemo(() => {
-    const repeats = (list: string[]) => {
-      const kept = list.filter(Boolean)
-      return new Set(kept).size !== kept.length
-    }
-
-    const affiliations = formData.affiliations ?? []
-    const fields: string[] = []
-
-    if (
-      repeats(affiliations.map((a) => a.name.trim().toLowerCase())) ||
-      repeats(affiliations.map((a) => urlKey(a.url)))
-    ) {
-      fields.push("affiliations")
-    }
-
-    if (repeats((formData.links ?? []).map((l) => urlKey(l.url)))) {
-      fields.push("links")
-    }
-
-    if (
-      repeats(
-        (formData.booking ?? []).map((c) => {
-          const value =
-            urlKey(c.web_link) ||
-            (c.email ?? "").trim().toLowerCase() ||
-            (c.phone ?? "").trim().replace(/\s+/g, " ")
-          if (!value) {
-            return ""
-          }
-          return [
-            (c.name ?? "").trim().toLowerCase(),
-            value,
-            (c.region ?? "").trim().toLowerCase(),
-          ].join("|")
-        })
-      )
-    ) {
-      fields.push("booking")
-    }
-
-    return fields
-  }, [formData])
+  // mirrors the unique indexes on names, so the save button stays off rather
+  // than the save failing on a constraint. see lib/validation/duplicates.
+  const duplicateFields = useMemo(
+    () => fieldsWithDuplicates(formData),
+    [formData]
+  )
 
   // the form is dirty but something in it will not pass, so the save button is
   // off and the note below it says which field

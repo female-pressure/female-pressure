@@ -1,0 +1,162 @@
+import { describe, expect, it } from "@jest/globals"
+import { fieldsWithDuplicates } from "../../../src/lib/validation/duplicates"
+
+const affiliation = (name: string, url: string | null = null) => ({ name, url })
+const link = (url: string) => ({ url, service: null })
+const contact = (c: {
+  name?: string | null
+  region?: string | null
+  email?: string | null
+  phone?: string | null
+  web_link?: string | null
+}) => ({
+  name: c.name ?? null,
+  region: c.region ?? null,
+  email: c.email ?? null,
+  phone: c.phone ?? null,
+  web_link: c.web_link ?? null,
+})
+
+const empty = { affiliations: null, links: null, booking: null }
+
+describe("fieldsWithDuplicates", () => {
+  it("finds nothing on an empty profile", () => {
+    expect(fieldsWithDuplicates(empty)).toEqual([])
+  })
+
+  it("finds nothing when every entry differs", () => {
+    expect(
+      fieldsWithDuplicates({
+        ...empty,
+        affiliations: [affiliation("hard wax"), affiliation("drömfakultäten")],
+        links: [link("https://example.com/"), link("https://example.org/")],
+      })
+    ).toEqual([])
+  })
+
+  describe("affiliations", () => {
+    it("flags a repeated name regardless of case and surrounding space", () => {
+      expect(
+        fieldsWithDuplicates({
+          ...empty,
+          affiliations: [affiliation("Hard Wax"), affiliation("  hard wax ")],
+        })
+      ).toEqual(["affiliations"])
+    })
+
+    it("flags a repeated url even when the names differ", () => {
+      expect(
+        fieldsWithDuplicates({
+          ...empty,
+          affiliations: [
+            affiliation("one", "https://example.com"),
+            affiliation("two", "https://www.example.com/"),
+          ],
+        })
+      ).toEqual(["affiliations"])
+    })
+
+    it("ignores entries whose url is empty, so two blanks are not a duplicate", () => {
+      expect(
+        fieldsWithDuplicates({
+          ...empty,
+          affiliations: [affiliation("one"), affiliation("two")],
+        })
+      ).toEqual([])
+    })
+  })
+
+  describe("links", () => {
+    it("flags two links that differ only by www or scheme", () => {
+      expect(
+        fieldsWithDuplicates({
+          ...empty,
+          links: [link("http://www.example.com"), link("https://example.com/")],
+        })
+      ).toEqual(["links"])
+    })
+
+    it("keeps links apart when the path differs", () => {
+      expect(
+        fieldsWithDuplicates({
+          ...empty,
+          links: [link("https://example.com/a"), link("https://example.com/b")],
+        })
+      ).toEqual([])
+    })
+  })
+
+  describe("booking contacts", () => {
+    it("flags two contacts with the same name and email", () => {
+      expect(
+        fieldsWithDuplicates({
+          ...empty,
+          booking: [
+            contact({ name: "agency", email: "book@example.com" }),
+            contact({ name: "Agency", email: "BOOK@example.com" }),
+          ],
+        })
+      ).toEqual(["booking"])
+    })
+
+    it("keeps contacts apart when the region differs", () => {
+      expect(
+        fieldsWithDuplicates({
+          ...empty,
+          booking: [
+            contact({
+              name: "agency",
+              email: "book@example.com",
+              region: "europe",
+            }),
+            contact({
+              name: "agency",
+              email: "book@example.com",
+              region: "asia",
+            }),
+          ],
+        })
+      ).toEqual([])
+    })
+
+    it("ignores contacts with no usable channel", () => {
+      expect(
+        fieldsWithDuplicates({
+          ...empty,
+          booking: [contact({ name: "agency" }), contact({ name: "agency" })],
+        })
+      ).toEqual([])
+    })
+
+    it("uses the web link ahead of email and phone", () => {
+      expect(
+        fieldsWithDuplicates({
+          ...empty,
+          booking: [
+            contact({
+              web_link: "https://example.com",
+              email: "a@example.com",
+            }),
+            contact({
+              web_link: "https://www.example.com/",
+              email: "b@example.com",
+            }),
+          ],
+        })
+      ).toEqual(["booking"])
+    })
+  })
+
+  it("names every colliding group", () => {
+    expect(
+      fieldsWithDuplicates({
+        affiliations: [affiliation("one"), affiliation("one")],
+        links: [link("https://example.com"), link("https://example.com")],
+        booking: [
+          contact({ phone: "+43 1 234" }),
+          contact({ phone: "+43  1  234" }),
+        ],
+      })
+    ).toEqual(["affiliations", "links", "booking"])
+  })
+})
