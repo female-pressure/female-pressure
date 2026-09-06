@@ -200,10 +200,10 @@ describe("buildPodcastSearchEntry", () => {
 
   it("puts the number, artist and member name in the blob", () => {
     expect(entry.blob).toContain("42")
-    expect(entry.blob).toContain("electric indigo")
+    expect(entry.blob).toContain("electricindigo")
     expect(entry.blob).toContain("eleonore")
   })
-  it("keeps the tracklist separate and normalized", () => {
+  it("keeps the tracklist separate and flattened", () => {
     expect(entry.tracklist).toContain("bjork")
     expect(entry.description).not.toContain("bjork")
   })
@@ -325,5 +325,85 @@ describe("searchTermMatcher", () => {
   })
   it("does not match an unrelated value", () => {
     expect(searchTermMatcher("dj lag")("some other name")).toBe(false)
+  })
+})
+
+describe("the page matchers ignore separators", () => {
+  it("finds a link by its title typed without the separator", () => {
+    expect(linkMatcher("klang werkstatt")(link)).toBe(true)
+  })
+  it("keeps the url literal, so a dotted term is not read as a word", () => {
+    // the title deliberately has no "com" in it: a title is flattened, so a
+    // title of "Commons" would match ".com" and rightly so
+    const commons = { ...link, link: "https://commons.example/x" }
+    expect(linkMatcher("commons.example")(commons)).toBe(true)
+    // flattening the url would turn ".com" into "com" and match "commons"
+    expect(linkMatcher(".com")(commons)).toBe(false)
+  })
+  it("finds a lineup artist typed with a space for the underscore", () => {
+    const lineup = [{ ...event.lineup[0], artist: "DJ_Lag" }]
+    expect(eventMatcher("dj lag")({ ...event, lineup })).toBe(true)
+  })
+  it("finds a press medium typed without the space", () => {
+    expect(pressMatcher("suddeutschezeitung")(pressItem)).toBe(true)
+  })
+})
+
+describe("a bare term does not match a url's top-level domain", () => {
+  const dotCom = {
+    ...link,
+    link_name: "Access Docs",
+    link: "https://accessdocs.com/",
+  }
+
+  it("does not match the com every second url ends in", () => {
+    expect(linkMatcher("com")(dotCom)).toBe(false)
+  })
+  it("still matches the rest of the host", () => {
+    expect(linkMatcher("accessdocs")(dotCom)).toBe(true)
+  })
+  it("still matches a platform name, which lives in the host", () => {
+    const gram = {
+      ...link,
+      link_name: "Someone",
+      link: "https://instagram.com/someone",
+    }
+    expect(linkMatcher("instagram")(gram)).toBe(true)
+  })
+  it("matches the whole url once the term carries a dot", () => {
+    expect(linkMatcher("accessdocs.com")(dotCom)).toBe(true)
+    expect(linkMatcher(".com")(dotCom)).toBe(true)
+  })
+  it("still matches a word in the path, where no label is dropped", () => {
+    expect(linkMatcher("uber-uns")(link)).toBe(true)
+  })
+  it("treats the press review link the same way", () => {
+    const item = { ...pressItem, art_link: "https://sz.com/artikel" }
+    expect(pressMatcher("com")(item)).toBe(false)
+    expect(pressMatcher("artikel")(item)).toBe(true)
+  })
+})
+
+describe("matchPodcasts ignores separators", () => {
+  const entryOf = (item: Podcast) => buildPodcastSearchEntry(item)
+
+  it("finds a recording artist typed with a space for the underscore", () => {
+    const episode = { ...podcast, recording_artist: "DJ_Lag" }
+    expect(matchPodcasts([episode], entryOf, "dj lag")).toHaveLength(1)
+  })
+  it("crosses a word boundary inside one track", () => {
+    const episode = { ...podcast, tracklist: ["Someone - A Track"] }
+    expect(matchPodcasts([episode], entryOf, "someone a track")).toHaveLength(1)
+  })
+  it("does not run a match from one track into the next", () => {
+    const episode = { ...podcast, tracklist: ["one track", "two tracks"] }
+    expect(matchPodcasts([episode], entryOf, "tracktwo")).toHaveLength(0)
+  })
+  it("still takes #number as an exact episode number", () => {
+    expect(matchPodcasts([podcast], entryOf, "#42")).toHaveLength(1)
+    expect(matchPodcasts([podcast], entryOf, "#43")).toHaveLength(0)
+  })
+  it("finds nothing when only separators were typed", () => {
+    expect(matchPodcasts([podcast], entryOf, "-")).toHaveLength(0)
   })
 })

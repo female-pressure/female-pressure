@@ -10,7 +10,7 @@ import SearchInput from "@/components/search/SearchInput"
 import {
   buildPodcastSearchEntry,
   matchPodcasts,
-  normalizeForSearch,
+  flattenForSearch,
 } from "@/lib/search"
 import type Podcast from "@/interfaces/models/podcast"
 import { buildPodcastCoverUrl } from "@/lib/app"
@@ -63,7 +63,7 @@ export default function PodcastClient({ items }: PodcastClientProps) {
     [items]
   )
 
-  const searchNeedle = normalizeForSearch(searchTerm.trim())
+  const searchNeedle = flattenForSearch(searchTerm.trim())
   const isSearching = searchNeedle !== ""
 
   // a search spans every edition — the range chips hide while it is active and

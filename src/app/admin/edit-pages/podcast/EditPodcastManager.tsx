@@ -26,7 +26,7 @@ import {
 import {
   buildPodcastSearchEntry,
   matchPodcasts,
-  normalizeForSearch,
+  flattenForSearch,
 } from "@/lib/search"
 import styles from "./page.module.scss"
 
@@ -122,7 +122,7 @@ const EditPodcastManager = ({ podcasts }: Props) => {
     [items]
   )
 
-  const searchNeedle = normalizeForSearch(searchTerm.trim())
+  const searchNeedle = flattenForSearch(searchTerm.trim())
   const isSearching = searchNeedle !== ""
 
   const rangeItems = useMemo(() => {

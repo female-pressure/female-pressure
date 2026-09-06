@@ -71,36 +71,69 @@ const lcPartialMatch = (a: string, b: string): boolean =>
 export const stripHtml = (html: string): string => html.replace(/<[^>]*>/g, " ")
 
 // the needle is already normalized; the haystack still has to be
-const containsNeedle = (
-  value: string | null | undefined,
-  needle: string
-): boolean => normalizeForSearch(value ?? "").includes(needle)
+/**
+ * A url with the final label of its host removed, so "example.com/x" becomes
+ * "example/x". Bare terms are matched against this: "com" and "org" stop
+ * matching the suffix that nearly every url carries, while a host word like
+ * "instagram" and anything in the path still match. A regex, not the public
+ * suffix list, so "co.uk" loses only the "uk".
+ */
+const urlWithoutTld = (url: string): string => {
+  const parts = /^([a-z][\w+.-]*:\/\/)?([^/?#]*)(.*)$/.exec(url)
+  if (!parts) {
+    return url
+  }
+  const [, scheme = "", host, rest] = parts
+  return scheme + host.replace(/\.[a-z]{2,24}$/, "") + rest
+}
+
+// a dot or a slash means the reader typed part of a url and meant it literally;
+// a bare word did not, and matching it against the whole url turns "com" into
+// half the links page — a match nobody can see, since the rows show the title
+// and keep the url in the href
+const URL_SHAPED = /[./]/
+
+const urlMatcher = (term: string) => {
+  const needle = normalizeForSearch(term)
+  const literal = URL_SHAPED.test(needle)
+  return (url: string | null | undefined): boolean => {
+    const value = normalizeForSearch(url ?? "")
+    return (literal ? value : urlWithoutTld(value)).includes(needle)
+  }
+}
 
 // each matcher below takes the term as the user typed it, normalizes it once,
 // and returns a predicate to run over the rows
 
+// a title is a name, where separators are noise, so it is matched flattened.
+// a url is structured — the dots separate labels — so it is never flattened,
+// and ".com" keeps matching a literal ".com" rather than the "com" inside
+// "commons".
 export const linkMatcher = (term: string) => {
-  const needle = normalizeForSearch(term)
+  const matches = searchTermMatcher(term)
+  const matchesUrl = urlMatcher(term)
   return (link: Link): boolean =>
-    containsNeedle(link.link_name, needle) || containsNeedle(link.link, needle)
+    matches(link.link_name ?? "") || matchesUrl(link.link)
 }
 
 export const eventMatcher = (term: string) => {
-  const needle = normalizeForSearch(term)
+  const matches = searchTermMatcher(term)
   return (event: Events): boolean =>
-    containsNeedle(event.event, needle) ||
-    containsNeedle(event.location, needle) ||
-    containsNeedle(event.city, needle) ||
-    event.lineup.some((artist) => containsNeedle(artist.artist, needle))
+    matches(event.event ?? "") ||
+    matches(event.location ?? "") ||
+    matches(event.city ?? "") ||
+    event.lineup.some((artist) => matches(artist.artist ?? ""))
 }
 
 export const pressMatcher = (term: string) => {
-  const needle = normalizeForSearch(term)
+  const matches = searchTermMatcher(term)
+  const matchesUrl = urlMatcher(term)
   return (item: PressReview): boolean =>
-    containsNeedle(item.journal, needle) ||
-    containsNeedle(item.article, needle) ||
-    containsNeedle(item.art_link, needle) ||
-    containsNeedle(item.author, needle)
+    matches(item.journal ?? "") ||
+    matches(item.article ?? "") ||
+    // a url, treated the same way as the one on the links page
+    matchesUrl(item.art_link) ||
+    matches(item.author ?? "")
 }
 
 // one normalized haystack per episode; tracklist and description stay separate
@@ -115,13 +148,17 @@ type PodcastSearchEntry = {
 export const buildPodcastSearchEntry = (
   podcast: Podcast
 ): PodcastSearchEntry => {
-  const tracklist = normalizeForSearch(podcast.tracklist.join(" "))
-  const description = normalizeForSearch(stripHtml(podcast.description_html))
+  // flattened per track and per field, then joined with spaces the flattened
+  // term cannot contain: a search crosses word boundaries inside one track or
+  // one field, which is what makes "dj lag" find "DJ_Lag", but it cannot run
+  // from one track into the next or from one field into another.
+  const tracklist = podcast.tracklist.map(flattenForSearch).join(" ")
+  const description = flattenForSearch(stripHtml(podcast.description_html))
   const blob = [
     String(podcast.number),
-    normalizeForSearch(podcast.recording_artist ?? ""),
-    normalizeForSearch(podcast.special_title ?? ""),
-    normalizeForSearch(podcast.member_display_name ?? ""),
+    flattenForSearch(podcast.recording_artist ?? ""),
+    flattenForSearch(podcast.special_title ?? ""),
+    flattenForSearch(podcast.member_display_name ?? ""),
     tracklist,
     description,
   ].join(" ")
@@ -146,7 +183,11 @@ export const matchPodcasts = <T>(
     return items.filter((item) => Number(entryOf(item)?.number) === wanted)
   }
 
-  const needle = normalizeForSearch(trimmed)
+  const needle = flattenForSearch(trimmed)
+  if (!needle) {
+    // nothing but separators was typed, and the index holds none
+    return []
+  }
   return items.filter((item) => (entryOf(item)?.blob ?? "").includes(needle))
 }
 
