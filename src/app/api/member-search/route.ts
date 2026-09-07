@@ -17,6 +17,17 @@ const MAX_SEARCH_RESULTS = 10_000
 
 export async function POST(req: NextRequest) {
   const session = await auth()
+
+  // the search box cancels the request still in flight whenever the criteria
+  // change, which can cut the body short while it is being read. nobody reads
+  // the response of a cancelled request, so this only has to not throw.
+  let body: RequestData
+  try {
+    body = await req.json()
+  } catch {
+    return NextResponse.json({ error: "invalid request body" }, { status: 400 })
+  }
+
   const {
     term,
     genreCategoryFilters,
@@ -26,7 +37,7 @@ export async function POST(req: NextRequest) {
     offset,
     limit,
     order,
-  }: RequestData = await req.json()
+  } = body
 
   if (
     (!term || term.length < 2) &&
