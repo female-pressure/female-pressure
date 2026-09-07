@@ -41,47 +41,51 @@ const encodeReservedLiterals = (value: string) =>
     .replace(/\[/g, "%5B")
     .replace(/]/g, "%5D")
 
-// the value urlValidator would store, so a form can show it on blur instead of
-// letting it appear after a save. returns the input untouched when it is not a
-// valid url.
-const normalizeUrlForStorage = (value: string) => {
+// the value a web link field shows on blur, and the value that ends up in the
+// database. the two are the same string, which is the point.
+//
+// three things happen here. encodeReservedLiterals repairs the two characters a
+// member can only have meant one way. urlValidator normalises, which lowercases
+// the host, resolves the path and adds the trailing slash. then both of the
+// normaliser's own encodings are undone: the punycoded host, by putting back the
+// host the member typed, and the percent escapes, by decodeWebLink.
+//
+// undoing them is not cosmetic. the model writes decodeWebLink(host-decoded),
+// so a field that stopped at the normalised form was showing an encoding round
+// that the write path immediately reverses: type /a b, watch it become /a%20b,
+// save, reload, and read /a b again.
+//
+// no decoder is involved and a browser has none: the readable host is the one
+// the member just typed, and new URL() encodes, so the two can be compared
+// without ever going the other way. a pasted xn-- host is therefore left as it
+// is here and decoded server-side at the write, which is the one case where the
+// field and the stored value differ until the next reload.
+const normalizeWebLink = (value: string) => {
   const parsed = urlValidator.safeParse(encodeReservedLiterals(value))
-  return parsed.success ? parsed.data : value
+  if (!parsed.success) {
+    return value
+  }
+  const normalized = parsed.data
+  const typed = value.trim().match(/^[a-z][a-z0-9+.-]*:\/\/([^/?#]*)/i)?.[1]
+  return decodeWebLink(typed ? withTypedHost(normalized, typed) : normalized)
 }
 
-// the same value, with the host left spelled the way the member typed it.
-//
-// normalizeUrlForStorage is what a field showed on blur, so a member who typed
-// münchen.de watched it turn into xn--mnchen-3ya.de and had no way to read it.
-// this keeps the repairs that are worth showing — the escapes, the trailing
-// slash, the lowercased path-less form — and undoes only the one transformation
-// nobody can read. storage is unaffected: the schema runs urlValidator at save,
-// so the database still gets the punycoded host. so does urlKey, which parses
-// before it compares.
-//
-// no decoder is involved, and a browser has none: the unicode spelling is the
-// one the member just typed, and new URL() encodes, so the two can be compared
-// without ever going the other way.
-const normalizeUrlForDisplay = (value: string) => {
-  const stored = normalizeUrlForStorage(value)
-  const typed = value.trim().match(/^[a-z][a-z0-9+.-]*:\/\/([^/?#]*)/i)?.[1]
-  if (!typed) {
-    return stored
-  }
-
+// the normalised url with its host spelled the way the member typed it, when
+// that spelling encodes to the same host. anything else is left alone.
+const withTypedHost = (normalized: string, typed: string) => {
   try {
-    const storedHost = new URL(stored).host
-    if (new URL(`https://${typed}`).host !== storedHost) {
-      return stored
+    const normalizedHost = new URL(normalized).host
+    if (new URL(`https://${typed}`).host !== normalizedHost) {
+      return normalized
     }
-    const at = stored.indexOf(storedHost)
+    const at = normalized.indexOf(normalizedHost)
     return at < 0
-      ? stored
-      : stored.slice(0, at) +
+      ? normalized
+      : normalized.slice(0, at) +
           typed.toLowerCase() +
-          stored.slice(at + storedHost.length)
+          normalized.slice(at + normalizedHost.length)
   } catch {
-    return stored
+    return normalized
   }
 }
 
@@ -382,8 +386,7 @@ export {
   isValidDate,
   latestYearDeceased,
   normalizePhone,
-  normalizeUrlForDisplay,
-  normalizeUrlForStorage,
+  normalizeWebLink,
   optionalEmailAddressValidator,
   passwordValidator,
   phoneValidator,

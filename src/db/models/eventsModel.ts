@@ -1,6 +1,7 @@
 import { runQuery, runUpdateQuery, withTransaction } from "../db"
 import type { Executor } from "../db"
 import type Events from "@/interfaces/models/events"
+import { webLinkForStorage } from "@/lib/webLinkForStorage"
 
 interface EventArtistInsert {
   artist: string
@@ -164,10 +165,10 @@ const insertEvent = async (event: EventInsert): Promise<void> => {
         event.date,
         event.event,
         event.location,
-        event.loc_link,
+        event.loc_link ? webLinkForStorage(event.loc_link) : null,
         event.city,
         event.info,
-        event.info_link,
+        event.info_link ? webLinkForStorage(event.info_link) : null,
         event.start_word,
       ],
       client
@@ -201,10 +202,10 @@ const updateEvent = async (
         event.date,
         event.event,
         event.location,
-        event.loc_link,
+        event.loc_link ? webLinkForStorage(event.loc_link) : null,
         event.city,
         event.info,
-        event.info_link,
+        event.info_link ? webLinkForStorage(event.info_link) : null,
         event.start_word,
         originalDate,
         originalEvent,

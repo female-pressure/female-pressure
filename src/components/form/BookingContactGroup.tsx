@@ -9,7 +9,7 @@ import {
   bookingRegionValidator,
   bookingNameValidator,
   normalizePhone,
-  normalizeUrlForDisplay,
+  normalizeWebLink,
   optionalEmailAddressValidator,
   phoneValidator,
   urlKey,
@@ -523,7 +523,7 @@ const BookingContactGroup = ({
     if (field === "web_link") {
       const typed = (list[index]?.web_link ?? "").trim()
       if (typed) {
-        const normalized = normalizeUrlForDisplay(typed)
+        const normalized = normalizeWebLink(typed)
         if (normalized !== list[index]?.web_link) {
           list = list.map((c, i) =>
             i === index ? { ...c, web_link: normalized } : c

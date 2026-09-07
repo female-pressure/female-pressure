@@ -11,7 +11,7 @@ import {
   type MemberApplication,
 } from "@/lib/validation/schemas"
 import { fromZodError } from "@/lib/validation"
-import { normalizeUrlForDisplay } from "@/lib/validation/validators"
+import { normalizeWebLink } from "@/lib/validation/validators"
 import { emailExistsCode } from "@/lib/validation/errorMessages"
 import EmailExistsError from "./EmailExistsError"
 import { useClickOutside } from "@/hooks/useClickOutside"
@@ -259,7 +259,7 @@ export default function Step2({
           onBlur={(e) =>
             setFormData((prev) => ({
               ...prev,
-              website: normalizeUrlForDisplay(e.target.value.trim()),
+              website: normalizeWebLink(e.target.value.trim()),
             }))
           }
           error={errors.website}

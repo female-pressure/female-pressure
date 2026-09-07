@@ -1,6 +1,6 @@
 import { runQuery, runUpdateQuery } from "../db"
 import type { Category } from "@/interfaces/models/links"
-import { displayWebLink } from "@/lib/webLinkDisplay"
+import { webLinkForStorage } from "@/lib/webLinkForStorage"
 
 interface AdminLink {
   category: string
@@ -51,15 +51,7 @@ SELECT
   ORDER BY c.cat_title
     `
 
-  // the host is stored punycoded; show it readable, as the profile pages do
-  const rows = await runQuery<Category>(query)
-  return rows.map((row) => ({
-    ...row,
-    links: row.links.map((link) => ({
-      ...link,
-      link: displayWebLink(link.link),
-    })),
-  }))
+  return await runQuery<Category>(query)
 }
 
 const linksAdminItems = async (): Promise<AdminLink[]> => {
@@ -70,8 +62,7 @@ SELECT l.category, c.cat_title, l.link_name, l.link, l.language
   ORDER BY c.cat_title, l.link_name
   `
 
-  const rows = await runQuery<AdminLink>(query)
-  return rows.map((row) => ({ ...row, link: displayWebLink(row.link) }))
+  return await runQuery<AdminLink>(query)
 }
 
 const categoryItems = async (): Promise<CategoryItem[]> => {
@@ -101,7 +92,7 @@ const insertLink = async (item: LinkInsert): Promise<void> => {
   await runUpdateQuery(
     `INSERT INTO links (category, link_name, link, language)
      VALUES ($1, $2, $3, $4)`,
-    [item.category, item.link_name, item.link, item.language]
+    [item.category, item.link_name, webLinkForStorage(item.link), item.language]
   )
 }
 
@@ -116,7 +107,7 @@ const updateLink = async (
     [
       item.category,
       item.link_name,
-      item.link,
+      webLinkForStorage(item.link),
       item.language,
       original.category,
       original.link_name,

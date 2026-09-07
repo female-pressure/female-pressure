@@ -21,8 +21,7 @@ import {
   firstYearDeceased,
   isYearDeceasedValid,
   latestYearDeceased,
-  normalizeUrlForDisplay,
-  normalizeUrlForStorage,
+  normalizeWebLink,
   urlKey,
   urlValidator,
   normalizePhone,
@@ -677,15 +676,18 @@ describe("urls the link domain would refuse", () => {
     ["https://example.com/100%", "https://example.com/100%25"],
     ["https://example.com/a[b]c", "https://example.com/a%5Bb%5Dc"],
   ])("encodes %s on blur", (typed, stored) => {
-    expect(normalizeUrlForStorage(typed)).toBe(stored)
+    expect(normalizeWebLink(typed)).toBe(stored)
   })
 
-  it("leaves an escape that is already correct alone", () => {
-    expect(normalizeUrlForStorage("https://example.com/a%20b")).toBe(
-      "https://example.com/a%20b"
-    )
-    expect(normalizeUrlForStorage("https://example.com/a%2Fb")).toBe(
+  it("keeps a reserved escape, and decodes one the database would not store", () => {
+    // %2F is reserved: decoding it would turn data into a path separator, so it
+    // stays. %20 is not, and the write path decodes it, so the field shows the
+    // space rather than an encoding that is about to be undone.
+    expect(normalizeWebLink("https://example.com/a%2Fb")).toBe(
       "https://example.com/a%2Fb"
+    )
+    expect(normalizeWebLink("https://example.com/a%20b")).toBe(
+      "https://example.com/a b"
     )
   })
 
@@ -704,12 +706,13 @@ describe("urls the link domain would refuse", () => {
     "https://example.com/über",
     "https://example.com/x?q=a&b=c",
   ])("%s survives blur, validation and decoding", (typed) => {
-    const stored = normalizeUrlForStorage(typed)
+    // what the field shows is now what gets written, so this is the one value
+    // that has to survive both the schema and the domain.
+    const stored = normalizeWebLink(typed)
     expect(urlValidator.safeParse(stored).success).toBe(true)
-    const written = decodeWebLink(stored)
     const linkCheck2 =
       /([\][]|%(?!(25|3F|23|5B|5D|21|24|26|27|28|29|2A|2B|2C|3B|3D|3A|40|2F))|#[^#]*#)/i
-    expect(linkCheck2.test(written)).toBe(false)
+    expect(linkCheck2.test(stored)).toBe(false)
   })
 })
 
@@ -936,48 +939,54 @@ describe("urlKey", () => {
   })
 })
 
-describe("normalizeUrlForDisplay", () => {
-  it("keeps an internationalised host readable while storage stays canonical", () => {
-    expect(normalizeUrlForStorage("http://münchen.de")).toBe(
-      "http://xn--mnchen-3ya.de/"
-    )
-    expect(normalizeUrlForDisplay("http://münchen.de")).toBe(
-      "http://münchen.de/"
-    )
+describe("normalizeWebLink", () => {
+  it("shows the host the member typed, not the punycoded one", () => {
+    expect(normalizeWebLink("http://münchen.de")).toBe("http://münchen.de/")
   })
 
   it("still repairs what a member cannot be expected to type", () => {
-    expect(normalizeUrlForDisplay("https://münchen.de/a[1]")).toBe(
+    expect(normalizeWebLink("https://münchen.de/a[1]")).toBe(
       "https://münchen.de/a%5B1%5D"
     )
-    expect(normalizeUrlForDisplay("https://münchen.de/100%")).toBe(
+    expect(normalizeWebLink("https://münchen.de/100%")).toBe(
       "https://münchen.de/100%25"
     )
   })
 
   it("keeps the port and lowercases the host", () => {
-    expect(normalizeUrlForDisplay("http://MÜNCHEN.de:8080/x")).toBe(
+    expect(normalizeWebLink("http://MÜNCHEN.de:8080/x")).toBe(
       "http://münchen.de:8080/x"
     )
   })
 
-  it("leaves an ascii url exactly as normalizeUrlForStorage does", () => {
-    for (const value of [
-      "https://example.com",
-      "https://www.example.com/a",
-      "https://example.com/a[1]",
-    ]) {
-      expect(normalizeUrlForDisplay(value)).toBe(normalizeUrlForStorage(value))
-    }
+  it("does not show an encoding the write path would immediately undo", () => {
+    // the round trip that used to be visible: type a space or an umlaut, watch
+    // the field encode it, save, reload, and read it decoded again.
+    expect(normalizeWebLink("https://example.com/a b")).toBe(
+      "https://example.com/a b"
+    )
+    expect(normalizeWebLink("https://example.com/über")).toBe(
+      "https://example.com/über"
+    )
+  })
+
+  it("leaves an ascii url alone apart from the repairs", () => {
+    expect(normalizeWebLink("https://example.com")).toBe("https://example.com/")
+    expect(normalizeWebLink("https://www.example.com/a")).toBe(
+      "https://www.example.com/a"
+    )
+    expect(normalizeWebLink("https://example.com/a[1]")).toBe(
+      "https://example.com/a%5B1%5D"
+    )
   })
 
   it("passes a value it cannot parse straight through", () => {
-    expect(normalizeUrlForDisplay("münchen.de")).toBe("münchen.de")
-    expect(normalizeUrlForDisplay("")).toBe("")
+    expect(normalizeWebLink("münchen.de")).toBe("münchen.de")
+    expect(normalizeWebLink("")).toBe("")
   })
 
   it("does not change what gets compared: urlKey still folds the two spellings", () => {
-    expect(urlKey(normalizeUrlForDisplay("http://münchen.de"))).toBe(
+    expect(urlKey(normalizeWebLink("http://münchen.de"))).toBe(
       urlKey("https://xn--mnchen-3ya.de/")
     )
   })

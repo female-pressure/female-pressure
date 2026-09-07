@@ -8,7 +8,7 @@ import {
   invalidUrlError,
 } from "@/lib/validation/errorMessages"
 import {
-  normalizeUrlForDisplay,
+  normalizeWebLink,
   urlKey,
   urlValidator,
 } from "@/lib/validation/validators"
@@ -106,7 +106,7 @@ const WebLinkGroupField = (props: Props) => {
     if (!validateCurrentLink(trimmed)) {
       return
     }
-    const normalized = normalizeUrlForDisplay(trimmed)
+    const normalized = normalizeWebLink(trimmed)
     const service = detectServiceFromUrl(normalized)
     setIds((prev) => [...prev, makeId()])
     props.setLinks([...(props.links ?? []), { url: normalized, service }])
@@ -197,7 +197,7 @@ const WebLinkGroupField = (props: Props) => {
                 return
               }
 
-              const normalized = normalizeUrlForDisplay(trimmed)
+              const normalized = normalizeWebLink(trimmed)
               const nextLinks = [...links]
               const nextService = detectServiceFromUrl(normalized) || "weblink"
               nextLinks[index] = { url: normalized, service: nextService }

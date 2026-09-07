@@ -1,5 +1,6 @@
 import { runQuery, runUpdateQuery } from "../db"
 import type Project from "@/interfaces/models/projects"
+import { webLinkForStorage } from "@/lib/webLinkForStorage"
 
 interface ProjectAdminRow {
   year_from: number
@@ -86,6 +87,12 @@ const projectExists = async (
   return rows[0]?.exists ?? false
 }
 
+// projects.link is text, not the link domain: projects_link_check accepts an
+// internal path as typed, and only sends a value starting with http through
+// check_cast(link, 'link'). so only that half is decoded.
+const projectLink = (link: string | null) =>
+  link && /^https?:/i.test(link) ? webLinkForStorage(link) : link
+
 const insertProject = async (item: ProjectInsert): Promise<void> => {
   await runUpdateQuery(
     `
@@ -98,7 +105,7 @@ VALUES ($1, $2, $3, $4, $5, $6, $7)
       item.year_to,
       item.project,
       item.img,
-      item.link,
+      projectLink(item.link),
       item.description,
       // the table's convention is true or null (not false)
       item.current ? true : null,
@@ -127,7 +134,7 @@ UPDATE projects
       item.year_to,
       item.project,
       item.img,
-      item.link,
+      projectLink(item.link),
       item.description,
       item.current ? true : null,
       original.year_from,

@@ -8,7 +8,7 @@ import React, { useState, useRef, useEffect, useActionState } from "react"
 import classnames from "classnames"
 
 import { deleteKey } from "@/lib/object"
-import { normalizeUrlForDisplay } from "@/lib/validation/validators"
+import { normalizeWebLink } from "@/lib/validation/validators"
 import { submitInviteAccount, type InviteAccountResult } from "./actions"
 
 import InputError from "@/components/form/InputError"
@@ -269,7 +269,7 @@ const InviteCreateAccountForm = ({
             onBlur={(e) =>
               setFormData((data) => ({
                 ...data,
-                website: normalizeUrlForDisplay(e.target.value.trim()),
+                website: normalizeWebLink(e.target.value.trim()),
               }))
             }
             placeholder="website"

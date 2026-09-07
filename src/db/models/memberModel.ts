@@ -18,8 +18,7 @@ import {
   MemberNotFoundError,
   type Executor,
 } from "../db"
-import { decodeWebLink } from "@/lib/validation/validators"
-import { displayProfileWebLinks } from "@/lib/webLinkDisplay"
+import { webLinkForStorage } from "@/lib/webLinkForStorage"
 import {
   adminMemberProfileSchema,
   inviteCreateAccountSchema,
@@ -194,7 +193,7 @@ const fetchMemberById = async function (
   if (result.length < 1 || result.length > 1) {
     throw new Error("member not found")
   }
-  return displayProfileWebLinks(result[0]) as Member
+  return result[0] as Member
 }
 
 const fetchAdminMemberById = async function (
@@ -300,7 +299,7 @@ const fetchAdminMemberById = async function (
   if (result.length < 1 || result.length > 1) {
     throw new Error("member not found")
   }
-  return displayProfileWebLinks(result[0]) as Member
+  return result[0] as Member
 }
 
 /*
@@ -552,14 +551,14 @@ async function updateMemberProfile(
       "affiliation",
       (data.affiliations ?? [])
         .filter(({ name }) => !!name.trim())
-        .map(({ name, url }) => [name, url ? decodeWebLink(url) : null]),
+        .map(({ name, url }) => [name, url ? webLinkForStorage(url) : null]),
       executor
     )),
     ...(await updateSettings(
       memberId,
       "names",
       "link",
-      (data.links || []).map(({ url }) => decodeWebLink(url)),
+      (data.links || []).map(({ url }) => webLinkForStorage(url)),
       executor
     )),
     ...(await updateSettings(
@@ -591,7 +590,7 @@ async function updateMemberProfile(
         .filter(({ email, web_link, phone }) => !!(email || web_link || phone))
         .map(({ region, name, email, web_link, phone }) => [
           name?.trim() ? name.trim() : null,
-          web_link ? decodeWebLink(web_link) : null,
+          web_link ? webLinkForStorage(web_link) : null,
           email,
           phone,
           region,
@@ -817,7 +816,7 @@ async function getMemberProfileData(
   if (result.length < 1) {
     return null
   }
-  return displayProfileWebLinks(result[0]) as MemberProfileData
+  return result[0] as MemberProfileData
 }
 
 const addBookmark = async (memberId: string, memberSlug: string) => {

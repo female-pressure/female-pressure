@@ -1,6 +1,6 @@
 import { runQuery, runUpdateQuery } from "../db"
 import type PressReview from "@/interfaces/models/pressReview"
-import { displayWebLink } from "@/lib/webLinkDisplay"
+import { webLinkForStorage } from "@/lib/webLinkForStorage"
 
 type PressReviewInsert = PressReview
 
@@ -15,11 +15,7 @@ SELECT
   ORDER BY date DESC
     `
 
-  // the host is stored punycoded; show it readable, as the profile pages do
-  const rows = await runQuery<PressReview>(query)
-  return rows.map((row) =>
-    row.art_link ? { ...row, art_link: displayWebLink(row.art_link) } : row
-  )
+  return await runQuery<PressReview>(query)
 }
 
 const pressReviewExists = async (
@@ -46,7 +42,7 @@ VALUES ($1, $2, $3, $4, $5, $6)
       item.date,
       item.journal,
       item.article,
-      item.art_link,
+      item.art_link ? webLinkForStorage(item.art_link) : null,
       item.iso2,
       item.author,
     ]
@@ -67,7 +63,7 @@ WHERE date = $7 AND journal = $8 AND article = $9
       item.date,
       item.journal,
       item.article,
-      item.art_link,
+      item.art_link ? webLinkForStorage(item.art_link) : null,
       item.iso2,
       item.author,
       original.date,
