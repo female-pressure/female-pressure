@@ -10,7 +10,7 @@ export AUTH_SECRET=auth-secret-required-for-authjs
 export DATABASE_USER=fp_admin
 export DATABASE_PASS=female:pressure
 export DATABASE_HOST=db
-export DATABASE_DB=fp_db_t
+export DATABASE_DB=fp_db_p
 export DATABASE_PORT=5432
 
 # deploy secrets

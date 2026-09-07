@@ -133,7 +133,7 @@ running the app, read from $HOME/.pgpass
 
     PGHOST: localhost
     PGUSER: fp_admin
-    PGDATABASE: fp_db_1
+    PGDATABASE: fp_db_p
     PGOPTIONS: '-c search_path=fp_admin'
 
 #### application settings
@@ -157,7 +157,7 @@ In order to keep your local development database in sync, download and apply
 these dumps using the dev script's **seed** command, which will download the dump
 file from the server – if it does not already exist locally – then apply it over
 the existing database.
-Filename usually follows the pattern `2024-11-01.fp_db_t.sql` and are announced in slack.
+Filename usually follows the pattern `2024-11-01.fp_db_p.sql` and are announced in slack.
 
 ```
 ./dev seed <filename>
@@ -207,7 +207,7 @@ the functions source code with the **\sf** shell command.
 ```
 ./dev psql
 
-fp_db_t-# \sf update_members
+fp_db_p-# \sf update_members
 ```
 
 Since the functions source code is more than a few lines, it's helpfull to write
@@ -216,7 +216,7 @@ To accomplish that, set the output to a file, show the functions source
 code and set the ouput back to stdout.
 
 ```
-fp_db_t-# \o db/update_members.sql
-fp_db_t=# \sf update_members
-fp_db_t-# \o
+fp_db_p-# \o db/update_members.sql
+fp_db_p=# \sf update_members
+fp_db_p-# \o
 ```
