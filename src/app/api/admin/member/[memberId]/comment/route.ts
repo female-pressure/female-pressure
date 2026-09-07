@@ -32,7 +32,16 @@ export async function POST(
     return NextResponse.json({ error: "member record locked" }, { status: 401 })
   }
 
-  const { comment } = await request.json()
+  // the comment field cancels the request still in flight on every keystroke,
+  // which can cut the body short while it is being read. the next, uncancelled
+  // request carries the same text, so this only has to not throw.
+  let comment: string
+  try {
+    comment = (await request.json()).comment
+  } catch {
+    return NextResponse.json({ error: "invalid request body" }, { status: 400 })
+  }
+
   const result = await setComment(memberId, comment)
 
   return NextResponse.json({ result })
