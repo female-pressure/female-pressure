@@ -1,0 +1,92 @@
+@use "../styles/mixins.module" as m;
+@use "../styles/variables.module" as v;
+
+.errorPage {
+  display: grid;
+  grid-row-gap: v.$mid-gap;
+}
+
+.eyes {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: v.$mid-gap;
+  margin-top: v.$large-gap;
+}
+
+// the spinner's figure at the size of the not-found page's eyes: 3em, so
+// 6.25rem is its 300px and 13.333vw its 40vw on a small screen. slower than
+// the spinner's 2s on purpose, because this page is not waiting for anything.
+.eye {
+  @include m.spinner-eye(8s);
+
+  font-size: min(13.333vw, 6.25rem);
+}
+
+// the left eye is the right one flipped, which does two jobs at once.
+//
+// the dots sit on the left of their disc: the green one exactly at 9 o'clock,
+// the yellow one at 288deg, about 18deg above it. so the right-hand eye already
+// starts with its dots on the inner side, and mirroring the left-hand one puts
+// its green dot at 3 o'clock with the yellow above the line in the same way.
+// a half-turn would also bring it to 3 o'clock, but a rotation is not a mirror
+// and the yellow dot would end up below the line instead of above it.
+//
+// the flip also reverses the apparent rotation, so no animation-direction is
+// needed: mirrored clockwise reads as counter-clockwise. the two dots meet
+// facing each other, sweep up and apart to the outer edges, and come back round
+// the bottom, once per revolution.
+//
+// it has to be a wrapper: .eye is already animating a transform, and this one
+// would be replaced by it.
+.mirrored {
+  transform: scaleX(-1);
+}
+
+.center {
+  width: fit-content;
+  margin: auto;
+  text-align: center;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: v.$small-gap;
+}
+
+// "try again" has to be a button, because it calls reset(), but it should read
+// as the link beside it. everything visible comes from the global .clickLink,
+// and global.scss already gives every button `font: inherit; color: inherit`,
+// so all that is left here is the chrome a button brings of its own.
+.buttonReset {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+$error-mobile: "(max-width: 700px)";
+
+@media #{$error-mobile} {
+  .eyes {
+    gap: v.$small-gap;
+    margin-top: v.$small-gap;
+  }
+}
+
+// the same choice Spinner.module.scss makes: slow it right down rather than
+// stop it, so the page still reads as one of ours.
+@media (prefers-reduced-motion: reduce) {
+  .eye {
+    animation-duration: 24s;
+
+    &::after {
+      animation-duration: 4s;
+    }
+
+    &::before {
+      animation-duration: 3s;
+    }
+  }
+}

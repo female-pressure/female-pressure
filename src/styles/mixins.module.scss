@@ -77,3 +77,74 @@
     line-height: 1.4;
   }
 }
+
+// The spinner's figure: a pale disc carrying a yellow and a green dot near its
+// edge, which orbit it and pulse as they go.
+//
+// The rotation is declared on the disc, which is the only place it can be: the
+// dots are its ::before and ::after, so turning the disc is what carries them
+// round. The disc itself is a plain circle of one colour and cannot be seen to
+// move at all.
+//
+// Shared by <Spinner> and the error page, which wants the same figure at 300px
+// and turning slowly, so the geometry lives here rather than in two copies that
+// would drift.
+//
+// Sized in em throughout: set font-size on the element and the whole figure
+// scales with it. $duration is the circle's own rotation. The dots' animations
+// sit on ::before and ::after and carry their own properties, so setting
+// animation-direction on the element reverses the rotation and leaves the dots
+// pulsing forwards.
+//
+// The three colours are also hardcoded in AnimatedEye.module.scss, which draws
+// the same shapes without the rotation. Left alone, but that is the third copy.
+$spinner-bg: #daeeed;
+$yellow-dot: #ffcd02;
+$green-dot: #35ce50;
+
+@mixin spinner-eye($duration: 2s) {
+  width: 3em;
+  height: 3em;
+  position: relative;
+  border-radius: 50%;
+  background: $spinner-bg;
+  animation: rotate $duration linear infinite;
+
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 1em;
+    background: $yellow-dot;
+    width: 1.5em;
+    height: 1.5em;
+    border-radius: 50%;
+    animation: scale 1.2s ease-in infinite alternate;
+    z-index: 0;
+  }
+
+  &::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 1em;
+    background: $green-dot;
+    width: 1em;
+    height: 1em;
+    border-radius: 50%;
+    animation: scale 1s ease-in infinite alternate;
+    z-index: 1;
+  }
+
+  @keyframes rotate {
+    100% {
+      transform: rotate(1080deg);
+    }
+  }
+
+  @keyframes scale {
+    100% {
+      transform: scale(0.8) translateY(0.2em);
+    }
+  }
+}

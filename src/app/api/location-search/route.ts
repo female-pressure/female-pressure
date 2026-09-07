@@ -1,5 +1,6 @@
 import { NextResponse, NextRequest } from "next/server"
 import { findLocationsByTerm } from "@/db/models/geoModel"
+import { genericDatabaseError } from "@/lib/validation/databaseErrors"
 
 interface RequestData {
   term?: string
@@ -20,6 +21,13 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ results: [] })
   }
 
-  const locations = await findLocationsByTerm(term)
-  return Response.json(locations)
+  try {
+    const locations = await findLocationsByTerm(term)
+    return Response.json(locations)
+  } catch (error) {
+    return NextResponse.json(
+      { error: genericDatabaseError(error) },
+      { status: 500 }
+    )
+  }
 }

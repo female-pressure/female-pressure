@@ -1,6 +1,7 @@
 import { NextResponse, NextRequest } from "next/server"
 import { auth } from "@/lib/auth-server"
 import { findMembersByTerm } from "@/db/models/searchModel"
+import { genericDatabaseError } from "@/lib/validation/databaseErrors"
 
 interface RequestData {
   term?: string
@@ -57,13 +58,22 @@ export async function POST(req: NextRequest) {
   const filters = { continent, country, city, workfield, genre, genreCategory }
   const sortOrder = order === "bookmarked" ? "bookmarked" : undefined
 
-  const { total, results } = await findMembersByTerm(
-    (term || "").trim(),
-    filters,
-    offset || 0,
-    limit || MAX_SEARCH_RESULTS,
-    sortOrder,
-    session?.user.memberId
-  )
-  return Response.json({ total, results })
+  // without this the throw leaves the handler, next answers 500 and prints the
+  // error itself, undated and unreferenced, and the search box shows nothing.
+  try {
+    const { total, results } = await findMembersByTerm(
+      (term || "").trim(),
+      filters,
+      offset || 0,
+      limit || MAX_SEARCH_RESULTS,
+      sortOrder,
+      session?.user.memberId
+    )
+    return Response.json({ total, results })
+  } catch (error) {
+    return NextResponse.json(
+      { error: genericDatabaseError(error) },
+      { status: 500 }
+    )
+  }
 }

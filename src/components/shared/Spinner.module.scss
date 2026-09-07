@@ -1,52 +1,9 @@
-$spinner-bg: #daeeed;
-$yellow-dot: #ffcd02;
-$green-dot: #35ce50;
+@use "../../styles/mixins.module" as m;
 
+// the figure itself lives in the mixin: the error page draws the same one, and
+// two copies of it would drift.
 .spinner {
-  width: 3em;
-  height: 3em;
-  position: relative;
-  border-radius: 50%;
-  background: $spinner-bg;
-  animation: rotate 2s linear infinite;
-
-  &::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    bottom: 1em;
-    background: $yellow-dot;
-    width: 1.5em;
-    height: 1.5em;
-    border-radius: 50%;
-    animation: scale 1.2s ease-in infinite alternate;
-    z-index: 0;
-  }
-
-  &::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    bottom: 1em;
-    background: $green-dot;
-    width: 1em;
-    height: 1em;
-    border-radius: 50%;
-    animation: scale 1s ease-in infinite alternate;
-    z-index: 1;
-  }
-}
-
-@keyframes rotate {
-  100% {
-    transform: rotate(1080deg);
-  }
-}
-
-@keyframes scale {
-  100% {
-    transform: scale(0.8) translateY(0.2em);
-  }
+  @include m.spinner-eye;
 }
 
 .spinner {

@@ -1,6 +1,7 @@
 import { getMemberProfileData } from "@/db/models/memberModel"
 import { auth } from "@/lib/auth-server"
 import { NextResponse } from "next/server"
+import { genericDatabaseError } from "@/lib/validation/databaseErrors"
 
 export async function GET(req: Request) {
   const session = await auth()
@@ -33,6 +34,13 @@ export async function GET(req: Request) {
     )
   }
 
-  const data = await getMemberProfileData(slug, accessMode, memberId)
-  return NextResponse.json(data)
+  try {
+    const data = await getMemberProfileData(slug, accessMode, memberId)
+    return NextResponse.json(data)
+  } catch (error) {
+    return NextResponse.json(
+      { error: genericDatabaseError(error) },
+      { status: 500 }
+    )
+  }
 }

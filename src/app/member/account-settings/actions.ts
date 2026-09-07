@@ -23,6 +23,7 @@ import {
 
 import { generateToken, sendVerificationEmail } from "@/lib/emailVerification"
 import { fromZodError } from "@/lib/validation"
+import { genericDatabaseError } from "@/lib/validation/databaseErrors"
 import { changePasswordSchema } from "@/lib/validation/schemas"
 import { profileLockedMessage } from "@/lib/validation/errorMessages"
 import {
@@ -31,211 +32,233 @@ import {
 } from "@/lib/validation/validators"
 
 export async function updateDisplayName(state: unknown, formData: FormData) {
-  const session = await auth()
-  if (!session?.user.memberId) {
-    return { success: false, error: "not logged in" }
-  }
-
-  const displayName = formData.get("display_name")
-  const memberId = session.user.memberId
-
-  if (await isRecordLockedByAdmin(memberId)) {
-    return { error: profileLockedMessage }
-  }
-
-  const { data, error, success } = displayNameValidator.safeParse(displayName)
-
-  if (!success) {
-    return {
-      success: false,
-      errors: {
-        display_name: [error.flatten().fieldErrors],
-      },
+  try {
+    const session = await auth()
+    if (!session?.user.memberId) {
+      return { success: false, error: "not logged in" }
     }
-  }
 
-  const result = await setDisplayName(memberId, data)
-  if (result.isErr()) {
-    if (result.error instanceof BlockedUntilError) {
+    const displayName = formData.get("display_name")
+    const memberId = session.user.memberId
+
+    if (await isRecordLockedByAdmin(memberId)) {
+      return { error: profileLockedMessage }
+    }
+
+    const { data, error, success } = displayNameValidator.safeParse(displayName)
+
+    if (!success) {
       return {
         success: false,
-        errors: { display_name: [result.error.message] },
+        errors: {
+          display_name: [error.flatten().fieldErrors],
+        },
       }
     }
-    return {
-      success: false,
-      error: "display name could not be updated",
-    }
-  }
 
-  return { profile: result.value, success: true }
+    const result = await setDisplayName(memberId, data)
+    if (result.isErr()) {
+      if (result.error instanceof BlockedUntilError) {
+        return {
+          success: false,
+          errors: { display_name: [result.error.message] },
+        }
+      }
+      return {
+        success: false,
+        error: "display name could not be updated",
+      }
+    }
+
+    return { profile: result.value, success: true }
+  } catch (error) {
+    return { success: false, error: genericDatabaseError(error) }
+  }
 }
 
 export async function requestEmailChange(
   state: { message?: string; errors?: FormError },
   formData: FormData
 ) {
-  const session = await auth()
-  if (!session?.user.memberId) {
-    return { error: "not logged in" }
-  }
-
-  const { memberId } = session.user
-
-  const currentEmail = session.user.email
-  const greetingName = formData.get("greeting-name") as string
-
-  const result = emailAddressValidator.safeParse(
-    formData.get("email") as string
-  )
-  if (!result.success) {
-    return fromZodError(result.error)
-  }
-  const email = result.data
-
-  // three ways an entry can relate to the address on file. the same address
-  // spelled differently is a change the member is entitled to make, but it
-  // needs no verification.
-  if (typeof currentEmail === "string") {
-    if (email === currentEmail) {
-      return {
-        errors: { email: ["email address is the same as your current one"] },
-      }
+  try {
+    const session = await auth()
+    if (!session?.user.memberId) {
+      return { error: "not logged in" }
     }
-    if (email.toLowerCase() === currentEmail.toLowerCase()) {
-      const saved = await updateEmailSpelling(memberId, email)
-      if (saved === null) {
+
+    const { memberId } = session.user
+
+    const currentEmail = session.user.email
+    const greetingName = formData.get("greeting-name") as string
+
+    const result = emailAddressValidator.safeParse(
+      formData.get("email") as string
+    )
+    if (!result.success) {
+      return fromZodError(result.error)
+    }
+    const email = result.data
+
+    // three ways an entry can relate to the address on file. the same address
+    // spelled differently is a change the member is entitled to make, but it
+    // needs no verification.
+    if (typeof currentEmail === "string") {
+      if (email === currentEmail) {
         return {
-          errors: {
-            email: [
-              "your email address has changed in the meantime. please reload the page and try again.",
-            ],
-          },
+          errors: { email: ["email address is the same as your current one"] },
         }
       }
-      return {
-        success: true,
-        emailUpdated: saved,
-        message: "your email address is now saved as " + saved,
+      if (email.toLowerCase() === currentEmail.toLowerCase()) {
+        const saved = await updateEmailSpelling(memberId, email)
+        if (saved === null) {
+          return {
+            errors: {
+              email: [
+                "your email address has changed in the meantime. please reload the page and try again.",
+              ],
+            },
+          }
+        }
+        return {
+          success: true,
+          emailUpdated: saved,
+          message: "your email address is now saved as " + saved,
+        }
       }
     }
-  }
 
-  let token
-  {
-    const result = await generateToken(memberId, email)
-    if (result.isErr()) {
-      return {
-        errors: { email: [result.error.message] },
+    let token
+    {
+      const result = await generateToken(memberId, email)
+      if (result.isErr()) {
+        return {
+          errors: { email: [result.error.message] },
+        }
+      }
+      token = result.value
+    }
+
+    {
+      const result = await sendVerificationEmail(email, greetingName, token)
+      if (result.isErr()) {
+        return {
+          error: result.error.message,
+        }
       }
     }
-    token = result.value
-  }
 
-  {
-    const result = await sendVerificationEmail(email, greetingName, token)
-    if (result.isErr()) {
-      return {
-        error: result.error.message,
-      }
-    }
+    return { success: true, message: "verification link sent to " + email }
+  } catch (error) {
+    return { error: genericDatabaseError(error) }
   }
-
-  return { success: true, message: "verification link sent to " + email }
 }
 
 export async function changePassword(state: unknown, formData: FormData) {
-  const session = await auth()
-  if (!session?.user.memberId) {
-    return { error: "not logged in" }
-  }
+  try {
+    const session = await auth()
+    if (!session?.user.memberId) {
+      return { error: "not logged in" }
+    }
 
-  const { memberId } = session.user
+    const { memberId } = session.user
 
-  const result = changePasswordSchema.safeParse(Object.fromEntries(formData))
+    const result = changePasswordSchema.safeParse(Object.fromEntries(formData))
 
-  if (!result.success) {
+    if (!result.success) {
+      return {
+        success: false,
+        errors: result.error.flatten().fieldErrors,
+      }
+    }
+
+    const { currentPassword, newPassword } = result.data
+
+    const currentPasswordCheck = await checkCurrentPassword(
+      memberId,
+      currentPassword
+    )
+    if (!currentPasswordCheck) {
+      return {
+        success: false,
+        errors: { currentPassword: ["current password is not correct"] },
+      }
+    }
+
+    if (await updateCurrentPassword(memberId, currentPassword, newPassword)) {
+      // a password change revokes every other device, so a session someone else
+      // still holds does not outlive the old password. the acting device keeps
+      // its session and stays logged in.
+      await deleteOtherSessionsForMember(memberId, session.sessionToken)
+
+      return {
+        success: true,
+      }
+    }
+
     return {
       success: false,
-      errors: result.error.flatten().fieldErrors,
+      error: "password could not be updated",
     }
-  }
-
-  const { currentPassword, newPassword } = result.data
-
-  const currentPasswordCheck = await checkCurrentPassword(
-    memberId,
-    currentPassword
-  )
-  if (!currentPasswordCheck) {
-    return {
-      success: false,
-      errors: { currentPassword: ["current password is not correct"] },
-    }
-  }
-
-  if (await updateCurrentPassword(memberId, currentPassword, newPassword)) {
-    // a password change revokes every other device, so a session someone else
-    // still holds does not outlive the old password. the acting device keeps
-    // its session and stays logged in.
-    await deleteOtherSessionsForMember(memberId, session.sessionToken)
-
-    return {
-      success: true,
-    }
-  }
-
-  return {
-    success: false,
-    error: "password could not be updated",
+  } catch (error) {
+    return { success: false, error: genericDatabaseError(error) }
   }
 }
 
 export async function subscribeToMailingList() {
-  const session = await auth()
-  if (!session?.user.memberId) {
-    return { error: "not logged in" }
-  }
-
-  const { memberId } = session.user
-
-  if (await hasRecentMailingListRequest(memberId)) {
-    return {
-      warning:
-        "your previous subscription request has already been registered. please allow a few days for our team to process it.",
+  try {
+    const session = await auth()
+    if (!session?.user.memberId) {
+      return { error: "not logged in" }
     }
+
+    const { memberId } = session.user
+
+    if (await hasRecentMailingListRequest(memberId)) {
+      return {
+        warning:
+          "your previous subscription request has already been registered. please allow a few days for our team to process it.",
+      }
+    }
+
+    await setSubscribeToMailinglist(memberId)
+
+    return { success: true }
+  } catch (error) {
+    return { error: genericDatabaseError(error) }
   }
-
-  await setSubscribeToMailinglist(memberId)
-
-  return { success: true }
 }
 
 export async function deleteAccount(state: unknown, formData: FormData) {
-  const session = await auth()
-  if (!session?.user.memberId) {
-    return { error: "not logged in" }
-  }
+  try {
+    const session = await auth()
+    if (!session?.user.memberId) {
+      return { error: "not logged in" }
+    }
 
-  const { memberId } = session.user
-  const motive = (formData.get("leaveMotive") as string | null) ?? null
+    const { memberId } = session.user
+    const motive = (formData.get("leaveMotive") as string | null) ?? null
 
-  if (motive) {
-    const updateResult = await updateMember(memberId, { leave_motive: motive })
-    if (!updateResult) {
-      return {
-        error: "motive could not be stored",
+    if (motive) {
+      const updateResult = await updateMember(memberId, {
+        leave_motive: motive,
+      })
+      if (!updateResult) {
+        return {
+          error: "motive could not be stored",
+        }
       }
     }
-  }
 
-  await deleteAllSessionsForMember(memberId)
-  const result = await deleteMember(memberId)
-  if (!result) {
-    return {
-      error: "member could not be deleted",
+    await deleteAllSessionsForMember(memberId)
+    const result = await deleteMember(memberId)
+    if (!result) {
+      return {
+        error: "member could not be deleted",
+      }
     }
-  }
 
-  return { success: true }
+    return { success: true }
+  } catch (error) {
+    return { error: genericDatabaseError(error) }
+  }
 }

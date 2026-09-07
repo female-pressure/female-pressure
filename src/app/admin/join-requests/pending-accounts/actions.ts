@@ -14,6 +14,7 @@ import {
 } from "@/db/models/memberApplicationModel"
 import { getMaxCatalogInterval } from "@/db/models/maxCatalogModel"
 import { formatDuration } from "@/lib/timeFormat"
+import { genericDatabaseError } from "@/lib/validation/databaseErrors"
 
 type RevokeApprovalResult = { ok: true } | { ok: false; error: string }
 
@@ -65,18 +66,25 @@ export async function revokeApproval(
     return { ok: false, error: "please give a reason for the revocation" }
   }
 
-  const member = await deleteApprovedMember(memberId)
-  if (!member) {
-    return {
-      ok: false,
-      error:
-        "this approval can no longer be revoked, the approved member may have already created their account",
+  // the authorization checks above throw or return on their own; from here on
+  // anything that fails is a database or mail failure, and the result object
+  // already has a slot for saying so.
+  try {
+    const member = await deleteApprovedMember(memberId)
+    if (!member) {
+      return {
+        ok: false,
+        error:
+          "this approval can no longer be revoked, the approved member may have already created their account",
+      }
     }
-  }
 
-  sendMail(
-    member.email,
-    RevokeApprovalEmail(member.first_name ?? "", trimmedReason)
-  )
-  return { ok: true }
+    sendMail(
+      member.email,
+      RevokeApprovalEmail(member.first_name ?? "", trimmedReason)
+    )
+    return { ok: true }
+  } catch (error) {
+    return { ok: false, error: genericDatabaseError(error) }
+  }
 }

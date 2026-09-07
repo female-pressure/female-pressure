@@ -21,6 +21,7 @@ import SearchInput from "./SearchInput"
 import Pager from "./Pager"
 import SearchResultList from "./SearchResultList"
 import SearchStatus from "./SearchStatus"
+import FlashMessage from "@/components/shared/FlashMessage"
 
 import styles from "./search.module.scss"
 
@@ -31,6 +32,12 @@ interface Props {
   availableWorkFields: WorkFields
   availableLocations: { continents: Continent[] }
 }
+
+// shown when the search route answers with something other than results: a
+// failing query, or no answer at all. the route's own message carries a
+// reference code, so this is only the fallback for when there is no body to read.
+const searchUnavailableError =
+  "the search is not available right now, please try again in a moment"
 
 const DEFAULT_PAGE_SIZE = 10
 const DEBOUNCE_MS = 2000
@@ -67,6 +74,7 @@ const MemberSearch = (props: Props) => {
     new Map()
   )
   const [source, setSource] = useState<"interaction" | "params">("params")
+  const [searchError, setSearchError] = useState<string>()
 
   // derived values
   const isLoggedIn = status === "authenticated"
@@ -229,19 +237,22 @@ const MemberSearch = (props: Props) => {
       if (e instanceof Error && e.name === "AbortError") {
         return
       }
-      // eslint-disable-next-line no-console
-      console.error(e)
+      setSearchError(searchUnavailableError)
+      return
+    }
+
+    // the body is read only once the status is known. a route that throws
+    // answers with something that is not json, and parsing before this check
+    // put that throw outside the try above, where nothing caught it: the
+    // search failed twice over and said nothing either time.
+    if (!response.ok) {
+      const body = await response.json().catch(() => ({}))
+      setSearchError(body.error ?? searchUnavailableError)
       return
     }
 
     const result = await response.json()
-    if (!response.ok) {
-      // eslint-disable-next-line no-console
-      console.error(result.errors)
-      // setErrors(result.errors)
-      return
-    }
-
+    setSearchError(undefined)
     setTotal(result.total)
     setSearchResults(new Map(result.results.map((r: Member) => [r.slug, r])))
   }
@@ -298,7 +309,17 @@ const MemberSearch = (props: Props) => {
 
   return (
     <div className={classnames(styles.searchWrapper, styles.noFocus)}>
-      {" "}
+      {/* duration 0: it holds while the failure holds, rather than timing out
+          and leaving the previous results on screen with nothing to explain
+          them. */}
+      <FlashMessage
+        isVisible={!!searchError}
+        variant="error"
+        duration={0}
+        callback={() => setSearchError(undefined)}
+      >
+        {searchError}
+      </FlashMessage>{" "}
       <div className={styles.topSearch}>
         <SearchInput
           autoFocus
