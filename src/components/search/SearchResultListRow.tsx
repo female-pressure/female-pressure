@@ -2,7 +2,7 @@ import type { Member } from "@/interfaces/models/search"
 
 import classnames from "classnames"
 import Link from "next/link"
-import FollowIcon from "../shared/FollowIcon"
+import BookmarkIcon from "../shared/BookmarkIcon"
 
 import styles from "./search.module.scss"
 
@@ -29,9 +29,9 @@ const SearchResultListRow = ({ slug, member, isLoggedIn }: Props) => (
       <div
         className={classnames(styles.tableCell, styles.heart, styles.loggedIn)}
       >
-        <FollowIcon
+        <BookmarkIcon
           slug={member.slug}
-          isFollowed={!!member.followed}
+          isBookmarked={!!member.bookmarked}
           isDeceased={!!member.year_deceased}
           color={member.member_status === "admin_only" ? "#50e0e5" : undefined}
         />

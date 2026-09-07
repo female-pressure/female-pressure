@@ -1,4 +1,4 @@
-import type { Continent, PageSize, SortOrder } from "@/interfaces/models/search"
+import type { Continent, PageSize } from "@/interfaces/models/search"
 
 import classnames from "classnames"
 import { getCityName, getCountryName, getContinentName } from "@/lib/search"
@@ -26,7 +26,6 @@ interface Props {
   setPageSize: (pageSize: PageSize) => void
   filters: string[]
   isLoggedIn: boolean
-  sortOrder: SortOrder | undefined
   toggleSortOrder: () => void
 }
 
@@ -47,7 +46,6 @@ const SearchStatus = ({
   pageSize,
   setPageSize,
   isLoggedIn,
-  sortOrder,
   toggleSortOrder,
 }: Props) => (
   <div className={styles.searchStatus}>
@@ -114,13 +112,7 @@ const SearchStatus = ({
     </div>
     <div className={styles.bottomRow}>
       {isLoggedIn && (
-        <div
-          className={classnames(
-            styles.sortButton,
-            sortOrder === "followed" && styles.sortFollowed
-          )}
-          onClick={toggleSortOrder}
-        >
+        <div className={styles.sortButton} onClick={toggleSortOrder}>
           <Image
             className={styles.heart}
             src={sortHeart}

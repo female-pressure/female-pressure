@@ -1,4 +1,4 @@
-import type { Member, SortOrder } from "@/interfaces/models/search"
+import type { Member } from "@/interfaces/models/search"
 
 import classnames from "classnames"
 import Image from "next/image"
@@ -10,12 +10,11 @@ import sortHeart from "../../../public/symbols/heart.svg"
 interface Props {
   isLoggedIn: boolean
   results: Map<string, Member>
-  sortOrder: SortOrder | undefined
   toggleSortOrder: () => void
 }
 
 const SearchResultList = (props: Props) => {
-  const { isLoggedIn, results, sortOrder, toggleSortOrder } = props
+  const { isLoggedIn, results, toggleSortOrder } = props
   return (
     <div className={styles.tableContainer}>
       <div
@@ -29,8 +28,7 @@ const SearchResultList = (props: Props) => {
             className={classnames(
               styles.tableCell,
               styles.heart,
-              styles.loggedIn,
-              sortOrder == "followed" && styles.sortFollowed
+              styles.loggedIn
             )}
             onClick={toggleSortOrder}
           >

@@ -4,7 +4,7 @@ import { useState } from "react"
 import Heart from "../vectors/Heart"
 
 interface Props {
-  isFollowed: boolean
+  isBookmarked: boolean
   isDeceased: boolean
   slug: string
   className?: string
@@ -14,8 +14,8 @@ interface Props {
 const GRAY = "#A9A9A9"
 const GREEN = "#4BE18D"
 
-const FollowIcon = (props: Props) => {
-  const [isFollowed, setIsFollowed] = useState(props.isFollowed)
+const BookmarkIcon = (props: Props) => {
+  const [isBookmarked, setIsBookmarked] = useState(props.isBookmarked)
   const color = props.isDeceased ? GRAY : (props.color ?? GREEN)
 
   const handleOnClick = async (ev: React.MouseEvent) => {
@@ -24,16 +24,16 @@ const FollowIcon = (props: Props) => {
   }
 
   const syncToDatabase = async () => {
-    const url = `/api/member-follow/${props.slug}`
+    const url = `/api/member-bookmark/${props.slug}`
     let response
-    if (isFollowed) {
+    if (isBookmarked) {
       response = await fetch(url, { method: "DELETE" })
     } else {
       response = await fetch(url, { method: "POST" })
     }
     const { result } = await response.json()
     if (result === 1) {
-      setIsFollowed(!isFollowed)
+      setIsBookmarked(!isBookmarked)
     }
   }
 
@@ -47,9 +47,13 @@ const FollowIcon = (props: Props) => {
         cursor: "pointer",
       }}
     >
-      <Heart turnedOn={isFollowed} color={color} className={props.className} />
+      <Heart
+        turnedOn={isBookmarked}
+        color={color}
+        className={props.className}
+      />
     </button>
   )
 }
 
-export default FollowIcon
+export default BookmarkIcon

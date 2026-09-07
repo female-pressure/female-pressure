@@ -208,8 +208,8 @@ async function findMembersByTerm(
 ): Promise<MemberSearchResult> {
   const values: Array<string | string[]> = [offset.toString(), limit.toString()]
   const orderBy =
-    searchingMemberId && order == "followed"
-      ? "followed desc, n.name"
+    searchingMemberId && order == "bookmarked"
+      ? "bookmarked desc, n.name"
       : term
         ? "m.sorter, n.name"
         : "n.name"
@@ -260,8 +260,8 @@ async function findMembersByTerm(
 
   if (searchingMemberId) {
     values.push(searchingMemberId)
-    joins = baseJoins + followerJoin(nextDollar)
-    select = baseSelect + followerSelect
+    joins = baseJoins + bookmarkJoin(nextDollar)
+    select = baseSelect + bookmarkSelect
     nextDollar++
   }
 
@@ -414,14 +414,14 @@ const baseJoins = `
           ) b ON b.member_id = m.member_id
 `
 
-const followerJoin = (dollar: number) => `
- LEFT JOIN follows f
-           ON f.being_followed_id = m.member_id
-           AND f.follower_id = $${dollar}::integer
+const bookmarkJoin = (dollar: number) => `
+ LEFT JOIN bookmarks bm
+           ON bm.bookmark_id = m.member_id
+           AND bm.member_id = $${dollar}::integer
 `
 
-const followerSelect = `
-         , f.being_followed_id IS NOT NULL AS followed
+const bookmarkSelect = `
+         , bm.bookmark_id IS NOT NULL AS bookmarked
 `
 
 const genreFilterJoin = (dollar: number) => `

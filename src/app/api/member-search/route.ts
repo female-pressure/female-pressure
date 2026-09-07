@@ -44,7 +44,7 @@ export async function POST(req: NextRequest) {
   const genreCategory = (genreCategoryFilters || []).filter((f) => !!f)
   const [continent, country, city] = locationFilters || [[], [], []]
   const filters = { continent, country, city, workfield, genre, genreCategory }
-  const sortOrder = order === "followed" ? "followed" : undefined
+  const sortOrder = order === "bookmarked" ? "bookmarked" : undefined
 
   const { total, results } = await findMembersByTerm(
     (term || "").trim(),

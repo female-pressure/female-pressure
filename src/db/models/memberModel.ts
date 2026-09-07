@@ -731,20 +731,20 @@ async function getMemberProfileData(
              WHEN m.disclose_pronouns <= $2
              THEN m.pronouns
            END AS pronouns
-          /* shows whether a visitor follows this member or not, all 3 states necessary:
+          /* shows whether a visitor bookmarked this member or not, all 3 states necessary:
              null  - the visitor is not logged in / not a member, icon hidden
-             false - the visiting member doesn't follow, outline heart renders
-             true  - the visiting member follows this member, full heart renders
+             false - the visiting member has not bookmarked, outline heart renders
+             true  - the visiting member bookmarked this member, full heart renders
          */
          , CASE
              WHEN $3 = ''
              THEN NULL
              ELSE EXISTS (
-                    SELECT FROM follows
-                     WHERE being_followed_id = m.member_id
-                       AND follower_id = $3::integer
+                    SELECT FROM bookmarks bm
+                     WHERE bm.bookmark_id = m.member_id
+                       AND bm.member_id = $3::integer
                   )
-             END AS is_followed
+             END AS is_bookmarked
          , CASE
              WHEN m.year_deceased IS NULL
              THEN
@@ -820,48 +820,48 @@ async function getMemberProfileData(
   return displayProfileWebLinks(result[0]) as MemberProfileData
 }
 
-const followMember = async (followerId: string, memberSlug: string) => {
+const addBookmark = async (memberId: string, memberSlug: string) => {
   const query = `
-    INSERT INTO follows (follower_id, being_followed_id)
+    INSERT INTO bookmarks (member_id, bookmark_id)
          SELECT $1, m.member_id
            FROM members m
           WHERE m.slug = $2
-    ON CONFLICT (follower_id, being_followed_id)
+    ON CONFLICT (member_id, bookmark_id)
                 DO NOTHING
   `
-  const filter = [followerId, memberSlug]
+  const filter = [memberId, memberSlug]
   return await runUpdateQuery(query, filter)
 }
 
-const unfollowMember = async (followerId: string, memberSlug: string) => {
+const removeBookmark = async (memberId: string, memberSlug: string) => {
   const query = `
-    DELETE FROM follows
-     WHERE follower_id = $1
-           AND being_followed_id = (
-             SELECT member_id
-               FROM members
-              WHERE slug = $2
+    DELETE FROM bookmarks
+     WHERE member_id = $1
+           AND bookmark_id = (
+             SELECT mm.member_id
+               FROM members mm
+              WHERE mm.slug = $2
            )
   `
-  const filter = [followerId, memberSlug]
+  const filter = [memberId, memberSlug]
   return await runUpdateQuery(query, filter)
 }
 
-const fetchFollowedMembers = async (
-  followerId: string
+const fetchBookmarkedMembers = async (
+  memberId: string
 ): Promise<SearchResultMember[]> => {
   const query = `
      ${baseSelect}
-         , true as followed
+         , true as bookmarked
          , m.member_status
       FROM members m
-      JOIN follows f
-           ON f.being_followed_id = m.member_id
+      JOIN bookmarks bm
+           ON bm.bookmark_id = m.member_id
      ${baseJoins}
-     WHERE f.follower_id = $1
+     WHERE bm.member_id = $1
   ORDER BY m.slug
   `
-  const filter = [followerId]
+  const filter = [memberId]
   return await runQuery<SearchResultMember>(query, filter)
 }
 
@@ -1017,10 +1017,10 @@ async function isRecordLockedByAdmin(
 export {
   consentToGdpr,
   deleteMember,
-  fetchFollowedMembers,
+  fetchBookmarkedMembers,
   fetchMemberById,
   fetchAdminMemberById,
-  followMember,
+  addBookmark,
   getMember,
   getMemberStatus,
   getMemberProfileData,
@@ -1033,7 +1033,7 @@ export {
   hasRecentMailingListRequest,
   setupMemberProfile,
   setupAdminOnlyProfile,
-  unfollowMember,
+  removeBookmark,
   updateMember,
   updateEmailSpelling,
   hasLastName,

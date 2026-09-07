@@ -2,7 +2,7 @@ import { connection } from "next/server"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
 import type { Metadata } from "next"
 import SavedProfilesPage from "./SavedProfilesPage"
-import { fetchFollowedMembers } from "@/db/models/memberModel"
+import { fetchBookmarkedMembers } from "@/db/models/memberModel"
 import redirectIfNotLoggedIn from "@/components/shared/redirectIfNotLoggedIn"
 
 export const metadata: Metadata = GenerateMetaData({
@@ -18,7 +18,7 @@ export default async function Page() {
     return null
   }
 
-  const profiles = await fetchFollowedMembers(session.user.memberId)
+  const profiles = await fetchBookmarkedMembers(session.user.memberId)
   if (!profiles) {
     return null
   }

@@ -311,7 +311,7 @@ export function parseSearchParameters(params: URLSearchParams): SearchState {
   const pageParam = params.get("page")
   const page = pageParam ? parseInt(pageParam, 10) - 1 : undefined
   const pageSize = parsePagesize(params.get("pageSize"))
-  const order = params.get("order") == "followed" ? "followed" : undefined
+  const order = params.get("order") == "bookmarked" ? "bookmarked" : undefined
   return {
     term: params.get("term") || "",
     selectedGenreCategories: params.get("genre-categories")?.split(",") || [],

@@ -1,7 +1,7 @@
 import { NextResponse, NextRequest } from "next/server"
 import { notFound } from "next/navigation"
 import { auth } from "@/lib/auth-server"
-import { followMember, unfollowMember } from "@/db/models/memberModel"
+import { addBookmark, removeBookmark } from "@/db/models/memberModel"
 
 type Params = Promise<{ slug: string }>
 
@@ -16,7 +16,7 @@ export async function POST(
   }
 
   const memberId = session.user.memberId.toString()
-  const result = await followMember(memberId, slug)
+  const result = await addBookmark(memberId, slug)
   return NextResponse.json({ result })
 }
 
@@ -31,6 +31,6 @@ export async function DELETE(
   }
 
   const memberId = session.user.memberId.toString()
-  const result = await unfollowMember(memberId, slug)
+  const result = await removeBookmark(memberId, slug)
   return NextResponse.json({ result })
 }

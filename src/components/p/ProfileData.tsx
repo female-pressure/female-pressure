@@ -4,7 +4,7 @@ import React, { memo } from "react"
 import Link from "next/link"
 import ServiceIcon from "./ServiceIcon"
 import BookingContact from "./BookingContact"
-import FollowIcon from "../shared/FollowIcon"
+import BookmarkIcon from "../shared/BookmarkIcon"
 import PublicEmail from "@/components/shared/PublicEmail"
 import { splitEmail } from "@/lib/publicEmail"
 
@@ -31,12 +31,12 @@ const ProfileData: React.FC<Props> = memo(({ member, compact, admin }) => (
           </div>
         )}
       </h1>
-      {member.is_followed !== null && (
-        <FollowIcon
-          isFollowed={member.is_followed}
+      {member.is_bookmarked !== null && (
+        <BookmarkIcon
+          isBookmarked={member.is_bookmarked}
           isDeceased={!!member.year_deceased}
           slug={member.slug}
-          className={styles.followIcon}
+          className={styles.bookmarkIcon}
           color={admin ? "#50e0e5" : undefined}
         />
       )}

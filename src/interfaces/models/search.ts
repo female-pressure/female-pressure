@@ -18,7 +18,7 @@ interface Location {
 }
 
 interface Member {
-  followed: boolean | null
+  bookmarked: boolean | null
   name: string
   slug: string
   aliases: string[] | null
@@ -32,7 +32,7 @@ interface Member {
   member_status?: string | null
 }
 
-type SortOrder = "followed"
+type SortOrder = "bookmarked"
 
 interface SearchState {
   term: string

@@ -180,7 +180,7 @@ const MemberSearch = (props: Props) => {
   ])
 
   const toggleSortOrder = () =>
-    setSortOrder(sortOrder === "followed" ? undefined : "followed")
+    setSortOrder(sortOrder === "bookmarked" ? undefined : "bookmarked")
 
   async function search(
     term: string,
@@ -375,7 +375,6 @@ const MemberSearch = (props: Props) => {
           pageSize={pageSize}
           setPageSize={setPageSize}
           isLoggedIn={isLoggedIn}
-          sortOrder={sortOrder}
           toggleSortOrder={toggleSortOrder}
         />
       ) : null}
@@ -384,7 +383,6 @@ const MemberSearch = (props: Props) => {
           <SearchResultList
             results={searchResults}
             isLoggedIn={isLoggedIn}
-            sortOrder={sortOrder}
             toggleSortOrder={toggleSortOrder}
           />
         )}
