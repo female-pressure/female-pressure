@@ -7,7 +7,6 @@ EXPOSE 3000
 FROM base as dev
 RUN apk update && apk add bash postgresql python3 make g++ gzip
 USER node
-RUN echo "$PGPASS" > $HOME/.pgpass && chmod 0600 $HOME/.pgpass
 CMD ["bash", "-l"]
 
 FROM base as production

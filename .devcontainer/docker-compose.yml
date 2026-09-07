@@ -4,18 +4,16 @@ services:
     build:
       context: .
       target: dev
-      args:
-        # host:port:database:user:password — the order .pgpass expects
-        PGPASS: "${DATABASE_HOST}:${DATABASE_PORT}:${DATABASE_DB}:${DATABASE_USER}:${DATABASE_PASS}"
     environment:
       NEXT_TELEMETRY_DISABLED: 1
       BASE_URL: http://localhost:3000
       APP_SECRET_KEY: ${APP_SECRET_KEY}
       AUTH_SECRET: ${AUTH_SECRET}
-      PGHOST: ${DATABASE_HOST}
-      PGUSER: ${DATABASE_USER}
-      PGDATABASE: ${DATABASE_DB}
-      PGOPTIONS: "-c search_path=fp_admin"
+      PGHOST: ${PGHOST}
+      PGPORT: ${PGPORT}
+      PGUSER: ${PGUSER}
+      PGDATABASE: ${PGDATABASE}
+      PGOPTIONS: ${PGOPTIONS}
       ASSETS_DIR: ${ASSETS_DIR:-/workspace/public/assets}
     ports:
       - 3000:3000
@@ -29,7 +27,13 @@ services:
         source: ..
         target: /workspace
         consistency: cached
-    command: sleep infinity
+    # .pgpass is written at start rather than baked into the image, so a
+    # renamed database needs a restart, not a rebuild. the line is
+    # host:port:database:user:password
+    command: >
+      sh -c 'printf "%s:%s:%s:%s:%s\n" "$$PGHOST" "$$PGPORT" "$$PGDATABASE" "$$PGUSER" "$$(cat /run/secrets/db-password)" > "$$HOME/.pgpass"
+      && chmod 600 "$$HOME/.pgpass"
+      && sleep infinity'
 
   db:
     restart: always
@@ -41,8 +45,8 @@ services:
     volumes:
       - db-data:/var/lib/postgresql/data
     environment:
-      - POSTGRES_USER=${DATABASE_USER}
-      - POSTGRES_DB=${DATABASE_DB}
+      - POSTGRES_USER=${PGUSER}
+      - POSTGRES_DB=${PGDATABASE}
       - POSTGRES_PASSWORD_FILE=/run/secrets/db-password
       - POSTGRES_HOST_AUTH_METHOD=trust
       - POSTGRES_INITDB_ARGS=--locale=en_US.UTF-8 --encoding=UTF8

@@ -120,7 +120,7 @@ How the network describes itself (the identity line, the realms it names) is dec
 
 Node is pinned to v24.14.0 in three places that must stay in agreement: `.nvmrc`, the Dockerfile `NODE_VERSION` arg, and the CI workflow.
 
-Environment variables come from `.envrc` via direnv (DATABASE_HOST, DATABASE_PORT, DATABASE_USER, DATABASE_DB, APP_SECRET_KEY, AUTH_SECRET).
+Environment variables come from `.envrc` via direnv (PGHOST, PGPORT, PGUSER, PGDATABASE, PGOPTIONS, DB_PASSWORD, APP_SECRET_KEY, AUTH_SECRET). The app reads the `PG*` names directly, so local dev and the server describe the connection the same way.
 
 #### Testing
 

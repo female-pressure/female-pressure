@@ -18,12 +18,38 @@ ensure_db_password() {
     if [ ! -f "$db_password_file" ]
     then
         info "Initializing db/password.txt"
-        printf '%s' "${DATABASE_PASS:-female:pressure}" > "$db_password_file"
+        printf '%s' "${DB_PASSWORD:-femalepressure}" > "$db_password_file"
+    fi
+}
+
+
+require_env() {
+    local missing=
+    for var in PGHOST PGPORT PGUSER PGDATABASE
+    do
+        if [ -z "${!var}" ]
+        then
+            missing="$missing $var"
+        fi
+    done
+
+    if [ -n "$missing" ]
+    then
+        error "missing environment:$missing"
+        if [ -n "$DATABASE_DB" ] || [ -n "$DATABASE_USER" ]
+        then
+            error "your .envrc still uses the old DATABASE_* names. compare it with envrc,"
+            error "rename them, then run 'direnv allow'."
+        else
+            error "run 'direnv allow' in the project root, then try again."
+        fi
+        exit "$ERROR"
     fi
 }
 
 
 main() {
+    require_env
     ensure_db_password
 
     if [ -z "$1" ]; then
@@ -125,9 +151,9 @@ seed() {
 
     if [ ! -f "db/$dumpfile" ]
     then
-        if [ -z "$DATABASE_PORT" ] || [ -z "$DATABASE_HOST" ] || [ -z "$DATABASE_USER" ]
+        if [ -z "$PRODUCTION_PORT" ] || [ -z "$PRODUCTION_HOST" ] || [ -z "$PRODUCTION_USER" ]
         then
-            error 'please set environment variables DATABASE_HOST, DATABASE_PORT and DATABASE_USER'
+            error 'please set environment variables PRODUCTION_HOST, PRODUCTION_PORT and PRODUCTION_USER'
             error 'to enable the connection to the server hosting the database dumps.'
             exit $ERROR
         fi
@@ -149,9 +175,9 @@ seed() {
     fi
 
     info "seeding from $dumpfile"
-    run sh -c 'dropdb --if-exists --host "$DATABASE_HOST" --user "$DATABASE_USER" "$PGDATABASE"'
-    run sh -c 'createdb --host "$DATABASE_HOST" --user "$DATABASE_USER" "$PGDATABASE"'
-    run sh -c 'psql --host "$DATABASE_HOST" --user "$DATABASE_USER" -b -f db/'"$dumpfile"
+    run sh -c 'dropdb --if-exists "$PGDATABASE"'
+    run sh -c 'createdb "$PGDATABASE"'
+    run sh -c 'psql -b -f db/'"$dumpfile"
 }
 
 dev() {
