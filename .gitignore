@@ -12,7 +12,6 @@ package-lock.json
 # database dumps and keys
 db/*.sql
 db/*.pem
-db/password.txt
 
 # local env files
 .envrc

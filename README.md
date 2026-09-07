@@ -104,12 +104,9 @@ synchronize the project dependencies with your dev-container.
 
 ## Deployment
 
-CI/CD runs on github actions. Every push runs the checks: format, lint,
-typecheck and tests. Opening, updating or reopening a pull request runs
-the checks, builds the app and deploys it to staging.
-
-The production workflow is not live yet: its deploy step still calls
-./deploy staging.
+There is a CI/CD pipeline built on github actions, triggered by a
+push to any branch, automatically producing a production build and
+a subsequent deployment to staging.
 
 See the directory .github/workflows for the details of the setup and
 https://github.com/female-pressure/female-pressure/deployments for an overview of the processed actions.
@@ -123,6 +120,8 @@ with secrets sourced from a separate section.
 
     APP_SECRET_KEY: RandomString
     AUTH_SECRET: RandomString https://authjs.dev/guides/environment-variables
+    AUTH_TRUST_HOST: https://authjs.dev/getting-started/deployment#auth_trust_host
+    AUTH_URL: https://authjs.dev/getting-started/deployment#auth_url
     MAIL_HOST: hetzner smtp server
     MAIL_USER: hetzner smtp user
     MAIL_PASS: hetzner smtp password
@@ -134,15 +133,20 @@ running the app, read from $HOME/.pgpass
 
     PGHOST: localhost
     PGUSER: fp_admin
-    PGDATABASE: fp_db_t
+    PGDATABASE: fp_db_1
     PGOPTIONS: '-c search_path=fp_admin'
 
 #### application settings
 
     NODE_ENV: production
     BASE_URL: the root URL of the deployed application, for staging that is: https://test.femalepressure.net
-    ASSETS_DIR: absolute path of the assets doc-root behind assets.femalepressure.net, where uploaded project logos and podcast covers are written
-    FEEDBACK_EMAIL: recipient of the feedback form, defaults to info@femalepressure.net
+
+#### logging
+
+Some events will be logged to STDOUT, when the environment veriable DEBUG is set
+to something trueish.
+
+    DEBUG: true
 
 ## Database Development
 
@@ -196,7 +200,7 @@ links carry no reliable language signal and are left blank on purpose.
 ### Triggers
 
 The update_members function guards data entry and updates to the members table. It raises
-exceptions on certain error conditions, which can be useful to inspect.
+exceptions on certain error conditions, which can be usefull to inspect.
 In order to see the code of update_members, enter the postgres shell and show
 the functions source code with the **\sf** shell command.
 
@@ -206,10 +210,10 @@ the functions source code with the **\sf** shell command.
 fp_db_t-# \sf update_members
 ```
 
-Since the functions source code is more than a few lines, it's helpful to write
+Since the functions source code is more than a few lines, it's helpfull to write
 it to a file and open it in your favourite editor.
 To accomplish that, set the output to a file, show the functions source
-code and set the output back to stdout.
+code and set the ouput back to stdout.
 
 ```
 fp_db_t-# \o db/update_members.sql
