@@ -10,8 +10,22 @@ remote_dumps_dir=prod/postgres/dumps
 
 project_root=$(dirname "$0")
 
+# docker compose resolves the db-password secret when it parses the compose
+# file, so this must exist before any compose command runs
+db_password_file="$project_root/db/password.txt"
+
+ensure_db_password() {
+    if [ ! -f "$db_password_file" ]
+    then
+        info "Initializing db/password.txt"
+        printf '%s' "${DATABASE_PASS:-female:pressure}" > "$db_password_file"
+    fi
+}
+
 
 main() {
+    ensure_db_password
+
     if [ -z "$1" ]; then
         dev
         exit
