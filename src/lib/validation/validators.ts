@@ -318,7 +318,7 @@ const passwordValidator = string().min(
 // address is stored the way it was typed. the domain's base type is citext, so
 // uniqueness and every comparison in the database fold case anyway.
 const dbMailRegex =
-  /^(?=.{6,254}$)(?=[^@]{1,64}@)(?!\.)(?:[a-z0-9_+'-]|\.(?!\.))+(?<!\.)@(?=.{4,253}$)(?:(?!-)[a-z0-9-]{1,63}(?<!-)\.)+(?!-)[a-z0-9-]{1,63}(?<![0-9-])$/i
+  /^(?=.{6,254}$)(?=[^@]{1,64}@)(?!\.)(?:[a-z0-9_+'-]|\.(?!\.))+(?<!\.)@(?=.{4,253}$)(?:(?!-)[a-z0-9-]{1,63}(?<!-)\.)+(?!-)[a-z0-9-]{2,63}(?<![0-9-])$/i
 
 const localPartMaxOctets = 64
 

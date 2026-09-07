@@ -474,6 +474,7 @@ describe("emailAddressValidator", () => {
     [".user@example.com", "a leading dot"],
     ["user.@example.com", "a trailing dot"],
     ["user@localhost", "no dot in the domain"],
+    ["user@example.c", "a one-character tld"],
     ["a@b.c", "a domain shorter than 4 characters"],
     ["first!last@example.com", "an atext character neither validator allows"],
     [`${"x".repeat(65)}@example.com`, "a 65 octet local part"],
@@ -486,6 +487,11 @@ describe("emailAddressValidator", () => {
   it("accepts an apostrophe (RFC 5322 atext)", () => {
     expect(parse("o'brien@example.com").success).toBe(true)
     expect(parse("d'angelo.rec@sub.example.co.uk").success).toBe(true)
+  })
+
+  it("requires at least two characters in the tld", () => {
+    expect(parse("user@example.c").success).toBe(false)
+    expect(parse("user@example.de").success).toBe(true)
   })
 
   it("accepts a 64 octet local part, refuses 65 (RFC 5321 4.5.3.1.1)", () => {
