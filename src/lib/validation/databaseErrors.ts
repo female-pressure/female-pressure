@@ -77,15 +77,25 @@ const describeDatabaseError = (
 }
 
 /**
+ * The same failure in both forms: the generic message, and the reference on its
+ * own. The second is for callers whose own copy already says more than "an
+ * unexpected error occurred" - "could not load member", say - and only need the
+ * code appended to it. One reference is minted and logged either way, so the
+ * two can never describe the same failure under different codes.
+ */
+const databaseErrorResult = (error: unknown) => {
+  const reference = newReference()
+  logError(`[${reference}]`, error)
+  return { error: internalServerErrorWithReference(reference), reference }
+}
+
+/**
  * The message for a failure nobody can act on, with a reference logged beside
  * the raw error. Exported for the few places that build their own error result
  * rather than throwing.
  */
-const genericDatabaseError = (error: unknown): string => {
-  const reference = newReference()
-  logError(`[${reference}]`, error)
-  return internalServerErrorWithReference(reference)
-}
+const genericDatabaseError = (error: unknown): string =>
+  databaseErrorResult(error).error
 
 /**
  * The same decision as describeDatabaseError, flattened to a single string, for
@@ -101,4 +111,9 @@ const databaseErrorMessage = (error: unknown): string => {
     : Object.values(described.errors)[0][0]
 }
 
-export { databaseErrorMessage, describeDatabaseError, genericDatabaseError }
+export {
+  databaseErrorMessage,
+  databaseErrorResult,
+  describeDatabaseError,
+  genericDatabaseError,
+}

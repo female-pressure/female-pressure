@@ -51,6 +51,7 @@ const MemberSearchField = ({
   const [isOpen, setIsOpen] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [activeIndex, setActiveIndex] = useState(0)
+  const [searchFailed, setSearchFailed] = useState(false)
 
   useEffect(() => {
     const term = value.trim()
@@ -84,18 +85,25 @@ const MemberSearchField = ({
           `/api/admin/member-search?term=${encodeURIComponent(term)}`,
           { signal: controller.signal }
         )
+        // the status is checked before the body is read: a failing route can
+        // answer with something that is not json, and an empty result list
+        // would then be shown as "no matching members", which is a different
+        // and untrue statement.
+        if (!response.ok) {
+          setResults([])
+          setSearchFailed(true)
+          return
+        }
         const data = (await response.json()) as {
           results?: AdminMemberSearchOption[]
         }
-        if (!response.ok) {
-          setResults([])
-          return
-        }
         setResults(data.results ?? [])
+        setSearchFailed(false)
         setActiveIndex(0)
       } catch (error) {
         if (!(error instanceof Error && error.name === "AbortError")) {
           setResults([])
+          setSearchFailed(true)
         }
       } finally {
         if (!controller.signal.aborted) {
@@ -198,6 +206,10 @@ const MemberSearchField = ({
         <div className={styles.dropdown}>
           {isLoading ? (
             <div className={styles.status}>searching…</div>
+          ) : searchFailed ? (
+            <div className={styles.status}>
+              the member search is not available right now
+            </div>
           ) : results.length === 0 ? (
             <div className={styles.status}>no matching members</div>
           ) : (

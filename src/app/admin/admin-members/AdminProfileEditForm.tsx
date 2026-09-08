@@ -52,6 +52,7 @@ import adminStyles from "./AdminMembers.module.scss"
 type FormState = "success" | "validation-error" | "backend-error" | null
 
 const DISCLOSURE_NOTE = "disclosure is always private for admin_only members."
+const profileUpdateFailed = "error updating the profile"
 
 interface AdminProfileEditFormProps {
   memberId: string
@@ -156,7 +157,7 @@ const AdminProfileEditForm = ({
         setFlashMessage({
           message:
             state.error === undefined
-              ? "error updating the profile"
+              ? profileUpdateFailed
               : typeof state.error === "string"
                 ? state.error
                 : state.error.join(", "),
@@ -224,7 +225,14 @@ const AdminProfileEditForm = ({
           variant: "error",
         })
       } else {
-        setFormState("backend-error")
+        // set here rather than through setFormState("backend-error"), which
+        // reads the server action's state and so cannot carry this reference.
+        setFlashMessage({
+          message: reply?.reference
+            ? `${profileUpdateFailed} [code ${reply.reference}]`
+            : profileUpdateFailed,
+          variant: "error",
+        })
       }
     }
   }

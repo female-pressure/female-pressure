@@ -568,6 +568,8 @@ const AdminMembersTable = ({
     setSelectedCities(remove)
   }
 
+  const loadMemberFailed = "could not load member"
+
   const handleRowSelect = async (memberId: number) => {
     const lockResponse = await fetch(`/api/admin/member/${memberId}/lock`)
     if (!lockResponse.ok) {
@@ -583,23 +585,33 @@ const AdminMembersTable = ({
     setLoadMemberError(null)
     setIsLoadingMember(true)
 
+    const failed = (reference?: string) => {
+      setLoadMemberError(loadMemberFailed)
+      showError(
+        reference ? `${loadMemberFailed} [code ${reference}]` : loadMemberFailed
+      )
+    }
+
     try {
       const response = await fetch(`/api/admin/member/${memberId}`)
       if (!response.ok) {
-        setLoadMemberError("could not load member")
+        const body = (await response.json().catch(() => null)) as {
+          reference?: string
+        } | null
+        failed(body?.reference)
         return
       }
 
       const result = await response.json()
       setSelectedMember(result.member)
     } catch {
-      setLoadMemberError("could not load member")
+      failed()
     } finally {
       setIsLoadingMember(false)
     }
   }
 
-  const { flash, clearFlash, deleteSuccess } = useFlash()
+  const { flash, clearFlash, deleteSuccess, showError } = useFlash()
 
   const closeEditPanel = () => {
     setSelectedMemberId(null)
