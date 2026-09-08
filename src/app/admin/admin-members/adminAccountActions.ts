@@ -38,6 +38,7 @@ import {
   slugValidator,
 } from "@/lib/validation/validators"
 import { logError } from "@/lib/log"
+import { databaseErrorResult } from "@/lib/validation/databaseErrors"
 
 export async function updateDisplayNameAsAdmin(
   memberId: string,
@@ -257,16 +258,26 @@ export async function updateMemberCommentAsAdmin(
     return { success: false, error: authError }
   }
 
-  const result = await withLegacyConsentBypass(memberId, (client) =>
-    updateMember(memberId, { comment }, client)
-  )
-  if (result === 0) {
-    return { success: false, error: memberDeletedDuringEditError }
+  try {
+    const result = await withLegacyConsentBypass(memberId, (client) =>
+      updateMember(memberId, { comment }, client)
+    )
+    if (result === 0) {
+      return { success: false, error: memberDeletedDuringEditError }
+    }
+    if (!result) {
+      return { success: false, error: "comment could not be saved" }
+    }
+    return { success: true }
+  } catch (error) {
+    // the field says which code to quote, so the reference is appended to our
+    // own wording rather than replacing it with the generic message
+    const { reference } = databaseErrorResult(error)
+    return {
+      success: false,
+      error: `comment could not be saved [code ${reference}]`,
+    }
   }
-  if (!result) {
-    return { success: false, error: "comment could not be saved" }
-  }
-  return { success: true }
 }
 
 export async function deleteMemberAsAdmin(memberId: string) {

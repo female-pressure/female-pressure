@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 
 import { updateMemberCommentAsAdmin } from "./adminAccountActions"
+import FlashMessage from "@/components/shared/FlashMessage"
 
 import formStyles from "@/components/form/Form.module.scss"
 import layout from "./AdminAccountEditForm.module.scss"
@@ -16,6 +17,7 @@ const AdminMemberCommentField = ({ memberId, comment }: Props) => {
   const [value, setValue] = useState(comment ?? "")
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const lastSaved = useRef(comment ?? "")
+  const [error, setError] = useState<string | null>(null)
 
   async function save(next: string) {
     if (next === lastSaved.current) {
@@ -24,7 +26,13 @@ const AdminMemberCommentField = ({ memberId, comment }: Props) => {
     const result = await updateMemberCommentAsAdmin(memberId, next)
     if (result.success) {
       lastSaved.current = next
+      setError(null)
+      return
     }
+    // lastSaved is left alone, so the next keystroke or blur retries
+    setError(
+      ("error" in result && result.error) || "comment could not be saved"
+    )
   }
 
   function handleChange(event: React.ChangeEvent<HTMLTextAreaElement>) {
@@ -55,6 +63,14 @@ const AdminMemberCommentField = ({ memberId, comment }: Props) => {
           onBlur={handleBlur}
           className={`${formStyles.textarea} ${layout.commentTextarea}`}
         />
+        <FlashMessage
+          isVisible={error !== null}
+          variant="error"
+          duration={0}
+          callback={() => setError(null)}
+        >
+          {error ?? ""}
+        </FlashMessage>
       </div>
     </div>
   )

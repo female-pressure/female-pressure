@@ -2,6 +2,7 @@ import { NextResponse, NextRequest } from "next/server"
 import { requireAdminSection } from "@/lib/auth-server"
 import { isMemberRecordLocked } from "@/db/models/memberModel"
 import { getComment, setComment } from "@/db/models/memberCommentModel"
+import { databaseErrorResult } from "@/lib/validation/databaseErrors"
 
 type Params = Promise<{ memberId: string }>
 
@@ -14,8 +15,12 @@ export async function GET(
     return denied
   }
   const { memberId } = await params
-  const comment = await getComment(memberId)
-  return NextResponse.json({ comment })
+  try {
+    const comment = await getComment(memberId)
+    return NextResponse.json({ comment })
+  } catch (error) {
+    return NextResponse.json(databaseErrorResult(error), { status: 500 })
+  }
 }
 
 export async function POST(
@@ -27,9 +32,19 @@ export async function POST(
     return denied
   }
   const { memberId } = await params
-  const isLocked = await isMemberRecordLocked(memberId, adminMemberId)
+  let isLocked: boolean
+  try {
+    isLocked = await isMemberRecordLocked(memberId, adminMemberId)
+  } catch (error) {
+    return NextResponse.json(databaseErrorResult(error), { status: 500 })
+  }
   if (isLocked) {
-    return NextResponse.json({ error: "member record locked" }, { status: 401 })
+    // shown to the admin as written, after the field's own "comment could not
+    // be saved", so it has to read as a sentence rather than as a status
+    return NextResponse.json(
+      { error: "this record is locked by another admin" },
+      { status: 401 }
+    )
   }
 
   // the comment field cancels the request still in flight on every keystroke,
@@ -42,7 +57,10 @@ export async function POST(
     return NextResponse.json({ error: "invalid request body" }, { status: 400 })
   }
 
-  const result = await setComment(memberId, comment)
-
-  return NextResponse.json({ result })
+  try {
+    const result = await setComment(memberId, comment)
+    return NextResponse.json({ result })
+  } catch (error) {
+    return NextResponse.json(databaseErrorResult(error), { status: 500 })
+  }
 }
