@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { requireAdminSection } from "@/lib/auth-server"
 import { fetchJoinRequests } from "@/db/models/memberApplicationModel"
+import { logError } from "@/lib/log"
 
 export async function GET() {
   const { denied } = await requireAdminSection("join-requests")
@@ -17,9 +18,10 @@ export async function GET() {
     }
 
     return NextResponse.json({ success: true, requests: result })
-  } catch {
+  } catch (error) {
+    logError(error)
     return NextResponse.json(
-      { error: "join request could not be deleted" },
+      { error: "join requests could not be loaded" },
       { status: 500 }
     )
   }

@@ -1,6 +1,7 @@
 import { NextResponse, NextRequest } from "next/server"
 import { decryptObject } from "@/lib/crypto"
 import { verifyOldLoginMember } from "@/db/models/authModel"
+import { logError } from "@/lib/log"
 
 export async function POST(req: NextRequest) {
   try {
@@ -34,7 +35,8 @@ export async function POST(req: NextRequest) {
     // all good — redirect to verify-email route
     const redirectTo = `/member/verify-email/${data.token}`
     return NextResponse.json({ redirectTo })
-  } catch {
+  } catch (error) {
+    logError(error)
     return NextResponse.json(
       { errors: ["internal-server-error"] },
       { status: 500 }

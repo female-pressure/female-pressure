@@ -5,6 +5,7 @@ import {
   SESSION_COOKIE_NAME,
   SESSION_DURATION_SECONDS,
 } from "@/lib/auth-plugin"
+import { logError } from "@/lib/log"
 
 /**
  * Helper to create a response that deletes the session cookie
@@ -78,8 +79,13 @@ export async function GET(request: NextRequest) {
     }
 
     return response
-  } catch {
-    // Error during validation - delete cookie and return null
+  } catch (error) {
+    // Error during validation - delete cookie and return null.
+    //
+    // Logged because the answer is indistinguishable from "no session": a
+    // database outage signs every member out silently, and without this line
+    // there is nothing to say that is what happened.
+    logError(error)
     return createInvalidSessionResponse(hasCookie)
   }
 }

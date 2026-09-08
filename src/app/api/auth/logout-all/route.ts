@@ -3,6 +3,7 @@ import { auth as betterAuth } from "@/lib/better-auth"
 import { auth } from "@/lib/auth-server"
 import { deleteAllSessionsForMember } from "@/db/models/sessionModel"
 import { SESSION_COOKIE_NAME } from "@/lib/auth-plugin"
+import { logError } from "@/lib/log"
 
 /**
  * Logout from all devices - deletes all sessions for a user
@@ -58,7 +59,8 @@ export async function POST(req: NextRequest) {
     }
 
     return newResponse
-  } catch {
+  } catch (error) {
+    logError(error)
     return NextResponse.json(
       { success: false, error: "Failed to logout" },
       { status: 500 }
@@ -123,7 +125,8 @@ export async function DELETE(req: NextRequest) {
       deletedSessions: deletedCount,
       targetMemberId: memberId,
     })
-  } catch {
+  } catch (error) {
+    logError(error)
     return NextResponse.json(
       { success: false, error: "Failed to logout user" },
       { status: 500 }
