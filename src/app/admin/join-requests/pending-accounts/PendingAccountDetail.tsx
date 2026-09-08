@@ -5,6 +5,7 @@ import classnames from "classnames"
 import Link from "next/link"
 import { useState } from "react"
 import CommentField from "@/components/admin/CommentField"
+import InputError from "@/components/form/InputError"
 import ConfirmModal from "@/components/shared/ConfirmModal"
 import Modal from "@/components/shared/Modal"
 import { resendCreateAccountLink, revokeApproval } from "./actions"
@@ -39,6 +40,7 @@ export default function PendingAccountDetail({
   const [sent, setSent] = useState(false)
   const [confirmingResend, setConfirmingResend] = useState(false)
   const [resendError, setResendError] = useState<string | null>(null)
+  const [commentError, setCommentError] = useState<string | null>(null)
   const [showRevokeModal, setShowRevokeModal] = useState(false)
   const [revokeReason, setRevokeReason] = useState("")
   const [revoking, setRevoking] = useState(false)
@@ -169,12 +171,19 @@ export default function PendingAccountDetail({
         </div>
 
         <div className={styles.detailTopCellComment}>
+          {commentError && (
+            <InputError
+              error={commentError}
+              style={{ marginTop: 0, marginBottom: 0 }}
+            />
+          )}
           <span className={styles.detailLabel}>comment</span>
           <CommentField
             className={styles.detailTopCommentInput}
             ariaLabel="admin comment"
             defaultValue={account.comment ?? ""}
             memberId={account.member_id}
+            onError={setCommentError}
           />
         </div>
       </div>

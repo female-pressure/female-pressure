@@ -5,6 +5,7 @@ import classnames from "classnames"
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import CommentField from "@/components/admin/CommentField"
+import InputError from "@/components/form/InputError"
 import { DECLINE_BODY_DEFAULT } from "./messages"
 import {
   APPROVE_INTRO_DEFAULT,
@@ -45,6 +46,7 @@ export default function JoinRequestDetail({
   deleteRequest,
   onDeclineTemplateChange,
 }: Props) {
+  const [commentError, setCommentError] = useState<string | null>(null)
   const [approveIntro, setApproveIntro] = useState("")
   const [approveOutro, setApproveOutro] = useState("")
   const [declineBody, setDeclineBody] = useState("")
@@ -156,12 +158,19 @@ export default function JoinRequestDetail({
           </div>
         </div>
         <div className={styles.detailTopCellComment}>
+          {commentError && (
+            <InputError
+              error={commentError}
+              style={{ marginTop: 0, marginBottom: 0 }}
+            />
+          )}
           <label className={styles.detailLabel}>comment</label>
           <CommentField
             className={styles.detailTopCommentInput}
             ariaLabel="admin comment"
             defaultValue={request.comment ?? ""}
             memberId={request.member_id}
+            onError={setCommentError}
           />
         </div>
       </div>

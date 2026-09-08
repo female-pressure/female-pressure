@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 
 import { updateMemberCommentAsAdmin } from "./adminAccountActions"
-import FlashMessage from "@/components/shared/FlashMessage"
+import InputError from "@/components/form/InputError"
 
 import formStyles from "@/components/form/Form.module.scss"
 import layout from "./AdminAccountEditForm.module.scss"
@@ -20,7 +20,11 @@ const AdminMemberCommentField = ({ memberId, comment }: Props) => {
   const [error, setError] = useState<string | null>(null)
 
   async function save(next: string) {
+    // back to what is stored: nothing is outstanding, so a message left over
+    // from an earlier failure is stale. the field syncs on a debounce rather
+    // than on every keystroke, so without this it would stay on screen.
     if (next === lastSaved.current) {
+      setError(null)
       return
     }
     const result = await updateMemberCommentAsAdmin(memberId, next)
@@ -52,6 +56,15 @@ const AdminMemberCommentField = ({ memberId, comment }: Props) => {
   return (
     <div className={layout.field}>
       <div className={layout.control}>
+        {/* by the field rather than as a flash: this saves on a debounce and
+            on blur, so a flash would be dismissed by the click back into the
+            box and return on the next keystroke. */}
+        {error && (
+          <InputError
+            error={error}
+            style={{ marginTop: 0, marginBottom: "0.25rem" }}
+          />
+        )}
         <label htmlFor="admin_member_comment" className={formStyles.label}>
           comment
         </label>
@@ -63,14 +76,6 @@ const AdminMemberCommentField = ({ memberId, comment }: Props) => {
           onBlur={handleBlur}
           className={`${formStyles.textarea} ${layout.commentTextarea}`}
         />
-        <FlashMessage
-          isVisible={error !== null}
-          variant="error"
-          duration={0}
-          callback={() => setError(null)}
-        >
-          {error ?? ""}
-        </FlashMessage>
       </div>
     </div>
   )

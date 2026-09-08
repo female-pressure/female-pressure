@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from "react"
 
-import FlashMessage from "@/components/shared/FlashMessage"
-
 type Props = {
   ariaLabel: string
   className: string
   memberId: number
   defaultValue: string
+  // the label sits in the parent, above this component, so the message goes up
+  // to be rendered there rather than between the label and the box
+  onError: (message: string | null) => void
 }
 
 const DEBOUNCE_MS = 100
@@ -16,9 +17,9 @@ export default function CommentField({
   className,
   memberId,
   defaultValue = "",
+  onError,
 }: Props) {
   const [value, setValue] = useState(defaultValue)
-  const [error, setError] = useState<string | null>(null)
   const previousController = useRef<AbortController | null>(null)
   const timeoutref = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined
@@ -31,12 +32,12 @@ export default function CommentField({
   async function showFailure(response: Response, message: string) {
     const body = await response.json().catch(() => ({}))
     if (body.reference) {
-      setError(`${message} [code ${body.reference}]`)
+      onError(`${message} [code ${body.reference}]`)
       return
     }
     // a refusal the route can name - the record lock above all - says more than
     // our own wording, so it is appended to it rather than dropped
-    setError(body.error ? `${message}: ${body.error}` : message)
+    onError(body.error ? `${message}: ${body.error}` : message)
   }
 
   async function getMemberComment() {
@@ -59,7 +60,7 @@ export default function CommentField({
     } catch (e) {
       // eslint-disable-next-line no-console
       console.error(e)
-      setError("comment could not be loaded")
+      onError("comment could not be loaded")
     }
   }
 
@@ -91,14 +92,14 @@ export default function CommentField({
         await showFailure(response, "comment could not be saved")
         return
       }
-      setError(null)
+      onError(null)
     } catch (e: unknown) {
       if (e instanceof Error && e.name === "AbortError") {
         return
       }
       // eslint-disable-next-line no-console
       console.error(e)
-      setError("comment could not be saved")
+      onError("comment could not be saved")
     }
   }
 
@@ -123,22 +124,12 @@ export default function CommentField({
   }, [value])
 
   return (
-    <>
-      <textarea
-        className={className}
-        value={value}
-        onChange={(e) => setValue(e.target.value)}
-        rows={4}
-        aria-label={ariaLabel}
-      />
-      <FlashMessage
-        isVisible={error !== null}
-        variant="error"
-        duration={0}
-        callback={() => setError(null)}
-      >
-        {error ?? ""}
-      </FlashMessage>
-    </>
+    <textarea
+      className={className}
+      value={value}
+      onChange={(e) => setValue(e.target.value)}
+      rows={4}
+      aria-label={ariaLabel}
+    />
   )
 }
