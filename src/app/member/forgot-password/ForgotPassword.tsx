@@ -84,36 +84,46 @@ const ForgotPassword = () => {
       return
     }
 
-    const response = await fetch("/api/auth/reset-password-request", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: data.email }),
-    })
+    // the fetch can reject outright, and a response that is not json - a
+    // proxy's own error page, or anything thrown outside the route's own catch
+    // - used to reject the parse below with nothing to catch it, leaving the
+    // form silent.
+    let response
+    try {
+      response = await fetch("/api/auth/reset-password-request", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: data.email }),
+      })
+    } catch {
+      setErrors([internalServerError])
+      return
+    }
 
-    const result = await response.json()
+    const result = await response.json().catch(() => null)
 
     if (response.ok) {
-      if (result.nextState === "success") {
+      if (result?.nextState === "success") {
         setFlowState(FlowState.Success)
         setEmail(data.email)
         setLinkValidity(result.linkValidity)
-      } else if (result.nextState === "old-member") {
+      } else if (result?.nextState === "old-member") {
         setFlowState(FlowState.LegacyMember)
         setToken(result.token)
-      } else if (result.nextState === "approved") {
+      } else if (result?.nextState === "approved") {
         setFlowState(FlowState.Approved)
-      } else if (result.nextState === "applicant") {
+      } else if (result?.nextState === "applicant") {
         setFlowState(FlowState.Applicant)
       } else {
         setFlowState(FlowState.Member)
       }
     } else {
-      if (result.errors) {
+      if (result?.errors) {
         setErrors(
           result.errors.map((code: ForgotPasswordErrorCode) => getError(code))
         )
       } else {
-        setErrors(["unknown error"])
+        setErrors([internalServerError])
       }
     }
   }
@@ -121,25 +131,31 @@ const ForgotPassword = () => {
   async function handleOldLoginSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
-    const response = await fetch("/api/auth/old-login-reset-password-request", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ oldLogin, token }),
-    })
+    let response
+    try {
+      response = await fetch("/api/auth/old-login-reset-password-request", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ oldLogin, token }),
+      })
+    } catch {
+      setErrors([internalServerError])
+      return
+    }
 
-    const result = await response.json()
+    const result = await response.json().catch(() => null)
 
-    if (response.ok && result.redirectTo) {
+    if (response.ok && result?.redirectTo) {
       router.push(result.redirectTo)
       return
     }
 
-    if (result.errors) {
+    if (result?.errors) {
       setErrors(
         result.errors.map((code: ForgotPasswordErrorCode) => getError(code))
       )
     } else {
-      setErrors(["an unknown error occurred."])
+      setErrors([internalServerError])
     }
   }
 

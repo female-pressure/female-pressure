@@ -6,6 +6,7 @@ import classnames from "classnames"
 import FormError from "../form/FormError"
 import SubmitButton from "../form/SubmitButton"
 import Password from "./Password"
+import { internalServerError } from "@/lib/validation/errorMessages"
 
 import styles from "../form/Form.module.scss"
 import loginStyles from "./LoginForm.module.scss"
@@ -35,17 +36,30 @@ const LoginForm = (props: Props) => {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
-    const response = await fetch("/api/auth/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password }),
-    })
+    // the route answers json on every branch, including its own 500, but the
+    // fetch can still reject outright (no network) and a proxy can answer with
+    // an html error page of its own. parsing either of those used to reject
+    // with nothing to catch it, and the form simply did nothing.
+    let response
+    try {
+      response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      })
+    } catch {
+      setError(internalServerError)
+      return
+    }
 
-    const data = await response.json()
+    const data = (await response.json().catch(() => null)) as {
+      redirectTo?: string
+      error?: string
+    } | null
 
     if (response.ok) {
       // Check if we need to redirect for email verification
-      if (data.redirectTo) {
+      if (data?.redirectTo) {
         window.location.href = data.redirectTo
         return
       }
@@ -57,7 +71,7 @@ const LoginForm = (props: Props) => {
           ? `${PASSWORD_LENGTH_REDIRECT_TARGET}?notice=password-too-short`
           : props.redirectTo || "/"
     } else {
-      setError(data.error || "Login failed")
+      setError(data?.error || internalServerError)
     }
   }
 
