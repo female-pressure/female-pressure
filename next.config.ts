@@ -15,6 +15,7 @@ export default async (
     turbopack: {},
     typedRoutes: true,
     cacheComponents: true, // Enable Cache Components mode
+    partialPrefetching: true, // 16.3 Instant Navigations: prefetch loading shells to fix the click-blocking (#86182)
     experimental: {
       authInterrupts: true,
     },
