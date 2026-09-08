@@ -1,5 +1,5 @@
-@use "../styles/mixins.module" as m;
-@use "../styles/variables.module" as v;
+@use "../../styles/mixins.module" as m;
+@use "../../styles/variables.module" as v;
 
 .errorPage {
   display: grid;
