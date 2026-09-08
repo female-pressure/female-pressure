@@ -47,7 +47,10 @@ const getLocations = async (): Promise<{ continents: Continent[] }> => {
  `
   const continents = await runQuery<Continent>(queryString)
   if (continents.length < 1) {
-    return Promise.reject()
+    // an Error rather than a bare Promise.reject(): that rejects with undefined,
+    // which leaves instrumentation.ts a line reading "undefined" and error.tsx a
+    // digest hashed from nothing.
+    throw new Error("no locations found")
   }
   return { continents }
 }

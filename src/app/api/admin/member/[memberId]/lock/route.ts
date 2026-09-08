@@ -5,6 +5,7 @@ import {
   lockMemberRecord,
   unlockMemberRecord,
 } from "@/db/models/memberModel"
+import { databaseErrorResult } from "@/lib/validation/databaseErrors"
 
 type Params = Promise<{ memberId: string }>
 
@@ -17,8 +18,12 @@ export async function GET(
     return denied
   }
   const { memberId } = await params
-  const result = await isMemberRecordLocked(memberId, adminMemberId)
-  return NextResponse.json({ result })
+  try {
+    const result = await isMemberRecordLocked(memberId, adminMemberId)
+    return NextResponse.json({ result })
+  } catch (error) {
+    return NextResponse.json(databaseErrorResult(error), { status: 500 })
+  }
 }
 
 export async function POST(
@@ -30,8 +35,12 @@ export async function POST(
     return denied
   }
   const { memberId } = await params
-  const result = await lockMemberRecord(memberId, adminMemberId)
-  return NextResponse.json({ result })
+  try {
+    const result = await lockMemberRecord(memberId, adminMemberId)
+    return NextResponse.json({ result })
+  } catch (error) {
+    return NextResponse.json(databaseErrorResult(error), { status: 500 })
+  }
 }
 
 export async function DELETE(
@@ -43,6 +52,10 @@ export async function DELETE(
     return denied
   }
   const { memberId } = await params
-  const result = await unlockMemberRecord(memberId, adminMemberId)
-  return NextResponse.json({ result })
+  try {
+    const result = await unlockMemberRecord(memberId, adminMemberId)
+    return NextResponse.json({ result })
+  } catch (error) {
+    return NextResponse.json(databaseErrorResult(error), { status: 500 })
+  }
 }

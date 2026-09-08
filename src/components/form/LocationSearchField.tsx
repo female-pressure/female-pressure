@@ -2,6 +2,7 @@ import type { Location } from "@/interfaces/models/search"
 
 import classnames from "classnames"
 import MaskedIcon from "@/components/shared/MaskedIcon"
+import InputError from "./InputError"
 import { useEffect, useRef, useState } from "react"
 import searchIcon from "../../../public/symbols/searchIcon.svg"
 
@@ -18,6 +19,10 @@ interface Props {
   hasError?: boolean
   disabled?: boolean
   onType?: () => void
+  // when given, the message is handed to the parent instead of being rendered
+  // here - LocationsField puts it above its label group, which this component
+  // sits below and cannot reach.
+  onSearchError?: (message: string | null) => void
 }
 
 const LocationSearchField = (props: Props) => {
@@ -26,6 +31,15 @@ const LocationSearchField = (props: Props) => {
   const [term, setTerm] = useState("")
   const [locations, setLocations] = useState<Location[]>([])
   const [activeIndex, setActiveIndex] = useState(0)
+  const [searchError, setSearchError] = useState<string | null>(null)
+
+  const reportSearchError = (message: string | null) => {
+    if (props.onSearchError) {
+      props.onSearchError(message)
+      return
+    }
+    setSearchError(message)
+  }
 
   const handleLocationSelect = (geo_id: string, name: string) => {
     if (props.locations.map(({ geo_id }) => geo_id).includes(geo_id)) {
@@ -111,9 +125,20 @@ const LocationSearchField = (props: Props) => {
       return
     }
 
+    // an empty dropdown reads as "no such place", so a failure has to say that
+    // it is a failure. same shape as the member search.
     if (!response.ok) {
+      const body = (await response.json().catch(() => null)) as {
+        reference?: string
+      } | null
+      reportSearchError(
+        body?.reference
+          ? `the location search is not available right now [code ${body.reference}]`
+          : "the location search is not available right now"
+      )
       return
     }
+    reportSearchError(null)
     setLocations(await response.json())
   }
 
@@ -137,6 +162,16 @@ const LocationSearchField = (props: Props) => {
 
   return (
     <div className={styles.locationInputContainer} ref={props.ref}>
+      {/* above the input rather than under it: the dropdown opens downwards
+          over that space, and a flash would cover the form the member is
+          filling in and come back on the next keystroke. skipped when the
+          parent takes the message instead. */}
+      {!props.onSearchError && searchError && (
+        <InputError
+          error={searchError}
+          style={{ marginTop: 0, marginBottom: "0.5rem" }}
+        />
+      )}
       <input
         type="text"
         id="location"

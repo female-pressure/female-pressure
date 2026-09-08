@@ -1,6 +1,6 @@
 import type { MaxCatalogLimits } from "@/interfaces/models/maxCatalog"
 import type FormError from "@/interfaces/FormError"
-import React from "react"
+import React, { useState } from "react"
 import LocationSearchField from "@/components/form/LocationSearchField"
 import TagList from "@/components/form/TagList"
 import InputError from "@/components/form/InputError"
@@ -40,41 +40,52 @@ const LocationsField: React.FC<LocationsFieldProps> = ({
       grab and drag the tags to reorder your locations.
     </InfoBubble>
   ),
-}) => (
-  <div className={styles.formGroup}>
-    <div className={styles.labelGroup}>
-      <label className={styles.label}>
-        location<span className={styles.asterisk}>*</span>
-      </label>
-      {infoBubble}
+}) => {
+  const [searchError, setSearchError] = useState<string | null>(null)
+
+  return (
+    <div className={styles.formGroup}>
+      {searchError && (
+        <InputError
+          error={searchError}
+          style={{ marginTop: 0, marginBottom: "0.5rem" }}
+        />
+      )}
+      <div className={styles.labelGroup}>
+        <label className={styles.label}>
+          location<span className={styles.asterisk}>*</span>
+        </label>
+        {infoBubble}
+      </div>
+      <LocationSearchField
+        ref={locationRef}
+        locations={locations}
+        setLocations={setLocations}
+        isDropdownOpen={locationsOpen}
+        setIsDropdownOpen={setLocationsOpen}
+        onType={onType}
+        placeholder={
+          locations.length >= maxCatalogLimits.locations
+            ? "maximum number of locations reached"
+            : locations.length === 0
+              ? "please select at least one location."
+              : `search and select max. ${maxCatalogLimits.locations} locations`
+        }
+        hasError={!!errors?.locations}
+        disabled={locations.length >= maxCatalogLimits.locations}
+        onSearchError={setSearchError}
+      />
+      <TagList
+        items={locations.map((l) => ({ key: l.geo_id, label: l.name }))}
+        tagStyle={searchStyles.locationTag}
+        onRemove={removeLocation}
+        onReorder={(items) =>
+          setLocations(items.map((it) => ({ geo_id: it.key, name: it.label })))
+        }
+      />
+      {errors?.locations && <InputError error={errors.locations} />}
     </div>
-    <LocationSearchField
-      ref={locationRef}
-      locations={locations}
-      setLocations={setLocations}
-      isDropdownOpen={locationsOpen}
-      setIsDropdownOpen={setLocationsOpen}
-      onType={onType}
-      placeholder={
-        locations.length >= maxCatalogLimits.locations
-          ? "maximum number of locations reached"
-          : locations.length === 0
-            ? "please select at least one location."
-            : `search and select max. ${maxCatalogLimits.locations} locations`
-      }
-      hasError={!!errors?.locations}
-      disabled={locations.length >= maxCatalogLimits.locations}
-    />
-    <TagList
-      items={locations.map((l) => ({ key: l.geo_id, label: l.name }))}
-      tagStyle={searchStyles.locationTag}
-      onRemove={removeLocation}
-      onReorder={(items) =>
-        setLocations(items.map((it) => ({ geo_id: it.key, name: it.label })))
-      }
-    />
-    {errors?.locations && <InputError error={errors.locations} />}
-  </div>
-)
+  )
+}
 
 export default LocationsField

@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
     const session = await auth()
     if (!session?.user?.memberId) {
       return NextResponse.json(
-        { success: false, error: "Not authenticated" },
+        { success: false, error: "not authenticated" },
         { status: 401 }
       )
     }
@@ -29,7 +29,7 @@ export async function POST(req: NextRequest) {
     if (targetMemberId && targetMemberId !== session.user.memberId) {
       if (!session.user.isAdmin) {
         return NextResponse.json(
-          { success: false, error: "Only admins can log out other users" },
+          { success: false, error: "only admins can log out other users" },
           { status: 403 }
         )
       }
@@ -62,7 +62,7 @@ export async function POST(req: NextRequest) {
   } catch (error) {
     logError(error)
     return NextResponse.json(
-      { success: false, error: "Failed to logout" },
+      { success: false, error: "failed to logout" },
       { status: 500 }
     )
   }
@@ -78,14 +78,14 @@ export async function DELETE(req: NextRequest) {
     const session = await auth()
     if (!session?.user?.memberId) {
       return NextResponse.json(
-        { success: false, error: "Not authenticated" },
+        { success: false, error: "not authenticated" },
         { status: 401 }
       )
     }
 
     if (!session.user.isAdmin) {
       return NextResponse.json(
-        { success: false, error: "Admin access required" },
+        { success: false, error: "admin access required" },
         { status: 403 }
       )
     }
@@ -128,7 +128,7 @@ export async function DELETE(req: NextRequest) {
   } catch (error) {
     logError(error)
     return NextResponse.json(
-      { success: false, error: "Failed to logout user" },
+      { success: false, error: "failed to logout user" },
       { status: 500 }
     )
   }

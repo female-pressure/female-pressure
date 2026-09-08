@@ -62,7 +62,7 @@ const JoinRequestsTable = ({
   const [deleteRequestError, setDeleteRequestError] = useState<string | null>(
     null
   )
-  const { flash, clearFlash, deleteSuccess } = useFlash()
+  const { flash, clearFlash, deleteSuccess, showError } = useFlash()
   const previousSelectedId = useRef<number>(null)
   const selectedRowGroupRef = useRef<HTMLDivElement | null>(null)
 
@@ -90,24 +90,49 @@ const JoinRequestsTable = ({
     }
   }
 
+  // the lock is what keeps two admins out of the same record, and what the
+  // member is told about when she tries to edit her own profile. a failed
+  // release leaves her locked out for as long as it stands, so neither
+  // direction can stay silent.
+  async function setLock(memberId: number, hold: boolean) {
+    const failure = hold
+      ? "this record could not be locked for editing"
+      : "the edit lock on this record could not be released"
+    try {
+      const response = await fetch(`/api/admin/member/${memberId}/lock`, {
+        method: hold ? "POST" : "DELETE",
+      })
+      if (!response.ok) {
+        const body = (await response.json().catch(() => null)) as {
+          reference?: string
+        } | null
+        showError(
+          body?.reference ? `${failure} [code ${body.reference}]` : failure
+        )
+      }
+    } catch {
+      showError(failure)
+    }
+  }
+
   useEffect(() => {
     const previousId = previousSelectedId.current
 
     async function releaseThenReload(memberId: number) {
       // release admin lock first, then refresh — otherwise the refetched list can
       // still show this row as locked by admin
-      await fetch(`/api/admin/member/${memberId}/lock`, { method: "DELETE" })
+      await setLock(memberId, false)
       await reloadRequests()
     }
 
     if (selectedId && previousId !== selectedId) {
-      fetch(`/api/admin/member/${selectedId}/lock`, { method: "POST" })
+      setLock(selectedId, true)
     }
 
     if (selectedId === null && previousId !== null) {
       releaseThenReload(previousId)
     } else if (previousId) {
-      fetch(`/api/admin/member/${previousId}/lock`, { method: "DELETE" })
+      setLock(previousId, false)
     }
 
     previousSelectedId.current = selectedId

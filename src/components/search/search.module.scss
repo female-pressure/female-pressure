@@ -12,6 +12,17 @@
   margin-bottom: 20px;
 }
 
+.filterErrors {
+  color: v.$error;
+  // sits with the filters it is about, not with the search box above it
+  margin-top: 4px;
+  margin-bottom: 4px;
+
+  p + p {
+    margin-top: 4px;
+  }
+}
+
 .filtersWrapper {
   display: grid;
   grid-template-columns: 1fr;

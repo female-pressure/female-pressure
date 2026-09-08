@@ -7,6 +7,7 @@ import type {
   PageSize,
   WorkFields,
   SortOrder,
+  UnavailableFilter,
 } from "@/interfaces/models/search"
 
 import { useState, useEffect, useMemo, useRef } from "react"
@@ -31,6 +32,7 @@ interface Props {
   availableGenres: Genres
   availableWorkFields: WorkFields
   availableLocations: { continents: Continent[] }
+  unavailableFilters: UnavailableFilter[]
 }
 
 // shown when the search route answers with something other than results: a
@@ -329,6 +331,18 @@ const MemberSearch = (props: Props) => {
           type="full-width"
         />
       </div>
+      {/* above the filter labels, and outside filtersWrapper: the z-index rules
+          in search.module.scss address its children by nth-child, so an extra
+          child here would shift all three panels. */}
+      {props.unavailableFilters.length > 0 && (
+        <div className={styles.filterErrors}>
+          {props.unavailableFilters.map(({ title, reference }) => (
+            <p key={title}>
+              the {title} filter could not be loaded [code {reference}]
+            </p>
+          ))}
+        </div>
+      )}
       <div className={styles.filtersWrapper} ref={dropdownContainerRef}>
         <LocationFilterTree
           title="location"

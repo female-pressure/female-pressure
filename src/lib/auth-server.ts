@@ -11,6 +11,7 @@ import {
 } from "@/db/models/sessionModel"
 import { SESSION_COOKIE_NAME, isAdminRole } from "@/lib/auth-plugin"
 import { ADMIN_SECTION_MIN_LEVEL, hasAdminLevel } from "@/lib/adminAccess"
+import { logError } from "@/lib/log"
 
 export class AuthenticationError extends Error {}
 
@@ -42,6 +43,11 @@ function parseCookies(cookieHeader: string): Record<string, string> {
   })
   return cookies
 }
+
+// next's own errors - notFound(), redirect(), the dynamic-rendering bailouts -
+// travel as thrown errors carrying a digest. a database error carries none.
+const hasDigest = (error: unknown) =>
+  typeof (error as { digest?: unknown } | null)?.digest === "string"
 
 /**
  * Get the current session on the server side.
@@ -101,8 +107,19 @@ export async function auth(): Promise<Session | null> {
       needsRefresh,
       sessionToken,
     }
-  } catch {
-    // Session fetch failed, return null
+  } catch (error) {
+    // Session fetch failed, return null.
+    //
+    // Logged because the answer is indistinguishable from "no session", the
+    // same as in api/auth/get-session: this is the session read behind every
+    // guarded route, action and page, so a database outage signs everyone out
+    // at once and without this line nothing says so.
+    //
+    // Only errors of our own: next's control-flow and bailout errors travel
+    // through here carrying a digest, and are not failures.
+    if (!hasDigest(error)) {
+      logError(error)
+    }
     return null
   }
 }

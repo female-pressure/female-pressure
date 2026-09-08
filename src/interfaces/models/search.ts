@@ -17,6 +17,13 @@ interface Location {
   country: string
 }
 
+// a filter panel whose data failed to load, so the search page can say which
+// one and with which code instead of taking the whole page to error.tsx
+interface UnavailableFilter {
+  title: string
+  reference: string
+}
+
 interface Member {
   bookmarked: boolean | null
   name: string
@@ -76,5 +83,6 @@ export type {
   MemberSearchResult,
   SortOrder,
   SitemapMember,
+  UnavailableFilter,
   AdminMemberSearchOption,
 }

@@ -2,7 +2,7 @@ import { NextResponse, NextRequest } from "next/server"
 import { notFound } from "next/navigation"
 import { auth } from "@/lib/auth-server"
 import { addBookmark, removeBookmark } from "@/db/models/memberModel"
-import { genericDatabaseError } from "@/lib/validation/databaseErrors"
+import { databaseErrorResult } from "@/lib/validation/databaseErrors"
 
 type Params = Promise<{ slug: string }>
 
@@ -23,10 +23,7 @@ export async function POST(
     const result = await addBookmark(memberId, slug)
     return NextResponse.json({ result })
   } catch (error) {
-    return NextResponse.json(
-      { error: genericDatabaseError(error) },
-      { status: 500 }
-    )
+    return NextResponse.json(databaseErrorResult(error), { status: 500 })
   }
 }
 
@@ -45,9 +42,6 @@ export async function DELETE(
     const result = await removeBookmark(memberId, slug)
     return NextResponse.json({ result })
   } catch (error) {
-    return NextResponse.json(
-      { error: genericDatabaseError(error) },
-      { status: 500 }
-    )
+    return NextResponse.json(databaseErrorResult(error), { status: 500 })
   }
 }
