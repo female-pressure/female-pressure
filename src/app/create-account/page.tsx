@@ -32,20 +32,11 @@ interface Props {
 const CreateAccountPage = async ({ searchParams }: Props) => {
   await connection()
 
-  // a create-account link is a logged-out flow: sign a logged-in visitor out
-  // and return them here so they complete it logged out (the token, not the
-  // session, authenticates this page)
-  const session = await auth()
-  const isLoggedIn = !!session?.user?.memberId
-
   const cookieStore = await cookies()
 
   const { token } = await searchParams
   if (!token) {
     return notFound()
-  }
-  if (isLoggedIn) {
-    return <SignOutAndReturn to={`/create-account?token=${token}`} />
   }
 
   // the welcome cookie is set by the CreateAccountForm when all went down well
@@ -77,6 +68,16 @@ const CreateAccountPage = async ({ searchParams }: Props) => {
       </FlowResult>
     )
   }
+
+  // a create-account link is a logged-out flow: sign a logged-in visitor out
+  // and return them here so they complete it logged out (the token, not the
+  // session, authenticates this page). only for a link that still works, so
+  // coming back to a spent one does not log the new member out again
+  const session = await auth()
+  if (session?.user?.memberId) {
+    return <SignOutAndReturn to={`/create-account?token=${token}`} />
+  }
+
   const {
     member_id,
     disclose,
