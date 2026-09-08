@@ -5,6 +5,7 @@ import React, { useState } from "react"
 import { ZodError } from "zod"
 import { verifyEmailSchema } from "@/lib/validation/schemas"
 import { fromZodError } from "@/lib/validation"
+import { internalServerError } from "@/lib/validation/errorMessages"
 import InputError from "../form/InputError"
 import GdprCheckbox from "./GdprCheckbox"
 
@@ -52,17 +53,37 @@ const VerifyEmailForm = (props: Props) => {
       return
     }
 
+    // errors arrive as a list, except from the zod branch, which sends the
+    // field map. neither is guaranteed when the route throws, so the body is
+    // parsed defensively and flattened to messages before anything is shown.
+    const messagesFrom = (body: unknown): string[] => {
+      const errors = (body as { errors?: unknown } | null)?.errors
+      if (Array.isArray(errors)) {
+        return errors.filter(
+          (entry): entry is string => typeof entry === "string"
+        )
+      }
+      if (errors && typeof errors === "object") {
+        return Object.values(errors)
+          .flat()
+          .filter((entry): entry is string => typeof entry === "string")
+      }
+      return []
+    }
+
+    const result = await response.json().catch(() => null)
+
     if (!response.ok) {
-      const result = await response.json()
-      setEmailError(result.errors.join("; "))
+      const messages = messagesFrom(result)
+      setEmailError(messages.length ? messages.join("; ") : internalServerError)
       return
     }
 
-    const result = await response.json()
-    if (result.success) {
+    if (result?.success) {
       setEmailSentTo(data.email)
     } else {
-      setEmailError(result.errors.join("; "))
+      const messages = messagesFrom(result)
+      setEmailError(messages.length ? messages.join("; ") : internalServerError)
     }
   }
 

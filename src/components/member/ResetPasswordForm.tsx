@@ -7,6 +7,7 @@ import SubmitButton from "../form/SubmitButton"
 import Password from "./Password"
 
 import styles from "../form/Form.module.scss"
+import { internalServerError } from "@/lib/validation/errorMessages"
 
 interface Props {
   token: string
@@ -47,8 +48,13 @@ const ResetPasswordForm = (props: Props) => {
       setErrors(undefined)
       router.push("/member/reset-password-success")
     } else {
-      const result = await response.json()
-      setErrors(result.errors)
+      // the status is checked first and the body parsed defensively: a route
+      // that throws answers with something that is not json, and parsing it
+      // here used to reject before anything could be shown.
+      const result = (await response.json().catch(() => null)) as {
+        errors?: string[]
+      } | null
+      setErrors(result?.errors ?? [internalServerError])
     }
   }
 
