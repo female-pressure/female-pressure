@@ -1,0 +1,9 @@
+@use "@/styles/variables.module.scss" as *;
+
+.notifyRow {
+  align-self: end;
+  align-items: center;
+  height: 40px;
+  margin-bottom: $mini-gap;
+  padding-top: 0;
+}

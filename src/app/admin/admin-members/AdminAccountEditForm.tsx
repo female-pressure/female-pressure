@@ -91,7 +91,11 @@ const AdminAccountEditForm = ({
         <AdminMemberCommentField memberId={memberId} comment={member.comment} />
         {isMemberEditable(member.member_status) && (
           <>
-            <AdminForceLogoutForm memberId={memberId} />
+            <AdminForceLogoutForm
+              memberId={memberId}
+              email={member.email}
+              emailTobe={member.email_tobe}
+            />
             <AdminDeleteMemberForm memberId={memberId} onDeleted={onDeleted} />
           </>
         )}

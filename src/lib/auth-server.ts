@@ -2,7 +2,7 @@ import type { Role } from "@/interfaces/Role"
 import type AdminLevel from "@/interfaces/AdminLevel"
 import { headers } from "next/headers"
 import { NextResponse } from "next/server"
-import { forbidden } from "next/navigation"
+import { forbidden, redirect } from "next/navigation"
 import { getMemberById } from "@/db/models/authModel"
 import {
   getSessionByToken,
@@ -184,14 +184,26 @@ export async function requireAdminSection(
 }
 
 /**
- * Page guard for admin sections. Throws the forbidden() interrupt (which renders
- * app/forbidden.tsx) unless the current session is an admin whose level meets
- * `minimum`. Used by the per-section admin layouts to block direct URL access,
- * mirroring the header menu's canAccess check so the two stay consistent.
+ * Page guard for admin sections. Used by the per-section admin layouts to block
+ * direct URL access, mirroring the header menu's canAccess check so the two stay
+ * consistent.
+ *
+ * Two different refusals, the same split the admin layout makes: nobody logged
+ * in goes to the login page, because that is a missing session and not a denied
+ * one, while an admin whose level is below `minimum` gets the forbidden()
+ * interrupt (which renders app/forbidden.tsx).
+ *
+ * The middleware cannot make the first call: it only sees whether a session
+ * cookie exists. An expired or revoked session still carries one, so it arrives
+ * here, and without the redirect it would be told it is not authorized when what
+ * it needs is to log in again.
  */
 export async function requireAdminLevel(minimum: AdminLevel): Promise<void> {
   const session = await auth()
-  if (!session?.user?.isAdmin || !hasAdminLevel(session.user.role, minimum)) {
+  if (!session?.user?.memberId) {
+    redirect("/member/login")
+  }
+  if (!session.user.isAdmin || !hasAdminLevel(session.user.role, minimum)) {
     forbidden()
   }
 }

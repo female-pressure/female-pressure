@@ -1,6 +1,6 @@
 "use server"
 
-import { requireSuperadmin } from "@/lib/auth-server"
+import { requireSuperadmin, requireSuperadminSession } from "@/lib/auth-server"
 import { MemberNotFoundError } from "@/db/db"
 import {
   memberDeletedDuringEditError,
@@ -14,6 +14,7 @@ import {
 } from "@/db/models/nameModel"
 import {
   deleteMember,
+  getMemberNotifyAddress,
   getMemberStatus,
   updateMember,
 } from "@/db/models/memberModel"
@@ -23,6 +24,7 @@ import {
 } from "@/db/models/memberApplicationModel"
 import { sendMail } from "@/lib/email"
 import { InviteRevokedEmail } from "@/email/InviteRevokedEmail"
+import { LoggedOutEmail } from "@/email/LoggedOutEmail"
 import { InviteAdminOnlyEmail } from "@/email/InviteAdminOnlyEmail"
 import { getMaxCatalogInterval } from "@/db/models/maxCatalogModel"
 import { formatDuration } from "@/lib/timeFormat"
@@ -319,18 +321,44 @@ export async function deleteMemberAsAdmin(memberId: string) {
  * still log in has the better tool: changing their password revokes every
  * other session by itself. the password stays valid.
  */
-export async function logOutMemberAsAdmin(memberId: string): Promise<{
+export async function logOutMemberAsAdmin(
+  memberId: string,
+  notify = false
+): Promise<{
   success: boolean
   count?: number
+  notifiedAt?: string | null
+  self?: boolean
   error?: string
 }> {
-  const authError = await requireSuperadmin()
-  if (authError) {
-    return { success: false, error: authError }
+  const { problem, session } = await requireSuperadminSession()
+  if (problem) {
+    return { success: false, error: problem }
   }
 
+  // read before the delete: nothing here depends on the sessions, but the
+  // address is worth having in hand before anything is destroyed
+  const member = notify ? await getMemberNotifyAddress(memberId) : null
+
   const count = await deleteAllSessionsForMember(memberId)
-  return { success: true, count }
+
+  if (notify && member?.email) {
+    // the send must not fail the action: the sessions are already gone, and a
+    // bounce from a stale email_tobe comes back to machine@ hours later anyway
+    sendMail(member.email, LoggedOutEmail(member.greeting_name ?? ""))
+  }
+
+  return {
+    success: true,
+    count,
+    notifiedAt: notify ? (member?.email ?? null) : undefined,
+    // a superadmin can do this to their own account, and then the session this
+    // request runs on is one of the ones just deleted. the caller has to leave
+    // the admin area itself, with a full page load: a redirect from here, or
+    // anything that lets react re-render this route first, hits AdminGate with
+    // no session and renders the forbidden page instead
+    self: String(session.user.memberId) === String(memberId),
+  }
 }
 
 // Revokes a pending admin_only invite (superadmin only): hard-deletes the

@@ -1,6 +1,6 @@
 import { Suspense } from "react"
 import { connection } from "next/server"
-import { forbidden } from "next/navigation"
+import { forbidden, redirect } from "next/navigation"
 import AdminHeaderDesktop from "@/components/header/desktop/AdminHeaderDesktop"
 import { auth } from "@/lib/auth-server"
 
@@ -28,10 +28,13 @@ async function AdminGate({ children }: { children: React.ReactNode }) {
   await connection()
 
   const session = await auth()
-  const isLoggedIn = !!session?.user
-  const isAdmin = !!session?.user?.isAdmin
 
-  if (!isAdmin) {
+  if (!session?.user?.memberId) {
+    redirect("/member/login")
+  }
+
+  // logged in, but not an admin: this one really is forbidden
+  if (!session.user.isAdmin) {
     forbidden()
     return
   }
@@ -40,9 +43,9 @@ async function AdminGate({ children }: { children: React.ReactNode }) {
   return (
     <>
       <AdminHeaderDesktop
-        isLoggedIn={isLoggedIn}
+        isLoggedIn={true}
         isLoading={false}
-        isAdmin={isAdmin}
+        isAdmin={true}
         role={role}
       />
       <main>{children}</main>

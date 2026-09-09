@@ -11,6 +11,7 @@ import type {
 import { z } from "zod"
 import { Result, ok, err } from "neverthrow"
 import {
+  fetchOne,
   runQuery,
   runUpdateQuery,
   withTransaction,
@@ -655,6 +656,41 @@ async function getMember(memberId: string): Promise<Member> {
   return result[0] as Member
 }
 
+/*
+ * the address to notify this member at, and the name to greet them by.
+ *
+ * COALESCE(email, email_tobe) because a large part of the legacy membership
+ * never verified: their address sits in email_tobe only. Those addresses often
+ * still work and are the only way to reach those members, so they are used
+ * rather than skipped, and the caller is told which of the two it got so the
+ * admin can judge. Members with neither column set return a null address.
+ *
+ * No member_status filter: an admin acting on an account needs to reach it
+ * whatever state it is in.
+ */
+async function getMemberNotifyAddress(
+  memberId: string,
+  executor?: Executor
+): Promise<{
+  email: string | null
+  email_verified: boolean
+  greeting_name: string | null
+} | null> {
+  const query = `
+    SELECT COALESCE(email, email_tobe) AS email
+         , email IS NOT NULL AS email_verified
+         , COALESCE(nickname, first_name) AS greeting_name
+      FROM members
+     WHERE member_id = $1
+  `
+  const result = await runQuery<{
+    email: string | null
+    email_verified: boolean
+    greeting_name: string | null
+  }>(query, [memberId], executor)
+  return fetchOne(result)
+}
+
 // whether this member currently has a last name, so the admin panel can tolerate
 // a missing one (roughly 160 legacy rows) without allowing an existing one to be
 // deleted. read from the database, never from the submitted payload, which the
@@ -1021,6 +1057,7 @@ export {
   fetchAdminMemberById,
   addBookmark,
   getMember,
+  getMemberNotifyAddress,
   getMemberStatus,
   getMemberProfileData,
   getSitemapData,
