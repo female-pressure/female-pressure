@@ -1,4 +1,5 @@
 @use "../../styles/variables.module" as v;
+@use "../../styles/mixins.module" as m;
 
 .category {
   max-width: v.$content-max-width;
@@ -74,4 +75,48 @@
   &.rotated180 {
     transform: rotate(180deg);
   }
+}
+
+.searchRow {
+  max-width: v.$content-max-width;
+  margin-bottom: v.$small-gap;
+}
+
+.searchBox {
+  @include m.search-box;
+  width: 100%;
+}
+
+.searchSummary {
+  margin-top: 4px;
+  font-size: 14px;
+  color: v.$ocean;
+}
+
+// a category with no matches stays in place as navigation, but reads as
+// out of play and does not open
+.categoryDimmed {
+  opacity: 0.45;
+}
+
+.categoryTitleInert {
+  cursor: default;
+
+  &:hover {
+    background-color: transparent;
+  }
+}
+
+// a category holding matches wears the mint the page uses everywhere for "this
+// one is active". declared after the inert rule so it holds on hover too,
+// where that rule would clear it
+.categoryTitleMatch {
+  &,
+  &:hover {
+    background-color: v.$mint;
+  }
+}
+
+.noTransition {
+  transition: none;
 }

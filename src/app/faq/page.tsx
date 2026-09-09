@@ -1,6 +1,7 @@
 import type Category from "@/interfaces/models/faq"
 
 import { faqData } from "./faqData"
+import { buildAnswerIndex } from "./answerText"
 import AccordionFAQ from "@/components/faq/AccordionFAQ"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import type { Metadata } from "next"
@@ -19,7 +20,10 @@ const FaqPage = async () => {
     <>
       <ScrollToTopOnMount />
       <h1>frequently asked questions</h1>
-      <AccordionFAQ categories={categories} />
+      <AccordionFAQ
+        categories={categories}
+        answerIndex={buildAnswerIndex(categories)}
+      />
     </>
   )
 }
