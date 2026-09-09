@@ -30,7 +30,7 @@ const faqData = [
             <p>
               you don't have to be a musician or dj. we welcome booking agents,
               promoters, curators, cultural workers, researchers, journalists,
-              dancers and many more professionals whose work is centered around
+              dancers, and many more professionals whose work is centered around
               music and its culture.
             </p>
           </>
@@ -77,6 +77,32 @@ const faqData = [
         ),
       },
       {
+        question: "how do you treat member data?",
+        answer: (
+          <>
+            <p>
+              apart from what you choose to show on your profile, your data
+              reaches only our host in germany [it stays in the eu], the admins
+              who run the network, and authorities where the law requires it. we
+              do not sell member data and we do not share it for advertising.
+            </p>
+            <p>
+              keep in mind that anything public can be read by anyone, search
+              engines included, and they may keep a copy for a while after you
+              change or delete it.
+            </p>
+            <p>
+              what we collect, why, how long we keep it, and how to have it
+              removed is all in our{" "}
+              <Link scroll={true} href="/privacy" className="clickLink">
+                privacy notice
+              </Link>
+              .
+            </p>
+          </>
+        ),
+      },
+      {
         question: "can men become members, too?",
         answer: <p>yes, transgender men are very welcome to join.</p>,
       },
@@ -89,7 +115,7 @@ const faqData = [
           "i'm not sure if i ever joined female:pressure. how can i find out?",
         answer: (
           <p>
-            you can search for your artist name in our{" "}
+            you can search for your name in our{" "}
             <Link scroll={true} href="/search" className="clickLink">
               member search
             </Link>
@@ -129,25 +155,6 @@ const faqData = [
         ),
       },
       {
-        question:
-          "i don't want to be listed in the database anymore. what should i do?",
-        answer: (
-          <p>
-            you can log in and delete your entry from the database in your
-            account settings. in case you can't remember your login credentials,
-            please use the{" "}
-            <Link
-              scroll={true}
-              href="/member/forgot-password"
-              className="clickLink"
-            >
-              forgot password
-            </Link>{" "}
-            link.
-          </p>
-        ),
-      },
-      {
         question: "why is [famous female dj] not listed in your database?",
         answer: (
           <p>
@@ -180,6 +187,37 @@ const faqData = [
             touch with the person and ask them to update their entry or find a
             working link or contact information.
           </p>
+        ),
+      },
+      {
+        question: "can i leave the network and delete my profile?",
+        answer: (
+          <>
+            <p>
+              you can log in and delete your profile in your{" "}
+              <Link
+                scroll={true}
+                href="/member/account-settings"
+                className="clickLink"
+              >
+                account settings
+              </Link>
+              . in case you can't remember your login credentials, please use
+              the{" "}
+              <Link
+                scroll={true}
+                href="/member/forgot-password"
+                className="clickLink"
+              >
+                forgot password
+              </Link>{" "}
+              link.
+            </p>
+            <p>
+              the mailing list is separate. if you are subscribed and no longer
+              want to receive it, unsubscribe there as well.
+            </p>
+          </>
         ),
       },
     ],
@@ -424,15 +462,58 @@ const faqData = [
     ],
   },
   {
-    catTitle: "login and public artist profile",
+    catTitle: "login and member profile",
     items: [
       {
         question: "my profile has outdated info. can i update it?",
         answer: (
           <p>
             yes, every member listed in the database can log in and update their
-            profile. please use the login tab from the main menu.
+            profile in the{" "}
+            <Link
+              scroll={true}
+              href="/member/profile-settings"
+              className="clickLink"
+            >
+              profile settings
+            </Link>
+            .
           </p>
+        ),
+      },
+      {
+        question: "who can see the information in my profile?",
+        answer: (
+          <>
+            <p>
+              you decide field by field, in your{" "}
+              <Link
+                scroll={true}
+                href="/member/profile-settings"
+                className="clickLink"
+              >
+                profile settings
+              </Link>
+              . there are three levels:
+            </p>
+            <p>
+              public: anyone visiting the site, and search engines with them. a
+              profile always shows your display name, your primary web link,
+              your location, and your work fields; they are mandatory. your
+              music genres, further web links, affiliations, and booking
+              information are public as well, if you add them.
+            </p>
+            <p>members: signed in members of the network and the admins.</p>
+            <p>
+              private: only the admins. something you fill in but choose not to
+              share sits here: it is stored, and no visitor and no other member
+              sees it.
+            </p>
+            <p>
+              your email address can sit at any of the three levels, whichever
+              you choose.
+            </p>
+          </>
         ),
       },
       {
