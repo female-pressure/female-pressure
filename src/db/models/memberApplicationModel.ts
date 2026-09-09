@@ -354,8 +354,8 @@ async function fetchJoinRequests(): Promise<JoinRequest[]> {
                            CASE
                              WHEN m.first_name IS NOT NULL
                               AND m.last_name IS NOT NULL
-                              AND fp_admin.lt_unaccent(dm.first_name) = fp_admin.lt_unaccent(m.first_name)
-                              AND fp_admin.lt_unaccent(dm.last_name) = fp_admin.lt_unaccent(m.last_name)
+                              AND fp_admin.lt_unaccent_flat(dm.first_name) = fp_admin.lt_unaccent_flat(m.first_name)
+                              AND fp_admin.lt_unaccent_flat(dm.last_name) = fp_admin.lt_unaccent_flat(m.last_name)
                              THEN 'name'
                            END,
                            CASE
@@ -369,7 +369,10 @@ async function fetchJoinRequests(): Promise<JoinRequest[]> {
                                              'alias'::name_type,
                                              'band'::name_type
                                            )
-                                       AND nx.search_name = fp_admin.lt_unaccent(m.display_name_tobe)
+                                       AND (
+                                             nx.flat_name = fp_admin.lt_unaccent_flat(m.display_name_tobe)
+                                             OR nx.search_name = fp_admin.lt_unaccent(m.display_name_tobe)
+                                           )
                                   )
                              THEN 'artist name'
                            END,
@@ -386,8 +389,8 @@ async function fetchJoinRequests(): Promise<JoinRequest[]> {
                            (
                              m.first_name IS NOT NULL
                              AND m.last_name IS NOT NULL
-                             AND fp_admin.lt_unaccent(dm.first_name) = fp_admin.lt_unaccent(m.first_name)
-                             AND fp_admin.lt_unaccent(dm.last_name) = fp_admin.lt_unaccent(m.last_name)
+                             AND fp_admin.lt_unaccent_flat(dm.first_name) = fp_admin.lt_unaccent_flat(m.first_name)
+                             AND fp_admin.lt_unaccent_flat(dm.last_name) = fp_admin.lt_unaccent_flat(m.last_name)
                            )
                            OR (
                              m.display_name_tobe IS NOT NULL
@@ -400,7 +403,10 @@ async function fetchJoinRequests(): Promise<JoinRequest[]> {
                                             'alias'::name_type,
                                             'band'::name_type
                                           )
-                                      AND nx.search_name = fp_admin.lt_unaccent(m.display_name_tobe)
+                                      AND (
+                                            nx.flat_name = fp_admin.lt_unaccent_flat(m.display_name_tobe)
+                                            OR nx.search_name = fp_admin.lt_unaccent(m.display_name_tobe)
+                                          )
                                  )
                            )
                            OR (
