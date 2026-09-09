@@ -172,6 +172,19 @@ form.inputForm {
     color: white;
   }
 
+  // neutral secondary button: the accent-coloured sibling of .warning, for the
+  // safe half of a confirm pair that is not a deletion (cancel, keep, stay)
+  &.secondary {
+    border: 2px solid var(--fp-accent, #{v.$mint});
+    background-color: white;
+    color: var(--fp-accent-text, #{v.$teal});
+  }
+
+  // second button of a stacked pair (the "no, don't ..." half of a confirm)
+  &.stacked {
+    margin-top: 10px;
+  }
+
   &.noTopMargin {
     margin-top: 0;
     margin-bottom: v.$mini-gap;

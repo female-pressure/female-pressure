@@ -12,6 +12,7 @@ import FloatingMessage from "@/components/shared/FloatingMessage"
 import DisplayNameForm from "./DisplayNameForm"
 import EmailForm from "./EmailForm"
 import PasswordChangeForm from "./PasswordChangeForm"
+import LogOutOtherDevicesForm from "./LogOutOtherDevicesForm"
 import MailingListForm from "./MailingListForm"
 import DeleteAccountForm from "./DeleteAccountForm"
 
@@ -90,6 +91,7 @@ const AccountSettingsForm = ({
       <Lockable locked={isLocked}>
         <MailingListForm isAdminOnly={isAdminOnly} />
       </Lockable>
+      <LogOutOtherDevicesForm />
       <DeleteAccountForm isAdminOnly={isAdminOnly} />
     </>
   )

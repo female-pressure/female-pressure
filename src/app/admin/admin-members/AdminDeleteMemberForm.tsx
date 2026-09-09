@@ -105,9 +105,9 @@ const AdminDeleteMemberForm = ({ memberId, onDeleted }: Props) => {
               disabled={pending}
               className={classnames(
                 styles.submitButton,
-                styles.accountSettings
+                styles.accountSettings,
+                styles.stacked
               )}
-              style={{ marginTop: 10 }}
               onClick={() => setConfirming(false)}
             >
               no, keep member

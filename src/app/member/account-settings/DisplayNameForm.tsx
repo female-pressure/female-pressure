@@ -255,8 +255,11 @@ const DisplayNameForm = ({ profile, slugChangeInterval }: Props) => {
         ) : (
           <button
             type="button"
-            className={classNames(styles.submitButton, styles.warning)}
-            style={{ marginTop: 10 }}
+            className={classNames(
+              styles.submitButton,
+              styles.warning,
+              styles.stacked
+            )}
             onClick={handleDisplayNameButtonClick}
             disabled={!!errors?.display_name}
           >

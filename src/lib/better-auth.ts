@@ -14,7 +14,7 @@ export const auth = betterAuth({
     // Custom plugin for female:pressure authentication
     // - Authenticates against members table
     // - Creates database-backed sessions in sessions table
-    // - Handles sign-in, sign-out, sign-out-all
+    // - Handles sign-in and sign-out
     fpAuthPlugin(),
   ],
 })

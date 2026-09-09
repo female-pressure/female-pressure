@@ -311,6 +311,28 @@ export async function deleteMemberAsAdmin(memberId: string) {
   return { success: true }
 }
 
+/*
+ * ends every session of one member (superadmin only).
+ *
+ * for accounts whose owner can no longer act on their own: someone who has
+ * died, lost access to their mailbox, or cannot be reached. a member who can
+ * still log in has the better tool: changing their password revokes every
+ * other session by itself. the password stays valid.
+ */
+export async function logOutMemberAsAdmin(memberId: string): Promise<{
+  success: boolean
+  count?: number
+  error?: string
+}> {
+  const authError = await requireSuperadmin()
+  if (authError) {
+    return { success: false, error: authError }
+  }
+
+  const count = await deleteAllSessionsForMember(memberId)
+  return { success: true, count }
+}
+
 // Revokes a pending admin_only invite (superadmin only): hard-deletes the
 // incomplete invited row and emails the invitee that the invitation is no
 // longer valid. Mirrors revokeApproval for normal pending accounts.

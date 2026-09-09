@@ -11,7 +11,6 @@ import { login, AuthenticationFailure } from "@/db/models/authModel"
 import {
   createSession,
   deleteSession,
-  deleteAllSessionsForMember,
   deleteExpiredSessions,
   SESSION_DURATION_MS,
 } from "@/db/models/sessionModel"
@@ -164,62 +163,6 @@ export const fpAuthPlugin = () => ({
         })
 
         return ctx.json({ success: true })
-      }
-    ),
-
-    // Sign out from all devices - delete all sessions for member
-    signOutAllFp: createAuthEndpoint(
-      "/sign-out-all/fp",
-      {
-        method: "POST",
-        metadata: {
-          openapi: {
-            summary: "Sign out from all devices",
-            description: "Deletes all sessions for the current user",
-          },
-        },
-      },
-      async (ctx) => {
-        // Get session token from cookie
-        const token = ctx.getCookie(SESSION_COOKIE_NAME)
-
-        if (!token) {
-          return ctx.json({ success: false, error: "Not authenticated" })
-        }
-
-        // Import here to avoid circular dependency
-        const { getSessionByToken } = await import("@/db/models/sessionModel")
-
-        // Get current session to find member_id
-        const session = await getSessionByToken(token)
-
-        if (!session) {
-          // Clear invalid cookie
-          ctx.setCookie(SESSION_COOKIE_NAME, "", {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === "production",
-            sameSite: "lax",
-            path: "/",
-            maxAge: 0,
-          })
-          return ctx.json({ success: false, error: "Session not found" })
-        }
-
-        // Delete all sessions for this member
-        const deletedCount = await deleteAllSessionsForMember(
-          session.member_id.toString()
-        )
-
-        // Clear the session cookie
-        ctx.setCookie(SESSION_COOKIE_NAME, "", {
-          httpOnly: true,
-          secure: process.env.NODE_ENV === "production",
-          sameSite: "lax",
-          path: "/",
-          maxAge: 0,
-        })
-
-        return ctx.json({ success: true, deletedSessions: deletedCount })
       }
     ),
   },

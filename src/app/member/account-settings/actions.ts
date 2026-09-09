@@ -204,6 +204,33 @@ export async function changePassword(state: unknown, formData: FormData) {
   }
 }
 
+/*
+ * ends every session except the one this request came from: a borrowed laptop,
+ * a phone that is gone, a browser somewhere that was never logged out. the
+ * password is untouched.
+ */
+export async function logOutOtherDevices(): Promise<{
+  success: boolean
+  count?: number
+  error?: string
+}> {
+  try {
+    const session = await auth()
+    if (!session?.user.memberId) {
+      return { success: false, error: "not logged in" }
+    }
+
+    const count = await deleteOtherSessionsForMember(
+      session.user.memberId,
+      session.sessionToken
+    )
+
+    return { success: true, count }
+  } catch (error) {
+    return { success: false, error: genericDatabaseError(error) }
+  }
+}
+
 export async function subscribeToMailingList() {
   try {
     const session = await auth()

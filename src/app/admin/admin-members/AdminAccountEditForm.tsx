@@ -9,6 +9,7 @@ import AdminDisplayNameForm from "./AdminDisplayNameForm"
 import AdminSlugEditForm from "./AdminSlugEditForm"
 import AdminStatusForm from "./AdminStatusForm"
 import AdminMemberCommentField from "./AdminMemberCommentField"
+import AdminForceLogoutForm from "./AdminForceLogoutForm"
 import AdminDeleteMemberForm from "./AdminDeleteMemberForm"
 import AdminRevokeInviteForm from "./AdminRevokeInviteForm"
 import AdminResendInviteForm from "./AdminResendInviteForm"
@@ -89,7 +90,10 @@ const AdminAccountEditForm = ({
         <AdminMemberInfoFields member={member} />
         <AdminMemberCommentField memberId={memberId} comment={member.comment} />
         {isMemberEditable(member.member_status) && (
-          <AdminDeleteMemberForm memberId={memberId} onDeleted={onDeleted} />
+          <>
+            <AdminForceLogoutForm memberId={memberId} />
+            <AdminDeleteMemberForm memberId={memberId} onDeleted={onDeleted} />
+          </>
         )}
       </div>
     </div>
