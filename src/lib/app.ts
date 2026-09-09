@@ -48,3 +48,6 @@ export function buildPodcastCoverUrl(cover: string) {
 
 export const onProtectedPage = (urlPath: string) =>
   urlPath.startsWith("/member") || urlPath.startsWith("/admin")
+
+export const logoutTarget = (urlPath: string) =>
+  onProtectedPage(urlPath) ? "/member/login" : urlPath

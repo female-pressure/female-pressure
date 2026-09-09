@@ -4,7 +4,7 @@ import React, { useMemo } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { signOut } from "@/lib/auth-client"
-import { onProtectedPage } from "@/lib/app"
+import { logoutTarget } from "@/lib/app"
 
 import "@/styles/variables.module.scss"
 import styles from "./MemberAreaMenu.module.scss"
@@ -16,9 +16,7 @@ interface Props {
 
 const UserMenu = ({ isAdmin, setOpen }: Props) => {
   const pathname = usePathname()
-  const handleLogout = onProtectedPage(pathname)
-    ? () => signOut({ redirectTo: "/member/login" })
-    : () => signOut()
+  const handleLogout = () => signOut({ redirectTo: logoutTarget(pathname) })
 
   const menuItems = useMemo(
     () => [

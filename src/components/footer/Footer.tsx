@@ -6,7 +6,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import Image from "next/image"
 import { useSession, signOut } from "@/lib/auth-client"
-import { onProtectedPage } from "@/lib/app"
+import { logoutTarget } from "@/lib/app"
 import PublicEmail from "@/components/shared/PublicEmail"
 import { EMAILS } from "@/lib/publicEmail"
 import styles from "./Footer.module.scss"
@@ -129,11 +129,7 @@ const Footer = ({ forAdminRoute = false }: Props) => {
 
   function handleLogout(ev: OnNavigateEventHandler) {
     ev.preventDefault()
-    if (onProtectedPage(pathname)) {
-      signOut({ redirectTo: "/member/login" })
-    } else {
-      signOut()
-    }
+    signOut({ redirectTo: logoutTarget(pathname) })
   }
 
   return (
