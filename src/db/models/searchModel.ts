@@ -44,7 +44,10 @@ WHERE m.member_status >= 'member'
     FROM names searchable_name
     WHERE searchable_name.member_id = m.member_id
       AND searchable_name.name_type IN ('display_name', 'alias', 'band')
-      AND searchable_name.search_name LIKE '%' || lt_unaccent($1) || '%'
+      AND (
+        searchable_name.search_name LIKE '%' || lt_unaccent($1) || '%'
+        OR searchable_name.flat_name LIKE '%' || lt_unaccent_flat($1) || '%'
+      )
   )
 ORDER BY
   CASE
@@ -302,68 +305,72 @@ const baseSelect = `
 `
 
 const searchSubselect = (dollar: number) => `
-            SELECT m.member_id
-                 , m.slug
-                 , m.year_deceased
-                 , 0 AS sorter
-              FROM members m
-              JOIN names n
-                   ON n.member_id = m.member_id
-                   AND n.name_type = 'display_name'::name_type
-             WHERE n.search_name LIKE '%' || lt_unaccent($${dollar}) || '%'
-                   AND m.member_status >= 'member'
+            SELECT member_id
+                 , slug
+                 , year_deceased
+                 , MIN(sorter) AS sorter
+              FROM (
+                  SELECT m.member_id
+                       , m.slug
+                       , m.year_deceased
+                       , CASE
+                           WHEN n.search_name LIKE '%' || lt_unaccent($${dollar}) || '%'
+                           THEN 0
+                           ELSE 1
+                         END AS sorter
+                    FROM members m
+                    JOIN names n
+                         ON n.member_id = m.member_id
+                         AND n.name_type IN (
+                             'display_name'::name_type
+                             , 'alias'::name_type
+                             , 'band'::name_type
+                         )
+                   WHERE (
+                           n.search_name LIKE '%' || lt_unaccent($${dollar}) || '%'
+                           OR n.flat_name LIKE '%' || lt_unaccent_flat($${dollar}) || '%'
+                         )
+                         AND m.member_status >= 'member'
 
-             UNION
+                   UNION ALL
 
-            SELECT m.member_id
-                 , m.slug
-                 , m.year_deceased
-                 , 1 as sorter
-              FROM members m
-              JOIN names n
-                   ON n.member_id = m.member_id
-                   AND (
-                       n.name_type = 'alias'::name_type
-                       OR n.name_type = 'band'::name_type
-                   )
-             WHERE n.search_name LIKE '%' || lt_unaccent($${dollar}) || '%'
-                   AND m.member_status >= 'member'
+                  SELECT m.member_id
+                       , m.slug
+                       , m.year_deceased
+                       , 2 AS sorter
+                    FROM members m
+                    JOIN geo_conn gc
+                         ON gc.member_id = m.member_id
+                    JOIN geo.geo_v g on g.geo_id = gc.geo_id
+                   WHERE (
+                           g.search_name LIKE '%' || lt_unaccent($${dollar}) || '%'
+                           OR g.country ILIKE  '%' || $${dollar} || '%'
+                           OR g.continent ILIKE  '%' || $${dollar} || '%'
+                         )
+                         AND m.member_status >= 'member'
 
-             UNION
+                   UNION ALL
 
-            SELECT m.member_id
-                 , m.slug
-                 , m.year_deceased
-                 , 2 as sorter
-              FROM members m
-              JOIN geo_conn gc
-                   ON gc.member_id = m.member_id
-              JOIN geo.geo_v g on g.geo_id = gc.geo_id
-             WHERE (
-                      g.search_name LIKE '%' || lt_unaccent($${dollar}) || '%'
-                      OR g.country ILIKE  '%' || $${dollar} || '%'
-                      OR g.continent ILIKE  '%' || $${dollar} || '%'
-                   )
-                   AND m.member_status >= 'member'
-
-             UNION
-
-            SELECT m.member_id
-                 , m.slug
-                 , m.year_deceased
-                 , 3 as sorter
-              FROM members m
-              JOIN fieldsgenres_conn c
-                   ON m.member_id = c.member_id
-              JOIN fieldsgenres_v f
-                   ON f.name = c.name
-                   AND f.path[1] IN ('music genre', 'work field')
-                   AND f.connectable = true
-             WHERE (
-                     f.name ILIKE '%' || $${dollar} || '%'
-                     OR f.parent ILIKE '%' || $${dollar} || '%'
-                   )
-                   AND m.member_status >= 'member'
+                  SELECT m.member_id
+                       , m.slug
+                       , m.year_deceased
+                       , 2 AS sorter
+                    FROM members m
+                    JOIN fieldsgenres_conn c
+                         ON m.member_id = c.member_id
+                    JOIN fieldsgenres_v f
+                         ON f.name = c.name
+                         AND f.path[1] IN ('music genre', 'work field')
+                         AND f.connectable = true
+                   WHERE (
+                           f.name ILIKE '%' || $${dollar} || '%'
+                           OR f.parent ILIKE '%' || $${dollar} || '%'
+                         )
+                         AND m.member_status >= 'member'
+                   ) matches
+          GROUP BY member_id
+                 , slug
+                 , year_deceased
 `
 
 const baseJoins = `
