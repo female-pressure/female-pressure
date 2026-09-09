@@ -138,8 +138,21 @@ const LocationSearchField = (props: Props) => {
       )
       return
     }
+    // the body arrives after the headers, so an abort can land between the two
+    // and cut the read in half. nobody reads the answer of a cancelled request,
+    // so that is a silent return - anything else is a real failure and says so.
+    let locations
+    try {
+      locations = await response.json()
+    } catch (e: unknown) {
+      if (e instanceof Error && e.name === "AbortError") {
+        return
+      }
+      reportSearchError("the location search is not available right now")
+      return
+    }
     reportSearchError(null)
-    setLocations(await response.json())
+    setLocations(locations)
   }
 
   useEffect(() => {

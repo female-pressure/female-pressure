@@ -253,7 +253,19 @@ const MemberSearch = (props: Props) => {
       return
     }
 
-    const result = await response.json()
+    // the body arrives after the headers, so an abort can land between the two
+    // and cut the read in half. nobody reads the answer of a cancelled request,
+    // so that is a silent return - anything else is a real failure and says so.
+    let result
+    try {
+      result = await response.json()
+    } catch (e: unknown) {
+      if (e instanceof Error && e.name === "AbortError") {
+        return
+      }
+      setSearchError(searchUnavailableError)
+      return
+    }
     setSearchError(undefined)
     setTotal(result.total)
     setSearchResults(new Map(result.results.map((r: Member) => [r.slug, r])))
