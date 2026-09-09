@@ -52,8 +52,10 @@ WHERE m.member_status >= 'member'
 ORDER BY
   CASE
     WHEN display_name.search_name = lt_unaccent($1) THEN 0
-    WHEN display_name.search_name LIKE lt_unaccent($1) || '%' THEN 1
-    ELSE 2
+    WHEN display_name.flat_name = lt_unaccent_flat($1) THEN 1
+    WHEN display_name.search_name LIKE lt_unaccent($1) || '%' THEN 2
+    WHEN display_name.flat_name LIKE lt_unaccent_flat($1) || '%' THEN 3
+    ELSE 4
   END,
   display_name.search_name
 LIMIT 10
