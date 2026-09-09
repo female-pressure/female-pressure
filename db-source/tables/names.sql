@@ -12,6 +12,7 @@ CREATE TABLE fp_admin.names (
   phone tel,
   region_project text,
   search_name text GENERATED ALWAYS AS (lt_unaccent((name)::text)) STORED,
+  flat_name text GENERATED ALWAYS AS (lt_unaccent_flat((name)::text)) STORED,
   CONSTRAINT names_pkey PRIMARY KEY (member_id, name_type, rank),
   CONSTRAINT names_check CHECK ((((name_type = ANY ('{display_name,alias,band,affiliation}'::name_type[])) AND (name IS NOT NULL)) OR ((name_type = 'booking_contact'::name_type) AND ((web_link IS NOT NULL) OR (email IS NOT NULL) OR (phone IS NOT NULL))) OR ((name_type = 'link'::name_type) AND (web_link IS NOT NULL) AND (email IS NULL) AND (phone IS NULL) AND (region_project IS NULL)))),
   CONSTRAINT names_name_check CHECK ((((name)::text <> ''::text) AND ((name)::text = btrim((name)::text)))),
@@ -43,5 +44,6 @@ COMMENT ON COLUMN fp_admin.names.email IS 'email address, basically used for the
 COMMENT ON COLUMN fp_admin.names.phone IS 'international numbers only - syntax see domain tel in docs/db_types.html';
 COMMENT ON COLUMN fp_admin.names.region_project IS 'free text field to store a region and/or project - especially useful for booking_contact entries';
 COMMENT ON COLUMN fp_admin.names.search_name IS 'generated field to search for names: name without accents, lower case, no leading or trailing blanks';
+COMMENT ON COLUMN fp_admin.names.flat_name IS 'generated field to search for names: only the letters and numeric digits of the search_name - details see comment on function lt_unaccent_flat';
 
 COMMENT ON TABLE fp_admin.names IS 'all the member''s related names by name_type, with possible links (web/mail/tel) and region';
