@@ -12,7 +12,7 @@ import type { PageSize } from "@/interfaces/models/search"
 import Pager from "@/components/search/Pager"
 import PageSizeSelector from "@/components/search/PageSizeSelector"
 import SearchInput from "@/components/search/SearchInput"
-import { eventMatcher } from "@/lib/search"
+import { eventMatcher, isSearchTerm } from "@/lib/search"
 import styles from "./events.module.scss"
 import searchStyles from "@/components/search/search.module.scss"
 
@@ -36,8 +36,8 @@ const EventsList = ({ events }: { events: Events[] }) => {
   // a search reaches into the past events, so it opens that section and puts
   // the toggle back as it was once the search is cleared
   const handleSearchChange = (value: string) => {
-    const wasActive = searchTerm.trim() !== ""
-    const isActive = value.trim() !== ""
+    const wasActive = isSearchTerm(searchTerm)
+    const isActive = isSearchTerm(value)
     if (isActive && !wasActive) {
       setToggleBeforeSearch(showPast)
       setShowPast(true)
@@ -55,7 +55,7 @@ const EventsList = ({ events }: { events: Events[] }) => {
   const past = events.filter((event) => event.date < today).reverse()
 
   const trimmedSearch = searchTerm.trim()
-  const isSearching = trimmedSearch !== ""
+  const isSearching = isSearchTerm(trimmedSearch)
   const matchesTerm = eventMatcher(trimmedSearch)
   const upcomingShown = isSearching ? upcoming.filter(matchesTerm) : upcoming
   const pastShown = isSearching ? past.filter(matchesTerm) : past

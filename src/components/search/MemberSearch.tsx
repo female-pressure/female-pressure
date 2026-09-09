@@ -14,7 +14,11 @@ import { useState, useEffect, useMemo, useRef } from "react"
 import classnames from "classnames"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useSession } from "@/lib/auth-client"
-import { encodeSearchParameters, parseSearchParameters } from "@/lib/search"
+import {
+  encodeSearchParameters,
+  isSearchTerm,
+  parseSearchParameters,
+} from "@/lib/search"
 import { useClickOutside } from "@/hooks/useClickOutside"
 import FilterTree from "./FilterTree"
 import LocationFilterTree from "./LocationFilterTree"
@@ -93,7 +97,7 @@ const MemberSearch = (props: Props) => {
     ...selectedGenres,
   ]
   const activeSearch =
-    term.length >= 2 ||
+    isSearchTerm(term) ||
     selectedGenres.length > 0 ||
     selectedGenreCategories.length > 0 ||
     selectedWorkFields.length > 0 ||

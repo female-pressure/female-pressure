@@ -102,6 +102,10 @@ const urlMatcher = (term: string) => {
   }
 }
 
+const MIN_SEARCH_TERM_LENGTH = 2
+export const isSearchTerm = (term: string): boolean =>
+  term.trim().length >= MIN_SEARCH_TERM_LENGTH
+
 // each matcher below takes the term as the user typed it, normalizes it once,
 // and returns a predicate to run over the rows
 
@@ -114,6 +118,17 @@ export const linkMatcher = (term: string) => {
   const matchesUrl = urlMatcher(term)
   return (link: Link): boolean =>
     matches(link.link_name ?? "") || matchesUrl(link.link)
+}
+
+// true when the row matched only through its url. the row shows the title and
+// keeps the url in the href, so such a match is invisible to the reader and has
+// to be said out loud - the podcast pages do the same for a hit in the
+// tracklist or the description.
+export const linkUrlOnlyMatch = (term: string) => {
+  const matches = searchTermMatcher(term)
+  const matchesUrl = urlMatcher(term)
+  return (link: Link): boolean =>
+    !matches(link.link_name ?? "") && matchesUrl(link.link)
 }
 
 export const eventMatcher = (term: string) => {

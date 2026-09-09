@@ -5,7 +5,7 @@ import type { Link, Category } from "@/interfaces/models/links"
 import SearchInput from "@/components/search/SearchInput"
 import MaskedIcon from "@/components/shared/MaskedIcon"
 import clearIcon from "../../../public/symbols/xSymbol.svg"
-import { linkMatcher } from "@/lib/search"
+import { isSearchTerm, linkMatcher, linkUrlOnlyMatch } from "@/lib/search"
 import { toggle } from "@/lib/lists"
 
 import styles from "@/app/links/links.module.scss"
@@ -92,8 +92,9 @@ const Accordion: React.FC<AccordionProps> = ({ categories }) => {
     setShouldScrollTop(false)
   }, [shouldScrollTop])
 
-  const isSearching = searchTerm !== ""
+  const isSearching = isSearchTerm(searchTerm)
   const matchesTerm = linkMatcher(searchTerm)
+  const isUrlOnlyMatch = linkUrlOnlyMatch(searchTerm)
   const visible = categories.map((category) => ({
     category,
     links: isSearching ? category.links.filter(matchesTerm) : category.links,
@@ -115,11 +116,22 @@ const Accordion: React.FC<AccordionProps> = ({ categories }) => {
     (entry) => entry.links.length > 0
   ).length
 
+  // a row shows its title and keeps the url in the href, so a match on the url
+  // alone is invisible. saying how many there are explains the rows that look
+  // unrelated, without a note on every one of them
+  const urlOnlyMatches = visible.reduce(
+    (sum, entry) => sum + entry.links.filter(isUrlOnlyMatch).length,
+    0
+  )
+  const urlAddition =
+    urlOnlyMatches === 0 ? "" : `, ${urlOnlyMatches} of them in urls`
+
   const summary =
     totalMatches === 0
       ? `no matches for “${searchTerm}”`
       : `${totalMatches} ${totalMatches === 1 ? "match" : "matches"} in ` +
-        `${matchedCategories} ${matchedCategories === 1 ? "category" : "categories"}`
+        `${matchedCategories} ${matchedCategories === 1 ? "category" : "categories"}` +
+        urlAddition
 
   return (
     <>
@@ -172,7 +184,7 @@ const Accordion: React.FC<AccordionProps> = ({ categories }) => {
                   } ${isSearching ? styles.noTransition : ""}`}
                 >
                   {links.map((link: Link, index: number) => (
-                    <div key={index} className={styles.linkItem}>
+                    <div key={index}>
                       <a
                         href={link.link}
                         target="_blank"

@@ -51,7 +51,7 @@ const Accordion: React.FC<AccordionProps> = ({ categories }) => {
             }`}
           >
             {category.items.map((item: FAQItem, index: number) => (
-              <div key={index} className={styles.linkItem}>
+              <div key={index} className={styles.questionBlock}>
                 <p
                   className={styles.question}
                   onClick={() => toggleQuestion(category.catTitle, index)}

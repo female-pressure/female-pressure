@@ -11,6 +11,7 @@ import {
   buildPodcastSearchEntry,
   matchPodcasts,
   flattenForSearch,
+  isSearchTerm,
 } from "@/lib/search"
 import type Podcast from "@/interfaces/models/podcast"
 import { buildPodcastCoverUrl } from "@/lib/app"
@@ -64,7 +65,7 @@ export default function PodcastClient({ items }: PodcastClientProps) {
   )
 
   const searchNeedle = flattenForSearch(searchTerm.trim())
-  const isSearching = searchNeedle !== ""
+  const isSearching = isSearchTerm(searchTerm) && searchNeedle !== ""
 
   // a search spans every edition — the range chips hide while it is active and
   // come back with the selection intact

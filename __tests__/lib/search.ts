@@ -8,6 +8,7 @@ import {
   getCityName,
   getCountryName,
   linkMatcher,
+  linkUrlOnlyMatch,
   normalizeForSearch,
   pressMatcher,
   searchTermMatcher,
@@ -136,6 +137,18 @@ describe("linkMatcher", () => {
   })
   it("does not match an unrelated term", () => {
     expect(linkMatcher("techno")(link)).toBe(false)
+  })
+})
+
+describe("linkUrlOnlyMatch", () => {
+  it("is true when only the url matched, which the reader cannot see", () => {
+    expect(linkUrlOnlyMatch("klangwerkstatt.example")(link)).toBe(true)
+  })
+  it("is false when the title matched, because that is visible", () => {
+    expect(linkUrlOnlyMatch("KLANGwerkstatt")(link)).toBe(false)
+  })
+  it("is false when nothing matched", () => {
+    expect(linkUrlOnlyMatch("techno")(link)).toBe(false)
   })
 })
 

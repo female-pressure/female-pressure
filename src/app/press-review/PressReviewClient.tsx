@@ -3,7 +3,7 @@
 import { useState } from "react"
 import type PressReview from "@/interfaces/models/pressReview"
 import SearchInput from "@/components/search/SearchInput"
-import { pressMatcher } from "@/lib/search"
+import { isSearchTerm, pressMatcher } from "@/lib/search"
 import styles from "./pressReview.module.scss"
 
 type Props = {
@@ -25,7 +25,7 @@ export default function PressReviewClient({ items }: Props) {
   ).sort((a, b) => b - a)
 
   const trimmedSearch = searchTerm.trim()
-  const isSearching = trimmedSearch !== ""
+  const isSearching = isSearchTerm(trimmedSearch)
 
   // a search spans every year — the year tabs hide while it is active and come
   // back with the selection intact
