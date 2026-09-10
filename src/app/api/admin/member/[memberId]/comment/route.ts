@@ -3,6 +3,7 @@ import { requireAdminSection } from "@/lib/auth-server"
 import { isMemberRecordLocked } from "@/db/models/memberModel"
 import { getComment, setComment } from "@/db/models/memberCommentModel"
 import { databaseErrorResult } from "@/lib/validation/databaseErrors"
+import { recordLockedError } from "@/lib/validation/errorMessages"
 
 type Params = Promise<{ memberId: string }>
 
@@ -41,10 +42,7 @@ export async function POST(
   if (isLocked) {
     // shown to the admin as written, after the field's own "comment could not
     // be saved", so it has to read as a sentence rather than as a status
-    return NextResponse.json(
-      { error: "this record is locked by another admin" },
-      { status: 401 }
-    )
+    return NextResponse.json({ error: recordLockedError }, { status: 401 })
   }
 
   // the comment field cancels the request still in flight on every keystroke,

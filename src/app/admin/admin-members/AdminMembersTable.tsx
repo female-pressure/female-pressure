@@ -38,6 +38,10 @@ import AdminMemberEditPanel from "./AdminMemberEditPanel"
 import AdminInfoBubble from "./AdminInfoBubble"
 import Flash from "@/components/shared/Flash"
 import { useFlash } from "@/hooks/useFlash"
+import {
+  lockCheckFailedError,
+  recordLockedError,
+} from "@/lib/validation/errorMessages"
 
 type SortKey =
   | "member_id"
@@ -590,6 +594,11 @@ const AdminMembersTable = ({
       params.delete("panel")
     }
     const query = params.toString()
+    // every replaceState is a router update in next, so skip the ones that
+    // would not change the url - a click in the table carries no params
+    if (query === new URLSearchParams(window.location.search).toString()) {
+      return
+    }
     window.history.replaceState(
       null,
       "",
@@ -603,14 +612,33 @@ const AdminMembersTable = ({
     memberId: number,
     panel: SettingsPanel = "profile"
   ) => {
-    const lockResponse = await fetch(`/api/admin/member/${memberId}/lock`)
-    if (!lockResponse.ok) {
+    let lockResponse: Response
+    try {
+      lockResponse = await fetch(`/api/admin/member/${memberId}/lock`)
+    } catch {
       writePanelParams(null, null)
+      showError(lockCheckFailedError)
+      return
+    }
+    if (!lockResponse.ok) {
+      const body = (await lockResponse.json().catch(() => null)) as {
+        reference?: string
+      } | null
+      writePanelParams(null, null)
+      showError(
+        body?.reference
+          ? `${lockCheckFailedError} [code ${body.reference}]`
+          : lockCheckFailedError
+      )
       return
     }
     const { result: isLocked } = await lockResponse.json()
     if (isLocked) {
+      // the table may have loaded before the other admin opened the record, so
+      // say why nothing opens and reload it to show who holds the lock
       writePanelParams(null, null)
+      showError(recordLockedError)
+      router.refresh()
       return
     }
 
@@ -987,7 +1015,10 @@ const AdminMembersTable = ({
                       tableStyles.tableRow,
                       styles.tableRow,
                       member.year_deceased != null && "deceased",
-                      member.locked_by && tableStyles.tableRowLocked
+                      member.locked_by && [
+                        tableStyles.tableRowLocked,
+                        styles.tableRowLocked,
+                      ]
                     )}
                     key={member.member_id}
                     onClick={() => void handleRowSelect(member.member_id)}

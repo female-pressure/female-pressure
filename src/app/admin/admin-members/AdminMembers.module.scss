@@ -157,6 +157,14 @@ $admin-members-grid: 60px minmax(160px, 1fr) minmax(150px, 1fr)
   }
 }
 
+.tableRow.tableRowLocked {
+  cursor: default;
+
+  &:hover {
+    background-color: transparent;
+  }
+}
+
 .editPanel {
   display: flex;
   flex-direction: column;

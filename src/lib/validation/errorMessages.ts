@@ -28,6 +28,9 @@ const multipleRecordsFoundError = "multiple records found for your request"
 const profileLockedMessage =
   "your profile is currently being edited by an admin, please try again in a few minutes"
 
+const recordLockedError = "this record is locked by another admin"
+const lockCheckFailedError = "could not check the edit lock"
+
 const memberDeletedDuringEditError = "this member profile was deleted"
 
 const memberAlreadyDeletedError = "this member profile was already deleted"
@@ -63,7 +66,8 @@ export {
   // and on a save attempt when the admin took the lock after the member had
   // already opened the page
   profileLockedMessage,
-  // admin editing a member who was deleted mid-edit
+  recordLockedError,
+  lockCheckFailedError,
   memberDeletedDuringEditError,
   memberAlreadyDeletedError,
   // general errors

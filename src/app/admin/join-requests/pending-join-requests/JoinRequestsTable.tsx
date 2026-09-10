@@ -16,6 +16,10 @@ import ConfirmModal from "@/components/shared/ConfirmModal"
 import Flash from "@/components/shared/Flash"
 import { useFlash } from "@/hooks/useFlash"
 import { useClickOutside } from "@/hooks/useClickOutside"
+import {
+  lockCheckFailedError,
+  recordLockedError,
+} from "@/lib/validation/errorMessages"
 
 import styles from "./JoinRequestsTable.module.scss"
 import formStyles from "@/components/form/Form.module.scss"
@@ -169,14 +173,41 @@ const JoinRequestsTable = ({
   )
 
   async function handleRowSelect(memberId: number) {
-    const response = await fetch(`/api/admin/member/${memberId}/lock`)
+    let response: Response
+    try {
+      response = await fetch(`/api/admin/member/${memberId}/lock`)
+    } catch {
+      showError(lockCheckFailedError)
+      return
+    }
     if (!response.ok) {
+      const body = (await response.json().catch(() => null)) as {
+        reference?: string
+      } | null
+      showError(
+        body?.reference
+          ? `${lockCheckFailedError} [code ${body.reference}]`
+          : lockCheckFailedError
+      )
       return
     }
     const { result } = await response.json()
     if (result) {
+      // the table may have loaded before the other admin opened the record, so
+      // say why nothing opens and reload it to show who holds the lock
+      showError(recordLockedError)
+      await reloadRequests()
       return
     }
+    // and the other way round: a lock the table still shows has been released
+    // since it loaded, so the row stops looking locked
+    setTableRequests((previous) =>
+      previous.map((request) =>
+        request.member_id === memberId && request.locked_by
+          ? { ...request, locked_by: null }
+          : request
+      )
+    )
     if (selectedId !== memberId) {
       const request = tableRequests.find((r) => r.member_id === memberId)
       setSelectedDeclineIsDuplicate(
