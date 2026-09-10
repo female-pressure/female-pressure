@@ -17,6 +17,24 @@ jobs:
   check:
     uses: ./.github/workflows/check.yml
 
+  build:
+    name: build only (dependabot)
+    needs: check
+    if: github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    env:
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'yarn'
+      - name: install dependencies
+        run: yarn install
+      - name: build
+        run: yarn build
+
   deploy:
     name: deploy to staging
     needs: check
