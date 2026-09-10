@@ -15,6 +15,7 @@ import { PaginationFooter } from "@/components/admin/PaginationFooter"
 import ConfirmModal from "@/components/shared/ConfirmModal"
 import Flash from "@/components/shared/Flash"
 import { useFlash } from "@/hooks/useFlash"
+import { useSession } from "@/lib/auth-client"
 import { useClickOutside } from "@/hooks/useClickOutside"
 import {
   lockCheckFailedError,
@@ -67,6 +68,13 @@ const JoinRequestsTable = ({
     null
   )
   const { flash, clearFlash, deleteSuccess, showError } = useFlash()
+  const { data: session } = useSession()
+  // your own lock opens like a free row (the lock route says so too), so only
+  // another admin's lock makes a row look locked
+  // (memberId arrives as a number despite its string type, hence String on both)
+  const isLockedByOther = (request: JoinRequest) =>
+    !!request.locked_by &&
+    String(request.locked_by_id) !== String(session?.user?.memberId)
   const previousSelectedId = useRef<number>(null)
   const selectedRowGroupRef = useRef<HTMLDivElement | null>(null)
 
@@ -203,8 +211,8 @@ const JoinRequestsTable = ({
     // since it loaded, so the row stops looking locked
     setTableRequests((previous) =>
       previous.map((request) =>
-        request.member_id === memberId && request.locked_by
-          ? { ...request, locked_by: null }
+        request.member_id === memberId && isLockedByOther(request)
+          ? { ...request, locked_by: null, locked_by_id: null }
           : request
       )
     )
@@ -450,7 +458,7 @@ const JoinRequestsTable = ({
                 <div
                   className={classnames(
                     isSelected ? styles.tableRowSelected : styles.tableRow,
-                    request.locked_by && styles.tableRowLocked
+                    isLockedByOther(request) && styles.tableRowLocked
                   )}
                   onClick={async () => await handleRowSelect(request.member_id)}
                   role="button"

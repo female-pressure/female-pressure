@@ -38,6 +38,7 @@ import AdminMemberEditPanel from "./AdminMemberEditPanel"
 import AdminInfoBubble from "./AdminInfoBubble"
 import Flash from "@/components/shared/Flash"
 import { useFlash } from "@/hooks/useFlash"
+import { useSession } from "@/lib/auth-client"
 import {
   lockCheckFailedError,
   recordLockedError,
@@ -323,6 +324,13 @@ const AdminMembersTable = ({
   overLabel = null,
 }: Props) => {
   const router = useRouter()
+  const { data: session } = useSession()
+  // your own lock opens like a free row (the lock route says so too), so only
+  // another admin's lock makes a row look locked
+  // (memberId arrives as a number despite its string type, hence String on both)
+  const isLockedByOther = (member: AdminMemberRow) =>
+    !!member.locked_by &&
+    String(member.locked_by_id) !== String(session?.user?.memberId)
   const [term, setTerm] = useState("")
   const [selectedStatusFilters, setSelectedStatusFilters] = useState<
     StatusFilter[]
@@ -1015,7 +1023,7 @@ const AdminMembersTable = ({
                       tableStyles.tableRow,
                       styles.tableRow,
                       member.year_deceased != null && "deceased",
-                      member.locked_by && [
+                      isLockedByOther(member) && [
                         tableStyles.tableRowLocked,
                         styles.tableRowLocked,
                       ]

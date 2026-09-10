@@ -339,6 +339,7 @@ async function fetchJoinRequests(): Promise<JoinRequest[]> {
          , wf.workfields
          , m.comment
          , a.name AS locked_by
+         , a.member_id AS locked_by_id
          , extract(epoch from m.locked_until - current_timestamp) AS seconds_locked
          , COALESCE(dpq.possible_duplicates, '[]'::json) AS possible_duplicates
       FROM members m

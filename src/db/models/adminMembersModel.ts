@@ -26,6 +26,7 @@ async function fetchSingleMembers(): Promise<AdminMemberRow[]> {
          , COALESCE(wm.musicgenres, '[]'::json) AS musicgenres
          , COALESCE(n.other_names, '[]'::json) AS other_names
          , locker.name AS locked_by
+         , locker.member_id AS locked_by_id
     FROM members m
     LEFT JOIN (
         SELECT member_id

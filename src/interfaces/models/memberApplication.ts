@@ -16,6 +16,7 @@ export type JoinRequest = {
   email_tobe: string | null
   email_verified: string | null
   locked_by: string | null
+  locked_by_id: number | null
   special_gender: boolean | null
   gender_explain: string | null
   join_motive: string | null

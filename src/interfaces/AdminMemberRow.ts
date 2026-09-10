@@ -22,4 +22,5 @@ export interface AdminMemberRow {
   musicgenres: string[]
   other_names: string[]
   locked_by: string | null
+  locked_by_id: number | null
 }
