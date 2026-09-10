@@ -9,15 +9,17 @@ import { decodeWebLink } from "@/lib/validation/validators"
  *
  * Getting there takes two decoders, and they cannot share a file.
  * decodeWebLink does the percent half and has to stay in validators.ts,
- * because urlValidator's own refinement calls it in the browser. The punycode
+ * because normalizeWebLink calls it in the browser. The punycode
  * half needs node:url's domainToUnicode — the WHATWG api, not the deprecated
  * punycode module, so no dependency — and node:url must never reach a client
  * bundle. Hence this file: server-only, and never imported from a client
  * component.
  *
- * urlValidator has normalize: true, so every value arriving here has been
- * through the WHATWG parser and carries a punycoded host and an encoded path.
- * Both are undone here, at the model boundary, on the way in.
+ * urlValidator hands over normalizeWebLink's output, which is already decoded
+ * apart from one case the browser cannot handle: a pasted xn-- domain, which it
+ * lets through for this file to decode (the link domain refuses xn-- labels).
+ * Anything that did not come through urlValidator is decoded the same way, both
+ * halves, here at the model boundary, on the way in.
  *
  * No script rule: a host is decoded whatever it spells. The homograph case is
  * real (xn--80ak6aa92e.com reads as аррӏе.com in cyrillic) but refusing to

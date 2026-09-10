@@ -16,6 +16,7 @@ import {
   invalidEmailError,
   invalidPhoneNumberError,
   invalidUrlError,
+  linkDomainTooLongError,
   multipleFragmentsError,
 } from "@/lib/validation/errorMessages"
 import {
@@ -24,6 +25,7 @@ import {
   firstYearDeceased,
   isYearDeceasedValid,
   latestYearDeceased,
+  matchesLinkDomain,
   normalizeWebLink,
   urlKey,
   urlValidator,
@@ -853,6 +855,143 @@ describe("links carrying credentials", () => {
     ).toBe(true)
     expect(
       urlValidator.safeParse("https://example.com/x?to=a@b.com").success
+    ).toBe(true)
+  })
+})
+
+// matchesLinkDomain is a verbatim copy of the two constraints on fp_admin.link.
+// every verdict below is what postgres 16 answered for the same string cast to a
+// domain with both constraints copied from the dump, on 2026-09-10. if the domain
+// changes, re-run the cast and update this table together with the copy.
+describe("matchesLinkDomain, against postgres", () => {
+  const label63 = "a".repeat(63)
+  // a domain of exactly the given length: three labels of 63, filler, .com
+  const domain = (length: number) =>
+    Array.from({ length: 3 }, () => label63).join(".") +
+    "." +
+    "b".repeat(length - 3 * 64 - 4) +
+    ".com"
+
+  it.each([
+    ["https://example.com/", true],
+    ["http://example.com", true],
+    ["https://example.com?x=1", true],
+    ["https://пример.рф/", true],
+    ["https://münchen.de/", true],
+    ["https://München.de/", false],
+    ["https://MUNCHEN.de/", true],
+    ["https://ü.de/", true],
+    ["https://日本.jp/", true],
+    ["https://🎵.ws/", true],
+    ["https://example.123/", true],
+    ["https://a.b/", true],
+    ["https://123.123.123.123/", true],
+    ["https://example.com:99999/", true],
+    ["https://example.com:123456/", false],
+    ["https://example.com:/", false],
+    ["https://localhost/", false],
+    ["https://ex_ample.com/", false],
+    ["https://exa mple.com/", false],
+    ["https://example.com./", false],
+    ["https://-example.com/", false],
+    ["https://example-.com/", false],
+    ["https://sub.-bad.com/", false],
+    ["https://xn--mnchen-3ya.de/", false],
+    ["https://www.xn--mnchen-3ya.de/", false],
+    ["https://user@example.com/", false],
+    ["https://example.com/x?to=a@b.com", true],
+    ["ftp://example.com/", false],
+    ["HTTPS://example.com/", false],
+    ["https://example.com/a b", true],
+    ["https://example.com/über", true],
+    ["https://example.com/%C3%BC", false],
+    ["https://example.com/a%20b", false],
+    ["https://example.com/a%2Fb", true],
+    ["https://example.com/100%25", true],
+    ["https://example.com/100%", false],
+    ["https://example.com/path%5B1%5D", true],
+    ["https://example.com/path[1]", false],
+    ["https://example.com/#a#b", false],
+  ])("%s: %s", (value, accepted) => {
+    expect(matchesLinkDomain(value)).toBe(accepted)
+  })
+
+  it.each([
+    ["a label of 63 characters", `https://${label63}.com/`, true],
+    ["a label of 64 characters", `https://${"a".repeat(64)}.com/`, false],
+    ["a non-ascii label of 63", `https://${"ü".repeat(63)}.de/`, true],
+    ["a non-ascii label of 64", `https://${"ü".repeat(64)}.de/`, false],
+    ["a domain of 253 characters", `https://${domain(253)}/`, true],
+    ["a domain of 253 with nothing after it", `https://${domain(253)}`, true],
+    ["a domain of 254 characters", `https://${domain(254)}/`, false],
+  ])("%s: %s", (_label, value, accepted) => {
+    expect(matchesLinkDomain(value)).toBe(accepted)
+  })
+})
+
+// the two places urlValidator deliberately differs from the domain
+describe("urlValidator beyond the domain", () => {
+  // the browser has no punycode decoder, so a pasted xn-- domain can't be turned
+  // into the form the domain wants until the server writes it
+  it("lets a pasted punycoded domain through, for the server to decode", () => {
+    expect(matchesLinkDomain("https://xn--mnchen-3ya.de/")).toBe(false)
+    expect(urlValidator.safeParse("https://xn--mnchen-3ya.de/").success).toBe(
+      true
+    )
+  })
+
+  // the domain allows any five digits, but no url parser opens such a link
+  it("refuses a port above 65535", () => {
+    expect(matchesLinkDomain("https://example.com:99999/")).toBe(true)
+    const result = urlValidator.safeParse("https://example.com:99999/")
+    expect(result.success).toBe(false)
+    expect(result.error?.issues[0]?.message).toBe(invalidUrlError)
+    expect(urlValidator.safeParse("https://example.com:65535/").success).toBe(
+      true
+    )
+  })
+
+  it("accepts what the domain accepts and zod's url() did not", () => {
+    expect(urlValidator.safeParse("https://пример.рф/").success).toBe(true)
+    expect(urlValidator.safeParse("https://123.123.123.123/").success).toBe(
+      true
+    )
+  })
+
+  it("checks the value it writes: the host lowercased", () => {
+    const result = urlValidator.safeParse("https://München.de/Über")
+    expect(result.success).toBe(true)
+    expect(result.data).toBe("https://münchen.de/Über")
+  })
+})
+
+// link_check1_auth_puny allows at most 253 characters for the domain, whatever
+// follows it. checked against the domain in postgres 16: 253 accepted, 254 refused.
+describe("link domain length", () => {
+  // three labels of 63, a label of the given length, and .com
+  const domainOf = (length: number) =>
+    Array.from({ length: 3 }, () => "a".repeat(63)).join(".") +
+    "." +
+    "b".repeat(length - 3 * 64 - 4) +
+    ".com"
+
+  it("accepts a domain of 253 characters", () => {
+    expect(domainOf(253)).toHaveLength(253)
+    expect(urlValidator.safeParse(`https://${domainOf(253)}/`).success).toBe(
+      true
+    )
+  })
+
+  it("refuses a domain of 254 characters", () => {
+    expect(domainOf(254)).toHaveLength(254)
+    const result = urlValidator.safeParse(`https://${domainOf(254)}/`)
+    expect(result.success).toBe(false)
+    expect(result.error?.issues[0]?.message).toBe(linkDomainTooLongError)
+  })
+
+  it("does not count the path", () => {
+    expect(
+      urlValidator.safeParse(`https://example.com/${"p".repeat(5000)}`).success
     ).toBe(true)
   })
 })

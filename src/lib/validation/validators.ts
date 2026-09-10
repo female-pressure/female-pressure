@@ -1,33 +1,88 @@
-import { nullable, regexes, string, url } from "zod"
+import { nullable, string } from "zod"
 import {
   credentialsInUrlError,
   invalidEmailError,
   invalidUrlError,
+  linkDomainTooLongError,
   multipleFragmentsError,
 } from "./errorMessages"
 
-// mirrors link_check2_decode on the fp_admin.link domain. tested against the
-// decoded value, because that is what gets written (see decodeWebLink).
+// verbatim copies of the two constraints on the fp_admin.link domain, so the app
+// refuses exactly what the database refuses. keep them byte for byte in step with
+// the domain. two translations only: postgres's [^[:ascii:]] as [^\x00-\x7F], and
+// its . as [\s\S], since a javascript . stops at a line break and a postgres one
+// does not (the s flag would say the same, but the typescript target predates
+// it). the u flag makes lengths count characters, as postgres does.
+//
+// link_check1_auth_puny: scheme, no user:password, a : / ? # or the end within
+// 253 characters (so a domain of at most 253), labels of 1 to 63 characters that
+// neither start with a hyphen or xn-- nor end with a hyphen, an optional port.
+const linkCheck1Regex =
+  /^https?:\/\/(?=[\s\S]{4,253}([:/?#]|$))(?:(?!(-|xn--))(?:[a-zA-Z0-9-]{1,63}|(?:[a-z0-9-]|[^\x00-\x7F]){1,63})(?<!-)\.)+(?!(-|xn--))(?:[a-zA-Z0-9-]{1,63}|(?:[a-z0-9-]|[^\x00-\x7F]){1,63})(?<!-)(?::[0-9]{1,5})?(?:[/?#]|$)/u
+// link_check2_percentdecode, a !~* in the domain: no bare bracket, no percent
+// escape outside the reserved set, no second #.
 const linkCheck2Regex =
   /([\][]|%(?!(25|3F|23|5B|5D|21|24|26|27|28|29|2A|2B|2C|3B|3D|3A|40|2F))|#[^#]*#)/i
 
-const urlValidator = url({
-  protocol: /^https?$/,
-  hostname: regexes.domain,
-  message: invalidUrlError,
-  normalize: true,
-}).superRefine((value, ctx) => {
-  // RFC 3986 allows user:password@ before the host. link_check1_auth leaves that
-  // alternative out, and so does this: it is the url-spoofing trick, and profile
-  // links are public and clickable.
-  if (/^https?:\/\/[^/?#]*@/i.test(value)) {
-    ctx.addIssue({ code: "custom", message: credentialsInUrlError })
-    return
-  }
-  if (linkCheck2Regex.test(decodeWebLink(value))) {
-    ctx.addIssue({ code: "custom", message: multipleFragmentsError })
-  }
-})
+// whether the database would store this value, as it stands. no exceptions:
+// this is the domain and nothing else.
+const matchesLinkDomain = (value: string) =>
+  linkCheck1Regex.test(value) && !linkCheck2Regex.test(value)
+
+// a label only the server can decode (see webLinkForStorage), counted as if it
+// were decoded. the prefix is swapped for one of the same length, so the label
+// keeps its encoded length, which is never shorter than the decoded one.
+const withEncodedLabelsAsDecoded = (link: string) =>
+  link.replace(
+    /^(https?:\/\/)([^/?#]*)/i,
+    (_, scheme: string, authority: string) =>
+      scheme + authority.replace(/(^|\.)xn--/gi, "$1xn00")
+  )
+
+// the domain allows any five digits as a port, but a port above 65535 is not a
+// link anyone can open: the url parser refuses it outright.
+const hasImpossiblePort = (link: string) => {
+  const port = link.match(/^https?:\/\/[^/?#]*:([0-9]+)(?:[/?#]|$)/i)?.[1]
+  return port !== undefined && Number(port) > 65535
+}
+
+const domainOf = (link: string) =>
+  link.replace(/^https?:\/\//i, "").split(/[:/?#]/)[0]
+
+// the value is normalised first (see normalizeWebLink), so what is checked is
+// what gets written. two deliberate differences from the domain, each above:
+// a pasted xn-- label passes, because the server decodes it before the write,
+// and an impossible port does not. the database stays the last word on the
+// decoded value.
+const urlValidator = string()
+  .trim()
+  .transform((value) => normalizeWebLink(value))
+  .superRefine((value, ctx) => {
+    // RFC 3986 allows user:password@ before the host. link_check1_auth_puny
+    // leaves that alternative out, so the domain refuses it anyway; the message
+    // says why, because it is the url-spoofing trick and profile links are
+    // public and clickable.
+    if (/^https?:\/\/[^/?#]*@/i.test(value)) {
+      ctx.addIssue({ code: "custom", message: credentialsInUrlError })
+      return
+    }
+    const checked = withEncodedLabelsAsDecoded(value)
+    if (!linkCheck1Regex.test(checked) || hasImpossiblePort(value)) {
+      ctx.addIssue({
+        code: "custom",
+        message:
+          domainOf(checked).length > 253
+            ? linkDomainTooLongError
+            : invalidUrlError,
+      })
+      return
+    }
+    // bare brackets and a lone % are repaired on blur, so the one thing left for
+    // this check to refuse in practice is a second #
+    if (linkCheck2Regex.test(value)) {
+      ctx.addIssue({ code: "custom", message: multipleFragmentsError })
+    }
+  })
 
 // two characters a member can only have meant one way, repaired on blur rather
 // than refused: a lone % (one not introducing an escape) has to be written %25,
@@ -45,10 +100,10 @@ const encodeReservedLiterals = (value: string) =>
 // database. the two are the same string, which is the point.
 //
 // three things happen here. encodeReservedLiterals repairs the two characters a
-// member can only have meant one way. urlValidator normalises, which lowercases
-// the host, resolves the path and adds the trailing slash. then both of the
-// normaliser's own encodings are undone: the punycoded host, by putting back the
-// host the member typed, and the percent escapes, by decodeWebLink.
+// member can only have meant one way. the url parser normalises, which
+// lowercases the host, resolves the path and adds the trailing slash. then both
+// of the parser's own encodings are undone: the punycoded host, by putting back
+// the host the member typed, and the percent escapes, by decodeWebLink.
 //
 // undoing them is not cosmetic. the model writes decodeWebLink(host-decoded),
 // so a field that stopped at the normalised form was showing an encoding round
@@ -61,13 +116,25 @@ const encodeReservedLiterals = (value: string) =>
 // is here and decoded server-side at the write, which is the one case where the
 // field and the stored value differ until the next reload.
 const normalizeWebLink = (value: string) => {
-  const parsed = urlValidator.safeParse(encodeReservedLiterals(value))
-  if (!parsed.success) {
+  const normalized = parsedWebLink(encodeReservedLiterals(value))
+  if (normalized === null) {
     return value
   }
-  const normalized = parsed.data
   const typed = value.trim().match(/^[a-z][a-z0-9+.-]*:\/\/([^/?#]*)/i)?.[1]
   return decodeWebLink(typed ? withTypedHost(normalized, typed) : normalized)
+}
+
+// the url parser's normalised form of an http or https link, or null. this is the
+// browser's own WHATWG parser, the same one zod's url() used underneath.
+const parsedWebLink = (value: string): string | null => {
+  try {
+    const parsed = new URL(value.trim())
+    return parsed.protocol === "http:" || parsed.protocol === "https:"
+      ? parsed.href
+      : null
+  } catch {
+    return null
+  }
 }
 
 // the normalised url with its host spelled the way the member typed it, when
@@ -110,11 +177,11 @@ const urlKey = (url: string | null | undefined) => {
   if (!trimmed) {
     return ""
   }
-  const parsed = urlValidator.safeParse(trimmed)
-  if (!parsed.success) {
+  const parsed = parsedWebLink(trimmed)
+  if (parsed === null) {
     return trimmed.toLowerCase()
   }
-  const { host, pathname, search, hash } = new URL(parsed.data)
+  const { host, pathname, search, hash } = new URL(parsed)
   const path = pathname.replace(/\/$/, "")
   const query = search === "?" ? "" : search
   return host.replace(/^www\./, "") + path + query + hash
@@ -385,6 +452,7 @@ export {
   isYearDeceasedValid,
   isValidDate,
   latestYearDeceased,
+  matchesLinkDomain,
   normalizePhone,
   normalizeWebLink,
   optionalEmailAddressValidator,

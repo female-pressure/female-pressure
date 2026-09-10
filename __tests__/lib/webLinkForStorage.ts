@@ -39,8 +39,14 @@ describe("webLinkForStorage", () => {
     expect(normalizeWebLink(typed)).toBe(typed)
 
     const parsed = urlValidator.parse(normalizeWebLink(typed))
-    expect(parsed).toBe("http://xn--mnchen-3ya.de/%C3%BCber%20uns")
+    expect(parsed).toBe(typed)
     expect(webLinkForStorage(parsed)).toBe(typed)
+  })
+
+  it("decodes a pasted punycoded domain, which the field cannot", () => {
+    const parsed = urlValidator.parse("https://xn--mnchen-3ya.de/über")
+    expect(parsed).toBe("https://xn--mnchen-3ya.de/über")
+    expect(webLinkForStorage(parsed)).toBe("https://münchen.de/über")
   })
 
   it("keeps the escapes the link domain requires", () => {

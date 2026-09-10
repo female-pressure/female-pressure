@@ -13,6 +13,9 @@ const multipleFragmentsError = "a link can only contain one # sign"
 // to evil.com, because everything before the @ is a username. profile links are
 // public and clickable, so this is refused rather than explained away.
 const credentialsInUrlError = "a link can't contain an @ sign before the domain"
+// link_check1_auth_puny allows at most 253 characters for the domain
+const linkDomainTooLongError =
+  "the domain of a link can't be longer than 253 characters"
 const duplicateEntryError = "this value has already been added"
 const duplicateLinkError = "this link has already been added"
 const aliasMatchesDisplayNameError =
@@ -48,6 +51,7 @@ export {
   invalidPhoneNumberError,
   invalidUrlError,
   credentialsInUrlError,
+  linkDomainTooLongError,
   multipleFragmentsError,
   firstNameRequiredError,
   lastNameRequiredError,
