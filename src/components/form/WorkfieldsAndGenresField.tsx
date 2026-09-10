@@ -70,7 +70,7 @@ const WorkFieldsAndGenresField: React.FC<WorkFieldsAndGenresFieldProps> = ({
   <div className={styles.formGroup}>
     {showWorkFields && (
       <>
-        <div className={styles.labelGroup}>
+        <div className={styles.labelGroup} data-field="workfields">
           <label className={styles.label}>
             work fields<span className={styles.asterisk}>*</span>
           </label>
@@ -132,7 +132,7 @@ const WorkFieldsAndGenresField: React.FC<WorkFieldsAndGenresFieldProps> = ({
     {showGenres && (
       <>
         <br />
-        <div className={styles.labelGroup}>
+        <div className={styles.labelGroup} data-field="genres">
           <label className={styles.label}>music genres</label>
           {genresInfo}
         </div>

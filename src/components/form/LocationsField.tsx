@@ -44,7 +44,8 @@ const LocationsField: React.FC<LocationsFieldProps> = ({
   const [searchError, setSearchError] = useState<string | null>(null)
 
   return (
-    <div className={styles.formGroup}>
+    // data-field lets a form scroll to this field, see useScrollToField
+    <div className={styles.formGroup} data-field="locations">
       {searchError && (
         <InputError
           error={searchError}

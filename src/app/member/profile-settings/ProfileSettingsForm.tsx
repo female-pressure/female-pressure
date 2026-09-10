@@ -6,7 +6,7 @@ import type { MaxCatalogLimits } from "@/interfaces/models/maxCatalog"
 import type DiscloseLevel from "@/interfaces/DiscloseLevel"
 
 import classnames from "classnames"
-import { startTransition, useState, useEffect, useMemo } from "react"
+import { startTransition, useState, useEffect, useMemo, useRef } from "react"
 import React from "react"
 
 import { deleteKey } from "@/lib/object"
@@ -18,7 +18,7 @@ import {
   memberProfileSettingsSchema,
   adminOnlyProfileSettingsSchema,
 } from "@/lib/validation/schemas"
-import { fieldLabel } from "@/lib/validation/fieldLabels"
+import { useScrollToField } from "@/hooks/useScrollToField"
 import { fieldsWithDuplicates } from "@/lib/validation/duplicates"
 import { profileSettingsValidators as fieldValidators } from "@/lib/validation/validators"
 
@@ -33,6 +33,7 @@ import CharacterCounter from "@/components/form/CharacterCounter"
 import CustomSelect from "@/components/form/CustomSelect"
 import LocationsField from "@/components/form/LocationsField"
 import WorkFieldsAndGenresField from "@/components/form/WorkfieldsAndGenresField"
+import FieldLinkList from "@/components/form/FieldLinkList"
 import FlashMessage from "@/components/shared/FlashMessage"
 import FloatingMessage from "@/components/shared/FloatingMessage"
 import InfoBubble from "@/components/shared/InfoBubble"
@@ -98,6 +99,8 @@ const ProfileSettingsForm = ({
   })
 
   const [formState, setFormState] = useState<FormState>(null)
+  const formRef = useRef<HTMLFormElement>(null)
+  const { scrollToField, scrollToFirstField } = useScrollToField(formRef)
   // counts action results, so a second identical outcome still rebuilds the
   // flash: its reference code is new even when formState is not
   const [resultCount, setResultCount] = useState(0)
@@ -176,6 +179,7 @@ const ProfileSettingsForm = ({
   useEffect(() => {
     if (state.errors) {
       setErrors(state.errors)
+      scrollToFirstField(Object.keys(state.errors))
     }
   }, [state])
 
@@ -304,12 +308,16 @@ const ProfileSettingsForm = ({
 
   return (
     <div className={profileStyles.memberSettings}>
-      <form action={formAction} className={styles.formWrapper}>
+      <form ref={formRef} action={formAction} className={styles.formWrapper}>
         {isLocked && <FloatingMessage>{profileLockedMessage}</FloatingMessage>}
         {!isLocked && loadProblems.length > 0 && (
           <FloatingMessage>
             please check the following before you can save changes:{" "}
-            {loadProblems.map(fieldLabel).join(", ")}
+            <FieldLinkList
+              fields={loadProblems}
+              onSelect={scrollToField}
+              className="clickLink"
+            />
           </FloatingMessage>
         )}
         <fieldset
@@ -347,7 +355,7 @@ const ProfileSettingsForm = ({
 
           {!isAdminOnly && (
             <div className={styles.formGroup}>
-              <div className={styles.labelGroup}>
+              <div className={styles.labelGroup} data-field="aliases">
                 <label className={styles.label}>aliases</label>
                 <InfoBubble>
                   you can add up to {maxCatalogLimits.aliases} aliases / other
@@ -379,7 +387,7 @@ const ProfileSettingsForm = ({
           )}
           {!isAdminOnly && (
             <div className={styles.formGroup}>
-              <div className={styles.labelGroup}>
+              <div className={styles.labelGroup} data-field="bands">
                 <label className={styles.label}>in bands</label>
                 <InfoBubble>
                   you can add up to {maxCatalogLimits.bands} bands or
@@ -439,7 +447,7 @@ const ProfileSettingsForm = ({
           />
 
           <div className={styles.formGroup}>
-            <div className={styles.labelGroup}>
+            <div className={styles.labelGroup} data-field="links">
               <label className={styles.label}>
                 web links
                 {!isAdminOnly && <span className={styles.asterisk}>*</span>}
@@ -476,7 +484,7 @@ const ProfileSettingsForm = ({
           </div>
 
           <div className={styles.formGroup}>
-            <div className={styles.labelGroup}>
+            <div className={styles.labelGroup} data-field="affiliations">
               <label className={styles.label}>affiliations</label>
               <InfoBubble>
                 you can add up to {maxCatalogLimits.affiliations} affiliations
@@ -507,7 +515,7 @@ const ProfileSettingsForm = ({
 
           {!isAdminOnly && (
             <div className={styles.formGroup}>
-              <div className={styles.labelGroup}>
+              <div className={styles.labelGroup} data-field="booking">
                 <label className={styles.label}>booking contact</label>
                 <InfoBubble>
                   you can add up to {maxCatalogLimits.booking_contacts} booking
@@ -541,7 +549,7 @@ const ProfileSettingsForm = ({
           )}
 
           <div className={styles.formGroup}>
-            <div className={styles.labelGroup}>
+            <div className={styles.labelGroup} data-field="first_name">
               <label htmlFor="first_name" className={styles.label}>
                 first name<span className={styles.asterisk}>*</span>
               </label>
@@ -583,7 +591,7 @@ const ProfileSettingsForm = ({
             <br />
             {isAdminOnly && <br />}
 
-            <div className={styles.labelGroup}>
+            <div className={styles.labelGroup} data-field="last_name">
               <label htmlFor="last_name" className={styles.label}>
                 last name<span className={styles.asterisk}>*</span>
               </label>
@@ -625,7 +633,7 @@ const ProfileSettingsForm = ({
             <br />
             {isAdminOnly && <br />}
 
-            <div className={styles.labelGroup}>
+            <div className={styles.labelGroup} data-field="nickname">
               <label htmlFor="nickname" className={styles.label}>
                 nickname
               </label>
@@ -666,7 +674,7 @@ const ProfileSettingsForm = ({
           </div>
 
           <div className={styles.formGroup}>
-            <div className={styles.labelGroup}>
+            <div className={styles.labelGroup} data-field="pronouns">
               <label htmlFor="pronouns" className={styles.label}>
                 pronouns
               </label>
@@ -736,7 +744,7 @@ const ProfileSettingsForm = ({
           )}
 
           <div className={styles.formGroup}>
-            <div className={styles.labelGroup}>
+            <div className={styles.labelGroup} data-field="phone">
               <label htmlFor="phone" className={styles.label}>
                 phone number
               </label>
@@ -781,7 +789,7 @@ const ProfileSettingsForm = ({
             )}
           </div>
 
-          <div className={styles.labelGroup}>
+          <div className={styles.labelGroup} data-field="blurb">
             <label htmlFor="blurb" className={styles.label}>
               blurb
             </label>
@@ -842,8 +850,13 @@ const ProfileSettingsForm = ({
 
           {saveBlocked && (
             <p className={styles.saveBlockedNote} aria-live="polite">
-              please check {blockedFields.map(fieldLabel).join(", ")} before
-              saving
+              please check{" "}
+              <FieldLinkList
+                fields={blockedFields}
+                onSelect={scrollToField}
+                className="errorLink"
+              />{" "}
+              before saving
             </p>
           )}
 

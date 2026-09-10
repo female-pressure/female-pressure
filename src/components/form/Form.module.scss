@@ -457,6 +457,14 @@ p.discordInvite {
   margin-bottom: v.$small-gap;
 }
 
+.fieldLinkButton {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
 .submitButtonWithNote {
   margin-top: 0;
 }

@@ -9,6 +9,7 @@ import classnames from "classnames"
 
 import { deleteKey } from "@/lib/object"
 import { normalizeWebLink } from "@/lib/validation/validators"
+import { useScrollToField } from "@/hooks/useScrollToField"
 import { submitInviteAccount, type InviteAccountResult } from "./actions"
 
 import InputError from "@/components/form/InputError"
@@ -78,6 +79,8 @@ const InviteCreateAccountForm = ({
   const locationRef = useRef<HTMLDivElement>(null)
   const workFieldsRef = useRef<HTMLDivElement>(null)
   const genresRef = useRef<HTMLDivElement>(null)
+  const formRef = useRef<HTMLFormElement>(null)
+  const { scrollToFirstField } = useScrollToField(formRef)
 
   const submitWithData = async (prevState: InviteAccountResult) =>
     submitInviteAccount(prevState, {
@@ -94,6 +97,7 @@ const InviteCreateAccountForm = ({
   useEffect(() => {
     if (!state.success && Object.keys(state.errors).length > 0) {
       setErrors(state.errors)
+      scrollToFirstField(Object.keys(state.errors))
     }
   }, [state])
 
@@ -136,6 +140,7 @@ const InviteCreateAccountForm = ({
     <>
       <h1>create your account</h1>
       <form
+        ref={formRef}
         action={formAction}
         className={styles.formWrapper}
         noValidate
@@ -149,7 +154,7 @@ const InviteCreateAccountForm = ({
           style={{ display: "none" }}
         />
 
-        <div className={styles.formGroup}>
+        <div className={styles.formGroup} data-field="display_name">
           <label htmlFor="display_name" className={styles.label}>
             display name<span className={styles.asterisk}>*</span>
           </label>
@@ -169,7 +174,7 @@ const InviteCreateAccountForm = ({
           {errors?.display_name && <InputError error={errors.display_name} />}
         </div>
 
-        <div className={styles.formGroup}>
+        <div className={styles.formGroup} data-field="first_name">
           <label htmlFor="first_name" className={styles.label}>
             first name<span className={styles.asterisk}>*</span>
           </label>
@@ -189,7 +194,7 @@ const InviteCreateAccountForm = ({
           {errors?.first_name && <InputError error={errors.first_name} />}
         </div>
 
-        <div className={styles.formGroup}>
+        <div className={styles.formGroup} data-field="last_name">
           <label htmlFor="last_name" className={styles.label}>
             last name<span className={styles.asterisk}>*</span>
           </label>
@@ -209,7 +214,7 @@ const InviteCreateAccountForm = ({
           {errors?.last_name && <InputError error={errors.last_name} />}
         </div>
 
-        <div className={styles.formGroup}>
+        <div className={styles.formGroup} data-field="nickname">
           <label htmlFor="nickname" className={styles.label}>
             nickname
           </label>
@@ -255,7 +260,7 @@ const InviteCreateAccountForm = ({
           showGenres={false}
         />
 
-        <div className={styles.formGroup}>
+        <div className={styles.formGroup} data-field="website">
           <label htmlFor="website" className={styles.label}>
             web link
           </label>
@@ -286,7 +291,7 @@ const InviteCreateAccountForm = ({
           <div>{email}</div>
         </div>
 
-        <div className={styles.formGroup}>
+        <div className={styles.formGroup} data-field="password">
           <label htmlFor="password" className={styles.label}>
             password<span className={styles.asterisk}>*</span>
           </label>
@@ -301,7 +306,7 @@ const InviteCreateAccountForm = ({
           {errors?.password && <InputError error={errors.password} />}
         </div>
 
-        <div className={styles.formGroup}>
+        <div className={styles.formGroup} data-field="confirmPassword">
           <label htmlFor="confirmPassword" className={styles.label}>
             confirm password<span className={styles.asterisk}>*</span>
           </label>
@@ -318,7 +323,11 @@ const InviteCreateAccountForm = ({
           )}
         </div>
 
-        <div className={styles.formGroup} style={{ marginBottom: 0 }}>
+        <div
+          className={styles.formGroup}
+          data-field="gdprConsent"
+          style={{ marginBottom: 0 }}
+        >
           <GdprCheckbox
             checked={formData.gdprConsent}
             errorMessage={errors?.gdprConsent}

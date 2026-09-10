@@ -1,7 +1,7 @@
 "use client"
 
 import classnames from "classnames"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -17,6 +17,7 @@ import type { WebLink } from "@/interfaces/models/webLink"
 import DragHandle from "@/components/shared/DragHandle"
 import Flash from "@/components/shared/Flash"
 import { useFlash } from "@/hooks/useFlash"
+import { useScrollToField } from "@/hooks/useScrollToField"
 import InfoBubble from "@/components/shared/InfoBubble"
 import SortableFieldList from "@/components/shared/SortableFieldList"
 import type Events from "@/interfaces/models/events"
@@ -124,6 +125,8 @@ const EditEventsForm = ({
   const [form, setForm] = useState<EventFormState>(emptyForm)
   const [draft, setDraft] = useState<Draft>(emptyDraft)
   const [errors, setErrors] = useState<FormError>({})
+  const formRef = useRef<HTMLFormElement>(null)
+  const { scrollToFirstField } = useScrollToField(formRef)
   const { flash, clearFlash, showSuccess, showError } = useFlash()
   const [isSaving, setIsSaving] = useState(false)
 
@@ -243,6 +246,7 @@ const EditEventsForm = ({
     const validationErrors = validate()
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors)
+      scrollToFirstField(Object.keys(validationErrors))
       return
     }
     setErrors({})
@@ -330,13 +334,18 @@ const EditEventsForm = ({
   )
 
   return (
-    <form className={styles.formWrapper} onSubmit={handleSubmit} noValidate>
+    <form
+      ref={formRef}
+      className={styles.formWrapper}
+      onSubmit={handleSubmit}
+      noValidate
+    >
       <Flash flash={flash} onClear={clearFlash} />
 
       <h2>{eventToEdit ? "edit event" : "add a new event"}</h2>
 
       <div className={styles.fieldGrid}>
-        <div className={formStyles.formGroup}>
+        <div className={formStyles.formGroup} data-field="event">
           <label htmlFor="event_title" className={formStyles.label}>
             event title
             <span className={formStyles.asterisk}>*</span>
@@ -357,7 +366,7 @@ const EditEventsForm = ({
           {errors.event && <InputError error={errors.event[0]} />}
         </div>
 
-        <div className={formStyles.formGroup}>
+        <div className={formStyles.formGroup} data-field="date">
           <label htmlFor="event_date" className={formStyles.label}>
             date
             <span className={formStyles.asterisk}>*</span>
@@ -379,7 +388,7 @@ const EditEventsForm = ({
           {errors.date && <InputError error={errors.date[0]} />}
         </div>
 
-        <div className={formStyles.formGroup}>
+        <div className={formStyles.formGroup} data-field="location">
           <label htmlFor="event_location" className={formStyles.label}>
             venue / radio station
             <span className={formStyles.asterisk}>*</span>
@@ -486,7 +495,10 @@ const EditEventsForm = ({
         />
       </div>
 
-      <div className={classnames(formStyles.formGroup, styles.fieldBlock)}>
+      <div
+        className={classnames(formStyles.formGroup, styles.fieldBlock)}
+        data-field="artists"
+      >
         <div
           className={classnames(formStyles.labelGroup, styles.artistLabelGroup)}
         >

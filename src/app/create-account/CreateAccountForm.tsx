@@ -24,6 +24,7 @@ import { passwordValidator } from "@/lib/validation/validators"
 import { deleteKey } from "@/lib/object"
 
 import { useClickOutside } from "@/hooks/useClickOutside"
+import { useScrollToField } from "@/hooks/useScrollToField"
 import { createAccountAction, type CreateAccountResult } from "./actions"
 import { slugPreview } from "@/lib/actions/slugPreview"
 
@@ -133,6 +134,8 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
   const locationRef = useRef<HTMLDivElement>(null)
   const workFieldsRef = useRef<HTMLDivElement>(null)
   const genresRef = useRef<HTMLDivElement>(null)
+  const formRef = useRef<HTMLFormElement>(null)
+  const { scrollToFirstField } = useScrollToField(formRef)
 
   useEffect(() => {
     if (state.success) {
@@ -142,6 +145,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
       router.push(`/create-account?token=${token}`)
     } else if (Object.keys(state.errors).length > 0) {
       setErrors(state.errors)
+      scrollToFirstField(Object.keys(state.errors))
     }
   }, [state])
 
@@ -381,6 +385,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
   return (
     <div className={styles.formWrapper}>
       <form
+        ref={formRef}
         action={formAction}
         className={styles.formWrapper}
         autoComplete="off"
@@ -394,7 +399,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
         />
 
         <div className={styles.formGroup}>
-          <div className={styles.labelGroup}>
+          <div className={styles.labelGroup} data-field="display_name">
             <label htmlFor="display_name" className={styles.label}>
               display / artist name<span className={styles.asterisk}>*</span>
             </label>
@@ -465,7 +470,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
         />
 
         <div className={styles.formGroup}>
-          <div className={styles.labelGroup}>
+          <div className={styles.labelGroup} data-field="first_name">
             <label htmlFor="first_name" className={styles.label}>
               first name<span className={styles.asterisk}>*</span>
             </label>
@@ -498,7 +503,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
         </div>
 
         <div className={styles.formGroup}>
-          <div className={styles.labelGroup}>
+          <div className={styles.labelGroup} data-field="last_name">
             <label htmlFor="last_name" className={styles.label}>
               last name<span className={styles.asterisk}>*</span>
             </label>
@@ -531,7 +536,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
         </div>
 
         <div className={styles.formGroup}>
-          <div className={styles.labelGroup}>
+          <div className={styles.labelGroup} data-field="nickname">
             <label htmlFor="nickname" className={styles.label}>
               nickname
             </label>
@@ -583,7 +588,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
         </div>
 
         <div className={styles.formGroup}>
-          <div className={styles.labelGroup}>
+          <div className={styles.labelGroup} data-field="password">
             <label htmlFor="password" className={styles.label}>
               password<span className={styles.asterisk}>*</span>
             </label>
@@ -604,7 +609,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
         </div>
 
         <div className={styles.formGroup}>
-          <div className={styles.labelGroup}>
+          <div className={styles.labelGroup} data-field="confirmPassword">
             <label htmlFor="confirmPassword" className={styles.label}>
               confirm password<span className={styles.asterisk}>*</span>
             </label>

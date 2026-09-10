@@ -35,7 +35,8 @@ const InputFieldGroup = ({
   error,
   autoComplete,
 }: Props) => (
-  <div className={styles.fieldGroup}>
+  // data-field lets a form scroll to this field, see useScrollToField
+  <div className={styles.fieldGroup} data-field={name}>
     <div className={styles.labelGroup}>
       <label htmlFor={id} className={styles.label}>
         {label}

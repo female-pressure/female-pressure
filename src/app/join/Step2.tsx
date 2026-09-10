@@ -15,6 +15,7 @@ import { normalizeWebLink } from "@/lib/validation/validators"
 import { emailExistsCode } from "@/lib/validation/errorMessages"
 import EmailExistsError from "./EmailExistsError"
 import { useClickOutside } from "@/hooks/useClickOutside"
+import { useScrollToField } from "@/hooks/useScrollToField"
 import InputError from "@/components/form/InputError"
 import SubmitButton from "@/components/form/SubmitButton"
 import FlashMessage from "@/components/shared/FlashMessage"
@@ -65,6 +66,8 @@ export default function Step2({
   const [showFlash, setShowFlash] = useState(false)
   const [submitAttempt, setSubmitAttempt] = useState(0)
   const dismissedServerErrors = useRef<Set<string>>(new Set())
+  const formRef = useRef<HTMLFormElement>(null)
+  const { scrollToFirstField } = useScrollToField(formRef)
   const [selectedWorkFields, setSelectedWorkFields] = useState<string[]>([])
   const [workFieldsOpen, setWorkFieldsOpen] = useState(false)
 
@@ -100,6 +103,7 @@ export default function Step2({
       setErrors((prev) => ({ ...prev, ...undismissed }))
       setShowFlash(true)
       setSubmitAttempt((prev) => prev + 1)
+      scrollToFirstField(Object.keys(undismissed))
     }
   }, [JSON.stringify(serverErrors)])
 
@@ -165,6 +169,7 @@ export default function Step2({
         )
 
         setErrors(errors_)
+        scrollToFirstField(Object.keys(errors_))
       }
       return false
     }
@@ -188,7 +193,12 @@ export default function Step2({
   return (
     <div className={styles.formWrapper}>
       <h1>join female:pressure</h1>
-      <form onSubmit={handleSubmit} className={styles.formWrapper} noValidate>
+      <form
+        ref={formRef}
+        onSubmit={handleSubmit}
+        className={styles.formWrapper}
+        noValidate
+      >
         <InputFieldGroup
           id="email"
           name="email"
@@ -266,7 +276,11 @@ export default function Step2({
           required
         />
 
-        <div className={styles.fieldGroup} ref={workFieldsRef}>
+        <div
+          className={styles.fieldGroup}
+          data-field="workfields"
+          ref={workFieldsRef}
+        >
           <div className={styles.labelGroup}>
             <label className={styles.label}>
               main work fields<span className={styles.asterisk}>*</span>
@@ -336,7 +350,7 @@ export default function Step2({
           {errors.workfields && <InputError error={errors.workfields} />}
         </div>
 
-        <div className={styles.fieldGroup}>
+        <div className={styles.fieldGroup} data-field="genderQuestion">
           <div className={styles.labelGroup}>
             <p>
               are you a woman, AFAB, transgender, transfeminine, transmasculine,
@@ -378,7 +392,7 @@ export default function Step2({
         </div>
 
         {formData.genderQuestion === "no" && (
-          <div className={styles.fieldGroup}>
+          <div className={styles.fieldGroup} data-field="genderDetail">
             <div className={styles.labelGroup}>
               <label className={styles.label}>
                 if no, please detail<span className={styles.asterisk}>*</span>
@@ -406,7 +420,7 @@ export default function Step2({
           </div>
         )}
 
-        <div className={styles.fieldGroup}>
+        <div className={styles.fieldGroup} data-field="joinMotive">
           <div className={styles.labelGroup}>
             <label className={styles.label}>
               why are you interested in joining this network?
@@ -458,7 +472,7 @@ export default function Step2({
           </div>
         </div>
 
-        <div className={styles.fieldGroup}>
+        <div className={styles.fieldGroup} data-field="gdprConsent">
           <div className={styles.checkBoxWrapper}>
             <input
               type="checkbox"
