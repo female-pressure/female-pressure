@@ -9,6 +9,7 @@ import type { Member } from "@/interfaces/models/members"
 import { describeDatabaseError } from "@/lib/validation/databaseErrors"
 import { requireSuperadmin } from "@/lib/auth-server"
 import { MemberNotFoundError } from "@/db/db"
+import { failedColumns } from "@/db/constraintColumns"
 import {
   getMemberStatus,
   hasLastName,
@@ -105,14 +106,23 @@ export async function updateMemberProfileAsAdmin(
     }
     return { success: true, profile: result.value }
   } catch (error: unknown) {
-    const described = describeDatabaseError(error)
+    // year_deceased is validated outside the schema, so it is kept by name
+    const fields = (await failedColumns(error, "members")).filter(
+      (column) => column === "year_deceased" || column in schema.shape
+    )
+    const described = describeDatabaseError(error, fields)
     // a domain violation the app should have caught still becomes an inline
     // field error, same as for a member. anything else shows admins postgres's
-    // own text rather than a reference code: they can read it and look the
-    // failure up in the log. describeDatabaseError has logged it either way.
-    if ("errors" in described) {
+    // own text rather than a reference code, with the refused field outlined:
+    // they can read it and look the failure up in the log.
+    // describeDatabaseError has logged it either way.
+    if (!("error" in described)) {
       return { success: false, ...described }
     }
-    return { success: false, error: (error as Error).message }
+    return {
+      success: false,
+      error: (error as Error).message,
+      errors: described.errors,
+    }
   }
 }

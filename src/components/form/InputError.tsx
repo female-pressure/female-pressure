@@ -8,10 +8,12 @@ const InputError = ({
 }: {
   error: ReactNode
   style?: CSSProperties
-}) => (
-  <p className={styles.errorMessage} style={style}>
-    {error}
-  </p>
-)
+}) =>
+  // an empty list outlines a field without a message, see describeDatabaseError
+  Array.isArray(error) && error.length === 0 ? null : (
+    <p className={styles.errorMessage} style={style}>
+      {error}
+    </p>
+  )
 
 export default InputError

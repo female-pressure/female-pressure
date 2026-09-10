@@ -98,6 +98,9 @@ const ProfileSettingsForm = ({
   })
 
   const [formState, setFormState] = useState<FormState>(null)
+  // counts action results, so a second identical outcome still rebuilds the
+  // flash: its reference code is new even when formState is not
+  const [resultCount, setResultCount] = useState(0)
   const [flashMessage, setFlashMessage] = useState<{
     message: string
     variant: "error" | "success"
@@ -144,18 +147,21 @@ const ProfileSettingsForm = ({
       default:
         setFlashMessage(null)
     }
-  }, [formState])
+  }, [formState, resultCount])
 
   useEffect(() => {
+    // error first: a database failure can come with an outlined field, and the
+    // flash has to carry its message rather than "there were some errors"
     setFormState(
-      state.errors
-        ? "validation-error"
-        : state.error
-          ? "backend-error"
+      state.error
+        ? "backend-error"
+        : state.errors
+          ? "validation-error"
           : state.success
             ? "success"
             : null
     )
+    setResultCount((count) => count + 1)
   }, [state])
 
   useEffect(() => {
@@ -164,11 +170,14 @@ const ProfileSettingsForm = ({
     }
   }, [state])
 
+  // every result, not every change in errors: a field outlined by a failed
+  // save and cleared on blur has to be outlined again when the next save fails
+  // the same way, with byte-identical errors
   useEffect(() => {
     if (state.errors) {
       setErrors(state.errors)
     }
-  }, [JSON.stringify(state.errors)])
+  }, [state])
 
   const handleDiscloseChange = async (name: string, value: DiscloseLevel) => {
     const result = await fetch("/api/member/set-disclose-level", {
@@ -817,6 +826,8 @@ const ProfileSettingsForm = ({
           )}
 
           <FlashMessage
+            // remounted per result, so the timer restarts with the new message
+            key={resultCount}
             isVisible={flashMessage !== null}
             variant={flashMessage?.variant}
             callback={() => setFormState(null)}

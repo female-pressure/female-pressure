@@ -1,4 +1,5 @@
 import type FormError from "@/interfaces/FormError"
+import type { DatabaseError } from "pg"
 
 import { randomBytes } from "crypto"
 
@@ -22,11 +23,10 @@ const newReference = () =>
     .map((byte) => referenceAlphabet[byte % referenceAlphabet.length])
     .join("")
 
-interface PostgresError extends Error {
-  code?: string
-  // set when the value failed a domain's constraint rather than a table's
-  datatype_name?: string
-}
+// field names come from pg's own type, so a misspelled one fails the typecheck
+// instead of silently never matching. dataType is set when the value failed a
+// domain's constraint rather than a table's.
+type PostgresError = Error & Partial<Pick<DatabaseError, "code" | "dataType">>
 
 const isPostgresError = (error: unknown): error is PostgresError =>
   error instanceof Error && typeof (error as PostgresError).code === "string"
@@ -40,6 +40,16 @@ const fieldByDomain: Record<string, { field: string; message: string }> = {
   mail: { field: "email", message: invalidEmailError },
   link: { field: "links", message: invalidUrlError },
 }
+
+/**
+ * A known domain violation carries the message the member can act on, inline
+ * on its field. Everything else carries the generic message, plus an empty
+ * entry per field the caller could trace the error to, which outlines those
+ * fields without a second message under them.
+ */
+type DescribedDatabaseError =
+  | { errors: FormError }
+  | { error: string; errors?: FormError }
 
 /**
  * Turn a database error into something a member can act on.
@@ -56,13 +66,12 @@ const fieldByDomain: Record<string, { field: string; message: string }> = {
  * and the domain have drifted. The raw error still goes to the server log.
  */
 const describeDatabaseError = (
-  error: unknown
-): { errors: FormError } | { error: string } => {
+  error: unknown,
+  fields: string[] = []
+): DescribedDatabaseError => {
   const known =
-    isPostgresError(error) &&
-    error.code === checkViolation &&
-    error.datatype_name
-      ? fieldByDomain[error.datatype_name]
+    isPostgresError(error) && error.code === checkViolation && error.dataType
+      ? fieldByDomain[error.dataType]
       : undefined
 
   if (known) {
@@ -73,7 +82,12 @@ const describeDatabaseError = (
     return { errors: { [known.field]: [known.message] } }
   }
 
-  return { error: genericDatabaseError(error) }
+  return {
+    error: genericDatabaseError(error),
+    ...(fields.length > 0 && {
+      errors: Object.fromEntries(fields.map((field) => [field, []])),
+    }),
+  }
 }
 
 /**

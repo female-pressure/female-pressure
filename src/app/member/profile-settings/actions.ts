@@ -16,6 +16,7 @@ import {
 } from "@/lib/validation/schemas"
 import { profileLockedMessage } from "@/lib/validation/errorMessages"
 import { describeDatabaseError } from "@/lib/validation/databaseErrors"
+import { failedColumns } from "@/db/constraintColumns"
 
 export async function update(profileData: Member) {
   const session = await auth()
@@ -63,6 +64,11 @@ export async function update(profileData: Member) {
     }
     return { success: true, profile: result.value }
   } catch (error: unknown) {
-    return { success: false, ...describeDatabaseError(error) }
+    // the field the database refused is outlined beside the generic message.
+    // columns the form doesn't show (member_id) are dropped.
+    const fields = (await failedColumns(error, "members")).filter(
+      (column) => column in schema.shape
+    )
+    return { success: false, ...describeDatabaseError(error, fields) }
   }
 }

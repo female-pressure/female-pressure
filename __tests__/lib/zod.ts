@@ -723,12 +723,12 @@ describe("urls the link domain would refuse", () => {
 })
 
 describe("describeDatabaseError", () => {
-  const pgError = (code: string, datatype_name?: string) =>
+  const pgError = (code: string, dataType?: string) =>
     Object.assign(
       new Error(
         'value for domain fp_admin.link violates check constraint "link_check2_decode"'
       ),
-      { code, datatype_name }
+      { code, dataType }
     )
 
   // every case below drives describeDatabaseError down a path that logs by
@@ -772,6 +772,20 @@ describe("describeDatabaseError", () => {
   ])("falls back with a reference for %s", (_label, error) => {
     const result = describeDatabaseError(error)
     expect("error" in result && result.error).toMatch(withCode)
+  })
+
+  // a failure the member can't fix still outlines the field it was about,
+  // with no second message under it
+  it("outlines the given fields beside the reference", () => {
+    const result = describeDatabaseError(new Error("boom"), ["first_name"])
+    expect("error" in result && result.error).toMatch(withCode)
+    expect(result.errors).toEqual({ first_name: [] })
+  })
+
+  it("keeps a domain violation's own message and ignores the fields", () => {
+    expect(
+      describeDatabaseError(pgError("23514", "tel"), ["first_name"])
+    ).toEqual({ errors: { phone: [invalidPhoneNumberError] } })
   })
 
   it("gives a different reference each time", () => {
