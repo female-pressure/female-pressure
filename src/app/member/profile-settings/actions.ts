@@ -20,6 +20,8 @@ import {
   outlinedFields,
 } from "@/lib/validation/databaseErrors"
 import { failedColumns } from "@/db/constraintColumns"
+import { RolledBackErrors, withTransaction } from "@/db/db"
+import { isAbortedTransaction } from "@/db/models/updateSettings"
 
 export async function update(profileData: Member) {
   const session = await auth()
@@ -58,19 +60,31 @@ export async function update(profileData: Member) {
   }
 
   try {
-    const result = await updateMemberProfile(memberId, {
-      ...validatedFields.data,
-      links: validatedFields.data.links ?? [],
+    // one transaction for the whole save, as in the admin panel: a refused
+    // write leaves the profile as it was, so the error message is true, and the
+    // form still holds what the member typed
+    const profile = await withTransaction(async (client) => {
+      const result = await updateMemberProfile(
+        memberId,
+        { ...validatedFields.data, links: validatedFields.data.links ?? [] },
+        client
+      )
+      if (result.isErr()) {
+        throw new RolledBackErrors(result.error)
+      }
+      return result.value
     })
-    if (result.isErr()) {
+    return { success: true, profile }
+  } catch (error: unknown) {
+    if (error instanceof RolledBackErrors) {
+      // the aborted-transaction errors after the first failure only repeat it
+      const errors = error.errors.filter((e) => !isAbortedTransaction(e))
       return {
         success: false,
-        error: result.error.map((e) => e.message),
-        errors: outlinedFields(result.error, schema.shape),
+        error: errors.map((e) => e.message),
+        errors: outlinedFields(errors, schema.shape),
       }
     }
-    return { success: true, profile: result.value }
-  } catch (error: unknown) {
     // the field the database refused is outlined beside the generic message.
     // columns the form doesn't show (member_id) are dropped.
     const fields = (await failedColumns(error, "members")).filter(
