@@ -5,6 +5,7 @@ import type { PendingAccount } from "@/interfaces/models/memberApplication"
 import classnames from "classnames"
 import React, { useEffect, useRef, useState } from "react"
 import Image from "next/image"
+import { useRouter } from "next/navigation"
 import PageSizeControl from "@/components/admin/PageSizeControl"
 import AdminSortIcon from "@/components/vectors/AdminSortIcon"
 import MaskedIcon from "@/components/shared/MaskedIcon"
@@ -13,7 +14,12 @@ import { formatDate } from "@/lib/timeFormat"
 import { useSortedPager } from "@/hooks/useSortedPager"
 import Flash from "@/components/shared/Flash"
 import { useFlash } from "@/hooks/useFlash"
+import { useSession } from "@/lib/auth-client"
 import { useClickOutside } from "@/hooks/useClickOutside"
+import {
+  lockCheckFailedError,
+  recordLockedError,
+} from "@/lib/validation/errorMessages"
 
 import formStyles from "@/components/form/Form.module.scss"
 import styles from "../pending-join-requests/JoinRequestsTable.module.scss"
@@ -67,6 +73,15 @@ const PendingAccountsTable = (props: Props) => {
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const [accounts, setAccounts] = useState<PendingAccount[]>(props.accounts)
   const selectedRowGroupRef = useRef<HTMLDivElement | null>(null)
+  const previousSelectedId = useRef<number | null>(null)
+  const router = useRouter()
+  const { data: session } = useSession()
+  // your own lock opens like a free row (the lock route says so too), so only
+  // another admin's lock makes a row look locked
+  // (memberId arrives as a number despite its string type, hence String on both)
+  const isLockedByOther = (account: PendingAccount) =>
+    !!account.locked_by &&
+    String(account.locked_by_id) !== String(session?.user?.memberId)
   const {
     sortKey,
     sortDirection,
@@ -96,14 +111,86 @@ const PendingAccountsTable = (props: Props) => {
       xs.map((x) => (x.member_id === selectedId ? account : x))
     )
 
-  const { flash, clearFlash, deleteSuccess } = useFlash()
+  const { flash, clearFlash, deleteSuccess, showError } = useFlash()
 
   const removeAccount = (memberId: number) => {
     setAccounts((xs) => xs.filter((x) => x.member_id !== memberId))
     setSelectedId(null)
   }
 
-  useEffect(() => setAccounts(props.accounts), [])
+  // follows the page data, so router.refresh() brings in the current locks
+  useEffect(() => setAccounts(props.accounts), [props.accounts])
+
+  // the lock keeps two admins out of the same record
+  async function setLock(memberId: number, hold: boolean) {
+    const failure = hold
+      ? "this record could not be locked for editing"
+      : "the edit lock on this record could not be released"
+    try {
+      const response = await fetch(`/api/admin/member/${memberId}/lock`, {
+        method: hold ? "POST" : "DELETE",
+      })
+      if (!response.ok) {
+        const body = (await response.json().catch(() => null)) as {
+          reference?: string
+        } | null
+        showError(
+          body?.reference ? `${failure} [code ${body.reference}]` : failure
+        )
+      }
+    } catch {
+      showError(failure)
+    }
+  }
+
+  useEffect(() => {
+    const previousId = previousSelectedId.current
+    previousSelectedId.current = selectedId
+
+    async function releaseThenRefresh(memberId: number) {
+      // release first, or the refreshed table still shows this row as locked
+      await setLock(memberId, false)
+      router.refresh()
+    }
+
+    if (selectedId !== null && previousId !== selectedId) {
+      void setLock(selectedId, true)
+    }
+    if (selectedId === null && previousId !== null) {
+      void releaseThenRefresh(previousId)
+    } else if (previousId !== null && previousId !== selectedId) {
+      void setLock(previousId, false)
+    }
+  }, [selectedId])
+
+  useEffect(() => {
+    if (selectedId === null) {
+      return
+    }
+    const releaseLock = () => {
+      fetch(`/api/admin/member/${selectedId}/lock`, {
+        method: "DELETE",
+        keepalive: true,
+      })
+    }
+    window.addEventListener("pagehide", releaseLock)
+    return () => window.removeEventListener("pagehide", releaseLock)
+  }, [selectedId])
+
+  // leaving the page inside the app unmounts the table without a pagehide, so
+  // the open record is released here too
+  useEffect(
+    () => () => {
+      const openId = previousSelectedId.current
+      if (openId !== null) {
+        fetch(`/api/admin/member/${openId}/lock`, {
+          method: "DELETE",
+          keepalive: true,
+        })
+      }
+    },
+    []
+  )
 
   useEffect(() => {
     if (pages > 0 && currentPage > pages - 1) {
@@ -117,8 +204,47 @@ const PendingAccountsTable = (props: Props) => {
     [selectedId !== null]
   )
 
-  const handleRowSelect = (memberId: number) => {
-    setSelectedId((prev) => (prev === memberId ? null : memberId))
+  const handleRowSelect = async (memberId: number) => {
+    if (selectedId === memberId) {
+      setSelectedId(null)
+      return
+    }
+    let response: Response
+    try {
+      response = await fetch(`/api/admin/member/${memberId}/lock`)
+    } catch {
+      showError(lockCheckFailedError)
+      return
+    }
+    if (!response.ok) {
+      const body = (await response.json().catch(() => null)) as {
+        reference?: string
+      } | null
+      showError(
+        body?.reference
+          ? `${lockCheckFailedError} [code ${body.reference}]`
+          : lockCheckFailedError
+      )
+      return
+    }
+    const { result } = await response.json()
+    if (result) {
+      // the table may have loaded before the other admin opened the record, so
+      // say why nothing opens and refresh it to show who holds the lock
+      showError(recordLockedError)
+      router.refresh()
+      return
+    }
+    // and the other way round: a lock the table still shows has been released
+    // since it loaded, so the row stops looking locked
+    setAccounts((xs) =>
+      xs.map((x) =>
+        x.member_id === memberId && isLockedByOther(x)
+          ? { ...x, locked_by: null, locked_by_id: null }
+          : x
+      )
+    )
+    setSelectedId(memberId)
   }
 
   return (
@@ -144,8 +270,9 @@ const PendingAccountsTable = (props: Props) => {
               { key: "comment", label: "comment", sortable: false },
               { key: "approved", label: "approval date", sortable: true },
               { key: "approved_by", label: "approved by", sortable: true },
+              { key: "locked_by", label: "locked by", sortable: false },
             ] as {
-              key: SortKey | "comment"
+              key: SortKey | "comment" | "locked_by"
               label: string
               sortable?: boolean
             }[]
@@ -185,7 +312,7 @@ const PendingAccountsTable = (props: Props) => {
                     type="button"
                     onClick={(event) => {
                       event.stopPropagation()
-                      toggleSort(key)
+                      toggleSort(key as SortKey)
                     }}
                     className={styles.sortIconButton}
                     aria-label={`sort by ${label}`}
@@ -226,14 +353,18 @@ const PendingAccountsTable = (props: Props) => {
                   className={classnames(
                     isSelected
                       ? pendingAccountStyles.tableRowSelected
-                      : pendingAccountStyles.tableRow
+                      : pendingAccountStyles.tableRow,
+                    isLockedByOther(account) && [
+                      styles.tableRowLocked,
+                      pendingAccountStyles.tableRowLocked,
+                    ]
                   )}
-                  onClick={() => handleRowSelect(account.member_id)}
+                  onClick={() => void handleRowSelect(account.member_id)}
                   role="button"
                   tabIndex={0}
                   onKeyDown={(event) => {
                     if (event.key === "Enter" || event.key === " ") {
-                      handleRowSelect(account.member_id)
+                      void handleRowSelect(account.member_id)
                     }
                   }}
                 >
@@ -294,6 +425,12 @@ const PendingAccountsTable = (props: Props) => {
                   </div>
                   <div className={styles.tableCell}>
                     {account.approved_by ?? "-"}
+                  </div>
+                  <div
+                    className={styles.tableCell}
+                    title={account.locked_by ?? ""}
+                  >
+                    {account.locked_by ?? ""}
                   </div>
                 </div>
                 {isSelected && (

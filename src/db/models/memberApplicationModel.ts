@@ -468,6 +468,8 @@ async function fetchPendingAccounts(): Promise<PendingAccount[]> {
          , m.gender_explain
          , m.comment
          , a.name AS approved_by
+         , locker.name AS locked_by
+         , locker.member_id AS locked_by_id
       FROM members m
  LEFT JOIN names wl
         ON m.member_id = wl.member_id
@@ -489,6 +491,10 @@ async function fetchPendingAccounts(): Promise<PendingAccount[]> {
  LEFT JOIN names a
         ON a.member_id = l.admin_id
        AND a.name_type = 'display_name'
+ LEFT JOIN names locker
+        ON locker.member_id = m.admin_id
+       AND locker.name_type = 'display_name'
+       AND m.locked_until > current_timestamp
      WHERE m.member_status = 'approved'
        AND m.invited IS NULL
   ORDER BY m.approved DESC

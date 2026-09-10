@@ -42,4 +42,6 @@ export type PendingAccount = {
   gender_explain: string | null
   comment: string | null
   approved_by: string | null
+  locked_by: string | null
+  locked_by_id: number | null
 }

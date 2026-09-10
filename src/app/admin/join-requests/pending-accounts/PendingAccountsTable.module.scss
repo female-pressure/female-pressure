@@ -1,8 +1,8 @@
 @use "../../../../styles/variables.module" as v;
 
-$pending-accounts-grid: minmax(120px, 0.8fr) minmax(160px, 1.2fr)
-  minmax(180px, 1.4fr) minmax(50px, 0.4fr) minmax(50px, 0.4fr)
-  minmax(100px, 0.8fr) minmax(100px, 0.8fr);
+$pending-accounts-grid: minmax(135px, 0.85fr) minmax(140px, 0.9fr)
+  minmax(180px, 1.4fr) minmax(50px, 0.4fr) minmax(50px, 0.3fr)
+  minmax(145px, 0.9fr) minmax(130px, 0.85fr) minmax(90px, 0.6fr);
 
 .tableHeader {
   grid-template-columns: $pending-accounts-grid;
@@ -35,6 +35,14 @@ $pending-accounts-grid: minmax(120px, 0.8fr) minmax(160px, 1.2fr)
     color 0.1s ease;
   cursor: pointer;
   background-color: v.$admin-accent;
+}
+
+.tableRow.tableRowLocked {
+  cursor: default;
+
+  &:hover {
+    background-color: transparent;
+  }
 }
 
 .wrapperDetailOpen {
