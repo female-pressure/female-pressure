@@ -34,7 +34,7 @@ export default async function Home() {
         <div className={styles.homeContainer}>
           <div className={styles.buttonContainer}>
             <LinkButton href="/search">member search</LinkButton>
-            <LinkButton href="/interactive-globe">interactive globe</LinkButton>
+            <LinkButton href="/projects/facts-2024">FACTS</LinkButton>
           </div>
 
           <HomeBox>
