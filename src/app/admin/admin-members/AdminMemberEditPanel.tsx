@@ -24,12 +24,14 @@ interface Props {
   slugChangeInterval: string
   inviteValidity: string
   adminStatuses: string[]
+  initialPanel: SettingsPanel
+  onPanelChange: (panel: SettingsPanel) => void
   onBack: () => void
   onDeleted: () => void
   onRevoked: () => void
 }
 
-type SettingsPanel = "profile" | "account"
+export type SettingsPanel = "profile" | "account"
 
 const AdminMemberEditPanel = ({
   member,
@@ -40,6 +42,8 @@ const AdminMemberEditPanel = ({
   slugChangeInterval,
   inviteValidity,
   adminStatuses,
+  initialPanel,
+  onPanelChange,
   onBack,
   onDeleted,
   onRevoked,
@@ -49,8 +53,13 @@ const AdminMemberEditPanel = ({
   // once here and feed the string form to the edit forms.
   const memberId = String(member.memberId)
   const [formData, setFormData] = useState<Member>(member)
-  const [activePanel, setActivePanel] = useState<SettingsPanel>("profile")
+  const [activePanel, setActivePanel] = useState<SettingsPanel>(initialPanel)
   const isDeceased = member.memberStatus === "deceased_member"
+
+  const showPanel = (panel: SettingsPanel) => {
+    setActivePanel(panel)
+    onPanelChange(panel)
+  }
 
   const memberName = (
     formData.displayName ||
@@ -85,7 +94,7 @@ const AdminMemberEditPanel = ({
               styles.settingsToggleButton,
               activePanel === "profile" && styles.settingsToggleButtonActive
             )}
-            onClick={() => setActivePanel("profile")}
+            onClick={() => showPanel("profile")}
           >
             profile settings
           </button>
@@ -95,7 +104,7 @@ const AdminMemberEditPanel = ({
               styles.settingsToggleButton,
               activePanel === "account" && styles.settingsToggleButtonActive
             )}
-            onClick={() => setActivePanel("account")}
+            onClick={() => showPanel("account")}
           >
             account settings
           </button>
@@ -110,9 +119,7 @@ const AdminMemberEditPanel = ({
           availablePronouns={availablePronouns}
           availableWorkFields={availableWorkFields}
           maxCatalogLimits={maxCatalogLimits}
-          onSaved={(updated) =>
-            setFormData((prev) => ({ ...prev, ...updated }))
-          }
+          onSaved={setFormData}
         />
       )}
 
@@ -123,6 +130,10 @@ const AdminMemberEditPanel = ({
           adminStatuses={adminStatuses}
           slugChangeInterval={slugChangeInterval}
           inviteValidity={inviteValidity}
+          onSaved={setFormData}
+          onCommentSaved={(comment) =>
+            setFormData((prev) => ({ ...prev, comment }))
+          }
           onDeleted={onDeleted}
           onRevoked={onRevoked}
         />

@@ -1,5 +1,7 @@
 "use server"
 
+import type { Member } from "@/interfaces/Member"
+import type FormError from "@/interfaces/FormError"
 import { requireSuperadmin, requireSuperadminSession } from "@/lib/auth-server"
 import { MemberNotFoundError } from "@/db/db"
 import {
@@ -14,6 +16,7 @@ import {
 } from "@/db/models/nameModel"
 import {
   deleteMember,
+  fetchAdminMemberById,
   getMemberNotifyAddress,
   getMemberStatus,
   updateMember,
@@ -42,10 +45,19 @@ import {
 import { logError } from "@/lib/log"
 import { databaseErrorResult } from "@/lib/validation/databaseErrors"
 
+// what the display name, slug and admin status forms get back. on success it
+// carries the member as stored now, so the panel shows the change at once.
+interface AdminAccountSaveResult {
+  success: boolean
+  error?: string
+  errors?: FormError
+  member?: Member
+}
+
 export async function updateDisplayNameAsAdmin(
   memberId: string,
   displayName: string
-) {
+): Promise<AdminAccountSaveResult> {
   const authError = await requireSuperadmin()
   if (authError) {
     return { success: false, error: authError }
@@ -89,7 +101,7 @@ export async function updateDisplayNameAsAdmin(
     return { success: false, error: "display name could not be updated" }
   }
 
-  return { success: true, profile: result.value }
+  return { success: true, member: await fetchAdminMemberById(memberId) }
 }
 
 export async function previewSlugAsAdmin(
@@ -135,7 +147,7 @@ export async function updateMemberSlugAsAdmin(
   memberId: string,
   slugRaw: string,
   slugCount: string
-) {
+): Promise<AdminAccountSaveResult> {
   const authError = await requireSuperadmin()
   if (authError) {
     return { success: false, error: authError }
@@ -208,13 +220,13 @@ export async function updateMemberSlugAsAdmin(
     }
     return { success: false, error: "slug could not be updated" }
   }
-  return { success: true }
+  return { success: true, member: await fetchAdminMemberById(memberId) }
 }
 
 export async function updateAdminStatusAsAdmin(
   memberId: string,
   adminStatus: string | null
-) {
+): Promise<AdminAccountSaveResult> {
   const authError = await requireSuperadmin()
   if (authError) {
     return { success: false, error: authError }
@@ -240,7 +252,7 @@ export async function updateAdminStatusAsAdmin(
   if (!result) {
     return { success: false, error: "admin status could not be saved" }
   }
-  return { success: true }
+  return { success: true, member: await fetchAdminMemberById(memberId) }
 }
 
 export async function updateMemberCommentAsAdmin(

@@ -29,17 +29,17 @@ interface Props {
   memberId: string
   member: Member
   slugChangeInterval: string
+  onSaved: (member: Member) => void
 }
 
 const AdminDisplayNameForm = ({
   memberId,
   member,
   slugChangeInterval,
+  onSaved,
 }: Props) => {
   const isDeceased = member.yearDeceased != null
   const isAdminOnly = member.memberStatus === "admin_only"
-  const [displayName, setDisplayName] = useState(member.displayName)
-  const [profileSlug, setProfileSlug] = useState(member.slug)
   const [inputDisplayName, setInputDisplayName] = useState("")
   const [previewSlug, setPreviewSlug] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
@@ -58,7 +58,7 @@ const AdminDisplayNameForm = ({
       error: undefined,
       errors: undefined,
       success: false,
-      profile: { displayName: member.displayName, slug: member.slug },
+      member: undefined,
     }
   )
 
@@ -72,16 +72,15 @@ const AdminDisplayNameForm = ({
   }, [state.errors])
 
   useEffect(() => {
-    if (state.success && state.profile) {
-      setDisplayName(state.profile.displayName)
-      setProfileSlug(state.profile.slug)
+    if (state.success && state.member) {
+      onSaved(state.member)
       setInputDisplayName("")
       setPreviewSlug(null)
       setNotice(null)
       setPreviewError(null)
       setShowConfirmation(false)
     }
-  }, [state.success, state.profile])
+  }, [state.success, state.member])
 
   function handleChange(event: React.ChangeEvent<HTMLInputElement>) {
     setInputDisplayName(event.target.value)
@@ -135,7 +134,7 @@ const AdminDisplayNameForm = ({
   }
 
   async function handleChangeClick() {
-    if (!inputDisplayName || inputDisplayName === displayName) {
+    if (!inputDisplayName || inputDisplayName === member.displayName) {
       return
     }
     const result = await previewSlugAsAdmin(memberId, inputDisplayName)
@@ -159,9 +158,9 @@ const AdminDisplayNameForm = ({
       <div className={layout.control}>
         <label className={styles.label}>display name</label>
         <div className={classnames(isDeceased && "deceased")}>
-          <p className={styles.displayNameText}>{displayName}</p>
+          <p className={styles.displayNameText}>{member.displayName}</p>
         </div>
-        <ProfileUrlCopy slug={profileSlug} isAdminOnly={isAdminOnly} />
+        <ProfileUrlCopy slug={member.slug} isAdminOnly={isAdminOnly} />
       </div>
 
       <div className={layout.field}>

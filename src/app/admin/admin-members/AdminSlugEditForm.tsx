@@ -1,5 +1,7 @@
 "use client"
 
+import type { Member } from "@/interfaces/Member"
+
 import { startTransition, useEffect, useState } from "react"
 import classnames from "classnames"
 import Link from "next/link"
@@ -20,6 +22,7 @@ interface Props {
   slugRaw?: string | null
   slugCount?: number | null
   slugChangeInterval: string
+  onSaved: (member: Member) => void
 }
 
 const sanitizeSlugRaw = (value: string) => value.replace(/[^a-z0-9-]/g, "")
@@ -36,6 +39,7 @@ const AdminSlugEditForm = ({
   slugRaw,
   slugCount,
   slugChangeInterval,
+  onSaved,
 }: Props) => {
   const [slugRawValue, setSlugRawValue] = useState(slugRaw ?? "")
   const [slugCountValue, setSlugCountValue] = useState(
@@ -76,12 +80,26 @@ const AdminSlugEditForm = ({
   }, [state.errors])
 
   useEffect(() => {
-    if (state.success) {
+    if (state.success && state.member) {
       setErrors(undefined)
       setSavedSlugRaw(slugRawValue)
       setSavedSlugCount(slugCountValue)
+      onSaved(state.member)
     }
-  }, [state.success])
+  }, [state.success, state.member])
+
+  // a display name change can move slug raw and slug count, so the fields follow
+  // the member the panel holds. after this form's own save the props equal what
+  // was typed, so nothing visibly changes.
+  useEffect(() => {
+    const raw = slugRaw ?? ""
+    const count =
+      slugCount === null || slugCount === undefined ? "" : slugCount.toString()
+    setSlugRawValue(raw)
+    setSavedSlugRaw(raw)
+    setSlugCountValue(count)
+    setSavedSlugCount(count)
+  }, [slugRaw, slugCount])
 
   const changed =
     slugRawValue !== savedSlugRaw || slugCountValue !== savedSlugCount

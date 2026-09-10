@@ -1,5 +1,7 @@
 "use client"
 
+import type { Member } from "@/interfaces/Member"
+
 import { startTransition, useEffect, useState } from "react"
 import classnames from "classnames"
 
@@ -16,11 +18,17 @@ interface Props {
   memberId: string
   adminStatus: string | null
   adminStatuses: string[]
+  onSaved: (member: Member) => void
 }
 
 const NONE = "none"
 
-const AdminStatusForm = ({ memberId, adminStatus, adminStatuses }: Props) => {
+const AdminStatusForm = ({
+  memberId,
+  adminStatus,
+  adminStatuses,
+  onSaved,
+}: Props) => {
   const [value, setValue] = useState(adminStatus ?? NONE)
   const [savedValue, setSavedValue] = useState(adminStatus ?? NONE)
 
@@ -48,10 +56,11 @@ const AdminStatusForm = ({ memberId, adminStatus, adminStatuses }: Props) => {
   useEffect(() => startTransition(reset), [])
 
   useEffect(() => {
-    if (state.success) {
+    if (state.success && state.member) {
       setSavedValue(value)
+      onSaved(state.member)
     }
-  }, [state.success])
+  }, [state.success, state.member])
 
   const changed = value !== savedValue
 

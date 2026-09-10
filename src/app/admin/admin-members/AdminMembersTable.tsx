@@ -4,6 +4,7 @@ import type { Continent, Genres, WorkFields } from "@/interfaces/models/search"
 import type { MaxCatalogLimits } from "@/interfaces/models/maxCatalog"
 import type { Member } from "@/interfaces/Member"
 import type { AdminMemberRow } from "@/interfaces/AdminMemberRow"
+import type { SettingsPanel } from "./AdminMemberEditPanel"
 
 import classnames from "classnames"
 import Image from "next/image"
@@ -362,7 +363,9 @@ const AdminMembersTable = ({
   const [selectedMemberId, setSelectedMemberId] = useState<number | null>(null)
   const [isLoadingMember, setIsLoadingMember] = useState(false)
   const [loadMemberError, setLoadMemberError] = useState<string | null>(null)
+  const [initialPanel, setInitialPanel] = useState<SettingsPanel>("profile")
   const previousSelectedMemberId = useRef<number | null>(null)
+  const restoredFromUrl = useRef(false)
 
   const { memberStatusFilters, adminStatusFilters } = useMemo(
     () => ({
@@ -568,18 +571,51 @@ const AdminMembersTable = ({
     setSelectedCities(remove)
   }
 
+  // the open member and its tab live in the url, so a reload reopens them. a
+  // shallow history update like the filters above - no navigation, every other
+  // parameter survives. panel is only written for the account tab.
+  const writePanelParams = (
+    memberId: number | null,
+    panel: SettingsPanel | null
+  ) => {
+    const params = new URLSearchParams(window.location.search)
+    if (memberId === null) {
+      params.delete("member")
+    } else {
+      params.set("member", String(memberId))
+    }
+    if (memberId !== null && panel === "account") {
+      params.set("panel", "account")
+    } else {
+      params.delete("panel")
+    }
+    const query = params.toString()
+    window.history.replaceState(
+      null,
+      "",
+      `${window.location.pathname}${query ? `?${query}` : ""}`
+    )
+  }
+
   const loadMemberFailed = "could not load member"
 
-  const handleRowSelect = async (memberId: number) => {
+  const handleRowSelect = async (
+    memberId: number,
+    panel: SettingsPanel = "profile"
+  ) => {
     const lockResponse = await fetch(`/api/admin/member/${memberId}/lock`)
     if (!lockResponse.ok) {
+      writePanelParams(null, null)
       return
     }
     const { result: isLocked } = await lockResponse.json()
     if (isLocked) {
+      writePanelParams(null, null)
       return
     }
 
+    setInitialPanel(panel)
+    writePanelParams(memberId, panel)
     setSelectedMemberId(memberId)
     setSelectedMember(null)
     setLoadMemberError(null)
@@ -614,11 +650,29 @@ const AdminMembersTable = ({
   const { flash, clearFlash, deleteSuccess, showError } = useFlash()
 
   const closeEditPanel = () => {
+    writePanelParams(null, null)
     setSelectedMemberId(null)
     setSelectedMember(null)
     setLoadMemberError(null)
     router.refresh()
   }
+
+  // reopen the member a reload left open, through the same lock check as a row
+  // click. the ref keeps the dev double-run of effects from opening it twice.
+  useEffect(() => {
+    if (restoredFromUrl.current) {
+      return
+    }
+    restoredFromUrl.current = true
+    const memberParam = searchParams.get("member")
+    if (!memberParam || !/^[1-9]\d*$/.test(memberParam)) {
+      return
+    }
+    handleRowSelect(
+      Number(memberParam),
+      searchParams.get("panel") === "account" ? "account" : "profile"
+    )
+  }, [])
 
   const handleMemberDeleted = () => {
     closeEditPanel()
@@ -643,6 +697,8 @@ const AdminMembersTable = ({
             slugChangeInterval={slugChangeInterval}
             inviteValidity={inviteValidity}
             adminStatuses={availableStatuses.admin}
+            initialPanel={initialPanel}
+            onPanelChange={(panel) => writePanelParams(selectedMemberId, panel)}
             onBack={closeEditPanel}
             onDeleted={handleMemberDeleted}
             onRevoked={handleInviteRevoked}

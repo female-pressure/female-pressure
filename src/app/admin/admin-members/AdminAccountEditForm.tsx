@@ -24,6 +24,8 @@ interface Props {
   adminStatuses: string[]
   slugChangeInterval: string
   inviteValidity: string
+  onSaved: (member: Member) => void
+  onCommentSaved: (comment: string) => void
   onDeleted: () => void
   onRevoked: () => void
 }
@@ -34,6 +36,8 @@ const AdminAccountEditForm = ({
   adminStatuses,
   slugChangeInterval,
   inviteValidity,
+  onSaved,
+  onCommentSaved,
   onDeleted,
   onRevoked,
 }: Props) => {
@@ -49,12 +53,14 @@ const AdminAccountEditForm = ({
               memberId={memberId}
               member={member}
               slugChangeInterval={slugChangeInterval}
+              onSaved={onSaved}
             />
             <AdminSlugEditForm
               memberId={memberId}
               slugRaw={member.slugRaw}
               slugCount={member.slugCnt}
               slugChangeInterval={slugChangeInterval}
+              onSaved={onSaved}
             />
           </>
         )}
@@ -63,6 +69,7 @@ const AdminAccountEditForm = ({
             memberId={memberId}
             adminStatus={member.adminStatus}
             adminStatuses={adminStatuses}
+            onSaved={onSaved}
           />
         ) : member.invited &&
           (member.memberStatus === "applicant" ||
@@ -88,7 +95,11 @@ const AdminAccountEditForm = ({
           </>
         ) : null}
         <AdminMemberInfoFields member={member} />
-        <AdminMemberCommentField memberId={memberId} comment={member.comment} />
+        <AdminMemberCommentField
+          memberId={memberId}
+          comment={member.comment}
+          onSaved={onCommentSaved}
+        />
         {isMemberEditable(member.memberStatus) && (
           <>
             <AdminForceLogoutForm

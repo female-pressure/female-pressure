@@ -11,9 +11,12 @@ import layout from "./AdminAccountEditForm.module.scss"
 interface Props {
   memberId: string
   comment?: string | null
+  // the saved text, so the panel's copy of the member stays current when the
+  // account tab is left and rebuilt
+  onSaved?: (comment: string) => void
 }
 
-const AdminMemberCommentField = ({ memberId, comment }: Props) => {
+const AdminMemberCommentField = ({ memberId, comment, onSaved }: Props) => {
   const [value, setValue] = useState(comment ?? "")
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const lastSaved = useRef(comment ?? "")
@@ -31,6 +34,7 @@ const AdminMemberCommentField = ({ memberId, comment }: Props) => {
     if (result.success) {
       lastSaved.current = next
       setError(null)
+      onSaved?.(next)
       return
     }
     // lastSaved is left alone, so the next keystroke or blur retries
