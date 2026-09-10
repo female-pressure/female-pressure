@@ -1,4 +1,7 @@
-"use client"
+// no "use client" here: only the error.tsx files import this, and they are
+// client components already. with the directive, next's typescript plugin
+// treats this file as an entry and flags reset, which is only exempt in files
+// named error.tsx.
 
 import Link from "next/link"
 import classnames from "classnames"
