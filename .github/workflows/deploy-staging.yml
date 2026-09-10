@@ -20,6 +20,7 @@ jobs:
   deploy:
     name: deploy to staging
     needs: check
+    if: github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     environment:
       name: staging
