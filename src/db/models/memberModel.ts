@@ -449,7 +449,7 @@ async function setupAdminOnlyProfile(
                 memberId,
                 "names",
                 "link",
-                [data.website],
+                [webLinkForStorage(data.website)],
                 client
               )
             )

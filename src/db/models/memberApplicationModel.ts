@@ -19,6 +19,7 @@ import {
   type InviteAccountData,
 } from "./memberModel"
 import { logError } from "@/lib/log"
+import { webLinkForStorage } from "@/lib/webLinkForStorage"
 
 /*
  * https://node-postgres.com/features/transactions
@@ -222,7 +223,7 @@ async function setPrimaryWeblink(
 ) {
   await client.query(
     `CALL update_settings($1::integer, 'names', 'link', $2::text[])`,
-    [memberId, [url]]
+    [memberId, [webLinkForStorage(url)]]
   )
 }
 
