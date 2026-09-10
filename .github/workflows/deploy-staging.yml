@@ -24,6 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       NEXT_TELEMETRY_DISABLED: 1
+      APP_SECRET_KEY: xxx
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
