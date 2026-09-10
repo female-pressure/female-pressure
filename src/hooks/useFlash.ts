@@ -2,7 +2,11 @@ import { useState } from "react"
 
 type FlashVariant = "success" | "error" | "warning" | "notice" | "deleted"
 
-export type FlashState = { message: string; variant: FlashVariant } | null
+export type FlashState = {
+  message: string
+  variant: FlashVariant
+  duration?: number
+} | null
 
 /**
  * Owns a single flash message (message + variant) plus the helpers to set and
@@ -18,7 +22,9 @@ export function useFlash() {
     clearFlash: () => setFlash(null),
     showSuccess: (message: string) => setFlash({ message, variant: "success" }),
     showError: (message: string) => setFlash({ message, variant: "error" }),
-    showWarning: (message: string) => setFlash({ message, variant: "warning" }),
+    // duration 0 keeps it until it is dismissed
+    showWarning: (message: string, duration?: number) =>
+      setFlash({ message, variant: "warning", duration }),
     showNotice: (message: string) => setFlash({ message, variant: "notice" }),
     deleteSuccess: (message: string) =>
       setFlash({ message, variant: "deleted" }),

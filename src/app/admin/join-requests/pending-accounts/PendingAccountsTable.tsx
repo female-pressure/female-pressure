@@ -21,6 +21,7 @@ import { useClickOutside } from "@/hooks/useClickOutside"
 import {
   lockCheckFailedError,
   recordLockedError,
+  lockExpiredMessage,
 } from "@/lib/validation/errorMessages"
 
 import formStyles from "@/components/form/Form.module.scss"
@@ -112,7 +113,8 @@ const PendingAccountsTable = (props: Props) => {
       xs.map((x) => (x.member_id === selectedId ? account : x))
     )
 
-  const { flash, clearFlash, deleteSuccess, showError } = useFlash()
+  const { flash, clearFlash, deleteSuccess, showError, showWarning } =
+    useFlash()
 
   const removeAccount = (memberId: number) => {
     setAccounts((xs) => xs.filter((x) => x.member_id !== memberId))
@@ -129,6 +131,7 @@ const PendingAccountsTable = (props: Props) => {
     },
     onError: showError,
     onClosedAndReleased: () => router.refresh(),
+    onLockExpired: () => showWarning(lockExpiredMessage, 0),
   })
 
   useEffect(() => {

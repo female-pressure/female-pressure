@@ -1142,7 +1142,18 @@ async function lockMemberRecord(
   adminMemberId: string,
   executor?: Executor
 ) {
-  const query = `
+  // an expired lock of this admin's own is cleared first: setting admin_id to
+  // the value it already has changes nothing, so the trigger would not set a
+  // fresh locked_until and the record would stay unlocked. an active lock is
+  // left as it is - locks are not renewed on purpose
+  const clearOwnExpired = `
+    UPDATE members
+       SET admin_id = NULL
+     WHERE member_id = $1
+       AND admin_id = $2
+       AND locked_until <= current_timestamp
+  `
+  const lock = `
     UPDATE members
        SET admin_id = $2
      WHERE member_id = $1
@@ -1151,7 +1162,33 @@ async function lockMemberRecord(
               OR locked_until <= current_timestamp
        )
   `
-  return await runUpdateQuery(query, [memberId, adminMemberId], executor)
+  const run = async (client: Executor) => {
+    await runUpdateQuery(clearOwnExpired, [memberId, adminMemberId], client)
+    return await runUpdateQuery(lock, [memberId, adminMemberId], client)
+  }
+  return executor ? await run(executor) : await withTransaction(run)
+}
+
+// seconds until this admin's lock on the record expires, or null when she
+// does not hold an active one
+async function lockSecondsLeft(
+  memberId: string,
+  adminMemberId: string,
+  executor?: Executor
+): Promise<number | null> {
+  const query = `
+    SELECT ceil(extract(epoch FROM locked_until - current_timestamp))::int AS seconds_left
+      FROM members
+     WHERE member_id = $1
+       AND admin_id = $2
+       AND locked_until > current_timestamp
+  `
+  const result = await runQuery<{ seconds_left: number }>(
+    query,
+    [memberId, adminMemberId],
+    executor
+  )
+  return result.length > 0 ? result[0].seconds_left : null
 }
 
 async function unlockMemberRecord(
@@ -1227,6 +1264,7 @@ export {
   isMemberRecordLocked,
   isRecordLockedByAdmin,
   lockMemberRecord,
+  lockSecondsLeft,
   unlockMemberRecord,
   unlockAllRecordsOfAdmin,
   setSubscribeToMailinglist,

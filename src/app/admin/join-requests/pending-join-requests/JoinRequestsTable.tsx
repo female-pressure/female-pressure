@@ -22,6 +22,7 @@ import { useClickOutside } from "@/hooks/useClickOutside"
 import {
   lockCheckFailedError,
   recordLockedError,
+  lockExpiredMessage,
 } from "@/lib/validation/errorMessages"
 
 import styles from "./JoinRequestsTable.module.scss"
@@ -69,7 +70,8 @@ const JoinRequestsTable = ({
   const [deleteRequestError, setDeleteRequestError] = useState<string | null>(
     null
   )
-  const { flash, clearFlash, deleteSuccess, showError } = useFlash()
+  const { flash, clearFlash, deleteSuccess, showError, showWarning } =
+    useFlash()
   const { data: session } = useSession()
   // your own lock opens like a free row (the lock route says so too), so only
   // another admin's lock makes a row look locked
@@ -110,6 +112,7 @@ const JoinRequestsTable = ({
     },
     onError: showError,
     onClosedAndReleased: () => void reloadRequests(),
+    onLockExpired: () => showWarning(lockExpiredMessage, 0),
   })
 
   useEffect(() => {

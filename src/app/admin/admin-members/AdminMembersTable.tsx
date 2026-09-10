@@ -44,6 +44,7 @@ import { useSession } from "@/lib/auth-client"
 import {
   lockCheckFailedError,
   recordLockedError,
+  lockExpiredMessage,
 } from "@/lib/validation/errorMessages"
 
 type SortKey =
@@ -661,7 +662,8 @@ const AdminMembersTable = ({
     }
   }
 
-  const { flash, clearFlash, deleteSuccess, showError } = useFlash()
+  const { flash, clearFlash, deleteSuccess, showError, showWarning } =
+    useFlash()
 
   const closeEditPanel = () => {
     writePanelParams(null, null)
@@ -677,6 +679,7 @@ const AdminMembersTable = ({
     },
     onError: showError,
     onClosedAndReleased: () => router.refresh(),
+    onLockExpired: () => showWarning(lockExpiredMessage, 0),
   })
 
   // reopen the member a reload left open, through the same lock check as a row

@@ -19,6 +19,7 @@ const Flash = ({ flash, onClear }: Props) => (
   <FlashMessage
     isVisible={flash !== null}
     variant={flash?.variant}
+    duration={flash?.duration}
     callback={onClear}
   >
     {flash?.message ?? ""}

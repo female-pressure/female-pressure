@@ -3,6 +3,7 @@ import { requireAdminSection } from "@/lib/auth-server"
 import {
   isMemberRecordLocked,
   lockMemberRecord,
+  lockSecondsLeft,
   unlockMemberRecord,
 } from "@/db/models/memberModel"
 import { databaseErrorResult } from "@/lib/validation/databaseErrors"
@@ -37,7 +38,9 @@ export async function POST(
   const { memberId } = await params
   try {
     const result = await lockMemberRecord(memberId, adminMemberId)
-    return NextResponse.json({ result })
+    // lets the table say when the lock runs out while the panel is still open
+    const secondsLeft = await lockSecondsLeft(memberId, adminMemberId)
+    return NextResponse.json({ result, secondsLeft })
   } catch (error) {
     return NextResponse.json(databaseErrorResult(error), { status: 500 })
   }

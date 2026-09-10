@@ -11,6 +11,8 @@ type Callbacks = {
   onError: (message: string) => void
   // the panel was closed and its lock released: reload, so "locked by" is current
   onClosedAndReleased: () => void
+  // the lock ran out while the panel is still open: say so
+  onLockExpired: () => void
 }
 
 // a release still on its way for a record; a lock for the same record waits
@@ -39,6 +41,7 @@ export function useEditLock(memberId: number | null, callbacks: Callbacks) {
     }
     const url = `/api/admin/member/${memberId}/lock`
     let active = true
+    let expiryTimer: ReturnType<typeof setTimeout> | undefined
 
     // a 401 means the session is gone: the login page says so, so there is no
     // message to show here
@@ -71,8 +74,22 @@ export function useEditLock(memberId: number | null, callbacks: Callbacks) {
           }
           return
         }
-        const { result } = await response.json()
-        if (!active || result) {
+        const { result, secondsLeft } = await response.json()
+        if (!active) {
+          return
+        }
+        if (typeof secondsLeft === "number") {
+          // the seconds come from the database, so the computer's clock does not
+          // matter; a background tab may run the timer late, never early
+          clearTimeout(expiryTimer)
+          expiryTimer = setTimeout(() => {
+            if (active) {
+              callbacksRef.current.onLockExpired()
+            }
+          }, secondsLeft * 1000)
+          return
+        }
+        if (result) {
           return
         }
         // nothing was locked: either this admin already holds it, or another
@@ -136,6 +153,7 @@ export function useEditLock(memberId: number | null, callbacks: Callbacks) {
     window.addEventListener("pageshow", relockAfterRestore)
     return () => {
       active = false
+      clearTimeout(expiryTimer)
       window.removeEventListener("pagehide", release)
       window.removeEventListener("pageshow", relockAfterRestore)
       void release()
