@@ -1,4 +1,4 @@
-import type { Member } from "@/interfaces/models/members"
+import type { Member } from "@/interfaces/Member"
 
 import { urlKey } from "./validators"
 
@@ -72,7 +72,7 @@ function fieldsWithDuplicates(profile: ProfileGroups): string[] {
     repeats(
       (profile.booking ?? []).map((c) => {
         const value =
-          urlKey(c.web_link) ||
+          urlKey(c.webLink) ||
           (c.email ?? "").trim().toLowerCase() ||
           (c.phone ?? "").trim().replace(/\s+/g, " ")
         if (!value) {

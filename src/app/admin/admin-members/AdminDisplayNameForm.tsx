@@ -1,6 +1,6 @@
 "use client"
 
-import type { Member } from "@/interfaces/models/members"
+import type { Member } from "@/interfaces/Member"
 import type FormError from "@/interfaces/FormError"
 
 import { startTransition, useEffect, useState } from "react"
@@ -36,9 +36,9 @@ const AdminDisplayNameForm = ({
   member,
   slugChangeInterval,
 }: Props) => {
-  const isDeceased = member.year_deceased != null
-  const isAdminOnly = member.member_status === "admin_only"
-  const [displayName, setDisplayName] = useState(member.display_name)
+  const isDeceased = member.yearDeceased != null
+  const isAdminOnly = member.memberStatus === "admin_only"
+  const [displayName, setDisplayName] = useState(member.displayName)
   const [profileSlug, setProfileSlug] = useState(member.slug)
   const [inputDisplayName, setInputDisplayName] = useState("")
   const [previewSlug, setPreviewSlug] = useState<string | null>(null)
@@ -58,7 +58,7 @@ const AdminDisplayNameForm = ({
       error: undefined,
       errors: undefined,
       success: false,
-      profile: { displayName: member.display_name, slug: member.slug },
+      profile: { displayName: member.displayName, slug: member.slug },
     }
   )
 

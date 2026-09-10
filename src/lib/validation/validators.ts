@@ -371,7 +371,7 @@ const slugCountValidator = string()
     if (val !== null && !Number.isInteger(val)) {
       ctx.addIssue({
         code: "custom",
-        message: "slug_count must be an integer or empty",
+        message: "slug count must be an integer or empty",
       })
     }
   })

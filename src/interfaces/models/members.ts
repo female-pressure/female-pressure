@@ -1,20 +1,15 @@
-import type DiscloseLevel from "../DiscloseLevel"
 import type MemberStatus from "../MemberStatus"
+import type { BookingContact } from "../BookingContact"
+import type { Disclosure } from "../Member"
 import type { WebLink } from "./webLink"
 
 type Restricted<T> = T | null
 
-export type Disclosure = {
-  email: DiscloseLevel
-  phone: DiscloseLevel
-  firstName: DiscloseLevel
-  lastName: DiscloseLevel
-  nickname: DiscloseLevel
-  pronouns: DiscloseLevel
-  blurb: DiscloseLevel
-}
-
-export interface Member {
+// a member row as the member queries return it: top-level keys are column names.
+// the nested objects (locations, booking, disclose, links) are built as json in
+// the query, with app names. only memberModel reads this; the app gets a Member
+// (src/interfaces/Member.ts) through toMember.
+export interface MemberRow {
   member_id: number
   member_status: MemberStatus
   admin_status: string | null
@@ -41,7 +36,7 @@ export interface Member {
   approved: string | null
   member_since: string | null
   last_updated: string | null
-  locations: Array<{ name: string; geo_id: string }>
+  locations: Array<{ name: string; geoId: string }>
   aliases: string[] | null
   bands: string[] | null
   affiliations: Array<{ name: string; url: string | null }> | null
@@ -50,14 +45,6 @@ export interface Member {
   genres: string[] | null
   workfields: string[]
   disclose: Disclosure
-}
-
-export interface BookingContact {
-  region: string | null
-  name: string | null
-  email: string | null
-  web_link: string | null
-  phone: string | null
 }
 
 export interface MemberProfileData {

@@ -51,11 +51,11 @@ export const passwordForgotSchema = object({
 })
 
 export const memberProfileSettingsSchema = object({
-  first_name: stringMax(50).min(1, firstNameRequiredError),
+  firstName: stringMax(50).min(1, firstNameRequiredError),
   // required here as well as in the join form. members migrated from the legacy
   // site may have no last name, and are expected to add one: the save button
   // stays off until they do, and the note above it says so.
-  last_name: stringMax(50).min(1, lastNameRequiredError),
+  lastName: stringMax(50).min(1, lastNameRequiredError),
   nickname: nullable(stringMax(50)),
   // members.pronouns is character varying(40) and a foreign key to
   // pronouns_catalog, so only catalog values are valid - free text was decided
@@ -76,7 +76,7 @@ export const memberProfileSettingsSchema = object({
   bands: nullable(array(stringMax(50).min(1, nonEmptyNameError))),
   locations: array(
     object({
-      geo_id: union([number().transform((n) => n.toString()), string()]),
+      geoId: union([number().transform((n) => n.toString()), string()]),
       name: string(),
     })
   ).min(1, "please add at least one location"),
@@ -88,10 +88,10 @@ export const memberProfileSettingsSchema = object({
         region: bookingRegionValidator.transform((v) => (v ? v : null)),
         name: bookingNameValidator.transform((v) => (v ? v : null)),
         email: optionalEmailAddressValidator,
-        web_link: nullable(urlValidator),
+        webLink: nullable(urlValidator),
         phone: nullable(phoneValidator),
       }).refine(
-        (contact) => !!(contact.email || contact.web_link || contact.phone),
+        (contact) => !!(contact.email || contact.webLink || contact.phone),
         "please enter a booking email, phone or web link"
       )
     )
@@ -134,7 +134,7 @@ export const adminOnlyProfileSettingsSchema =
 // column is nullable, so this stays inside what the database allows. a member
 // editing their own profile is still required to have one.
 export const adminMemberProfileSchema = memberProfileSettingsSchema.extend({
-  last_name: nullable(stringMax(50)),
+  lastName: nullable(stringMax(50)),
 })
 
 // which schema the admin panel validates against. an admin maintaining another
@@ -150,14 +150,14 @@ export const adminProfileSchemaFor = (
     ? adminOnlyProfileSettingsSchema
     : memberProfileSettingsSchema
   return lastNameMissing
-    ? base.extend({ last_name: nullable(stringMax(50)) })
+    ? base.extend({ lastName: nullable(stringMax(50)) })
     : base
 }
 
 export const joinFormSchema = object({
   email: emailAddressValidator,
-  first_name: stringMax(50).min(1, "please provide your first name"),
-  last_name: stringMax(50).min(1, "please provide your last name"),
+  firstName: stringMax(50).min(1, "please provide your first name"),
+  lastName: stringMax(50).min(1, "please provide your last name"),
   artistName: stringMax(50),
   website: urlValidator,
   workfields: array(string()).min(1, "please select at least one work field"),
@@ -252,15 +252,15 @@ export const changePasswordSchema = object({
 
 export const createAccountSchema = object({
   token: string(),
-  first_name: stringMax(50).min(1, firstNameRequiredError),
-  last_name: stringMax(50).min(1, lastNameRequiredError),
+  firstName: stringMax(50).min(1, firstNameRequiredError),
+  lastName: stringMax(50).min(1, lastNameRequiredError),
   nickname: nullable(stringMax(50)),
-  display_name: displayNameValidator,
+  displayName: displayNameValidator,
   password: passwordValidator,
   confirmPassword: string(),
   locations: array(
     object({
-      geo_id: union([number().transform((n) => n.toString()), string()]),
+      geoId: union([number().transform((n) => n.toString()), string()]),
       name: string(),
     })
   ).min(1, "please add at least one location"),
@@ -305,9 +305,9 @@ export const discloseLevelSchema = object({
 
 export const inviteAdminOnlySchema = object({
   email: emailAddressValidator,
-  first_name: stringMax(50).min(1, "please provide a first name"),
-  last_name: stringMax(50).min(1, "please provide a last name"),
-  admin_status: union(
+  firstName: stringMax(50).min(1, "please provide a first name"),
+  lastName: stringMax(50).min(1, "please provide a last name"),
+  adminStatus: union(
     [literal("approval"), literal("admin"), literal("superadmin")],
     { error: "please select an admin status" }
   ),
@@ -315,13 +315,13 @@ export const inviteAdminOnlySchema = object({
 
 export const inviteCreateAccountSchema = object({
   token: string(),
-  first_name: stringMax(50).min(1, firstNameRequiredError),
-  last_name: stringMax(50).min(1, lastNameRequiredError),
-  display_name: displayNameValidator,
+  firstName: stringMax(50).min(1, firstNameRequiredError),
+  lastName: stringMax(50).min(1, lastNameRequiredError),
+  displayName: displayNameValidator,
   nickname: nullable(stringMax(50)),
   locations: array(
     object({
-      geo_id: union([number().transform((n) => n.toString()), string()]),
+      geoId: union([number().transform((n) => n.toString()), string()]),
       name: string(),
     })
   ).min(1, "please add at least one location"),

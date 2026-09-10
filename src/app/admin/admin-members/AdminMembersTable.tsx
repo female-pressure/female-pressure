@@ -2,7 +2,7 @@
 
 import type { Continent, Genres, WorkFields } from "@/interfaces/models/search"
 import type { MaxCatalogLimits } from "@/interfaces/models/maxCatalog"
-import type { Member } from "@/interfaces/models/members"
+import type { Member } from "@/interfaces/Member"
 import type { AdminMemberRow } from "@/interfaces/AdminMemberRow"
 
 import classnames from "classnames"

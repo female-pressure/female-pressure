@@ -1,4 +1,4 @@
-import type { Member } from "@/interfaces/models/members"
+import type { Member } from "@/interfaces/Member"
 import classnames from "classnames"
 
 import formStyles from "@/components/form/Form.module.scss"
@@ -9,8 +9,8 @@ interface Props {
 }
 
 const AdminMemberInfoFields = ({ member }: Props) => {
-  const isGenderMissing = !member.special_gender
-  const isAdminOnly = member.member_status === "admin_only"
+  const isGenderMissing = !member.specialGender
+  const isAdminOnly = member.memberStatus === "admin_only"
 
   return (
     <div className={styles.infoGrid}>
@@ -28,13 +28,13 @@ const AdminMemberInfoFields = ({ member }: Props) => {
         <div className={styles.dateField}>
           <span className={formStyles.label}>member since</span>
           <div className={styles.dateValue}>
-            {member.member_since ?? "\u2014"}
+            {member.memberSince ?? "\u2014"}
           </div>
         </div>
         <div className={styles.dateField}>
           <span className={formStyles.label}>last updated</span>
           <div className={styles.dateValue}>
-            {member.last_updated ?? "\u2014"}
+            {member.lastUpdated ?? "\u2014"}
           </div>
         </div>
       </div>
@@ -53,7 +53,7 @@ const AdminMemberInfoFields = ({ member }: Props) => {
               >
                 <input
                   type="checkbox"
-                  checked={member.special_gender}
+                  checked={member.specialGender}
                   readOnly
                   tabIndex={-1}
                   aria-label="special gender yes or no"
@@ -70,13 +70,13 @@ const AdminMemberInfoFields = ({ member }: Props) => {
           <div className={styles.stackedField}>
             <span className={formStyles.label}>gender explanation</span>
             <div className={styles.stackedValue}>
-              {member.gender_explain ?? "\u2014"}
+              {member.genderExplain ?? "\u2014"}
             </div>
           </div>
           <div className={styles.stackedField}>
             <span className={formStyles.label}>join motive</span>
             <div className={styles.stackedValue}>
-              {member.join_motive ?? "\u2014"}
+              {member.joinMotive ?? "\u2014"}
             </div>
           </div>
         </>

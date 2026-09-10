@@ -1,6 +1,6 @@
 "use client"
 
-import type { Member } from "@/interfaces/models/members"
+import type { Member } from "@/interfaces/Member"
 import type { WorkFields, Genres } from "@/interfaces/models/search"
 import type { MaxCatalogLimits } from "@/interfaces/models/maxCatalog"
 import type DiscloseLevel from "@/interfaces/DiscloseLevel"
@@ -65,7 +65,7 @@ const ProfileSettingsForm = ({
   maxCatalogLimits,
   isLocked = false,
 }: ProfileSettingsFormProps) => {
-  const isAdminOnly = profile.member_status === "admin_only"
+  const isAdminOnly = profile.memberStatus === "admin_only"
 
   const {
     formData,
@@ -95,7 +95,7 @@ const ProfileSettingsForm = ({
   } = useProfileFormFields({
     profile,
     maxCatalogLimits,
-    lastNameValidator: memberProfileSettingsSchema.shape.last_name,
+    lastNameValidator: memberProfileSettingsSchema.shape.lastName,
   })
 
   const [formState, setFormState] = useState<FormState>(null)
@@ -245,8 +245,8 @@ const ProfileSettingsForm = ({
   const hasFormChanged = useMemo(() => {
     // Compare only the fields that are editable in the form
     const fieldsToCompare: (keyof Member)[] = [
-      "first_name",
-      "last_name",
+      "firstName",
+      "lastName",
       "nickname",
       "pronouns",
       "blurb",
@@ -329,7 +329,7 @@ const ProfileSettingsForm = ({
         >
           <div className={styles.formGroup}>
             <div className={styles.labelGroup}>
-              <label htmlFor="display_name" className={styles.label}>
+              <label htmlFor="displayName" className={styles.label}>
                 {isAdminOnly ? "display name" : "display / artist name"}
                 <span className={styles.asterisk}>*</span>
               </label>
@@ -348,7 +348,7 @@ const ProfileSettingsForm = ({
               )}
             </div>
             <div>
-              <p className={styles.displayNameText}>{profile.display_name}</p>
+              <p className={styles.displayNameText}>{profile.displayName}</p>
               {!isAdminOnly && <ProfileUrlCopy slug={profile.slug} />}
             </div>
           </div>
@@ -549,8 +549,8 @@ const ProfileSettingsForm = ({
           )}
 
           <div className={styles.formGroup}>
-            <div className={styles.labelGroup} data-field="first_name">
-              <label htmlFor="first_name" className={styles.label}>
+            <div className={styles.labelGroup} data-field="firstName">
+              <label htmlFor="firstName" className={styles.label}>
                 first name<span className={styles.asterisk}>*</span>
               </label>
               {isAdminOnly ? (
@@ -568,19 +568,19 @@ const ProfileSettingsForm = ({
             </div>
             <input
               type="text"
-              id="first_name"
-              name="first_name"
+              id="firstName"
+              name="firstName"
               autoComplete="off"
               placeholder="enter first name"
-              value={formData.first_name || ""}
+              value={formData.firstName || ""}
               onChange={handleChange}
               onBlur={handleBlur}
               className={classnames(
                 styles.input,
-                errors.first_name && styles.inputError
+                errors.firstName && styles.inputError
               )}
             />
-            {errors?.first_name && <InputError error={errors.first_name} />}
+            {errors?.firstName && <InputError error={errors.firstName} />}
             {!isAdminOnly && (
               <PrivacySelector
                 value={formData.disclose.firstName}
@@ -591,8 +591,8 @@ const ProfileSettingsForm = ({
             <br />
             {isAdminOnly && <br />}
 
-            <div className={styles.labelGroup} data-field="last_name">
-              <label htmlFor="last_name" className={styles.label}>
+            <div className={styles.labelGroup} data-field="lastName">
+              <label htmlFor="lastName" className={styles.label}>
                 last name<span className={styles.asterisk}>*</span>
               </label>
               {isAdminOnly ? (
@@ -610,19 +610,19 @@ const ProfileSettingsForm = ({
             </div>
             <input
               type="text"
-              id="last_name"
-              name="last_name"
+              id="lastName"
+              name="lastName"
               autoComplete="off"
               placeholder="enter last name"
-              value={formData.last_name || ""}
+              value={formData.lastName || ""}
               onChange={handleChange}
               onBlur={handleBlur}
               className={classnames(
                 styles.input,
-                errors.last_name && styles.inputError
+                errors.lastName && styles.inputError
               )}
             />
-            {errors?.last_name && <InputError error={errors.last_name} />}
+            {errors?.lastName && <InputError error={errors.lastName} />}
             {!isAdminOnly && (
               <PrivacySelector
                 value={formData.disclose.lastName}

@@ -1,6 +1,6 @@
 "use client"
 
-import type { Member } from "@/interfaces/models/members"
+import type { Member } from "@/interfaces/Member"
 
 import React from "react"
 import classnames from "classnames"
@@ -55,8 +55,8 @@ const AccountSettingsForm = ({
   isLocked = false,
   slugChangeInterval,
 }: Props) => {
-  const { email = "", greeting_name = "" } = profile
-  const isAdminOnly = profile.member_status === "admin_only"
+  const { email = "", greetingName = "" } = profile
+  const isAdminOnly = profile.memberStatus === "admin_only"
 
   const notice = useSearchParams().get("notice")
 
@@ -82,7 +82,7 @@ const AccountSettingsForm = ({
         <Lockable locked={isLocked}>
           <EmailForm
             currentEmail={email}
-            greetingName={greeting_name || "member"}
+            greetingName={greetingName || "member"}
             isAdminOnly={isAdminOnly}
           />
         </Lockable>

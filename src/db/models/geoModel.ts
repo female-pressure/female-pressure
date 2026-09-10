@@ -1,4 +1,5 @@
-import type { Continent, Location } from "@/interfaces/models/search"
+import type { Continent } from "@/interfaces/models/search"
+import type { Location } from "@/interfaces/Location"
 
 import { runQuery } from "../db"
 
@@ -55,6 +56,12 @@ const getLocations = async (): Promise<{ continents: Continent[] }> => {
   return { continents }
 }
 
+interface LocationRow {
+  geo_id: string
+  name: string
+  country: string
+}
+
 const findLocationsByTerm = async (term: string): Promise<Location[]> => {
   const queryString = `
     SELECT geo_id
@@ -69,7 +76,12 @@ const findLocationsByTerm = async (term: string): Promise<Location[]> => {
         , g.country
         , g.state_admin nulls first
  `
-  return runQuery<Location>(queryString, [term])
+  const rows = await runQuery<LocationRow>(queryString, [term])
+  return rows.map((row) => ({
+    geoId: row.geo_id,
+    name: row.name,
+    country: row.country,
+  }))
 }
 
 export { findLocationsByTerm, getCountries, getLocations }

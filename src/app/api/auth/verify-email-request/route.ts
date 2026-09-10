@@ -50,7 +50,7 @@ export async function POST(req: NextRequest) {
     const result = await initiateEmailVerification(
       memberId,
       email,
-      member.greeting_name || "member"
+      member.greetingName || "member"
     )
     if (result.isErr()) {
       return Response.json({

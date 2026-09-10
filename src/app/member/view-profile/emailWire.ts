@@ -11,10 +11,8 @@
  * (restoreMemberEmails). The joined string therefore never appears in the
  * served HTML. ProfileData and the shared MemberProfileData type are unchanged.
  */
-import type {
-  MemberProfileData,
-  BookingContact,
-} from "@/interfaces/models/members"
+import type { BookingContact } from "@/interfaces/BookingContact"
+import type { MemberProfileData } from "@/interfaces/models/members"
 import { splitEmail } from "@/lib/publicEmail"
 
 type SplitAddress = ReturnType<typeof splitEmail>

@@ -1,6 +1,6 @@
 "use client"
 
-import type { Member } from "@/interfaces/models/members"
+import type { Member } from "@/interfaces/Member"
 import type { WorkFields, Genres } from "@/interfaces/models/search"
 import type { MaxCatalogLimits } from "@/interfaces/models/maxCatalog"
 import type DiscloseLevel from "@/interfaces/DiscloseLevel"
@@ -74,12 +74,12 @@ const AdminProfileEditForm = ({
   maxCatalogLimits,
   onSaved,
 }: AdminProfileEditFormProps) => {
-  const isAdminOnly = profile.member_status === "admin_only"
+  const isAdminOnly = profile.memberStatus === "admin_only"
 
   // a last name that was never recorded may stay empty here; one that exists
   // must not be removable. taken from the loaded profile; the server re-decides
   // from the database on save.
-  const lastNameMissing = profile.last_name === null
+  const lastNameMissing = profile.lastName === null
   const adminSchema = adminProfileSchemaFor(isAdminOnly, lastNameMissing)
 
   const {
@@ -110,11 +110,11 @@ const AdminProfileEditForm = ({
   } = useProfileFormFields({
     profile,
     maxCatalogLimits,
-    lastNameValidator: adminSchema.shape.last_name,
+    lastNameValidator: adminSchema.shape.lastName,
   })
 
   const [yearDeceased, setYearDeceased] = useState(
-    profile.year_deceased?.toString() ?? ""
+    profile.yearDeceased?.toString() ?? ""
   )
   const [formState, setFormState] = useState<FormState>(null)
   const formRef = useRef<HTMLFormElement>(null)
@@ -275,8 +275,8 @@ const AdminProfileEditForm = ({
   const hasFormChanged = useMemo(() => {
     // Compare only the fields that are editable in the form
     const fieldsToCompare: (keyof Member)[] = [
-      "first_name",
-      "last_name",
+      "firstName",
+      "lastName",
       "nickname",
       "pronouns",
       "blurb",
@@ -317,15 +317,15 @@ const AdminProfileEditForm = ({
     return false
   }, [JSON.stringify(formData), JSON.stringify(state.profile), profile])
 
-  // year_deceased lives in its own state (admin-only, kept out of formData and
+  // yearDeceased lives in its own state (admin-only, kept out of formData and
   // the shared schema), so it carries its own validity and change checks that
   // feed the save button alongside the profile fields
   const hasValidYearDeceased = isYearDeceasedValid(yearDeceased)
   const yearDeceasedChanged =
     yearDeceased !==
     ((state.profile
-      ? state.profile.year_deceased
-      : profile.year_deceased
+      ? state.profile.yearDeceased
+      : profile.yearDeceased
     )?.toString() ?? "")
 
   // mirrors the unique indexes on names, so the save button stays off rather
@@ -336,12 +336,12 @@ const AdminProfileEditForm = ({
   )
 
   // the form is dirty but something in it will not pass, so the save button is
-  // off and the note below it says which field. year_deceased is not in
+  // off and the note below it says which field. yearDeceased is not in
   // formData, so it is appended here rather than coming out of the schema.
   const blockedFields = [
     ...new Set([
       ...invalidFields,
-      ...(hasValidYearDeceased ? [] : ["year_deceased"]),
+      ...(hasValidYearDeceased ? [] : ["yearDeceased"]),
       ...duplicateFields,
     ]),
   ]
@@ -355,17 +355,17 @@ const AdminProfileEditForm = ({
     duplicateFields.length === 0 &&
     (hasFormChanged || yearDeceasedChanged)
 
-  const isDeceased = profile.member_status === "deceased_member"
+  const isDeceased = profile.memberStatus === "deceased_member"
 
   // the database only lets a year be set from member_status member (the trigger
   // then flips it to deceased_member) and cleared again from deceased_member.
   // offering the field on any other status just fails on write.
-  const canSetYearDeceased = isDeceased || profile.member_status === "member"
+  const canSetYearDeceased = isDeceased || profile.memberStatus === "member"
 
   // applicants and approved members are managed in the join/approval flow, so
   // their profile opens read-only here (the comment field, on the account tab,
   // stays editable for everyone)
-  const editable = isMemberEditable(profile.member_status)
+  const editable = isMemberEditable(profile.memberStatus)
 
   // in read-only mode (applicants, approved) hide groups that carry no value —
   // those fields only ever apply to editable members, so an empty greyed field
@@ -386,8 +386,8 @@ const AdminProfileEditForm = ({
   const hasPronouns = !!formData.pronouns
   const hasPhone = !!formData.phone?.trim()
   const hasBlurb = !!formData.blurb?.trim()
-  const isUnverifiedEmail = !formData.email && !!formData.email_tobe
-  const emailAddress = isUnverifiedEmail ? formData.email_tobe : formData.email
+  const isUnverifiedEmail = !formData.email && !!formData.emailTobe
+  const emailAddress = isUnverifiedEmail ? formData.emailTobe : formData.email
 
   return (
     <div className={profileStyles.memberSettings}>
@@ -403,13 +403,13 @@ const AdminProfileEditForm = ({
           {canSetYearDeceased && (
             <div className={styles.formGroup}>
               <div
-                data-field="year_deceased"
+                data-field="yearDeceased"
                 className={classnames(
                   styles.labelGroup,
                   adminStyles.yearLabelGroup
                 )}
               >
-                <label htmlFor="year_deceased" className={styles.label}>
+                <label htmlFor="yearDeceased" className={styles.label}>
                   deceased
                 </label>
                 <InfoBubble>
@@ -420,8 +420,8 @@ const AdminProfileEditForm = ({
                 </InfoBubble>
               </div>
               <input
-                id="year_deceased"
-                name="year_deceased"
+                id="yearDeceased"
+                name="yearDeceased"
                 type="text"
                 inputMode="numeric"
                 pattern="[0-9]*"
@@ -432,23 +432,23 @@ const AdminProfileEditForm = ({
                   setYearDeceased(
                     event.target.value.replace(/\D/g, "").slice(0, 4)
                   )
-                  setErrors((prev) => deleteKey(prev, "year_deceased"))
+                  setErrors((prev) => deleteKey(prev, "yearDeceased"))
                 }}
                 onBlur={(event) =>
                   setErrors((prev) =>
                     isYearDeceasedValid(event.target.value)
-                      ? deleteKey(prev, "year_deceased")
-                      : { ...prev, year_deceased: [yearDeceasedError()] }
+                      ? deleteKey(prev, "yearDeceased")
+                      : { ...prev, yearDeceased: [yearDeceasedError()] }
                   )
                 }
                 className={classnames(
                   styles.input,
                   adminStyles.yearInput,
-                  errors?.year_deceased && styles.inputError
+                  errors?.yearDeceased && styles.inputError
                 )}
               />
-              {errors?.year_deceased && (
-                <InputError error={errors.year_deceased} />
+              {errors?.yearDeceased && (
+                <InputError error={errors.yearDeceased} />
               )}
             </div>
           )}
@@ -684,27 +684,27 @@ const AdminProfileEditForm = ({
           )}
 
           <div className={styles.formGroup}>
-            <div className={styles.labelGroup} data-field="first_name">
-              <label htmlFor="first_name" className={styles.label}>
+            <div className={styles.labelGroup} data-field="firstName">
+              <label htmlFor="firstName" className={styles.label}>
                 first name<span className={styles.asterisk}>*</span>
               </label>
               {isAdminOnly && <InfoBubble>{DISCLOSURE_NOTE}</InfoBubble>}
             </div>
             <input
               type="text"
-              id="first_name"
-              name="first_name"
+              id="firstName"
+              name="firstName"
               autoComplete="off"
               placeholder="enter first name"
-              value={formData.first_name || ""}
+              value={formData.firstName || ""}
               onChange={handleChange}
               onBlur={handleBlur}
               className={classnames(
                 styles.input,
-                errors.first_name && styles.inputError
+                errors.firstName && styles.inputError
               )}
             />
-            {errors?.first_name && <InputError error={errors.first_name} />}
+            {errors?.firstName && <InputError error={errors.firstName} />}
             <PrivacySelector
               value={formData.disclose.firstName}
               onChange={(value) => handleDiscloseChange("firstName", value)}
@@ -713,8 +713,8 @@ const AdminProfileEditForm = ({
 
             <br />
 
-            <div className={styles.labelGroup} data-field="last_name">
-              <label htmlFor="last_name" className={styles.label}>
+            <div className={styles.labelGroup} data-field="lastName">
+              <label htmlFor="lastName" className={styles.label}>
                 last name
                 {!lastNameMissing && <span className={styles.asterisk}>*</span>}
               </label>
@@ -722,19 +722,19 @@ const AdminProfileEditForm = ({
             </div>
             <input
               type="text"
-              id="last_name"
-              name="last_name"
+              id="lastName"
+              name="lastName"
               autoComplete="off"
               placeholder="enter last name"
-              value={formData.last_name || ""}
+              value={formData.lastName || ""}
               onChange={handleChange}
               onBlur={handleBlur}
               className={classnames(
                 styles.input,
-                errors.last_name && styles.inputError
+                errors.lastName && styles.inputError
               )}
             />
-            {errors?.last_name && <InputError error={errors.last_name} />}
+            {errors?.lastName && <InputError error={errors.lastName} />}
             <PrivacySelector
               value={formData.disclose.lastName}
               onChange={(value) => handleDiscloseChange("lastName", value)}

@@ -51,8 +51,8 @@ export default function Step2({
 }: Props) {
   const [formData, setFormData] = useState({
     email: "",
-    first_name: "",
-    last_name: "",
+    firstName: "",
+    lastName: "",
     artistName: "",
     website: "",
     workfields: [] as string[],
@@ -219,29 +219,29 @@ export default function Step2({
           required
         />
         <InputFieldGroup
-          id="first_name"
-          name="first_name"
+          id="firstName"
+          name="firstName"
           type="text"
           autoComplete="off"
           label="first name"
           placeholder="first name"
           info="please provide your first name. we need it for greetings and admin records."
-          value={formData.first_name}
+          value={formData.firstName}
           onChange={handleChange}
-          error={errors.first_name}
+          error={errors.firstName}
           required
         />
         <InputFieldGroup
-          id="last_name"
-          name="last_name"
+          id="lastName"
+          name="lastName"
           type="text"
           autoComplete="off"
           label="last name"
           placeholder="last name"
           info="please provide your last name. we need it for greetings and admin records."
-          value={formData.last_name}
+          value={formData.lastName}
           onChange={handleChange}
-          error={errors.last_name}
+          error={errors.lastName}
           required
         />
         <InputFieldGroup

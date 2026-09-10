@@ -1,6 +1,6 @@
 "use client"
 
-import type { Member } from "@/interfaces/models/members"
+import type { Member } from "@/interfaces/Member"
 import type { Genres, WorkFields } from "@/interfaces/models/search"
 import type { MaxCatalogLimits } from "@/interfaces/models/maxCatalog"
 
@@ -45,16 +45,16 @@ const AdminMemberEditPanel = ({
   onRevoked,
 }: Props) => {
   // the action/model layer keys members by string id (it matches the
-  // session-derived adminMemberId). member.member_id is the int PK, so convert
+  // session-derived adminMemberId). member.memberId is the int PK, so convert
   // once here and feed the string form to the edit forms.
-  const memberId = String(member.member_id)
+  const memberId = String(member.memberId)
   const [formData, setFormData] = useState<Member>(member)
   const [activePanel, setActivePanel] = useState<SettingsPanel>("profile")
-  const isDeceased = member.member_status === "deceased_member"
+  const isDeceased = member.memberStatus === "deceased_member"
 
   const memberName = (
-    formData.display_name ||
-    formData.greeting_name ||
+    formData.displayName ||
+    formData.greetingName ||
     "member"
   ).toLowerCase()
 

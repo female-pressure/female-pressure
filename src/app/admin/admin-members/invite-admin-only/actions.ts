@@ -41,9 +41,9 @@ export async function inviteAdminOnly(
   try {
     data = inviteAdminOnlySchema.parse({
       email: formData.get("email"),
-      first_name: formData.get("first_name"),
-      last_name: formData.get("last_name"),
-      admin_status: formData.get("admin_status"),
+      firstName: formData.get("firstName"),
+      lastName: formData.get("lastName"),
+      adminStatus: formData.get("adminStatus"),
     })
   } catch (error) {
     if (error instanceof ZodError) {
@@ -87,7 +87,7 @@ export async function inviteAdminOnly(
   try {
     await sendMail(
       data.email,
-      InviteAdminOnlyEmail(data.first_name, inviteLink, linkValidity)
+      InviteAdminOnlyEmail(data.firstName, inviteLink, linkValidity)
     )
   } catch (error: unknown) {
     logError(error)

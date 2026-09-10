@@ -26,7 +26,7 @@ export async function PUT(req: Request) {
       )
     }
 
-    if (member.member_status === "admin_only") {
+    if (member.memberStatus === "admin_only") {
       return NextResponse.json(
         {
           success: false,

@@ -91,7 +91,7 @@ const AdminSlugEditForm = ({
       <div className={layout.field}>
         <div className={layout.control}>
           <div className={formStyles.labelGroup}>
-            <label htmlFor="slug_raw" className={formStyles.label}>
+            <label htmlFor="slugRaw" className={formStyles.label}>
               slug raw
             </label>
             <InfoBubble>
@@ -102,8 +102,8 @@ const AdminSlugEditForm = ({
             </InfoBubble>
           </div>
           <input
-            id="slug_raw"
-            name="slug_raw"
+            id="slugRaw"
+            name="slugRaw"
             type="text"
             placeholder="enter slug raw"
             value={slugRawValue}
@@ -113,17 +113,17 @@ const AdminSlugEditForm = ({
             }}
             className={classnames(
               formStyles.input,
-              (errors?.slug_raw || errors?.slug) && formStyles.inputError
+              (errors?.slugRaw || errors?.slug) && formStyles.inputError
             )}
           />
-          {errors?.slug_raw && <InputError error={errors.slug_raw} />}
+          {errors?.slugRaw && <InputError error={errors.slugRaw} />}
         </div>
       </div>
 
       <div className={classnames(layout.field, formStyles.fieldGroup)}>
         <div className={layout.control}>
           <div className={formStyles.labelGroup}>
-            <label htmlFor="slug_count" className={formStyles.label}>
+            <label htmlFor="slugCnt" className={formStyles.label}>
               slug count
             </label>
             <InfoBubble>
@@ -133,8 +133,8 @@ const AdminSlugEditForm = ({
             </InfoBubble>
           </div>
           <input
-            id="slug_count"
-            name="slug_cnt"
+            id="slugCnt"
+            name="slugCnt"
             type="text"
             placeholder="enter slug count [if applicable]"
             value={slugCountValue}
@@ -144,10 +144,10 @@ const AdminSlugEditForm = ({
             }}
             className={classnames(
               formStyles.input,
-              (errors?.slug_cnt || errors?.slug) && formStyles.inputError
+              (errors?.slugCnt || errors?.slug) && formStyles.inputError
             )}
           />
-          {errors?.slug_cnt && <InputError error={errors.slug_cnt} />}
+          {errors?.slugCnt && <InputError error={errors.slugCnt} />}
           {errors?.slug && <InputError error={errors.slug} />}
         </div>
       </div>

@@ -37,11 +37,11 @@ interface Props {
 }
 
 interface FormState {
-  display_name: string
-  first_name: string
-  last_name: string
+  displayName: string
+  firstName: string
+  lastName: string
   nickname: string
-  locations: Array<{ geo_id: string; name: string }>
+  locations: Array<{ geoId: string; name: string }>
   workfields: string[]
   website: string
   password: string
@@ -61,9 +61,9 @@ const InviteCreateAccountForm = ({
   linkValidity,
 }: Props) => {
   const [formData, setFormData] = useState<FormState>({
-    display_name: "",
-    first_name: firstName,
-    last_name: lastName,
+    displayName: "",
+    firstName: firstName,
+    lastName: lastName,
     nickname: "",
     locations: [],
     workfields: [],
@@ -107,7 +107,7 @@ const InviteCreateAccountForm = ({
     setErrors((prev) => deleteKey(prev, name))
   }
 
-  const setLocations = (locations: Array<{ geo_id: string; name: string }>) => {
+  const setLocations = (locations: Array<{ geoId: string; name: string }>) => {
     setFormData((data) => ({ ...data, locations }))
     setErrors((prev) => deleteKey(prev, "locations"))
   }
@@ -154,64 +154,64 @@ const InviteCreateAccountForm = ({
           style={{ display: "none" }}
         />
 
-        <div className={styles.formGroup} data-field="display_name">
-          <label htmlFor="display_name" className={styles.label}>
+        <div className={styles.formGroup} data-field="displayName">
+          <label htmlFor="displayName" className={styles.label}>
             display name<span className={styles.asterisk}>*</span>
           </label>
           <input
             type="text"
-            id="display_name"
+            id="displayName"
             autoComplete="off"
-            name="display_name"
-            value={formData.display_name}
+            name="displayName"
+            value={formData.displayName}
             onChange={handleChange}
             placeholder="display name"
             className={classnames(
               styles.input,
-              errors?.display_name && styles.inputError
+              errors?.displayName && styles.inputError
             )}
           />
-          {errors?.display_name && <InputError error={errors.display_name} />}
+          {errors?.displayName && <InputError error={errors.displayName} />}
         </div>
 
-        <div className={styles.formGroup} data-field="first_name">
-          <label htmlFor="first_name" className={styles.label}>
+        <div className={styles.formGroup} data-field="firstName">
+          <label htmlFor="firstName" className={styles.label}>
             first name<span className={styles.asterisk}>*</span>
           </label>
           <input
             type="text"
-            id="first_name"
+            id="firstName"
             autoComplete="off"
-            name="first_name"
-            value={formData.first_name}
+            name="firstName"
+            value={formData.firstName}
             onChange={handleChange}
             placeholder="first name"
             className={classnames(
               styles.input,
-              errors?.first_name && styles.inputError
+              errors?.firstName && styles.inputError
             )}
           />
-          {errors?.first_name && <InputError error={errors.first_name} />}
+          {errors?.firstName && <InputError error={errors.firstName} />}
         </div>
 
-        <div className={styles.formGroup} data-field="last_name">
-          <label htmlFor="last_name" className={styles.label}>
+        <div className={styles.formGroup} data-field="lastName">
+          <label htmlFor="lastName" className={styles.label}>
             last name<span className={styles.asterisk}>*</span>
           </label>
           <input
             type="text"
-            id="last_name"
+            id="lastName"
             autoComplete="off"
-            name="last_name"
-            value={formData.last_name}
+            name="lastName"
+            value={formData.lastName}
             onChange={handleChange}
             placeholder="last name"
             className={classnames(
               styles.input,
-              errors?.last_name && styles.inputError
+              errors?.lastName && styles.inputError
             )}
           />
-          {errors?.last_name && <InputError error={errors.last_name} />}
+          {errors?.lastName && <InputError error={errors.lastName} />}
         </div>
 
         <div className={styles.formGroup} data-field="nickname">

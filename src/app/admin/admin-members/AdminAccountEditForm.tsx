@@ -1,6 +1,6 @@
 "use client"
 
-import type { Member } from "@/interfaces/models/members"
+import type { Member } from "@/interfaces/Member"
 
 import { canBeMadeAdmin, isMemberEditable } from "@/lib/memberStatus"
 import AdminMemberIdStatus from "./AdminMemberIdStatus"
@@ -37,7 +37,7 @@ const AdminAccountEditForm = ({
   onDeleted,
   onRevoked,
 }: Props) => {
-  const showEditableProfileFields = isMemberEditable(member.member_status)
+  const showEditableProfileFields = isMemberEditable(member.memberStatus)
 
   return (
     <div className={styles.accountTab}>
@@ -52,21 +52,21 @@ const AdminAccountEditForm = ({
             />
             <AdminSlugEditForm
               memberId={memberId}
-              slugRaw={member.slug_raw}
-              slugCount={member.slug_cnt}
+              slugRaw={member.slugRaw}
+              slugCount={member.slugCnt}
               slugChangeInterval={slugChangeInterval}
             />
           </>
         )}
-        {canBeMadeAdmin(member.member_status) ? (
+        {canBeMadeAdmin(member.memberStatus) ? (
           <AdminStatusForm
             memberId={memberId}
-            adminStatus={member.admin_status}
+            adminStatus={member.adminStatus}
             adminStatuses={adminStatuses}
           />
         ) : member.invited &&
-          (member.member_status === "applicant" ||
-            member.member_status === "approved") ? (
+          (member.memberStatus === "applicant" ||
+            member.memberStatus === "approved") ? (
           <>
             <div className={`${styles.field} ${adminStyles.readOnlyFieldset}`}>
               <div className={styles.control}>
@@ -78,7 +78,7 @@ const AdminAccountEditForm = ({
             </div>
             {/* resend only while unclicked: once verified the row is
                 approved and the blocker is account_until, not the link */}
-            {member.member_status === "applicant" && (
+            {member.memberStatus === "applicant" && (
               <AdminResendInviteForm
                 memberId={memberId}
                 inviteValidity={inviteValidity}
@@ -89,12 +89,12 @@ const AdminAccountEditForm = ({
         ) : null}
         <AdminMemberInfoFields member={member} />
         <AdminMemberCommentField memberId={memberId} comment={member.comment} />
-        {isMemberEditable(member.member_status) && (
+        {isMemberEditable(member.memberStatus) && (
           <>
             <AdminForceLogoutForm
               memberId={memberId}
               email={member.email}
-              emailTobe={member.email_tobe}
+              emailTobe={member.emailTobe}
             />
             <AdminDeleteMemberForm memberId={memberId} onDeleted={onDeleted} />
           </>

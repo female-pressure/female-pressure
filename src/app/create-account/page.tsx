@@ -79,12 +79,12 @@ const CreateAccountPage = async ({ searchParams }: Props) => {
   }
 
   const {
-    member_id,
+    memberId,
     disclose,
     email,
-    first_name,
-    last_name,
-    display_name,
+    firstName,
+    lastName,
+    displayName,
     workfields,
   } = result
   const availableWorkFields = await getWorkFields()
@@ -105,11 +105,11 @@ const CreateAccountPage = async ({ searchParams }: Props) => {
         maxCatalogLimits={maxCatalogLimits}
         slugChangeInterval={slugChangeInterval}
         token={token}
-        memberId={member_id}
+        memberId={memberId}
         email={email}
-        first_name={first_name}
-        last_name={last_name}
-        display_name={display_name}
+        firstName={firstName}
+        lastName={lastName}
+        displayName={displayName}
         disclose={disclose}
       />
     </>

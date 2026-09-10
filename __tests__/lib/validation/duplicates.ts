@@ -8,13 +8,13 @@ const contact = (c: {
   region?: string | null
   email?: string | null
   phone?: string | null
-  web_link?: string | null
+  webLink?: string | null
 }) => ({
   name: c.name ?? null,
   region: c.region ?? null,
   email: c.email ?? null,
   phone: c.phone ?? null,
-  web_link: c.web_link ?? null,
+  webLink: c.webLink ?? null,
 })
 
 const empty = {
@@ -176,11 +176,11 @@ describe("fieldsWithDuplicates", () => {
           ...empty,
           booking: [
             contact({
-              web_link: "https://example.com",
+              webLink: "https://example.com",
               email: "a@example.com",
             }),
             contact({
-              web_link: "https://www.example.com/",
+              webLink: "https://www.example.com/",
               email: "b@example.com",
             }),
           ],

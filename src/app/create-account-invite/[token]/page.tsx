@@ -89,10 +89,10 @@ const InviteCreateAccountPage = async ({ params }: Props) => {
       <ScrollToTopOnMount />
       <InviteCreateAccountForm
         token={token}
-        greetingName={invite.first_name}
+        greetingName={invite.firstName}
         email={invite.email}
-        firstName={invite.first_name}
-        lastName={invite.last_name}
+        firstName={invite.firstName}
+        lastName={invite.lastName}
         availableWorkFields={availableWorkFields}
         availableGenres={availableGenres}
         maxCatalogLimits={maxCatalogLimits}

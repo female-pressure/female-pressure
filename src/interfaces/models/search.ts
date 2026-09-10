@@ -11,12 +11,6 @@ interface Continent {
   }>
 }
 
-interface Location {
-  geo_id: string
-  name: string
-  country: string
-}
-
 // a filter panel whose data failed to load, so the search page can say which
 // one and with which code instead of taking the whole page to error.tsx
 interface UnavailableFilter {
@@ -74,7 +68,6 @@ type PageSize = 10 | 25 | 50 | "all"
 
 export type {
   Continent,
-  Location,
   Genres,
   Member,
   PageSize,

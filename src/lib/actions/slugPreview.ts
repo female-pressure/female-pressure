@@ -17,7 +17,7 @@ export async function slugPreview(
       displayName.trim()
     )
     const error = blockedUntil
-      ? { display_name: [new BlockedUntilError(blockedUntil).message] }
+      ? { displayName: [new BlockedUntilError(blockedUntil).message] }
       : null
     const notice =
       slugCount !== null
@@ -25,6 +25,6 @@ export async function slugPreview(
         : null
     return [slug, error, notice]
   } catch (error) {
-    return ["", { display_name: [genericDatabaseError(error)] }, null]
+    return ["", { displayName: [genericDatabaseError(error)] }, null]
   }
 }

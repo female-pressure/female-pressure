@@ -24,7 +24,7 @@ const MemberSettingsPage = async () => {
   const availableGenres = await getGenres()
   const availablePronouns = await getPronouns()
   const maxCatalogLimits = await getMaxCatalog()
-  const isLocked = await isRecordLockedByAdmin(member.member_id.toString())
+  const isLocked = await isRecordLockedByAdmin(member.memberId.toString())
 
   return (
     <>

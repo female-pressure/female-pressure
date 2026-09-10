@@ -9,8 +9,8 @@ import searchStyles from "@/components/search/search.module.scss"
 import InfoBubble from "@/components/shared/InfoBubble"
 
 interface LocationsFieldProps {
-  locations: Array<{ geo_id: string; name: string }>
-  setLocations: (locations: Array<{ geo_id: string; name: string }>) => void
+  locations: Array<{ geoId: string; name: string }>
+  setLocations: (locations: Array<{ geoId: string; name: string }>) => void
   removeLocation: (index: number) => void
   locationsOpen: boolean
   setLocationsOpen: (open: boolean) => void
@@ -77,11 +77,11 @@ const LocationsField: React.FC<LocationsFieldProps> = ({
         onSearchError={setSearchError}
       />
       <TagList
-        items={locations.map((l) => ({ key: l.geo_id, label: l.name }))}
+        items={locations.map((l) => ({ key: l.geoId, label: l.name }))}
         tagStyle={searchStyles.locationTag}
         onRemove={removeLocation}
         onReorder={(items) =>
-          setLocations(items.map((it) => ({ geo_id: it.key, name: it.label })))
+          setLocations(items.map((it) => ({ geoId: it.key, name: it.label })))
         }
       />
       {errors?.locations && <InputError error={errors.locations} />}

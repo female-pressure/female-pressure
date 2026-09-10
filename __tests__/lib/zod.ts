@@ -37,16 +37,16 @@ import {
 describe("memberProfileSettingsSchema", () => {
   it("should validate a valid form data", () => {
     const data = {
-      first_name: "Jean",
-      last_name: "Doe",
+      firstName: "Jean",
+      lastName: "Doe",
       nickname: "JD",
       pronouns: "she/her",
       blurb: "I am a musician",
       aliases: ["Jean Doe"],
       bands: ["The Band"],
       locations: [
-        { geo_id: "360630", name: "Cairo" },
-        { geo_id: "344979", name: "Addis Ababa" },
+        { geoId: "360630", name: "Cairo" },
+        { geoId: "344979", name: "Addis Ababa" },
       ],
       workfields: ["guitar", "vocals"],
       genres: ["rock", "pop"],
@@ -73,15 +73,15 @@ describe("memberProfileSettingsSchema", () => {
 
   it("should accept null values", () => {
     const data = {
-      first_name: "Iris",
-      last_name: "Rheinsberg",
+      firstName: "Iris",
+      lastName: "Rheinsberg",
       nickname: "I",
       phone: null,
       pronouns: "she/her",
       blurb: "",
-      special_gender: true,
-      gender_explain: null,
-      locations: [{ name: "salzburg", geo_id: "2766824" }],
+      specialGender: true,
+      genderExplain: null,
+      locations: [{ name: "salzburg", geoId: "2766824" }],
       aliases: null,
       bands: null,
       affiliations: null,
@@ -110,14 +110,14 @@ describe("memberProfileSettingsSchema", () => {
 
   it("should accept a booking contact without a name and store it as null", () => {
     const data = {
-      first_name: "Jean",
-      last_name: "Doe",
+      firstName: "Jean",
+      lastName: "Doe",
       nickname: "JD",
       pronouns: "she/her",
       blurb: "I am a musician",
       aliases: null,
       bands: null,
-      locations: [{ geo_id: "360630", name: "Cairo" }],
+      locations: [{ geoId: "360630", name: "Cairo" }],
       workfields: ["guitar"],
       genres: null,
       affiliations: null,
@@ -126,7 +126,7 @@ describe("memberProfileSettingsSchema", () => {
           region: "europe",
           name: "",
           email: "booking@example.com",
-          web_link: null,
+          webLink: null,
           phone: null,
         },
       ],
@@ -153,14 +153,14 @@ describe("memberProfileSettingsSchema", () => {
       email: string,
       webLink: string | null = null
     ) => ({
-      first_name: "Jean",
-      last_name: "Doe",
+      firstName: "Jean",
+      lastName: "Doe",
       nickname: "JD",
       pronouns: "she/her",
       blurb: "I am a musician",
       aliases: null,
       bands: null,
-      locations: [{ geo_id: "360630", name: "Cairo" }],
+      locations: [{ geoId: "360630", name: "Cairo" }],
       workfields: ["guitar"],
       genres: null,
       affiliations: null,
@@ -169,7 +169,7 @@ describe("memberProfileSettingsSchema", () => {
           region: null,
           name: "the agency",
           email,
-          web_link: webLink,
+          webLink: webLink,
           phone: null,
         },
       ],
@@ -211,17 +211,17 @@ describe("memberProfileSettingsSchema", () => {
       region: string | null
       name: string
       email: string | null
-      web_link: string | null
+      webLink: string | null
       phone: string | null
     }) => ({
-      first_name: "Jean",
-      last_name: "Doe",
+      firstName: "Jean",
+      lastName: "Doe",
       nickname: "JD",
       pronouns: "she/her",
       blurb: "I am a musician",
       aliases: null,
       bands: null,
-      locations: [{ geo_id: "360630", name: "Cairo" }],
+      locations: [{ geoId: "360630", name: "Cairo" }],
       workfields: ["guitar"],
       genres: null,
       affiliations: null,
@@ -246,7 +246,7 @@ describe("memberProfileSettingsSchema", () => {
         region: null,
         name: "the agency",
         email: null,
-        web_link: null,
+        webLink: null,
         phone: null,
       })
     )
@@ -261,7 +261,7 @@ describe("memberProfileSettingsSchema", () => {
         region: "europe",
         name: "",
         email: null,
-        web_link: null,
+        webLink: null,
         phone: null,
       })
     )
@@ -273,7 +273,7 @@ describe("memberProfileSettingsSchema", () => {
         region: null,
         name: "the agency",
         email: null,
-        web_link: null,
+        webLink: null,
         phone: "+43 660 1234567",
       })
     )
@@ -318,8 +318,8 @@ describe("joinFormSchema", () => {
   it("should report no error, with gender question set to 'yes', without a gender explanation", () => {
     const data = {
       email: "",
-      first_name: "",
-      last_name: "",
+      firstName: "",
+      lastName: "",
       artistName: "",
       website: "",
       workfields: ["dj"],
@@ -338,8 +338,8 @@ describe("joinFormSchema", () => {
   it("should report an error, when gender question is 'no' without any gender explanation", () => {
     const data = {
       email: "",
-      first_name: "",
-      last_name: "",
+      firstName: "",
+      lastName: "",
       artistName: "",
       website: "",
       workfields: ["dj"],
@@ -436,22 +436,22 @@ describe("normalizePhone", () => {
   })
 })
 
-describe("memberProfileSettingsSchema last_name", () => {
+describe("memberProfileSettingsSchema lastName", () => {
   // ~160 members migrated from the legacy site have no last name. they are
   // expected to add one, so the schema keeps it required and the form tells
   // them which field is holding the save button.
   it("rejects a missing last name", () => {
     expect(
-      memberProfileSettingsSchema.shape.last_name.safeParse(null).success
+      memberProfileSettingsSchema.shape.lastName.safeParse(null).success
     ).toBe(false)
     expect(
-      memberProfileSettingsSchema.shape.last_name.safeParse("").success
+      memberProfileSettingsSchema.shape.lastName.safeParse("").success
     ).toBe(false)
   })
 
   it("accepts a last name", () => {
     expect(
-      memberProfileSettingsSchema.shape.last_name.safeParse("Doe").success
+      memberProfileSettingsSchema.shape.lastName.safeParse("Doe").success
     ).toBe(true)
   })
 })
@@ -568,25 +568,25 @@ describe("memberProfileSettingsSchema pronouns", () => {
   })
 })
 
-describe("adminMemberProfileSchema last_name", () => {
+describe("adminMemberProfileSchema lastName", () => {
   // an admin maintaining one of the ~160 legacy profiles with no last name must
   // be able to save a link fix without inventing a name. the database only
   // requires a last name on INSERT (update_members trigger), not on UPDATE.
   it("accepts a missing last name in the admin panel", () => {
     expect(
-      adminMemberProfileSchema.shape.last_name.safeParse(null).success
+      adminMemberProfileSchema.shape.lastName.safeParse(null).success
     ).toBe(true)
-    expect(adminMemberProfileSchema.shape.last_name.safeParse("").success).toBe(
+    expect(adminMemberProfileSchema.shape.lastName.safeParse("").success).toBe(
       true
     )
   })
 
   it("still requires one in the member's own form", () => {
     expect(
-      memberProfileSettingsSchema.shape.last_name.safeParse(null).success
+      memberProfileSettingsSchema.shape.lastName.safeParse(null).success
     ).toBe(false)
     expect(
-      memberProfileSettingsSchema.shape.last_name.safeParse("").success
+      memberProfileSettingsSchema.shape.lastName.safeParse("").success
     ).toBe(false)
   })
 })
@@ -597,23 +597,23 @@ describe("adminProfileSchemaFor", () => {
   // on INSERT (update_members trigger), so this is the app's own guard.
   it("accepts a missing last name when the member never had one", () => {
     const schema = adminProfileSchemaFor(false, true)
-    expect(schema.shape.last_name.safeParse(null).success).toBe(true)
-    expect(schema.shape.last_name.safeParse("").success).toBe(true)
+    expect(schema.shape.lastName.safeParse(null).success).toBe(true)
+    expect(schema.shape.lastName.safeParse("").success).toBe(true)
   })
 
   it("refuses to clear a last name the member has", () => {
     const schema = adminProfileSchemaFor(false, false)
-    expect(schema.shape.last_name.safeParse(null).success).toBe(false)
-    expect(schema.shape.last_name.safeParse("").success).toBe(false)
-    expect(schema.shape.last_name.safeParse("Doe").success).toBe(true)
+    expect(schema.shape.lastName.safeParse(null).success).toBe(false)
+    expect(schema.shape.lastName.safeParse("").success).toBe(false)
+    expect(schema.shape.lastName.safeParse("Doe").success).toBe(true)
   })
 
   it("applies the same rule to admin_only members", () => {
     expect(
-      adminProfileSchemaFor(true, true).shape.last_name.safeParse(null).success
+      adminProfileSchemaFor(true, true).shape.lastName.safeParse(null).success
     ).toBe(true)
     expect(
-      adminProfileSchemaFor(true, false).shape.last_name.safeParse(null).success
+      adminProfileSchemaFor(true, false).shape.lastName.safeParse(null).success
     ).toBe(false)
   })
 })
@@ -782,14 +782,14 @@ describe("describeDatabaseError", () => {
   // a failure the member can't fix still outlines the field it was about,
   // with no second message under it
   it("outlines the given fields beside the reference", () => {
-    const result = describeDatabaseError(new Error("boom"), ["first_name"])
+    const result = describeDatabaseError(new Error("boom"), ["firstName"])
     expect("error" in result && result.error).toMatch(withCode)
-    expect(result.errors).toEqual({ first_name: [] })
+    expect(result.errors).toEqual({ firstName: [] })
   })
 
   it("keeps a domain violation's own message and ignores the fields", () => {
     expect(
-      describeDatabaseError(pgError("23514", "tel"), ["first_name"])
+      describeDatabaseError(pgError("23514", "tel"), ["firstName"])
     ).toEqual({ errors: { phone: [invalidPhoneNumberError] } })
   })
 
@@ -822,15 +822,15 @@ describe("outlinedFields", () => {
   })
 
   it("keeps only the fields the form has", () => {
-    expect(outlinedFields([withFields("member_id", "aliases")], shape)).toEqual(
-      { aliases: [] }
-    )
+    expect(outlinedFields([withFields("memberId", "aliases")], shape)).toEqual({
+      aliases: [],
+    })
   })
 
   // undefined rather than {}, so a result without outlines keeps its shape
   it("is undefined when nothing can be outlined", () => {
     expect(
-      outlinedFields([new Error("failed"), withFields("member_id")], shape)
+      outlinedFields([new Error("failed"), withFields("memberId")], shape)
     ).toBeUndefined()
   })
 })

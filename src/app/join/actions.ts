@@ -85,7 +85,7 @@ export async function submitJoinForm(formData: unknown) {
   {
     const result = await sendVerificationEmail(
       email,
-      data!.first_name,
+      data!.firstName,
       token,
       "applicant"
     )

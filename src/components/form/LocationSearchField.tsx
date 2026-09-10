@@ -1,4 +1,4 @@
-import type { Location } from "@/interfaces/models/search"
+import type { Location } from "@/interfaces/Location"
 
 import classnames from "classnames"
 import MaskedIcon from "@/components/shared/MaskedIcon"
@@ -10,8 +10,8 @@ import styles from "./LocationSearchField.module.scss"
 import formStyles from "./Form.module.scss"
 
 interface Props {
-  locations: Array<{ geo_id: string; name: string }>
-  setLocations: (locations: Array<{ geo_id: string; name: string }>) => void
+  locations: Array<{ geoId: string; name: string }>
+  setLocations: (locations: Array<{ geoId: string; name: string }>) => void
   isDropdownOpen: boolean
   setIsDropdownOpen: (isDropdownOpen: boolean) => void
   placeholder: string
@@ -41,11 +41,11 @@ const LocationSearchField = (props: Props) => {
     setSearchError(message)
   }
 
-  const handleLocationSelect = (geo_id: string, name: string) => {
-    if (props.locations.map(({ geo_id }) => geo_id).includes(geo_id)) {
+  const handleLocationSelect = (geoId: string, name: string) => {
+    if (props.locations.map(({ geoId }) => geoId).includes(geoId)) {
       return
     }
-    props.setLocations([...props.locations, { geo_id, name }])
+    props.setLocations([...props.locations, { geoId, name }])
     setLocations([])
     setTerm("")
   }
@@ -83,7 +83,7 @@ const LocationSearchField = (props: Props) => {
       e.preventDefault()
       if (activeIndex && locations[activeIndex]) {
         handleLocationSelect(
-          locations[activeIndex].geo_id,
+          locations[activeIndex].geoId,
           locations[activeIndex].name
         )
       }
@@ -220,15 +220,15 @@ const LocationSearchField = (props: Props) => {
         <div
           className={classnames(styles.locationDropdown, styles.locationHigh)}
         >
-          {locations.map(({ geo_id, name, country }, index) => (
+          {locations.map(({ geoId, name, country }, index) => (
             <div
               ref={activeIndex === index ? activeIndexRef : null}
-              key={geo_id}
+              key={geoId}
               className={classnames(
                 styles.locationDropdownItem,
                 activeIndex === index && styles.active
               )}
-              onMouseDown={() => handleLocationSelect(geo_id, name)}
+              onMouseDown={() => handleLocationSelect(geoId, name)}
               onMouseOver={() => setActiveIndex(index)}
             >
               {name} – {country}

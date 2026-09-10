@@ -136,8 +136,6 @@ export async function updateMemberSlugAsAdmin(
   slugRaw: string,
   slugCount: string
 ) {
-  const formError = "there were some errors with your form"
-
   const authError = await requireSuperadmin()
   if (authError) {
     return { success: false, error: authError }
@@ -150,7 +148,6 @@ export async function updateMemberSlugAsAdmin(
   if (!isMemberEditable(status)) {
     return {
       success: false,
-      error: formError,
       errors: {
         slug: ["this member's status does not allow editing the slug"],
       },
@@ -163,9 +160,8 @@ export async function updateMemberSlugAsAdmin(
   if (!parsedSlug.success) {
     return {
       success: false,
-      error: formError,
       errors: {
-        slug_raw: [parsedSlug.error.issues[0]?.message ?? "invalid slug"],
+        slugRaw: [parsedSlug.error.issues[0]?.message ?? "invalid slug"],
       },
     }
   }
@@ -174,11 +170,8 @@ export async function updateMemberSlugAsAdmin(
   if (!parsedCount.success) {
     return {
       success: false,
-      error: formError,
       errors: {
-        slug_cnt: [
-          parsedCount.error.issues[0]?.message ?? "invalid slug count",
-        ],
+        slugCnt: [parsedCount.error.issues[0]?.message ?? "invalid slug count"],
       },
     }
   }
@@ -191,7 +184,7 @@ export async function updateMemberSlugAsAdmin(
   // it with the max_catalog slug_update procedure, same as a rename.
   try {
     const result = await withLegacyConsentBypass(memberId, (client) =>
-      updateMember(memberId, { slug_raw: slugRaw, slug_cnt: count }, client)
+      updateMember(memberId, { slugRaw, slugCnt: count }, client)
     )
     if (result === 0) {
       return { success: false, error: memberDeletedDuringEditError }
@@ -206,7 +199,6 @@ export async function updateMemberSlugAsAdmin(
     if (blocked) {
       return {
         success: false,
-        error: formError,
         errors: {
           slug: [
             "the slug update is currently blocked. see instructions on the right how to proceed.",
@@ -240,7 +232,7 @@ export async function updateAdminStatusAsAdmin(
   }
 
   const result = await withLegacyConsentBypass(memberId, (client) =>
-    updateMember(memberId, { admin_status: adminStatus }, client)
+    updateMember(memberId, { adminStatus }, client)
   )
   if (result === 0) {
     return { success: false, error: memberDeletedDuringEditError }

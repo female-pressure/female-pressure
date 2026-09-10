@@ -20,7 +20,7 @@ const MemberSettingsPage = async () => {
   await connection()
   const { member } = await redirectIfNotLoggedIn("/member/account-settings")
 
-  const isLocked = await isRecordLockedByAdmin(member.member_id.toString())
+  const isLocked = await isRecordLockedByAdmin(member.memberId.toString())
   const slugChangeInterval = formatDuration(
     await getMaxCatalogInterval("names", "slug_update")
   )

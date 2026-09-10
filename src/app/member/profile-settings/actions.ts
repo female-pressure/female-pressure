@@ -1,6 +1,6 @@
 "use server"
 
-import type { Member } from "@/interfaces/models/members"
+import type { Member } from "@/interfaces/Member"
 
 import { auth } from "@/lib/auth-server"
 import {
@@ -20,6 +20,7 @@ import {
   outlinedFields,
 } from "@/lib/validation/databaseErrors"
 import { failedColumns } from "@/db/constraintColumns"
+import { camelCase } from "@/lib/camelCase"
 import { RolledBackErrors, withTransaction } from "@/db/db"
 import { isAbortedTransaction } from "@/db/models/updateSettings"
 
@@ -87,9 +88,9 @@ export async function update(profileData: Member) {
     }
     // the field the database refused is outlined beside the generic message.
     // columns the form doesn't show (member_id) are dropped.
-    const fields = (await failedColumns(error, "members")).filter(
-      (column) => column in schema.shape
-    )
+    const fields = (await failedColumns(error, "members"))
+      .map(camelCase)
+      .filter((field) => field in schema.shape)
     return { success: false, ...describeDatabaseError(error, fields) }
   }
 }

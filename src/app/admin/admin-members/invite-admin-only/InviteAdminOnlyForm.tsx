@@ -64,47 +64,47 @@ const InviteAdminOnlyForm = () => {
       </FormFlash>
 
       <div className={styles.formGroup}>
-        <label htmlFor="first_name" className={styles.label}>
+        <label htmlFor="firstName" className={styles.label}>
           first name<span className={styles.asterisk}>*</span>
         </label>
         <input
           type="text"
-          id="first_name"
-          name="first_name"
+          id="firstName"
+          name="firstName"
           placeholder="enter first name"
           value={firstName}
           onChange={(e) => {
             setFirstName(e.target.value)
-            clearError("first_name")
+            clearError("firstName")
           }}
           className={classnames(
             styles.input,
-            errors.first_name && styles.inputError
+            errors.firstName && styles.inputError
           )}
         />
-        {errors.first_name && <InputError error={errors.first_name} />}
+        {errors.firstName && <InputError error={errors.firstName} />}
       </div>
 
       <div className={styles.formGroup}>
-        <label htmlFor="last_name" className={styles.label}>
+        <label htmlFor="lastName" className={styles.label}>
           last name<span className={styles.asterisk}>*</span>
         </label>
         <input
           type="text"
-          id="last_name"
-          name="last_name"
+          id="lastName"
+          name="lastName"
           placeholder="enter last name"
           value={lastName}
           onChange={(e) => {
             setLastName(e.target.value)
-            clearError("last_name")
+            clearError("lastName")
           }}
           className={classnames(
             styles.input,
-            errors.last_name && styles.inputError
+            errors.lastName && styles.inputError
           )}
         />
-        {errors.last_name && <InputError error={errors.last_name} />}
+        {errors.lastName && <InputError error={errors.lastName} />}
       </div>
 
       <div className={styles.formGroup}>
@@ -127,18 +127,18 @@ const InviteAdminOnlyForm = () => {
       </div>
 
       <div className={styles.formGroup}>
-        <label htmlFor="admin_status" className={styles.label}>
+        <label htmlFor="adminStatus" className={styles.label}>
           admin status<span className={styles.asterisk}>*</span>
         </label>
         <CustomSelect
           placeholder="select admin status"
-          error={!!errors.admin_status}
+          error={!!errors.adminStatus}
           selected={adminStatus}
           onChange={(value) => {
             setAdminStatus(value)
-            clearError("admin_status")
+            clearError("adminStatus")
           }}
-          onOpen={() => clearError("admin_status")}
+          onOpen={() => clearError("adminStatus")}
           options={[
             { value: "approval", label: "approval" },
             { value: "admin", label: "admin" },
@@ -146,8 +146,8 @@ const InviteAdminOnlyForm = () => {
           ]}
           className={styles.input}
         />
-        <input type="hidden" name="admin_status" value={adminStatus ?? ""} />
-        {errors.admin_status && <InputError error={errors.admin_status} />}
+        <input type="hidden" name="adminStatus" value={adminStatus ?? ""} />
+        {errors.adminStatus && <InputError error={errors.adminStatus} />}
       </div>
 
       <SubmitButton

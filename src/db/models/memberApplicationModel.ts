@@ -1,5 +1,5 @@
 import type { PoolClient } from "pg"
-import type { Disclosure, Member } from "@/interfaces/models/members"
+import type { Disclosure, Member } from "@/interfaces/Member"
 import type {
   JoinRequest,
   PendingAccount,
@@ -67,13 +67,24 @@ async function resetCreateAccountHash(email: string, accountToken: string) {
   return result ? result[0] : null
 }
 
-async function checkAccountHash(token: string): Promise<{
+interface AccountHashRow {
   member_id: number
   email: string
   expired: boolean
   first_name: string
   last_name: string
   display_name: string
+  workfields: string[]
+  disclose: Omit<Disclosure, "phone" | "pronouns" | "blurb">
+}
+
+async function checkAccountHash(token: string): Promise<{
+  memberId: number
+  email: string
+  expired: boolean
+  firstName: string
+  lastName: string
+  displayName: string
   workfields: string[]
   disclose: Omit<Disclosure, "phone" | "pronouns" | "blurb">
 } | null> {
@@ -104,7 +115,19 @@ async function checkAccountHash(token: string): Promise<{
        WHERE account_hash = $1
          AND member_status = 'approved'
       `
-  return fetchOne(await runQuery(query, [token]))
+  const row = await fetchOne(await runQuery<AccountHashRow>(query, [token]))
+  return row === null
+    ? null
+    : {
+        memberId: row.member_id,
+        email: row.email,
+        expired: row.expired,
+        firstName: row.first_name,
+        lastName: row.last_name,
+        displayName: row.display_name,
+        workfields: row.workfields,
+        disclose: row.disclose,
+      }
 }
 
 /*
@@ -245,8 +268,8 @@ async function createMemberRecord(
 ) {
   const {
     email,
-    first_name,
-    last_name,
+    firstName,
+    lastName,
     artistName,
     joinMotive,
     gdprConsent,
@@ -286,8 +309,8 @@ async function createMemberRecord(
   `
   const result = await client.query(queryString, [
     email,
-    first_name,
-    last_name,
+    firstName,
+    lastName,
     artistName,
     joinMotive,
     genderDetail,
@@ -536,9 +559,9 @@ async function completeMailingListRequest(memberId: string) {
 async function createAdminOnlyInvite(
   data: {
     email: string
-    first_name: string
-    last_name: string
-    admin_status: AdminLevel
+    firstName: string
+    lastName: string
+    adminStatus: AdminLevel
   },
   adminId: string,
   emailVerificationToken: string
@@ -570,9 +593,9 @@ async function createAdminOnlyInvite(
   `
   const result = await runQuery<{ member_id: number }>(queryString, [
     data.email,
-    data.first_name,
-    data.last_name,
-    data.admin_status,
+    data.firstName,
+    data.lastName,
+    data.adminStatus,
     adminId,
     emailVerificationToken,
   ])
@@ -608,14 +631,23 @@ async function reissueInviteToken(memberId: string, token: string) {
   return result[0] ?? null
 }
 
-async function getInviteAccountData(
-  memberId: string,
-  randomString: string
-): Promise<{
+interface InviteAccountRow {
   member_id: number
   email: string
   first_name: string
   last_name: string
+  expired: boolean
+  matched: boolean
+}
+
+async function getInviteAccountData(
+  memberId: string,
+  randomString: string
+): Promise<{
+  memberId: number
+  email: string
+  firstName: string
+  lastName: string
   expired: boolean
   matched: boolean
 } | null> {
@@ -632,7 +664,19 @@ async function getInviteAccountData(
          AND m.invited IS NOT NULL
        LIMIT 1
   `
-  return fetchOne(await runQuery(query, [memberId, randomString]))
+  const row = await fetchOne(
+    await runQuery<InviteAccountRow>(query, [memberId, randomString])
+  )
+  return row === null
+    ? null
+    : {
+        memberId: row.member_id,
+        email: row.email,
+        firstName: row.first_name,
+        lastName: row.last_name,
+        expired: row.expired,
+        matched: row.matched,
+      }
 }
 
 async function createAdminOnlyAccount(

@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import type { ZodType } from "zod"
 
-import type { BookingContact, Member } from "@/interfaces/models/members"
+import type { BookingContact } from "@/interfaces/BookingContact"
+import type { Member } from "@/interfaces/Member"
 import type { MaxCatalogLimits } from "@/interfaces/models/maxCatalog"
 import type FormError from "@/interfaces/FormError"
 import type { WebLink } from "@/interfaces/models/webLink"
@@ -60,14 +61,14 @@ function useProfileFormFields({
   )
 
   const aliasValidator = useMemo(() => {
-    const trimmedDisplayName = profile.display_name?.trim() ?? ""
+    const trimmedDisplayName = profile.displayName?.trim() ?? ""
     const normalizedDisplayName = trimmedDisplayName.toLowerCase()
     return fieldValidators.alias
       .refine((value) => value.trim().toLowerCase() !== normalizedDisplayName, {
         message: aliasMatchesDisplayNameError,
       })
       .refine((value) => value.trim() !== "", { message: nonEmptyNameError })
-  }, [profile.display_name])
+  }, [profile.displayName])
 
   const locationRef = useRef<HTMLDivElement>(null)
   const workFieldsRef = useRef<HTMLDivElement>(null)
@@ -86,8 +87,8 @@ function useProfileFormFields({
   const nullEmptyString = (value: string) => (value === "" ? null : value)
 
   const singleFieldValidators = {
-    first_name: memberProfileSettingsSchema.shape.first_name,
-    last_name: lastNameValidator,
+    firstName: memberProfileSettingsSchema.shape.firstName,
+    lastName: lastNameValidator,
     nickname: memberProfileSettingsSchema.shape.nickname,
     phone: memberProfileSettingsSchema.shape.phone,
   }
@@ -166,7 +167,7 @@ function useProfileFormFields({
     validateField(name, value)
   }
 
-  const setLocations = (locations: Array<{ geo_id: string; name: string }>) => {
+  const setLocations = (locations: Array<{ geoId: string; name: string }>) => {
     setFormData({ ...formData, locations })
     if (errors) {
       setErrors(deleteKey(errors, "locations"))

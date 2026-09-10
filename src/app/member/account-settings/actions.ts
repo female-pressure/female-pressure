@@ -38,7 +38,7 @@ export async function updateDisplayName(state: unknown, formData: FormData) {
       return { success: false, error: "not logged in" }
     }
 
-    const displayName = formData.get("display_name")
+    const displayName = formData.get("displayName")
     const memberId = session.user.memberId
 
     if (await isRecordLockedByAdmin(memberId)) {
@@ -51,7 +51,7 @@ export async function updateDisplayName(state: unknown, formData: FormData) {
       return {
         success: false,
         errors: {
-          display_name: [error.flatten().fieldErrors],
+          displayName: [error.flatten().fieldErrors],
         },
       }
     }
@@ -61,7 +61,7 @@ export async function updateDisplayName(state: unknown, formData: FormData) {
       if (result.error instanceof BlockedUntilError) {
         return {
           success: false,
-          errors: { display_name: [result.error.message] },
+          errors: { displayName: [result.error.message] },
         }
       }
       return {
@@ -267,7 +267,7 @@ export async function deleteAccount(state: unknown, formData: FormData) {
 
     if (motive) {
       const updateResult = await updateMember(memberId, {
-        leave_motive: motive,
+        leaveMotive: motive,
       })
       if (!updateResult) {
         return {

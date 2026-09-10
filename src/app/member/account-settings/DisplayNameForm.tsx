@@ -1,5 +1,5 @@
 import type FormError from "@/interfaces/FormError"
-import type { Member } from "@/interfaces/models/members"
+import type { Member } from "@/interfaces/Member"
 
 import { startTransition, useState, useEffect } from "react"
 import classNames from "classnames"
@@ -24,8 +24,8 @@ interface Props {
 }
 
 const DisplayNameForm = ({ profile, slugChangeInterval }: Props) => {
-  const isAdminOnly = profile.member_status === "admin_only"
-  const [displayName, setDisplayName] = useState(profile.display_name)
+  const isAdminOnly = profile.memberStatus === "admin_only"
+  const [displayName, setDisplayName] = useState(profile.displayName)
   const [profileSlug, setProfileSlug] = useState(profile.slug)
   const [inputDisplayName, setInputDisplayName] = useState("")
   const [previewSlug, setPreviewSlug] = useState<string | null>(null)
@@ -39,19 +39,19 @@ const DisplayNameForm = ({ profile, slugChangeInterval }: Props) => {
       error: undefined,
       errors: undefined,
       success: false,
-      profile: { displayName: profile.display_name, slug: profile.slug },
+      profile: { displayName: profile.displayName, slug: profile.slug },
     }
   )
 
   useEffect(() => {
     setProfileSlug(profile.slug)
-    setDisplayName(profile.display_name)
+    setDisplayName(profile.displayName)
     setInputDisplayName("")
     setPreviewSlug(null)
     setShowConfirmation(false)
     setErrors(undefined)
     startTransition(reset)
-  }, [profile.slug, profile.display_name])
+  }, [profile.slug, profile.displayName])
 
   useEffect(() => {
     setErrors(state.errors)
@@ -86,7 +86,7 @@ const DisplayNameForm = ({ profile, slugChangeInterval }: Props) => {
     }
 
     const [, error, notice] = await slugPreview(
-      profile.member_id,
+      profile.memberId,
       inputDisplayName
     )
     if (error) {
@@ -106,7 +106,7 @@ const DisplayNameForm = ({ profile, slugChangeInterval }: Props) => {
 
     startTransition(async () => {
       const [slug, , notice] = await slugPreview(
-        profile.member_id,
+        profile.memberId,
         inputDisplayName
       )
       setPreviewSlug(slug)
@@ -118,8 +118,8 @@ const DisplayNameForm = ({ profile, slugChangeInterval }: Props) => {
     setInputDisplayName(ev.target.value)
     setShowConfirmation(false)
     setPreviewSlug("")
-    if (errors && errors.display_name) {
-      setErrors(deleteKey(errors, "display_name"))
+    if (errors && errors.displayName) {
+      setErrors(deleteKey(errors, "displayName"))
     }
   }
 
@@ -144,7 +144,7 @@ const DisplayNameForm = ({ profile, slugChangeInterval }: Props) => {
     if (!result.success) {
       setErrors({
         ...errors,
-        display_name: [
+        displayName: [
           result.error.issues[0]?.message || "invalid display name",
         ],
       })
@@ -156,7 +156,7 @@ const DisplayNameForm = ({ profile, slugChangeInterval }: Props) => {
     ) {
       setErrors({
         ...errors,
-        display_name: ["this display name is already in your alias list"],
+        displayName: ["this display name is already in your alias list"],
       })
     }
   }
@@ -177,7 +177,7 @@ const DisplayNameForm = ({ profile, slugChangeInterval }: Props) => {
           <ProfileUrlCopy slug={profileSlug} isAdminOnly={isAdminOnly} />
         </div>
         <div className={styles.labelGroup}>
-          <label htmlFor="display_name" className={styles.label}>
+          <label htmlFor="displayName" className={styles.label}>
             {isAdminOnly
               ? "change display name"
               : "change display / artist name"}
@@ -195,14 +195,14 @@ const DisplayNameForm = ({ profile, slugChangeInterval }: Props) => {
         </div>
         <input
           type="text"
-          name="display_name"
+          name="displayName"
           value={inputDisplayName}
           onChange={handleDisplayNameChange}
           onBlur={handleDisplayNameBlur}
           onKeyDown={handleDisplayNameKeyEvent}
           className={classNames(
             styles.input,
-            errors?.display_name && styles.inputError
+            errors?.displayName && styles.inputError
           )}
           placeholder={
             isAdminOnly
@@ -210,7 +210,7 @@ const DisplayNameForm = ({ profile, slugChangeInterval }: Props) => {
               : "enter new display / artist name"
           }
         />
-        {errors?.display_name && <InputError error={errors.display_name} />}
+        {errors?.displayName && <InputError error={errors.displayName} />}
         <button
           type="button"
           className={classNames(styles.submitButton, styles.accountSettings)}
@@ -236,7 +236,7 @@ const DisplayNameForm = ({ profile, slugChangeInterval }: Props) => {
             <SubmitButton
               value="yes, change my display name"
               className={classNames(styles.warning, styles.noTopMargin)}
-              disabled={pending || !!errors?.display_name}
+              disabled={pending || !!errors?.displayName}
             />
             <button
               type="button"
@@ -261,7 +261,7 @@ const DisplayNameForm = ({ profile, slugChangeInterval }: Props) => {
               styles.stacked
             )}
             onClick={handleDisplayNameButtonClick}
-            disabled={!!errors?.display_name}
+            disabled={!!errors?.displayName}
           >
             {isAdminOnly
               ? "change display name"

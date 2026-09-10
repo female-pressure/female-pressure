@@ -4,7 +4,7 @@ import {
   isYearDeceasedValid,
   yearDeceasedError,
 } from "@/lib/validation/validators"
-import type { Member } from "@/interfaces/models/members"
+import type { Member } from "@/interfaces/Member"
 
 import {
   describeDatabaseError,
@@ -14,6 +14,7 @@ import { requireSuperadmin } from "@/lib/auth-server"
 import { MemberNotFoundError, RolledBackErrors } from "@/db/db"
 import { isAbortedTransaction } from "@/db/models/updateSettings"
 import { failedColumns } from "@/db/constraintColumns"
+import { camelCase } from "@/lib/camelCase"
 import {
   getMemberStatus,
   hasLastName,
@@ -48,17 +49,17 @@ export async function updateMemberProfileAsAdmin(
     }
   }
 
-  // year_deceased is superadmin-only, so it stays out of the shared member
+  // yearDeceased is superadmin-only, so it stays out of the shared member
   // schema and is validated here: empty clears it (null), otherwise it has to
   // pass the range the database checks -- see isYearDeceasedValid.
   const trimmedYear = yearDeceased.trim()
   if (!isYearDeceasedValid(trimmedYear)) {
     return {
       success: false,
-      errors: { year_deceased: [yearDeceasedError()] },
+      errors: { yearDeceased: [yearDeceasedError()] },
     }
   }
-  const year_deceased = trimmedYear === "" ? null : Number(trimmedYear)
+  const yearDeceasedValue = trimmedYear === "" ? null : Number(trimmedYear)
 
   // caps come from max_catalog, fetched here rather than taken from the
   // submitted payload -- see lib/validation/catalogLimits
@@ -82,12 +83,12 @@ export async function updateMemberProfileAsAdmin(
   }
 
   try {
-    // one transaction for the whole save: year_deceased, the profile fields and
+    // one transaction for the whole save: yearDeceased, the profile fields and
     // the catalog writes inside updateMemberProfile all run on the same client.
     // for a not-yet-consented legacy member it flips gdpr_consent on first and
     // back off at the end.
     const profile = await withLegacyConsentBypass(memberId, async (client) => {
-      await updateMember(memberId, { year_deceased }, client)
+      await updateMember(memberId, { yearDeceased: yearDeceasedValue }, client)
       const result = await updateMemberProfile(
         memberId,
         { ...validatedFields.data, links: validatedFields.data.links ?? [] },
@@ -120,10 +121,10 @@ export async function updateMemberProfileAsAdmin(
       }
     }
 
-    // year_deceased is validated outside the schema, so it is kept by name
-    const fields = (await failedColumns(error, "members")).filter(
-      (column) => column === "year_deceased" || column in schema.shape
-    )
+    // yearDeceased is validated outside the schema, so it is kept by name
+    const fields = (await failedColumns(error, "members"))
+      .map(camelCase)
+      .filter((field) => field === "yearDeceased" || field in schema.shape)
     const described = describeDatabaseError(error, fields)
     // a domain violation the app should have caught still becomes an inline
     // field error, same as for a member. anything else shows admins postgres's

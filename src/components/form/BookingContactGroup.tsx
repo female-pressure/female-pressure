@@ -1,6 +1,6 @@
 "use client"
 
-import type { BookingContact } from "@/interfaces/models/members"
+import type { BookingContact } from "@/interfaces/BookingContact"
 
 import classnames from "classnames"
 import { useState, useEffect, useRef } from "react"
@@ -32,11 +32,11 @@ const createEmptyContact = (): BookingContact => ({
   region: "",
   name: "",
   email: null,
-  web_link: null,
+  webLink: null,
   phone: null,
 })
 
-const contactFields = ["email", "web_link", "phone"] as const
+const contactFields = ["email", "webLink", "phone"] as const
 type ContactValueField = (typeof contactFields)[number]
 type EditableField = "region" | "name" | ContactValueField
 
@@ -59,7 +59,7 @@ const contactFieldMeta: Array<{
 }> = [
   { field: "email", placeholder: "enter booking email", label: "email" },
   {
-    field: "web_link",
+    field: "webLink",
     placeholder: "enter booking web link",
     label: "web link",
   },
@@ -72,7 +72,7 @@ type FieldErrors = {
   region?: string
   name?: string
   email?: string
-  web_link?: string
+  webLink?: string
   phone?: string
   // group level slot: duplicates and the "at least one value" rule
   contact?: string
@@ -142,14 +142,14 @@ const BookingContactGroup = ({
     !contact.region &&
     !contact.name &&
     !contact.email &&
-    !contact.web_link &&
+    !contact.webLink &&
     !contact.phone
 
   const isComplete = (contact: BookingContact): boolean =>
-    !!(contact.email || contact.web_link || contact.phone)
+    !!(contact.email || contact.webLink || contact.phone)
 
   const hasNoContactValue = (contact: BookingContact): boolean =>
-    !contact.email && !contact.web_link && !contact.phone
+    !contact.email && !contact.webLink && !contact.phone
 
   const hasRevealedContactField = (index: number): boolean =>
     contactFields.some((field) => revealed[index]?.[field])
@@ -254,7 +254,7 @@ const BookingContactGroup = ({
 
   const getContactKey = (contact: BookingContact) => {
     const firstValue =
-      urlKey(contact.web_link) ||
+      urlKey(contact.webLink) ||
       normalizeEmail(contact.email) ||
       phoneKey(contact.phone)
     if (!firstValue) {
@@ -443,7 +443,7 @@ const BookingContactGroup = ({
       region: bookingRegionValidator,
       name: bookingNameValidator,
       email: optionalEmailAddressValidator,
-      web_link: urlValidator,
+      webLink: urlValidator,
       phone: phoneValidator,
     }
 
@@ -520,13 +520,13 @@ const BookingContactGroup = ({
     // rather than changing after the save. the rest of this handler works from
     // the updated list, since setContacts has not landed yet.
     let list = contacts
-    if (field === "web_link") {
-      const typed = (list[index]?.web_link ?? "").trim()
+    if (field === "webLink") {
+      const typed = (list[index]?.webLink ?? "").trim()
       if (typed) {
         const normalized = normalizeWebLink(typed)
-        if (normalized !== list[index]?.web_link) {
+        if (normalized !== list[index]?.webLink) {
           list = list.map((c, i) =>
-            i === index ? { ...c, web_link: normalized } : c
+            i === index ? { ...c, webLink: normalized } : c
           )
           setContacts(list)
           onChange(list.filter((c) => !isEmpty(c)))
@@ -694,7 +694,7 @@ const BookingContactGroup = ({
                       }
                     }}
                     onBlur={(e) => {
-                      if (field === "web_link") {
+                      if (field === "webLink") {
                         e.currentTarget.scrollLeft = 0
                       }
                       handleFieldBlur(index, field)

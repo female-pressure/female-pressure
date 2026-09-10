@@ -1,7 +1,7 @@
 "use client"
 
 import type DiscloseLevel from "@/interfaces/DiscloseLevel"
-import type { Disclosure } from "@/interfaces/models/members"
+import type { Disclosure } from "@/interfaces/Member"
 import type { WorkFields, Genres } from "@/interfaces/models/search"
 import type { MaxCatalogLimits } from "@/interfaces/models/maxCatalog"
 import type FormError from "@/interfaces/FormError"
@@ -47,21 +47,21 @@ interface CreateAccountProps {
   token: string
   memberId: number
   email: string
-  first_name: string
-  last_name: string
-  display_name: string
+  firstName: string
+  lastName: string
+  displayName: string
   disclose: Omit<Disclosure, "phone" | "pronouns" | "blurb">
 }
 
 interface CreateAccountFormData {
   token: string
-  first_name: string
-  last_name: string
+  firstName: string
+  lastName: string
   nickname: string
-  display_name: string
+  displayName: string
   password: string
   confirmPassword: string
-  locations: Array<{ geo_id: string; name: string }>
+  locations: Array<{ geoId: string; name: string }>
   workfields: string[]
   genres: string[]
   disclose: {
@@ -82,17 +82,17 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
   token,
   memberId,
   email,
-  first_name,
-  last_name,
-  display_name,
+  firstName,
+  lastName,
+  displayName,
 }) => {
   const router = useRouter()
 
   const [formData, setFormData] = useState<CreateAccountFormData>({
     token,
-    first_name,
-    last_name,
-    display_name,
+    firstName,
+    lastName,
+    displayName,
     nickname: "",
     password: "",
     confirmPassword: "",
@@ -139,7 +139,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
 
   useEffect(() => {
     if (state.success) {
-      const greetingName = formData.nickname || formData.first_name
+      const greetingName = formData.nickname || formData.firstName
       setErrors({})
       Cookies.set("welcome", `${token}-${greetingName}`)
       router.push(`/create-account?token=${token}`)
@@ -169,7 +169,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
       setErrors(errors)
     }
     // any edit to the display name invalidates the current slug preview
-    if (name === "display_name") {
+    if (name === "displayName") {
       setPreviewSlug(null)
       setSlugNotice(null)
     }
@@ -180,8 +180,8 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
   ) => {
     const { name, value } = e.target
 
-    if (name === "first_name") {
-      const result = createAccountSchema.shape.first_name.safeParse(value)
+    if (name === "firstName") {
+      const result = createAccountSchema.shape.firstName.safeParse(value)
       if (!result.success) {
         setErrors({
           ...errors,
@@ -194,8 +194,8 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
           setErrors(newErrors)
         }
       }
-    } else if (name === "last_name") {
-      const result = createAccountSchema.shape.last_name.safeParse(value)
+    } else if (name === "lastName") {
+      const result = createAccountSchema.shape.lastName.safeParse(value)
       if (!result.success) {
         setErrors({
           ...errors,
@@ -222,8 +222,8 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
           setErrors(newErrors)
         }
       }
-    } else if (name === "display_name") {
-      const result = createAccountSchema.shape.display_name.safeParse(value)
+    } else if (name === "displayName") {
+      const result = createAccountSchema.shape.displayName.safeParse(value)
       if (!result.success) {
         setErrors({
           ...errors,
@@ -303,17 +303,17 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
   }
 
   const handlePreviewSlug = () => {
-    const value = formData.display_name.trim()
+    const value = formData.displayName.trim()
     if (!value) {
       return
     }
 
     // don't preview if the display name itself is invalid
-    const result = createAccountSchema.shape.display_name.safeParse(value)
+    const result = createAccountSchema.shape.displayName.safeParse(value)
     if (!result.success) {
       setErrors({
         ...errors,
-        display_name: [result.error.issues[0]?.message || "invalid value"],
+        displayName: [result.error.issues[0]?.message || "invalid value"],
       })
       return
     }
@@ -349,7 +349,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
     })
   }
 
-  const setLocations = (locations: Array<{ geo_id: string; name: string }>) => {
+  const setLocations = (locations: Array<{ geoId: string; name: string }>) => {
     setFormData({ ...formData, locations })
     setErrors(deleteKey(errors, "locations"))
   }
@@ -399,8 +399,8 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
         />
 
         <div className={styles.formGroup}>
-          <div className={styles.labelGroup} data-field="display_name">
-            <label htmlFor="display_name" className={styles.label}>
+          <div className={styles.labelGroup} data-field="displayName">
+            <label htmlFor="displayName" className={styles.label}>
               display / artist name<span className={styles.asterisk}>*</span>
             </label>
             <InfoBubble>
@@ -410,20 +410,20 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
           </div>
           <input
             type="text"
-            id="display_name"
+            id="displayName"
             autoComplete="off"
-            name="display_name"
-            value={formData.display_name}
+            name="displayName"
+            value={formData.displayName}
             onChange={handleChange}
             onBlur={handleBlur}
             onKeyDown={handleDisplayNameKeyEvent}
             className={classnames(
               styles.input,
-              errors.display_name && styles.inputError
+              errors.displayName && styles.inputError
             )}
             placeholder="display / artist name"
           />
-          {errors?.display_name && <InputError error={errors.display_name} />}
+          {errors?.displayName && <InputError error={errors.displayName} />}
           <button
             type="button"
             className={classnames(styles.submitButton, styles.accountSettings)}
@@ -470,8 +470,8 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
         />
 
         <div className={styles.formGroup}>
-          <div className={styles.labelGroup} data-field="first_name">
-            <label htmlFor="first_name" className={styles.label}>
+          <div className={styles.labelGroup} data-field="firstName">
+            <label htmlFor="firstName" className={styles.label}>
               first name<span className={styles.asterisk}>*</span>
             </label>
             <InfoBubble>
@@ -483,19 +483,19 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
           </div>
           <input
             type="text"
-            id="first_name"
+            id="firstName"
             autoComplete="off"
-            name="first_name"
-            value={formData.first_name}
+            name="firstName"
+            value={formData.firstName}
             onChange={handleChange}
             onBlur={handleBlur}
             className={classnames(
               styles.input,
-              errors.first_name && styles.inputError
+              errors.firstName && styles.inputError
             )}
             placeholder="first name"
           />
-          {errors?.first_name && <InputError error={errors.first_name} />}
+          {errors?.firstName && <InputError error={errors.firstName} />}
           <PrivacySelector
             value={formData.disclose.firstName}
             onChange={(value) => handleDiscloseChange("firstName", value)}
@@ -503,8 +503,8 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
         </div>
 
         <div className={styles.formGroup}>
-          <div className={styles.labelGroup} data-field="last_name">
-            <label htmlFor="last_name" className={styles.label}>
+          <div className={styles.labelGroup} data-field="lastName">
+            <label htmlFor="lastName" className={styles.label}>
               last name<span className={styles.asterisk}>*</span>
             </label>
             <InfoBubble>
@@ -516,19 +516,19 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
           </div>
           <input
             type="text"
-            id="last_name"
+            id="lastName"
             autoComplete="off"
-            name="last_name"
-            value={formData.last_name}
+            name="lastName"
+            value={formData.lastName}
             onChange={handleChange}
             onBlur={handleBlur}
             className={classnames(
               styles.input,
-              errors.last_name && styles.inputError
+              errors.lastName && styles.inputError
             )}
             placeholder="last name"
           />
-          {errors?.last_name && <InputError error={errors.last_name} />}
+          {errors?.lastName && <InputError error={errors.lastName} />}
           <PrivacySelector
             value={formData.disclose.lastName}
             onChange={(value) => handleDiscloseChange("lastName", value)}

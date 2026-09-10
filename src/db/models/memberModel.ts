@@ -1,6 +1,7 @@
 import type DiscloseLevel from "@/interfaces/DiscloseLevel"
 import { genericDatabaseError } from "@/lib/validation/databaseErrors"
-import type { Member, MemberProfileData } from "@/interfaces/models/members"
+import type { Member } from "@/interfaces/Member"
+import type { MemberProfileData, MemberRow } from "@/interfaces/models/members"
 import type { Role } from "@/interfaces/Role"
 import type MemberStatus from "@/interfaces/MemberStatus"
 import type {
@@ -46,24 +47,81 @@ export type InviteAccountData = OmitToken<
 // output assigns to it, so both callers fit.
 type MemberProfileSettingsData = z.infer<typeof adminMemberProfileSchema>
 
-interface UpdateableMemberColumns {
-  leave_motive: string
-  first_name: string
+interface UpdateableMemberFields {
+  leaveMotive: string
+  firstName: string
   // nullable: the column is, roughly 160 legacy members have no last name, and
   // the admin panel is allowed to save one of those profiles without inventing
   // a name (see adminMemberProfileSchema). a member editing their own profile
   // still has to have one.
-  last_name: string | null
+  lastName: string | null
   nickname: string
   phone: string
   pronouns: string
   blurb: string
   comment: string
-  slug_raw: string
-  slug_cnt: number | null
-  year_deceased: number | null
-  admin_status: string | null
+  slugRaw: string
+  slugCnt: number | null
+  yearDeceased: number | null
+  adminStatus: string | null
 }
+
+// the column each updateable field is written to. updateMember builds its SET
+// from these names only, never from a key it was handed.
+const updateableColumns: Record<keyof UpdateableMemberFields, string> = {
+  leaveMotive: "leave_motive",
+  firstName: "first_name",
+  lastName: "last_name",
+  nickname: "nickname",
+  phone: "phone",
+  pronouns: "pronouns",
+  blurb: "blurb",
+  comment: "comment",
+  slugRaw: "slug_raw",
+  slugCnt: "slug_cnt",
+  yearDeceased: "year_deceased",
+  adminStatus: "admin_status",
+}
+
+// a member row as the app sees it. the nested objects already carry app names,
+// because the queries build them as json with those keys.
+const toMember = (row: MemberRow): Member => ({
+  memberId: row.member_id,
+  memberStatus: row.member_status,
+  adminStatus: row.admin_status,
+  invited: row.invited,
+  email: row.email,
+  emailTobe: row.email_tobe,
+  slug: row.slug,
+  slugRaw: row.slug_raw,
+  slugCnt: row.slug_cnt,
+  comment: row.comment,
+  displayName: row.display_name,
+  firstName: row.first_name,
+  lastName: row.last_name,
+  nickname: row.nickname,
+  greetingName: row.greeting_name,
+  phone: row.phone,
+  pronouns: row.pronouns,
+  blurb: row.blurb,
+  yearDeceased: row.year_deceased,
+  specialGender: row.special_gender,
+  genderExplain: row.gender_explain,
+  joinMotive: row.join_motive,
+  created: row.created,
+  approved: row.approved,
+  memberSince: row.member_since,
+  lastUpdated: row.last_updated,
+  locations: row.locations,
+  aliases: row.aliases,
+  bands: row.bands,
+  affiliations: row.affiliations,
+  links: row.links,
+  booking: row.booking,
+  genres: row.genres,
+  workfields: row.workfields,
+  disclose: row.disclose,
+})
 
 async function consentToGdpr(member_id: string) {
   const query = `
@@ -106,12 +164,15 @@ const fetchMemberById = async function (
 ): Promise<Member> {
   const queryString = `
     SELECT m.email
+         , m.email_tobe
          , m.slug
          , m.slug_raw
          , m.slug_cnt
          , m.comment
          , m.member_id
          , m.member_status
+         , m.admin_status
+         , m.invited
          , n.display_name
          , m.first_name
          , m.last_name
@@ -123,6 +184,11 @@ const fetchMemberById = async function (
          , m.year_deceased
          , m.special_gender
          , m.gender_explain
+         , m.join_motive
+         , to_char(m.created, 'YYYY-MM-DD') AS created
+         , to_char(m.approved, 'YYYY-MM-DD') AS approved
+         , to_char(m.member_since, 'YYYY-MM-DD') AS member_since
+         , to_char(m.last_updated, 'YYYY-MM-DD') AS last_updated
          , g.locations
          , n.aliases
          , n.bands
@@ -145,7 +211,7 @@ const fetchMemberById = async function (
           SELECT c.member_id
                , JSON_AGG(JSON_BUILD_OBJECT(
                             'name', g.name || ' – ' || g.country,
-                            'geo_id', g.geo_id
+                            'geoId', g.geo_id
                          ) ORDER BY c.rank) AS locations
             FROM geo_conn c
             JOIN geo.geo_v g ON g.geo_id = c.geo_id
@@ -170,7 +236,7 @@ const fetchMemberById = async function (
                               'region', region_project,
                               'name', name,
                               'email', email,
-                              'web_link', web_link,
+                              'webLink', web_link,
                               'phone', phone
                           ) ORDER BY rank)
                     FILTER (WHERE name_type = 'booking_contact') AS booking
@@ -190,11 +256,11 @@ const fetchMemberById = async function (
      WHERE m.member_id = $1
        AND member_status > 'approved'
   `
-  const result = await runQuery(queryString, [memberId], executor)
+  const result = await runQuery<MemberRow>(queryString, [memberId], executor)
   if (result.length < 1 || result.length > 1) {
     throw new Error("member not found")
   }
-  return result[0] as Member
+  return toMember(result[0])
 }
 
 const fetchAdminMemberById = async function (
@@ -252,7 +318,7 @@ const fetchAdminMemberById = async function (
           SELECT c.member_id
                , JSON_AGG(JSON_BUILD_OBJECT(
                             'name', g.name || ' – ' || g.country,
-                            'geo_id', g.geo_id
+                            'geoId', g.geo_id
                          ) ORDER BY c.rank) AS locations
             FROM geo_conn c
             JOIN geo.geo_v g ON g.geo_id = c.geo_id
@@ -277,7 +343,7 @@ const fetchAdminMemberById = async function (
                               'region', region_project,
                               'name', name,
                               'email', email,
-                              'web_link', web_link,
+                              'webLink', web_link,
                               'phone', phone
                           ) ORDER BY rank)
                     FILTER (WHERE name_type = 'booking_contact') AS booking
@@ -296,11 +362,11 @@ const fetchAdminMemberById = async function (
            ) wg ON wg.member_id = m.member_id
      WHERE m.member_id = $1
   `
-  const result = await runQuery(queryString, [memberId], executor)
+  const result = await runQuery<MemberRow>(queryString, [memberId], executor)
   if (result.length < 1 || result.length > 1) {
     throw new Error("member not found")
   }
-  return result[0] as Member
+  return toMember(result[0])
 }
 
 /*
@@ -319,9 +385,9 @@ async function setupMemberProfile(
      * ubert/fem-969-insert-of-display-name-not-possible-for-approved-member
      */
     ...forField(
-      "display_name",
+      "displayName",
       await updateSettings(memberId, "names", "display_name", [
-        data.display_name,
+        data.displayName,
       ])
     ),
     ...forField(
@@ -330,7 +396,7 @@ async function setupMemberProfile(
         memberId,
         "geo_conn",
         "all",
-        data.locations.map(({ geo_id }) => geo_id)
+        data.locations.map(({ geoId }) => geoId)
       )
     ),
     ...forField(
@@ -371,8 +437,8 @@ async function setupMemberProfile(
     `
   const membersResult = await runUpdateQuery(memberUpdateQuery, [
     memberId,
-    data.first_name,
-    data.last_name,
+    data.firstName,
+    data.lastName,
     data.nickname,
     data.password,
     data.disclose.email,
@@ -413,12 +479,12 @@ async function setupAdminOnlyProfile(
       // 2. profile data in the historized tables
       const settingsErrors = [
         ...forField(
-          "display_name",
+          "displayName",
           await updateSettings(
             memberId,
             "names",
             "display_name",
-            [data.display_name],
+            [data.displayName],
             client
           )
         ),
@@ -428,7 +494,7 @@ async function setupAdminOnlyProfile(
             memberId,
             "geo_conn",
             "all",
-            data.locations.map(({ geo_id }) => geo_id),
+            data.locations.map(({ geoId }) => geoId),
             client
           )
         ),
@@ -480,8 +546,8 @@ async function setupAdminOnlyProfile(
           memberId,
           data.nickname || null,
           data.password,
-          data.first_name,
-          data.last_name,
+          data.firstName,
+          data.lastName,
         ],
         client
       )
@@ -532,8 +598,8 @@ async function updateMemberProfile(
     memberUpdateQuery,
     [
       memberId,
-      data.first_name,
-      data.last_name,
+      data.firstName,
+      data.lastName,
       data.nickname,
       data.phone,
       data.pronouns,
@@ -604,7 +670,7 @@ async function updateMemberProfile(
         memberId,
         "geo_conn",
         "all",
-        data.locations.map(({ geo_id }) => geo_id),
+        data.locations.map(({ geoId }) => geoId),
         executor
       )
     ),
@@ -635,12 +701,10 @@ async function updateMemberProfile(
         "names",
         "booking_contact",
         (data.booking ?? [])
-          .filter(
-            ({ email, web_link, phone }) => !!(email || web_link || phone)
-          )
-          .map(({ region, name, email, web_link, phone }) => [
+          .filter(({ email, webLink, phone }) => !!(email || webLink || phone))
+          .map(({ region, name, email, webLink, phone }) => [
             name?.trim() ? name.trim() : null,
-            web_link ? webLinkForStorage(web_link) : null,
+            webLink ? webLinkForStorage(webLink) : null,
             email,
             phone,
             region,
@@ -688,9 +752,22 @@ async function updateMemberDiscloseLevelAsAdmin(
   )
 }
 
-async function getMember(memberId: string): Promise<Member> {
+async function getMember(
+  memberId: string
+): Promise<
+  Pick<
+    Member,
+    | "email"
+    | "firstName"
+    | "lastName"
+    | "nickname"
+    | "greetingName"
+    | "memberStatus"
+  >
+> {
   const queryString = `
     SELECT email
+         , member_status
          , first_name
          , last_name
          , nickname
@@ -699,11 +776,29 @@ async function getMember(memberId: string): Promise<Member> {
      WHERE member_id = $1
        AND member_status > 'approved'
   `
-  const result = await runQuery(queryString, [memberId])
+  const result = await runQuery<
+    Pick<
+      MemberRow,
+      | "email"
+      | "member_status"
+      | "first_name"
+      | "last_name"
+      | "nickname"
+      | "greeting_name"
+    >
+  >(queryString, [memberId])
   if (result.length < 1 || result.length > 1) {
     throw Error("Member not found")
   }
-  return result[0] as Member
+  const [row] = result
+  return {
+    email: row.email,
+    memberStatus: row.member_status,
+    firstName: row.first_name,
+    lastName: row.last_name,
+    nickname: row.nickname,
+    greetingName: row.greeting_name,
+  }
 }
 
 /*
@@ -871,7 +966,7 @@ async function getMemberProfileData(
                               'region', region_project,
                               'name', name,
                               'email', email,
-                              'web_link', web_link,
+                              'webLink', web_link,
                               'phone', phone
                           ) ORDER BY rank)
                     FILTER (WHERE name_type = 'booking_contact') AS booking
@@ -970,11 +1065,11 @@ async function getSitemapData(): Promise<SitemapMember[]> {
 
 async function updateMember(
   memberId: string,
-  data: Partial<UpdateableMemberColumns>,
+  data: Partial<UpdateableMemberFields>,
   executor?: Executor
 ) {
-  const setColumns = Object.keys(data)
-    .map((k, i) => `${k} = $${i + 2}`)
+  const setColumns = (Object.keys(data) as (keyof UpdateableMemberFields)[])
+    .map((key, i) => `${updateableColumns[key]} = $${i + 2}`)
     .join(", ")
   const query = `
     UPDATE members
@@ -1120,6 +1215,7 @@ export {
   setupMemberProfile,
   setupAdminOnlyProfile,
   removeBookmark,
+  toMember,
   updateMember,
   updateEmailSpelling,
   hasLastName,
