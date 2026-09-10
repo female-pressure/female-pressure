@@ -1,6 +1,8 @@
 import { NextResponse, NextRequest } from "next/server"
 import { resetPassword } from "@/db/models/authModel"
 import { deleteAllSessionsForMember } from "@/db/models/sessionModel"
+import { unlockAllRecordsOfAdmin } from "@/db/models/memberModel"
+import { logError } from "@/lib/log"
 import { genericDatabaseError } from "@/lib/validation/databaseErrors"
 
 interface RequestData {
@@ -35,6 +37,10 @@ export async function POST(req: NextRequest) {
       )
     }
 
+    // with every session gone nothing could release the locks this member holds
+    // as an admin; a failure only leaves them to expire, so it is logged and
+    // does not stop the rest
+    await unlockAllRecordsOfAdmin(result).catch(logError)
     await deleteAllSessionsForMember(result)
 
     return Response.json({ message: "password saved, please proceed to login" })

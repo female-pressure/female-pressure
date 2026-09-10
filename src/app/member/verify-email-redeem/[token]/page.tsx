@@ -13,6 +13,7 @@ import {
   redeemVerifyEmailHash,
 } from "@/db/models/authModel"
 import { deleteAllSessionsForMember } from "@/db/models/sessionModel"
+import { unlockAllRecordsOfAdmin } from "@/db/models/memberModel"
 import ClientRedirect from "./ClientRedirect"
 import FlowNode from "@/components/member/FlowNode"
 import FlowResult from "@/components/member/FlowResult"
@@ -140,6 +141,10 @@ const VerifyEmailRedeem = async ({ params }: Props) => {
   // logged in on the changed account. the screens below ask for a fresh login
   // with the new address anyway.
   if (memberId) {
+    // with every session gone nothing could release the locks this member holds
+    // as an admin; a failure only leaves them to expire, so it is logged and
+    // does not stop the rest
+    await unlockAllRecordsOfAdmin(memberId).catch(logError)
     await deleteAllSessionsForMember(memberId)
   }
 

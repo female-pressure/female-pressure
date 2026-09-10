@@ -1169,6 +1169,25 @@ async function unlockMemberRecord(
 }
 
 /*
+ * releases every edit lock one admin holds, for when all her sessions end and
+ * nothing is left that could release them. invited rows are left out: there
+ * admin_id is the inviting superadmin, not a lock, and the members trigger
+ * refuses to change it.
+ */
+async function unlockAllRecordsOfAdmin(
+  adminMemberId: string,
+  executor?: Executor
+) {
+  const query = `
+    UPDATE members
+       SET admin_id = NULL
+     WHERE admin_id = $1
+       AND invited IS NULL
+  `
+  return await runUpdateQuery(query, [adminMemberId], executor)
+}
+
+/*
  * Mirror of isMemberRecordLocked for the member's own save paths: is there a
  * fresh admin lock on this record at all, regardless of who holds it. The
  * member is never the holder, so there is no "by someone else" exclusion. The
@@ -1209,6 +1228,7 @@ export {
   isRecordLockedByAdmin,
   lockMemberRecord,
   unlockMemberRecord,
+  unlockAllRecordsOfAdmin,
   setSubscribeToMailinglist,
   hasRecentMailingListRequest,
   setupMemberProfile,

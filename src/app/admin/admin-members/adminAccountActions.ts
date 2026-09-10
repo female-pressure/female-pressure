@@ -19,6 +19,7 @@ import {
   fetchAdminMemberById,
   getMemberNotifyAddress,
   getMemberStatus,
+  unlockAllRecordsOfAdmin,
   updateMember,
 } from "@/db/models/memberModel"
 import {
@@ -343,6 +344,11 @@ export async function logOutMemberAsAdmin(
   // read before the delete: nothing here depends on the sessions, but the
   // address is worth having in hand before anything is destroyed
   const member = notify ? await getMemberNotifyAddress(memberId) : null
+
+  // with every session gone nothing could release the locks this member holds
+  // as an admin; a failure only leaves them to expire, so it is logged and
+  // does not stop the rest
+  await unlockAllRecordsOfAdmin(memberId).catch(logError)
 
   const count = await deleteAllSessionsForMember(memberId)
 
