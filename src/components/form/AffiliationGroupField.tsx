@@ -11,6 +11,7 @@ import {
 } from "@/lib/validation/errorMessages"
 import {
   normalizeWebLink,
+  profileSettingsValidators,
   urlKey,
   urlValidator,
 } from "@/lib/validation/validators"
@@ -53,6 +54,15 @@ interface Entry {
 
 const isValidUrl = (url: string | null | undefined): boolean =>
   !!url && urlValidator.safeParse(url).success
+
+// the rule the schema applies to an affiliation name, so the row says what the
+// note above the save button would otherwise only point at
+const nameRuleError = (name: string): string | null => {
+  const result = profileSettingsValidators.affiliation.safeParse(name)
+  return result.success
+    ? null
+    : (result.error.issues[0]?.message ?? "invalid value")
+}
 
 const AffiliationGroupField = (props: Props) => {
   const values = props.values ?? []
@@ -113,13 +123,17 @@ const AffiliationGroupField = (props: Props) => {
       .some((v) => normalizeName(v.name) === n)
   }
 
-  // duplicate name only flags on the row being edited (matches web-links UX)
-  const getNameError = (row: Affiliation, index: number): string | null =>
-    lastEditedIndex === index &&
-    row.name.trim() !== "" &&
-    isDuplicateName(row.name, index)
-      ? duplicateEntryError
-      : null
+  const getNameError = (row: Affiliation, index: number): string | null => {
+    if (row.name.trim() === "") {
+      return null
+    }
+    // duplicate name only flags on the row being edited (matches web-links UX)
+    if (lastEditedIndex === index && isDuplicateName(row.name, index)) {
+      return duplicateEntryError
+    }
+    // the name rule applies to every row, as it does for aliases and bands
+    return nameRuleError(row.name)
+  }
 
   const updateRow = (index: number, patch: Partial<Affiliation>) => {
     setLastEditedIndex(index)
@@ -148,6 +162,11 @@ const AffiliationGroupField = (props: Props) => {
       setCurrentNameError(duplicateEntryError)
       return
     }
+    const ruleError = nameRuleError(trimmed)
+    if (ruleError) {
+      setCurrentNameError(ruleError)
+      return
+    }
     setIds((prev) => [...prev, makeId()])
     props.onChange([...values, { name: trimmed, url: null }])
     setCurrentName("")
@@ -170,13 +189,16 @@ const AffiliationGroupField = (props: Props) => {
     const duplicate =
       lastEditedIndex === index && isDuplicateUrl(row.url, index)
     const urlError = urlErrorIds.has(id) || duplicate
+    // a field-level error (a refused save) turns every row red, icons included,
+    // without a message under the row
+    const outlined = urlError || props.hasError
     return (
       <div>
         <div className={webLinkStyles.webLinkInputContainer}>
           <div
             className={classnames(
               webLinkStyles.inputIconLeft,
-              urlError && "errorIcon"
+              outlined && "errorIcon"
             )}
           >
             {valid ? (
@@ -211,7 +233,7 @@ const AffiliationGroupField = (props: Props) => {
             placeholder="add affiliation link [optional]"
             className={classnames(
               formStyles.input,
-              urlError && formStyles.inputError
+              outlined && formStyles.inputError
             )}
             readOnly={props.readOnly}
           />
@@ -247,12 +269,12 @@ const AffiliationGroupField = (props: Props) => {
         className={classnames(
           formStyles.input,
           addableStyles.inputWithIcon,
-          nameError && formStyles.inputError
+          (nameError || props.hasError) && formStyles.inputError
         )}
         readOnly={props.readOnly}
       />
       {!props.readOnly &&
-        (nameError ? (
+        (nameError || props.hasError ? (
           <Image
             src={xSymbolError}
             alt="remove affiliation"

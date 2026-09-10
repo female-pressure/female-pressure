@@ -216,7 +216,9 @@ const AddableField = ({
                           formStyles.inputError
                       )}
                     />
-                    {displayErrors[index] ? (
+                    {/* a field-level error (a refused save) turns the whole
+                        row red, icon included, not only the input */}
+                    {hasError || displayErrors[index] ? (
                       <Image
                         src={clearSymbolError}
                         alt="clear"
