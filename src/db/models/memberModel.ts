@@ -168,7 +168,6 @@ const fetchMemberById = async function (
          , m.slug
          , m.slug_raw
          , m.slug_cnt
-         , m.comment
          , m.member_id
          , m.member_status
          , m.admin_status

@@ -16,6 +16,7 @@ import { isAbortedTransaction } from "@/db/models/updateSettings"
 import { failedColumns } from "@/db/constraintColumns"
 import { camelCase } from "@/lib/camelCase"
 import {
+  fetchAdminMemberById,
   getMemberStatus,
   hasLastName,
   updateMember,
@@ -100,7 +101,7 @@ export async function updateMemberProfileAsAdmin(
       if (result.isErr()) {
         throw new RolledBackErrors(result.error)
       }
-      return result.value
+      return fetchAdminMemberById(memberId, client)
     })
     return { success: true, profile }
   } catch (error: unknown) {
