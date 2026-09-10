@@ -186,13 +186,9 @@ export default async function AboutPage() {
           <p>
             the mailing list has been the primary medium of communication within
             the network since 2004 and about one third of the artists listed in
-            the database are subscribed to it. important results of the list
-            {"'"}s activities are our{" "}
-            <Link
-              className="clickLink"
-              href="/projects/facts-2024"
-              title="FACTS 2024"
-            >
+            the database are subscribed to it. important results of the list's
+            activities are our{" "}
+            <Link className="clickLink" href="/projects/facts-2024">
               facts reports
             </Link>{" "}
             [2013-2024], the{" "}
@@ -210,10 +206,14 @@ export default async function AboutPage() {
               #rojava compilation
             </Link>{" "}
             [2016], and our{" "}
-            <Link className="clickLink" href="/projects/rojava" title="#rojava">
+            <Link className="clickLink" href="/projects/podcast">
               female:pressure podcast
             </Link>{" "}
-            [since 2018].
+            [since 2018]. for more information about the network, please see our{" "}
+            <Link className="clickLink" href="/faq" scroll>
+              frequently asked questions
+            </Link>
+            .
           </p>
           <p>you never walk alone!</p>
         </section>
