@@ -15,6 +15,8 @@ import { PaginationFooter } from "@/components/admin/PaginationFooter"
 import ConfirmModal from "@/components/shared/ConfirmModal"
 import Flash from "@/components/shared/Flash"
 import { useFlash } from "@/hooks/useFlash"
+import { useEditLock } from "@/hooks/useEditLock"
+import { redirectAfterSessionEnded } from "@/lib/sessionEnded"
 import { useSession } from "@/lib/auth-client"
 import { useClickOutside } from "@/hooks/useClickOutside"
 import {
@@ -75,7 +77,6 @@ const JoinRequestsTable = ({
   const isLockedByOther = (request: JoinRequest) =>
     !!request.locked_by &&
     String(request.locked_by_id) !== String(session?.user?.memberId)
-  const previousSelectedId = useRef<number>(null)
   const selectedRowGroupRef = useRef<HTMLDivElement | null>(null)
 
   const {
@@ -102,67 +103,14 @@ const JoinRequestsTable = ({
     }
   }
 
-  // the lock is what keeps two admins out of the same record, and what the
-  // member is told about when she tries to edit her own profile. a failed
-  // release leaves her locked out for as long as it stands, so neither
-  // direction can stay silent.
-  async function setLock(memberId: number, hold: boolean) {
-    const failure = hold
-      ? "this record could not be locked for editing"
-      : "the edit lock on this record could not be released"
-    try {
-      const response = await fetch(`/api/admin/member/${memberId}/lock`, {
-        method: hold ? "POST" : "DELETE",
-      })
-      if (!response.ok) {
-        const body = (await response.json().catch(() => null)) as {
-          reference?: string
-        } | null
-        showError(
-          body?.reference ? `${failure} [code ${body.reference}]` : failure
-        )
-      }
-    } catch {
-      showError(failure)
-    }
-  }
-
-  useEffect(() => {
-    const previousId = previousSelectedId.current
-
-    async function releaseThenReload(memberId: number) {
-      // release admin lock first, then refresh — otherwise the refetched list can
-      // still show this row as locked by admin
-      await setLock(memberId, false)
-      await reloadRequests()
-    }
-
-    if (selectedId && previousId !== selectedId) {
-      setLock(selectedId, true)
-    }
-
-    if (selectedId === null && previousId !== null) {
-      releaseThenReload(previousId)
-    } else if (previousId) {
-      setLock(previousId, false)
-    }
-
-    previousSelectedId.current = selectedId
-  }, [selectedId])
-
-  useEffect(() => {
-    if (!selectedId) {
-      return
-    }
-    const releaseLock = () => {
-      fetch(`/api/admin/member/${selectedId}/lock`, {
-        method: "DELETE",
-        keepalive: true,
-      })
-    }
-    window.addEventListener("pagehide", releaseLock)
-    return () => window.removeEventListener("pagehide", releaseLock)
-  }, [selectedId])
+  useEditLock(selectedId, {
+    onLockedByOther: () => {
+      setSelectedId(null)
+      showError(recordLockedError)
+    },
+    onError: showError,
+    onClosedAndReleased: () => void reloadRequests(),
+  })
 
   useEffect(() => {
     setTableRequests(requests)
@@ -189,6 +137,10 @@ const JoinRequestsTable = ({
       return
     }
     if (!response.ok) {
+      if (response.status === 401) {
+        redirectAfterSessionEnded()
+        return
+      }
       const body = (await response.json().catch(() => null)) as {
         reference?: string
       } | null

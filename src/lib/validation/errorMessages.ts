@@ -30,6 +30,7 @@ const profileLockedMessage =
 
 const recordLockedError = "this record is locked by another admin"
 const lockCheckFailedError = "could not check the edit lock"
+const sessionEndedError = "your session has ended, please log in again"
 
 const memberDeletedDuringEditError = "this member profile was deleted"
 
@@ -68,6 +69,7 @@ export {
   profileLockedMessage,
   recordLockedError,
   lockCheckFailedError,
+  sessionEndedError,
   memberDeletedDuringEditError,
   memberAlreadyDeletedError,
   // general errors

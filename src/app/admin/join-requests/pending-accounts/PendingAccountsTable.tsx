@@ -14,6 +14,8 @@ import { formatDate } from "@/lib/timeFormat"
 import { useSortedPager } from "@/hooks/useSortedPager"
 import Flash from "@/components/shared/Flash"
 import { useFlash } from "@/hooks/useFlash"
+import { useEditLock } from "@/hooks/useEditLock"
+import { redirectAfterSessionEnded } from "@/lib/sessionEnded"
 import { useSession } from "@/lib/auth-client"
 import { useClickOutside } from "@/hooks/useClickOutside"
 import {
@@ -73,7 +75,6 @@ const PendingAccountsTable = (props: Props) => {
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const [accounts, setAccounts] = useState<PendingAccount[]>(props.accounts)
   const selectedRowGroupRef = useRef<HTMLDivElement | null>(null)
-  const previousSelectedId = useRef<number | null>(null)
   const router = useRouter()
   const { data: session } = useSession()
   // your own lock opens like a free row (the lock route says so too), so only
@@ -121,76 +122,14 @@ const PendingAccountsTable = (props: Props) => {
   // follows the page data, so router.refresh() brings in the current locks
   useEffect(() => setAccounts(props.accounts), [props.accounts])
 
-  // the lock keeps two admins out of the same record
-  async function setLock(memberId: number, hold: boolean) {
-    const failure = hold
-      ? "this record could not be locked for editing"
-      : "the edit lock on this record could not be released"
-    try {
-      const response = await fetch(`/api/admin/member/${memberId}/lock`, {
-        method: hold ? "POST" : "DELETE",
-      })
-      if (!response.ok) {
-        const body = (await response.json().catch(() => null)) as {
-          reference?: string
-        } | null
-        showError(
-          body?.reference ? `${failure} [code ${body.reference}]` : failure
-        )
-      }
-    } catch {
-      showError(failure)
-    }
-  }
-
-  useEffect(() => {
-    const previousId = previousSelectedId.current
-    previousSelectedId.current = selectedId
-
-    async function releaseThenRefresh(memberId: number) {
-      // release first, or the refreshed table still shows this row as locked
-      await setLock(memberId, false)
-      router.refresh()
-    }
-
-    if (selectedId !== null && previousId !== selectedId) {
-      void setLock(selectedId, true)
-    }
-    if (selectedId === null && previousId !== null) {
-      void releaseThenRefresh(previousId)
-    } else if (previousId !== null && previousId !== selectedId) {
-      void setLock(previousId, false)
-    }
-  }, [selectedId])
-
-  useEffect(() => {
-    if (selectedId === null) {
-      return
-    }
-    const releaseLock = () => {
-      fetch(`/api/admin/member/${selectedId}/lock`, {
-        method: "DELETE",
-        keepalive: true,
-      })
-    }
-    window.addEventListener("pagehide", releaseLock)
-    return () => window.removeEventListener("pagehide", releaseLock)
-  }, [selectedId])
-
-  // leaving the page inside the app unmounts the table without a pagehide, so
-  // the open record is released here too
-  useEffect(
-    () => () => {
-      const openId = previousSelectedId.current
-      if (openId !== null) {
-        fetch(`/api/admin/member/${openId}/lock`, {
-          method: "DELETE",
-          keepalive: true,
-        })
-      }
+  useEditLock(selectedId, {
+    onLockedByOther: () => {
+      setSelectedId(null)
+      showError(recordLockedError)
     },
-    []
-  )
+    onError: showError,
+    onClosedAndReleased: () => router.refresh(),
+  })
 
   useEffect(() => {
     if (pages > 0 && currentPage > pages - 1) {
@@ -217,6 +156,10 @@ const PendingAccountsTable = (props: Props) => {
       return
     }
     if (!response.ok) {
+      if (response.status === 401) {
+        redirectAfterSessionEnded()
+        return
+      }
       const body = (await response.json().catch(() => null)) as {
         reference?: string
       } | null

@@ -6,6 +6,8 @@ import { safeReturnPath } from "@/lib/returnPath"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import LoginWrapper from "@/components/member/LoginWrapper"
 import SubmitButton from "@/components/form/SubmitButton"
+import InputError from "@/components/form/InputError"
+import { sessionEndedError } from "@/lib/validation/errorMessages"
 import styles from "./LoginPage.module.scss"
 
 export default function loginPage() {
@@ -16,6 +18,7 @@ export default function loginPage() {
   // as ?next=, so logging in returns them there instead of the home page
   const searchParams = useSearchParams()
   const returnTo = safeReturnPath(searchParams.get("next"))
+  const sessionEnded = searchParams.get("session") === "ended"
 
   const handleLogout = async () => {
     await signOut()
@@ -42,6 +45,7 @@ export default function loginPage() {
       <ScrollToTopOnMount />
       <h1>login</h1>
       <div className={styles.loginPageContainer}>
+        {sessionEnded && <InputError error={sessionEndedError} />}
         <LoginWrapper
           noPadding
           showLineBreak={true}

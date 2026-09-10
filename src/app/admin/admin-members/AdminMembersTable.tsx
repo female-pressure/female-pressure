@@ -38,6 +38,8 @@ import AdminMemberEditPanel from "./AdminMemberEditPanel"
 import AdminInfoBubble from "./AdminInfoBubble"
 import Flash from "@/components/shared/Flash"
 import { useFlash } from "@/hooks/useFlash"
+import { useEditLock } from "@/hooks/useEditLock"
+import { redirectAfterSessionEnded } from "@/lib/sessionEnded"
 import { useSession } from "@/lib/auth-client"
 import {
   lockCheckFailedError,
@@ -376,7 +378,6 @@ const AdminMembersTable = ({
   const [isLoadingMember, setIsLoadingMember] = useState(false)
   const [loadMemberError, setLoadMemberError] = useState<string | null>(null)
   const [initialPanel, setInitialPanel] = useState<SettingsPanel>("profile")
-  const previousSelectedMemberId = useRef<number | null>(null)
   const restoredFromUrl = useRef(false)
 
   const { memberStatusFilters, adminStatusFilters } = useMemo(
@@ -486,33 +487,6 @@ const AdminMembersTable = ({
   useEffect(() => {
     setCurrentPage(0)
   }, [filteredMembers.length, pageSize, setCurrentPage, sortDirection, sortKey])
-
-  useEffect(() => {
-    if (
-      selectedMemberId &&
-      previousSelectedMemberId.current !== selectedMemberId
-    ) {
-      fetch(`/api/admin/member/${selectedMemberId}/lock`, { method: "POST" })
-    }
-    previousSelectedMemberId.current = selectedMemberId
-  }, [selectedMemberId])
-
-  useEffect(() => {
-    if (!selectedMemberId) {
-      return
-    }
-    const releaseLock = () => {
-      fetch(`/api/admin/member/${selectedMemberId}/lock`, {
-        method: "DELETE",
-        keepalive: true,
-      })
-    }
-    window.addEventListener("pagehide", releaseLock)
-    return () => {
-      window.removeEventListener("pagehide", releaseLock)
-      releaseLock()
-    }
-  }, [selectedMemberId])
 
   const toggleFilter = (filter: OpenFilter) => {
     setOpenFilter((previous) => (previous === filter ? null : filter))
@@ -629,6 +603,10 @@ const AdminMembersTable = ({
       return
     }
     if (!lockResponse.ok) {
+      if (lockResponse.status === 401) {
+        redirectAfterSessionEnded()
+        return
+      }
       const body = (await lockResponse.json().catch(() => null)) as {
         reference?: string
       } | null
@@ -690,8 +668,16 @@ const AdminMembersTable = ({
     setSelectedMemberId(null)
     setSelectedMember(null)
     setLoadMemberError(null)
-    router.refresh()
   }
+
+  useEditLock(selectedMemberId, {
+    onLockedByOther: () => {
+      closeEditPanel()
+      showError(recordLockedError)
+    },
+    onError: showError,
+    onClosedAndReleased: () => router.refresh(),
+  })
 
   // reopen the member a reload left open, through the same lock check as a row
   // click. the ref keeps the dev double-run of effects from opening it twice.
