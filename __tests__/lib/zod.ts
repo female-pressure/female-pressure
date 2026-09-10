@@ -7,7 +7,10 @@ import {
   signInSchema,
   joinFormSchema,
 } from "@/lib/validation/schemas"
-import { describeDatabaseError } from "@/lib/validation/databaseErrors"
+import {
+  describeDatabaseError,
+  outlinedFields,
+} from "@/lib/validation/databaseErrors"
 import {
   credentialsInUrlError,
   invalidEmailError,
@@ -802,6 +805,31 @@ describe("describeDatabaseError", () => {
       /\[code ([^\]]+)]/
     )?.[1]
     expect(code).not.toMatch(/[ILO01]/)
+  })
+})
+
+describe("outlinedFields", () => {
+  const withFields = (...fields: string[]) =>
+    Object.assign(new Error("failed"), { fields })
+  const shape = { aliases: [], links: [] }
+
+  it("outlines each field an error names, with no message", () => {
+    expect(
+      outlinedFields([withFields("aliases"), withFields("links")], shape)
+    ).toEqual({ aliases: [], links: [] })
+  })
+
+  it("keeps only the fields the form has", () => {
+    expect(outlinedFields([withFields("member_id", "aliases")], shape)).toEqual(
+      { aliases: [] }
+    )
+  })
+
+  // undefined rather than {}, so a result without outlines keeps its shape
+  it("is undefined when nothing can be outlined", () => {
+    expect(
+      outlinedFields([new Error("failed"), withFields("member_id")], shape)
+    ).toBeUndefined()
   })
 })
 

@@ -459,7 +459,12 @@ const ProfileSettingsForm = ({
               links={formData.links ?? []}
               setLinks={setLinks}
               maxFields={maxCatalogLimits.links}
-              hasError={errors?.links?.some((e) => e !== invalidUrlError)}
+              // an empty list is a link write the database refused, see outlinedFields
+              hasError={
+                errors?.links !== undefined &&
+                (errors.links.length === 0 ||
+                  errors.links.some((e) => e !== invalidUrlError))
+              }
               errors={errors.links}
             />
             {errors?.links && (

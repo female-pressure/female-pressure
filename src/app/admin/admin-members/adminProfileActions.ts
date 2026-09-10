@@ -6,9 +6,13 @@ import {
 } from "@/lib/validation/validators"
 import type { Member } from "@/interfaces/models/members"
 
-import { describeDatabaseError } from "@/lib/validation/databaseErrors"
+import {
+  describeDatabaseError,
+  outlinedFields,
+} from "@/lib/validation/databaseErrors"
 import { requireSuperadmin } from "@/lib/auth-server"
-import { MemberNotFoundError } from "@/db/db"
+import { MemberNotFoundError, RolledBackErrors } from "@/db/db"
+import { isAbortedTransaction } from "@/db/models/updateSettings"
 import { failedColumns } from "@/db/constraintColumns"
 import {
   getMemberStatus,
@@ -78,34 +82,44 @@ export async function updateMemberProfileAsAdmin(
   }
 
   try {
-    // one transaction for the whole save: for a not-yet-consented legacy member
-    // it flips gdpr_consent on, runs both members writes, then flips it back.
-    // year_deceased and the profile fields are separate UPDATEs on members; the
-    // catalog writes inside updateMemberProfile stay on the pool, since their
-    // tables aren't gdpr-gated.
-    const result = await withLegacyConsentBypass(memberId, async (client) => {
+    // one transaction for the whole save: year_deceased, the profile fields and
+    // the catalog writes inside updateMemberProfile all run on the same client.
+    // for a not-yet-consented legacy member it flips gdpr_consent on first and
+    // back off at the end.
+    const profile = await withLegacyConsentBypass(memberId, async (client) => {
       await updateMember(memberId, { year_deceased }, client)
-      return updateMemberProfile(
+      const result = await updateMemberProfile(
         memberId,
         { ...validatedFields.data, links: validatedFields.data.links ?? [] },
         client
       )
+      // a failed catalog write has aborted the transaction, so the legacy
+      // flip-back would fail with 25P02 and replace the real errors. throwing
+      // rolls back before it runs.
+      if (result.isErr()) {
+        throw new RolledBackErrors(result.error)
+      }
+      return result.value
     })
-    if (result.isErr()) {
-      if (result.error.some((e) => e instanceof MemberNotFoundError)) {
+    return { success: true, profile }
+  } catch (error: unknown) {
+    if (error instanceof RolledBackErrors) {
+      if (error.errors.some((e) => e instanceof MemberNotFoundError)) {
         return { success: false, error: memberDeletedDuringEditError }
       }
       // admins read postgres's own text and look the failure up in the log,
-      // so they get the raw error where a member gets the safe message
+      // so they get the raw error where a member gets the safe message. the
+      // aborted-transaction errors after the first failure are left out.
+      const errors = error.errors.filter((e) => !isAbortedTransaction(e))
       return {
         success: false,
-        error: result.error.map((e) =>
+        error: errors.map((e) =>
           e.cause instanceof Error ? e.cause.message : e.message
         ),
+        errors: outlinedFields(errors, schema.shape),
       }
     }
-    return { success: true, profile: result.value }
-  } catch (error: unknown) {
+
     // year_deceased is validated outside the schema, so it is kept by name
     const fields = (await failedColumns(error, "members")).filter(
       (column) => column === "year_deceased" || column in schema.shape

@@ -15,7 +15,10 @@ import {
   adminOnlyProfileSettingsSchema,
 } from "@/lib/validation/schemas"
 import { profileLockedMessage } from "@/lib/validation/errorMessages"
-import { describeDatabaseError } from "@/lib/validation/databaseErrors"
+import {
+  describeDatabaseError,
+  outlinedFields,
+} from "@/lib/validation/databaseErrors"
 import { failedColumns } from "@/db/constraintColumns"
 
 export async function update(profileData: Member) {
@@ -60,7 +63,11 @@ export async function update(profileData: Member) {
       links: validatedFields.data.links ?? [],
     })
     if (result.isErr()) {
-      return { success: false, error: result.error.map((e) => e.message) }
+      return {
+        success: false,
+        error: result.error.map((e) => e.message),
+        errors: outlinedFields(result.error, schema.shape),
+      }
     }
     return { success: true, profile: result.value }
   } catch (error: unknown) {

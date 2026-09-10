@@ -50,4 +50,28 @@ async function updateSettings(
   return []
 }
 
-export { updateSettings }
+/**
+ * Inside a transaction, every statement after a failed one is refused with
+ * 25P02 ("current transaction is aborted"). Such an error only repeats that
+ * something earlier failed, so it names no field and its message tells nobody
+ * anything.
+ */
+const isAbortedTransaction = (error: Error): boolean =>
+  (error.cause as { code?: unknown } | undefined)?.code === "25P02"
+
+/**
+ * The same errors, attributed to the form field the call wrote, so the form can
+ * outline it. updateSettings can't know the field itself: the same link write is
+ * "links" in the profile forms and "website" in the invite form.
+ */
+const forField = (field: string, errors: Error[]): Error[] =>
+  errors.map((error) =>
+    error instanceof DataBaseError && !isAbortedTransaction(error)
+      ? new DataBaseError(error.message, {
+          cause: error.cause,
+          fields: [field],
+        })
+      : error
+  )
+
+export { forField, isAbortedTransaction, updateSettings }

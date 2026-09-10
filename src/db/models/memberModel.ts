@@ -26,7 +26,7 @@ import {
   type CreateAccountData,
 } from "@/lib/validation/schemas"
 import { baseSelect, baseJoins } from "./searchModel"
-import { updateSettings } from "./updateSettings"
+import { forField, updateSettings } from "./updateSettings"
 import { withLegacyConsentBypass } from "@/db/legacyConsent"
 
 type MemberUpdateError = DataBaseError
@@ -318,27 +318,39 @@ async function setupMemberProfile(
      * there is a database bug:
      * ubert/fem-969-insert-of-display-name-not-possible-for-approved-member
      */
-    ...(await updateSettings(memberId, "names", "display_name", [
-      data.display_name,
-    ])),
-    ...(await updateSettings(
-      memberId,
-      "geo_conn",
-      "all",
-      data.locations.map(({ geo_id }) => geo_id)
-    )),
-    ...(await updateSettings(
-      memberId,
-      "fieldsgenres_conn",
-      "work field",
-      data.workfields ?? []
-    )),
-    ...(await updateSettings(
-      memberId,
-      "fieldsgenres_conn",
-      "music genre",
-      data.genres ?? []
-    )),
+    ...forField(
+      "display_name",
+      await updateSettings(memberId, "names", "display_name", [
+        data.display_name,
+      ])
+    ),
+    ...forField(
+      "locations",
+      await updateSettings(
+        memberId,
+        "geo_conn",
+        "all",
+        data.locations.map(({ geo_id }) => geo_id)
+      )
+    ),
+    ...forField(
+      "workfields",
+      await updateSettings(
+        memberId,
+        "fieldsgenres_conn",
+        "work field",
+        data.workfields ?? []
+      )
+    ),
+    ...forField(
+      "genres",
+      await updateSettings(
+        memberId,
+        "fieldsgenres_conn",
+        "music genre",
+        data.genres ?? []
+      )
+    ),
   ]
   if (errors.length > 0) {
     return err(errors)
@@ -400,34 +412,46 @@ async function setupAdminOnlyProfile(
       }
       // 2. profile data in the historized tables
       const settingsErrors = [
-        ...(await updateSettings(
-          memberId,
-          "names",
+        ...forField(
           "display_name",
-          [data.display_name],
-          client
-        )),
-        ...(await updateSettings(
-          memberId,
-          "geo_conn",
-          "all",
-          data.locations.map(({ geo_id }) => geo_id),
-          client
-        )),
-        ...(await updateSettings(
-          memberId,
-          "fieldsgenres_conn",
-          "work field",
-          data.workfields ?? [],
-          client
-        )),
+          await updateSettings(
+            memberId,
+            "names",
+            "display_name",
+            [data.display_name],
+            client
+          )
+        ),
+        ...forField(
+          "locations",
+          await updateSettings(
+            memberId,
+            "geo_conn",
+            "all",
+            data.locations.map(({ geo_id }) => geo_id),
+            client
+          )
+        ),
+        ...forField(
+          "workfields",
+          await updateSettings(
+            memberId,
+            "fieldsgenres_conn",
+            "work field",
+            data.workfields ?? [],
+            client
+          )
+        ),
         ...(data.website
-          ? await updateSettings(
-              memberId,
-              "names",
-              "link",
-              [data.website],
-              client
+          ? forField(
+              "website",
+              await updateSettings(
+                memberId,
+                "names",
+                "link",
+                [data.website],
+                client
+              )
             )
           : []),
       ]
@@ -532,72 +556,98 @@ async function updateMemberProfile(
   }
 
   const errors: Error[] = [
-    ...(await updateSettings(
-      memberId,
-      "names",
-      "alias",
-      data.aliases ?? [],
-      executor
-    )),
-    ...(await updateSettings(
-      memberId,
-      "names",
-      "band",
-      data.bands ?? [],
-      executor
-    )),
-    ...(await updateSettings(
-      memberId,
-      "names",
-      "affiliation",
-      (data.affiliations ?? [])
-        .filter(({ name }) => !!name.trim())
-        .map(({ name, url }) => [name, url ? webLinkForStorage(url) : null]),
-      executor
-    )),
-    ...(await updateSettings(
-      memberId,
-      "names",
-      "link",
-      (data.links || []).map(({ url }) => webLinkForStorage(url)),
-      executor
-    )),
-    ...(await updateSettings(
-      memberId,
-      "geo_conn",
-      "all",
-      data.locations.map(({ geo_id }) => geo_id),
-      executor
-    )),
-    ...(await updateSettings(
-      memberId,
-      "fieldsgenres_conn",
-      "work field",
-      data.workfields ?? [],
-      executor
-    )),
-    ...(await updateSettings(
-      memberId,
-      "fieldsgenres_conn",
-      "music genre",
-      data.genres ?? [],
-      executor
-    )),
-    ...(await updateSettings(
-      memberId,
-      "names",
-      "booking_contact",
-      (data.booking ?? [])
-        .filter(({ email, web_link, phone }) => !!(email || web_link || phone))
-        .map(({ region, name, email, web_link, phone }) => [
-          name?.trim() ? name.trim() : null,
-          web_link ? webLinkForStorage(web_link) : null,
-          email,
-          phone,
-          region,
-        ]),
-      executor
-    )),
+    ...forField(
+      "aliases",
+      await updateSettings(
+        memberId,
+        "names",
+        "alias",
+        data.aliases ?? [],
+        executor
+      )
+    ),
+    ...forField(
+      "bands",
+      await updateSettings(
+        memberId,
+        "names",
+        "band",
+        data.bands ?? [],
+        executor
+      )
+    ),
+    ...forField(
+      "affiliations",
+      await updateSettings(
+        memberId,
+        "names",
+        "affiliation",
+        (data.affiliations ?? [])
+          .filter(({ name }) => !!name.trim())
+          .map(({ name, url }) => [name, url ? webLinkForStorage(url) : null]),
+        executor
+      )
+    ),
+    ...forField(
+      "links",
+      await updateSettings(
+        memberId,
+        "names",
+        "link",
+        (data.links || []).map(({ url }) => webLinkForStorage(url)),
+        executor
+      )
+    ),
+    ...forField(
+      "locations",
+      await updateSettings(
+        memberId,
+        "geo_conn",
+        "all",
+        data.locations.map(({ geo_id }) => geo_id),
+        executor
+      )
+    ),
+    ...forField(
+      "workfields",
+      await updateSettings(
+        memberId,
+        "fieldsgenres_conn",
+        "work field",
+        data.workfields ?? [],
+        executor
+      )
+    ),
+    ...forField(
+      "genres",
+      await updateSettings(
+        memberId,
+        "fieldsgenres_conn",
+        "music genre",
+        data.genres ?? [],
+        executor
+      )
+    ),
+    ...forField(
+      "booking",
+      await updateSettings(
+        memberId,
+        "names",
+        "booking_contact",
+        (data.booking ?? [])
+          .filter(
+            ({ email, web_link, phone }) => !!(email || web_link || phone)
+          )
+          .map(({ region, name, email, web_link, phone }) => [
+            name?.trim() ? name.trim() : null,
+            web_link ? webLinkForStorage(web_link) : null,
+            email,
+            phone,
+            region,
+          ]),
+        executor
+      )
+    ),
   ]
   if (errors.length > 0) {
     return err(errors)

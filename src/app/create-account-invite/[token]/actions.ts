@@ -8,7 +8,10 @@ import { inviteCreateAccountSchema } from "@/lib/validation/schemas"
 import { checkCatalogLimits } from "@/lib/validation/catalogLimits"
 import { getMaxCatalog } from "@/db/models/maxCatalogModel"
 import { decodeToken } from "@/lib/verifyToken"
-import { genericDatabaseError } from "@/lib/validation/databaseErrors"
+import {
+  genericDatabaseError,
+  outlinedFields,
+} from "@/lib/validation/databaseErrors"
 
 export type InviteAccountResult =
   | { success: true }
@@ -51,7 +54,10 @@ export async function submitInviteAccount(
     if (result.isErr()) {
       return {
         success: false,
-        errors: { form: result.error.map((e) => e.message) },
+        errors: {
+          form: result.error.map((e) => e.message),
+          ...outlinedFields(result.error, inviteCreateAccountSchema.shape),
+        },
       }
     }
     return { success: true }

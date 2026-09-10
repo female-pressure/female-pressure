@@ -10,10 +10,29 @@ type QueryValues = (
 type Executor = Pool | PoolClient
 
 class DataBaseError extends Error {
+  // the form fields the error is about, where the caller knows them, so the
+  // form can outline them
+  readonly fields?: string[]
+
   // the cause carries postgres's own text where the message is a safe
   // replacement for it, so the admin panels can still show the raw error
-  constructor(message: string, options?: ErrorOptions) {
+  constructor(message: string, options?: ErrorOptions & { fields?: string[] }) {
     super(message, options)
+    this.fields = options?.fields
+  }
+}
+
+/**
+ * Thrown inside a transaction when a model reported its failure as a Result
+ * rather than throwing. Throwing rolls the transaction back at once, before
+ * anything else runs on it, and carries the errors to the caller's catch.
+ */
+class RolledBackErrors extends Error {
+  readonly errors: Error[]
+
+  constructor(errors: Error[]) {
+    super("transaction rolled back")
+    this.errors = errors
   }
 }
 
@@ -164,6 +183,7 @@ const fetchOne = <T>(result: T[]): Promise<T | null> =>
 export {
   DataBaseError,
   MemberNotFoundError,
+  RolledBackErrors,
   pool,
   fetchOne,
   runQuery,

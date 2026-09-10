@@ -1,6 +1,9 @@
 "use server"
 
-import { genericDatabaseError } from "@/lib/validation/databaseErrors"
+import {
+  genericDatabaseError,
+  outlinedFields,
+} from "@/lib/validation/databaseErrors"
 import { createAccount } from "@/db/models/memberApplicationModel"
 import { createAccountSchema } from "@/lib/validation/schemas"
 import { checkCatalogLimits } from "@/lib/validation/catalogLimits"
@@ -51,7 +54,10 @@ export async function createAccountAction(
       logError(result.error)
       return {
         success: false,
-        errors: { form: result.error.map((e) => e.message) },
+        errors: {
+          form: result.error.map((e) => e.message),
+          ...outlinedFields(result.error, createAccountSchema.shape),
+        },
       }
     }
     return {

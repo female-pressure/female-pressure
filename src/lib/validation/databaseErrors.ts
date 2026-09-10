@@ -125,9 +125,29 @@ const databaseErrorMessage = (error: unknown): string => {
     : Object.values(described.errors)[0][0]
 }
 
+/**
+ * Outline-only entries for the fields a list of errors names, kept to the keys
+ * of the form's schema. Undefined when there are none, so a result without
+ * outlines keeps the shape it had. Reads `fields` off the errors (see
+ * DataBaseError) rather than importing the class, which keeps this file free of
+ * the database module.
+ */
+const outlinedFields = (
+  errors: Error[],
+  shape: object
+): FormError | undefined => {
+  const fields = errors
+    .flatMap((error) => (error as { fields?: string[] }).fields ?? [])
+    .filter((field) => field in shape)
+  return fields.length > 0
+    ? Object.fromEntries(fields.map((field) => [field, []]))
+    : undefined
+}
+
 export {
   databaseErrorMessage,
   databaseErrorResult,
   describeDatabaseError,
   genericDatabaseError,
+  outlinedFields,
 }
