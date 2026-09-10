@@ -154,6 +154,11 @@ Two rules that are deliberate and easy to trip over:
 
 - **File Structure**: strict adherence to Next.js App Router conventions
 - **Path Aliases**: use the `@/` prefix for imports from `src/`
+- **Naming**: camelCase for keys in app code (form data, props, state, action
+  payloads, the rows components receive). snake_case only for database names:
+  columns, and the row interfaces in `src/interfaces/models/` that mirror them.
+  Translate at the boundary where a row enters the app or a write leaves it;
+  `discloseLevelSchema` (`firstName: "first_name"`) is the pattern.
 - **Legacy Redirects**: comprehensive mapping in `next.config.ts` for old HTML URLs (.html to new routes)
 
 ### Production & Deployment
