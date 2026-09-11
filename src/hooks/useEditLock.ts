@@ -112,7 +112,7 @@ export function useEditLock(memberId: number | null, callbacks: Callbacks) {
     }
 
     const lock = async () => {
-      const failure = "this record could not be locked for editing"
+      const failure = "this record could not be locked"
       const isRelock = lostIdRef.current === memberId
       if (isRelock && !relockRequestedRef.current) {
         return
@@ -202,13 +202,11 @@ export function useEditLock(memberId: number | null, callbacks: Callbacks) {
     }
 
     const release = () => {
+      const releaseFailure = "the lock on this record could not be released"
       const pending = fetch(url, { method: "DELETE", keepalive: true })
         .then(async (response) => {
           if (!response.ok) {
-            const message = await failureMessage(
-              response,
-              "the edit lock on this record could not be released"
-            )
+            const message = await failureMessage(response, releaseFailure)
             if (message) {
               callbacksRef.current.onError(message)
             }
@@ -216,7 +214,14 @@ export function useEditLock(memberId: number | null, callbacks: Callbacks) {
             callbacksRef.current.onClosedAndReleased()
           }
         })
-        .catch(() => {})
+        .catch(() => {
+          // offline or no connection: only worth saying when the panel was
+          // closed; leaving the page or switching rows has nothing left to
+          // show it on
+          if (openIdRef.current === null) {
+            callbacksRef.current.onError(releaseFailure)
+          }
+        })
         .finally(() => {
           if (pendingReleases.get(memberId) === pending) {
             pendingReleases.delete(memberId)

@@ -168,6 +168,11 @@ const JoinRequestsTable = ({
   )
 
   async function handleRowSelect(memberId: number) {
+    // closing the open row needs no lock check
+    if (selectedId === memberId) {
+      setSelectedId(null)
+      return
+    }
     let response: Response
     try {
       response = await fetch(`/api/admin/member/${memberId}/lock`)
@@ -207,13 +212,11 @@ const JoinRequestsTable = ({
           : request
       )
     )
-    if (selectedId !== memberId) {
-      const request = tableRequests.find((r) => r.member_id === memberId)
-      setSelectedDeclineIsDuplicate(
-        (request?.possible_duplicates?.length ?? 0) > 0
-      )
-    }
-    setSelectedId((prev) => (prev === memberId ? null : memberId))
+    const request = tableRequests.find((r) => r.member_id === memberId)
+    setSelectedDeclineIsDuplicate(
+      (request?.possible_duplicates?.length ?? 0) > 0
+    )
+    setSelectedId(memberId)
   }
 
   async function handleDeleteJoinRequest() {

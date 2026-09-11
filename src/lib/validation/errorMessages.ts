@@ -29,7 +29,7 @@ const profileLockedMessage =
   "your profile is currently being edited by an admin, please try again in a few minutes"
 
 const recordLockedError = "this record is locked by another admin"
-const lockCheckFailedError = "could not check the edit lock"
+const lockCheckFailedError = "could not check the lock"
 const lockExpiredMessage =
   "your lock on this record has expired, other admins can open it now"
 // an admin write refused because her lock has run out: another admin holds the
