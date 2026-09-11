@@ -38,7 +38,8 @@ begin
 			-- test error: if member_id 1 (indigo) updates the first_name to 'huDriWuschILina'
 			if (NEW.member_id = 1 and OLD.first_name = 'Susanne' or NEW.member_id = 3681 and OLD.first_name = 'Andreas')
 			and NEW.first_name = 'huDriWuschILina' then
-				raise exception 'id %: your update of first_name to huDriWuschILina is not accepted!', NEW.member_id;
+				raise exception 'id %: your update of first_name to huDriWuschILina is not accepted!', NEW.member_id
+				using column = 'first_name', table = TG_TABLE_NAME;
 			end if;
 			-- check no update of member_status admin_only
 			if OLD.member_status = 'admin_only'::member_status and NEW.member_status <> OLD.member_status then
@@ -381,8 +382,8 @@ begin
 			or NEW.email_verify_hash is null
 			or NEW.first_name is null
 			or NEW.last_name is null
-			or (NEW.admin_id is null and NEW.invited is not null) then
-				raise exception 'id %: mandatory on insert are email_tobe, email_verify_hash, email_verify_until, first_name, last_name and if invited, admin_id as well'
+			or (NEW.inviter_id is null and NEW.invited is not null) then
+				raise exception 'id %: mandatory on insert are email_tobe, email_verify_hash, email_verify_until, first_name, last_name and if invited, inviter_id as well'
 					, NEW.member_id;
 			end if;
 			if NEW.email is not null
@@ -395,20 +396,15 @@ begin
 			or NEW.account_hash  is not null
 			or NEW.account_until  is not null
 			or NEW.locked_until  is not null
-			or (NEW.admin_id is not null and NEW.invited is null)
-			or NEW.inviter_id is not null
+			or (NEW.inviter_id is not null and NEW.invited is null)
 			or NEW.slug  is not null then
 				raise exception 'id %: on insert null is mandatory for email, email_verify_until, email_verified, old_login, 
-				pw_hash, pw_reset_hash, pw_reset_until, account_hash, account_until, locked_until, admin_id if not invited, inviter_id, slug', NEW.member_id;
+				pw_hash, pw_reset_hash, pw_reset_until, account_hash, account_until, locked_until, inviter_id if not invited, slug', NEW.member_id;
 			end if;
-			-- if invited is not null:
-			if NEW.invited is not null then
-				-- check if the admin_id is that of an superadmin
-				if (select admin_status is distinct from 'superadmin'::admin_status from members where member_id = NEW.admin_id) then
-					raise exception 'id %: the admin_id (%) of this invited admin_only-to-be is not the id of a superadmin', NEW.member_id, NEW.admin_id;
-				end if;
-				-- set inviter_id to admin_id
-				NEW.inviter_id := NEW.admin_id;
+			-- if invited is not null check if the inviter_id is that of an superadmin
+			if NEW.invited is not null
+			and (select admin_status is distinct from 'superadmin'::admin_status from members where member_id = NEW.inviter_id) then
+				raise exception 'id %: the inviter_id (%) of this invited admin_only-to-be is not the id of a superadmin', NEW.member_id, NEW.inviter_id;
 			end if;
 			-- check new email_tobe is not within email
 			if NEW.email_tobe is not null
