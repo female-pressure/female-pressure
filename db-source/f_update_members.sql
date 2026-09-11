@@ -9,12 +9,11 @@
 -- 	on update of email_verify_hash/pw_reset_hash/account_hash: email_verify_until/pw_reset_until/account_until ;
 -- 	on update of year_deceased: member_status and admin_status -> if the deceased member had an admin_status, see on update of admin_status; 
 -- 	on update of admin_status: if set to null, all admin_id's of this admin are set to null as well;
--- 	on update of admin_id: if admin_id is set, locked_until is set to current_timestamp + the locked interval from max_catalog; if admin_id is set to null, locked_until is set to null;
--- 		-> this last rule does not apply to the admin_id of an invited admin_only-to-be, because this admin_id is never updated, it's set on insert;
+-- 	on update of admin_id: if admin_id is set, locked_until is set to current_timestamp + the locked interval from max_catalog; if admin_id is set to null, locked_until is set to null
 -- - automatic inserts to other tables:
 -- 	on update of slug into hist_attributes,
 -- 	on update of member_status to member into ml_requests if subscribe_ml is set (does not apply to member_status admin_only),
--- 	on delete into log: fields are member_id, reason, actor, action = 'delete row', display_name, web_link, member_status, created, approved, member_since, admin_id (set if app updated it before delete), email, email_tobe, first_name, last_name, nickname, special_gender, gender_explain, workfields, leave_motive, members.comment
+-- 	on approval and on delete into log: fields are member_id, action = 'delete row', reason, actor, display_name, web_link, member_status, admin_status, inviter_id, admin_id (set if app updated it before delete), created, approved, member_since, email, email_tobe, first_name, last_name, nickname, special_gender, gender_explain, join_motive, leave_motive, subscribe_ml, workfields, comment
 
 CREATE OR REPLACE FUNCTION fp_admin.update_members()
  RETURNS trigger
@@ -45,16 +44,6 @@ begin
 			if OLD.member_status = 'admin_only'::member_status and NEW.member_status <> OLD.member_status then
 				raise exception 'id %: member_status admin_only cannot be updated', NEW.member_id;
 			end if;
-			/* check constraint: raise exception if invited is not null and admin_id is updated, 
-				except member_status > applicant and a trigger is updating the admin_id to null 
-				(in this case the info who was the inviting superadmin can be found in the log) */
-			if NEW.invited is not null and NEW.admin_id is distinct from OLD.admin_id
-			and not (OLD.member_status > 'applicant'::member_status and pg_trigger_depth() > 1 and NEW.admin_id is null) then
-				msg := 'the admin_id of an invited applicant cannot be updated, except by trigger, if member_status already > applicant: '
-					|| 'in this case the trigger can set the admin_id to null, if the admin looses it''s admin_status or is deleted '
-					|| '(the info who was the inviting superadmin can then be found in the log table)';
-				raise exception 'id %: %', NEW.member_id, msg;
-			end if;				
 			-- check gdpr_consent: when false and not invited, only update of admin_id (to lock the record) is allowed
 			if NEW.gdpr_consent = false and NEW.invited is null then
 				if NEW is distinct from OLD and NEW.old_login is null then
@@ -131,9 +120,9 @@ begin
 			-- -> the insert into hist_attributes table see below
 			if OLD.slug is distinct from NEW.slug then
 				select interval into upd_interval
-				from fp_admin.max_catalog where table_name = 'names' and type = 'slug_update';
+				from max_catalog where table_name = 'names' and type = 'slug_update';
 				select max(created) into hist_timestamp
-				from fp_admin.hist_attributes where member_id = NEW.member_id and attribute = 'slug';
+				from hist_attributes where member_id = NEW.member_id and attribute = 'slug';
 				if hist_timestamp + upd_interval > current_timestamp then
 					raise exception 'no update of slug to "%" possible, term to wait (%) since last slug update (%) not kept (member_id %)',
 						NEW.slug, upd_interval, date_trunc('second', hist_timestamp), NEW.member_id;
@@ -142,15 +131,15 @@ begin
 			-- fields not to be updated at all (eventually by trigger only)
 			if NEW.member_id <> OLD.member_id
 			or NEW.invited is distinct from OLD.invited
+			or NEW.inviter_id is distinct from OLD.inviter_id
 			or NEW.last_updated is distinct from OLD.last_updated
 			or NEW.created <> OLD.created
 			or NEW.email is distinct from OLD.email
 			or NEW.locked_until is distinct from OLD.locked_until
 			or NEW.email_verify_until is distinct from OLD.email_verify_until
 			or NEW.pw_reset_until is distinct from OLD.pw_reset_until
-			or NEW.account_until is distinct from OLD.account_until
-			 then
-				msg := 'member_id, invited, last_updated, created, email (set via email_verified), locked_until (set via admin_id), '
+			or NEW.account_until is distinct from OLD.account_until then
+				msg := 'member_id, invited, inviter_id, last_updated, created, email (set via email_verified), locked_until (set via admin_id), '
 					|| 'email_verify_until (set via hash), pw_reset_until (set via hash), account_until (set via hash)';
 				raise exception 'id %: the fields % cannot be updated', OLD.member_id, msg;
 			end if;
@@ -273,13 +262,13 @@ begin
 					action_var := 'admin approved applicant';
 				end if;
 				-- log the data of the approved member to the log table
-				insert into log (member_id, reason, actor, action, display_name, web_link, member_status, created, approved,
-						admin_id, email, email_tobe, first_name, last_name, nickname, special_gender, gender_explain,
-						join_motive, leave_motive, subscribe_ml, workfields, comment)
+				insert into log (member_id, action, reason, actor, display_name, web_link, member_status, admin_status,
+					inviter_id, admin_id, created, approved, member_since, email, email_tobe, first_name, last_name,
+					nickname, special_gender, gender_explain, join_motive, leave_motive, subscribe_ml, workfields, comment)
 				select NEW.member_id,
+					action_var as action,
 					'save approval data' as reason,
 					'update_members trigger' as actor,
-					action_var as action,
 					(select name from names
 						where member_id = NEW.member_id
 						and name_type = 'display_name') as display_name,
@@ -287,9 +276,12 @@ begin
 						where member_id = NEW.member_id
 						and name_type = 'link' and rank = 1) as web_link,
 					NEW.member_status,
+					NEW.admin_status,
+					NEW.inviter_id,
+					NEW.admin_id,
 					NEW.created, 
 					NEW.approved, 
-					NEW.admin_id,
+					NEW.member_since, 
 					NEW.email,
 					NEW.email_tobe,
 					NEW.first_name,
@@ -404,13 +396,19 @@ begin
 			or NEW.account_until  is not null
 			or NEW.locked_until  is not null
 			or (NEW.admin_id is not null and NEW.invited is null)
+			or NEW.inviter_id is not null
 			or NEW.slug  is not null then
 				raise exception 'id %: on insert null is mandatory for email, email_verify_until, email_verified, old_login, 
-				pw_hash, pw_reset_hash, pw_reset_until, account_hash, account_until, locked_until, admin_id if not invited, slug', NEW.member_id;
+				pw_hash, pw_reset_hash, pw_reset_until, account_hash, account_until, locked_until, admin_id if not invited, inviter_id, slug', NEW.member_id;
 			end if;
-			-- check if invited has an admin_id of an superadmin
-			if NEW.invited is not null and (select admin_status is distinct from 'superadmin'::admin_status from members where member_id = NEW.admin_id) then
-				raise exception 'id %: the admin_id (%) of this invited admin_only-to-be is not the id of a superadmin', NEW.member_id, NEW.admin_id;
+			-- if invited is not null:
+			if NEW.invited is not null then
+				-- check if the admin_id is that of an superadmin
+				if (select admin_status is distinct from 'superadmin'::admin_status from members where member_id = NEW.admin_id) then
+					raise exception 'id %: the admin_id (%) of this invited admin_only-to-be is not the id of a superadmin', NEW.member_id, NEW.admin_id;
+				end if;
+				-- set inviter_id to admin_id
+				NEW.inviter_id := NEW.admin_id;
 			end if;
 			-- check new email_tobe is not within email
 			if NEW.email_tobe is not null
@@ -430,25 +428,27 @@ begin
 		-- DELETE
 		when 'DELETE' then -- delete only
 			-- insert to table log
-			insert into log (member_id, reason, actor, action, display_name, web_link, member_status,
-				created, approved, member_since, admin_id, email, email_tobe, first_name, last_name, nickname,
-				special_gender, gender_explain, workfields, leave_motive, comment)
+			insert into log (member_id, action, reason, actor, display_name, web_link, member_status, admin_status,
+				inviter_id, admin_id, created, approved, member_since, email, email_tobe, first_name, last_name,
+				nickname, special_gender, gender_explain, join_motive, leave_motive, subscribe_ml, workfields, comment)
 			select 
 				OLD.member_id, 
+				'delete row', 
 				'APP/manual', 
 				'update_members trigger', 
-				'delete row', 
 				(select name from names
 					where member_id = OLD.member_id
-					and   name_type = 'display_name'::name_type),
+					and   name_type = 'display_name'::name_type) as display_name,
 				(select web_link from names
 					where member_id = OLD.member_id
 					and name_type = 'link'::name_type and rank = 1) as web_link,
 				OLD.member_status, 
+				OLD.admin_status, 
+				OLD.inviter_id,
+				OLD.admin_id,
 				OLD.created, 
 				OLD.approved, 
 				OLD.member_since, 
-				OLD.admin_id,
 				OLD.email, 
 				OLD.email_tobe,
 				OLD.first_name, 
@@ -456,11 +456,13 @@ begin
 				OLD.nickname,
 				OLD.special_gender,
 				OLD.gender_explain,
+				OLD.join_motive,
+				OLD.leave_motive,
+				OLD.subscribe_ml,
 				(select array_agg(c.name order by c.rank)
 					from fieldsgenres_conn c join fieldsgenres_v v using(name)
 					where c.member_id = OLD.member_id and v.path[1] = 'work field'
 				) as workfields,
-				OLD.leave_motive,
 				OLD.comment;
 			RETURN OLD;
 	end case;

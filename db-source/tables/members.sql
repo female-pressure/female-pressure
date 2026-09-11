@@ -34,6 +34,7 @@ CREATE TABLE fp_admin.members (
   member_status member_status NOT NULL,
   admin_status admin_status,
   invited admin_status,
+  inviter_id integer,
   last_updated timestamp with time zone,
   created timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
   approved timestamp with time zone,
@@ -72,6 +73,9 @@ CREATE TABLE fp_admin.members (
 
 ALTER TABLE fp_admin.members
   ADD CONSTRAINT members_admin_id_fkey FOREIGN KEY (admin_id) REFERENCES members(member_id) ON DELETE SET NULL;
+
+ALTER TABLE fp_admin.members
+  ADD CONSTRAINT members_invite_id_fkey FOREIGN KEY (inviter_id) REFERENCES members(member_id) ON DELETE SET NULL;
 
 ALTER TABLE fp_admin.members
   ADD CONSTRAINT members_pronouns_fkey FOREIGN KEY (pronouns) REFERENCES pronouns_catalog(pronouns);
@@ -115,6 +119,7 @@ COMMENT ON COLUMN fp_admin.members.year_deceased IS 'migr. source: mailinglist.d
 COMMENT ON COLUMN fp_admin.members.member_status IS 'ENUM Type - details see docs/db_types.html';
 COMMENT ON COLUMN fp_admin.members.admin_status IS 'ENUM Type - details see docs/db_types.html; connection to member_status: only member stati ''admin_only'' and ''member'' are allowed to have an admin_status';
 COMMENT ON COLUMN fp_admin.members.invited IS 'this field carries from the beginning the admin_status of the future admin_only - used to update members.admin_status when the members.member_status becomes ''admin_only''';
+COMMENT ON COLUMN fp_admin.members.inviter_id IS 'this field carries from the beginning the member_id of the inviting (super)admin. Is logged to table log on approval and on delete. Must not be updated, except by trigger (on delete set null)';
 COMMENT ON COLUMN fp_admin.members.last_updated IS 'timestamp of this records last update. value is automatically set by trigger update_members';
 COMMENT ON COLUMN fp_admin.members.created IS 'timestamp of this records insert - usually as applicant. automatically set via default current_timestamp.
 for migrated (legacy) members migrated from mig.fp_general.date_added. if this is null then 4 days befor members.member_since (this is the average from records in fp_general, outliers adjusted)';

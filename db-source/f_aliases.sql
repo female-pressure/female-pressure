@@ -23,7 +23,13 @@ begin
 				insert_id := NEW.member_id;
 			end if;
 		when 'DELETE' then
+			/* in case of cascaded delete the members record is not visible to the function */
+			if not exists(select from members where member_id = OLD.member_id) then
+				return null;
+			end if;
+			/* the condition of cascaded delete must not be combined with the following condition! */
 			if OLD.name_type = 'alias'::name_type then
+			-- and not exists(select from members where member_id = OLD.member_id) then
 				insert_id := OLD.member_id;
 			end if;
 	end case;

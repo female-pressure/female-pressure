@@ -4,16 +4,18 @@
 CREATE TABLE fp_admin.log (
   member_id integer NOT NULL,
   ts timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+  action text NOT NULL,
   reason text NOT NULL,
   actor text NOT NULL,
-  action text NOT NULL,
   display_name text,
   web_link text,
   member_status member_status NOT NULL,
+  admin_status admin_status,
+  inviter_id integer,
+  admin_id integer,
   created timestamp with time zone,
   approved timestamp with time zone,
   member_since timestamp with time zone,
-  admin_id integer,
   email text,
   email_tobe text,
   first_name text,
@@ -27,21 +29,23 @@ CREATE TABLE fp_admin.log (
   workfields text[],
   comment text,
   anonymized boolean DEFAULT false NOT NULL,
-  CONSTRAINT log_pkey PRIMARY KEY (member_id, ts, reason)
+  CONSTRAINT log_pkey PRIMARY KEY (member_id, ts, action)
 );
 
 COMMENT ON COLUMN fp_admin.log.member_id IS 'the concerned member''s member_id';
 COMMENT ON COLUMN fp_admin.log.ts IS 'current timestamp, when the log record was created or the run''s timestamp of the script';
+COMMENT ON COLUMN fp_admin.log.action IS 'description of the action, eventually actions taken';
 COMMENT ON COLUMN fp_admin.log.reason IS 'why it was necessary to take some action - or actor explained, eg. APP/manual';
 COMMENT ON COLUMN fp_admin.log.actor IS 'maintenance.sh or update_members trigger';
-COMMENT ON COLUMN fp_admin.log.action IS 'description of the action, eventually actions taken';
 COMMENT ON COLUMN fp_admin.log.display_name IS 'the concerned member''s display name from table names';
 COMMENT ON COLUMN fp_admin.log.web_link IS 'the concerned member''s primary web_link from table names';
 COMMENT ON COLUMN fp_admin.log.member_status IS 'the concerned member''s member_status';
+COMMENT ON COLUMN fp_admin.log.admin_status IS 'the concerned member''s admin_status (if any)';
+COMMENT ON COLUMN fp_admin.log.inviter_id IS 'if the member was invited, the member_id of the inviting admin. details see comment on members.inviter_id';
+COMMENT ON COLUMN fp_admin.log.admin_id IS 'if set, the member_id of the admin who triggered the in log.action referenced action. set by app in table members';
 COMMENT ON COLUMN fp_admin.log.created IS 'the concerned member''s timestamp when the members table record was created - details see comment on members.created';
 COMMENT ON COLUMN fp_admin.log.approved IS 'the concerned member''s timestamp of approval - details see comment on members.approved';
 COMMENT ON COLUMN fp_admin.log.member_since IS 'the concerned member''s timestamp when member_status was updated to member - details see comment on members.member_since';
-COMMENT ON COLUMN fp_admin.log.admin_id IS 'if set, the member_id of the admin who triggered the in log.action referenced action. set by app';
 COMMENT ON COLUMN fp_admin.log.email IS 'the concerned member''s email';
 COMMENT ON COLUMN fp_admin.log.email_tobe IS 'the concerned member''s email_tobe';
 COMMENT ON COLUMN fp_admin.log.first_name IS 'the concerned member''s first_name';
