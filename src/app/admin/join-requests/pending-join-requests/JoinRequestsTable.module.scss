@@ -82,7 +82,8 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
 
 .wrapperDetailOpen {
   padding-bottom: calc(
-    680px + var(--jr-warning-extra, 0px) + var(--jr-template-extra, 0px)
+    680px + var(--jr-warning-extra, 0px) + var(--jr-template-extra, 0px) +
+      var(--jr-lock-extra, 0px)
   );
 }
 
@@ -92,6 +93,12 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
 
 .wrapperDupTemplate {
   --jr-template-extra: 40px;
+}
+
+// the "lock again" button or the red bar at the top of the panel; set on the
+// wrapper, so the panel inside inherits it
+.wrapperLockLost {
+  --jr-lock-extra: 56px;
 }
 
 .tableCell {
@@ -192,7 +199,8 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
   padding: 20px;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
   min-height: calc(
-    660px + var(--jr-warning-extra, 0px) + var(--jr-template-extra, 0px)
+    660px + var(--jr-warning-extra, 0px) + var(--jr-template-extra, 0px) +
+      var(--jr-lock-extra, 0px)
   );
   display: flex;
   flex-direction: column;
@@ -293,6 +301,11 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
   gap: 10px;
   height: 100%;
   flex: 1;
+}
+
+// the parts an admin can no longer use once her edit lock is lost
+.lockLost {
+  opacity: 0.55;
 }
 
 .detailTextarea {

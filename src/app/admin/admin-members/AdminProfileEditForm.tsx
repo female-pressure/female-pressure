@@ -45,6 +45,10 @@ import InputError from "@/components/form/InputError"
 import SubmitButton from "@/components/form/SubmitButton"
 import WebLinkGroupField from "@/components/form/WebLinkGroupField"
 import PrivacySelector from "@/app/member/profile-settings/PrivacySelector"
+import {
+  redirectAfterSessionEnded,
+  redirectIfSessionEnded,
+} from "@/lib/sessionEnded"
 
 import styles from "@/components/form/Form.module.scss"
 import profileStyles from "@/app/member/profile-settings/ProfileSettingsForm.module.scss"
@@ -63,6 +67,8 @@ interface AdminProfileEditFormProps {
   availableWorkFields: WorkFields
   maxCatalogLimits: MaxCatalogLimits
   onSaved?: (profile: Member) => void
+  // the edit lock ran out: nothing can be changed until "lock again" works
+  lockLost?: boolean
 }
 
 const AdminProfileEditForm = ({
@@ -73,6 +79,7 @@ const AdminProfileEditForm = ({
   availableWorkFields,
   maxCatalogLimits,
   onSaved,
+  lockLost = false,
 }: AdminProfileEditFormProps) => {
   const isAdminOnly = profile.memberStatus === "admin_only"
 
@@ -176,6 +183,13 @@ const AdminProfileEditForm = ({
   }, [formState, resultCount])
 
   useEffect(() => {
+    // the session has ended: the login page says so
+    if (
+      typeof state.error === "string" &&
+      redirectIfSessionEnded(state.error)
+    ) {
+      return
+    }
     // error first: a database failure can come with an outlined field, and the
     // flash has to carry its message rather than "there were some errors"
     setFormState(
@@ -220,6 +234,10 @@ const AdminProfileEditForm = ({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ memberId, name, value }),
     })
+    if (result.status === 401) {
+      redirectAfterSessionEnded()
+      return
+    }
     if (result.ok) {
       const reply = await result.json()
       if (reply.success) {
@@ -394,10 +412,12 @@ const AdminProfileEditForm = ({
       <form ref={formRef} action={formAction} className={styles.formWrapper}>
         <AdminMemberIdStatus member={profile} />
         <fieldset
-          disabled={!editable}
+          disabled={!editable || lockLost}
           className={classnames(
             adminStyles.editFieldset,
-            !editable && adminStyles.readOnlyFieldset
+            !editable && adminStyles.readOnlyFieldset,
+            lockLost && adminStyles.lockLostFieldset,
+            lockLost && adminStyles.lockLostProfileFieldset
           )}
         >
           {canSetYearDeceased && (
@@ -786,6 +806,7 @@ const AdminProfileEditForm = ({
               <CustomSelect
                 selected={formData.pronouns}
                 onChange={(pronouns) => setFormData({ ...formData, pronouns })}
+                disabled={lockLost}
                 options={availablePronouns.map((p) => ({ label: p, value: p }))}
                 className={styles.input}
                 placeholder="select pronouns"
@@ -965,12 +986,13 @@ const AdminProfileEditForm = ({
             )}
 
             <SubmitButton
-              disabled={!canFormBeSaved}
+              disabled={!canFormBeSaved || lockLost}
               value={isFormPending ? "saving" : "save changes"}
               className={classnames(
                 styles.submitButton,
                 saveBlocked && styles.submitButtonWithNote,
-                canFormBeSaved && styles.floatingButton
+                canFormBeSaved && !lockLost && styles.floatingButton,
+                lockLost && adminStyles.lockLost
               )}
             />
           </>

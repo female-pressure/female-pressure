@@ -31,7 +31,17 @@ const profileLockedMessage =
 const recordLockedError = "this record is locked by another admin"
 const lockCheckFailedError = "could not check the edit lock"
 const lockExpiredMessage =
-  "your edit lock on this record has expired, other admins can open it now"
+  "your lock on this record has expired, other admins can open it now"
+// an admin write refused because her lock has run out: another admin holds the
+// record now, or nobody does and she can lock it again
+const lockTakenError =
+  "your lock has expired, another admin is locking this record"
+const lockNotHeldError = "your lock has expired, lock the record again to save"
+// in the panel, in place of "lock again", while another admin holds the record
+const lockTakenNote = "another admin is locking this record"
+// the record left the list while the lock was lost, handled by another admin
+const joinRequestGoneError = "this join request is no longer pending"
+const pendingAccountGoneError = "this account is no longer pending"
 const sessionEndedError = "your session has ended, please log in again"
 
 const memberDeletedDuringEditError = "this member profile was deleted"
@@ -72,6 +82,11 @@ export {
   recordLockedError,
   lockCheckFailedError,
   lockExpiredMessage,
+  lockTakenError,
+  lockNotHeldError,
+  lockTakenNote,
+  joinRequestGoneError,
+  pendingAccountGoneError,
   sessionEndedError,
   memberDeletedDuringEditError,
   memberAlreadyDeletedError,

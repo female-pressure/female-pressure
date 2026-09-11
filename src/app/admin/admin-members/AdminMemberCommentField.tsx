@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 
 import { updateMemberCommentAsAdmin } from "./adminAccountActions"
+import { redirectIfSessionEnded } from "@/lib/sessionEnded"
 import InputError from "@/components/form/InputError"
 
 import formStyles from "@/components/form/Form.module.scss"
@@ -35,6 +36,9 @@ const AdminMemberCommentField = ({ memberId, comment, onSaved }: Props) => {
       lastSaved.current = next
       setError(null)
       onSaved?.(next)
+      return
+    }
+    if ("error" in result && redirectIfSessionEnded(result.error)) {
       return
     }
     // lastSaved is left alone, so the next keystroke or blur retries

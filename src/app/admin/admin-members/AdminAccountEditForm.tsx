@@ -2,6 +2,7 @@
 
 import type { Member } from "@/interfaces/Member"
 
+import classnames from "classnames"
 import { canBeMadeAdmin, isMemberEditable } from "@/lib/memberStatus"
 import AdminMemberIdStatus from "./AdminMemberIdStatus"
 import AdminMemberInfoFields from "./AdminMemberInfoFields"
@@ -28,6 +29,8 @@ interface Props {
   onCommentSaved: (comment: string) => void
   onDeleted: () => void
   onRevoked: () => void
+  // the edit lock ran out: nothing can be changed until "lock again" works
+  lockLost?: boolean
 }
 
 const AdminAccountEditForm = ({
@@ -40,13 +43,22 @@ const AdminAccountEditForm = ({
   onCommentSaved,
   onDeleted,
   onRevoked,
+  lockLost = false,
 }: Props) => {
   const showEditableProfileFields = isMemberEditable(member.memberStatus)
 
   return (
     <div className={styles.accountTab}>
       <AdminMemberIdStatus member={member} />
-      <div className={styles.accountSections}>
+      {/* a fieldset, so a lost edit lock disables every form in it at once */}
+      <fieldset
+        disabled={lockLost}
+        className={classnames(
+          styles.accountSections,
+          adminStyles.editFieldset,
+          lockLost && adminStyles.lockLostFieldset
+        )}
+      >
         {showEditableProfileFields && (
           <>
             <AdminDisplayNameForm
@@ -70,6 +82,7 @@ const AdminAccountEditForm = ({
             adminStatus={member.adminStatus}
             adminStatuses={adminStatuses}
             onSaved={onSaved}
+            disabled={lockLost}
           />
         ) : member.invited &&
           (member.memberStatus === "applicant" ||
@@ -110,7 +123,7 @@ const AdminAccountEditForm = ({
             <AdminDeleteMemberForm memberId={memberId} onDeleted={onDeleted} />
           </>
         )}
-      </div>
+      </fieldset>
     </div>
   )
 }

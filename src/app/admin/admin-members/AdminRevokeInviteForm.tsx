@@ -5,6 +5,7 @@ import classnames from "classnames"
 
 import ConfirmModal from "@/components/shared/ConfirmModal"
 import { revokeInvite } from "./adminAccountActions"
+import { redirectIfSessionEnded } from "@/lib/sessionEnded"
 
 import formStyles from "@/components/form/Form.module.scss"
 import adminStyles from "../admin.module.scss"
@@ -26,7 +27,7 @@ const AdminRevokeInviteForm = ({ memberId, onRevoked }: Props) => {
     const result = await revokeInvite(memberId)
     if (result.success) {
       onRevoked()
-    } else {
+    } else if (!redirectIfSessionEnded(result.error)) {
       setError(result.error ?? "the invite could not be revoked")
       setRevoking(false)
     }

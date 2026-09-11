@@ -15,16 +15,37 @@ import {
 import { getMaxCatalogInterval } from "@/db/models/maxCatalogModel"
 import { formatDuration } from "@/lib/timeFormat"
 import { genericDatabaseError } from "@/lib/validation/databaseErrors"
+import { editLockProblem } from "@/lib/editLock"
+import { notLoggedInProblem } from "@/lib/sessionEnded"
 
 type RevokeApprovalResult = { ok: true } | { ok: false; error: string }
 
+// a refused edit lock comes back as a result: a thrown message does not reach
+// the browser in a production build
+type ResendCreateAccountLinkResult =
+  | { ok: true; account_until: Date }
+  | { ok: false; error: string }
+
 export async function resendCreateAccountLink(
+  memberId: string,
   email: string,
   greetingName: string
-) {
+): Promise<ResendCreateAccountLinkResult> {
   const session = await auth()
-  if (!session?.user?.isAdmin) {
+  // no session is an answer the browser can act on (go to login); a thrown
+  // error would not reach it in a production build
+  if (!session?.user) {
+    return { ok: false, error: notLoggedInProblem }
+  }
+  if (!session.user.isAdmin) {
     throw new AuthenticationError()
+  }
+  const lockProblem = await editLockProblem(
+    memberId,
+    String(session.user.memberId)
+  )
+  if (lockProblem) {
+    return { ok: false, error: lockProblem }
   }
 
   const token = createRandomString(64)
@@ -41,7 +62,7 @@ export async function resendCreateAccountLink(
     email,
     CreateAccountLinkEmail(greetingName, createAccountLink, linkValidity)
   )
-  return account_until
+  return { ok: true, account_until: account_until.account_until }
 }
 
 // Revoke an approval sent by mistake: deletes the pending (approved, no account
@@ -55,10 +76,14 @@ export async function revokeApproval(
 ): Promise<RevokeApprovalResult> {
   const session = await auth()
   if (!session?.user?.memberId) {
-    throw new AuthenticationError()
+    return { ok: false, error: notLoggedInProblem }
   }
   if (!canRevokeApproval(session.user.role)) {
     return { ok: false, error: "you are not authorized to revoke approvals" }
+  }
+  const lockProblem = await editLockProblem(memberId, session.user.memberId)
+  if (lockProblem) {
+    return { ok: false, error: lockProblem }
   }
 
   const trimmedReason = reason.trim()

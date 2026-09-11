@@ -16,12 +16,12 @@ import Flash from "@/components/shared/Flash"
 import { useFlash } from "@/hooks/useFlash"
 import { useEditLock } from "@/hooks/useEditLock"
 import { redirectAfterSessionEnded } from "@/lib/sessionEnded"
-import { useSession } from "@/lib/auth-client"
 import { useClickOutside } from "@/hooks/useClickOutside"
 import {
   lockCheckFailedError,
   recordLockedError,
   lockExpiredMessage,
+  pendingAccountGoneError,
 } from "@/lib/validation/errorMessages"
 
 import formStyles from "@/components/form/Form.module.scss"
@@ -41,6 +41,9 @@ type SortKey =
 interface Props {
   accounts: PendingAccount[]
   canRevoke: boolean
+  // the logged-in admin, from the page, so server and browser agree on whose
+  // locks are someone else's
+  adminMemberId: string | null
 }
 
 function getFullName(account: PendingAccount) {
@@ -75,15 +78,20 @@ function getSortValue(account: PendingAccount, key: SortKey | "comment") {
 const PendingAccountsTable = (props: Props) => {
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const [accounts, setAccounts] = useState<PendingAccount[]>(props.accounts)
+  // bumped when the open account is reloaded after locking it again, so its
+  // comment field loads the stored comment afresh
+  const [reloadKey, setReloadKey] = useState(0)
+  // the next page data is a reload after the lost lock changed hands or was
+  // regained: is the open account still there
+  const checkOpenAccountRef = useRef(false)
   const selectedRowGroupRef = useRef<HTMLDivElement | null>(null)
   const router = useRouter()
-  const { data: session } = useSession()
   // your own lock opens like a free row (the lock route says so too), so only
-  // another admin's lock makes a row look locked
-  // (memberId arrives as a number despite its string type, hence String on both)
+  // another admin's lock makes a row look locked. the id comes from the page:
+  // useSession() has no session while the server renders, so the html greyed
+  // your own row and hydration never took the class off again
   const isLockedByOther = (account: PendingAccount) =>
-    !!account.locked_by &&
-    String(account.locked_by_id) !== String(session?.user?.memberId)
+    !!account.locked_by && String(account.locked_by_id) !== props.adminMemberId
   const {
     sortKey,
     sortDirection,
@@ -122,9 +130,29 @@ const PendingAccountsTable = (props: Props) => {
   }
 
   // follows the page data, so router.refresh() brings in the current locks
-  useEffect(() => setAccounts(props.accounts), [props.accounts])
+  useEffect(() => {
+    setAccounts(props.accounts)
+    if (!checkOpenAccountRef.current) {
+      return
+    }
+    checkOpenAccountRef.current = false
+    // the account may have been created or the approval revoked meanwhile
+    if (
+      selectedId !== null &&
+      !props.accounts.some((account) => account.member_id === selectedId)
+    ) {
+      setSelectedId(null)
+      showError(pendingAccountGoneError)
+    }
+  }, [props.accounts])
 
-  useEditLock(selectedId, {
+  // reloads the page data and checks the open account against it (effect above)
+  const refreshWithOpenAccount = () => {
+    checkOpenAccountRef.current = true
+    router.refresh()
+  }
+
+  const { lockLost, lockTakenByOther, relock } = useEditLock(selectedId, {
     onLockedByOther: () => {
       setSelectedId(null)
       showError(recordLockedError)
@@ -132,6 +160,18 @@ const PendingAccountsTable = (props: Props) => {
     onError: showError,
     onClosedAndReleased: () => router.refresh(),
     onLockExpired: () => showWarning(lockExpiredMessage, 0),
+    onRelocked: () => {
+      setReloadKey((key) => key + 1)
+      refreshWithOpenAccount()
+    },
+    // the red bar replaces the button; the yellow warning would contradict it
+    onLockTaken: () => {
+      if (flash?.message === lockExpiredMessage) {
+        clearFlash()
+      }
+      refreshWithOpenAccount()
+    },
+    onLockFree: refreshWithOpenAccount,
   })
 
   useEffect(() => {
@@ -200,7 +240,8 @@ const PendingAccountsTable = (props: Props) => {
         selectedId !== null &&
           (props.canRevoke
             ? pendingAccountStyles.wrapperDetailOpenTall
-            : pendingAccountStyles.wrapperDetailOpen)
+            : pendingAccountStyles.wrapperDetailOpen),
+        lockLost && pendingAccountStyles.wrapperLockLost
       )}
     >
       <PageSizeControl pageSize={pageSize} setPageSize={handlePageSizeChange} />
@@ -386,6 +427,10 @@ const PendingAccountsTable = (props: Props) => {
                     canRevoke={props.canRevoke}
                     removeAccount={removeAccount}
                     onRevoked={() => deleteSuccess("approval revoked")}
+                    lockLost={lockLost}
+                    lockTakenByOther={lockTakenByOther}
+                    onRelock={relock}
+                    reloadKey={reloadKey}
                   />
                 )}
               </div>

@@ -7,6 +7,7 @@ import JoinRequestsTable from "./JoinRequestsTable"
 import { fetchJoinRequests } from "@/db/models/memberApplicationModel"
 import { getMaxCatalogInterval } from "@/db/models/maxCatalogModel"
 import { formatDuration } from "@/lib/timeFormat"
+import { auth } from "@/lib/auth-server"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "admin join requests",
@@ -14,9 +15,10 @@ export const metadata: Metadata = GenerateMetaData({
 })
 
 export default async function PendingJoinRequestsPage() {
-  const [joinRequests, linkValidity] = await Promise.all([
+  const [joinRequests, linkValidity, session] = await Promise.all([
     fetchJoinRequests(),
     getMaxCatalogInterval("members", "create_account").then(formatDuration),
+    auth(),
   ])
   const verifiedJoinRequests = joinRequests.filter(
     ({ email_verified }) => !!email_verified
@@ -28,6 +30,9 @@ export default async function PendingJoinRequestsPage() {
       <JoinRequestsTable
         requests={verifiedJoinRequests}
         linkValidity={linkValidity}
+        adminMemberId={
+          session?.user?.memberId ? String(session.user.memberId) : null
+        }
       />
     </>
   )

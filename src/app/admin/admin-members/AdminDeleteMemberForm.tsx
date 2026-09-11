@@ -8,6 +8,7 @@ import {
   deleteMemberAsAdmin,
 } from "./adminAccountActions"
 import AdminInfoBubble from "./AdminInfoBubble"
+import { redirectIfSessionEnded } from "@/lib/sessionEnded"
 
 import styles from "@/components/form/Form.module.scss"
 import layout from "./AdminAccountEditForm.module.scss"
@@ -57,7 +58,7 @@ const AdminDeleteMemberForm = ({ memberId, onDeleted }: Props) => {
       const result = await deleteMemberAsAdmin(memberId)
       if (result.success) {
         onDeleted()
-      } else {
+      } else if (!redirectIfSessionEnded(result.error)) {
         setError(result.error ?? "member could not be deleted")
         setPending(false)
         setConfirming(false)

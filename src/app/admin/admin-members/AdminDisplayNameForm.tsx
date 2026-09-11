@@ -16,6 +16,7 @@ import FormFlash from "@/components/shared/FormFlash"
 import InputError from "@/components/form/InputError"
 import SubmitButton from "@/components/form/SubmitButton"
 import AdminInfoBubble from "./AdminInfoBubble"
+import { redirectIfSessionEnded } from "@/lib/sessionEnded"
 
 import {
   previewSlugAsAdmin,
@@ -63,6 +64,11 @@ const AdminDisplayNameForm = ({
   )
 
   useEffect(() => startTransition(reset), [])
+
+  // the session has ended: the login page says so
+  useEffect(() => {
+    redirectIfSessionEnded(state.error)
+  }, [state.error])
 
   useEffect(() => {
     setErrors(state.errors)

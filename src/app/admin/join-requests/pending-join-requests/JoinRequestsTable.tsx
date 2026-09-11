@@ -17,9 +17,9 @@ import Flash from "@/components/shared/Flash"
 import { useFlash } from "@/hooks/useFlash"
 import { useEditLock } from "@/hooks/useEditLock"
 import { redirectAfterSessionEnded } from "@/lib/sessionEnded"
-import { useSession } from "@/lib/auth-client"
 import { useClickOutside } from "@/hooks/useClickOutside"
 import {
+  joinRequestGoneError,
   lockCheckFailedError,
   recordLockedError,
   lockExpiredMessage,
@@ -35,6 +35,9 @@ interface Props {
   requests: JoinRequest[]
   linkValidity: string
   variant?: "complete" | "incomplete"
+  // the logged-in admin, from the page, so server and browser agree on whose
+  // locks are someone else's
+  adminMemberId: string | null
 }
 
 function getSortValue(request: JoinRequest, key: SortKey | "comment") {
@@ -58,6 +61,7 @@ const JoinRequestsTable = ({
   requests,
   linkValidity,
   variant = "complete",
+  adminMemberId,
 }: Props) => {
   const [tableRequests, setTableRequests] = useState(requests)
   const [selectedId, setSelectedId] = useState<number | null>(null)
@@ -70,15 +74,17 @@ const JoinRequestsTable = ({
   const [deleteRequestError, setDeleteRequestError] = useState<string | null>(
     null
   )
+  // bumped when the open request is reloaded after locking it again, so its
+  // comment field loads the stored comment afresh
+  const [reloadKey, setReloadKey] = useState(0)
   const { flash, clearFlash, deleteSuccess, showError, showWarning } =
     useFlash()
-  const { data: session } = useSession()
   // your own lock opens like a free row (the lock route says so too), so only
-  // another admin's lock makes a row look locked
-  // (memberId arrives as a number despite its string type, hence String on both)
+  // another admin's lock makes a row look locked. the id comes from the page:
+  // useSession() has no session while the server renders, so the html greyed
+  // your own row and hydration never took the class off again
   const isLockedByOther = (request: JoinRequest) =>
-    !!request.locked_by &&
-    String(request.locked_by_id) !== String(session?.user?.memberId)
+    !!request.locked_by && String(request.locked_by_id) !== adminMemberId
   const selectedRowGroupRef = useRef<HTMLDivElement | null>(null)
 
   const {
@@ -105,7 +111,24 @@ const JoinRequestsTable = ({
     }
   }
 
-  useEditLock(selectedId, {
+  // reloads the list; false when the open request has left it (approved,
+  // declined or deleted by another admin), after closing the panel with a message
+  const reloadWithOpenRequest = async () => {
+    const reloaded = await reloadRequests()
+    if (reloaded && !reloaded.some((r) => r.member_id === selectedId)) {
+      setSelectedId(null)
+      showError(joinRequestGoneError)
+      return false
+    }
+    return true
+  }
+
+  const {
+    lockLost,
+    lockTakenByOther,
+    relock,
+    markLost: markLockLost,
+  } = useEditLock(selectedId, {
     onLockedByOther: () => {
       setSelectedId(null)
       showError(recordLockedError)
@@ -113,6 +136,19 @@ const JoinRequestsTable = ({
     onError: showError,
     onClosedAndReleased: () => void reloadRequests(),
     onLockExpired: () => showWarning(lockExpiredMessage, 0),
+    onRelocked: async () => {
+      if (await reloadWithOpenRequest()) {
+        setReloadKey((key) => key + 1)
+      }
+    },
+    // the red bar replaces the button; the yellow warning would contradict it
+    onLockTaken: () => {
+      if (flash?.message === lockExpiredMessage) {
+        clearFlash()
+      }
+      void reloadWithOpenRequest()
+    },
+    onLockFree: () => void reloadWithOpenRequest(),
   })
 
   useEffect(() => {
@@ -193,8 +229,15 @@ const JoinRequestsTable = ({
         { method: "DELETE" }
       )
 
+      if (response.status === 401) {
+        redirectAfterSessionEnded()
+        return
+      }
       if (!response.ok) {
         const payload = await response.json()
+        if (response.status === 423) {
+          markLockLost()
+        }
         setDeleteRequestError(payload?.error ?? "could not delete join request")
         return
       }
@@ -214,13 +257,14 @@ const JoinRequestsTable = ({
     }
   }
 
-  async function reloadRequests() {
+  // the reloaded list, or null when it could not be loaded
+  async function reloadRequests(): Promise<JoinRequest[] | null> {
     const response = await fetch("/api/admin/join-requests/", {
       method: "GET",
       headers: { "Content-Type": "application/json" },
     })
     if (!response.ok) {
-      return
+      return null
     }
     const result = await response.json()
     const activeFilter =
@@ -228,12 +272,31 @@ const JoinRequestsTable = ({
         ? (request: JoinRequest) =>
             request.email_verified === null || request.email_verified === ""
         : (request: JoinRequest) => !!request.email
-    setTableRequests(
-      result.requests.filter(activeFilter).map((request: JoinRequest) => ({
+    const reloaded: JoinRequest[] = result.requests
+      .filter(activeFilter)
+      .map((request: JoinRequest) => ({
         ...request,
         created: new Date(request.created),
       }))
-    )
+    setTableRequests(reloaded)
+    return reloaded
+  }
+
+  // a refused approve or decline says why; a lost lock also makes the panel
+  // read-only
+  async function showActionFailure(response: Response, fallback: string) {
+    // the session has ended: the login page says so
+    if (response.status === 401) {
+      redirectAfterSessionEnded()
+      return
+    }
+    const payload = (await response.json().catch(() => null)) as {
+      error?: string
+    } | null
+    if (response.status === 423) {
+      markLockLost()
+    }
+    showError(payload?.error ?? fallback)
   }
 
   async function approveRequest(
@@ -249,6 +312,7 @@ const JoinRequestsTable = ({
       }
     )
     if (!response.ok) {
+      await showActionFailure(response, "join request could not be approved")
       return
     }
     setSelectedId(null)
@@ -267,6 +331,7 @@ const JoinRequestsTable = ({
       }
     )
     if (!response.ok) {
+      await showActionFailure(response, "join request could not be declined")
       return
     }
     setTableRequests((previous) =>
@@ -292,7 +357,8 @@ const JoinRequestsTable = ({
         selectedId !== null && selectedHasWarning && styles.wrapperWarning,
         selectedId !== null &&
           selectedDeclineIsDuplicate &&
-          styles.wrapperDupTemplate
+          styles.wrapperDupTemplate,
+        lockLost && styles.wrapperLockLost
       )}
     >
       <PageSizeControl pageSize={pageSize} setPageSize={handlePageSizeChange} />
@@ -516,6 +582,10 @@ const JoinRequestsTable = ({
                     approveRequest={approveRequest}
                     declineRequest={declineRequest}
                     onDeclineTemplateChange={setSelectedDeclineIsDuplicate}
+                    lockLost={lockLost}
+                    lockTakenByOther={lockTakenByOther}
+                    onRelock={relock}
+                    reloadKey={reloadKey}
                   />
                 )}
               </div>

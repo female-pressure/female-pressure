@@ -5,6 +5,7 @@ import classnames from "classnames"
 
 import ConfirmModal from "@/components/shared/ConfirmModal"
 import { resendInvite } from "./adminAccountActions"
+import { redirectIfSessionEnded } from "@/lib/sessionEnded"
 
 import formStyles from "@/components/form/Form.module.scss"
 import adminStyles from "../admin.module.scss"
@@ -28,7 +29,7 @@ const AdminResendInviteForm = ({ memberId, inviteValidity }: Props) => {
     if (result.success) {
       setSent(true)
       setConfirming(false)
-    } else {
+    } else if (!redirectIfSessionEnded(result.error)) {
       setError(result.error ?? "the invite could not be resent")
     }
     setSending(false)

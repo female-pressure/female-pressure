@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 import { lockCheckFailedError } from "@/lib/validation/errorMessages"
 import { redirectAfterSessionEnded } from "@/lib/sessionEnded"
 
@@ -13,7 +13,18 @@ type Callbacks = {
   onClosedAndReleased: () => void
   // the lock ran out while the panel is still open: say so
   onLockExpired: () => void
+  // "lock again" worked: reload the record, another admin may have changed it
+  // while the lock was lost
+  onRelocked: () => void
+  // while the lock is lost, another admin has taken the record (found by the
+  // check or by a refused "lock again"): reload so "locked by" shows her
+  onLockTaken: () => void
+  // ... and has let it go again: "lock again" is possible, reload
+  onLockFree: () => void
 }
+
+// how often a lost lock is checked for another admin while the tab is visible
+const LOST_LOCK_CHECK_SECONDS = 30
 
 // a release still on its way for a record; a lock for the same record waits
 // for it, because dev strict mode and next's <Activity> run cleanup and effect
@@ -28,12 +39,56 @@ const pendingReleases = new Map<number, Promise<unknown>>()
  * runs the cleanup when the page is hidden and the effect again when back
  * brings it back. a failed release keeps the other admins out until the lock
  * expires, so errors are reported in both directions.
+ *
+ * once the lock has run out (or a write was refused for it) lockLost is true and
+ * the panel is read-only. nothing locks again until relock(), the "lock again"
+ * button: not back navigation, not a page restored from the cache. while the
+ * lock is lost the record is checked every LOST_LOCK_CHECK_SECONDS and when the
+ * tab becomes visible again; lockTakenByOther says whether another admin holds
+ * it, and the button is only offered when nobody does.
  */
 export function useEditLock(memberId: number | null, callbacks: Callbacks) {
   const callbacksRef = useRef(callbacks)
   callbacksRef.current = callbacks
   const openIdRef = useRef(memberId)
   openIdRef.current = memberId
+  // the record whose lock is lost; another record opened is not lost
+  const [lostId, setLostId] = useState<number | null>(null)
+  const lostIdRef = useRef(lostId)
+  lostIdRef.current = lostId
+  // bumped by relock(), so the effect releases and locks again
+  const [attempt, setAttempt] = useState(0)
+  // set by relock(), cleared once the attempt has an answer; a ref rather than
+  // the attempt count so dev strict mode's second effect run still sees it
+  const relockRequestedRef = useRef(false)
+  // the lost record another admin holds now
+  const [takenId, setTakenId] = useState<number | null>(null)
+  const takenIdRef = useRef(takenId)
+  takenIdRef.current = takenId
+
+  // records who holds a lost lock; the callbacks only run when that changes
+  const markTaken = (id: number, taken: boolean) => {
+    if ((takenIdRef.current === id) === taken) {
+      return
+    }
+    takenIdRef.current = taken ? id : null
+    setTakenId(taken ? id : null)
+    if (taken) {
+      callbacksRef.current.onLockTaken()
+    } else {
+      callbacksRef.current.onLockFree()
+    }
+  }
+
+  // the lock is no longer lost: regained, or the panel closed or switched. the
+  // refs too, for an effect that runs before the next render
+  const clearLost = () => {
+    lostIdRef.current = null
+    takenIdRef.current = null
+    relockRequestedRef.current = false
+    setLostId(null)
+    setTakenId(null)
+  }
 
   useEffect(() => {
     if (memberId === null) {
@@ -58,6 +113,17 @@ export function useEditLock(memberId: number | null, callbacks: Callbacks) {
 
     const lock = async () => {
       const failure = "this record could not be locked for editing"
+      const isRelock = lostIdRef.current === memberId
+      if (isRelock && !relockRequestedRef.current) {
+        return
+      }
+      // the lock is this admin's again: the panel becomes editable and reloads
+      const regained = () => {
+        if (isRelock) {
+          clearLost()
+          callbacksRef.current.onRelocked()
+        }
+      }
       try {
         await pendingReleases.get(memberId)
         if (!active) {
@@ -68,6 +134,7 @@ export function useEditLock(memberId: number | null, callbacks: Callbacks) {
           return
         }
         if (!response.ok) {
+          relockRequestedRef.current = false
           const message = await failureMessage(response, failure)
           if (message) {
             callbacksRef.current.onError(message)
@@ -80,13 +147,16 @@ export function useEditLock(memberId: number | null, callbacks: Callbacks) {
         }
         if (typeof secondsLeft === "number") {
           // the seconds come from the database, so the computer's clock does not
-          // matter; a background tab may run the timer late, never early
+          // matter; a background tab may run the timer late, never early. a
+          // write refused in the meantime has already marked the lock lost
           clearTimeout(expiryTimer)
           expiryTimer = setTimeout(() => {
-            if (active) {
+            if (active && lostIdRef.current !== memberId) {
+              setLostId(memberId)
               callbacksRef.current.onLockExpired()
             }
           }, secondsLeft * 1000)
+          regained()
           return
         }
         if (result) {
@@ -99,6 +169,7 @@ export function useEditLock(memberId: number | null, callbacks: Callbacks) {
           return
         }
         if (!check.ok) {
+          relockRequestedRef.current = false
           const message = await failureMessage(check, lockCheckFailedError)
           if (message) {
             callbacksRef.current.onError(message)
@@ -106,11 +177,26 @@ export function useEditLock(memberId: number | null, callbacks: Callbacks) {
           return
         }
         const { result: isLocked } = await check.json()
-        if (active && isLocked) {
-          callbacksRef.current.onLockedByOther()
+        if (!active) {
+          return
         }
+        if (!isLocked) {
+          // nobody holds it and nothing was locked: an invited row, whose
+          // admin_id is the inviter until that has a column of its own, or a
+          // row deleted meanwhile, which the reload finds
+          regained()
+          return
+        }
+        if (isRelock) {
+          // another admin took it between the last check and the click
+          relockRequestedRef.current = false
+          markTaken(memberId, true)
+          return
+        }
+        callbacksRef.current.onLockedByOther()
       } catch {
         if (active) {
+          relockRequestedRef.current = false
           callbacksRef.current.onError(failure)
         }
       }
@@ -157,6 +243,70 @@ export function useEditLock(memberId: number | null, callbacks: Callbacks) {
       window.removeEventListener("pagehide", release)
       window.removeEventListener("pageshow", relockAfterRestore)
       void release()
+      // closed or switched to another record: reopening it starts with a fresh
+      // lock
+      if (openIdRef.current !== memberId) {
+        clearLost()
+      }
     }
-  }, [memberId])
+  }, [memberId, attempt])
+
+  const lockLost = memberId !== null && lostId === memberId
+
+  // while the lock is lost: does another admin hold the record now
+  useEffect(() => {
+    if (!lockLost || memberId === null) {
+      return
+    }
+    const url = `/api/admin/member/${memberId}/lock`
+    let active = true
+
+    const check = async () => {
+      if (document.visibilityState !== "visible") {
+        return
+      }
+      try {
+        const response = await fetch(url)
+        if (!active) {
+          return
+        }
+        if (response.status === 401) {
+          redirectAfterSessionEnded()
+          return
+        }
+        // a failed check is not worth a message every half minute; the next
+        // one may work, and a click on "lock again" still reports its own
+        if (!response.ok) {
+          return
+        }
+        const { result } = await response.json()
+        if (active && lostIdRef.current === memberId) {
+          markTaken(memberId, !!result)
+        }
+      } catch {
+        // as above
+      }
+    }
+
+    void check()
+    const interval = setInterval(check, LOST_LOCK_CHECK_SECONDS * 1000)
+    document.addEventListener("visibilitychange", check)
+    return () => {
+      active = false
+      clearInterval(interval)
+      document.removeEventListener("visibilitychange", check)
+    }
+  }, [memberId, lockLost])
+
+  return {
+    lockLost,
+    lockTakenByOther: lockLost && takenId === memberId,
+    // the "lock again" button
+    relock: () => {
+      relockRequestedRef.current = true
+      setAttempt((count) => count + 1)
+    },
+    // a write was refused because the lock is gone
+    markLost: () => setLostId(memberId),
+  }
 }

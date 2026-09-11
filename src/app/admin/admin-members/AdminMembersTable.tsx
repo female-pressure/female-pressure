@@ -40,11 +40,11 @@ import Flash from "@/components/shared/Flash"
 import { useFlash } from "@/hooks/useFlash"
 import { useEditLock } from "@/hooks/useEditLock"
 import { redirectAfterSessionEnded } from "@/lib/sessionEnded"
-import { useSession } from "@/lib/auth-client"
 import {
   lockCheckFailedError,
   recordLockedError,
   lockExpiredMessage,
+  memberDeletedDuringEditError,
 } from "@/lib/validation/errorMessages"
 
 type SortKey =
@@ -118,6 +118,9 @@ interface Props {
   // maximums page via ?over=<table_name>:<type>, with the raw key as the label
   initialOverIds?: number[]
   overLabel?: string | null
+  // the logged-in admin, from the page, so server and browser agree on whose
+  // locks are someone else's
+  adminMemberId: string | null
 }
 
 // "names:alias" reads as "aliases" on the pill; anything unmapped falls back
@@ -325,15 +328,15 @@ const AdminMembersTable = ({
   initialPronouns = [],
   initialOverIds = [],
   overLabel = null,
+  adminMemberId,
 }: Props) => {
   const router = useRouter()
-  const { data: session } = useSession()
   // your own lock opens like a free row (the lock route says so too), so only
-  // another admin's lock makes a row look locked
-  // (memberId arrives as a number despite its string type, hence String on both)
+  // another admin's lock makes a row look locked. the id comes from the page:
+  // useSession() has no session while the server renders, so the html greyed
+  // your own row and hydration never took the class off again
   const isLockedByOther = (member: AdminMemberRow) =>
-    !!member.locked_by &&
-    String(member.locked_by_id) !== String(session?.user?.memberId)
+    !!member.locked_by && String(member.locked_by_id) !== adminMemberId
   const [term, setTerm] = useState("")
   const [selectedStatusFilters, setSelectedStatusFilters] = useState<
     StatusFilter[]
@@ -379,6 +382,9 @@ const AdminMembersTable = ({
   const [isLoadingMember, setIsLoadingMember] = useState(false)
   const [loadMemberError, setLoadMemberError] = useState<string | null>(null)
   const [initialPanel, setInitialPanel] = useState<SettingsPanel>("profile")
+  // bumped when the member is reloaded after locking again, so the panel starts
+  // over from the stored record
+  const [panelKey, setPanelKey] = useState(0)
   const restoredFromUrl = useRef(false)
 
   const { memberStatusFilters, adminStatusFilters } = useMemo(
@@ -645,6 +651,13 @@ const AdminMembersTable = ({
 
     try {
       const response = await fetch(`/api/admin/member/${memberId}`)
+      if (response.status === 404) {
+        // deleted since the table loaded; closing releases the lock and
+        // refreshes the table
+        closeEditPanel()
+        showError(memberDeletedDuringEditError)
+        return
+      }
       if (!response.ok) {
         const body = (await response.json().catch(() => null)) as {
           reference?: string
@@ -672,7 +685,38 @@ const AdminMembersTable = ({
     setLoadMemberError(null)
   }
 
-  useEditLock(selectedMemberId, {
+  // after locking again: another admin may have changed or deleted the member
+  // while the lock was lost, so the panel continues from what is stored now
+  const reloadSelectedMember = async (memberId: number) => {
+    const failed = (reference?: string) => {
+      closeEditPanel()
+      showError(
+        reference ? `${loadMemberFailed} [code ${reference}]` : loadMemberFailed
+      )
+    }
+    try {
+      const response = await fetch(`/api/admin/member/${memberId}`)
+      if (response.status === 404) {
+        closeEditPanel()
+        showError(memberDeletedDuringEditError)
+        return
+      }
+      if (!response.ok) {
+        const body = (await response.json().catch(() => null)) as {
+          reference?: string
+        } | null
+        failed(body?.reference)
+        return
+      }
+      const result = await response.json()
+      setSelectedMember(result.member)
+      setPanelKey((key) => key + 1)
+    } catch {
+      failed()
+    }
+  }
+
+  const { lockLost, lockTakenByOther, relock } = useEditLock(selectedMemberId, {
     onLockedByOther: () => {
       closeEditPanel()
       showError(recordLockedError)
@@ -680,6 +724,20 @@ const AdminMembersTable = ({
     onError: showError,
     onClosedAndReleased: () => router.refresh(),
     onLockExpired: () => showWarning(lockExpiredMessage, 0),
+    onRelocked: () => {
+      if (selectedMemberId !== null) {
+        void reloadSelectedMember(selectedMemberId)
+      }
+    },
+    // the table is behind the panel here; refreshed, it is current on the way back
+    // the red bar replaces the button; the yellow warning would contradict it
+    onLockTaken: () => {
+      if (flash?.message === lockExpiredMessage) {
+        clearFlash()
+      }
+      router.refresh()
+    },
+    onLockFree: () => router.refresh(),
   })
 
   // reopen the member a reload left open, through the same lock check as a row
@@ -714,6 +772,7 @@ const AdminMembersTable = ({
       {selectedMemberId !== null ? (
         selectedMember ? (
           <AdminMemberEditPanel
+            key={panelKey}
             member={selectedMember}
             availableGenres={availableGenres}
             availablePronouns={availablePronouns}
@@ -723,10 +782,17 @@ const AdminMembersTable = ({
             inviteValidity={inviteValidity}
             adminStatuses={availableStatuses.admin}
             initialPanel={initialPanel}
-            onPanelChange={(panel) => writePanelParams(selectedMemberId, panel)}
+            onPanelChange={(panel) => {
+              // a reload after locking again reopens the tab in use
+              setInitialPanel(panel)
+              writePanelParams(selectedMemberId, panel)
+            }}
             onBack={closeEditPanel}
             onDeleted={handleMemberDeleted}
             onRevoked={handleInviteRevoked}
+            lockLost={lockLost}
+            lockTakenByOther={lockTakenByOther}
+            onRelock={relock}
           />
         ) : (
           <div className={styles.editPanel}>

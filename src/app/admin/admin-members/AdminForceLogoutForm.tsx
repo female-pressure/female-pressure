@@ -7,6 +7,7 @@ import ConfirmModal from "@/components/shared/ConfirmModal"
 import FormFlash from "@/components/shared/FormFlash"
 import InfoBubble from "@/components/shared/InfoBubble"
 import { logOutMemberAsAdmin } from "./adminAccountActions"
+import { redirectIfSessionEnded } from "@/lib/sessionEnded"
 
 import formStyles from "@/components/form/Form.module.scss"
 import layout from "./AdminAccountEditForm.module.scss"
@@ -38,6 +39,9 @@ const AdminForceLogoutForm = ({ memberId, email, emailTobe }: Props) => {
     const result = await logOutMemberAsAdmin(memberId, notify)
 
     if (!result.success) {
+      if (redirectIfSessionEnded(result.error)) {
+        return
+      }
       setError(result.error ?? "the sessions could not be ended")
       setPending(false)
       return

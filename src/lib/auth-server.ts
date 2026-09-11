@@ -12,6 +12,7 @@ import {
 import { SESSION_COOKIE_NAME, isAdminRole } from "@/lib/auth-plugin"
 import { ADMIN_SECTION_MIN_LEVEL, hasAdminLevel } from "@/lib/adminAccess"
 import { logError } from "@/lib/log"
+import { notLoggedInProblem } from "@/lib/sessionEnded"
 
 export class AuthenticationError extends Error {}
 
@@ -132,7 +133,7 @@ export async function auth(): Promise<Session | null> {
 export async function requireSuperadminSession() {
   const session = await auth()
   if (!session?.user) {
-    return { problem: "not logged in" as const, session: null }
+    return { problem: notLoggedInProblem, session: null }
   }
   if (session.user.role !== "superadmin") {
     return { problem: "not authorized" as const, session: null }
@@ -170,7 +171,7 @@ export async function requireAdminSection(
   // shared, and what a route needing the admin's own id goes on to use
   if (!session?.user?.memberId) {
     return {
-      denied: NextResponse.json({ error: "not logged in" }, { status: 401 }),
+      denied: NextResponse.json({ error: notLoggedInProblem }, { status: 401 }),
       session: null,
     }
   }

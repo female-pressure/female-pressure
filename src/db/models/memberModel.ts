@@ -363,7 +363,8 @@ const fetchAdminMemberById = async function (
   `
   const result = await runQuery<MemberRow>(queryString, [memberId], executor)
   if (result.length < 1 || result.length > 1) {
-    throw new Error("member not found")
+    // its own class, so the member route can tell a deleted member from a failure
+    throw new MemberNotFoundError()
   }
   return toMember(result[0])
 }
@@ -1191,6 +1192,38 @@ async function lockSecondsLeft(
   return result.length > 0 ? result[0].seconds_left : null
 }
 
+type MemberLockState = "held" | "taken" | "expired"
+
+/*
+ * this admin's standing on the record's edit lock, checked before an admin write:
+ * held (hers and current), taken (another admin's and current) or expired (nobody
+ * holds a current lock). null when the record does not exist, so the caller's own
+ * not-found handling answers. invited rows count as held until the inviter has a
+ * column of its own: their admin_id is the inviter, so they cannot be locked
+ */
+async function memberLockState(
+  memberId: string,
+  adminMemberId: string,
+  executor?: Executor
+): Promise<MemberLockState | null> {
+  const query = `
+    SELECT CASE
+             WHEN invited IS NOT NULL
+               OR (admin_id = $2 AND locked_until > current_timestamp) THEN 'held'
+             WHEN locked_until > current_timestamp THEN 'taken'
+             ELSE 'expired'
+           END AS lock_state
+      FROM members
+     WHERE member_id = $1
+  `
+  const result = await runQuery<{ lock_state: MemberLockState }>(
+    query,
+    [memberId, adminMemberId],
+    executor
+  )
+  return result.length > 0 ? result[0].lock_state : null
+}
+
 async function unlockMemberRecord(
   memberId: string,
   adminMemberId: string,
@@ -1265,6 +1298,7 @@ export {
   isRecordLockedByAdmin,
   lockMemberRecord,
   lockSecondsLeft,
+  memberLockState,
   unlockMemberRecord,
   unlockAllRecordsOfAdmin,
   setSubscribeToMailinglist,

@@ -8,6 +8,7 @@ import Link from "next/link"
 
 import { useResettableActionState } from "@/hooks/action"
 import { updateMemberSlugAsAdmin } from "./adminAccountActions"
+import { redirectIfSessionEnded } from "@/lib/sessionEnded"
 import AdminInfoBubble from "./AdminInfoBubble"
 import InfoBubble from "@/components/shared/InfoBubble"
 import FormFlash from "@/components/shared/FormFlash"
@@ -72,6 +73,11 @@ const AdminSlugEditForm = ({
   const [errors, setErrors] = useState<typeof state.errors>(state.errors)
 
   useEffect(() => startTransition(reset), [])
+
+  // the session has ended: the login page says so
+  useEffect(() => {
+    redirectIfSessionEnded(state.error)
+  }, [state.error])
 
   useEffect(() => {
     if (state.errors) {

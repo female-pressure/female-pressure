@@ -5,10 +5,12 @@ import classnames from "classnames"
 import Link from "next/link"
 import { useState } from "react"
 import CommentField from "@/components/admin/CommentField"
+import LockAgainButton from "@/components/admin/LockAgainButton"
 import InputError from "@/components/form/InputError"
 import ConfirmModal from "@/components/shared/ConfirmModal"
 import Modal from "@/components/shared/Modal"
 import { resendCreateAccountLink, revokeApproval } from "./actions"
+import { redirectIfSessionEnded } from "@/lib/sessionEnded"
 import {
   revokeGreeting,
   REVOKE_EMAIL_INTRO,
@@ -26,6 +28,13 @@ interface Props {
   canRevoke: boolean
   removeAccount: (memberId: number) => void
   onRevoked: () => void
+  // the edit lock ran out: actions disabled until "lock again" works
+  lockLost: boolean
+  // another admin holds the record meanwhile: a note instead of the button
+  lockTakenByOther: boolean
+  onRelock: () => void
+  // changes when the record was reloaded after locking again
+  reloadKey: number
 }
 
 export default function PendingAccountDetail({
@@ -34,6 +43,10 @@ export default function PendingAccountDetail({
   canRevoke,
   removeAccount,
   onRevoked,
+  lockLost,
+  lockTakenByOther,
+  onRelock,
+  reloadKey,
 }: Props) {
   const { email, first_name } = account
   const [pending, setPending] = useState(false)
@@ -50,8 +63,20 @@ export default function PendingAccountDetail({
     setPending(true)
     setResendError(null)
     try {
-      const { account_until } = await resendCreateAccountLink(email, first_name)
-      updateAccount({ ...account, account_until })
+      const result = await resendCreateAccountLink(
+        account.member_id.toString(),
+        email,
+        first_name
+      )
+      if (!result.ok) {
+        if (redirectIfSessionEnded(result.error)) {
+          return
+        }
+        setResendError(result.error)
+        setPending(false)
+        return
+      }
+      updateAccount({ ...account, account_until: result.account_until })
       setSent(true)
       setConfirmingResend(false)
     } catch (e: unknown) {
@@ -83,7 +108,7 @@ export default function PendingAccountDetail({
     if (result.ok) {
       removeAccount(account.member_id)
       onRevoked()
-    } else {
+    } else if (!redirectIfSessionEnded(result.error)) {
       setRevokeError(result.error)
     }
   }
@@ -95,6 +120,9 @@ export default function PendingAccountDetail({
         canRevoke && pendingAccountStyles.detailPanelTall
       )}
     >
+      {lockLost && (
+        <LockAgainButton onClick={onRelock} takenByOther={lockTakenByOther} />
+      )}
       <div
         className={classnames(
           styles.detailTopGrid,
@@ -179,11 +207,16 @@ export default function PendingAccountDetail({
           )}
           <span className={styles.detailLabel}>comment</span>
           <CommentField
-            className={styles.detailTopCommentInput}
+            key={reloadKey}
+            className={classnames(
+              styles.detailTopCommentInput,
+              lockLost && styles.lockLost
+            )}
             ariaLabel="admin comment"
             defaultValue={account.comment ?? ""}
             memberId={account.member_id}
             onError={setCommentError}
+            readOnly={lockLost}
           />
         </div>
       </div>
@@ -230,9 +263,10 @@ export default function PendingAccountDetail({
               type="button"
               className={classnames(
                 formStyles.submitButton,
-                adminStyles.resendButton
+                adminStyles.resendButton,
+                lockLost && styles.lockLost
               )}
-              disabled={pending || sent}
+              disabled={pending || sent || lockLost}
               title={`valid until ${account.account_until}`}
             >
               {sent ? "create account link sent" : "resend create account link"}
@@ -244,8 +278,10 @@ export default function PendingAccountDetail({
               type="button"
               className={classnames(
                 formStyles.submitButton,
-                adminStyles.revokeButton
+                adminStyles.revokeButton,
+                lockLost && styles.lockLost
               )}
+              disabled={lockLost}
             >
               revoke approval
             </button>

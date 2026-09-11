@@ -18,6 +18,9 @@ interface Props {
   // caps the scrollable option list; pass a taller value to fit a known-small
   // list (e.g. the link categories) without scrolling
   optionListMaxHeight?: number
+  // greyed and cannot be opened, e.g. in an admin panel whose edit lock is lost.
+  // the trigger is not a native control, so a disabled fieldset does not reach it
+  disabled?: boolean
 }
 
 const CustomSelect = ({
@@ -31,6 +34,7 @@ const CustomSelect = ({
   searchable = false,
   searchPlaceholder = "type to search",
   optionListMaxHeight,
+  disabled = false,
 }: Props) => {
   const [isOpen, setIsOpen] = useState(false)
   const [query, setQuery] = useState("")
@@ -69,6 +73,9 @@ const CustomSelect = ({
   }
 
   const openList = () => {
+    if (disabled) {
+      return
+    }
     setIsOpen(true)
     setActiveIndex(options.findIndex((option) => option.value === selected))
     onOpen?.()
@@ -181,7 +188,9 @@ const CustomSelect = ({
         <div
           className={classnames(styles.selectTrigger, className, {
             [styles.errorTrigger]: error,
+            [styles.disabled]: disabled,
           })}
+          aria-disabled={disabled || undefined}
           onClick={() => {
             openList()
             inputRef.current?.focus()
@@ -196,6 +205,7 @@ const CustomSelect = ({
               isOpen ? searchPlaceholder : (placeholder ?? searchPlaceholder)
             }
             autoComplete="off"
+            disabled={disabled}
             onFocus={(event) => {
               openList()
               event.target.select()
@@ -210,7 +220,9 @@ const CustomSelect = ({
           />
           {arrow}
         </div>
-        {isOpen && <div className={styles.dropdown}>{optionList}</div>}
+        {isOpen && !disabled && (
+          <div className={styles.dropdown}>{optionList}</div>
+        )}
       </div>
     )
   }
@@ -221,8 +233,10 @@ const CustomSelect = ({
       <div
         className={classnames(styles.selectTrigger, className, {
           [styles.errorTrigger]: error,
+          [styles.disabled]: disabled,
         })}
-        tabIndex={0}
+        tabIndex={disabled ? -1 : 0}
+        aria-disabled={disabled || undefined}
         onClick={toggleList}
         onKeyDown={handleKeyDown}
       >
@@ -236,7 +250,9 @@ const CustomSelect = ({
         </span>
         {arrow}
       </div>
-      {isOpen && <div className={styles.dropdown}>{optionList}</div>}
+      {isOpen && !disabled && (
+        <div className={styles.dropdown}>{optionList}</div>
+      )}
     </div>
   )
 }

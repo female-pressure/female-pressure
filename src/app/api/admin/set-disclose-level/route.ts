@@ -3,6 +3,7 @@ import { requireAdminSection } from "@/lib/auth-server"
 import { updateMemberDiscloseLevelAsAdmin } from "@/db/models/memberModel"
 import { discloseLevelSchema } from "@/lib/validation/schemas"
 import { databaseErrorResult } from "@/lib/validation/databaseErrors"
+import { editLockProblem } from "@/lib/editLock"
 
 export async function PUT(req: Request) {
   const { denied, session } = await requireAdminSection("admin-members")
@@ -29,6 +30,16 @@ export async function PUT(req: Request) {
       return NextResponse.json(
         { success: false, error: result.error.flatten() },
         { status: 400 }
+      )
+    }
+    const lockProblem = await editLockProblem(
+      memberId.toString(),
+      String(session.user.memberId)
+    )
+    if (lockProblem) {
+      return NextResponse.json(
+        { success: false, error: lockProblem },
+        { status: 423 }
       )
     }
     const { name, value } = result.data

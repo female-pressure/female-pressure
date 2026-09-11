@@ -1,9 +1,8 @@
 import { NextResponse, NextRequest } from "next/server"
 import { requireAdminSection } from "@/lib/auth-server"
-import { isMemberRecordLocked } from "@/db/models/memberModel"
+import { editLockProblem } from "@/lib/editLock"
 import { getComment, setComment } from "@/db/models/memberCommentModel"
 import { databaseErrorResult } from "@/lib/validation/databaseErrors"
-import { recordLockedError } from "@/lib/validation/errorMessages"
 
 type Params = Promise<{ memberId: string }>
 
@@ -33,16 +32,17 @@ export async function POST(
     return denied
   }
   const { memberId } = await params
-  let isLocked: boolean
+  let lockProblem: string | null
   try {
-    isLocked = await isMemberRecordLocked(memberId, adminMemberId)
+    lockProblem = await editLockProblem(memberId, adminMemberId)
   } catch (error) {
     return NextResponse.json(databaseErrorResult(error), { status: 500 })
   }
-  if (isLocked) {
+  if (lockProblem) {
     // shown to the admin as written, after the field's own "comment could not
-    // be saved", so it has to read as a sentence rather than as a status
-    return NextResponse.json({ error: recordLockedError }, { status: 401 })
+    // be saved", so it has to read as a sentence rather than as a status. 423
+    // rather than 401, which the lock hook reads as an ended session
+    return NextResponse.json({ error: lockProblem }, { status: 423 })
   }
 
   // the comment field cancels the request still in flight on every keystroke,

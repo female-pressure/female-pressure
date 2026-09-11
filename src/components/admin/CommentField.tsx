@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react"
+import { redirectAfterSessionEnded } from "@/lib/sessionEnded"
 
 type Props = {
   ariaLabel: string
@@ -8,6 +9,9 @@ type Props = {
   // the label sits in the parent, above this component, so the message goes up
   // to be rendered there rather than between the label and the box
   onError: (message: string | null) => void
+  // the edit lock is lost: the text stays selectable, nothing can be typed, so
+  // nothing is saved
+  readOnly?: boolean
 }
 
 const DEBOUNCE_MS = 100
@@ -18,6 +22,7 @@ export default function CommentField({
   memberId,
   defaultValue = "",
   onError,
+  readOnly = false,
 }: Props) {
   const [value, setValue] = useState(defaultValue)
   const previousController = useRef<AbortController | null>(null)
@@ -30,6 +35,11 @@ export default function CommentField({
   // code the admin can quote, and our own wording says which of the two calls
   // failed - "could not be saved" would be wrong on the load path.
   async function showFailure(response: Response, message: string) {
+    // the session has ended: the login page says so
+    if (response.status === 401) {
+      redirectAfterSessionEnded()
+      return
+    }
     const body = await response.json().catch(() => ({}))
     if (body.reference) {
       onError(`${message} [code ${body.reference}]`)
@@ -130,6 +140,7 @@ export default function CommentField({
       onChange={(e) => setValue(e.target.value)}
       rows={4}
       aria-label={ariaLabel}
+      readOnly={readOnly}
     />
   )
 }

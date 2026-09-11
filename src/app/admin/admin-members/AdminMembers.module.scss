@@ -218,6 +218,15 @@ $admin-members-grid: 60px minmax(160px, 1fr) minmax(150px, 1fr)
   max-width: 400px;
 }
 
+.lockAgain {
+  width: 100%;
+  max-width: 400px;
+}
+
+.editPanel > .lockAgain {
+  margin-bottom: 0;
+}
+
 .settingsBackButton {
   display: inline-flex;
   align-items: center;
@@ -301,6 +310,18 @@ $admin-members-grid: 60px minmax(160px, 1fr) minmax(150px, 1fr)
 
 .readOnlyFieldset {
   opacity: 0.55;
+  pointer-events: none;
+}
+
+// the edit lock ran out: only what it disabled is greyed, links stay usable
+.lockLostFieldset :disabled,
+.lockLost {
+  opacity: 0.55;
+}
+
+// the profile form's remove and add squares are images and divs with click
+// handlers, which a disabled fieldset does not reach
+.lockLostProfileFieldset {
   pointer-events: none;
 }
 

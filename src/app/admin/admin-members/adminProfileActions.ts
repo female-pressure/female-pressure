@@ -10,7 +10,8 @@ import {
   describeDatabaseError,
   outlinedFields,
 } from "@/lib/validation/databaseErrors"
-import { requireSuperadmin } from "@/lib/auth-server"
+import { requireSuperadminSession } from "@/lib/auth-server"
+import { editLockProblem } from "@/lib/editLock"
 import { MemberNotFoundError, RolledBackErrors } from "@/db/db"
 import { isAbortedTransaction } from "@/db/models/updateSettings"
 import { failedColumns } from "@/db/constraintColumns"
@@ -34,9 +35,16 @@ export async function updateMemberProfileAsAdmin(
   profileData: Member,
   yearDeceased: string
 ) {
-  const authError = await requireSuperadmin()
-  if (authError) {
-    return { error: authError }
+  const { problem, session } = await requireSuperadminSession()
+  if (problem) {
+    return { error: problem }
+  }
+  const lockProblem = await editLockProblem(
+    memberId,
+    String(session.user.memberId)
+  )
+  if (lockProblem) {
+    return { success: false, error: lockProblem }
   }
 
   const status = await getMemberStatus(memberId)

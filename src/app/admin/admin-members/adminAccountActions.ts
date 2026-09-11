@@ -45,6 +45,17 @@ import {
 } from "@/lib/validation/validators"
 import { logError } from "@/lib/log"
 import { databaseErrorResult } from "@/lib/validation/databaseErrors"
+import { editLockProblem } from "@/lib/editLock"
+
+// the check every write here starts with: a superadmin, holding a current edit
+// lock on the record. the message to refuse with, or null
+async function superadminWriteProblem(memberId: string) {
+  const { problem, session } = await requireSuperadminSession()
+  if (problem) {
+    return problem
+  }
+  return await editLockProblem(memberId, String(session.user.memberId))
+}
 
 // what the display name, slug and admin status forms get back. on success it
 // carries the member as stored now, so the panel shows the change at once.
@@ -59,9 +70,9 @@ export async function updateDisplayNameAsAdmin(
   memberId: string,
   displayName: string
 ): Promise<AdminAccountSaveResult> {
-  const authError = await requireSuperadmin()
-  if (authError) {
-    return { success: false, error: authError }
+  const writeError = await superadminWriteProblem(memberId)
+  if (writeError) {
+    return { success: false, error: writeError }
   }
 
   const status = await getMemberStatus(memberId)
@@ -149,9 +160,9 @@ export async function updateMemberSlugAsAdmin(
   slugRaw: string,
   slugCount: string
 ): Promise<AdminAccountSaveResult> {
-  const authError = await requireSuperadmin()
-  if (authError) {
-    return { success: false, error: authError }
+  const writeError = await superadminWriteProblem(memberId)
+  if (writeError) {
+    return { success: false, error: writeError }
   }
 
   const status = await getMemberStatus(memberId)
@@ -228,9 +239,9 @@ export async function updateAdminStatusAsAdmin(
   memberId: string,
   adminStatus: string | null
 ): Promise<AdminAccountSaveResult> {
-  const authError = await requireSuperadmin()
-  if (authError) {
-    return { success: false, error: authError }
+  const writeError = await superadminWriteProblem(memberId)
+  if (writeError) {
+    return { success: false, error: writeError }
   }
 
   const status = await getMemberStatus(memberId)
@@ -260,9 +271,9 @@ export async function updateMemberCommentAsAdmin(
   memberId: string,
   comment: string
 ) {
-  const authError = await requireSuperadmin()
-  if (authError) {
-    return { success: false, error: authError }
+  const writeError = await superadminWriteProblem(memberId)
+  if (writeError) {
+    return { success: false, error: writeError }
   }
 
   try {
@@ -288,9 +299,9 @@ export async function updateMemberCommentAsAdmin(
 }
 
 export async function deleteMemberAsAdmin(memberId: string) {
-  const authError = await requireSuperadmin()
-  if (authError) {
-    return { success: false, error: authError }
+  const writeError = await superadminWriteProblem(memberId)
+  if (writeError) {
+    return { success: false, error: writeError }
   }
 
   const status = await getMemberStatus(memberId)
@@ -340,6 +351,13 @@ export async function logOutMemberAsAdmin(
   if (problem) {
     return { success: false, error: problem }
   }
+  const lockProblem = await editLockProblem(
+    memberId,
+    String(session.user.memberId)
+  )
+  if (lockProblem) {
+    return { success: false, error: lockProblem }
+  }
 
   // read before the delete: nothing here depends on the sessions, but the
   // address is worth having in hand before anything is destroyed
@@ -375,9 +393,9 @@ export async function logOutMemberAsAdmin(
 // incomplete invited row and emails the invitee that the invitation is no
 // longer valid. Mirrors revokeApproval for normal pending accounts.
 export async function revokeInvite(memberId: string) {
-  const authError = await requireSuperadmin()
-  if (authError) {
-    return { success: false, error: authError }
+  const writeError = await superadminWriteProblem(memberId)
+  if (writeError) {
+    return { success: false, error: writeError }
   }
 
   const member = await deleteInvitedMember(memberId)
@@ -403,9 +421,9 @@ export async function revokeInvite(memberId: string) {
  * email_verify_until from invite_verify when the hash changes.
  */
 export async function resendInvite(memberId: string) {
-  const authError = await requireSuperadmin()
-  if (authError) {
-    return { success: false, error: authError }
+  const writeError = await superadminWriteProblem(memberId)
+  if (writeError) {
+    return { success: false, error: writeError }
   }
 
   const randomString = createRandomString(64)

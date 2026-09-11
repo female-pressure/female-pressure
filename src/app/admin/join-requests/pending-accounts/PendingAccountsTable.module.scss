@@ -46,12 +46,18 @@ $pending-accounts-grid: minmax(135px, 0.85fr) minmax(140px, 0.9fr)
 }
 
 .wrapperDetailOpen {
-  padding-bottom: 490px;
+  padding-bottom: calc(490px + var(--pa-lock-extra, 0px));
 }
 
 // Reserve extra space below when the revoke button adds a second stacked row.
 .wrapperDetailOpenTall {
-  padding-bottom: 550px;
+  padding-bottom: calc(550px + var(--pa-lock-extra, 0px));
+}
+
+// the "lock again" button or the red bar at the top of the panel; set on the
+// wrapper, so the panel inside grows with the space reserved for it
+.wrapperLockLost {
+  --pa-lock-extra: 56px;
 }
 
 .commentIcon {
@@ -70,14 +76,14 @@ $pending-accounts-grid: minmax(135px, 0.85fr) minmax(140px, 0.9fr)
   display: flex;
   flex-direction: column;
   min-height: 0;
-  max-height: 470px;
+  max-height: calc(470px + var(--pa-lock-extra, 0px));
   overflow: auto;
 }
 
 // Taller panel when the revoke button is shown (admin/superadmin), so the
 // stacked button isn't clipped. Must follow .detailPanel to win on max-height.
 .detailPanelTall {
-  max-height: 540px;
+  max-height: calc(540px + var(--pa-lock-extra, 0px));
 }
 
 .detailTopGrid {

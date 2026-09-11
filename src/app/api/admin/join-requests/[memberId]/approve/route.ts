@@ -11,6 +11,7 @@ import { getMaxCatalogInterval } from "@/db/models/maxCatalogModel"
 import { formatDuration } from "@/lib/timeFormat"
 import { composeApproveEmail } from "@/email/ApproveEmail"
 import { logError } from "@/lib/log"
+import { editLockProblem } from "@/lib/editLock"
 
 type RouteContext = {
   params: Promise<{ memberId: string }>
@@ -25,13 +26,18 @@ const approveBodySchema = z.object({
 })
 
 export async function POST(req: NextRequest, context: RouteContext) {
-  const { denied } = await requireAdminSection("join-requests")
+  const { denied, adminMemberId } = await requireAdminSection("join-requests")
   if (denied) {
     return denied
   }
   try {
     const { memberId } = await context.params
     const { intro, outro } = approveBodySchema.parse(await req.json())
+
+    const lockProblem = await editLockProblem(memberId, adminMemberId)
+    if (lockProblem) {
+      return NextResponse.json({ error: lockProblem }, { status: 423 })
+    }
 
     const token = createRandomString(64)
     const result = await approveMemberApplication(memberId, token)

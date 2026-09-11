@@ -5,6 +5,7 @@ import classnames from "classnames"
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import CommentField from "@/components/admin/CommentField"
+import LockAgainButton from "@/components/admin/LockAgainButton"
 import InputError from "@/components/form/InputError"
 import { DECLINE_BODY_DEFAULT } from "./messages"
 import {
@@ -36,6 +37,13 @@ interface Props {
     payload: { message: string } | { intro: string; outro: string }
   ) => void
   onDeclineTemplateChange?: (useDuplicate: boolean) => void
+  // the edit lock ran out: actions disabled until "lock again" works
+  lockLost: boolean
+  // another admin holds the record meanwhile: a note instead of the button
+  lockTakenByOther: boolean
+  onRelock: () => void
+  // changes when the record was reloaded after locking again
+  reloadKey: number
 }
 
 export default function JoinRequestDetail({
@@ -45,6 +53,10 @@ export default function JoinRequestDetail({
   declineRequest,
   deleteRequest,
   onDeclineTemplateChange,
+  lockLost,
+  lockTakenByOther,
+  onRelock,
+  reloadKey,
 }: Props) {
   const [commentError, setCommentError] = useState<string | null>(null)
   const [approveIntro, setApproveIntro] = useState("")
@@ -62,8 +74,10 @@ export default function JoinRequestDetail({
   // nothing here can be acted on until the applicant has verified their email:
   // the actions are refused server-side anyway, and the message drafts would
   // never be sent. read-only rather than disabled keeps them selectable and
-  // picks up .detailTextarea:read-only { cursor: default }.
-  const canAct = !!request.email_verified
+  // picks up .detailTextarea:read-only { cursor: default }. the same once the
+  // edit lock is lost, greyed then as well.
+  const canAct = !!request.email_verified && !lockLost
+  const lockLostClass = lockLost && styles.lockLost
 
   useEffect(() => {
     const hello = greeting(request.first_name ?? "")
@@ -86,6 +100,9 @@ export default function JoinRequestDetail({
         useDuplicateTemplate && styles.detailPanelDupTemplate
       )}
     >
+      {lockLost && (
+        <LockAgainButton onClick={onRelock} takenByOther={lockTakenByOther} />
+      )}
       <div className={styles.detailTopGrid}>
         <div
           className={classnames(
@@ -166,11 +183,13 @@ export default function JoinRequestDetail({
           )}
           <label className={styles.detailLabel}>comment</label>
           <CommentField
-            className={styles.detailTopCommentInput}
+            key={reloadKey}
+            className={classnames(styles.detailTopCommentInput, lockLostClass)}
             ariaLabel="admin comment"
             defaultValue={request.comment ?? ""}
             memberId={request.member_id}
             onError={setCommentError}
+            readOnly={lockLost}
           />
         </div>
       </div>
@@ -220,7 +239,8 @@ export default function JoinRequestDetail({
                 className={classnames(
                   styles.detailTextarea,
                   styles.approveTextarea,
-                  styles.composerIntro
+                  styles.composerIntro,
+                  lockLostClass
                 )}
                 aria-label="approval message intro"
                 readOnly={!canAct}
@@ -244,7 +264,8 @@ export default function JoinRequestDetail({
                 className={classnames(
                   styles.detailTextarea,
                   styles.approveTextarea,
-                  styles.composerSegment
+                  styles.composerSegment,
+                  lockLostClass
                 )}
                 aria-label="approval message closing"
                 readOnly={!canAct}
@@ -258,7 +279,8 @@ export default function JoinRequestDetail({
             type="button"
             className={classnames(
               styles.detailActionButton,
-              styles.approveButton
+              styles.approveButton,
+              lockLostClass
             )}
             disabled={!canAct}
             onClick={() =>
@@ -306,7 +328,8 @@ export default function JoinRequestDetail({
                     className={classnames(
                       styles.detailTextarea,
                       styles.declineTextarea,
-                      styles.composerIntro
+                      styles.composerIntro,
+                      lockLostClass
                     )}
                     aria-label="decline message intro"
                     readOnly={!canAct}
@@ -328,7 +351,8 @@ export default function JoinRequestDetail({
                     className={classnames(
                       styles.detailTextarea,
                       styles.declineTextarea,
-                      styles.composerIntro
+                      styles.composerIntro,
+                      lockLostClass
                     )}
                     aria-label="decline message closing"
                     readOnly={!canAct}
@@ -342,7 +366,8 @@ export default function JoinRequestDetail({
                   className={classnames(
                     styles.detailTextarea,
                     styles.declineTextarea,
-                    styles.composerSegment
+                    styles.composerSegment,
+                    lockLostClass
                   )}
                   aria-label="decline message"
                   readOnly={!canAct}
@@ -357,7 +382,8 @@ export default function JoinRequestDetail({
             type="button"
             className={classnames(
               styles.detailActionButton,
-              styles.declineButton
+              styles.declineButton,
+              lockLostClass
             )}
             disabled={!canAct}
             onClick={() =>
@@ -407,7 +433,8 @@ export default function JoinRequestDetail({
             type="button"
             className={classnames(
               styles.detailActionButton,
-              styles.deleteButton
+              styles.deleteButton,
+              lockLostClass
             )}
             disabled={!canAct}
             onClick={() => deleteRequest(request)}

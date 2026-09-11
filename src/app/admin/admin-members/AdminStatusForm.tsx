@@ -7,6 +7,7 @@ import classnames from "classnames"
 
 import { useResettableActionState } from "@/hooks/action"
 import { updateAdminStatusAsAdmin } from "./adminAccountActions"
+import { redirectIfSessionEnded } from "@/lib/sessionEnded"
 import CustomSelect from "@/components/form/CustomSelect"
 import FormFlash from "@/components/shared/FormFlash"
 import SubmitButton from "@/components/form/SubmitButton"
@@ -19,6 +20,8 @@ interface Props {
   adminStatus: string | null
   adminStatuses: string[]
   onSaved: (member: Member) => void
+  // the edit lock ran out: the select is not reached by the disabled fieldset
+  disabled?: boolean
 }
 
 const NONE = "none"
@@ -28,6 +31,7 @@ const AdminStatusForm = ({
   adminStatus,
   adminStatuses,
   onSaved,
+  disabled = false,
 }: Props) => {
   const [value, setValue] = useState(adminStatus ?? NONE)
   const [savedValue, setSavedValue] = useState(adminStatus ?? NONE)
@@ -55,6 +59,11 @@ const AdminStatusForm = ({
 
   useEffect(() => startTransition(reset), [])
 
+  // the session has ended: the login page says so
+  useEffect(() => {
+    redirectIfSessionEnded(state.error)
+  }, [state.error])
+
   useEffect(() => {
     if (state.success && state.member) {
       setSavedValue(value)
@@ -76,6 +85,7 @@ const AdminStatusForm = ({
             onChange={(value) => setValue(value ?? NONE)}
             options={options}
             className={formStyles.input}
+            disabled={disabled}
           />
         </div>
       </div>

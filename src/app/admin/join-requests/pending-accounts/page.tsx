@@ -23,7 +23,13 @@ export default async function PendingAccountsPage() {
     <>
       <ScrollToTopOnMount />
       <h1>pending accounts</h1>
-      <PendingAccountsTable accounts={pendingAccounts} canRevoke={canRevoke} />
+      <PendingAccountsTable
+        accounts={pendingAccounts}
+        canRevoke={canRevoke}
+        adminMemberId={
+          session?.user?.memberId ? String(session.user.memberId) : null
+        }
+      />
     </>
   )
 }

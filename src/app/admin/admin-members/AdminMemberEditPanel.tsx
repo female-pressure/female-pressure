@@ -10,6 +10,7 @@ import { useState } from "react"
 
 import AdminProfileEditForm from "./AdminProfileEditForm"
 import AdminAccountEditForm from "./AdminAccountEditForm"
+import LockAgainButton from "@/components/admin/LockAgainButton"
 import arrowLeft from "../../../../public/symbols/arrow-left.svg"
 
 import profileStyles from "@/app/member/profile-settings/ProfileSettingsForm.module.scss"
@@ -29,6 +30,11 @@ interface Props {
   onBack: () => void
   onDeleted: () => void
   onRevoked: () => void
+  // the edit lock ran out: the forms are disabled until "lock again" works
+  lockLost: boolean
+  // another admin holds the record meanwhile: a note instead of the button
+  lockTakenByOther: boolean
+  onRelock: () => void
 }
 
 export type SettingsPanel = "profile" | "account"
@@ -47,6 +53,9 @@ const AdminMemberEditPanel = ({
   onBack,
   onDeleted,
   onRevoked,
+  lockLost,
+  lockTakenByOther,
+  onRelock,
 }: Props) => {
   // the action/model layer keys members by string id (it matches the
   // session-derived adminMemberId). member.memberId is the int PK, so convert
@@ -111,6 +120,14 @@ const AdminMemberEditPanel = ({
         </div>
       </div>
 
+      {lockLost && (
+        <LockAgainButton
+          onClick={onRelock}
+          takenByOther={lockTakenByOther}
+          className={styles.lockAgain}
+        />
+      )}
+
       {activePanel === "profile" && (
         <AdminProfileEditForm
           memberId={memberId}
@@ -120,6 +137,7 @@ const AdminMemberEditPanel = ({
           availableWorkFields={availableWorkFields}
           maxCatalogLimits={maxCatalogLimits}
           onSaved={setFormData}
+          lockLost={lockLost}
         />
       )}
 
@@ -136,6 +154,7 @@ const AdminMemberEditPanel = ({
           }
           onDeleted={onDeleted}
           onRevoked={onRevoked}
+          lockLost={lockLost}
         />
       )}
     </div>

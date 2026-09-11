@@ -6,18 +6,23 @@ import { sendMail } from "@/lib/email"
 import { deleteMemberApplication } from "@/db/models/memberApplicationModel"
 import { composeDeclineDuplicateEmail } from "@/email/declineEmail"
 import { logError } from "@/lib/log"
+import { editLockProblem } from "@/lib/editLock"
 
 type RouteContext = {
   params: Promise<{ memberId: string }>
 }
 
 export async function POST(req: NextRequest, context: RouteContext) {
-  const { denied } = await requireAdminSection("join-requests")
+  const { denied, adminMemberId } = await requireAdminSection("join-requests")
   if (denied) {
     return denied
   }
   try {
     const { memberId } = await context.params
+    const lockProblem = await editLockProblem(memberId, adminMemberId)
+    if (lockProblem) {
+      return NextResponse.json({ error: lockProblem }, { status: 423 })
+    }
     const applicant = await deleteMemberApplication(memberId)
     if (!applicant) {
       return NextResponse.json(

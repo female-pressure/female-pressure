@@ -15,6 +15,7 @@ import {
   getMaxCatalogInterval,
 } from "@/db/models/maxCatalogModel"
 import { formatDuration } from "@/lib/timeFormat"
+import { auth } from "@/lib/auth-server"
 import AdminMembersTable from "./AdminMembersTable"
 
 export const metadata: Metadata = GenerateMetaData({
@@ -50,6 +51,7 @@ export default async function AdminMembersPage({
     availablePronouns,
     availableStatuses,
     maxCatalogLimits,
+    session,
   ] = await Promise.all([
     fetchSingleMembers(),
     getGenres(),
@@ -58,6 +60,7 @@ export default async function AdminMembersPage({
     getPronouns(),
     getMemberStatuses(),
     getMaxCatalog(),
+    auth(),
   ])
   const slugChangeInterval = formatDuration(
     await getMaxCatalogInterval("names", "slug_update")
@@ -90,6 +93,9 @@ export default async function AdminMembersPage({
           initialPronouns={initialPronouns}
           initialOverIds={initialOverIds}
           overLabel={over ?? null}
+          adminMemberId={
+            session?.user?.memberId ? String(session.user.memberId) : null
+          }
         />
       </Suspense>
     </>
