@@ -255,6 +255,9 @@ const JoinRequestsTable = ({
       }
       setRequestToDelete(null)
       deleteSuccess("join request deleted")
+    } catch {
+      // no connection
+      setDeleteRequestError("could not delete join request")
     } finally {
       setIsDeletingRequest(false)
     }
@@ -262,14 +265,20 @@ const JoinRequestsTable = ({
 
   // the reloaded list, or null when it could not be loaded
   async function reloadRequests(): Promise<JoinRequest[] | null> {
-    const response = await fetch("/api/admin/join-requests/", {
-      method: "GET",
-      headers: { "Content-Type": "application/json" },
-    })
-    if (!response.ok) {
+    let result
+    try {
+      const response = await fetch("/api/admin/join-requests/", {
+        method: "GET",
+        headers: { "Content-Type": "application/json" },
+      })
+      if (!response.ok) {
+        return null
+      }
+      result = await response.json()
+    } catch {
+      // no connection: the list stays as it is
       return null
     }
-    const result = await response.json()
     const activeFilter =
       variant === "incomplete"
         ? (request: JoinRequest) =>
@@ -306,14 +315,18 @@ const JoinRequestsTable = ({
     { member_id }: JoinRequest,
     { intro, outro }: { intro: string; outro: string }
   ) {
-    const response = await fetch(
-      `/api/admin/join-requests/${member_id}/approve`,
-      {
+    let response: Response
+    try {
+      response = await fetch(`/api/admin/join-requests/${member_id}/approve`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ intro, outro }),
-      }
-    )
+      })
+    } catch {
+      // no connection
+      showError("join request could not be approved")
+      return
+    }
     if (!response.ok) {
       await showActionFailure(response, "join request could not be approved")
       return
@@ -325,14 +338,18 @@ const JoinRequestsTable = ({
     { member_id }: JoinRequest,
     payload: { message: string } | { intro: string; outro: string }
   ) {
-    const response = await fetch(
-      `/api/admin/join-requests/${member_id}/decline`,
-      {
+    let response: Response
+    try {
+      response = await fetch(`/api/admin/join-requests/${member_id}/decline`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
-      }
-    )
+      })
+    } catch {
+      // no connection
+      showError("join request could not be declined")
+      return
+    }
     if (!response.ok) {
       await showActionFailure(response, "join request could not be declined")
       return

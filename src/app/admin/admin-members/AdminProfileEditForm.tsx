@@ -229,11 +229,18 @@ const AdminProfileEditForm = ({
   }, [state])
 
   const handleDiscloseChange = async (name: string, value: DiscloseLevel) => {
-    const result = await fetch("/api/admin/set-disclose-level", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ memberId, name, value }),
-    })
+    let result: Response
+    try {
+      result = await fetch("/api/admin/set-disclose-level", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ memberId, name, value }),
+      })
+    } catch {
+      // no connection
+      setFlashMessage({ message: profileUpdateFailed, variant: "error" })
+      return
+    }
     if (result.status === 401) {
       redirectAfterSessionEnded()
       return
