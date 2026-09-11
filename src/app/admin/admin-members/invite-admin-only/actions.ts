@@ -26,13 +26,13 @@ export async function inviteAdminOnly(
   _prevState: InviteAdminOnlyState,
   formData: FormData
 ): Promise<InviteAdminOnlyState> {
-  // only a superadmin may invite; the acting superadmin becomes the row's admin_id
+  // only a superadmin may invite; the acting superadmin becomes the row's inviter_id
   const { problem, session } = await requireSuperadminSession()
   if (problem) {
     return { success: false, error: problem }
   }
-  const adminId = session.user.memberId
-  if (!adminId) {
+  const inviterId = session.user.memberId
+  if (!inviterId) {
     return { success: false, error: "not authorized" }
   }
 
@@ -66,7 +66,7 @@ export async function inviteAdminOnly(
   const randomString = createRandomString(64)
   let memberId: string
   try {
-    const result = await createAdminOnlyInvite(data, adminId, randomString)
+    const result = await createAdminOnlyInvite(data, inviterId, randomString)
     if (result === null) {
       return { success: false, error: "invite could not be created" }
     }

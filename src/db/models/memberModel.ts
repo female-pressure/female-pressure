@@ -1198,8 +1198,7 @@ type MemberLockState = "held" | "taken" | "expired"
  * this admin's standing on the record's edit lock, checked before an admin write:
  * held (hers and current), taken (another admin's and current) or expired (nobody
  * holds a current lock). null when the record does not exist, so the caller's own
- * not-found handling answers. invited rows count as held until the inviter has a
- * column of its own: their admin_id is the inviter, so they cannot be locked
+ * not-found handling answers.
  */
 async function memberLockState(
   memberId: string,
@@ -1208,8 +1207,7 @@ async function memberLockState(
 ): Promise<MemberLockState | null> {
   const query = `
     SELECT CASE
-             WHEN invited IS NOT NULL
-               OR (admin_id = $2 AND locked_until > current_timestamp) THEN 'held'
+             WHEN admin_id = $2 AND locked_until > current_timestamp THEN 'held'
              WHEN locked_until > current_timestamp THEN 'taken'
              ELSE 'expired'
            END AS lock_state
@@ -1240,9 +1238,7 @@ async function unlockMemberRecord(
 
 /*
  * releases every edit lock one admin holds, for when all her sessions end and
- * nothing is left that could release them. invited rows are left out: there
- * admin_id is the inviting superadmin, not a lock, and the members trigger
- * refuses to change it.
+ * nothing is left that could release them.
  */
 async function unlockAllRecordsOfAdmin(
   adminMemberId: string,
@@ -1252,7 +1248,6 @@ async function unlockAllRecordsOfAdmin(
     UPDATE members
        SET admin_id = NULL
      WHERE admin_id = $1
-       AND invited IS NULL
   `
   return await runUpdateQuery(query, [adminMemberId], executor)
 }

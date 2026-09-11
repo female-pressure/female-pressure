@@ -181,9 +181,8 @@ export function useEditLock(memberId: number | null, callbacks: Callbacks) {
           return
         }
         if (!isLocked) {
-          // nobody holds it and nothing was locked: an invited row, whose
-          // admin_id is the inviter until that has a column of its own, or a
-          // row deleted meanwhile, which the reload finds
+          // nobody holds it and nothing was locked: a row deleted meanwhile,
+          // which the reload finds
           regained()
           return
         }

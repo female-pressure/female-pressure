@@ -570,7 +570,7 @@ async function createAdminOnlyInvite(
     lastName: string
     adminStatus: AdminLevel
   },
-  adminId: string,
+  inviterId: string,
   emailVerificationToken: string
 ): Promise<MemberId | null> {
   const queryString = `
@@ -579,7 +579,7 @@ async function createAdminOnlyInvite(
         , first_name
         , last_name
         , invited
-        , admin_id
+        , inviter_id
         , gdpr_consent
         , special_gender
         , email_verify_hash
@@ -603,7 +603,7 @@ async function createAdminOnlyInvite(
     data.firstName,
     data.lastName,
     data.adminStatus,
-    adminId,
+    inviterId,
     emailVerificationToken,
   ])
   return result[0] ? result[0].member_id.toString() : null
