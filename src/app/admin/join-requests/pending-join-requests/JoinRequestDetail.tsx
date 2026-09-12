@@ -13,9 +13,9 @@ import {
   APPROVE_OUTRO_DEFAULT,
   APPROVE_LINK_INSTRUCTION,
   LINK_PLACEHOLDER,
-  greeting,
   approveValidityLine,
 } from "@/email/ApproveEmail"
+import { greeting } from "@/email/signature"
 import {
   DECLINE_DUP_INTRO_DEFAULT,
   DECLINE_DUP_OUTRO_DEFAULT,

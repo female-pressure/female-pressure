@@ -6,6 +6,7 @@
 // decline endpoint, so the preview and the sent email can never drift apart.
 
 import { buildUrl } from "@/lib/app"
+import { ADMIN_SIGNOFF } from "./signature"
 
 // Editable defaults shown in the admin panel.
 export const DECLINE_DUP_INTRO_DEFAULT = `thank you for your application! it looks like you may already have a profile with female:pressure, so we haven’t created a new one to avoid a duplicate entry.
@@ -14,8 +15,7 @@ if you’ve been part of the network before, you likely already have a profile. 
 
 export const DECLINE_DUP_OUTRO_DEFAULT = `if you don’t have a profile yet and think this is a mistake, please reply to info@femalepressure.net and we’ll gladly sort it out with you.
 
-all the best,
-your f:p admin squad`
+${ADMIN_SIGNOFF}`
 
 // Fixed, non-editable link block. The placeholders are shown in the admin
 // preview; the real URLs are injected on send by composeDeclineDuplicateEmail().

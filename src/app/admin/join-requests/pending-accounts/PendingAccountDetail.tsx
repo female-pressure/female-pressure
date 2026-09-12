@@ -12,10 +12,10 @@ import Modal from "@/components/shared/Modal"
 import { resendCreateAccountLink, revokeApproval } from "./actions"
 import { redirectIfSessionEnded } from "@/lib/sessionEnded"
 import {
-  revokeGreeting,
   REVOKE_EMAIL_INTRO,
   REVOKE_EMAIL_CLOSING,
 } from "@/email/RevokeApprovalEmail"
+import { greeting } from "@/email/signature"
 
 import formStyles from "@/components/form/Form.module.scss"
 import adminStyles from "../../admin.module.scss"
@@ -321,7 +321,7 @@ export default function PendingAccountDetail({
             </div>
             <div className={pendingAccountStyles.revokePreview}>
               <p className={pendingAccountStyles.revokePreviewLine}>
-                {revokeGreeting(first_name)}
+                {greeting(first_name)}
               </p>
               <p className={pendingAccountStyles.revokePreviewLine}>
                 {REVOKE_EMAIL_INTRO}

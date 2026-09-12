@@ -6,14 +6,15 @@
 // both the admin UI (for the live preview) and the send endpoint, so the preview and
 // the sent email can never drift apart.
 
+import { ADMIN_SIGNOFF } from "./signature"
+
 // Editable defaults shown in the admin panel.
 export const APPROVE_INTRO_DEFAULT =
   "thank you very much for your application and welcome to our network!"
 
 export const APPROVE_OUTRO_DEFAULT = `once your account is created, you will be able to complete your profile on the female:pressure website.
 
-all the best,
-your f:p admin squad`
+${ADMIN_SIGNOFF}`
 
 // Fixed, non-editable pieces.
 export const APPROVE_LINK_INSTRUCTION =
@@ -21,8 +22,6 @@ export const APPROVE_LINK_INSTRUCTION =
 
 // Placeholder shown in the admin preview where the real link is injected on send.
 export const LINK_PLACEHOLDER = "[create account link]"
-
-export const greeting = (firstName: string): string => `dear ${firstName},`
 
 export const approveValidityLine = (validity: string): string =>
   `this link will remain valid for maximum ${validity} and becomes invalid as soon as you have created your account.`

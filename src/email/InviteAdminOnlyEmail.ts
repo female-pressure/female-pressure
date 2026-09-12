@@ -1,5 +1,6 @@
 import type Email from "@/interfaces/Email"
 import footer from "./footer"
+import { greeting, MACHINE_SIGNOFF } from "./signature"
 
 const InviteAdminOnlyEmail = (
   greetingName: string,
@@ -7,7 +8,7 @@ const InviteAdminOnlyEmail = (
   linkValidity: string
 ): Email => ({
   subject: "your female:pressure admin invitation",
-  body: `dear ${greetingName},
+  body: `${greeting(greetingName)}
 
 you have been invited to join the female:pressure admin team.
 
@@ -16,9 +17,7 @@ ${inviteLink}
 
 this link is valid for ${linkValidity} and becomes invalid as soon as you have created your account.
 
-
-best wishes,
-machine@femalepressure.net
+${MACHINE_SIGNOFF}
 `,
   footer,
 })

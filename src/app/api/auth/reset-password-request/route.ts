@@ -17,13 +17,13 @@ export async function POST(req: NextRequest) {
     const data: { email: string } = await req.json()
     const resetPasswordToken = createRandomString(64)
 
-    const [result, validityMinutes] = await Promise.all([
+    const [resetRows, validityMinutes] = await Promise.all([
       createPasswordResetHash(data.email, resetPasswordToken),
       getMaxCatalogInterval("members", "pw_reset"),
     ])
 
     // no password reset hash was created
-    if (!result) {
+    if (resetRows.length === 0) {
       const possibleMember = await findPossibleMemberByEmail(data.email)
 
       if (possibleMember === null) {
@@ -45,7 +45,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ nextState: member_status })
     }
 
-    if (result > 1) {
+    if (resetRows.length > 1) {
       // Should never happen - multiple records found
       return NextResponse.json(
         { errors: ["multiple-records-found"] },
@@ -56,12 +56,17 @@ export async function POST(req: NextRequest) {
     const resetPasswordUrl = buildUrl("member/reset-password", {
       token: resetPasswordToken,
     })
-    const resetPasswordEmail = ResetPasswordEmail(resetPasswordUrl)
+    const linkValidity = formatDuration(validityMinutes)
+    const resetPasswordEmail = ResetPasswordEmail(
+      resetRows[0].greeting_name ?? "",
+      resetPasswordUrl,
+      linkValidity
+    )
     await sendMail(data.email, resetPasswordEmail)
 
     return NextResponse.json({
       nextState: "success",
-      linkValidity: formatDuration(validityMinutes),
+      linkValidity,
     })
   } catch (e) {
     logError(e)

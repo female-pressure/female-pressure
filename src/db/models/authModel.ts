@@ -82,6 +82,11 @@ const loginWithEmail = async function (
   return await runQuery(queryString, filter)
 }
 
+/*
+ * Sets the password reset hash and returns one row per member it matched, so
+ * the caller can both count the matches (none / one / the impossible several)
+ * and greet the member by name in the reset email.
+ */
 const createPasswordResetHash = async function (email: string, token: string) {
   const query = `
     UPDATE members
@@ -89,9 +94,10 @@ const createPasswordResetHash = async function (email: string, token: string) {
      WHERE email = $1
        AND member_status > 'approved'
        AND old_login IS NULL
+ RETURNING coalesce(nickname, first_name) AS greeting_name
   `
   const filter = [email, token]
-  return await runUpdateQuery(query, filter)
+  return await runQuery<{ greeting_name: string | null }>(query, filter)
 }
 
 /*
