@@ -108,6 +108,10 @@ CI/CD runs on github actions. Every push runs the checks: format, lint,
 typecheck and tests. Opening, updating or reopening a pull request runs
 the checks, builds the app and deploys it to staging.
 
+Dependabot pull requests are the exception: they skip the staging deploy and
+run a build-only job instead. github actions does not give Dependabot runs
+access to the repository secrets that the deploy step needs.
+
 The production workflow is not live yet: its deploy step still calls
 ./deploy staging.
 
