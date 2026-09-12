@@ -33,7 +33,7 @@ export default async function ForbiddenPage() {
   // role confirms it. deciding on the role alone gave a logged-in non-admin the
   // admin header on /admin, and gave an admin the admin header on the member
   // pages that call forbidden() as well
-  const adminFace = !!path?.startsWith("/admin") && !!session.user.isAdmin
+  const adminFace = !!path?.startsWith("/admin") && session.user.isAdmin
 
   // the heading takes the admin tint only in the admin face; the public one
   // keeps the site's normal h1 colour
