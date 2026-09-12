@@ -15,7 +15,7 @@ import { PaginationFooter } from "@/components/admin/PaginationFooter"
 
 import Modal from "@/components/shared/Modal"
 import styles from "../../join-requests/pending-join-requests/JoinRequestsTable.module.scss"
-import subscriptionStyles from "./SubscriptionRequestsTable.module.scss"
+import pageStyles from "./SubscriptionRequests.module.scss"
 import adminStyles from "../../admin.module.scss"
 
 type SortKey =
@@ -135,14 +135,23 @@ const SubscriptionRequestsTable = ({ requests }: Props) => {
 
   return (
     <div className={styles.wrapper}>
-      <PageSizeControl pageSize={pageSize} setPageSize={handlePageSizeChange} />
+      <div className={styles.controlsRow}>
+        {requests.length > 0 && (
+          <span className={styles.countLabel}>
+            {requests.length}{" "}
+            {requests.length === 1 ? "new subscription" : "new subscriptions"}
+          </span>
+        )}
+        <PageSizeControl
+          pageSize={pageSize}
+          setPageSize={handlePageSizeChange}
+          className={styles.controlsRowEnd}
+        />
+      </div>
 
       <div className={styles.tableContainer}>
         <div
-          className={classnames(
-            styles.tableHeader,
-            subscriptionStyles.tableHeader
-          )}
+          className={classnames(styles.tableHeader, pageStyles.newTableHeader)}
         >
           {(
             [
@@ -189,10 +198,7 @@ const SubscriptionRequestsTable = ({ requests }: Props) => {
           )}
           {pagedRequests.map((request) => (
             <div
-              className={classnames(
-                styles.tableRow,
-                subscriptionStyles.tableRow
-              )}
+              className={classnames(styles.tableRow, pageStyles.newTableRow)}
               key={`${request.member_id}-${request.request}`}
             >
               <div className={styles.tableCell}>
@@ -211,10 +217,10 @@ const SubscriptionRequestsTable = ({ requests }: Props) => {
               </div>
               <div className={styles.tableCell}>{request.greeting_name}</div>
               <div className={styles.tableCell}>
-                <span className={subscriptionStyles.emailCellContent}>
+                <span className={pageStyles.emailCellContent}>
                   <button
                     type="button"
-                    className={subscriptionStyles.copyEmailButton}
+                    className={pageStyles.copyEmailButton}
                     onClick={(event) => {
                       event.preventDefault()
                       event.stopPropagation()
@@ -230,7 +236,7 @@ const SubscriptionRequestsTable = ({ requests }: Props) => {
                       alt="copy email"
                     />
                   </button>
-                  <span className={subscriptionStyles.emailText}>
+                  <span className={pageStyles.emailText}>
                     {request.email_address}
                   </span>
                 </span>

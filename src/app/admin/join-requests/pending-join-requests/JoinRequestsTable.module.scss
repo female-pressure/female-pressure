@@ -11,6 +11,21 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
   padding-bottom: 24px;
 }
 
+.controlsRow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+// keeps the page size control on the right whether or not a count is rendered
+.controlsRowEnd {
+  margin-left: auto;
+}
+
+.countLabel {
+  text-transform: lowercase;
+}
+
 .wrapperRoomy {
   gap: 24px;
 }

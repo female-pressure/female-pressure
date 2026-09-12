@@ -1,0 +1,51 @@
+.tabToggleWithNote {
+  margin-bottom: 40px;
+}
+
+// the two tabs differ in the third and the last column, so each keeps its grid
+$new-grid: minmax(140px, 1.2fr) minmax(120px, 0.8fr) minmax(200px, 1.8fr)
+  minmax(160px, 1.2fr) minmax(240px, 2fr) minmax(60px, 0.4fr);
+
+$completed-grid: minmax(140px, 1.2fr) minmax(120px, 0.8fr) minmax(180px, 1.5fr)
+  minmax(160px, 1.2fr) minmax(240px, 2fr) minmax(120px, 1fr);
+
+// doubled selectors, to win over the shared join requests table styles
+.newTableHeader.newTableHeader {
+  grid-template-columns: $new-grid;
+}
+
+.newTableRow.newTableRow {
+  grid-template-columns: $new-grid;
+  cursor: default;
+}
+
+.completedTableHeader.completedTableHeader {
+  grid-template-columns: $completed-grid;
+}
+
+.completedTableRow.completedTableRow {
+  grid-template-columns: $completed-grid;
+  cursor: default;
+}
+
+.emailCellContent {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+}
+
+.emailText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-wrap: nowrap;
+}
+
+.copyEmailButton {
+  border: none;
+  background: none;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}

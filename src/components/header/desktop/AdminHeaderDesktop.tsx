@@ -39,16 +39,9 @@ const menuItems: AdminMenuItem[] = [
     path: "/admin/info-area",
     color: "#0083A5",
     minimumRequiredAdminLevel: ADMIN_SECTION_MIN_LEVEL["info-area"],
-    dropdownItems: [
-      {
-        name: "info area",
-        action: "/admin/info-area" as Route,
-      },
-      {
-        name: "admins",
-        action: "/admin/info-area/admins" as Route,
-      },
-    ],
+    // no dropdown: the admins table and the deceased members list are reached
+    // from the tiles on the info area page, which carry their counts and, for
+    // admins, a role filter - richer than a menu entry
   },
   {
     id: "join-requests",
@@ -81,10 +74,6 @@ const menuItems: AdminMenuItem[] = [
       {
         name: "subscription requests",
         action: "/admin/member-updates/subscription-requests" as Route,
-      },
-      {
-        name: "completed subscriptions",
-        action: "/admin/member-updates/completed-subscriptions" as Route,
       },
       {
         name: "deleted profiles",

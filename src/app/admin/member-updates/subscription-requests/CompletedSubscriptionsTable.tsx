@@ -14,7 +14,7 @@ import { useSortedPager } from "@/hooks/useSortedPager"
 import { PaginationFooter } from "@/components/admin/PaginationFooter"
 
 import styles from "../../join-requests/pending-join-requests/JoinRequestsTable.module.scss"
-import completedStyles from "./CompletedSubscriptionsTable.module.scss"
+import pageStyles from "./SubscriptionRequests.module.scss"
 
 type SortKey =
   | "request"
@@ -75,13 +75,25 @@ const CompletedSubscriptionsTable = ({ requests }: Props) => {
 
   return (
     <div className={styles.wrapper}>
-      <PageSizeControl pageSize={pageSize} setPageSize={handlePageSizeChange} />
+      <div className={styles.controlsRow}>
+        {requests.length > 0 && (
+          <span className={styles.countLabel}>
+            {requests.length}{" "}
+            {requests.length === 1 ? "completed request" : "completed requests"}
+          </span>
+        )}
+        <PageSizeControl
+          pageSize={pageSize}
+          setPageSize={handlePageSizeChange}
+          className={styles.controlsRowEnd}
+        />
+      </div>
 
       <div className={styles.tableContainer}>
         <div
           className={classnames(
             styles.tableHeader,
-            completedStyles.tableHeader
+            pageStyles.completedTableHeader
           )}
         >
           {(
@@ -128,7 +140,10 @@ const CompletedSubscriptionsTable = ({ requests }: Props) => {
           )}
           {pagedRequests.map((request) => (
             <div
-              className={classnames(styles.tableRow, completedStyles.tableRow)}
+              className={classnames(
+                styles.tableRow,
+                pageStyles.completedTableRow
+              )}
               key={`${request.member_id}-${request.request}`}
             >
               <div className={styles.tableCell}>
@@ -147,10 +162,10 @@ const CompletedSubscriptionsTable = ({ requests }: Props) => {
               </div>
               <div className={styles.tableCell}>{request.greeting_name}</div>
               <div className={styles.tableCell}>
-                <span className={completedStyles.emailCellContent}>
+                <span className={pageStyles.emailCellContent}>
                   <button
                     type="button"
-                    className={completedStyles.copyEmailButton}
+                    className={pageStyles.copyEmailButton}
                     onClick={(event) => {
                       event.preventDefault()
                       event.stopPropagation()
@@ -166,7 +181,7 @@ const CompletedSubscriptionsTable = ({ requests }: Props) => {
                       alt="copy email"
                     />
                   </button>
-                  <span className={completedStyles.emailText}>
+                  <span className={pageStyles.emailText}>
                     {request.email_address}
                   </span>
                 </span>
