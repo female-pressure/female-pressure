@@ -701,6 +701,27 @@ async function createAdminOnlyAccount(
   return await setupAdminOnlyProfile(memberId, data)
 }
 
+/*
+ * The recipient of the "your create account link has expired" mail. The address
+ * comes from maintenance.sh, but the name and the right to be mailed at all are
+ * decided here: only an approved member whose account_until has passed matches,
+ * so a caller holding the secret still cannot pick an arbitrary recipient.
+ */
+const getExpiredAccountRecipient = async function (
+  email: string
+): Promise<{ greeting_name: string | null } | null> {
+  const query = `
+    SELECT coalesce(nickname, first_name) AS greeting_name
+      FROM members
+     WHERE email = $1
+       AND member_status = 'approved'::member_status
+       AND account_until < current_timestamp
+  `
+  return await fetchOne(
+    await runQuery<{ greeting_name: string | null }>(query, [email])
+  )
+}
+
 export {
   approveMemberApplication,
   createAccount,
@@ -718,5 +739,6 @@ export {
   fetchPendingMailingListRequests,
   fetchPendingAccounts,
   fetchJoinRequests,
+  getExpiredAccountRecipient,
   resetCreateAccountHash,
 }

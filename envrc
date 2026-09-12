@@ -21,6 +21,10 @@ export PRODUCTION_PORT=
 export PRODUCTION_USER=
 export PRODUCTION_HOST=
 
+# shared secret maintenance.sh uses to call the create-account-expired route
+# (production value lives in ~/prod/config/secrets)
+export MAINTENANCE_SECRET=
+
 # email transport secrets
 export MAIL_HOST=
 export MAIL_USER=
