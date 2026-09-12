@@ -42,6 +42,7 @@ export interface Member {
   approved: string | null
   memberSince: string | null
   lastUpdated: string | null
+  // null only on the admin path: fetchAdminMemberById also serves applicants
   locations: Array<{ name: string; geoId: string }> | null
   aliases: string[] | null
   bands: string[] | null
