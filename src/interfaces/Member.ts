@@ -42,7 +42,7 @@ export interface Member {
   approved: string | null
   memberSince: string | null
   lastUpdated: string | null
-  locations: Array<{ name: string; geoId: string }>
+  locations: Array<{ name: string; geoId: string }> | null
   aliases: string[] | null
   bands: string[] | null
   affiliations: Array<{ name: string; url: string | null }> | null

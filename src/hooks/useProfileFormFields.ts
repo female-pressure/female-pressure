@@ -182,7 +182,7 @@ function useProfileFormFields({
   const removeLocation = (index: number) => {
     setFormData({
       ...formData,
-      locations: formData.locations.filter((_, i) => i !== index),
+      locations: (formData.locations ?? []).filter((_, i) => i !== index),
     })
     setErrors((prev) => deleteKey(prev, "locations"))
   }

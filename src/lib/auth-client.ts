@@ -45,11 +45,19 @@ export async function signOut(options?: { redirectTo?: string }) {
 export function useSession() {
   const session = useBetterAuthSession()
 
+  // better-auth keeps one shared session store, so refetching from anywhere
+  // updates every consumer, the header included. wrapped rather than passed
+  // straight through, so both returns below have the same shape
+  const refetch = () => {
+    session?.refetch()
+  }
+
   // Handle case where session might be undefined during SSR
   if (!session) {
     return {
       data: null,
       status: "loading" as const,
+      refetch,
     }
   }
 
@@ -71,5 +79,6 @@ export function useSession() {
       : session.data?.user
         ? ("authenticated" as const)
         : ("unauthenticated" as const),
+    refetch,
   }
 }

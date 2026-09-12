@@ -2,7 +2,8 @@ import { Suspense } from "react"
 import { connection } from "next/server"
 import { forbidden, redirect } from "next/navigation"
 import AdminHeaderDesktop from "@/components/header/desktop/AdminHeaderDesktop"
-import { auth } from "@/lib/auth-server"
+import { auth, requestedPath } from "@/lib/auth-server"
+import { endedSessionLoginUrl } from "@/lib/returnPath"
 
 import styles from "./admin.module.scss"
 
@@ -30,7 +31,7 @@ async function AdminGate({ children }: { children: React.ReactNode }) {
   const session = await auth()
 
   if (!session?.user?.memberId) {
-    redirect("/member/login")
+    redirect(endedSessionLoginUrl(await requestedPath()))
   }
 
   // logged in, but not an admin: this one really is forbidden

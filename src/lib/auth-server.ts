@@ -12,13 +12,18 @@ import {
 import { SESSION_COOKIE_NAME, isAdminRole } from "@/lib/auth-plugin"
 import { ADMIN_SECTION_MIN_LEVEL, hasAdminLevel } from "@/lib/adminAccess"
 import { logError } from "@/lib/log"
+import { endedSessionLoginUrl, PATHNAME_HEADER } from "@/lib/returnPath"
 import { notLoggedInProblem } from "@/lib/sessionEnded"
 
 export class AuthenticationError extends Error {}
 
 interface SessionUser {
   memberId?: string
-  slug?: string
+  // not optional: a session only exists for member_status > 'approved', and slug
+  // is null only below admin_only. the database enforces the halves do not meet,
+  // since update_members refuses admin_only and member without a display_name,
+  // and display_name is what generates slug_raw and so slug
+  slug: string
   role: Role
   isAdmin: boolean
   email?: string
@@ -185,6 +190,21 @@ export async function requireAdminSection(
 }
 
 /**
+ * The path the browser asked for, as the proxy recorded it in its header. A
+ * layout or a page cannot read the url it is rendering, so a guard that needs it
+ * (to send a ?next= along to the login page) takes it from here. Null when the
+ * request did not go through the proxy's matcher.
+ *
+ * Pair it with endedSessionLoginUrl: reaching a guard at all means the proxy saw
+ * a session cookie, so a session that is gone by now expired or was ended, which
+ * is what session=ended tells the login page.
+ */
+export async function requestedPath() {
+  const hdrs = await headers()
+  return hdrs.get(PATHNAME_HEADER)
+}
+
+/**
  * Page guard for admin sections. Used by the per-section admin layouts to block
  * direct URL access, mirroring the header menu's canAccess check so the two stay
  * consistent.
@@ -202,7 +222,7 @@ export async function requireAdminSection(
 export async function requireAdminLevel(minimum: AdminLevel): Promise<void> {
   const session = await auth()
   if (!session?.user?.memberId) {
-    redirect("/member/login")
+    redirect(endedSessionLoginUrl(await requestedPath()))
   }
   if (!session.user.isAdmin || !hasAdminLevel(session.user.role, minimum)) {
     forbidden()

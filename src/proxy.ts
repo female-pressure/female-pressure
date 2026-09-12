@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
 import { SESSION_COOKIE_NAME } from "@/lib/auth-plugin"
+import { PATHNAME_HEADER } from "@/lib/returnPath"
 
 // send them to login, remembering the page they were trying to reach so the
 // login form can return them there
@@ -49,7 +50,15 @@ export function proxy(request: NextRequest) {
     // admin api endpoints – since we can't decode JWT in proxy
   }
 
-  return NextResponse.next()
+  // the requested path, for the guards inside the app: a layout cannot read the
+  // url, and the admin guards need it to build ?next=. set only on the matched
+  // routes, which is where those guards are
+  const headers = new Headers(request.headers)
+  headers.set(
+    PATHNAME_HEADER,
+    request.nextUrl.pathname + request.nextUrl.search
+  )
+  return NextResponse.next({ request: { headers } })
 }
 
 export const config = {

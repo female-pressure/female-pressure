@@ -158,6 +158,14 @@ async function hasRecentMailingListRequest(memberId: string): Promise<boolean> {
   return result[0].has_recent
 }
 
+/**
+ * The full member record for the member's own pages.
+ *
+ * Throws when there is no row. Every caller has either just written the row, or
+ * has a session, which auth() only hands out after getMemberById found the same
+ * row with the same predicate. So a zero-row result is a fault (the row was
+ * deleted mid-request), not a case to handle, and there is no null to check.
+ */
 const fetchMemberById = async function (
   memberId: string,
   executor?: Executor
@@ -206,7 +214,11 @@ const fetchMemberById = async function (
          ) AS disclose
          , n.booking
       FROM members m
-      JOIN (
+      -- LEFT (not inner): locations are mandatory for a member, but enforcing
+      -- that is the forms' job, not a join's. inner made a member with no
+      -- location return no rows at all, which this function then reports as
+      -- "member not found" - a wrong answer rather than a missing location.
+ LEFT JOIN (
           SELECT c.member_id
                , JSON_AGG(JSON_BUILD_OBJECT(
                             'name', g.name || ' – ' || g.country,
@@ -450,11 +462,7 @@ async function setupMemberProfile(
     return err([new DataBaseError("member update failed")])
   }
 
-  const result = await fetchMemberById(memberId)
-  if (result === null) {
-    return err([new DataBaseError("member not found")])
-  }
-  return ok(result)
+  return ok(await fetchMemberById(memberId))
 }
 
 async function setupAdminOnlyProfile(
@@ -565,11 +573,7 @@ async function setupAdminOnlyProfile(
     ])
   }
 
-  const result = await fetchMemberById(memberId)
-  if (result === null) {
-    return err([new DataBaseError("member not found")])
-  }
-  return ok(result)
+  return ok(await fetchMemberById(memberId))
 }
 
 async function updateMemberProfile(
@@ -717,11 +721,7 @@ async function updateMemberProfile(
     return err(errors)
   }
 
-  const result = await fetchMemberById(memberId, executor)
-  if (result === null) {
-    return err([new DataBaseError("member not found")])
-  }
-  return ok(result)
+  return ok(await fetchMemberById(memberId, executor))
 }
 
 async function updateMemberDiscloseLevel(

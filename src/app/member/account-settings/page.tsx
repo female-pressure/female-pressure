@@ -8,7 +8,7 @@ import AccountSettingsForm from "./AccountSettingsForm"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
 
-import { isRecordLockedByAdmin } from "@/db/models/memberModel"
+import { fetchMemberById, isRecordLockedByAdmin } from "@/db/models/memberModel"
 import { getMaxCatalogInterval } from "@/db/models/maxCatalogModel"
 import { formatDuration } from "@/lib/timeFormat"
 
@@ -18,9 +18,10 @@ export const metadata: Metadata = GenerateMetaData({
 
 const MemberSettingsPage = async () => {
   await connection()
-  const { member } = await redirectIfNotLoggedIn("/member/account-settings")
+  const { memberId } = await redirectIfNotLoggedIn("/member/account-settings")
+  const member = await fetchMemberById(memberId)
 
-  const isLocked = await isRecordLockedByAdmin(member.memberId.toString())
+  const isLocked = await isRecordLockedByAdmin(memberId)
   const slugChangeInterval = formatDuration(
     await getMaxCatalogInterval("names", "slug_update")
   )

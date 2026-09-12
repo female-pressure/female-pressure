@@ -1,5 +1,6 @@
 "use client"
 
+import { useEffect, useRef } from "react"
 import { useSearchParams } from "next/navigation"
 import { useSession, signOut } from "@/lib/auth-client"
 import { safeReturnPath } from "@/lib/returnPath"
@@ -11,7 +12,7 @@ import { sessionEndedError } from "@/lib/validation/errorMessages"
 import styles from "./LoginPage.module.scss"
 
 export default function loginPage() {
-  const { status } = useSession()
+  const { status, refetch } = useSession()
   const isLoggedIn = status === "authenticated"
 
   // the guards and the proxy send the page someone was trying to reach along
@@ -20,12 +21,27 @@ export default function loginPage() {
   const returnTo = safeReturnPath(searchParams.get("next"))
   const sessionEnded = searchParams.get("session") === "ended"
 
+  // a session that ended server-side arrives here by router navigation, not by
+  // a full page load, so the cached client session still says "authenticated":
+  // the header would keep its member icon and the branch below would claim the
+  // person is already logged in. read it again, once (refetch's identity is not
+  // guaranteed to be stable, and without the ref an unstable one would refetch
+  // on every render)
+  const hasRefetched = useRef(false)
+  useEffect(() => {
+    if (sessionEnded && !hasRefetched.current) {
+      hasRefetched.current = true
+      refetch()
+    }
+  }, [sessionEnded, refetch])
+
   const handleLogout = async () => {
     await signOut()
     window.location.href = "/member/login"
   }
 
-  if (isLoggedIn) {
+  // the query string decides, not the cached session: see the refetch above
+  if (isLoggedIn && !sessionEnded) {
     return (
       <>
         <ScrollToTopOnMount />

@@ -13,12 +13,9 @@ export const metadata: Metadata = GenerateMetaData({
 // Now using await connection() to opt into dynamic rendering
 export default async function Page() {
   await connection()
-  const { session } = await redirectIfNotLoggedIn("/member/saved-profiles")
-  if (!session?.user?.memberId) {
-    return null
-  }
+  const { memberId } = await redirectIfNotLoggedIn("/member/saved-profiles")
 
-  const profiles = await fetchBookmarkedMembers(session.user.memberId)
+  const profiles = await fetchBookmarkedMembers(memberId)
   if (!profiles) {
     return null
   }

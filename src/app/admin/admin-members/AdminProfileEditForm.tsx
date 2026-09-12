@@ -544,7 +544,7 @@ const AdminProfileEditForm = ({
 
           {show(hasLocations) && (
             <LocationsField
-              locations={formData.locations}
+              locations={formData.locations ?? []}
               setLocations={setLocations}
               removeLocation={removeLocation}
               locationsOpen={locationsOpen}
