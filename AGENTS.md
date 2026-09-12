@@ -72,6 +72,7 @@ Four consequences of this Next version that older training data gets wrong:
 
 - **Provider**: better-auth with a custom `fp-auth` plugin (built-in email/password is disabled); authenticates email or legacy username plus password against the members table
 - **Session Management**: database-backed sessions (`sessionModel`) with custom user properties (memberId, role, slug)
+- **Session shape**: declared in `src/types/better-auth.d.ts` (the `Session` / `User` module augmentations); the server-side view is `SessionUser` in `src/lib/auth-server.ts`, plus `needsRefresh` and `sessionToken`
 - **Email Verification**: custom flow with encrypted tokens (`src/lib/crypto.ts`)
 - **Member System**: role-based access (member/admin status) with custom callbacks
 - **Experimental**: `authInterrupts` enabled for better UX during sign-in flows
