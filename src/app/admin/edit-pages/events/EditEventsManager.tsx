@@ -27,12 +27,19 @@ type Props = {
   events: Events[]
   intros: string[]
   connectors: string[]
+  // set from ?term=, so a deep link can open the page already filtered
+  initialSearchTerm?: string
 }
 
 const eventKey = (event: Pick<Events, "date" | "event" | "location">) =>
   `${event.date.slice(0, 10)}\u0000${event.event}\u0000${event.location}`
 
-const EditEventsManager = ({ events, intros, connectors }: Props) => {
+const EditEventsManager = ({
+  events,
+  intros,
+  connectors,
+  initialSearchTerm = "",
+}: Props) => {
   const router = useRouter()
   const { flash, clearFlash, deleteSuccess } = useFlash()
   const [items, setItems] = useState(events)
@@ -64,8 +71,12 @@ const EditEventsManager = ({ events, intros, connectors }: Props) => {
     },
     errorMessage: "failed to delete event",
   })
-  const [showPastEvents, setShowPastEvents] = useState(false)
-  const [searchTerm, setSearchTerm] = useState("")
+  // an event arriving from ?term= is usually a past one, so a seeded search
+  // starts with past events revealed, exactly as typing the term would
+  const [showPastEvents, setShowPastEvents] = useState(
+    initialSearchTerm.trim() !== ""
+  )
+  const [searchTerm, setSearchTerm] = useState(initialSearchTerm)
   const [toggleBeforeSearch, setToggleBeforeSearch] = useState(false)
   const [pageSize, setPageSize] = useState<PageSize>(10)
   const [currentPage, setCurrentPage] = useState(0)

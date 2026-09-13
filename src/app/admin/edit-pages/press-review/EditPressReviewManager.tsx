@@ -21,6 +21,8 @@ import styles from "./page.module.scss"
 type Props = {
   items: PressReview[]
   countries: Country[]
+  // set from ?term=, so a deep link can open the page already filtered
+  initialSearchTerm?: string
 }
 
 const PAGE_SIZE = 10
@@ -32,7 +34,11 @@ const yearOf = (date: string) => Number(date.slice(0, 4))
 const pressKey = (item: Pick<PressReview, "date" | "journal" | "article">) =>
   `${item.date} ${item.journal} ${item.article}`
 
-const EditPressReviewManager = ({ items, countries }: Props) => {
+const EditPressReviewManager = ({
+  items,
+  countries,
+  initialSearchTerm = "",
+}: Props) => {
   const router = useRouter()
   const { flash, clearFlash, deleteSuccess } = useFlash()
   const [rows, setRows] = useState(items)
@@ -65,7 +71,7 @@ const EditPressReviewManager = ({ items, countries }: Props) => {
     errorMessage: "failed to delete press item",
   })
   const [selectedYear, setSelectedYear] = useState<number | null>(null)
-  const [searchTerm, setSearchTerm] = useState("")
+  const [searchTerm, setSearchTerm] = useState(initialSearchTerm)
   const [currentPage, setCurrentPage] = useState(0)
   const [justSavedKey, setJustSavedKey] = useState<string | null>(null)
   const { highlightKey, setHighlightKey, highlightRowRef } = useHighlightRow()

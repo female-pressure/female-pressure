@@ -32,6 +32,8 @@ import styles from "./page.module.scss"
 
 type Props = {
   podcasts: Podcast[]
+  // set from ?term=, so a deep link can open the page already filtered
+  initialSearchTerm?: string
 }
 
 const PAGE_SIZE = 10
@@ -49,7 +51,7 @@ const podcastTitleText = (podcast: Podcast): string => {
     : base
 }
 
-const EditPodcastManager = ({ podcasts }: Props) => {
+const EditPodcastManager = ({ podcasts, initialSearchTerm = "" }: Props) => {
   const router = useRouter()
   const { flash, clearFlash, deleteSuccess } = useFlash()
   const [items, setItems] = useState(podcasts)
@@ -77,7 +79,7 @@ const EditPodcastManager = ({ podcasts }: Props) => {
     },
     errorMessage: "failed to delete podcast",
   })
-  const [searchTerm, setSearchTerm] = useState("")
+  const [searchTerm, setSearchTerm] = useState(initialSearchTerm)
   const [justSavedKey, setJustSavedKey] = useState<string | null>(null)
   const { highlightKey, setHighlightKey, highlightRowRef } = useHighlightRow()
   const podcastSectionRef = useRef<HTMLElement>(null)

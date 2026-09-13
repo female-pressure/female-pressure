@@ -1,0 +1,223 @@
+@use "../../../../styles/variables.module" as v;
+
+.intro {
+  max-width: 70ch;
+  margin-bottom: v.$small-gap;
+  font-size: 14px;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: v.$mini-gap;
+}
+
+.tab {
+  padding: 6px 12px;
+  border: 2px solid v.$admin-tab-info-area;
+  background: transparent;
+  color: black;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+
+  &:hover {
+    background-color: rgb(0 131 165 / 20%);
+  }
+}
+
+.tabActive {
+  background-color: v.$admin-tab-info-area;
+  color: white;
+  font-weight: bold;
+
+  &:hover {
+    background-color: v.$admin-tab-info-area;
+  }
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: v.$small-gap;
+}
+
+.chip {
+  padding: 4px 10px;
+  border: 2px solid v.$admin-accent;
+  background: transparent;
+  color: black;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+
+  &:hover {
+    background-color: v.$admin-accent;
+  }
+}
+
+.chipActive {
+  background-color: v.$admin-accent;
+  font-weight: bold;
+}
+
+.searchRow {
+  margin-bottom: v.$small-gap;
+}
+
+.searchControl {
+  border: 2px solid v.$admin-accent;
+  background: white;
+  padding: 8px 10px;
+  height: 40px;
+}
+
+.searchCount {
+  margin-top: v.$mini-gap;
+  font-size: 13px;
+  color: v.$deceased;
+}
+
+.table {
+  width: 100%;
+  border-top: 2px solid v.$admin-accent;
+}
+
+.emptyRow {
+  padding: 10px;
+  border-bottom: 2px solid v.$admin-accent;
+  font-style: italic;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: v.$small-gap;
+  padding: 10px;
+  border-bottom: 2px solid v.$admin-accent;
+}
+
+// a row that has been decided in this session stays in place so the decision
+// can be taken back, but steps out of the way visually
+.rowDecided {
+  opacity: 0.55;
+}
+
+.rowMain {
+  min-width: 0;
+}
+
+.linkLine {
+  word-break: break-all;
+}
+
+.medium {
+  margin-left: 8px;
+  color: v.$ocean;
+  font-size: 13px;
+}
+
+.statusLine {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 0.25rem;
+  font-size: 13px;
+  color: v.$deceased;
+}
+
+.status {
+  font-weight: bold;
+  color: black;
+}
+
+.msg {
+  font-style: italic;
+}
+
+.locationLine {
+  margin-top: 0.25rem;
+  font-size: 13px;
+  word-break: break-all;
+}
+
+.membersLine {
+  margin-top: 0.25rem;
+  font-size: 13px;
+  color: v.$admin-accent-text;
+}
+
+.targets {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  margin-top: 0.5rem;
+}
+
+.target {
+  font-size: 14px;
+  text-decoration: underline;
+  color: v.$admin-tab-info-area;
+
+  &:hover {
+    color: black;
+  }
+}
+
+// same buttons as the edit pages, one size down: there are two of them on
+// every row of a long list
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+
+  button {
+    min-width: 110px;
+    padding: 5px 10px;
+    border: 0;
+    border-radius: 0;
+    background-color: rgba(v.$admin-accent, 0.5);
+    color: black;
+    font: inherit;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+
+    &:hover {
+      background-color: v.$admin-accent;
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+  }
+
+  // the pink of the delete buttons on the edit pages, worn by "mark broken" and
+  // by the undo that takes such a decision back. nested, so it outranks the
+  // `.actions button` rule above: a class alone loses to class + element
+  .broken {
+    background-color: rgba(v.$error, 0.5);
+
+    &:hover {
+      background-color: rgba(v.$error, 0.65);
+    }
+  }
+}
+
+.decided {
+  font-size: 13px;
+  color: v.$deceased;
+  text-align: center;
+}
+
+.noTarget {
+  font-size: 13px;
+  font-style: italic;
+  color: v.$deceased;
+}

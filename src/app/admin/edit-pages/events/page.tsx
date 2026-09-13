@@ -10,8 +10,17 @@ export const metadata: Metadata = GenerateMetaData({
   description: "edit events page",
 })
 
-export default async function AdminEditPagesEventsPage() {
+// ?term= seeds the search box, so the link check page can send an admin
+// straight to the event a broken link sits on
+type Props = {
+  searchParams: Promise<{ term?: string }>
+}
+
+export default async function AdminEditPagesEventsPage({
+  searchParams,
+}: Props) {
   await connection()
+  const { term } = await searchParams
   const [{ intros, connectors }, events] = await Promise.all([
     getEventFormOptions(),
     getEvents(),
@@ -22,9 +31,11 @@ export default async function AdminEditPagesEventsPage() {
       <ScrollToTopOnMount />
       <h1>edit events</h1>
       <EditEventsManager
+        key={term ?? ""}
         events={events}
         intros={intros}
         connectors={connectors}
+        initialSearchTerm={term ?? ""}
       />
     </>
   )

@@ -10,8 +10,15 @@ export const metadata: Metadata = GenerateMetaData({
   description: "edit links page",
 })
 
-export default async function AdminEditPagesLinksPage() {
+// ?term= seeds the search box, so the link check page can send an admin
+// straight to the catalog entry a broken link sits on
+type Props = {
+  searchParams: Promise<{ term?: string }>
+}
+
+export default async function AdminEditPagesLinksPage({ searchParams }: Props) {
   await connection()
+  const { term } = await searchParams
   const [links, categories] = await Promise.all([
     linksAdminItems(),
     categoryItems(),
@@ -21,7 +28,12 @@ export default async function AdminEditPagesLinksPage() {
     <>
       <ScrollToTopOnMount />
       <h1>edit links</h1>
-      <EditLinksManager links={links} categories={categories} />
+      <EditLinksManager
+        key={term ?? ""}
+        links={links}
+        categories={categories}
+        initialSearchTerm={term ?? ""}
+      />
     </>
   )
 }

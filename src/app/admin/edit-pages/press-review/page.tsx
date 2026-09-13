@@ -11,8 +11,17 @@ export const metadata: Metadata = GenerateMetaData({
   description: "edit press review page",
 })
 
-export default async function AdminEditPagesPressReviewPage() {
+// ?term= seeds the search box, so the link check page can send an admin
+// straight to the article a broken link sits on
+type Props = {
+  searchParams: Promise<{ term?: string }>
+}
+
+export default async function AdminEditPagesPressReviewPage({
+  searchParams,
+}: Props) {
   await connection()
+  const { term } = await searchParams
   const [items, countries] = await Promise.all([
     pressReviewItems(),
     getCountries(),
@@ -22,7 +31,12 @@ export default async function AdminEditPagesPressReviewPage() {
     <>
       <ScrollToTopOnMount />
       <h1>edit press review</h1>
-      <EditPressReviewManager items={items} countries={countries} />
+      <EditPressReviewManager
+        key={term ?? ""}
+        items={items}
+        countries={countries}
+        initialSearchTerm={term ?? ""}
+      />
     </>
   )
 }

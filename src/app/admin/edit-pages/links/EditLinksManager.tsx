@@ -19,6 +19,8 @@ import styles from "./page.module.scss"
 type Props = {
   links: AdminLink[]
   categories: Category[]
+  // set from ?term=, so a deep link can open the page already filtered
+  initialSearchTerm?: string
 }
 
 const PAGE_SIZE = 10
@@ -26,7 +28,11 @@ const PAGE_SIZE = 10
 const linkKey = (item: Pick<AdminLink, "category" | "link_name">) =>
   `${item.category}\u0000${item.link_name}`
 
-const EditLinksManager = ({ links, categories }: Props) => {
+const EditLinksManager = ({
+  links,
+  categories,
+  initialSearchTerm = "",
+}: Props) => {
   const router = useRouter()
   const { flash, clearFlash, showSuccess } = useFlash()
   const [rows, setRows] = useState(links)
@@ -58,7 +64,7 @@ const EditLinksManager = ({ links, categories }: Props) => {
     errorMessage: "failed to delete link",
   })
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
-  const [searchTerm, setSearchTerm] = useState("")
+  const [searchTerm, setSearchTerm] = useState(initialSearchTerm)
   const [currentPage, setCurrentPage] = useState(0)
   const [justSavedKey, setJustSavedKey] = useState<string | null>(null)
   const { highlightKey, setHighlightKey, highlightRowRef } = useHighlightRow()

@@ -8,6 +8,7 @@ import {
   type TrendPoint,
   type TopTaxonomyMetric,
 } from "@/db/models/adminInfoModel"
+import { linkCheckSummary } from "@/db/models/brokenLinksModel"
 import TrendChart, { type ChartColorVar } from "./TrendChart"
 import OverviewTrendChart from "./OverviewTrendChart"
 import { connection } from "next/server"
@@ -28,7 +29,10 @@ export default async function AdminInfoAreaPage() {
     session?.user?.role,
     ADMIN_SECTION_MIN_LEVEL["admin-members"]
   )
-  const infoMetrics = await getAdminInfoMetrics()
+  const [infoMetrics, linkCheck] = await Promise.all([
+    getAdminInfoMetrics(),
+    linkCheckSummary(),
+  ])
   const monthLabels = [
     "jan",
     "feb",
@@ -103,6 +107,10 @@ export default async function AdminInfoAreaPage() {
   const metrics: {
     title: string
     value: string | TopTaxonomyMetric[]
+    // a second line under the value, for a number that needs its date to be
+    // readable: "0 to check" and "the scan stopped running in march" look the
+    // same otherwise
+    note?: string
     halfWidth?: boolean
     chartData?: TrendPoint[]
     chartVariant?: "bar" | "line"
@@ -130,9 +138,12 @@ export default async function AdminInfoAreaPage() {
       link: canSeeAdminMembers ? "/admin/admin-members" : undefined,
     },
     {
-      title: "number of approval admins",
-      value: `${infoMetrics.approvalAdmins}`,
-      link: "/admin/info-area/admins?role=approval",
+      title: "links to check",
+      value: `${linkCheck.toCheck}`,
+      note: linkCheck.rundate
+        ? `${linkCheck.broken} broken, scan ${linkCheck.rundate}`
+        : "no scan yet",
+      link: "/admin/info-area/link-check",
     },
     {
       title: "number of admin admins",
@@ -239,6 +250,7 @@ export default async function AdminInfoAreaPage() {
               ) : (
                 <p className={styles.value}>{metric.value}</p>
               )}
+              {metric.note && <p className={styles.note}>{metric.note}</p>}
               {metric.chartData ? (
                 <TrendChart
                   data={metric.chartData}

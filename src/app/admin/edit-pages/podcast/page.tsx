@@ -10,8 +10,17 @@ export const metadata: Metadata = GenerateMetaData({
   description: "edit podcast page",
 })
 
-export default async function AdminEditPagesPodcastPage() {
+// ?term= seeds the search box, so the link check page can send an admin
+// straight to the episode a broken link sits on ["#12" finds episode 12]
+type Props = {
+  searchParams: Promise<{ term?: string }>
+}
+
+export default async function AdminEditPagesPodcastPage({
+  searchParams,
+}: Props) {
   await connection()
+  const { term } = await searchParams
   const podcasts = await podcastItems()
 
   return (
@@ -19,7 +28,11 @@ export default async function AdminEditPagesPodcastPage() {
       <ScrollToTopOnMount />
       <div className="contentWidth">
         <h1>edit podcasts</h1>
-        <EditPodcastManager podcasts={podcasts} />
+        <EditPodcastManager
+          key={term ?? ""}
+          podcasts={podcasts}
+          initialSearchTerm={term ?? ""}
+        />
       </div>
     </>
   )
