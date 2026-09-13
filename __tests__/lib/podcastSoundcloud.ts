@@ -1,5 +1,8 @@
 import { describe, expect, it } from "@jest/globals"
-import { parseSoundCloudOembed } from "@/lib/podcastSoundcloud"
+import {
+  oembedUrlFromPlayer,
+  parseSoundCloudOembed,
+} from "@/lib/podcastSoundcloud"
 
 const oembed = (description: string) => ({
   title: "f:p podcast episode 186 _ ailin by female:pressure",
@@ -55,5 +58,46 @@ describe("parseSoundCloudOembed tracklist", () => {
       "01 Anna &amp; Mira – &lt;untitled&gt;",
       "02 Someone – Track",
     ])
+  })
+})
+
+describe("oembedUrlFromPlayer", () => {
+  it("takes the track url out of a stored player link", () => {
+    expect(
+      oembedUrlFromPlayer(
+        "https://w.soundcloud.com/player/?visual=false&url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F2385871041&show_artwork=true"
+      )
+    ).toBe("https://api.soundcloud.com/tracks/2385871041")
+  })
+  it("takes it out of a pasted iframe too", () => {
+    expect(
+      oembedUrlFromPlayer(
+        '<iframe src="https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F123&amp;color=%23ff5500"></iframe>'
+      )
+    ).toBe("https://api.soundcloud.com/tracks/123")
+  })
+  it("accepts a track page url in the parameter", () => {
+    expect(
+      oembedUrlFromPlayer(
+        "https://w.soundcloud.com/player/?url=https%3A%2F%2Fsoundcloud.com%2Ffemalepressure%2Fkritzkom"
+      )
+    ).toBe("https://soundcloud.com/femalepressure/kritzkom")
+  })
+  it("refuses a link that is not a player url", () => {
+    expect(oembedUrlFromPlayer("https://soundcloud.com/femalepressure")).toBe(
+      null
+    )
+  })
+  it("refuses a player url with no track in it", () => {
+    expect(oembedUrlFromPlayer("https://w.soundcloud.com/player/?url=")).toBe(
+      null
+    )
+  })
+  it("refuses a url parameter pointing somewhere else", () => {
+    expect(
+      oembedUrlFromPlayer(
+        "https://w.soundcloud.com/player/?url=https%3A%2F%2Fevil.example.com%2Ftracks%2F1"
+      )
+    ).toBe(null)
   })
 })

@@ -14,6 +14,13 @@ interface PodcastInsert {
   comment: string | null
 }
 
+interface PodcastImport {
+  cover: string
+  // both together or neither: a covers-only run leaves the text alone
+  description_html?: string
+  tracklist?: string[]
+}
+
 interface PodcastUpdate {
   number: number
   is_special: boolean
@@ -89,6 +96,19 @@ const podcastCover = async (
   return rows[0]?.cover ?? null
 }
 
+const podcastLink = async (
+  number: number,
+  isSpecial: boolean
+): Promise<string | null> => {
+  const rows = await runQuery<{ podcast_link: string | null }>(
+    `SELECT podcast_link
+       FROM fp_admin.podcasts
+      WHERE number = $1 AND is_special = $2`,
+    [number, isSpecial]
+  )
+  return rows[0]?.podcast_link ?? null
+}
+
 const insertPodcast = async (podcast: PodcastInsert): Promise<void> => {
   await runUpdateQuery(
     `
@@ -150,6 +170,49 @@ WHERE number = $10 AND is_special = $11
   return rowCount === 1
 }
 
+/*
+ * What a re-import from SoundCloud is allowed to overwrite, and nothing else.
+ * member_id, recording_artist, special_title, comment and podcast_link are in
+ * neither statement, so a re-fetch cannot lose the editorial work on a row the
+ * way updatePodcast would.
+ */
+const updatePodcastImport = async (
+  number: number,
+  isSpecial: boolean,
+  imported: PodcastImport
+): Promise<boolean> => {
+  const rowCount =
+    imported.description_html === undefined || imported.tracklist === undefined
+      ? await runUpdateQuery(
+          `
+UPDATE fp_admin.podcasts
+SET
+  cover = $1
+WHERE number = $2 AND is_special = $3
+          `,
+          [imported.cover, number, isSpecial]
+        )
+      : await runUpdateQuery(
+          `
+UPDATE fp_admin.podcasts
+SET
+  cover = $1,
+  description_html = $2,
+  tracklist = $3
+WHERE number = $4 AND is_special = $5
+          `,
+          [
+            imported.cover,
+            imported.description_html,
+            imported.tracklist,
+            number,
+            isSpecial,
+          ]
+        )
+
+  return rowCount === 1
+}
+
 const deletePodcast = async (
   number: number,
   isSpecial: boolean
@@ -166,7 +229,9 @@ export {
   podcastExists,
   podcastMemberExists,
   podcastCover,
+  podcastLink,
   insertPodcast,
   updatePodcast,
+  updatePodcastImport,
   deletePodcast,
 }

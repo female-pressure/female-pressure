@@ -8,6 +8,7 @@ import type { Route } from "next"
 
 import type Podcast from "@/interfaces/models/podcast"
 import EditPodcastForm from "./EditPodcastForm"
+import RefetchPanel from "./RefetchPanel"
 import ConfirmModal from "@/components/shared/ConfirmModal"
 import Flash from "@/components/shared/Flash"
 import { useFlash } from "@/hooks/useFlash"
@@ -233,6 +234,7 @@ const EditPodcastManager = ({ podcasts, initialSearchTerm = "" }: Props) => {
             setJustSavedKey(podcastKey(saved))
           }}
         />
+        <RefetchPanel podcasts={items} onFinished={() => router.refresh()} />
       </div>
 
       <section ref={podcastSectionRef} className={styles.podcastSection}>

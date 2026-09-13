@@ -23,10 +23,20 @@ const TRACKLIST_SPLIT = /\n\s*TRACKLIST:?\s*\n/i
 
 const URL_LINE = /^https?:\/\//i
 
-function isSoundCloudPageUrl(url: string): boolean {
+/*
+ * The two shapes oembed answers to: a track page url, and the api track url a
+ * player embed carries in its url parameter. The second is what a stored
+ * podcast_link holds, which is how an episode already in the database can be
+ * fetched again without anyone looking up its page url.
+ */
+function isSoundCloudOembedUrl(url: string): boolean {
   try {
     const parsed = new URL(url.trim())
-    return SOUNDCLOUD_HOSTS.has(parsed.hostname)
+    return (
+      SOUNDCLOUD_HOSTS.has(parsed.hostname) ||
+      (parsed.hostname === "api.soundcloud.com" &&
+        /^\/tracks\/\d+$/.test(parsed.pathname))
+    )
   } catch {
     return false
   }
@@ -169,6 +179,24 @@ export function getPodcastEmbedSrc(value: string): string | null {
   return null
 }
 
+/*
+ * The track url a stored player embed points at, which is what oembed needs.
+ * Null when the link is not a player url, or carries no url parameter oembed
+ * would accept. Takes a pasted iframe too, since getPodcastEmbedSrc does.
+ */
+export function oembedUrlFromPlayer(playerSrc: string): string | null {
+  const src = getPodcastEmbedSrc(playerSrc)
+  if (!src) {
+    return null
+  }
+  try {
+    const url = new URL(src).searchParams.get("url")
+    return url && isSoundCloudOembedUrl(url) ? url : null
+  } catch {
+    return null
+  }
+}
+
 export function parseSoundCloudOembed(
   oembed: SoundCloudOembedResponse
 ): ParsedPodcastDraft {
@@ -207,7 +235,7 @@ export function parseSoundCloudOembed(
 export async function fetchSoundCloudOembed(
   pageUrl: string
 ): Promise<SoundCloudOembedResponse> {
-  if (!isSoundCloudPageUrl(pageUrl)) {
+  if (!isSoundCloudOembedUrl(pageUrl)) {
     throw new Error("url must be a soundcloud.com link")
   }
 

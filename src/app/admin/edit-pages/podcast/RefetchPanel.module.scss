@@ -1,0 +1,151 @@
+@use "../../../../styles/variables.module" as v;
+
+// a maintenance tool, not part of everyday editing: collapsed until it is
+// wanted, so it stays out of the way of the editor above and the list below.
+// the top gap matches the one a submit button carries, so the closed panel sits
+// the same distance below the button above it as that button does below its own
+// field.
+.panel {
+  margin-top: v.$mid-gap;
+  border: 2px solid v.$admin-accent;
+  padding: 10px;
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  font-weight: bold;
+  // the native marker, replaced by the house dropdown arrow below
+  list-style: none;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+}
+
+// the filter tree's dropdown opener, which turns over rather than a quarter
+.arrow {
+  transition: transform 0.5s ease;
+}
+
+.panel[open] > .summary .arrow {
+  transform: rotate(-180deg);
+}
+
+.body {
+  margin-top: v.$small-gap;
+}
+
+.group {
+  border: none;
+  padding: 0;
+  margin: 0 0 v.$small-gap;
+
+  &:last-of-type {
+    margin-bottom: 0;
+  }
+}
+
+.legend {
+  padding: 0;
+  font-size: 14px;
+  color: v.$admin-accent-text;
+}
+
+.choice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  cursor: pointer;
+}
+
+// the house radio: an accent ring that fills with an accent dot
+.radio {
+  appearance: none;
+  margin: 0;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  border: 2px solid v.$admin-accent-text;
+  border-radius: 50%;
+  background: transparent;
+  display: grid;
+  place-content: center;
+  cursor: pointer;
+
+  &::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: v.$admin-accent-text;
+    transform: scale(0);
+    transition: transform 0.15s ease;
+  }
+
+  &:checked::before {
+    transform: scale(1);
+  }
+
+  &:focus-visible {
+    outline: 1px solid v.$admin-accent-text;
+    outline-offset: 2px;
+  }
+}
+
+.numberInput {
+  width: 80px;
+  height: 32px;
+  padding: 4px 6px;
+  appearance: textfield;
+  -moz-appearance: textfield;
+
+  &::-webkit-outer-spin-button,
+  &::-webkit-inner-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+}
+
+.warning {
+  margin: 10px 0 0;
+  max-width: 520px;
+  color: v.$error;
+}
+
+// the submit button's own top margin would stack on top of the last group's, so
+// it is zeroed and the gap set here instead. its bottom margin is left alone, it
+// is what spaces the results below.
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: v.$small-gap;
+
+  button {
+    margin-top: 0;
+  }
+}
+
+.results {
+  margin-top: v.$small-gap;
+}
+
+.counts {
+  margin: 0 0 6px;
+  font-weight: bold;
+}
+
+.resultRow {
+  margin: 0;
+}
+
+.resultFailed {
+  color: v.$error;
+}
