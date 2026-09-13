@@ -397,7 +397,7 @@ const LinkCheckManager = ({ rows }: Props) => {
                     </span>
                     <button
                       type="button"
-                      className={row.ok === false ? styles.broken : undefined}
+                      className={!row.ok ? styles.broken : undefined}
                       disabled={busyLink === row.link}
                       onClick={() => decide(row, null)}
                     >
