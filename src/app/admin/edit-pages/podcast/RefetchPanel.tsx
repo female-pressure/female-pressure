@@ -45,7 +45,11 @@ const RefetchPanel = ({ podcasts, onFinished, onShowEpisode }: Props) => {
   // a ref rather than state: the loop has to see a stop that arrives mid-run
   const stopRequested = useRef(false)
 
-  const withoutCover = podcasts.filter((podcast) => !podcast.cover)
+  // an episode with no link has nothing to fetch from, so it is neither counted
+  // here nor attempted: this list is also what the "without a cover" scope runs
+  const withoutCover = podcasts.filter(
+    (podcast) => !podcast.cover && !!podcast.podcast_link
+  )
 
   const fromNumber = Number.parseInt(from, 10)
   const toNumber = Number.parseInt(to, 10)

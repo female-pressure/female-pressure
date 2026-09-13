@@ -79,7 +79,8 @@ const refetchEpisode = async (
       return {
         ...episode,
         status: "failed",
-        reason: "the soundcloud title has no episode number",
+        reason:
+          "the soundcloud title has no episode number, re-fetch this one in covers-only mode",
       }
     }
     // the row says which episode this is; a parsed number that disagrees means
