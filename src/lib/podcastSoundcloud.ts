@@ -48,6 +48,20 @@ function escapeHtml(value: string): string {
     .replaceAll('"', "&quot;")
 }
 
+// a bare url line is labelled by host and path, without the protocol, a leading
+// www, a query string or a trailing slash. the full url stays in the title, so
+// the title says something the link text does not.
+function linkLabel(url: string): string {
+  try {
+    const parsed = new URL(url)
+    const host = parsed.hostname.replace(/^www\./, "")
+    const path = parsed.pathname.replace(/\/$/, "")
+    return `${host}${path}`
+  } catch {
+    return url
+  }
+}
+
 function plainTextSectionToHtml(text: string): string {
   const lines = text
     .trim()
@@ -58,8 +72,9 @@ function plainTextSectionToHtml(text: string): string {
   return lines
     .map((line) => {
       if (URL_LINE.test(line)) {
-        const escaped = escapeHtml(line)
-        return `<a href="${escaped}" title="${escaped}">${escaped}</a>`
+        const href = escapeHtml(line)
+        const label = escapeHtml(linkLabel(line))
+        return `<a href="${href}" title="${href}" target="_blank" rel="noopener noreferrer">${label}</a>`
       }
       return escapeHtml(line)
     })
@@ -181,7 +196,9 @@ export function parseSoundCloudOembed(
     number: titleParts.number,
     recording_artist: titleParts.recording_artist,
     description_html,
-    tracklist,
+    // soundcloud track lines are plain text, and the page renders them as html:
+    // escape them here, the way description lines already are
+    tracklist: tracklist.map(escapeHtml),
     podcast_link,
     cover_url: oembed.thumbnail_url,
   }
