@@ -52,7 +52,8 @@ const emptyPodcastForm = (): PodcastFormState => ({
 })
 
 const draftToForm = (draft: ParsedPodcastDraft): PodcastFormState => ({
-  number: draft.number.toString(),
+  // both are empty for a special edition, whose title carries neither
+  number: draft.number?.toString() ?? "",
   recording_artist: draft.recording_artist,
   description_html: draft.description_html,
   tracklistText: draft.tracklist.join("\n"),
@@ -185,14 +186,14 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
         error?: string
       }
 
+      // a failed fetch leaves the form alone: it may hold the episode being
+      // edited, and emptying it would discard that over a bad url
       if (!response.ok) {
-        setForm(emptyPodcastForm())
         setFetchError(data.error ?? "failed to fetch podcast data")
         return
       }
 
       if (!data.draft) {
-        setForm(emptyPodcastForm())
         setFetchError("no podcast draft returned")
         return
       }
@@ -202,7 +203,6 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
       // dropdown open, so it can be linked in one click
       setArtistSearchToken((token) => token + 1)
     } catch (err) {
-      setForm(emptyPodcastForm())
       setFetchError(
         err instanceof Error ? err.message : "failed to fetch podcast data"
       )

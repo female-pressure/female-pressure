@@ -234,7 +234,17 @@ const EditPodcastManager = ({ podcasts, initialSearchTerm = "" }: Props) => {
             setJustSavedKey(podcastKey(saved))
           }}
         />
-        <RefetchPanel podcasts={items} onFinished={() => router.refresh()} />
+        <RefetchPanel
+          podcasts={items}
+          onFinished={() => router.refresh()}
+          onShowEpisode={(episode) => {
+            // the same route the link check deep link takes, without a reload:
+            // search for the number, then highlight the row, which scrolls to it
+            setSearchTerm(`#${episode.number}`)
+            setCurrentPage(0)
+            setHighlightKey(podcastKey(episode))
+          }}
+        />
       </div>
 
       <section ref={podcastSectionRef} className={styles.podcastSection}>

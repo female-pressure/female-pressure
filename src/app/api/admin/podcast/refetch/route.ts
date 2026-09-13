@@ -73,6 +73,15 @@ const refetchEpisode = async (
   let text: { description_html: string; tracklist: string[] } | undefined
   if (mode === "cover-and-text") {
     const draft = parseSoundCloudOembed(oembed)
+    // a special edition's title carries no episode number, so there is nothing
+    // to check the row against. covers-only never gets here.
+    if (draft.number === null) {
+      return {
+        ...episode,
+        status: "failed",
+        reason: "the soundcloud title has no episode number",
+      }
+    }
     // the row says which episode this is; a parsed number that disagrees means
     // the stored link points at a different track, which is not ours to guess
     if (draft.number !== number) {
@@ -80,6 +89,16 @@ const refetchEpisode = async (
         ...episode,
         status: "failed",
         reason: `the track is episode ${draft.number}, not ${number}`,
+      }
+    }
+    // the podcasts_tracklist_check constraint refuses an empty array, and the
+    // add and edit routes refuse it too. say so here rather than letting the
+    // database answer with a constraint name.
+    if (draft.tracklist.length === 0) {
+      return {
+        ...episode,
+        status: "failed",
+        reason: "soundcloud has no tracklist for this episode",
       }
     }
     text = {

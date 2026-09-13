@@ -6,7 +6,14 @@ interface SoundCloudOembedResponse {
 }
 
 export interface ParsedPodcastDraft {
-  number: number
+  /*
+   * Both come from the soundcloud title, and a special edition has neither:
+   * "podcast Special Edition 20th Anniversary of female:pressure" carries no
+   * episode number and no artist. Everything else in the response is still
+   * usable, so they are left unset rather than failing the whole fetch, and the
+   * admin fills them in.
+   */
+  number: number | null
   recording_artist: string
   description_html: string
   tracklist: string[]
@@ -19,7 +26,11 @@ const SOUNDCLOUD_HOSTS = new Set(["soundcloud.com", "www.soundcloud.com"])
 const TITLE_PATTERN =
   /episode\s*[_–-]?\s*(\d+)\s*[_–-]?\s*(.+?)\s+by\s+female:?pressure\s*$/i
 
-const TRACKLIST_SPLIT = /\n\s*TRACKLIST:?\s*\n/i
+// the colon is optional and may be spaced away from the word: soundcloud
+// descriptions are typed by hand, and "TRACKLIST :" is as common as "TRACKLIST:".
+// deliberately still only this one word, since matching "tracks" or "playlist"
+// too could split a description that merely mentions them.
+const TRACKLIST_SPLIT = /\n\s*TRACKLIST\s*:?\s*\n/i
 
 const URL_LINE = /^https?:\/\//i
 
@@ -201,11 +212,6 @@ export function parseSoundCloudOembed(
   oembed: SoundCloudOembedResponse
 ): ParsedPodcastDraft {
   const titleParts = parsePodcastTitle(oembed.title)
-  if (!titleParts) {
-    throw new Error(
-      `could not parse episode number and artist from title: ${oembed.title}`
-    )
-  }
 
   const rawEmbedSrc = extractIframeSrc(oembed.html)
   if (!rawEmbedSrc) {
@@ -221,8 +227,8 @@ export function parseSoundCloudOembed(
   }
 
   return {
-    number: titleParts.number,
-    recording_artist: titleParts.recording_artist,
+    number: titleParts?.number ?? null,
+    recording_artist: titleParts?.recording_artist ?? "",
     description_html,
     // soundcloud track lines are plain text, and the page renders them as html:
     // escape them here, the way description lines already are

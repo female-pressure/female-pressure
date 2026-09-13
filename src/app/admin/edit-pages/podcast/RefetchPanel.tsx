@@ -12,6 +12,8 @@ type Props = {
   podcasts: Podcast[]
   // the rows changed underneath the page, so the manager can refresh them
   onFinished: () => void
+  // find an episode in the list below, so a failure can be looked at at once
+  onShowEpisode: (episode: { number: number; is_special: boolean }) => void
 }
 
 type Mode = "cover" | "cover-and-text"
@@ -31,7 +33,7 @@ const BATCH_SIZE = 5
 const episodeLabel = (result: EpisodeResult) =>
   `#${result.number}${result.is_special ? " (special)" : ""}`
 
-const RefetchPanel = ({ podcasts, onFinished }: Props) => {
+const RefetchPanel = ({ podcasts, onFinished, onShowEpisode }: Props) => {
   const [scope, setScope] = useState<Scope>("missing-cover")
   const [mode, setMode] = useState<Mode>("cover")
   const [from, setFrom] = useState("")
@@ -245,7 +247,22 @@ const RefetchPanel = ({ podcasts, onFinished }: Props) => {
                   result.status === "failed" && styles.resultFailed
                 )}
               >
-                {episodeLabel(result)} {result.status}
+                <button
+                  type="button"
+                  className={classnames(
+                    formStyles.fieldLinkButton,
+                    styles.episodeLink
+                  )}
+                  onClick={() =>
+                    onShowEpisode({
+                      number: result.number,
+                      is_special: result.is_special,
+                    })
+                  }
+                >
+                  {episodeLabel(result)}
+                </button>{" "}
+                {result.status}
                 {result.reason ? `: ${result.reason}` : ""}
               </p>
             ))}
