@@ -82,11 +82,15 @@ export default function PodcastClient({ items }: PodcastClientProps) {
         )
       : items
 
-  const totalPages = Math.ceil(visiblePodcasts.length / PAGE_SIZE)
-  const paginatedPodcasts = visiblePodcasts.slice(
-    currentPage * PAGE_SIZE,
-    (currentPage + 1) * PAGE_SIZE
-  )
+  // "all" shows every episode in one list — ranges and search stay paged
+  const isPaged = isSearching || selectedRange !== null
+  const totalPages = isPaged ? Math.ceil(visiblePodcasts.length / PAGE_SIZE) : 1
+  const shownPodcasts = isPaged
+    ? visiblePodcasts.slice(
+        currentPage * PAGE_SIZE,
+        (currentPage + 1) * PAGE_SIZE
+      )
+    : visiblePodcasts
 
   useEffect(() => {
     if (!shouldScroll) {
@@ -169,7 +173,7 @@ export default function PodcastClient({ items }: PodcastClientProps) {
       )}
 
       <div className={styles.podcastList} ref={listRef}>
-        {paginatedPodcasts.map((podcast) => {
+        {shownPodcasts.map((podcast) => {
           const podcastTitle =
             podcast.is_special && podcast.special_title
               ? podcast.special_title

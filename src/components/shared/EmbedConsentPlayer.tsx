@@ -130,6 +130,7 @@ const EmbedConsentPlayer = ({
           className={iframeClassName}
           src={src}
           title={title}
+          loading="lazy"
           allow={allow}
           allowFullScreen={allowFullScreen}
           referrerPolicy={referrerPolicy}
