@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -13,11 +13,9 @@ import ConfirmModal from "@/components/shared/ConfirmModal"
 import Flash from "@/components/shared/Flash"
 import { useFlash } from "@/hooks/useFlash"
 import { useHighlightRow } from "@/hooks/useHighlightRow"
-import { scrollToRef } from "@/lib/scroll"
 import { useRowDelete } from "@/hooks/useRowDelete"
 import { deleteJson } from "@/lib/http"
 import SearchInput from "@/components/search/SearchInput"
-import Pager from "@/components/search/Pager"
 import { buildPodcastCoverUrl, buildUrl } from "@/lib/app"
 import {
   buildEditionRanges,
@@ -36,8 +34,6 @@ type Props = {
   // set from ?term=, so a deep link can open the page already filtered
   initialSearchTerm?: string
 }
-
-const PAGE_SIZE = 10
 
 const podcastKey = (podcast: Pick<Podcast, "number" | "is_special">) =>
   `${podcast.number}-${podcast.is_special}`
@@ -83,7 +79,6 @@ const EditPodcastManager = ({ podcasts, initialSearchTerm = "" }: Props) => {
   const [searchTerm, setSearchTerm] = useState(initialSearchTerm)
   const [justSavedKey, setJustSavedKey] = useState<string | null>(null)
   const { highlightKey, setHighlightKey, highlightRowRef } = useHighlightRow()
-  const podcastSectionRef = useRef<HTMLElement>(null)
 
   const ranges = useMemo(
     () => buildEditionRanges(items.map((item) => item.number)),
@@ -92,7 +87,6 @@ const EditPodcastManager = ({ podcasts, initialSearchTerm = "" }: Props) => {
   const [selectedRange, setSelectedRange] = useState<EditionRange | null>(
     ranges[0] ?? null
   )
-  const [currentPage, setCurrentPage] = useState(0)
 
   useEffect(() => {
     setItems(podcasts)
@@ -147,31 +141,16 @@ const EditPodcastManager = ({ podcasts, initialSearchTerm = "" }: Props) => {
     return [...base].sort((a, b) => b.number - a.number)
   }, [items, selectedRange, isSearching, searchTerm, searchIndex])
 
-  const pages = Math.ceil(rangeItems.length / PAGE_SIZE)
-  const pagedItems = rangeItems.slice(
-    currentPage * PAGE_SIZE,
-    currentPage * PAGE_SIZE + PAGE_SIZE
-  )
-
-  useEffect(() => {
-    if (pages > 0 && currentPage > pages - 1) {
-      setCurrentPage(pages - 1)
-    }
-  }, [currentPage, pages])
-
-  // after a save, once the refreshed podcast is in the selected range, page to
-  // it and highlight it so a just-saved podcast is never lost from view
+  // after a save, once the refreshed podcast is in the selected range, highlight
+  // it so a just-saved podcast is never lost from view. the highlight scrolls
+  // the row into view itself, see useHighlightRow.
   useEffect(() => {
     if (!justSavedKey) {
       return
     }
-    const index = rangeItems.findIndex(
-      (podcast) => podcastKey(podcast) === justSavedKey
-    )
-    if (index === -1) {
+    if (!rangeItems.some((podcast) => podcastKey(podcast) === justSavedKey)) {
       return
     }
-    setCurrentPage(Math.floor(index / PAGE_SIZE))
     setHighlightKey(justSavedKey)
     setJustSavedKey(null)
   }, [rangeItems, justSavedKey])
@@ -210,14 +189,8 @@ const EditPodcastManager = ({ podcasts, initialSearchTerm = "" }: Props) => {
     )
   }
 
-  const handlePagerChange = (page: number) => {
-    setCurrentPage(page)
-    scrollToRef(podcastSectionRef)
-  }
-
   const handleSearchChange = (value: string) => {
     setSearchTerm(value)
-    setCurrentPage(0)
   }
 
   return (
@@ -230,7 +203,6 @@ const EditPodcastManager = ({ podcasts, initialSearchTerm = "" }: Props) => {
             setPodcastToEdit(null)
             setSearchTerm("")
             setSelectedRange(editionRangeFor(saved.number))
-            setCurrentPage(0)
             setJustSavedKey(podcastKey(saved))
           }}
         />
@@ -241,13 +213,12 @@ const EditPodcastManager = ({ podcasts, initialSearchTerm = "" }: Props) => {
             // the same route the link check deep link takes, without a reload:
             // search for the number, then highlight the row, which scrolls to it
             setSearchTerm(`#${episode.number}`)
-            setCurrentPage(0)
             setHighlightKey(podcastKey(episode))
           }}
         />
       </div>
 
-      <section ref={podcastSectionRef} className={styles.podcastSection}>
+      <section className={styles.podcastSection}>
         <Flash flash={flash} onClear={clearFlash} />
         <h2>podcasts</h2>
 
@@ -274,10 +245,7 @@ const EditPodcastManager = ({ podcasts, initialSearchTerm = "" }: Props) => {
               className={`${styles.editionTab} ${
                 selectedRange === null ? styles.editionTabActive : ""
               }`}
-              onClick={() => {
-                setSelectedRange(null)
-                setCurrentPage(0)
-              }}
+              onClick={() => setSelectedRange(null)}
             >
               all
             </button>
@@ -293,10 +261,7 @@ const EditPodcastManager = ({ podcasts, initialSearchTerm = "" }: Props) => {
                   className={`${styles.editionTab} ${
                     isActive ? styles.editionTabActive : ""
                   }`}
-                  onClick={() => {
-                    setSelectedRange(r)
-                    setCurrentPage(0)
-                  }}
+                  onClick={() => setSelectedRange(r)}
                 >
                   {r.label}
                 </button>
@@ -306,12 +271,12 @@ const EditPodcastManager = ({ podcasts, initialSearchTerm = "" }: Props) => {
         )}
 
         <div className={styles.podcastTable}>
-          {pagedItems.length === 0 && (
+          {rangeItems.length === 0 && (
             <div className={styles.emptyRow}>
               {isSearching ? "no matching podcasts…" : "no podcasts yet…"}
             </div>
           )}
-          {pagedItems.map((podcast) => {
+          {rangeItems.map((podcast) => {
             const key = podcastKey(podcast)
             const isEditing =
               !!podcastToEdit && podcastKey(podcastToEdit) === key
@@ -371,15 +336,6 @@ const EditPodcastManager = ({ podcasts, initialSearchTerm = "" }: Props) => {
             )
           })}
         </div>
-
-        {pages > 1 && (
-          <Pager
-            pages={pages}
-            currentPage={currentPage}
-            setCurrentPage={handlePagerChange}
-            scrollToTopOnChange={false}
-          />
-        )}
       </section>
 
       {podcastToDelete && (
