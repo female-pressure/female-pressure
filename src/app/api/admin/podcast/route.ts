@@ -7,6 +7,10 @@ import {
   podcastMemberExists,
 } from "@/db/models/podcastModel"
 import { removePodcastCover, savePodcastCover } from "@/lib/podcastCover"
+import {
+  podcastHtmlField,
+  podcastTracklistField,
+} from "@/lib/validation/podcastHtml"
 import { logError } from "@/lib/log"
 
 const podcastSaveSchema = z
@@ -18,13 +22,25 @@ const podcastSaveSchema = z
     member_id: z.number().int().positive().nullable(),
     is_special: z.boolean(),
     special_title: z.string().trim(),
-    description_html: z.string().trim().min(1),
-    tracklist: z.array(z.string().trim().min(1)).min(1),
+    description_html: podcastHtmlField(),
+    tracklist: podcastTracklistField(),
   })
   .refine(({ is_special, special_title }) => !is_special || !!special_title, {
     message: "special edition title is required",
     path: ["special_title"],
   })
+
+// the issues grouped by the field they belong to, so the form can mark each one
+// and print its problems underneath. the flash keeps the first message for the
+// cases the form has no field for.
+const fieldErrors = (error: z.ZodError) => {
+  const errors: Record<string, string[]> = {}
+  for (const issue of error.issues) {
+    const field = String(issue.path[0] ?? "form")
+    errors[field] = [...(errors[field] ?? []), issue.message]
+  }
+  return errors
+}
 
 export async function POST(req: NextRequest) {
   const { denied } = await requireAdminSection("edit-pages")
@@ -35,7 +51,10 @@ export async function POST(req: NextRequest) {
     const parsed = podcastSaveSchema.safeParse(await req.json())
     if (!parsed.success) {
       return NextResponse.json(
-        { error: parsed.error.issues[0]?.message ?? "invalid podcast data" },
+        {
+          error: parsed.error.issues[0]?.message ?? "invalid podcast data",
+          errors: fieldErrors(parsed.error),
+        },
         { status: 400 }
       )
     }

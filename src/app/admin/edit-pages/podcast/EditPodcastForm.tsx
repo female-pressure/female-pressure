@@ -1,7 +1,7 @@
 "use client"
 
 import classnames from "classnames"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import Image from "next/image"
 import { useRouter } from "next/navigation"
 
@@ -12,9 +12,11 @@ import { getPodcastEmbedSrc } from "@/lib/podcastSoundcloud"
 import formStyles from "@/components/form/Form.module.scss"
 import MemberSearchField from "@/components/form/MemberSearchField"
 import AutoGrowTextarea from "@/components/form/AutoGrowTextarea"
+import InputError from "@/components/form/InputError"
 import InfoBubble from "@/components/shared/InfoBubble"
 import Flash from "@/components/shared/Flash"
 import { useFlash } from "@/hooks/useFlash"
+import { useScrollToField } from "@/hooks/useScrollToField"
 import { buildPodcastCoverUrl } from "@/lib/app"
 import SoundCloudPlayer from "./SoundCloudPlayer"
 import styles from "./EditPodcastForm.module.scss"
@@ -81,11 +83,45 @@ const podcastToForm = (podcast: Podcast): PodcastFormState => ({
       : null,
 })
 
+// the save fields the form can mark. a failed save with nothing but these is
+// reported by marking them; anything else keeps its own message in the flash,
+// because nothing would turn red to explain it.
+const MARKED_FIELDS = [
+  "number",
+  "recording_artist",
+  "member_id",
+  "podcast_link",
+  "cover_url",
+  "description_html",
+  "tracklist",
+  "special_title",
+]
+
+type FieldErrors = Record<string, string[]>
+
+// the error keys a form field owns. most are the same name, but the tracklist
+// is one textarea behind an array, and the member search sets two at once.
+const ERROR_FIELDS_FOR: Record<string, string[]> = {
+  number: ["number"],
+  recording_artist: ["recording_artist", "member_id"],
+  selectedMember: ["member_id", "recording_artist"],
+  podcast_link: ["podcast_link"],
+  cover_url: ["cover_url"],
+  description_html: ["description_html"],
+  tracklistText: ["tracklist"],
+  // the special title is only required while the box is ticked
+  is_special: ["special_title"],
+  special_title: ["special_title"],
+}
+
 const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
   const router = useRouter()
+  const wrapperRef = useRef<HTMLDivElement>(null)
+  const { scrollToFirstField } = useScrollToField(wrapperRef)
   const [soundcloudUrl, setSoundcloudUrl] = useState("")
   const [form, setForm] = useState<PodcastFormState>(emptyPodcastForm)
-  const { flash, clearFlash, showSuccess, showError } = useFlash()
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
+  const { flash, clearFlash, showSuccess, showError, errorMessage } = useFlash()
   const [fetchError, setFetchError] = useState<string | null>(null)
   const [isFetching, setIsFetching] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
@@ -101,17 +137,39 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
 
     setSoundcloudUrl("")
     setForm(podcastToForm(podcastToEdit))
+    setFieldErrors({})
     clearFlash()
     setFetchError(null)
     clearFlash()
   }, [podcastToEdit])
 
+  // a field stops being marked as soon as it is edited. the flash goes with the
+  // last of them, since it would otherwise point at nothing red.
+  const clearErrorsFor = (formFields: string[]) => {
+    const affected = formFields.flatMap(
+      (field) => ERROR_FIELDS_FOR[field] ?? []
+    )
+    if (!affected.some((field) => fieldErrors[field])) {
+      return
+    }
+    const remaining = { ...fieldErrors }
+    for (const field of affected) {
+      delete remaining[field]
+    }
+    setFieldErrors(remaining)
+    if (Object.keys(remaining).length === 0 && errorMessage) {
+      clearFlash()
+    }
+  }
+
   const updateForm = (patch: Partial<PodcastFormState>) => {
     setForm((current) => ({ ...current, ...patch }))
+    clearErrorsFor(Object.keys(patch))
   }
 
   const handleFetch = async () => {
     setFetchError(null)
+    setFieldErrors({})
     clearFlash()
     setIsFetching(true)
 
@@ -155,6 +213,7 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
 
   const handleSave = async () => {
     clearFlash()
+    setFieldErrors({})
     setIsSaving(true)
 
     const formPayload = {
@@ -193,10 +252,25 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
         body: JSON.stringify(payload),
       })
 
-      const data = (await response.json()) as { error?: string }
+      const data = (await response.json()) as {
+        error?: string
+        errors?: FieldErrors
+      }
 
       if (!response.ok) {
-        showError(data.error ?? "failed to save podcast")
+        const errors = data.errors ?? {}
+        const marked = Object.keys(errors).filter((field) =>
+          MARKED_FIELDS.includes(field)
+        )
+        setFieldErrors(errors)
+        // every problem is shown under its own field, so the flash only says
+        // to look. a field the form cannot mark keeps its message there.
+        if (marked.length > 0 && marked.length === Object.keys(errors).length) {
+          showError("please check the marked fields")
+          scrollToFirstField(marked)
+        } else {
+          showError(data.error ?? "failed to save podcast")
+        }
         return
       }
 
@@ -216,8 +290,14 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
     }
   }
 
+  // every problem for a field, each on its own line under it
+  const errorsFor = (...fields: string[]) => {
+    const messages = fields.flatMap((field) => fieldErrors[field] ?? [])
+    return messages.length === 0 ? null : messages
+  }
+
   return (
-    <div className={styles.formWrapper}>
+    <div className={styles.formWrapper} ref={wrapperRef}>
       <h2>
         {podcastToEdit
           ? `edit podcast #${podcastToEdit.number}`
@@ -257,6 +337,7 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
           <div className={styles.fieldRow}>
             <div
               className={classnames(formStyles.formGroup, styles.artistField)}
+              data-field="recording_artist"
             >
               <div
                 className={classnames(
@@ -277,6 +358,7 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
                 </InfoBubble>
               </div>
               <MemberSearchField
+                error={!!errorsFor("recording_artist", "member_id")}
                 value={form.recording_artist}
                 selectedMember={form.selectedMember}
                 onChange={(value) => updateForm({ recording_artist: value })}
@@ -289,10 +371,14 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
                 onClearSelection={() => updateForm({ selectedMember: null })}
                 searchToken={artistSearchToken}
               />
+              {errorsFor("recording_artist", "member_id")?.map((message) => (
+                <InputError key={message} error={message} />
+              ))}
             </div>
 
             <div
               className={classnames(formStyles.formGroup, styles.numberField)}
+              data-field="number"
             >
               <label htmlFor="podcast_number" className={formStyles.label}>
                 episode number
@@ -304,12 +390,19 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
                 min={1}
                 value={form.number}
                 onChange={(event) => updateForm({ number: event.target.value })}
-                className={classnames(formStyles.input, styles.noSpinner)}
+                className={classnames(
+                  formStyles.input,
+                  styles.noSpinner,
+                  !!errorsFor("number") && formStyles.inputError
+                )}
               />
+              {errorsFor("number")?.map((message) => (
+                <InputError key={message} error={message} />
+              ))}
             </div>
           </div>
 
-          <div className={formStyles.formGroup}>
+          <div className={formStyles.formGroup} data-field="cover_url">
             <span className={formStyles.label}>cover</span>
             {coverPreview ? (
               <>
@@ -333,6 +426,9 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
                 no stored cover; fetch the SoundCloud URL to add one
               </span>
             )}
+            {errorsFor("cover_url")?.map((message) => (
+              <InputError key={message} error={message} />
+            ))}
           </div>
 
           <div className={formStyles.formGroup}>
@@ -349,7 +445,7 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
             )}
           </div>
 
-          <div className={formStyles.formGroup}>
+          <div className={formStyles.formGroup} data-field="podcast_link">
             <label htmlFor="podcast_link" className={formStyles.label}>
               embed code
               {!podcastToEdit && <span className={formStyles.asterisk}>*</span>}
@@ -361,11 +457,18 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
               onChange={(event) =>
                 updateForm({ podcast_link: event.target.value })
               }
-              className={`${formStyles.textarea} ${styles.embedTextarea}`}
+              className={classnames(
+                formStyles.textarea,
+                styles.embedTextarea,
+                !!errorsFor("podcast_link") && formStyles.inputError
+              )}
             />
+            {errorsFor("podcast_link")?.map((message) => (
+              <InputError key={message} error={message} />
+            ))}
           </div>
 
-          <div className={formStyles.formGroup}>
+          <div className={formStyles.formGroup} data-field="description_html">
             <label htmlFor="description_html" className={formStyles.label}>
               description
               <span className={formStyles.asterisk}>*</span>
@@ -377,11 +480,18 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
               onChange={(event) =>
                 updateForm({ description_html: event.target.value })
               }
-              className={`${formStyles.textarea} ${styles.descriptionTextarea}`}
+              className={classnames(
+                formStyles.textarea,
+                styles.descriptionTextarea,
+                !!errorsFor("description_html") && formStyles.inputError
+              )}
             />
+            {errorsFor("description_html")?.map((message) => (
+              <InputError key={message} error={message} />
+            ))}
           </div>
 
-          <div className={formStyles.formGroup}>
+          <div className={formStyles.formGroup} data-field="tracklist">
             <label htmlFor="tracklist" className={formStyles.label}>
               tracklist
               <span className={formStyles.asterisk}>*</span>
@@ -393,8 +503,15 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
               onChange={(event) =>
                 updateForm({ tracklistText: event.target.value })
               }
-              className={`${formStyles.textarea} ${styles.tracklistTextarea}`}
+              className={classnames(
+                formStyles.textarea,
+                styles.tracklistTextarea,
+                !!errorsFor("tracklist") && formStyles.inputError
+              )}
             />
+            {errorsFor("tracklist")?.map((message) => (
+              <InputError key={message} error={message} />
+            ))}
           </div>
 
           <div className={formStyles.formGroup}>
@@ -420,7 +537,7 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
           </div>
 
           {form.is_special && (
-            <div className={formStyles.formGroup}>
+            <div className={formStyles.formGroup} data-field="special_title">
               <label htmlFor="special_title" className={formStyles.label}>
                 special edition title
               </label>
@@ -433,8 +550,15 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
                   updateForm({ special_title: event.target.value })
                 }
                 required
-                className={classnames(formStyles.input, styles.wideInput)}
+                className={classnames(
+                  formStyles.input,
+                  styles.wideInput,
+                  !!errorsFor("special_title") && formStyles.inputError
+                )}
               />
+              {errorsFor("special_title")?.map((message) => (
+                <InputError key={message} error={message} />
+              ))}
             </div>
           )}
 
