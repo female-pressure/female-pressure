@@ -7,8 +7,12 @@
 // field.
 .panel {
   margin-top: v.$mid-gap;
+  margin-bottom: v.$mid-gap;
   border: 2px solid v.$admin-accent;
   padding: 10px;
+  // the admin header is fixed, so a scroll to the top of this would otherwise
+  // put the summary underneath it. the same offset the podcast list uses.
+  scroll-margin-top: 120px;
 }
 
 .summary {

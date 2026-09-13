@@ -16,6 +16,7 @@ import { useHighlightRow } from "@/hooks/useHighlightRow"
 import { useRowDelete } from "@/hooks/useRowDelete"
 import { deleteJson } from "@/lib/http"
 import SearchInput from "@/components/search/SearchInput"
+import tabStyles from "@/styles/catalog-editor.module.scss"
 import { buildPodcastCoverUrl, buildUrl } from "@/lib/app"
 import {
   buildEditionRanges,
@@ -77,6 +78,10 @@ const EditPodcastManager = ({ podcasts, initialSearchTerm = "" }: Props) => {
     errorMessage: "failed to delete podcast",
   })
   const [searchTerm, setSearchTerm] = useState(initialSearchTerm)
+
+  const [tab, setTab] = useState<"edit" | "list">(
+    initialSearchTerm ? "list" : "edit"
+  )
   const [justSavedKey, setJustSavedKey] = useState<string | null>(null)
   const { highlightKey, setHighlightKey, highlightRowRef } = useHighlightRow()
 
@@ -158,6 +163,7 @@ const EditPodcastManager = ({ podcasts, initialSearchTerm = "" }: Props) => {
   const handleEdit = (podcast: Podcast) => {
     clearDeleteError()
     setPodcastToEdit(podcast)
+    setTab("edit")
     requestAnimationFrame(() => {
       window.scrollTo({ top: 0, behavior: "smooth" })
     })
@@ -195,148 +201,187 @@ const EditPodcastManager = ({ podcasts, initialSearchTerm = "" }: Props) => {
 
   return (
     <>
-      <div>
-        <EditPodcastForm
-          podcastToEdit={podcastToEdit}
-          onCancelEdit={() => setPodcastToEdit(null)}
-          onSaved={(saved) => {
-            setPodcastToEdit(null)
-            setSearchTerm("")
-            setSelectedRange(editionRangeFor(saved.number))
-            setJustSavedKey(podcastKey(saved))
-          }}
-        />
-        <RefetchPanel
-          podcasts={items}
-          onFinished={() => router.refresh()}
-          onShowEpisode={(episode) => {
-            // the same route the link check deep link takes, without a reload:
-            // search for the number, then highlight the row, which scrolls to it
-            setSearchTerm(`#${episode.number}`)
-            setHighlightKey(podcastKey(episode))
-          }}
-        />
+      <div className={tabStyles.tabToggle}>
+        <button
+          type="button"
+          className={`${tabStyles.tabButton} ${
+            tab === "edit" ? tabStyles.tabButtonActive : ""
+          }`}
+          onClick={() => setTab("edit")}
+        >
+          add or edit
+        </button>
+        <button
+          type="button"
+          className={`${tabStyles.tabButton} ${
+            tab === "list" ? tabStyles.tabButtonActive : ""
+          }`}
+          onClick={() => setTab("list")}
+        >
+          all podcasts
+        </button>
       </div>
 
-      <section className={styles.podcastSection}>
-        <Flash flash={flash} onClear={clearFlash} />
-        <h2>podcasts</h2>
+      {tab === "edit" && (
+        <div>
+          <EditPodcastForm
+            podcastToEdit={podcastToEdit}
+            onCancelEdit={() => {
+              setPodcastToEdit(null)
+              // "discard edits" only shows while editing, which always started
+              // from the list, so that is where it goes back to
+              setTab("list")
+            }}
+            onSaved={(saved) => {
+              setPodcastToEdit(null)
+              setSearchTerm("")
+              setSelectedRange(editionRangeFor(saved.number))
+              setJustSavedKey(podcastKey(saved))
+              setTab("list")
+            }}
+          />
+          <RefetchPanel
+            podcasts={items}
+            onFinished={() => router.refresh()}
+            onShowEpisode={(episode) => {
+              // the same route the link check deep link takes, without a
+              // reload: show the list, search for the number, then highlight
+              // the row, which scrolls to it
+              setTab("list")
+              setSearchTerm(`#${episode.number}`)
+              setHighlightKey(podcastKey(episode))
+            }}
+          />
+        </div>
+      )}
 
-        <div className={styles.searchRow}>
-          <div className={styles.searchControl}>
-            <SearchInput
-              type="full-width"
-              placeholder="search podcasts by #number, artist, title, member or tracklist…"
-              value={searchTerm}
-              onChange={handleSearchChange}
-            />
+      {tab === "list" && (
+        <section className={styles.podcastSection}>
+          <Flash flash={flash} onClear={clearFlash} />
+
+          <div className={styles.searchRow}>
+            <div className={styles.searchControl}>
+              <SearchInput
+                type="full-width"
+                placeholder="search podcasts by #number, artist, title, member or tracklist…"
+                value={searchTerm}
+                onChange={handleSearchChange}
+              />
+            </div>
+            {isSearching && (
+              <div className={styles.searchCount}>
+                showing {rangeItems.length} of {items.length}
+              </div>
+            )}
           </div>
-          {isSearching && (
-            <div className={styles.searchCount}>
-              showing {rangeItems.length} of {items.length}
+
+          {!isSearching && ranges.length > 1 && (
+            <div className={styles.editionTabs}>
+              <button
+                type="button"
+                className={`${styles.editionTab} ${
+                  selectedRange === null ? styles.editionTabActive : ""
+                }`}
+                onClick={() => setSelectedRange(null)}
+              >
+                all
+              </button>
+              {ranges.map((r) => {
+                const isActive =
+                  !!selectedRange &&
+                  selectedRange.min === r.min &&
+                  selectedRange.max === r.max
+                return (
+                  <button
+                    key={r.label}
+                    type="button"
+                    className={`${styles.editionTab} ${
+                      isActive ? styles.editionTabActive : ""
+                    }`}
+                    onClick={() => setSelectedRange(r)}
+                  >
+                    {r.label}
+                  </button>
+                )
+              })}
             </div>
           )}
-        </div>
 
-        {!isSearching && ranges.length > 1 && (
-          <div className={styles.editionTabs}>
-            <button
-              type="button"
-              className={`${styles.editionTab} ${
-                selectedRange === null ? styles.editionTabActive : ""
-              }`}
-              onClick={() => setSelectedRange(null)}
-            >
-              all
-            </button>
-            {ranges.map((r) => {
-              const isActive =
-                !!selectedRange &&
-                selectedRange.min === r.min &&
-                selectedRange.max === r.max
+          <div className={styles.podcastTable}>
+            {rangeItems.length === 0 && (
+              <div className={styles.emptyRow}>
+                {isSearching ? "no matching podcasts…" : "no podcasts yet…"}
+              </div>
+            )}
+            {rangeItems.map((podcast) => {
+              const key = podcastKey(podcast)
+              const isEditing =
+                !!podcastToEdit && podcastKey(podcastToEdit) === key
+              const isHighlight = highlightKey === key
+              // note when a match came from a field not shown in the row
+              const entry = searchIndex.get(key)
+              const inTracklist =
+                isSearching && !!entry && entry.tracklist.includes(searchNeedle)
+              const inDescription =
+                isSearching &&
+                !!entry &&
+                entry.description.includes(searchNeedle)
+              const quotedTerm = `“${searchTerm.trim()}”`
+              const foundNote =
+                inTracklist && inDescription
+                  ? `found ${quotedTerm} in tracklist and description`
+                  : inTracklist
+                    ? `found ${quotedTerm} in tracklist`
+                    : inDescription
+                      ? `found ${quotedTerm} in description`
+                      : null
               return (
-                <button
-                  key={r.label}
-                  type="button"
-                  className={`${styles.editionTab} ${
-                    isActive ? styles.editionTabActive : ""
-                  }`}
-                  onClick={() => setSelectedRange(r)}
+                <div
+                  key={key}
+                  ref={isHighlight ? highlightRowRef : undefined}
+                  className={`${styles.podcastRow} ${
+                    isEditing ? styles.podcastRowEditing : ""
+                  } ${isHighlight ? styles.podcastRowHighlight : ""}`}
                 >
-                  {r.label}
-                </button>
+                  <span className={styles.podcastCover}>
+                    {podcast.cover ? (
+                      <Image
+                        src={buildPodcastCoverUrl(podcast.cover)}
+                        alt={`podcast #${podcast.number} cover`}
+                        width={80}
+                        height={80}
+                        unoptimized
+                      />
+                    ) : (
+                      <span>no cover</span>
+                    )}
+                  </span>
+                  <span className={styles.podcastNumber}>
+                    #{podcast.number}
+                  </span>
+                  <span className={styles.podcastTitle}>
+                    {renderTitle(podcast)}
+                    {foundNote && (
+                      <span className={styles.foundNote}>{foundNote}</span>
+                    )}
+                  </span>
+                  <span className={styles.podcastActions}>
+                    <button type="button" onClick={() => handleEdit(podcast)}>
+                      edit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => requestDelete(podcast)}
+                    >
+                      delete
+                    </button>
+                  </span>
+                </div>
               )
             })}
           </div>
-        )}
-
-        <div className={styles.podcastTable}>
-          {rangeItems.length === 0 && (
-            <div className={styles.emptyRow}>
-              {isSearching ? "no matching podcasts…" : "no podcasts yet…"}
-            </div>
-          )}
-          {rangeItems.map((podcast) => {
-            const key = podcastKey(podcast)
-            const isEditing =
-              !!podcastToEdit && podcastKey(podcastToEdit) === key
-            const isHighlight = highlightKey === key
-            // note when a match came from a field not shown in the row
-            const entry = searchIndex.get(key)
-            const inTracklist =
-              isSearching && !!entry && entry.tracklist.includes(searchNeedle)
-            const inDescription =
-              isSearching && !!entry && entry.description.includes(searchNeedle)
-            const quotedTerm = `“${searchTerm.trim()}”`
-            const foundNote =
-              inTracklist && inDescription
-                ? `found ${quotedTerm} in tracklist and description`
-                : inTracklist
-                  ? `found ${quotedTerm} in tracklist`
-                  : inDescription
-                    ? `found ${quotedTerm} in description`
-                    : null
-            return (
-              <div
-                key={key}
-                ref={isHighlight ? highlightRowRef : undefined}
-                className={`${styles.podcastRow} ${
-                  isEditing ? styles.podcastRowEditing : ""
-                } ${isHighlight ? styles.podcastRowHighlight : ""}`}
-              >
-                <span className={styles.podcastCover}>
-                  {podcast.cover ? (
-                    <Image
-                      src={buildPodcastCoverUrl(podcast.cover)}
-                      alt={`podcast #${podcast.number} cover`}
-                      width={80}
-                      height={80}
-                      unoptimized
-                    />
-                  ) : (
-                    <span>no cover</span>
-                  )}
-                </span>
-                <span className={styles.podcastNumber}>#{podcast.number}</span>
-                <span className={styles.podcastTitle}>
-                  {renderTitle(podcast)}
-                  {foundNote && (
-                    <span className={styles.foundNote}>{foundNote}</span>
-                  )}
-                </span>
-                <span className={styles.podcastActions}>
-                  <button type="button" onClick={() => handleEdit(podcast)}>
-                    edit
-                  </button>
-                  <button type="button" onClick={() => requestDelete(podcast)}>
-                    delete
-                  </button>
-                </span>
-              </div>
-            )
-          })}
-        </div>
-      </section>
+        </section>
+      )}
 
       {podcastToDelete && (
         <ConfirmModal

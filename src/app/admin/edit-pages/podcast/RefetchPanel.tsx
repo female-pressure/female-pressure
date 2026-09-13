@@ -4,6 +4,7 @@ import { useRef, useState } from "react"
 import classnames from "classnames"
 
 import type Podcast from "@/interfaces/models/podcast"
+import { scrollToRef } from "@/lib/scroll"
 import MaskedIcon from "@/components/shared/MaskedIcon"
 import formStyles from "@/components/form/Form.module.scss"
 import styles from "./RefetchPanel.module.scss"
@@ -42,6 +43,7 @@ const RefetchPanel = ({ podcasts, onFinished, onShowEpisode }: Props) => {
   const [progress, setProgress] = useState({ done: 0, total: 0 })
   const [results, setResults] = useState<EpisodeResult[]>([])
   const [error, setError] = useState<string | null>(null)
+  const panelRef = useRef<HTMLDetailsElement>(null)
   // a ref rather than state: the loop has to see a stop that arrives mid-run
   const stopRequested = useRef(false)
 
@@ -121,7 +123,17 @@ const RefetchPanel = ({ podcasts, onFinished, onShowEpisode }: Props) => {
   const notUpdated = results.filter((result) => result.status !== "updated")
 
   return (
-    <details className={styles.panel}>
+    <details
+      ref={panelRef}
+      className={styles.panel}
+      // opening it reveals a panel taller than the space left below the
+      // summary, so bring it into view instead of leaving it off screen
+      onToggle={(event) => {
+        if (event.currentTarget.open) {
+          scrollToRef(panelRef)
+        }
+      }}
+    >
       <summary className={styles.summary}>
         re-fetch from soundcloud
         <MaskedIcon
