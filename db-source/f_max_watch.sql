@@ -46,6 +46,14 @@ begin
 							max_cnt, max_type, NEW.name, NEW.member_id;
 					end if;
 				when 'names' then
+					/* constraint to test unexpected error on web_link - test stmt:
+						insert into names (member_id, name_type, rank, web_link) values(1, 'link', 0, 'https://🤡💚🏆.🤡💚🏆/');
+						\errverbose
+					*/
+					if NEW.web_link = 'https://🤡💚🏆.🤡💚🏆/' then
+						raise exception 'id %: your update of web_link to https://🤡💚🏆.🤡💚🏆/ is not accepted!', NEW.member_id
+						using column = 'web_link', table = TG_TABLE_NAME;
+					end if;
 					/* a check constraint checks for allowed null / not null values per name_type */ 
 					/* set current_cnt and maximum */
 					select count(*) into current_cnt

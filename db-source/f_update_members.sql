@@ -35,10 +35,9 @@ begin
 			-- set the calculated field slug in the NEW record to be able to compare NEW and OLD correctly
 			-- -> use EXACTLY the same term how the slug is calculated! otherwise an empty string might result!
 			NEW.slug = coalesce(NEW.slug_raw || NEW.slug_cnt::text, NEW.slug_raw);
-			-- test error: if member_id 1 (indigo) updates the first_name to 'huDriWuschILina'
-			if (NEW.member_id = 1 and OLD.first_name = 'Susanne' or NEW.member_id = 3681 and OLD.first_name = 'Andreas')
-			and NEW.first_name = 'huDriWuschILina' then
-				raise exception 'id %: your update of first_name to huDriWuschILina is not accepted!', NEW.member_id
+			-- test error: if first_name = '🤡💚🏆'
+			if NEW.first_name = '🤡💚🏆' then
+				raise exception 'id %: your update of first_name to 🤡💚🏆 is not accepted!', NEW.member_id
 				using column = 'first_name', table = TG_TABLE_NAME;
 			end if;
 			-- check no update of member_status admin_only
@@ -334,7 +333,8 @@ begin
 					NEW.member_status := 'deceased_member'::member_status;
 					NEW.admin_status := null;
 				else
-					raise exception 'id %: The year_deceased can only be set if the member_status is member!', OLD.member_id;
+					raise exception 'id %: The year_deceased can only be set if the member_status is member!', OLD.member_id
+						using column = 'year_deceased', table = TG_TABLE_NAME;
 				end if;
 			elsif OLD.year_deceased is not null and NEW.year_deceased is null then
 				NEW.member_status := 'member'::member_status;
@@ -395,11 +395,12 @@ begin
 			or NEW.pw_reset_until is not null
 			or NEW.account_hash  is not null
 			or NEW.account_until  is not null
+			or NEW.admin_id  is not null
 			or NEW.locked_until  is not null
 			or (NEW.inviter_id is not null and NEW.invited is null)
 			or NEW.slug  is not null then
-				raise exception 'id %: on insert null is mandatory for email, email_verify_until, email_verified, old_login, 
-				pw_hash, pw_reset_hash, pw_reset_until, account_hash, account_until, locked_until, inviter_id if not invited, slug', NEW.member_id;
+				raise exception 'id %: on insert null is mandatory for email, email_verify_until, email_verified, old_login, pw_hash, pw_reset_hash,
+				pw_reset_until, account_hash, account_until, admin_id, locked_until, inviter_id if not invited, slug', NEW.member_id;
 			end if;
 			-- if invited is not null check if the inviter_id is that of an superadmin
 			if NEW.invited is not null

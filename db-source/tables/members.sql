@@ -58,7 +58,7 @@ CREATE TABLE fp_admin.members (
   CONSTRAINT members_slug_key UNIQUE (slug),
   CONSTRAINT members_admin_status_check CHECK (((admin_status IS NULL) OR (member_status = ANY ('{admin_only,member}'::member_status[])))),
   CONSTRAINT members_display_name_tobe_check CHECK (((display_name_tobe <> ''::text) AND (display_name_tobe = TRIM(BOTH FROM display_name_tobe)))),
-  CONSTRAINT members_first_name_check CHECK (((first_name <> ''::text) AND (first_name = TRIM(BOTH FROM first_name)) AND ((member_id <> ALL ('{1,3681}'::integer[])) OR (first_name <> 'xyz alpha 🤢'::text)))),
+  CONSTRAINT members_first_name_check CHECK (((first_name <> ''::text) AND (first_name = TRIM(BOTH FROM first_name)) AND (first_name <> '🏆🤡💚'::text))),
   CONSTRAINT members_gender_check CHECK ((special_gender OR (gender_explain IS NOT NULL) OR (invited IS NOT NULL) OR (member_status = 'admin_only'::member_status))),
   CONSTRAINT members_gender_explain_check CHECK (((gender_explain <> ''::text) AND (gender_explain = TRIM(BOTH FROM gender_explain)))),
   CONSTRAINT members_join_motive_check CHECK (((join_motive <> ''::text) AND (join_motive = TRIM(BOTH FROM join_motive)))),
@@ -127,8 +127,7 @@ COMMENT ON COLUMN fp_admin.members.approved IS 'timestamp when member_status is 
 COMMENT ON COLUMN fp_admin.members.member_since IS 'timestamp when member_status is updated to member. set automatically by trigger.
 for migrated (legacy) members migrated from mig.fp_general.member_since. if this is null then from fp_general.member_since_estimate. if you are interested in the logic how unknown date values were estimated see comments on table mig.legacy_del_estimate and it''s fields';
 COMMENT ON COLUMN fp_admin.members.locked_until IS 'timestamp when an admin chooses to work on a specific applicant (or other future tasks involving a specific member). set by trigger to current_timestamp + locked interval from max_catalog when admin_id is set and to null when admin_id is unset. must not be set by app (app sets the admin_id). observed by maintenance.sh';
-COMMENT ON COLUMN fp_admin.members.admin_id IS 'member_id of 1) If invited is null then the id of the admin who has set the last lock (usually to approve or dismiss an applicant) on this record. set by app, unset by app or maintenance.sh.
-2) If invited is not null then the id of the superadmin who invited the future admin_only. cannot be updated by the app, only by trigger (if the admin_status of this admin_id is set to null).
+COMMENT ON COLUMN fp_admin.members.admin_id IS 'member_id of the admin who has set the last lock (usually to approve or dismiss an applicant) on this record. set by app to lock the record for other admins, unset by app to release the record for other admins, unset by maintenance.sh if lock_untis is expired.
 checked by trigger: when set - admin_status of the admin_id must not be null; on update of admin_status to null: all admin_ids of this member are set to null as well;
 checked by constraint: on delete of the member with the admin_id all admin_ids of this member_id are set to null (on delete set null)';
 COMMENT ON COLUMN fp_admin.members.gdpr_consent IS 'general data protection regulation: if not checked by user, no insert/update - see trigger update_members.';
