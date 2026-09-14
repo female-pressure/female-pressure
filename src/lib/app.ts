@@ -33,9 +33,10 @@ export function buildUrl(
   return url.toString()
 }
 
+export const ASSETS_BASE_URL = "https://assets.femalepressure.net"
+
 export function buildAssetUrl(filename: string, path?: string) {
-  const baseUrl = "https://assets.femalepressure.net"
-  const components = [baseUrl]
+  const components = [ASSETS_BASE_URL]
   if (path) {
     components.push(path)
   }
@@ -44,6 +45,36 @@ export function buildAssetUrl(filename: string, path?: string) {
 
 export function buildPodcastCoverUrl(cover: string) {
   return buildAssetUrl(cover)
+}
+
+/*
+ * A public file we are willing to show before the soundcloud podcast player
+ * loads. Absolute urls must already be on our assets host; anything else is
+ * treated as a path and run through buildAssetUrl. A SoundCloud thumbnail is
+ * dropped, so a mistaken sndcdn url cannot leak a request.
+ */
+export function ownAssetSrc(value: string | null | undefined): string | null {
+  if (!value) {
+    return null
+  }
+  const trimmed = value.trim()
+  if (!trimmed) {
+    return null
+  }
+
+  const absolute = trimmed.startsWith("//") ? `https:${trimmed}` : trimmed
+  try {
+    const url = new URL(absolute)
+    if (url.protocol !== "https:" || url.origin !== ASSETS_BASE_URL) {
+      return null
+    }
+    return url.toString()
+  } catch {
+    if (trimmed.includes("://") || trimmed.startsWith("//")) {
+      return null
+    }
+    return buildAssetUrl(trimmed)
+  }
 }
 
 export const onProtectedPage = (urlPath: string) =>

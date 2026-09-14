@@ -17,7 +17,7 @@ import InfoBubble from "@/components/shared/InfoBubble"
 import Flash from "@/components/shared/Flash"
 import { useFlash } from "@/hooks/useFlash"
 import { useScrollToField } from "@/hooks/useScrollToField"
-import { buildPodcastCoverUrl } from "@/lib/app"
+import { ownAssetSrc } from "@/lib/app"
 import SoundCloudPlayer from "./SoundCloudPlayer"
 import styles from "./EditPodcastForm.module.scss"
 
@@ -127,9 +127,7 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
   const [isFetching, setIsFetching] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
   const [artistSearchToken, setArtistSearchToken] = useState(0)
-  const coverPreview =
-    form.cover_url ??
-    (podcastToEdit?.cover ? buildPodcastCoverUrl(podcastToEdit.cover) : null)
+  const storedCoverSrc = ownAssetSrc(podcastToEdit?.cover)
 
   useEffect(() => {
     if (!podcastToEdit) {
@@ -404,24 +402,23 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
 
           <div className={formStyles.formGroup} data-field="cover_url">
             <span className={formStyles.label}>cover</span>
-            {coverPreview ? (
-              <>
-                <Image
-                  src={coverPreview}
-                  alt={`podcast #${form.number} cover`}
-                  width={166}
-                  height={166}
-                  unoptimized
-                  className={styles.coverPreview}
-                />
-                {form.cover_url && (
-                  <span className={styles.coverNote}>
-                    fetched from SoundCloud; stored on the asset server when you
-                    save
-                  </span>
-                )}
-              </>
-            ) : (
+            {storedCoverSrc ? (
+              <Image
+                src={storedCoverSrc}
+                alt={`podcast #${form.number} cover`}
+                width={166}
+                height={166}
+                unoptimized
+                className={styles.coverPreview}
+              />
+            ) : null}
+            {form.cover_url ? (
+              <span className={styles.coverNote}>
+                {storedCoverSrc
+                  ? "a new cover was fetched on the server; it replaces the stored one when you save, and is not loaded from SoundCloud in this form"
+                  : "a cover was fetched on the server; it is stored on the asset server when you save, and is not loaded from SoundCloud in this form"}
+              </span>
+            ) : storedCoverSrc ? null : (
               <span className={styles.coverNote}>
                 no stored cover; fetch the SoundCloud URL to add one
               </span>
@@ -437,6 +434,7 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
               <SoundCloudPlayer
                 embed={form.podcast_link}
                 title={`podcast #${form.number} preview`}
+                cover={podcastToEdit?.cover}
               />
             ) : (
               <p className={formStyles.errorMessage}>
