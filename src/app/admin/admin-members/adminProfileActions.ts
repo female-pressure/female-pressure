@@ -9,6 +9,7 @@ import type { Member } from "@/interfaces/Member"
 import {
   describeDatabaseError,
   outlinedFields,
+  refusedColumns,
 } from "@/lib/validation/databaseErrors"
 import { requireSuperadminSession } from "@/lib/auth-server"
 import { editLockProblem } from "@/lib/editLock"
@@ -121,12 +122,14 @@ export async function updateMemberProfileAsAdmin(
       // so they get the raw error where a member gets the safe message. the
       // aborted-transaction errors after the first failure are left out.
       const errors = error.errors.filter((e) => !isAbortedTransaction(e))
+      const refused = refusedColumns(errors, schema.shape)
       return {
         success: false,
         error: errors.map((e) =>
           e.cause instanceof Error ? e.cause.message : e.message
         ),
         errors: outlinedFields(errors, schema.shape),
+        ...(refused && { refused }),
       }
     }
 

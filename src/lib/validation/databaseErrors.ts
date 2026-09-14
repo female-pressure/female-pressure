@@ -12,6 +12,7 @@ import {
   invalidPhoneNumberError,
   invalidUrlError,
 } from "./errorMessages"
+import { camelCase } from "@/lib/camelCase"
 import { logError } from "@/lib/log"
 
 // postgres error codes, https://www.postgresql.org/docs/15/errcodes-appendix.html
@@ -196,12 +197,37 @@ const outlinedFields = (
   return entries.length > 0 ? Object.fromEntries(entries) : undefined
 }
 
+/**
+ * Which kind of value the database refused, per form field, where it said so
+ * unambiguously: `{ booking: "webLink" }`. A group holding one kind of value
+ * per input marks that input instead of the whole group.
+ *
+ * Only a single named column counts. A constraint over several columns
+ * (names_check tests name, web_link, email, phone and region_project together)
+ * says the combination was wrong, not which part of it, so those keep the
+ * group-wide marking they have today. Camel-cased to the form's own spelling,
+ * as the column names and the app's keys differ only in that.
+ */
+const refusedColumns = (
+  errors: Error[],
+  shape: object
+): Record<string, string> | undefined => {
+  const entries = errors.flatMap((error): [string, string][] => {
+    const columns = (error as { columns?: string[] }).columns ?? []
+    return columns.length === 1
+      ? fieldsOf(error, shape).map((field) => [field, camelCase(columns[0])])
+      : []
+  })
+  return entries.length > 0 ? Object.fromEntries(entries) : undefined
+}
+
 export {
   databaseErrorMessage,
   databaseErrorResult,
   describeDatabaseError,
   genericDatabaseError,
   outlinedFields,
+  refusedColumns,
   showsOnItsField,
   violatedDomain,
 }

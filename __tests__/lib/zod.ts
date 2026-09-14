@@ -11,6 +11,7 @@ import {
   databaseErrorMessage,
   describeDatabaseError,
   outlinedFields,
+  refusedColumns,
   showsOnItsField,
 } from "@/lib/validation/databaseErrors"
 import {
@@ -914,6 +915,41 @@ describe("outlinedFields", () => {
     expect(
       outlinedFields([new Error("failed"), withFields("memberId")], shape)
     ).toBeUndefined()
+  })
+})
+
+describe("refusedColumns", () => {
+  const withColumns = (field: string, ...columns: string[]) =>
+    Object.assign(new Error("failed"), { fields: [field], columns })
+  const shape = { booking: [], affiliations: [], links: [] }
+
+  // the group holds a web link, an email and a phone number per contact, so the
+  // column is what says which of the three inputs to mark
+  it("names the refused column in the form's own spelling", () => {
+    expect(refusedColumns([withColumns("booking", "web_link")], shape)).toEqual(
+      {
+        booking: "webLink",
+      }
+    )
+  })
+
+  // names_check tests name, web_link, email, phone and region_project together:
+  // the combination was wrong, and no single input is at fault
+  it("says nothing when a constraint names several columns", () => {
+    expect(
+      refusedColumns([withColumns("booking", "name", "web_link")], shape)
+    ).toBeUndefined()
+  })
+
+  it("keeps only the fields the form has", () => {
+    expect(refusedColumns([withColumns("memberId", "web_link")], shape)).toBe(
+      undefined
+    )
+  })
+
+  it("is undefined when the database named no column", () => {
+    expect(refusedColumns([withColumns("booking")], shape)).toBeUndefined()
+    expect(refusedColumns([new Error("failed")], shape)).toBeUndefined()
   })
 })
 

@@ -11,10 +11,12 @@ postgres shell with the command:
 
 */
 import { runQuery, DataBaseError, type Executor } from "../db"
+import { failedColumns } from "@/db/constraintColumns"
 import {
   databaseErrorMessage,
   violatedDomain,
 } from "@/lib/validation/databaseErrors"
+import { internalServerError } from "@/lib/validation/errorMessages"
 
 /**
  * Where a value carrying a domain sits in each write, from the procedure's own
@@ -51,6 +53,15 @@ const domainValueCount = (
   ).length
 }
 
+const abortedTransactionCode = "25P02"
+
+/**
+ * The raw driver error for a statement postgres refused because an earlier one
+ * in the same transaction failed.
+ */
+const hasAbortedTransactionCode = (error: unknown): boolean =>
+  (error as { code?: unknown } | null)?.code === abortedTransactionCode
+
 async function updateSettings(
   memberId: string,
   table: "names" | "geo_conn" | "fieldsgenres_conn",
@@ -77,6 +88,12 @@ async function updateSettings(
       executor
     )
   } catch (error: unknown) {
+    // a statement refused only because an earlier one in this transaction
+    // failed says nothing about this write, and the failure it points at was
+    // logged with its own reference. so: no reference minted, nothing logged.
+    if (hasAbortedTransactionCode(error)) {
+      return [new DataBaseError(internalServerError, { cause: error })]
+    }
     // wrap here, at the one place the raw driver error is caught, so every
     // DataBaseError travelling in a Result is safe to print. a refused value is
     // never named by the error, so a write holding several values of that kind
@@ -85,8 +102,16 @@ async function updateSettings(
     const several = domain
       ? domainValueCount(nameType, values, domain) > 1
       : false
+    // a domain violation names no column at all. everything else may: a
+    // not-null and a raise with `using column` carry one themselves, a check or
+    // unique names its constraint, whose columns pg_constraint knows. the
+    // lookup runs on the pool, so the aborted transaction does not block it.
+    const columns = domain ? [] : await failedColumns(error, table)
     return [
-      new DataBaseError(databaseErrorMessage(error, several), { cause: error }),
+      new DataBaseError(databaseErrorMessage(error, several), {
+        cause: error,
+        ...(columns.length > 0 && { columns }),
+      }),
     ]
   }
 
@@ -103,7 +128,7 @@ async function updateSettings(
  * anything.
  */
 const isAbortedTransaction = (error: Error): boolean =>
-  (error.cause as { code?: unknown } | undefined)?.code === "25P02"
+  hasAbortedTransactionCode(error.cause)
 
 /**
  * The same errors, attributed to the form field the call wrote, so the form can
@@ -116,6 +141,7 @@ const forField = (field: string, errors: Error[]): Error[] =>
       ? new DataBaseError(error.message, {
           cause: error.cause,
           fields: [field],
+          columns: error.columns,
         })
       : error
   )

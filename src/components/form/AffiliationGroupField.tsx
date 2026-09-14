@@ -43,11 +43,15 @@ interface Props {
   onChange: (values: Affiliation[]) => void
   maxFields: number
   // a refused save is only ever traced to the affiliations group as a whole,
-  // never to one row: a domain violation carries no value and no detail. it
-  // marks the link inputs, not the names, because every rule the database has
-  // about an affiliation name (length, duplicates) is already checked per row
-  // before the save
+  // never to one row: the error carries no value and no rank. it marks the
+  // link inputs, not the names, because every rule the database has about an
+  // affiliation name (length, duplicates) is already checked per row before
+  // the save
   hasError?: boolean
+  // the column the database named for this field, where it named one, in the
+  // form's spelling. it decides which of the two inputs of a row is marked;
+  // with no column named the links are, as above.
+  refusedColumn?: string
   readOnly?: boolean
   placeholder?: string
 }
@@ -70,6 +74,12 @@ const nameRuleError = (name: string): string | null => {
 }
 
 const AffiliationGroupField = (props: Props) => {
+  // a column this group has no input for marks nothing at all, rather than
+  // marking the wrong one
+  const refusedName = props.refusedColumn === "name"
+  const refusedLink =
+    props.refusedColumn === undefined || props.refusedColumn === "webLink"
+
   const values = props.values ?? []
   const placeholder = props.placeholder ?? "affiliation"
 
@@ -196,7 +206,7 @@ const AffiliationGroupField = (props: Props) => {
     const urlError = urlErrorIds.has(id) || duplicate
     // a field-level error (a refused save) turns every row that has a link red,
     // icons included, without a message under the row
-    const outlined = urlError || (props.hasError && !!row.url)
+    const outlined = urlError || (props.hasError && refusedLink && !!row.url)
     return (
       <div>
         <div className={webLinkStyles.webLinkInputContainer}>
@@ -256,7 +266,8 @@ const AffiliationGroupField = (props: Props) => {
     row: Affiliation,
     index: number,
     id: string,
-    nameError: string | null
+    nameError: string | null,
+    outlined: boolean
   ) => (
     <div className={addableStyles.addableInputGroup}>
       <input
@@ -274,12 +285,12 @@ const AffiliationGroupField = (props: Props) => {
         className={classnames(
           formStyles.input,
           addableStyles.inputWithIcon,
-          nameError && formStyles.inputError
+          outlined && formStyles.inputError
         )}
         readOnly={props.readOnly}
       />
       {!props.readOnly &&
-        (nameError ? (
+        (outlined ? (
           <Image
             src={xSymbolError}
             alt="remove affiliation"
@@ -304,10 +315,14 @@ const AffiliationGroupField = (props: Props) => {
 
   const renderRow = (row: Affiliation, index: number, id: string) => {
     const nameError = getNameError(row, index)
+    // the same rule as for the links: every row that holds a name of its own,
+    // and only when the database named that column
+    const nameOutlined =
+      !!nameError || (!!props.hasError && refusedName && !!row.name)
     return (
       <div className={styles.affiliationUnit}>
         <div>
-          {renderNameInput(row, index, id, nameError)}
+          {renderNameInput(row, index, id, nameError, nameOutlined)}
           {nameError && <InputError error={nameError} />}
         </div>
         {renderUrlInput(row, index, id)}

@@ -14,11 +14,20 @@ class DataBaseError extends Error {
   // form can outline them
   readonly fields?: string[]
 
+  // the table columns the database itself named, where it named any, so a
+  // group holding several kinds of value can mark the kind that was refused
+  // rather than all of them
+  readonly columns?: string[]
+
   // the cause carries postgres's own text where the message is a safe
   // replacement for it, so the admin panels can still show the raw error
-  constructor(message: string, options?: ErrorOptions & { fields?: string[] }) {
+  constructor(
+    message: string,
+    options?: ErrorOptions & { fields?: string[]; columns?: string[] }
+  ) {
     super(message, options)
     this.fields = options?.fields
+    this.columns = options?.columns
   }
 }
 

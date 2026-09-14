@@ -18,6 +18,7 @@ import { profileLockedMessage } from "@/lib/validation/errorMessages"
 import {
   describeDatabaseError,
   outlinedFields,
+  refusedColumns,
   showsOnItsField,
 } from "@/lib/validation/databaseErrors"
 import { failedColumns } from "@/db/constraintColumns"
@@ -84,10 +85,12 @@ export async function update(profileData: Member) {
       // a refused value is shown under its own field, so the flash falls back
       // to "there were some errors" rather than repeating the message
       const flash = errors.filter((e) => !showsOnItsField(e, schema.shape))
+      const refused = refusedColumns(errors, schema.shape)
       return {
         success: false,
         ...(flash.length > 0 && { error: flash.map((e) => e.message) }),
         errors: outlinedFields(errors, schema.shape),
+        ...(refused && { refused }),
       }
     }
     // the field the database refused is outlined beside the generic message.

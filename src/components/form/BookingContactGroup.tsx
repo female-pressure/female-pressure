@@ -74,10 +74,10 @@ const contactFieldMeta: Array<{
   { field: "phone", placeholder: "enter booking phone number", label: "phone" },
 ]
 
-// a database error names the domain, never the column, so the message the form
-// gets back is the only thing that says which of the three kinds of value was
-// refused. anything else - a client-side error, a reference code - places
-// nothing and leaves the whole contact marked, as before.
+// the fallback for an error that names no column: a domain violation names the
+// domain only, so its message is the one thing that says which of the three
+// kinds of value was refused. anything else - a client-side error, a reference
+// code - places nothing and leaves the whole contact marked, as before.
 const fieldByMessage: Record<string, ContactValueField> = {
   [ambiguousUrlError]: "webLink",
   [invalidUrlError]: "webLink",
@@ -91,6 +91,13 @@ const refusedFieldOf = (
   messages: string[] | undefined
 ): ContactValueField | undefined =>
   messages?.map((message) => fieldByMessage[message]).find(Boolean)
+
+// the column the database named, where it named one, in the form's spelling.
+// it is checked against the three rather than trusted: a column this group has
+// no input for places nothing.
+const refusedFieldOfColumn = (
+  column: string | undefined
+): ContactValueField | undefined => contactFields.find((f) => f === column)
 
 const fieldKey = (index: number, field: EditableField) => `${index}:${field}`
 
@@ -113,6 +120,8 @@ interface Props {
   // what the save put on this field: a refused value is marked on the input
   // that carries it, in the contacts that have one
   groupErrors?: string[]
+  // the column the database named for this field, where it named one
+  refusedColumn?: string
 }
 
 type ContactState = "empty" | "ready" | "finalized"
@@ -124,6 +133,7 @@ const BookingContactGroup = ({
   setFieldError,
   hasError = false,
   groupErrors,
+  refusedColumn,
 }: Props) => {
   const [contacts, setContacts] = useState<BookingContact[]>(value)
   const [focusedIndex, setFocusedIndex] = useState<number | null>(null)
@@ -645,7 +655,10 @@ const BookingContactGroup = ({
   }
 
   const groupHasError = (index: number) => !!fieldErrors[index]
-  const refusedField = refusedFieldOf(groupErrors)
+  // the column is the better source: it says which kind was refused even when
+  // the message is a reference code. the message is read only when there is none
+  const refusedField =
+    refusedFieldOfColumn(refusedColumn) ?? refusedFieldOf(groupErrors)
   // the refused value is marked where it sits, so the contacts keep their
   // ordinary look
   const unassignedError =

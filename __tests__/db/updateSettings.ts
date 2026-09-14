@@ -2,13 +2,18 @@
  * @jest-environment node
  */
 // pg needs node's TextEncoder, which the default jsdom environment lacks
-import { describe, expect, it } from "@jest/globals"
-import { DataBaseError } from "@/db/db"
+import { afterAll, beforeEach, describe, expect, it, jest } from "@jest/globals"
+import { DataBaseError, type Executor } from "@/db/db"
 import {
   domainValueCount,
   forField,
   isAbortedTransaction,
+  updateSettings,
 } from "@/db/models/updateSettings"
+import {
+  internalServerError,
+  invalidUrlError,
+} from "@/lib/validation/errorMessages"
 
 const pgError = (code: string) => Object.assign(new Error("raw"), { code })
 
@@ -70,5 +75,105 @@ describe("domainValueCount", () => {
   it("is zero for a write that carries no domain", () => {
     expect(domainValueCount("alias", ["one", "two"], "link")).toBe(0)
     expect(domainValueCount("booking_contact", null, "link")).toBe(0)
+  })
+})
+
+// the catch in updateSettings is the one place the raw driver error is turned
+// into something a form can carry. an executor that rejects drives it without
+// a database.
+describe("updateSettings", () => {
+  const refusing = (error: Error) =>
+    ({ query: () => Promise.reject(error) }) as unknown as Executor
+
+  // logError writes through console.error
+  const errorLog = jest.spyOn(console, "error").mockImplementation(() => {})
+  beforeEach(() => {
+    errorLog.mockClear()
+  })
+  afterAll(() => {
+    errorLog.mockRestore()
+  })
+
+  // the first failure was logged with its own reference. the writes behind it
+  // fail with 25P02 and say nothing about themselves, so a second, third and
+  // fourth reference in the log would point at nothing.
+  it("mints no reference and logs nothing for an aborted transaction", async () => {
+    const errors = await updateSettings(
+      "1",
+      "names",
+      "link",
+      ["https://a.at/"],
+      refusing(pgError("25P02"))
+    )
+    expect(errors).toHaveLength(1)
+    expect(errors[0].message).toBe(internalServerError)
+    expect(isAbortedTransaction(errors[0])).toBe(true)
+    expect(errorLog).not.toHaveBeenCalled()
+  })
+
+  it("keeps the member's message for a refused value, and logs the drift", async () => {
+    const refused = Object.assign(new Error("raw"), {
+      code: "23514",
+      dataType: "link",
+    })
+    const errors = await updateSettings(
+      "1",
+      "names",
+      "link",
+      ["https://a.at/"],
+      refusing(refused)
+    )
+    expect(errors[0].message).toBe(invalidUrlError)
+    expect(errorLog).toHaveBeenCalledTimes(1)
+  })
+
+  // the raise in f_max_watch sets `using column`, so pg names it and no catalog
+  // lookup is needed. the group can then mark that input instead of all of them.
+  it("carries a column the database named", async () => {
+    const refused = Object.assign(new Error("raw"), {
+      code: "23514",
+      table: "names",
+      column: "web_link",
+      constraint: "names_web_link_check",
+    })
+    const [error] = await updateSettings(
+      "1",
+      "names",
+      "booking_contact",
+      [["agent", "https://a.at/", null, null, "europe"]],
+      refusing(refused)
+    )
+    expect((error as DataBaseError).columns).toEqual(["web_link"])
+    // and it survives being attributed to the form field
+    expect((forField("booking", [error])[0] as DataBaseError).columns).toEqual([
+      "web_link",
+    ])
+  })
+
+  // a domain violation names the domain and nothing else, so there is no column
+  // to look up and the group keeps the marking it has today
+  it("carries no column for a domain violation", async () => {
+    const [error] = await updateSettings(
+      "1",
+      "names",
+      "link",
+      ["https://a.at/"],
+      refusing(
+        Object.assign(new Error("raw"), { code: "23514", dataType: "link" })
+      )
+    )
+    expect((error as DataBaseError).columns).toBeUndefined()
+  })
+
+  it("still mints a reference for a failure nobody can act on", async () => {
+    const errors = await updateSettings(
+      "1",
+      "names",
+      "link",
+      ["https://a.at/"],
+      refusing(pgError("23505"))
+    )
+    expect(errors[0].message).toMatch(/^an unexpected error occurred \[code /)
+    expect(errorLog).toHaveBeenCalledTimes(1)
   })
 })

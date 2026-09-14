@@ -35,6 +35,10 @@ interface Props {
   maxFields: number
   errors?: string[]
   hasError?: boolean
+  // the column the database named for this field, where it named one. every
+  // input here holds a web link, so a column naming anything else is not about
+  // these inputs and marks none of them.
+  refusedColumn?: string
   readOnly?: boolean
   placeholder?: string
   sortable?: boolean
@@ -46,6 +50,9 @@ interface WebLinkEntry {
 }
 
 const WebLinkGroupField = (props: Props) => {
+  const hasError =
+    props.hasError &&
+    (props.refusedColumn === undefined || props.refusedColumn === "webLink")
   const [currentLink, setCurrentLink] = useState<string>("")
   const [currentLinkError, setCurrentLinkError] = useState<string | null>(null)
   const [lastEditedIndex, setLastEditedIndex] = useState<number | null>(null)
@@ -160,7 +167,7 @@ const WebLinkGroupField = (props: Props) => {
           <div
             className={classnames(
               styles.inputIconLeft,
-              (linkError || props.hasError) && "errorIcon"
+              (linkError || hasError) && "errorIcon"
             )}
           >
             {isValidUrl ? (
@@ -207,11 +214,11 @@ const WebLinkGroupField = (props: Props) => {
             className={classnames(
               styles.inputWithLeftIcon,
               formStyles.input,
-              (linkError || props.hasError) && formStyles.inputError
+              (linkError || hasError) && formStyles.inputError
             )}
           />
 
-          {props.hasError ? (
+          {hasError ? (
             <Image
               src={xSymbolError}
               alt="clear"

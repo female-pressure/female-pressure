@@ -118,6 +118,10 @@ const ProfileSettingsForm = ({
       profile,
     })
 
+  // which kind of value the database refused, per field, where it named one.
+  // only the rolled-back branch of the action carries it
+  const refused = "refused" in state ? state.refused : undefined
+
   useEffect(() => {
     startTransition(resetForm)
   }, [])
@@ -474,6 +478,7 @@ const ProfileSettingsForm = ({
                   errors.links.some((e) => e !== invalidUrlError))
               }
               errors={errors.links}
+              refusedColumn={refused?.links}
             />
             {errors?.links && (
               <InputError
@@ -509,6 +514,7 @@ const ProfileSettingsForm = ({
               placeholder="affiliation"
               maxFields={maxCatalogLimits.affiliations}
               hasError={!!errors?.affiliations}
+              refusedColumn={refused?.affiliations}
             />
             {errors?.affiliations && <InputError error={errors.affiliations} />}
           </div>
@@ -539,6 +545,7 @@ const ProfileSettingsForm = ({
                 maxFields={maxCatalogLimits.booking_contacts}
                 hasError={!!errors?.booking}
                 groupErrors={errors?.booking}
+                refusedColumn={refused?.booking}
                 setFieldError={(error) =>
                   setErrors((prev) =>
                     error ? { ...prev, booking: [error] } : { ...prev }
