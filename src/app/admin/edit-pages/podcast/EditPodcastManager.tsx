@@ -17,7 +17,7 @@ import { useRowDelete } from "@/hooks/useRowDelete"
 import { deleteJson } from "@/lib/http"
 import SearchInput from "@/components/search/SearchInput"
 import tabStyles from "@/styles/catalog-editor.module.scss"
-import { buildPodcastCoverUrl, buildUrl } from "@/lib/app"
+import { buildUrl, ownAssetSrc } from "@/lib/app"
 import {
   buildEditionRanges,
   editionRangeFor,
@@ -318,6 +318,7 @@ const EditPodcastManager = ({ podcasts, initialSearchTerm = "" }: Props) => {
               const isEditing =
                 !!podcastToEdit && podcastKey(podcastToEdit) === key
               const isHighlight = highlightKey === key
+              const coverSrc = ownAssetSrc(podcast.cover)
               // note when a match came from a field not shown in the row
               const entry = searchIndex.get(key)
               const inTracklist =
@@ -344,9 +345,9 @@ const EditPodcastManager = ({ podcasts, initialSearchTerm = "" }: Props) => {
                   } ${isHighlight ? styles.podcastRowHighlight : ""}`}
                 >
                   <span className={styles.podcastCover}>
-                    {podcast.cover ? (
+                    {coverSrc ? (
                       <Image
-                        src={buildPodcastCoverUrl(podcast.cover)}
+                        src={coverSrc}
                         alt={`podcast #${podcast.number} cover`}
                         width={80}
                         height={80}

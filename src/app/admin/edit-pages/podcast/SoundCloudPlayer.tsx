@@ -1,5 +1,5 @@
 import EmbedConsentPlayer from "@/components/shared/EmbedConsentPlayer"
-import { ownAssetSrc } from "@/lib/app"
+import { ownAssetSrc, PODCAST_COVER_PLACEHOLDER } from "@/lib/app"
 import { getPodcastEmbedSrc } from "@/lib/podcastSoundcloud"
 import styles from "./SoundCloudPlayer.module.scss"
 
@@ -9,8 +9,6 @@ type Props = {
   /* assets path, or null when the episode has no stored cover yet */
   cover?: string | null
 }
-
-const PODCAST_PLACEHOLDER = "images/project-logos/2018-podcast.svg"
 
 /*
  * The admin preview is gated like every public embed, so an admin's own ip does
@@ -33,7 +31,7 @@ const SoundCloudPlayer = ({
     title={title}
     className={styles.player}
     allow="autoplay; encrypted-media"
-    cover={ownAssetSrc(cover || PODCAST_PLACEHOLDER)}
+    cover={ownAssetSrc(cover || PODCAST_COVER_PLACEHOLDER)}
     coverAlt=""
   />
 )

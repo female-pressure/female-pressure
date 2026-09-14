@@ -14,7 +14,7 @@ import {
   isSearchTerm,
 } from "@/lib/search"
 import type Podcast from "@/interfaces/models/podcast"
-import { ownAssetSrc } from "@/lib/app"
+import { ownAssetSrc, PODCAST_COVER_PLACEHOLDER } from "@/lib/app"
 import { getPodcastEmbedSrc, isPodcastEmbed } from "@/lib/podcastSoundcloud"
 import { range } from "@/lib/lists"
 import { buildEditionRanges, type EditionRange } from "@/lib/podcastEditions"
@@ -240,7 +240,7 @@ export default function PodcastClient({ items }: PodcastClientProps) {
                   title={`podcast #${podcast.number}${podcastTitle ? ` – ${podcastTitle}` : ""}${podcast.recording_artist ? ` by ${podcast.recording_artist}` : ""}`}
                   cover={
                     ownAssetSrc(podcast.cover) ??
-                    ownAssetSrc("images/project-logos/2018-podcast.svg")
+                    ownAssetSrc(PODCAST_COVER_PLACEHOLDER)
                   }
                 />
               ) : podcast.podcast_link ? (

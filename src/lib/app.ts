@@ -43,9 +43,8 @@ export function buildAssetUrl(filename: string, path?: string) {
   return [...components, filename].join("/")
 }
 
-export function buildPodcastCoverUrl(cover: string) {
-  return buildAssetUrl(cover)
-}
+/* shown in place of a podcast cover when the episode has none of its own */
+export const PODCAST_COVER_PLACEHOLDER = "images/project-logos/2018-podcast.svg"
 
 /*
  * A public file we are willing to show before the soundcloud podcast player
