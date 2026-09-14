@@ -149,10 +149,15 @@ const DisplayNameForm = ({ profile, slugChangeInterval }: Props) => {
         ],
       })
     }
+    // names.name is citext and the alias field compares the same way, so this
+    // has to as well: otherwise a case variant passes here and the unique index
+    // on (member_id, name) refuses the save with no message the member can use
+    const normalized = result.data?.trim().toLowerCase()
     if (
-      profile.aliases &&
-      result.data &&
-      profile.aliases.includes(result.data)
+      normalized &&
+      profile.aliases?.some(
+        (alias) => alias.trim().toLowerCase() === normalized
+      )
     ) {
       setErrors({
         ...errors,
