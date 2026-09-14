@@ -8,10 +8,15 @@ import {
   joinFormSchema,
 } from "@/lib/validation/schemas"
 import {
+  databaseErrorMessage,
   describeDatabaseError,
   outlinedFields,
+  showsOnItsField,
 } from "@/lib/validation/databaseErrors"
 import {
+  ambiguousEmailError,
+  ambiguousPhoneNumberError,
+  ambiguousUrlError,
   credentialsInUrlError,
   invalidEmailError,
   invalidPhoneNumberError,
@@ -758,11 +763,20 @@ describe("describeDatabaseError", () => {
   it.each([
     ["tel", "phone", invalidPhoneNumberError],
     ["mail", "email", invalidEmailError],
-    ["link", "links", invalidUrlError],
   ])("maps the %s domain to the %s field", (domain, field, message) => {
     expect(describeDatabaseError(pgError("23514", domain))).toEqual({
       errors: { [field]: [message] },
     })
+  })
+
+  // the form shape decides: a form without the field has nothing to mark
+  it("falls back when the form does not have the domain's field", () => {
+    const result = describeDatabaseError(pgError("23514", "tel"), [], {
+      firstName: true,
+    })
+    expect("error" in result && result.error).toMatch(
+      /^an unexpected error occurred \[code [A-Z2-9]{6}]$/
+    )
   })
 
   // the fallback carries a reference the member can quote, logged beside the raw
@@ -771,6 +785,9 @@ describe("describeDatabaseError", () => {
 
   it.each([
     ["an unknown domain", pgError("23514", "something_else")],
+    // every link column is written through update_settings, where the caller
+    // names the field, so the link domain has none to map to here
+    ["the link domain", pgError("23514", "link")],
     ["any other error code", pgError("23505", "mail")],
     ["something that is not a postgres error", new Error("boom")],
     ["something that is not an error at all", "boom"],
@@ -810,15 +827,80 @@ describe("describeDatabaseError", () => {
   })
 })
 
+describe("databaseErrorMessage", () => {
+  const pgError = (code: string, dataType?: string) =>
+    Object.assign(
+      new Error(
+        'value for domain fp_admin.link violates check constraint "link_check2_decode"'
+      ),
+      { code, dataType }
+    )
+
+  beforeAll(() => {
+    jest.spyOn(console, "error").mockImplementation(() => {})
+  })
+
+  afterAll(() => {
+    jest.restoreAllMocks()
+  })
+
+  // the field comes from the caller here, so all three domains keep their
+  // message - including link, which describeDatabaseError cannot place
+  it.each([
+    ["tel", invalidPhoneNumberError],
+    ["mail", invalidEmailError],
+    ["link", invalidUrlError],
+  ])("keeps the %s domain's message", (domain, message) => {
+    expect(databaseErrorMessage(pgError("23514", domain))).toBe(message)
+  })
+
+  // a write of several values - a group of web links, affiliations - cannot say
+  // which one was refused, because the error carries no value
+  it.each([
+    ["tel", ambiguousPhoneNumberError],
+    ["mail", ambiguousEmailError],
+    ["link", ambiguousUrlError],
+  ])("asks to check all of them for the %s domain", (domain, message) => {
+    expect(databaseErrorMessage(pgError("23514", domain), true)).toBe(message)
+  })
+
+  it("falls back to a reference for anything else", () => {
+    expect(databaseErrorMessage(new Error("boom"))).toMatch(
+      /^an unexpected error occurred \[code [A-Z2-9]{6}]$/
+    )
+  })
+})
+
 describe("outlinedFields", () => {
   const withFields = (...fields: string[]) =>
     Object.assign(new Error("failed"), { fields })
+  const refused = (...fields: string[]) =>
+    Object.assign(new Error(ambiguousUrlError), {
+      fields,
+      cause: Object.assign(new Error("domain"), {
+        code: "23514",
+        dataType: "link",
+      }),
+    })
   const shape = { aliases: [], links: [] }
 
   it("outlines each field an error names, with no message", () => {
     expect(
       outlinedFields([withFields("aliases"), withFields("links")], shape)
     ).toEqual({ aliases: [], links: [] })
+  })
+
+  // a refused value reads better under its field than in the flash
+  it("carries the message of a refused value to its field", () => {
+    expect(outlinedFields([refused("links")], shape)).toEqual({
+      links: [ambiguousUrlError],
+    })
+    expect(showsOnItsField(refused("links"), shape)).toBe(true)
+  })
+
+  it("leaves the message to the flash for anything else", () => {
+    expect(showsOnItsField(withFields("links"), shape)).toBe(false)
+    expect(showsOnItsField(refused("memberId"), shape)).toBe(false)
   })
 
   it("keeps only the fields the form has", () => {

@@ -12,7 +12,10 @@ type TableError = Error &
  *
  * Postgres names the column itself only for a not-null violation and for a
  * trigger's RAISE ... USING COLUMN. A check or unique violation names just the
- * constraint, so its columns are read from pg_constraint. That can include
+ * constraint, so its columns are read from pg_constraint. A duplicate refused by
+ * a unique *index* names that index, which has no pg_constraint row, so both
+ * catalogs are read: the four unique indexes on names are partial (they filter
+ * on name_type) and cannot be written as constraints at all. That can include
  * columns no form shows (member_id in a check that also tests the id), so
  * callers keep only their own fields.
  *
@@ -37,14 +40,27 @@ export async function failedColumns(
     return []
   }
 
+  // an expression's entry in indkey is 0 and matches no column, so an
+  // expression index contributes only the plain columns it also indexes
   const query = `
        SELECT a.attname
-         FROM pg_constraint k
-         JOIN pg_attribute a
-           ON a.attrelid = k.conrelid
-          AND a.attnum = ANY (k.conkey)
-        WHERE k.conrelid = format('%I.%I', $1::text, $2::text)::regclass
-          AND k.conname = $3
+         FROM pg_attribute a
+        WHERE a.attrelid = format('%I.%I', $1::text, $2::text)::regclass
+          AND a.attnum > 0
+          AND (
+                a.attnum = ANY (COALESCE(
+                  (SELECT k.conkey
+                     FROM pg_constraint k
+                    WHERE k.conrelid = a.attrelid
+                      AND k.conname = $3), '{}'))
+             OR a.attnum = ANY (COALESCE(
+                  (SELECT i.indkey::int2[]
+                     FROM pg_index i
+                     JOIN pg_class c
+                       ON c.oid = i.indexrelid
+                    WHERE i.indrelid = a.attrelid
+                      AND c.relname = $3), '{}'))
+              )
      ORDER BY a.attnum
   `
   try {
@@ -56,7 +72,7 @@ export async function failedColumns(
     return rows.map(({ attname }) => attname)
   } catch (lookupError: unknown) {
     logError(
-      "could not look up the columns of constraint",
+      "could not look up the columns of constraint or index",
       constraint,
       lookupError
     )

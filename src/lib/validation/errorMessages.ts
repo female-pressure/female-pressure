@@ -5,6 +5,16 @@ const lastNameRequiredError = "we need the last name"
 const invalidEmailError = "please enter a valid email address"
 const invalidPhoneNumberError = "please enter a valid phone number"
 const invalidUrlError = "please enter a valid link including http"
+
+// a domain violation names the domain and carries no value, so when the write
+// held several values there is no way to say which one was refused
+const ambiguousUrlError =
+  "one of these links was refused, please check that each is valid including http"
+const ambiguousEmailError =
+  "one of these email addresses was refused, please check that each is valid"
+const ambiguousPhoneNumberError =
+  "one of these phone numbers was refused, please check that each is valid"
+
 // the one url problem with no obvious repair: which # starts the fragment is a
 // choice only the member can make. bare brackets and a lone % are encoded for
 // them on blur instead (see encodeReservedLiterals).
@@ -66,6 +76,9 @@ export {
   invalidEmailError,
   invalidPhoneNumberError,
   invalidUrlError,
+  ambiguousUrlError,
+  ambiguousEmailError,
+  ambiguousPhoneNumberError,
   credentialsInUrlError,
   linkDomainTooLongError,
   multipleFragmentsError,

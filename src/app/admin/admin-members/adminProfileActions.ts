@@ -134,7 +134,7 @@ export async function updateMemberProfileAsAdmin(
     const fields = (await failedColumns(error, "members"))
       .map(camelCase)
       .filter((field) => field === "yearDeceased" || field in schema.shape)
-    const described = describeDatabaseError(error, fields)
+    const described = describeDatabaseError(error, fields, schema.shape)
     // a domain violation the app should have caught still becomes an inline
     // field error, same as for a member. anything else shows admins postgres's
     // own text rather than a reference code, with the refused field outlined:

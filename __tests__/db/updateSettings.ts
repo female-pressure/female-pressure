@@ -4,7 +4,11 @@
 // pg needs node's TextEncoder, which the default jsdom environment lacks
 import { describe, expect, it } from "@jest/globals"
 import { DataBaseError } from "@/db/db"
-import { forField, isAbortedTransaction } from "@/db/models/updateSettings"
+import {
+  domainValueCount,
+  forField,
+  isAbortedTransaction,
+} from "@/db/models/updateSettings"
 
 const pgError = (code: string) => Object.assign(new Error("raw"), { code })
 
@@ -30,5 +34,41 @@ describe("forField", () => {
 
   it("leaves a successful write alone", () => {
     expect(forField("links", [])).toEqual([])
+  })
+})
+
+// the error names the domain and no value, so the count is what decides whether
+// the member is told which field was wrong or asked to check all of them
+describe("domainValueCount", () => {
+  const booking = [
+    ["agent", null, "a@b.at", null, "europe"],
+    ["agency", "https://a.at/", null, null, "asia"],
+  ]
+
+  it("counts only the values that carry the domain", () => {
+    expect(domainValueCount("booking_contact", booking, "link")).toBe(1)
+    expect(domainValueCount("booking_contact", booking, "mail")).toBe(1)
+    expect(domainValueCount("booking_contact", booking, "tel")).toBe(0)
+  })
+
+  it("reads the link of an affiliation row", () => {
+    const affiliations = [
+      ["a", "https://a.at/"],
+      ["b", null],
+      ["c", "https://c.at/"],
+    ]
+    expect(domainValueCount("affiliation", affiliations, "link")).toBe(2)
+  })
+
+  it("takes a flat web link list as it is", () => {
+    expect(
+      domainValueCount("link", ["https://a.at/", "https://b.at/"], "link")
+    ).toBe(2)
+  })
+
+  // aliases, bands, locations, work fields and genres carry no domain
+  it("is zero for a write that carries no domain", () => {
+    expect(domainValueCount("alias", ["one", "two"], "link")).toBe(0)
+    expect(domainValueCount("booking_contact", null, "link")).toBe(0)
   })
 })

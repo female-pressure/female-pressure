@@ -4,6 +4,9 @@ import type { DatabaseError } from "pg"
 import { randomBytes } from "crypto"
 
 import {
+  ambiguousEmailError,
+  ambiguousPhoneNumberError,
+  ambiguousUrlError,
   internalServerErrorWithReference,
   invalidEmailError,
   invalidPhoneNumberError,
@@ -31,15 +34,38 @@ type PostgresError = Error & Partial<Pick<DatabaseError, "code" | "dataType">>
 const isPostgresError = (error: unknown): error is PostgresError =>
   error instanceof Error && typeof (error as PostgresError).code === "string"
 
-// a domain violation names the domain, not the column, so the field is inferred
-// from which form field uses that domain. the message is the same one the member
-// would have seen had the app caught it, rather than a second vocabulary for the
-// same problem.
-const fieldByDomain: Record<string, { field: string; message: string }> = {
-  tel: { field: "phone", message: invalidPhoneNumberError },
-  mail: { field: "email", message: invalidEmailError },
-  link: { field: "links", message: invalidUrlError },
+// a domain violation names the domain, not the table and not the column. the
+// only columns carrying one that are written directly are members.email,
+// members.email_tobe (mail) and members.phone (tel), so those are the fields it
+// can be attributed to here. every other domain column - names.web_link,
+// names.email, names.phone, links.link - is written through update_settings,
+// where the caller names the field itself (see forField), which is why link is
+// absent below.
+const fieldByDomain: Record<string, string> = {
+  tel: "phone",
+  mail: "email",
 }
+
+// the message the member can act on, for both paths: on the field where the
+// field can be named, on its own where the caller already knows it
+const messageByDomain: Record<string, string> = {
+  tel: invalidPhoneNumberError,
+  mail: invalidEmailError,
+  link: invalidUrlError,
+}
+
+// the same, for a write that carried several values: the error names no value,
+// so the member is asked to check them all
+const ambiguousByDomain: Record<string, string> = {
+  tel: ambiguousPhoneNumberError,
+  mail: ambiguousEmailError,
+  link: ambiguousUrlError,
+}
+
+const violatedDomain = (error: unknown): string | undefined =>
+  isPostgresError(error) && error.code === checkViolation
+    ? error.dataType
+    : undefined
 
 /**
  * A known domain violation carries the message the member can act on, inline
@@ -54,6 +80,9 @@ type DescribedDatabaseError =
 /**
  * Turn a database error into something a member can act on.
  *
+ * `formShape` is the form's zod shape - its field names - not a database
+ * schema. A domain's field is only marked when this form has it.
+ *
  * Postgres's own message names schemas, domains and constraints
  * ("value for domain fp_admin.link violates check constraint
  * link_check2_decode") and says nothing anyone can do anything about, so it must
@@ -67,19 +96,20 @@ type DescribedDatabaseError =
  */
 const describeDatabaseError = (
   error: unknown,
-  fields: string[] = []
+  fields: string[] = [],
+  formShape?: object
 ): DescribedDatabaseError => {
-  const known =
-    isPostgresError(error) && error.code === checkViolation && error.dataType
-      ? fieldByDomain[error.dataType]
-      : undefined
+  const domain = violatedDomain(error)
+  const field = domain ? fieldByDomain[domain] : undefined
 
-  if (known) {
+  // a form without that field has nothing to mark, so the error takes the
+  // generic path below instead
+  if (domain && field && (!formShape || field in formShape)) {
     // the member can fix this one themselves, so no reference is needed. it is
     // still logged: reaching here means the app accepted a value the domain
     // refused, so a mirror has drifted.
     logError("[mirror drift]", error)
-    return { errors: { [known.field]: [known.message] } }
+    return { errors: { [field]: [messageByDomain[domain]] } }
   }
 
   return {
@@ -115,33 +145,55 @@ const genericDatabaseError = (error: unknown): string =>
  * The same decision as describeDatabaseError, flattened to a single string, for
  * the places that carry an error as a value rather than as a form result: a
  * known domain violation keeps the message the member can act on, everything
- * else gets the generic reference. The field association is lost, so the
- * message shows at form level rather than inline on the field.
+ * else gets the generic reference. The field is not named here - the caller
+ * names it (forField) - so all three domains have a message, including link.
+ *
+ * `several` says the refused write carried more than one value, as a group of
+ * web links or affiliations does. The error names no value, so the message then
+ * has to ask the member to check all of them.
  */
-const databaseErrorMessage = (error: unknown): string => {
-  const described = describeDatabaseError(error)
-  return "error" in described
-    ? described.error
-    : Object.values(described.errors)[0][0]
+const databaseErrorMessage = (error: unknown, several = false): string => {
+  const domain = violatedDomain(error)
+  if (domain && messageByDomain[domain]) {
+    // the same drift as in describeDatabaseError, and logged for the same reason
+    logError("[mirror drift]", error)
+    return several ? ambiguousByDomain[domain] : messageByDomain[domain]
+  }
+  return genericDatabaseError(error)
 }
 
+const fieldsOf = (error: Error, shape: object): string[] =>
+  ((error as { fields?: string[] }).fields ?? []).filter(
+    (field) => field in shape
+  )
+
 /**
- * Outline-only entries for the fields a list of errors names, kept to the keys
- * of the form's schema. Undefined when there are none, so a result without
- * outlines keeps the shape it had. Reads `fields` off the errors (see
- * DataBaseError) rather than importing the class, which keeps this file free of
- * the database module.
+ * True when the form can show this error on a field of its own: the caller
+ * traced it to a field this form has, and the database refused a value the
+ * member can correct. Those read better beside the field than in the flash, so
+ * a caller showing its own flash text leaves them out of it.
+ */
+const showsOnItsField = (error: Error, shape: object): boolean =>
+  violatedDomain((error as { cause?: unknown }).cause) !== undefined &&
+  fieldsOf(error, shape).length > 0
+
+/**
+ * Entries for the fields a list of errors names, kept to the keys of the form's
+ * schema. A refused value carries its message, so the member reads it under the
+ * marked field; anything else is outline-only and leaves the message to the
+ * flash. Undefined when there are none, so a result without outlines keeps the
+ * shape it had. Reads `fields` off the errors (see DataBaseError) rather than
+ * importing the class, which keeps this file free of the database module.
  */
 const outlinedFields = (
   errors: Error[],
   shape: object
 ): FormError | undefined => {
-  const fields = errors
-    .flatMap((error) => (error as { fields?: string[] }).fields ?? [])
-    .filter((field) => field in shape)
-  return fields.length > 0
-    ? Object.fromEntries(fields.map((field) => [field, []]))
-    : undefined
+  const entries = errors.flatMap((error): [string, string[]][] => {
+    const message = showsOnItsField(error, shape) ? [error.message] : []
+    return fieldsOf(error, shape).map((field) => [field, message])
+  })
+  return entries.length > 0 ? Object.fromEntries(entries) : undefined
 }
 
 export {
@@ -150,4 +202,6 @@ export {
   describeDatabaseError,
   genericDatabaseError,
   outlinedFields,
+  showsOnItsField,
+  violatedDomain,
 }

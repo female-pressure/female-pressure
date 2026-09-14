@@ -42,6 +42,11 @@ interface Props {
   values: Affiliation[]
   onChange: (values: Affiliation[]) => void
   maxFields: number
+  // a refused save is only ever traced to the affiliations group as a whole,
+  // never to one row: a domain violation carries no value and no detail. it
+  // marks the link inputs, not the names, because every rule the database has
+  // about an affiliation name (length, duplicates) is already checked per row
+  // before the save
   hasError?: boolean
   readOnly?: boolean
   placeholder?: string
@@ -189,9 +194,9 @@ const AffiliationGroupField = (props: Props) => {
     const duplicate =
       lastEditedIndex === index && isDuplicateUrl(row.url, index)
     const urlError = urlErrorIds.has(id) || duplicate
-    // a field-level error (a refused save) turns every row red, icons included,
-    // without a message under the row
-    const outlined = urlError || props.hasError
+    // a field-level error (a refused save) turns every row that has a link red,
+    // icons included, without a message under the row
+    const outlined = urlError || (props.hasError && !!row.url)
     return (
       <div>
         <div className={webLinkStyles.webLinkInputContainer}>
@@ -269,12 +274,12 @@ const AffiliationGroupField = (props: Props) => {
         className={classnames(
           formStyles.input,
           addableStyles.inputWithIcon,
-          (nameError || props.hasError) && formStyles.inputError
+          nameError && formStyles.inputError
         )}
         readOnly={props.readOnly}
       />
       {!props.readOnly &&
-        (nameError || props.hasError ? (
+        (nameError ? (
           <Image
             src={xSymbolError}
             alt="remove affiliation"

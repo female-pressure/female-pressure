@@ -18,6 +18,7 @@ import { profileLockedMessage } from "@/lib/validation/errorMessages"
 import {
   describeDatabaseError,
   outlinedFields,
+  showsOnItsField,
 } from "@/lib/validation/databaseErrors"
 import { failedColumns } from "@/db/constraintColumns"
 import { camelCase } from "@/lib/camelCase"
@@ -80,9 +81,12 @@ export async function update(profileData: Member) {
     if (error instanceof RolledBackErrors) {
       // the aborted-transaction errors after the first failure only repeat it
       const errors = error.errors.filter((e) => !isAbortedTransaction(e))
+      // a refused value is shown under its own field, so the flash falls back
+      // to "there were some errors" rather than repeating the message
+      const flash = errors.filter((e) => !showsOnItsField(e, schema.shape))
       return {
         success: false,
-        error: errors.map((e) => e.message),
+        ...(flash.length > 0 && { error: flash.map((e) => e.message) }),
         errors: outlinedFields(errors, schema.shape),
       }
     }
@@ -91,6 +95,9 @@ export async function update(profileData: Member) {
     const fields = (await failedColumns(error, "members"))
       .map(camelCase)
       .filter((field) => field in schema.shape)
-    return { success: false, ...describeDatabaseError(error, fields) }
+    return {
+      success: false,
+      ...describeDatabaseError(error, fields, schema.shape),
+    }
   }
 }

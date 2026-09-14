@@ -538,6 +538,7 @@ const ProfileSettingsForm = ({
                 onChange={setBookingContacts}
                 maxFields={maxCatalogLimits.booking_contacts}
                 hasError={!!errors?.booking}
+                groupErrors={errors?.booking}
                 setFieldError={(error) =>
                   setErrors((prev) =>
                     error ? { ...prev, booking: [error] } : { ...prev }

@@ -15,7 +15,15 @@ import {
   urlKey,
   urlValidator,
 } from "@/lib/validation/validators"
-import { duplicateEntryError } from "@/lib/validation/errorMessages"
+import {
+  ambiguousEmailError,
+  ambiguousPhoneNumberError,
+  ambiguousUrlError,
+  duplicateEntryError,
+  invalidEmailError,
+  invalidPhoneNumberError,
+  invalidUrlError,
+} from "@/lib/validation/errorMessages"
 
 import InputError from "@/components/form/InputError"
 import MaskedIcon from "@/components/shared/MaskedIcon"
@@ -66,6 +74,24 @@ const contactFieldMeta: Array<{
   { field: "phone", placeholder: "enter booking phone number", label: "phone" },
 ]
 
+// a database error names the domain, never the column, so the message the form
+// gets back is the only thing that says which of the three kinds of value was
+// refused. anything else - a client-side error, a reference code - places
+// nothing and leaves the whole contact marked, as before.
+const fieldByMessage: Record<string, ContactValueField> = {
+  [ambiguousUrlError]: "webLink",
+  [invalidUrlError]: "webLink",
+  [ambiguousEmailError]: "email",
+  [invalidEmailError]: "email",
+  [ambiguousPhoneNumberError]: "phone",
+  [invalidPhoneNumberError]: "phone",
+}
+
+const refusedFieldOf = (
+  messages: string[] | undefined
+): ContactValueField | undefined =>
+  messages?.map((message) => fieldByMessage[message]).find(Boolean)
+
 const fieldKey = (index: number, field: EditableField) => `${index}:${field}`
 
 type FieldErrors = {
@@ -84,6 +110,9 @@ interface Props {
   maxFields: number
   setFieldError?: (error: string | undefined) => void
   hasError?: boolean
+  // what the save put on this field: a refused value is marked on the input
+  // that carries it, in the contacts that have one
+  groupErrors?: string[]
 }
 
 type ContactState = "empty" | "ready" | "finalized"
@@ -94,6 +123,7 @@ const BookingContactGroup = ({
   maxFields,
   setFieldError,
   hasError = false,
+  groupErrors,
 }: Props) => {
   const [contacts, setContacts] = useState<BookingContact[]>(value)
   const [focusedIndex, setFocusedIndex] = useState<number | null>(null)
@@ -615,7 +645,11 @@ const BookingContactGroup = ({
   }
 
   const groupHasError = (index: number) => !!fieldErrors[index]
-  const unassignedError = hasError && Object.keys(fieldErrors).length === 0
+  const refusedField = refusedFieldOf(groupErrors)
+  // the refused value is marked where it sits, so the contacts keep their
+  // ordinary look
+  const unassignedError =
+    hasError && Object.keys(fieldErrors).length === 0 && !refusedField
 
   return (
     <div className={styles.bookingContactField}>
@@ -703,6 +737,7 @@ const BookingContactGroup = ({
                       formStyles.input,
                       styles.bookingInput,
                       (fieldErrors[index]?.[field] ||
+                        (field === refusedField && !!contact[field]) ||
                         (missingContact && isContactValueField(field))) &&
                         formStyles.inputError
                     )}

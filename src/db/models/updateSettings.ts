@@ -11,7 +11,45 @@ postgres shell with the command:
 
 */
 import { runQuery, DataBaseError, type Executor } from "../db"
-import { databaseErrorMessage } from "@/lib/validation/databaseErrors"
+import {
+  databaseErrorMessage,
+  violatedDomain,
+} from "@/lib/validation/databaseErrors"
+
+/**
+ * Where a value carrying a domain sits in each write, from the procedure's own
+ * contract (see the comment on p_update_settings):
+ *
+ *   link             the value itself
+ *   affiliation      [name, web_link]
+ *   booking_contact  [name, web_link, email, phone, region_project]
+ *
+ * The other writes hold names or ids and carry no domain at all.
+ */
+const domainPositions: Record<string, Record<string, number>> = {
+  link: { link: 0 },
+  affiliation: { link: 1 },
+  booking_contact: { link: 1, mail: 2, tel: 3 },
+}
+
+/**
+ * How many values of this write could have been the one the domain refused.
+ * The error names no value, so only the count decides whether the member can be
+ * told which field was wrong or has to check all of them.
+ */
+const domainValueCount = (
+  nameType: string,
+  values: unknown,
+  domain: string
+): number => {
+  const position = domainPositions[nameType]?.[domain]
+  if (position === undefined || !Array.isArray(values)) {
+    return 0
+  }
+  return values.filter((value) =>
+    Array.isArray(value) ? !!value[position] : !!value
+  ).length
+}
 
 async function updateSettings(
   memberId: string,
@@ -40,8 +78,16 @@ async function updateSettings(
     )
   } catch (error: unknown) {
     // wrap here, at the one place the raw driver error is caught, so every
-    // DataBaseError travelling in a Result is safe to print
-    return [new DataBaseError(databaseErrorMessage(error), { cause: error })]
+    // DataBaseError travelling in a Result is safe to print. a refused value is
+    // never named by the error, so a write holding several values of that kind
+    // gets the message that asks the member to check them all
+    const domain = violatedDomain(error)
+    const several = domain
+      ? domainValueCount(nameType, values, domain) > 1
+      : false
+    return [
+      new DataBaseError(databaseErrorMessage(error, several), { cause: error }),
+    ]
   }
 
   if (!result) {
@@ -74,4 +120,4 @@ const forField = (field: string, errors: Error[]): Error[] =>
       : error
   )
 
-export { forField, isAbortedTransaction, updateSettings }
+export { domainValueCount, forField, isAbortedTransaction, updateSettings }
