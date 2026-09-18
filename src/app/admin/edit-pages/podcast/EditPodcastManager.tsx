@@ -39,6 +39,9 @@ type Props = {
 const podcastKey = (podcast: Pick<Podcast, "number" | "is_special">) =>
   `${podcast.number}-${podcast.is_special}`
 
+const publicEpisodeHref = (episodeNumber: number) =>
+  `/projects/podcast?term=${encodeURIComponent(`#${episodeNumber}`)}` as Route
+
 const podcastTitleText = (podcast: Podcast): string => {
   if (podcast.special_title) {
     return podcast.special_title
@@ -362,6 +365,17 @@ const EditPodcastManager = ({ podcasts, initialSearchTerm = "" }: Props) => {
                   </span>
                   <span className={styles.podcastTitle}>
                     {renderTitle(podcast)}
+                    <Link
+                      className={styles.publicEpisodeLink}
+                      href={publicEpisodeHref(podcast.number)}
+                      title={buildUrl("projects/podcast", {
+                        term: `#${podcast.number}`,
+                      })}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      view public episode
+                    </Link>
                     {foundNote && (
                       <span className={styles.foundNote}>{foundNote}</span>
                     )}

@@ -144,6 +144,20 @@ $number-width: 60px;
   font-size: 20px;
 }
 
+.publicEpisodeLink {
+  display: block;
+  width: fit-content;
+  margin-top: 0.25rem;
+  font-size: 14px;
+  font-weight: normal;
+  color: v.$admin-accent-text;
+  text-decoration: underline;
+
+  &:hover {
+    text-decoration: none;
+  }
+}
+
 .podcastActions {
   display: flex;
   flex-direction: column;

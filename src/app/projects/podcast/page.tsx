@@ -54,8 +54,15 @@ const radioStations = [
 const rssUrl =
   "http://feeds.soundcloud.com/users/soundcloud:users:150116122/sounds.rss"
 
-const PodcastPage = async () => {
+// ?term= seeds the search box, so the admin podcast list can open the page on
+// one episode ["#12" finds episode 12]
+type Props = {
+  searchParams: Promise<{ term?: string }>
+}
+
+const PodcastPage = async ({ searchParams }: Props) => {
   await connection()
+  const { term } = await searchParams
   const items = await podcastItems()
 
   return (
@@ -121,7 +128,7 @@ const PodcastPage = async () => {
         {items.length === 0 ? (
           <div>no podcast episodes found.</div>
         ) : (
-          <PodcastClient items={items} />
+          <PodcastClient items={items} initialSearchTerm={term ?? ""} />
         )}
       </div>
     </>

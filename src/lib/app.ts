@@ -1,5 +1,3 @@
-import { URLSearchParams } from "url"
-
 // Single source of truth for the site's base URL on the server.
 // - BASE_URL is set in local dev (via .envrc, e.g. http://localhost:3000)
 // - NEXT_PUBLIC_BASE_URL is set per environment at build time by ./deploy

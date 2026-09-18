@@ -23,6 +23,8 @@ import styles from "./podcast.module.scss"
 
 type PodcastClientProps = {
   items: Podcast[]
+  // set from ?term=, so a link can open the page already filtered
+  initialSearchTerm?: string
 }
 
 const PAGE_SIZE = 5
@@ -32,7 +34,10 @@ const HEADER_OFFSET = 200
 const podcastKey = (podcast: Pick<Podcast, "number" | "is_special">) =>
   `${podcast.number}-${podcast.is_special}`
 
-export default function PodcastClient({ items }: PodcastClientProps) {
+export default function PodcastClient({
+  items,
+  initialSearchTerm = "",
+}: PodcastClientProps) {
   const listRef = useRef<HTMLDivElement>(null)
 
   const podcastNumbers = useMemo(
@@ -49,7 +54,7 @@ export default function PodcastClient({ items }: PodcastClientProps) {
   )
   const [currentPage, setCurrentPage] = useState(0)
   const [shouldScroll, setShouldScroll] = useState(false)
-  const [searchTerm, setSearchTerm] = useState("")
+  const [searchTerm, setSearchTerm] = useState(initialSearchTerm)
 
   // a normalized haystack per episode: number, artist, special title, member
   // display name, tracklist, and the description with its html tags stripped
