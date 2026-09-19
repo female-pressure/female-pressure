@@ -23,7 +23,7 @@ export default async function AdminEditPagesEventsPage({
   const { term } = await searchParams
   const [{ intros, connectors }, events] = await Promise.all([
     getEventFormOptions(),
-    getEvents(),
+    getEvents({ withVersion: true }),
   ])
 
   return (

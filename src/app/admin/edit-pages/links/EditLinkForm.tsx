@@ -118,6 +118,7 @@ const EditLinkForm = ({
             original: {
               category: linkToEdit.category,
               link_name: linkToEdit.link_name,
+              version: linkToEdit.version,
             },
             item,
           }

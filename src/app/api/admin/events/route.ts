@@ -11,6 +11,7 @@ import {
 import { requireAdminSection } from "@/lib/auth-server"
 import { urlValidator } from "@/lib/validation/validators"
 import { logError } from "@/lib/log"
+import { changedMeanwhileError } from "@/lib/validation/errorMessages"
 
 const eventArtistSchema = z.object({
   artist: z.string().trim().min(1),
@@ -117,7 +118,12 @@ export async function PUT(req: NextRequest) {
   }
   try {
     const parsed = z
-      .object({ original: eventKeySchema, event: eventSaveSchema })
+      .object({
+        // the version the form loaded, so a save cannot overwrite a change made
+        // since [src/db/rowVersion.ts]
+        original: eventKeySchema.extend({ version: z.string().min(1) }),
+        event: eventSaveSchema,
+      })
       .safeParse(await req.json())
     if (!parsed.success) {
       return NextResponse.json(
@@ -151,16 +157,23 @@ export async function PUT(req: NextRequest) {
       )
     }
 
-    const updated = await updateEvent(
+    const outcome = await updateEvent(
       original.date,
       original.event,
       original.location,
-      event
+      event,
+      original.version
     )
-    if (!updated) {
+    if (outcome === "gone") {
       return NextResponse.json(
         { error: "event not found or already removed" },
         { status: 404 }
+      )
+    }
+    if (outcome === "changed") {
+      return NextResponse.json(
+        { error: changedMeanwhileError },
+        { status: 409 }
       )
     }
 

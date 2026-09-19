@@ -1,5 +1,6 @@
 import { runQuery, runUpdateQuery, withTransaction } from "../db"
 import type { Executor } from "../db"
+import { rowVersionSql, type SaveOutcome } from "../rowVersion"
 import type Events from "@/interfaces/models/events"
 import { webLinkForStorage } from "@/lib/webLinkForStorage"
 
@@ -30,7 +31,20 @@ interface EventFormOptions {
 // delimiters include the spaces required when the public lineup is concatenated.
 const EVENT_CONNECTORS = [", ", " b2b ", ", w/ "]
 
-const getEvents = async (): Promise<Events[]> => {
+// an event's version covers its lineup too: the lineup lives in eventartists,
+// and an edit rewrites both. "e" is the events row of the surrounding query.
+const EVENT_VERSION_SQL = `
+  md5(${rowVersionSql("e")} || COALESCE((
+    SELECT string_agg(ea::text, ',' ORDER BY ea.rank)
+      FROM eventartists ea
+     WHERE ea.date = e.date AND ea.event = e.event AND ea.location = e.location
+  ), ''))`
+
+// withVersion for the admin page only: the public events page has no use for
+// the row versions
+const getEvents = async ({
+  withVersion = false,
+}: { withVersion?: boolean } = {}): Promise<Events[]> => {
   const query = `
         SELECT e.date::text AS date
              , e.event
@@ -41,6 +55,7 @@ const getEvents = async (): Promise<Events[]> => {
              , e.info_link
              , e.start_word
              , a.lineup
+             ${withVersion ? `, ${EVENT_VERSION_SQL} AS version` : ""}
         FROM events e
         LEFT JOIN (
              SELECT ea.date
@@ -182,12 +197,13 @@ const updateEvent = async (
   originalDate: string,
   originalEvent: string,
   originalLocation: string,
-  event: EventInsert
-): Promise<boolean> =>
-  await withTransaction(async (client) => {
+  event: EventInsert,
+  version: string
+): Promise<SaveOutcome> => {
+  const updated = await withTransaction(async (client) => {
     const rowCount = await runUpdateQuery(
       `
-        UPDATE events
+        UPDATE events e
         SET date = $1,
             event = $2,
             location = $3,
@@ -197,6 +213,7 @@ const updateEvent = async (
             info_link = $7,
             start_word = $8
         WHERE date = $9 AND event = $10 AND location = $11
+          AND ${EVENT_VERSION_SQL} = $12
       `,
       [
         event.date,
@@ -210,6 +227,7 @@ const updateEvent = async (
         originalDate,
         originalEvent,
         originalLocation,
+        version,
       ],
       client
     )
@@ -226,6 +244,14 @@ const updateEvent = async (
     await insertEventArtists(event, client)
     return true
   })
+
+  if (updated) {
+    return "saved"
+  }
+  return (await eventExists(originalDate, originalEvent, originalLocation))
+    ? "changed"
+    : "gone"
+}
 
 const deleteEvent = async (
   date: string,

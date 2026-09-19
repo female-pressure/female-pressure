@@ -10,6 +10,7 @@ import {
 import { requireAdminSection } from "@/lib/auth-server"
 import { urlValidator } from "@/lib/validation/validators"
 import { logError } from "@/lib/log"
+import { changedMeanwhileError } from "@/lib/validation/errorMessages"
 
 const pressReviewSaveSchema = z.object({
   date: z.iso.date(),
@@ -69,7 +70,12 @@ export async function PUT(req: NextRequest) {
   }
   try {
     const parsed = z
-      .object({ original: pressReviewKeySchema, item: pressReviewSaveSchema })
+      .object({
+        // the version the form loaded, so a save cannot overwrite a change made
+        // since [src/db/rowVersion.ts]
+        original: pressReviewKeySchema.extend({ version: z.string().min(1) }),
+        item: pressReviewSaveSchema,
+      })
       .safeParse(await req.json())
     if (!parsed.success) {
       return NextResponse.json(
@@ -95,11 +101,17 @@ export async function PUT(req: NextRequest) {
       )
     }
 
-    const updated = await updatePressReview(original, item)
-    if (!updated) {
+    const outcome = await updatePressReview(original, item, original.version)
+    if (outcome === "gone") {
       return NextResponse.json(
         { error: "press item not found or already removed" },
         { status: 404 }
+      )
+    }
+    if (outcome === "changed") {
+      return NextResponse.json(
+        { error: changedMeanwhileError },
+        { status: 409 }
       )
     }
 

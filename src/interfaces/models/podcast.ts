@@ -11,6 +11,8 @@ interface Podcast {
   comment: string | null
   recording_artist: string | null
   slug: string | null
+  // the row's version, from the admin list only [see src/db/rowVersion.ts]
+  version?: string
 }
 
 export default Podcast

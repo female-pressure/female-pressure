@@ -1,4 +1,5 @@
 import { runQuery, runUpdateQuery } from "../db"
+import { rowVersionSql, type SaveOutcome } from "../rowVersion"
 import type PressReview from "@/interfaces/models/pressReview"
 import { webLinkForStorage } from "@/lib/webLinkForStorage"
 
@@ -7,11 +8,16 @@ type PressReviewInsert = PressReview
 // The composite primary key (date, journal, article) identifying a row.
 type PressReviewKey = Pick<PressReviewInsert, "date" | "journal" | "article">
 
-const pressReviewItems = async (): Promise<PressReview[]> => {
+// withVersion for the admin page only: the public press review has no use for
+// the row versions
+const pressReviewItems = async ({
+  withVersion = false,
+}: { withVersion?: boolean } = {}): Promise<PressReview[]> => {
   const query = `
 SELECT
     date::text AS date, journal, article, art_link, iso2, author
-  FROM press
+    ${withVersion ? `, ${rowVersionSql("p")} AS version` : ""}
+  FROM press p
   ORDER BY date DESC
     `
 
@@ -51,13 +57,15 @@ VALUES ($1, $2, $3, $4, $5, $6)
 
 const updatePressReview = async (
   original: PressReviewKey,
-  item: PressReviewInsert
-): Promise<boolean> => {
+  item: PressReviewInsert,
+  version: string
+): Promise<SaveOutcome> => {
   const rowCount = await runUpdateQuery(
     `
-UPDATE press
+UPDATE press p
 SET date = $1, journal = $2, article = $3, art_link = $4, iso2 = $5, author = $6
 WHERE date = $7 AND journal = $8 AND article = $9
+  AND ${rowVersionSql("p")} = $10
     `,
     [
       item.date,
@@ -69,9 +77,19 @@ WHERE date = $7 AND journal = $8 AND article = $9
       original.date,
       original.journal,
       original.article,
+      version,
     ]
   )
-  return rowCount === 1
+  if (rowCount === 1) {
+    return "saved"
+  }
+  return (await pressReviewExists(
+    original.date,
+    original.journal,
+    original.article
+  ))
+    ? "changed"
+    : "gone"
 }
 
 const deletePressReview = async (

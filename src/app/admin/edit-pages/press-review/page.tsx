@@ -23,7 +23,7 @@ export default async function AdminEditPagesPressReviewPage({
   await connection()
   const { term } = await searchParams
   const [items, countries] = await Promise.all([
-    pressReviewItems(),
+    pressReviewItems({ withVersion: true }),
     getCountries(),
   ])
 

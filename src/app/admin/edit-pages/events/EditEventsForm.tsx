@@ -285,6 +285,7 @@ const EditEventsForm = ({
                   date: eventToEdit.date.slice(0, 10),
                   event: eventToEdit.event,
                   location: eventToEdit.location,
+                  version: eventToEdit.version,
                 },
                 event: payload,
               }

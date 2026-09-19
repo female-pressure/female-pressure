@@ -1,4 +1,5 @@
 import { runQuery, runUpdateQuery } from "../db"
+import { rowVersionSql, type SaveOutcome } from "../rowVersion"
 import type { Category } from "@/interfaces/models/links"
 import { webLinkForStorage } from "@/lib/webLinkForStorage"
 
@@ -8,6 +9,8 @@ interface AdminLink {
   link_name: string
   link: string
   language: string
+  // the row's version [see src/db/rowVersion.ts]
+  version: string
 }
 
 interface LinkKey {
@@ -56,7 +59,8 @@ SELECT
 
 const linksAdminItems = async (): Promise<AdminLink[]> => {
   const query = `
-SELECT l.category, c.cat_title, l.link_name, l.link, l.language
+SELECT l.category, c.cat_title, l.link_name, l.link, l.language,
+       ${rowVersionSql("l")} AS version
   FROM links l
   JOIN categories c ON c.category = l.category
   ORDER BY c.cat_title, l.link_name
@@ -98,12 +102,14 @@ const insertLink = async (item: LinkInsert): Promise<void> => {
 
 const updateLink = async (
   original: LinkKey,
-  item: LinkInsert
-): Promise<boolean> => {
+  item: LinkInsert,
+  version: string
+): Promise<SaveOutcome> => {
   const rowCount = await runUpdateQuery(
-    `UPDATE links
+    `UPDATE links l
      SET category = $1, link_name = $2, link = $3, language = $4
-     WHERE category = $5 AND link_name = $6`,
+     WHERE category = $5 AND link_name = $6
+       AND ${rowVersionSql("l")} = $7`,
     [
       item.category,
       item.link_name,
@@ -111,9 +117,15 @@ const updateLink = async (
       item.language,
       original.category,
       original.link_name,
+      version,
     ]
   )
-  return rowCount === 1
+  if (rowCount === 1) {
+    return "saved"
+  }
+  return (await linkExists(original.category, original.link_name))
+    ? "changed"
+    : "gone"
 }
 
 const deleteLink = async (

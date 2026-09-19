@@ -21,7 +21,7 @@ export default async function AdminEditPagesPodcastPage({
 }: Props) {
   await connection()
   const { term } = await searchParams
-  const podcasts = await podcastItems()
+  const podcasts = await podcastItems({ withVersion: true })
 
   return (
     <>

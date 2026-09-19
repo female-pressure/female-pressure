@@ -126,6 +126,7 @@ const EditPressReviewForm = ({
               date: itemToEdit.date,
               journal: itemToEdit.journal,
               article: itemToEdit.article,
+              version: itemToEdit.version,
             },
             item,
           }

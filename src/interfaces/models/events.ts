@@ -16,6 +16,8 @@ interface Events {
   info_link: string | null
   start_word: string
   lineup: Artist[]
+  // the row's version, from the admin list only [see src/db/rowVersion.ts]
+  version?: string
 }
 
 export default Events

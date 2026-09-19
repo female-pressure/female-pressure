@@ -239,6 +239,7 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
     const payload = podcastToEdit
       ? {
           ...formPayload,
+          version: podcastToEdit.version,
           recording_artist: formPayload.recording_artist || null,
           podcast_link: formPayload.podcast_link || null,
           special_title: formPayload.is_special

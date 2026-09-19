@@ -1,4 +1,5 @@
 import { runQuery, runUpdateQuery } from "../db"
+import { rowVersionSql, type SaveOutcome } from "../rowVersion"
 import type Project from "@/interfaces/models/projects"
 import { webLinkForStorage } from "@/lib/webLinkForStorage"
 
@@ -13,6 +14,8 @@ interface ProjectAdminRow {
   link: string | null
   description: string
   current: boolean | null
+  // the row's version [see src/db/rowVersion.ts]
+  version: string
 }
 
 interface ProjectKey {
@@ -67,7 +70,8 @@ const projectsAdminItems = async (): Promise<ProjectAdminRow[]> => {
          , link
          , description
          , current
-      FROM projects
+         , ${rowVersionSql("pj")} AS version
+      FROM projects pj
   ORDER BY year_from DESC
          , project
   `
@@ -115,11 +119,12 @@ VALUES ($1, $2, $3, $4, $5, $6, $7)
 
 const updateProject = async (
   original: ProjectKey,
-  item: ProjectInsert
-): Promise<boolean> => {
+  item: ProjectInsert,
+  version: string
+): Promise<SaveOutcome> => {
   const rowCount = await runUpdateQuery(
     `
-UPDATE projects
+UPDATE projects pj
    SET year_from = $1
      , year_to = $2
      , project = $3
@@ -128,6 +133,7 @@ UPDATE projects
      , description = $6
      , current = $7
  WHERE year_from = $8 AND project = $9
+   AND ${rowVersionSql("pj")} = $10
     `,
     [
       item.year_from,
@@ -139,9 +145,15 @@ UPDATE projects
       item.current ? true : null,
       original.year_from,
       original.project,
+      version,
     ]
   )
-  return rowCount === 1
+  if (rowCount === 1) {
+    return "saved"
+  }
+  return (await projectExists(original.year_from, original.project))
+    ? "changed"
+    : "gone"
 }
 
 const deleteProject = async (

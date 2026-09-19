@@ -11,6 +11,7 @@ import { requireAdminSection } from "@/lib/auth-server"
 import { saveProjectLogo, slugify } from "@/lib/projectLogo"
 import { urlValidator } from "@/lib/validation/validators"
 import { logError } from "@/lib/log"
+import { changedMeanwhileError } from "@/lib/validation/errorMessages"
 
 const currentYear = new Date().getFullYear()
 
@@ -165,6 +166,15 @@ export async function PUT(req: NextRequest) {
       )
     }
     const original = parsedKey.data
+    // the version the form loaded, so a save cannot overwrite a change made
+    // since [src/db/rowVersion.ts]
+    const version = form.get("original_version")
+    if (typeof version !== "string" || version === "") {
+      return NextResponse.json(
+        { error: "invalid project version" },
+        { status: 400 }
+      )
+    }
 
     const parsed = saveSchema.safeParse(parseFields(form))
     if (!parsed.success) {
@@ -217,11 +227,17 @@ export async function PUT(req: NextRequest) {
       img = existing
     }
 
-    const updated = await updateProject(original, { ...data, img })
-    if (!updated) {
+    const outcome = await updateProject(original, { ...data, img }, version)
+    if (outcome === "gone") {
       return NextResponse.json(
         { error: "project not found or already removed" },
         { status: 404 }
+      )
+    }
+    if (outcome === "changed") {
+      return NextResponse.json(
+        { error: changedMeanwhileError },
+        { status: 409 }
       )
     }
 

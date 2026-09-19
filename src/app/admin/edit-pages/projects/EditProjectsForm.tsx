@@ -149,6 +149,7 @@ const EditProjectsForm = ({ projectToEdit, onCancelEdit, onSaved }: Props) => {
     if (projectToEdit) {
       body.set("original_year_from", String(projectToEdit.year_from))
       body.set("original_project", projectToEdit.project)
+      body.set("original_version", projectToEdit.version)
       // keep the existing image when no new file is chosen
       body.set("img", projectToEdit.img)
     }

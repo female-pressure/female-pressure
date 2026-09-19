@@ -53,6 +53,10 @@ const lockTakenNote = "another admin is locking this record"
 const joinRequestGoneError = "this join request is no longer pending"
 const pendingAccountGoneError = "this account is no longer pending"
 const sessionEndedError = "your session has ended, please log in again"
+// an edit-pages save refused because the entry changed after the form loaded
+// it: another admin, the link check page, the podcast refetch, pgAdmin
+const changedMeanwhileError =
+  "this entry was changed since you opened it, reload the page to see the change"
 
 const memberDeletedDuringEditError = "this member profile was deleted"
 
@@ -101,6 +105,7 @@ export {
   joinRequestGoneError,
   pendingAccountGoneError,
   sessionEndedError,
+  changedMeanwhileError,
   memberDeletedDuringEditError,
   memberAlreadyDeletedError,
   // general errors

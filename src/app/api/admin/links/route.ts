@@ -11,6 +11,7 @@ import {
 import { requireAdminSection } from "@/lib/auth-server"
 import { urlValidator } from "@/lib/validation/validators"
 import { logError } from "@/lib/log"
+import { changedMeanwhileError } from "@/lib/validation/errorMessages"
 
 const linkSaveSchema = z.object({
   category: z.string().trim().min(1),
@@ -69,7 +70,12 @@ export async function PUT(req: NextRequest) {
   }
   try {
     const parsed = z
-      .object({ original: linkKeySchema, item: linkSaveSchema })
+      .object({
+        // the version the form loaded, so a save cannot overwrite a change made
+        // since [src/db/rowVersion.ts]
+        original: linkKeySchema.extend({ version: z.string().min(1) }),
+        item: linkSaveSchema,
+      })
       .safeParse(await req.json())
     if (!parsed.success) {
       return NextResponse.json(
@@ -96,11 +102,17 @@ export async function PUT(req: NextRequest) {
       )
     }
 
-    const updated = await updateLink(original, item)
-    if (!updated) {
+    const outcome = await updateLink(original, item, original.version)
+    if (outcome === "gone") {
       return NextResponse.json(
         { error: "link not found or already removed" },
         { status: 404 }
+      )
+    }
+    if (outcome === "changed") {
+      return NextResponse.json(
+        { error: changedMeanwhileError },
+        { status: 409 }
       )
     }
 

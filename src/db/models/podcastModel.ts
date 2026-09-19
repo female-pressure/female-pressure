@@ -1,4 +1,5 @@
 import { runQuery, runUpdateQuery } from "../db"
+import { rowVersionSql, type SaveOutcome } from "../rowVersion"
 import type Podcast from "@/interfaces/models/podcast"
 
 interface PodcastInsert {
@@ -33,7 +34,11 @@ interface PodcastUpdate {
   tracklist: string[]
 }
 
-const podcastItems = async (): Promise<Podcast[]> => {
+// withVersion for the admin page only: the public podcast page has no use for
+// the row versions
+const podcastItems = async ({
+  withVersion = false,
+}: { withVersion?: boolean } = {}): Promise<Podcast[]> => {
   const query = `
 SELECT
   p.number,
@@ -48,6 +53,7 @@ SELECT
   p.comment,
   p.recording_artist,
   m.slug
+  ${withVersion ? `, ${rowVersionSql("p")} AS version` : ""}
 
 FROM fp_admin.podcasts p
 LEFT JOIN members m ON m.member_id = p.member_id
@@ -135,11 +141,12 @@ INSERT INTO fp_admin.podcasts (
 const updatePodcast = async (
   originalNumber: number,
   originalIsSpecial: boolean,
-  podcast: PodcastUpdate
-): Promise<boolean> => {
+  podcast: PodcastUpdate,
+  version: string
+): Promise<SaveOutcome> => {
   const rowCount = await runUpdateQuery(
     `
-UPDATE fp_admin.podcasts
+UPDATE fp_admin.podcasts p
 SET
   number = $1,
   is_special = $2,
@@ -151,6 +158,7 @@ SET
   description_html = $8,
   tracklist = $9
 WHERE number = $10 AND is_special = $11
+  AND ${rowVersionSql("p")} = $12
     `,
     [
       podcast.number,
@@ -164,10 +172,16 @@ WHERE number = $10 AND is_special = $11
       podcast.tracklist,
       originalNumber,
       originalIsSpecial,
+      version,
     ]
   )
 
-  return rowCount === 1
+  if (rowCount === 1) {
+    return "saved"
+  }
+  return (await podcastExists(originalNumber, originalIsSpecial))
+    ? "changed"
+    : "gone"
 }
 
 /*

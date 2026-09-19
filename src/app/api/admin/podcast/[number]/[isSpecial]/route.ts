@@ -14,6 +14,7 @@ import {
   podcastTracklistField,
 } from "@/lib/validation/podcastHtml"
 import { logError } from "@/lib/log"
+import { changedMeanwhileError } from "@/lib/validation/errorMessages"
 
 type RouteContext = {
   params: Promise<{ number: string; isSpecial: string }>
@@ -30,6 +31,9 @@ const podcastUpdateSchema = z
     special_title: z.string().trim().nullable(),
     description_html: podcastHtmlField(),
     tracklist: podcastTracklistField(),
+    // the version the form loaded, so a save cannot overwrite a change made
+    // since [src/db/rowVersion.ts]
+    version: z.string().min(1),
   })
   .refine(
     ({ is_special, special_title }) => !is_special || !!special_title?.length,
@@ -141,19 +145,27 @@ export async function PUT(req: NextRequest, context: RouteContext) {
         )
       : existingCover
 
-    const updated = await updatePodcast(key.number, key.isSpecial, {
-      ...parsed.data,
-      cover,
-      special_title: parsed.data.is_special ? parsed.data.special_title : null,
-    })
-    if (!updated) {
+    const { version, ...podcast } = parsed.data
+    const outcome = await updatePodcast(
+      key.number,
+      key.isSpecial,
+      {
+        ...podcast,
+        cover,
+        special_title: podcast.is_special ? podcast.special_title : null,
+      },
+      version
+    )
+    if (outcome !== "saved") {
       if (cover && cover !== existingCover) {
         await removePodcastCover(cover)
       }
-      return NextResponse.json(
-        { error: "podcast not found or already removed" },
-        { status: 404 }
-      )
+      return outcome === "changed"
+        ? NextResponse.json({ error: changedMeanwhileError }, { status: 409 })
+        : NextResponse.json(
+            { error: "podcast not found or already removed" },
+            { status: 404 }
+          )
     }
     if (existingCover && cover !== existingCover) {
       await removePodcastCover(existingCover).catch(() => undefined)
