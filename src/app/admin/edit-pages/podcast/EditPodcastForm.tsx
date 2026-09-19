@@ -19,6 +19,7 @@ import { useFlash } from "@/hooks/useFlash"
 import { useScrollToField } from "@/hooks/useScrollToField"
 import { ownAssetSrc } from "@/lib/app"
 import { applyHouseStyle } from "@/lib/houseStyle"
+import PodcastTextPreview from "./PodcastTextPreview"
 import SoundCloudPlayer from "./SoundCloudPlayer"
 import styles from "./EditPodcastForm.module.scss"
 
@@ -39,6 +40,14 @@ type Props = {
   onCancelEdit: () => void
   onSaved: (saved: { number: number; is_special: boolean }) => void
 }
+
+// the tracklist as it is saved: one line per track, trimmed, in the house style,
+// empty lines dropped. the preview shows the same lines
+const tracklistLines = (text: string): string[] =>
+  text
+    .split("\n")
+    .map((line) => applyHouseStyle(line.trim()))
+    .filter(Boolean)
 
 const emptyPodcastForm = (): PodcastFormState => ({
   number: "",
@@ -225,10 +234,7 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
       is_special: form.is_special,
       special_title: form.special_title.trim(),
       description_html: applyHouseStyle(form.description_html.trim()),
-      tracklist: form.tracklistText
-        .split("\n")
-        .map((line) => applyHouseStyle(line.trim()))
-        .filter(Boolean),
+      tracklist: tracklistLines(form.tracklistText),
     }
     const payload = podcastToEdit
       ? {
@@ -488,6 +494,11 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
             {errorsFor("description_html")?.map((message) => (
               <InputError key={message} error={message} />
             ))}
+            <PodcastTextPreview
+              kind="description"
+              defaultOpen
+              html={applyHouseStyle(form.description_html.trim())}
+            />
           </div>
 
           <div className={formStyles.formGroup} data-field="tracklist">
@@ -511,6 +522,11 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
             {errorsFor("tracklist")?.map((message) => (
               <InputError key={message} error={message} />
             ))}
+            <PodcastTextPreview
+              kind="tracklist"
+              defaultOpen={false}
+              lines={tracklistLines(form.tracklistText)}
+            />
           </div>
 
           <div className={formStyles.formGroup}>
