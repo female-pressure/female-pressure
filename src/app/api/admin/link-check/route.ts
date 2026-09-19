@@ -13,10 +13,11 @@ const linkOkSchema = z.object({
   ok: z.boolean().nullable(),
 })
 
-// info-area, not edit-pages: this writes brokenlinks.ok and nothing else, so it
-// sits at the level of the page it is called from.
+// info-area, not edit-pages: this writes brokenlinks.ok and its comment and
+// nothing else, so it sits at the level of the page it is called from. the
+// admin's member id goes into the comment.
 export async function PATCH(req: NextRequest) {
-  const { denied } = await requireAdminSection("info-area")
+  const { denied, adminMemberId } = await requireAdminSection("info-area")
   if (denied) {
     return denied
   }
@@ -32,7 +33,7 @@ export async function PATCH(req: NextRequest) {
     }
 
     const { link, ok } = parsed.data
-    const updated = await setLinkOk(link, ok)
+    const updated = await setLinkOk(link, ok, adminMemberId)
     if (!updated) {
       return NextResponse.json(
         { error: "this link is not part of the latest scan any more" },

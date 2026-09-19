@@ -1,9 +1,11 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import type { Route } from "next"
 
+import ConfirmModal from "@/components/shared/ConfirmModal"
 import Flash from "@/components/shared/Flash"
 import Pager from "@/components/search/Pager"
 import SearchInput from "@/components/search/SearchInput"
@@ -13,6 +15,8 @@ import styles from "./page.module.scss"
 
 type Props = {
   rows: LinkCheckRow[]
+  // admin level and above: "use new link" writes into the content tables
+  canApplyRedirects: boolean
 }
 
 const PAGE_SIZE = 25
@@ -70,17 +74,23 @@ const podcastHref = (number: number) =>
 const eventHref = (location: string) =>
   `/admin/edit-pages/events?term=${encodeURIComponent(location)}` as Route
 
-// the scan records where a link was when it ran. by the time the queue is
-// worked through, the row it names can be gone: fixed, removed, or the link was
-// only ever a member's. saying so beats an empty space where a link belongs.
-const hasNoTarget = (row: LinkCheckRow): boolean =>
-  row.press.length === 0 &&
-  row.catalog.length === 0 &&
-  row.podcasts.length === 0 &&
-  row.events.length === 0 &&
-  !row.sources.includes("projects.link")
+// every row a redirect would be written into, for the confirmation
+const targetLabels = (row: LinkCheckRow): string[] => [
+  ...row.press.map((item) => `press review: ${item.journal}, ${item.article}`),
+  ...row.catalog.map((item) => `links: ${item.cat_title}, ${item.link_name}`),
+  ...row.podcasts.map(
+    (item) =>
+      `podcast #${item.number}${item.is_special ? " [special]" : ""}${
+        item.in_description ? " [description]" : " [episode link]"
+      }`
+  ),
+  ...row.events.map(
+    (item) => `events: ${item.event}, ${item.location} [${item.date}]`
+  ),
+  ...row.projects.map((item) => `projects: ${item.project}`),
+]
 
-const LinkCheckManager = ({ rows }: Props) => {
+const LinkCheckManager = ({ rows, canApplyRedirects }: Props) => {
   const { flash, clearFlash, showSuccess, showError } = useFlash()
   const [items, setItems] = useState(rows)
   const [tab, setTab] = useState<LinkCheckState>("undecided")
@@ -88,6 +98,32 @@ const LinkCheckManager = ({ rows }: Props) => {
   const [searchTerm, setSearchTerm] = useState("")
   const [currentPage, setCurrentPage] = useState(0)
   const [busyLink, setBusyLink] = useState<string | null>(null)
+  const [redirectToApply, setRedirectToApply] = useState<LinkCheckRow | null>(
+    null
+  )
+  const [applying, setApplying] = useState(false)
+  const [applyError, setApplyError] = useState<string | null>(null)
+  const router = useRouter()
+
+  // the server sends the rows in their order [left to do, marked broken,
+  // marked ok, gone from the source]. a click only changes the row in place;
+  // the order is rebuilt when the rows come back from the server
+  useEffect(() => {
+    setItems(rows)
+  }, [rows])
+
+  // links get fixed in the tabs the "open in …" links open, so coming back to
+  // this tab refetches: a link that has left its source then moves to the back
+  useEffect(() => {
+    const refetchWhenVisible = () => {
+      if (document.visibilityState === "visible") {
+        router.refresh()
+      }
+    }
+    document.addEventListener("visibilitychange", refetchWhenVisible)
+    return () =>
+      document.removeEventListener("visibilitychange", refetchWhenVisible)
+  }, [router])
 
   const rundate = items[0]?.rundate ?? null
 
@@ -120,9 +156,10 @@ const LinkCheckManager = ({ rows }: Props) => {
   )
 
   // only rows that still need a decision are counted, so the numbers fall as
-  // the queue is worked through
+  // the queue is worked through: a mark takes a row out, and so does fixing or
+  // removing the link at its source
   const openRows = useMemo(
-    () => items.filter((row) => row.ok === null),
+    () => items.filter((row) => row.ok === null && row.in_source),
     [items]
   )
 
@@ -174,6 +211,60 @@ const LinkCheckManager = ({ rows }: Props) => {
       showError("failed to save the link state")
     } finally {
       setBusyLink(null)
+    }
+  }
+
+  const requestApply = (row: LinkCheckRow) => {
+    setApplyError(null)
+    setRedirectToApply(row)
+  }
+
+  // the old link leaves every source it was written in, so the row greys out
+  // and moves to the back on the next refetch. its "open in …" lines stay and
+  // now lead to the new link, so the replacement can be checked
+  const confirmApply = async () => {
+    if (!redirectToApply) {
+      return
+    }
+    const row = redirectToApply
+    setApplying(true)
+    setApplyError(null)
+    try {
+      const response = await fetch("/api/admin/link-check/apply-redirect", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ link: row.link }),
+      })
+      const body = await response.json().catch(() => null)
+      if (!response.ok) {
+        setApplyError(body?.error ?? "failed to apply the redirect")
+        return
+      }
+      const places = Object.values(
+        (body?.applied ?? {}) as Record<string, number>
+      ).reduce((sum, count) => sum + count, 0)
+      setItems((current) =>
+        current.map((item) =>
+          item.link === row.link
+            ? {
+                ...item,
+                in_source: false,
+                redirect_applied: true,
+                lookup_link: item.location ?? item.link,
+              }
+            : item
+        )
+      )
+      setRedirectToApply(null)
+      showSuccess(
+        places === 1
+          ? "new link written in 1 place"
+          : `new link written in ${places} places`
+      )
+    } catch {
+      setApplyError("failed to apply the redirect")
+    } finally {
+      setApplying(false)
     }
   }
 
@@ -250,7 +341,7 @@ const LinkCheckManager = ({ rows }: Props) => {
           pagedRows.map((row) => (
             <div
               key={row.link}
-              className={`${styles.row} ${row.ok !== null ? styles.rowDecided : ""}`}
+              className={`${styles.row} ${row.ok !== null || !row.in_source ? styles.rowDecided : ""}`}
             >
               <div className={styles.rowMain}>
                 <div className={styles.linkLine}>
@@ -306,7 +397,7 @@ const LinkCheckManager = ({ rows }: Props) => {
                     <Link
                       key={`press-${item.date}-${item.journal}-${item.article}`}
                       className={styles.target}
-                      href={pressHref(row.link)}
+                      href={pressHref(row.lookup_link)}
                       target="_blank"
                       rel="noopener noreferrer"
                     >
@@ -317,7 +408,7 @@ const LinkCheckManager = ({ rows }: Props) => {
                     <Link
                       key={`links-${item.category}-${item.link_name}`}
                       className={styles.target}
-                      href={catalogHref(row.link)}
+                      href={catalogHref(row.lookup_link)}
                       target="_blank"
                       rel="noopener noreferrer"
                     >
@@ -351,36 +442,56 @@ const LinkCheckManager = ({ rows }: Props) => {
                       {item.city ? `, ${item.city}` : ""} [{item.date}]
                     </Link>
                   ))}
-                  {hasNoTarget(row) && (
-                    <span className={styles.noTarget}>
-                      not in press, links or podcast right now. either it was
-                      already fixed or removed there, or it only sits on a
-                      member profile [the scan is from {row.rundate}]
-                    </span>
-                  )}
-                  {row.sources.includes("projects.link") && (
+                  {row.projects.map((item) => (
                     <Link
+                      key={`project-${item.project}-${item.year}`}
                       className={styles.target}
                       href={"/admin/edit-pages/projects" as Route}
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      open in projects
+                      open in projects: {item.project}
+                      {item.year ? ` [${item.year}]` : ""}
                     </Link>
+                  ))}
+                  {!row.in_source && (
+                    <span className={styles.noTarget}>
+                      {row.redirect_applied
+                        ? "new link written, the links above lead to it"
+                        : `no longer in any source: fixed or removed there since the scan of ${row.rundate}`}
+                    </span>
                   )}
                 </div>
               </div>
 
               <div className={styles.actions}>
-                {row.ok === null ? (
+                {row.ok === null && !row.in_source ? null : row.ok === null ? (
                   <>
-                    <button
-                      type="button"
-                      disabled={busyLink === row.link}
-                      onClick={() => decide(row, true)}
-                    >
-                      mark ok
-                    </button>
+                    {/* ok is stored against the old url, so on a redirect it
+                        would claim the old url is fine. a redirect is either
+                        replaced in its source or marked broken */}
+                    {row.state !== "redirected" && (
+                      <button
+                        type="button"
+                        disabled={busyLink === row.link}
+                        onClick={() => decide(row, true)}
+                      >
+                        mark ok
+                      </button>
+                    )}
+                    {/* no button for an article that lands on a homepage:
+                        that content is gone, not moved */}
+                    {canApplyRedirects &&
+                      row.state === "redirected" &&
+                      !row.to_homepage && (
+                        <button
+                          type="button"
+                          disabled={busyLink === row.link || applying}
+                          onClick={() => requestApply(row)}
+                        >
+                          use new link
+                        </button>
+                      )}
                     <button
                       type="button"
                       className={styles.broken}
@@ -418,6 +529,34 @@ const LinkCheckManager = ({ rows }: Props) => {
           setCurrentPage={setCurrentPage}
           scrollToTopOnChange={false}
         />
+      )}
+
+      {redirectToApply && (
+        <ConfirmModal
+          heading="use the new link?"
+          confirmLabel={applying ? "writing…" : "use new link"}
+          error={applyError}
+          busy={applying}
+          onConfirm={confirmApply}
+          onCancel={() => setRedirectToApply(null)}
+        >
+          <span className={styles.modalLine}>{redirectToApply.link}</span>
+          <span className={styles.modalLine}>
+            becomes {redirectToApply.location}
+          </span>
+          <span className={styles.modalGap}>in:</span>
+          {targetLabels(redirectToApply).map((label) => (
+            <span key={label} className={styles.modalLine}>
+              {label}
+            </span>
+          ))}
+          {redirectToApply.display_names && (
+            <span className={styles.modalGap}>
+              the member profile of {redirectToApply.display_names} keeps the
+              old link.
+            </span>
+          )}
+        </ConfirmModal>
       )}
     </>
   )

@@ -221,3 +221,15 @@
   font-style: italic;
   color: v.$deceased;
 }
+
+// the confirmation renders its children inside one <p>, so the lines are spans
+// set to block rather than a list
+.modalLine {
+  display: block;
+  word-break: break-all;
+}
+
+.modalGap {
+  display: block;
+  margin-top: v.$mini-gap;
+}
