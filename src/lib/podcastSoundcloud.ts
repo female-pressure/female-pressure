@@ -1,3 +1,5 @@
+import { applyHouseStyle } from "@/lib/houseStyle"
+
 interface SoundCloudOembedResponse {
   title: string
   description: string
@@ -229,10 +231,10 @@ export function parseSoundCloudOembed(
   return {
     number: titleParts?.number ?? null,
     recording_artist: titleParts?.recording_artist ?? "",
-    description_html,
+    description_html: applyHouseStyle(description_html),
     // soundcloud track lines are plain text, and the page renders them as html:
     // escape them here, the way description lines already are
-    tracklist: tracklist.map(escapeHtml),
+    tracklist: tracklist.map((line) => applyHouseStyle(escapeHtml(line))),
     podcast_link,
     cover_url: oembed.thumbnail_url,
   }

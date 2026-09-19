@@ -61,7 +61,7 @@ describe("parseSoundCloudOembed tracklist", () => {
         oembed(`bio line\n${heading}\n01 Someone – Track`)
       )
       expect(description_html).toBe("bio line")
-      expect(tracklist).toEqual(["01 Someone – Track"])
+      expect(tracklist).toEqual(["01 Someone - Track"])
     }
   )
   it("escapes track lines", () => {
@@ -69,8 +69,8 @@ describe("parseSoundCloudOembed tracklist", () => {
       oembed("bio\nTRACKLIST:\n01 Anna & Mira – <untitled>\n02 Someone – Track")
     )
     expect(tracklist).toEqual([
-      "01 Anna &amp; Mira – &lt;untitled&gt;",
-      "02 Someone – Track",
+      "01 Anna &amp; Mira - &lt;untitled&gt;",
+      "02 Someone - Track",
     ])
   })
 })

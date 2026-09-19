@@ -18,6 +18,7 @@ import Flash from "@/components/shared/Flash"
 import { useFlash } from "@/hooks/useFlash"
 import { useScrollToField } from "@/hooks/useScrollToField"
 import { ownAssetSrc } from "@/lib/app"
+import { applyHouseStyle } from "@/lib/houseStyle"
 import SoundCloudPlayer from "./SoundCloudPlayer"
 import styles from "./EditPodcastForm.module.scss"
 
@@ -223,10 +224,10 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
       member_id: form.selectedMember?.member_id ?? null,
       is_special: form.is_special,
       special_title: form.special_title.trim(),
-      description_html: form.description_html.trim(),
+      description_html: applyHouseStyle(form.description_html.trim()),
       tracklist: form.tracklistText
         .split("\n")
-        .map((line) => line.trim())
+        .map((line) => applyHouseStyle(line.trim()))
         .filter(Boolean),
     }
     const payload = podcastToEdit
