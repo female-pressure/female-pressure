@@ -486,4 +486,8 @@ UPDATE brokenlinks
 
 export { applyRedirect, linkCheckRows, linkCheckSummary, setLinkOk }
 
+// shared with the member link queue [memberLinkCheckModel.ts], so both piles
+// are sorted and dated the same way
+export { LAST_RUN_SQL, STATE_SQL, toHomepageSql }
+
 export type { LinkCheckRow, LinkCheckState }

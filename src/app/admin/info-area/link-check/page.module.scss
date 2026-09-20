@@ -233,3 +233,12 @@
   display: block;
   margin-top: v.$mini-gap;
 }
+
+// member link check: one member per line, the profile link, "open in admin
+// members" and the warning side by side
+.memberEntry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+}

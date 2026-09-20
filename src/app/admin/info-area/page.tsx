@@ -9,6 +9,7 @@ import {
   type TopTaxonomyMetric,
 } from "@/db/models/adminInfoModel"
 import { linkCheckSummary } from "@/db/models/brokenLinksModel"
+import { memberLinkCheckSummary } from "@/db/models/memberLinkCheckModel"
 import TrendChart, { type ChartColorVar } from "./TrendChart"
 import OverviewTrendChart from "./OverviewTrendChart"
 import { connection } from "next/server"
@@ -29,9 +30,10 @@ export default async function AdminInfoAreaPage() {
     session?.user?.role,
     ADMIN_SECTION_MIN_LEVEL["admin-members"]
   )
-  const [infoMetrics, linkCheck] = await Promise.all([
+  const [infoMetrics, linkCheck, memberLinkCheck] = await Promise.all([
     getAdminInfoMetrics(),
     linkCheckSummary(),
+    memberLinkCheckSummary(),
   ])
   const monthLabels = [
     "jan",
@@ -146,9 +148,12 @@ export default async function AdminInfoAreaPage() {
       link: "/admin/info-area/link-check",
     },
     {
-      title: "number of admin admins",
-      value: `${infoMetrics.adminAdmins}`,
-      link: "/admin/info-area/admins?role=admin",
+      title: "member links to check",
+      value: `${memberLinkCheck.toCheck}`,
+      note: memberLinkCheck.rundate
+        ? `${memberLinkCheck.unreachable} members without a working link`
+        : "no scan yet",
+      link: "/admin/info-area/member-link-check",
     },
     {
       title: "number of superadmins",
