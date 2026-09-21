@@ -1,0 +1,51 @@
+-- Domain: fp_admin.mail
+-- the underlying type for the domain mail is citext, than means values of data type mail are caseinsensitive. e.g. ... WHERE members.email = 'xy@gmx.at' will find 'xY@gmx.AT', 'Xy@GmX.aT', ...
+-- max length determined by the restriction of the sending SMTP protocol: the email address must be wrapped between < and > and has a max length of 256 octets. therefore the real max length is 254 octets.
+-- length of parts from RFC3696 section 3: a maximum of 64 characters (octets) in the "local part" (before the "@") and a maximum of 255 characters (octets) in the domain part (after the "@") for a theoretical total length of 320 characters, which is much more than the the real total length of 254 characters (see above).
+-- 	quote from https://webmasters.stackexchange.com/questions/16996/maximum-domain-name-length:
+-- 	The 255 limit is in octets for the internal representation. The internal representation includes a byte for the length of each label, and a zero length that terminates the whole domain. So 255 = (1+63)+(1+63)+(1+63)+(1+63)+1. This equates to four 63-char segments plus three dots between them, which totals 253.
+-- allowed characters in the local part from RFC3696 section 3: unquoted are allowed [a-zA-Z0-9] and [!#$%&'*+-/=? ^_`.{|}~]. If quoted (double quoted string or \ quoted single characters) all ASCII characters are allowed.
+--  	dot restriction for the local part is the same as for domains (not at the start or the end, no consecutive dots)
+--  	opposed to the RFC we have, dot excluded, very restrictive characters for the local part allowed: [a-zA-Z0-9_+'-] (letters a-z and A-Z, digits, underscore, plus, single quote, minus). the single quote is questionalble but was added 2026-08-27, see discussion at https://stackoverflow.com/questions/4816424/are-single-quotes-legal-in-the-name-part-of-an-email-address
+-- the domain part is currently checked strictly according to the sending SMTP protocol, which only allows ASCII characters in the address.
+-- punycode domains (domains containing non-ASCII characters) are only allowed in their encoded form, although they are increasingly supported in modern user interfaces and email applications. 
+-- constraint mail_check regex explained -> the value must match, casesensitive, to comply with the constraint
+-- 	-- start with the start boundary of the string
+-- 	^
+-- 	-- lookahead to check the total length: 6-254 characters followed by the end of the string
+-- 	(?=.{6,254}$)
+-- 	-- lookahead to check the length of the local part (before @): 1-64 non-@ characters followed by @
+-- 	(?=[^@]{1,64}@)
+-- 	-- start with negative lookahead for a literal dot (local part must not start with a dot)
+-- 	^(?!\.)
+-- 	-- followed by a non-capturing group of 1 or more
+-- 	(?:
+-- 		-- allowed characters without the dot (a-z, A-Z, 0-9, underscore, plus, dash, single quote) or
+-- 		[a-zA-Z0-9_+'-]|
+-- 		-- dot followed by a negative lookahead for another dot (i.e. a dot not followed by another dot)
+-- 		\.(?!\.)
+-- 	)+
+-- 	-- followed by a negative lookbehind for a dot (must not end with a dot)
+-- 	(?<!\.)
+-- 	-- followed by @
+-- 	@ 
+-- 	-- followed by domain, starting with a lookahead to check the max length (4-253 character followed by end of string)
+-- 	(?=.{4,253}$)
+-- 	-- followed by a non capturing group of one or more domain labels including a trailing dot
+-- 	(?:
+-- 		-- negative lookahead: must not start with a dash
+-- 		(?!-)
+-- 		-- 1 to 63 label characters: letters a-z, A-Z, digits, dashes
+-- 		[a-zA-Z0-9-]{1,63}
+-- 		-- followed by a negative lookbehind: must not end with a dash
+-- 		(?<!-)
+-- 		-- followed by a dot
+-- 		\.
+-- 	)+
+-- 	-- followed by the top level domain: like the previous group, just without the dot, min-length 2 and ending with no digit
+-- 	(?!-)[a-zA-Z0-9-]{2,63}(?<![0-9-])
+-- 	-- followed by end of string
+-- 	$ 
+
+CREATE DOMAIN fp_admin.mail AS citext
+  CONSTRAINT mail_check CHECK ((VALUE ~ '^(?=.{6,254}$)(?=[^@]{1,64}@)(?!\.)(?:[a-z0-9_+''-]|\.(?!\.))+(?<!\.)@(?=.{4,253}$)(?:(?!-)[a-z0-9-]{1,63}(?<!-)\.)+(?!-)[a-z0-9-]{2,63}(?<![0-9-])$'::citext));

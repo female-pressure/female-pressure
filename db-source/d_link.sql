@@ -1,0 +1,56 @@
+-- Domain: fp_admin.link
+-- http or https protocol only, without user-info, without IPv6 addresses. 
+-- must be punycode-decoded:
+-- 	no domain label must start with the ACE (ASCII Compatible Encoding) prefix xn--
+-- 	domain labels may contain non-ascii unicode code points (characters), i.e. code points above the ascii set (0-127)
+-- 	if domain labels contain non-ascii characters the eventually existing ascii characters must be lower case
+-- 	the ascii subset for domain labels (the delimiter dot excluded) remains unchanged (letters a-z and A-Z, digits, dashes) 
+-- must be %-decoded. nevertheless the following %-encodings may exist
+-- 	required %-encoding: for percent, square bracket and hash after the initial hash -> these characters are not allowed.
+-- 	allowed %-encoding: for [%?#[]!$&'()*+,;=:@/] i.e. (25|3F|23|5B|5D|21|24|26|27|28|29|2A|2B|2C|3B|3D|3A|40|2F) -> reserved, %encoded if used as data, not as delimiters
+-- constraint link_check1_auth_puny (protocol, no user/password, no ip address, domain, port) regex explained:
+-- -> the link value must match, casesensitive, this regex to comply with the constraint
+-- 	-- start with protocol http or https followed by end of protocol (:) and delimiter //
+-- 	^https?://
+-- 	-- lookahead checking the length of the domain (max 253), ending with one of :/?# or end of the url ($)
+-- 	(?=.{4,253}([:/?#]|$))
+-- 	-- non capturing group of one or more domain labels including a trailing dot
+-- 	(?:
+-- 		-- negative lookahead: must not start with a dash, must not start with the ACE prefix xn--
+-- 		(?!(-|xn--))
+-- 		-- non capturing or group of label characters
+-- 		(?:
+-- 		-- 1 to 63 letters a-z, A-Z, digits, dashes
+-- 		[a-zA-Z0-9-]{1,63}|
+-- 		-- inner non capturing or group of 1 to 63 letters a-z, digits, dashes or non-ascii characters
+-- 		(?:[a-z0-9-]|[^[:ascii:]]){1,63}
+-- 		) 
+-- 		-- followed by a negative lookbehind: must not end with a dash
+-- 		(?<!-)
+-- 		-- followed by a dot
+-- 		\.
+-- 	)+
+-- 	-- followed by the top level domain: like the previous group, just without the dot. might end with a digit (if punycode-domain)
+-- 	(?!(-|xn--))(?:[a-zA-Z0-9-]{1,63}|(?:[a-z0-9-]|[^[:ascii:]]){1,63})(?<!-)
+-- 	-- followed by a non capturing group of zero or one port, starting with a colon followed by 1-5 digits
+-- 	(?::[0-9]{1,5})?
+-- 	-- followed by a non capturing group for the end of the domain: one of :/?# or end of the url ($)
+-- 	(?:[/?#]|$)
+-- constraint link_check2_decode regex explained:
+-- -> the link value must, caseinsensitive, not match this regex to comply with the constraint
+-- 	-- a group of 3 regexes connected with "or", i.e. if any of the 3 matches, the whole regex matches
+-- 	( 
+-- 		-- a left or right square bracket, followed by or
+-- 		[][]|
+-- 		-- a percent sign followed by a negative lookahead followed by or
+-- 		%(?!
+-- 		-- of a or-group consisting of the allowed %-encoding hex digits -> see 'alowed %-encoding' above
+-- 		(25|3F|23|5B|5D|21|24|26|27|28|29|2A|2B|2C|3B|3D|3A|40|2F)
+-- 		)|
+-- 		-- a hash followed by 0-more non-hashes followed by a hash (only the initial fragment hash is allowed)
+-- 		#[^#]*#
+-- 	) 
+
+CREATE DOMAIN fp_admin.link AS text
+  CONSTRAINT link_check1_auth_puny CHECK ((VALUE ~ '^https?://(?=.{4,253}([:/?#]|$))(?:(?!(-|xn--))(?:[a-zA-Z0-9-]{1,63}|(?:[a-z0-9-]|[^[:ascii:]]){1,63})(?<!-)\.)+(?!(-|xn--))(?:[a-zA-Z0-9-]{1,63}|(?:[a-z0-9-]|[^[:ascii:]]){1,63})(?<!-)(?::[0-9]{1,5})?(?:[/?#]|$)'::text))
+  CONSTRAINT link_check2_percentdecode CHECK ((VALUE !~* '([][]|%(?!(25|3F|23|5B|5D|21|24|26|27|28|29|2A|2B|2C|3B|3D|3A|40|2F))|#[^#]*#)'::text));
