@@ -31,6 +31,7 @@ jobs:
       SKIP_BUILD: 1
       NEXT_TELEMETRY_DISABLED: 1
       APP_SECRET_KEY: ${{ secrets.APP_SECRET_KEY }}
+      BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
       USER: ${{ github.actor }}
     steps:
       - uses: actions/checkout@v4
