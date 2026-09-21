@@ -4,6 +4,9 @@ run-name: ${{ github.actor }} is deploying ${{ github.head_ref }} to production 
 env:
   NODE_VERSION: '24.14.0'
 on:
+  push:
+    branches:
+      - main
   pull_request:
     types:
       - completed 
