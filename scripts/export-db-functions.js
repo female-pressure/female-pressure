@@ -3,7 +3,13 @@
 
 /**
  * Export PostgreSQL database objects from fp_admin schema to individual files.
- * Exports: functions, procedures, triggers, views, materialized views, and enums.
+ * Exports: functions, procedures, triggers, views, materialized views, enums,
+ * domains, sequences and tables.
+ *
+ * The exported files name objects as fp_admin.<name> but leave type references
+ * unqualified, so they assume fp_admin is in the search_path (as PGOPTIONS sets
+ * it for every connection here). That is why they differ from a pg_dump, which
+ * blanks the search_path and therefore has to qualify everything.
  *
  * Uses environment variables for database connection (PGHOST, PGUSER, PGDATABASE, PGOPTIONS)
  * and .pgpass for password authentication.
@@ -266,6 +272,151 @@ async function exportAll() {
       writeFile(
         filename,
         `-- Enum: fp_admin.${name}\n${descComment}\nCREATE TYPE fp_admin.${name} AS ENUM (\n  ${values_str}\n);\n`
+      )
+      totalExported++
+    }
+
+    // ===================
+    // Domains
+    // ===================
+    const domainQuery = `
+      SELECT
+        t.typname AS name,
+        pg_catalog.format_type(t.typbasetype, t.typtypmod) AS base_type,
+        t.typnotnull AS not_null,
+        t.typdefault AS default_value,
+        (
+          SELECT quote_ident(co.collname)
+          FROM pg_collation co
+          WHERE co.oid = t.typcollation
+            AND co.collname <> 'default'
+        ) AS collation,
+        (
+          SELECT string_agg(
+                   '  CONSTRAINT ' || quote_ident(c.conname) || ' ' || pg_get_constraintdef(c.oid),
+                   E'\\n' ORDER BY c.conname
+                 )
+          FROM pg_constraint c
+          WHERE c.contypid = t.oid
+        ) AS constraints,
+        d.description
+      FROM pg_type t
+      JOIN pg_namespace n ON t.typnamespace = n.oid
+      LEFT JOIN pg_description d ON d.objoid = t.oid AND d.classoid = 'pg_type'::regclass
+      WHERE n.nspname = 'fp_admin'
+        AND t.typtype = 'd'
+      ORDER BY t.typname
+    `
+    const domainResult = await pool.query(domainQuery)
+
+    for (const row of domainResult.rows) {
+      const {
+        name,
+        base_type,
+        not_null,
+        default_value,
+        collation,
+        constraints,
+        description,
+      } = row
+      const filename = `d_${name}.sql`
+      const descComment = formatDescription(description)
+
+      // each clause is written only when the domain has it, in the order
+      // CREATE DOMAIN accepts them, so a domain that later gains a default,
+      // a collation or NOT NULL cannot lose it silently in the export
+      let ddl = `CREATE DOMAIN fp_admin.${name} AS ${base_type}`
+      if (collation) {
+        ddl += `\n  COLLATE ${collation}`
+      }
+      if (default_value !== null) {
+        ddl += `\n  DEFAULT ${default_value}`
+      }
+      if (not_null) {
+        ddl += "\n  NOT NULL"
+      }
+      if (constraints) {
+        ddl += `\n${constraints}`
+      }
+      ddl += ";\n"
+
+      writeFile(filename, `-- Domain: fp_admin.${name}\n${descComment}\n${ddl}`)
+      totalExported++
+    }
+
+    // ===================
+    // Sequences
+    // ===================
+    // The current value is deliberately not read: last_value moves every time a
+    // sequence is used, so exporting it would make db-export produce a diff on
+    // every run. Only the definition is written, which changes when somebody
+    // alters the sequence.
+    const sequenceQuery = `
+      SELECT
+        c.relname AS name,
+        pg_catalog.format_type(s.seqtypid, NULL) AS data_type,
+        s.seqstart AS start_value,
+        s.seqmin AS min_value,
+        s.seqmax AS max_value,
+        s.seqincrement AS increment_by,
+        s.seqcache AS cache_size,
+        s.seqcycle AS cycle,
+        (
+          SELECT quote_ident(tc.relname) || '.' || quote_ident(ta.attname)
+          FROM pg_depend dep
+          JOIN pg_class tc ON tc.oid = dep.refobjid
+          JOIN pg_attribute ta ON ta.attrelid = tc.oid AND ta.attnum = dep.refobjsubid
+          WHERE dep.objid = c.oid
+            AND dep.classid = 'pg_class'::regclass
+            AND dep.refclassid = 'pg_class'::regclass
+            AND dep.deptype IN ('a', 'i')
+        ) AS owned_by,
+        d.description
+      FROM pg_sequence s
+      JOIN pg_class c ON c.oid = s.seqrelid
+      JOIN pg_namespace n ON n.oid = c.relnamespace
+      LEFT JOIN pg_description d ON d.objoid = c.oid AND d.classoid = 'pg_class'::regclass
+      WHERE n.nspname = 'fp_admin'
+      ORDER BY c.relname
+    `
+    const sequenceResult = await pool.query(sequenceQuery)
+
+    for (const row of sequenceResult.rows) {
+      const {
+        name,
+        data_type,
+        start_value,
+        min_value,
+        max_value,
+        increment_by,
+        cache_size,
+        cycle,
+        owned_by,
+        description,
+      } = row
+      const filename = `s_${name}.sql`
+      const descComment = formatDescription(description)
+
+      // MINVALUE and MAXVALUE are always written out. pg_dump prints NO MAXVALUE
+      // when the bound equals the type's own limit; spelling the number out says
+      // the same thing without having to know the type's limits to read it.
+      let ddl = `CREATE SEQUENCE fp_admin.${name}\n`
+      ddl += `  AS ${data_type}\n`
+      ddl += `  START WITH ${start_value}\n`
+      ddl += `  INCREMENT BY ${increment_by}\n`
+      ddl += `  MINVALUE ${min_value}\n`
+      ddl += `  MAXVALUE ${max_value}\n`
+      ddl += `  CACHE ${cache_size}\n`
+      ddl += cycle ? "  CYCLE;\n" : "  NO CYCLE;\n"
+      if (owned_by) {
+        // an owned sequence belongs to a column and is dropped with it; without
+        // this line the file would read as a standalone sequence
+        ddl += `\nALTER SEQUENCE fp_admin.${name} OWNED BY fp_admin.${owned_by};\n`
+      }
+
+      writeFile(
+        filename,
+        `-- Sequence: fp_admin.${name}\n${descComment}\n${ddl}`
       )
       totalExported++
     }
