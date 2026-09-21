@@ -27,13 +27,8 @@ main() {
     # hostname cutover, so for staging they differ. At go-live the staging
     # target disappears and both collapse to prod.
     case "$target" in
-        staging)
-            export NEXT_PUBLIC_BASE_URL=https://test.femalepressure.net
-            environment="test"
-            config_env="prod"
-            ;;
         production)
-            export NEXT_PUBLIC_BASE_URL=https://femalepressure.net
+            export NEXT_PUBLIC_BASE_URL=https://test.femalepressure.net
             environment="prod"
             config_env="prod"
             ;;
