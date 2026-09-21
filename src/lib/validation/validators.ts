@@ -86,7 +86,7 @@ const urlValidator = string()
 
 // two characters a member can only have meant one way, repaired on blur rather
 // than refused: a lone % (one not introducing an escape) has to be written %25,
-// and a bare square bracket %5B or %5D, or link_check2_decode rejects the value.
+// and a bare square bracket %5B or %5D, or link_check2_percentdecode rejects the value.
 // telling someone to type %5B is asking too much; there is exactly one thing
 // they meant. a second # is not repaired, because which one is the fragment is
 // a real choice.
@@ -217,7 +217,7 @@ const reservedEscapes = new Set([
 //
 // javascript's decodeURI cannot be used for this: its reserved set is RFC
 // 2396's, which RFC 3986 superseded in 2005, so it also decodes ! ' ( ) * [ ]
-// and % itself. those are exactly the escapes link_check2_decode permits, so
+// and % itself. those are exactly the escapes link_check2_percentdecode permits, so
 // decodeURI produces values the domain then refuses. a url containing a percent
 // sign could not be saved at all.
 //

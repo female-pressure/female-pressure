@@ -86,7 +86,7 @@ type DescribedDatabaseError =
  *
  * Postgres's own message names schemas, domains and constraints
  * ("value for domain fp_admin.link violates check constraint
- * link_check2_decode") and says nothing anyone can do anything about, so it must
+ * link_check2_percentdecode") and says nothing anyone can do anything about, so it must
  * never reach the page. Where the error identifies a domain we know, this
  * returns a field error, which puts the field into its error state with an
  * inline message and shows the ordinary "there were some errors" flash.

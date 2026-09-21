@@ -737,7 +737,7 @@ describe("describeDatabaseError", () => {
   const pgError = (code: string, dataType?: string) =>
     Object.assign(
       new Error(
-        'value for domain fp_admin.link violates check constraint "link_check2_decode"'
+        'value for domain fp_admin.link violates check constraint "link_check2_percentdecode"'
       ),
       { code, dataType }
     )
@@ -832,7 +832,7 @@ describe("databaseErrorMessage", () => {
   const pgError = (code: string, dataType?: string) =>
     Object.assign(
       new Error(
-        'value for domain fp_admin.link violates check constraint "link_check2_decode"'
+        'value for domain fp_admin.link violates check constraint "link_check2_percentdecode"'
       ),
       { code, dataType }
     )
@@ -955,7 +955,7 @@ describe("refusedColumns", () => {
 
 describe("links carrying credentials", () => {
   // https://female-pressure.net@evil.com/ reads as a female:pressure link and
-  // navigates to evil.com. link_check1_auth omits the userinfo alternative that
+  // navigates to evil.com. link_check1_auth_puny omits the userinfo alternative that
   // RFC 3986 allows, and the app now does too.
   it.each([
     "https://female-pressure.net@evil.com/",
