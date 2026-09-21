@@ -46,13 +46,14 @@ begin
 							max_cnt, max_type, NEW.name, NEW.member_id;
 					end if;
 				when 'names' then
-					/* constraint to test unexpected error on web_link - test stmt:
-						insert into names (member_id, name_type, rank, web_link) values(1, 'link', 0, 'https://🤡💚🏆.🤡💚🏆/');
+					/* constraint to test unexpected error on web_link - test stmt in psql session:
+						insert into names (member_id, name_type, rank, web_link) values(1, 'link', 0, 'https://x.🤡💚🏆/');
 						\errverbose
 					*/
-					if NEW.web_link = 'https://🤡💚🏆.🤡💚🏆/' then
-						raise exception 'id %: your update of web_link to https://🤡💚🏆.🤡💚🏆/ is not accepted!', NEW.member_id
-						using column = 'web_link', table = TG_TABLE_NAME;
+					if NEW.web_link ~ '🤡💚🏆/$' then
+						raise exception 'web_links ending with 🤡💚🏆/ are not accepted!' using
+							column = 'web_link', table = TG_TABLE_NAME,
+							detail = format('Failing row PK: (%s, %s, %s)', NEW.member_id, NEW.name_type, NEW.rank);
 					end if;
 					/* a check constraint checks for allowed null / not null values per name_type */ 
 					/* set current_cnt and maximum */
@@ -125,6 +126,15 @@ begin
 						end if;
 					end if;
 				when 'names' then
+					/* constraint to test unexpected error on web_link - test stmt in psql session:
+						insert into names (member_id, name_type, rank, web_link) values(1, 'link', 0, 'https://x.🤡💚🏆/');
+						\errverbose
+					*/
+					if NEW.web_link ~ '🤡💚🏆/$' then
+						raise exception 'web_links ending with 🤡💚🏆/ are not accepted!' using
+							column = 'web_link', table = TG_TABLE_NAME,
+							detail = format('Failing row PK: (%s, %s, %s)', NEW.member_id, NEW.name_type, NEW.rank);
+					end if;
 					/* a check constraint checks for allowed null / not null values per name_type */ 
 					/* set eventually current_cnt and maximum */
 					if NEW.name_type <> OLD.name_type or NEW.member_id <> OLD.member_id then

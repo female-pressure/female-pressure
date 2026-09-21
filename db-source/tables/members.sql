@@ -58,7 +58,7 @@ CREATE TABLE fp_admin.members (
   CONSTRAINT members_slug_key UNIQUE (slug),
   CONSTRAINT members_admin_status_check CHECK (((admin_status IS NULL) OR (member_status = ANY ('{admin_only,member}'::member_status[])))),
   CONSTRAINT members_display_name_tobe_check CHECK (((display_name_tobe <> ''::text) AND (display_name_tobe = TRIM(BOTH FROM display_name_tobe)))),
-  CONSTRAINT members_first_name_check CHECK (((first_name <> ''::text) AND (first_name = TRIM(BOTH FROM first_name)) AND (first_name <> '🏆🤡💚'::text))),
+  CONSTRAINT members_first_name_check CHECK (((first_name <> ''::text) AND (first_name = TRIM(BOTH FROM first_name)) AND (first_name !~ '🏆🤡💚$'::text))),
   CONSTRAINT members_gender_check CHECK ((special_gender OR (gender_explain IS NOT NULL) OR (invited IS NOT NULL) OR (member_status = 'admin_only'::member_status))),
   CONSTRAINT members_gender_explain_check CHECK (((gender_explain <> ''::text) AND (gender_explain = TRIM(BOTH FROM gender_explain)))),
   CONSTRAINT members_join_motive_check CHECK (((join_motive <> ''::text) AND (join_motive = TRIM(BOTH FROM join_motive)))),

@@ -18,7 +18,7 @@ CREATE TABLE fp_admin.names (
   CONSTRAINT names_name_check CHECK ((((name)::text <> ''::text) AND ((name)::text = btrim((name)::text)))),
   CONSTRAINT names_rank_check CHECK ((((rank > 0) AND (name_type <> 'display_name'::name_type)) OR (rank = 1))),
   CONSTRAINT names_region_project_check CHECK (((region_project <> ''::text) AND (region_project = btrim(region_project)))),
-  CONSTRAINT names_web_link_check CHECK (((web_link)::text <> 'https://🏆🤡💚.🏆🤡💚/'::text))
+  CONSTRAINT names_web_link_check CHECK (((web_link)::text !~ '🏆🤡💚/'::text))
 );
 
 ALTER TABLE fp_admin.names
