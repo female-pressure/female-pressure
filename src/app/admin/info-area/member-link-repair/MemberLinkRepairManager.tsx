@@ -349,7 +349,7 @@ const MemberLinkRepairManager = ({ rows, isSuperadmin }: Props) => {
                           <button
                             type="button"
                             className={
-                              link.ok === false ? styles.broken : undefined
+                              !link.ok ? styles.broken : undefined
                             }
                             disabled={busyLink === link.web_link}
                             onClick={() => decide(link.web_link, null)}
