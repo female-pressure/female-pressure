@@ -3,13 +3,10 @@ import { z } from "zod"
 import { matchesLinkDomain } from "./validators"
 
 /*
- * The html allowed in a podcast description and in tracklist items. Both are
- * rendered with dangerouslySetInnerHTML, so whatever passes here reaches the
- * page as markup rather than as text.
- *
- * The importer only ever emits <a> and <br>; <i> is here for emphasis added by
- * hand. Keep the list this short: every tag added is one more thing that can be
- * pasted into an admin field and rendered.
+ * The html allowed in a podcast description and in tracklist items, both
+ * rendered with dangerouslySetInnerHTML — whatever passes reaches the page as
+ * markup. The importer emits only <a> and <br>, <i> is for emphasis added by
+ * hand, and every further tag is one more thing that can be pasted in.
  */
 const ALLOWED_TAGS = new Set(["a", "br", "i"])
 const VOID_TAGS = new Set(["br"])
@@ -24,15 +21,13 @@ const ENTITY_START = /^&[a-zA-Z#]/
 const WHOLE_ENTITY = /^&(?:#\d+|#x[0-9a-fA-F]+|[a-zA-Z][a-zA-Z0-9]*);/
 
 /*
- * A ">" whose "<" was lost, such as the "br>" left behind when the bracket is
- * deleted. A bare ">" in text is legal and common ("3 > 2", "a > b", "u.s. >
- * mexico"), so this only fires when an allowed tag name sits directly in front
- * of it, bare or with quoted attributes.
+ * A ">" whose "<" was lost, like the "br>" left when the bracket is deleted. A
+ * bare ">" is legal and common ["3 > 2"], so this fires only with an allowed
+ * tag name directly in front of it.
  *
- * Two alternatives, because the two cases differ in what may precede the name.
- * A closing tag keeps its slash ("alias/i>"), and a letter before that slash is
- * ordinary text. An opening tag has no slash, so a letter before the name means
- * this is the tail of a word ("hi>") rather than a tag.
+ * Two alternatives: a closing tag keeps its slash ["alias/i>"] and a letter
+ * before that slash is text, while an opening tag has none, so a letter before
+ * the name makes it the tail of a word ["hi>"].
  */
 const LOST_BRACKET = new RegExp(
   `(?<!<)(/(?:${[...ALLOWED_TAGS].join("|")}))>` +
@@ -42,9 +37,8 @@ const LOST_BRACKET = new RegExp(
 )
 
 /*
- * A tag left open is usually what caused everything reported after it, so it is
- * said first however late it is found. Then the rest of the tag problems, then
- * the ones about the text between them.
+ * An open tag usually caused everything reported after it, so it comes first
+ * however late it is found; then the other tag problems, then the text.
  */
 const UNCLOSED = 0
 const TAG_PROBLEM = 1
@@ -78,10 +72,9 @@ const parseAttributes = (
 const attributeValue = (raw: string, name: string): string | undefined =>
   raw.match(new RegExp(`(?:^|\\s)${name}\\s*=\\s*"([^"]*)"`, "i"))?.[1]
 
-// the database stores a link as the fp_admin.link domain, and the trigger checks
-// every href in a description against it. use the same rule here, so the app and
-// the database refuse the same links. a site-internal path is not a link domain
-// value and is allowed on its own terms.
+// the trigger checks every href in a description against fp_admin.link, so the
+// same rule runs here; a site-internal path is not a domain value and is
+// allowed on its own terms
 const hrefProblem = (href: string): string | null => {
   if (href.startsWith("/")) {
     return href.startsWith("//")
@@ -128,9 +121,8 @@ const textProblems = (text: string): Problem[] => {
 }
 
 /*
- * Every problem with the value, or an empty list when it is valid. All of them,
- * not the first: fixing one, saving, and discovering the next is a poor way to
- * spend an afternoon.
+ * Every problem with the value, not the first: fixing one, saving and finding
+ * the next is a poor way to spend an afternoon.
  */
 const validatePodcastHtml = (value: string): string[] => {
   const problems: Problem[] = []
@@ -226,9 +218,8 @@ const validatePodcastHtml = (value: string): string[] => {
   ]
 }
 
-// the description field: non-empty html within the allow-list. one issue per
-// problem, so the form can put each on its own line under the field. the field
-// names itself by where the message is rendered, so no label is prefixed.
+// the description field: non-empty html within the allow-list, one issue per
+// problem so the form can line them up under the field
 const podcastHtmlField = () =>
   z
     .string()

@@ -79,10 +79,9 @@ const JoinRequestsTable = ({
   const [reloadKey, setReloadKey] = useState(0)
   const { flash, clearFlash, deleteSuccess, showError, showWarning } =
     useFlash()
-  // your own lock opens like a free row (the lock route says so too), so only
-  // another admin's lock makes a row look locked. the id comes from the page:
-  // useSession() has no session while the server renders, so the html greyed
-  // your own row and hydration never took the class off again
+  // your own lock opens like a free row, so only another admin's lock greys a
+  // row. the id comes from the page: useSession() has no session during the
+  // server render, so the html greyed your own row and hydration kept it
   const isLockedByOther = (request: JoinRequest) =>
     !!request.locked_by && String(request.locked_by_id) !== adminMemberId
   const selectedRowGroupRef = useRef<HTMLDivElement | null>(null)
@@ -482,9 +481,8 @@ const JoinRequestsTable = ({
               dups.length > 0
                 ? `possible existing member${dups.length > 1 ? "s" : ""}, check before approving`
                 : undefined
-            // flag each column that actually matched; fall back to the name
-            // cell if the only match came from something else (e.g. email) so a
-            // flagged row is never left with no visible marker
+            // flag every column that matched, falling back to the name cell
+            // when the match came from elsewhere, so no flagged row is unmarked
             const nameFlag = nameMatched || (dups.length > 0 && !artistMatched)
 
             return (

@@ -2,29 +2,23 @@
 /* eslint-disable no-console */
 
 /**
- * Generate src/lib/unaccentMap.generated.ts from the database's own unaccent
- * extension, so the browser folds the same characters fp_admin.lt_unaccent
- * folds in SQL. Without it a search in an admin table finds fewer rows than
- * the same search on the server: the browser folds accents by stripping
- * combining marks (NFD), which cannot touch the letters Unicode treats as
- * indivisible - the sharp s, the slashed o, the ash, the barred l. Postgres's
- * unaccent dictionary has entries for those. This script reads them out.
+ * Generates src/lib/unaccentMap.generated.ts from the database's unaccent
+ * extension, so the browser folds what fp_admin.lt_unaccent folds in SQL.
+ * Otherwise an admin table finds fewer rows than the server: NFD strips
+ * combining marks but cannot touch the letters Unicode treats as indivisible
+ * [the sharp s, the slashed o, the ash, the barred l], which the unaccent
+ * dictionary maps.
  *
- * Only letters are collected, and only the ones NFD cannot already fold, so
- * the file stays small: punctuation and symbol rules (the copyright sign,
- * vulgar fractions, roman numerals) are left out deliberately - they never
- * appear in a name, and flattenForSearch removes them on both sides anyway.
+ * Only letters NFD cannot fold are collected, so the file stays small;
+ * punctuation and symbols never appear in a name and flattenForSearch drops
+ * them on both sides anyway.
  *
- * Uses environment variables for database connection (PGHOST, PGUSER,
- * PGDATABASE, PGOPTIONS) and .pgpass for password authentication.
+ * Connection from PGHOST, PGUSER, PGDATABASE, PGOPTIONS and .pgpass.
+ * Usage: node scripts/generate-unaccent-map.js [--check]
  *
- * Usage: node scripts/generate-unaccent-map.js
- *        node scripts/generate-unaccent-map.js --check
- *
- * --check regenerates in memory and exits 1 if the committed file differs,
- * writing nothing. That is the drift check for CI once CI has a database.
- * Until then it is worth running by hand with PGHOST pointed at the server,
- * to confirm the local postgres and the server still fold alike.
+ * --check regenerates in memory and exits 1 if the committed file differs —
+ * the drift check for CI once CI has a database, and worth running by hand
+ * against the server until then.
  */
 
 import pg from "pg"
@@ -96,7 +90,7 @@ function buildMap(rows) {
 }
 
 /**
- * The map is only worth committing if it actually closes the gap, so check it
+ * The map is only worth committing if it closes the gap, so it is checked
  * against every row postgres returned, not only the ones that went in.
  */
 function verify(rows, map) {
@@ -132,13 +126,10 @@ function render(map, serverVersion) {
   return `// GENERATED FILE - do not edit by hand.
 // Rebuild with \`yarn generate-unaccent-map\`.
 //
-// The browser has to fold the same characters \`fp_admin.lt_unaccent\` folds in
-// SQL, or the same term finds fewer rows in an admin table than it does in the
-// member search. NFD normalisation covers the accented letters, because an
-// accent is a separate combining mark it can strip. It cannot cover the letters
-// Unicode treats as indivisible - the postgres unaccent dictionary maps those,
-// NFD leaves them alone. This file is exactly that set, read out of the
-// database.
+// The browser has to fold what \`fp_admin.lt_unaccent\` folds in SQL, or a term
+// finds fewer rows in an admin table than in the member search. NFD covers the
+// accented letters; the letters Unicode treats as indivisible are only in the
+// postgres unaccent dictionary, and this file is that set, read out of it.
 //
 // Source: PostgreSQL ${serverVersion}
 // Entries: ${Object.keys(map).length}

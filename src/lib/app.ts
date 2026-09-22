@@ -1,8 +1,6 @@
-// Single source of truth for the site's base URL on the server.
-// - BASE_URL is set in local dev (via .envrc, e.g. http://localhost:3000)
-// - NEXT_PUBLIC_BASE_URL is set per environment at build time by ./deploy
-//   (staging -> https://test.femalepressure.net, prod -> https://femalepressure.net)
-// - the final fallback is the production domain, never localhost
+// The site's base url on the server: BASE_URL in local dev [.envrc],
+// NEXT_PUBLIC_BASE_URL per environment at build time [./deploy], and the
+// production domain as the last fallback, never localhost.
 export function getBaseUrl(): string {
   return (
     process.env.BASE_URL ||
@@ -45,10 +43,9 @@ export function buildAssetUrl(filename: string, path?: string) {
 export const PODCAST_COVER_PLACEHOLDER = "images/project-logos/2018-podcast.svg"
 
 /*
- * A public file we are willing to show before the soundcloud podcast player
- * loads. Absolute urls must already be on our assets host; anything else is
- * treated as a path and run through buildAssetUrl. A SoundCloud thumbnail is
- * dropped, so a mistaken sndcdn url cannot leak a request.
+ * A public file we will show before the soundcloud player loads: an absolute
+ * url has to be on our assets host, anything else is treated as a path. A
+ * soundcloud thumbnail is dropped, so a stray sndcdn url leaks no request.
  */
 export function ownAssetSrc(value: string | null | undefined): string | null {
   if (!value) {

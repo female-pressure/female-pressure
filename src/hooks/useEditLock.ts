@@ -26,26 +26,23 @@ type Callbacks = {
 // how often a lost lock is checked for another admin while the tab is visible
 const LOST_LOCK_CHECK_SECONDS = 30
 
-// a release still on its way for a record; a lock for the same record waits
-// for it, because dev strict mode and next's <Activity> run cleanup and effect
-// back to back, and a POST that overtakes the DELETE locks nothing
+// a release still in flight; a new lock for that record waits for it, because
+// cleanup and effect run back to back in strict mode and under <Activity>, and
+// a POST overtaking the DELETE locks nothing
 const pendingReleases = new Map<number, Promise<unknown>>()
 
 /*
- * holds the admin edit lock on the open record for as long as the table shows it.
- * the lock is taken in an effect and released in that effect's cleanup, so it
- * follows the panel through everything that can end it: closing or switching
- * the row, unmounting, leaving the page, and next's hidden <Activity>, which
- * runs the cleanup when the page is hidden and the effect again when back
- * brings it back. a failed release keeps the other admins out until the lock
- * expires, so errors are reported in both directions.
+ * Holds the admin edit lock for exactly as long as the panel shows the record:
+ * it is taken when the record opens and released again whenever the panel goes
+ * — closing or switching the row, leaving the page, and next's <Activity>,
+ * which hides and restores it. A failed release keeps other admins out until
+ * the lock expires, so errors are reported in both directions.
  *
- * once the lock has run out (or a write was refused for it) lockLost is true and
- * the panel is read-only. nothing locks again until relock(), the "lock again"
- * button: not back navigation, not a page restored from the cache. while the
- * lock is lost the record is checked every LOST_LOCK_CHECK_SECONDS and when the
- * tab becomes visible again; lockTakenByOther says whether another admin holds
- * it, and the button is only offered when nobody does.
+ * Once the lock has run out, or a write was refused for it, lockLost is true
+ * and the panel is read-only. Nothing locks again until relock(), the "lock
+ * again" button — not back navigation, not a cached page. While it is lost the
+ * record is checked every LOST_LOCK_CHECK_SECONDS and when the tab becomes
+ * visible; the button is offered only when no other admin holds it.
  */
 export function useEditLock(memberId: number | null, callbacks: Callbacks) {
   const callbacksRef = useRef(callbacks)
@@ -146,9 +143,8 @@ export function useEditLock(memberId: number | null, callbacks: Callbacks) {
           return
         }
         if (typeof secondsLeft === "number") {
-          // the seconds come from the database, so the computer's clock does not
-          // matter; a background tab may run the timer late, never early. a
-          // write refused in the meantime has already marked the lock lost
+          // the seconds come from the database, so the local clock does not
+          // matter; a background tab runs the timer late, never early
           clearTimeout(expiryTimer)
           expiryTimer = setTimeout(() => {
             if (active && lostIdRef.current !== memberId) {
@@ -215,9 +211,8 @@ export function useEditLock(memberId: number | null, callbacks: Callbacks) {
           }
         })
         .catch(() => {
-          // offline or no connection: only worth saying when the panel was
-          // closed; leaving the page or switching rows has nothing left to
-          // show it on
+          // only worth saying when the panel was closed: leaving the page or
+          // switching rows has nothing left to show it on
           if (openIdRef.current === null) {
             callbacksRef.current.onError(releaseFailure)
           }

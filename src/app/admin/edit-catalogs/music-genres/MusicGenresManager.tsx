@@ -173,10 +173,9 @@ const MusicGenresManager = ({ categories }: Props) => {
           })
           .filter(({ genres }) => genres.length > 0)
 
-  // the undo belongs to the tab the change was made on and shows only there —
-  // switching tabs hides it, coming back brings it out again. within its tab it
-  // sits above the category the change was made in, falling back to the top
-  // when that category is not on screen (filtered out, or a category action)
+  // the undo belongs to the tab the change was made on and shows only there.
+  // within that tab it sits above the category it happened in, or at the top
+  // when that category is not on screen
   const undoBelongsToTab = undoable?.meta?.tab === activeTab
   const anchorOnScreen =
     undoBelongsToTab &&
@@ -224,9 +223,8 @@ const MusicGenresManager = ({ categories }: Props) => {
     0
   )
 
-  // over the genre list: the members who picked the category proper, matching
-  // the genre rows underneath, which are direct counts too. ?genre= hits them
-  // exactly, because member.musicgenres holds flat names
+  // over the genre list: members who picked the category itself, a direct count
+  // like the rows underneath. ?genre= hits them exactly
   const categoryDirectCounts = (category: MusicGenreCategory) => (
     <span className={genreStyles.categoryCounts}>
       {genreCountLabel(category.genre_count)} ·{" "}
@@ -246,10 +244,9 @@ const MusicGenresManager = ({ categories }: Props) => {
     </span>
   )
 
-  // on the categories tab the whole family is the meaningful number: everyone
-  // in any of its genres plus everyone who picked the category proper.
-  // ?genrecategory= selects the category as a category, so the members page
-  // filters on the family and shows the tag as [techno]
+  // on the categories tab the family is the meaningful number: every genre of
+  // it plus the category itself. ?genrecategory= filters the members page on
+  // the family and shows the tag as [techno]
   const categoryFamilyCounts = (category: MusicGenreCategory) => (
     <span className={genreStyles.categoryCounts}>
       {genreCountLabel(category.genre_count)} ·{" "}
@@ -408,9 +405,8 @@ const MusicGenresManager = ({ categories }: Props) => {
         return
       }
       showSuccess("music genre added")
-      // the genre lands in its category, which may not be the one being viewed
-      // — and the add form is at the top, which is where you still are, so the
-      // undo stays there rather than following the genre down the page
+      // the genre lands in its own category, which may be elsewhere, while the
+      // add form is at the top — so the undo stays there
       rememberUndo({
         label: `undo add music genre “${name}”`,
         undoneMessage: `“${name}” removed again`,

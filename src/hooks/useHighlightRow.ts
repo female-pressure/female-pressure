@@ -1,12 +1,9 @@
 import { useEffect, useRef, useState } from "react"
 
 /**
- * Briefly highlights a just-saved row: set its key via setHighlightKey, and the
- * effect scrolls the row into view and clears the highlight after `duration` ms.
- * Attach `highlightRowRef` to whichever row currently matches highlightKey.
- *
- * The per-page logic that decides *which* item was saved (and pages to it) stays
- * in the caller; this hook only owns the shared scroll-into-view + auto-clear.
+ * Briefly highlights a just-saved row: set its key, and the row scrolls into
+ * view and fades after `duration` ms. Attach `highlightRowRef` to the row that
+ * matches. Which item was saved, and paging to it, stays with the caller.
  */
 export function useHighlightRow(duration = 3000) {
   const [highlightKey, setHighlightKey] = useState<string | null>(null)

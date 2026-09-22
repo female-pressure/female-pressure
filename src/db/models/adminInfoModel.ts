@@ -198,22 +198,11 @@ const getTopLocationMetrics = async (): Promise<TopLocationMetricsRow> => {
   `
   return queryOne<TopLocationMetricsRow>(query)
 }
-/* definition for the monthly and daily join request statistics
-    the date of a join request is when a member record is added to the db (members.created)
-    for legacy members (imported from mysql) this date is estimated in dependence on member_id
-    -> see /usr/home/femaly/test/postgres/mig/migration/fp_admin_load.sql
-    included are:
-        all records from table members with created within the timeframe
-        all records from table log with action 'delete row' and created within the timeframe
-        all records from table legacy_del with created within the timeframe
-    the monthly query shows the number of all join requests per month over the past year
-        timeframe starts with day 1 0 o'clock of the next month of current month, 1 year ago
-        timeframe ends with current_timestamp
-        order by month desc (count for  the current month is the first most left number)
-    the daily query shows the number of all join requests per day over the past week
-        timeframe starts with the day 6 days before the current day, 0 o'clock
-        timeframe ends with current_timestamp
-        order by day desc (count for  the current day is the first most left number)
+/* join requests per month [past year] and per day [past week], newest first.
+    a join request is dated by members.created; for members migrated from
+    mysql that date is estimated from member_id, see the migration script
+    fp_admin_load.sql. counted from members, from log rows with action
+    'delete row', and from legacy_del — each by its created date.
 */
 const getJoinRequestMonthlyTrend = async (): Promise<number[]> => {
   const query = `
@@ -267,14 +256,10 @@ const getJoinRequestDailyTrend = async (): Promise<number[]> => {
   return result.counts
 }
 
-/* definition for the monthly and daily deleted profile statistics
-    delete of a profile is when a member with member_status >='member' is deleted from the members table
-    included are:
-        all records from table log with
-            action 'delete row', member_status >='member' and log.ts within the timeframe
-        all records from table legacy_del with
-            member_status >='member' and legacy_del.deleted within the timeframe
-    the timeframes for the queries are the same as for the monthly and daily join request statistics
+/* deleted profiles per month and per day, same timeframes as above. a delete
+    is a member with member_status >= 'member' leaving the members table:
+    counted from log [action 'delete row', by log.ts] and from legacy_del
+    [by deleted].
 */
 const getDeletedProfileMonthlyTrend = async (): Promise<number[]> => {
   const query = `
@@ -323,21 +308,14 @@ const getDeletedProfileDailyTrend = async (): Promise<number[]> => {
   const result = await queryOne<TrendCountsRow>(query)
   return result.counts
 }
-/* definition getTrendSeries: this scrollable graph over time has no time limit and shows
-    for each day - since the first day a member created an account (db field: member_since)
-    up to the current date, 2 numbers -> query has per 2026-06-23 10401 records
-    created: number of all created accounts per day when they were created
-        all from table members with a members.member_since, per day of member_since
-        all from table log with action 'delete row' and a log.member_since, per day of member_since
-        all from table legacy_del, per day of member_since
-    deleted: number of all deleted accounts per day when they were deleted
-        all from table log with action 'delete row' and a log.member_since, per day of log.ts
-        all from table legacy_del, per day of deleted
-    legacy members:
-        the from the mysql db migrated legacy members do not have a member_since in the mysql db
-        therefore the table legacy_del was created and the legacy members get
-        a calculated created, member_since and deleted date in the migration script
-        -> see /usr/home/femaly/test/postgres/mig/migration/fp_admin_load.sql
+/* getTrendSeries: two numbers per day, from the first account ever created to
+    today, with no limit [10401 rows on 2026-06-23].
+    created: members, log rows with action 'delete row', and legacy_del, each
+        by the day of member_since.
+    deleted: log rows by log.ts, legacy_del by deleted.
+    migrated members have no member_since in mysql, so legacy_del holds the
+    created, member_since and deleted dates the migration script calculated
+    [fp_admin_load.sql].
 */
 const getTrendSeries = async (): Promise<TrendSeriesPoint[]> => {
   const query = `

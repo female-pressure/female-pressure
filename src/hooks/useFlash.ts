@@ -9,10 +9,9 @@ export type FlashState = {
 } | null
 
 /**
- * Owns a single flash message (message + variant) plus the helpers to set and
- * clear it. Pair with the <Flash> component, which renders it and clears the
- * state on dismiss/timeout — so callers never hand-write the clear callback and
- * a dismissed message can't replay on navigation.
+ * One flash message and the helpers to set and clear it. <Flash> renders it and
+ * clears it on dismiss or timeout, so no caller writes that callback and a
+ * dismissed message does not come back on the next navigation.
  */
 export function useFlash() {
   const [flash, setFlash] = useState<FlashState>(null)

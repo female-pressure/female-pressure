@@ -52,14 +52,12 @@ export const passwordForgotSchema = object({
 
 export const memberProfileSettingsSchema = object({
   firstName: stringMax(50).min(1, firstNameRequiredError),
-  // required here as well as in the join form. members migrated from the legacy
-  // site may have no last name, and are expected to add one: the save button
-  // stays off until they do, and the note above it says so.
+  // required here as in the join form: a migrated member without a last name
+  // is expected to add one, and the save button stays off until she does
   lastName: stringMax(50).min(1, lastNameRequiredError),
   nickname: nullable(stringMax(50)),
-  // members.pronouns is character varying(40) and a foreign key to
-  // pronouns_catalog, so only catalog values are valid - free text was decided
-  // against. stringMax gives the cap and the trim, the fk is the real check.
+  // members.pronouns is a foreign key to pronouns_catalog, so only catalog
+  // values are valid; stringMax caps and trims, the fk is the real check
   pronouns: nullable(stringMax(40)),
   blurb: nullable(
     string().max(303, "the maximum length of the blurb is 303 characters")
@@ -127,21 +125,17 @@ export const adminOnlyProfileSettingsSchema =
     ),
   })
 
-// an admin maintaining another member's entry may not know their last name and
-// must not invent one. blocking every other edit (a dead link, a stale entry, a
-// removal) until a name is researched would defeat the point of admin access,
-// and roughly 160 members migrated from the legacy site have no last name. the
-// column is nullable, so this stays inside what the database allows. a member
-// editing their own profile is still required to have one.
+// an admin may not know a member's last name and must not invent one: blocking
+// every other edit until it is researched would defeat admin access, and ~160
+// migrated members have none. the column is nullable, so this stays inside what
+// the database allows; a member editing her own profile still needs one.
 export const adminMemberProfileSchema = memberProfileSettingsSchema.extend({
   lastName: nullable(stringMax(50)),
 })
 
-// which schema the admin panel validates against. an admin maintaining another
-// member's entry may not know a last name that was never recorded and must not
-// invent one, but a name that exists must not be removable: that is data loss,
-// not maintenance. so the rule depends on what is already stored, decided from
-// the database rather than from the submitted payload.
+// which schema the admin panel validates against: a never-recorded last name
+// may stay empty, an existing one must not be removable — that is data loss,
+// not maintenance. decided from the database, never from the payload.
 export const adminProfileSchemaFor = (
   isAdminOnly: boolean,
   lastNameMissing: boolean

@@ -33,9 +33,8 @@ type Props = {
   usage: MaxCatalogUsage[]
 }
 
-// intervals are edited in plain words - "3 hours", not the "03:00:00" postgres
-// stores. every spelling postgres accepts round-trips, so what the field shows
-// can always be saved back unchanged
+// intervals are edited in words, "3 hours" rather than postgres's "03:00:00";
+// every spelling postgres accepts round-trips, so the field can be saved back
 const valueFromEntry = (entry: MaxCatalogEntry) =>
   isMaximumEntry(entry)
     ? String(entry.maximum)
@@ -62,9 +61,9 @@ const MaximumsManager = ({ entries, usage }: Props) => {
   const [checkingKey, setCheckingKey] = useState<string | null>(null)
   const { flash, clearFlash, showSuccess, showError, errorMessage } = useFlash()
 
-  // the last saved change, kept so it can be put back. these numbers have no
-  // visible effect anywhere (nothing on screen says a password reset window
-  // went from 15 minutes to 15 hours), so a mistake is otherwise unnoticeable
+  // the last saved change, kept so it can be put back: nothing on screen shows
+  // a reset window going from 15 minutes to 15 hours, so a mistake is
+  // otherwise unnoticeable
   const {
     lastChange,
     remember: rememberUndo,
@@ -97,9 +96,8 @@ const MaximumsManager = ({ entries, usage }: Props) => {
     [usage]
   )
 
-  // what a maximum costs, or would cost if saved as typed. nothing is shown for
-  // a catalog with no usage data, e.g. the join form number, which caps a
-  // choice rather than anything stored
+  // what a maximum costs, or would cost as typed. nothing for a catalog
+  // without usage data, like the join form number, which caps a choice
   const usageNote = (entry: MaxCatalogEntry, typed: string) => {
     const row = usageByKey.get(entryKey(entry))
     if (!row) {
@@ -400,9 +398,8 @@ const MaximumsManager = ({ entries, usage }: Props) => {
 
   return (
     <section>
-      {/* the flash times out after a few seconds; the undo must not, so it is
-          not cleared here. it goes when the next save is requested, when it is
-          used, or when the page is left */}
+      {/* the flash times out, the undo must not: it goes on the next save,
+          when used, or when the page is left */}
       <Flash flash={flash} onClear={clearFlash} />
 
       <div className={tabStyles.tabToggle}>

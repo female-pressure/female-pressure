@@ -39,9 +39,8 @@ interface Props {
   unavailableFilters: UnavailableFilter[]
 }
 
-// shown when the search route answers with something other than results: a
-// failing query, or no answer at all. the route's own message carries a
-// reference code, so this is only the fallback for when there is no body to read.
+// for an answer that is not results: the route's own message carries a
+// reference code, so this is the fallback when there is no body to read
 const searchUnavailableError =
   "the search is not available right now, please try again in a moment"
 
@@ -247,19 +246,17 @@ const MemberSearch = (props: Props) => {
       return
     }
 
-    // the body is read only once the status is known. a route that throws
-    // answers with something that is not json, and parsing before this check
-    // put that throw outside the try above, where nothing caught it: the
-    // search failed twice over and said nothing either time.
+    // the body is read only once the status is known: a route that throws
+    // answers with something that is not json, and parsing it earlier threw
+    // outside the try, so the search failed twice and said nothing
     if (!response.ok) {
       const body = await response.json().catch(() => ({}))
       setSearchError(body.error ?? searchUnavailableError)
       return
     }
 
-    // the body arrives after the headers, so an abort can land between the two
-    // and cut the read in half. nobody reads the answer of a cancelled request,
-    // so that is a silent return - anything else is a real failure and says so.
+    // an abort can land between headers and body and cut the read in half;
+    // nobody reads a cancelled answer, so that returns silently
     let result
     try {
       result = await response.json()
@@ -327,9 +324,8 @@ const MemberSearch = (props: Props) => {
 
   return (
     <div className={classnames(styles.searchWrapper, styles.noFocus)}>
-      {/* duration 0: it holds while the failure holds, rather than timing out
-          and leaving the previous results on screen with nothing to explain
-          them. */}
+      {/* duration 0: it holds as long as the failure does, instead of timing
+          out and leaving the old results unexplained */}
       <FlashMessage
         isVisible={!!searchError}
         variant="error"
@@ -347,9 +343,8 @@ const MemberSearch = (props: Props) => {
           type="full-width"
         />
       </div>
-      {/* above the filter labels, and outside filtersWrapper: the z-index rules
-          in search.module.scss address its children by nth-child, so an extra
-          child here would shift all three panels. */}
+      {/* outside filtersWrapper: its z-index rules address children by
+          nth-child, so one more child would shift all three panels */}
       {props.unavailableFilters.length > 0 && (
         <div className={styles.filterErrors}>
           {props.unavailableFilters.map(({ title, reference }) => (
@@ -394,10 +389,9 @@ const MemberSearch = (props: Props) => {
           isOpen={openFilterPanels.includes("genre")}
           toggleOpen={() => toggleOpenFilter("genre")}
           isParentSelectable={true}
-          // the category-as-selectable-child now comes from the connected
-          // getGenres query (emitted only when the bare category was actually
-          // selected by a member), so the client no longer injects it — this
-          // avoids offering a bare-category filter that would match nobody
+          // the selectable category comes from the connected getGenres query,
+          // which emits it only when somebody picked it, so the client no
+          // longer injects a filter that could match nobody
           injectParentAsChildren={false}
           selectedParents={selectedGenreCategories.map((x) => x.slice(1, -1))}
           selectedChildren={selectedGenres}

@@ -22,12 +22,8 @@ import { logError } from "@/lib/log"
 import { webLinkForStorage } from "@/lib/webLinkForStorage"
 
 /*
- * https://node-postgres.com/features/transactions
- *
- * You must use the same client instance for all statements within a
- * transaction. PostgreSQL isolates a transaction to individual clients. This
- * means if you initialize or use transactions with the pool.query method you
- * will have problems. Do not use transactions with the pool.query method.
+ * Every statement of a transaction has to run on the same client, never on the
+ * pool. https://node-postgres.com/features/transactions
  */
 
 type MemberId = string
@@ -131,8 +127,8 @@ async function checkAccountHash(token: string): Promise<{
 }
 
 /*
- * Create the initial member record with the required link, work field and the – at this
- * stage – optional display_name
+ * The initial member record: the required link and work field, and the
+ * display_name, which is still optional at this stage.
  */
 async function createMemberApplication(
   data: MemberApplication,
@@ -176,11 +172,9 @@ async function deleteMemberApplication(
   return result.length > 0 ? result[0] : null
 }
 
-// Reverse an approval before the applicant has created their account. Gated to
-// member_status = 'approved', so it can never touch a real member or an
-// applicant; if nothing is deleted the caller learns the account was already
-// created (or already revoked). Mirrors deleteMemberApplication for the
-// approved (pre-account) stage.
+// Reverses an approval before the account exists. Gated to member_status =
+// 'approved', so it cannot touch a member or an applicant; deleting nothing
+// tells the caller the account was already created or revoked.
 async function deleteApprovedMember(
   memberId: string
 ): Promise<{ email: string; first_name: string | null } | null> {
@@ -197,9 +191,9 @@ async function deleteApprovedMember(
   return fetchOne(result)
 }
 
-// Revokes a pending admin_only invite: hard-deletes the invited row while it is
-// still incomplete (applicant = link not yet clicked, approved = clicked, in the
-// create-account window).Returns the address to notify (email once swapped in, otherwise email_tobe).
+// Revokes a pending admin_only invite: deletes the still incomplete row
+// [applicant = link not clicked, approved = clicked, account not yet created]
+// and returns the address to notify.
 async function deleteInvitedMember(
   memberId: string
 ): Promise<{ email: string | null; first_name: string | null } | null> {
@@ -610,14 +604,12 @@ async function createAdminOnlyInvite(
 }
 
 /*
- * Re-issues the invite token for a pending invite that has NOT been clicked
- * yet. Deliberately does not touch email_verify_until -- the update_members
- * trigger owns that column and stamps invite_verify (7 days) for an invited
- * row; writing it here would trip the trigger's "reserved for trigger" guard.
+ * Re-issues the token of an invite nobody clicked yet. email_verify_until is
+ * left alone: the update_members trigger owns it and refuses a write here.
  *
- * Restricted to member_status = 'applicant': once the invitee has verified
- * their email the row is 'approved' and their blocker is an expired
- * account_until, which a new email_verify_hash would not reopen.
+ * Only for member_status = 'applicant' — once the mail is verified the row is
+ * 'approved' and the blocker is an expired account_until, which a new hash
+ * would not reopen.
  */
 async function reissueInviteToken(memberId: string, token: string) {
   const query = `
@@ -702,10 +694,10 @@ async function createAdminOnlyAccount(
 }
 
 /*
- * The recipient of the "your create account link has expired" mail. The address
- * comes from maintenance.sh, but the name and the right to be mailed at all are
- * decided here: only an approved member whose account_until has passed matches,
- * so a caller holding the secret still cannot pick an arbitrary recipient.
+ * The recipient of the "your create account link has expired" mail.
+ * maintenance.sh supplies the address, but only an approved member whose
+ * account_until has passed matches, so the secret alone cannot pick a
+ * recipient.
  */
 const getExpiredAccountRecipient = async function (
   email: string

@@ -11,16 +11,15 @@ import styles from "./EmbedConsentPlayer.module.scss"
 export type EmbedProvider = "bandcamp" | "soundcloud" | "vimeo" | "youtube"
 
 /*
- * One component, two states: it renders a placeholder until the visitor
- * consents, then the provider's player in its place.
+ * A placeholder until the visitor consents, then the provider's player.
  *
- * Nothing is requested from the provider until the visitor clicks. The privacy
- * notice states exactly that, so the placeholder must never pull a thumbnail
- * from the provider either: any cover passed in has to come from our own assets.
+ * Nothing is requested from the provider before the click — the privacy notice
+ * says so, which is why a cover has to come from our own assets rather than
+ * from a provider thumbnail.
  *
- * Consent is per provider and per tab. It lives in sessionStorage, so it is gone
- * when the tab closes and nothing about it reaches our server. The notice
- * describes that too, so do not move it to localStorage or to a cookie.
+ * Consent is per provider and per tab, in sessionStorage: gone when the tab
+ * closes, never reaching our server. The notice describes that too, so it must
+ * not move to localStorage or a cookie.
  */
 const consentKey = (provider: EmbedProvider) => `fp-${provider}-embed-consent`
 
@@ -34,10 +33,9 @@ const readConsent = (provider: EmbedProvider): boolean => {
 }
 
 /*
- * A page can hold many embeds from one provider (the pussy riot page has 17
- * bandcamp players for one album). Consent is given per provider, so one click
- * has to load all of them: every mounted player subscribes here and re-reads
- * its provider's consent whenever any of them grants it.
+ * A page can hold many embeds of one provider [17 bandcamp players on the pussy
+ * riot page], and consent is per provider, so one click loads all of them:
+ * every mounted player subscribes here and re-reads on any grant.
  */
 const listeners = new Set<() => void>()
 
@@ -73,18 +71,14 @@ type Props = {
   src: string | null
   title: string
   /*
-   * className sizes the embed and is the caller's existing wrapper class, so
-   * the loaded player keeps exactly the dimensions it has today. It wraps the
-   * placeholder too, so the facade occupies the same box as the player it
-   * replaces instead of collapsing to its own height.
+   * The caller's own wrapper class, which sizes the embed. It wraps the
+   * placeholder too, so the facade fills the same box as the player.
    */
   className?: string
   iframeClassName?: string
   /*
-   * "row" is a left-aligned flow row, right for an audio player, with the cover
-   * beside the text. "overlay" covers the caller's ratio box instead, so a 16:9
-   * video keeps its shape and reads as a video player rather than a strip of
-   * text.
+   * "row": a left-aligned row with the cover beside the text, for audio.
+   * "overlay": covers the caller's ratio box, so a 16:9 video keeps its shape.
    */
   variant?: "row" | "overlay"
   /* absolute url of a cover image on our own assets domain, never the provider's */

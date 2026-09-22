@@ -1,7 +1,7 @@
 @use "../../../styles/variables.module" as v;
 
-// same teal the FACTS pages use for captions, and the same tab treatment as
-// facts-2013, so the two migrated archive pages read as a pair
+// the FACTS caption teal and the facts-2013 tabs, so the two archive pages
+// read as a pair
 $facts-teal: #008183;
 // the green of the animated eye (AnimatedEye.module.scss `.green`)
 $eyes-green: #35ce50;
@@ -93,8 +93,8 @@ $eyes-green: #35ce50;
   }
 }
 
-// the inner day/night toggle sits under an h3, so it steps down from the
-// edition toggle rather than competing with the heading above it
+// under an h3, so it steps down from the edition toggle instead of competing
+// with the heading
 .tabToggleSmall {
   max-width: 400px;
   margin-bottom: v.$mid-gap;
@@ -135,8 +135,7 @@ $eyes-green: #35ce50;
   color: $facts-teal;
 }
 
-// the first day follows the intro paragraph rather than another day's talks,
-// so it does not need the full separation the others get
+// the first day follows the intro, not another day, so it needs less space
 .dayFirst {
   margin-top: v.$mid-gap;
 }
@@ -198,9 +197,9 @@ $eyes-green: #35ce50;
   font-style: italic;
 }
 
-// used both as the lead-in span of a .field paragraph and as the standalone
-// "instructor:" line. block puts the text it introduces on the next line, and
-// the explicit margin stops the standalone one inheriting the global p gap
+// both the lead-in span of a .field paragraph and the standalone "instructor:"
+// line: block puts the text on the next line, and the explicit margin keeps the
+// standalone one off the global p gap
 .fieldLabel {
   display: block;
   margin: 0 0 0.25rem 0;
@@ -218,8 +217,8 @@ $eyes-green: #35ce50;
 .linkList {
   display: flex;
   flex-direction: column;
-  // without this the column stretches each link to the full width, so the
-  // hover background runs right across the page instead of hugging the text
+  // or the column stretches each link, and the hover background runs across
+  // the page instead of hugging the text
   align-items: flex-start;
   gap: 0.125rem;
   margin: 0 0 0.5rem 0;
@@ -238,8 +237,7 @@ $eyes-green: #35ce50;
   max-width: v.$content-max-width;
 }
 
-// natural width, capped per image in the component so nothing is ever upscaled
-// past its own resolution
+// natural width, capped per image in the component, so nothing is upscaled
 .actPhoto {
   width: 100%;
   height: auto;
@@ -296,8 +294,7 @@ $eyes-green: #35ce50;
   color: v.$deceased;
 }
 
-// each funder on its own line, inside one paragraph so the two lines stay
-// tight instead of picking up the global paragraph gap between them
+// each funder on its own line inside one paragraph, so they stay tight
 .fundingLine {
   display: block;
 }

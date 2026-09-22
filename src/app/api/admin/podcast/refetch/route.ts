@@ -15,12 +15,9 @@ import { removePodcastCover, savePodcastCover } from "@/lib/podcastCover"
 import { logError } from "@/lib/log"
 
 /*
- * Re-imports episodes from SoundCloud, in small batches driven by the admin
- * panel. Every episode is handled on its own and reports its own outcome, so
- * one dead link never costs the rest of the batch.
- *
- * The url is read from the row rather than taken from the request: the browser
- * says which episodes to do, never what to fetch for them.
+ * Re-imports episodes from SoundCloud in small batches, each on its own and
+ * with its own outcome, so one dead link does not cost the batch. The url comes
+ * from the row: the browser says which episodes, never what to fetch.
  */
 const BATCH_LIMIT = 5
 
@@ -34,9 +31,8 @@ const refetchSchema = z.object({
     )
     .min(1)
     .max(BATCH_LIMIT),
-  // "cover" leaves description and tracklist untouched, which also means it
-  // never parses the title and so works on episodes whose title does not fit
-  // the expected pattern
+  // "cover" leaves description and tracklist alone, so it never parses the
+  // title and works on episodes whose title does not fit the pattern
   mode: z.enum(["cover", "cover-and-text"]),
 })
 
@@ -92,9 +88,8 @@ const refetchEpisode = async (
         reason: `the track is episode ${draft.number}, not ${number}`,
       }
     }
-    // the podcasts_tracklist_check constraint refuses an empty array, and the
-    // add and edit routes refuse it too. say so here rather than letting the
-    // database answer with a constraint name.
+    // an empty array is refused by the constraint and by the add and edit
+    // routes; said here rather than answered with a constraint name
     if (draft.tracklist.length === 0) {
       return {
         ...episode,

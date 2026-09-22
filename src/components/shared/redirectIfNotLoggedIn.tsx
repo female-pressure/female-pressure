@@ -3,17 +3,14 @@ import { endedSessionLoginUrl } from "@/lib/returnPath"
 import { redirect } from "next/navigation"
 
 /**
- * The member-area guard. It answers one question, "is there a session", and
- * returns the member id for the pages that go on to read data with it.
+ * The member-area guard: is there a session, and the member id for the pages
+ * that read data with it.
  *
- * It does not verify that the member exists: auth() has already done that in
- * this same request, on the same row and with the same predicate, since it ends
- * with getMemberById (member_id = $1 AND member_status > 'approved') and returns
- * null when there is no row.
+ * It does not check that the member exists — auth() already did, in this same
+ * request and on the same row, and returns null when there is none.
  *
- * A missing session here is one that ended, not one that was never there: the
- * proxy turns away every cookie-less visitor to the guarded /member routes
- * before they reach a page.
+ * A missing session here is one that ended rather than one that never was: the
+ * proxy turns cookie-less visitors away before they reach a /member page.
  */
 export default async function redirectIfNotLoggedIn(returnTo: string) {
   const session = await auth()

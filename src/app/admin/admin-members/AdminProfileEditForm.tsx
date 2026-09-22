@@ -83,9 +83,8 @@ const AdminProfileEditForm = ({
 }: AdminProfileEditFormProps) => {
   const isAdminOnly = profile.memberStatus === "admin_only"
 
-  // a last name that was never recorded may stay empty here; one that exists
-  // must not be removable. taken from the loaded profile; the server re-decides
-  // from the database on save.
+  // a never-recorded last name may stay empty, an existing one must not be
+  // removable. from the loaded profile; the server re-decides on save
   const lastNameMissing = profile.lastName === null
   const adminSchema = adminProfileSchemaFor(isAdminOnly, lastNameMissing)
 
@@ -222,9 +221,8 @@ const AdminProfileEditForm = ({
     }
   }, [state.success, JSON.stringify(state.profile)])
 
-  // every result, not every change in errors: a field outlined by a failed
-  // save and cleared on blur has to be outlined again when the next save fails
-  // the same way, with byte-identical errors
+  // keyed on the save, not on the errors: a field cleared on blur has to be
+  // outlined again when the next save fails in exactly the same way
   useEffect(() => {
     if (state.errors) {
       setErrors(state.errors)
@@ -280,9 +278,8 @@ const AdminProfileEditForm = ({
   }
 
   // which fields fail the schema, so the note above the save button can name
-  // them. a value nobody ever focuses (a legacy profile with no last name, a
-  // number left behind by browser autofill) is otherwise invisible: the button
-  // simply stays off with nothing on the page to explain it.
+  // them: a value nobody focuses [a legacy profile with no last name, browser
+  // autofill] would otherwise just leave the button off, unexplained
   const invalidFields = useMemo(() => {
     const result = adminSchema.safeParse(formData)
     const fields = result.success
@@ -321,9 +318,8 @@ const AdminProfileEditForm = ({
       "disclose",
     ]
 
-    // the database returns null for an empty list and for an unset text
-    // field, while the form holds [] or "". treat those as equal, or filling
-    // a field and clearing it again leaves the form dirty.
+    // the database returns null where the form holds [] or "", so they count
+    // as equal — otherwise filling a field and clearing it leaves it dirty
     const normalize = (value: unknown) =>
       value === null ||
       value === undefined ||
@@ -346,9 +342,8 @@ const AdminProfileEditForm = ({
     return false
   }, [JSON.stringify(formData), JSON.stringify(state.profile), profile])
 
-  // yearDeceased lives in its own state (admin-only, kept out of formData and
-  // the shared schema), so it carries its own validity and change checks that
-  // feed the save button alongside the profile fields
+  // yearDeceased is admin-only and outside formData and the shared schema, so
+  // it brings its own validity and change checks for the save button
   const hasValidYearDeceased = isYearDeceasedValid(yearDeceased)
   const yearDeceasedChanged =
     yearDeceased !==
@@ -364,9 +359,8 @@ const AdminProfileEditForm = ({
     [formData]
   )
 
-  // the form is dirty but something in it will not pass, so the save button is
-  // off and the note below it says which field. yearDeceased is not in
-  // formData, so it is appended here rather than coming out of the schema.
+  // dirty but not valid: the button is off and the note says which field.
+  // yearDeceased is not in formData, so it is appended here
   const blockedFields = [
     ...new Set([
       ...invalidFields,
@@ -386,20 +380,16 @@ const AdminProfileEditForm = ({
 
   const isDeceased = profile.memberStatus === "deceased_member"
 
-  // the database only lets a year be set from member_status member (the trigger
-  // then flips it to deceased_member) and cleared again from deceased_member.
-  // offering the field on any other status just fails on write.
+  // the database only lets a year be set from member_status member [the
+  // trigger flips it to deceased_member] and cleared again from there
   const canSetYearDeceased = isDeceased || profile.memberStatus === "member"
 
-  // applicants and approved members are managed in the join/approval flow, so
-  // their profile opens read-only here (the comment field, on the account tab,
-  // stays editable for everyone)
+  // applicants and approved members belong to the join flow, so their profile
+  // is read-only here; the comment field on the account tab stays editable
   const editable = isMemberEditable(profile.memberStatus)
 
-  // in read-only mode (applicants, approved) hide groups that carry no value —
-  // those fields only ever apply to editable members, so an empty greyed field
-  // is just noise. editable members (incl. admin_only) keep every field so they
-  // can still be filled in
+  // read-only profiles hide empty groups: a greyed empty field is noise.
+  // editable members keep every field, so they can still be filled in
   const show = (hasValue: boolean) => editable || hasValue
 
   const hasAliases = (formData.aliases?.length ?? 0) > 0

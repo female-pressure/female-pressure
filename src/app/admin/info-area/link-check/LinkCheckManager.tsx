@@ -56,9 +56,8 @@ const inGroup = (row: LinkCheckRow, group: SourceGroupKey): boolean => {
   return !!wanted && row.sources.some((source) => wanted.includes(source))
 }
 
-// a press or links row is found again by searching for its url, which both
-// editors match on; the podcast editor searches episode numbers and text, not
-// the episode's own url, so it is sent the number instead
+// press and links rows are found by their url, which both editors match on;
+// the podcast editor searches numbers and text, so it gets the number
 const pressHref = (link: string) =>
   `/admin/edit-pages/press-review?term=${encodeURIComponent(link)}` as Route
 
@@ -68,9 +67,8 @@ const catalogHref = (link: string) =>
 const podcastHref = (number: number) =>
   `/admin/edit-pages/podcast?term=${encodeURIComponent(`#${number}`)}` as Route
 
-// the events editor matches the event name, its location and its city, not the
-// link. the location is the most distinctive of the three, and a seeded search
-// also reveals past events, which the page hides by default
+// the events editor matches name, location and city, not the link. location is
+// the most distinctive, and a seeded search also reveals past events
 const eventHref = (location: string) =>
   `/admin/edit-pages/events?term=${encodeURIComponent(location)}` as Route
 
@@ -105,9 +103,8 @@ const LinkCheckManager = ({ rows, canApplyRedirects }: Props) => {
   const [applyError, setApplyError] = useState<string | null>(null)
   const router = useRouter()
 
-  // the server sends the rows in their order [left to do, marked broken,
-  // marked ok, gone from the source]. a click only changes the row in place;
-  // the order is rebuilt when the rows come back from the server
+  // the server sends the rows in the page's order; a click changes a row in
+  // place, the order is rebuilt on the next fetch
   useEffect(() => {
     setItems(rows)
   }, [rows])
@@ -155,9 +152,8 @@ const LinkCheckManager = ({ rows, canApplyRedirects }: Props) => {
     currentPage * PAGE_SIZE + PAGE_SIZE
   )
 
-  // only rows that still need a decision are counted, so the numbers fall as
-  // the queue is worked through: a mark takes a row out, and so does fixing or
-  // removing the link at its source
+  // only undecided rows count, so the numbers fall as the queue is worked
+  // through — by a mark, or by fixing the link at its source
   const openRows = useMemo(
     () => items.filter((row) => row.ok === null && row.in_source),
     [items]
@@ -181,9 +177,8 @@ const LinkCheckManager = ({ rows, canApplyRedirects }: Props) => {
     setCurrentPage(0)
   }
 
-  // the row stays where it is and shows what it was set to, so the decision can
-  // be taken back without hunting for it again. the next load drops it: the
-  // query only returns links that are not ok.
+  // the row stays put and shows the decision, so it can be taken back without
+  // hunting for it; the next load drops it
   const decide = async (row: LinkCheckRow, ok: boolean | null) => {
     setBusyLink(row.link)
     try {
@@ -219,9 +214,8 @@ const LinkCheckManager = ({ rows, canApplyRedirects }: Props) => {
     setRedirectToApply(row)
   }
 
-  // the old link leaves every source it was written in, so the row greys out
-  // and moves to the back on the next refetch. its "open in …" lines stay and
-  // now lead to the new link, so the replacement can be checked
+  // the old link leaves every source, so the row greys out on the next fetch;
+  // its "open in …" lines now lead to the new link, for checking
   const confirmApply = async () => {
     if (!redirectToApply) {
       return
@@ -470,9 +464,8 @@ const LinkCheckManager = ({ rows, canApplyRedirects }: Props) => {
               <div className={styles.actions}>
                 {row.ok === null && !row.in_source ? null : row.ok === null ? (
                   <>
-                    {/* ok is stored against the old url, so on a redirect it
-                        would claim the old url is fine. a redirect is either
-                        replaced in its source or marked broken */}
+                    {/* ok is stored against the old url, which on a redirect
+                        would claim the old url is fine */}
                     {row.state !== "redirected" && (
                       <button
                         type="button"

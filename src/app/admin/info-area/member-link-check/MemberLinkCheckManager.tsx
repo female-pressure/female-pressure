@@ -66,9 +66,8 @@ const MemberLinkCheckManager = ({ rows, isSuperadmin }: Props) => {
   const [applyError, setApplyError] = useState<string | null>(null)
   const router = useRouter()
 
-  // the server sends the rows in their order [left to do, marked broken,
-  // marked ok, gone from every profile]. a click only changes the row in
-  // place; the order is rebuilt when the rows come back from the server
+  // the server sends the rows in the page's order; a click changes a row in
+  // place, the order is rebuilt on the next fetch
   useEffect(() => {
     setItems(rows)
   }, [rows])
@@ -119,9 +118,8 @@ const MemberLinkCheckManager = ({ rows, isSuperadmin }: Props) => {
     currentPage * PAGE_SIZE + PAGE_SIZE
   )
 
-  // only rows that still need a decision are counted, so the numbers fall as
-  // the queue is worked through: a mark takes a row out, and so does fixing or
-  // removing the link on the profile
+  // only undecided rows count, so the numbers fall as the queue is worked
+  // through — by a mark, or by fixing the link on the profile
   const openRows = useMemo(
     () => items.filter((row) => row.ok === null && row.in_source),
     [items]
@@ -186,9 +184,8 @@ const MemberLinkCheckManager = ({ rows, isSuperadmin }: Props) => {
     setRedirectToApply(row)
   }
 
-  // the old link leaves every profile it was on, so the row greys out and
-  // moves to the back on the next refetch. its members stay listed, now with
-  // the new link, so the change can be checked
+  // the old link leaves every profile, so the row greys out on the next fetch;
+  // its members stay listed with the new link, for checking
   const confirmApply = async () => {
     if (!redirectToApply) {
       return

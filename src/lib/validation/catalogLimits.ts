@@ -1,16 +1,14 @@
 import type { MaxCatalogLimits } from "@/interfaces/models/maxCatalog"
 
 /*
-Array-length caps live in the max_catalog table, so they cannot be expressed in
-the static zod schemas — those are built once at import time and cannot query the
-database. They are counted here instead, in one place, for every form that writes
-these catalogs.
+The array-length caps live in max_catalog, which the static zod schemas cannot
+read — they are built once at import time. So they are counted here, in one
+place, for every form that writes these catalogs.
 
-The database is the authority: max_watch reads max_catalog itself and raises
-"maximum of % for % exceeded" on insert and update. This check exists so the member
-gets an inline field error instead of a raw trigger exception, which means the
-limits must be fetched server-side in the action -- never taken from the submitted
-payload, which the browser controls.
+The database stays the authority: max_watch reads max_catalog itself and raises
+"maximum of % for % exceeded". This check only turns that into an inline field
+error, which is why the limits are fetched in the action and never taken from
+the payload, which the browser controls.
 */
 
 const removalSuffix = (count: number, limit: number) =>

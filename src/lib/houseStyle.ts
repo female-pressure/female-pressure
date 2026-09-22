@@ -1,9 +1,8 @@
 /*
- * The house style for podcast descriptions and tracklists: square brackets
- * instead of round ones, and a plain hyphen for every kind of dash. Only the
- * visible text changes. Anything inside <...> is left alone, so a link such as
- * href="…/Foo_(band)" keeps working. Linked text between <a> and </a> is text,
- * so it is converted too. Spacing around a dash is kept as it is.
+ * The house style for podcast descriptions and tracklists: square brackets for
+ * round ones, a plain hyphen for every kind of dash. Only visible text is
+ * touched — anything inside <...> is left alone, so href="…/Foo_(band)" keeps
+ * working, while linked text is converted like any other. Spacing stays.
  */
 const TAG = /(<[^<>]*>)/
 

@@ -1,14 +1,13 @@
 import { useState } from "react"
 
 /**
- * Owns the shared "delete a row behind a confirm modal" flow for the admin list
- * managers: the pending item, the in-flight key, and the delete error, plus the
+ * The shared "delete a row behind a confirm modal" flow of the admin list
+ * managers: the pending item, the key in flight, the error, and the
  * request/confirm/cancel handlers.
  *
- * Callers supply the parts that vary: `keyOf` (row identity), `request` (the
- * actual DELETE fetch, so endpoint/payload stay per-page), `onDeleted` (remove
- * the row from local state, clear any edit selection, flash success, refresh),
- * and the fallback `errorMessage`.
+ * Callers supply what varies: `keyOf` for row identity, `request` for the
+ * DELETE itself, `onDeleted` for the local cleanup, and a fallback
+ * `errorMessage`.
  */
 export function useRowDelete<T>(options: {
   keyOf: (item: T) => string

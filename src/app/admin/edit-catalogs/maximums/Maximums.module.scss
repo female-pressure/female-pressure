@@ -3,15 +3,13 @@
 // the wider of the two admin content widths, as used by the events editor
 $row-width: 820px;
 // what it controls | value | save | usage and cautions.
-// the interval labels are long ("invited admin: create-account link validity"),
-// so that section uses the 820px content width: 430 + 200 + 150 with two 20px
-// gaps. the maximum labels are short, so a 430px column strands the number far
-// from the word it belongs to - that section uses 700px instead. the last
-// column sits beyond either width, to the right
+// the interval labels are long, so that section takes the 820px width
+// [430 + 200 + 150 and two 20px gaps]; the maximum labels are short, where a
+// 430px column would strand the number, so that section takes 700px. the last
+// column sits beyond either width
 $entry-grid: minmax(0, 430px) 200px 150px minmax(0, 260px);
-// a two-digit number needs 135px, the width the year and date inputs use on
-// the other admin edit pages - and shrinking the column, not just the input,
-// brings the save button along with it
+// 135px for a two-digit number, the width of the year and date inputs
+// elsewhere; shrinking the column rather than the input brings the button along
 $entry-grid-narrow: minmax(0, 310px) 135px 150px minmax(0, 260px);
 
 // the one-level undo for the last saved change
@@ -72,8 +70,8 @@ $entry-grid-narrow: minmax(0, 310px) 135px 150px minmax(0, 260px);
   width: 100%;
 }
 
-// every column is aligned to the top of the 40px input, so the secondary lines
-// (the stored form, the usage note) hang below it instead of shifting the row
+// every column aligns to the top of the 40px input, so the secondary lines hang
+// below instead of shifting the row
 .entryName {
   display: flex;
   flex-direction: column;
@@ -116,8 +114,7 @@ $entry-grid-narrow: minmax(0, 310px) 135px 150px minmax(0, 260px);
   min-width: 0;
 }
 
-// beat the shared .input 400px cap (equal specificity) so the inputs fill their
-// grid column
+// beats the shared .input 400px cap, so the inputs fill their column
 .valueInput.valueInput {
   max-width: 100%;
 }
@@ -139,10 +136,9 @@ $entry-grid-narrow: minmax(0, 310px) 135px 150px minmax(0, 260px);
   }
 }
 
-// how many members hold how many, beside the save button
-// everything that sits right of the save button, centred against the 40px
-// field rather than the whole row - the row also carries the "stored as" line
-// underneath, and centring on that pushes a two-line caution too far down
+// how many members hold how many, right of the save button, centred against
+// the 40px field rather than the whole row — the "stored as" line below would
+// push a two-line caution too far down
 .rowAside {
   display: flex;
   flex-direction: column;

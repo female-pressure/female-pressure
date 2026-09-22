@@ -80,10 +80,9 @@ const VerifyEmailRedeem = async ({ params }: Props) => {
     )
   }
 
-  // an invited member whose email is already verified is 'approved'; send them
-  // straight to the create-account form. do NOT re-redeem (email_tobe is now
-  // null, which the trigger rejects) and skip the email_verify_until check —
-  // the form re-checks the account_until window.
+  // an invited member with a verified email is 'approved' and goes straight to
+  // the create-account form: re-redeeming would fail on the trigger, and the
+  // form re-checks the account_until window itself
   if (result.invited && result.member_status === "approved") {
     return <ClientRedirect to={`/create-account-invite/${token}`} />
   }
@@ -125,25 +124,19 @@ const VerifyEmailRedeem = async ({ params }: Props) => {
     return <ClientRedirect to={`/create-account-invite/${token}`} />
   }
 
-  // every invited member has already been redirected above, so only non-invite
-  // verifications reach this point. the session is looked up here rather than at
-  // the top so the invite path skips this query entirely.
-  //
-  // being logged in here is the email-change case: an existing member verifying a
-  // new address they set in account settings. that's why the screens below sign
-  // them out and ask them to log in again with the new email.
+  // only non-invite verifications reach this point, and the session is looked
+  // up here so the invite path skips the query. being logged in means an email
+  // change, which is why the screens below sign the member out and ask for a
+  // fresh login with the new address
   const session = await auth()
   const memberId = session?.user?.memberId
   const isLoggedIn = !!memberId
 
-  // an email change invalidates every existing session, not just this device:
-  // <SignOut /> below only drops the current one, so other devices would stay
-  // logged in on the changed account. the screens below ask for a fresh login
-  // with the new address anyway.
+  // an email change invalidates every session, not just this device: <SignOut />
+  // drops only the current one
   if (memberId) {
-    // with every session gone nothing could release the locks this member holds
-    // as an admin; a failure only leaves them to expire, so it is logged and
-    // does not stop the rest
+    // with every session gone nothing would release the locks she holds as an
+    // admin; a failure only leaves them to expire
     await unlockAllRecordsOfAdmin(memberId).catch(logError)
     await deleteAllSessionsForMember(memberId)
   }

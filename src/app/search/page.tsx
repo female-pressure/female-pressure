@@ -16,10 +16,9 @@ export const metadata: Metadata = GenerateMetaData({
 })
 
 /*
- * A filter that cannot be loaded must not take the page with it. The name
- * search is what the page is for and it works without any of the three, so each
- * one falls back to empty and reports itself by name, carrying the reference
- * that was logged beside the raw error.
+ * A filter that cannot be loaded must not take the page with it: the name
+ * search works without all three, so each falls back to empty and says so by
+ * name, with the reference logged beside the raw error.
  */
 const loadFilter = async <T,>(
   title: string,

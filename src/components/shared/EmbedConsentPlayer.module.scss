@@ -1,9 +1,8 @@
 @use "../../styles/variables.module" as v;
 
 /*
- * The wrapper carries no size of its own: the caller passes the class that
- * already sizes that embed, and it wraps both states, so the placeholder and
- * the loaded player occupy exactly the same box.
+ * No size of its own: the caller's class sizes the embed and wraps both states,
+ * so placeholder and player fill the same box.
  */
 .player {
   position: relative;
@@ -11,12 +10,10 @@
 }
 
 /*
- * The facade keeps the gap the player does not need, so what has to match the
- * player is the box plus that margin: height leaves room for it, and clicking
- * load reflows nothing. Callers that set no height (the pussy riot bandcamp
- * players) fall through to min-height, a floor rather than a height: a bandcamp
- * player is only 120px tall and anything shorter would clip the button and the
- * disclosure line.
+ * The facade keeps a gap the player does not need, so the box plus that margin
+ * is what matches the player and loading reflows nothing. Callers without a
+ * height fall through to min-height — a floor, because a bandcamp player is
+ * only 120px tall and less would clip the button and the disclosure line.
  */
 .facade {
   display: flex;
@@ -33,10 +30,9 @@
 }
 
 /*
- * The cover bleeds to the border on three sides, so its height is the facade's
- * inner height plus the padding it cancels, and stretch is what takes it there.
- * The width is set rather than derived: object-fit crops the odd pixel, and a
- * wrong width is a visible crop instead of a collapsed button.
+ * The cover bleeds to the border on three sides, so stretch takes its height to
+ * the inner height plus the cancelled padding. The width is set rather than
+ * derived: object-fit then crops a pixel instead of collapsing the button.
  */
 .coverButton {
   flex: 0 0 146px;
@@ -94,9 +90,8 @@
 }
 
 /*
- * The overlay variant sits inside the caller's ratio box
- * (.responsiveVideoWrapper is height 0 plus padding-bottom), so it has to be
- * positioned to fill it. Centred, because at video size a left-aligned strip of
+ * Inside the caller's ratio box [height 0 plus padding-bottom], so it is
+ * positioned to fill it, and centred: at video size a left-aligned strip of
  * text does not read as a player.
  */
 .facadeOverlay {
@@ -117,10 +112,9 @@
 
 @media (max-width: v.$mobile) {
   /*
-   * Stacked, the placeholder cannot stay inside the player's row height, so the
-   * caller's height has to go. The doubled class outranks that single-class
-   * height, and .rowBox keeps it off the loaded player and off the overlay
-   * variant, whose ratio box has to stay as it is.
+   * Stacked, the placeholder outgrows the player's row height, so the caller's
+   * height has to go: the doubled class outranks it, and .rowBox keeps that off
+   * the loaded player and the overlay variant.
    */
   .rowBox.rowBox {
     height: auto;

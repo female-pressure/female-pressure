@@ -24,24 +24,21 @@ interface Options {
   profile: Member
   maxCatalogLimits: MaxCatalogLimits
   /*
-   * the one rule the two profile forms disagree about. a member editing herself
-   * must always have a last name; an admin editing someone else may leave one
-   * blank that was never recorded, but may not clear one that exists — see
-   * adminProfileSchemaFor. everything else in singleFieldValidators is shared.
+   * the one rule the two forms disagree about: a member editing herself always
+   * needs a last name, an admin may leave a never-recorded one blank but not
+   * clear an existing one. the rest of singleFieldValidators is shared.
    */
   lastNameValidator: ZodType
 }
 
 /*
- * The field-editing half of the two profile forms — the state, the dropdowns and
- * the change handlers that AdminProfileEditForm and ProfileSettingsForm used to
- * carry as identical copies.
+ * The field-editing half of both profile forms: state, dropdowns and change
+ * handlers that used to exist twice.
  *
- * The boundary is deliberate: this hook owns editing, each form owns submitting.
- * Everything that touches the useResettableActionState result stays in the form,
- * because the two bind different server actions and word their messages
- * differently. setFormData and setErrors are returned so those effects can still
- * write here.
+ * The hook owns editing, each form owns submitting — they bind different
+ * actions and word their messages differently, so everything touching the
+ * action result stays in the form. setFormData and setErrors are returned so
+ * those effects can still write here.
  */
 function useProfileFormFields({
   profile,
@@ -110,10 +107,9 @@ function useProfileFormFields({
     )
   }
 
-  // a value that was already invalid when the page opened gets its message
-  // straight away, so the field itself carries the outline and the explanation
-  // instead of only the note by the save button. members migrated from the
-  // legacy site with no last name are the case this exists for.
+  // a value already invalid when the page opened gets its message at once, so
+  // the field carries the outline and not only the note by the save button —
+  // the migrated profiles without a last name are the case
   useEffect(() => {
     Object.keys(singleFieldValidators).forEach((name) => {
       const value = formData[name as keyof typeof formData]
@@ -127,11 +123,9 @@ function useProfileFormFields({
   ) => {
     const { name, value } = e.target
 
-    // a value that lands in a field nobody is typing in was not typed: browser
-    // autofill, a paste into an unfocused field, an extension. it never gets a
-    // blur, so it has to be normalized and checked here. otherwise it sits in
-    // state invalid and invisible, and the save button stays off with nothing
-    // on the page to explain why.
+    // a value landing in a field nobody is typing in was not typed [autofill,
+    // a paste, an extension] and never gets a blur, so it is normalized and
+    // checked here — otherwise it sits invalid and invisible
     const wasTyped = document.activeElement === e.target
     const stored = !wasTyped && name === "phone" ? normalizePhone(value) : value
 

@@ -1,7 +1,5 @@
 /*
- * searchModel.js
- * Functions to handle interactions between database and request handlers
- * for member searching and filtering
+ * Member search and filtering.
  */
 
 import type {
@@ -82,24 +80,18 @@ async function getMembersPerCountry(): Promise<
 }
 
 async function getGenres(opts?: { connected: boolean }): Promise<Genres> {
-  // When `connected` is set we only show genres a member has actually selected —
-  // like getWorkFields, built from EXISTS semi-joins so nothing fans out.
+  // `connected` keeps only genres somebody selected, on EXISTS semi-joins so
+  // nothing fans out [see getWorkFields].
   //
-  // Genres differ from work fields in that a category is itself selectable, and
-  // the tree exposes two distinct filters for it: ticking the category header
-  // matches everyone in that family (bare category OR any subgenre), while the
-  // category injected as its own child matches only members who explicitly chose
-  // the bare category (e.g. "techno"). Both are wanted, so we emit the category
-  // as a child too — but only when the bare category is actually selected by
-  // someone, so we never offer a filter that matches nobody. A category appears
-  // whenever it has a selected subgenre or the bare category itself is selected.
+  // Unlike a work field, a genre category is selectable itself, and the tree
+  // offers two filters for it: the category header matches the whole family,
+  // the category injected as its own child matches only members who chose the
+  // bare category. So it is emitted as a child too, but only when somebody
+  // actually selected it — never a filter that matches nobody.
   //
-  // The full catalog (no opts) skips the injection: consumers that want the
-  // category offered as its own child pass injectParentAsChildren to FilterTree
-  // instead (the admin members filter does). It does list every category,
-  // including ones with no genres in them yet, so a category created on the
-  // edit music genres page can be selected right away rather than staying
-  // invisible until it has a child.
+  // The full catalog skips that injection [FilterTree's injectParentAsChildren
+  // does it instead] and lists every category, empty ones included, so a new
+  // category can be used before it has a genre.
   const connectedGenres = `
         SELECT parent, JSON_AGG(name ORDER BY name) AS names
           FROM (
@@ -159,18 +151,13 @@ ${opts?.connected ? connectedGenres : fullGenres}
 async function getWorkFields(opts?: {
   connected: boolean
 }): Promise<WorkFields> {
-  // When `connected` is set we only want work fields that at least one member
-  // has actually selected in their profile.
+  // `connected` keeps only work fields somebody selected.
   //
-  // We use an EXISTS semi-join rather than `JOIN fieldsgenres_conn`. That table
-  // holds one row per member per selected entry (PK: member_id, name), so a
-  // plain JOIN on name multiplies each work field by its number of members —
-  // e.g. "consultant" chosen by 300 members becomes 300 identical rows, which
-  // JSON_AGG then turns into 300 duplicate children in the dropdown (and 300
-  // duplicate-key warnings in React). EXISTS only tests whether *any* matching
-  // row exists, so every work field is emitted exactly once no matter how many
-  // members selected it. This is why no DISTINCT is required here: the fan-out
-  // that DISTINCT used to paper over can no longer happen.
+  // An EXISTS semi-join, not `JOIN fieldsgenres_conn`: that table holds a row
+  // per member per entry, so joining on name multiplies each field by its
+  // member count — "consultant" with 300 members would become 300 children in
+  // the dropdown. EXISTS emits each field once, which is why no DISTINCT is
+  // needed.
   const connectedFilter = opts?.connected
     ? "AND EXISTS (SELECT FROM fieldsgenres_conn c WHERE c.name = fgv.name)"
     : ""

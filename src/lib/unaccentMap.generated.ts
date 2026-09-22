@@ -1,13 +1,10 @@
 // GENERATED FILE - do not edit by hand.
 // Rebuild with `yarn generate-unaccent-map`.
 //
-// The browser has to fold the same characters `fp_admin.lt_unaccent` folds in
-// SQL, or the same term finds fewer rows in an admin table than it does in the
-// member search. NFD normalisation covers the accented letters, because an
-// accent is a separate combining mark it can strip. It cannot cover the letters
-// Unicode treats as indivisible - the postgres unaccent dictionary maps those,
-// NFD leaves them alone. This file is exactly that set, read out of the
-// database.
+// The browser has to fold what `fp_admin.lt_unaccent` folds in SQL, or a term
+// finds fewer rows in an admin table than in the member search. NFD covers the
+// accented letters; the letters Unicode treats as indivisible are only in the
+// postgres unaccent dictionary, and this file is that set, read out of it.
 //
 // Source: PostgreSQL 15.19 (Debian 15.19-1.pgdg13+2)
 // Entries: 309

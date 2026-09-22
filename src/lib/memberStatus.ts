@@ -1,14 +1,10 @@
-// the admin edit panel's behavioural axes, all derived from member_status:
+// what the admin panel may do with a profile, by member_status:
 //
-//   editable        – can the profile/account fields be changed here?
-//                     yes for admin_only, member, deceased_member
-//                     no for applicant, approved (managed in the join/approval
-//                     flow; only their comment stays editable)
-//
-//   canBeMadeAdmin   – may this account be given an admin status? applicants are
-//                      unknown to us; approved members haven't created an account
-//                      yet, so neither may hold power over other members. only
-//                      member_status member and admin_only can be made admins.
+//   editable – admin_only, member and deceased_member; applicants and approved
+//     members belong to the join flow, where only their comment is editable.
+//   canBeMadeAdmin – member and admin_only only: an applicant is unknown to us
+//     and an approved member has no account yet, so neither may hold power
+//     over other members.
 
 const EDITABLE_STATUSES = ["admin_only", "member", "deceased_member"]
 const ADMIN_ELIGIBLE_STATUSES = ["admin_only", "member"]

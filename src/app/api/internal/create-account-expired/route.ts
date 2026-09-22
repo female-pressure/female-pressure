@@ -1,14 +1,13 @@
 /*
- * Called by maintenance.sh on the server when a create-account link has expired,
- * so that this one mail is composed from the same templates as every other one
- * instead of being written out a second time in bash.
+ * maintenance.sh calls this when a create-account link has expired, so the mail
+ * comes from the same templates as every other one instead of being written a
+ * second time in bash.
  *
- * The route is reachable from the public internet - Apache proxies everything
- * through to the node process - so it fails closed. With MAINTENANCE_SECRET
- * unset it serves nothing at all, and the caller names only an address: the
- * member is looked up here, and anyone who is not an approved member with an
- * expired account_until gets no mail. The script calls this before it deletes
- * the row, so the record is still there.
+ * Apache proxies everything to node, so the route is reachable from the public
+ * internet and fails closed: nothing at all without MAINTENANCE_SECRET, and
+ * the caller names only an address — the member is looked up here, and anyone
+ * but an approved member with an expired account_until gets no mail. The
+ * script calls it before deleting the row, so the record is still there.
  */
 import { NextRequest, NextResponse } from "next/server"
 import { timingSafeEqual } from "crypto"

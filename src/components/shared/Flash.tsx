@@ -9,8 +9,8 @@ interface Props {
 }
 
 /**
- * Renders a useFlash() message and clears the owning state on dismiss/timeout,
- * so a dismissed message doesn't replay on navigation. Pair with useFlash:
+ * Shows a useFlash() message and clears it on dismiss or timeout, so it does
+ * not come back on the next navigation:
  *
  *   const { flash, clearFlash, showSuccess } = useFlash()
  *   <Flash flash={flash} onClear={clearFlash} />

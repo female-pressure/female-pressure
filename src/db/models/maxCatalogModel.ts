@@ -54,10 +54,10 @@ const getMaxCatalogInterval = async (
 }
 
 /**
- * Every max_catalog row as stored: composite key (table_name, type) plus the
- * one value column that is set. The check constraint guarantees maximum XOR
- * interval; interval is returned as text so postgres-interval objects never
- * leak into the admin form.
+ * Every max_catalog row as stored: the key (table_name, type) plus whichever
+ * value column is set — the check constraint guarantees maximum XOR interval.
+ * The interval comes back as text, so no postgres-interval object reaches the
+ * form.
  */
 const getMaxCatalogEntries = async (): Promise<MaxCatalogEntry[]> => {
   const query = `
@@ -81,11 +81,10 @@ const getMaxCatalogEntries = async (): Promise<MaxCatalogEntry[]> => {
 }
 
 /**
- * The members currently holding more than a maximum allows. Normally nobody:
- * max_watch refuses the insert that would exceed a cap, so this only fills up
- * after a maximum has been lowered - which is exactly when an admin needs the
- * list, since those members cannot save their profile settings until they
- * remove the extras.
+ * Members holding more than a maximum allows. Normally nobody — max_watch
+ * refuses the insert that would exceed a cap — so this fills only after a
+ * maximum was lowered, which is when an admin needs it: those members cannot
+ * save their profile until they remove the extras.
  */
 const membersOverMaximum = async (
   tableName: string,
@@ -119,9 +118,8 @@ const membersOverMaximum = async (
   return rows.map((row) => row.member_id)
 }
 
-// what members actually hold per capped catalog. the over_maximum view answers
-// a different question - who is over a maximum right now - which is normally
-// nobody, since max_watch refuses the insert that would exceed it
+// what members actually hold per capped catalog; the over_maximum view answers
+// the other question, who is over a maximum right now
 const getMaxCatalogUsage = async (): Promise<MaxCatalogUsage[]> => {
   const query = `
     WITH counts AS (
@@ -153,12 +151,11 @@ const getMaxCatalogUsage = async (): Promise<MaxCatalogUsage[]> => {
 }
 
 /**
- * Parses a typed interval the way the database will store it, so the admin can
- * be shown what it means before it is written: "1" is one second, "90" is a
- * minute and a half. Also reports whether it is longer than zero, since
- * postgres accepts "0" and negatives and a zero-length validity would expire
- * every link the moment it was sent. Throws on invalid syntax, which the route
- * turns into a readable message.
+ * Parses a typed interval as the database will store it, so the admin sees what
+ * it means first: "1" is one second, "90" a minute and a half. It also reports
+ * whether it is longer than zero — postgres accepts "0" and negatives, and a
+ * zero validity expires every link as it is sent. Invalid syntax throws, and
+ * the route turns that into a readable message.
  */
 const describeInterval = async (
   value: string

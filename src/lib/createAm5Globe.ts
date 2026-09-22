@@ -23,10 +23,7 @@ interface CountryCentroid {
   latitude: number
 }
 
-/**
- * Extract approximate centroids from GeoJSON features.
- * Uses bounding box center as a simple approximation.
- */
+/** Approximate centroids from GeoJSON features: bounding box centres. */
 function getCountryCentroids(geoJSON: FeatureCollection): CountryCentroid[] {
   const centroids: CountryCentroid[] = []
 
@@ -78,9 +75,7 @@ function getCountryCentroids(geoJSON: FeatureCollection): CountryCentroid[] {
   return centroids
 }
 
-/**
- * Find the country with data that is closest to the midnight longitude.
- */
+/** The country with data closest to the midnight longitude. */
 function findNearestCountryToMidnight(
   countriesWithData: Set<string>,
   centroids: CountryCentroid[],
@@ -185,15 +180,11 @@ export function createAm5Globe(opts: GlobeOptions) {
     })
   )
 
-  // --- Series draw in creation order (index 0 = back): ---
-  //   1. (optional) opaque background sphere
-  //   2. graticule
-  //   3. country polygons
+  // series draw in creation order: background sphere, graticule, polygons
 
-  // 1. Opaque "ocean" sphere — only for solid-background pages. It stops the
-  //    far-side polygons bleeding through during rotation, but it also hides
-  //    whatever is behind the globe, so it's off for the gradient home page
-  //    (which uses cullBackface instead).
+  // opaque "ocean" sphere, for solid-background pages only: it stops far-side
+  // polygons bleeding through while rotating, but hides whatever is behind the
+  // globe — the gradient home page uses cullBackface instead
   if (opts.showBackgroundSphere) {
     const backgroundSeries = chart.series.push(
       am5map.MapPolygonSeries.new(root, {})
@@ -367,9 +358,8 @@ export function createAm5Globe(opts: GlobeOptions) {
     })
   }
 
-  // Auto-rotation is opt-out. The caller decides (it reads the OS "reduce
-  // motion" setting and any pause control), so this module stays free of
-  // browser preferences.
+  // auto-rotation is opt-out: the caller reads "reduce motion" and any pause
+  // control, so this module stays free of browser preferences
   const autoRotate = opts.autoRotate !== false
 
   let rotationTimeout =
@@ -390,9 +380,9 @@ export function createAm5Globe(opts: GlobeOptions) {
     stopRotation()
   }
 
-  // Zoom controls (+/−) — interactive globe only. The native amCharts control
-  // ships with just plus and minus; its home button is hidden by the default
-  // theme and we leave it that way (a page reload is the "zoom out fully").
+  // zoom controls, interactive globe only. amCharts' own home button is hidden
+  // by the default theme and stays hidden — a reload is "zoom out fully"
+
   if (opts.interactive) {
     const zoomControl = am5map.ZoomControl.new(root, {})
     chart.set("zoomControl", zoomControl)
@@ -412,9 +402,8 @@ export function createAm5Globe(opts: GlobeOptions) {
     zoomControl.plusButton.events.on("click", pauseRotation)
     zoomControl.minusButton.events.on("click", pauseRotation)
 
-    // Styling: white square buttons with a teal glyph and a soft drop shadow;
-    // press inverts to a teal fill with a white glyph and tightens the shadow.
-    // Disabled buttons fade to 50% opacity (non-interactive).
+    // white square buttons with a teal glyph; press inverts to a teal fill,
+    // disabled fades to 50%
     const white = am5.color(0xffffff)
     const black = am5.color(0x000000)
     const teal = am5.color(0x3bc0a3) // press — the h1 / globe menu tab ($teal)
@@ -446,9 +435,8 @@ export function createAm5Globe(opts: GlobeOptions) {
         shadowOffsetX: 0,
         shadowOffsetY: 4,
       })
-      // Pin hover to the resting white so amCharts' native hover colour is
-      // overridden and hovering shows no change. On press: teal fill and a
-      // slight shadow tighten (0 2px 5px).
+      // hover pinned to the resting white, overriding amCharts' own; press
+      // gives a teal fill and a tighter shadow
       bg.states.create("hover", { fill: white })
       bg.states.create("down", { fill: teal, shadowBlur: 5, shadowOffsetY: 2 })
       // Keep the active white fill when disabled — the fade comes from the

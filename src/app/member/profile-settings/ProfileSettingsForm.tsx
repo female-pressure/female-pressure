@@ -177,9 +177,8 @@ const ProfileSettingsForm = ({
     }
   }, [state])
 
-  // every result, not every change in errors: a field outlined by a failed
-  // save and cleared on blur has to be outlined again when the next save fails
-  // the same way, with byte-identical errors
+  // keyed on the save, not on the errors: a field cleared on blur has to be
+  // outlined again when the next save fails in exactly the same way
   useEffect(() => {
     if (state.errors) {
       setErrors(state.errors)
@@ -209,9 +208,8 @@ const ProfileSettingsForm = ({
   }
 
   // which fields fail the schema, so the note above the save button can name
-  // them. a value nobody ever focuses (a legacy profile with no last name, a
-  // number left behind by browser autofill) is otherwise invisible: the button
-  // simply stays off with nothing on the page to explain it.
+  // them: a value nobody focuses [a legacy profile with no last name, browser
+  // autofill] would otherwise just leave the button off, unexplained
   const invalidFields = useMemo(() => {
     const schema = isAdminOnly
       ? adminOnlyProfileSettingsSchema
@@ -236,11 +234,10 @@ const ProfileSettingsForm = ({
   // on the first render only, so this captures the loaded profile.
   const [invalidOnLoad] = useState(() => invalidFields)
 
-  // the warning at the top is about the state the profile arrived in, so a
-  // field the member breaks while editing must never raise it: the banner sits
-  // above everything and would shove the page down mid-keystroke. that case
-  // gets the inline error on blur and the note above the save button instead.
-  // a field fixed during the session drops out of here, so the banner clears.
+  // the banner is about the state the profile arrived in: a field broken while
+  // editing must not raise it, or the page would jump mid-keystroke — that
+  // case gets the inline error and the note. a field fixed meanwhile drops out
+  // of here, so the banner clears
   const loadProblems = invalidFields.filter((field) =>
     invalidOnLoad.includes(field)
   )
@@ -266,9 +263,8 @@ const ProfileSettingsForm = ({
       "disclose",
     ]
 
-    // the database returns null for an empty list and for an unset text
-    // field, while the form holds [] or "". treat those as equal, or filling
-    // a field and clearing it again leaves the form dirty.
+    // the database returns null where the form holds [] or "", so they count
+    // as equal — otherwise filling a field and clearing it leaves it dirty
     const normalize = (value: unknown) =>
       value === null ||
       value === undefined ||

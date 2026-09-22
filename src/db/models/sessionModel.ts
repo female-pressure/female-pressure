@@ -1,10 +1,7 @@
 /**
- * Session model for database-backed sessions
- *
- * Session tokens are hashed (SHA-256) before storage in the database.
- * The raw token is sent to the client in the cookie. On lookup, the
- * incoming token is hashed and compared against the stored hash.
- * This protects active sessions if the database is compromised.
+ * Database-backed sessions. The cookie carries the raw token, the database
+ * stores its SHA-256 hash, and a lookup hashes and compares — so a leaked
+ * database does not hand over active sessions.
  */
 import crypto from "crypto"
 import { fetchOne, runQuery, runUpdateQuery } from "../db"
@@ -23,24 +20,15 @@ interface DbSession {
   updated_at: Date
 }
 
-/**
- * Hash a session token with SHA-256 for database storage
- */
 function hashToken(token: string): string {
   return crypto.createHash("sha256").update(token).digest("hex")
 }
 
-/**
- * Generate a random session token
- */
 function generateSessionToken(): string {
   return `fp_${crypto.randomBytes(32).toString("hex")}`
 }
 
-/**
- * Create a new session in the database.
- * Returns the raw token (for the cookie). The hash is stored in DB.
- */
+/** Returns the raw token for the cookie; the hash is what is stored. */
 export async function createSession(memberId: string): Promise<string> {
   const token = generateSessionToken()
   const tokenHash = hashToken(token)
@@ -66,9 +54,6 @@ export async function createSession(memberId: string): Promise<string> {
   return token
 }
 
-/**
- * Get session by raw token (hashes it before querying)
- */
 export async function getSessionByToken(
   token: string
 ): Promise<DbSession | null> {
@@ -86,19 +71,14 @@ export async function getSessionByToken(
   return fetchOne(result)
 }
 
-/**
- * Check if session needs refresh (older than 1 day)
- */
+/** Older than a day. */
 export function sessionNeedsRefresh(session: DbSession): boolean {
   const updatedAt = new Date(session.updated_at).getTime()
   const age = Date.now() - updatedAt
   return age > REFRESH_THRESHOLD_MS
 }
 
-/**
- * Refresh session - update expires_at and updated_at.
- * Accepts the raw token (hashes before querying).
- */
+/** Moves expires_at and updated_at. */
 export async function refreshSession(token: string): Promise<boolean> {
   const tokenHash = hashToken(token)
   const expiresAt = new Date(Date.now() + SESSION_DURATION_MS)
@@ -116,9 +96,6 @@ export async function refreshSession(token: string): Promise<boolean> {
   return (result ?? 0) > 0
 }
 
-/**
- * Delete session by raw token (logout)
- */
 export async function deleteSession(token: string): Promise<boolean> {
   const tokenHash = hashToken(token)
   const query = `
@@ -129,9 +106,6 @@ export async function deleteSession(token: string): Promise<boolean> {
   return (result ?? 0) > 0
 }
 
-/**
- * Delete all sessions for a member (logout from all devices)
- */
 export async function deleteAllSessionsForMember(
   memberId: string
 ): Promise<number> {
@@ -143,9 +117,8 @@ export async function deleteAllSessionsForMember(
 }
 
 /**
- * Delete all sessions for a member except the one identified by the given raw
- * token. Used after a password change so the acting device stays logged in
- * while every other device is revoked.
+ * Every session but this one — after a password change, so the acting device
+ * stays logged in and the rest are revoked.
  */
 export async function deleteOtherSessionsForMember(
   memberId: string,
@@ -160,9 +133,6 @@ export async function deleteOtherSessionsForMember(
   return (await runUpdateQuery(query, [memberId, tokenHash])) ?? 0
 }
 
-/**
- * Delete expired sessions (cleanup)
- */
 export async function deleteExpiredSessions(): Promise<number> {
   const query = `
     DELETE FROM sessions
@@ -171,9 +141,6 @@ export async function deleteExpiredSessions(): Promise<number> {
   return (await runUpdateQuery(query)) ?? 0
 }
 
-/**
- * Check if session is expired
- */
 export function isSessionExpired(session: DbSession): boolean {
   return new Date(session.expires_at) < new Date()
 }

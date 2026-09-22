@@ -15,13 +15,12 @@ const ambiguousEmailError =
 const ambiguousPhoneNumberError =
   "one of these phone numbers was refused, please check that each is valid"
 
-// the one url problem with no obvious repair: which # starts the fragment is a
-// choice only the member can make. bare brackets and a lone % are encoded for
-// them on blur instead (see encodeReservedLiterals).
+// the one url problem with no obvious repair: which # starts the fragment is
+// the member's choice. brackets and a lone % are encoded for her on blur
 const multipleFragmentsError = "a link can only contain one # sign"
-// https://female-pressure.net@evil.com/ reads as a female:pressure link and goes
-// to evil.com, because everything before the @ is a username. profile links are
-// public and clickable, so this is refused rather than explained away.
+// https://female-pressure.net@evil.com/ reads as ours and goes to evil.com,
+// everything before the @ being a username. profile links are public and
+// clickable, so this is refused rather than explained
 const credentialsInUrlError = "a link can't contain an @ sign before the domain"
 // link_check1_auth_puny allows at most 253 characters for the domain
 const linkDomainTooLongError =
@@ -64,10 +63,9 @@ const memberAlreadyDeletedError = "this member profile was already deleted"
 
 const internalServerError =
   "an unexpected error occurred. please try again later."
-// the same thing with a reference the member can quote. the raw database error
-// is logged beside this code, so an admin can find the exact failure from a
-// screenshot without the message itself having to describe our schema on a
-// public form.
+// the same with a reference the member can quote: the raw error is logged
+// beside it, so a screenshot finds the failure without the message describing
+// the schema on a public form
 const internalServerErrorWithReference = (reference: string) =>
   `an unexpected error occurred [code ${reference}]`
 
@@ -92,9 +90,8 @@ export {
   // forgot password flow
   invalidTokenError,
   multipleRecordsFoundError,
-  // the admin record lock as the member sees it: a standing notice on arrival,
-  // and on a save attempt when the admin took the lock after the member had
-  // already opened the page
+  // the admin record lock as the member sees it: on arrival, and on a save
+  // when the admin took the lock after she opened the page
   profileLockedMessage,
   recordLockedError,
   lockCheckFailedError,

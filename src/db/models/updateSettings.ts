@@ -1,14 +1,8 @@
 /*
-using the update_settings postgres procedure to update historized member attributes
-in associated tables.
+the update_settings procedure writes the historized member attributes:
 display_name, alias, band, affiliation, booking_contact, link, work_field,
-genre, location.
-
-see the procedures source code in db/sources/p_update_settings or in the
-postgres shell with the command:
-
-  \sf+ update_setting
-
+genre, location. its source is in db/sources/p_update_settings, or \sf+
+update_setting in psql.
 */
 import { runQuery, DataBaseError, type Executor } from "../db"
 import { failedColumns } from "@/db/constraintColumns"
@@ -19,14 +13,9 @@ import {
 import { internalServerError } from "@/lib/validation/errorMessages"
 
 /**
- * Where a value carrying a domain sits in each write, from the procedure's own
- * contract (see the comment on p_update_settings):
- *
- *   link             the value itself
- *   affiliation      [name, web_link]
- *   booking_contact  [name, web_link, email, phone, region_project]
- *
- * The other writes hold names or ids and carry no domain at all.
+ * Where a domain value sits in each write, per the procedure's contract:
+ * link is the value itself, affiliation is [name, web_link], booking_contact
+ * [name, web_link, email, phone, region_project]. The rest carry no domain.
  */
 const domainPositions: Record<string, Record<string, number>> = {
   link: { link: 0 },
@@ -35,9 +24,8 @@ const domainPositions: Record<string, Record<string, number>> = {
 }
 
 /**
- * How many values of this write could have been the one the domain refused.
- * The error names no value, so only the count decides whether the member can be
- * told which field was wrong or has to check all of them.
+ * How many values of this write the domain could have refused: the error names
+ * none, so the count decides whether one field can be named.
  */
 const domainValueCount = (
   nameType: string,
@@ -56,8 +44,7 @@ const domainValueCount = (
 const abortedTransactionCode = "25P02"
 
 /**
- * The raw driver error for a statement postgres refused because an earlier one
- * in the same transaction failed.
+ * A statement refused because an earlier one in the transaction failed.
  */
 const hasAbortedTransactionCode = (error: unknown): boolean =>
   (error as { code?: unknown } | null)?.code === abortedTransactionCode
@@ -88,24 +75,21 @@ async function updateSettings(
       executor
     )
   } catch (error: unknown) {
-    // a statement refused only because an earlier one in this transaction
-    // failed says nothing about this write, and the failure it points at was
-    // logged with its own reference. so: no reference minted, nothing logged.
+    // says nothing about this write, and the failure behind it was logged with
+    // its own reference — so nothing is minted or logged here
     if (hasAbortedTransactionCode(error)) {
       return [new DataBaseError(internalServerError, { cause: error })]
     }
-    // wrap here, at the one place the raw driver error is caught, so every
-    // DataBaseError travelling in a Result is safe to print. a refused value is
-    // never named by the error, so a write holding several values of that kind
-    // gets the message that asks the member to check them all
+    // wrapped at the one place the driver error is caught, so every
+    // DataBaseError in a Result is safe to print; a write holding several
+    // values of the refused kind asks the member to check them all
     const domain = violatedDomain(error)
     const several = domain
       ? domainValueCount(nameType, values, domain) > 1
       : false
-    // a domain violation names no column at all. everything else may: a
-    // not-null and a raise with `using column` carry one themselves, a check or
-    // unique names its constraint, whose columns pg_constraint knows. the
-    // lookup runs on the pool, so the aborted transaction does not block it.
+    // a domain violation names no column; a not-null or `using column` carries
+    // one, a check or unique names its constraint, whose columns pg_constraint
+    // knows. the lookup runs on the pool, past the aborted transaction
     const columns = domain ? [] : await failedColumns(error, table)
     return [
       new DataBaseError(databaseErrorMessage(error, several), {
@@ -122,18 +106,15 @@ async function updateSettings(
 }
 
 /**
- * Inside a transaction, every statement after a failed one is refused with
- * 25P02 ("current transaction is aborted"). Such an error only repeats that
- * something earlier failed, so it names no field and its message tells nobody
- * anything.
+ * 25P02, "current transaction is aborted": only repeats that something earlier
+ * failed, names no field and tells nobody anything.
  */
 const isAbortedTransaction = (error: Error): boolean =>
   hasAbortedTransactionCode(error.cause)
 
 /**
- * The same errors, attributed to the form field the call wrote, so the form can
- * outline it. updateSettings can't know the field itself: the same link write is
- * "links" in the profile forms and "website" in the invite form.
+ * The same errors, attributed to the field the call wrote: updateSettings
+ * cannot know it, the same link write is "links" here and "website" there.
  */
 const forField = (field: string, errors: Error[]): Error[] =>
   errors.map((error) =>

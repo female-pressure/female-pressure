@@ -8,12 +8,8 @@ const INACTIVE_COLOR = "black"
 const INACTIVE_OPACITY = 0.5
 
 /**
- * When active, the arrow that represents the current direction is highlighted
- * in a color (#19B8D0); the other arrow stays black.
- * When inactive, both arrows are black with reduced opacity.
- *
- * Up arrow   = ascending  (asc)
- * Down arrow = descending (desc)
+ * Up is ascending, down descending. The arrow of the current direction is
+ * coloured, the other stays black; inactive, both are black and faded.
  */
 const AdminSortIcon = ({ active, direction }: Props) => {
   const upColor = active && direction === "asc" ? ACTIVE_COLOR : INACTIVE_COLOR

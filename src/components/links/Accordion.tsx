@@ -81,9 +81,9 @@ const Accordion: React.FC<AccordionProps> = ({ categories }) => {
     setShouldScrollTop(true)
   }
 
-  // scroll in an effect, after the render that collapses the list — scrolling
-  // inside the handler happens while the page is still long, and the browser
-  // clamps it to the new bottom once the list shrinks (visible on mobile)
+  // the scroll runs after the list has collapsed, not in the click handler:
+  // there the page is still long, and the browser clamps the scroll as soon as
+  // it shrinks [visible on mobile]
   useEffect(() => {
     if (!shouldScrollTop) {
       return
@@ -116,9 +116,8 @@ const Accordion: React.FC<AccordionProps> = ({ categories }) => {
     (entry) => entry.links.length > 0
   ).length
 
-  // a row shows its title and keeps the url in the href, so a match on the url
-  // alone is invisible. saying how many there are explains the rows that look
-  // unrelated, without a note on every one of them
+  // a row shows its title and keeps the url in the href, so a url-only match
+  // is invisible; a count explains the odd-looking rows without a note on each
   const urlOnlyMatches = visible.reduce(
     (sum, entry) => sum + entry.links.filter(isUrlOnlyMatch).length,
     0

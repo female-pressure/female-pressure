@@ -21,18 +21,16 @@ export default async function ForbiddenPage() {
   const path = await requestedPath()
   const session = await auth()
 
-  // no session at all is not a permissions problem. the guards send those to the
-  // login page, and this page is reached with a gone session when one of them
-  // raced the session ending, so do the same rather than telling someone who
-  // cannot log in that they are not authorized
+  // no session is not a permissions problem: the guards send those to the login
+  // page, and this page is reached with a gone session only when one of them
+  // raced the ending, so it does the same
   if (!session?.user?.memberId) {
     redirect(endedSessionLoginUrl(path))
   }
 
-  // the admin look belongs to the admin area, so the route decides it and the
-  // role confirms it. deciding on the role alone gave a logged-in non-admin the
-  // admin header on /admin, and gave an admin the admin header on the member
-  // pages that call forbidden() as well
+  // the admin look belongs to the admin area, so the route decides and the role
+  // confirms: on the role alone a non-admin got the admin header on /admin, and
+  // an admin got it on member pages
   const adminFace = !!path?.startsWith("/admin") && session.user.isAdmin
 
   // the heading takes the admin tint only in the admin face; the public one
@@ -47,11 +45,11 @@ export default async function ForbiddenPage() {
     </>
   )
 
-  // the page has two faces. an admin refused inside the admin area (a section
-  // above their level) keeps that look: the admin header (the root header stays
-  // out of the way on admin routes, and this page replaces the admin layout, so
-  // without this there would be none), no footer, plain background. anyone else
-  // gets the public look, including an admin refused outside the admin area
+  // two faces: an admin refused inside the admin area keeps that look — admin
+  // header [this page replaces the admin layout, and the root header stays out
+  // of the way on admin routes, so otherwise there would be none], no footer,
+  // plain background. everyone else, an admin refused elsewhere included, gets
+  // the public look
   return (
     <>
       <ScrollToTopOnMount />

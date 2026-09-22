@@ -63,16 +63,13 @@ const deletePronounsSet = async (pronouns: string): Promise<boolean> => {
 }
 
 /**
- * Renumbers the catalog to 10, 20, 30 … in the given order, inside a
- * transaction the caller opens.
+ * Renumbers the catalog to 10, 20, 30 … in the given order, in the caller's
+ * transaction.
  *
- * pronouns_catalog.rank is UNIQUE and not deferrable, so a duplicate is raised
- * per row rather than at the end of the statement: writing the final ranks in
- * one pass would collide with the rows still holding the old ones. Hence the
- * shift into a free band first, then the final ranks.
- *
- * Afterwards the sequence is set to the new maximum, so the next insert without
- * a rank (which takes the smallserial default) cannot land on an existing rank.
+ * rank is UNIQUE and not deferrable, so a duplicate is raised per row and one
+ * pass would collide with the rows still holding the old numbers — hence the
+ * shift into a free band first. Afterwards the sequence is set to the new
+ * maximum, so the next default rank cannot land on an existing one.
  */
 const renumber = async (
   client: PoolClient,
@@ -131,10 +128,10 @@ const updatePronounsOrder = async (ordered: string[]): Promise<void> => {
 }
 
 /**
- * Undoing a delete: the set goes back into the catalog and the whole catalog is
- * renumbered to the order it held before. Its old rank number is not reused —
- * a save of a new order renumbers everything, so that number may since belong
- * to another set. `ordered` therefore names the place by its neighbours.
+ * Undoing a delete: the set returns and the catalog is renumbered to the order
+ * it had. The old rank is not reused — a saved reorder renumbers everything,
+ * so it may belong to another set by now; `ordered` names the place by its
+ * neighbours instead.
  */
 const restorePronounsSet = async (
   pronouns: string,

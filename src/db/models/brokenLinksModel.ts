@@ -2,15 +2,12 @@ import { runQuery, runUpdateQuery, withTransaction } from "../db"
 import { webLinkForStorage } from "@/lib/webLinkForStorage"
 
 /**
- * The entries of brokenlinks.sources that are not a member's own web link, i.e.
- * every link the team owns rather than a member: press articles, the links
- * catalog, podcast links and the links inside podcast descriptions, event links
- * and project links.
+ * The sources the team owns rather than a member: press, the links catalog,
+ * podcast links and descriptions, events, projects.
  *
- * sources is an array and its order varies from row to row, so it is matched
- * with array overlap (&&), never equality. A link can be a member's *and* ours
- * at the same time — those rows are in here too, which is why the queue shows
- * display_names.
+ * sources is an array whose order varies, so it is matched with overlap [&&],
+ * never equality. A link can be ours *and* a member's — those rows are here
+ * too, which is why the queue shows display_names.
  */
 const NON_MEMBER_SOURCES = [
   "press.art_link",
@@ -142,40 +139,32 @@ interface LinkCheckSummary {
 }
 
 /**
- * Everything both queries share: the non-member links of the last scan that
- * are not ok, plus the ones an admin marked ok for this run, joined to the
- * rows that carry them *now*.
+ * What both queries share: the non-member links of the last scan that are not
+ * ok, plus the ones an admin marked ok for this run, joined to the rows that
+ * carry them *now*.
  *
- * "Marked ok by an admin for this run" is a comment [page marks sign
- * themselves, hand marks in pgAdmin have always carried "<date> okay"] and an
- * okdate on or after the run date. The script's own verdicts never have a
- * comment, so they never appear. The date keeps out marks carried forward from
- * earlier runs, which bring their old comment and okdate along. okdate rather
- * than the date in the comment: set_okdate stamps it on every change of ok,
- * and it is a real date, where the hand-typed text has variants like
- * "2025--11-22 okay".
+ * An admin's ok is a comment [page marks sign themselves, hand marks carry
+ * "<date> okay"] plus an okdate on or after the run: the script writes no
+ * comment, and the date keeps out marks carried forward from earlier runs.
+ * okdate rather than the date in the comment, which has hand-typed variants
+ * like "2025--11-22 okay".
  *
- * brokenlinks_v already holds only the last run and carries the how-long-in-
- * this-state counters; msg is on the table and not in the view, hence the join
- * back to brokenlinks on the view's own key.
+ * brokenlinks_v holds the last run and the how-long-in-this-state counters;
+ * msg is only on the table, hence the join back on the view's key.
  *
- * The scan records where a link was when it ran; these joins look at the
- * content as it is today. That difference is what in_source is made of: a link
- * that was replaced or removed at the source finds no row here any more.
+ * The scan records where a link was; these joins see the content as it is
+ * today — that difference is what in_source is made of.
  *
- * The podcast side matches both ways a podcast can carry a link: the episode's
- * own podcast_link, and the link inside its description. The description is
- * matched on the quoted value, which covers href and the title attribute the
- * editor writes alongside it; the closing quote has to be there, otherwise a
- * link would match every longer link that starts with it [.../jacki-e would
- * find .../jacki-e-up-to-dec-2021]. strpos rather than LIKE because links are
- * stored url-encoded and a % in a link would act as a wildcard.
+ * A podcast can carry a link twice: its podcast_link and the link inside its
+ * description. The description is matched on the quoted value [href and the
+ * title attribute], closing quote included, or .../jacki-e would also find
+ * .../jacki-e-up-to-dec-2021. strpos rather than LIKE: a % in a url-encoded
+ * link would act as a wildcard.
  */
-// "use new link" signs the scan row "<date> redirect applied [admin …]". From
-// then on the new link sits exactly where the old one was, so such a row is
-// looked up by its location: the queue keeps pointing at the rows it changed,
-// for checking. The comment can be null, hence the coalesce: a null here would
-// make in_source null too.
+// "use new link" signs the scan row "<date> redirect applied [admin …]"; the
+// new link then sits where the old one was, so such a row is looked up by its
+// location and the queue keeps pointing at what it changed. The coalesce keeps
+// a null comment from making in_source null.
 const REDIRECT_APPLIED_SQL = `(COALESCE(b.comment, '') LIKE '% redirect applied [admin %')`
 
 const LOOKUP_SQL = `(CASE WHEN ${REDIRECT_APPLIED_SQL} THEN v.location ELSE v.link END)`
@@ -251,8 +240,7 @@ const LINK_CHECK_FROM = `
         OR (b.comment IS NOT NULL AND b.okdate >= v.rundate))
    AND v.sources && $1::text[]`
 
-// json_agg over no rows is null, so a source that no longer carries the link
-// leaves its column null
+// json_agg over no rows is null: a source that dropped the link has no items
 const IN_SOURCE_SQL = `
     (NOT ${REDIRECT_APPLIED_SQL}
       AND (pr.items IS NOT NULL
@@ -262,10 +250,9 @@ const IN_SOURCE_SQL = `
         OR prj.items IS NOT NULL))`
 
 /**
- * The rows of the queue, with the rows they belong to so the queue can link
- * out to the form that edits them. The order is the page's order: what is
- * left to do first, then marked broken, then marked ok, then links that are no
- * longer in any source; oldest problem first within each.
+ * The queue's rows, with the rows they belong to, so the page can link out to
+ * the form that edits them. Order: to do, marked broken, marked ok, gone from
+ * every source; oldest problem first within each.
  */
 const linkCheckRows = async (): Promise<LinkCheckRow[]> => {
   const query = `
@@ -309,11 +296,10 @@ SELECT
 }
 
 /**
- * The tile on the admin overview: what is left to do, counted exactly as the
- * page counts it [no mark yet, and still in a source], and when the scan last
- * ran. The date comes from brokenlinks rather than from the rows, so it is
- * still there to show when nothing is waiting — "0 to check" and "the scan
- * stopped running in march" have to look different.
+ * The overview tile: what is left to do, counted as the page counts it [no
+ * mark, still in a source], and the run date. The date comes from brokenlinks,
+ * not from the rows, so it is still there when nothing is waiting — "0 to
+ * check" and "the scan stopped in march" must not look alike.
  */
 const linkCheckSummary = async (): Promise<LinkCheckSummary> => {
   const query = `
@@ -343,19 +329,16 @@ SELECT
 }
 
 /**
- * Mark one link of the last run checked [true], broken [false], or undecided
- * again [null]. This is the whole write surface of the link check page: ok and
- * comment on one row of brokenlinks, nothing else, so nothing here can touch a
- * press, links or podcast row. The set_okdate trigger stamps okdate as for any
- * other change of ok.
+ * Mark one link of the last run ok [true], broken [false] or undecided again
+ * [null] — the whole write surface of the link check page: ok and comment on
+ * one brokenlinks row, so it can never touch a press, links or podcast row.
+ * set_okdate stamps okdate.
  *
- * The comment records who decided: "2026-09-19 okay [admin 2690]", or "broken"
- * in its place. It starts the way the hand-typed marks do ["<date> okay"], so
- * both read alike. Undo clears it together with ok.
+ * The comment records who decided ["2026-09-19 okay [admin 2690]"], in the
+ * shape of the hand-typed marks; undo clears it with ok.
  *
- * It writes the table, not brokenlinks_v: the view is a report, and updating
- * through it would evaluate its whole query, grouping included, on every
- * click. "The last run" is spelled the way the view spells it.
+ * It writes the table, not brokenlinks_v: updating through the view would
+ * evaluate its whole query on every click.
  */
 const setLinkOk = async (
   link: string,
@@ -381,24 +364,20 @@ UPDATE brokenlinks
 }
 
 /**
- * Replace a redirected link with where it now goes, in every non-member row
- * that carries it, in one transaction. The target is read here, from the last
- * run, never taken from the browser: the page sends only the old link, and
- * nothing is written unless that row is still a permanent redirect [301, 308]
- * with somewhere to go that is not a bare homepage. Null means "not applicable";
- * nothing was changed.
+ * Replace a redirected link with where it goes now, in every non-member row
+ * carrying it, in one transaction. The target is read from the last run, never
+ * from the browser, and nothing is written unless that row is still a
+ * permanent redirect with somewhere to go that is not a bare homepage. Null
+ * means not applicable, nothing changed.
  *
- * Member profiles are left alone: a link that is also a member's keeps it
- * there. Changing names.web_link needs the member edit lock and its logging.
+ * Member profiles are left alone: names.web_link needs the member edit lock.
  *
- * In a podcast description the url sits up to three times: href="…", the
- * title="…" the editor writes alongside, and as the visible text >…</a>. The
- * delimiters are part of the match, so .../jacki-e does not touch
- * .../jacki-e-up-to-dec-2021.
+ * A podcast description carries the url up to three times [href, title, the
+ * visible text]; the delimiters are part of the match, so .../jacki-e does not
+ * touch .../jacki-e-up-to-dec-2021.
  *
- * The scan row is signed "2026-09-19 redirect applied [admin 2690]"; ok stays
- * as it was. The old link is then in no source any more, so the queue greys it
- * and moves it to the back.
+ * The scan row is signed "<date> redirect applied [admin …]" and ok stays as
+ * it was; the old link is then in no source, so the queue greys it out.
  */
 const applyRedirect = async (
   link: string,

@@ -2,15 +2,13 @@ import type Email from "@/interfaces/Email"
 import footer from "./footer"
 import { ADMIN_SIGNOFF, greeting } from "./signature"
 
-// Sent when an admin revokes an approval that was issued by mistake. This goes
-// to someone who already received a "welcome to our network!" message, so the
-// frame here is deliberately careful and apologetic; the admin-written `reason`
-// explains the specific situation and is required by the calling action.
+// Sent when an admin revokes an approval given by mistake — to someone who
+// already read "welcome to our network!", which is why the frame is careful
+// and apologetic. The admin's `reason` explains the case and is required.
 //
-// The frame pieces are exported so the admin modal can show the exact text the
-// reason will sit inside. That preview is important: the reason is ONLY the
-// middle paragraph — it must not include its own greeting or sign-off, or the
-// sent email would greet and sign off twice.
+// The frame pieces are exported so the modal can show the text the reason will
+// sit inside: it is only the middle paragraph, and a greeting or sign-off of
+// its own would appear twice in the sent mail.
 export const REVOKE_EMAIL_INTRO =
   "we're writing to let you know that the approval and account-creation link you recently received were sent in error. we're very sorry for the confusion, and for any disappointment this causes."
 

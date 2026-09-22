@@ -78,9 +78,8 @@ describe("domainValueCount", () => {
   })
 })
 
-// the catch in updateSettings is the one place the raw driver error is turned
-// into something a form can carry. an executor that rejects drives it without
-// a database.
+// updateSettings' catch is the one place a driver error becomes something a
+// form can carry; a rejecting executor drives it without a database
 describe("updateSettings", () => {
   const refusing = (error: Error) =>
     ({ query: () => Promise.reject(error) }) as unknown as Executor
@@ -94,9 +93,8 @@ describe("updateSettings", () => {
     errorLog.mockRestore()
   })
 
-  // the first failure was logged with its own reference. the writes behind it
-  // fail with 25P02 and say nothing about themselves, so a second, third and
-  // fourth reference in the log would point at nothing.
+  // the first failure carries its own reference; the writes behind it fail
+  // with 25P02 and would only add references pointing at nothing
   it("mints no reference and logs nothing for an aborted transaction", async () => {
     const errors = await updateSettings(
       "1",

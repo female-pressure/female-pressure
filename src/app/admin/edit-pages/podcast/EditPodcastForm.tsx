@@ -100,9 +100,8 @@ const podcastToForm = (podcast: Podcast): PodcastFormState => ({
       : null,
 })
 
-// the save fields the form can mark. a failed save with nothing but these is
-// reported by marking them; anything else keeps its own message in the flash,
-// because nothing would turn red to explain it.
+// the fields the form can mark: a failure naming only these is shown by
+// marking them, anything else keeps its message in the flash
 const MARKED_FIELDS = [
   "number",
   "recording_artist",

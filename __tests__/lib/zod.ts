@@ -443,9 +443,8 @@ describe("normalizePhone", () => {
 })
 
 describe("memberProfileSettingsSchema lastName", () => {
-  // ~160 members migrated from the legacy site have no last name. they are
-  // expected to add one, so the schema keeps it required and the form tells
-  // them which field is holding the save button.
+  // ~160 legacy members have no last name and are expected to add one, so the
+  // schema keeps it required
   it("rejects a missing last name", () => {
     expect(
       memberProfileSettingsSchema.shape.lastName.safeParse(null).success
@@ -475,9 +474,8 @@ describe("emailAddressValidator", () => {
     expect(parse(value).success).toBe(true)
   })
 
-  // these mirror the mail_check1 constraint on the fp_admin.mail domain. if one
-  // starts passing, the app has drifted looser than the database and the
-  // address will fail on write instead of on the field.
+  // mirrors mail_check1 on fp_admin.mail: if one starts passing, the app is
+  // looser than the database and the address fails on write
   it.each([
     ["user@example-.com", "a trailing hyphen in a domain label"],
     ["user@-example.com", "a leading hyphen in a domain label"],
@@ -510,12 +508,10 @@ describe("emailAddressValidator", () => {
     expect(parse(`${"x".repeat(65)}@example.com`).success).toBe(false)
   })
 
-  // zod's .email() used to run alongside the mirror and refused all of these,
-  // because its tld rule allows letters only and punycoded idn tlds contain
-  // digits. user@example.c0m is the same rule seen from the other side: a typo,
-  // accepted deliberately, because refusing it means refusing the idn tlds too
-  // and a typo'd address never becomes an account (the verification mail cannot
-  // be delivered).
+  // zod's .email() refused all of these: its tld rule allows letters only,
+  // and punycoded idn tlds carry digits. user@example.c0m is the same rule from
+  // the other side — a typo accepted deliberately, since refusing it refuses
+  // the idn tlds too and a typo'd address never becomes an account
   it.each([
     ["user@example.xn--p1ai", "punycoded .rf"],
     ["user@example.xn--fiqs8s", "punycoded .zhongguo"],
@@ -534,9 +530,8 @@ describe("emailAddressValidator", () => {
 })
 
 describe("booking contact email", () => {
-  // optionalEmailAddressValidator must keep delegating to emailAddressValidator
-  // rather than growing rules of its own: names.email is the same fp_admin.mail
-  // domain as members.email, so it needs the same mirror.
+  // optionalEmailAddressValidator has to keep delegating: names.email is the
+  // same fp_admin.mail domain as members.email
   const parse = (value: string | null) =>
     optionalEmailAddressValidator.safeParse(value)
 
@@ -575,9 +570,8 @@ describe("memberProfileSettingsSchema pronouns", () => {
 })
 
 describe("adminMemberProfileSchema lastName", () => {
-  // an admin maintaining one of the ~160 legacy profiles with no last name must
-  // be able to save a link fix without inventing a name. the database only
-  // requires a last name on INSERT (update_members trigger), not on UPDATE.
+  // an admin must be able to fix a link on a legacy profile without inventing
+  // a last name; the database requires one on INSERT only
   it("accepts a missing last name in the admin panel", () => {
     expect(
       adminMemberProfileSchema.shape.lastName.safeParse(null).success
@@ -598,9 +592,8 @@ describe("adminMemberProfileSchema lastName", () => {
 })
 
 describe("adminProfileSchemaFor", () => {
-  // a last name that was never recorded may stay empty in the admin panel; one
-  // that exists must not be removable. the database only requires a last name
-  // on INSERT (update_members trigger), so this is the app's own guard.
+  // a never-recorded last name may stay empty, an existing one must not be
+  // removable — the database checks on INSERT only, so this is the app's guard
   it("accepts a missing last name when the member never had one", () => {
     const schema = adminProfileSchemaFor(false, true)
     expect(schema.shape.lastName.safeParse(null).success).toBe(true)
@@ -625,10 +618,9 @@ describe("adminProfileSchemaFor", () => {
 })
 
 describe("decodeWebLink", () => {
-  // the form the fp_admin.link domain expects: RFC 3986 reserved characters may
-  // stay percent-encoded, everything else is stored decoded. javascript's
-  // decodeURI uses RFC 2396's older reserved set and decodes eight escapes the
-  // domain permits, which is why a url with a percent sign could not be saved.
+  // what fp_admin.link expects: RFC 3986 reserved characters may stay encoded,
+  // everything else is stored decoded. decodeURI uses RFC 2396's older set and
+  // decodes eight escapes the domain permits
   it.each([
     "%25",
     "%21",
@@ -697,9 +689,8 @@ describe("urls the link domain would refuse", () => {
   })
 
   it("keeps a reserved escape, and decodes one the database would not store", () => {
-    // %2F is reserved: decoding it would turn data into a path separator, so it
-    // stays. %20 is not, and the write path decodes it, so the field shows the
-    // space rather than an encoding that is about to be undone.
+    // %2F is reserved — decoding it would turn data into a path separator; %20
+    // is not, and the write path decodes it, so the field shows the space
     expect(normalizeWebLink("https://example.com/a%2Fb")).toBe(
       "https://example.com/a%2Fb"
     )
@@ -742,9 +733,8 @@ describe("describeDatabaseError", () => {
       { code, dataType }
     )
 
-  // every case below drives describeDatabaseError down a path that logs by
-  // design, so the output is expected rather than a failure. silenced for this
-  // block only, so unexpected console noise elsewhere still shows up.
+  // every case here logs by design, so the output is expected; silenced for
+  // this block only, so noise elsewhere still shows up
   beforeAll(() => {
     jest.spyOn(console, "error").mockImplementation(() => {})
   })
@@ -954,9 +944,8 @@ describe("refusedColumns", () => {
 })
 
 describe("links carrying credentials", () => {
-  // https://female-pressure.net@evil.com/ reads as a female:pressure link and
-  // navigates to evil.com. link_check1_auth_puny omits the userinfo alternative that
-  // RFC 3986 allows, and the app now does too.
+  // https://female-pressure.net@evil.com/ reads as ours and goes to evil.com:
+  // link_check1_auth_puny omits RFC 3986's userinfo, and the app does too
   it.each([
     "https://female-pressure.net@evil.com/",
     "https://user:pw@example.com/x",
@@ -977,10 +966,9 @@ describe("links carrying credentials", () => {
   })
 })
 
-// matchesLinkDomain is a verbatim copy of the two constraints on fp_admin.link.
-// every verdict below is what postgres 16 answered for the same string cast to a
-// domain with both constraints copied from the dump, on 2026-09-10. if the domain
-// changes, re-run the cast and update this table together with the copy.
+// matchesLinkDomain is a verbatim copy of the two fp_admin.link constraints,
+// and every verdict below is what postgres 16 answered for the same string on
+// 2026-09-10. if the domain changes, re-run the cast and update both.
 describe("matchesLinkDomain, against postgres", () => {
   const label63 = "a".repeat(63)
   // a domain of exactly the given length: three labels of 63, filler, .com
@@ -1114,10 +1102,8 @@ describe("link domain length", () => {
   })
 })
 
-// mirrors the database check on members.year_deceased:
-// (year_deceased >= 1990) AND (year_deceased <= EXTRACT(year FROM CURRENT_DATE)).
-// the upper bound moves with the year, so the tests compute it rather than
-// naming one -- a fixed year here would turn red on 1 january.
+// mirrors the members.year_deceased check [>= 1990, <= the current year]. the
+// upper bound is computed: a fixed year would turn red on 1 january.
 describe("isYearDeceasedValid", () => {
   const thisYear = new Date().getFullYear()
 

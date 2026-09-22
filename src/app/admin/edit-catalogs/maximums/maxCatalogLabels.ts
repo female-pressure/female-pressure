@@ -5,12 +5,12 @@ import type {
   MaxCatalogUsage,
 } from "@/interfaces/models/maxCatalog"
 
-// What each max_catalog row actually controls, in the words an admin thinks in.
-// The keys are "<table_name>::<type>" as stored; the order here is the order the
-// page shows them in. A row that is not listed still appears, labelled with its
-// raw table_name / type, so nothing added to the catalog can go unnoticed.
-// both lists are alphabetical by label. the two work field rows land next to
-// each other anyway, which suits them: they are validated against each other
+// What each max_catalog row controls, in an admin's words. Keys are
+// "<table_name>::<type>" as stored, and this order is the page's order; an
+// unlisted row still appears with its raw table_name / type, so nothing added
+// to the catalog goes unnoticed. Both lists are alphabetical by label, which
+// happens to put the two work field rows together — they are validated against
+// each other.
 const MAXIMUM_LABELS: Record<string, string> = {
   "names::affiliation": "affiliations",
   "names::alias": "aliases",

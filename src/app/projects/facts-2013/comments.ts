@@ -1,13 +1,12 @@
 // FACTS 2013 comments, carried over from the two retired WordPress pages.
 //
-// Source of truth: the WordPress.com WXR export (Tools -> Export -> All content),
-// parsed straight from <wp:comment> so every word is verbatim. Only approved,
-// non-pingback comments are kept. Pingbacks/trackbacks were dropped (most of the
-// linked 2013 blogs are gone) and four link-spam comments were removed.
+// Taken verbatim from <wp:comment> in the WordPress.com WXR export, approved
+// comments only: pingbacks went [most of those 2013 blogs are gone] and so did
+// four link-spam comments.
 //
-// Author websites are not linked: many 2013 URLs are dead, and a live link on an
-// archived name invites rot. URLs that appear inside a comment body are part of
-// the comment and stay as written.
+// Author websites are not linked — many of those urls are dead, and a live
+// link on an archived name invites rot. A url inside a comment is part of the
+// comment and stays as written.
 
 export type FactsComment = {
   author: string

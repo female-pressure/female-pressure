@@ -35,11 +35,9 @@ export async function POST(req: NextRequest) {
 
     return newResponse
   } catch (error) {
-    // this endpoint is the door itself: there is no session behind it, so
-    // nothing here may put an error's own text in the response. a ZodError's
-    // message is a json dump of the schema, and any other error can carry
-    // postgres text naming schemas, tables and constraints. LoginForm shows
-    // whatever comes back, so only our own wording goes out.
+    // the door itself, with no session behind it, so no error's own text may
+    // go out: a ZodError dumps the schema, anything else can carry postgres
+    // text naming tables and constraints, and LoginForm shows what it gets
     if (error instanceof z.ZodError) {
       return NextResponse.json(
         { error: "please enter your email address and password" },

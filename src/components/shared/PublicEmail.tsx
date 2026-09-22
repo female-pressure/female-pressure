@@ -3,16 +3,15 @@
 import { useEffect, useRef, type MouseEvent } from "react"
 
 /*
- * Renders a public email as a working mailto: link while keeping the clean
- * address out of the served HTML, as a speed bump against bulk spam harvesters
- * that regex raw HTML and don't run JS. Two halves:
- *   - visible text is server-rendered with a display:none decoy, so it reads
- *     and copies correctly but greps as a poisoned address
- *   - the real mailto: href is assembled client-side after mount
- * This only works while callers pass the split user/domain (never a whole
- * member object or clean address) across the server/client boundary, and the
- * parent stays a server component. Pass the clean address in and the protection
- * silently becomes a no-op. Does not stop a headless browser that runs JS.
+ * A working mailto: link whose clean address is not in the served html — a
+ * speed bump against bulk harvesters, which regex the html and run no js. The
+ * visible text carries a display:none decoy, so it reads and copies correctly
+ * but greps as a poisoned address, and the real href is assembled in the
+ * browser.
+ *
+ * It holds only while callers pass the split user/domain across the boundary,
+ * never a whole address: hand it a clean one and the protection is silently a
+ * no-op. A headless browser that runs js is not stopped either way.
  */
 
 interface Props {

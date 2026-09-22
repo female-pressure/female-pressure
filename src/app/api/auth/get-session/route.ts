@@ -7,9 +7,6 @@ import {
 } from "@/lib/auth-plugin"
 import { logError } from "@/lib/log"
 
-/**
- * Helper to create a response that deletes the session cookie
- */
 function createInvalidSessionResponse(hasCookie: boolean) {
   const response = NextResponse.json({ session: null, user: null })
 
@@ -28,9 +25,8 @@ function createInvalidSessionResponse(hasCookie: boolean) {
 }
 
 /**
- * Custom get-session endpoint that reads from database.
- * Implements rolling expiration - refreshes session if older than 1 day.
- * Deletes the cookie if session is invalid or user is not allowed.
+ * The session as the database has it, with rolling expiration: refreshed when
+ * older than a day, cookie deleted when it is invalid or not allowed.
  */
 export async function GET(request: NextRequest) {
   // Check if session cookie exists
@@ -80,11 +76,8 @@ export async function GET(request: NextRequest) {
 
     return response
   } catch (error) {
-    // Error during validation - delete cookie and return null.
-    //
-    // Logged because the answer is indistinguishable from "no session": a
-    // database outage signs every member out silently, and without this line
-    // there is nothing to say that is what happened.
+    // a failed read is indistinguishable from "no session", so a database
+    // outage would sign everyone out silently — logged, or nothing says so
     logError(error)
     return createInvalidSessionResponse(hasCookie)
   }

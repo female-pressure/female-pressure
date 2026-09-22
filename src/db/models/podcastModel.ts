@@ -185,10 +185,9 @@ WHERE number = $10 AND is_special = $11
 }
 
 /*
- * What a re-import from SoundCloud is allowed to overwrite, and nothing else.
- * member_id, recording_artist, special_title, comment and podcast_link are in
- * neither statement, so a re-fetch cannot lose the editorial work on a row the
- * way updatePodcast would.
+ * What a re-import from SoundCloud may overwrite, and nothing else: member_id,
+ * recording_artist, special_title, comment and podcast_link appear in neither
+ * statement, so a re-fetch cannot lose the editorial work on a row.
  */
 const updatePodcastImport = async (
   number: number,

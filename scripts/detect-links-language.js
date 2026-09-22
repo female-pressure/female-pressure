@@ -2,36 +2,23 @@
 /* eslint-disable no-console */
 
 /**
- * Detect the likely content language of every link in fp_admin.links and write
- * a review CSV. This NEVER writes to the database -- it only reads links and
- * proposes a language code for you to review, then hand-copy the ones you
- * accept into your set-links-language.sql override list.
+ * Proposes a content language for every link in fp_admin.links and writes a
+ * review CSV. It never writes to the database: accepted rows are hand-copied
+ * into set-links-language.sql.
  *
- * How it decides (best-effort, in priority order):
- *   1. hreflang alternates  -> if a site advertises >= 2 languages, propose the
- *      slash-joined set (e.g. "de/en") and flag it multilingual.
- *   2. country-code TLD      -> .de/.at -> de, .fr -> fr, .es -> es, .se -> sv ...
- *      (vanity/ambiguous TLDs like .fm .me .so .co .ch .be are ignored).
- *   3. <html lang="..">      -> used on real sites (skipped on social platforms,
- *      where the tag reflects the viewer's UI language, not the org's).
- *   4. og:locale meta        -> weakest fallback.
- * Links on shared platforms (instagram, facebook, soundcloud, linktr.ee,
- * wordpress.com, tumblr, substack, ...) get NO page-derived guess (blank
- * proposed, never flagged changed) -- their page language is the viewer's, not
- * the org's. A failed/blocked fetch is treated the same. Trust your own
- * knowledge there. A structural ccTLD (.de/.fr/...) still counts in both cases.
+ * In priority order: hreflang alternates [two or more languages give the
+ * slash-joined set, flagged multilingual]; country-code TLD [vanity ones like
+ * .fm .me .so .co .ch .be ignored]; <html lang>; og:locale.
  *
- * Connection: uses the same env vars as scripts/export-db-functions.js
- * (PGHOST, PGUSER, PGDATABASE, PGOPTIONS) + .pgpass. Set DATABASE_URL to override.
+ * Shared platforms [instagram, soundcloud, linktr.ee, …] and failed fetches
+ * get no page-derived guess, blank and never flagged: their page language is
+ * the viewer's. A ccTLD still counts there.
  *
- * Usage:
- *   node detect-links-language.js [output.csv]
- *     (default output: links-language-proposals.csv in the current directory)
+ * Connection as in export-db-functions.js, or DATABASE_URL.
+ * Usage: node detect-links-language.js [output.csv]
  *
- * Review the CSV sorted by "changed" then "confidence": eyeball every row where
- * proposed differs from current, trusting high-confidence rows and scrutinising
- * low-confidence / platform ones. Blank "proposed" = no signal found; keep the
- * current value.
+ * Review sorted by "changed" then "confidence"; a blank proposal means no
+ * signal, so keep the current value.
  */
 
 import pg from "pg"
@@ -214,10 +201,9 @@ function derive(row, sig) {
       ? CCTLD_LANG[tld]
       : ""
 
-  // Page-derived signals (html lang / og:locale / hreflang) are only trusted on
-  // a real site we actually reached: NOT on a shared platform (its page language
-  // is the viewer's, and it ships a big hreflang switcher) and NOT on a
-  // failed/blocked fetch. A ccTLD is structural, so it survives both.
+  // page-derived signals are trusted only on a real site actually reached:
+  // not on a shared platform, whose language is the viewer's and whose hreflang
+  // switcher is huge, and not on a failed fetch. a ccTLD survives both
   const usePage = !platform && !fetchFailed
   const hl = usePage ? iso2(sig.htmlLang) : ""
   const og = usePage ? iso2(sig.ogLocale) : ""

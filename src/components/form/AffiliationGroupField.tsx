@@ -42,15 +42,12 @@ interface Props {
   values: Affiliation[]
   onChange: (values: Affiliation[]) => void
   maxFields: number
-  // a refused save is only ever traced to the affiliations group as a whole,
-  // never to one row: the error carries no value and no rank. it marks the
-  // link inputs, not the names, because every rule the database has about an
-  // affiliation name (length, duplicates) is already checked per row before
-  // the save
+  // a refused save is traced to the group, never to one row — the error
+  // carries no value and no rank. it marks the links, not the names: every
+  // rule about a name is already checked per row before the save
   hasError?: boolean
-  // the column the database named for this field, where it named one, in the
-  // form's spelling. it decides which of the two inputs of a row is marked;
-  // with no column named the links are, as above.
+  // the column the database named, in the form's spelling: it decides which of
+  // a row's two inputs is marked, the links when there is none
   refusedColumn?: string
   readOnly?: boolean
   placeholder?: string

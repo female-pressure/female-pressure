@@ -59,9 +59,8 @@ export async function updateMemberProfileAsAdmin(
     }
   }
 
-  // yearDeceased is superadmin-only, so it stays out of the shared member
-  // schema and is validated here: empty clears it (null), otherwise it has to
-  // pass the range the database checks -- see isYearDeceasedValid.
+  // yearDeceased is superadmin-only, so it stays out of the shared schema and
+  // is checked here: empty clears it, anything else passes the database's range
   const trimmedYear = yearDeceased.trim()
   if (!isYearDeceasedValid(trimmedYear)) {
     return {
@@ -93,10 +92,8 @@ export async function updateMemberProfileAsAdmin(
   }
 
   try {
-    // one transaction for the whole save: yearDeceased, the profile fields and
-    // the catalog writes inside updateMemberProfile all run on the same client.
-    // for a not-yet-consented legacy member it flips gdpr_consent on first and
-    // back off at the end.
+    // one transaction for the whole save, yearDeceased and the catalog writes
+    // included; for a legacy member it flips gdpr_consent on and back off
     const profile = await withLegacyConsentBypass(memberId, async (client) => {
       await updateMember(memberId, { yearDeceased: yearDeceasedValue }, client)
       const result = await updateMemberProfile(
@@ -104,9 +101,8 @@ export async function updateMemberProfileAsAdmin(
         { ...validatedFields.data, links: validatedFields.data.links ?? [] },
         client
       )
-      // a failed catalog write has aborted the transaction, so the legacy
-      // flip-back would fail with 25P02 and replace the real errors. throwing
-      // rolls back before it runs.
+      // a failed catalog write aborts the transaction, so the flip-back would
+      // fail with 25P02 and hide the real errors; throwing rolls back first
       if (result.isErr()) {
         throw new RolledBackErrors(result.error)
       }
@@ -118,9 +114,9 @@ export async function updateMemberProfileAsAdmin(
       if (error.errors.some((e) => e instanceof MemberNotFoundError)) {
         return { success: false, error: memberDeletedDuringEditError }
       }
-      // admins read postgres's own text and look the failure up in the log,
-      // so they get the raw error where a member gets the safe message. the
-      // aborted-transaction errors after the first failure are left out.
+      // admins get postgres's own text, which they can look up in the log,
+      // where a member gets the safe message; the aborted-transaction errors
+      // after the first failure are left out
       const errors = error.errors.filter((e) => !isAbortedTransaction(e))
       const refused = refusedColumns(errors, schema.shape)
       return {
@@ -138,11 +134,9 @@ export async function updateMemberProfileAsAdmin(
       .map(camelCase)
       .filter((field) => field === "yearDeceased" || field in schema.shape)
     const described = describeDatabaseError(error, fields, schema.shape)
-    // a domain violation the app should have caught still becomes an inline
-    // field error, same as for a member. anything else shows admins postgres's
-    // own text rather than a reference code, with the refused field outlined:
-    // they can read it and look the failure up in the log.
-    // describeDatabaseError has logged it either way.
+    // a domain violation the app should have caught becomes an inline field
+    // error, as for a member; anything else shows postgres's own text with the
+    // refused field outlined. describeDatabaseError logs it either way
     if (!("error" in described)) {
       return { success: false, ...described }
     }

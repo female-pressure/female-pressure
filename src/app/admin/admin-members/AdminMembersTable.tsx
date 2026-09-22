@@ -70,9 +70,8 @@ function formatStatusLabel(status: string) {
   return STATUS_LABELS[status] ?? status.replace(/_/g, " ")
 }
 
-// invite-origin rows get a small "i" bubble in the table (tooltip spells it out;
-// the word also appears in the detail view). tooltip/search show the invited
-// admin level.
+// invite-origin rows carry a small "i" bubble; tooltip and search show the
+// invited admin level
 function invitedNote(member: AdminMemberRow): string | null {
   if (!member.invited) {
     return null
@@ -106,9 +105,8 @@ interface Props {
   // pre-selected work-field filter (e.g. arriving from a work field's member
   // count on the edit work fields page via ?workfield=)
   initialWorkFields?: string[]
-  // pre-selected music-genre filters, arriving from the edit music genres page:
-  // ?genre= from a genre's or a category's own member count, ?genrecategory=
-  // from a category's family count on the categories tab
+  // from the edit music genres page: ?genre= from a genre's or category's own
+  // member count, ?genrecategory= from a category's family count
   initialGenres?: string[]
   initialGenreCategories?: string[]
   // pre-selected pronouns filter, arriving from a set's member count on the
@@ -331,10 +329,9 @@ const AdminMembersTable = ({
   adminMemberId,
 }: Props) => {
   const router = useRouter()
-  // your own lock opens like a free row (the lock route says so too), so only
-  // another admin's lock makes a row look locked. the id comes from the page:
-  // useSession() has no session while the server renders, so the html greyed
-  // your own row and hydration never took the class off again
+  // your own lock opens like a free row, so only another admin's lock greys a
+  // row. the id comes from the page: useSession() has no session during the
+  // server render, so the html greyed your own row and hydration kept it
   const isLockedByOther = (member: AdminMemberRow) =>
     !!member.locked_by && String(member.locked_by_id) !== adminMemberId
   const [term, setTerm] = useState("")
@@ -358,10 +355,10 @@ const AdminMembersTable = ({
   const pronounsParam = searchParams.get("pronouns")
   const overParam = searchParams.get("over")
 
-  // ?pronouns= arrives from a set's member count on the edit pronouns page.
-  // initialPronouns covers the first render, but coming back to this table from
-  // that page does not always remount it - the client keeps the state the admin
-  // left behind - so the preselection has to react to the parameter itself
+  // ?pronouns= comes from a set's member count on the edit pronouns page.
+  // initialPronouns covers the first arrival, but coming back from that page
+  // often keeps the table as it was, so the preselection has to follow the
+  // parameter rather than the first render
   useEffect(() => {
     if (pronounsParam === null) {
       return
@@ -522,11 +519,10 @@ const AdminMembersTable = ({
   }
 
   const togglePronounsFilter = (pronouns: string) => {
-    // the parameter only describes the preselection this table arrived with.
-    // once the admin changes the filter it is dropped with a shallow history
-    // update - no navigation, so every other filter survives - and clicking the
-    // same member count again becomes a real change of the parameter, which the
-    // effect above picks up
+    // the parameter only describes the preselection the table arrived with.
+    // changing the filter drops it from the url without navigating, so the
+    // other filters survive — and clicking the same member count again then
+    // counts as a change again
     const params = new URLSearchParams(window.location.search)
     if (params.has("pronouns")) {
       params.delete("pronouns")
@@ -564,9 +560,8 @@ const AdminMembersTable = ({
     setSelectedCities(remove)
   }
 
-  // the open member and its tab live in the url, so a reload reopens them. a
-  // shallow history update like the filters above - no navigation, every other
-  // parameter survives. panel is only written for the account tab.
+  // the open member and its tab live in the url, so a reload reopens them —
+  // shallow, like the filters above. panel is written for the account tab only
   const writePanelParams = (
     memberId: number | null,
     panel: SettingsPanel | null

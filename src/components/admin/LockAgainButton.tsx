@@ -12,10 +12,9 @@ interface Props {
 }
 
 /*
- * shown in an admin detail panel once its edit lock is lost. the panel stays
- * read-only until this locks the record again, which only works while no other
- * admin holds it; while one does, a note takes the button's place. the flash
- * says why.
+ * Offered in a detail panel once its edit lock is lost: the panel stays
+ * read-only until this takes the record again, which works only while no other
+ * admin holds it — while one does, a note takes the button's place.
  */
 export default function LockAgainButton({
   onClick,

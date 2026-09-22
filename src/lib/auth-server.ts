@@ -19,10 +19,9 @@ export class AuthenticationError extends Error {}
 
 interface SessionUser {
   memberId?: string
-  // not optional: a session only exists for member_status > 'approved', and slug
-  // is null only below admin_only. the database enforces the halves do not meet,
-  // since update_members refuses admin_only and member without a display_name,
-  // and display_name is what generates slug_raw and so slug
+  // not optional: a session exists only above 'approved' and slug is null only
+  // below admin_only, and update_members refuses those without a display_name,
+  // which is what generates slug
   slug: string
   role: Role
   isAdmin: boolean
@@ -32,13 +31,11 @@ interface SessionUser {
 
 interface Session {
   user: SessionUser
-  needsRefresh?: boolean // Flag to indicate if cookie should be refreshed
-  // Raw token from the session cookie. Always set: auth() returns null when
-  // there is no cookie, so a Session always carries the token it was built from.
+  needsRefresh?: boolean
+  // always set: auth() returns null when there is no cookie
   sessionToken: string
 }
 
-// Helper to parse cookies from header
 function parseCookies(cookieHeader: string): Record<string, string> {
   const cookies: Record<string, string> = {}
   cookieHeader.split(";").forEach((cookie) => {
@@ -50,14 +47,13 @@ function parseCookies(cookieHeader: string): Record<string, string> {
   return cookies
 }
 
-// next's own errors - notFound(), redirect(), the dynamic-rendering bailouts -
-// travel as thrown errors carrying a digest. a database error carries none.
+// next's own errors [notFound, redirect, bailouts] carry a digest, a database
+// error does not
 const hasDigest = (error: unknown) =>
   typeof (error as { digest?: unknown } | null)?.digest === "string"
 
 /**
- * Get the current session on the server side.
- * Looks up session in database and fetches fresh user data.
+ * The current session: looked up in the database, with fresh user data.
  */
 export async function auth(): Promise<Session | null> {
   try {
@@ -68,7 +64,6 @@ export async function auth(): Promise<Session | null> {
       return null
     }
 
-    // Parse cookies and get the session token
     const cookies = parseCookies(cookieHeader)
     const sessionToken = cookies[SESSION_COOKIE_NAME]
 
@@ -76,29 +71,25 @@ export async function auth(): Promise<Session | null> {
       return null
     }
 
-    // Look up session in database
     const dbSession = await getSessionByToken(sessionToken)
 
     if (!dbSession) {
-      // Session not found in database
       return null
     }
 
-    // Check if session is expired
     if (isSessionExpired(dbSession)) {
       return null
     }
 
-    // Fetch fresh user data from database
+    // fresh user data: the member may be gone or deactivated by now
     const member = await getMemberById(dbSession.member_id.toString())
     if (!member) {
-      // User no longer exists or is deactivated
       return null
     }
 
     const role = (member.role as Role) || "member"
 
-    // Check if session needs refresh (rolling expiration)
+    // rolling expiration
     const needsRefresh = sessionNeedsRefresh(dbSession)
 
     return {
@@ -114,15 +105,10 @@ export async function auth(): Promise<Session | null> {
       sessionToken,
     }
   } catch (error) {
-    // Session fetch failed, return null.
-    //
-    // Logged because the answer is indistinguishable from "no session", the
-    // same as in api/auth/get-session: this is the session read behind every
-    // guarded route, action and page, so a database outage signs everyone out
-    // at once and without this line nothing says so.
-    //
-    // Only errors of our own: next's control-flow and bailout errors travel
-    // through here carrying a digest, and are not failures.
+    // a failed read is indistinguishable from "no session", and this read sits
+    // behind every guarded route, so a database outage signs everyone out at
+    // once — logged, or nothing would say so. next's own errors are not
+    // failures.
     if (!hasDigest(error)) {
       logError(error)
     }
@@ -132,8 +118,7 @@ export async function auth(): Promise<Session | null> {
 
 /**
  * The superadmin rule, with the session for callers that need the acting
- * admin's own id afterwards. One implementation, so requireSuperadmin below and
- * anything that needs the session cannot drift apart.
+ * admin's id. One implementation, so it cannot drift from requireSuperadmin.
  */
 export async function requireSuperadminSession() {
   const session = await auth()
@@ -147,8 +132,7 @@ export async function requireSuperadminSession() {
 }
 
 /**
- * The same rule for the server actions, which put the message into their own
- * { success, error } result: the problem, or null when the caller may proceed.
+ * The same rule for server actions: the problem, or null to proceed.
  */
 export async function requireSuperadmin() {
   const { problem } = await requireSuperadminSession()
@@ -156,24 +140,18 @@ export async function requireSuperadmin() {
 }
 
 /**
- * Section guard for admin API routes. Returns the response to return when the
- * caller may not proceed: 401 when nobody is logged in, 403 when someone is but
- * their admin level is below the section's minimum.
+ * Section guard for admin API routes: 401 when nobody is logged in, 403 when
+ * the admin level is below the section's minimum.
  *
- * The level comes from ADMIN_SECTION_MIN_LEVEL, the same map the header menu
- * and the section layouts read, so an endpoint can never disagree with the menu
- * that offers it or the page that hosts it. Hardcoding a role here is what would
- * let them drift.
- *
- * requireSuperadmin stays for the server actions, which want the role itself
- * rather than a section, and shape their own { success, error } result.
+ * The level comes from ADMIN_SECTION_MIN_LEVEL, the map the header menu and the
+ * section layouts read too, so an endpoint cannot disagree with the menu that
+ * offers it. Server actions use requireSuperadmin instead.
  */
 export async function requireAdminSection(
   section: keyof typeof ADMIN_SECTION_MIN_LEVEL
 ) {
   const session = await auth()
-  // memberId rather than user, matching what the routes checked before this was
-  // shared, and what a route needing the admin's own id goes on to use
+  // memberId rather than user: it is what a route needing the admin's id uses
   if (!session?.user?.memberId) {
     return {
       denied: NextResponse.json({ error: notLoggedInProblem }, { status: 401 }),
@@ -190,14 +168,13 @@ export async function requireAdminSection(
 }
 
 /**
- * The path the browser asked for, as the proxy recorded it in its header. A
- * layout or a page cannot read the url it is rendering, so a guard that needs it
- * (to send a ?next= along to the login page) takes it from here. Null when the
- * request did not go through the proxy's matcher.
+ * The path the browser asked for, from the proxy's header: a layout or page
+ * cannot read its own url, so a guard needing it for ?next= takes it from here.
+ * Null when the request missed the proxy's matcher.
  *
- * Pair it with endedSessionLoginUrl: reaching a guard at all means the proxy saw
- * a session cookie, so a session that is gone by now expired or was ended, which
- * is what session=ended tells the login page.
+ * Pair it with endedSessionLoginUrl: reaching a guard means the proxy saw a
+ * cookie, so a session gone by now expired or was ended — what session=ended
+ * tells the login page.
  */
 export async function requestedPath() {
   const hdrs = await headers()
@@ -205,19 +182,13 @@ export async function requestedPath() {
 }
 
 /**
- * Page guard for admin sections. Used by the per-section admin layouts to block
- * direct URL access, mirroring the header menu's canAccess check so the two stay
- * consistent.
+ * Page guard for the admin section layouts, mirroring the header menu's
+ * canAccess check. Two refusals: nobody logged in goes to the login page, a
+ * missing session not a denied one; too low a level gets forbidden().
  *
- * Two different refusals, the same split the admin layout makes: nobody logged
- * in goes to the login page, because that is a missing session and not a denied
- * one, while an admin whose level is below `minimum` gets the forbidden()
- * interrupt (which renders app/forbidden.tsx).
- *
- * The middleware cannot make the first call: it only sees whether a session
- * cookie exists. An expired or revoked session still carries one, so it arrives
- * here, and without the redirect it would be told it is not authorized when what
- * it needs is to log in again.
+ * The middleware cannot make that first call — it only sees whether a cookie
+ * exists, and an expired session still carries one, so it arrives here and
+ * would be told it is not authorized when it needs to log in again.
  */
 export async function requireAdminLevel(minimum: AdminLevel): Promise<void> {
   const session = await auth()

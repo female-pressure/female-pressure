@@ -20,12 +20,10 @@ const UNACCENT_PATTERN = new RegExp(
 )
 
 /**
- * Fold a value the way `fp_admin.lt_unaccent` folds it in SQL: trimmed, lower
- * case, unaccented. The NFD strip handles every accent Unicode writes as a
- * separate combining mark; the generated map handles the letters it does not,
- * which postgres's unaccent dictionary does fold (ss for the sharp s, o for
- * the slashed o, ae for the ash). Keeping the two sides in step is what
- * `yarn generate-unaccent-map` is for.
+ * Folds a value as `fp_admin.lt_unaccent` does in SQL: trimmed, lower case,
+ * unaccented. NFD strips every accent Unicode writes as a combining mark; the
+ * generated map covers the letters it cannot [ss, o, ae], which postgres's
+ * unaccent dictionary folds. `yarn generate-unaccent-map` keeps them in step.
  */
 export const normalizeForSearch = (value: string): string =>
   value
@@ -39,17 +37,15 @@ export const normalizeForSearch = (value: string): string =>
     .replace(/[\u0300-\u036f]/g, "")
 
 /**
- * normalizeForSearch with every separator dropped, so "dj lag", "DJ-Lag" and
- * "DJ_Lag" all become "djlag" and find each other. The SQL twin is
- * `fp_admin.flat_name`.
+ * normalizeForSearch without separators, so "dj lag", "DJ-Lag" and "DJ_Lag" all
+ * become "djlag". The SQL twin is `fp_admin.flat_name`.
  */
 export const flattenForSearch = (value: string): string =>
   normalizeForSearch(value).replace(/[^\p{L}\p{N}]+/gu, "")
 
 /**
- * Build a matcher for one search term. Separator-insensitive, except when the
- * term is nothing but separators - "@" has to keep matching email addresses
- * instead of flattening to "" and matching every row.
+ * A matcher for one term, separator-insensitive — except for a term that is
+ * only separators: "@" must match addresses, not flatten to "" and match all.
  */
 export const searchTermMatcher = (term: string) => {
   const flatTerm = flattenForSearch(term)
@@ -72,11 +68,10 @@ export const stripHtml = (html: string): string => html.replace(/<[^>]*>/g, " ")
 
 // the needle is already normalized; the haystack still has to be
 /**
- * A url with the final label of its host removed, so "example.com/x" becomes
- * "example/x". Bare terms are matched against this: "com" and "org" stop
- * matching the suffix that nearly every url carries, while a host word like
- * "instagram" and anything in the path still match. A regex, not the public
- * suffix list, so "co.uk" loses only the "uk".
+ * A url without the final label of its host: "example.com/x" becomes
+ * "example/x", so a bare "com" stops matching nearly every url while host words
+ * and paths still match. A regex, not the public suffix list, so "co.uk" loses
+ * only the "uk".
  */
 const urlWithoutTld = (url: string): string => {
   const parts = /^([a-z][\w+.-]*:\/\/)?([^/?#]*)(.*)$/.exec(url)
@@ -87,10 +82,9 @@ const urlWithoutTld = (url: string): string => {
   return scheme + host.replace(/\.[a-z]{2,24}$/, "") + rest
 }
 
-// a dot or a slash means the reader typed part of a url and meant it literally;
-// a bare word did not, and matching it against the whole url turns "com" into
-// half the links page — a match nobody can see, since the rows show the title
-// and keep the url in the href
+// a dot or slash means a url was typed and meant literally; a bare word was
+// not, and "com" against the whole url would match half the links page —
+// invisibly, since the rows show the title and keep the url in the href
 const URL_SHAPED = /[./]/
 
 const urlMatcher = (term: string) => {
@@ -109,10 +103,9 @@ export const isSearchTerm = (term: string): boolean =>
 // each matcher below takes the term as the user typed it, normalizes it once,
 // and returns a predicate to run over the rows
 
-// a title is a name, where separators are noise, so it is matched flattened.
-// a url is structured — the dots separate labels — so it is never flattened,
-// and ".com" keeps matching a literal ".com" rather than the "com" inside
-// "commons".
+// a title is a name, so separators are noise and it is matched flattened; a
+// url is structured, so ".com" keeps matching a literal ".com" and not the
+// "com" inside "commons"
 export const linkMatcher = (term: string) => {
   const matches = searchTermMatcher(term)
   const matchesUrl = urlMatcher(term)
@@ -120,10 +113,9 @@ export const linkMatcher = (term: string) => {
     matches(link.link_name ?? "") || matchesUrl(link.link)
 }
 
-// true when the row matched only through its url. the row shows the title and
-// keeps the url in the href, so such a match is invisible to the reader and has
-// to be said out loud - the podcast pages do the same for a hit in the
-// tracklist or the description.
+// true when the row matched only through its url: the row shows the title, so
+// that match is invisible and has to be said out loud, as the podcast pages do
+// for a hit in the tracklist
 export const linkUrlOnlyMatch = (term: string) => {
   const matches = searchTermMatcher(term)
   const matchesUrl = urlMatcher(term)
@@ -163,10 +155,9 @@ type PodcastSearchEntry = {
 export const buildPodcastSearchEntry = (
   podcast: Podcast
 ): PodcastSearchEntry => {
-  // flattened per track and per field, then joined with spaces the flattened
-  // term cannot contain: a search crosses word boundaries inside one track or
-  // one field, which is what makes "dj lag" find "DJ_Lag", but it cannot run
-  // from one track into the next or from one field into another.
+  // flattened per track and field, then joined with spaces a flattened term
+  // cannot contain: "dj lag" finds "DJ_Lag" inside one field, but a match
+  // cannot run from one track or field into the next
   const tracklist = podcast.tracklist.map(flattenForSearch).join(" ")
   const description = flattenForSearch(stripHtml(podcast.description_html))
   const blob = [
@@ -180,9 +171,8 @@ export const buildPodcastSearchEntry = (
   return { number: String(podcast.number), blob, tracklist, description }
 }
 
-// "#10" asks for an episode number and matches it exactly, finding nothing if
-// there is no such episode. every other term, a bare number included, is a
-// full-text search over the blob.
+// "#10" matches that episode number exactly, finding nothing if there is none;
+// every other term, bare numbers included, searches the blob
 const EPISODE_NUMBER = /^#(\d+)$/
 
 export const matchPodcasts = <T>(

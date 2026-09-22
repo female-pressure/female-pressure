@@ -4,20 +4,14 @@ import { urlKey } from "./validators"
 
 /*
  * The groups on a profile whose entries must not repeat, mirroring the unique
- * indexes on fp_admin.names:
+ * indexes on fp_admin.names: (member_id, name_type, name) for aliases and
+ * bands, (member_id, name_type, web_link), both for everything but booking
+ * contacts, and (member_id, region_project, name, email, web_link, phone),
+ * NULLS NOT DISTINCT, for those.
  *
- *   names_member_id_name_type_name_idx      UNIQUE (member_id, name_type, name)
- *     — this is the one that covers aliases and bands
- *   names_member_id_name_type_web_link_idx  UNIQUE (member_id, name_type, web_link)
- *     both WHERE name_type <> 'booking_contact'
- *   names_member_id_region_project_name_email_web_link_phone_idx
- *     UNIQUE (member_id, region_project, name, email, web_link, phone)
- *     NULLS NOT DISTINCT, WHERE name_type = 'booking_contact'
- *
- * Deliberately tighter than those indexes, per the app/db parity rule: urlKey
- * folds together links the index compares as different strings (example.com and
- * www.example.com), which is the duplicate members actually add. The indexes
- * stay as the second line of defence.
+ * Deliberately tighter than the indexes: urlKey folds together links they
+ * compare as different strings [example.com and www.example.com], which is the
+ * duplicate members actually add. The indexes stay as the second defence.
  */
 
 // the fields this reads. narrower than Member so a test can build a case
@@ -33,20 +27,16 @@ const repeats = (list: string[]) => {
 }
 
 /**
- * Which groups on this profile contain a repeated entry, by field name —
- * ["affiliations", "links"] and so on, empty when nothing collides.
- *
- * The groups that collide, not just whether any do: a duplicate is not a schema
- * failure, so it never reaches invalidFields, and naming the group here is what
- * keeps the note above the save button from going silent.
+ * Which groups hold a repeated entry, by field name, empty when none do. The
+ * groups themselves, because a duplicate is no schema failure and never
+ * reaches invalidFields — without them the note above the save button is mute.
  */
 function fieldsWithDuplicates(profile: ProfileGroups): string[] {
   const affiliations = profile.affiliations ?? []
   const fields: string[] = []
 
-  // plain string lists. AddableField already compares them with
-  // trim().toLowerCase() while the member types, so the same normalisation here
-  // keeps its red field and the greyed save button in agreement.
+  // AddableField compares them with trim().toLowerCase() while the member
+  // types, so the same folding here keeps field and save button in agreement
   if (repeats((profile.aliases ?? []).map((a) => a.trim().toLowerCase()))) {
     fields.push("aliases")
   }

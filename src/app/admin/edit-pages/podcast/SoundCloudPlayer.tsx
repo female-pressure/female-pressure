@@ -11,14 +11,13 @@ type Props = {
 }
 
 /*
- * The admin preview is gated like every public embed, so an admin's own ip does
- * not reach soundcloud just by opening the form. The oembed lookup runs
- * server-side in api/admin/podcast/fetch; the cover is downloaded later, on
- * save, and only the stored assets file is shown here. A fetched-but-unsaved
- * thumbnail never becomes an img src.
+ * The admin preview is gated like every public embed, so opening the form does
+ * not send an admin's ip to soundcloud. The oembed lookup runs server-side and
+ * the cover is downloaded on save, so only the stored assets file is shown
+ * here — a fetched but unsaved thumbnail never becomes an img src.
  *
- * Consent is per provider and per tab, so an admin who has already loaded a
- * player on the public podcast page will not be asked again here.
+ * Consent is per provider and per tab, so an admin who loaded a player on the
+ * public podcast page is not asked again.
  */
 const SoundCloudPlayer = ({
   embed,

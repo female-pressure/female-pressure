@@ -1,10 +1,8 @@
-// The account-creation link is the one part of this email that MUST always be
-// present and correct. Therefore, the link, the instruction line that introduces it
-// and the validity notice are composed here and are NOT part of the admin-editable text.
-// Admins only edit the intro (welcome) and the outro (closing / personal note);
-// everything else is assembled by composeApproveEmail(). This module is imported by
-// both the admin UI (for the live preview) and the send endpoint, so the preview and
-// the sent email can never drift apart.
+// The account-creation link is the one part that must always be there and
+// correct, so it, its instruction line and the validity notice are composed
+// here and cannot be edited: admins write only the welcome and the closing.
+// The admin preview and the send endpoint both import this, so what is shown
+// and what is sent cannot drift apart.
 
 import { ADMIN_SIGNOFF } from "./signature"
 

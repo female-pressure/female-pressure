@@ -1,13 +1,12 @@
 /**
- * A redirect that only tidies the address, the same page reached another way:
- * http becomes https, "www." is added or dropped, a trailing slash is added or
- * dropped. On the member link queue any admin may apply those; every other
- * redirect is a superadmin's call [decided 2026-09-20].
+ * A redirect that only tidies the address — http to https, "www." added or
+ * dropped, a trailing slash added or dropped — so the same page is reached
+ * another way. Any admin may apply those; every other redirect is a
+ * superadmin's [decided 2026-09-20].
  *
- * A change of letter case in the path is not cosmetic: paths are case-sensitive
- * in general, so /deriva and /Deriva can be two pages. https to http is not
- * cosmetic either. Used by the page to show the button and by the server to
- * refuse it, so the two cannot disagree.
+ * A change of letter case is not cosmetic: paths are case-sensitive, so
+ * /deriva and /Deriva can be two pages. https to http is not either. The page
+ * shows the button by this and the server refuses by it, so they agree.
  */
 export const isCosmeticRedirect = (from: string, to: string): boolean => {
   let before: URL

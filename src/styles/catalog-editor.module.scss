@@ -1,7 +1,7 @@
 @use "variables.module" as v;
 
-// entry row: name | move-category | member count | save | delete
-// name and category share the space equally, matching the add-an-entry row
+// entry row: name | move-category | member count | save | delete. name and
+// category share the space, as in the add row
 $field-grid: minmax(0, 1fr) minmax(0, 1fr) 160px 100px 100px;
 
 // tab row modelled on the edit-members detail-panel toggle, sized to read as h2
@@ -94,9 +94,8 @@ $field-grid: minmax(0, 1fr) minmax(0, 1fr) 160px 100px 100px;
   color: v.$deceased;
 }
 
-// same column tracks as the entry rows below (the trailing count/save/delete
-// columns stay empty here), so the two add fields line up with and match the
-// width of the name + category columns beneath them
+// the entry rows' column tracks, trailing columns empty, so the two add fields
+// line up with the name and category below
 .addRow {
   display: grid;
   grid-template-columns: $field-grid;
@@ -105,8 +104,7 @@ $field-grid: minmax(0, 1fr) minmax(0, 1fr) 160px 100px 100px;
   margin-bottom: v.$small-gap;
 }
 
-// a label stacked above its input / select. no flex gap — the shared .label
-// already carries its own margin-bottom
+// a label above its input; no flex gap, .label carries its own margin
 .addField {
   display: flex;
   flex-direction: column;
@@ -166,9 +164,8 @@ $field-grid: minmax(0, 1fr) minmax(0, 1fr) 160px 100px 100px;
   gap: v.$mini-gap;
 }
 
-// name input keeps the default 400px form width, the count sits right beside it,
-// and the save/delete actions stay on the same row (the row grows wider than
-// 700px as needed rather than wrapping)
+// the name input keeps the 400px form width, the count sits beside it and the
+// actions stay on the row, which grows past 700px rather than wrapping
 .categoryRow {
   display: flex;
   flex-wrap: nowrap;
@@ -211,8 +208,7 @@ $field-grid: minmax(0, 1fr) minmax(0, 1fr) 160px 100px 100px;
   }
 }
 
-// beat the shared .input 400px cap (equal specificity) so inputs fill their
-// grid column
+// beats the shared .input 400px cap, so inputs fill their column
 .nameInput.nameInput {
   max-width: 100%;
 }
@@ -265,10 +261,9 @@ $field-grid: minmax(0, 1fr) minmax(0, 1fr) 160px 100px 100px;
   max-width: 400px;
 }
 
-// the pre-launch rename caution both catalog editors show above their tabs.
-// on work fields only the leaves are migration mapping targets, on music genres
-// the categories are too, so the two pages word it differently.
-// TODO: remove together with the warning markup before going into production
+// the pre-launch rename caution above both editors' tabs, worded differently
+// because only music genre categories are migration mapping targets.
+// TODO: remove with the warning markup before going into production
 .warning {
   max-width: v.$content-max-width;
   margin-bottom: v.$large-gap;
@@ -297,8 +292,7 @@ $field-grid: minmax(0, 1fr) minmax(0, 1fr) 160px 100px 100px;
   }
 }
 
-// the one-level undo for the last saved change. deliberately not a flash: it
-// stays until the next action or until it is used
+// the one-level undo: not a flash, it stays until used or superseded
 .undoRow {
   margin-bottom: v.$small-gap;
 }

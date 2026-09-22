@@ -74,10 +74,9 @@ const contactFieldMeta: Array<{
   { field: "phone", placeholder: "enter booking phone number", label: "phone" },
 ]
 
-// the fallback for an error that names no column: a domain violation names the
-// domain only, so its message is the one thing that says which of the three
-// kinds of value was refused. anything else - a client-side error, a reference
-// code - places nothing and leaves the whole contact marked, as before.
+// for an error that names no column: a domain violation names only the domain,
+// so its message is the one hint at which of the three values was refused.
+// anything else leaves the whole contact marked
 const fieldByMessage: Record<string, ContactValueField> = {
   [ambiguousUrlError]: "webLink",
   [invalidUrlError]: "webLink",
@@ -92,9 +91,9 @@ const refusedFieldOf = (
 ): ContactValueField | undefined =>
   messages?.map((message) => fieldByMessage[message]).find(Boolean)
 
-// the column the database named, where it named one, in the form's spelling.
-// it is checked against the three rather than trusted: a column this group has
-// no input for places nothing.
+// the column the database named, in the form's spelling. checked against the
+// three rather than trusted: a column this group has no input for places
+// nothing
 const refusedFieldOfColumn = (
   column: string | undefined
 ): ContactValueField | undefined => contactFields.find((f) => f === column)
@@ -146,17 +145,16 @@ const BookingContactGroup = ({
     [index: number]: boolean
   }>({})
 
-  // fields the user opened by hand on a group that has no value for them yet.
-  // a field folds back to its button once focus leaves the group while it is
-  // still empty.
+  // fields opened by hand; an empty one folds back to its button once focus
+  // leaves the group
   const [revealed, setRevealed] = useState<{
     [index: number]: Partial<Record<ContactValueField, boolean>>
   }>({})
 
   const inputRefs = useRef<Record<string, HTMLInputElement | null>>({})
-  // the ref mirrors the state so the group blur handler can see a reveal that
-  // is still in flight: opening a field unmounts the button that had focus,
-  // and the resulting blur must not fold the new field away again
+  // the blur handler has to see a field that is still being opened: opening it
+  // removes the button that had focus, and that blur must not fold the new
+  // field away again
   const pendingFocusRef = useRef<string | null>(null)
   const [pendingFocus, setPendingFocus] = useState<string | null>(null)
 
@@ -194,13 +192,11 @@ const BookingContactGroup = ({
   const hasRevealedContactField = (index: number): boolean =>
     contactFields.some((field) => revealed[index]?.[field])
 
-  // a contact field is on screen when it holds a value, when the user opened
-  // it, when it carries an error, and while the group has no contact value at
-  // all and the "at least one" error is showing. email is additionally the
-  // single ready-to-type field of a group that has no contact value yet —
-  // until the user opens one of the other two, which is a clear enough
-  // statement that they do not want the email field, so it steps aside and
-  // offers itself as a button instead
+  // a contact field shows when it holds a value, was opened, carries an error,
+  // or while the group is empty and the "at least one" error is up. email is
+  // also the ready-to-type field of an empty group — until another of the three
+  // is opened, which says clearly enough that email is not wanted, so it steps
+  // back to a button
   const isFieldVisible = (
     contact: BookingContact,
     index: number,
@@ -217,11 +213,9 @@ const BookingContactGroup = ({
   const revealField = (index: number, field: ContactValueField) => {
     const key = fieldKey(index, field)
     pendingFocusRef.current = key
-    // the new field is the only one the group needs to remember: anything the
-    // user actually filled stays on screen because it holds a value, and
-    // anything they opened and left empty closes again. clicking through the
-    // buttons therefore swaps one empty field for the next instead of piling
-    // them up
+    // only the new field is remembered: a filled one stays because it holds a
+    // value, an empty one closes again, so clicking through the buttons swaps
+    // one empty field for the next instead of piling them up
     setRevealed((prev) => ({ ...prev, [index]: { [field]: true } }))
     setPendingFocus(key)
   }
@@ -555,10 +549,9 @@ const BookingContactGroup = ({
   const handleFieldBlur = (index: number, field: EditableField) => {
     setFocusedIndex(null)
 
-    // the url is normalized when it is saved (host lowercased, trailing slash
-    // on a bare domain). apply it here so the field shows what will be stored
-    // rather than changing after the save. the rest of this handler works from
-    // the updated list, since setContacts has not landed yet.
+    // the url is normalized on save, so the field shows what will be stored
+    // rather than changing afterwards. the rest of the handler works from the
+    // updated list, setContacts has not landed yet
     let list = contacts
     if (field === "webLink") {
       const typed = (list[index]?.webLink ?? "").trim()
@@ -574,9 +567,8 @@ const BookingContactGroup = ({
       }
     }
 
-    // same reasoning as the url above: show what will be stored. this one also
-    // keeps the value inside what the fp_admin.tel domain accepts, so a stray
-    // space does not turn into a constraint error on save.
+    // as the url above, and it keeps the value inside fp_admin.tel, so a stray
+    // space is no constraint error on save
     if (field === "phone") {
       const typed = list[index]?.phone ?? ""
       if (typed) {
@@ -766,9 +758,8 @@ const BookingContactGroup = ({
               )}
             </div>
 
-            {/* the buttons for the contact fields that are not on screen sit
-                in the foot of the group, on the same line as the add/clear
-                square, so offering them costs the group no height */}
+            {/* the buttons for the hidden fields share the line with the
+                add/clear square, so offering them costs no height */}
             {renderRevealRow(index, hiddenContactFields)}
 
             {/* Add/Clear button */}

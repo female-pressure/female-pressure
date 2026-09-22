@@ -1,9 +1,7 @@
-// The three links in the duplicate-decline email are fixed and composed
-// server-side, exactly like the account-creation link in the accept email, so
-// an admin can't accidentally edit or break them. Admins edit the greeting,
-// intro and outro; the link block is assembled by composeDeclineDuplicateEmail().
-// This module is imported by both the admin UI (for the live preview) and the
-// decline endpoint, so the preview and the sent email can never drift apart.
+// The three links are composed server-side, as the account-creation link is in
+// the accept mail, so an admin cannot break them: admins write the greeting,
+// intro and outro. The preview and the decline endpoint both import this, so
+// what is shown and what is sent cannot drift apart.
 
 import { buildUrl } from "@/lib/app"
 import { ADMIN_SIGNOFF } from "./signature"

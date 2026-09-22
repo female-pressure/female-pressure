@@ -42,18 +42,16 @@ type AccountSetupData = OmitToken<CreateAccountData>
 export type InviteAccountData = OmitToken<
   z.infer<typeof inviteCreateAccountSchema>
 >
-// inferred from the admin variant, which is the wider of the two: it allows a
-// null last name for the legacy members who have none. the member schema's
-// output assigns to it, so both callers fit.
+// inferred from the admin variant, the wider of the two: it allows the null
+// last name of legacy members, and the member schema's output assigns to it
 type MemberProfileSettingsData = z.infer<typeof adminMemberProfileSchema>
 
 interface UpdateableMemberFields {
   leaveMotive: string
   firstName: string
-  // nullable: the column is, roughly 160 legacy members have no last name, and
-  // the admin panel is allowed to save one of those profiles without inventing
-  // a name (see adminMemberProfileSchema). a member editing their own profile
-  // still has to have one.
+  // nullable like the column: ~160 legacy members have no last name and the
+  // admin panel may save such a profile [adminMemberProfileSchema]; a member
+  // editing her own still needs one
   lastName: string | null
   nickname: string
   phone: string
@@ -159,12 +157,10 @@ async function hasRecentMailingListRequest(memberId: string): Promise<boolean> {
 }
 
 /**
- * The full member record for the member's own pages.
- *
- * Throws when there is no row. Every caller has either just written the row, or
- * has a session, which auth() only hands out after getMemberById found the same
- * row with the same predicate. So a zero-row result is a fault (the row was
- * deleted mid-request), not a case to handle, and there is no null to check.
+ * The full member record for the member's own pages. Throws when there is no
+ * row: every caller has just written it or holds a session, which auth() grants
+ * only after finding the same row — so no rows means it was deleted
+ * mid-request, a fault rather than a case to handle.
  */
 const fetchMemberById = async function (
   memberId: string,
@@ -382,20 +378,17 @@ const fetchAdminMemberById = async function (
 }
 
 /*
- * Set up the initial member profile from the CreateAccountForm Has less
- * datapoints than the updateMemberProfile function and requires its lateral
- * relationships display_name, genres, workfields and locations to be set before
- * the member_status can be advanced to 'member'
+ * The initial profile from the CreateAccountForm: fewer fields than
+ * updateMemberProfile, and display_name, genres, workfields and locations have
+ * to be set before member_status can advance to 'member'.
  */
 async function setupMemberProfile(
   memberId: string,
   data: AccountSetupData
 ): Promise<Result<Member, MemberUpdateError[]>> {
   const errors: Error[] = [
-    /*
-     * there is a database bug:
-     * ubert/fem-969-insert-of-display-name-not-possible-for-approved-member
-     */
+    // database bug:
+    // ubert/fem-969-insert-of-display-name-not-possible-for-approved-member
     ...forField(
       "displayName",
       await updateSettings(memberId, "names", "display_name", [
@@ -738,10 +731,9 @@ async function updateMemberDiscloseLevel(
   return await runUpdateQuery(query, [memberId, value], executor)
 }
 
-// admin path: a legacy member (gdpr_consent = false) is otherwise blocked by the
-// members edit-guard trigger, so run the single disclose update inside the same
-// consent-bypass transaction the full admin save uses. Consented members hit no
-// flip, so this stays a plain update for them.
+// admin path: the edit-guard trigger blocks a legacy member [gdpr_consent =
+// false], so the disclose update runs in the same consent-bypass transaction as
+// the full admin save; for consented members it stays a plain update
 async function updateMemberDiscloseLevelAsAdmin(
   memberId: string,
   name: string,
@@ -802,16 +794,13 @@ async function getMember(
 }
 
 /*
- * the address to notify this member at, and the name to greet them by.
+ * Where to notify this member and how to greet her.
  *
- * COALESCE(email, email_tobe) because a large part of the legacy membership
- * never verified: their address sits in email_tobe only. Those addresses often
- * still work and are the only way to reach those members, so they are used
- * rather than skipped, and the caller is told which of the two it got so the
- * admin can judge. Members with neither column set return a null address.
- *
- * No member_status filter: an admin acting on an account needs to reach it
- * whatever state it is in.
+ * COALESCE(email, email_tobe): much of the legacy membership never verified, so
+ * their address sits in email_tobe only. Those often still work and are the
+ * only way to reach them, so they are used, and the caller is told which it
+ * got. Neither column set gives a null address. No member_status filter — an
+ * admin has to reach an account in any state.
  */
 async function getMemberNotifyAddress(
   memberId: string,
@@ -836,10 +825,9 @@ async function getMemberNotifyAddress(
   return fetchOne(result)
 }
 
-// whether this member currently has a last name, so the admin panel can tolerate
-// a missing one (roughly 160 legacy rows) without allowing an existing one to be
-// deleted. read from the database, never from the submitted payload, which the
-// browser controls.
+// whether the member has a last name, so the admin panel can tolerate a missing
+// one without letting an existing one be deleted. read from the database, never
+// from the payload, which the browser controls
 async function hasLastName(
   memberId: string,
   executor?: Executor
@@ -865,10 +853,8 @@ async function getMemberStatus(
 }
 
 /*
- * Get member data for the profile page
- *
- * The depth of data delivered depends on the relation between the privacy settings of individual
- * fields and the status of the user asking for the data.
+ * The profile page's data: how much comes back depends on each field's privacy
+ * setting and the status of whoever is asking.
  */
 async function getMemberProfileData(
   slug: string,
@@ -911,11 +897,8 @@ async function getMemberProfileData(
              WHEN m.disclose_pronouns <= $2
              THEN m.pronouns
            END AS pronouns
-          /* shows whether a visitor bookmarked this member or not, all 3 states necessary:
-             null  - the visitor is not logged in / not a member, icon hidden
-             false - the visiting member has not bookmarked, outline heart renders
-             true  - the visiting member bookmarked this member, full heart renders
-         */
+          /* null: not logged in, no icon; false: outline heart;
+             true: full heart */
          , CASE
              WHEN $3 = ''
              THEN NULL
@@ -1084,12 +1067,9 @@ async function updateMember(
 }
 
 /**
- * Changes only the capitalisation of a member's verified email address, e.g.
- * susanne@example.com -> Susanne@Example.com.
- *
- * `last_updated` deliberately does not move. The trigger sets it from
- * `rec_old is distinct from rec_new`, a record comparison that also uses citext
- * equality, so a case-only difference does not register there either.
+ * Changes only the capitalisation of a verified address, susanne@example.com ->
+ * Susanne@Example.com. `last_updated` deliberately does not move: the trigger
+ * compares records with citext equality, where a case-only change is none.
  */
 async function updateEmailSpelling(
   memberId: string,
@@ -1143,10 +1123,9 @@ async function lockMemberRecord(
   adminMemberId: string,
   executor?: Executor
 ) {
-  // an expired lock of this admin's own is cleared first: setting admin_id to
-  // the value it already has changes nothing, so the trigger would not set a
-  // fresh locked_until and the record would stay unlocked. an active lock is
-  // left as it is - locks are not renewed on purpose
+  // an expired lock of her own is cleared first: re-setting admin_id to the
+  // same value changes nothing, so the trigger would stamp no fresh
+  // locked_until. an active lock is left alone — locks are not renewed
   const clearOwnExpired = `
     UPDATE members
        SET admin_id = NULL
@@ -1195,10 +1174,9 @@ async function lockSecondsLeft(
 type MemberLockState = "held" | "taken" | "expired"
 
 /*
- * this admin's standing on the record's edit lock, checked before an admin write:
- * held (hers and current), taken (another admin's and current) or expired (nobody
- * holds a current lock). null when the record does not exist, so the caller's own
- * not-found handling answers.
+ * This admin's standing on the record's edit lock, before an admin write: held
+ * [hers and current], taken [another's and current] or expired. null when the
+ * record is gone, so the caller's own not-found handling answers.
  */
 async function memberLockState(
   memberId: string,
@@ -1237,8 +1215,7 @@ async function unlockMemberRecord(
 }
 
 /*
- * releases every edit lock one admin holds, for when all her sessions end and
- * nothing is left that could release them.
+ * Releases every lock an admin holds, for when all her sessions end.
  */
 async function unlockAllRecordsOfAdmin(
   adminMemberId: string,
@@ -1253,11 +1230,10 @@ async function unlockAllRecordsOfAdmin(
 }
 
 /*
- * Mirror of isMemberRecordLocked for the member's own save paths: is there a
- * fresh admin lock on this record at all, regardless of who holds it. The
- * member is never the holder, so there is no "by someone else" exclusion. The
+ * isMemberRecordLocked for the member's own save paths: is there a fresh admin
+ * lock at all — the member is never the holder, so nobody is excluded. The
  * admin_id guard matters because unlockMemberRecord clears admin_id but leaves
- * locked_until in the past-or-future, so a holder must still be present.
+ * locked_until, so a holder must still be present.
  */
 async function isRecordLockedByAdmin(
   memberId: string,

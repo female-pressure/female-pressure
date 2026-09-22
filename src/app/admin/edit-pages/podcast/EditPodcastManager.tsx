@@ -155,9 +155,8 @@ const EditPodcastManager = ({ podcasts, initialSearchTerm = "" }: Props) => {
     )
   }, [stepItems, selectedRange, isSearching])
 
-  // after a save, once the refreshed podcast is in the selected range, highlight
-  // it so a just-saved podcast is never lost from view. the highlight scrolls
-  // the row into view itself, see useHighlightRow.
+  // after a save, highlight the refreshed podcast once it is in the selected
+  // range, so it is never lost from view; the highlight scrolls to it
   useEffect(() => {
     if (!justSavedKey) {
       return
@@ -295,9 +294,8 @@ const EditPodcastManager = ({ podcasts, initialSearchTerm = "" }: Props) => {
             podcasts={items}
             onFinished={() => router.refresh()}
             onShowEpisode={(episode) => {
-              // the same route the link check deep link takes, without a
-              // reload: show the list, search for the number, then highlight
-              // the row, which scrolls to it
+              // the link check deep link's route without a reload: list,
+              // search for the number, highlight the row
               setTab("list")
               setSearchTerm(`#${episode.number}`)
               setHighlightKey(podcastKey(episode))

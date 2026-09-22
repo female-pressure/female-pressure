@@ -1,8 +1,6 @@
 /**
- * Custom Better Auth plugin for female:pressure authentication
- *
- * This plugin authenticates users directly against the members table
- * and creates database-backed sessions.
+ * Better Auth plugin: authenticates against the members table and creates
+ * database-backed sessions.
  */
 import type { Role } from "@/interfaces/Role"
 import { createAuthEndpoint } from "better-auth/api"

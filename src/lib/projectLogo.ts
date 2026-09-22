@@ -29,12 +29,10 @@ const projectLogoDir = (): string => {
   return path.join(root, "images", "project-logos")
 }
 
-// Strip the active/script content from an SVG so it's safe to serve as a
-// standalone file. Logos render via <img>, where SVG scripts never run, but a
-// raw file URL on the assets domain would execute them — so, defence in depth,
-// this removes the known SVG script vectors before the file is written. It's a
-// targeted strip (not a full DOM sanitizer): <script> / <foreignObject>
-// elements, on* event-handler attributes, and javascript: href / xlink:href.
+// Strips the active content from an SVG before it is written. Logos render in
+// <img>, where scripts never run, but the raw file url on the assets domain
+// would execute them. A targeted strip, not a DOM sanitizer: <script> and
+// <foreignObject>, on* handlers, javascript: href and xlink:href.
 const sanitizeSvg = (svg: string): string =>
   svg
     .replace(/<\s*(script|foreignObject)\b[\s\S]*?<\s*\/\s*\1\s*>/gi, "")
@@ -74,10 +72,9 @@ const rasterMatchesSignature = (mime: string, buffer: Buffer): boolean => {
   }
 }
 
-// Validate + sanitize the uploaded logo, write it into the assets project-logos
-// directory, and return the stored filename. SVGs are sanitized (scripts and
-// handlers stripped); raster files are checked against their format signature.
-// Throws with a user-facing message on any validation failure.
+// Checks the uploaded logo, writes it to the project-logos assets directory
+// and returns the filename: SVGs stripped as above, raster files checked
+// against their format signature. Throws a message the admin can read.
 export const saveProjectLogo = async (
   file: File,
   filenameBase: string

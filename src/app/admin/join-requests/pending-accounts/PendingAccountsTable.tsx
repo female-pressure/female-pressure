@@ -86,10 +86,9 @@ const PendingAccountsTable = (props: Props) => {
   const checkOpenAccountRef = useRef(false)
   const selectedRowGroupRef = useRef<HTMLDivElement | null>(null)
   const router = useRouter()
-  // your own lock opens like a free row (the lock route says so too), so only
-  // another admin's lock makes a row look locked. the id comes from the page:
-  // useSession() has no session while the server renders, so the html greyed
-  // your own row and hydration never took the class off again
+  // your own lock opens like a free row, so only another admin's lock greys a
+  // row. the id comes from the page: useSession() has no session during the
+  // server render, so the html greyed your own row and hydration kept it
   const isLockedByOther = (account: PendingAccount) =>
     !!account.locked_by && String(account.locked_by_id) !== props.adminMemberId
   const {

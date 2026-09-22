@@ -1,15 +1,12 @@
 /*
- * The profile-preview page renders <ProfileData> inside a client component
- * (ViewProfileClient). Anything passed as a prop across the server→client
- * boundary is serialized into the page's HTML, so passing a member whose
- * contact/booking emails are clean "user@domain" strings would leak those
- * addresses into view-source — defeating the PublicEmail obfuscation.
+ * The profile preview renders <ProfileData> inside a client component, and
+ * every prop crossing that boundary is serialized into the html — so a clean
+ * "user@domain" would sit in view-source and defeat the PublicEmail
+ * obfuscation.
  *
- * To avoid that, the server strips each email to its split { user, domain }
- * form before it crosses the boundary (stripMemberEmails), and the client
- * rebuilds the joined address only in memory, just before rendering
- * (restoreMemberEmails). The joined string therefore never appears in the
- * served HTML. ProfileData and the shared MemberProfileData type are unchanged.
+ * So the server splits each address into { user, domain } before the boundary
+ * and the client rejoins it in memory, just before rendering. The joined
+ * string never reaches the served html.
  */
 import type { BookingContact } from "@/interfaces/BookingContact"
 import type { MemberProfileData } from "@/interfaces/models/members"

@@ -2,18 +2,14 @@
 /* eslint-disable no-console */
 
 /**
- * Export PostgreSQL database objects from fp_admin schema to individual files.
- * Exports: functions, procedures, triggers, views, materialized views, enums,
- * domains, sequences and tables.
+ * Export the fp_admin schema to one file per object: functions, procedures,
+ * triggers, views, materialized views, enums, domains, sequences, tables.
  *
- * The exported files name objects as fp_admin.<name> but leave type references
- * unqualified, so they assume fp_admin is in the search_path (as PGOPTIONS sets
- * it for every connection here). That is why they differ from a pg_dump, which
- * blanks the search_path and therefore has to qualify everything.
+ * Objects are named fp_admin.<name> but type references are left unqualified,
+ * assuming fp_admin in the search_path as PGOPTIONS sets it — which is why the
+ * files differ from a pg_dump, where the search_path is blank.
  *
- * Uses environment variables for database connection (PGHOST, PGUSER, PGDATABASE, PGOPTIONS)
- * and .pgpass for password authentication.
- *
+ * Connection from PGHOST, PGUSER, PGDATABASE, PGOPTIONS and .pgpass.
  * Usage: node scripts/export-db-functions.js
  */
 
@@ -28,9 +24,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const OUTPUT_DIR = path.join(__dirname, "..", "db-source")
 const TABLES_DIR = path.join(OUTPUT_DIR, "tables")
 
-/**
- * Write content to a file with LF line endings
- */
+/** Write a file with LF line endings. */
 function writeFile(filename, content, subdir = null) {
   const dir = subdir ? path.join(OUTPUT_DIR, subdir) : OUTPUT_DIR
   const filepath = path.join(dir, filename)
@@ -40,9 +34,7 @@ function writeFile(filename, content, subdir = null) {
   console.log(`Exported: ${displayPath}`)
 }
 
-/**
- * Format a description as SQL comments (handles multi-line)
- */
+/** A description as SQL comments, multi-line included. */
 function formatDescription(description) {
   if (!description) {
     return ""
@@ -55,9 +47,7 @@ function formatDescription(description) {
   )
 }
 
-/**
- * Escape a string for use as a SQL literal
- */
+/** Escape a string for use as a SQL literal. */
 function escapeLiteral(str) {
   if (str === null || str === undefined) {
     return "NULL"
@@ -94,9 +84,7 @@ async function exportAll() {
       fs.mkdirSync(TABLES_DIR, { recursive: true })
     }
 
-    // ===================
-    // Functions & Procedures
-    // ===================
+    // functions and procedures
     const funcQuery = `
       SELECT
         p.proname AS name,
@@ -145,9 +133,7 @@ async function exportAll() {
       totalExported++
     }
 
-    // ===================
-    // Triggers
-    // ===================
+    // triggers
     const triggerQuery = `
       SELECT
         t.tgname AS name,
@@ -187,9 +173,7 @@ async function exportAll() {
       totalExported++
     }
 
-    // ===================
-    // Views
-    // ===================
+    // views
     const viewQuery = `
       SELECT
         c.relname AS name,
@@ -216,9 +200,7 @@ async function exportAll() {
       totalExported++
     }
 
-    // ===================
-    // Materialized Views
-    // ===================
+    // materialized views
     const matviewQuery = `
       SELECT
         c.relname AS name,
@@ -245,9 +227,7 @@ async function exportAll() {
       totalExported++
     }
 
-    // ===================
-    // Enums
-    // ===================
+    // enums
     const enumQuery = `
       SELECT
         t.typname AS name,
@@ -276,9 +256,7 @@ async function exportAll() {
       totalExported++
     }
 
-    // ===================
-    // Domains
-    // ===================
+    // domains
     const domainQuery = `
       SELECT
         t.typname AS name,
@@ -322,9 +300,8 @@ async function exportAll() {
       const filename = `d_${name}.sql`
       const descComment = formatDescription(description)
 
-      // each clause is written only when the domain has it, in the order
-      // CREATE DOMAIN accepts them, so a domain that later gains a default,
-      // a collation or NOT NULL cannot lose it silently in the export
+      // each clause only when the domain has it, in the order CREATE DOMAIN
+      // accepts, so a later default, collation or NOT NULL cannot be lost
       let ddl = `CREATE DOMAIN fp_admin.${name} AS ${base_type}`
       if (collation) {
         ddl += `\n  COLLATE ${collation}`
@@ -344,13 +321,8 @@ async function exportAll() {
       totalExported++
     }
 
-    // ===================
-    // Sequences
-    // ===================
-    // The current value is deliberately not read: last_value moves every time a
-    // sequence is used, so exporting it would make db-export produce a diff on
-    // every run. Only the definition is written, which changes when somebody
-    // alters the sequence.
+    // sequences. the current value is deliberately not read: last_value moves
+    // on every use, so exporting it would produce a diff on every run
     const sequenceQuery = `
       SELECT
         c.relname AS name,
@@ -397,9 +369,8 @@ async function exportAll() {
       const filename = `s_${name}.sql`
       const descComment = formatDescription(description)
 
-      // MINVALUE and MAXVALUE are always written out. pg_dump prints NO MAXVALUE
-      // when the bound equals the type's own limit; spelling the number out says
-      // the same thing without having to know the type's limits to read it.
+      // MINVALUE and MAXVALUE are always spelled out: pg_dump's NO MAXVALUE
+      // says the same, but only to a reader who knows the type's limits
       let ddl = `CREATE SEQUENCE fp_admin.${name}\n`
       ddl += `  AS ${data_type}\n`
       ddl += `  START WITH ${start_value}\n`
@@ -421,9 +392,7 @@ async function exportAll() {
       totalExported++
     }
 
-    // ===================
-    // Tables
-    // ===================
+    // tables
     const tablesQuery = `
       SELECT
         c.relname AS table_name,
@@ -468,10 +437,9 @@ async function exportAll() {
       const columnDefs = []
       for (const col of columnsResult.rows) {
         let colDef = `  ${col.column_name} ${col.data_type}`
-        // a stored generated column keeps its expression in pg_attrdef, exactly
-        // where a default lives, so attgenerated is the only thing telling the
-        // two apart. Without this the column is exported as a plain default:
-        // still valid SQL, but a writable column that drifts as rows change.
+        // a stored generated column keeps its expression where a default
+        // lives, so attgenerated is the only thing telling them apart —
+        // without it the column exports as a writable default
         if (col.generated === "s") {
           colDef += ` GENERATED ALWAYS AS (${col.default_value}) STORED`
         } else if (col.default_value) {

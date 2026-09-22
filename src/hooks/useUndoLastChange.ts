@@ -1,39 +1,33 @@
 import { useState } from "react"
 
 /**
- * One change, and how to take it back. The catalog editors each offer a
- * one-level undo of the last thing that was saved; every one of their actions
- * reverses with a single request to the endpoint they already use.
+ * One change and how to take it back: the catalog editors offer a one-level
+ * undo, and each of their actions reverses with a single request.
  */
 export type UndoableChange<TMeta = undefined> = {
   // what the button says, e.g. undo: rename “techno” back to “tekkno”
   label: string
   // what the flash says afterwards, e.g. “techno” renamed back to “tekkno”
   undoneMessage: string
-  // the group the change belongs to, so the button can sit where the edit was
-  // made rather than at the top of a long page. optional: some changes (a
-  // deleted category) have no group left to sit above
+  // the group the change belongs to, so the button sits where the edit was
+  // made. optional: a deleted category has no group left
   anchor?: string
-  // anything the caller needs back when the undo lands, e.g. the value to put
-  // into the input it came from. edit maximums uses it; the catalog editors
-  // have nothing to restore locally and leave it out
+  // anything the caller wants back when the undo lands, such as the value for
+  // its input. edit maximums uses it, the catalog editors do not
   meta?: TMeta
   method: "POST" | "PUT" | "DELETE"
   body: unknown
 }
 
 /**
- * Owns the pending undo and the request that performs it. Callers supply the
- * endpoint and, when an action succeeds, describe its reversal — they know what
- * they just did, so they word the label and build the body.
+ * Owns the pending undo and the request that performs it. The caller supplies
+ * the endpoint and describes the reversal — it knows what it just did, so it
+ * words the label and builds the body — and keeps the flash wording, the
+ * refresh, any local state to restore, and the button itself, which the four
+ * editors place differently.
  *
- * What stays with the caller: the flash wording, `router.refresh()` and any
- * local state to put back (`onUndone`), and the button itself, rendered from
- * `lastChange.label` — the four editors place it differently.
- *
- * A failed undo keeps the change so it can be retried once whatever blocked it
- * is resolved: a name taken again in the meantime, or a member who has since
- * selected the entry that would be removed.
+ * A failed undo keeps the change, so it can be retried once whatever blocked
+ * it is resolved: a name taken again, a member who selected the entry.
  */
 export function useUndoLastChange<TMeta = undefined>(options: {
   endpoint: string

@@ -29,10 +29,9 @@ export interface MaxCatalogEntry {
 }
 
 /**
- * How many of a capped thing members actually hold: the highest any one member
- * has, and how many members hold each count. Lowering a maximum below what
- * someone already has locks them out of saving their profile settings, so the
- * page needs to show what a smaller number would cost before it is written.
+ * How many of a capped thing members hold: the highest anyone has, and how many
+ * hold each count. A maximum lowered below what someone already has locks her
+ * out of saving her profile, so the page shows that cost before the write.
  */
 export interface MaxCatalogUsage {
   table_name: string

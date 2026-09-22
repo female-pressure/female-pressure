@@ -21,12 +21,10 @@ export default function loginPage() {
   const returnTo = safeReturnPath(searchParams.get("next"))
   const sessionEnded = searchParams.get("session") === "ended"
 
-  // a session that ended server-side arrives here by router navigation, not by
-  // a full page load, so the cached client session still says "authenticated":
-  // the header would keep its member icon and the branch below would claim the
-  // person is already logged in. read it again, once (refetch's identity is not
-  // guaranteed to be stable, and without the ref an unstable one would refetch
-  // on every render)
+  // a session that ended server-side arrives by navigation, not a full page
+  // load, so the cached client session still says "authenticated" — the header
+  // would keep its member icon and the branch below would claim the person is
+  // logged in. so it is read again, exactly once
   const hasRefetched = useRef(false)
   useEffect(() => {
     if (sessionEnded && !hasRefetched.current) {

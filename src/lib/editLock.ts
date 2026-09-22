@@ -5,11 +5,10 @@ import {
 } from "@/lib/validation/errorMessages"
 
 /*
- * the message to refuse an admin write for a record with, or null when she may
- * write: every admin write needs a current lock of her own, so a panel left open
- * past the lock's expiry cannot overwrite what another admin did meanwhile. a
- * record that no longer exists gives null too, for the caller's own not-found
- * answer.
+ * The message to refuse an admin write with, or null when she may write: every
+ * write needs a current lock of her own, so a panel left open past its expiry
+ * cannot overwrite another admin's work. A record that is gone gives null too,
+ * for the caller's own not-found answer.
  */
 export async function editLockProblem(
   memberId: string,

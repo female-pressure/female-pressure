@@ -1,7 +1,3 @@
-/*
- * Functions to handle user authentication interactions between database and
- * application
- */
 import type User from "@/interfaces/User"
 import type MemberStatus from "@/interfaces/MemberStatus"
 import type VerifyEmailMember from "@/interfaces/VerifyEmailMember"
@@ -16,8 +12,7 @@ class AuthenticationFailure extends Error {
 }
 
 /*
- * Try to log a member in with either their email address or – if they are
- * migrated legacy members – their old_login
+ * Logs a member in by email address, or by old_login for migrated members.
  */
 const login = async function (
   emailOrUsername: string,
@@ -83,9 +78,8 @@ const loginWithEmail = async function (
 }
 
 /*
- * Sets the password reset hash and returns one row per member it matched, so
- * the caller can both count the matches (none / one / the impossible several)
- * and greet the member by name in the reset email.
+ * Sets the password reset hash and returns a row per match, so the caller can
+ * count them and greet the member by name in the mail.
  */
 const createPasswordResetHash = async function (email: string, token: string) {
   const query = `
@@ -101,11 +95,8 @@ const createPasswordResetHash = async function (email: string, token: string) {
 }
 
 /*
- * Find another possible user for password reset, previously excluded by the
- * createPasswordHash function, to be able to report meaningfull context
- * back to the user who requested the password reset.
- * maybe they weren't a fully qualified member to begin with, but an applicant
- * or a migrated legacy member
+ * Anyone createPasswordHash excluded — an applicant, a migrated member — so the
+ * answer can say what is actually the matter.
  */
 const findPossibleMemberByEmail = async function (email: string): Promise<{
   member_id: number
@@ -167,9 +158,8 @@ const verifyPasswordResetHash = async function (
 }
 
 /**
- * Set a new password from a reset link. Returns the member id of the account
- * that was reset (so the caller can revoke that member's sessions), or null
- * when the token is unknown or expired.
+ * A new password from a reset link: the member id, so the caller can revoke her
+ * sessions, or null when the token is unknown or expired.
  */
 const resetPassword = async function (
   token: string,
@@ -281,10 +271,7 @@ const checkEmailExists = async function (email: string): Promise<boolean> {
   return result.length > 0
 }
 
-/**
- * Get member by ID for session validation.
- * Returns current role/status from database on every request.
- */
+/** For session validation: role and status as they are right now. */
 interface SessionMember {
   memberId: string
   email: string

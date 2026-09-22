@@ -169,10 +169,9 @@ const WorkFieldsManager = ({ categories }: Props) => {
           })
           .filter(({ fields }) => fields.length > 0)
 
-  // the undo belongs to the tab the change was made on and shows only there —
-  // switching tabs hides it, coming back brings it out again. within its tab it
-  // sits above the category the change was made in, falling back to the top
-  // when that category is not on screen (filtered out, or a category action)
+  // the undo belongs to the tab the change was made on and shows only there.
+  // within that tab it sits above the category it happened in, or at the top
+  // when that category is not on screen
   const undoBelongsToTab = undoable?.meta?.tab === activeTab
   const anchorOnScreen =
     undoBelongsToTab &&
@@ -350,9 +349,8 @@ const WorkFieldsManager = ({ categories }: Props) => {
         return
       }
       showSuccess("work field added")
-      // the field lands in its category, which may not be the one being viewed
-      // — and the add form is at the top, which is where you still are, so the
-      // undo stays there rather than following the field down the page
+      // the field lands in its own category, which may be elsewhere, while the
+      // add form is at the top — so the undo stays there
       rememberUndo({
         label: `undo add work field “${name}”`,
         undoneMessage: `“${name}” removed again`,
@@ -484,10 +482,9 @@ const WorkFieldsManager = ({ categories }: Props) => {
         </button>
       </div>
 
-      {/* TODO: remove this warning before going into production, once the
-          legacy migration is finished. renaming a category is safe here,
-          unlike on the edit music genres page, because a work field category
-          is never a target of the migration's name mapping */}
+      {/* TODO: drop this warning once the legacy migration is finished.
+          renaming a work field category is safe, unlike a music genre one:
+          it is never a target of the migration's name mapping */}
       <p className={styles.warning}>
         until the legacy migration is finished, do not rename a work field!
         adding new ones, moving a work field to another category and renaming

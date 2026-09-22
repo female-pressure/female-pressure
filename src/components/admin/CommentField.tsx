@@ -31,9 +31,8 @@ export default function CommentField({
   )
   const hasMounted = useRef(false)
 
-  // the route answers a failure with { error, reference }; the reference is the
-  // code the admin can quote, and our own wording says which of the two calls
-  // failed - "could not be saved" would be wrong on the load path.
+  // the route answers with { error, reference }: the reference is the code to
+  // quote, and our own wording says which of the two calls failed
   async function showFailure(response: Response, message: string) {
     // the session has ended: the login page says so
     if (response.status === 401) {
@@ -58,9 +57,8 @@ export default function CommentField({
           Accept: "application/json",
         },
       })
-      // the value is left as the server rendered it on a failure: setting it
-      // from an error body would empty the field, and the effect below would
-      // then write that empty value back over the stored comment.
+      // on a failure the value stays as rendered: taking it from an error body
+      // would empty the field, and the autosave below would store that
       if (!result.ok) {
         await showFailure(result, "comment could not be loaded")
         return
