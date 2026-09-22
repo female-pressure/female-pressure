@@ -23,26 +23,24 @@ const NON_MEMBER_SOURCES = [
 ]
 
 /**
- * Which pile a row belongs in, derived from the last run rather than stored:
- * brokenlinks.sh sets ok = true when a media_catalog rule decides the link is
- * alive, and leaves ok null when no rule could decide. It set ok = false for
- * nothing at all in the 2026-09-12 run, so "broken" cannot come from ok alone.
+ * Which pile a row belongs in, derived from the last run: brokenlinks.sh sets
+ * ok = true when a rule decides the link is alive, null when none could, and
+ * set ok = false for nothing in the 2026-09-12 run.
  *
- * - broken: gone (404, 410), the server itself failing (5xx), or curl failing
- *   to get an answer at all, which brokenlinks.sh records as 800 + curl's rc.
- *   401, 403, 406 and 429 are deliberately NOT here: they are a refusal to
- *   answer a robot [resident advisor and tumblr answer every request that way
- *   now], not evidence that the page is gone.
- * - redirected: a permanent redirect with somewhere to go. Worth a look because
- *   a lapsed domain bought by someone else answers with a genuine 301 too.
- * - undecided: everything else, which is the pile that needs human eyes.
+ * - broken: gone [404, 410], the server failing [5xx], or curl getting no
+ *   answer at all [800 + curl's rc]. Not 401, 403, 406, 429, nor LinkedIn's 9
+ *   and 999 ["Non-standard", its wall against robots, 55 rows in that run]:
+ *   all of those are a refusal to answer, not a dead page.
+ * - redirected: a permanent redirect with somewhere to go — worth a look, a
+ *   lapsed domain in new hands answers with a genuine 301 too.
+ * - undecided: the rest, the pile that needs human eyes.
  */
 const STATE_SQL = `
     CASE
       WHEN v.ok IS FALSE THEN 'broken'
       WHEN v.status IN (404, 410)
         OR v.status BETWEEN 500 AND 599
-        OR v.status >= 800 THEN 'broken'
+        OR (v.status >= 800 AND v.status NOT IN (9, 999)) THEN 'broken'
       WHEN v.status IN (301, 308) AND v.location IS NOT NULL THEN 'redirected'
       ELSE 'undecided'
     END`

@@ -233,6 +233,44 @@
   margin-top: v.$mini-gap;
 }
 
+// the repair queue lists one member per row, with her links under her name
+.repairRow {
+  padding: 10px;
+  border-bottom: 2px solid v.$admin-accent;
+}
+
+.repairHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+}
+
+.repairName {
+  font-weight: bold;
+  text-decoration: underline;
+}
+
+.repairLinks {
+  display: flex;
+  flex-direction: column;
+  gap: v.$small-gap;
+  margin-top: 0.5rem;
+}
+
+.repairLink {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: v.$small-gap;
+
+  // a link here is two lines, so the buttons sit beside each other instead of
+  // stacking as they do on the queues, where a row is much taller
+  .actions {
+    flex-direction: row;
+  }
+}
+
 .memberEntry {
   display: flex;
   flex-wrap: wrap;

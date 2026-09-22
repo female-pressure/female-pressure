@@ -9,7 +9,10 @@ import {
   type TopTaxonomyMetric,
 } from "@/db/models/adminInfoModel"
 import { linkCheckSummary } from "@/db/models/brokenLinksModel"
-import { memberLinkCheckSummary } from "@/db/models/memberLinkCheckModel"
+import {
+  memberLinkCheckSummary,
+  memberLinkRepairSummary,
+} from "@/db/models/memberLinkCheckModel"
 import TrendChart, { type ChartColorVar } from "./TrendChart"
 import OverviewTrendChart from "./OverviewTrendChart"
 import { connection } from "next/server"
@@ -30,11 +33,13 @@ export default async function AdminInfoAreaPage() {
     session?.user?.role,
     ADMIN_SECTION_MIN_LEVEL["admin-members"]
   )
-  const [infoMetrics, linkCheck, memberLinkCheck] = await Promise.all([
-    getAdminInfoMetrics(),
-    linkCheckSummary(),
-    memberLinkCheckSummary(),
-  ])
+  const [infoMetrics, linkCheck, memberLinkCheck, memberLinkRepair] =
+    await Promise.all([
+      getAdminInfoMetrics(),
+      linkCheckSummary(),
+      memberLinkCheckSummary(),
+      memberLinkRepairSummary(),
+    ])
   const monthLabels = [
     "jan",
     "feb",
@@ -151,17 +156,23 @@ export default async function AdminInfoAreaPage() {
       title: "member links to check",
       value: `${memberLinkCheck.toCheck}`,
       note: memberLinkCheck.rundate
-        ? `${memberLinkCheck.unreachable} member${memberLinkCheck.unreachable === 1 ? "" : "s"} without a working link`
+        ? `${memberLinkCheck.broken} broken, scan ${memberLinkCheck.rundate}`
         : "no scan yet",
       link: "/admin/info-area/member-link-check",
     },
     {
-      title: "number of superadmins",
-      value: `${infoMetrics.superadmins}`,
-      link: "/admin/info-area/admins?role=superadmin",
+      title: "member profiles to fix",
+      value: `${memberLinkRepair.members}`,
+      note: memberLinkRepair.rundate
+        ? `${memberLinkRepair.links} link${memberLinkRepair.links === 1 ? "" : "s"}`
+        : "no scan yet",
+      // fixing happens in admin members, superadmin only
+      link: canSeeAdminMembers
+        ? "/admin/info-area/member-link-repair"
+        : undefined,
     },
     {
-      title: "total number of admins",
+      title: "number of admins",
       value: `${infoMetrics.totalAdmins}`,
       link: "/admin/info-area/admins",
     },
