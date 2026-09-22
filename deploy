@@ -72,6 +72,7 @@ deploy() {
     [ -n "$skip_build" ] || build-local
     setup-remote
     copy-files
+    copy-maintenance-pages
     switch-alias
     restart-app
 
@@ -153,6 +154,13 @@ copy-files() {
     transfer-dir .next/standalone "$remote_install_dir/standalone"
     transfer-dir public "$remote_install_dir/standalone/public"
     transfer-dir .next/static "$remote_install_dir/standalone/.next/static"
+}
+
+
+copy-maintenance-pages() {
+    log "copy maintenance pages"
+
+    transfer-dir apache "$remote_root"
 }
 
 
