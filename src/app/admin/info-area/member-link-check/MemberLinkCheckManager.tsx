@@ -240,7 +240,10 @@ const MemberLinkCheckManager = ({ rows, isSuperadmin }: Props) => {
         ]. marking a link ok or broken is recorded in the scan, it does not
         change the profile. a redirect that only adds https, www or a slash can
         be applied by any admin; other redirects, and replacing or reordering
-        links, are for superadmins, in admin members.
+        links, are for superadmins, in admin members. the{" "}
+        <span className={styles.introTab}>buttons</span> below pick a state; the{" "}
+        <span className={styles.introFilter}>filters</span> under them apply to
+        that state only.
       </p>
 
       <div className={styles.tabs}>

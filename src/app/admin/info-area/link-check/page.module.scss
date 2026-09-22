@@ -1,9 +1,17 @@
 @use "../../../../styles/variables.module" as v;
 
 .intro {
-  max-width: 70ch;
   margin-bottom: v.$small-gap;
-  font-size: 14px;
+}
+
+.introTab {
+  color: v.$admin-tab-info-area;
+  font-weight: bold;
+}
+
+.introFilter {
+  color: v.$admin-accent-text;
+  font-weight: bold;
 }
 
 .tabs {
@@ -100,8 +108,6 @@
   border-bottom: 2px solid v.$admin-accent;
 }
 
-// a row that has been decided in this session stays in place so the decision
-// can be taken back, but steps out of the way visually
 .rowDecided {
   opacity: 0.55;
 }
@@ -168,8 +174,6 @@
   }
 }
 
-// same buttons as the edit pages, one size down: there are two of them on
-// every row of a long list
 .actions {
   display: flex;
   flex-direction: column;
@@ -198,9 +202,6 @@
     }
   }
 
-  // the pink of the delete buttons on the edit pages, worn by "mark broken" and
-  // by the undo that takes such a decision back. nested, so it outranks the
-  // `.actions button` rule above: a class alone loses to class + element
   .broken {
     background-color: rgba(v.$error, 0.5);
 
@@ -222,8 +223,6 @@
   color: v.$deceased;
 }
 
-// the confirmation renders its children inside one <p>, so the lines are spans
-// set to block rather than a list
 .modalLine {
   display: block;
   word-break: break-all;
@@ -234,8 +233,6 @@
   margin-top: v.$mini-gap;
 }
 
-// member link check: one member per line, the profile link, "open in admin
-// members" and the warning side by side
 .memberEntry {
   display: flex;
   flex-wrap: wrap;

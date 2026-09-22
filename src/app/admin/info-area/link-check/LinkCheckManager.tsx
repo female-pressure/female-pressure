@@ -276,7 +276,10 @@ const LinkCheckManager = ({ rows, canApplyRedirects }: Props) => {
         links from the last scan [{rundate ?? "no scan yet"}] that are not on a
         member profile: press review, links, podcast, events and projects.
         marking a link ok or broken is recorded in the scan, it does not change
-        the link itself. use “open in …” to fix or remove it where it lives.
+        the link itself. use “open in …” to fix or remove it where it lives. the{" "}
+        <span className={styles.introTab}>buttons</span> below pick a state; the{" "}
+        <span className={styles.introFilter}>filters</span> under them apply to
+        that state only.
       </p>
 
       <div className={styles.tabs}>

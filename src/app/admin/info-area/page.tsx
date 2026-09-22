@@ -151,7 +151,7 @@ export default async function AdminInfoAreaPage() {
       title: "member links to check",
       value: `${memberLinkCheck.toCheck}`,
       note: memberLinkCheck.rundate
-        ? `${memberLinkCheck.unreachable} members without a working link`
+        ? `${memberLinkCheck.unreachable} member${memberLinkCheck.unreachable === 1 ? "" : "s"} without a working link`
         : "no scan yet",
       link: "/admin/info-area/member-link-check",
     },
