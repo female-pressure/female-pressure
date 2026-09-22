@@ -1,0 +1,67 @@
+@use "../../../../styles/variables.module" as v;
+
+.modal {
+  width: 340px;
+  max-width: 100%;
+  background-color: v.$admin-tab-join-requests;
+  color: white;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
+  padding: 35px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.heading {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.15;
+  text-transform: lowercase;
+}
+
+.text {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.4;
+  text-transform: lowercase;
+}
+
+.buttons {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.button {
+  width: 100%;
+  padding: 10px 12px;
+  border: none;
+  font: inherit;
+  font-size: 16px;
+  font-weight: normal;
+  box-shadow: 0 4px 10px 1px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.85;
+  }
+}
+
+// all three are the same white block; the words carry the difference
+.save {
+  background-color: white;
+  color: var(--fp-accent-text, #{v.$admin-accent-text});
+  font-weight: bold;
+}
+
+.discard {
+  background-color: white;
+  color: v.$error;
+}
+
+.cancel {
+  background-color: white;
+  color: v.$deceased;
+}

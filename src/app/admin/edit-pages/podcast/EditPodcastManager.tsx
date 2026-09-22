@@ -130,24 +130,30 @@ const EditPodcastManager = ({ podcasts, initialSearchTerm = "" }: Props) => {
   const searchNeedle = flattenForSearch(searchTerm.trim())
   const isSearching = searchNeedle !== ""
 
-  const rangeItems = useMemo(() => {
-    // while searching, span every edition range; otherwise honour the selected
-    // range tab
+  // what the step buttons walk. the edition tab narrows the list below but
+  // not the walk, so stepping crosses from #151 to #150.
+  const stepItems = useMemo(() => {
     const base = isSearching
       ? matchPodcasts(
           items,
           (item) => searchIndex.get(podcastKey(item)),
           searchTerm
         )
-      : selectedRange
-        ? items.filter(
-            (item) =>
-              item.number >= selectedRange.min &&
-              item.number <= selectedRange.max
-          )
-        : items
+      : items
     return [...base].sort((a, b) => b.number - a.number)
-  }, [items, selectedRange, isSearching, searchTerm, searchIndex])
+  }, [items, isSearching, searchTerm, searchIndex])
+
+  const rangeItems = useMemo(() => {
+    // while searching, span every edition range; otherwise honour the selected
+    // range tab
+    if (isSearching || !selectedRange) {
+      return stepItems
+    }
+    return stepItems.filter(
+      (item) =>
+        item.number >= selectedRange.min && item.number <= selectedRange.max
+    )
+  }, [stepItems, selectedRange, isSearching])
 
   // after a save, once the refreshed podcast is in the selected range, highlight
   // it so a just-saved podcast is never lost from view. the highlight scrolls
@@ -163,13 +169,41 @@ const EditPodcastManager = ({ podcasts, initialSearchTerm = "" }: Props) => {
     setJustSavedKey(null)
   }, [rangeItems, justSavedKey])
 
-  const handleEdit = (podcast: Podcast) => {
+  const loadForEdit = (podcast: Podcast) => {
     clearDeleteError()
     setPodcastToEdit(podcast)
     setTab("edit")
+  }
+
+  const handleEdit = (podcast: Podcast) => {
+    loadForEdit(podcast)
     requestAnimationFrame(() => {
       window.scrollTo({ top: 0, behavior: "smooth" })
     })
+  }
+
+  // the episodes either side of the one being edited, newest first
+  const editIndex = podcastToEdit
+    ? stepItems.findIndex(
+        (item) => podcastKey(item) === podcastKey(podcastToEdit)
+      )
+    : -1
+  const previousPodcast = editIndex > 0 ? stepItems[editIndex - 1] : null
+  const nextPodcast =
+    editIndex >= 0 && editIndex < stepItems.length - 1
+      ? stepItems[editIndex + 1]
+      : null
+
+  const handleStep = (podcast: Podcast) => {
+    // move the edition tab along, so the list still holds the episode
+    if (
+      selectedRange &&
+      (podcast.number < selectedRange.min || podcast.number > selectedRange.max)
+    ) {
+      setSelectedRange(editionRangeFor(podcast.number))
+    }
+    // no scroll here: the form scrolls to the recording artist once loaded
+    loadForEdit(podcast)
   }
 
   const renderTitle = (podcast: Podcast) => {
@@ -219,7 +253,13 @@ const EditPodcastManager = ({ podcasts, initialSearchTerm = "" }: Props) => {
           className={`${tabStyles.tabButton} ${
             tab === "list" ? tabStyles.tabButtonActive : ""
           }`}
-          onClick={() => setTab("list")}
+          onClick={() => {
+            setTab("list")
+            // highlight scrolls the row into view; the tint alone does not
+            if (podcastToEdit) {
+              setHighlightKey(podcastKey(podcastToEdit))
+            }
+          }}
         >
           all podcasts
         </button>
@@ -229,11 +269,19 @@ const EditPodcastManager = ({ podcasts, initialSearchTerm = "" }: Props) => {
         <div>
           <EditPodcastForm
             podcastToEdit={podcastToEdit}
+            previousPodcast={previousPodcast}
+            nextPodcast={nextPodcast}
+            onStep={handleStep}
             onCancelEdit={() => {
+              // the key first: clearing the edit takes it away
+              const key = podcastToEdit ? podcastKey(podcastToEdit) : null
               setPodcastToEdit(null)
               // "discard edits" only shows while editing, which always started
               // from the list, so that is where it goes back to
               setTab("list")
+              if (key) {
+                setHighlightKey(key)
+              }
             }}
             onSaved={(saved) => {
               setPodcastToEdit(null)

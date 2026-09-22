@@ -38,13 +38,6 @@
   max-width: 100%;
 }
 
-.coverPreview {
-  display: block;
-  width: 166px;
-  height: 166px;
-  object-fit: cover;
-}
-
 .coverNote {
   display: block;
   margin-top: v.$mini-gap;
@@ -105,6 +98,19 @@
   font-size: 14px;
   font-style: italic;
   color: v.$deceased;
+}
+
+// two buttons across the width of the save button under them
+.stepRow {
+  display: flex;
+  gap: v.$small-gap;
+  margin-top: v.$mid-gap;
+}
+
+.formWrapper .stepButton {
+  max-width: 190px;
+  margin-top: 0;
+  margin-bottom: 0;
 }
 
 .specialLabel {

@@ -2,7 +2,6 @@
 
 import classnames from "classnames"
 import { useEffect, useRef, useState } from "react"
-import Image from "next/image"
 import { useRouter } from "next/navigation"
 
 import type Podcast from "@/interfaces/models/podcast"
@@ -19,7 +18,9 @@ import { useFlash } from "@/hooks/useFlash"
 import { useScrollToField } from "@/hooks/useScrollToField"
 import { ownAssetSrc } from "@/lib/app"
 import { applyHouseStyle } from "@/lib/houseStyle"
+import { prefersReducedMotion } from "@/lib/motion"
 import PodcastTextPreview from "./PodcastTextPreview"
+import UnsavedStepModal from "./UnsavedStepModal"
 import SoundCloudPlayer from "./SoundCloudPlayer"
 import styles from "./EditPodcastForm.module.scss"
 
@@ -37,9 +38,14 @@ type PodcastFormState = {
 
 type Props = {
   podcastToEdit: Podcast | null
+  previousPodcast?: Podcast | null
+  nextPodcast?: Podcast | null
+  onStep?: (podcast: Podcast) => void
   onCancelEdit: () => void
   onSaved: (saved: { number: number; is_special: boolean }) => void
 }
+
+const STEP_SCROLL_OFFSET = 80
 
 // the tracklist as it is saved: one line per track, trimmed, in the house style,
 // empty lines dropped. the preview shows the same lines
@@ -125,7 +131,14 @@ const ERROR_FIELDS_FOR: Record<string, string[]> = {
   special_title: ["special_title"],
 }
 
-const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
+const EditPodcastForm = ({
+  podcastToEdit,
+  previousPodcast = null,
+  nextPodcast = null,
+  onStep,
+  onCancelEdit,
+  onSaved,
+}: Props) => {
   const router = useRouter()
   const wrapperRef = useRef<HTMLDivElement>(null)
   const { scrollToFirstField } = useScrollToField(wrapperRef)
@@ -137,7 +150,13 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
   const [isFetching, setIsFetching] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
   const [artistSearchToken, setArtistSearchToken] = useState(0)
+  const [pendingStep, setPendingStep] = useState<Podcast | null>(null)
   const storedCoverSrc = ownAssetSrc(podcastToEdit?.cover)
+
+  // a save that steps on keeps its flash, which the next load would clear
+  const keepFlashRef = useRef(false)
+  // a step lands on the recording artist, not the top of the page
+  const scrollToArtistRef = useRef(false)
 
   useEffect(() => {
     if (!podcastToEdit) {
@@ -147,10 +166,35 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
     setSoundcloudUrl("")
     setForm(podcastToForm(podcastToEdit))
     setFieldErrors({})
-    clearFlash()
     setFetchError(null)
-    clearFlash()
+    if (keepFlashRef.current) {
+      keepFlashRef.current = false
+    } else {
+      clearFlash()
+    }
   }, [podcastToEdit])
+
+  // waits for the new values: the effect above only asks for them, and the
+  // textareas size themselves on the render after that
+  useEffect(() => {
+    if (!scrollToArtistRef.current) {
+      return
+    }
+    scrollToArtistRef.current = false
+    // not scrollToField: centring a field this near the top of the page is
+    // the same as scrolling to the top
+    const field = wrapperRef.current?.querySelector<HTMLElement>(
+      '[data-field="recording_artist"]'
+    )
+    if (!field) {
+      return
+    }
+    window.scrollTo({
+      top:
+        field.getBoundingClientRect().top + window.scrollY - STEP_SCROLL_OFFSET,
+      behavior: prefersReducedMotion() ? "auto" : "smooth",
+    })
+  }, [form])
 
   // a field stops being marked as soon as it is edited. the flash goes with the
   // last of them, since it would otherwise point at nothing red.
@@ -219,7 +263,8 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
     }
   }
 
-  const handleSave = async () => {
+  // stepTarget loads that episode instead of returning to the list
+  const handleSave = async (stepTarget: Podcast | null = null) => {
     clearFlash()
     setFieldErrors({})
     setIsSaving(true)
@@ -264,6 +309,8 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
       }
 
       if (!response.ok) {
+        // close the step modal, so the marked fields behind it are visible
+        setPendingStep(null)
         const errors = data.errors ?? {}
         const marked = Object.keys(errors).filter((field) =>
           MARKED_FIELDS.includes(field)
@@ -283,7 +330,13 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
       showSuccess(podcastToEdit ? "podcast updated" : "podcast saved")
       setSoundcloudUrl("")
       setForm(emptyPodcastForm())
-      onSaved({ number: payload.number, is_special: payload.is_special })
+      if (stepTarget) {
+        keepFlashRef.current = true
+        setPendingStep(null)
+        stepTo(stepTarget)
+      } else {
+        onSaved({ number: payload.number, is_special: payload.is_special })
+      }
       router.refresh()
     } catch (saveError) {
       showError(
@@ -300,6 +353,47 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
   const errorsFor = (...fields: string[]) => {
     const messages = fields.flatMap((field) => fieldErrors[field] ?? [])
     return messages.length === 0 ? null : messages
+  }
+
+  // the player below shows the stored cover, so the group only appears when
+  // it has something to say
+  const coverErrors = errorsFor("cover_url")
+  const showCover = !storedCoverSrc || !!form.cover_url || !!coverErrors
+
+  // stepping away replaces the form, so unsaved edits are confirmed first
+  const isDirty = (() => {
+    if (!podcastToEdit) {
+      return false
+    }
+    const loaded = podcastToForm(podcastToEdit)
+    return (
+      form.number !== loaded.number ||
+      form.recording_artist !== loaded.recording_artist ||
+      form.description_html !== loaded.description_html ||
+      form.tracklistText !== loaded.tracklistText ||
+      form.podcast_link !== loaded.podcast_link ||
+      form.cover_url !== loaded.cover_url ||
+      form.is_special !== loaded.is_special ||
+      form.special_title !== loaded.special_title ||
+      (form.selectedMember?.member_id ?? null) !==
+        (loaded.selectedMember?.member_id ?? null)
+    )
+  })()
+
+  const stepTo = (podcast: Podcast) => {
+    scrollToArtistRef.current = true
+    onStep?.(podcast)
+  }
+
+  const requestStep = (podcast: Podcast | null) => {
+    if (!podcast) {
+      return
+    }
+    if (isDirty) {
+      setPendingStep(podcast)
+      return
+    }
+    stepTo(podcast)
   }
 
   return (
@@ -408,33 +502,25 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
             </div>
           </div>
 
-          <div className={formStyles.formGroup} data-field="cover_url">
-            <span className={formStyles.label}>cover</span>
-            {storedCoverSrc ? (
-              <Image
-                src={storedCoverSrc}
-                alt={`podcast #${form.number} cover`}
-                width={166}
-                height={166}
-                unoptimized
-                className={styles.coverPreview}
-              />
-            ) : null}
-            {form.cover_url ? (
-              <span className={styles.coverNote}>
-                {storedCoverSrc
-                  ? "a new cover was fetched on the server; it replaces the stored one when you save, and is not loaded from SoundCloud in this form"
-                  : "a cover was fetched on the server; it is stored on the asset server when you save, and is not loaded from SoundCloud in this form"}
-              </span>
-            ) : storedCoverSrc ? null : (
-              <span className={styles.coverNote}>
-                no stored cover; fetch the SoundCloud URL to add one
-              </span>
-            )}
-            {errorsFor("cover_url")?.map((message) => (
-              <InputError key={message} error={message} />
-            ))}
-          </div>
+          {showCover && (
+            <div className={formStyles.formGroup} data-field="cover_url">
+              <span className={formStyles.label}>cover</span>
+              {form.cover_url ? (
+                <span className={styles.coverNote}>
+                  {storedCoverSrc
+                    ? "a new cover was fetched on the server; it replaces the stored one when you save, and is not loaded from SoundCloud in this form"
+                    : "a cover was fetched on the server; it is stored on the asset server when you save, and is not loaded from SoundCloud in this form"}
+                </span>
+              ) : storedCoverSrc ? null : (
+                <span className={styles.coverNote}>
+                  no stored cover; fetch the SoundCloud URL to add one
+                </span>
+              )}
+              {coverErrors?.map((message) => (
+                <InputError key={message} error={message} />
+              ))}
+            </div>
+          )}
 
           <div className={formStyles.formGroup}>
             <span className={formStyles.label}>player</span>
@@ -578,10 +664,46 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
             </div>
           )}
 
+          {podcastToEdit && (previousPodcast || nextPodcast) && (
+            <div className={styles.stepRow}>
+              {previousPodcast && (
+                <button
+                  type="button"
+                  className={classnames(
+                    formStyles.submitButton,
+                    formStyles.secondary,
+                    styles.stepButton
+                  )}
+                  onClick={() => requestStep(previousPodcast)}
+                  disabled={isSaving}
+                >
+                  {`◀ #${previousPodcast.number}`}
+                </button>
+              )}
+              {nextPodcast && (
+                <button
+                  type="button"
+                  className={classnames(
+                    formStyles.submitButton,
+                    formStyles.secondary,
+                    styles.stepButton
+                  )}
+                  onClick={() => requestStep(nextPodcast)}
+                  disabled={isSaving}
+                >
+                  {`#${nextPodcast.number} ▶`}
+                </button>
+              )}
+            </div>
+          )}
+
           <button
             type="button"
-            className={formStyles.submitButton}
-            onClick={handleSave}
+            className={classnames(
+              formStyles.submitButton,
+              podcastToEdit && formStyles.noTopMargin
+            )}
+            onClick={() => handleSave()}
             disabled={isSaving}
           >
             {isSaving
@@ -610,6 +732,21 @@ const EditPodcastForm = ({ podcastToEdit, onCancelEdit, onSaved }: Props) => {
             </button>
           )}
         </>
+      )}
+
+      {pendingStep && podcastToEdit && (
+        <UnsavedStepModal
+          episodeNumber={podcastToEdit.number}
+          targetNumber={pendingStep.number}
+          onSave={() => handleSave(pendingStep)}
+          onDiscard={() => {
+            const target = pendingStep
+            setPendingStep(null)
+            stepTo(target)
+          }}
+          onCancel={() => setPendingStep(null)}
+          busy={isSaving}
+        />
       )}
     </div>
   )
