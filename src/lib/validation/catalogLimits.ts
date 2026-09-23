@@ -94,4 +94,3 @@ function checkCatalogLimits(
 }
 
 export { checkCatalogLimits }
-export type { CatalogCounts }

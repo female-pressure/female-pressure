@@ -39,7 +39,7 @@ const INTERVAL_LABELS: Record<string, string> = {
 
 // a caution shown beside the row it belongs to, with the link inside the
 // sentence rather than trailing after it
-export type RowNote = {
+type RowNote = {
   before: string
   linkText: string
   href: Route

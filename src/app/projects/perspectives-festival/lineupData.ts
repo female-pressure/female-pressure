@@ -6,7 +6,7 @@ export type LineupLink = {
   url: string
 }
 
-export type Act = {
+type Act = {
   name: string
   /** live, DJ, VJ, installation */
   role: string

@@ -1,14 +1,9 @@
-// PERSPECTIVES festival 2013 programme: the talks and the workshops, transcribed
-// from the retired WordPress pages
-//   https://femalepressure.wordpress.com/festival2013/talk-guests/
-//   https://femalepressure.wordpress.com/festival2013/workshops/
-
 export type ProgrammeLink = {
   label: string
   url: string
 }
 
-export type Talk = {
+type Talk = {
   time: string
   title: string
   /** the "by ..." or "Moderated by ... / with ..." credit line */
@@ -16,19 +11,19 @@ export type Talk = {
   description: string
 }
 
-export type TalkDay = {
+type TalkDay = {
   day: string
   items: Talk[]
 }
 
-export type Instructor = {
+type Instructor = {
   name: string
   /** continues the sentence started by the name, which renders bold before it */
   bio: string
   links: ProgrammeLink[]
 }
 
-export type Workshop = {
+type Workshop = {
   date: string
   title: string
   by: string
@@ -40,7 +35,7 @@ export type Workshop = {
   instructors: Instructor[]
 }
 
-export type WorkshopSection = {
+type WorkshopSection = {
   title: string
   workshops: Workshop[]
 }
@@ -286,7 +281,7 @@ export const workshopFee =
 // the 2015 edition. no pages survive for it: everything below comes from the
 // description of the festival video, which is linked rather than embedded.
 
-export type Act2015 = {
+type Act2015 = {
   name: string
   country: string
   /** f:p profile slug, e.g. "aschka" for /p/aschka. absent when there is no profile */

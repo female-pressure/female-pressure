@@ -8,18 +8,13 @@ import type { Route } from "next"
 
 import styles from "./EmbedConsentPlayer.module.scss"
 
-export type EmbedProvider = "bandcamp" | "soundcloud" | "vimeo" | "youtube"
+type EmbedProvider = "bandcamp" | "soundcloud" | "vimeo" | "youtube"
 
 /*
  * A placeholder until the visitor consents, then the provider's player.
- *
- * Nothing is requested from the provider before the click — the privacy notice
- * says so, which is why a cover has to come from our own assets rather than
- * from a provider thumbnail.
- *
- * Consent is per provider and per tab, in sessionStorage: gone when the tab
- * closes, never reaching our server. The notice describes that too, so it must
- * not move to localStorage or a cookie.
+ * Nothing is requested from the provider before the click. Consent is per
+ * provider and per tab, in sessionStorage: gone when the tab closes,
+ * never reaching our server.
  */
 const consentKey = (provider: EmbedProvider) => `fp-${provider}-embed-consent`
 
@@ -35,7 +30,6 @@ const readConsent = (provider: EmbedProvider): boolean => {
 /*
  * A page can hold many embeds of one provider [17 bandcamp players on the pussy
  * riot page], and consent is per provider, so one click loads all of them:
- * every mounted player subscribes here and re-reads on any grant.
  */
 const listeners = new Set<() => void>()
 

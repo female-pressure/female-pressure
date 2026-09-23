@@ -1,17 +1,17 @@
-export type FactsEntry = {
+type FactsEntry = {
   /** festival / label / chart name, exactly as it appeared in 2013 */
   name: string
   /** one or more count lines belonging to that entry */
   lines: string[]
 }
 
-export type FactsGroup = {
+type FactsGroup = {
   /** country heading, or null for sections that are not grouped by country */
   country: string | null
   entries: FactsEntry[]
 }
 
-export type FactsSection = {
+type FactsSection = {
   number: string
   title: string
   groups: FactsGroup[]
