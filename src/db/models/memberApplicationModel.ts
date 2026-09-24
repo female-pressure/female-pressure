@@ -720,7 +720,7 @@ const deleteExpiredAccount = async function (email: string): Promise<number> {
   const query = `
     DELETE FROM members
           WHERE email = $1
-            AND member_status1 = 'approved'::member_status
+            AND member_status = 'approved'::member_status
             AND account_until < current_timestamp
       RETURNING member_id
   `
