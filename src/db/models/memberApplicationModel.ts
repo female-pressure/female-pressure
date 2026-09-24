@@ -714,6 +714,19 @@ const getExpiredAccountRecipient = async function (
   )
 }
 
+// Deletes the row once the create-account-expired mail went out; same
+// conditions as the lookup. The update_members trigger writes the log entry.
+const deleteExpiredAccount = async function (email: string): Promise<number> {
+  const query = `
+    DELETE FROM members
+          WHERE email = $1
+            AND member_status = 'approved'::member_status
+            AND account_until < current_timestamp
+      RETURNING member_id
+  `
+  return (await runQuery<{ member_id: number }>(query, [email])).length
+}
+
 export {
   approveMemberApplication,
   createAccount,
@@ -732,5 +745,6 @@ export {
   fetchPendingAccounts,
   fetchJoinRequests,
   getExpiredAccountRecipient,
+  deleteExpiredAccount,
   resetCreateAccountHash,
 }
