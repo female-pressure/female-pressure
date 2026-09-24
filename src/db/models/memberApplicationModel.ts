@@ -695,36 +695,40 @@ async function createAdminOnlyAccount(
 
 /*
  * The recipient of the "your create account link has expired" mail.
- * maintenance.sh supplies the address, but only an approved member whose
+ * maintenance.sh supplies the member_id, but only an approved member whose
  * account_until has passed matches, so the secret alone cannot pick a
  * recipient.
  */
 const getExpiredAccountRecipient = async function (
-  email: string
-): Promise<{ greeting_name: string | null } | null> {
+  memberId: number
+): Promise<{ email: string; greeting_name: string | null } | null> {
   const query = `
-    SELECT coalesce(nickname, first_name) AS greeting_name
+    SELECT email, coalesce(nickname, first_name) AS greeting_name
       FROM members
-     WHERE email = $1
+     WHERE member_id = $1
        AND member_status = 'approved'::member_status
        AND account_until < current_timestamp
   `
   return await fetchOne(
-    await runQuery<{ greeting_name: string | null }>(query, [email])
+    await runQuery<{ email: string; greeting_name: string | null }>(query, [
+      memberId,
+    ])
   )
 }
 
 // Deletes the row once the create-account-expired mail went out; same
 // conditions as the lookup. The update_members trigger writes the log entry.
-const deleteExpiredAccount = async function (email: string): Promise<number> {
+const deleteExpiredAccount = async function (
+  memberId: number
+): Promise<number> {
   const query = `
     DELETE FROM members
-          WHERE email = $1
+          WHERE member_id = $1
             AND member_status = 'approved'::member_status
             AND account_until < current_timestamp
       RETURNING member_id
   `
-  return (await runQuery<{ member_id: number }>(query, [email])).length
+  return (await runQuery<{ member_id: number }>(query, [memberId])).length
 }
 
 export {
