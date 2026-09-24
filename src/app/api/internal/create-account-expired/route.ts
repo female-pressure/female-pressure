@@ -14,7 +14,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { timingSafeEqual } from "crypto"
 import { appendFile, stat } from "fs/promises"
-import { basename, isAbsolute } from "path"
+import { isAbsolute } from "path"
 
 import { CreateAccountExpiredEmail } from "@/email/CreateAccountExpiredEmail"
 import {
@@ -39,14 +39,9 @@ function secretMatches(given: string | null): boolean {
   return a.length === b.length && timingSafeEqual(a, b)
 }
 
-// Appends to maintenance.sh's log, only if the path names an existing file
-// called maintenance.log, so a leaked secret cannot write anywhere else.
+// Appends to maintenance.sh's log if the path is absolute and the file exists.
 async function noteInMaintenanceLog(logPath: unknown, line: string) {
-  if (
-    typeof logPath !== "string" ||
-    !isAbsolute(logPath) ||
-    basename(logPath) !== "maintenance.log"
-  ) {
+  if (typeof logPath !== "string" || !isAbsolute(logPath)) {
     return
   }
   try {
