@@ -75,9 +75,10 @@ type Props = {
    * "overlay": covers the caller's ratio box, so a 16:9 video keeps its shape.
    */
   variant?: "row" | "overlay"
-  /* absolute url of a cover image on our own assets domain, never the provider's */
+  /* an image on our own site, never the provider's */
   cover?: string | null
   coverAlt?: string
+  coverIsPlaceholder?: boolean
   externalHref?: string
   allow?: string
   allowFullScreen?: boolean
@@ -93,6 +94,7 @@ const EmbedConsentPlayer = ({
   variant = "row",
   cover,
   coverAlt,
+  coverIsPlaceholder = false,
   externalHref,
   allow,
   allowFullScreen,
@@ -142,7 +144,10 @@ const EmbedConsentPlayer = ({
             width={146}
             height={146}
             unoptimized
-            className={styles.cover}
+            className={classes(
+              styles.cover,
+              coverIsPlaceholder ? styles.coverPlaceholder : undefined
+            )}
           />
         </button>
       )}

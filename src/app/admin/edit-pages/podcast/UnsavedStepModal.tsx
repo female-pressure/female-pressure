@@ -6,12 +6,12 @@ import Modal from "@/components/shared/Modal"
 import styles from "./UnsavedStepModal.module.scss"
 
 /*
- * Asked when stepping to another episode with unsaved edits. Three ways on
- * rather than the shared ConfirmModal's two, and none of them alarming.
+ * Asked when stepping or switching to the list with unsaved edits. Three ways
+ * on rather than the shared ConfirmModal's two, and none of them alarming.
  */
 type Props = {
-  episodeNumber: number
-  targetNumber: number
+  message: string
+  action: string
   onSave: () => void
   onDiscard: () => void
   onCancel: () => void
@@ -19,8 +19,8 @@ type Props = {
 }
 
 const UnsavedStepModal = ({
-  episodeNumber,
-  targetNumber,
+  message,
+  action,
   onSave,
   onDiscard,
   onCancel,
@@ -29,9 +29,7 @@ const UnsavedStepModal = ({
   <Modal onClose={onCancel} label="unsaved changes">
     <div className={styles.modal}>
       <h2 className={styles.heading}>unsaved changes</h2>
-      <p className={styles.text}>
-        your changes to episode #{episodeNumber} are not saved yet
-      </p>
+      <p className={styles.text}>{message}</p>
       <div className={styles.buttons}>
         <button
           type="button"
@@ -39,7 +37,7 @@ const UnsavedStepModal = ({
           onClick={onSave}
           disabled={busy}
         >
-          {busy ? "saving…" : `save and open #${targetNumber}`}
+          {busy ? "saving…" : `save and ${action}`}
         </button>
         <button
           type="button"
@@ -47,7 +45,7 @@ const UnsavedStepModal = ({
           onClick={onDiscard}
           disabled={busy}
         >
-          discard and open #{targetNumber}
+          discard and {action}
         </button>
         <button
           type="button"

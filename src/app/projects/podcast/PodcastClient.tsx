@@ -247,6 +247,7 @@ export default function PodcastClient({
                     ownAssetSrc(podcast.cover) ??
                     ownAssetSrc(PODCAST_COVER_PLACEHOLDER)
                   }
+                  coverIsPlaceholder={!ownAssetSrc(podcast.cover)}
                 />
               ) : podcast.podcast_link ? (
                 <div className={styles.podcastLinkFallback}>

@@ -76,21 +76,26 @@ const imageMatchesSignature = (
   }
 }
 
-export async function savePodcastCover(
-  sourceUrl: string,
-  number: number,
-  isSpecial: boolean
-): Promise<string> {
+type SoundCloudCover = {
+  input: Buffer
+  contentType: keyof typeof EXTENSION
+  extension: CoverExtension
+}
+
+// shared by the save and the admin preview; stores nothing
+export async function downloadSoundCloudCover(
+  sourceUrl: string
+): Promise<SoundCloudCover> {
   if (!isSoundCloudImageUrl(sourceUrl)) {
-    throw new Error("invalid SoundCloud cover URL")
+    throw new Error("invalid soundcloud cover url")
   }
 
   const response = await fetch(sourceUrl)
   if (!response.ok) {
-    throw new Error(`SoundCloud cover request failed (${response.status})`)
+    throw new Error(`soundcloud cover request failed [${response.status}]`)
   }
   if (!isSoundCloudImageUrl(response.url)) {
-    throw new Error("SoundCloud cover redirected to an invalid URL")
+    throw new Error("soundcloud cover redirected to an invalid url")
   }
 
   const contentType = (response.headers.get("content-type") ?? "")
@@ -98,20 +103,34 @@ export async function savePodcastCover(
     .trim()
   const extension = EXTENSION[contentType as keyof typeof EXTENSION]
   if (!extension) {
-    throw new Error("SoundCloud cover must be a jpg, png or webp image")
+    throw new Error("soundcloud cover must be a jpg, png or webp image")
   }
   const contentLength = Number(response.headers.get("content-length"))
   if (contentLength > MAX_COVER_BYTES) {
-    throw new Error("SoundCloud cover is too large")
+    throw new Error("soundcloud cover is too large")
   }
 
   const input = Buffer.from(await response.arrayBuffer())
   if (input.byteLength > MAX_COVER_BYTES) {
-    throw new Error("SoundCloud cover is too large")
+    throw new Error("soundcloud cover is too large")
   }
   if (!imageMatchesSignature(extension, input)) {
-    throw new Error(`SoundCloud cover is not a valid ${extension} image`)
+    throw new Error(`soundcloud cover is not a valid ${extension} image`)
   }
+
+  return {
+    input,
+    contentType: contentType as keyof typeof EXTENSION,
+    extension,
+  }
+}
+
+export async function savePodcastCover(
+  sourceUrl: string,
+  number: number,
+  isSpecial: boolean
+): Promise<string> {
+  const { input, extension } = await downloadSoundCloudCover(sourceUrl)
 
   const directory = podcastCoverDirectory()
   const filename = podcastCoverFilename(number, isSpecial, extension)

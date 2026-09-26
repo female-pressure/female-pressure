@@ -18,7 +18,9 @@ const podcastSaveSchema = z
     number: z.number().int().positive(),
     recording_artist: z.string().trim().min(1),
     podcast_link: z.string().trim().min(1),
-    cover_url: z.url(),
+    cover_url: z.url({
+      error: "no cover yet, fetch the soundcloud url to add one",
+    }),
     member_id: z.number().int().positive().nullable(),
     is_special: z.boolean(),
     special_title: z.string().trim(),

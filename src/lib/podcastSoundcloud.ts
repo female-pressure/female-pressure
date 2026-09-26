@@ -249,7 +249,7 @@ export async function fetchSoundCloudOembed(
   const response = await fetch(oembedUrl)
 
   if (!response.ok) {
-    throw new Error(`soundcloud request failed (${response.status})`)
+    throw new Error(`soundcloud request failed [${response.status}]`)
   }
 
   const data = (await response.json()) as SoundCloudOembedResponse

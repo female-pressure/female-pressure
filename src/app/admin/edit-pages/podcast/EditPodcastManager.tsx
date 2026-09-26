@@ -86,6 +86,8 @@ const EditPodcastManager = ({ podcasts, initialSearchTerm = "" }: Props) => {
     initialSearchTerm ? "list" : "edit"
   )
   const [justSavedKey, setJustSavedKey] = useState<string | null>(null)
+  const [isFormDirty, setIsFormDirty] = useState(false)
+  const [leaveRequested, setLeaveRequested] = useState(false)
   const { highlightKey, setHighlightKey, highlightRowRef } = useHighlightRow()
 
   const ranges = useMemo(
@@ -167,6 +169,17 @@ const EditPodcastManager = ({ podcasts, initialSearchTerm = "" }: Props) => {
     setHighlightKey(justSavedKey)
     setJustSavedKey(null)
   }, [rangeItems, justSavedKey])
+
+  const leaveToList = () => {
+    // the key first: clearing the edit takes it away
+    const key = podcastToEdit ? podcastKey(podcastToEdit) : null
+    setLeaveRequested(false)
+    setPodcastToEdit(null)
+    setTab("list")
+    if (key) {
+      setHighlightKey(key)
+    }
+  }
 
   const loadForEdit = (podcast: Podcast) => {
     clearDeleteError()
@@ -253,11 +266,14 @@ const EditPodcastManager = ({ podcasts, initialSearchTerm = "" }: Props) => {
             tab === "list" ? tabStyles.tabButtonActive : ""
           }`}
           onClick={() => {
-            setTab("list")
-            // highlight scrolls the row into view; the tint alone does not
-            if (podcastToEdit) {
-              setHighlightKey(podcastKey(podcastToEdit))
+            if (tab === "list") {
+              return
             }
+            if (isFormDirty) {
+              setLeaveRequested(true)
+              return
+            }
+            leaveToList()
           }}
         >
           all podcasts
@@ -271,18 +287,12 @@ const EditPodcastManager = ({ podcasts, initialSearchTerm = "" }: Props) => {
             previousPodcast={previousPodcast}
             nextPodcast={nextPodcast}
             onStep={handleStep}
-            onCancelEdit={() => {
-              // the key first: clearing the edit takes it away
-              const key = podcastToEdit ? podcastKey(podcastToEdit) : null
-              setPodcastToEdit(null)
-              // "discard edits" only shows while editing, which always started
-              // from the list, so that is where it goes back to
-              setTab("list")
-              if (key) {
-                setHighlightKey(key)
-              }
-            }}
+            onCancelEdit={leaveToList}
+            onDirtyChange={setIsFormDirty}
+            leaveRequested={leaveRequested}
+            onLeaveCancel={() => setLeaveRequested(false)}
             onSaved={(saved) => {
+              setLeaveRequested(false)
               setPodcastToEdit(null)
               setSearchTerm("")
               setSelectedRange(editionRangeFor(saved.number))

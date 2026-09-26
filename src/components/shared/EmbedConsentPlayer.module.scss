@@ -52,6 +52,12 @@
   object-fit: cover;
 }
 
+// a SoundCloud cover is a 455px circle in a 500px square
+.coverPlaceholder {
+  box-sizing: border-box;
+  padding: 4.5%;
+}
+
 .facadeContent {
   display: flex;
   flex-direction: column;
