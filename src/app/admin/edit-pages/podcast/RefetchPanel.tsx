@@ -32,7 +32,7 @@ type EpisodeResult = {
 const BATCH_SIZE = 5
 
 const episodeLabel = (result: EpisodeResult) =>
-  `#${result.number}${result.is_special ? " (special)" : ""}`
+  `#${result.number}${result.is_special ? " [special]" : ""}`
 
 const RefetchPanel = ({ podcasts, onFinished, onShowEpisode }: Props) => {
   const [scope, setScope] = useState<Scope>("missing-cover")
