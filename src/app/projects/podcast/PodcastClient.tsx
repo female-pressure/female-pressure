@@ -14,7 +14,7 @@ import {
   isSearchTerm,
 } from "@/lib/search"
 import type Podcast from "@/interfaces/models/podcast"
-import { ownAssetSrc, PODCAST_COVER_PLACEHOLDER } from "@/lib/app"
+import { buildUrl, ownAssetSrc, PODCAST_COVER_PLACEHOLDER } from "@/lib/app"
 import { getPodcastEmbedSrc, isPodcastEmbed } from "@/lib/podcastSoundcloud"
 import { range } from "@/lib/lists"
 import { buildEditionRanges, type EditionRange } from "@/lib/podcastEditions"
@@ -203,6 +203,7 @@ export default function PodcastClient({
               <Link
                 href={`/p/${podcast.slug}`}
                 className={styles.podcastArtistLink}
+                title={buildUrl(`p/${podcast.slug}`)}
               >
                 {podcast.recording_artist}
               </Link>
