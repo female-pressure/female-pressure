@@ -10,6 +10,7 @@ import {
   describeDatabaseError,
   outlinedFields,
   refusedColumns,
+  refusedRows,
 } from "@/lib/validation/databaseErrors"
 import { requireSuperadminSession } from "@/lib/auth-server"
 import { editLockProblem } from "@/lib/editLock"
@@ -119,6 +120,7 @@ export async function updateMemberProfileAsAdmin(
       // after the first failure are left out
       const errors = error.errors.filter((e) => !isAbortedTransaction(e))
       const refused = refusedColumns(errors, schema.shape)
+      const refusedRow = refusedRows(errors, schema.shape)
       return {
         success: false,
         error: errors.map((e) =>
@@ -126,6 +128,7 @@ export async function updateMemberProfileAsAdmin(
         ),
         errors: outlinedFields(errors, schema.shape),
         ...(refused && { refused }),
+        ...(refusedRow && { refusedRow }),
       }
     }
 

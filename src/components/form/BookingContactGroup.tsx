@@ -121,6 +121,9 @@ interface Props {
   groupErrors?: string[]
   // the column the database named for this field, where it named one
   refusedColumn?: string
+  // the contact the database refused, where it named one, counted among the
+  // contacts the form sends [the non-empty ones]
+  refusedRow?: number
 }
 
 type ContactState = "empty" | "ready" | "finalized"
@@ -133,6 +136,7 @@ const BookingContactGroup = ({
   hasError = false,
   groupErrors,
   refusedColumn,
+  refusedRow,
 }: Props) => {
   const [contacts, setContacts] = useState<BookingContact[]>(value)
   const [focusedIndex, setFocusedIndex] = useState<number | null>(null)
@@ -655,13 +659,20 @@ const BookingContactGroup = ({
   // ordinary look
   const unassignedError =
     hasError && Object.keys(fieldErrors).length === 0 && !refusedField
+  // the form sends only the non-empty contacts, so the refused row counts those
+  const isRefusedContact = (index: number) =>
+    refusedRow === undefined ||
+    (!isEmpty(contacts[index]) &&
+      contacts.slice(0, index).filter((c) => !isEmpty(c)).length === refusedRow)
 
   return (
     <div className={styles.bookingContactField}>
       {contacts.map((contact, index) => {
         const state = getGroupState(contact, index)
         const groupError =
-          (groupHasError(index) || unassignedError) && !isEmpty(contact)
+          (groupHasError(index) ||
+            (unassignedError && isRefusedContact(index))) &&
+          !isEmpty(contact)
 
         const buttonDisabled = groupError && state === "ready"
 
@@ -742,7 +753,9 @@ const BookingContactGroup = ({
                       formStyles.input,
                       styles.bookingInput,
                       (fieldErrors[index]?.[field] ||
-                        (field === refusedField && !!contact[field]) ||
+                        (field === refusedField &&
+                          !!contact[field] &&
+                          isRefusedContact(index)) ||
                         (missingContact && isContactValueField(field))) &&
                         formStyles.inputError
                     )}

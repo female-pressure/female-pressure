@@ -42,13 +42,14 @@ interface Props {
   values: Affiliation[]
   onChange: (values: Affiliation[]) => void
   maxFields: number
-  // a refused save is traced to the group, never to one row — the error
-  // carries no value and no rank. it marks the links, not the names: every
+  // a refused save is traced to the group, and to one row where the database
+  // named its rank. without a column it marks the links, not the names: every
   // rule about a name is already checked per row before the save
   hasError?: boolean
   // the column the database named, in the form's spelling: it decides which of
   // a row's two inputs is marked, the links when there is none
   refusedColumn?: string
+  refusedRow?: number
   readOnly?: boolean
   placeholder?: string
 }
@@ -76,6 +77,9 @@ const AffiliationGroupField = (props: Props) => {
   const refusedName = props.refusedColumn === "name"
   const refusedLink =
     props.refusedColumn === undefined || props.refusedColumn === "webLink"
+  const rowRefused = (index: number) =>
+    !!props.hasError &&
+    (props.refusedRow === undefined || props.refusedRow === index)
 
   const values = props.values ?? []
   const placeholder = props.placeholder ?? "affiliation"
@@ -202,8 +206,9 @@ const AffiliationGroupField = (props: Props) => {
       lastEditedIndex === index && isDuplicateUrl(row.url, index)
     const urlError = urlErrorIds.has(id) || duplicate
     // a field-level error (a refused save) turns every row that has a link red,
-    // icons included, without a message under the row
-    const outlined = urlError || (props.hasError && refusedLink && !!row.url)
+    // or only the refused row where the database named it, icons included,
+    // without a message under the row
+    const outlined = urlError || (rowRefused(index) && refusedLink && !!row.url)
     return (
       <div>
         <div className={webLinkStyles.webLinkInputContainer}>
@@ -315,7 +320,7 @@ const AffiliationGroupField = (props: Props) => {
     // the same rule as for the links: every row that holds a name of its own,
     // and only when the database named that column
     const nameOutlined =
-      !!nameError || (!!props.hasError && refusedName && !!row.name)
+      !!nameError || (rowRefused(index) && refusedName && !!row.name)
     return (
       <div className={styles.affiliationUnit}>
         <div>

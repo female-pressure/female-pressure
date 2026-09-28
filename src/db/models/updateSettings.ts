@@ -41,6 +41,27 @@ const domainValueCount = (
   ).length
 }
 
+/**
+ * The rank of the names row a refused write was about, from the first line of
+ * DETAIL: postgres's own `Failing row contains (…)` for a check or not-null
+ * violation, or `Failing row PK (…)` from a raise in max_watch. In names the
+ * first three columns are member_id, name_type and rank, none of which can hold
+ * a comma, so the third value is safe to read even when a later one — a name,
+ * a link — holds commas. Anything else carries no rank.
+ */
+const failingRowRank =
+  /^Failing row (?:contains|PK) \(([^,]*), ([^,]*), (\d+)[,)]/
+
+const failedRank = (error: unknown): number | undefined => {
+  const detail = (error as { detail?: unknown } | null)?.detail
+  if (typeof detail !== "string") {
+    return undefined
+  }
+  const match = failingRowRank.exec(detail.split("\n")[0].trim())
+  const rank = match ? Number(match[3]) : NaN
+  return rank >= 1 ? rank : undefined
+}
+
 const abortedTransactionCode = "25P02"
 
 /**
@@ -91,10 +112,15 @@ async function updateSettings(
     // one, a check or unique names its constraint, whose columns pg_constraint
     // knows. the lookup runs on the pool, past the aborted transaction
     const columns = domain ? [] : await failedColumns(error, table)
+    // rank is the 1-based position in the array written [p_update_settings],
+    // so the row is the entry at rank - 1. only names carries it; a domain
+    // violation has no DETAIL at all
+    const rank = table === "names" && !domain ? failedRank(error) : undefined
     return [
       new DataBaseError(databaseErrorMessage(error, several), {
         cause: error,
         ...(columns.length > 0 && { columns }),
+        ...(rank !== undefined && { rows: [rank - 1] }),
       }),
     ]
   }
@@ -115,16 +141,35 @@ const isAbortedTransaction = (error: Error): boolean =>
 /**
  * The same errors, attributed to the field the call wrote: updateSettings
  * cannot know it, the same link write is "links" here and "website" there.
+ *
+ * `formRowOf` turns a position in the array written into the form's row, for
+ * a caller that left rows out of the array [empty affiliations]. Without it
+ * the two are the same. A position it cannot place marks no row.
  */
-const forField = (field: string, errors: Error[]): Error[] =>
-  errors.map((error) =>
-    error instanceof DataBaseError && !isAbortedTransaction(error)
-      ? new DataBaseError(error.message, {
-          cause: error.cause,
-          fields: [field],
-          columns: error.columns,
-        })
-      : error
-  )
+const forField = (
+  field: string,
+  errors: Error[],
+  formRowOf: (position: number) => number | undefined = (position) => position
+): Error[] =>
+  errors.map((error) => {
+    if (!(error instanceof DataBaseError) || isAbortedTransaction(error)) {
+      return error
+    }
+    const rows = error.rows
+      ?.map(formRowOf)
+      .filter((row): row is number => row !== undefined)
+    return new DataBaseError(error.message, {
+      cause: error.cause,
+      fields: [field],
+      columns: error.columns,
+      ...(rows && rows.length > 0 && { rows }),
+    })
+  })
 
-export { domainValueCount, forField, isAbortedTransaction, updateSettings }
+export {
+  domainValueCount,
+  failedRank,
+  forField,
+  isAbortedTransaction,
+  updateSettings,
+}

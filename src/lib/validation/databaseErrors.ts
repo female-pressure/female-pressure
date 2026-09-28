@@ -204,6 +204,25 @@ const refusedColumns = (
   return entries.length > 0 ? Object.fromEntries(entries) : undefined
 }
 
+/**
+ * Which row of a group the database refused, per form field, where it said so:
+ * `{ affiliations: 1 }` marks the second affiliation rather than all of them.
+ * The row is the form's own [forField maps it], 0-based. Only a single row
+ * counts, as with refusedColumns.
+ */
+const refusedRows = (
+  errors: Error[],
+  shape: object
+): Record<string, number> | undefined => {
+  const entries = errors.flatMap((error): [string, number][] => {
+    const rows = (error as { rows?: number[] }).rows ?? []
+    return rows.length === 1
+      ? fieldsOf(error, shape).map((field) => [field, rows[0]])
+      : []
+  })
+  return entries.length > 0 ? Object.fromEntries(entries) : undefined
+}
+
 export {
   databaseErrorMessage,
   databaseErrorResult,
@@ -211,6 +230,7 @@ export {
   genericDatabaseError,
   outlinedFields,
   refusedColumns,
+  refusedRows,
   showsOnItsField,
   violatedDomain,
 }

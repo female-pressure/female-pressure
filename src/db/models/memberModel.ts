@@ -618,6 +618,17 @@ async function updateMemberProfile(
     return err([new DataBaseError("member update failed")])
   }
 
+  // rows left out of the array keep their form position, so an error about one
+  // entry can be traced back to the row the member sees
+  const affiliations = (data.affiliations ?? []).flatMap((affiliation, row) =>
+    affiliation.name.trim() ? [{ ...affiliation, row }] : []
+  )
+  const booking = (data.booking ?? []).flatMap((contact, row) =>
+    contact.email || contact.webLink || contact.phone
+      ? [{ ...contact, row }]
+      : []
+  )
+
   const errors: Error[] = [
     ...forField(
       "aliases",
@@ -645,11 +656,13 @@ async function updateMemberProfile(
         memberId,
         "names",
         "affiliation",
-        (data.affiliations ?? [])
-          .filter(({ name }) => !!name.trim())
-          .map(({ name, url }) => [name, url ? webLinkForStorage(url) : null]),
+        affiliations.map(({ name, url }) => [
+          name,
+          url ? webLinkForStorage(url) : null,
+        ]),
         executor
-      )
+      ),
+      (position) => affiliations[position]?.row
     ),
     ...forField(
       "links",
@@ -697,17 +710,16 @@ async function updateMemberProfile(
         memberId,
         "names",
         "booking_contact",
-        (data.booking ?? [])
-          .filter(({ email, webLink, phone }) => !!(email || webLink || phone))
-          .map(({ region, name, email, webLink, phone }) => [
-            name?.trim() ? name.trim() : null,
-            webLink ? webLinkForStorage(webLink) : null,
-            email,
-            phone,
-            region,
-          ]),
+        booking.map(({ region, name, email, webLink, phone }) => [
+          name?.trim() ? name.trim() : null,
+          webLink ? webLinkForStorage(webLink) : null,
+          email,
+          phone,
+          region,
+        ]),
         executor
-      )
+      ),
+      (position) => booking[position]?.row
     ),
   ]
   if (errors.length > 0) {

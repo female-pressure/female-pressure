@@ -19,6 +19,7 @@ import {
   describeDatabaseError,
   outlinedFields,
   refusedColumns,
+  refusedRows,
   showsOnItsField,
 } from "@/lib/validation/databaseErrors"
 import { failedColumns } from "@/db/constraintColumns"
@@ -86,11 +87,13 @@ export async function update(profileData: Member) {
       // to "there were some errors" rather than repeating the message
       const flash = errors.filter((e) => !showsOnItsField(e, schema.shape))
       const refused = refusedColumns(errors, schema.shape)
+      const refusedRow = refusedRows(errors, schema.shape)
       return {
         success: false,
         ...(flash.length > 0 && { error: flash.map((e) => e.message) }),
         errors: outlinedFields(errors, schema.shape),
         ...(refused && { refused }),
+        ...(refusedRow && { refusedRow }),
       }
     }
     // the field the database refused is outlined beside the generic message.

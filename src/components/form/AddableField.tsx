@@ -24,6 +24,7 @@ interface AddableFieldProps {
   placeholder: string
   maxFields?: number
   hasError?: boolean
+  refusedRow?: number
   onValidate?: (
     value: string,
     context?: { existingValues: string[] }
@@ -42,9 +43,14 @@ const AddableField = ({
   placeholder,
   maxFields = 3,
   hasError,
+  refusedRow,
   onValidate,
   fieldErrors = [],
 }: AddableFieldProps) => {
+  // a field-level error marks every row, unless the database named one
+  const rowHasError = (index: number) =>
+    !!hasError && (refusedRow === undefined || refusedRow === index)
+
   const [currentInput, setCurrentInput] = useState("")
   const [localErrors, setLocalErrors] = useState<(string | null)[]>([])
   const [currentInputError, setCurrentInputError] = useState<string | null>(
@@ -212,13 +218,13 @@ const AddableField = ({
                       className={classnames(
                         formStyles.input,
                         styles.inputWithIcon,
-                        (hasError || displayErrors[index]) &&
+                        (rowHasError(index) || displayErrors[index]) &&
                           formStyles.inputError
                       )}
                     />
                     {/* a field-level error (a refused save) turns the whole
                         row red, icon included, not only the input */}
-                    {hasError || displayErrors[index] ? (
+                    {rowHasError(index) || displayErrors[index] ? (
                       <Image
                         src={clearSymbolError}
                         alt="clear"

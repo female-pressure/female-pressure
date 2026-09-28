@@ -121,6 +121,7 @@ const ProfileSettingsForm = ({
   // which kind of value the database refused, per field, where it named one.
   // only the rolled-back branch of the action carries it
   const refused = "refused" in state ? state.refused : undefined
+  const refusedRow = "refusedRow" in state ? state.refusedRow : undefined
 
   useEffect(() => {
     startTransition(resetForm)
@@ -375,6 +376,7 @@ const ProfileSettingsForm = ({
                 placeholder="add alias name"
                 maxFields={maxCatalogLimits.aliases}
                 hasError={!!errors?.aliases}
+                refusedRow={refusedRow?.aliases}
                 onValidate={(value) => {
                   const result = aliasValidator.safeParse(value)
                   return result.success
@@ -407,6 +409,7 @@ const ProfileSettingsForm = ({
                 placeholder="add band name"
                 maxFields={maxCatalogLimits.bands}
                 hasError={!!errors?.bands}
+                refusedRow={refusedRow?.bands}
                 onValidate={(value) => {
                   const result = fieldValidators.bandName.safeParse(value)
                   return result.success
@@ -475,6 +478,7 @@ const ProfileSettingsForm = ({
               }
               errors={errors.links}
               refusedColumn={refused?.links}
+              refusedRow={refusedRow?.links}
             />
             {errors?.links && (
               <InputError
@@ -511,6 +515,7 @@ const ProfileSettingsForm = ({
               maxFields={maxCatalogLimits.affiliations}
               hasError={!!errors?.affiliations}
               refusedColumn={refused?.affiliations}
+              refusedRow={refusedRow?.affiliations}
             />
             {errors?.affiliations && <InputError error={errors.affiliations} />}
           </div>
@@ -542,6 +547,7 @@ const ProfileSettingsForm = ({
                 hasError={!!errors?.booking}
                 groupErrors={errors?.booking}
                 refusedColumn={refused?.booking}
+                refusedRow={refusedRow?.booking}
                 setFieldError={(error) =>
                   setErrors((prev) =>
                     error ? { ...prev, booking: [error] } : { ...prev }

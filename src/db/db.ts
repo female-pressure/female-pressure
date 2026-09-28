@@ -17,14 +17,23 @@ class DataBaseError extends Error {
   // marks the refused kind rather than all of them
   readonly columns?: string[]
 
+  // the rows the error is about, 0-based: positions in the array written until
+  // forField turns them into rows of the form, so a group marks that one entry
+  readonly rows?: number[]
+
   // the cause carries postgres's own text, so admin panels can show it
   constructor(
     message: string,
-    options?: ErrorOptions & { fields?: string[]; columns?: string[] }
+    options?: ErrorOptions & {
+      fields?: string[]
+      columns?: string[]
+      rows?: number[]
+    }
   ) {
     super(message, options)
     this.fields = options?.fields
     this.columns = options?.columns
+    this.rows = options?.rows
   }
 }
 

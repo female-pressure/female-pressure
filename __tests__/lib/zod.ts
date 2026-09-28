@@ -12,6 +12,7 @@ import {
   describeDatabaseError,
   outlinedFields,
   refusedColumns,
+  refusedRows,
   showsOnItsField,
 } from "@/lib/validation/databaseErrors"
 import {
@@ -1280,5 +1281,30 @@ describe("normalizeWebLink", () => {
     expect(urlKey(normalizeWebLink("http://münchen.de"))).toBe(
       urlKey("https://xn--mnchen-3ya.de/")
     )
+  })
+})
+
+describe("refusedRows", () => {
+  const withRows = (field: string, ...rows: number[]) =>
+    Object.assign(new Error("failed"), { fields: [field], rows })
+  const shape = { booking: [], affiliations: [], links: [] }
+
+  it("names the row of a field the form has", () => {
+    expect(refusedRows([withRows("affiliations", 1)], shape)).toEqual({
+      affiliations: 1,
+    })
+  })
+
+  it("names none when several rows are named", () => {
+    expect(refusedRows([withRows("links", 0, 1)], shape)).toBeUndefined()
+  })
+
+  it("ignores a field the form lacks", () => {
+    expect(refusedRows([withRows("website", 0)], shape)).toBeUndefined()
+  })
+
+  it("names none when the error carries no row", () => {
+    expect(refusedRows([withRows("links")], shape)).toBeUndefined()
+    expect(refusedRows([new Error("failed")], shape)).toBeUndefined()
   })
 })

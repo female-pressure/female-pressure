@@ -1,7 +1,7 @@
 -- Function: fp_admin.max_watch()
 -- - keeps the maximums defined in table max_catalog (tables names, fieldsgenres_conn, geo_conn)
 -- - kepps the interval(s) defined in table max_catalog (after an update of members.slug the interval must be kept until a new update can happen) 
--- - prevents the delete of display_name, last work field and last location for members with member_status >= admin_only
+-- - prevents the delete of display_name, last work field and last location for members with member_status > approved
 -- - prevents the delete of the last link for members with member_status > admin_only (for admin_only links are optional)
 -- - checks update of display_name in combination with a possible update of the slug (which is built from the display_name):
 --     -> prevents the update if it calls for a new slug and the last slug update (see table hist_attributes) is less than max_catalog.interval ago.
@@ -51,9 +51,8 @@ begin
 						\errverbose
 					*/
 					if NEW.web_link ~ '🤡💚🏆/$' then
-						raise exception 'web_links ending with 🤡💚🏆/ are not accepted!' using
-							column = 'web_link', table = TG_TABLE_NAME,
-							detail = format('Failing row PK: (%s, %s, %s)', NEW.member_id, NEW.name_type, NEW.rank);
+						raise exception 'web_links ending with 🤡💚🏆/ are not accepted at all!'
+							using detail = format('Failing row PK (%s, %s, %s)', NEW.member_id, NEW.name_type, NEW.rank);
 					end if;
 					/* a check constraint checks for allowed null / not null values per name_type */ 
 					/* set current_cnt and maximum */
@@ -68,7 +67,8 @@ begin
 					/* raise exception if current_cnt + 1 > max_cnt */
 					if current_cnt >= max_cnt then	-- if a cnt is null, the expression is evaluated to false
 						raise exception 'maximum of % for % exceeded. insert of % declined (member_id %)',
-							max_cnt, NEW.name_type, coalesce(NEW.name, NEW.web_link_sm), NEW.member_id;
+							max_cnt, NEW.name_type, coalesce(NEW.name, NEW.web_link_sm), NEW.member_id
+							using detail = format('Failing row PK (%s, %s, %s)', NEW.member_id, NEW.name_type, NEW.rank);
 					end if;
 					/* display_name + slug */
 					if NEW.name_type = 'display_name'::name_type then
@@ -79,8 +79,9 @@ begin
 						from members where member_id = NEW.member_id;
 						if m_status > 'approved'::member_status then
 							raise exception 'insert of display_name only for member_status < admin_only possible, not for % (member_id %)',
-								m_status::text, NEW.member_id;
-						end if;
+								m_status::text, NEW.member_id
+								using detail = format('Failing row PK (%s, %s, %s)', NEW.member_id, NEW.name_type, NEW.rank);
+					end if;
 						/* update members.slug_raw and members.slug_cnt (members.slug is the concatenation of those fields)
 							-> the slug is then inserted into hist_attributes by the members.update_members trigger */
 						update members set (slug_raw, slug_cnt) = (p.slug_raw, p.slug_cnt)
@@ -131,16 +132,16 @@ begin
 						\errverbose
 					*/
 					if NEW.web_link ~ '🤡💚🏆/$' then
-						raise exception 'web_links ending with 🤡💚🏆/ are not accepted!' using
-							column = 'web_link', table = TG_TABLE_NAME,
-							detail = format('Failing row PK: (%s, %s, %s)', NEW.member_id, NEW.name_type, NEW.rank);
+						raise exception 'web_links ending with 🤡💚🏆/ are not accepted!'
+							using detail = format('Failing row PK (%s, %s, %s)', NEW.member_id, NEW.name_type, NEW.rank);
 					end if;
 					/* a check constraint checks for allowed null / not null values per name_type */ 
 					/* set eventually current_cnt and maximum */
 					if NEW.name_type <> OLD.name_type or NEW.member_id <> OLD.member_id then
 						if OLD.name_type = 'display_name' then
 							raise exception '% of type % to type % rejected. % must exist. (member_id: %)',
-								TG_OP, OLD.name_type, NEW.name_type, OLD.name_type, NEW.member_id;
+								TG_OP, OLD.name_type, NEW.name_type, OLD.name_type, NEW.member_id
+								using detail = format('Failing row PK (%s, %s, %s)', NEW.member_id, NEW.name_type, NEW.rank);
 						end if;
 						select count(*) into current_cnt
 						from names where member_id = NEW.member_id and name_type = NEW.name_type;
@@ -154,7 +155,8 @@ begin
 						if current_cnt >= max_cnt then	-- if a cnt is null, the expression is evaluated to false
 							raise exception 'maximum of % for % exceeded. update of % to % declined (member_id new %, old %)',
 								max_cnt, NEW.name_type, coalesce(OLD.name, OLD.web_link_sm),
-								coalesce(NEW.name, NEW.web_link_sm), NEW.member_id, OLD.member_id;
+								coalesce(NEW.name, NEW.web_link_sm), NEW.member_id, OLD.member_id
+								using detail = format('Failing row PK (%s, %s, %s)', NEW.member_id, NEW.name_type, NEW.rank);
 						end if;
 					end if;
 					/* display_name update (a check constraint ensures that the display_name is not null) */
@@ -165,8 +167,9 @@ begin
 						/* raise exception if slug_preview returned a block_until -> logic see slug_preview */
 						if slug_rec.block_until is not null then
 							raise exception 'no update of display_name due to new slug %. update is blocked until % for member_id %',
-									slug_rec.slug, slug_rec.block_until, NEW.member_id;
-						end if;
+									slug_rec.slug, slug_rec.block_until, NEW.member_id
+									using detail = format('Failing row PK (%s, %s, %s)', NEW.member_id, NEW.name_type, NEW.rank);
+					end if;
 						/* update members.slug_raw and members.slug_cnt - the source for the generated members.slug
 							-> the slug is then inserted into hist_attributes by the members.update_members trigger */
 						update members set (slug_raw, slug_cnt) = (slug_rec.slug_raw, slug_rec.slug_cnt)
@@ -208,13 +211,13 @@ begin
 					if (select path[1] = 'work field' from fieldsgenres_v where name = OLD.name) then
 						if (select count(*) from fieldsgenres_conn c join fieldsgenres_v f using(name)
 							where f.path[1] = 'work field' and c.member_id = OLD.member_id) = 1 then
-							raise exception 'member_id %: cannot delete last work field - members with status >= member need at least one work field',
+							raise exception 'member_id %: cannot delete last work field - members with status > approved need at least one work field',
 								OLD.member_id;
 						end if;
 					end if;
 				when 'geo_conn' then
 					if (select count(*) from geo_conn where member_id = OLD.member_id) = 1 then
-						raise exception 'member_id %: cannot delete last location - members with status >= member need at least one location',
+						raise exception 'member_id %: cannot delete last location - members with status > approved need at least one location',
 							OLD.member_id;
 					end if;
 			end case;

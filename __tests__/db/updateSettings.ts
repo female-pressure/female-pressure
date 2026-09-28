@@ -6,6 +6,7 @@ import { afterAll, beforeEach, describe, expect, it, jest } from "@jest/globals"
 import { DataBaseError, type Executor } from "@/db/db"
 import {
   domainValueCount,
+  failedRank,
   forField,
   isAbortedTransaction,
   updateSettings,
@@ -39,6 +40,90 @@ describe("forField", () => {
 
   it("leaves a successful write alone", () => {
     expect(forField("links", [])).toEqual([])
+  })
+
+  it("keeps the array position as the form row by default", () => {
+    const [error] = forField("links", [
+      new DataBaseError("safe", { rows: [2] }),
+    ])
+    expect((error as DataBaseError).rows).toEqual([2])
+  })
+
+  // affiliations without a name are left out of the array, so position 1 is
+  // the form's row 2 when row 1 was empty
+  it("maps the array position to the form row", () => {
+    const formRows = [0, 2, 3]
+    const [error] = forField(
+      "affiliations",
+      [new DataBaseError("safe", { rows: [1] })],
+      (position) => formRows[position]
+    )
+    expect((error as DataBaseError).rows).toEqual([2])
+  })
+
+  it("marks no row for a position it cannot place", () => {
+    const [error] = forField(
+      "affiliations",
+      [new DataBaseError("safe", { rows: [5] })],
+      (position) => [0, 2][position]
+    )
+    expect((error as DataBaseError).rows).toBeUndefined()
+  })
+})
+
+// in names the first three columns are member_id, name_type and rank, so the
+// rank is the third value, whatever the later ones hold
+describe("failedRank", () => {
+  const withDetail = (detail: unknown) =>
+    Object.assign(new Error("raw"), { detail })
+
+  it("reads postgres's failing row", () => {
+    expect(
+      failedRank(
+        withDetail(
+          "Failing row contains (1, link, 3, null, https://a.at/, null, null, null, null)."
+        )
+      )
+    ).toBe(3)
+  })
+
+  it("reads the failing row of a raise in max_watch", () => {
+    expect(failedRank(withDetail("Failing row PK (1, alias, 2)"))).toBe(2)
+  })
+
+  // postgres does not quote values, so a comma in a name adds tokens — but
+  // only after the rank
+  it("is not misled by commas in later values", () => {
+    expect(
+      failedRank(
+        withDetail(
+          "Failing row contains (7, affiliation, 12, a, b (c), https://x.example/p,q, null)."
+        )
+      )
+    ).toBe(12)
+  })
+
+  it("reads the first line only", () => {
+    expect(
+      failedRank(withDetail("something else\nFailing row PK (1, alias, 2)"))
+    ).toBeUndefined()
+    expect(
+      failedRank(withDetail("Failing row PK (1, alias, 2)\nmore text"))
+    ).toBe(2)
+  })
+
+  it("carries no rank for anything else", () => {
+    expect(failedRank(withDetail("Key (member_id, name)=(1, x) exists."))).toBe(
+      undefined
+    )
+    expect(failedRank(withDetail("Failing row PK (1, alias, x)"))).toBe(
+      undefined
+    )
+    expect(failedRank(withDetail("Failing row PK (1, alias, 0)"))).toBe(
+      undefined
+    )
+    expect(failedRank(withDetail(undefined))).toBeUndefined()
+    expect(failedRank(null)).toBeUndefined()
   })
 })
 
@@ -161,6 +246,37 @@ describe("updateSettings", () => {
       )
     )
     expect((error as DataBaseError).columns).toBeUndefined()
+  })
+
+  // the rank is the 1-based array position, so the row is rank - 1
+  it("carries the row a names write was refused for", async () => {
+    const refused = Object.assign(new Error("raw"), {
+      code: "P0001",
+      detail: "Failing row PK (1, link, 2)",
+    })
+    const [error] = await updateSettings(
+      "1",
+      "names",
+      "link",
+      ["https://a.at/", "https://b.at/"],
+      refusing(refused)
+    )
+    expect((error as DataBaseError).rows).toEqual([1])
+  })
+
+  it("carries no row for a write outside names", async () => {
+    const refused = Object.assign(new Error("raw"), {
+      code: "P0001",
+      detail: "Failing row PK (1, x, 2)",
+    })
+    const [error] = await updateSettings(
+      "1",
+      "geo_conn",
+      "all",
+      [1, 2],
+      refusing(refused)
+    )
+    expect((error as DataBaseError).rows).toBeUndefined()
   })
 
   it("still mints a reference for a failure nobody can act on", async () => {
