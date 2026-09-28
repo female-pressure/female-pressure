@@ -2,10 +2,11 @@
  * @jest-environment node
  */
 // pg needs node's TextEncoder, which the default jsdom environment lacks
-import { describe, expect, it } from "@jest/globals"
+import { afterAll, describe, expect, it, jest } from "@jest/globals"
+import { DataBaseError, RolledBackErrors } from "@/db/db"
 import type { Member } from "@/interfaces/Member"
 import type { MemberRow } from "@/interfaces/models/members"
-import { toMember } from "@/db/models/memberModel"
+import { accountSetupErrors, toMember } from "@/db/models/memberModel"
 import { camelCase } from "@/lib/camelCase"
 
 // every column of a row, each with a value no other column has. Required<> makes
@@ -72,5 +73,51 @@ describe("toMember", () => {
       expect(member[camelCase(column) as keyof Member]).toBe(value)
     }
     expect(Object.keys(member)).toHaveLength(Object.keys(row).length)
+  })
+})
+
+// what the create-account and invite forms get after the rollback
+describe("accountSetupErrors", () => {
+  // genericDatabaseError logs through console.error
+  const errorLog = jest.spyOn(console, "error").mockImplementation(() => {})
+  afterAll(() => {
+    errorLog.mockRestore()
+  })
+
+  it("keeps the refused sets and drops the aborted writes behind them", async () => {
+    const refused = new DataBaseError("safe", { fields: ["locations"] })
+    const aborted = new DataBaseError("safe", {
+      cause: Object.assign(new Error("raw"), { code: "25P02" }),
+    })
+    expect(
+      await accountSetupErrors(new RolledBackErrors([refused, aborted]))
+    ).toEqual([refused])
+  })
+
+  it("passes an error it already knows through", async () => {
+    const known = new DataBaseError("account could not be created")
+    expect(await accountSetupErrors(known)).toEqual([known])
+  })
+
+  // a raise with `using column` names the column itself, so no catalog lookup
+  it("outlines the members column postgres named, beside a reference", async () => {
+    const [error] = await accountSetupErrors(
+      Object.assign(new Error("raw"), {
+        code: "P0001",
+        table: "members",
+        column: "first_name",
+      })
+    )
+    expect(error.message).toMatch(/^an unexpected error occurred \[code /)
+    expect((error as DataBaseError).fields).toEqual(["firstName"])
+    expect(errorLog).toHaveBeenCalled()
+  })
+
+  it("outlines nothing when postgres named no column", async () => {
+    const [error] = await accountSetupErrors(
+      Object.assign(new Error("raw"), { code: "40001" })
+    )
+    expect(error.message).toMatch(/^an unexpected error occurred \[code /)
+    expect((error as DataBaseError).fields).toBeUndefined()
   })
 })

@@ -18,6 +18,7 @@ import {
   withTransaction,
   DataBaseError,
   MemberNotFoundError,
+  RolledBackErrors,
   type Executor,
 } from "../db"
 import { webLinkForStorage } from "@/lib/webLinkForStorage"
@@ -27,7 +28,13 @@ import {
   type CreateAccountData,
 } from "@/lib/validation/schemas"
 import { baseSelect, baseJoins } from "./searchModel"
-import { forField, updateSettings } from "./updateSettings"
+import {
+  forField,
+  isAbortedTransaction,
+  updateSettings,
+} from "./updateSettings"
+import { failedColumns } from "@/db/constraintColumns"
+import { camelCase } from "@/lib/camelCase"
 import { withLegacyConsentBypass } from "@/db/legacyConsent"
 
 type MemberUpdateError = DataBaseError
@@ -382,52 +389,88 @@ const fetchAdminMemberById = async function (
  * updateMemberProfile, and display_name, genres, workfields and locations have
  * to be set before member_status can advance to 'member'.
  */
+/**
+ * A failed account setup as the form can show it: the refused sets as they
+ * were reported, without the aborted-transaction errors behind the first; a
+ * refused members row as a reference code, with the fields postgres named so
+ * the form can outline them. Runs after the rollback, so the catalog lookup is
+ * free to use the pool.
+ */
+const accountSetupErrors = async (error: unknown): Promise<Error[]> => {
+  if (error instanceof RolledBackErrors) {
+    return error.errors.filter((e) => !isAbortedTransaction(e))
+  }
+  if (error instanceof DataBaseError) {
+    return [error]
+  }
+  // postgres's own text must not reach the page. the raw error goes to the log
+  // with a reference the member can quote
+  const fields = (await failedColumns(error, "members")).map(camelCase)
+  return [
+    new DataBaseError(genericDatabaseError(error), {
+      cause: error,
+      ...(fields.length > 0 && { fields }),
+    }),
+  ]
+}
+
 async function setupMemberProfile(
   memberId: string,
   data: AccountSetupData
 ): Promise<Result<Member, MemberUpdateError[]>> {
-  const errors: Error[] = [
-    // database bug:
-    // ubert/fem-969-insert-of-display-name-not-possible-for-approved-member
-    ...forField(
-      "displayName",
-      await updateSettings(memberId, "names", "display_name", [
-        data.displayName,
-      ])
-    ),
-    ...forField(
-      "locations",
-      await updateSettings(
-        memberId,
-        "geo_conn",
-        "all",
-        data.locations.map(({ geoId }) => geoId)
-      )
-    ),
-    ...forField(
-      "workfields",
-      await updateSettings(
-        memberId,
-        "fieldsgenres_conn",
-        "work field",
-        data.workfields ?? []
-      )
-    ),
-    ...forField(
-      "genres",
-      await updateSettings(
-        memberId,
-        "fieldsgenres_conn",
-        "music genre",
-        data.genres ?? []
-      )
-    ),
-  ]
-  if (errors.length > 0) {
-    return err(errors)
-  }
+  try {
+    // one transaction, as for an invite: a refused write leaves nothing behind,
+    // so the member can try again from where they started
+    await withTransaction(async (client) => {
+      const errors: Error[] = [
+        // database bug:
+        // ubert/fem-969-insert-of-display-name-not-possible-for-approved-member
+        ...forField(
+          "displayName",
+          await updateSettings(
+            memberId,
+            "names",
+            "display_name",
+            [data.displayName],
+            client
+          )
+        ),
+        ...forField(
+          "locations",
+          await updateSettings(
+            memberId,
+            "geo_conn",
+            "all",
+            data.locations.map(({ geoId }) => geoId),
+            client
+          )
+        ),
+        ...forField(
+          "workfields",
+          await updateSettings(
+            memberId,
+            "fieldsgenres_conn",
+            "work field",
+            data.workfields ?? [],
+            client
+          )
+        ),
+        ...forField(
+          "genres",
+          await updateSettings(
+            memberId,
+            "fieldsgenres_conn",
+            "music genre",
+            data.genres ?? [],
+            client
+          )
+        ),
+      ]
+      if (errors.length > 0) {
+        throw new RolledBackErrors(errors)
+      }
 
-  const memberUpdateQuery = `
+      const memberUpdateQuery = `
       UPDATE members
          SET first_name = $2
            , last_name = $3
@@ -440,19 +483,27 @@ async function setupMemberProfile(
            , member_status = 'member'
        WHERE member_id = $1
     `
-  const membersResult = await runUpdateQuery(memberUpdateQuery, [
-    memberId,
-    data.firstName,
-    data.lastName,
-    data.nickname,
-    data.password,
-    data.disclose.email,
-    data.disclose.firstName,
-    data.disclose.lastName,
-    data.disclose.nickname,
-  ])
-  if (membersResult === null) {
-    return err([new DataBaseError("member update failed")])
+      const membersResult = await runUpdateQuery(
+        memberUpdateQuery,
+        [
+          memberId,
+          data.firstName,
+          data.lastName,
+          data.nickname,
+          data.password,
+          data.disclose.email,
+          data.disclose.firstName,
+          data.disclose.lastName,
+          data.disclose.nickname,
+        ],
+        client
+      )
+      if (membersResult === null) {
+        throw new DataBaseError("member update failed")
+      }
+    })
+  } catch (error: unknown) {
+    return err(await accountSetupErrors(error))
   }
 
   return ok(await fetchMemberById(memberId))
@@ -556,14 +607,8 @@ async function setupAdminOnlyProfile(
         throw new DataBaseError("account could not be created")
       }
     })
-  } catch (error) {
-    return err([
-      error instanceof DataBaseError
-        ? error
-        : // postgres's own text must not reach the page. the raw error goes to
-          // the log with a reference the member can quote.
-          new DataBaseError(genericDatabaseError(error)),
-    ])
+  } catch (error: unknown) {
+    return err(await accountSetupErrors(error))
   }
 
   return ok(await fetchMemberById(memberId))
@@ -1266,6 +1311,7 @@ async function isRecordLockedByAdmin(
 }
 
 export {
+  accountSetupErrors,
   consentToGdpr,
   deleteMember,
   fetchBookmarkedMembers,

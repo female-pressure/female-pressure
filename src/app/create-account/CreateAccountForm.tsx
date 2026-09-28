@@ -34,6 +34,7 @@ import LocationsField from "@/components/form/LocationsField"
 import WorkFieldsAndGenresField from "@/components/form/WorkfieldsAndGenresField"
 import PrivacySelector from "@/app/member/profile-settings/PrivacySelector"
 import SubmitButton from "@/components/form/SubmitButton"
+import FlashMessage from "@/components/shared/FlashMessage"
 import Password from "@/components/member/Password"
 
 import styles from "@/components/form/Form.module.scss"
@@ -632,6 +633,17 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
           all information can be updated later in the profile settings and
           account settings.
         </div>
+
+        <FlashMessage
+          isVisible={!!(errors?.form || errors?.general)}
+          variant="error"
+          callback={() => {
+            setErrors((prev) => deleteKey(prev, "form"))
+            setErrors((prev) => deleteKey(prev, "general"))
+          }}
+        >
+          {(errors?.form ?? errors?.general ?? []).join(", ")}
+        </FlashMessage>
 
         <SubmitButton
           disabled={pending || !isFormValid}

@@ -9,7 +9,6 @@ import { createAccountSchema } from "@/lib/validation/schemas"
 import { checkCatalogLimits } from "@/lib/validation/catalogLimits"
 import { getMaxCatalog } from "@/db/models/maxCatalogModel"
 import { type z } from "zod"
-import { logError } from "@/lib/log"
 
 export type CreateAccountResult =
   | { success: true }
@@ -51,7 +50,6 @@ export async function createAccountAction(
   try {
     const result = await createAccount(validatedFields.data)
     if (result.isErr()) {
-      logError(result.error)
       return {
         success: false,
         errors: {
