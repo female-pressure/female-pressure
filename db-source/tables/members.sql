@@ -17,7 +17,7 @@ CREATE TABLE fp_admin.members (
   pw_reset_until timestamp with time zone,
   account_hash text,
   account_until timestamp with time zone,
-  first_name text NOT NULL,
+  first_name text,
   disclose_first_name disclosure DEFAULT 'members'::disclosure NOT NULL,
   last_name text,
   disclose_last_name disclosure DEFAULT 'private'::disclosure NOT NULL,

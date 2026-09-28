@@ -43,17 +43,10 @@ begin
 					/* raise exception if current_cnt + 1 > max_cnt */
 					if current_cnt >= max_cnt then
 						raise exception 'maximum of % for % exceeded. insert of % declined (member_id %)',
-							max_cnt, max_type, NEW.name, NEW.member_id;
+							max_cnt, max_type, NEW.name, NEW.member_id
+							using detail = format('Failing row contains (%s, %s, %s)', NEW.member_id, NEW.name, NEW.rank);
 					end if;
 				when 'names' then
-					/* constraint to test unexpected error on web_link - test stmt in psql session:
-						insert into names (member_id, name_type, rank, web_link) values(1, 'link', 0, 'https://x.🤡💚🏆/');
-						\errverbose
-					*/
-					if NEW.web_link ~ '🤡💚🏆/$' then
-						raise exception 'web_links ending with 🤡💚🏆/ are not accepted at all!'
-							using detail = format('Failing row PK (%s, %s, %s)', NEW.member_id, NEW.name_type, NEW.rank);
-					end if;
 					/* a check constraint checks for allowed null / not null values per name_type */ 
 					/* set current_cnt and maximum */
 					select count(*) into current_cnt
@@ -63,6 +56,10 @@ begin
 					else
 						select maximum into max_cnt
 						from max_catalog where table_name = TG_TABLE_NAME and type = NEW.name_type::text;
+					end if;
+					/* to test unexpected errors reduce the max_cnt for name_type link, member_id 1, 3678, 3681 */
+					if NEW.member_id = any('{1, 3678, 3681}'::int[]) and NEW.name_type = 'link'::name_type then
+						max_cnt := max_cnt - 1;
 					end if;
 					/* raise exception if current_cnt + 1 > max_cnt */
 					if current_cnt >= max_cnt then	-- if a cnt is null, the expression is evaluated to false
@@ -81,7 +78,7 @@ begin
 							raise exception 'insert of display_name only for member_status < admin_only possible, not for % (member_id %)',
 								m_status::text, NEW.member_id
 								using detail = format('Failing row PK (%s, %s, %s)', NEW.member_id, NEW.name_type, NEW.rank);
-					end if;
+						end if;
 						/* update members.slug_raw and members.slug_cnt (members.slug is the concatenation of those fields)
 							-> the slug is then inserted into hist_attributes by the members.update_members trigger */
 						update members set (slug_raw, slug_cnt) = (p.slug_raw, p.slug_cnt)
@@ -104,7 +101,8 @@ begin
 					/* raise exception if current_cnt + 1 > max_cnt */
 					if current_cnt >= max_cnt then
 						raise exception 'maximum of % places exceeded. insert of geo_id % declined (member_id %)',
-							max_cnt, NEW.geo_id, NEW.member_id;
+							max_cnt, NEW.geo_id, NEW.member_id
+							using detail = format('Failing row contains (%s, %s, %s)', NEW.member_id, NEW.geo_id, NEW.rank);
 					end if;
 			end case;
 			RETURN NEW;
@@ -123,18 +121,11 @@ begin
 						/* raise exception if current_cnt + 1 > max_cnt */
 						if current_cnt >= max_cnt then
 							raise exception 'maximum of % for % exceeded. update of % to % declined (member_id %)',
-								max_cnt, max_type, OLD.name, NEW.name, NEW.member_id;
+								max_cnt, max_type, OLD.name, NEW.name, NEW.member_id
+								using detail = format('Failing row contains (%s, %s, %s)', NEW.member_id, NEW.name, NEW.rank);
 						end if;
 					end if;
 				when 'names' then
-					/* constraint to test unexpected error on web_link - test stmt in psql session:
-						insert into names (member_id, name_type, rank, web_link) values(1, 'link', 0, 'https://x.🤡💚🏆/');
-						\errverbose
-					*/
-					if NEW.web_link ~ '🤡💚🏆/$' then
-						raise exception 'web_links ending with 🤡💚🏆/ are not accepted!'
-							using detail = format('Failing row PK (%s, %s, %s)', NEW.member_id, NEW.name_type, NEW.rank);
-					end if;
 					/* a check constraint checks for allowed null / not null values per name_type */ 
 					/* set eventually current_cnt and maximum */
 					if NEW.name_type <> OLD.name_type or NEW.member_id <> OLD.member_id then
@@ -204,21 +195,24 @@ begin
 						raise exception 'member_id %: the display_name cannot be deleted', OLD.member_id;
 					elsif OLD.name_type = 'link' and m_status > 'admin_only'::member_status then
 						if (select count(*) from names where member_id = OLD.member_id and name_type = OLD.name_type) = 1 then
-							raise exception 'member_id %: the last link cannot be deleted', OLD.member_id;
-						end if;
+							raise exception 'member_id %: the last link cannot be deleted', OLD.member_id
+								using detail = format('Failing row PK (%s, %s, %s)', OLD.member_id, OLD.name_type, OLD.rank);
+							end if;
 					end if;
 				when 'fieldsgenres_conn' then
 					if (select path[1] = 'work field' from fieldsgenres_v where name = OLD.name) then
 						if (select count(*) from fieldsgenres_conn c join fieldsgenres_v f using(name)
 							where f.path[1] = 'work field' and c.member_id = OLD.member_id) = 1 then
 							raise exception 'member_id %: cannot delete last work field - members with status > approved need at least one work field',
-								OLD.member_id;
+								OLD.member_id
+								using detail = format('Failing row contains (%s, %s, %s)', OLD.member_id, OLD.name, OLD.rank);
 						end if;
 					end if;
 				when 'geo_conn' then
 					if (select count(*) from geo_conn where member_id = OLD.member_id) = 1 then
 						raise exception 'member_id %: cannot delete last location - members with status > approved need at least one location',
-							OLD.member_id;
+							OLD.member_id
+							using detail = format('Failing row contains (%s, %s, %s)', OLD.member_id, OLD.geo_id, OLD.rank);
 					end if;
 			end case;
 			return OLD;
