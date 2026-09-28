@@ -4,6 +4,7 @@
 // named error.tsx.
 
 import Link from "next/link"
+import { unstable_isUnrecognizedActionError } from "next/navigation"
 import classnames from "classnames"
 
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
@@ -16,6 +17,31 @@ export default function ErrorContent({
   error: Error & { digest?: string }
   reset: () => void
 }) {
+  // a form opened before a deploy calls a server action the new build no
+  // longer has. nothing was saved, and a reload loads the current build
+  // `as unknown`: the check is a type guard, and narrowing `error` itself would
+  // leave it `never` below
+  if (unstable_isUnrecognizedActionError(error as unknown)) {
+    return (
+      <section className={styles.errorPage}>
+        <ScrollToTopOnMount />
+        <div className={styles.center}>
+          the site was just updated. please reload the page, your last changes
+          were not saved
+        </div>
+        <div className={classnames(styles.center, styles.actions)}>
+          <button
+            type="button"
+            className={classnames(styles.buttonReset, "clickLink")}
+            onClick={() => window.location.reload()}
+          >
+            reload
+          </button>
+        </div>
+      </section>
+    )
+  }
+
   return (
     <section className={styles.errorPage}>
       <ScrollToTopOnMount />
