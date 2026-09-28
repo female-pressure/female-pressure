@@ -23,7 +23,10 @@ import {
 
 import { generateToken, sendVerificationEmail } from "@/lib/emailVerification"
 import { fromZodError } from "@/lib/validation"
-import { genericDatabaseError } from "@/lib/validation/databaseErrors"
+import {
+  genericDatabaseError,
+  unsavedChangesError,
+} from "@/lib/validation/databaseErrors"
 import { changePasswordSchema } from "@/lib/validation/schemas"
 import { profileLockedMessage } from "@/lib/validation/errorMessages"
 import {
@@ -72,7 +75,7 @@ export async function updateDisplayName(state: unknown, formData: FormData) {
 
     return { profile: result.value, success: true }
   } catch (error) {
-    return { success: false, error: genericDatabaseError(error) }
+    return { success: false, error: unsavedChangesError(error) }
   }
 }
 
@@ -149,7 +152,7 @@ export async function requestEmailChange(
 
     return { success: true, message: "verification link sent to " + email }
   } catch (error) {
-    return { error: genericDatabaseError(error) }
+    return { error: unsavedChangesError(error) }
   }
 }
 
@@ -200,7 +203,7 @@ export async function changePassword(state: unknown, formData: FormData) {
       error: "password could not be updated",
     }
   } catch (error) {
-    return { success: false, error: genericDatabaseError(error) }
+    return { success: false, error: unsavedChangesError(error) }
   }
 }
 

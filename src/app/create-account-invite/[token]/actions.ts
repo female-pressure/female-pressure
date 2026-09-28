@@ -9,7 +9,7 @@ import { checkCatalogLimits } from "@/lib/validation/catalogLimits"
 import { getMaxCatalog } from "@/db/models/maxCatalogModel"
 import { decodeToken } from "@/lib/verifyToken"
 import {
-  genericDatabaseError,
+  unsavedChangesError,
   outlinedFields,
 } from "@/lib/validation/databaseErrors"
 
@@ -64,7 +64,7 @@ export async function submitInviteAccount(
   } catch (error: unknown) {
     return {
       success: false,
-      errors: { general: [genericDatabaseError(error)] },
+      errors: { general: [unsavedChangesError(error)] },
     }
   }
 }

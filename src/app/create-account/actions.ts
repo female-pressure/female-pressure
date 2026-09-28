@@ -1,7 +1,7 @@
 "use server"
 
 import {
-  genericDatabaseError,
+  unsavedChangesError,
   outlinedFields,
 } from "@/lib/validation/databaseErrors"
 import { createAccount } from "@/db/models/memberApplicationModel"
@@ -64,7 +64,7 @@ export async function createAccountAction(
   } catch (error: unknown) {
     return {
       success: false,
-      errors: { general: [genericDatabaseError(error)] },
+      errors: { general: [unsavedChangesError(error)] },
     }
   }
 }

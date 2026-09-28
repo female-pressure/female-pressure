@@ -1,5 +1,5 @@
 import type DiscloseLevel from "@/interfaces/DiscloseLevel"
-import { genericDatabaseError } from "@/lib/validation/databaseErrors"
+import { unsavedChangesError } from "@/lib/validation/databaseErrors"
 import type { Member } from "@/interfaces/Member"
 import type { MemberProfileData, MemberRow } from "@/interfaces/models/members"
 import type { Role } from "@/interfaces/Role"
@@ -407,7 +407,7 @@ const accountSetupErrors = async (error: unknown): Promise<Error[]> => {
   // with a reference the member can quote
   const fields = (await failedColumns(error, "members")).map(camelCase)
   return [
-    new DataBaseError(genericDatabaseError(error), {
+    new DataBaseError(unsavedChangesError(error), {
       cause: error,
       ...(fields.length > 0 && { fields }),
     }),

@@ -108,7 +108,9 @@ describe("accountSetupErrors", () => {
         column: "first_name",
       })
     )
-    expect(error.message).toMatch(/^an unexpected error occurred \[code /)
+    expect(error.message).toMatch(
+      /^your changes could not be saved because of an unexpected error \[code /
+    )
     expect((error as DataBaseError).fields).toEqual(["firstName"])
     expect(errorLog).toHaveBeenCalled()
   })
@@ -117,7 +119,9 @@ describe("accountSetupErrors", () => {
     const [error] = await accountSetupErrors(
       Object.assign(new Error("raw"), { code: "40001" })
     )
-    expect(error.message).toMatch(/^an unexpected error occurred \[code /)
+    expect(error.message).toMatch(
+      /^your changes could not be saved because of an unexpected error \[code /
+    )
     expect((error as DataBaseError).fields).toBeUndefined()
   })
 })

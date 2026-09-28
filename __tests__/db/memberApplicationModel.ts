@@ -34,7 +34,9 @@ describe("applicationErrors", () => {
   // the members columns carry database names; the join form has its own
   it("outlines the join field of the column postgres named", async () => {
     const [error] = await applicationErrors(refusedColumn("email_tobe"))
-    expect(error.message).toMatch(/^an unexpected error occurred \[code /)
+    expect(error.message).toMatch(
+      /^your changes could not be saved because of an unexpected error \[code /
+    )
     expect((error as DataBaseError).fields).toEqual(["email"])
     expect(
       (
@@ -47,7 +49,9 @@ describe("applicationErrors", () => {
 
   it("outlines nothing for a column the join form does not show", async () => {
     const [error] = await applicationErrors(refusedColumn("member_status"))
-    expect(error.message).toMatch(/^an unexpected error occurred \[code /)
+    expect(error.message).toMatch(
+      /^your changes could not be saved because of an unexpected error \[code /
+    )
     expect((error as DataBaseError).fields).toBeUndefined()
   })
 })

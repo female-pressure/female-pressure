@@ -1,6 +1,6 @@
 "use server"
 import {
-  genericDatabaseError,
+  unsavedChangesError,
   outlinedFields,
 } from "@/lib/validation/databaseErrors"
 import { ZodError } from "zod"
@@ -96,7 +96,7 @@ export async function submitJoinForm(formData: unknown) {
     }
     memberId = result.value
   } catch (error: unknown) {
-    return { success: false, error: genericDatabaseError(error) }
+    return { success: false, error: unsavedChangesError(error) }
   }
 
   const token = encodeToken({ randomString, memberId })

@@ -11,6 +11,7 @@ import {
   invalidEmailError,
   invalidPhoneNumberError,
   invalidUrlError,
+  unsavedChangesWithReference,
 } from "./errorMessages"
 import { camelCase } from "@/lib/camelCase"
 import { logError } from "@/lib/log"
@@ -105,7 +106,7 @@ const describeDatabaseError = (
   }
 
   return {
-    error: genericDatabaseError(error),
+    error: unsavedChangesError(error),
     ...(fields.length > 0 && {
       errors: Object.fromEntries(fields.map((field) => [field, []])),
     }),
@@ -132,6 +133,15 @@ const genericDatabaseError = (error: unknown): string =>
   databaseErrorResult(error).error
 
 /**
+ * genericDatabaseError for a save that was refused: says that nothing was kept.
+ */
+const unsavedChangesError = (error: unknown): string => {
+  const reference = newReference()
+  logError(`[${reference}]`, error)
+  return unsavedChangesWithReference(reference)
+}
+
+/**
  * describeDatabaseError flattened to one string, for errors carried as a value
  * rather than as a form result. The caller names the field [forField], so all
  * three domains have a message here, link included.
@@ -146,7 +156,7 @@ const databaseErrorMessage = (error: unknown, several = false): string => {
     logError("[mirror drift]", error)
     return several ? ambiguousByDomain[domain] : messageByDomain[domain]
   }
-  return genericDatabaseError(error)
+  return unsavedChangesError(error)
 }
 
 const fieldsOf = (error: Error, shape: object): string[] =>
@@ -232,5 +242,6 @@ export {
   refusedColumns,
   refusedRows,
   showsOnItsField,
+  unsavedChangesError,
   violatedDomain,
 }

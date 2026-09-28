@@ -287,7 +287,9 @@ describe("updateSettings", () => {
       ["https://a.at/"],
       refusing(pgError("23505"))
     )
-    expect(errors[0].message).toMatch(/^an unexpected error occurred \[code /)
+    expect(errors[0].message).toMatch(
+      /^your changes could not be saved because of an unexpected error \[code /
+    )
     expect(errorLog).toHaveBeenCalledTimes(1)
   })
 })

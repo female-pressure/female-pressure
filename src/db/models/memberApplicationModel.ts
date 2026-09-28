@@ -25,7 +25,7 @@ import {
   isAbortedTransaction,
   updateSettings,
 } from "./updateSettings"
-import { genericDatabaseError } from "@/lib/validation/databaseErrors"
+import { unsavedChangesError } from "@/lib/validation/databaseErrors"
 import {
   setupMemberProfile,
   setupAdminOnlyProfile,
@@ -170,7 +170,7 @@ const applicationErrors = async (error: unknown): Promise<Error[]> => {
     .map((column) => joinFieldByColumn[column])
     .filter((field) => field !== undefined)
   return [
-    new DataBaseError(genericDatabaseError(error), {
+    new DataBaseError(unsavedChangesError(error), {
       cause: error,
       ...(fields.length > 0 && { fields }),
     }),
