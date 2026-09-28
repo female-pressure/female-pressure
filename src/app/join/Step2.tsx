@@ -39,7 +39,8 @@ interface Props {
   maxCatalogLimits: MaxCatalogLimits
   onSubmit: (data: MemberApplication) => void
   pending: boolean
-  serverErrors?: { [key: string]: string }
+  // a text is shown under its field, an empty list only outlines it
+  serverErrors?: { [key: string]: string | string[] }
 }
 
 export default function Step2({
@@ -62,7 +63,7 @@ export default function Step2({
     mailingList: false,
     gdprConsent: false,
   })
-  const [errors, setErrors] = useState<{ [key: string]: string }>({})
+  const [errors, setErrors] = useState<{ [key: string]: string | string[] }>({})
   const [showFlash, setShowFlash] = useState(false)
   const [submitAttempt, setSubmitAttempt] = useState(0)
   const dismissedServerErrors = useRef<Set<string>>(new Set())
@@ -414,7 +415,7 @@ export default function Step2({
             <CharacterCounter
               currentLength={formData.genderDetail.length}
               maxLength={maxLength}
-              error={errors.genderDetail}
+              error={!!errors.genderDetail}
             />
             {errors.genderDetail && <InputError error={errors.genderDetail} />}
           </div>
@@ -442,7 +443,7 @@ export default function Step2({
           <CharacterCounter
             currentLength={formData.joinMotive.length}
             maxLength={maxLength}
-            error={errors.joinMotive}
+            error={!!errors.joinMotive}
           />
           {errors.joinMotive && <InputError error={errors.joinMotive} />}
         </div>

@@ -22,7 +22,10 @@ export default function JoinFlow({
   const [step, setStep] = useState<number>(1)
   const [email, setEmail] = useState<string>()
   const [pending, setPending] = useState(false)
-  const [serverErrors, setServerErrors] = useState<{ [key: string]: string }>()
+  // a text is shown under its field, an empty list only outlines it
+  const [serverErrors, setServerErrors] = useState<{
+    [key: string]: string | string[]
+  }>()
   const [linkValidity, setLinkValidity] = useState<string>("")
 
   useEffect(() => {
@@ -43,9 +46,12 @@ export default function JoinFlow({
         setLinkValidity(result.linkValidity!)
         setStep(3)
       } else {
-        setServerErrors(
-          result.error ? { general: result.error } : result.errors
-        )
+        // a refused save carries both: the reference for the flash, and the
+        // fields to outline
+        setServerErrors({
+          ...result.errors,
+          ...(result.error && { general: result.error }),
+        })
       }
     } catch {
       setServerErrors({

@@ -7,18 +7,30 @@ import type {
 import type { MailingListRequest } from "@/interfaces/models/mailingListRequest"
 import type AdminLevel from "@/interfaces/AdminLevel"
 
-import { Result, err } from "neverthrow"
+import { Result, err, ok } from "neverthrow"
 import {
   type CreateAccountData,
   type MemberApplication,
 } from "@/lib/validation/schemas"
-import { pool, fetchOne, runQuery } from "../db"
+import {
+  fetchOne,
+  runQuery,
+  withTransaction,
+  DataBaseError,
+  RolledBackErrors,
+} from "../db"
+import { failedColumns } from "@/db/constraintColumns"
+import {
+  forField,
+  isAbortedTransaction,
+  updateSettings,
+} from "./updateSettings"
+import { genericDatabaseError } from "@/lib/validation/databaseErrors"
 import {
   setupMemberProfile,
   setupAdminOnlyProfile,
   type InviteAccountData,
 } from "./memberModel"
-import { logError } from "@/lib/log"
 import { webLinkForStorage } from "@/lib/webLinkForStorage"
 
 /*
@@ -130,28 +142,83 @@ async function checkAccountHash(token: string): Promise<{
  * The initial member record: the required link and work field, and the
  * display_name, which is still optional at this stage.
  */
+// the members columns the join form writes, by the name of the field that
+// holds them. a column not listed here has no field to outline
+const joinFieldByColumn: Record<string, string> = {
+  email_tobe: "email",
+  first_name: "firstName",
+  last_name: "lastName",
+  display_name_tobe: "artistName",
+  join_motive: "joinMotive",
+  gender_explain: "genderDetail",
+  special_gender: "genderQuestion",
+  gdpr_consent: "gdprConsent",
+}
+
+/**
+ * A refused application as the join form can show it: the refused web link or
+ * work fields as updateSettings reported them, without the aborted writes
+ * behind the first; a refused members row as a reference code, with the field
+ * postgres named. Runs after the rollback, so the catalog lookup is free to use
+ * the pool.
+ */
+const applicationErrors = async (error: unknown): Promise<Error[]> => {
+  if (error instanceof RolledBackErrors) {
+    return error.errors.filter((e) => !isAbortedTransaction(e))
+  }
+  const fields = (await failedColumns(error, "members"))
+    .map((column) => joinFieldByColumn[column])
+    .filter((field) => field !== undefined)
+  return [
+    new DataBaseError(genericDatabaseError(error), {
+      cause: error,
+      ...(fields.length > 0 && { fields }),
+    }),
+  ]
+}
+
 async function createMemberApplication(
   data: MemberApplication,
   emailVerificationToken: string
-): Promise<MemberId | null> {
-  const client = await pool.connect()
+): Promise<Result<MemberId, Error[]>> {
   try {
-    await client.query("BEGIN")
-    const memberId = await createMemberRecord(
-      client,
-      data,
-      emailVerificationToken
-    )
-    await setPrimaryWeblink(client, memberId, data.website)
-    await setWorkFields(client, memberId, data.workfields)
-    await client.query("COMMIT")
-    return memberId
-  } catch (e) {
-    await client.query("ROLLBACK")
-    logError(e)
-    return null
-  } finally {
-    client.release()
+    // one transaction: a refused write leaves no half applicant behind
+    const memberId = await withTransaction(async (client) => {
+      const memberId = await createMemberRecord(
+        client,
+        data,
+        emailVerificationToken
+      )
+      const errors = [
+        ...forField(
+          "website",
+          await updateSettings(
+            memberId,
+            "names",
+            "link",
+            [webLinkForStorage(data.website)],
+            client
+          )
+        ),
+        ...forField(
+          "workfields",
+          await updateSettings(
+            memberId,
+            "fieldsgenres_conn",
+            "work field",
+            data.workfields,
+            client
+          )
+        ),
+      ]
+      if (errors.length > 0) {
+        throw new RolledBackErrors(errors)
+      }
+      return memberId
+    })
+    return ok(memberId)
+  } catch (error: unknown) {
+    return err(await applicationErrors(error))
   }
 }
 
@@ -231,28 +298,6 @@ async function createAccount(
   }
 
   return await setupMemberProfile(result.member_id, memberData)
-}
-
-async function setPrimaryWeblink(
-  client: PoolClient,
-  memberId: MemberId,
-  url: string
-) {
-  await client.query(
-    `CALL update_settings($1::integer, 'names', 'link', $2::text[])`,
-    [memberId, [webLinkForStorage(url)]]
-  )
-}
-
-async function setWorkFields(
-  client: PoolClient,
-  memberId: MemberId,
-  workfields: string[]
-) {
-  await client.query(
-    `CALL update_settings($1::integer, 'fieldsgenres_conn', 'work field', $2::text[])`,
-    [memberId, workfields]
-  )
 }
 
 async function createMemberRecord(
@@ -738,6 +783,7 @@ export {
   reissueInviteToken,
   createAdminOnlyAccount,
   getInviteAccountData,
+  applicationErrors,
   createMemberApplication,
   deleteMemberApplication,
   deleteApprovedMember,

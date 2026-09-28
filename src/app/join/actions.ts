@@ -1,5 +1,8 @@
 "use server"
-import { genericDatabaseError } from "@/lib/validation/databaseErrors"
+import {
+  genericDatabaseError,
+  outlinedFields,
+} from "@/lib/validation/databaseErrors"
 import { ZodError } from "zod"
 
 import { checkEmailExists } from "@/db/models/authModel"
@@ -17,7 +20,8 @@ import { formatDuration } from "@/lib/timeFormat"
 import { emailExistsCode } from "@/lib/validation/errorMessages"
 
 export async function submitJoinForm(formData: unknown) {
-  const errors: { [key: string]: string } = {}
+  // a text is shown under its field, an empty list only outlines it
+  const errors: { [key: string]: string | string[] } = {}
   let data
 
   try {
@@ -70,13 +74,27 @@ export async function submitJoinForm(formData: unknown) {
 
   try {
     const result = await createMemberApplication(data!, randomString)
-    if (result === null) {
+    if (result.isErr()) {
+      // a refused value the member can correct shows under its field; anything
+      // else is outlined beside the reference code in the flash
+      const fields = outlinedFields(result.error, joinFormSchema.shape) ?? {}
+      const flash = result.error
+        .map((e) => e.message)
+        .filter((message) =>
+          Object.values(fields).every((shown) => !shown.includes(message))
+        )
       return {
         success: false,
-        error: "member could not be created",
+        ...(flash.length > 0 && { error: flash.join(", ") }),
+        errors: Object.fromEntries(
+          Object.entries(fields).map(([field, messages]) => [
+            field,
+            messages.length > 0 ? messages[0] : [],
+          ])
+        ),
       }
     }
-    memberId = result.toString()
+    memberId = result.value
   } catch (error: unknown) {
     return { success: false, error: genericDatabaseError(error) }
   }
