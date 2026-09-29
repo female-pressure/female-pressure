@@ -77,6 +77,11 @@ const JoinRequestsTable = ({
   // bumped when the open request is reloaded after locking it again, so its
   // comment field loads the stored comment afresh
   const [reloadKey, setReloadKey] = useState(0)
+  // the values a refused action named, marked in the open request
+  const [refusedFields, setRefusedFields] = useState<string[]>([])
+  useEffect(() => {
+    setRefusedFields([])
+  }, [selectedId])
   const { flash, clearFlash, deleteSuccess, showError, showWarning } =
     useFlash()
   // your own lock opens like a free row, so only another admin's lock greys a
@@ -303,10 +308,12 @@ const JoinRequestsTable = ({
     }
     const payload = (await response.json().catch(() => null)) as {
       error?: string
+      fields?: string[]
     } | null
     if (response.status === 423) {
       markLockLost()
     }
+    setRefusedFields(payload?.fields ?? [])
     showError(payload?.error ?? fallback)
   }
 
@@ -604,6 +611,7 @@ const JoinRequestsTable = ({
                     lockTakenByOther={lockTakenByOther}
                     onRelock={relock}
                     reloadKey={reloadKey}
+                    webLinkRefused={refusedFields.includes("webLink")}
                   />
                 )}
               </div>

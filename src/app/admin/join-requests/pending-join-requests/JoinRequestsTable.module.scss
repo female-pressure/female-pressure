@@ -249,6 +249,14 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
   grid-row: 1;
 }
 
+// the value a refused approval named
+.detailRefused {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: v.$error-text;
+}
+
 .detailTopCellMemberId {
   grid-column: 2;
   grid-row: 1;

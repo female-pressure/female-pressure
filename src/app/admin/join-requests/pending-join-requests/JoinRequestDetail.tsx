@@ -22,6 +22,8 @@ import {
   DECLINE_LINK_PLACEHOLDERS,
 } from "@/email/declineEmail"
 
+import ErrorMark from "@/components/form/ErrorMark"
+
 import styles from "./JoinRequestsTable.module.scss"
 
 interface Props {
@@ -44,6 +46,8 @@ interface Props {
   onRelock: () => void
   // changes when the record was reloaded after locking again
   reloadKey: number
+  // the approval was refused for the web link
+  webLinkRefused?: boolean
 }
 
 export default function JoinRequestDetail({
@@ -57,6 +61,7 @@ export default function JoinRequestDetail({
   lockTakenByOther,
   onRelock,
   reloadKey,
+  webLinkRefused,
 }: Props) {
   const [commentError, setCommentError] = useState<string | null>(null)
   const [approveIntro, setApproveIntro] = useState("")
@@ -111,18 +116,26 @@ export default function JoinRequestDetail({
           )}
         >
           <label className={styles.detailLabel}>web link</label>
-          {request.web_link ? (
-            <Link
-              href={request.web_link as Route}
-              className="clickLink"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {request.web_link}
-            </Link>
-          ) : (
-            <span>-</span>
-          )}
+          <span className={classnames(webLinkRefused && styles.detailRefused)}>
+            {webLinkRefused && (
+              <>
+                <ErrorMark />
+                <span className="visuallyHidden">marked:</span>
+              </>
+            )}
+            {request.web_link ? (
+              <Link
+                href={request.web_link as Route}
+                className="clickLink"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {request.web_link}
+              </Link>
+            ) : (
+              <span>-</span>
+            )}
+          </span>
         </div>
         <div
           className={classnames(

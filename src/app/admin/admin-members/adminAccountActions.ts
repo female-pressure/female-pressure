@@ -44,7 +44,11 @@ import {
   slugValidator,
 } from "@/lib/validation/validators"
 import { logError } from "@/lib/log"
-import { databaseErrorResult } from "@/lib/validation/databaseErrors"
+import {
+  databaseErrorResult,
+  hintOf,
+  outlinedFields,
+} from "@/lib/validation/databaseErrors"
 import { editLockProblem } from "@/lib/editLock"
 
 // the check every write here starts with: a superadmin, holding a current edit
@@ -98,9 +102,26 @@ export async function updateDisplayNameAsAdmin(
     }
   }
 
-  const result = await withLegacyConsentBypass(memberId, (client) =>
-    setDisplayName(memberId, parsed.data, client)
-  )
+  let result
+  try {
+    result = await withLegacyConsentBypass(memberId, (client) =>
+      setDisplayName(memberId, parsed.data, client)
+    )
+  } catch (error) {
+    // the database refused what the pre-check let through: its own text for
+    // the admin, and the display name marked
+    logError(error)
+    return {
+      success: false,
+      error:
+        error instanceof Error
+          ? error.message
+          : "display name could not be updated",
+      errors: outlinedFields(error instanceof Error ? [error] : [], {
+        displayName: displayNameValidator,
+      }),
+    }
+  }
   if (result.isErr()) {
     if (result.error instanceof MemberNotFoundError) {
       return { success: false, error: memberDeletedDuringEditError }
@@ -216,10 +237,7 @@ export async function updateMemberSlugAsAdmin(
       return { success: false, error: "slug could not be updated" }
     }
   } catch (error) {
-    const blocked =
-      error instanceof Error &&
-      /no update of slug|term to wait|last slug update/i.test(error.message)
-    if (blocked) {
+    if (hintOf(error) === "no slug update term to wait not expired") {
       return {
         success: false,
         errors: {
@@ -229,7 +247,13 @@ export async function updateMemberSlugAsAdmin(
         },
       }
     }
-    return { success: false, error: "slug could not be updated" }
+    // an admin may read the database's own text
+    logError(error)
+    return {
+      success: false,
+      error:
+        error instanceof Error ? error.message : "slug could not be updated",
+    }
   }
   return { success: true, member: await fetchAdminMemberById(memberId) }
 }
