@@ -77,7 +77,8 @@ export async function submitJoinForm(formData: unknown) {
     if (result.isErr()) {
       // a refused value the member can correct shows under its field; anything
       // else is outlined beside the reference code in the flash
-      const fields = outlinedFields(result.error, joinFormSchema.shape) ?? {}
+      const fields =
+        outlinedFields(result.error, joinFormSchema.shape, data) ?? {}
       const flash = result.error
         .map((e) => e.message)
         .filter((message) =>

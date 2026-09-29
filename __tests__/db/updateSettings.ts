@@ -9,6 +9,7 @@ import {
   failedRank,
   forField,
   isAbortedTransaction,
+  reachedMaximum,
   updateSettings,
 } from "@/db/models/updateSettings"
 import {
@@ -124,6 +125,41 @@ describe("failedRank", () => {
     )
     expect(failedRank(withDetail(undefined))).toBeUndefined()
     expect(failedRank(null)).toBeUndefined()
+  })
+})
+
+describe("reachedMaximum", () => {
+  const raised = (message: string) => new Error(message)
+
+  it("reads the maximum of a max_watch cap", () => {
+    expect(
+      reachedMaximum(
+        raised(
+          "maximum of 3 for work field exceeded. insert of vj declined (member_id 1)"
+        )
+      )
+    ).toBe(3)
+    expect(
+      reachedMaximum(
+        raised(
+          "maximum of 9 for link exceeded. update of a to b declined (member_id new 1, old 1)"
+        )
+      )
+    ).toBe(9)
+    expect(
+      reachedMaximum(
+        raised(
+          "maximum of 1 places exceeded. insert of geo_id 2761369 declined (member_id 1)"
+        )
+      )
+    ).toBe(1)
+  })
+
+  it("is undefined for any other error", () => {
+    expect(
+      reachedMaximum(raised("member_id 1: the last link cannot be deleted"))
+    ).toBeUndefined()
+    expect(reachedMaximum(null)).toBeUndefined()
   })
 })
 
@@ -264,11 +300,14 @@ describe("updateSettings", () => {
     expect((error as DataBaseError).rows).toEqual([1])
   })
 
-  it("carries no row for a write outside names", async () => {
-    const refused = Object.assign(new Error("raw"), {
-      code: "P0001",
-      detail: "Failing row PK (1, x, 2)",
-    })
+  // max_watch's cap on geo_conn: member_id, geo_id, rank
+  it("carries the row and the maximum of a refused geo_conn write", async () => {
+    const refused = Object.assign(
+      new Error(
+        "maximum of 1 places exceeded. insert of geo_id 2 declined (member_id 1)"
+      ),
+      { code: "P0001", detail: "Failing row contains (1, 2, 2)" }
+    )
     const [error] = await updateSettings(
       "1",
       "geo_conn",
@@ -276,7 +315,12 @@ describe("updateSettings", () => {
       [1, 2],
       refusing(refused)
     )
-    expect((error as DataBaseError).rows).toBeUndefined()
+    expect((error as DataBaseError).rows).toEqual([1])
+    expect((error as DataBaseError).maximum).toBe(1)
+    // and both survive being attributed to the form field
+    const [attributed] = forField("locations", [error]) as DataBaseError[]
+    expect(attributed.rows).toEqual([1])
+    expect(attributed.maximum).toBe(1)
   })
 
   it("still mints a reference for a failure nobody can act on", async () => {

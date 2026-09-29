@@ -21,6 +21,10 @@ class DataBaseError extends Error {
   // forField turns them into rows of the form, so a group marks that one entry
   readonly rows?: number[]
 
+  // the cap a max_watch raise names, so the form can say which maximum was
+  // reached
+  readonly maximum?: number
+
   // the cause carries postgres's own text, so admin panels can show it
   constructor(
     message: string,
@@ -28,12 +32,14 @@ class DataBaseError extends Error {
       fields?: string[]
       columns?: string[]
       rows?: number[]
+      maximum?: number
     }
   ) {
     super(message, options)
     this.fields = options?.fields
     this.columns = options?.columns
     this.rows = options?.rows
+    this.maximum = options?.maximum
   }
 }
 

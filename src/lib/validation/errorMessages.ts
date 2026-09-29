@@ -72,6 +72,10 @@ const internalServerErrorWithReference = (reference: string) =>
 // nothing of it was kept
 const unsavedChangesWithReference = (reference: string) =>
   `your changes could not be saved because of an unexpected error [code ${reference}].`
+// a max_watch cap the app's own count did not catch, under the section, with
+// the unsaved changes message in the flash
+const maximumReachedError = (entry: string, maximum: number, noun: string) =>
+  `«${entry}» can't be added, the maximum of ${maximum} ${noun} is reached.`
 
 const emailExistsCode = "email-exists"
 
@@ -113,6 +117,7 @@ export {
   internalServerError,
   internalServerErrorWithReference,
   unsavedChangesWithReference,
+  maximumReachedError,
   // join flow: email already in use (code, resolved to a rich message client-side)
   emailExistsCode,
 }

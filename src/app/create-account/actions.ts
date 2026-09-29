@@ -54,7 +54,11 @@ export async function createAccountAction(
         success: false,
         errors: {
           form: result.error.map((e) => e.message),
-          ...outlinedFields(result.error, createAccountSchema.shape),
+          ...outlinedFields(
+            result.error,
+            createAccountSchema.shape,
+            validatedFields.data
+          ),
         },
       }
     }

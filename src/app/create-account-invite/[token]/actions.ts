@@ -56,7 +56,11 @@ export async function submitInviteAccount(
         success: false,
         errors: {
           form: result.error.map((e) => e.message),
-          ...outlinedFields(result.error, inviteCreateAccountSchema.shape),
+          ...outlinedFields(
+            result.error,
+            inviteCreateAccountSchema.shape,
+            data
+          ),
         },
       }
     }

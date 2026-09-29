@@ -910,6 +910,81 @@ describe("outlinedFields", () => {
   })
 })
 
+describe("outlinedFields for a max_watch cap", () => {
+  const cap = (field: string, row: number, maximum: number) =>
+    Object.assign(new Error("unsaved"), {
+      fields: [field],
+      rows: [row],
+      maximum,
+    })
+  const shape = { workfields: [], links: [], booking: [], locations: [] }
+
+  it("names the refused entry and the maximum", () => {
+    expect(
+      outlinedFields([cap("workfields", 3, 3)], shape, {
+        workfields: ["dj", "producer", "vj", "electronics"],
+      })
+    ).toEqual({
+      workfields: [
+        "«electronics» can't be added, the maximum of 3 work fields is reached.",
+      ],
+    })
+  })
+
+  it("uses the singular for a maximum of 1", () => {
+    expect(
+      outlinedFields([cap("links", 1, 1)], shape, {
+        links: [{ url: "https://a.at/" }, { url: "https://b.at/" }],
+      })
+    ).toEqual({
+      links: [
+        "«https://b.at/» can't be added, the maximum of 1 link is reached.",
+      ],
+    })
+  })
+
+  it("reads a location's name", () => {
+    expect(
+      outlinedFields([cap("locations", 0, 2)], shape, {
+        locations: [{ geoId: "2761369", name: "Vienna" }],
+      })
+    ).toEqual({
+      locations: [
+        "«Vienna» can't be added, the maximum of 2 locations is reached.",
+      ],
+    })
+  })
+
+  // a booking contact's name is optional: email, web link, phone follow
+  it("names a booking contact without a name by its email", () => {
+    expect(
+      outlinedFields([cap("booking", 0, 3)], shape, {
+        booking: [
+          {
+            name: " ",
+            email: "mia@example.com",
+            webLink: "https://a.at/",
+            phone: null,
+          },
+        ],
+      })
+    ).toEqual({
+      booking: [
+        "«mia@example.com» can't be added, the maximum of 3 booking contacts is reached.",
+      ],
+    })
+  })
+
+  it("only outlines when the row or the form values are missing", () => {
+    expect(
+      outlinedFields([cap("workfields", 5, 3)], shape, { workfields: ["dj"] })
+    ).toEqual({ workfields: [] })
+    expect(outlinedFields([cap("workfields", 0, 3)], shape)).toEqual({
+      workfields: [],
+    })
+  })
+})
+
 describe("refusedColumns", () => {
   const withColumns = (field: string, ...columns: string[]) =>
     Object.assign(new Error("failed"), { fields: [field], columns })

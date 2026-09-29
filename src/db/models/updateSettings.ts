@@ -42,12 +42,14 @@ const domainValueCount = (
 }
 
 /**
- * The rank of the names row a refused write was about, from the first line of
+ * The rank of the row a refused write was about, from the first line of
  * DETAIL: postgres's own `Failing row contains (…)` for a check or not-null
- * violation, or `Failing row PK (…)` from a raise in max_watch. In names the
- * first three columns are member_id, name_type and rank, none of which can hold
- * a comma, so the third value is safe to read even when a later one — a name,
- * a link — holds commas. Anything else carries no rank.
+ * violation, or `Failing row PK (…)` / `Failing row contains (…)` from a raise
+ * in max_watch. The first three columns are member_id, then name_type [names],
+ * geo_id [geo_conn] or name [fieldsgenres_conn], then rank. Only the name can
+ * hold a comma, and no work field or genre name does, so the third value is
+ * safe to read even when a later one — a name, a link — holds commas. Anything
+ * else carries no rank.
  */
 const failingRowRank =
   /^Failing row (?:contains|PK) \(([^,]*), ([^,]*), (\d+)[,)]/
@@ -60,6 +62,16 @@ const failedRank = (error: unknown): number | undefined => {
   const match = failingRowRank.exec(detail.split("\n")[0].trim())
   const rank = match ? Number(match[3]) : NaN
   return rank >= 1 ? rank : undefined
+}
+
+// max_watch's caps: "maximum of 3 for work field exceeded. …" and "maximum of 3
+// places exceeded. …". Andreas keeps this opening as it is, the app reads it
+const capReached = /^maximum of (\d+) (?:for .+|places) exceeded\./
+
+const reachedMaximum = (error: unknown): number | undefined => {
+  const message = (error as { message?: unknown } | null)?.message
+  const match = typeof message === "string" ? capReached.exec(message) : null
+  return match ? Number(match[1]) : undefined
 }
 
 const abortedTransactionCode = "25P02"
@@ -113,14 +125,16 @@ async function updateSettings(
     // knows. the lookup runs on the pool, past the aborted transaction
     const columns = domain ? [] : await failedColumns(error, table)
     // rank is the 1-based position in the array written [p_update_settings],
-    // so the row is the entry at rank - 1. only names carries it; a domain
-    // violation has no DETAIL at all
-    const rank = table === "names" && !domain ? failedRank(error) : undefined
+    // so the row is the entry at rank - 1. a domain violation has no DETAIL at
+    // all
+    const rank = domain ? undefined : failedRank(error)
+    const maximum = reachedMaximum(error)
     return [
       new DataBaseError(databaseErrorMessage(error, several), {
         cause: error,
         ...(columns.length > 0 && { columns }),
         ...(rank !== undefined && { rows: [rank - 1] }),
+        ...(maximum !== undefined && { maximum }),
       }),
     ]
   }
@@ -163,6 +177,7 @@ const forField = (
       fields: [field],
       columns: error.columns,
       ...(rows && rows.length > 0 && { rows }),
+      maximum: error.maximum,
     })
   })
 
@@ -171,5 +186,6 @@ export {
   failedRank,
   forField,
   isAbortedTransaction,
+  reachedMaximum,
   updateSettings,
 }
