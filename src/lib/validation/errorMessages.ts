@@ -72,6 +72,9 @@ const internalServerErrorWithReference = (reference: string) =>
 // nothing of it was kept
 const unsavedChangesWithReference = (reference: string) =>
   `your changes could not be saved because of an unexpected error [code ${reference}].`
+// the same for a verification link: `retry` when the link still works
+const emailNotVerifiedWithReference = (reference: string, retry = false) =>
+  `your email address could not be verified because of an unexpected error [code ${reference}].${retry ? " please try the link again later." : ""}`
 // a max_watch cap the app's own count did not catch, under the section, with
 // the unsaved changes message in the flash
 const maximumReachedError = (maximum: number, noun: string) =>
@@ -131,6 +134,7 @@ export {
   internalServerError,
   internalServerErrorWithReference,
   unsavedChangesWithReference,
+  emailNotVerifiedWithReference,
   maximumReachedError,
   emailTakenError,
   slugBlockedError,

@@ -7,7 +7,11 @@ import { connection } from "next/server"
 
 import { auth } from "@/lib/auth-server"
 import { decodeToken } from "@/lib/verifyToken"
-import { genericDatabaseError } from "@/lib/validation/databaseErrors"
+import { databaseErrorResult } from "@/lib/validation/databaseErrors"
+import {
+  emailNotVerifiedWithReference,
+  emailTakenError,
+} from "@/lib/validation/errorMessages"
 import {
   checkVerifyEmailHash,
   redeemVerifyEmailHash,
@@ -101,16 +105,21 @@ const VerifyEmailRedeem = async ({ params }: Props) => {
     if (!(await redeemVerifyEmailHash(decrypted.randomString))) {
       return (
         <FlowResult status="error" title="database error">
-          sorry, that just did not work. please start the process again.
+          {emailNotVerifiedWithReference(
+            databaseErrorResult(new Error("verify-email redeem updated no row"))
+              .reference
+          )}
         </FlowResult>
       )
     }
   } catch (e: unknown) {
-    const message = (e as Error).message.startsWith(
-      "duplicate key value violates unique constraint"
-    )
-      ? "this email address already exists. please choose another one."
-      : genericDatabaseError(e)
+    // another account took the address between request and redeem: copying
+    // email_tobe into email hits the unique constraint. otherwise nothing
+    // changed, so the link still works
+    const message =
+      (e as { constraint?: string }).constraint === "members_email_key"
+        ? emailTakenError
+        : emailNotVerifiedWithReference(databaseErrorResult(e).reference, true)
     return (
       <FlowResult status="error" title="update failed">
         {message}
