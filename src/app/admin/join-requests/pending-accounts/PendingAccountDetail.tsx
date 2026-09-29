@@ -11,6 +11,7 @@ import ConfirmModal from "@/components/shared/ConfirmModal"
 import Modal from "@/components/shared/Modal"
 import { resendCreateAccountLink, revokeApproval } from "./actions"
 import { redirectIfSessionEnded } from "@/lib/sessionEnded"
+import { useLockRefusal } from "@/hooks/useLockRefusal"
 import {
   REVOKE_EMAIL_INTRO,
   REVOKE_EMAIL_CLOSING,
@@ -58,6 +59,7 @@ export default function PendingAccountDetail({
   const [revokeReason, setRevokeReason] = useState("")
   const [revoking, setRevoking] = useState(false)
   const [revokeError, setRevokeError] = useState<string | null>(null)
+  const refuseLock = useLockRefusal()
 
   async function handleResendCreateAccountLinkButtonClick() {
     setPending(true)
@@ -70,6 +72,13 @@ export default function PendingAccountDetail({
       )
       if (!result.ok) {
         if (redirectIfSessionEnded(result.error)) {
+          return
+        }
+        // the dialog cannot lock again: close it, so the panel offers it
+        if (result.lockLost) {
+          setConfirmingResend(false)
+          setPending(false)
+          refuseLock(result.error)
           return
         }
         setResendError(result.error)
@@ -109,6 +118,11 @@ export default function PendingAccountDetail({
       removeAccount(account.member_id)
       onRevoked()
     } else if (!redirectIfSessionEnded(result.error)) {
+      if (result.lockLost) {
+        setShowRevokeModal(false)
+        refuseLock(result.error)
+        return
+      }
       setRevokeError(result.error)
     }
   }

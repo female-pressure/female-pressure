@@ -18,13 +18,15 @@ import { genericDatabaseError } from "@/lib/validation/databaseErrors"
 import { editLockProblem } from "@/lib/editLock"
 import { notLoggedInProblem } from "@/lib/sessionEnded"
 
-type RevokeApprovalResult = { ok: true } | { ok: false; error: string }
+type RevokeApprovalResult =
+  | { ok: true }
+  | { ok: false; error: string; lockLost?: true }
 
 // a refused edit lock comes back as a result: a thrown message does not reach
 // the browser in a production build
 type ResendCreateAccountLinkResult =
   | { ok: true; account_until: Date }
-  | { ok: false; error: string }
+  | { ok: false; error: string; lockLost?: true }
 
 export async function resendCreateAccountLink(
   memberId: string,
@@ -45,7 +47,7 @@ export async function resendCreateAccountLink(
     String(session.user.memberId)
   )
   if (lockProblem) {
-    return { ok: false, error: lockProblem }
+    return { ok: false, error: lockProblem, lockLost: true }
   }
 
   const token = createRandomString(64)
@@ -83,7 +85,7 @@ export async function revokeApproval(
   }
   const lockProblem = await editLockProblem(memberId, session.user.memberId)
   if (lockProblem) {
-    return { ok: false, error: lockProblem }
+    return { ok: false, error: lockProblem, lockLost: true }
   }
 
   const trimmedReason = reason.trim()
