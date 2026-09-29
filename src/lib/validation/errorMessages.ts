@@ -138,7 +138,7 @@ export {
   maximumReachedError,
   emailTakenError,
   slugBlockedError,
-  // create account and invite: the page and the save say the same
+  // the link pages; create account and invite: the page and the save say the same
   accountLinkInvalidError,
   accountLinkExpiredError,
   inviteLinkExpiredError,

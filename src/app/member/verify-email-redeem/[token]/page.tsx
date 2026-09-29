@@ -9,6 +9,7 @@ import { auth } from "@/lib/auth-server"
 import { decodeToken } from "@/lib/verifyToken"
 import { databaseErrorResult } from "@/lib/validation/databaseErrors"
 import {
+  accountLinkInvalidError,
   emailNotVerifiedWithReference,
   emailTakenError,
 } from "@/lib/validation/errorMessages"
@@ -52,7 +53,7 @@ const VerifyEmailRedeem = async ({ params }: Props) => {
   if (!decrypted) {
     return (
       <FlowResult status="error" title="link invalid">
-        sorry, the link you have clicked is invalid.
+        {accountLinkInvalidError}
       </FlowResult>
     )
   }
@@ -61,7 +62,7 @@ const VerifyEmailRedeem = async ({ params }: Props) => {
   if (!result) {
     return (
       <FlowResult status="error" title="link invalid">
-        sorry, the link you have clicked is invalid.
+        {accountLinkInvalidError}
       </FlowResult>
     )
   }
@@ -69,7 +70,7 @@ const VerifyEmailRedeem = async ({ params }: Props) => {
   if (!result.has_verify_hash) {
     return (
       <FlowResult status="error" title="link invalid">
-        sorry, the link you have clicked is invalid.
+        {accountLinkInvalidError}
       </FlowResult>
     )
   }

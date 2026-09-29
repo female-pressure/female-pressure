@@ -6,6 +6,7 @@ import {
   type Executor,
 } from "../db"
 import { isoDateFormat } from "@/lib/date"
+import { slugBlockedError } from "@/lib/validation/errorMessages"
 
 class BlockedUntilError extends Error {
   public blockedUntil: Date
@@ -16,8 +17,7 @@ class BlockedUntilError extends Error {
   }
 
   public get message(): string {
-    const datestring = isoDateFormat(this.blockedUntil)
-    return `the change would result in a different profile url. your profile url can't be changed until after ${datestring}.`
+    return slugBlockedError(isoDateFormat(this.blockedUntil))
   }
 }
 

@@ -7,6 +7,7 @@ import { getMaxCatalogInterval } from "@/db/models/maxCatalogModel"
 import { decryptObject } from "@/lib/crypto"
 import { formatDuration } from "@/lib/timeFormat"
 import FlowResult from "@/components/member/FlowResult"
+import { accountLinkInvalidError } from "@/lib/validation/errorMessages"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import VerifyEmailProcess from "./VerifyEmailProcess"
@@ -32,7 +33,7 @@ const VerifyEmail = async ({ params }: Props) => {
     logError(e)
     return (
       <FlowResult status="error" title="link invalid">
-        sorry, the link you have clicked is invalid.
+        {accountLinkInvalidError}
       </FlowResult>
     )
   }
@@ -40,7 +41,7 @@ const VerifyEmail = async ({ params }: Props) => {
   if (!decrypted) {
     return (
       <FlowResult status="error" title="link invalid">
-        sorry, the link you have clicked is invalid.
+        {accountLinkInvalidError}
       </FlowResult>
     )
   }
@@ -53,7 +54,7 @@ const VerifyEmail = async ({ params }: Props) => {
   if (!result) {
     return (
       <FlowResult status="error" title="link invalid">
-        sorry, the link you have clicked is invalid.
+        {accountLinkInvalidError}
       </FlowResult>
     )
   }
