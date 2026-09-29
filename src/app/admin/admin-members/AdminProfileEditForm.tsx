@@ -13,6 +13,7 @@ import { deleteKey } from "@/lib/object"
 import { isMemberEditable } from "@/lib/memberStatus"
 import {
   invalidUrlError,
+  lockNotHeldError,
   memberDeletedDuringEditError,
 } from "@/lib/validation/errorMessages"
 import { adminProfileSchemaFor } from "@/lib/validation/schemas"
@@ -49,6 +50,7 @@ import {
   redirectAfterSessionEnded,
   redirectIfSessionEnded,
 } from "@/lib/sessionEnded"
+import { useLockRefusal } from "@/hooks/useLockRefusal"
 
 import styles from "@/components/form/Form.module.scss"
 import profileStyles from "@/app/member/profile-settings/ProfileSettingsForm.module.scss"
@@ -134,6 +136,7 @@ const AdminProfileEditForm = ({
   // counts action results, so a second identical outcome still rebuilds the
   // flash: its reference code is new even when formState is not
   const [resultCount, setResultCount] = useState(0)
+  const refuseLock = useLockRefusal()
   const [flashMessage, setFlashMessage] = useState<{
     message: string
     variant: "error" | "success"
@@ -198,6 +201,16 @@ const AdminProfileEditForm = ({
       typeof state.error === "string" &&
       redirectIfSessionEnded(state.error)
     ) {
+      return
+    }
+    // a lock refusal goes to the page, which offers "lock again"
+    if (
+      "lockLost" in state &&
+      state.lockLost &&
+      typeof state.error === "string"
+    ) {
+      refuseLock(state.error)
+      setFormState(null)
       return
     }
     // error first: a database failure can come with an outlined field, and the
@@ -266,6 +279,10 @@ const AdminProfileEditForm = ({
       }
     } else {
       const reply = await result.json().catch(() => null)
+      if (result.status === 423) {
+        refuseLock(reply?.error ?? lockNotHeldError)
+        return
+      }
       if (reply?.deleted) {
         setFlashMessage({
           message: memberDeletedDuringEditError,

@@ -8,6 +8,7 @@ import FormFlash from "@/components/shared/FormFlash"
 import InfoBubble from "@/components/shared/InfoBubble"
 import { logOutMemberAsAdmin } from "./adminAccountActions"
 import { redirectIfSessionEnded } from "@/lib/sessionEnded"
+import { useLockRefusal } from "@/hooks/useLockRefusal"
 
 import formStyles from "@/components/form/Form.module.scss"
 import layout from "./AdminAccountEditForm.module.scss"
@@ -25,6 +26,7 @@ const AdminForceLogoutForm = ({ memberId, email, emailTobe }: Props) => {
   const [notify, setNotify] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [done, setDone] = useState<string | null>(null)
+  const refuseLock = useLockRefusal()
 
   // same rule as the admin profile form: a member who never verified has their
   // address in email_tobe only, and those are often still the only way to reach
@@ -40,6 +42,13 @@ const AdminForceLogoutForm = ({ memberId, email, emailTobe }: Props) => {
 
     if (!result.success) {
       if (redirectIfSessionEnded(result.error)) {
+        return
+      }
+      // the dialog cannot lock again: close it, so the panel offers it
+      if (result.lockLost && result.error) {
+        setConfirming(false)
+        setPending(false)
+        refuseLock(result.error)
         return
       }
       setError(result.error ?? "the sessions could not be ended")

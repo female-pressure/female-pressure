@@ -46,7 +46,7 @@ export async function updateMemberProfileAsAdmin(
     String(session.user.memberId)
   )
   if (lockProblem) {
-    return { success: false, error: lockProblem }
+    return { success: false, error: lockProblem, lockLost: true }
   }
 
   const status = await getMemberStatus(memberId)

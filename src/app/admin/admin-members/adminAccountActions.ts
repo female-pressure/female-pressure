@@ -51,14 +51,25 @@ import {
 } from "@/lib/validation/databaseErrors"
 import { editLockProblem } from "@/lib/editLock"
 
-// the check every write here starts with: a superadmin, holding a current edit
-// lock on the record. the message to refuse with, or null
-async function superadminWriteProblem(memberId: string) {
+async function superadminWriteProblem(
+  memberId: string
+): Promise<{ error: string; lockLost?: true } | null> {
   const { problem, session } = await requireSuperadminSession()
   if (problem) {
-    return problem
+    return { error: problem }
   }
-  return await editLockProblem(memberId, String(session.user.memberId))
+  const lockProblem = await editLockProblem(
+    memberId,
+    String(session.user.memberId)
+  )
+  return lockProblem ? { error: lockProblem, lockLost: true } : null
+}
+
+// what the other writes get back: the refusal, marked when it is the lock
+interface AdminWriteResult {
+  success: boolean
+  error?: string
+  lockLost?: boolean
 }
 
 // what the display name, slug and admin status forms get back. on success it
@@ -66,6 +77,7 @@ async function superadminWriteProblem(memberId: string) {
 interface AdminAccountSaveResult {
   success: boolean
   error?: string
+  lockLost?: boolean
   errors?: FormError
   member?: Member
 }
@@ -74,9 +86,9 @@ export async function updateDisplayNameAsAdmin(
   memberId: string,
   displayName: string
 ): Promise<AdminAccountSaveResult> {
-  const writeError = await superadminWriteProblem(memberId)
-  if (writeError) {
-    return { success: false, error: writeError }
+  const problem = await superadminWriteProblem(memberId)
+  if (problem) {
+    return { success: false, ...problem }
   }
 
   const status = await getMemberStatus(memberId)
@@ -181,9 +193,9 @@ export async function updateMemberSlugAsAdmin(
   slugRaw: string,
   slugCount: string
 ): Promise<AdminAccountSaveResult> {
-  const writeError = await superadminWriteProblem(memberId)
-  if (writeError) {
-    return { success: false, error: writeError }
+  const problem = await superadminWriteProblem(memberId)
+  if (problem) {
+    return { success: false, ...problem }
   }
 
   const status = await getMemberStatus(memberId)
@@ -262,9 +274,9 @@ export async function updateAdminStatusAsAdmin(
   memberId: string,
   adminStatus: string | null
 ): Promise<AdminAccountSaveResult> {
-  const writeError = await superadminWriteProblem(memberId)
-  if (writeError) {
-    return { success: false, error: writeError }
+  const problem = await superadminWriteProblem(memberId)
+  if (problem) {
+    return { success: false, ...problem }
   }
 
   const status = await getMemberStatus(memberId)
@@ -293,10 +305,10 @@ export async function updateAdminStatusAsAdmin(
 export async function updateMemberCommentAsAdmin(
   memberId: string,
   comment: string
-) {
-  const writeError = await superadminWriteProblem(memberId)
-  if (writeError) {
-    return { success: false, error: writeError }
+): Promise<AdminWriteResult> {
+  const problem = await superadminWriteProblem(memberId)
+  if (problem) {
+    return { success: false, ...problem }
   }
 
   try {
@@ -321,10 +333,12 @@ export async function updateMemberCommentAsAdmin(
   }
 }
 
-export async function deleteMemberAsAdmin(memberId: string) {
-  const writeError = await superadminWriteProblem(memberId)
-  if (writeError) {
-    return { success: false, error: writeError }
+export async function deleteMemberAsAdmin(
+  memberId: string
+): Promise<AdminWriteResult> {
+  const problem = await superadminWriteProblem(memberId)
+  if (problem) {
+    return { success: false, ...problem }
   }
 
   const status = await getMemberStatus(memberId)
@@ -367,6 +381,7 @@ export async function logOutMemberAsAdmin(
   notifiedAt?: string | null
   self?: boolean
   error?: string
+  lockLost?: boolean
 }> {
   const { problem, session } = await requireSuperadminSession()
   if (problem) {
@@ -377,7 +392,7 @@ export async function logOutMemberAsAdmin(
     String(session.user.memberId)
   )
   if (lockProblem) {
-    return { success: false, error: lockProblem }
+    return { success: false, error: lockProblem, lockLost: true }
   }
 
   // read before the delete: nothing here depends on the sessions, but the
@@ -410,10 +425,12 @@ export async function logOutMemberAsAdmin(
 
 // Revokes a pending admin_only invite [superadmin only]: deletes the invited
 // row and mails the invitee. Mirrors revokeApproval for pending accounts.
-export async function revokeInvite(memberId: string) {
-  const writeError = await superadminWriteProblem(memberId)
-  if (writeError) {
-    return { success: false, error: writeError }
+export async function revokeInvite(
+  memberId: string
+): Promise<AdminWriteResult> {
+  const problem = await superadminWriteProblem(memberId)
+  if (problem) {
+    return { success: false, ...problem }
   }
 
   const member = await deleteInvitedMember(memberId)
@@ -437,10 +454,12 @@ export async function revokeInvite(memberId: string) {
  * token, template and validity text as invite-admin-only/actions.ts. The
  * trigger re-stamps email_verify_until when the hash changes.
  */
-export async function resendInvite(memberId: string) {
-  const writeError = await superadminWriteProblem(memberId)
-  if (writeError) {
-    return { success: false, error: writeError }
+export async function resendInvite(
+  memberId: string
+): Promise<AdminWriteResult> {
+  const problem = await superadminWriteProblem(memberId)
+  if (problem) {
+    return { success: false, ...problem }
   }
 
   const randomString = createRandomString(64)

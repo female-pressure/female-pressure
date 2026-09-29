@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react"
 
 import { updateMemberCommentAsAdmin } from "./adminAccountActions"
 import { redirectIfSessionEnded } from "@/lib/sessionEnded"
+import { useLockRefusal } from "@/hooks/useLockRefusal"
 import InputError from "@/components/form/InputError"
 
 import formStyles from "@/components/form/Form.module.scss"
@@ -22,6 +23,7 @@ const AdminMemberCommentField = ({ memberId, comment, onSaved }: Props) => {
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const lastSaved = useRef(comment ?? "")
   const [error, setError] = useState<string | null>(null)
+  const refuseLock = useLockRefusal()
 
   async function save(next: string) {
     // back to what is stored: nothing is outstanding, so a message left over
@@ -39,6 +41,12 @@ const AdminMemberCommentField = ({ memberId, comment, onSaved }: Props) => {
       return
     }
     if ("error" in result && redirectIfSessionEnded(result.error)) {
+      return
+    }
+    // the page marks the lock lost and says so in the flash
+    if (result.lockLost && result.error) {
+      setError(null)
+      refuseLock(result.error)
       return
     }
     // lastSaved is left alone, so the next keystroke or blur retries

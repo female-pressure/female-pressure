@@ -17,6 +17,7 @@ import InputError, { fieldAria } from "@/components/form/InputError"
 import SubmitButton from "@/components/form/SubmitButton"
 import AdminInfoBubble from "./AdminInfoBubble"
 import { redirectIfSessionEnded } from "@/lib/sessionEnded"
+import { useLockRefusal } from "@/hooks/useLockRefusal"
 
 import {
   previewSlugAsAdmin,
@@ -55,6 +56,7 @@ const AdminDisplayNameForm = ({
     memberId,
     inputDisplayName
   )
+  const refuseLock = useLockRefusal()
   const [state, action, pending, reset] = useResettableActionState(
     boundUpdate,
     {
@@ -67,8 +69,13 @@ const AdminDisplayNameForm = ({
 
   useEffect(() => startTransition(reset), [])
 
-  // the session has ended: the login page says so
+  // the session has ended: the login page says so. a lock refusal goes to the
+  // page, which offers "lock again"
   useEffect(() => {
+    if (state.lockLost && state.error) {
+      refuseLock(state.error)
+      return
+    }
     redirectIfSessionEnded(state.error)
   }, [state.error])
 
@@ -256,7 +263,11 @@ const AdminDisplayNameForm = ({
           )}
 
           <FormFlash
-            errorMessage={state?.error ?? previewError ?? undefined}
+            errorMessage={
+              (state.lockLost ? undefined : state?.error) ??
+              previewError ??
+              undefined
+            }
             success={state.success}
             reset={() => {
               setPreviewError(null)

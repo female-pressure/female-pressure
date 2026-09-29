@@ -8,6 +8,7 @@ import classnames from "classnames"
 import { useResettableActionState } from "@/hooks/action"
 import { updateAdminStatusAsAdmin } from "./adminAccountActions"
 import { redirectIfSessionEnded } from "@/lib/sessionEnded"
+import { useLockRefusal } from "@/hooks/useLockRefusal"
 import CustomSelect from "@/components/form/CustomSelect"
 import FormFlash from "@/components/shared/FormFlash"
 import SubmitButton from "@/components/form/SubmitButton"
@@ -49,6 +50,7 @@ const AdminStatusForm = ({
     memberId,
     value === NONE ? null : value
   )
+  const refuseLock = useLockRefusal()
   const [state, action, pending, reset] = useResettableActionState(
     boundUpdate,
     {
@@ -59,8 +61,13 @@ const AdminStatusForm = ({
 
   useEffect(() => startTransition(reset), [])
 
-  // the session has ended: the login page says so
+  // the session has ended: the login page says so. a lock refusal goes to the
+  // page, which offers "lock again"
   useEffect(() => {
+    if (state.lockLost && state.error) {
+      refuseLock(state.error)
+      return
+    }
     redirectIfSessionEnded(state.error)
   }, [state.error])
 
@@ -101,7 +108,7 @@ const AdminStatusForm = ({
             disabled={pending || !changed}
           />
           <FormFlash
-            errorMessage={state?.error}
+            errorMessage={state.lockLost ? undefined : state?.error}
             success={state.success}
             reset={reset}
           >

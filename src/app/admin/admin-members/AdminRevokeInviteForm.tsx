@@ -6,6 +6,7 @@ import classnames from "classnames"
 import ConfirmModal from "@/components/shared/ConfirmModal"
 import { revokeInvite } from "./adminAccountActions"
 import { redirectIfSessionEnded } from "@/lib/sessionEnded"
+import { useLockRefusal } from "@/hooks/useLockRefusal"
 
 import formStyles from "@/components/form/Form.module.scss"
 import adminStyles from "../admin.module.scss"
@@ -20,6 +21,7 @@ const AdminRevokeInviteForm = ({ memberId, onRevoked }: Props) => {
   const [confirming, setConfirming] = useState(false)
   const [revoking, setRevoking] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const refuseLock = useLockRefusal()
 
   async function handleRevoke() {
     setRevoking(true)
@@ -27,6 +29,11 @@ const AdminRevokeInviteForm = ({ memberId, onRevoked }: Props) => {
     const result = await revokeInvite(memberId)
     if (result.success) {
       onRevoked()
+    } else if (result.lockLost && result.error) {
+      // the dialog cannot lock again: close it, so the panel offers it
+      setConfirming(false)
+      setRevoking(false)
+      refuseLock(result.error)
     } else if (!redirectIfSessionEnded(result.error)) {
       setError(result.error ?? "the invite could not be revoked")
       setRevoking(false)
