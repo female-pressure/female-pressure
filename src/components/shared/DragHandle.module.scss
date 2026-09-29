@@ -33,9 +33,8 @@
   opacity: 1;
 }
 
-// errorMark.svg, drawn inline like the grip
 .mark {
-  fill: v.$error-text;
+  fill: v.$error;
 }
 
 @media (hover: none) {

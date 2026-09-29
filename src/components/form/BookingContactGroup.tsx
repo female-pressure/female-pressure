@@ -32,7 +32,6 @@ import MaskedIcon from "@/components/shared/MaskedIcon"
 import addSymbol from "../../../public/symbols/addSymbol.svg"
 import addSymbolGrey from "../../../public/symbols/addSymbolGrey.svg"
 import xSymbol from "../../../public/symbols/xSymbol.svg"
-import xSymbolError from "../../../public/symbols/xSymbolError.svg"
 
 import styles from "./BookingContactGroup.module.scss"
 import formStyles from "./Form.module.scss"
@@ -796,24 +795,24 @@ const BookingContactGroup = ({
                 }
               }}
             >
-              {state === "finalized" && !groupError ? (
+              {state === "finalized" ? (
                 <MaskedIcon
                   src={xSymbol}
                   alt="clear"
                   width={18}
                   height={18}
-                  color="var(--fp-accent-text, #3bc0a3)"
+                  color={
+                    groupError ? "#f82e65" : "var(--fp-accent-text, #3bc0a3)"
+                  }
                 />
               ) : (
                 <Image
                   src={
-                    state === "finalized"
-                      ? xSymbolError
-                      : buttonDisabled || state === "empty"
-                        ? addSymbolGrey
-                        : addSymbol
+                    buttonDisabled || state === "empty"
+                      ? addSymbolGrey
+                      : addSymbol
                   }
-                  alt={state === "finalized" ? "clear" : "add"}
+                  alt="add"
                   className={imageStateClass}
                   width={18}
                   height={18}

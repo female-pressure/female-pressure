@@ -24,7 +24,6 @@ import DragHandle from "@/components/shared/DragHandle"
 
 import addSymbol from "../../../public/symbols/addSymbol.svg"
 import xSymbol from "../../../public/symbols/xSymbol.svg"
-import xSymbolError from "../../../public/symbols/xSymbolError.svg"
 
 import addableStyles from "./AddableField.module.scss"
 import webLinkStyles from "./WebLinkGroupField.module.scss"
@@ -304,27 +303,17 @@ const AffiliationGroupField = (props: Props) => {
         )}
         readOnly={props.readOnly}
       />
-      {!props.readOnly &&
-        (outlined ? (
-          <Image
-            src={xSymbolError}
-            alt="remove affiliation"
-            width={18}
-            height={18}
-            onClick={() => removeRow(index, id)}
-            className={addableStyles.inputIcon}
-          />
-        ) : (
-          <MaskedIcon
-            src={xSymbol}
-            alt="remove affiliation"
-            width={18}
-            height={18}
-            onClick={() => removeRow(index, id)}
-            color="var(--fp-accent-text, #3bc0a3)"
-            className={addableStyles.inputIcon}
-          />
-        ))}
+      {!props.readOnly && (
+        <MaskedIcon
+          src={xSymbol}
+          alt="remove affiliation"
+          width={18}
+          height={18}
+          onClick={() => removeRow(index, id)}
+          color={outlined ? "#f82e65" : "var(--fp-accent-text, #3bc0a3)"}
+          className={addableStyles.inputIcon}
+        />
+      )}
     </div>
   )
 

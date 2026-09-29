@@ -1,10 +1,9 @@
-import Image from "next/image"
 import classnames from "classnames"
 
 import SortableFieldList from "@/components/shared/SortableFieldList"
 import ErrorMark from "@/components/form/ErrorMark"
 import clearSymbol from "../../../public/symbols/clearSymbol.svg"
-import xSymbolError from "../../../public/symbols/xSymbolError.svg"
+import MaskedIcon from "@/components/shared/MaskedIcon"
 import searchStyles from "../search/search.module.scss"
 import profileStyles from "@/app/member/profile-settings/ProfileSettingsForm.module.scss"
 
@@ -39,8 +38,8 @@ export default function TagList({
       tagStyle,
       index === markedIndex && searchStyles.tagMarked
     )
-  const removeSymbol = (index: number) =>
-    index === markedIndex ? xSymbolError : clearSymbol
+  const removeColor = (index: number) =>
+    index === markedIndex ? "#f82e65" : "black"
 
   if (!onReorder) {
     return (
@@ -51,12 +50,13 @@ export default function TagList({
               <ErrorMark className={searchStyles.tagMark} />
             )}
             <span>{label}</span>
-            <Image
-              src={removeSymbol(index)}
+            <MaskedIcon
+              src={clearSymbol}
               alt="clear symbol"
               className={searchStyles.removeTagButton}
               width={15}
               height={15}
+              color={removeColor(index)}
               onClick={() => onRemove(index)}
             />
           </div>
@@ -98,12 +98,13 @@ export default function TagList({
                 </svg>
               )}
               <span>{item.label}</span>
-              <Image
-                src={removeSymbol(index)}
+              <MaskedIcon
+                src={clearSymbol}
                 alt="clear symbol"
                 className={searchStyles.removeTagButton}
                 width={15}
                 height={15}
+                color={removeColor(index)}
                 onPointerDown={(e) => e.stopPropagation()}
                 onClick={() => onRemove(index)}
               />

@@ -11,7 +11,6 @@ import DragHandle from "@/components/shared/DragHandle"
 import { duplicateEntryError } from "@/lib/validation/errorMessages"
 
 import clearSymbol from "../../../public/symbols/xSymbol.svg"
-import clearSymbolError from "../../../public/symbols/xSymbolError.svg"
 import addSymbol from "../../../public/symbols/addSymbol.svg"
 import { makeId } from "@/lib/id"
 
@@ -227,28 +226,19 @@ const AddableField = ({
                         ]
                       )}
                     />
-                    {/* a field-level error (a refused save) turns the whole
-                        row red, icon included, not only the input */}
-                    {rowHasError(index) || displayErrors[index] ? (
-                      <Image
-                        src={clearSymbolError}
-                        alt="clear"
-                        width={18}
-                        height={18}
-                        onClick={() => handleRemove(index)}
-                        className={styles.inputIcon}
-                      />
-                    ) : (
-                      <MaskedIcon
-                        src={clearSymbol}
-                        alt="clear"
-                        width={18}
-                        height={18}
-                        onClick={() => handleRemove(index)}
-                        color="var(--fp-accent-text, #3bc0a3)"
-                        className={styles.inputIcon}
-                      />
-                    )}
+                    <MaskedIcon
+                      src={clearSymbol}
+                      alt="clear"
+                      width={18}
+                      height={18}
+                      onClick={() => handleRemove(index)}
+                      color={
+                        rowHasError(index) || displayErrors[index]
+                          ? "#f82e65"
+                          : "var(--fp-accent-text, #3bc0a3)"
+                      }
+                      className={styles.inputIcon}
+                    />
                   </div>
                   {displayErrors[index] && (
                     <InputError error={displayErrors[index]} />

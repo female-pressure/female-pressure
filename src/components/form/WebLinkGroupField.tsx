@@ -21,7 +21,6 @@ import DragHandle from "@/components/shared/DragHandle"
 import ErrorMark from "./ErrorMark"
 import addSymbol from "../../../public/symbols/addSymbol.svg"
 import xSymbol from "../../../public/symbols/xSymbol.svg"
-import xSymbolError from "../../../public/symbols/xSymbolError.svg"
 
 import addableStyles from "./AddableField.module.scss"
 import { makeId } from "@/lib/id"
@@ -231,26 +230,15 @@ const WebLinkGroupField = (props: Props) => {
             )}
           />
 
-          {marked ? (
-            <Image
-              src={xSymbolError}
-              alt="clear"
-              width={18}
-              height={18}
-              onClick={() => removeLink(index)}
-              className={styles.inputIconRight}
-            />
-          ) : (
-            <MaskedIcon
-              src={xSymbol}
-              alt="clear"
-              width={18}
-              height={18}
-              color="var(--fp-accent-text, #3bc0a3)"
-              onClick={() => removeLink(index)}
-              className={styles.inputIconRight}
-            />
-          )}
+          <MaskedIcon
+            src={xSymbol}
+            alt="clear"
+            width={18}
+            height={18}
+            color={marked ? "#f82e65" : "var(--fp-accent-text, #3bc0a3)"}
+            onClick={() => removeLink(index)}
+            className={styles.inputIconRight}
+          />
         </div>
         {linkError && <InputError error={linkError} />}
       </>
