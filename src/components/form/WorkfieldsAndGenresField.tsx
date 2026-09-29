@@ -30,6 +30,8 @@ interface WorkFieldsAndGenresFieldProps {
   showGenres?: boolean
   workFieldsInfo?: React.ReactNode
   genresInfo?: React.ReactNode
+  // the refused pills; the chooser turns red only when none is marked
+  refusedRow?: { workfields?: number; genres?: number }
 }
 
 const WorkFieldsAndGenresField: React.FC<WorkFieldsAndGenresFieldProps> = ({
@@ -47,6 +49,7 @@ const WorkFieldsAndGenresField: React.FC<WorkFieldsAndGenresFieldProps> = ({
   genresRef,
   maxCatalogLimits,
   errors,
+  refusedRow,
   showWorkFields = true,
   showGenres = true,
   workFieldsInfo = (
@@ -84,6 +87,7 @@ const WorkFieldsAndGenresField: React.FC<WorkFieldsAndGenresFieldProps> = ({
                 className={classnames(
                   profileStyles.filterTreeHeader,
                   !!errors?.workfields &&
+                    refusedRow?.workfields === undefined &&
                     !workFieldsOpen &&
                     profileStyles.filterTreeHeaderError
                 )}
@@ -110,12 +114,15 @@ const WorkFieldsAndGenresField: React.FC<WorkFieldsAndGenresFieldProps> = ({
             setSelectedParents={handleWorkFieldSelect}
             setSelectedChildren={handleWorkFieldSelect}
             resultCount={selectedWorkFields.length}
-            hasError={!!errors?.workfields}
+            hasError={
+              !!errors?.workfields && refusedRow?.workfields === undefined
+            }
           />
         </div>
         <TagList
           items={selectedWorkFields.map((f) => ({ key: f, label: f }))}
           tagStyle={searchStyles.workFieldTag}
+          markedIndex={errors?.workfields ? refusedRow?.workfields : undefined}
           onRemove={(i) =>
             handleWorkFieldSelect(
               selectedWorkFields.filter((_, idx) => idx !== i)
@@ -143,7 +150,9 @@ const WorkFieldsAndGenresField: React.FC<WorkFieldsAndGenresFieldProps> = ({
               <span
                 className={classnames(
                   profileStyles.filterTreeHeader,
-                  !!errors?.genres && profileStyles.filterTreeHeaderError
+                  !!errors?.genres &&
+                    refusedRow?.genres === undefined &&
+                    profileStyles.filterTreeHeaderError
                 )}
               >
                 {genresOpen
@@ -166,12 +175,13 @@ const WorkFieldsAndGenresField: React.FC<WorkFieldsAndGenresFieldProps> = ({
             setSelectedParents={handleGenreSelect}
             setSelectedChildren={handleGenreSelect}
             resultCount={selectedGenres.length}
-            hasError={!!errors?.genres}
+            hasError={!!errors?.genres && refusedRow?.genres === undefined}
           />
         </div>
         <TagList
           items={selectedGenres.map((g) => ({ key: g, label: g }))}
           tagStyle={searchStyles.genreTag}
+          markedIndex={errors?.genres ? refusedRow?.genres : undefined}
           onRemove={(i) =>
             handleGenreSelect(selectedGenres.filter((_, idx) => idx !== i))
           }

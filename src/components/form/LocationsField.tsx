@@ -19,6 +19,8 @@ interface LocationsFieldProps {
   errors?: FormError
   onType?: () => void
   infoBubble?: React.ReactNode
+  // the refused location's pill
+  refusedRow?: number
 }
 
 const LocationsField: React.FC<LocationsFieldProps> = ({
@@ -31,6 +33,7 @@ const LocationsField: React.FC<LocationsFieldProps> = ({
   maxCatalogLimits,
   errors,
   onType,
+  refusedRow,
   infoBubble = (
     <InfoBubble>
       you can add up to {maxCatalogLimits.locations} locations and you must have
@@ -72,13 +75,15 @@ const LocationsField: React.FC<LocationsFieldProps> = ({
               ? "please select at least one location."
               : `search and select max. ${maxCatalogLimits.locations} locations`
         }
-        hasError={!!errors?.locations}
+        // red only when no pill is marked
+        hasError={!!errors?.locations && refusedRow === undefined}
         disabled={locations.length >= maxCatalogLimits.locations}
         onSearchError={setSearchError}
       />
       <TagList
         items={locations.map((l) => ({ key: l.geoId, label: l.name }))}
         tagStyle={searchStyles.locationTag}
+        markedIndex={errors?.locations ? refusedRow : undefined}
         onRemove={removeLocation}
         onReorder={(items) =>
           setLocations(items.map((it) => ({ geoId: it.key, name: it.label })))

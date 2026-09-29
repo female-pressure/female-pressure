@@ -45,11 +45,17 @@ form.inputForm {
   }
 }
 
+// the "!" marks the field without relying on colour
 .inputError {
   border: 2px solid v.$error;
   margin-bottom: 0;
+  padding-left: 38px;
+  background-image: url("../../../public/symbols/errorMark.svg");
+  background-repeat: no-repeat;
+  background-position: left 10px center;
+  background-size: 18px;
 
-  color: v.$error;
+  color: v.$error-text;
   &::placeholder {
     color: v.$error;
   }
@@ -59,8 +65,18 @@ form.inputForm {
   }
 
   &:-webkit-autofill {
-    -webkit-text-fill-color: v.$error !important;
+    -webkit-text-fill-color: v.$error-text !important;
   }
+}
+
+textarea.inputError {
+  background-position: left 10px top 10px;
+}
+
+// the "!" sits elsewhere: in the drag handle or the link's icon slot
+.inputError.inputErrorInEntry {
+  padding-left: 9px;
+  background-image: none;
 }
 
 // Label styles
@@ -72,11 +88,11 @@ form.inputForm {
   font-size: 14px;
 
   &.error {
-    color: v.$error;
+    color: v.$error-text;
   }
 
   &.warningText {
-    color: v.$error;
+    color: v.$error-text;
     margin-bottom: v.$small-gap;
   }
 }
@@ -96,11 +112,11 @@ form.inputForm {
 // Error styles
 .error {
   display: block;
-  color: v.$error;
+  color: v.$error-text;
 }
 
 .errorMessage {
-  color: v.$error;
+  color: v.$error-text;
   margin-top: 0.5rem;
   margin-bottom: 0;
   white-space: pre-line;
@@ -111,7 +127,7 @@ form.inputForm {
 }
 
 .errorMessage h1 {
-  color: v.$error;
+  color: v.$error-text;
 }
 
 .submitButton {
@@ -209,6 +225,13 @@ form.inputForm {
     background-color: white;
     &.error {
       border: 2px solid v.$error;
+    }
+    // the "!" inside the empty box
+    &.error:not(:checked) {
+      background-image: url("../../../public/symbols/errorMark.svg");
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: 18px;
     }
     &:focus {
       outline: 1px solid var(--fp-accent, #{v.$mint});
@@ -415,7 +438,7 @@ p.discordInvite {
   }
 
   &.characterCounterLimitReached {
-    color: v.$error;
+    color: v.$error-text;
   }
 }
 
@@ -451,7 +474,7 @@ p.discordInvite {
 }
 
 .saveBlockedNote {
-  color: v.$error;
+  color: v.$error-text;
   white-space: pre-line;
   margin-top: v.$mid-gap;
   margin-bottom: v.$small-gap;

@@ -72,9 +72,11 @@ const nameRuleError = (name: string): string | null => {
 }
 
 const AffiliationGroupField = (props: Props) => {
-  // a column this group has no input for marks nothing at all, rather than
-  // marking the wrong one
-  const refusedName = props.refusedColumn === "name"
+  // a column this group has no input for marks nothing. a row refused without
+  // a column [e.g. a cap] marks its name too
+  const refusedName =
+    props.refusedColumn === "name" ||
+    (props.refusedColumn === undefined && props.refusedRow !== undefined)
   const refusedLink =
     props.refusedColumn === undefined || props.refusedColumn === "webLink"
   const rowRefused = (index: number) =>
@@ -199,16 +201,27 @@ const AffiliationGroupField = (props: Props) => {
 
   // optional link sub-field: generic weblink icon becomes an "open in new tab"
   // shortcut once the url is valid; validation runs on blur, not while typing
-  const renderUrlInput = (row: Affiliation, index: number, id: string) => {
-    const valid = isValidUrl(row.url)
+  const urlErrorOf = (row: Affiliation, index: number, id: string) => {
     // duplicate only flags on the row being edited, as the name check does
     const duplicate =
       lastEditedIndex === index && isDuplicateUrl(row.url, index)
-    const urlError = urlErrorIds.has(id) || duplicate
-    // a field-level error (a refused save) turns every row that has a link red,
-    // or only the refused row where the database named it, icons included,
-    // without a message under the row
-    const outlined = urlError || (rowRefused(index) && refusedLink && !!row.url)
+    return { duplicate, urlError: urlErrorIds.has(id) || duplicate }
+  }
+
+  // a refused save marks every row with a link, or only the refused row
+  const urlOutlined = (row: Affiliation, index: number, id: string) =>
+    urlErrorOf(row, index, id).urlError ||
+    (rowRefused(index) && refusedLink && !!row.url)
+
+  // a row with a name, when the name column or the whole row was refused
+  const nameOutlined = (row: Affiliation, index: number) =>
+    !!getNameError(row, index) ||
+    (rowRefused(index) && refusedName && !!row.name)
+
+  const renderUrlInput = (row: Affiliation, index: number, id: string) => {
+    const valid = isValidUrl(row.url)
+    const { duplicate, urlError } = urlErrorOf(row, index, id)
+    const outlined = urlOutlined(row, index, id)
     return (
       <div>
         <div className={webLinkStyles.webLinkInputContainer}>
@@ -250,7 +263,7 @@ const AffiliationGroupField = (props: Props) => {
             placeholder="add affiliation link [optional]"
             className={classnames(
               formStyles.input,
-              outlined && formStyles.inputError
+              outlined && [formStyles.inputError, formStyles.inputErrorInEntry]
             )}
             readOnly={props.readOnly}
           />
@@ -287,7 +300,7 @@ const AffiliationGroupField = (props: Props) => {
         className={classnames(
           formStyles.input,
           addableStyles.inputWithIcon,
-          outlined && formStyles.inputError
+          outlined && [formStyles.inputError, formStyles.inputErrorInEntry]
         )}
         readOnly={props.readOnly}
       />
@@ -317,14 +330,10 @@ const AffiliationGroupField = (props: Props) => {
 
   const renderRow = (row: Affiliation, index: number, id: string) => {
     const nameError = getNameError(row, index)
-    // the same rule as for the links: every row that holds a name of its own,
-    // and only when the database named that column
-    const nameOutlined =
-      !!nameError || (rowRefused(index) && refusedName && !!row.name)
     return (
       <div className={styles.affiliationUnit}>
         <div>
-          {renderNameInput(row, index, id, nameError, nameOutlined)}
+          {renderNameInput(row, index, id, nameError, nameOutlined(row, index))}
           {nameError && <InputError error={nameError} />}
         </div>
         {renderUrlInput(row, index, id)}
@@ -349,7 +358,13 @@ const AffiliationGroupField = (props: Props) => {
               const index = entries.findIndex((e) => e.id === item.id)
               return (
                 <>
-                  <DragHandle {...handleProps} />
+                  <DragHandle
+                    {...handleProps}
+                    marked={
+                      nameOutlined(item.value, index) ||
+                      urlOutlined(item.value, index, item.id)
+                    }
+                  />
                   <div className={addableStyles.sortableRowContent}>
                     {renderRow(item.value, index, item.id)}
                   </div>

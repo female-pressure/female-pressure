@@ -47,6 +47,16 @@
   color: v.$error;
 }
 
+// the placeholder keeps $error
+.selectValue.hasValue.errorValue {
+  color: v.$error-text;
+}
+
+.errorMark {
+  flex: 0 0 auto;
+  margin-right: 10px;
+}
+
 .dropdownArrow {
   transition: transform 0.5s ease;
   margin-left: 8px;

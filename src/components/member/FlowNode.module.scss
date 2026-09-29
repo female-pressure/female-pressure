@@ -5,9 +5,9 @@
 }
 
 .error {
-  color: v.$error;
+  color: v.$error-text;
   & > h1 {
-    color: v.$error;
+    color: v.$error-text;
   }
   & p,
   & a {

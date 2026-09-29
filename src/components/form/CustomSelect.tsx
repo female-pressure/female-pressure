@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import { useClickOutside } from "@/hooks/useClickOutside"
 import classnames from "classnames"
 import MaskedIcon from "@/components/shared/MaskedIcon"
+import ErrorMark from "@/components/form/ErrorMark"
 import dropdownArrow from "../../../public/symbols/arrow-down.svg"
 import styles from "./CustomSelect.module.scss"
 
@@ -196,6 +197,7 @@ const CustomSelect = ({
             inputRef.current?.focus()
           }}
         >
+          {error && <ErrorMark className={styles.errorMark} />}
           <input
             ref={inputRef}
             type="text"
@@ -240,6 +242,7 @@ const CustomSelect = ({
         onClick={toggleList}
         onKeyDown={handleKeyDown}
       >
+        {error && <ErrorMark className={styles.errorMark} />}
         <span
           className={classnames(styles.selectValue, {
             [styles.hasValue]: !!selectedOption,

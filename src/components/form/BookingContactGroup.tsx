@@ -26,6 +26,7 @@ import {
 } from "@/lib/validation/errorMessages"
 
 import InputError from "@/components/form/InputError"
+import ErrorMark from "@/components/form/ErrorMark"
 import MaskedIcon from "@/components/shared/MaskedIcon"
 
 import addSymbol from "../../../public/symbols/addSymbol.svg"
@@ -655,8 +656,7 @@ const BookingContactGroup = ({
   // the message is a reference code. the message is read only when there is none
   const refusedField =
     refusedFieldOfColumn(refusedColumn) ?? refusedFieldOf(groupErrors)
-  // the refused value is marked where it sits, so the contacts keep their
-  // ordinary look
+  // refused without a field or column: the contact is marked as a whole
   const unassignedError =
     hasError && Object.keys(fieldErrors).length === 0 && !refusedField
   // the form sends only the non-empty contacts, so the refused row counts those
@@ -673,6 +673,10 @@ const BookingContactGroup = ({
           (groupHasError(index) ||
             (unassignedError && isRefusedContact(index))) &&
           !isEmpty(contact)
+
+        // a refused field alone marks only that field
+        const wholeRefused =
+          unassignedError && isRefusedContact(index) && !isEmpty(contact)
 
         const buttonDisabled = groupError && state === "ready"
 
@@ -713,7 +717,7 @@ const BookingContactGroup = ({
           <div
             key={index}
             className={classnames(styles.bookingContactGroup, {
-              [styles.error]: groupError,
+              [styles.error]: wholeRefused,
             })}
             onBlur={(event) =>
               handleGroupBlur(index, event.currentTarget, event.relatedTarget)
@@ -722,6 +726,7 @@ const BookingContactGroup = ({
               marginBottom: index < contacts.length - 1 ? "20px" : "10px",
             }}
           >
+            {wholeRefused && <ErrorMark className={styles.mark} />}
             <div
               style={{ display: "flex", flexDirection: "column", gap: "10px" }}
             >
@@ -752,6 +757,7 @@ const BookingContactGroup = ({
                     className={classnames(
                       formStyles.input,
                       styles.bookingInput,
+                      wholeRefused && !!contact[field] && styles.filled,
                       (fieldErrors[index]?.[field] ||
                         (field === refusedField &&
                           !!contact[field] &&

@@ -4,6 +4,7 @@ import { useMemo, useState, useEffect } from "react"
 import classnames from "classnames"
 import Image from "next/image"
 import MaskedIcon from "@/components/shared/MaskedIcon"
+import ErrorMark from "@/components/form/ErrorMark"
 import SearchInput from "./SearchInput"
 import DropdownField from "./DropdownField"
 import arrowDownIcon from "../../../public/symbols/arrow-down.svg"
@@ -191,7 +192,15 @@ const FilterTree = (props: Props) => {
         )}
         onClick={props.toggleOpen}
       >
-        {props.header ?? props.title}
+        {/* while marked, the "!" sits left of the header */}
+        {props.hasError && !props.isOpen ? (
+          <span className={styles.headerWithMark}>
+            <ErrorMark />
+            {props.header ?? props.title}
+          </span>
+        ) : (
+          (props.header ?? props.title)
+        )}
         <MaskedIcon
           className={classnames(
             styles.arrow,

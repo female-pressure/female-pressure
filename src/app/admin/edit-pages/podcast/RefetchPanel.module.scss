@@ -119,7 +119,7 @@
 .warning {
   margin: 10px 0 0;
   max-width: 520px;
-  color: v.$error;
+  color: v.$error-text;
 }
 
 // the submit button's own top margin would stack on top of the last group's, so
@@ -151,7 +151,7 @@
 }
 
 .resultFailed {
-  color: v.$error;
+  color: v.$error-text;
 }
 
 .episodeLink {

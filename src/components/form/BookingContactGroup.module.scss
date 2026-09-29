@@ -10,10 +10,32 @@
   background-color: var(--fp-tinted-bg, #ebf9f6);
   padding: 10px 10px 50px 10px;
 
+  // refused as a whole: filled fields keep their border, empty ones get a thin one
   &.error {
-    outline: 2px solid v.$error;
-    background-color: rgba(v.$error, 0.1);
+    background-color: v.$error-tint;
+
+    .bookingInput {
+      border: 1px solid v.$error;
+      color: v.$error-text;
+
+      &::placeholder {
+        color: v.$error;
+      }
+    }
+
+    .bookingInput.filled {
+      border-width: 2px;
+    }
+
+    .revealButton {
+      color: v.$error;
+    }
   }
+}
+
+.mark {
+  display: block;
+  margin-bottom: 10px;
 }
 
 .bookingInput {

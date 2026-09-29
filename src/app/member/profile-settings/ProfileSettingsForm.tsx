@@ -430,6 +430,7 @@ const ProfileSettingsForm = ({
             locationRef={locationRef}
             maxCatalogLimits={maxCatalogLimits}
             errors={errors}
+            refusedRow={refusedRow?.locations}
           />
 
           <WorkFieldsAndGenresField
@@ -447,6 +448,7 @@ const ProfileSettingsForm = ({
             genresRef={genresRef}
             maxCatalogLimits={maxCatalogLimits}
             errors={errors}
+            refusedRow={refusedRow}
           />
 
           <div className={styles.formGroup}>

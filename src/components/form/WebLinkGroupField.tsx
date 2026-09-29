@@ -18,6 +18,7 @@ import MaskedIcon from "@/components/shared/MaskedIcon"
 import ServiceIcon from "@/components/p/ServiceIcon"
 import SortableFieldList from "@/components/shared/SortableFieldList"
 import DragHandle from "@/components/shared/DragHandle"
+import ErrorMark from "./ErrorMark"
 import addSymbol from "../../../public/symbols/addSymbol.svg"
 import xSymbol from "../../../public/symbols/xSymbol.svg"
 import xSymbolError from "../../../public/symbols/xSymbolError.svg"
@@ -156,13 +157,19 @@ const WebLinkGroupField = (props: Props) => {
     return null
   }
 
-  const renderLinkBody = (link: WebLink, index: number) => {
+  // the "!" goes in the drag handle, or else in the service icon's place
+  const renderLinkBody = (
+    link: WebLink,
+    index: number,
+    withHandle: boolean
+  ) => {
     const service = link.service || detectServiceFromUrl(link.url)
     const linkError = getLinkError(link.url || "", index)
     // a valid, saved url makes the service icon a shortcut that opens the link
     // in a new tab; the input stays fully editable. while a url is being typed
     // or is invalid, the icon stays a plain (non-clickable) icon.
     const isValidUrl = urlValidator.safeParse(link.url || "").success
+    const marked = !!linkError || rowHasError(index)
 
     return (
       <>
@@ -170,10 +177,13 @@ const WebLinkGroupField = (props: Props) => {
           <div
             className={classnames(
               styles.inputIconLeft,
-              (linkError || rowHasError(index)) && "errorIcon"
+              // the filter would recolour the "!" too
+              marked && withHandle && "errorIcon"
             )}
           >
-            {isValidUrl ? (
+            {marked && !withHandle ? (
+              <ErrorMark />
+            ) : isValidUrl ? (
               <a
                 href={link.url}
                 target="_blank"
@@ -217,18 +227,18 @@ const WebLinkGroupField = (props: Props) => {
             className={classnames(
               styles.inputWithLeftIcon,
               formStyles.input,
-              (linkError || rowHasError(index)) && formStyles.inputError
+              marked && [formStyles.inputError, formStyles.inputErrorInEntry]
             )}
           />
 
-          {rowHasError(index) ? (
+          {marked ? (
             <Image
               src={xSymbolError}
               alt="clear"
               width={18}
               height={18}
               onClick={() => removeLink(index)}
-              className={classnames(styles.inputIconRight, "errorIcon")}
+              className={styles.inputIconRight}
             />
           ) : (
             <MaskedIcon
@@ -238,10 +248,7 @@ const WebLinkGroupField = (props: Props) => {
               height={18}
               color="var(--fp-accent-text, #3bc0a3)"
               onClick={() => removeLink(index)}
-              className={classnames(
-                styles.inputIconRight,
-                linkError && "errorIcon"
-              )}
+              className={styles.inputIconRight}
             />
           )}
         </div>
@@ -261,7 +268,7 @@ const WebLinkGroupField = (props: Props) => {
         (props.readOnly || props.sortable === false ? (
           entries.map(({ id, link }, index) => (
             <div key={id} className={styles.webLinkFieldUnit}>
-              {renderLinkBody(link, index)}
+              {renderLinkBody(link, index, false)}
             </div>
           ))
         ) : (
@@ -274,10 +281,16 @@ const WebLinkGroupField = (props: Props) => {
               const index = entries.findIndex((entry) => entry.id === item.id)
               return (
                 <>
-                  <DragHandle {...handleProps} />
+                  <DragHandle
+                    {...handleProps}
+                    marked={
+                      !!getLinkError(item.link.url || "", index) ||
+                      rowHasError(index)
+                    }
+                  />
                   <div className={addableStyles.sortableRowContent}>
                     <div className={styles.webLinkFieldUnit}>
-                      {renderLinkBody(item.link, index)}
+                      {renderLinkBody(item.link, index, true)}
                     </div>
                   </div>
                 </>
@@ -303,7 +316,10 @@ const WebLinkGroupField = (props: Props) => {
               className={classnames(
                 formStyles.input,
                 styles.inputWithLeftIcon,
-                (hasLinksMinError || currentLinkError) && formStyles.inputError
+                (hasLinksMinError || currentLinkError) && [
+                  formStyles.inputError,
+                  formStyles.inputErrorInEntry,
+                ]
               )}
               onKeyDown={(e) => {
                 if (e.key === "Enter") {
@@ -331,16 +347,15 @@ const WebLinkGroupField = (props: Props) => {
                 }
               }}
             />
-            <div
-              className={classnames(
-                styles.inputIconLeft,
-                (hasLinksMinError || currentLinkError) && "errorIcon"
+            <div className={styles.inputIconLeft}>
+              {hasLinksMinError || currentLinkError ? (
+                <ErrorMark />
+              ) : (
+                <ServiceIcon
+                  service={detectServiceFromUrl(currentLink ?? "")}
+                  size={18}
+                />
               )}
-            >
-              <ServiceIcon
-                service={detectServiceFromUrl(currentLink ?? "")}
-                size={18}
-              />
             </div>
             <div
               className={classnames(

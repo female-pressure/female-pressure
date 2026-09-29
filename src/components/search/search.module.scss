@@ -13,7 +13,7 @@
 }
 
 .filterErrors {
-  color: v.$error;
+  color: v.$error-text;
   // sits with the filters it is about, not with the search box above it
   margin-top: 4px;
   margin-bottom: 4px;
@@ -82,6 +82,13 @@
   padding: 10px 10px 20px 10px;
   max-height: 500px;
   background: white;
+}
+
+.headerWithMark {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
 }
 
 .filterBlock.focused {
@@ -491,6 +498,19 @@
   background-color: v.$pale-blue;
 }
 
+// outline, not border: the pill keeps its size
+.tag.tagMarked {
+  background-color: v.$error-tint;
+  outline: 2px solid v.$error;
+  outline-offset: -2px;
+  color: v.$error-text;
+}
+
+.tagMark {
+  flex: 0 0 auto;
+  margin-right: 4px;
+}
+
 .removeTagButton {
   margin-left: 5px;
   height: 15px;
@@ -866,7 +886,7 @@
 
   & > span,
   b {
-    color: v.$error;
+    color: v.$error-text;
   }
 }
 

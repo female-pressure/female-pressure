@@ -155,13 +155,13 @@ $entry-grid-narrow: minmax(0, 310px) 135px 150px minmax(0, 260px);
 }
 
 .overWarning {
-  color: v.$error;
+  color: v.$error-text;
   font-weight: bold;
 }
 
 // leads to the members who are over this maximum right now
 .overLink {
-  color: v.$error;
+  color: v.$error-text;
   font-weight: bold;
   text-decoration: underline;
 

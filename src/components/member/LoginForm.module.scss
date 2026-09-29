@@ -2,8 +2,8 @@
 @use "../../styles/breakpoints.module" as b;
 
 .errorText {
-  color: v.$error;
-  -webkit-text-fill-color: v.$error;
+  color: v.$error-text;
+  -webkit-text-fill-color: v.$error-text;
 }
 
 .loginText {
@@ -12,7 +12,7 @@
 
 .loginError {
   margin-top: v.$small-gap;
-  color: v.$error;
+  color: v.$error-text;
   font-size: v.$small-text;
   text-align: left;
 }

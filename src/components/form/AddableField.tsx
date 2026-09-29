@@ -206,7 +206,10 @@ const AddableField = ({
             const index = entries.findIndex((entry) => entry.id === item.id)
             return (
               <>
-                <DragHandle {...handleProps} />
+                <DragHandle
+                  {...handleProps}
+                  marked={rowHasError(index) || !!displayErrors[index]}
+                />
                 <div className={styles.sortableRowContent}>
                   <div className={styles.addableInputGroup}>
                     <input
@@ -218,8 +221,10 @@ const AddableField = ({
                       className={classnames(
                         formStyles.input,
                         styles.inputWithIcon,
-                        (rowHasError(index) || displayErrors[index]) &&
-                          formStyles.inputError
+                        (rowHasError(index) || displayErrors[index]) && [
+                          formStyles.inputError,
+                          formStyles.inputErrorInEntry,
+                        ]
                       )}
                     />
                     {/* a field-level error (a refused save) turns the whole

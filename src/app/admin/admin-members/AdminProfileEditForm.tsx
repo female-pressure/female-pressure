@@ -549,6 +549,7 @@ const AdminProfileEditForm = ({
               locationRef={locationRef}
               maxCatalogLimits={maxCatalogLimits}
               errors={errors}
+              refusedRow={refusedRow?.locations}
               infoBubble={
                 <InfoBubble>
                   you can add up to {maxCatalogLimits.locations} locations and
@@ -580,6 +581,7 @@ const AdminProfileEditForm = ({
               genresRef={genresRef}
               maxCatalogLimits={maxCatalogLimits}
               errors={errors}
+              refusedRow={refusedRow}
               workFieldsInfo={
                 <InfoBubble>
                   you can add up to {maxCatalogLimits.work_fields} work fields

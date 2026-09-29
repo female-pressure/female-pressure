@@ -338,7 +338,7 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
 
 .textareaGenderMissing {
   border-color: v.$error;
-  color: v.$error;
+  color: v.$error-text;
 }
 
 .detailActionButton {
@@ -516,7 +516,7 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
 }
 
 .labelGenderMissing {
-  color: v.$error;
+  color: v.$error-text;
 }
 
 .unverifiedEmail {

@@ -187,7 +187,7 @@ $number-width: 60px;
 }
 
 .deleteError {
-  color: v.$error;
+  color: v.$error-text;
 }
 
 @media (max-width: v.$tablet) {
