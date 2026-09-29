@@ -27,6 +27,11 @@ import {
 } from "./updateSettings"
 import { unsavedChangesError } from "@/lib/validation/databaseErrors"
 import {
+  accountLinkExpiredError,
+  accountLinkInvalidError,
+  inviteLinkExpiredError,
+} from "@/lib/validation/errorMessages"
+import {
   setupMemberProfile,
   setupAdminOnlyProfile,
   type InviteAccountData,
@@ -284,17 +289,22 @@ async function createAccount(
   const { token, ...memberData } = data
   const query = `
      SELECT member_id
+          , account_until < current_timestamp AS expired
        FROM members m
       WHERE account_hash = $1
             AND member_status = 'approved'
   `
   const queryResult = await runQuery<{
     member_id: MemberId
+    expired: boolean
   }>(query, [token])
 
   const result = await fetchOne(queryResult)
   if (result === null || result.member_id === null) {
-    return err([new Error("member not found by account_hash")])
+    return err([new Error(accountLinkInvalidError)])
+  }
+  if (result.expired) {
+    return err([new Error(accountLinkExpiredError)])
   }
 
   return await setupMemberProfile(result.member_id, memberData)
@@ -733,7 +743,7 @@ async function createAdminOnlyAccount(
     return err([new Error("invalid or already-used invite link")])
   }
   if (check.expired) {
-    return err([new Error("the account-creation link has expired")])
+    return err([new Error(inviteLinkExpiredError)])
   }
   return await setupAdminOnlyProfile(memberId, data)
 }

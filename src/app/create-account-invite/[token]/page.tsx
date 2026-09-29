@@ -15,6 +15,7 @@ import {
 import { formatDuration } from "@/lib/timeFormat"
 
 import FlowResult from "@/components/member/FlowResult"
+import { inviteLinkExpiredError } from "@/lib/validation/errorMessages"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import SignOutAndReturn from "@/components/shared/SignOutAndReturn"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
@@ -79,7 +80,7 @@ const InviteCreateAccountPage = async ({ params }: Props) => {
   if (invite.expired) {
     return (
       <FlowResult status="error" title="link expired">
-        sorry, the link to create your account has expired.
+        {inviteLinkExpiredError}
       </FlowResult>
     )
   }

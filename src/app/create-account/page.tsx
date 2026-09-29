@@ -7,6 +7,10 @@ import { auth } from "@/lib/auth-server"
 import React from "react"
 
 import FlowResult from "@/components/member/FlowResult"
+import {
+  accountLinkExpiredError,
+  accountLinkInvalidError,
+} from "@/lib/validation/errorMessages"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import SignOutAndReturn from "@/components/shared/SignOutAndReturn"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
@@ -55,7 +59,7 @@ const CreateAccountPage = async ({ searchParams }: Props) => {
   if (result === null) {
     return (
       <FlowResult title="link invalid" status="error">
-        sorry, the link you have clicked is invalid.
+        {accountLinkInvalidError}
       </FlowResult>
     )
   }
@@ -64,7 +68,7 @@ const CreateAccountPage = async ({ searchParams }: Props) => {
   if (expired) {
     return (
       <FlowResult title="link expired" status="error">
-        sorry, the link you have clicked has expired.
+        {accountLinkExpiredError}
       </FlowResult>
     )
   }

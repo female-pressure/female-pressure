@@ -85,6 +85,12 @@ const slugBlockedError = (date?: string) =>
     ? `the change would result in a different profile url. your profile url can't be changed until after ${date}.`
     : "the change would result in a different profile url, which can't be changed yet."
 
+const accountLinkInvalidError = "sorry, the link you have clicked is invalid."
+const accountLinkExpiredError =
+  "sorry, the link you have clicked has expired. we'll send you an email with a link to start again."
+const inviteLinkExpiredError =
+  "sorry, the link to create your account has expired. please ask the admin who invited you for a new one."
+
 const emailExistsCode = "email-exists"
 
 export {
@@ -128,6 +134,10 @@ export {
   maximumReachedError,
   emailTakenError,
   slugBlockedError,
+  // create account and invite: the page and the save say the same
+  accountLinkInvalidError,
+  accountLinkExpiredError,
+  inviteLinkExpiredError,
   // join flow: email already in use (code, resolved to a rich message client-side)
   emailExistsCode,
 }
