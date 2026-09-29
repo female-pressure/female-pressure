@@ -77,6 +77,14 @@ const unsavedChangesWithReference = (reference: string) =>
 const maximumReachedError = (maximum: number, noun: string) =>
   `the marked entry can't be added, the maximum of ${maximum} ${noun} is reached.`
 
+const emailTakenError =
+  "sorry, this email is already associated with another account. please choose a different address."
+// with the date when the database sends it
+const slugBlockedError = (date?: string) =>
+  date
+    ? `the change would result in a different profile url. your profile url can't be changed until after ${date}.`
+    : "the change would result in a different profile url, which can't be changed yet."
+
 const emailExistsCode = "email-exists"
 
 export {
@@ -118,6 +126,8 @@ export {
   internalServerErrorWithReference,
   unsavedChangesWithReference,
   maximumReachedError,
+  emailTakenError,
+  slugBlockedError,
   // join flow: email already in use (code, resolved to a rich message client-side)
   emailExistsCode,
 }

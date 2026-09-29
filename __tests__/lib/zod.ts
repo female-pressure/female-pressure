@@ -3,6 +3,7 @@ import {
   adminMemberProfileSchema,
   adminProfileSchemaFor,
   changePasswordSchema,
+  createAccountSchema,
   memberProfileSettingsSchema,
   signInSchema,
   joinFormSchema,
@@ -939,6 +940,73 @@ describe("outlinedFields for a max_watch cap", () => {
     expect(outlinedFields([cap("website", [0], 1)], shape)).toEqual({
       website: [],
     })
+  })
+})
+
+describe("outlinedFields for an update_members hint", () => {
+  // wrapped as accountSetupErrors wraps it: the raise is the cause
+  const raised = (hint: string, detail?: string) =>
+    new Error("unsaved", {
+      cause: Object.assign(new Error("raise"), { hint, detail }),
+    })
+  const join = joinFormSchema.shape
+  const account = createAccountSchema.shape
+
+  it("marks the field with the form's message for it left empty", () => {
+    expect(
+      outlinedFields([raised("no insert without first_name")], join)
+    ).toEqual({ firstName: ["please provide your first name"] })
+    expect(
+      outlinedFields([raised("no create account without location")], account)
+    ).toEqual({ locations: ["please add at least one location"] })
+  })
+
+  // an empty string is no boolean: the type error is skipped
+  it("gives a checkbox its own message, not a type error", () => {
+    expect(outlinedFields([raised("gdpr_consent missing")], join)).toEqual({
+      gdprConsent: ["please agree to our privacy notice"],
+    })
+  })
+
+  it("names the date of the slug waiting period when the raise sends it", () => {
+    expect(
+      outlinedFields(
+        [
+          raised(
+            "no slug update term to wait not expired",
+            "blocked until: 2026-12-01 14:03:00+01"
+          ),
+        ],
+        account
+      )
+    ).toEqual({
+      displayName: [
+        "the change would result in a different profile url. your profile url can't be changed until after 2026-12-01.",
+      ],
+    })
+    expect(
+      outlinedFields(
+        [raised("no slug update term to wait not expired")],
+        account
+      )
+    ).toEqual({
+      displayName: [
+        "the change would result in a different profile url, which can't be changed yet.",
+      ],
+    })
+  })
+
+  it("only outlines for the test raise", () => {
+    expect(outlinedFields([raised("first_name wrong ending")], join)).toEqual({
+      firstName: [],
+    })
+  })
+
+  it("adds nothing for an unknown hint or a field the form lacks", () => {
+    expect(outlinedFields([raised("something new")], join)).toBeUndefined()
+    expect(
+      outlinedFields([raised("no create account without location")], join)
+    ).toBeUndefined()
   })
 })
 

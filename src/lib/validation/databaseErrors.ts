@@ -7,11 +7,13 @@ import {
   ambiguousEmailError,
   ambiguousPhoneNumberError,
   ambiguousUrlError,
+  emailTakenError,
   internalServerErrorWithReference,
   invalidEmailError,
   invalidPhoneNumberError,
   invalidUrlError,
   maximumReachedError,
+  slugBlockedError,
   unsavedChangesWithReference,
 } from "./errorMessages"
 import { camelCase } from "@/lib/camelCase"
@@ -67,6 +69,25 @@ const violatedDomain = (error: unknown): string | undefined =>
   isPostgresError(error) && error.code === checkViolation
     ? error.dataType
     : undefined
+
+// hint and DETAIL of a raise: on the error itself, or on the database error a
+// DataBaseError wraps as its cause
+type Raise = Partial<Pick<DatabaseError, "hint" | "detail">>
+const raiseOf = (error: unknown): Raise => {
+  if (!(error instanceof Error)) {
+    return {}
+  }
+  const raise = error as Raise & { cause?: unknown }
+  return raise.hint !== undefined ? raise : raiseOf(raise.cause)
+}
+
+// a value the raise sends as a `key: value` line of its DETAIL
+const detailValue = (error: unknown, key: string): string | undefined =>
+  raiseOf(error)
+    .detail?.split("\n")
+    .find((line) => line.startsWith(`${key}: `))
+    ?.slice(key.length + 2)
+    .trim()
 
 /**
  * A known domain violation carries the message inline on its field. Everything
@@ -202,11 +223,84 @@ const reachedMaximumMessage = (
     : undefined
 }
 
+// the form's own message for the field left empty, taken from its schema
+const emptyFieldMessage = (
+  shape: object,
+  field: string
+): string | undefined => {
+  const schema = (shape as Record<string, unknown>)[field] as
+    | {
+        safeParse?: (value: unknown) => {
+          error?: { issues: { code: string; message: string }[] }
+        }
+      }
+    | undefined
+  for (const empty of ["", [], false]) {
+    const issue = schema?.safeParse?.(empty).error?.issues[0]
+    if (issue && issue.code !== "invalid_type") {
+      return issue.message
+    }
+  }
+  return undefined
+}
+
+// update_members() hints [db-source/f_update_members.sql]: the field each is
+// about, and the message under it. "empty": the form's own message for that
+// field left empty; none: outline only
+const hintFields: Record<
+  string,
+  { field: string; message?: "empty" | ((error: unknown) => string) }
+> = {
+  "first_name wrong ending": { field: "firstName" }, // andreas's test raise
+  "no insert without first_name": { field: "firstName", message: "empty" },
+  "no insert without last_name": { field: "lastName", message: "empty" },
+  "no insert without email_tobe": { field: "email", message: "empty" },
+  "email_tobe taken": { field: "email", message: () => emailTakenError },
+  "gdpr_consent missing": { field: "gdprConsent", message: "empty" },
+  "no create account without password": { field: "password", message: "empty" },
+  "no create account without display name": {
+    field: "displayName",
+    message: "empty",
+  },
+  "no create account without location": {
+    field: "locations",
+    message: "empty",
+  },
+  "no create account without work field": {
+    field: "workfields",
+    message: "empty",
+  },
+  "no slug update term to wait not expired": {
+    field: "displayName",
+    message: (error) =>
+      slugBlockedError(
+        detailValue(error, "blocked until")?.match(/^\d{4}-\d{2}-\d{2}/)?.[0]
+      ),
+  },
+}
+
+// the field a known hint names, with its message, if this form has the field
+const hintedField = (
+  error: Error,
+  shape: object
+): [string, string[]] | undefined => {
+  const hint = raiseOf(error).hint
+  const known = hint ? hintFields[hint] : undefined
+  if (!known || !(known.field in shape)) {
+    return undefined
+  }
+  const message =
+    known.message === "empty"
+      ? emptyFieldMessage(shape, known.field)
+      : known.message?.(error)
+  return [known.field, message ? [message] : []]
+}
+
 /**
  * Entries for the fields the errors name, kept to the form schema's keys. A
  * refused value carries its message under the marked field, and so does a
  * max_watch cap; anything else is outline-only and leaves the message to the
- * flash. Undefined when there are none. Reads `fields` off the errors rather
+ * flash. A known update_members() hint names its field too. Undefined when there are none. Reads `fields` off the errors rather
  * than importing DataBaseError, which keeps this file free of the database
  * module.
  */
@@ -214,15 +308,21 @@ const outlinedFields = (
   errors: Error[],
   shape: object
 ): FormError | undefined => {
-  const entries = errors.flatMap((error): [string, string[]][] =>
-    fieldsOf(error, shape).map((field) => {
-      if (showsOnItsField(error, shape)) {
-        return [field, [error.message]]
-      }
-      const reached = reachedMaximumMessage(error, field)
-      return [field, reached ? [reached] : []]
-    })
-  )
+  const entries = errors.flatMap((error): [string, string[]][] => {
+    const hinted = hintedField(error, shape)
+    return [
+      ...(hinted ? [hinted] : []),
+      ...fieldsOf(error, shape)
+        .filter((field) => field !== hinted?.[0])
+        .map((field): [string, string[]] => {
+          if (showsOnItsField(error, shape)) {
+            return [field, [error.message]]
+          }
+          const reached = reachedMaximumMessage(error, field)
+          return [field, reached ? [reached] : []]
+        }),
+    ]
+  })
   return entries.length > 0 ? Object.fromEntries(entries) : undefined
 }
 
