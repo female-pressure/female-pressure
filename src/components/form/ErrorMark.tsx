@@ -2,7 +2,7 @@ import Image from "next/image"
 
 import errorMark from "../../../public/symbols/errorMark.svg"
 
-// the "!" where neither .inputError nor DragHandle draws it
+// the "!" where no background image draws it
 const ErrorMark = ({ className }: { className?: string }) => (
   <Image
     src={errorMark}
