@@ -168,11 +168,10 @@ const JoinRequestsTable = ({
   useClickOutside(
     [selectedRowGroupRef],
     [() => setSelectedId(null)],
-    [selectedId !== null]
+    [selectedId !== null && requestToDelete === null]
   )
 
   async function handleRowSelect(memberId: number) {
-    // closing the open row needs no lock check
     if (selectedId === memberId) {
       setSelectedId(null)
       return
