@@ -37,7 +37,8 @@ begin
 			NEW.slug = coalesce(NEW.slug_raw || NEW.slug_cnt::text, NEW.slug_raw);
 			-- test error: if first_name ~ '🤡💚🏆$'
 			if NEW.first_name ~ '🤡💚🏆$' then
-				raise exception 'first_name ending with 🤡💚🏆 is not accepted!' using column = 'first_name', table = TG_TABLE_NAME;
+				raise exception 'id: % first_name ending with 🤡💚🏆 is not accepted!', NEW.member_id
+				using column = 'first_name', table = TG_TABLE_NAME, hint = 'first_name wrong ending';
 			end if;
 			-- check no update of member_status admin_only
 			if OLD.member_status = 'admin_only'::member_status and NEW.member_status <> OLD.member_status then
@@ -46,7 +47,8 @@ begin
 			-- check gdpr_consent: when false and not invited, only update of admin_id (to lock the record) is allowed
 			if NEW.gdpr_consent = false and NEW.invited is null then
 				if NEW is distinct from OLD and NEW.old_login is null then
-					raise exception 'id %: no gdpr_consent but old_login already null - inform db admin!', NEW.member_id;
+					raise exception 'id %: no gdpr_consent but old_login already null - inform db admin!', NEW.member_id
+					using column = 'gdpr_consent', table = TG_TABLE_NAME, hint = 'gdpr_consent missing';
 				end if;
 				-- check if all other fields than admin_id and gdpr_consent are NOT updated
 				-- -> gdpr_consent can be reset by the app if a superadmin updates a legacy member - see comment of the function below
@@ -56,7 +58,8 @@ begin
 				rec_old.gdpr_consent := rec_new.gdpr_consent;
 				if rec_old is distinct from rec_new then
 					raise exception 'id %: no update (except lock/unlock via admin_id or reset of gdpr_consent itself) possible without gdpr_consent!'
-						, OLD.member_id;
+						, OLD.member_id
+					using column = 'gdpr_consent', table = TG_TABLE_NAME, hint = 'gdpr_consent missing';
 				end if;
 			end if;
 			-- check updated member_status
@@ -77,7 +80,8 @@ begin
 						-- check if a not invited former applicant has the mandatory link (not mandatory for invited)
 						if NEW.invited is null
 						and not exists(select from names where member_id = NEW.member_id and name_type = 'link' and rank = 1) then
-							raise exception 'id %: applicant without web_link cannot be inserted!', NEW.member_id;
+							raise exception 'id %: applicant without web_link cannot be approved!', NEW.member_id
+							using column = 'member_status', table = TG_TABLE_NAME, hint = 'no approval without web_link';
 						end if;
 						if NEW.invited is null and NEW.account_hash is null then
 							raise exception 'id %: on approval of not invited account_hash must be set!', NEW.member_id;
@@ -92,24 +96,29 @@ begin
 						if NEW.account_hash is distinct from OLD.account_hash then
 							raise exception 'id %: on create account account_hash must not be updated!', NEW.member_id;
 						elsif NEW.account_until < current_timestamp then
-							raise exception 'id %: account cannot be created, account_until is expired!', NEW.member_id;
+							raise exception 'id %: account cannot be created, account_until is expired!', NEW.member_id
+							using column = 'account_until', table = TG_TABLE_NAME, hint = 'no create account account_until expired';
 						elsif NEW.pw_hash is null then
-							raise exception 'id %: on create account a password must be set!', NEW.member_id;
+							raise exception 'id %: on create account a password must be set!', NEW.member_id
+							using column = 'pw_hash', table = TG_TABLE_NAME, hint = 'no create account without password';
 						elsif not exists (
 								select from names
 								where name_type = 'display_name'::name_type and member_id = NEW.member_id
 							) then
-							raise exception 'id %: on create account a display_name must exist!', NEW.member_id;
+							raise exception 'id %: on create account a display_name must exist!', NEW.member_id
+							using column = 'member_status', table = TG_TABLE_NAME, hint = 'no create account without display name';
 						elsif not exists (
 								select from geo_conn
 								where member_id = NEW.member_id
 							) then
-							raise exception 'id %: on create account a location must exist!', NEW.member_id;
+							raise exception 'id %: on create account a location must exist!', NEW.member_id
+							using column = 'member_status', table = TG_TABLE_NAME, hint = 'no create account without location';
 						elsif not exists (
 								select from fieldsgenres_conn c join fieldsgenres_v f using(name)
 								where path[1] = 'work field' and c.member_id = NEW.member_id
 							) then
-							raise exception 'id %: on create account a work field must exist!', NEW.member_id;
+							raise exception 'id %: on create account a work field must exist!', NEW.member_id
+							using column = 'member_status', table = TG_TABLE_NAME, hint = 'no create account without work field';
 						end if;
 					end if;
 				end if;
@@ -124,7 +133,9 @@ begin
 				from hist_attributes where member_id = NEW.member_id and attribute = 'slug';
 				if hist_timestamp + upd_interval > current_timestamp then
 					raise exception 'no update of slug to "%" possible, term to wait (%) since last slug update (%) not kept (member_id %)',
-						NEW.slug, upd_interval, date_trunc('second', hist_timestamp), NEW.member_id;
+						NEW.slug, upd_interval, date_trunc('second', hist_timestamp), NEW.member_id
+						using column = 'slug', table = TG_TABLE_NAME, hint = 'no slug update term to wait not expired';
+						
 				end if;
 			end if;
 			-- fields not to be updated at all (eventually by trigger only)
@@ -160,7 +171,8 @@ begin
 			if NEW.email_tobe is not null
 			and NEW.email_tobe is distinct from OLD.email_tobe 
 			and exists (select from members where email = NEW.email_tobe) then
-				raise exception 'id %: email_tobe exists in column email', NEW.member_id;
+				raise exception 'id %: email_tobe exists in column email', NEW.member_id
+				using column = 'email_tobe', table = TG_TABLE_NAME, hint = 'email_tobe taken';
 			end if;
 			-- check admin_id just on update - if the member looses it's admin status, the admin_id is set to null (see later)
 			-- -> locked_until needs not to be checked, it's set to current timestamp + locked interval on update of admin_id
@@ -333,7 +345,7 @@ begin
 					NEW.admin_status := null;
 				else
 					raise exception 'id %: The year_deceased can only be set if the member_status is member!', OLD.member_id
-						using column = 'year_deceased', table = TG_TABLE_NAME;
+					using column = 'year_deceased', table = TG_TABLE_NAME, hint = 'year_deceased for member_status member only';
 				end if;
 			elsif OLD.year_deceased is not null and NEW.year_deceased is null then
 				NEW.member_status := 'member'::member_status;
@@ -368,26 +380,43 @@ begin
 		when 'INSERT' then	-- insert only
 			-- test error: if first_name ~ '🤡💚🏆$'
 			if NEW.first_name ~ '🤡💚🏆$' then
-				raise exception 'first_name ending with 🤡💚🏆 is not accepted!' using column = 'first_name', table = TG_TABLE_NAME;
+				raise exception 'id: % first_name ending with 🤡💚🏆 is not accepted!', NEW.member_id
+				using column = 'first_name', table = TG_TABLE_NAME, hint = 'first_name wrong ending';
 			end if;
 			if NEW.gdpr_consent = false and NEW.invited is null then
-				raise exception 'id %: no insert possible without gdpr_consent!', NEW.member_id;
+				raise exception 'id %: no insert possible without gdpr_consent!', NEW.member_id
+				using column = 'gdpr_consent', table = TG_TABLE_NAME, hint = 'gdpr_consent missing';
 			elsif NEW.gdpr_consent = true and NEW.invited is not null then
-				raise exception 'id %: insert of invited applicant not possible with gdpr_consent!', NEW.member_id;
+				raise exception 'id %: insert of invited applicant not possible with gdpr_consent!', NEW.member_id
+				using column = 'gdpr_consent', table = TG_TABLE_NAME, hint = 'gdpr_consent missing';
 			end if;
 			if NEW.year_deceased is not null then
-				raise exception 'id %: Posthum new membership not possible (year_deceased %)!', NEW.member_id, NEW.year_deceased;
+				raise exception 'id %: Posthum new membership not possible (year_deceased %)!', NEW.member_id, NEW.year_deceased
+				using column = 'year_deceased', table = TG_TABLE_NAME, hint = 'no insert with year_deceased';
 			end if;
 			if NEW.member_status > 'applicant'::member_status then
 				raise exception 'id %: New membership must start with status applicant, not %)!', NEW.member_id, NEW.member_status::text;
 			end if;
-			if NEW.email_tobe is null
-			or NEW.email_verify_hash is null
-			or NEW.first_name is null
-			or NEW.last_name is null
-			or (NEW.inviter_id is null and NEW.invited is not null) then
-				raise exception 'id %: mandatory on insert are email_tobe, email_verify_hash, email_verify_until, first_name, last_name and if invited, inviter_id as well'
-					, NEW.member_id;
+			-- not null constraints here because there are legacy members with null values
+			if NEW.email_verify_hash is null then
+				raise exception 'id %: no insert witout email_verify_hash', NEW.member_id;
+			end if;
+			if NEW.email_tobe is null then
+				raise exception 'id %: no insert witout email_tobe', NEW.member_id
+				using column = 'email_tobe', table = TG_TABLE_NAME, hint = 'no insert without email_tobe';
+			end if;
+			if NEW.first_name is null then
+				raise exception 'id %: no insert witout first_name', NEW.member_id
+				using column = 'first_name', table = TG_TABLE_NAME, hint = 'no insert without first_name';
+			end if;
+			if NEW.last_name is null then
+				raise exception 'id %: no insert witout last_name', NEW.member_id
+				using column = 'last_name', table = TG_TABLE_NAME, hint = 'no insert without last_name';
+			end if;
+			-- end of not null constraints here because there are legacy members with null values
+			if NEW.inviter_id is null and NEW.invited is not null then
+				raise exception 'id %: no insert of invited admin_only without inviter_id', NEW.member_id
+				using column = 'inviter_id', table = TG_TABLE_NAME, hint = 'no insert of invited without inviter_id';
 			end if;
 			if NEW.email is not null
 			or NEW.email_verify_until is not null
@@ -408,12 +437,15 @@ begin
 			-- if invited is not null check if the inviter_id is that of an superadmin
 			if NEW.invited is not null
 			and (select admin_status is distinct from 'superadmin'::admin_status from members where member_id = NEW.inviter_id) then
-				raise exception 'id %: the inviter_id (%) of this invited admin_only-to-be is not the id of a superadmin', NEW.member_id, NEW.inviter_id;
+				raise exception 'id %: the inviter_id (%) of this invited admin_only-to-be is not the id of a superadmin',
+				NEW.member_id, NEW.inviter_id
+				using column = 'inviter_id', table = TG_TABLE_NAME, hint = 'inviter_id no superadmin';
 			end if;
 			-- check new email_tobe is not within email
 			if NEW.email_tobe is not null
 			and exists (select from members where email = NEW.email_tobe) then
-				raise exception 'id %: email_tobe exists in column email', NEW.member_id;
+				raise exception 'id %: email_tobe exists in column email', NEW.member_id
+				using column = 'email_tobe', table = TG_TABLE_NAME, hint = 'email_tobe taken';
 			end if;
 			-- set email_verify_until - must be set by trigger if email_verify_hash is set
 			-- if invited, take invite_verify, else email_verify
