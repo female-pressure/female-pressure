@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { redirectAfterSessionEnded } from "@/lib/sessionEnded"
+import { useLockRefusal } from "@/hooks/useLockRefusal"
+import { lockNotHeldError } from "@/lib/validation/errorMessages"
 
 type Props = {
   ariaLabel: string
@@ -30,6 +32,7 @@ export default function CommentField({
     undefined
   )
   const hasMounted = useRef(false)
+  const refuseLock = useLockRefusal()
 
   // the route answers with { error, reference }: the reference is the code to
   // quote, and our own wording says which of the two calls failed
@@ -40,12 +43,18 @@ export default function CommentField({
       return
     }
     const body = await response.json().catch(() => ({}))
+    // the lock is gone: the page marks it lost and says so in the flash
+    if (response.status === 423) {
+      onError(null)
+      refuseLock(body.error ?? lockNotHeldError)
+      return
+    }
     if (body.reference) {
       onError(`${message} [code ${body.reference}]`)
       return
     }
-    // a refusal the route can name - the record lock above all - says more than
-    // our own wording, so it is appended to it rather than dropped
+    // a refusal the route can name says more than our own wording, so it is
+    // appended to it rather than dropped
     onError(body.error ? `${message}: ${body.error}` : message)
   }
 

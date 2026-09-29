@@ -15,6 +15,7 @@ import { useSortedPager } from "@/hooks/useSortedPager"
 import Flash from "@/components/shared/Flash"
 import { useFlash } from "@/hooks/useFlash"
 import { useEditLock } from "@/hooks/useEditLock"
+import { LockRefusalProvider } from "@/hooks/useLockRefusal"
 import { redirectAfterSessionEnded } from "@/lib/sessionEnded"
 import { useClickOutside } from "@/hooks/useClickOutside"
 import {
@@ -151,7 +152,12 @@ const PendingAccountsTable = (props: Props) => {
     router.refresh()
   }
 
-  const { lockLost, lockTakenByOther, relock } = useEditLock(selectedId, {
+  const {
+    lockLost,
+    lockTakenByOther,
+    relock,
+    markLost: markLockLost,
+  } = useEditLock(selectedId, {
     onLockedByOther: () => {
       setSelectedId(null)
       showError(recordLockedError)
@@ -232,225 +238,236 @@ const PendingAccountsTable = (props: Props) => {
     setSelectedId(memberId)
   }
 
-  return (
-    <div
-      className={classnames(
-        styles.wrapper,
-        selectedId !== null &&
-          (props.canRevoke
-            ? pendingAccountStyles.wrapperDetailOpenTall
-            : pendingAccountStyles.wrapperDetailOpen),
-        lockLost && pendingAccountStyles.wrapperLockLost
-      )}
-    >
-      <PageSizeControl pageSize={pageSize} setPageSize={handlePageSizeChange} />
+  // a write refused for the lock, reported from inside the panel
+  const refuseLock = (message: string) => {
+    markLockLost()
+    showError(message)
+  }
 
-      <div className={styles.tableContainer}>
-        <div className={pendingAccountStyles.tableHeader}>
-          {(
-            [
-              { key: "created", label: "date created", sortable: true },
-              { key: "full_name", label: "name", sortable: false },
-              { key: "artist_name", label: "artist name", sortable: true },
-              { key: "special_gender", label: "gender", sortable: false },
-              { key: "comment", label: "comment", sortable: false },
-              { key: "approved", label: "approval date", sortable: true },
-              { key: "approved_by", label: "approved by", sortable: true },
-              { key: "locked_by", label: "locked by", sortable: false },
-            ] as {
-              key: SortKey | "comment" | "locked_by"
-              label: string
-              sortable?: boolean
-            }[]
-          ).map(({ key, label, sortable }) => (
-            <div
-              key={key}
-              className={classnames(
-                styles.tableCell,
-                key === "comment"
-                  ? styles.headerIconCell
-                  : styles.headerCellWithSort
-              )}
-            >
-              {key === "comment" ? (
-                <button
-                  type="button"
-                  onClick={(event) => {
-                    event.stopPropagation()
-                    handleCommentSort()
-                  }}
-                  className={styles.sortIconButton}
-                  aria-label="sort by comment"
-                  aria-pressed={commentActive}
-                >
-                  <MaskedIcon
-                    src={commentIcon}
-                    width={22}
-                    height={22}
-                    color={commentActive ? "var(--fp-accent-text)" : "black"}
-                    alt=""
-                  />
-                </button>
-              ) : sortable ? (
-                <>
-                  <span className={styles.headerLabel}>{label}</span>
+  return (
+    <LockRefusalProvider value={refuseLock}>
+      <div
+        className={classnames(
+          styles.wrapper,
+          selectedId !== null &&
+            (props.canRevoke
+              ? pendingAccountStyles.wrapperDetailOpenTall
+              : pendingAccountStyles.wrapperDetailOpen),
+          lockLost && pendingAccountStyles.wrapperLockLost
+        )}
+      >
+        <PageSizeControl
+          pageSize={pageSize}
+          setPageSize={handlePageSizeChange}
+        />
+
+        <div className={styles.tableContainer}>
+          <div className={pendingAccountStyles.tableHeader}>
+            {(
+              [
+                { key: "created", label: "date created", sortable: true },
+                { key: "full_name", label: "name", sortable: false },
+                { key: "artist_name", label: "artist name", sortable: true },
+                { key: "special_gender", label: "gender", sortable: false },
+                { key: "comment", label: "comment", sortable: false },
+                { key: "approved", label: "approval date", sortable: true },
+                { key: "approved_by", label: "approved by", sortable: true },
+                { key: "locked_by", label: "locked by", sortable: false },
+              ] as {
+                key: SortKey | "comment" | "locked_by"
+                label: string
+                sortable?: boolean
+              }[]
+            ).map(({ key, label, sortable }) => (
+              <div
+                key={key}
+                className={classnames(
+                  styles.tableCell,
+                  key === "comment"
+                    ? styles.headerIconCell
+                    : styles.headerCellWithSort
+                )}
+              >
+                {key === "comment" ? (
                   <button
                     type="button"
                     onClick={(event) => {
                       event.stopPropagation()
-                      toggleSort(key as SortKey)
+                      handleCommentSort()
                     }}
                     className={styles.sortIconButton}
-                    aria-label={`sort by ${label}`}
+                    aria-label="sort by comment"
+                    aria-pressed={commentActive}
                   >
-                    <AdminSortIcon
-                      active={sortKey === key}
-                      direction={sortDirection}
+                    <MaskedIcon
+                      src={commentIcon}
+                      width={22}
+                      height={22}
+                      color={commentActive ? "var(--fp-accent-text)" : "black"}
+                      alt=""
                     />
                   </button>
-                </>
-              ) : (
-                <span className={styles.headerLabel}>{label}</span>
-              )}
-            </div>
-          ))}
-        </div>
-
-        <div className={styles.tableBody}>
-          {pagedAccounts.length === 0 && (
-            <div className={styles.emptyState}>no pending accounts</div>
-          )}
-          {pagedAccounts.map((account) => {
-            const fullName = getFullName(account)
-            const artistName = account.artist_name ?? "-"
-            const hasComment = !!(account.comment ?? "")
-            const isSelected = account.member_id === selectedId
-
-            return (
-              <div
-                className={classnames(
-                  styles.rowGroup,
-                  isSelected && styles.rowGroupSelected
-                )}
-                key={account.member_id}
-                ref={isSelected ? selectedRowGroupRef : undefined}
-              >
-                <div
-                  className={classnames(
-                    isSelected
-                      ? pendingAccountStyles.tableRowSelected
-                      : pendingAccountStyles.tableRow,
-                    isLockedByOther(account) && [
-                      styles.tableRowLocked,
-                      pendingAccountStyles.tableRowLocked,
-                    ]
-                  )}
-                  onClick={() => void handleRowSelect(account.member_id)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter" || event.key === " ") {
-                      void handleRowSelect(account.member_id)
-                    }
-                  }}
-                >
-                  <div className={styles.tableCell}>
-                    {formatDate(account.created)}
-                  </div>
-                  <div className={styles.tableCell} title={fullName}>
-                    {fullName}
-                  </div>
-                  <div className={styles.tableCell} title={artistName}>
-                    {artistName}
-                  </div>
-                  <div
-                    className={classnames(
-                      styles.tableCell,
-                      styles.genderColumnCell
-                    )}
-                  >
-                    <div
-                      className={classnames(
-                        formStyles.checkBoxWrapper,
-                        styles.checkboxOverride,
-                        !account.special_gender && styles.checkboxMissing
-                      )}
+                ) : sortable ? (
+                  <>
+                    <span className={styles.headerLabel}>{label}</span>
+                    <button
+                      type="button"
+                      onClick={(event) => {
+                        event.stopPropagation()
+                        toggleSort(key as SortKey)
+                      }}
+                      className={styles.sortIconButton}
+                      aria-label={`sort by ${label}`}
                     >
-                      <input
-                        type="checkbox"
-                        checked={!!account.special_gender}
-                        readOnly
-                        aria-label="gender yes or no"
-                        onClick={(event) => event.preventDefault()}
-                        onKeyDown={(event) => {
-                          if (event.key === " " || event.key === "Enter") {
-                            event.preventDefault()
-                          }
-                        }}
+                      <AdminSortIcon
+                        active={sortKey === key}
+                        direction={sortDirection}
                       />
-                    </div>
-                  </div>
-                  <div
-                    className={classnames(
-                      styles.tableCell,
-                      styles.headerIconCell
-                    )}
-                  >
-                    {hasComment ? (
-                      <Image
-                        src={commentIcon}
-                        alt="has comment"
-                        width={22}
-                        height={22}
-                        className={pendingAccountStyles.commentIcon}
-                      />
-                    ) : null}
-                  </div>
-                  <div className={styles.tableCell}>
-                    {formatDate(account.approved)}
-                  </div>
-                  <div className={styles.tableCell}>
-                    {account.approved_by ?? "-"}
-                  </div>
-                  <div
-                    className={styles.tableCell}
-                    title={account.locked_by ?? ""}
-                  >
-                    {account.locked_by ?? ""}
-                  </div>
-                </div>
-                {isSelected && (
-                  <PendingAccountDetail
-                    account={account}
-                    updateAccount={updateSelectedAccount}
-                    canRevoke={props.canRevoke}
-                    removeAccount={removeAccount}
-                    onRevoked={() => deleteSuccess("approval revoked")}
-                    lockLost={lockLost}
-                    lockTakenByOther={lockTakenByOther}
-                    onRelock={relock}
-                    reloadKey={reloadKey}
-                  />
+                    </button>
+                  </>
+                ) : (
+                  <span className={styles.headerLabel}>{label}</span>
                 )}
               </div>
-            )
-          })}
+            ))}
+          </div>
+
+          <div className={styles.tableBody}>
+            {pagedAccounts.length === 0 && (
+              <div className={styles.emptyState}>no pending accounts</div>
+            )}
+            {pagedAccounts.map((account) => {
+              const fullName = getFullName(account)
+              const artistName = account.artist_name ?? "-"
+              const hasComment = !!(account.comment ?? "")
+              const isSelected = account.member_id === selectedId
+
+              return (
+                <div
+                  className={classnames(
+                    styles.rowGroup,
+                    isSelected && styles.rowGroupSelected
+                  )}
+                  key={account.member_id}
+                  ref={isSelected ? selectedRowGroupRef : undefined}
+                >
+                  <div
+                    className={classnames(
+                      isSelected
+                        ? pendingAccountStyles.tableRowSelected
+                        : pendingAccountStyles.tableRow,
+                      isLockedByOther(account) && [
+                        styles.tableRowLocked,
+                        pendingAccountStyles.tableRowLocked,
+                      ]
+                    )}
+                    onClick={() => void handleRowSelect(account.member_id)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        void handleRowSelect(account.member_id)
+                      }
+                    }}
+                  >
+                    <div className={styles.tableCell}>
+                      {formatDate(account.created)}
+                    </div>
+                    <div className={styles.tableCell} title={fullName}>
+                      {fullName}
+                    </div>
+                    <div className={styles.tableCell} title={artistName}>
+                      {artistName}
+                    </div>
+                    <div
+                      className={classnames(
+                        styles.tableCell,
+                        styles.genderColumnCell
+                      )}
+                    >
+                      <div
+                        className={classnames(
+                          formStyles.checkBoxWrapper,
+                          styles.checkboxOverride,
+                          !account.special_gender && styles.checkboxMissing
+                        )}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={!!account.special_gender}
+                          readOnly
+                          aria-label="gender yes or no"
+                          onClick={(event) => event.preventDefault()}
+                          onKeyDown={(event) => {
+                            if (event.key === " " || event.key === "Enter") {
+                              event.preventDefault()
+                            }
+                          }}
+                        />
+                      </div>
+                    </div>
+                    <div
+                      className={classnames(
+                        styles.tableCell,
+                        styles.headerIconCell
+                      )}
+                    >
+                      {hasComment ? (
+                        <Image
+                          src={commentIcon}
+                          alt="has comment"
+                          width={22}
+                          height={22}
+                          className={pendingAccountStyles.commentIcon}
+                        />
+                      ) : null}
+                    </div>
+                    <div className={styles.tableCell}>
+                      {formatDate(account.approved)}
+                    </div>
+                    <div className={styles.tableCell}>
+                      {account.approved_by ?? "-"}
+                    </div>
+                    <div
+                      className={styles.tableCell}
+                      title={account.locked_by ?? ""}
+                    >
+                      {account.locked_by ?? ""}
+                    </div>
+                  </div>
+                  {isSelected && (
+                    <PendingAccountDetail
+                      account={account}
+                      updateAccount={updateSelectedAccount}
+                      canRevoke={props.canRevoke}
+                      removeAccount={removeAccount}
+                      onRevoked={() => deleteSuccess("approval revoked")}
+                      lockLost={lockLost}
+                      lockTakenByOther={lockTakenByOther}
+                      onRelock={relock}
+                      reloadKey={reloadKey}
+                    />
+                  )}
+                </div>
+              )
+            })}
+          </div>
         </div>
+
+        <PaginationFooter
+          pages={pages}
+          currentPage={currentPage}
+          setCurrentPage={setCurrentPage}
+          pageSize={pageSize}
+          onShowAll={() => {
+            setCurrentPage(0)
+            handlePageSizeChange("all")
+          }}
+        />
+
+        <Flash flash={flash} onClear={clearFlash} />
       </div>
-
-      <PaginationFooter
-        pages={pages}
-        currentPage={currentPage}
-        setCurrentPage={setCurrentPage}
-        pageSize={pageSize}
-        onShowAll={() => {
-          setCurrentPage(0)
-          handlePageSizeChange("all")
-        }}
-      />
-
-      <Flash flash={flash} onClear={clearFlash} />
-    </div>
+    </LockRefusalProvider>
   )
 }
 

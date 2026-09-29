@@ -16,6 +16,7 @@ import ConfirmModal from "@/components/shared/ConfirmModal"
 import Flash from "@/components/shared/Flash"
 import { useFlash } from "@/hooks/useFlash"
 import { useEditLock } from "@/hooks/useEditLock"
+import { LockRefusalProvider } from "@/hooks/useLockRefusal"
 import { redirectAfterSessionEnded } from "@/lib/sessionEnded"
 import { useClickOutside } from "@/hooks/useClickOutside"
 import {
@@ -241,8 +242,12 @@ const JoinRequestsTable = ({
       }
       if (!response.ok) {
         const payload = await response.json()
+        // the dialog cannot lock again: close it, so the panel offers it
         if (response.status === 423) {
           markLockLost()
+          setRequestToDelete(null)
+          showError(payload?.error ?? "could not delete join request")
+          return
         }
         setDeleteRequestError(payload?.error ?? "could not delete join request")
         return
@@ -374,280 +379,305 @@ const JoinRequestsTable = ({
     (tableRequests.find((request) => request.member_id === selectedId)
       ?.possible_duplicates?.length ?? 0) > 0
 
-  return (
-    <div
-      className={classnames(
-        styles.wrapper,
-        selectedId !== null && styles.wrapperDetailOpen,
-        selectedId !== null && selectedHasWarning && styles.wrapperWarning,
-        selectedId !== null &&
-          selectedDeclineIsDuplicate &&
-          styles.wrapperDupTemplate,
-        lockLost && styles.wrapperLockLost
-      )}
-    >
-      <PageSizeControl pageSize={pageSize} setPageSize={handlePageSizeChange} />
+  // a write refused for the lock, reported from inside the panel
+  const refuseLock = (message: string) => {
+    markLockLost()
+    showError(message)
+  }
 
-      <div className={styles.tableContainer}>
-        <div className={styles.tableHeader}>
-          {(
-            [
-              { key: "created", label: "date created", sortable: true },
-              { key: "full_name", label: "name", sortable: false },
-              { key: "artist_name", label: "artist name", sortable: true },
-              {
-                key: "special_gender",
-                label: "gender",
-                sortable: true,
-                extraClass: styles.genderColumnCell,
-              },
-              { key: "comment", label: "comment", sortable: false, icon: true },
-              { key: "locked_by", label: "locked by", sortable: false },
-            ] as {
-              key: SortKey | "full_name" | "comment" | "locked_by"
-              label: string
-              sortable: boolean
-              icon?: boolean
-              extraClass?: string
-            }[]
-          ).map(({ key, label, sortable, icon, extraClass }) => (
-            <div
-              key={key}
-              className={classnames(
-                styles.tableCell,
-                icon ? styles.headerIconCell : styles.headerCellWithSort,
-                extraClass
-              )}
-            >
-              {icon ? (
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    handleCommentSort()
-                  }}
-                  className={styles.sortIconButton}
-                  aria-label="sort by comment"
-                  aria-pressed={commentActive}
-                >
-                  <MaskedIcon
-                    src={commentIcon}
-                    width={22}
-                    height={22}
-                    color={commentActive ? "var(--fp-accent-text)" : "black"}
-                    alt=""
-                  />
-                </button>
-              ) : sortable ? (
-                <>
-                  <span className={styles.headerLabel}>{label}</span>
+  return (
+    <LockRefusalProvider value={refuseLock}>
+      <div
+        className={classnames(
+          styles.wrapper,
+          selectedId !== null && styles.wrapperDetailOpen,
+          selectedId !== null && selectedHasWarning && styles.wrapperWarning,
+          selectedId !== null &&
+            selectedDeclineIsDuplicate &&
+            styles.wrapperDupTemplate,
+          lockLost && styles.wrapperLockLost
+        )}
+      >
+        <PageSizeControl
+          pageSize={pageSize}
+          setPageSize={handlePageSizeChange}
+        />
+
+        <div className={styles.tableContainer}>
+          <div className={styles.tableHeader}>
+            {(
+              [
+                { key: "created", label: "date created", sortable: true },
+                { key: "full_name", label: "name", sortable: false },
+                { key: "artist_name", label: "artist name", sortable: true },
+                {
+                  key: "special_gender",
+                  label: "gender",
+                  sortable: true,
+                  extraClass: styles.genderColumnCell,
+                },
+                {
+                  key: "comment",
+                  label: "comment",
+                  sortable: false,
+                  icon: true,
+                },
+                { key: "locked_by", label: "locked by", sortable: false },
+              ] as {
+                key: SortKey | "full_name" | "comment" | "locked_by"
+                label: string
+                sortable: boolean
+                icon?: boolean
+                extraClass?: string
+              }[]
+            ).map(({ key, label, sortable, icon, extraClass }) => (
+              <div
+                key={key}
+                className={classnames(
+                  styles.tableCell,
+                  icon ? styles.headerIconCell : styles.headerCellWithSort,
+                  extraClass
+                )}
+              >
+                {icon ? (
                   <button
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation()
-                      toggleSort(key as SortKey)
+                      handleCommentSort()
                     }}
                     className={styles.sortIconButton}
-                    aria-label={`sort by ${label}`}
+                    aria-label="sort by comment"
+                    aria-pressed={commentActive}
                   >
-                    <AdminSortIcon
-                      active={sortKey === key}
-                      direction={sortDirection}
+                    <MaskedIcon
+                      src={commentIcon}
+                      width={22}
+                      height={22}
+                      color={commentActive ? "var(--fp-accent-text)" : "black"}
+                      alt=""
                     />
                   </button>
-                </>
-              ) : (
-                <span className={styles.headerLabel}>{label}</span>
-              )}
-            </div>
-          ))}
-        </div>
-
-        <div className={styles.tableBody}>
-          {pagedRequests.length === 0 && (
-            <div className={styles.emptyState}>nothing pending</div>
-          )}
-          {pagedRequests.map((request) => {
-            const isSelected = request.member_id === selectedId
-            const isGenderMissing =
-              request.special_gender === false ||
-              request.special_gender === null
-            const hasComment = !!(request.comment ?? "")
-            const fullName =
-              [request.first_name, request.last_name]
-                .filter((name): name is string => Boolean(name))
-                .join(" ") || "-"
-            const artistName = request.artist_name ?? "-"
-            const dups = request.possible_duplicates ?? []
-            const nameMatched = dups.some((d) => d.matched_on.includes("name"))
-            const artistMatched = dups.some((d) =>
-              d.matched_on.includes("artist name")
-            )
-            const dupTitle =
-              dups.length > 0
-                ? `possible existing member${dups.length > 1 ? "s" : ""}, check before approving`
-                : undefined
-            // flag every column that matched, falling back to the name cell
-            // when the match came from elsewhere, so no flagged row is unmarked
-            const nameFlag = nameMatched || (dups.length > 0 && !artistMatched)
-
-            return (
-              <div
-                key={request.member_id}
-                className={classnames(
-                  styles.rowGroup,
-                  isSelected && styles.rowGroupSelected
-                )}
-                ref={isSelected ? selectedRowGroupRef : undefined}
-              >
-                <div
-                  className={classnames(
-                    isSelected ? styles.tableRowSelected : styles.tableRow,
-                    isLockedByOther(request) && styles.tableRowLocked
-                  )}
-                  onClick={async () => await handleRowSelect(request.member_id)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={async (event) => {
-                    if (event.key === "Enter" || event.key === " ") {
-                      await handleRowSelect(request.member_id)
-                    }
-                  }}
-                >
-                  <div className={styles.tableCell}>
-                    {formatDate(request.created)}
-                  </div>
-                  <div className={classnames(styles.tableCell, styles.dupCell)}>
-                    {nameFlag && (
-                      <span
-                        className={styles.dupFlag}
-                        tabIndex={0}
-                        aria-label={dupTitle}
-                      >
-                        !
-                        <span className={styles.dupTooltip} role="tooltip">
-                          {dupTitle}
-                        </span>
-                      </span>
-                    )}
-                    <span className={styles.cellText} title={fullName}>
-                      {fullName}
-                    </span>
-                  </div>
-                  <div className={classnames(styles.tableCell, styles.dupCell)}>
-                    {artistMatched && (
-                      <span
-                        className={styles.dupFlag}
-                        tabIndex={0}
-                        aria-label={dupTitle}
-                      >
-                        !
-                        <span className={styles.dupTooltip} role="tooltip">
-                          {dupTitle}
-                        </span>
-                      </span>
-                    )}
-                    <span className={styles.cellText} title={artistName}>
-                      {artistName}
-                    </span>
-                  </div>
-                  <div
-                    className={classnames(
-                      styles.tableCell,
-                      styles.genderColumnCell
-                    )}
-                  >
-                    <div
-                      className={classnames(
-                        formStyles.checkBoxWrapper,
-                        styles.checkboxOverride,
-                        isGenderMissing && styles.checkboxMissing
-                      )}
+                ) : sortable ? (
+                  <>
+                    <span className={styles.headerLabel}>{label}</span>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        toggleSort(key as SortKey)
+                      }}
+                      className={styles.sortIconButton}
+                      aria-label={`sort by ${label}`}
                     >
-                      <input
-                        type="checkbox"
-                        checked={!!request.special_gender}
-                        readOnly
-                        aria-label="gender yes or no"
-                        onClick={preventToggle}
-                        onKeyDown={(event) => {
-                          if (event.key === " " || event.key === "Enter") {
-                            preventToggle(event)
-                          }
-                        }}
+                      <AdminSortIcon
+                        active={sortKey === key}
+                        direction={sortDirection}
                       />
-                    </div>
-                  </div>
-                  <div
-                    className={classnames(
-                      styles.tableCell,
-                      styles.headerIconCell
-                    )}
-                  >
-                    {hasComment ? (
-                      <Image
-                        src={commentIcon}
-                        alt="has comment"
-                        width={22}
-                        height={22}
-                        className={styles.commentIndicator}
-                      />
-                    ) : null}
-                  </div>
-                  <div className={classnames(styles.tableCell)}>
-                    {request.locked_by ?? ""}
-                  </div>
-                </div>
-                {isSelected && (
-                  <JoinRequestDetail
-                    request={request}
-                    linkValidity={linkValidity}
-                    deleteRequest={deleteRequest}
-                    approveRequest={approveRequest}
-                    declineRequest={declineRequest}
-                    onDeclineTemplateChange={setSelectedDeclineIsDuplicate}
-                    lockLost={lockLost}
-                    lockTakenByOther={lockTakenByOther}
-                    onRelock={relock}
-                    reloadKey={reloadKey}
-                    webLinkRefused={refusedFields.includes("webLink")}
-                  />
+                    </button>
+                  </>
+                ) : (
+                  <span className={styles.headerLabel}>{label}</span>
                 )}
               </div>
-            )
-          })}
+            ))}
+          </div>
+
+          <div className={styles.tableBody}>
+            {pagedRequests.length === 0 && (
+              <div className={styles.emptyState}>nothing pending</div>
+            )}
+            {pagedRequests.map((request) => {
+              const isSelected = request.member_id === selectedId
+              const isGenderMissing =
+                request.special_gender === false ||
+                request.special_gender === null
+              const hasComment = !!(request.comment ?? "")
+              const fullName =
+                [request.first_name, request.last_name]
+                  .filter((name): name is string => Boolean(name))
+                  .join(" ") || "-"
+              const artistName = request.artist_name ?? "-"
+              const dups = request.possible_duplicates ?? []
+              const nameMatched = dups.some((d) =>
+                d.matched_on.includes("name")
+              )
+              const artistMatched = dups.some((d) =>
+                d.matched_on.includes("artist name")
+              )
+              const dupTitle =
+                dups.length > 0
+                  ? `possible existing member${dups.length > 1 ? "s" : ""}, check before approving`
+                  : undefined
+              // flag every column that matched, falling back to the name cell
+              // when the match came from elsewhere, so no flagged row is unmarked
+              const nameFlag =
+                nameMatched || (dups.length > 0 && !artistMatched)
+
+              return (
+                <div
+                  key={request.member_id}
+                  className={classnames(
+                    styles.rowGroup,
+                    isSelected && styles.rowGroupSelected
+                  )}
+                  ref={isSelected ? selectedRowGroupRef : undefined}
+                >
+                  <div
+                    className={classnames(
+                      isSelected ? styles.tableRowSelected : styles.tableRow,
+                      isLockedByOther(request) && styles.tableRowLocked
+                    )}
+                    onClick={async () =>
+                      await handleRowSelect(request.member_id)
+                    }
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={async (event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        await handleRowSelect(request.member_id)
+                      }
+                    }}
+                  >
+                    <div className={styles.tableCell}>
+                      {formatDate(request.created)}
+                    </div>
+                    <div
+                      className={classnames(styles.tableCell, styles.dupCell)}
+                    >
+                      {nameFlag && (
+                        <span
+                          className={styles.dupFlag}
+                          tabIndex={0}
+                          aria-label={dupTitle}
+                        >
+                          !
+                          <span className={styles.dupTooltip} role="tooltip">
+                            {dupTitle}
+                          </span>
+                        </span>
+                      )}
+                      <span className={styles.cellText} title={fullName}>
+                        {fullName}
+                      </span>
+                    </div>
+                    <div
+                      className={classnames(styles.tableCell, styles.dupCell)}
+                    >
+                      {artistMatched && (
+                        <span
+                          className={styles.dupFlag}
+                          tabIndex={0}
+                          aria-label={dupTitle}
+                        >
+                          !
+                          <span className={styles.dupTooltip} role="tooltip">
+                            {dupTitle}
+                          </span>
+                        </span>
+                      )}
+                      <span className={styles.cellText} title={artistName}>
+                        {artistName}
+                      </span>
+                    </div>
+                    <div
+                      className={classnames(
+                        styles.tableCell,
+                        styles.genderColumnCell
+                      )}
+                    >
+                      <div
+                        className={classnames(
+                          formStyles.checkBoxWrapper,
+                          styles.checkboxOverride,
+                          isGenderMissing && styles.checkboxMissing
+                        )}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={!!request.special_gender}
+                          readOnly
+                          aria-label="gender yes or no"
+                          onClick={preventToggle}
+                          onKeyDown={(event) => {
+                            if (event.key === " " || event.key === "Enter") {
+                              preventToggle(event)
+                            }
+                          }}
+                        />
+                      </div>
+                    </div>
+                    <div
+                      className={classnames(
+                        styles.tableCell,
+                        styles.headerIconCell
+                      )}
+                    >
+                      {hasComment ? (
+                        <Image
+                          src={commentIcon}
+                          alt="has comment"
+                          width={22}
+                          height={22}
+                          className={styles.commentIndicator}
+                        />
+                      ) : null}
+                    </div>
+                    <div className={classnames(styles.tableCell)}>
+                      {request.locked_by ?? ""}
+                    </div>
+                  </div>
+                  {isSelected && (
+                    <JoinRequestDetail
+                      request={request}
+                      linkValidity={linkValidity}
+                      deleteRequest={deleteRequest}
+                      approveRequest={approveRequest}
+                      declineRequest={declineRequest}
+                      onDeclineTemplateChange={setSelectedDeclineIsDuplicate}
+                      lockLost={lockLost}
+                      lockTakenByOther={lockTakenByOther}
+                      onRelock={relock}
+                      reloadKey={reloadKey}
+                      webLinkRefused={refusedFields.includes("webLink")}
+                    />
+                  )}
+                </div>
+              )
+            })}
+          </div>
         </div>
-      </div>
 
-      <PaginationFooter
-        pages={pages}
-        currentPage={currentPage}
-        setCurrentPage={setCurrentPage}
-        pageSize={pageSize}
-        onShowAll={() => {
-          setCurrentPage(0)
-          handlePageSizeChange("all")
-        }}
-      />
-
-      {requestToDelete && (
-        <ConfirmModal
-          heading="delete join request?"
-          confirmLabel={isDeletingRequest ? "deleting…" : "delete request"}
-          error={deleteRequestError}
-          busy={isDeletingRequest}
-          onConfirm={handleDeleteJoinRequest}
-          onCancel={() => {
-            setRequestToDelete(null)
-            setDeleteRequestError(null)
+        <PaginationFooter
+          pages={pages}
+          currentPage={currentPage}
+          setCurrentPage={setCurrentPage}
+          pageSize={pageSize}
+          onShowAll={() => {
+            setCurrentPage(0)
+            handlePageSizeChange("all")
           }}
-        >
-          this will permanently remove the pending join request
-        </ConfirmModal>
-      )}
+        />
 
-      <Flash flash={flash} onClear={clearFlash} />
-    </div>
+        {requestToDelete && (
+          <ConfirmModal
+            heading="delete join request?"
+            confirmLabel={isDeletingRequest ? "deleting…" : "delete request"}
+            error={deleteRequestError}
+            busy={isDeletingRequest}
+            onConfirm={handleDeleteJoinRequest}
+            onCancel={() => {
+              setRequestToDelete(null)
+              setDeleteRequestError(null)
+            }}
+          >
+            this will permanently remove the pending join request
+          </ConfirmModal>
+        )}
+
+        <Flash flash={flash} onClear={clearFlash} />
+      </div>
+    </LockRefusalProvider>
   )
 }
 

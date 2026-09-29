@@ -45,7 +45,8 @@ const lockExpiredMessage =
 // record now, or nobody does and she can lock it again
 const lockTakenError =
   "your lock has expired, another admin is locking this record"
-const lockNotHeldError = "your lock has expired, lock the record again to save"
+const lockNotHeldError =
+  "your lock has expired, lock the record again to make changes"
 // in the panel, in place of "lock again", while another admin holds the record
 const lockTakenNote = "another admin is locking this record"
 // the record left the list while the lock was lost, handled by another admin
