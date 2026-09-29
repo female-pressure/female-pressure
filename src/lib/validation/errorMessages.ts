@@ -71,7 +71,7 @@ const internalServerErrorWithReference = (reference: string) =>
 // the same for a save: every form that saves rolls back on a refused write, so
 // nothing of it was kept
 const unsavedChangesWithReference = (reference: string) =>
-  `your changes could not be saved because of an unexpected error [code ${reference}]. please try again later, or send us the code.`
+  `your changes could not be saved because of an unexpected error [code ${reference}].`
 
 const emailExistsCode = "email-exists"
 

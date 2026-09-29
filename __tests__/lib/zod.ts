@@ -767,14 +767,14 @@ describe("describeDatabaseError", () => {
       firstName: true,
     })
     expect("error" in result && result.error).toMatch(
-      /^your changes could not be saved because of an unexpected error \[code [A-Z2-9]{6}]\. please try again later, or send us the code\.$/
+      /^your changes could not be saved because of an unexpected error \[code [A-Z2-9]{6}]\.$/
     )
   })
 
   // the fallback carries a reference the member can quote, logged beside the raw
   // error so a screenshot is enough to find the failure in the server log
   const withCode =
-    /^your changes could not be saved because of an unexpected error \[code [A-Z2-9]{6}]\. please try again later, or send us the code\.$/
+    /^your changes could not be saved because of an unexpected error \[code [A-Z2-9]{6}]\.$/
 
   it.each([
     ["an unknown domain", pgError("23514", "something_else")],
@@ -859,7 +859,7 @@ describe("databaseErrorMessage", () => {
 
   it("falls back to a reference for anything else", () => {
     expect(databaseErrorMessage(new Error("boom"))).toMatch(
-      /^your changes could not be saved because of an unexpected error \[code [A-Z2-9]{6}]\. please try again later, or send us the code\.$/
+      /^your changes could not be saved because of an unexpected error \[code [A-Z2-9]{6}]\.$/
     )
   })
 })
