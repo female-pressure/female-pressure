@@ -2,6 +2,7 @@
 import {
   unsavedChangesError,
   outlinedFields,
+  refusedRows,
 } from "@/lib/validation/databaseErrors"
 import { ZodError } from "zod"
 
@@ -77,8 +78,8 @@ export async function submitJoinForm(formData: unknown) {
     if (result.isErr()) {
       // a refused value the member can correct shows under its field; anything
       // else is outlined beside the reference code in the flash
-      const fields =
-        outlinedFields(result.error, joinFormSchema.shape, data) ?? {}
+      const fields = outlinedFields(result.error, joinFormSchema.shape) ?? {}
+      const refusedRow = refusedRows(result.error, joinFormSchema.shape)
       const flash = result.error
         .map((e) => e.message)
         .filter((message) =>
@@ -93,6 +94,7 @@ export async function submitJoinForm(formData: unknown) {
             messages.length > 0 ? messages[0] : [],
           ])
         ),
+        ...(refusedRow && { refusedRow }),
       }
     }
     memberId = result.value

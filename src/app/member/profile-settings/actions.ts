@@ -91,7 +91,7 @@ export async function update(profileData: Member) {
       return {
         success: false,
         ...(flash.length > 0 && { error: flash.map((e) => e.message) }),
-        errors: outlinedFields(errors, schema.shape, validatedFields.data),
+        errors: outlinedFields(errors, schema.shape),
         ...(refused && { refused }),
         ...(refusedRow && { refusedRow }),
       }

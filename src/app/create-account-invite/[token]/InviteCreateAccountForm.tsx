@@ -95,6 +95,7 @@ const InviteCreateAccountForm = ({
     success: false,
     errors: {},
   } satisfies InviteAccountResult)
+  const refusedRow = "refusedRow" in state ? state.refusedRow : undefined
 
   useEffect(() => {
     if (!state.success && Object.keys(state.errors).length > 0) {
@@ -254,6 +255,7 @@ const InviteCreateAccountForm = ({
           maxCatalogLimits={maxCatalogLimits}
           errors={errors}
           onType={() => setErrors((prev) => deleteKey(prev, "locations"))}
+          refusedRow={refusedRow?.locations}
         />
 
         <WorkFieldsAndGenresField
@@ -272,6 +274,7 @@ const InviteCreateAccountForm = ({
           maxCatalogLimits={maxCatalogLimits}
           errors={errors}
           showGenres={false}
+          refusedRow={refusedRow}
         />
 
         <div className={styles.formGroup} data-field="website">

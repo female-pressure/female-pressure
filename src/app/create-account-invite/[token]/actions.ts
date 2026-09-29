@@ -11,11 +11,16 @@ import { decodeToken } from "@/lib/verifyToken"
 import {
   unsavedChangesError,
   outlinedFields,
+  refusedRows,
 } from "@/lib/validation/databaseErrors"
 
 export type InviteAccountResult =
   | { success: true }
-  | { success: false; errors: Record<string, string[]> }
+  | {
+      success: false
+      errors: Record<string, string[]>
+      refusedRow?: Record<string, number>
+    }
 
 type InviteCreateAccountFormData = z.input<typeof inviteCreateAccountSchema>
 
@@ -52,16 +57,17 @@ export async function submitInviteAccount(
       data
     )
     if (result.isErr()) {
+      const refusedRow = refusedRows(
+        result.error,
+        inviteCreateAccountSchema.shape
+      )
       return {
         success: false,
         errors: {
           form: result.error.map((e) => e.message),
-          ...outlinedFields(
-            result.error,
-            inviteCreateAccountSchema.shape,
-            data
-          ),
+          ...outlinedFields(result.error, inviteCreateAccountSchema.shape),
         },
+        ...(refusedRow && { refusedRow }),
       }
     }
     return { success: true }

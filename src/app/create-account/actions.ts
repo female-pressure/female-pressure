@@ -3,6 +3,7 @@
 import {
   unsavedChangesError,
   outlinedFields,
+  refusedRows,
 } from "@/lib/validation/databaseErrors"
 import { createAccount } from "@/db/models/memberApplicationModel"
 import { createAccountSchema } from "@/lib/validation/schemas"
@@ -15,6 +16,7 @@ export type CreateAccountResult =
   | {
       success: false
       errors: Record<string, string[]>
+      refusedRow?: Record<string, number>
     }
 
 type CreateAccountFormData = z.input<typeof createAccountSchema>
@@ -50,16 +52,14 @@ export async function createAccountAction(
   try {
     const result = await createAccount(validatedFields.data)
     if (result.isErr()) {
+      const refusedRow = refusedRows(result.error, createAccountSchema.shape)
       return {
         success: false,
         errors: {
           form: result.error.map((e) => e.message),
-          ...outlinedFields(
-            result.error,
-            createAccountSchema.shape,
-            validatedFields.data
-          ),
+          ...outlinedFields(result.error, createAccountSchema.shape),
         },
+        ...(refusedRow && { refusedRow }),
       }
     }
     return {

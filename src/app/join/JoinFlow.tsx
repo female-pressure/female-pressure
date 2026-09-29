@@ -27,6 +27,7 @@ export default function JoinFlow({
     [key: string]: string | string[]
   }>()
   const [linkValidity, setLinkValidity] = useState<string>("")
+  const [refusedRow, setRefusedRow] = useState<Record<string, number>>()
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -52,6 +53,7 @@ export default function JoinFlow({
           ...result.errors,
           ...(result.error && { general: result.error }),
         })
+        setRefusedRow("refusedRow" in result ? result.refusedRow : undefined)
       }
     } catch {
       setServerErrors({
@@ -73,6 +75,7 @@ export default function JoinFlow({
             onSubmit={handleStep2Submit}
             pending={pending}
             serverErrors={serverErrors}
+            refusedRow={refusedRow}
           />
         )}
         {step === 3 && <Step3 email={email!} linkValidity={linkValidity} />}

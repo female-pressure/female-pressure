@@ -126,7 +126,7 @@ export async function updateMemberProfileAsAdmin(
         error: errors.map((e) =>
           e.cause instanceof Error ? e.cause.message : e.message
         ),
-        errors: outlinedFields(errors, schema.shape, validatedFields.data),
+        errors: outlinedFields(errors, schema.shape),
         ...(refused && { refused }),
         ...(refusedRow && { refusedRow }),
       }

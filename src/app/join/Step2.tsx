@@ -27,8 +27,7 @@ import InfoBubble from "@/components/shared/InfoBubble"
 import type { WorkFields } from "@/interfaces/models/search"
 import type { MaxCatalogLimits } from "@/interfaces/models/maxCatalog"
 import FilterTree from "@/components/search/FilterTree"
-import Image from "next/image"
-import clearSymbol from "../../../public/symbols/clearSymbol.svg"
+import TagList from "@/components/form/TagList"
 import searchStyles from "@/components/search/search.module.scss"
 
 import styles from "@/components/form/Form.module.scss"
@@ -43,6 +42,7 @@ interface Props {
   pending: boolean
   // a text is shown under its field, an empty list only outlines it
   serverErrors?: { [key: string]: string | string[] }
+  refusedRow?: Record<string, number>
 }
 
 export default function Step2({
@@ -51,6 +51,7 @@ export default function Step2({
   onSubmit,
   pending,
   serverErrors = {},
+  refusedRow,
 }: Props) {
   const [formData, setFormData] = useState({
     email: "",
@@ -300,6 +301,7 @@ export default function Step2({
                 className={classnames(
                   profileStyles.filterTreeHeader,
                   !!errors?.workfields &&
+                    refusedRow?.workfields === undefined &&
                     !workFieldsOpen &&
                     profileStyles.filterTreeHeaderError
                 )}
@@ -320,37 +322,27 @@ export default function Step2({
             setSelectedParents={handleWorkFieldSelect}
             setSelectedChildren={handleWorkFieldSelect}
             resultCount={selectedWorkFields.length}
-            hasError={!!errors.workfields && !workFieldsOpen}
+            hasError={
+              !!errors.workfields &&
+              refusedRow?.workfields === undefined &&
+              !workFieldsOpen
+            }
             errorId={aria.id("workfields")}
             presentation="sheet"
             mode="picker"
             selectedCount={selectedWorkFields.length}
             maxLimit={maxCatalogLimits.join_work_fields}
           />
-          {selectedWorkFields.length > 0 && (
-            <div className={profileStyles.tagContainer}>
-              {selectedWorkFields.map((field) => (
-                <div
-                  key={field}
-                  className={`${searchStyles.tag} ${searchStyles.workFieldTag}`}
-                >
-                  <span>{field}</span>
-                  <Image
-                    src={clearSymbol}
-                    alt="clear symbol"
-                    className={searchStyles.removeTagButton}
-                    width={15}
-                    height={15}
-                    onClick={() =>
-                      handleWorkFieldSelect(
-                        selectedWorkFields.filter((f) => f !== field)
-                      )
-                    }
-                  />
-                </div>
-              ))}
-            </div>
-          )}
+          <TagList
+            items={selectedWorkFields.map((f) => ({ key: f, label: f }))}
+            tagStyle={searchStyles.workFieldTag}
+            markedIndex={errors.workfields ? refusedRow?.workfields : undefined}
+            onRemove={(i) =>
+              handleWorkFieldSelect(
+                selectedWorkFields.filter((_, idx) => idx !== i)
+              )
+            }
+          />
           {errors.workfields && (
             <InputError id={aria.id("workfields")} error={errors.workfields} />
           )}

@@ -134,6 +134,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
     success: false,
     errors: {},
   } satisfies CreateAccountResult)
+  const refusedRow = "refusedRow" in state ? state.refusedRow : undefined
   const locationRef = useRef<HTMLDivElement>(null)
   const workFieldsRef = useRef<HTMLDivElement>(null)
   const genresRef = useRef<HTMLDivElement>(null)
@@ -459,6 +460,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
           locationRef={locationRef}
           maxCatalogLimits={maxCatalogLimits}
           errors={errors}
+          refusedRow={refusedRow?.locations}
         />
 
         <WorkFieldsAndGenresField
@@ -476,6 +478,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
           genresRef={genresRef}
           maxCatalogLimits={maxCatalogLimits}
           errors={errors}
+          refusedRow={refusedRow}
         />
 
         <div className={styles.formGroup}>

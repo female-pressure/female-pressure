@@ -186,75 +186,40 @@ const catalogNouns: Record<string, [string, string]> = {
   booking: ["booking contact", "booking contacts"],
 }
 
-// where a row's text is, for the sections whose rows are objects: the first
-// one filled in. a booking contact's name is optional, email is its first
-// choice after it. the other sections hold plain strings
-const entryKeys: Record<string, string[]> = {
-  links: ["url"],
-  affiliations: ["name"],
-  locations: ["name"],
-  booking: ["name", "email", "webLink", "phone"],
-}
-
-const entryOf = (field: string, row: unknown): string | undefined => {
-  if (typeof row === "string") {
-    return row.trim() || undefined
-  }
-  if (!row || typeof row !== "object") {
-    return undefined
-  }
-  const values = row as Record<string, unknown>
-  return (entryKeys[field] ?? [])
-    .map((key) => values[key])
-    .find(
-      (value): value is string => typeof value === "string" && !!value.trim()
-    )
-    ?.trim()
-}
-
 /**
- * The inline message for a max_watch cap: the refused entry, from the form
- * row the error names, and the maximum from the raise. Undefined when the
- * error is no cap or the entry cannot be found, which leaves the outline.
+ * The inline message for a max_watch cap, under the section whose refused
+ * entry is marked. Undefined when the error is no cap or names no single
+ * row, which leaves the outline.
  */
 const reachedMaximumMessage = (
   error: Error,
-  field: string,
-  data?: object
+  field: string
 ): string | undefined => {
   const { maximum, rows } = error as { maximum?: number; rows?: number[] }
   const noun = catalogNouns[field]
-  if (maximum === undefined || !noun || rows?.length !== 1 || !data) {
-    return undefined
-  }
-  const section = (data as Record<string, unknown>)[field]
-  const entry = Array.isArray(section)
-    ? entryOf(field, section[rows[0]])
-    : undefined
-  return entry
-    ? maximumReachedError(entry, maximum, noun[maximum === 1 ? 0 : 1])
+  return maximum !== undefined && noun && rows?.length === 1
+    ? maximumReachedError(maximum, noun[maximum === 1 ? 0 : 1])
     : undefined
 }
 
 /**
  * Entries for the fields the errors name, kept to the form schema's keys. A
  * refused value carries its message under the marked field, and so does a
- * max_watch cap when `data`, the form's values, is given; anything else is
- * outline-only and leaves the message to the flash. Undefined when there are
- * none. Reads `fields` off the errors rather than importing DataBaseError,
- * which keeps this file free of the database module.
+ * max_watch cap; anything else is outline-only and leaves the message to the
+ * flash. Undefined when there are none. Reads `fields` off the errors rather
+ * than importing DataBaseError, which keeps this file free of the database
+ * module.
  */
 const outlinedFields = (
   errors: Error[],
-  shape: object,
-  data?: object
+  shape: object
 ): FormError | undefined => {
   const entries = errors.flatMap((error): [string, string[]][] =>
     fieldsOf(error, shape).map((field) => {
       if (showsOnItsField(error, shape)) {
         return [field, [error.message]]
       }
-      const reached = reachedMaximumMessage(error, field, data)
+      const reached = reachedMaximumMessage(error, field)
       return [field, reached ? [reached] : []]
     })
   )
