@@ -2,7 +2,6 @@
 
 import { useEffect, useId, useState } from "react"
 import classnames from "classnames"
-import Image from "next/image"
 
 import {
   duplicateEntryError,
@@ -320,7 +319,11 @@ const AffiliationGroupField = (props: Props) => {
           width={18}
           height={18}
           onClick={() => removeRow(index, id)}
-          color={outlined ? "#f82e65" : "var(--fp-accent-text, #3bc0a3)"}
+          color={
+            outlined
+              ? "var(--fp-error)"
+              : "var(--fp-accent-text, var(--fp-teal))"
+          }
           className={addableStyles.inputIcon}
         />
       )}
@@ -413,11 +416,12 @@ const AffiliationGroupField = (props: Props) => {
                 addAffiliation(currentName)
               }}
             >
-              <Image
+              <MaskedIcon
                 src={currentNameError ? xSymbol : addSymbol}
                 alt={currentNameError ? "clear" : "add"}
                 width={18}
                 height={18}
+                color={currentNameError ? "white" : "black"}
               />
             </div>
           </div>

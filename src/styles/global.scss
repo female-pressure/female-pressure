@@ -27,6 +27,9 @@
 :root {
   --foreground-rgb: 0, 0, 0;
   --ocean: #{v.$ocean};
+  // for colours set in tsx, which cannot read scss variables
+  --fp-error: #{v.$error};
+  --fp-teal: #{v.$teal};
 }
 
 * {
@@ -280,11 +283,6 @@ ul {
   width: 100%;
   height: 100%;
   border: 0;
-}
-
-.errorIcon {
-  filter: brightness(0) saturate(100%) invert(40%) sepia(82%) saturate(5814%)
-    hue-rotate(326deg) brightness(99%) contrast(95%);
 }
 
 [class*="textarea"][class*="inputError"] {

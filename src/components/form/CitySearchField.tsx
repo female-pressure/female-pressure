@@ -44,7 +44,7 @@ const CitySearchField = ({
             src={xSymbol}
             alt="clear city"
             size={18}
-            color="var(--fp-accent-text, #3bc0a3)"
+            color="var(--fp-accent-text, var(--fp-teal))"
           />
         </button>
       </div>

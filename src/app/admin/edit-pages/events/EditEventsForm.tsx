@@ -2,7 +2,6 @@
 
 import classnames from "classnames"
 import { useEffect, useRef, useState } from "react"
-import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import type { Route } from "next"
@@ -23,6 +22,7 @@ import SortableFieldList from "@/components/shared/SortableFieldList"
 import type Events from "@/interfaces/models/events"
 import type FormError from "@/interfaces/FormError"
 import type { AdminMemberSearchOption } from "@/interfaces/models/search"
+import MaskedIcon from "@/components/shared/MaskedIcon"
 import addSymbol from "../../../../../public/symbols/addSymbol.svg"
 import { buildUrl } from "@/lib/app"
 import { COMING_SOON_INFO, COMING_SOON_LABEL } from "@/lib/events"
@@ -628,7 +628,13 @@ const EditEventsForm = ({
                   onClick={commitDraft}
                   aria-label="add artist"
                 >
-                  <Image src={addSymbol} alt="add" width={18} height={18} />
+                  <MaskedIcon
+                    src={addSymbol}
+                    alt="add"
+                    width={18}
+                    height={18}
+                    color={errors.artists ? "white" : "black"}
+                  />
                 </button>
               }
             />

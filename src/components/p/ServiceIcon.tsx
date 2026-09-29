@@ -1,16 +1,56 @@
 "use client"
 
 import { memo } from "react"
-import Image from "next/image"
-import styles from "./ServiceIcon.module.scss"
+import MaskedIcon from "@/components/shared/MaskedIcon"
+
+// the svgs in public/icons. a mask cannot tell that its image is missing, so an
+// unknown service falls back to web here. temporary, until the names come from
+// media_catalog
+const icons = new Set([
+  "bandcamp",
+  "beatport",
+  "blogspot",
+  "bluesky",
+  "buymusic.club",
+  "currents.fm",
+  "discogs",
+  "facebook",
+  "flickr",
+  "github",
+  "hearthis",
+  "instagram",
+  "linkedin",
+  "linktree",
+  "mixcloud",
+  "myspace",
+  "ra",
+  "reddit",
+  "residentadvisor",
+  "resonate.is",
+  "soundcloud",
+  "spotify",
+  "tiktok",
+  "tumblr",
+  "twitch",
+  "vimeo",
+  "web",
+  "wordpress",
+  "x",
+  "youtube",
+])
 
 type Props = {
   service?: string
   size?: number
+  color?: string
 }
 
-const ServiceIcon = memo(function ServiceIcon({ service, size = 20 }: Props) {
-  const iconName = service || "web"
+const ServiceIcon = memo(function ServiceIcon({
+  service,
+  size = 20,
+  color = "var(--fp-accent-text, var(--fp-teal))",
+}: Props) {
+  const iconName = service && icons.has(service) ? service : "web"
 
   return (
     <div
@@ -24,20 +64,11 @@ const ServiceIcon = memo(function ServiceIcon({ service, size = 20 }: Props) {
         minHeight: size,
       }}
     >
-      <Image
+      <MaskedIcon
         src={`/icons/${iconName}.svg`}
         alt={`${iconName} icon`}
-        width={size}
-        height={size}
-        className={styles.icon}
-        priority={true}
-        onError={(e) => {
-          // Fallback to web icon if the specific icon fails to load
-          const target = e.target as HTMLImageElement
-          if (iconName !== "web") {
-            target.src = "/icons/web.svg"
-          }
-        }}
+        size={size}
+        color={color}
       />
     </div>
   )

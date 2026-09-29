@@ -16,7 +16,7 @@ const CopyIcon = ({ copied, onClick, alt = "copy", className }: Props) => (
     alt={alt}
     width={16}
     height={16}
-    color="var(--fp-accent-text, #3bc0a3)"
+    color="var(--fp-accent-text, var(--fp-teal))"
     onClick={onClick}
     className={classnames(
       styles.copyIcon,

@@ -27,19 +27,10 @@
   justify-content: center;
   background-color: var(--fp-accent, #{v.$mint});
   cursor: pointer;
-
-  img {
-    filter: brightness(0);
-  }
 }
 
 .errorState {
   background-color: v.$error;
-
-  img {
-    // white, whatever colour the symbol itself carries
-    filter: brightness(0) invert(1);
-  }
 }
 
 .inputWithIcon {

@@ -1,5 +1,4 @@
 import classnames from "classnames"
-import Image from "next/image"
 import { useEffect, useId, useState } from "react"
 
 import { detectServiceFromUrl } from "@/lib/service"
@@ -232,7 +231,11 @@ const WebLinkGroupField = (props: Props) => {
             alt="clear"
             width={18}
             height={18}
-            color={marked ? "#f82e65" : "var(--fp-accent-text, #3bc0a3)"}
+            color={
+              marked
+                ? "var(--fp-error)"
+                : "var(--fp-accent-text, var(--fp-teal))"
+            }
             onClick={() => removeLink(index)}
             className={styles.inputIconRight}
           />
@@ -368,11 +371,12 @@ const WebLinkGroupField = (props: Props) => {
                 }
               }}
             >
-              <Image
+              <MaskedIcon
                 src={currentLinkError ? xSymbol : addSymbol}
                 alt={currentLinkError ? "clear" : "add"}
                 width={18}
                 height={18}
+                color={hasLinksMinError || currentLinkError ? "white" : "black"}
               />
             </div>
           </div>

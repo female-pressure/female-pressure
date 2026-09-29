@@ -195,7 +195,7 @@ const LocationFilterTree = (props: Props) => {
           alt="arrow down icon"
           width={18}
           height={10}
-          color="var(--fp-accent-text, #3bc0a3)"
+          color="var(--fp-accent-text, var(--fp-teal))"
         />
       </button>
       <div

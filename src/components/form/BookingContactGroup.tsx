@@ -827,7 +827,9 @@ const BookingContactGroup = ({
                   width={18}
                   height={18}
                   color={
-                    groupError ? "#f82e65" : "var(--fp-accent-text, #3bc0a3)"
+                    groupError
+                      ? "var(--fp-error)"
+                      : "var(--fp-accent-text, var(--fp-teal))"
                   }
                 />
               ) : (

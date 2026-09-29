@@ -39,7 +39,7 @@ export default function TagList({
       index === markedIndex && searchStyles.tagMarked
     )
   const removeColor = (index: number) =>
-    index === markedIndex ? "#f82e65" : "black"
+    index === markedIndex ? "var(--fp-error)" : "black"
 
   if (!onReorder) {
     return (

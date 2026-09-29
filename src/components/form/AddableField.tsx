@@ -1,7 +1,6 @@
 "use client"
 
 import React, { useEffect, useId, useState } from "react"
-import Image from "next/image"
 import classnames from "classnames"
 
 import InputError, { invalidAria } from "@/components/form/InputError"
@@ -237,8 +236,8 @@ const AddableField = ({
                       onClick={() => handleRemove(index)}
                       color={
                         rowHasError(index) || displayErrors[index]
-                          ? "#f82e65"
-                          : "var(--fp-accent-text, #3bc0a3)"
+                          ? "var(--fp-error)"
+                          : "var(--fp-accent-text, var(--fp-teal))"
                       }
                       className={styles.inputIcon}
                     />
@@ -292,11 +291,12 @@ const AddableField = ({
                 handleAdd(currentInput)
               }}
             >
-              <Image
+              <MaskedIcon
                 src={currentInputError ? clearSymbol : addSymbol}
                 alt={currentInputError ? "clear" : "add"}
                 width={18}
                 height={18}
+                color={currentInputError ? "white" : "black"}
               />
             </div>
           </div>

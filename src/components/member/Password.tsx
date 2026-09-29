@@ -50,7 +50,10 @@ export default function Password(props: Props) {
         aria-describedby={error ? errorId : undefined}
       />
       <a onClick={() => setIsPasswordVisible(!isPasswordVisible)}>
-        <Eye open={!isPasswordVisible} color={error ? "#F82E65" : "#3BC0A3"} />
+        <Eye
+          open={!isPasswordVisible}
+          color={error ? "var(--fp-error)" : "var(--fp-teal)"}
+        />
       </a>
     </span>
   )

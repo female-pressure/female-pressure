@@ -139,7 +139,9 @@ const CustomSelect = ({
       alt="dropdown arrow"
       width={18}
       height={10}
-      color={error ? "#f82e65" : "var(--fp-accent-text, #3bc0a3)"}
+      color={
+        error ? "var(--fp-error)" : "var(--fp-accent-text, var(--fp-teal))"
+      }
       className={classnames(styles.dropdownArrow, {
         [styles.rotated180]: isOpen,
       })}

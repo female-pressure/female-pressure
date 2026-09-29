@@ -210,14 +210,17 @@ const FilterTree = (props: Props) => {
         <MaskedIcon
           className={classnames(
             styles.arrow,
-            props.isOpen && styles.rotated180,
-            props.hasError && "errorIcon"
+            props.isOpen && styles.rotated180
           )}
           src={arrowDownIcon}
           alt="arrow down icon"
           width={18}
           height={10}
-          color="var(--fp-accent-text, #3bc0a3)"
+          color={
+            props.hasError
+              ? "var(--fp-error)"
+              : "var(--fp-accent-text, var(--fp-teal))"
+          }
         />
       </button>
       <div

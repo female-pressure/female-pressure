@@ -84,8 +84,8 @@ const SearchInput: React.FC<Props> = ({
             size={18}
             color={
               error
-                ? "var(--fp-error, #f82e65)"
-                : "var(--fp-accent-text, #3bc0a3)"
+                ? "var(--fp-error)"
+                : "var(--fp-accent-text, var(--fp-teal))"
             }
           />
         ) : (
@@ -95,8 +95,8 @@ const SearchInput: React.FC<Props> = ({
             size={20}
             color={
               error
-                ? "var(--fp-error, #f82e65)"
-                : "var(--fp-accent-text, #3bc0a3)"
+                ? "var(--fp-error)"
+                : "var(--fp-accent-text, var(--fp-teal))"
             }
           />
         )}
