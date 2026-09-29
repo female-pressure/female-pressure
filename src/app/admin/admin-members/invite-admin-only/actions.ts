@@ -13,7 +13,14 @@ import { sendMail } from "@/lib/email"
 import { InviteAdminOnlyEmail } from "@/email/InviteAdminOnlyEmail"
 import { getMaxCatalogInterval } from "@/db/models/maxCatalogModel"
 import { formatDuration } from "@/lib/timeFormat"
-import { emailExistsCode } from "@/lib/validation/errorMessages"
+import {
+  emailExistsCode,
+  emailTakenError,
+} from "@/lib/validation/errorMessages"
+import {
+  outlinedFields,
+  unsavedChangesError,
+} from "@/lib/validation/databaseErrors"
 import { logError } from "@/lib/log"
 
 export interface InviteAdminOnlyState {
@@ -72,8 +79,30 @@ export async function inviteAdminOnly(
     }
     memberId = result
   } catch (error: unknown) {
-    logError(error)
-    return { success: false, error: (error as Error).message }
+    // the database refused what the form let through: flash with a
+    // reference, plus the field a hint names
+    const fields = outlinedFields(
+      error instanceof Error ? [error] : [],
+      inviteAdminOnlySchema.shape
+    )
+    return {
+      success: false,
+      error: unsavedChangesError(error),
+      errors: Object.fromEntries(
+        Object.entries(fields ?? {}).flatMap(([field, messages]) =>
+          messages.length > 0
+            ? [
+                [
+                  field,
+                  messages[0] === emailTakenError
+                    ? emailExistsCode
+                    : messages[0],
+                ],
+              ]
+            : []
+        )
+      ),
+    }
   }
 
   const token = encodeToken({ randomString, memberId })

@@ -81,6 +81,9 @@ const raiseOf = (error: unknown): Raise => {
   return raise.hint !== undefined ? raise : raiseOf(raise.cause)
 }
 
+// the hint of a raise, for callers that recognise one themselves
+const hintOf = (error: unknown): string | undefined => raiseOf(error).hint
+
 // a value the raise sends as a `key: value` line of its DETAIL
 const detailValue = (error: unknown, key: string): string | undefined =>
   raiseOf(error)
@@ -373,6 +376,7 @@ export {
   databaseErrorResult,
   describeDatabaseError,
   genericDatabaseError,
+  hintOf,
   outlinedFields,
   refusedColumns,
   refusedRows,

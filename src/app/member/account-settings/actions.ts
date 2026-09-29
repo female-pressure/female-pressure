@@ -21,10 +21,15 @@ import {
   deleteOtherSessionsForMember,
 } from "@/db/models/sessionModel"
 
-import { generateToken, sendVerificationEmail } from "@/lib/emailVerification"
+import {
+  EmailTakenError,
+  generateToken,
+  sendVerificationEmail,
+} from "@/lib/emailVerification"
 import { fromZodError } from "@/lib/validation"
 import {
   genericDatabaseError,
+  outlinedFields,
   unsavedChangesError,
 } from "@/lib/validation/databaseErrors"
 import { changePasswordSchema } from "@/lib/validation/schemas"
@@ -75,7 +80,13 @@ export async function updateDisplayName(state: unknown, formData: FormData) {
 
     return { profile: result.value, success: true }
   } catch (error) {
-    return { success: false, error: unsavedChangesError(error) }
+    return {
+      success: false,
+      error: unsavedChangesError(error),
+      errors: outlinedFields(error instanceof Error ? [error] : [], {
+        displayName: displayNameValidator,
+      }),
+    }
   }
 }
 
@@ -134,9 +145,9 @@ export async function requestEmailChange(
     {
       const result = await generateToken(memberId, email)
       if (result.isErr()) {
-        return {
-          errors: { email: [result.error.message] },
-        }
+        return result.error instanceof EmailTakenError
+          ? { errors: { email: [result.error.message] } }
+          : { error: result.error.message }
       }
       token = result.value
     }

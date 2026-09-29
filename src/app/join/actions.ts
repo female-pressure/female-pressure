@@ -18,7 +18,10 @@ import {
 } from "@/db/models/maxCatalogModel"
 import { checkCatalogLimits } from "@/lib/validation/catalogLimits"
 import { formatDuration } from "@/lib/timeFormat"
-import { emailExistsCode } from "@/lib/validation/errorMessages"
+import {
+  emailExistsCode,
+  emailTakenError,
+} from "@/lib/validation/errorMessages"
 
 export async function submitJoinForm(formData: unknown) {
   // a text is shown under its field, an empty list only outlines it
@@ -91,7 +94,11 @@ export async function submitJoinForm(formData: unknown) {
         errors: Object.fromEntries(
           Object.entries(fields).map(([field, messages]) => [
             field,
-            messages.length > 0 ? messages[0] : [],
+            messages.length > 0
+              ? messages[0] === emailTakenError
+                ? emailExistsCode
+                : messages[0]
+              : [],
           ])
         ),
         ...(refusedRow && { refusedRow }),

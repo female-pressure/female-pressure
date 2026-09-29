@@ -1,4 +1,3 @@
-import type DatabaseError from "@/interfaces/DatabaseError"
 import type { EmailAddress } from "@/interfaces/Email"
 
 import { Result, ResultAsync, err, ok, okAsync, errAsync } from "neverthrow"
@@ -15,12 +14,16 @@ import {
   VerifyApplicantEmailFactory,
 } from "@/email/VerifyEmail"
 import { logError } from "@/lib/log"
+import { hintOf, unsavedChangesError } from "@/lib/validation/databaseErrors"
+import { emailTakenError } from "@/lib/validation/errorMessages"
 
 type EmailVerificationToken = string
 
 class EmailVerificationError extends Error {}
 
 class CreateVerifyEmailHashError extends EmailVerificationError {}
+
+export class EmailTakenError extends EmailVerificationError {}
 
 export async function initiateEmailVerification(
   memberId: string,
@@ -92,32 +95,14 @@ export async function sendVerificationEmail(
   return ok()
 }
 
+// update_members() refuses an address another account uses, and so does the
+// unique index on email_tobe. anything else is unexpected
 function handleExceptions(e: unknown) {
-  // the following errors are emitted by the update_members postgres function,
-  // executed by database triggers, guarding updates to the members table.
-  // to inspect the current code of the function, see
-  // db-sources/f_update_members or enter the postgres shell and issue the command:
-  // \sf update_members
-
   if (
-    (e as DatabaseError).message.indexOf("email_tobe exists in column email") >
-      -1 ||
-    (e as DatabaseError).message.indexOf(
-      'duplicate key value violates unique constraint "members_email_tobe_key"'
-    ) > -1
+    hintOf(e) === "email_tobe taken" ||
+    (e as { constraint?: string }).constraint === "members_email_tobe_key"
   ) {
-    return err(
-      new EmailVerificationError(
-        "sorry, this email is already associated with another account. please choose a different address."
-      )
-    )
+    return err(new EmailTakenError(emailTakenError))
   }
-
-  logError(e)
-
-  return err(
-    new EmailVerificationError(
-      "sorry, there has been a database error. please try again or contact us if the problem persists."
-    )
-  )
+  return err(new EmailVerificationError(unsavedChangesError(e)))
 }

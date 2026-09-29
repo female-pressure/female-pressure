@@ -5,6 +5,7 @@ import { verifyEmailSchema } from "@/lib/validation/schemas"
 import { initiateEmailVerification } from "@/lib/emailVerification"
 import { logError } from "@/lib/log"
 import { genericDatabaseError } from "@/lib/validation/databaseErrors"
+import { invalidTokenError } from "@/lib/validation/errorMessages"
 
 export async function POST(req: NextRequest) {
   try {
@@ -16,7 +17,7 @@ export async function POST(req: NextRequest) {
     if (!decrypted) {
       return Response.json({
         success: false,
-        errors: ["invalid data"],
+        errors: [invalidTokenError],
       })
     }
 
@@ -24,7 +25,7 @@ export async function POST(req: NextRequest) {
     if (!(await consentToGdpr(memberId))) {
       return Response.json({
         success: false,
-        errors: ["gdpr consent not persisted"],
+        errors: [invalidTokenError],
       })
     }
     const gdprConsent = true
@@ -43,7 +44,7 @@ export async function POST(req: NextRequest) {
       logError(`member ${memberId} not found in database`)
       return Response.json({
         success: false,
-        errors: ["member not found in database"],
+        errors: [invalidTokenError],
       })
     }
 
