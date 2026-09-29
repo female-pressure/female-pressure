@@ -45,6 +45,7 @@ import PrivacySelector from "./PrivacySelector"
 
 import styles from "@/components/form/Form.module.scss"
 import profileStyles from "./ProfileSettingsForm.module.scss"
+import type { MediaDomain } from "@/interfaces/models/mediaDomain"
 
 const aria = fieldAria("profile")
 
@@ -57,6 +58,7 @@ interface ProfileSettingsFormProps {
   availableWorkFields: WorkFields
   maxCatalogLimits: MaxCatalogLimits
   isLocked?: boolean
+  mediaDomains: MediaDomain[]
 }
 
 const ProfileSettingsForm = ({
@@ -66,6 +68,7 @@ const ProfileSettingsForm = ({
   availableWorkFields,
   maxCatalogLimits,
   isLocked = false,
+  mediaDomains,
 }: ProfileSettingsFormProps) => {
   const isAdminOnly = profile.memberStatus === "admin_only"
 
@@ -477,6 +480,7 @@ const ProfileSettingsForm = ({
               </InfoBubble>
             </div>
             <WebLinkGroupField
+              mediaDomains={mediaDomains}
               links={formData.links ?? []}
               setLinks={setLinks}
               maxFields={maxCatalogLimits.links}

@@ -53,6 +53,7 @@ import {
 import styles from "@/components/form/Form.module.scss"
 import profileStyles from "@/app/member/profile-settings/ProfileSettingsForm.module.scss"
 import adminStyles from "./AdminMembers.module.scss"
+import type { MediaDomain } from "@/interfaces/models/mediaDomain"
 
 const aria = fieldAria("admin-profile")
 
@@ -71,6 +72,8 @@ interface AdminProfileEditFormProps {
   onSaved?: (profile: Member) => void
   // the edit lock ran out: nothing can be changed until "lock again" works
   lockLost?: boolean
+  // media_dom, for the link fields
+  mediaDomains: MediaDomain[]
 }
 
 const AdminProfileEditForm = ({
@@ -82,6 +85,7 @@ const AdminProfileEditForm = ({
   maxCatalogLimits,
   onSaved,
   lockLost = false,
+  mediaDomains,
 }: AdminProfileEditFormProps) => {
   const isAdminOnly = profile.memberStatus === "admin_only"
 
@@ -631,6 +635,7 @@ const AdminProfileEditForm = ({
                 </InfoBubble>
               </div>
               <WebLinkGroupField
+                mediaDomains={mediaDomains}
                 links={formData.links ?? []}
                 setLinks={setLinks}
                 maxFields={maxCatalogLimits.links}

@@ -17,6 +17,7 @@ import {
 import { formatDuration } from "@/lib/timeFormat"
 import { auth } from "@/lib/auth-server"
 import AdminMembersTable from "./AdminMembersTable"
+import { getMediaDomains } from "@/db/models/mediaModel"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "admin members",
@@ -52,6 +53,7 @@ export default async function AdminMembersPage({
     availableStatuses,
     maxCatalogLimits,
     session,
+    mediaDomains,
   ] = await Promise.all([
     fetchSingleMembers(),
     getGenres(),
@@ -61,6 +63,7 @@ export default async function AdminMembersPage({
     getMemberStatuses(),
     getMaxCatalog(),
     auth(),
+    getMediaDomains(),
   ])
   const slugChangeInterval = formatDuration(
     await getMaxCatalogInterval("names", "slug_update")
@@ -85,6 +88,7 @@ export default async function AdminMembersPage({
           availablePronouns={availablePronouns}
           availableStatuses={availableStatuses}
           maxCatalogLimits={maxCatalogLimits}
+          mediaDomains={mediaDomains}
           slugChangeInterval={slugChangeInterval}
           inviteValidity={inviteValidity}
           initialWorkFields={initialWorkFields}

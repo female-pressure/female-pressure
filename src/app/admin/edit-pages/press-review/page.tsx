@@ -5,6 +5,7 @@ import GenerateMetaData from "@/components/shared/GenerateMetaData"
 import { pressReviewItems } from "@/db/models/pressReviewModel"
 import { getCountries } from "@/db/models/geoModel"
 import EditPressReviewManager from "./EditPressReviewManager"
+import { getMediaDomains } from "@/db/models/mediaModel"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "edit press review",
@@ -22,9 +23,10 @@ export default async function AdminEditPagesPressReviewPage({
 }: Props) {
   await connection()
   const { term } = await searchParams
-  const [items, countries] = await Promise.all([
+  const [items, countries, mediaDomains] = await Promise.all([
     pressReviewItems({ withVersion: true }),
     getCountries(),
+    getMediaDomains(),
   ])
 
   return (
@@ -36,6 +38,7 @@ export default async function AdminEditPagesPressReviewPage({
         items={items}
         countries={countries}
         initialSearchTerm={term ?? ""}
+        mediaDomains={mediaDomains}
       />
     </>
   )

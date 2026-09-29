@@ -46,6 +46,7 @@ import {
   lockExpiredMessage,
   memberDeletedDuringEditError,
 } from "@/lib/validation/errorMessages"
+import type { MediaDomain } from "@/interfaces/models/mediaDomain"
 
 type SortKey =
   | "member_id"
@@ -119,6 +120,8 @@ interface Props {
   // the logged-in admin, from the page, so server and browser agree on whose
   // locks are someone else's
   adminMemberId: string | null
+  // media_dom, for the link fields
+  mediaDomains: MediaDomain[]
 }
 
 // "names:alias" reads as "aliases" on the pill; anything unmapped falls back
@@ -327,6 +330,7 @@ const AdminMembersTable = ({
   initialOverIds = [],
   overLabel = null,
   adminMemberId,
+  mediaDomains,
 }: Props) => {
   const router = useRouter()
   // your own lock opens like a free row, so only another admin's lock greys a
@@ -767,6 +771,7 @@ const AdminMembersTable = ({
       {selectedMemberId !== null ? (
         selectedMember ? (
           <AdminMemberEditPanel
+            mediaDomains={mediaDomains}
             key={panelKey}
             member={selectedMember}
             availableGenres={availableGenres}

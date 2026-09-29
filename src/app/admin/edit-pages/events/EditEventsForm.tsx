@@ -30,6 +30,7 @@ import { isValidDate } from "@/lib/validation/validators"
 import { makeId } from "@/lib/id"
 
 import styles from "./events.module.scss"
+import type { MediaDomain } from "@/interfaces/models/mediaDomain"
 
 const aria = fieldAria("event")
 
@@ -65,6 +66,7 @@ type Props = {
   eventToEdit: Events | null
   onCancelEdit: () => void
   onSaved: (saved: { date: string; event: string; location: string }) => void
+  mediaDomains: MediaDomain[]
 }
 
 const INTRO_OPTIONS = [
@@ -122,6 +124,7 @@ const EditEventsForm = ({
   eventToEdit,
   onCancelEdit,
   onSaved,
+  mediaDomains,
 }: Props) => {
   const router = useRouter()
   const [form, setForm] = useState<EventFormState>(emptyForm)
@@ -424,6 +427,7 @@ const EditEventsForm = ({
         <div className={formStyles.formGroup}>
           <span className={formStyles.label}>venue / radio link</span>
           <WebLinkGroupField
+            mediaDomains={mediaDomains}
             links={form.locationLinks}
             setLinks={(locationLinks) => updateForm({ locationLinks })}
             maxFields={1}
@@ -485,6 +489,7 @@ const EditEventsForm = ({
               info link
             </span>
             <WebLinkGroupField
+              mediaDomains={mediaDomains}
               links={form.infoLinks}
               setLinks={(infoLinks) => updateForm({ infoLinks })}
               maxFields={1}

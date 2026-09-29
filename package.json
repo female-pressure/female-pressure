@@ -15,6 +15,7 @@
     "test:watch": "jest --watch",
     "typecheck": "next typegen && npx tsc --project tsconfig.json --noEmit",
     "db-export": "node scripts/export-db-functions.js",
+    "check-media-icons": "node scripts/check-media-icons.js",
     "generate-unaccent-map": "node scripts/generate-unaccent-map.js",
     "migrate:up": "node-pg-migrate up",
     "migrate:down": "node-pg-migrate down",

@@ -4,6 +4,7 @@ import type { Metadata } from "next"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
 import { getEventFormOptions, getEvents } from "@/db/models/eventsModel"
 import EditEventsManager from "./EditEventsManager"
+import { getMediaDomains } from "@/db/models/mediaModel"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "edit events",
@@ -21,9 +22,10 @@ export default async function AdminEditPagesEventsPage({
 }: Props) {
   await connection()
   const { term } = await searchParams
-  const [{ intros, connectors }, events] = await Promise.all([
+  const [{ intros, connectors }, events, mediaDomains] = await Promise.all([
     getEventFormOptions(),
     getEvents({ withVersion: true }),
+    getMediaDomains(),
   ])
 
   return (
@@ -36,6 +38,7 @@ export default async function AdminEditPagesEventsPage({
         intros={intros}
         connectors={connectors}
         initialSearchTerm={term ?? ""}
+        mediaDomains={mediaDomains}
       />
     </>
   )

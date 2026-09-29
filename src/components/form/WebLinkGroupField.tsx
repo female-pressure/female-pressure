@@ -2,6 +2,7 @@ import classnames from "classnames"
 import { useEffect, useId, useState } from "react"
 
 import { detectServiceFromUrl } from "@/lib/service"
+import type { MediaDomain } from "@/interfaces/models/mediaDomain"
 import {
   duplicateLinkError,
   invalidUrlError,
@@ -44,6 +45,7 @@ interface Props {
   sortable?: boolean
   // the id of the message under the whole field, see fieldAria
   errorId?: string
+  mediaDomains: MediaDomain[]
 }
 
 interface WebLinkEntry {
@@ -119,7 +121,7 @@ const WebLinkGroupField = (props: Props) => {
       return
     }
     const normalized = normalizeWebLink(trimmed)
-    const service = detectServiceFromUrl(normalized)
+    const service = detectServiceFromUrl(normalized, props.mediaDomains)
     setIds((prev) => [...prev, makeId()])
     props.setLinks([...(props.links ?? []), { url: normalized, service }])
   }
@@ -160,7 +162,8 @@ const WebLinkGroupField = (props: Props) => {
 
   // a marked row shows the "!" in the service icon's place
   const renderLinkBody = (link: WebLink, index: number) => {
-    const service = link.service || detectServiceFromUrl(link.url)
+    const service =
+      link.service || detectServiceFromUrl(link.url, props.mediaDomains)
     const linkError = getLinkError(link.url || "", index)
     // a valid, saved url makes the service icon a shortcut that opens the link
     // in a new tab; the input stays fully editable. while a url is being typed
@@ -196,7 +199,10 @@ const WebLinkGroupField = (props: Props) => {
               setLastEditedIndex(index)
               const nextLinks = [...links]
               const nextUrl = e.target.value
-              const nextService = detectServiceFromUrl(nextUrl) || "weblink"
+              const nextService = detectServiceFromUrl(
+                nextUrl,
+                props.mediaDomains
+              )
               nextLinks[index] = { url: nextUrl, service: nextService }
               props.setLinks(nextLinks)
             }}
@@ -210,7 +216,10 @@ const WebLinkGroupField = (props: Props) => {
 
               const normalized = normalizeWebLink(trimmed)
               const nextLinks = [...links]
-              const nextService = detectServiceFromUrl(normalized) || "weblink"
+              const nextService = detectServiceFromUrl(
+                normalized,
+                props.mediaDomains
+              )
               nextLinks[index] = { url: normalized, service: nextService }
               props.setLinks(nextLinks)
             }}
@@ -340,7 +349,10 @@ const WebLinkGroupField = (props: Props) => {
                 <ErrorMark />
               ) : (
                 <ServiceIcon
-                  service={detectServiceFromUrl(currentLink ?? "")}
+                  service={detectServiceFromUrl(
+                    currentLink ?? "",
+                    props.mediaDomains
+                  )}
                   size={18}
                 />
               )}

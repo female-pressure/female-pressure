@@ -13,6 +13,7 @@ import { useFlash } from "@/hooks/useFlash"
 import InfoBubble from "@/components/shared/InfoBubble"
 import styles from "./EditLinkForm.module.scss"
 import type { AdminLink, LinkKey } from "@/db/models/linksModel"
+import type { MediaDomain } from "@/interfaces/models/mediaDomain"
 
 export type Category = {
   category: string
@@ -31,6 +32,7 @@ type Props = {
   categories: Category[]
   onCancelEdit: () => void
   onSaved: (saved: LinkKey) => void
+  mediaDomains: MediaDomain[]
 }
 
 const emptyForm = (): LinkFormState => ({
@@ -52,6 +54,7 @@ const EditLinkForm = ({
   categories,
   onCancelEdit,
   onSaved,
+  mediaDomains,
 }: Props) => {
   const router = useRouter()
   const [form, setForm] = useState<LinkFormState>(emptyForm)
@@ -177,6 +180,7 @@ const EditLinkForm = ({
         </span>
         <div className={styles.linkField}>
           <WebLinkGroupField
+            mediaDomains={mediaDomains}
             links={form.linkLinks}
             setLinks={(linkLinks) => updateForm({ linkLinks })}
             maxFields={1}

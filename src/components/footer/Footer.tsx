@@ -96,8 +96,8 @@ const footerLinks: FooterLinks = {
       link: "https://a.currents.fm/g/femalepressure",
     },
     {
-      name: "ra",
-      icon: "/icons/ra.svg",
+      name: "residentadvisor",
+      icon: "/icons/residentadvisor.svg",
       link: "https://ra.co/labels/16342",
     },
     {

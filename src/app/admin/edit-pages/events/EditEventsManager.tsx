@@ -22,6 +22,7 @@ import { buildUrl } from "@/lib/app"
 import { COMING_SOON_INFO, COMING_SOON_LABEL } from "@/lib/events"
 import { eventMatcher } from "@/lib/search"
 import styles from "./events.module.scss"
+import type { MediaDomain } from "@/interfaces/models/mediaDomain"
 
 type Props = {
   events: Events[]
@@ -29,6 +30,7 @@ type Props = {
   connectors: string[]
   // set from ?term=, so a deep link can open the page already filtered
   initialSearchTerm?: string
+  mediaDomains: MediaDomain[]
 }
 
 const eventKey = (event: Pick<Events, "date" | "event" | "location">) =>
@@ -39,6 +41,7 @@ const EditEventsManager = ({
   intros,
   connectors,
   initialSearchTerm = "",
+  mediaDomains,
 }: Props) => {
   const router = useRouter()
   const { flash, clearFlash, deleteSuccess } = useFlash()
@@ -263,6 +266,7 @@ const EditEventsManager = ({
     <>
       <div>
         <EditEventsForm
+          mediaDomains={mediaDomains}
           intros={intros}
           connectors={connectors}
           eventToEdit={eventToEdit}

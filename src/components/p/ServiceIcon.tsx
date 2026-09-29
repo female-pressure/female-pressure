@@ -3,42 +3,6 @@
 import { memo } from "react"
 import MaskedIcon from "@/components/shared/MaskedIcon"
 
-// the svgs in public/icons. a mask cannot tell that its image is missing, so an
-// unknown service falls back to web here. temporary, until the names come from
-// media_catalog
-const icons = new Set([
-  "bandcamp",
-  "beatport",
-  "blogspot",
-  "bluesky",
-  "buymusic.club",
-  "currents.fm",
-  "discogs",
-  "facebook",
-  "flickr",
-  "github",
-  "hearthis",
-  "instagram",
-  "linkedin",
-  "linktree",
-  "mixcloud",
-  "myspace",
-  "ra",
-  "reddit",
-  "residentadvisor",
-  "resonate.is",
-  "soundcloud",
-  "spotify",
-  "tiktok",
-  "tumblr",
-  "twitch",
-  "vimeo",
-  "web",
-  "wordpress",
-  "x",
-  "youtube",
-])
-
 type Props = {
   service?: string
   size?: number
@@ -50,7 +14,8 @@ const ServiceIcon = memo(function ServiceIcon({
   size = 20,
   color = "var(--fp-accent-text, var(--fp-teal))",
 }: Props) {
-  const iconName = service && icons.has(service) ? service : "web"
+  // every medium in media_catalog has public/icons/<name>.svg
+  const iconName = service || "web"
 
   return (
     <div

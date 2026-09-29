@@ -189,6 +189,8 @@ check() {
     run yarn lint
     run yarn typecheck
     run yarn test
+    # needs the local database, so it runs here and not in the github check
+    run yarn check-media-icons
 }
 
 run_tests() {

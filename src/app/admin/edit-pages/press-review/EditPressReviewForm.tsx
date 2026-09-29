@@ -15,6 +15,7 @@ import type { Country } from "@/db/models/geoModel"
 import { isValidDate } from "@/lib/validation/validators"
 
 import styles from "./EditPressReviewForm.module.scss"
+import type { MediaDomain } from "@/interfaces/models/mediaDomain"
 
 type PressKey = {
   date: string
@@ -36,6 +37,7 @@ type Props = {
   countries: Country[]
   onCancelEdit: () => void
   onSaved: (saved: PressKey) => void
+  mediaDomains: MediaDomain[]
 }
 
 const emptyForm = (): PressFormState => ({
@@ -61,6 +63,7 @@ const EditPressReviewForm = ({
   countries,
   onCancelEdit,
   onSaved,
+  mediaDomains,
 }: Props) => {
   const router = useRouter()
   const [form, setForm] = useState<PressFormState>(emptyForm)
@@ -229,6 +232,7 @@ const EditPressReviewForm = ({
         <span className={formStyles.label}>article link</span>
         <div className={styles.linkField}>
           <WebLinkGroupField
+            mediaDomains={mediaDomains}
             links={form.artLinks}
             setLinks={(artLinks) => updateForm({ artLinks })}
             maxFields={1}

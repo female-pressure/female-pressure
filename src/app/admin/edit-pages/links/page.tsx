@@ -4,6 +4,7 @@ import type { Metadata } from "next"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
 import { categoryItems, linksAdminItems } from "@/db/models/linksModel"
 import EditLinksManager from "./EditLinksManager"
+import { getMediaDomains } from "@/db/models/mediaModel"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "edit links",
@@ -19,9 +20,10 @@ type Props = {
 export default async function AdminEditPagesLinksPage({ searchParams }: Props) {
   await connection()
   const { term } = await searchParams
-  const [links, categories] = await Promise.all([
+  const [links, categories, mediaDomains] = await Promise.all([
     linksAdminItems(),
     categoryItems(),
+    getMediaDomains(),
   ])
 
   return (
@@ -33,6 +35,7 @@ export default async function AdminEditPagesLinksPage({ searchParams }: Props) {
         links={links}
         categories={categories}
         initialSearchTerm={term ?? ""}
+        mediaDomains={mediaDomains}
       />
     </>
   )

@@ -17,12 +17,14 @@ import EditPressReviewForm from "./EditPressReviewForm"
 import type PressReview from "@/interfaces/models/pressReview"
 import type { Country } from "@/db/models/geoModel"
 import styles from "./page.module.scss"
+import type { MediaDomain } from "@/interfaces/models/mediaDomain"
 
 type Props = {
   items: PressReview[]
   countries: Country[]
   // set from ?term=, so a deep link can open the page already filtered
   initialSearchTerm?: string
+  mediaDomains: MediaDomain[]
 }
 
 const PAGE_SIZE = 10
@@ -38,6 +40,7 @@ const EditPressReviewManager = ({
   items,
   countries,
   initialSearchTerm = "",
+  mediaDomains,
 }: Props) => {
   const router = useRouter()
   const { flash, clearFlash, deleteSuccess } = useFlash()
@@ -176,6 +179,7 @@ const EditPressReviewManager = ({
     <>
       <div>
         <EditPressReviewForm
+          mediaDomains={mediaDomains}
           itemToEdit={itemToEdit}
           countries={countries}
           onCancelEdit={() => setItemToEdit(null)}

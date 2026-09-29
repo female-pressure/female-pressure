@@ -15,12 +15,14 @@ import SearchInput from "@/components/search/SearchInput"
 import EditLinkForm, { type Category } from "./EditLinkForm"
 import type { AdminLink } from "@/db/models/linksModel"
 import styles from "./page.module.scss"
+import type { MediaDomain } from "@/interfaces/models/mediaDomain"
 
 type Props = {
   links: AdminLink[]
   categories: Category[]
   // set from ?term=, so a deep link can open the page already filtered
   initialSearchTerm?: string
+  mediaDomains: MediaDomain[]
 }
 
 const PAGE_SIZE = 10
@@ -32,6 +34,7 @@ const EditLinksManager = ({
   links,
   categories,
   initialSearchTerm = "",
+  mediaDomains,
 }: Props) => {
   const router = useRouter()
   const { flash, clearFlash, showSuccess } = useFlash()
@@ -159,6 +162,7 @@ const EditLinksManager = ({
     <>
       <div>
         <EditLinkForm
+          mediaDomains={mediaDomains}
           linkToEdit={linkToEdit}
           categories={categories}
           onCancelEdit={() => setLinkToEdit(null)}

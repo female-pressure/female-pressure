@@ -15,6 +15,7 @@ import arrowLeft from "../../../../public/symbols/arrow-left.svg"
 
 import profileStyles from "@/app/member/profile-settings/ProfileSettingsForm.module.scss"
 import styles from "./AdminMembers.module.scss"
+import type { MediaDomain } from "@/interfaces/models/mediaDomain"
 
 interface Props {
   member: Member
@@ -35,6 +36,8 @@ interface Props {
   // another admin holds the record meanwhile: a note instead of the button
   lockTakenByOther: boolean
   onRelock: () => void
+  // media_dom, for the link fields
+  mediaDomains: MediaDomain[]
 }
 
 export type SettingsPanel = "profile" | "account"
@@ -56,6 +59,7 @@ const AdminMemberEditPanel = ({
   lockLost,
   lockTakenByOther,
   onRelock,
+  mediaDomains,
 }: Props) => {
   // the action/model layer keys members by string id (it matches the
   // session-derived adminMemberId). member.memberId is the int PK, so convert
@@ -130,6 +134,7 @@ const AdminMemberEditPanel = ({
 
       {activePanel === "profile" && (
         <AdminProfileEditForm
+          mediaDomains={mediaDomains}
           memberId={memberId}
           profile={formData}
           availableGenres={availableGenres}

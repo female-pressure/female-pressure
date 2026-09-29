@@ -1,67 +1,41 @@
-const detectServiceFromUrl = (url: string): string => {
-  const urlLower = url.toLowerCase()
-  switch (true) {
-    case urlLower.includes("soundcloud.com"):
-      return "soundcloud"
-    case urlLower.includes("bandcamp.com"):
-      return "bandcamp"
-    case urlLower.includes("spotify.com"):
-      return "spotify"
-    case urlLower.includes("youtube.com") || urlLower.includes("youtu.be"):
-      return "youtube"
-    case urlLower.includes("facebook.com"):
-      return "facebook"
-    case urlLower.includes("instagram.com"):
-      return "instagram"
-    case urlLower.includes("twitter.com") || urlLower.includes("x.com"):
-      return "x"
-    case urlLower.includes("tiktok.com"):
-      return "tiktok"
-    case urlLower.includes("linkedin.com"):
-      return "linkedin"
-    case urlLower.includes("github.com"):
-      return "github"
-    case urlLower.includes("vimeo.com"):
-      return "vimeo"
-    case urlLower.includes("mixcloud.com"):
-      return "mixcloud"
-    case urlLower.includes("discogs.com"):
-      return "discogs"
-    case urlLower.includes("beatport.com"):
-      return "beatport"
-    case urlLower.includes("resonate.is"):
-      return "resonate.is"
-    case urlLower.includes("hearthis.at"):
-      return "hearthis"
-    case urlLower.includes("myspace.com"):
-      return "myspace"
-    case urlLower.includes("tumblr.com"):
-      return "tumblr"
-    case urlLower.includes("twitch.tv"):
-      return "twitch"
-    case urlLower.includes("reddit.com"):
-      return "reddit"
-    case urlLower.includes("flickr.com"):
-      return "flickr"
-    case urlLower.includes("wordpress.com"):
-      return "wordpress"
-    case urlLower.includes("blogspot.com"):
-      return "blogspot"
-    case urlLower.includes("paper.li"):
-      return "paper.li"
-    case urlLower.includes("linktree.com"):
-      return "linktree"
-    case urlLower.includes("buymusic.club"):
-      return "buymusic.club"
-    case urlLower.includes("currents.fm"):
-      return "currents.fm"
-    case urlLower.includes("residentadvisor.net"):
-      return "residentadvisor"
-    case urlLower.includes("ra.co"):
-      return "ra"
-    default:
-      return "web"
+import type { MediaDomain } from "@/interfaces/models/mediaDomain"
+
+// the host as set_web_link_sm reads it
+const hostPattern = /^https?:\/\/([A-Za-z0-9.-]+)/
+
+const escapeRegExp = (value: string) =>
+  value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+
+/**
+ * The medium of a link, as the database stores it in names.web_link_sm: a
+ * domain part that is a whole part of the host [start, end, or between dots].
+ * When several match, the one furthest right wins, the domain before a
+ * subdomain [soundcloud.github.io is github]. web for anything else. Unlike
+ * the trigger so far, which takes any match and reads the dots of a domain
+ * part as regex.
+ */
+const detectServiceFromUrl = (url: string, domains: MediaDomain[]): string => {
+  const host = hostPattern.exec(url)?.[1]
+  if (!host) {
+    return "web"
   }
+  let best: { name: string; end: number } | undefined
+  for (const { name, domPart } of domains) {
+    // the last occurrence, should a part appear twice
+    const match = [
+      ...host.matchAll(
+        new RegExp(`(^|\\.)${escapeRegExp(domPart)}(?=\\.|$)`, "g")
+      ),
+    ].at(-1)
+    if (!match) {
+      continue
+    }
+    const end = match.index + match[0].length
+    if (!best || end > best.end) {
+      best = { name, end }
+    }
+  }
+  return best?.name ?? "web"
 }
 
 export { detectServiceFromUrl }
