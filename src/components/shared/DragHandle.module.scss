@@ -1,5 +1,4 @@
 @use "../../styles/mixins.module" as m;
-@use "../../styles/variables.module" as v;
 
 .handle {
   display: inline-flex;
@@ -31,10 +30,6 @@
 
 .handle:hover .icon {
   opacity: 1;
-}
-
-.mark {
-  fill: v.$error;
 }
 
 @media (hover: none) {

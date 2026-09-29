@@ -159,12 +159,8 @@ const WebLinkGroupField = (props: Props) => {
     return null
   }
 
-  // the "!" goes in the drag handle, or else in the service icon's place
-  const renderLinkBody = (
-    link: WebLink,
-    index: number,
-    withHandle: boolean
-  ) => {
+  // a marked row shows the "!" in the service icon's place
+  const renderLinkBody = (link: WebLink, index: number) => {
     const service = link.service || detectServiceFromUrl(link.url)
     const linkError = getLinkError(link.url || "", index)
     // a valid, saved url makes the service icon a shortcut that opens the link
@@ -176,14 +172,8 @@ const WebLinkGroupField = (props: Props) => {
     return (
       <>
         <div className={styles.webLinkInputContainer}>
-          <div
-            className={classnames(
-              styles.inputIconLeft,
-              // the filter would recolour the "!" too
-              marked && withHandle && "errorIcon"
-            )}
-          >
-            {marked && !withHandle ? (
+          <div className={styles.inputIconLeft}>
+            {marked ? (
               <ErrorMark />
             ) : isValidUrl ? (
               <a
@@ -265,7 +255,7 @@ const WebLinkGroupField = (props: Props) => {
         (props.readOnly || props.sortable === false ? (
           entries.map(({ id, link }, index) => (
             <div key={id} className={styles.webLinkFieldUnit}>
-              {renderLinkBody(link, index, false)}
+              {renderLinkBody(link, index)}
             </div>
           ))
         ) : (
@@ -278,16 +268,10 @@ const WebLinkGroupField = (props: Props) => {
               const index = entries.findIndex((entry) => entry.id === item.id)
               return (
                 <>
-                  <DragHandle
-                    {...handleProps}
-                    marked={
-                      !!getLinkError(item.link.url || "", index) ||
-                      rowHasError(index)
-                    }
-                  />
+                  <DragHandle {...handleProps} />
                   <div className={addableStyles.sortableRowContent}>
                     <div className={styles.webLinkFieldUnit}>
-                      {renderLinkBody(item.link, index, true)}
+                      {renderLinkBody(item.link, index)}
                     </div>
                   </div>
                 </>

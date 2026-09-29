@@ -17,6 +17,7 @@ import {
 } from "@/lib/validation/validators"
 
 import InputError, { invalidAria } from "./InputError"
+import ErrorMark from "./ErrorMark"
 import MaskedIcon from "@/components/shared/MaskedIcon"
 import ServiceIcon from "@/components/p/ServiceIcon"
 import SortableFieldList from "@/components/shared/SortableFieldList"
@@ -227,13 +228,10 @@ const AffiliationGroupField = (props: Props) => {
     return (
       <div>
         <div className={webLinkStyles.webLinkInputContainer}>
-          <div
-            className={classnames(
-              webLinkStyles.inputIconLeft,
-              outlined && "errorIcon"
-            )}
-          >
-            {valid ? (
+          <div className={webLinkStyles.inputIconLeft}>
+            {outlined ? (
+              <ErrorMark />
+            ) : valid ? (
               <a
                 href={row.url as string}
                 target="_blank"
@@ -307,7 +305,7 @@ const AffiliationGroupField = (props: Props) => {
         className={classnames(
           formStyles.input,
           addableStyles.inputWithIcon,
-          outlined && [formStyles.inputError, formStyles.inputErrorInEntry]
+          outlined && formStyles.inputError
         )}
         readOnly={props.readOnly}
         {...invalidAria(
@@ -361,13 +359,7 @@ const AffiliationGroupField = (props: Props) => {
               const index = entries.findIndex((e) => e.id === item.id)
               return (
                 <>
-                  <DragHandle
-                    {...handleProps}
-                    marked={
-                      nameOutlined(item.value, index) ||
-                      urlOutlined(item.value, index, item.id)
-                    }
-                  />
+                  <DragHandle {...handleProps} />
                   <div className={addableStyles.sortableRowContent}>
                     {renderRow(item.value, index, item.id)}
                   </div>
