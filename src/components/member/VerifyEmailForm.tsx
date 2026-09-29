@@ -6,10 +6,12 @@ import { ZodError } from "zod"
 import { verifyEmailSchema } from "@/lib/validation/schemas"
 import { fromZodError } from "@/lib/validation"
 import { internalServerError } from "@/lib/validation/errorMessages"
-import InputError from "../form/InputError"
+import InputError, { fieldAria } from "../form/InputError"
 import GdprCheckbox from "./GdprCheckbox"
 
 import styles from "../form/Form.module.scss"
+
+const aria = fieldAria("verify")
 
 interface Props {
   token: string
@@ -117,18 +119,24 @@ const VerifyEmailForm = (props: Props) => {
               styles.input,
               emailError ? styles.inputError : undefined
             )}
+            {...aria.props("email", emailError)}
           />
 
-          {emailError && <InputError error={emailError} />}
+          {emailError && (
+            <InputError id={aria.id("email")} error={emailError} />
+          )}
         </div>
         <div className={styles.fieldGroup}>
           <GdprCheckbox
             checked={gdprConsent}
             onChange={handleGdprCheckboxChange}
             errorMessage={gdprConsentError ? [] : undefined}
+            errorId={aria.id("gdprConsent")}
           />
 
-          {gdprConsentError && <InputError error={gdprConsentError} />}
+          {gdprConsentError && (
+            <InputError id={aria.id("gdprConsent")} error={gdprConsentError} />
+          )}
         </div>
         <input
           type="submit"

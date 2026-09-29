@@ -9,10 +9,12 @@ import { joinStep1Schema } from "@/lib/validation/schemas"
 import { fromZodError } from "@/lib/validation"
 import { deleteKey } from "@/lib/object"
 import styles from "@/components/form/Form.module.scss"
-import InputError from "@/components/form/InputError"
+import InputError, { fieldAria } from "@/components/form/InputError"
 import SubmitButton from "@/components/form/SubmitButton"
 
 import localStyles from "./styles.module.scss"
+
+const aria = fieldAria("join-start")
 
 interface Props {
   onNext: () => void
@@ -110,6 +112,7 @@ const Step1: React.FC<Props> = ({ onNext }) => {
           <div style={{ marginTop: "40px" }}>
             <div className={styles.checkBoxWrapper}>
               <input
+                {...aria.props("acceptedFAQ", errors?.acceptedFAQ)}
                 type="checkbox"
                 id="faq"
                 name="faq"
@@ -125,12 +128,21 @@ const Step1: React.FC<Props> = ({ onNext }) => {
                 <span className={styles.asterisk}>*</span>
               </label>
             </div>
-            {errors.acceptedFAQ && <InputError error={errors.acceptedFAQ[0]} />}
+            {errors.acceptedFAQ && (
+              <InputError
+                id={aria.id("acceptedFAQ")}
+                error={errors.acceptedFAQ[0]}
+              />
+            )}
           </div>
 
           <div className={styles.fieldGroup}>
             <div className={styles.checkBoxWrapper}>
               <input
+                {...aria.props(
+                  "acceptedCodeOfConduct",
+                  errors?.acceptedCodeOfConduct
+                )}
                 type="checkbox"
                 id="codeOfConduct"
                 name="codeOfConduct"
@@ -147,7 +159,10 @@ const Step1: React.FC<Props> = ({ onNext }) => {
               </label>
             </div>
             {errors.acceptedCodeOfConduct && (
-              <InputError error={errors.acceptedCodeOfConduct[0]} />
+              <InputError
+                id={aria.id("acceptedCodeOfConduct")}
+                error={errors.acceptedCodeOfConduct[0]}
+              />
             )}
           </div>
           <SubmitButton value="next" />

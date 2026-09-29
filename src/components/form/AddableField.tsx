@@ -1,10 +1,10 @@
 "use client"
 
-import React, { useEffect, useState } from "react"
+import React, { useEffect, useId, useState } from "react"
 import Image from "next/image"
 import classnames from "classnames"
 
-import InputError from "@/components/form/InputError"
+import InputError, { invalidAria } from "@/components/form/InputError"
 import MaskedIcon from "@/components/shared/MaskedIcon"
 import SortableFieldList from "@/components/shared/SortableFieldList"
 import DragHandle from "@/components/shared/DragHandle"
@@ -29,6 +29,8 @@ interface AddableFieldProps {
     context?: { existingValues: string[] }
   ) => string | null
   fieldErrors?: (string | null)[]
+  // the id of the message under the whole field, see fieldAria
+  errorId?: string
 }
 
 interface AddableEntry {
@@ -45,7 +47,9 @@ const AddableField = ({
   refusedRow,
   onValidate,
   fieldErrors = [],
+  errorId,
 }: AddableFieldProps) => {
+  const messageId = useId()
   // a field-level error marks every row, unless the database named one
   const rowHasError = (index: number) =>
     !!hasError && (refusedRow === undefined || refusedRow === index)
@@ -225,6 +229,10 @@ const AddableField = ({
                           formStyles.inputErrorInEntry,
                         ]
                       )}
+                      {...invalidAria(
+                        rowHasError(index) || !!displayErrors[index],
+                        displayErrors[index] ? `${messageId}-${index}` : errorId
+                      )}
                     />
                     <MaskedIcon
                       src={clearSymbol}
@@ -241,7 +249,10 @@ const AddableField = ({
                     />
                   </div>
                   {displayErrors[index] && (
-                    <InputError error={displayErrors[index]} />
+                    <InputError
+                      id={`${messageId}-${index}`}
+                      error={displayErrors[index]}
+                    />
                   )}
                 </div>
               </>
@@ -270,6 +281,7 @@ const AddableField = ({
                 styles.inputWithIcon,
                 currentInputError && formStyles.inputError
               )}
+              {...invalidAria(!!currentInputError, `${messageId}-new`)}
             />
             <div
               className={classnames(styles.addSymbolWrapper, {
@@ -293,7 +305,9 @@ const AddableField = ({
               />
             </div>
           </div>
-          {currentInputError && <InputError error={currentInputError} />}
+          {currentInputError && (
+            <InputError id={`${messageId}-new`} error={currentInputError} />
+          )}
         </div>
       )}
     </div>

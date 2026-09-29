@@ -35,6 +35,9 @@
 
 .searchInputError {
   color: v.$error-text;
+  padding-left: 28px;
+  background: url("../../../public/symbols/errorMark.svg") no-repeat left
+    center / 18px;
 
   &::placeholder {
     color: v.$error;

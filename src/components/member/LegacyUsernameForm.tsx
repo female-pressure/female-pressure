@@ -3,6 +3,7 @@
 import classnames from "classnames"
 import React from "react"
 import FormError from "../form/FormError"
+import { invalidAria } from "../form/InputError"
 import SubmitButton from "../form/SubmitButton"
 import styles from "../form/Form.module.scss"
 
@@ -32,9 +33,10 @@ const LegacyUsernameForm = (props: Props) => {
         placeholder="username"
         required={true}
         className={inputStyle}
+        {...invalidAria(!!errors, "legacy-username-error")}
       />
 
-      {errors && <FormError errors={errors} />}
+      {errors && <FormError id="legacy-username-error" errors={errors} />}
 
       <SubmitButton value="next" />
     </form>

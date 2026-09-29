@@ -47,7 +47,10 @@ export default function TagList({
         {items.map(({ key, label }, index) => (
           <div key={key} className={tagClass(index)}>
             {index === markedIndex && (
-              <ErrorMark className={searchStyles.tagMark} />
+              <>
+                <ErrorMark className={searchStyles.tagMark} />
+                <span className="visuallyHidden">marked entry:</span>
+              </>
             )}
             <span>{label}</span>
             <MaskedIcon
@@ -77,7 +80,10 @@ export default function TagList({
           return (
             <div className={tagClass(index)}>
               {index === markedIndex ? (
-                <ErrorMark className={searchStyles.tagMark} />
+                <>
+                  <ErrorMark className={searchStyles.tagMark} />
+                  <span className="visuallyHidden">marked entry:</span>
+                </>
               ) : (
                 <svg
                   width="7"

@@ -13,6 +13,8 @@ interface Props {
   placeholder: string
   name?: string
   autoComplete?: string
+  // the id of the message under the field, see fieldAria
+  errorId?: string
 }
 
 export default function Password(props: Props) {
@@ -25,6 +27,7 @@ export default function Password(props: Props) {
     placeholder,
     name = "password",
     autoComplete,
+    errorId,
   } = props
   const [isPasswordVisible, setIsPasswordVisible] = useState(false)
   return (
@@ -43,6 +46,8 @@ export default function Password(props: Props) {
         )}
         onBlur={onBlur}
         autoComplete={autoComplete}
+        aria-invalid={error || undefined}
+        aria-describedby={error ? errorId : undefined}
       />
       <a onClick={() => setIsPasswordVisible(!isPasswordVisible)}>
         <Eye open={!isPasswordVisible} color={error ? "#F82E65" : "#3BC0A3"} />

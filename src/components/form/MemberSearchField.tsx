@@ -22,6 +22,8 @@ type Props = {
   name?: string
   placeholder?: string
   error?: boolean
+  // the id of the message under the field, see fieldAria
+  errorId?: string
   // node overlaid on the field's right border (e.g. an add button)
   trailing?: ReactNode
   // bump this to force a search of the current value and open the dropdown
@@ -41,6 +43,7 @@ const MemberSearchField = ({
   placeholder = "search members or enter an artist name",
   trailing,
   error = false,
+  errorId,
   searchToken,
 }: Props) => {
   const containerRef = useRef<HTMLDivElement>(null)
@@ -175,6 +178,7 @@ const MemberSearchField = ({
           placeholder={placeholder}
           type="full-width"
           error={error}
+          errorId={errorId}
         />
       </div>
 

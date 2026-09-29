@@ -3,6 +3,7 @@
 import classnames from "classnames"
 import React from "react"
 import FormError from "../form/FormError"
+import { invalidAria } from "../form/InputError"
 import SubmitButton from "../form/SubmitButton"
 import styles from "../form/Form.module.scss"
 
@@ -33,10 +34,11 @@ const ForgotPasswordForm = (props: Props) => {
           placeholder="email"
           required={true}
           className={inputStyle}
+          {...invalidAria(!!errors, "forgot-password-error")}
         />
       </div>
 
-      {errors && <FormError errors={errors} />}
+      {errors && <FormError id="forgot-password-error" errors={errors} />}
 
       <SubmitButton value="send reset link" />
     </form>

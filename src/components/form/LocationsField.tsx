@@ -1,6 +1,6 @@
 import type { MaxCatalogLimits } from "@/interfaces/models/maxCatalog"
 import type FormError from "@/interfaces/FormError"
-import React, { useState } from "react"
+import React, { useId, useState } from "react"
 import LocationSearchField from "@/components/form/LocationSearchField"
 import TagList from "@/components/form/TagList"
 import InputError from "@/components/form/InputError"
@@ -45,6 +45,8 @@ const LocationsField: React.FC<LocationsFieldProps> = ({
   ),
 }) => {
   const [searchError, setSearchError] = useState<string | null>(null)
+  const messageId = useId()
+  const hasMessage = !!errors?.locations?.length
 
   return (
     // data-field lets a form scroll to this field, see useScrollToField
@@ -77,6 +79,7 @@ const LocationsField: React.FC<LocationsFieldProps> = ({
         }
         // red only when no pill is marked
         hasError={!!errors?.locations && refusedRow === undefined}
+        errorId={hasMessage ? messageId : undefined}
         disabled={locations.length >= maxCatalogLimits.locations}
         onSearchError={setSearchError}
       />
@@ -89,7 +92,9 @@ const LocationsField: React.FC<LocationsFieldProps> = ({
           setLocations(items.map((it) => ({ geoId: it.key, name: it.label })))
         }
       />
-      {errors?.locations && <InputError error={errors.locations} />}
+      {errors?.locations && (
+        <InputError id={messageId} error={errors.locations} />
+      )}
     </div>
   )
 }

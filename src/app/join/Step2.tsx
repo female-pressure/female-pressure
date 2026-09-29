@@ -16,7 +16,7 @@ import { emailExistsCode } from "@/lib/validation/errorMessages"
 import EmailExistsError from "./EmailExistsError"
 import { useClickOutside } from "@/hooks/useClickOutside"
 import { useScrollToField } from "@/hooks/useScrollToField"
-import InputError from "@/components/form/InputError"
+import InputError, { fieldAria } from "@/components/form/InputError"
 import SubmitButton from "@/components/form/SubmitButton"
 import FlashMessage from "@/components/shared/FlashMessage"
 import PublicEmail from "@/components/shared/PublicEmail"
@@ -33,6 +33,8 @@ import searchStyles from "@/components/search/search.module.scss"
 
 import styles from "@/components/form/Form.module.scss"
 import profileStyles from "@/app/member/profile-settings/ProfileSettingsForm.module.scss"
+
+const aria = fieldAria("join")
 
 interface Props {
   availableWorkFields: WorkFields
@@ -319,6 +321,7 @@ export default function Step2({
             setSelectedChildren={handleWorkFieldSelect}
             resultCount={selectedWorkFields.length}
             hasError={!!errors.workfields && !workFieldsOpen}
+            errorId={aria.id("workfields")}
             presentation="sheet"
             mode="picker"
             selectedCount={selectedWorkFields.length}
@@ -348,7 +351,9 @@ export default function Step2({
               ))}
             </div>
           )}
-          {errors.workfields && <InputError error={errors.workfields} />}
+          {errors.workfields && (
+            <InputError id={aria.id("workfields")} error={errors.workfields} />
+          )}
         </div>
 
         <div className={styles.fieldGroup} data-field="genderQuestion">
@@ -362,6 +367,7 @@ export default function Step2({
           </div>
           <div className={styles.checkBoxWrapper}>
             <input
+              {...aria.props("genderQuestion", errors?.genderQuestion)}
               type="radio"
               id="genderQuestionYes"
               name="genderQuestion"
@@ -374,6 +380,7 @@ export default function Step2({
               yes
             </label>
             <input
+              {...aria.props("genderQuestion", errors?.genderQuestion)}
               type="radio"
               id="genderQuestionNo"
               name="genderQuestion"
@@ -388,7 +395,10 @@ export default function Step2({
             </label>
           </div>
           {errors.genderQuestion && (
-            <InputError error={errors.genderQuestion} />
+            <InputError
+              id={aria.id("genderQuestion")}
+              error={errors.genderQuestion}
+            />
           )}
         </div>
 
@@ -400,6 +410,7 @@ export default function Step2({
               </label>
             </div>
             <textarea
+              {...aria.props("genderDetail", errors?.genderDetail)}
               id="genderDetail"
               name="genderDetail"
               value={formData.genderDetail}
@@ -417,7 +428,12 @@ export default function Step2({
               maxLength={maxLength}
               error={!!errors.genderDetail}
             />
-            {errors.genderDetail && <InputError error={errors.genderDetail} />}
+            {errors.genderDetail && (
+              <InputError
+                id={aria.id("genderDetail")}
+                error={errors.genderDetail}
+              />
+            )}
           </div>
         )}
 
@@ -428,6 +444,7 @@ export default function Step2({
             </label>
           </div>
           <textarea
+            {...aria.props("joinMotive", errors?.joinMotive)}
             id="joinMotive"
             name="joinMotive"
             value={formData.joinMotive}
@@ -445,7 +462,9 @@ export default function Step2({
             maxLength={maxLength}
             error={!!errors.joinMotive}
           />
-          {errors.joinMotive && <InputError error={errors.joinMotive} />}
+          {errors.joinMotive && (
+            <InputError id={aria.id("joinMotive")} error={errors.joinMotive} />
+          )}
         </div>
 
         <div className={styles.fieldGroup}>
@@ -476,6 +495,7 @@ export default function Step2({
         <div className={styles.fieldGroup} data-field="gdprConsent">
           <div className={styles.checkBoxWrapper}>
             <input
+              {...aria.props("gdprConsent", errors?.gdprConsent)}
               type="checkbox"
               id="gdprConsent"
               name="gdprConsent"
@@ -498,7 +518,12 @@ export default function Step2({
             </label>
           </div>
 
-          {errors.gdprConsent && <InputError error={errors.gdprConsent} />}
+          {errors.gdprConsent && (
+            <InputError
+              id={aria.id("gdprConsent")}
+              error={errors.gdprConsent}
+            />
+          )}
         </div>
         <FlashMessage
           key={`flash-${submitAttempt}`}

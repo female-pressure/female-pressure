@@ -12,6 +12,8 @@ interface Props {
   onChange: (value: string | null) => void
   placeholder?: string
   error?: boolean
+  // the id of the message under the field, see fieldAria
+  errorId?: string
   onOpen?: () => void
   className?: string
   searchable?: boolean
@@ -30,6 +32,7 @@ const CustomSelect = ({
   selected,
   onChange,
   error = false,
+  errorId,
   onOpen,
   className,
   searchable = false,
@@ -208,6 +211,8 @@ const CustomSelect = ({
             }
             autoComplete="off"
             disabled={disabled}
+            aria-invalid={error || undefined}
+            aria-describedby={error ? errorId : undefined}
             onFocus={(event) => {
               openList()
               event.target.select()
@@ -239,6 +244,8 @@ const CustomSelect = ({
         })}
         tabIndex={disabled ? -1 : 0}
         aria-disabled={disabled || undefined}
+        aria-invalid={error || undefined}
+        aria-describedby={error ? errorId : undefined}
         onClick={toggleList}
         onKeyDown={handleKeyDown}
       >

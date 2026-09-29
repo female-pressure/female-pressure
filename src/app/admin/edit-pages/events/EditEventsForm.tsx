@@ -8,7 +8,7 @@ import { useRouter } from "next/navigation"
 import type { Route } from "next"
 
 import formStyles from "@/components/form/Form.module.scss"
-import InputError from "@/components/form/InputError"
+import InputError, { fieldAria } from "@/components/form/InputError"
 import CitySearchField from "@/components/form/CitySearchField"
 import MemberSearchField from "@/components/form/MemberSearchField"
 import PresetOrCustomField from "@/components/form/PresetOrCustomField"
@@ -30,6 +30,8 @@ import { isValidDate } from "@/lib/validation/validators"
 import { makeId } from "@/lib/id"
 
 import styles from "./events.module.scss"
+
+const aria = fieldAria("event")
 
 type ArtistRow = {
   id: string
@@ -363,8 +365,11 @@ const EditEventsForm = ({
             className={classnames(formStyles.input, {
               [formStyles.inputError]: errors.event,
             })}
+            {...aria.props("event", errors.event)}
           />
-          {errors.event && <InputError error={errors.event[0]} />}
+          {errors.event && (
+            <InputError id={aria.id("event")} error={errors.event[0]} />
+          )}
         </div>
 
         <div className={formStyles.formGroup} data-field="date">
@@ -385,8 +390,11 @@ const EditEventsForm = ({
             className={classnames(formStyles.input, styles.dateInput, {
               [formStyles.inputError]: errors.date,
             })}
+            {...aria.props("date", errors.date)}
           />
-          {errors.date && <InputError error={errors.date[0]} />}
+          {errors.date && (
+            <InputError id={aria.id("date")} error={errors.date[0]} />
+          )}
         </div>
 
         <div className={formStyles.formGroup} data-field="location">
@@ -406,8 +414,11 @@ const EditEventsForm = ({
             className={classnames(formStyles.input, {
               [formStyles.inputError]: errors.location,
             })}
+            {...aria.props("location", errors.location)}
           />
-          {errors.location && <InputError error={errors.location[0]} />}
+          {errors.location && (
+            <InputError id={aria.id("location")} error={errors.location[0]} />
+          )}
         </div>
 
         <div className={formStyles.formGroup}>
@@ -607,6 +618,7 @@ const EditEventsForm = ({
               }
               placeholder="add an artist"
               error={!!errors.artists}
+              errorId={aria.id("artists")}
               trailing={
                 <button
                   type="button"
@@ -622,7 +634,9 @@ const EditEventsForm = ({
             />
           </div>
         </div>
-        {errors.artists && <InputError error={errors.artists[0]} />}
+        {errors.artists && (
+          <InputError id={aria.id("artists")} error={errors.artists[0]} />
+        )}
       </div>
 
       {hasPreview && (

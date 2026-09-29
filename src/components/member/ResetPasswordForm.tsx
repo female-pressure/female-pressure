@@ -69,11 +69,16 @@ const ResetPasswordForm = (props: Props) => {
           onChange={handleChange}
           placeholder="new password"
           error={!!errors}
+          errorId="reset-password-error"
           onBlur={handleBlur}
           className={errors ? styles.inputError : undefined}
         />
 
-        {errors && <p className={styles.errorMessage}>{errors[0]}</p>}
+        {errors && (
+          <p id="reset-password-error" className={styles.errorMessage}>
+            {errors[0]}
+          </p>
+        )}
 
         <SubmitButton
           value="save new password"

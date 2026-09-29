@@ -5,7 +5,7 @@ import classnames from "classnames"
 
 import { useResettableActionState } from "@/hooks/action"
 import SubmitButton from "@/components/form/SubmitButton"
-import InputError from "@/components/form/InputError"
+import InputError, { fieldAria } from "@/components/form/InputError"
 import FormFlash from "@/components/shared/FormFlash"
 import CustomSelect from "@/components/form/CustomSelect"
 import { emailExistsCode } from "@/lib/validation/errorMessages"
@@ -14,6 +14,8 @@ import { inviteAdminOnly } from "./actions"
 import type { InviteAdminOnlyState } from "./actions"
 
 import styles from "@/components/form/Form.module.scss"
+
+const aria = fieldAria("invite-admin")
 
 const InviteAdminOnlyForm = () => {
   const [state, formAction, pending, reset] = useResettableActionState(
@@ -68,6 +70,7 @@ const InviteAdminOnlyForm = () => {
           first name<span className={styles.asterisk}>*</span>
         </label>
         <input
+          {...aria.props("firstName", errors?.firstName)}
           type="text"
           id="firstName"
           name="firstName"
@@ -82,7 +85,9 @@ const InviteAdminOnlyForm = () => {
             errors.firstName && styles.inputError
           )}
         />
-        {errors.firstName && <InputError error={errors.firstName} />}
+        {errors.firstName && (
+          <InputError id={aria.id("firstName")} error={errors.firstName} />
+        )}
       </div>
 
       <div className={styles.formGroup}>
@@ -90,6 +95,7 @@ const InviteAdminOnlyForm = () => {
           last name<span className={styles.asterisk}>*</span>
         </label>
         <input
+          {...aria.props("lastName", errors?.lastName)}
           type="text"
           id="lastName"
           name="lastName"
@@ -104,7 +110,9 @@ const InviteAdminOnlyForm = () => {
             errors.lastName && styles.inputError
           )}
         />
-        {errors.lastName && <InputError error={errors.lastName} />}
+        {errors.lastName && (
+          <InputError id={aria.id("lastName")} error={errors.lastName} />
+        )}
       </div>
 
       <div className={styles.formGroup}>
@@ -122,8 +130,9 @@ const InviteAdminOnlyForm = () => {
             clearError("email")
           }}
           className={classnames(styles.input, emailError && styles.inputError)}
+          {...aria.props("email", emailError)}
         />
-        {emailError && <InputError error={emailError} />}
+        {emailError && <InputError id={aria.id("email")} error={emailError} />}
       </div>
 
       <div className={styles.formGroup}>
@@ -133,6 +142,7 @@ const InviteAdminOnlyForm = () => {
         <CustomSelect
           placeholder="select admin status"
           error={!!errors.adminStatus}
+          errorId={aria.id("adminStatus")}
           selected={adminStatus}
           onChange={(value) => {
             setAdminStatus(value)
@@ -147,7 +157,9 @@ const InviteAdminOnlyForm = () => {
           className={styles.input}
         />
         <input type="hidden" name="adminStatus" value={adminStatus ?? ""} />
-        {errors.adminStatus && <InputError error={errors.adminStatus} />}
+        {errors.adminStatus && (
+          <InputError id={aria.id("adminStatus")} error={errors.adminStatus} />
+        )}
       </div>
 
       <SubmitButton

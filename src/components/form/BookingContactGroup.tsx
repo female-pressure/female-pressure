@@ -3,7 +3,7 @@
 import type { BookingContact } from "@/interfaces/BookingContact"
 
 import classnames from "classnames"
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect, useId, useRef } from "react"
 import Image from "next/image"
 import {
   bookingRegionValidator,
@@ -25,7 +25,7 @@ import {
   invalidUrlError,
 } from "@/lib/validation/errorMessages"
 
-import InputError from "@/components/form/InputError"
+import InputError, { invalidAria } from "@/components/form/InputError"
 import ErrorMark from "@/components/form/ErrorMark"
 import MaskedIcon from "@/components/shared/MaskedIcon"
 
@@ -124,6 +124,8 @@ interface Props {
   // the contact the database refused, where it named one, counted among the
   // contacts the form sends [the non-empty ones]
   refusedRow?: number
+  // the id of the message under the whole field, see fieldAria
+  errorId?: string
 }
 
 type ContactState = "empty" | "ready" | "finalized"
@@ -137,7 +139,9 @@ const BookingContactGroup = ({
   groupErrors,
   refusedColumn,
   refusedRow,
+  errorId,
 }: Props) => {
+  const messageId = useId()
   const [contacts, setContacts] = useState<BookingContact[]>(value)
   const [focusedIndex, setFocusedIndex] = useState<number | null>(null)
   const [lastEditedIndex, setLastEditedIndex] = useState<number | null>(null)
@@ -677,6 +681,22 @@ const BookingContactGroup = ({
         const wholeRefused =
           unassignedError && isRefusedContact(index) && !isEmpty(contact)
 
+        const fieldMarked = (field: EditableField) =>
+          !!(
+            fieldErrors[index]?.[field] ||
+            (field === refusedField &&
+              !!contact[field] &&
+              isRefusedContact(index)) ||
+            (missingContact && isContactValueField(field))
+          )
+        // the field's own message, else the contact's, else the group's
+        const describedBy = (field: EditableField) =>
+          fieldErrors[index]?.[field]
+            ? `${messageId}-${index}-${field}`
+            : missingContact && isContactValueField(field)
+              ? `${messageId}-${index}-contact`
+              : errorId
+
         const buttonDisabled = groupError && state === "ready"
 
         // the group has no contact value at all: the rule is about all three
@@ -757,22 +777,27 @@ const BookingContactGroup = ({
                       formStyles.input,
                       styles.bookingInput,
                       wholeRefused && !!contact[field] && styles.filled,
-                      (fieldErrors[index]?.[field] ||
-                        (field === refusedField &&
-                          !!contact[field] &&
-                          isRefusedContact(index)) ||
-                        (missingContact && isContactValueField(field))) &&
-                        formStyles.inputError
+                      fieldMarked(field) && formStyles.inputError
                     )}
                     placeholder={placeholder}
+                    {...invalidAria(
+                      fieldMarked(field) || wholeRefused,
+                      describedBy(field)
+                    )}
                   />
                   {fieldErrors[index]?.[field] && (
-                    <InputError error={fieldErrors[index]?.[field]} />
+                    <InputError
+                      id={`${messageId}-${index}-${field}`}
+                      error={fieldErrors[index]?.[field]}
+                    />
                   )}
                 </div>
               ))}
               {fieldErrors[index]?.contact && (
-                <InputError error={fieldErrors[index]?.contact} />
+                <InputError
+                  id={`${messageId}-${index}-contact`}
+                  error={fieldErrors[index]?.contact}
+                />
               )}
             </div>
 

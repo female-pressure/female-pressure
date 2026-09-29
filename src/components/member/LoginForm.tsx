@@ -4,6 +4,7 @@ import type { FormEvent } from "react"
 import React, { useEffect, useState } from "react"
 import classnames from "classnames"
 import FormError from "../form/FormError"
+import { invalidAria } from "../form/InputError"
 import SubmitButton from "../form/SubmitButton"
 import Password from "./Password"
 import { internalServerError } from "@/lib/validation/errorMessages"
@@ -103,6 +104,7 @@ const LoginForm = (props: Props) => {
             error ? styles.inputError : undefined,
             error ? loginStyles.errorText : undefined
           )}
+          {...invalidAria(!!error, "login-error")}
           placeholder={title}
           autoComplete={
             props.disableAutofill
@@ -121,6 +123,7 @@ const LoginForm = (props: Props) => {
         <Password
           value={password}
           error={!!error}
+          errorId="login-error"
           onChange={(ev: React.ChangeEvent<HTMLInputElement>) =>
             setPassword(ev.currentTarget.value)
           }
@@ -130,6 +133,7 @@ const LoginForm = (props: Props) => {
 
         {error && (
           <FormError
+            id="login-error"
             errors={[
               "username / password combo does not exist. please try again.",
             ]}

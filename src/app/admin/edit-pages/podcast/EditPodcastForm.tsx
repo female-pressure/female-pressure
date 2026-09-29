@@ -11,7 +11,10 @@ import { getPodcastEmbedSrc } from "@/lib/podcastSoundcloud"
 import formStyles from "@/components/form/Form.module.scss"
 import MemberSearchField from "@/components/form/MemberSearchField"
 import AutoGrowTextarea from "@/components/form/AutoGrowTextarea"
-import InputError from "@/components/form/InputError"
+import InputError, {
+  fieldAria,
+  invalidAria,
+} from "@/components/form/InputError"
 import InfoBubble from "@/components/shared/InfoBubble"
 import Flash from "@/components/shared/Flash"
 import { useFlash } from "@/hooks/useFlash"
@@ -22,6 +25,12 @@ import PodcastTextPreview from "./PodcastTextPreview"
 import UnsavedStepModal from "./UnsavedStepModal"
 import SoundCloudPlayer from "./SoundCloudPlayer"
 import styles from "./EditPodcastForm.module.scss"
+
+const aria = fieldAria("podcast")
+
+// a field can carry several messages, one InputError each
+const messageIds = (field: string, messages?: string[] | null) =>
+  messages?.map((_, i) => `${aria.id(field)}-${i}`).join(" ")
 
 type PodcastFormState = {
   number: string
@@ -479,6 +488,10 @@ const EditPodcastForm = ({
               </div>
               <MemberSearchField
                 error={!!errorsFor("recording_artist", "member_id")}
+                errorId={messageIds(
+                  "recording_artist",
+                  errorsFor("recording_artist", "member_id")
+                )}
                 value={form.recording_artist}
                 selectedMember={form.selectedMember}
                 onChange={(value) => updateForm({ recording_artist: value })}
@@ -491,8 +504,12 @@ const EditPodcastForm = ({
                 onClearSelection={() => updateForm({ selectedMember: null })}
                 searchToken={artistSearchToken}
               />
-              {errorsFor("recording_artist", "member_id")?.map((message) => (
-                <InputError key={message} error={message} />
+              {errorsFor("recording_artist", "member_id")?.map((message, i) => (
+                <InputError
+                  key={message}
+                  id={`${aria.id("recording_artist")}-${i}`}
+                  error={message}
+                />
               ))}
             </div>
 
@@ -515,9 +532,17 @@ const EditPodcastForm = ({
                   styles.noSpinner,
                   !!errorsFor("number") && formStyles.inputError
                 )}
+                {...invalidAria(
+                  !!errorsFor("number"),
+                  messageIds("number", errorsFor("number"))
+                )}
               />
-              {errorsFor("number")?.map((message) => (
-                <InputError key={message} error={message} />
+              {errorsFor("number")?.map((message, i) => (
+                <InputError
+                  key={message}
+                  id={`${aria.id("number")}-${i}`}
+                  error={message}
+                />
               ))}
             </div>
           </div>
@@ -558,9 +583,17 @@ const EditPodcastForm = ({
                 styles.embedTextarea,
                 !!errorsFor("podcast_link") && formStyles.inputError
               )}
+              {...invalidAria(
+                !!errorsFor("podcast_link"),
+                messageIds("podcast_link", errorsFor("podcast_link"))
+              )}
             />
-            {errorsFor("podcast_link")?.map((message) => (
-              <InputError key={message} error={message} />
+            {errorsFor("podcast_link")?.map((message, i) => (
+              <InputError
+                key={message}
+                id={`${aria.id("podcast_link")}-${i}`}
+                error={message}
+              />
             ))}
           </div>
 
@@ -581,9 +614,17 @@ const EditPodcastForm = ({
                 styles.descriptionTextarea,
                 !!errorsFor("description_html") && formStyles.inputError
               )}
+              {...invalidAria(
+                !!errorsFor("description_html"),
+                messageIds("description_html", errorsFor("description_html"))
+              )}
             />
-            {errorsFor("description_html")?.map((message) => (
-              <InputError key={message} error={message} />
+            {errorsFor("description_html")?.map((message, i) => (
+              <InputError
+                key={message}
+                id={`${aria.id("description_html")}-${i}`}
+                error={message}
+              />
             ))}
             <PodcastTextPreview
               kind="description"
@@ -609,9 +650,17 @@ const EditPodcastForm = ({
                 styles.tracklistTextarea,
                 !!errorsFor("tracklist") && formStyles.inputError
               )}
+              {...invalidAria(
+                !!errorsFor("tracklist"),
+                messageIds("tracklist", errorsFor("tracklist"))
+              )}
             />
-            {errorsFor("tracklist")?.map((message) => (
-              <InputError key={message} error={message} />
+            {errorsFor("tracklist")?.map((message, i) => (
+              <InputError
+                key={message}
+                id={`${aria.id("tracklist")}-${i}`}
+                error={message}
+              />
             ))}
             <PodcastTextPreview
               kind="tracklist"
@@ -661,9 +710,17 @@ const EditPodcastForm = ({
                   styles.wideInput,
                   !!errorsFor("special_title") && formStyles.inputError
                 )}
+                {...invalidAria(
+                  !!errorsFor("special_title"),
+                  messageIds("special_title", errorsFor("special_title"))
+                )}
               />
-              {errorsFor("special_title")?.map((message) => (
-                <InputError key={message} error={message} />
+              {errorsFor("special_title")?.map((message, i) => (
+                <InputError
+                  key={message}
+                  id={`${aria.id("special_title")}-${i}`}
+                  error={message}
+                />
               ))}
             </div>
           )}

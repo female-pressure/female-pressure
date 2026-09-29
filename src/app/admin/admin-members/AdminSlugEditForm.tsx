@@ -12,11 +12,16 @@ import { redirectIfSessionEnded } from "@/lib/sessionEnded"
 import AdminInfoBubble from "./AdminInfoBubble"
 import InfoBubble from "@/components/shared/InfoBubble"
 import FormFlash from "@/components/shared/FormFlash"
-import InputError from "@/components/form/InputError"
+import InputError, {
+  fieldAria,
+  invalidAria,
+} from "@/components/form/InputError"
 import SubmitButton from "@/components/form/SubmitButton"
 
 import formStyles from "@/components/form/Form.module.scss"
 import layout from "./AdminAccountEditForm.module.scss"
+
+const aria = fieldAria("slug")
 
 interface Props {
   memberId: string
@@ -139,8 +144,14 @@ const AdminSlugEditForm = ({
               formStyles.input,
               (errors?.slugRaw || errors?.slug) && formStyles.inputError
             )}
+            {...invalidAria(
+              !!(errors?.slugRaw || errors?.slug),
+              errors?.slugRaw ? aria.id("slugRaw") : aria.id("slug")
+            )}
           />
-          {errors?.slugRaw && <InputError error={errors.slugRaw} />}
+          {errors?.slugRaw && (
+            <InputError id={aria.id("slugRaw")} error={errors.slugRaw} />
+          )}
         </div>
       </div>
 
@@ -170,9 +181,17 @@ const AdminSlugEditForm = ({
               formStyles.input,
               (errors?.slugCnt || errors?.slug) && formStyles.inputError
             )}
+            {...invalidAria(
+              !!(errors?.slugCnt || errors?.slug),
+              errors?.slugCnt ? aria.id("slugCnt") : aria.id("slug")
+            )}
           />
-          {errors?.slugCnt && <InputError error={errors.slugCnt} />}
-          {errors?.slug && <InputError error={errors.slug} />}
+          {errors?.slugCnt && (
+            <InputError id={aria.id("slugCnt")} error={errors.slugCnt} />
+          )}
+          {errors?.slug && (
+            <InputError id={aria.id("slug")} error={errors.slug} />
+          )}
         </div>
       </div>
 

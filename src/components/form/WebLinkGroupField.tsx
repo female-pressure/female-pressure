@@ -1,6 +1,6 @@
 import classnames from "classnames"
 import Image from "next/image"
-import { useEffect, useState } from "react"
+import { useEffect, useId, useState } from "react"
 
 import { detectServiceFromUrl } from "@/lib/service"
 import {
@@ -13,7 +13,7 @@ import {
   urlValidator,
 } from "@/lib/validation/validators"
 
-import InputError from "./InputError"
+import InputError, { invalidAria } from "./InputError"
 import MaskedIcon from "@/components/shared/MaskedIcon"
 import ServiceIcon from "@/components/p/ServiceIcon"
 import SortableFieldList from "@/components/shared/SortableFieldList"
@@ -43,6 +43,8 @@ interface Props {
   readOnly?: boolean
   placeholder?: string
   sortable?: boolean
+  // the id of the message under the whole field, see fieldAria
+  errorId?: string
 }
 
 interface WebLinkEntry {
@@ -51,6 +53,7 @@ interface WebLinkEntry {
 }
 
 const WebLinkGroupField = (props: Props) => {
+  const messageId = useId()
   const hasError =
     props.hasError &&
     (props.refusedColumn === undefined || props.refusedColumn === "webLink")
@@ -228,6 +231,10 @@ const WebLinkGroupField = (props: Props) => {
               formStyles.input,
               marked && [formStyles.inputError, formStyles.inputErrorInEntry]
             )}
+            {...invalidAria(
+              marked,
+              linkError ? `${messageId}-${index}` : props.errorId
+            )}
           />
 
           <MaskedIcon
@@ -240,7 +247,9 @@ const WebLinkGroupField = (props: Props) => {
             className={styles.inputIconRight}
           />
         </div>
-        {linkError && <InputError error={linkError} />}
+        {linkError && (
+          <InputError id={`${messageId}-${index}`} error={linkError} />
+        )}
       </>
     )
   }
@@ -308,6 +317,10 @@ const WebLinkGroupField = (props: Props) => {
                   formStyles.inputError,
                   formStyles.inputErrorInEntry,
                 ]
+              )}
+              {...invalidAria(
+                !!(hasLinksMinError || currentLinkError),
+                currentLinkError ? `${messageId}-new` : props.errorId
               )}
               onKeyDown={(e) => {
                 if (e.key === "Enter") {
@@ -379,7 +392,9 @@ const WebLinkGroupField = (props: Props) => {
               />
             </div>
           </div>
-          {currentLinkError && <InputError error={currentLinkError} />}
+          {currentLinkError && (
+            <InputError id={`${messageId}-new`} error={currentLinkError} />
+          )}
         </div>
       )}
     </div>

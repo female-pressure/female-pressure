@@ -13,7 +13,7 @@ import { displayNameValidator } from "@/lib/validation/validators"
 
 import ProfileUrlCopy from "@/components/shared/ProfileUrlCopy"
 import FormFlash from "@/components/shared/FormFlash"
-import InputError from "@/components/form/InputError"
+import InputError, { fieldAria } from "@/components/form/InputError"
 import SubmitButton from "@/components/form/SubmitButton"
 import AdminInfoBubble from "./AdminInfoBubble"
 import { redirectIfSessionEnded } from "@/lib/sessionEnded"
@@ -25,6 +25,8 @@ import {
 
 import styles from "@/components/form/Form.module.scss"
 import layout from "./AdminAccountEditForm.module.scss"
+
+const aria = fieldAria("admin-display-name")
 
 interface Props {
   memberId: string
@@ -175,6 +177,7 @@ const AdminDisplayNameForm = ({
             change display name
           </label>
           <input
+            {...aria.props("displayName", errors?.displayName)}
             type="text"
             id="displayName"
             name="displayName"
@@ -188,7 +191,12 @@ const AdminDisplayNameForm = ({
             )}
             placeholder="enter new display name"
           />
-          {errors?.displayName && <InputError error={errors.displayName} />}
+          {errors?.displayName && (
+            <InputError
+              id={aria.id("displayName")}
+              error={errors.displayName}
+            />
+          )}
 
           <button
             type="button"

@@ -17,6 +17,8 @@ interface Props {
   placeholder: string
   ref: React.RefObject<HTMLDivElement | null>
   hasError?: boolean
+  // the id of the message under the field, see fieldAria
+  errorId?: string
   disabled?: boolean
   onType?: () => void
   // when given, the message is handed to the parent instead of being rendered
@@ -205,6 +207,8 @@ const LocationSearchField = (props: Props) => {
         autoComplete="off"
         placeholder={props.placeholder}
         disabled={props.disabled}
+        aria-invalid={props.hasError || undefined}
+        aria-describedby={props.hasError ? props.errorId : undefined}
       />
       <MaskedIcon
         src={searchIcon}

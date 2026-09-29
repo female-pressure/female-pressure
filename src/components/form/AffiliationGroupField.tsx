@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useId, useState } from "react"
 import classnames from "classnames"
 import Image from "next/image"
 
@@ -16,7 +16,7 @@ import {
   urlValidator,
 } from "@/lib/validation/validators"
 
-import InputError from "./InputError"
+import InputError, { invalidAria } from "./InputError"
 import MaskedIcon from "@/components/shared/MaskedIcon"
 import ServiceIcon from "@/components/p/ServiceIcon"
 import SortableFieldList from "@/components/shared/SortableFieldList"
@@ -42,8 +42,8 @@ interface Props {
   onChange: (values: Affiliation[]) => void
   maxFields: number
   // a refused save is traced to the group, and to one row where the database
-  // named its rank. without a column it marks the links, not the names: every
-  // rule about a name is already checked per row before the save
+  // named its rank. without a column it marks the links, and a named row's
+  // name too
   hasError?: boolean
   // the column the database named, in the form's spelling: it decides which of
   // a row's two inputs is marked, the links when there is none
@@ -51,6 +51,8 @@ interface Props {
   refusedRow?: number
   readOnly?: boolean
   placeholder?: string
+  // the id of the message under the whole field, see fieldAria
+  errorId?: string
 }
 
 interface Entry {
@@ -71,6 +73,7 @@ const nameRuleError = (name: string): string | null => {
 }
 
 const AffiliationGroupField = (props: Props) => {
+  const messageId = useId()
   // a column this group has no input for marks nothing. a row refused without
   // a column [e.g. a cap] marks its name too
   const refusedName =
@@ -265,10 +268,15 @@ const AffiliationGroupField = (props: Props) => {
               outlined && [formStyles.inputError, formStyles.inputErrorInEntry]
             )}
             readOnly={props.readOnly}
+            {...invalidAria(
+              outlined,
+              urlError ? `${messageId}-url-${index}` : props.errorId
+            )}
           />
         </div>
         {urlError && (
           <InputError
+            id={`${messageId}-url-${index}`}
             error={duplicate ? duplicateLinkError : invalidUrlError}
           />
         )}
@@ -302,6 +310,10 @@ const AffiliationGroupField = (props: Props) => {
           outlined && [formStyles.inputError, formStyles.inputErrorInEntry]
         )}
         readOnly={props.readOnly}
+        {...invalidAria(
+          outlined,
+          nameError ? `${messageId}-name-${index}` : props.errorId
+        )}
       />
       {!props.readOnly && (
         <MaskedIcon
@@ -323,7 +335,9 @@ const AffiliationGroupField = (props: Props) => {
       <div className={styles.affiliationUnit}>
         <div>
           {renderNameInput(row, index, id, nameError, nameOutlined(row, index))}
-          {nameError && <InputError error={nameError} />}
+          {nameError && (
+            <InputError id={`${messageId}-name-${index}`} error={nameError} />
+          )}
         </div>
         {renderUrlInput(row, index, id)}
       </div>
@@ -392,6 +406,7 @@ const AffiliationGroupField = (props: Props) => {
                 addableStyles.inputWithIcon,
                 currentNameError && formStyles.inputError
               )}
+              {...invalidAria(!!currentNameError, `${messageId}-new`)}
             />
             <div
               className={classnames(addableStyles.addSymbolWrapper, {
@@ -414,7 +429,9 @@ const AffiliationGroupField = (props: Props) => {
               />
             </div>
           </div>
-          {currentNameError && <InputError error={currentNameError} />}
+          {currentNameError && (
+            <InputError id={`${messageId}-new`} error={currentNameError} />
+          )}
         </div>
       )}
     </div>

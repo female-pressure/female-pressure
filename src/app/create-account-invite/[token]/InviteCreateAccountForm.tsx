@@ -12,7 +12,7 @@ import { normalizeWebLink } from "@/lib/validation/validators"
 import { useScrollToField } from "@/hooks/useScrollToField"
 import { submitInviteAccount, type InviteAccountResult } from "./actions"
 
-import InputError from "@/components/form/InputError"
+import InputError, { fieldAria } from "@/components/form/InputError"
 import LocationsField from "@/components/form/LocationsField"
 import WorkFieldsAndGenresField from "@/components/form/WorkfieldsAndGenresField"
 import Password from "@/components/member/Password"
@@ -23,6 +23,8 @@ import FlowNode from "@/components/member/FlowNode"
 import LoginForm from "@/components/member/LoginForm"
 
 import styles from "@/components/form/Form.module.scss"
+
+const aria = fieldAria("invite")
 
 interface Props {
   token: string
@@ -159,6 +161,7 @@ const InviteCreateAccountForm = ({
             display name<span className={styles.asterisk}>*</span>
           </label>
           <input
+            {...aria.props("displayName", errors?.displayName)}
             type="text"
             id="displayName"
             autoComplete="off"
@@ -171,7 +174,12 @@ const InviteCreateAccountForm = ({
               errors?.displayName && styles.inputError
             )}
           />
-          {errors?.displayName && <InputError error={errors.displayName} />}
+          {errors?.displayName && (
+            <InputError
+              id={aria.id("displayName")}
+              error={errors.displayName}
+            />
+          )}
         </div>
 
         <div className={styles.formGroup} data-field="firstName">
@@ -179,6 +187,7 @@ const InviteCreateAccountForm = ({
             first name<span className={styles.asterisk}>*</span>
           </label>
           <input
+            {...aria.props("firstName", errors?.firstName)}
             type="text"
             id="firstName"
             autoComplete="off"
@@ -191,7 +200,9 @@ const InviteCreateAccountForm = ({
               errors?.firstName && styles.inputError
             )}
           />
-          {errors?.firstName && <InputError error={errors.firstName} />}
+          {errors?.firstName && (
+            <InputError id={aria.id("firstName")} error={errors.firstName} />
+          )}
         </div>
 
         <div className={styles.formGroup} data-field="lastName">
@@ -199,6 +210,7 @@ const InviteCreateAccountForm = ({
             last name<span className={styles.asterisk}>*</span>
           </label>
           <input
+            {...aria.props("lastName", errors?.lastName)}
             type="text"
             id="lastName"
             autoComplete="off"
@@ -211,7 +223,9 @@ const InviteCreateAccountForm = ({
               errors?.lastName && styles.inputError
             )}
           />
-          {errors?.lastName && <InputError error={errors.lastName} />}
+          {errors?.lastName && (
+            <InputError id={aria.id("lastName")} error={errors.lastName} />
+          )}
         </div>
 
         <div className={styles.formGroup} data-field="nickname">
@@ -265,6 +279,7 @@ const InviteCreateAccountForm = ({
             web link
           </label>
           <input
+            {...aria.props("website", errors?.website)}
             type="url"
             id="website"
             autoComplete="off"
@@ -283,7 +298,9 @@ const InviteCreateAccountForm = ({
               errors?.website && styles.inputError
             )}
           />
-          {errors?.website && <InputError error={errors.website} />}
+          {errors?.website && (
+            <InputError id={aria.id("website")} error={errors.website} />
+          )}
         </div>
 
         <div className={styles.formGroup}>
@@ -299,11 +316,14 @@ const InviteCreateAccountForm = ({
             value={formData.password}
             onChange={handleChange}
             error={!!errors?.password}
+            errorId={aria.id("password")}
             placeholder="enter password"
             name="password"
             autoComplete="new-password"
           />
-          {errors?.password && <InputError error={errors.password} />}
+          {errors?.password && (
+            <InputError id={aria.id("password")} error={errors.password} />
+          )}
         </div>
 
         <div className={styles.formGroup} data-field="confirmPassword">
@@ -314,12 +334,16 @@ const InviteCreateAccountForm = ({
             value={formData.confirmPassword}
             onChange={handleChange}
             error={!!errors?.confirmPassword}
+            errorId={aria.id("confirmPassword")}
             placeholder="confirm password"
             name="confirmPassword"
             autoComplete="new-password"
           />
           {errors?.confirmPassword && (
-            <InputError error={errors.confirmPassword} />
+            <InputError
+              id={aria.id("confirmPassword")}
+              error={errors.confirmPassword}
+            />
           )}
         </div>
 
@@ -331,12 +355,18 @@ const InviteCreateAccountForm = ({
           <GdprCheckbox
             checked={formData.gdprConsent}
             errorMessage={errors?.gdprConsent}
+            errorId={aria.id("gdprConsent")}
             onChange={(checked) => {
               setFormData((data) => ({ ...data, gdprConsent: checked }))
               setErrors((prev) => deleteKey(prev, "gdprConsent"))
             }}
           />
-          {errors?.gdprConsent && <InputError error={errors.gdprConsent} />}
+          {errors?.gdprConsent && (
+            <InputError
+              id={aria.id("gdprConsent")}
+              error={errors.gdprConsent}
+            />
+          )}
         </div>
 
         <FlashMessage

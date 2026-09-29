@@ -7,10 +7,12 @@ import style from "./Form.module.scss"
 interface Props {
   errors: FormErrorMessage[]
   showLineBreak?: boolean
+  // a field's aria-describedby points here, see fieldAria
+  id?: string
 }
 
-const FormError = ({ errors, showLineBreak }: Props) => (
-  <div className={style.errorMessage}>
+const FormError = ({ errors, showLineBreak, id }: Props) => (
+  <div id={id} className={style.errorMessage}>
     {errors.map((e, i) => {
       if (typeof e === "string") {
         return showLineBreak ? (

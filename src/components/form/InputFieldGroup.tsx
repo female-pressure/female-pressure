@@ -2,9 +2,11 @@ import classnames from "classnames"
 import React from "react"
 
 import InfoBubble from "@/components/shared/InfoBubble"
-import InputError from "@/components/form/InputError"
+import InputError, { fieldAria } from "@/components/form/InputError"
 
 import styles from "./Form.module.scss"
+
+const aria = fieldAria("group")
 
 interface Props {
   id?: string
@@ -54,8 +56,9 @@ const InputFieldGroup = ({
       placeholder={placeholder}
       autoComplete={autoComplete}
       className={classnames(styles.input, !!error && styles.inputError)}
+      {...aria.props(name, error)}
     />
-    {error && <InputError error={error} />}
+    {error && <InputError id={aria.id(name)} error={error} />}
   </div>
 )
 

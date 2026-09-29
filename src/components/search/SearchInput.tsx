@@ -16,6 +16,8 @@ type Props = {
   onBlur?: () => void
   type: "embedded" | "full-width"
   error?: boolean
+  // the id of the message under the field, see fieldAria
+  errorId?: string
 }
 
 const SearchInput: React.FC<Props> = ({
@@ -29,6 +31,7 @@ const SearchInput: React.FC<Props> = ({
   onFocus,
   onBlur,
   error = false,
+  errorId,
 }) => {
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -63,6 +66,8 @@ const SearchInput: React.FC<Props> = ({
         className={classnames(styles.searchInput, {
           [styles.searchInputError]: error,
         })}
+        aria-invalid={error || undefined}
+        aria-describedby={error ? errorId : undefined}
         onChange={handleInputChange}
         onFocus={onFocus}
         onBlur={onBlur}

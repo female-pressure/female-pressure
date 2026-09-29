@@ -6,12 +6,15 @@ interface GdprCheckboxProps {
   checked: boolean
   errorMessage?: string[] | undefined
   onChange: (checked: boolean) => void
+  // the id of the message under the checkbox, see fieldAria
+  errorId?: string
 }
 
 const GdprCheckbox: React.FC<GdprCheckboxProps> = ({
   checked,
   errorMessage,
   onChange,
+  errorId,
 }) => {
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     onChange(event.target.checked)
@@ -26,6 +29,8 @@ const GdprCheckbox: React.FC<GdprCheckboxProps> = ({
         checked={checked}
         onChange={handleChange}
         className={errorMessage === undefined ? undefined : styles.error}
+        aria-invalid={errorMessage !== undefined || undefined}
+        aria-describedby={errorMessage !== undefined ? errorId : undefined}
       />
       <label htmlFor="gdprAgreement" className={styles.labelRight}>
         i agree that female:pressure may process and store my personal data as

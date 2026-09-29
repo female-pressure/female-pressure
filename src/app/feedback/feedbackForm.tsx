@@ -10,7 +10,9 @@ import SubmitButton from "@/components/form/SubmitButton"
 import { feedbackFormSchema, type FeedbackData } from "@/lib/validation/schemas"
 import { ZodError } from "zod"
 import CharacterCounter from "@/components/form/CharacterCounter"
-import InputError from "@/components/form/InputError"
+import InputError, { fieldAria } from "@/components/form/InputError"
+
+const aria = fieldAria("feedback")
 
 type FeedbackField = keyof typeof feedbackFormSchema.shape
 
@@ -155,6 +157,7 @@ const FeedbackForm = () => {
               </label>
             </div>
             <input
+              {...aria.props("name", errors?.name)}
               type="text"
               id="name"
               name="name"
@@ -167,7 +170,9 @@ const FeedbackForm = () => {
               }`}
               required
             />
-            {errors.name && <InputError error={errors.name} />}
+            {errors.name && (
+              <InputError id={aria.id("name")} error={errors.name} />
+            )}
 
             {/* Email field */}
             <div className={styles.fieldGroup}>
@@ -177,6 +182,7 @@ const FeedbackForm = () => {
                 </label>
               </div>
               <input
+                {...aria.props("email", errors?.email)}
                 type="email"
                 id="email"
                 name="email"
@@ -189,7 +195,9 @@ const FeedbackForm = () => {
                 }`}
                 required
               />
-              {errors.email && <InputError error={errors.email} />}
+              {errors.email && (
+                <InputError id={aria.id("email")} error={errors.email} />
+              )}
             </div>
 
             {/* Subject field */}
@@ -200,6 +208,7 @@ const FeedbackForm = () => {
                 </label>
               </div>
               <input
+                {...aria.props("subject", errors?.subject)}
                 type="text"
                 id="subject"
                 name="subject"
@@ -212,7 +221,9 @@ const FeedbackForm = () => {
                 }`}
                 required
               />
-              {errors.subject && <InputError error={errors.subject} />}
+              {errors.subject && (
+                <InputError id={aria.id("subject")} error={errors.subject} />
+              )}
             </div>
 
             {/* Message field */}
@@ -223,6 +234,7 @@ const FeedbackForm = () => {
                 </label>
               </div>
               <textarea
+                {...aria.props("message", errors?.message)}
                 id="message"
                 name="message"
                 value={formData.message}
@@ -243,7 +255,9 @@ const FeedbackForm = () => {
                   error={errors.message}
                 />
               )}
-              {errors.message && <InputError error={errors.message} />}
+              {errors.message && (
+                <InputError id={aria.id("message")} error={errors.message} />
+              )}
             </div>
 
             <SubmitButton

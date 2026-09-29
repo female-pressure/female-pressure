@@ -5,7 +5,7 @@ import type FormError from "@/interfaces/FormError"
 import { deleteKey } from "@/lib/object"
 import FormFlash from "@/components/shared/FormFlash"
 import InfoBubble from "@/components/shared/InfoBubble"
-import InputError from "@/components/form/InputError"
+import InputError, { fieldAria } from "@/components/form/InputError"
 import Password from "@/components/member/Password"
 import SubmitButton from "@/components/form/SubmitButton"
 import { useResettableActionState } from "@/hooks/action"
@@ -15,6 +15,8 @@ import { changePassword } from "./actions"
 import { initState } from "."
 
 import styles from "@/components/form/Form.module.scss"
+
+const aria = fieldAria("password")
 
 const PasswordChangeForm = () => {
   const [currentPassword, setCurrentPassword] = useState("")
@@ -76,12 +78,14 @@ const PasswordChangeForm = () => {
           value={currentPassword}
           onChange={handleCurrentPasswordChange}
           error={!!errors?.currentPassword}
+          errorId={aria.id("currentPassword")}
           placeholder="enter current password"
           name="currentPassword"
           autoComplete="off"
         />
         {errors?.currentPassword && (
           <InputError
+            id={aria.id("currentPassword")}
             error={errors.currentPassword}
             style={{ marginBottom: 0 }}
           />
@@ -99,12 +103,17 @@ const PasswordChangeForm = () => {
           value={newPassword}
           onChange={handleNewPasswordChange}
           error={!!errors?.newPassword}
+          errorId={aria.id("newPassword")}
           placeholder="enter new password"
           name="newPassword"
           autoComplete="new-password"
         />
         {errors?.newPassword && (
-          <InputError error={errors.newPassword} style={{ marginBottom: 0 }} />
+          <InputError
+            id={aria.id("newPassword")}
+            error={errors.newPassword}
+            style={{ marginBottom: 0 }}
+          />
         )}
 
         <br />
@@ -118,12 +127,14 @@ const PasswordChangeForm = () => {
           value={confirmPassword}
           onChange={handleConfirmPasswordChange}
           error={!!errors?.confirmPassword}
+          errorId={aria.id("confirmPassword")}
           placeholder="confirm new password"
           name="confirmPassword"
           autoComplete="new-password"
         />
         {errors?.confirmPassword && (
           <InputError
+            id={aria.id("confirmPassword")}
             error={errors.confirmPassword}
             style={{ marginBottom: 0 }}
           />

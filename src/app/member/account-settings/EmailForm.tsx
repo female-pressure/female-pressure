@@ -8,12 +8,14 @@ import { emailAddressValidator } from "@/lib/validation/validators"
 
 import FormFlash from "@/components/shared/FormFlash"
 import InfoBubble from "@/components/shared/InfoBubble"
-import InputError from "@/components/form/InputError"
+import InputError, { fieldAria } from "@/components/form/InputError"
 import SubmitButton from "@/components/form/SubmitButton"
 
 import { requestEmailChange } from "./actions"
 
 import styles from "@/components/form/Form.module.scss"
+
+const aria = fieldAria("email")
 
 interface Props {
   currentEmail: string
@@ -148,6 +150,7 @@ export default function EmailForm({
         </div>
         <input type="hidden" name="greeting-name" value={greetingName} />
         <input
+          {...aria.props("email", errors?.email)}
           type="email"
           id="email"
           name="email"
@@ -161,7 +164,9 @@ export default function EmailForm({
           onBlur={handleEmailBlur}
           required
         />
-        {errors?.email && <InputError error={errors.email} />}
+        {errors?.email && (
+          <InputError id={aria.id("email")} error={errors.email} />
+        )}
 
         <SubmitButton
           value={pending ? pendingLabel : idleLabel}

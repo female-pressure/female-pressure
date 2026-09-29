@@ -5,11 +5,13 @@ import React from "react"
 import classnames from "classnames"
 import FilterTree from "@/components/search/FilterTree"
 import TagList from "@/components/form/TagList"
-import InputError from "@/components/form/InputError"
+import InputError, { fieldAria } from "@/components/form/InputError"
 import InfoBubble from "@/components/shared/InfoBubble"
 import styles from "@/components/form/Form.module.scss"
 import searchStyles from "@/components/search/search.module.scss"
 import profileStyles from "@/app/member/profile-settings/ProfileSettingsForm.module.scss"
+
+const aria = fieldAria("catalog")
 
 interface WorkFieldsAndGenresFieldProps {
   availableWorkFields: WorkFields
@@ -117,6 +119,7 @@ const WorkFieldsAndGenresField: React.FC<WorkFieldsAndGenresFieldProps> = ({
             hasError={
               !!errors?.workfields && refusedRow?.workfields === undefined
             }
+            errorId={aria.id("workfields")}
           />
         </div>
         <TagList
@@ -132,7 +135,9 @@ const WorkFieldsAndGenresField: React.FC<WorkFieldsAndGenresFieldProps> = ({
             handleWorkFieldSelect(items.map((it) => it.key))
           }
         />
-        {errors?.workfields && <InputError error={errors.workfields} />}
+        {errors?.workfields && (
+          <InputError id={aria.id("workfields")} error={errors.workfields} />
+        )}
       </>
     )}
 
@@ -176,6 +181,7 @@ const WorkFieldsAndGenresField: React.FC<WorkFieldsAndGenresFieldProps> = ({
             setSelectedChildren={handleGenreSelect}
             resultCount={selectedGenres.length}
             hasError={!!errors?.genres && refusedRow?.genres === undefined}
+            errorId={aria.id("genres")}
           />
         </div>
         <TagList
@@ -187,7 +193,9 @@ const WorkFieldsAndGenresField: React.FC<WorkFieldsAndGenresFieldProps> = ({
           }
           onReorder={(items) => handleGenreSelect(items.map((it) => it.key))}
         />
-        {errors?.genres && <InputError error={errors.genres} />}
+        {errors?.genres && (
+          <InputError id={aria.id("genres")} error={errors.genres} />
+        )}
       </>
     )}
   </div>

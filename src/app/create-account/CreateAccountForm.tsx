@@ -29,7 +29,7 @@ import { createAccountAction, type CreateAccountResult } from "./actions"
 import { slugPreview } from "@/lib/actions/slugPreview"
 
 import InfoBubble from "@/components/shared/InfoBubble"
-import InputError from "@/components/form/InputError"
+import InputError, { fieldAria } from "@/components/form/InputError"
 import LocationsField from "@/components/form/LocationsField"
 import WorkFieldsAndGenresField from "@/components/form/WorkfieldsAndGenresField"
 import PrivacySelector from "@/app/member/profile-settings/PrivacySelector"
@@ -38,6 +38,8 @@ import FlashMessage from "@/components/shared/FlashMessage"
 import Password from "@/components/member/Password"
 
 import styles from "@/components/form/Form.module.scss"
+
+const aria = fieldAria("account")
 
 interface CreateAccountProps {
   initialWorkFields: string[]
@@ -410,6 +412,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
             </InfoBubble>
           </div>
           <input
+            {...aria.props("displayName", errors?.displayName)}
             type="text"
             id="displayName"
             autoComplete="off"
@@ -424,7 +427,12 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
             )}
             placeholder="display / artist name"
           />
-          {errors?.displayName && <InputError error={errors.displayName} />}
+          {errors?.displayName && (
+            <InputError
+              id={aria.id("displayName")}
+              error={errors.displayName}
+            />
+          )}
           <button
             type="button"
             className={classnames(styles.submitButton, styles.accountSettings)}
@@ -483,6 +491,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
             </InfoBubble>
           </div>
           <input
+            {...aria.props("firstName", errors?.firstName)}
             type="text"
             id="firstName"
             autoComplete="off"
@@ -496,7 +505,9 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
             )}
             placeholder="first name"
           />
-          {errors?.firstName && <InputError error={errors.firstName} />}
+          {errors?.firstName && (
+            <InputError id={aria.id("firstName")} error={errors.firstName} />
+          )}
           <PrivacySelector
             value={formData.disclose.firstName}
             onChange={(value) => handleDiscloseChange("firstName", value)}
@@ -516,6 +527,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
             </InfoBubble>
           </div>
           <input
+            {...aria.props("lastName", errors?.lastName)}
             type="text"
             id="lastName"
             autoComplete="off"
@@ -529,7 +541,9 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
             )}
             placeholder="last name"
           />
-          {errors?.lastName && <InputError error={errors.lastName} />}
+          {errors?.lastName && (
+            <InputError id={aria.id("lastName")} error={errors.lastName} />
+          )}
           <PrivacySelector
             value={formData.disclose.lastName}
             onChange={(value) => handleDiscloseChange("lastName", value)}
@@ -549,6 +563,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
             </InfoBubble>
           </div>
           <input
+            {...aria.props("nickname", errors?.nickname)}
             type="text"
             id="nickname"
             autoComplete="off"
@@ -562,7 +577,9 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
             )}
             placeholder="nickname"
           />
-          {errors?.nickname && <InputError error={errors.nickname} />}
+          {errors?.nickname && (
+            <InputError id={aria.id("nickname")} error={errors.nickname} />
+          )}
           <PrivacySelector
             value={formData.disclose.nickname}
             onChange={(value) => handleDiscloseChange("nickname", value)}
@@ -605,8 +622,11 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
             onBlur={handleBlur}
             placeholder="enter password"
             error={!!errors?.password}
+            errorId={aria.id("password")}
           />
-          {errors?.password && <InputError error={errors.password} />}
+          {errors?.password && (
+            <InputError id={aria.id("password")} error={errors.password} />
+          )}
         </div>
 
         <div className={styles.formGroup}>
@@ -623,9 +643,13 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
             onBlur={handleBlur}
             placeholder="confirm password"
             error={!!errors?.confirmPassword}
+            errorId={aria.id("confirmPassword")}
           />
           {errors?.confirmPassword && (
-            <InputError error={errors.confirmPassword} />
+            <InputError
+              id={aria.id("confirmPassword")}
+              error={errors.confirmPassword}
+            />
           )}
         </div>
 

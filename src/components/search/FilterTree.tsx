@@ -30,6 +30,8 @@ interface Props {
   selectedCount?: number
   maxLimit?: number
   hasError?: boolean
+  // the id of the message under the chooser, see fieldAria
+  errorId?: string
 }
 
 const FilterTree = (props: Props) => {
@@ -185,6 +187,9 @@ const FilterTree = (props: Props) => {
         type="button"
         aria-haspopup="listbox"
         aria-expanded={props.isOpen}
+        aria-describedby={
+          props.hasError && !props.isOpen ? props.errorId : undefined
+        }
         className={classnames(
           styles.topDropdownWrapper,
           isFocused && styles.focused,
@@ -196,6 +201,7 @@ const FilterTree = (props: Props) => {
         {props.hasError && !props.isOpen ? (
           <span className={styles.headerWithMark}>
             <ErrorMark />
+            <span className="visuallyHidden">marked:</span>
             {props.header ?? props.title}
           </span>
         ) : (

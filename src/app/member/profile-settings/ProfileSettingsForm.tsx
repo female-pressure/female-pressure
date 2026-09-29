@@ -37,7 +37,7 @@ import FieldLinkList from "@/components/form/FieldLinkList"
 import FlashMessage from "@/components/shared/FlashMessage"
 import FloatingMessage from "@/components/shared/FloatingMessage"
 import InfoBubble from "@/components/shared/InfoBubble"
-import InputError from "@/components/form/InputError"
+import InputError, { fieldAria } from "@/components/form/InputError"
 import ProfileUrlCopy from "@/components/shared/ProfileUrlCopy"
 import SubmitButton from "@/components/form/SubmitButton"
 import WebLinkGroupField from "@/components/form/WebLinkGroupField"
@@ -45,6 +45,8 @@ import PrivacySelector from "./PrivacySelector"
 
 import styles from "@/components/form/Form.module.scss"
 import profileStyles from "./ProfileSettingsForm.module.scss"
+
+const aria = fieldAria("profile")
 
 type FormState = "success" | "validation-error" | "backend-error" | null
 
@@ -377,6 +379,7 @@ const ProfileSettingsForm = ({
                 maxFields={maxCatalogLimits.aliases}
                 hasError={!!errors?.aliases}
                 refusedRow={refusedRow?.aliases}
+                errorId={aria.id("aliases")}
                 onValidate={(value) => {
                   const result = aliasValidator.safeParse(value)
                   return result.success
@@ -384,7 +387,9 @@ const ProfileSettingsForm = ({
                     : result.error.issues[0]?.message || "invalid value"
                 }}
               />
-              {errors?.aliases && <InputError error={errors.aliases} />}
+              {errors?.aliases && (
+                <InputError id={aria.id("aliases")} error={errors.aliases} />
+              )}
             </div>
           )}
           {!isAdminOnly && (
@@ -410,6 +415,7 @@ const ProfileSettingsForm = ({
                 maxFields={maxCatalogLimits.bands}
                 hasError={!!errors?.bands}
                 refusedRow={refusedRow?.bands}
+                errorId={aria.id("bands")}
                 onValidate={(value) => {
                   const result = fieldValidators.bandName.safeParse(value)
                   return result.success
@@ -417,7 +423,9 @@ const ProfileSettingsForm = ({
                     : result.error.issues[0]?.message || "invalid value"
                 }}
               />
-              {errors?.bands && <InputError error={errors.bands} />}
+              {errors?.bands && (
+                <InputError id={aria.id("bands")} error={errors.bands} />
+              )}
             </div>
           )}
 
@@ -481,9 +489,11 @@ const ProfileSettingsForm = ({
               errors={errors.links}
               refusedColumn={refused?.links}
               refusedRow={refusedRow?.links}
+              errorId={aria.id("links")}
             />
             {errors?.links && (
               <InputError
+                id={aria.id("links")}
                 /* ignore invalid url errors, they are shown next to each respective field in the web-link group field */
                 error={errors.links.filter((e) => e !== invalidUrlError)}
               />
@@ -518,8 +528,14 @@ const ProfileSettingsForm = ({
               hasError={!!errors?.affiliations}
               refusedColumn={refused?.affiliations}
               refusedRow={refusedRow?.affiliations}
+              errorId={aria.id("affiliations")}
             />
-            {errors?.affiliations && <InputError error={errors.affiliations} />}
+            {errors?.affiliations && (
+              <InputError
+                id={aria.id("affiliations")}
+                error={errors.affiliations}
+              />
+            )}
           </div>
 
           {!isAdminOnly && (
@@ -550,13 +566,16 @@ const ProfileSettingsForm = ({
                 groupErrors={errors?.booking}
                 refusedColumn={refused?.booking}
                 refusedRow={refusedRow?.booking}
+                errorId={aria.id("booking")}
                 setFieldError={(error) =>
                   setErrors((prev) =>
                     error ? { ...prev, booking: [error] } : { ...prev }
                   )
                 }
               />
-              {errors?.booking && <InputError error={errors.booking} />}
+              {errors?.booking && (
+                <InputError id={aria.id("booking")} error={errors.booking} />
+              )}
             </div>
           )}
 
@@ -579,6 +598,7 @@ const ProfileSettingsForm = ({
               )}
             </div>
             <input
+              {...aria.props("firstName", errors?.firstName)}
               type="text"
               id="firstName"
               name="firstName"
@@ -592,7 +612,9 @@ const ProfileSettingsForm = ({
                 errors.firstName && styles.inputError
               )}
             />
-            {errors?.firstName && <InputError error={errors.firstName} />}
+            {errors?.firstName && (
+              <InputError id={aria.id("firstName")} error={errors.firstName} />
+            )}
             {!isAdminOnly && (
               <PrivacySelector
                 value={formData.disclose.firstName}
@@ -621,6 +643,7 @@ const ProfileSettingsForm = ({
               )}
             </div>
             <input
+              {...aria.props("lastName", errors?.lastName)}
               type="text"
               id="lastName"
               name="lastName"
@@ -634,7 +657,9 @@ const ProfileSettingsForm = ({
                 errors.lastName && styles.inputError
               )}
             />
-            {errors?.lastName && <InputError error={errors.lastName} />}
+            {errors?.lastName && (
+              <InputError id={aria.id("lastName")} error={errors.lastName} />
+            )}
             {!isAdminOnly && (
               <PrivacySelector
                 value={formData.disclose.lastName}
@@ -663,6 +688,7 @@ const ProfileSettingsForm = ({
               )}
             </div>
             <input
+              {...aria.props("nickname", errors?.nickname)}
               type="text"
               id="nickname"
               name="nickname"
@@ -676,7 +702,9 @@ const ProfileSettingsForm = ({
               )}
               placeholder="nickname"
             />
-            {errors?.nickname && <InputError error={errors.nickname} />}
+            {errors?.nickname && (
+              <InputError id={aria.id("nickname")} error={errors.nickname} />
+            )}
             {!isAdminOnly && (
               <PrivacySelector
                 value={formData.disclose.nickname}
@@ -716,7 +744,9 @@ const ProfileSettingsForm = ({
               placeholder="select your pronouns"
               optionListMaxHeight={500}
             />
-            {errors?.pronouns && <InputError error={errors.pronouns} />}
+            {errors?.pronouns && (
+              <InputError id={aria.id("pronouns")} error={errors.pronouns} />
+            )}
             {!isAdminOnly && (
               <PrivacySelector
                 value={formData.disclose.pronouns}
@@ -750,7 +780,10 @@ const ProfileSettingsForm = ({
                 }
               />
               {errors?.discloseEmail && (
-                <InputError error={errors.discloseEmail} />
+                <InputError
+                  id={aria.id("discloseEmail")}
+                  error={errors.discloseEmail}
+                />
               )}
             </div>
           )}
@@ -779,6 +812,7 @@ const ProfileSettingsForm = ({
               )}
             </div>
             <input
+              {...aria.props("phone", errors?.phone)}
               type="tel"
               id="phone"
               name="phone"
@@ -792,7 +826,9 @@ const ProfileSettingsForm = ({
               )}
               placeholder="add your phone number"
             />
-            {errors?.phone && <InputError error={errors.phone} />}
+            {errors?.phone && (
+              <InputError id={aria.id("phone")} error={errors.phone} />
+            )}
             {!isAdminOnly && (
               <PrivacySelector
                 value={formData.disclose.phone}
@@ -823,6 +859,7 @@ const ProfileSettingsForm = ({
             )}
           </div>
           <textarea
+            {...aria.props("blurb", errors?.blurb)}
             id="blurb"
             name="blurb"
             autoComplete="off"
@@ -842,7 +879,9 @@ const ProfileSettingsForm = ({
             style={{ marginBottom: "-8px" }}
           />
 
-          {errors?.blurb && <InputError error={errors.blurb} />}
+          {errors?.blurb && (
+            <InputError id={aria.id("blurb")} error={errors.blurb} />
+          )}
           {!isAdminOnly && (
             <PrivacySelector
               value={formData.disclose.blurb}

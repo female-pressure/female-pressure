@@ -9,7 +9,7 @@ import InfoBubble from "@/components/shared/InfoBubble"
 import SubmitButton from "@/components/form/SubmitButton"
 import ProfileUrlCopy from "@/components/shared/ProfileUrlCopy"
 import FormFlash from "@/components/shared/FormFlash"
-import InputError from "@/components/form/InputError"
+import InputError, { fieldAria } from "@/components/form/InputError"
 import { useResettableActionState } from "@/hooks/action"
 
 import { updateDisplayName } from "./actions"
@@ -17,6 +17,8 @@ import { slugPreview } from "@/lib/actions/slugPreview"
 import { displayNameValidator } from "@/lib/validation/validators"
 
 import styles from "@/components/form/Form.module.scss"
+
+const aria = fieldAria("display-name")
 
 interface Props {
   profile: Member
@@ -199,6 +201,7 @@ const DisplayNameForm = ({ profile, slugChangeInterval }: Props) => {
           </InfoBubble>
         </div>
         <input
+          {...aria.props("displayName", errors?.displayName)}
           type="text"
           name="displayName"
           value={inputDisplayName}
@@ -215,7 +218,9 @@ const DisplayNameForm = ({ profile, slugChangeInterval }: Props) => {
               : "enter new display / artist name"
           }
         />
-        {errors?.displayName && <InputError error={errors.displayName} />}
+        {errors?.displayName && (
+          <InputError id={aria.id("displayName")} error={errors.displayName} />
+        )}
         <button
           type="button"
           className={classNames(styles.submitButton, styles.accountSettings)}
