@@ -18,6 +18,7 @@ import {
 } from "@/lib/validation/errorMessages"
 import {
   buildAdminProfileSchema,
+  profileEntryNameSchema,
   yearDeceasedSchema,
 } from "@/lib/validation/schemas"
 import { useScrollToField } from "@/hooks/useScrollToField"
@@ -25,7 +26,6 @@ import { fieldsWithDuplicates } from "@/lib/validation/duplicates"
 import {
   firstYearDeceased,
   latestYearDeceased,
-  profileSettingsValidators as fieldValidators,
 } from "@/lib/validation/validators"
 
 import { useResettableActionState } from "@/hooks/action"
@@ -563,7 +563,7 @@ const AdminProfileEditForm = ({
                 refusedRow={refusedRow?.bands}
                 errorId={aria.id("bands")}
                 onValidate={(value) => {
-                  const result = fieldValidators.bandName.safeParse(value)
+                  const result = profileEntryNameSchema.safeParse(value)
                   return result.success
                     ? null
                     : result.error.issues[0]?.message || "invalid value"

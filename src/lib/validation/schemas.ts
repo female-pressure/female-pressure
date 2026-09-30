@@ -59,6 +59,9 @@ export const passwordForgotSchema = object({
   email: emailAddressValidator,
 })
 
+// an alias, band or affiliation name
+export const profileEntryNameSchema = stringMax(50).min(1, nonEmptyNameError)
+
 export const memberProfileSettingsSchema = object({
   firstName: stringMax(50).min(1, firstNameRequiredError),
   // required here as in the join form: a migrated member without a last name
@@ -71,16 +74,16 @@ export const memberProfileSettingsSchema = object({
   blurb: nullable(
     string().max(303, "the maximum length of the blurb is 303 characters")
   ),
-  aliases: nullable(array(stringMax(50).min(1, nonEmptyNameError))),
+  aliases: nullable(array(profileEntryNameSchema)),
   affiliations: nullable(
     array(
       object({
-        name: stringMax(50).min(1, nonEmptyNameError),
+        name: profileEntryNameSchema,
         url: nullable(urlValidator),
       })
     )
   ),
-  bands: nullable(array(stringMax(50).min(1, nonEmptyNameError))),
+  bands: nullable(array(profileEntryNameSchema)),
   locations: array(
     object({
       geoId: union([number().transform((n) => n.toString()), string()]),

@@ -378,12 +378,6 @@ const optionalEmailAddressValidator = nullable(
       }
     })
 )
-const profileSettingsValidators = {
-  affiliation: stringMax(50),
-  alias: stringMax(50),
-  bandName: stringMax(50),
-}
-
 export {
   bookingNameValidator,
   bookingRegionValidator,
@@ -399,7 +393,6 @@ export {
   optionalEmailAddressValidator,
   passwordValidator,
   phoneValidator,
-  profileSettingsValidators,
   slugCountValidator,
   slugValidator,
   stringMax,

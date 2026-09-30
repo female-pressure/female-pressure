@@ -10,10 +10,10 @@ import {
 } from "@/lib/validation/errorMessages"
 import {
   normalizeWebLink,
-  profileSettingsValidators,
   urlKey,
   urlValidator,
 } from "@/lib/validation/validators"
+import { profileEntryNameSchema } from "@/lib/validation/schemas"
 
 import InputError, { invalidAria } from "./InputError"
 import ErrorMark from "./ErrorMark"
@@ -66,7 +66,7 @@ const isValidUrl = (url: string | null | undefined): boolean =>
 // the rule the schema applies to an affiliation name, so the row says what the
 // note above the save button would otherwise only point at
 const nameRuleError = (name: string): string | null => {
-  const result = profileSettingsValidators.affiliation.safeParse(name)
+  const result = profileEntryNameSchema.safeParse(name)
   return result.success
     ? null
     : (result.error.issues[0]?.message ?? "invalid value")

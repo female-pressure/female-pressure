@@ -8,15 +8,12 @@ import type FormError from "@/interfaces/FormError"
 import type { WebLink } from "@/interfaces/models/webLink"
 
 import { deleteKey } from "@/lib/object"
+import { aliasMatchesDisplayNameError } from "@/lib/validation/errorMessages"
 import {
-  aliasMatchesDisplayNameError,
-  nonEmptyNameError,
-} from "@/lib/validation/errorMessages"
-import { memberProfileSettingsSchema } from "@/lib/validation/schemas"
-import {
-  normalizePhone,
-  profileSettingsValidators as fieldValidators,
-} from "@/lib/validation/validators"
+  memberProfileSettingsSchema,
+  profileEntryNameSchema,
+} from "@/lib/validation/schemas"
+import { normalizePhone } from "@/lib/validation/validators"
 
 import { useClickOutside } from "./useClickOutside"
 
@@ -60,11 +57,12 @@ function useProfileFormFields({
   const aliasValidator = useMemo(() => {
     const trimmedDisplayName = profile.displayName?.trim() ?? ""
     const normalizedDisplayName = trimmedDisplayName.toLowerCase()
-    return fieldValidators.alias
-      .refine((value) => value.trim().toLowerCase() !== normalizedDisplayName, {
+    return profileEntryNameSchema.refine(
+      (value) => value.trim().toLowerCase() !== normalizedDisplayName,
+      {
         message: aliasMatchesDisplayNameError,
-      })
-      .refine((value) => value.trim() !== "", { message: nonEmptyNameError })
+      }
+    )
   }, [profile.displayName])
 
   const locationRef = useRef<HTMLDivElement>(null)

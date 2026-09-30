@@ -17,10 +17,10 @@ import {
 import {
   memberProfileSettingsSchema,
   adminOnlyProfileSettingsSchema,
+  profileEntryNameSchema,
 } from "@/lib/validation/schemas"
 import { useScrollToField } from "@/hooks/useScrollToField"
 import { fieldsWithDuplicates } from "@/lib/validation/duplicates"
-import { profileSettingsValidators as fieldValidators } from "@/lib/validation/validators"
 
 import { useResettableActionState } from "@/hooks/action"
 import { useProfileFormFields } from "@/hooks/useProfileFormFields"
@@ -420,7 +420,7 @@ const ProfileSettingsForm = ({
                 refusedRow={refusedRow?.bands}
                 errorId={aria.id("bands")}
                 onValidate={(value) => {
-                  const result = fieldValidators.bandName.safeParse(value)
+                  const result = profileEntryNameSchema.safeParse(value)
                   return result.success
                     ? null
                     : result.error.issues[0]?.message || "invalid value"
