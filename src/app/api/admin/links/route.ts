@@ -9,16 +9,11 @@ import {
   updateLink,
 } from "@/db/models/linksModel"
 import { requireAdminSection } from "@/lib/auth-server"
-import { urlValidator } from "@/lib/validation/validators"
 import { adminErrorMessage } from "@/lib/validation/databaseErrors"
 import { changedMeanwhileError } from "@/lib/validation/errorMessages"
+import { linkSchema } from "@/lib/validation/schemas"
 
-const linkSaveSchema = z.object({
-  category: z.string().trim().min(1),
-  link_name: z.string().trim().min(1),
-  link: urlValidator,
-  language: z.string().trim().min(1),
-})
+const nameTaken = "a link with that name already exists in this category"
 
 const linkKeySchema = z.object({
   category: z.string().trim().min(1),
@@ -31,7 +26,7 @@ export async function POST(req: NextRequest) {
     return denied
   }
   try {
-    const parsed = linkSaveSchema.safeParse(await req.json())
+    const parsed = linkSchema.safeParse(await req.json())
     if (!parsed.success) {
       return NextResponse.json(
         { error: parsed.error.issues[0]?.message ?? "invalid link data" },
@@ -42,13 +37,15 @@ export async function POST(req: NextRequest) {
     const item = parsed.data
     if (!(await categoryExists(item.category))) {
       return NextResponse.json(
-        { error: "selected category does not exist" },
+        {
+          error: "this category doesn't exist any more, please reload the page",
+        },
         { status: 400 }
       )
     }
     if (await linkExists(item.category, item.link_name)) {
       return NextResponse.json(
-        { error: "a link with that name already exists in this category" },
+        { error: nameTaken, errors: { link_name: [nameTaken] } },
         { status: 409 }
       )
     }
@@ -74,7 +71,7 @@ export async function PUT(req: NextRequest) {
         // the version the form loaded, so a save cannot overwrite a change made
         // since [src/db/rowVersion.ts]
         original: linkKeySchema.extend({ version: z.string().min(1) }),
-        item: linkSaveSchema,
+        item: linkSchema,
       })
       .safeParse(await req.json())
     if (!parsed.success) {
@@ -87,7 +84,9 @@ export async function PUT(req: NextRequest) {
     const { original, item } = parsed.data
     if (!(await categoryExists(item.category))) {
       return NextResponse.json(
-        { error: "selected category does not exist" },
+        {
+          error: "this category doesn't exist any more, please reload the page",
+        },
         { status: 400 }
       )
     }
@@ -97,7 +96,7 @@ export async function PUT(req: NextRequest) {
       original.link_name !== item.link_name
     if (keyChanged && (await linkExists(item.category, item.link_name))) {
       return NextResponse.json(
-        { error: "a link with that name already exists in this category" },
+        { error: nameTaken, errors: { link_name: [nameTaken] } },
         { status: 409 }
       )
     }

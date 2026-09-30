@@ -30,6 +30,7 @@ type Props = {
   // even when the field is not focused (e.g. after a soundcloud fetch fills
   // the name). left undefined by callers that don't need it.
   searchToken?: number
+  clearable?: boolean
 }
 
 const MemberSearchField = ({
@@ -45,6 +46,7 @@ const MemberSearchField = ({
   error = false,
   errorId,
   searchToken,
+  clearable,
 }: Props) => {
   const containerRef = useRef<HTMLDivElement>(null)
   const requestRef = useRef<AbortController | null>(null)
@@ -179,6 +181,7 @@ const MemberSearchField = ({
           type="full-width"
           error={error}
           errorId={errorId}
+          clearable={clearable}
         />
       </div>
 

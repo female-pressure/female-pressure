@@ -104,7 +104,7 @@ const WebLinkGroupField = (props: Props) => {
 
     const result = urlValidator.safeParse(value)
     if (!result.success) {
-      setCurrentLinkError(invalidUrlError)
+      setCurrentLinkError(result.error.issues[0].message)
       return false
     }
 
@@ -154,7 +154,7 @@ const WebLinkGroupField = (props: Props) => {
 
     const result = urlValidator.safeParse(trimmed)
     if (!result.success) {
-      return invalidUrlError
+      return result.error.issues[0].message
     }
 
     return null
@@ -363,6 +363,8 @@ const WebLinkGroupField = (props: Props) => {
                 (hasLinksMinError || currentLinkError) &&
                   addableStyles.errorState
               )}
+              // otherwise the input's blur checks the text before this click
+              onMouseDown={(e) => e.preventDefault()}
               onClick={(e) => {
                 // the link cannot be added, so the button clears it instead
                 if (currentLinkError) {

@@ -224,7 +224,7 @@ const podcastHtmlField = () =>
   z
     .string()
     .trim()
-    .min(1)
+    .min(1, "please enter a description")
     .superRefine((value, ctx) => {
       for (const problem of validatePodcastHtml(value)) {
         ctx.addIssue({ code: "custom", message: problem })
@@ -235,7 +235,7 @@ const podcastHtmlField = () =>
 const podcastTracklistField = () =>
   z
     .array(z.string().trim().min(1))
-    .min(1)
+    .min(1, "please enter the tracklist")
     .superRefine((lines, ctx) => {
       lines.forEach((line, index) => {
         for (const problem of validatePodcastHtml(line)) {

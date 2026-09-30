@@ -5,14 +5,16 @@ import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 
 import CustomSelect from "@/components/form/CustomSelect"
-import WebLinkGroupField from "@/components/form/WebLinkGroupField"
-import type { WebLink } from "@/interfaces/models/webLink"
+import InputError, { fieldAria } from "@/components/form/InputError"
+import WebLinkField from "@/components/form/WebLinkField"
 import formStyles from "@/components/form/Form.module.scss"
 import Flash from "@/components/shared/Flash"
 import { useFlash } from "@/hooks/useFlash"
 import type PressReview from "@/interfaces/models/pressReview"
 import type { Country } from "@/db/models/geoModel"
-import { isValidDate } from "@/lib/validation/validators"
+import { deleteKey } from "@/lib/object"
+import { pressReviewSchema } from "@/lib/validation/schemas"
+import type FormError from "@/interfaces/FormError"
 
 import styles from "./EditPressReviewForm.module.scss"
 import type { MediaDomain } from "@/interfaces/models/mediaDomain"
@@ -28,7 +30,7 @@ type PressFormState = {
   journal: string
   iso2: string
   article: string
-  artLinks: WebLink[]
+  artLink: string
   author: string
 }
 
@@ -45,7 +47,7 @@ const emptyForm = (): PressFormState => ({
   journal: "",
   iso2: "",
   article: "",
-  artLinks: [],
+  artLink: "",
   author: "",
 })
 
@@ -54,7 +56,7 @@ const itemToForm = (item: PressReview): PressFormState => ({
   journal: item.journal,
   iso2: item.iso2 ?? "",
   article: item.article,
-  artLinks: item.art_link ? [{ url: item.art_link, service: null }] : [],
+  artLink: item.art_link ?? "",
   author: item.author ?? "",
 })
 
@@ -69,12 +71,15 @@ const EditPressReviewForm = ({
   const [form, setForm] = useState<PressFormState>(emptyForm)
   const { flash, clearFlash, showSuccess, showError } = useFlash()
   const [isSaving, setIsSaving] = useState(false)
+  const [errors, setErrors] = useState<FormError>({})
+  const aria = fieldAria("press-form")
 
   useEffect(() => {
     if (!itemToEdit) {
       return
     }
     setForm(itemToForm(itemToEdit))
+    setErrors({})
     clearFlash()
   }, [itemToEdit])
 
@@ -82,8 +87,12 @@ const EditPressReviewForm = ({
     setForm((current) => ({ ...current, ...patch }))
   }
 
+  const clearError = (field: string) =>
+    setErrors((prev) => deleteKey(prev, field))
+
   const resetForm = () => {
     setForm(emptyForm())
+    setErrors({})
     clearFlash()
   }
 
@@ -95,31 +104,20 @@ const EditPressReviewForm = ({
   const handleSave = async () => {
     clearFlash()
 
-    const date = form.date.trim()
-    const journal = form.journal.trim()
-    const article = form.article.trim()
-
-    if (!isValidDate(date)) {
-      showError("please enter a valid date as yyyy-mm-dd")
+    const parsed = pressReviewSchema.safeParse({
+      date: form.date,
+      journal: form.journal,
+      article: form.article,
+      art_link: form.artLink,
+      iso2: form.iso2,
+      author: form.author,
+    })
+    if (!parsed.success) {
+      setErrors(parsed.error.flatten((i) => i.message).fieldErrors)
       return
     }
-    if (!journal) {
-      showError("please enter the medium / journal")
-      return
-    }
-    if (!article) {
-      showError("please enter the article or broadcast title")
-      return
-    }
-
-    const item = {
-      date,
-      journal,
-      article,
-      art_link: form.artLinks[0]?.url ?? null,
-      iso2: form.iso2 || null,
-      author: form.author.trim() || null,
-    }
+    setErrors({})
+    const item = parsed.data
 
     setIsSaving(true)
     try {
@@ -141,15 +139,26 @@ const EditPressReviewForm = ({
         body: JSON.stringify(body),
       })
 
-      const data = (await response.json()) as { error?: string }
+      const data = (await response.json()) as {
+        error?: string
+        errors?: FormError
+      }
       if (!response.ok) {
-        showError(data.error ?? "failed to save press item")
+        if (data.errors) {
+          setErrors(data.errors)
+        }
+        if (
+          !data.errors ||
+          Object.values(data.errors).every((messages) => !messages.length)
+        ) {
+          showError(data.error ?? "failed to save press item")
+        }
         return
       }
 
       showSuccess(itemToEdit ? "press item updated" : "press item saved")
       setForm(emptyForm())
-      onSaved({ date: item.date, journal, article })
+      onSaved({ date: item.date, journal: item.journal, article: item.article })
       router.refresh()
     } catch (saveError) {
       showError(
@@ -177,11 +186,20 @@ const EditPressReviewForm = ({
           id="press_date"
           type="text"
           value={form.date}
-          onChange={(event) => updateForm({ date: event.target.value })}
+          onChange={(event) => {
+            updateForm({ date: event.target.value })
+            clearError("date")
+          }}
           placeholder="yyyy-mm-dd"
           autoComplete="off"
-          className={classnames(formStyles.input, styles.dateInput)}
+          className={classnames(formStyles.input, styles.dateInput, {
+            [formStyles.inputError]: errors.date,
+          })}
+          {...aria.props("date", errors.date)}
         />
+        {errors.date && (
+          <InputError id={aria.id("date")} error={errors.date.slice(0, 1)} />
+        )}
       </div>
 
       <div className={styles.mediumCountryRow}>
@@ -194,10 +212,22 @@ const EditPressReviewForm = ({
             id="press_journal"
             type="text"
             value={form.journal}
-            onChange={(event) => updateForm({ journal: event.target.value })}
+            onChange={(event) => {
+              updateForm({ journal: event.target.value })
+              clearError("journal")
+            }}
             placeholder="enter name of medium"
-            className={classnames(formStyles.input, styles.wideInput)}
+            className={classnames(formStyles.input, styles.wideInput, {
+              [formStyles.inputError]: errors.journal,
+            })}
+            {...aria.props("journal", errors.journal)}
           />
+          {errors.journal && (
+            <InputError
+              id={aria.id("journal")}
+              error={errors.journal.slice(0, 1)}
+            />
+          )}
         </div>
 
         <div className={formStyles.formGroup}>
@@ -222,22 +252,40 @@ const EditPressReviewForm = ({
           id="press_article"
           type="text"
           value={form.article}
-          onChange={(event) => updateForm({ article: event.target.value })}
+          onChange={(event) => {
+            updateForm({ article: event.target.value })
+            clearError("article")
+          }}
           placeholder="enter title of the piece"
-          className={classnames(formStyles.input, styles.wideInput)}
+          className={classnames(formStyles.input, styles.wideInput, {
+            [formStyles.inputError]: errors.article,
+          })}
+          {...aria.props("article", errors.article)}
         />
+        {errors.article && (
+          <InputError
+            id={aria.id("article")}
+            error={errors.article.slice(0, 1)}
+          />
+        )}
       </div>
 
       <div className={formStyles.formGroup}>
-        <span className={formStyles.label}>article link</span>
+        <label htmlFor="press_art_link" className={formStyles.label}>
+          article link
+        </label>
         <div className={styles.linkField}>
-          <WebLinkGroupField
+          <WebLinkField
+            id="press_art_link"
+            value={form.artLink}
+            onChange={(artLink) => {
+              updateForm({ artLink })
+              clearError("art_link")
+            }}
             mediaDomains={mediaDomains}
-            links={form.artLinks}
-            setLinks={(artLinks) => updateForm({ artLinks })}
-            maxFields={1}
             placeholder="add a web link"
-            sortable={false}
+            error={errors.art_link?.[0]}
+            errorId={aria.id("art_link")}
           />
         </div>
       </div>
@@ -250,10 +298,22 @@ const EditPressReviewForm = ({
           id="press_author"
           type="text"
           value={form.author}
-          onChange={(event) => updateForm({ author: event.target.value })}
+          onChange={(event) => {
+            updateForm({ author: event.target.value })
+            clearError("author")
+          }}
           placeholder="enter author / interviewer / creator"
-          className={classnames(formStyles.input, styles.wideInput)}
+          className={classnames(formStyles.input, styles.wideInput, {
+            [formStyles.inputError]: errors.author,
+          })}
+          {...aria.props("author", errors.author)}
         />
+        {errors.author && (
+          <InputError
+            id={aria.id("author")}
+            error={errors.author.slice(0, 1)}
+          />
+        )}
       </div>
 
       <button

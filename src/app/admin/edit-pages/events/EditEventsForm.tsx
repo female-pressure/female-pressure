@@ -7,12 +7,14 @@ import { useRouter } from "next/navigation"
 import type { Route } from "next"
 
 import formStyles from "@/components/form/Form.module.scss"
-import InputError, { fieldAria } from "@/components/form/InputError"
+import InputError, {
+  fieldAria,
+  invalidAria,
+} from "@/components/form/InputError"
 import CitySearchField from "@/components/form/CitySearchField"
 import MemberSearchField from "@/components/form/MemberSearchField"
 import PresetOrCustomField from "@/components/form/PresetOrCustomField"
-import WebLinkGroupField from "@/components/form/WebLinkGroupField"
-import type { WebLink } from "@/interfaces/models/webLink"
+import WebLinkField from "@/components/form/WebLinkField"
 import DragHandle from "@/components/shared/DragHandle"
 import Flash from "@/components/shared/Flash"
 import { useFlash } from "@/hooks/useFlash"
@@ -26,7 +28,8 @@ import MaskedIcon from "@/components/shared/MaskedIcon"
 import addSymbol from "../../../../../public/symbols/addSymbol.svg"
 import { buildUrl } from "@/lib/app"
 import { COMING_SOON_INFO, COMING_SOON_LABEL } from "@/lib/events"
-import { isValidDate } from "@/lib/validation/validators"
+import { deleteKey } from "@/lib/object"
+import { eventSchema } from "@/lib/validation/schemas"
 import { makeId } from "@/lib/id"
 
 import styles from "./events.module.scss"
@@ -50,10 +53,10 @@ type EventFormState = {
   date: string
   event: string
   location: string
-  locationLinks: WebLink[]
+  locLink: string
   city: string
   info: string
-  infoLinks: WebLink[]
+  infoLink: string
   infoComingSoon: boolean
   startWord: string | null
   trailingWord: string
@@ -80,10 +83,10 @@ const emptyForm = (): EventFormState => ({
   date: "",
   event: "",
   location: "",
-  locationLinks: [],
+  locLink: "",
   city: "",
   info: "",
-  infoLinks: [],
+  infoLink: "",
   infoComingSoon: false,
   startWord: null,
   trailingWord: "",
@@ -94,10 +97,10 @@ const eventToForm = (event: Events): EventFormState => ({
   date: event.date.slice(0, 10),
   event: event.event,
   location: event.location,
-  locationLinks: event.loc_link ? [{ url: event.loc_link, service: null }] : [],
+  locLink: event.loc_link ?? "",
   city: event.city ?? "",
   info: event.info === COMING_SOON_INFO ? "" : (event.info ?? ""),
-  infoLinks: event.info_link ? [{ url: event.info_link, service: null }] : [],
+  infoLink: event.info_link ?? "",
   infoComingSoon: event.info === COMING_SOON_INFO,
   startWord: event.start_word,
   trailingWord: (event.lineup[event.lineup.length - 1]?.delimiter ?? "").trim(),
@@ -130,6 +133,10 @@ const EditEventsForm = ({
   const [form, setForm] = useState<EventFormState>(emptyForm)
   const [draft, setDraft] = useState<Draft>(emptyDraft)
   const [errors, setErrors] = useState<FormError>({})
+  // per lineup row: which of its fields the schema refused, and why
+  const [refusedArtists, setRefusedArtists] = useState<
+    Record<string, { field: "artist" | "connector"; message: string }>
+  >({})
   const formRef = useRef<HTMLFormElement>(null)
   const { scrollToFirstField } = useScrollToField(formRef)
   const { flash, clearFlash, showSuccess, showError } = useFlash()
@@ -139,6 +146,7 @@ const EditEventsForm = ({
     setForm(eventToEdit ? eventToForm(eventToEdit) : emptyForm())
     setDraft(emptyDraft())
     setErrors({})
+    setRefusedArtists({})
     clearFlash()
   }, [eventToEdit])
 
@@ -225,59 +233,71 @@ const EditEventsForm = ({
     }
   }
 
-  const validate = (): FormError => {
-    const next: FormError = {}
-    if (!form.date.trim()) {
-      next.date = ["please enter a date"]
-    } else if (!isValidDate(form.date)) {
-      next.date = ["please enter a valid date as yyyy-mm-dd"]
-    }
-    if (!form.event.trim()) {
-      next.event = ["please enter an event title"]
-    }
-    if (!form.location.trim()) {
-      next.location = ["please enter a venue or radio station"]
-    }
-    if (form.artists.filter(({ artist }) => artist.trim()).length === 0) {
-      next.artists = ["please add at least one artist"]
-    }
-    return next
-  }
-
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     clearFlash()
 
-    const validationErrors = validate()
-    if (Object.keys(validationErrors).length > 0) {
-      setErrors(validationErrors)
-      scrollToFirstField(Object.keys(validationErrors))
-      return
-    }
-    setErrors({})
-    setIsSaving(true)
-
     const committed = form.artists.filter(({ artist }) => artist.trim())
     // the API expects a "connector before this artist"; derive it from the
     // previous artist's trailing delimiter (last artist's delimiter is dropped)
-    const artists = committed.map(({ artist, selectedMember }, index) => ({
-      artist: artist.trim(),
-      member_id: selectedMember?.member_id ?? null,
-      connector: index === 0 ? null : committed[index - 1].delimiter,
-    }))
-
-    const payload = {
+    const parsed = eventSchema.safeParse({
       date: form.date,
-      event: form.event.trim(),
-      location: form.location.trim(),
-      loc_link: form.locationLinks[0]?.url ?? null,
-      city: form.city.trim() || null,
-      info: form.infoComingSoon ? COMING_SOON_INFO : form.info.trim() || null,
-      info_link: form.infoComingSoon ? null : (form.infoLinks[0]?.url ?? null),
+      event: form.event,
+      location: form.location,
+      loc_link: form.locLink,
+      city: form.city,
+      info: form.infoComingSoon ? COMING_SOON_INFO : form.info,
+      info_link: form.infoComingSoon ? null : form.infoLink,
       start_word: form.startWord,
-      trailing_word: form.trailingWord.trim() || null,
-      artists,
+      trailing_word: form.trailingWord,
+      artists: committed.map(({ artist, selectedMember }, index) => ({
+        artist,
+        member_id: selectedMember?.member_id ?? null,
+        connector: index === 0 ? null : committed[index - 1].delimiter,
+      })),
+    })
+    if (!parsed.success) {
+      const fieldErrors: FormError = {
+        ...parsed.error.flatten((i) => i.message).fieldErrors,
+      }
+      delete fieldErrors.artists
+      const refused: typeof refusedArtists = {}
+      const lineupErrors: string[] = []
+      parsed.error.issues.forEach(({ path, message }) => {
+        if (path[0] !== "artists") {
+          return
+        }
+        if (typeof path[1] !== "number") {
+          lineupErrors.push(message)
+          return
+        }
+        // a connector is chosen on the row before the artist it precedes
+        const row =
+          path[2] === "connector" ? committed[path[1] - 1] : committed[path[1]]
+        if (row && !refused[row.id]) {
+          refused[row.id] = {
+            field: path[2] === "connector" ? "connector" : "artist",
+            message,
+          }
+        }
+      })
+      setErrors(
+        lineupErrors.length
+          ? { ...fieldErrors, artists: lineupErrors }
+          : fieldErrors
+      )
+      setRefusedArtists(refused)
+      // the trailing word field is too narrow for a message underneath
+      if (fieldErrors.trailing_word) {
+        showError(fieldErrors.trailing_word[0])
+      }
+      scrollToFirstField(Object.keys(fieldErrors))
+      return
     }
+    setErrors({})
+    setRefusedArtists({})
+    setIsSaving(true)
+    const payload = parsed.data
 
     try {
       const response = await fetch("/api/admin/events", {
@@ -297,10 +317,21 @@ const EditEventsForm = ({
             : payload
         ),
       })
-      const data = (await response.json()) as { error?: string }
+      const data = (await response.json()) as {
+        error?: string
+        errors?: FormError
+      }
 
       if (!response.ok) {
-        showError(data.error ?? "failed to save event")
+        if (data.errors) {
+          setErrors(data.errors)
+        }
+        if (
+          !data.errors ||
+          Object.values(data.errors).every((messages) => !messages.length)
+        ) {
+          showError(data.error ?? "failed to save event")
+        }
         return
       }
 
@@ -321,6 +352,9 @@ const EditEventsForm = ({
       setIsSaving(false)
     }
   }
+
+  // only an empty lineup marks the add field; a refused name marks its own row
+  const artistsMissing = !!errors.artists && form.artists.length === 0
 
   const connectorOptions = connectors.map((connector) => ({
     value: connector,
@@ -424,15 +458,21 @@ const EditEventsForm = ({
           )}
         </div>
 
-        <div className={formStyles.formGroup}>
-          <span className={formStyles.label}>venue / radio link</span>
-          <WebLinkGroupField
+        <div className={formStyles.formGroup} data-field="loc_link">
+          <label htmlFor="event_loc_link" className={formStyles.label}>
+            venue / radio link
+          </label>
+          <WebLinkField
+            id="event_loc_link"
+            value={form.locLink}
+            onChange={(locLink) => {
+              updateForm({ locLink })
+              clearError("loc_link")
+            }}
             mediaDomains={mediaDomains}
-            links={form.locationLinks}
-            setLinks={(locationLinks) => updateForm({ locationLinks })}
-            maxFields={1}
             placeholder="add a web link"
-            sortable={false}
+            error={errors.loc_link?.[0]}
+            errorId={aria.id("loc_link")}
           />
         </div>
 
@@ -446,7 +486,7 @@ const EditEventsForm = ({
 
         <div />
 
-        <div className={formStyles.formGroup}>
+        <div className={formStyles.formGroup} data-field="info">
           <div className={styles.infoModeToggle} role="group">
             <button
               type="button"
@@ -470,46 +510,79 @@ const EditEventsForm = ({
             </button>
           </div>
           {!form.infoComingSoon && (
-            <input
-              id="event_info"
-              type="text"
-              value={form.info}
-              onChange={(event) => updateForm({ info: event.target.value })}
-              placeholder="enter name of info page"
-              className={formStyles.input}
-            />
+            <>
+              <input
+                id="event_info"
+                type="text"
+                value={form.info}
+                onChange={(event) => {
+                  updateForm({ info: event.target.value })
+                  clearError("info")
+                }}
+                placeholder="enter name of info page"
+                className={classnames(formStyles.input, {
+                  [formStyles.inputError]: errors.info,
+                })}
+                {...aria.props("info", errors.info)}
+              />
+              {errors.info && (
+                <InputError id={aria.id("info")} error={errors.info[0]} />
+              )}
+            </>
           )}
         </div>
 
         {!form.infoComingSoon && (
-          <div className={formStyles.formGroup}>
-            <span
+          <div className={formStyles.formGroup} data-field="info_link">
+            <label
+              htmlFor="event_info_link"
               className={classnames(formStyles.label, styles.infoLinkLabel)}
             >
               info link
-            </span>
-            <WebLinkGroupField
+              {form.info.trim() && (
+                <span className={formStyles.asterisk}>*</span>
+              )}
+            </label>
+            <WebLinkField
+              id="event_info_link"
+              value={form.infoLink}
+              onChange={(infoLink) => {
+                updateForm({ infoLink })
+                clearError("info_link")
+              }}
               mediaDomains={mediaDomains}
-              links={form.infoLinks}
-              setLinks={(infoLinks) => updateForm({ infoLinks })}
-              maxFields={1}
               placeholder="add a web link"
-              sortable={false}
+              error={errors.info_link?.[0]}
+              errorId={aria.id("info_link")}
             />
           </div>
         )}
       </div>
 
-      <div className={classnames(formStyles.formGroup, styles.fieldBlock)}>
-        <span className={formStyles.label}>lineup intro</span>
+      <div
+        className={classnames(formStyles.formGroup, styles.fieldBlock)}
+        data-field="start_word"
+      >
+        <span className={formStyles.label}>
+          lineup intro
+          <span className={formStyles.asterisk}>*</span>
+        </span>
         <PresetOrCustomField
           value={form.startWord}
-          onChange={(startWord) => updateForm({ startWord })}
+          onChange={(startWord) => {
+            updateForm({ startWord })
+            clearError("start_word")
+          }}
           options={INTRO_OPTIONS}
           size="wide"
           placeholder="select intro"
           customPlaceholder="type a custom intro"
+          error={!!errors.start_word}
+          errorId={aria.id("start_word")}
         />
+        {errors.start_word && (
+          <InputError id={aria.id("start_word")} error={errors.start_word[0]} />
+        )}
       </div>
 
       <div
@@ -556,6 +629,7 @@ const EditEventsForm = ({
                           } else {
                             updateArtistById(item.id, { artist: value })
                           }
+                          setRefusedArtists((rows) => deleteKey(rows, item.id))
                         }}
                         onSelect={(selectedMember) =>
                           updateArtistById(item.id, {
@@ -567,28 +641,44 @@ const EditEventsForm = ({
                           updateArtistById(item.id, { selectedMember: null })
                         }
                         placeholder="search or type an artist name"
+                        error={refusedArtists[item.id]?.field === "artist"}
+                        errorId={aria.id(`artist-${item.id}`)}
                       />
+                      {refusedArtists[item.id] && (
+                        <InputError
+                          id={aria.id(`artist-${item.id}`)}
+                          error={refusedArtists[item.id].message}
+                        />
+                      )}
                     </div>
                     <div className={styles.delimiterField}>
                       {isLast ? (
                         <input
                           type="text"
                           value={form.trailingWord}
-                          onChange={(event) =>
+                          onChange={(event) => {
                             updateForm({ trailingWord: event.target.value })
-                          }
+                            clearError("trailing_word")
+                          }}
                           placeholder="trailing word"
                           className={classnames(
                             formStyles.input,
-                            styles.trailingWordInput
+                            styles.trailingWordInput,
+                            { [formStyles.inputError]: errors.trailing_word }
                           )}
+                          {...invalidAria(!!errors.trailing_word)}
                         />
                       ) : (
                         <PresetOrCustomField
                           value={item.delimiter}
-                          onChange={(delimiter) =>
+                          onChange={(delimiter) => {
                             updateArtistById(item.id, { delimiter })
-                          }
+                            setRefusedArtists((rows) =>
+                              deleteKey(rows, item.id)
+                            )
+                          }}
+                          error={refusedArtists[item.id]?.field === "connector"}
+                          errorId={aria.id(`artist-${item.id}`)}
                           options={connectorOptions}
                           size="narrow"
                           placeholder="connector"
@@ -622,13 +712,14 @@ const EditEventsForm = ({
                 setDraft((current) => ({ ...current, selectedMember: null }))
               }
               placeholder="add an artist"
-              error={!!errors.artists}
+              clearable={false}
+              error={artistsMissing}
               errorId={aria.id("artists")}
               trailing={
                 <button
                   type="button"
                   className={classnames(styles.addArtistButton, {
-                    [styles.addArtistButtonError]: errors.artists,
+                    [styles.addArtistButtonError]: artistsMissing,
                   })}
                   onClick={commitDraft}
                   aria-label="add artist"
@@ -638,7 +729,7 @@ const EditEventsForm = ({
                     alt="add"
                     width={18}
                     height={18}
-                    color={errors.artists ? "white" : "black"}
+                    color={artistsMissing ? "white" : "black"}
                   />
                 </button>
               }
@@ -661,11 +752,11 @@ const EditEventsForm = ({
                   <p>
                     {form.event}
                     {form.event && form.location ? " @ " : null}
-                    {form.locationLinks[0]?.url && form.location ? (
+                    {form.locLink && form.location ? (
                       <a
                         className="clickLink"
-                        href={form.locationLinks[0].url}
-                        title={form.locationLinks[0].url}
+                        href={form.locLink}
+                        title={form.locLink}
                         target="_blank"
                         rel="noopener noreferrer"
                       >
@@ -710,11 +801,11 @@ const EditEventsForm = ({
                 ) : form.info ? (
                   <p>
                     more info at:{" "}
-                    {form.infoLinks[0]?.url ? (
+                    {form.infoLink ? (
                       <a
                         className="clickLink"
-                        href={form.infoLinks[0].url}
-                        title={form.infoLinks[0].url}
+                        href={form.infoLink}
+                        title={form.infoLink}
                         target="_blank"
                         rel="noopener noreferrer"
                       >
@@ -750,6 +841,7 @@ const EditEventsForm = ({
             setForm(emptyForm())
             setDraft(emptyDraft())
             setErrors({})
+            setRefusedArtists({})
             onCancelEdit()
           }}
           disabled={isSaving}

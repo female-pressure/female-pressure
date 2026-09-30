@@ -6,6 +6,10 @@ import { useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 
 import formStyles from "@/components/form/Form.module.scss"
+import InputError, {
+  fieldAria,
+  invalidAria,
+} from "@/components/form/InputError"
 import Flash from "@/components/shared/Flash"
 import { useFlash } from "@/hooks/useFlash"
 import AnimatedEye from "@/components/shared/AnimatedEye"
@@ -13,10 +17,14 @@ import InfoBubble from "@/components/shared/InfoBubble"
 import CharacterCounter from "@/components/form/CharacterCounter"
 import { buildAssetUrl } from "@/lib/app"
 import { ANIMATED_EYE_IMAGES } from "@/lib/projectImages"
+import { deleteKey } from "@/lib/object"
+import { projectSchema } from "@/lib/validation/schemas"
+import type FormError from "@/interfaces/FormError"
 import styles from "./EditProjectsForm.module.scss"
 import type { ProjectAdminRow, ProjectKey } from "@/db/models/projectsModel"
 
 const DESCRIPTION_MAX = 130
+const aria = fieldAria("project")
 
 type Props = {
   projectToEdit: ProjectAdminRow | null
@@ -60,6 +68,7 @@ const EditProjectsForm = ({ projectToEdit, onCancelEdit, onSaved }: Props) => {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
   const { flash, clearFlash, showSuccess, showError } = useFlash()
   const [isSaving, setIsSaving] = useState(false)
+  const [errors, setErrors] = useState<FormError>({})
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -67,6 +76,7 @@ const EditProjectsForm = ({ projectToEdit, onCancelEdit, onSaved }: Props) => {
       return
     }
     setForm(itemToForm(projectToEdit))
+    setErrors({})
     setImageFile(null)
     if (fileInputRef.current) {
       fileInputRef.current.value = ""
@@ -96,8 +106,12 @@ const EditProjectsForm = ({ projectToEdit, onCancelEdit, onSaved }: Props) => {
     }
   }
 
+  const clearError = (field: string) =>
+    setErrors((prev) => deleteKey(prev, field))
+
   const resetForm = () => {
     setForm(emptyForm())
+    setErrors({})
     clearFileInput()
     clearFlash()
   }
@@ -105,43 +119,32 @@ const EditProjectsForm = ({ projectToEdit, onCancelEdit, onSaved }: Props) => {
   const handleSave = async () => {
     clearFlash()
 
-    const yearFromText = form.year_from.trim()
-    const yearFrom = Number(yearFromText)
-    if (yearFromText === "" || !Number.isInteger(yearFrom)) {
-      showError("please enter a start year")
+    const parsed = projectSchema.safeParse(form)
+    const imageMissing = !projectToEdit && !imageFile
+    if (!parsed.success || imageMissing) {
+      const fieldErrors: FormError = parsed.success
+        ? {}
+        : { ...parsed.error.flatten((i) => i.message).fieldErrors }
+      if (imageMissing) {
+        fieldErrors.image = ["please choose an image for the project"]
+      }
+      setErrors(fieldErrors)
+      // the year fields are too narrow for a message underneath
+      const yearError = fieldErrors.year_from ?? fieldErrors.year_to
+      if (yearError) {
+        showError(yearError[0])
+      }
       return
     }
-    const yearToText = form.year_to.trim()
-    const yearTo = yearToText === "" ? null : Number(yearToText)
-    if (yearTo !== null && !Number.isInteger(yearTo)) {
-      showError("the end year must be a number")
-      return
-    }
-    if (yearTo !== null && yearTo < yearFrom) {
-      showError("the end year can't be before the start year")
-      return
-    }
-    const project = form.project.trim()
-    if (!project) {
-      showError("please enter the project name")
-      return
-    }
-    const description = form.description.trim()
-    if (!description) {
-      showError("please enter a description")
-      return
-    }
-    if (!projectToEdit && !imageFile) {
-      showError("please choose an image for the project")
-      return
-    }
+    setErrors({})
+    const { year_from: yearFrom, year_to: yearTo, project } = parsed.data
 
     const body = new FormData()
     body.set("year_from", String(yearFrom))
     body.set("year_to", yearTo === null ? "" : String(yearTo))
     body.set("project", project)
-    body.set("link", form.link.trim())
-    body.set("description", description)
+    body.set("link", parsed.data.link ?? "")
+    body.set("description", parsed.data.description)
     body.set("current", form.current ? "true" : "false")
     if (imageFile) {
       body.set("image", imageFile)
@@ -161,9 +164,20 @@ const EditProjectsForm = ({ projectToEdit, onCancelEdit, onSaved }: Props) => {
         method: projectToEdit ? "PUT" : "POST",
         body,
       })
-      const data = (await response.json()) as { error?: string }
+      const data = (await response.json()) as {
+        error?: string
+        errors?: FormError
+      }
       if (!response.ok) {
-        showError(data.error ?? "failed to save project")
+        if (data.errors) {
+          setErrors(data.errors)
+        }
+        if (
+          !data.errors ||
+          Object.values(data.errors).every((messages) => !messages.length)
+        ) {
+          showError(data.error ?? "failed to save project")
+        }
         return
       }
       showSuccess(projectToEdit ? "project updated" : "project saved")
@@ -209,10 +223,22 @@ const EditProjectsForm = ({ projectToEdit, onCancelEdit, onSaved }: Props) => {
             id="project_name"
             type="text"
             value={form.project}
-            onChange={(event) => updateForm({ project: event.target.value })}
+            onChange={(event) => {
+              updateForm({ project: event.target.value })
+              clearError("project")
+            }}
             placeholder="add a short project name"
-            className={classnames(formStyles.input, styles.nameInput)}
+            className={classnames(formStyles.input, styles.nameInput, {
+              [formStyles.inputError]: errors.project,
+            })}
+            {...aria.props("project", errors.project)}
           />
+          {errors.project && (
+            <InputError
+              id={aria.id("project")}
+              error={errors.project.slice(0, 1)}
+            />
+          )}
         </div>
         <div className={formStyles.formGroup}>
           <label htmlFor="project_year_from" className={formStyles.label}>
@@ -224,10 +250,16 @@ const EditProjectsForm = ({ projectToEdit, onCancelEdit, onSaved }: Props) => {
             type="text"
             inputMode="numeric"
             value={form.year_from}
-            onChange={(event) => updateForm({ year_from: event.target.value })}
+            onChange={(event) => {
+              updateForm({ year_from: event.target.value })
+              clearError("year_from")
+            }}
             placeholder="yyyy"
             autoComplete="off"
-            className={classnames(formStyles.input, styles.yearInput)}
+            className={classnames(formStyles.input, styles.yearInput, {
+              [formStyles.inputError]: errors.year_from,
+            })}
+            {...invalidAria(!!errors.year_from)}
           />
         </div>
         <div className={formStyles.formGroup}>
@@ -245,10 +277,16 @@ const EditProjectsForm = ({ projectToEdit, onCancelEdit, onSaved }: Props) => {
             type="text"
             inputMode="numeric"
             value={form.year_to}
-            onChange={(event) => updateForm({ year_to: event.target.value })}
+            onChange={(event) => {
+              updateForm({ year_to: event.target.value })
+              clearError("year_to")
+            }}
             placeholder="yyyy"
             autoComplete="off"
-            className={classnames(formStyles.input, styles.yearInput)}
+            className={classnames(formStyles.input, styles.yearInput, {
+              [formStyles.inputError]: errors.year_to,
+            })}
+            {...invalidAria(!!errors.year_to)}
           />
         </div>
       </div>
@@ -266,10 +304,19 @@ const EditProjectsForm = ({ projectToEdit, onCancelEdit, onSaved }: Props) => {
           id="project_link"
           type="text"
           value={form.link}
-          onChange={(event) => updateForm({ link: event.target.value })}
+          onChange={(event) => {
+            updateForm({ link: event.target.value })
+            clearError("link")
+          }}
           placeholder="add a link"
-          className={classnames(formStyles.input, styles.wideInput)}
+          className={classnames(formStyles.input, styles.wideInput, {
+            [formStyles.inputError]: errors.link,
+          })}
+          {...aria.props("link", errors.link)}
         />
+        {errors.link && (
+          <InputError id={aria.id("link")} error={errors.link.slice(0, 1)} />
+        )}
       </div>
 
       <div className={formStyles.formGroup}>
@@ -286,15 +333,26 @@ const EditProjectsForm = ({ projectToEdit, onCancelEdit, onSaved }: Props) => {
         <textarea
           id="project_description"
           value={form.description}
-          onChange={(event) => updateForm({ description: event.target.value })}
-          rows={3}
+          onChange={(event) => {
+            updateForm({ description: event.target.value })
+            clearError("description")
+          }}
+          rows={2}
           placeholder="add a description [about 20 words]…"
           className={classnames(
             formStyles.textarea,
             styles.wideInput,
-            styles.descriptionInput
+            styles.descriptionInput,
+            { [formStyles.inputError]: errors.description }
           )}
+          {...aria.props("description", errors.description)}
         />
+        {errors.description && (
+          <InputError
+            id={aria.id("description")}
+            error={errors.description.slice(0, 1)}
+          />
+        )}
         <CharacterCounter
           currentLength={form.description.length}
           maxLength={DESCRIPTION_MAX}
@@ -331,9 +389,10 @@ const EditProjectsForm = ({ projectToEdit, onCancelEdit, onSaved }: Props) => {
               ref={fileInputRef}
               type="file"
               accept=".svg,.png,.jpg,.jpeg,.webp,.gif,image/svg+xml,image/png,image/jpeg,image/webp,image/gif"
-              onChange={(event) =>
+              onChange={(event) => {
                 setImageFile(event.target.files?.[0] ?? null)
-              }
+                clearError("image")
+              }}
               className={styles.hiddenFileInput}
             />
           </label>
@@ -341,6 +400,9 @@ const EditProjectsForm = ({ projectToEdit, onCancelEdit, onSaved }: Props) => {
             <span className={styles.fileName}>{imageFile.name}</span>
           )}
         </div>
+        {errors.image && (
+          <InputError id={aria.id("image")} error={errors.image.slice(0, 1)} />
+        )}
         {(previewUrl || existingImg) && (
           <div className={styles.preview}>
             {previewUrl ? (

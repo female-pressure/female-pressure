@@ -6,7 +6,7 @@
 }
 
 .selectNarrow {
-  width: 135px;
+  width: v.$short-input-width;
 }
 
 .customStack {
@@ -21,8 +21,8 @@
 }
 
 .inputNarrow {
-  flex: 0 0 135px;
-  width: 135px;
+  flex: 0 0 v.$short-input-width;
+  width: v.$short-input-width;
 }
 
 .backButton {

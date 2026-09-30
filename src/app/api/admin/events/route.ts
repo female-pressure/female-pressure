@@ -9,47 +9,17 @@ import {
   updateEvent,
 } from "@/db/models/eventsModel"
 import { requireAdminSection } from "@/lib/auth-server"
-import { urlValidator } from "@/lib/validation/validators"
 import { adminErrorMessage } from "@/lib/validation/databaseErrors"
 import { changedMeanwhileError } from "@/lib/validation/errorMessages"
+import { eventSchema } from "@/lib/validation/schemas"
 
-const eventArtistSchema = z.object({
-  artist: z.string().trim().min(1),
-  member_id: z.number().int().positive().nullable(),
-  connector: z.string().min(1).nullable(),
-})
-
-const eventSaveSchema = z
-  .object({
-    date: z.iso.date(),
-    event: z.string().trim().min(1),
-    location: z.string().trim().min(1),
-    loc_link: urlValidator.nullable(),
-    city: z.string().trim().nullable(),
-    info: z.string().trim().nullable(),
-    info_link: urlValidator.nullable(),
-    start_word: z.string().trim().min(1),
-    trailing_word: z.string().trim().min(1).nullable(),
-    artists: z.array(eventArtistSchema).min(1),
-  })
-  .superRefine(({ artists }, ctx) => {
-    artists.forEach((artist, index) => {
-      if (index === 0 && artist.connector !== null) {
-        ctx.addIssue({
-          code: "custom",
-          message: "the first artist cannot have a connector",
-          path: ["artists", index, "connector"],
-        })
-      }
-      if (index > 0 && artist.connector === null) {
-        ctx.addIssue({
-          code: "custom",
-          message: "select a connector before each additional artist",
-          path: ["artists", index, "connector"],
-        })
-      }
-    })
-  })
+const exists = "this event already exists"
+// date, title and venue together identify an event
+const existsResponse = () =>
+  NextResponse.json(
+    { error: exists, errors: { date: [], event: [], location: [] } },
+    { status: 409 }
+  )
 
 const eventKeySchema = z.object({
   date: z.iso.date(),
@@ -58,7 +28,7 @@ const eventKeySchema = z.object({
 })
 
 const validateEventReferences = async (
-  event: z.infer<typeof eventSaveSchema>
+  event: z.infer<typeof eventSchema>
 ): Promise<string | null> => {
   const memberIds = event.artists.flatMap(({ member_id }) =>
     member_id ? [member_id] : []
@@ -76,7 +46,7 @@ export async function POST(req: NextRequest) {
     return denied
   }
   try {
-    const parsed = eventSaveSchema.safeParse(await req.json())
+    const parsed = eventSchema.safeParse(await req.json())
     if (!parsed.success) {
       return NextResponse.json(
         { error: parsed.error.issues[0]?.message ?? "invalid event data" },
@@ -95,10 +65,7 @@ export async function POST(req: NextRequest) {
     }
 
     if (await eventExists(event.date, event.event, event.location)) {
-      return NextResponse.json(
-        { error: "this event already exists" },
-        { status: 409 }
-      )
+      return existsResponse()
     }
 
     await insertEvent(event)
@@ -122,7 +89,7 @@ export async function PUT(req: NextRequest) {
         // the version the form loaded, so a save cannot overwrite a change made
         // since [src/db/rowVersion.ts]
         original: eventKeySchema.extend({ version: z.string().min(1) }),
-        event: eventSaveSchema,
+        event: eventSchema,
       })
       .safeParse(await req.json())
     if (!parsed.success) {
@@ -151,10 +118,7 @@ export async function PUT(req: NextRequest) {
       keyChanged &&
       (await eventExists(event.date, event.event, event.location))
     ) {
-      return NextResponse.json(
-        { error: "this event already exists" },
-        { status: 409 }
-      )
+      return existsResponse()
     }
 
     const outcome = await updateEvent(

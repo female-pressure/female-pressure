@@ -20,6 +20,11 @@ import Flash from "@/components/shared/Flash"
 import { useFlash } from "@/hooks/useFlash"
 import { useScrollToField } from "@/hooks/useScrollToField"
 import { applyHouseStyle } from "@/lib/houseStyle"
+import {
+  issuesByField,
+  podcastSchema,
+  podcastUpdateSchema,
+} from "@/lib/validation/schemas"
 import { prefersReducedMotion } from "@/lib/motion"
 import PodcastTextPreview from "./PodcastTextPreview"
 import UnsavedStepModal from "./UnsavedStepModal"
@@ -279,14 +284,34 @@ const EditPodcastForm = ({
     }
   }
 
+  const reportErrors = (errors: FieldErrors, message: string) => {
+    // the save from the unsaved-changes dialog was refused: close the dialog, so
+    // the fields the form marks underneath it can be seen
+    setPendingStep(null)
+    if (leaveRequested) {
+      onLeaveCancel?.()
+    }
+    const fields = Object.keys(errors)
+    const marked = fields.filter((field) => MARKED_FIELDS.includes(field))
+    const shownUnderFields =
+      marked.length === fields.length &&
+      fields.every((field) => errors[field].length > 0)
+    setFieldErrors(errors)
+    if (!shownUnderFields) {
+      showError(message)
+    }
+    if (marked.length > 0) {
+      scrollToFirstField(marked)
+    }
+  }
+
   // stepTarget loads that episode instead of returning to the list
   const handleSave = async (stepTarget: Podcast | null = null) => {
     clearFlash()
     setFieldErrors({})
-    setIsSaving(true)
 
     const formPayload = {
-      number: Number.parseInt(form.number, 10),
+      number: form.number,
       recording_artist: form.recording_artist.trim(),
       podcast_link:
         getPodcastEmbedSrc(form.podcast_link) ?? form.podcast_link.trim(),
@@ -309,6 +334,18 @@ const EditPodcastForm = ({
         }
       : formPayload
 
+    const checked = (
+      podcastToEdit ? podcastUpdateSchema : podcastSchema
+    ).safeParse(payload)
+    if (!checked.success) {
+      reportErrors(
+        issuesByField(checked.error),
+        checked.error.issues[0]?.message ?? "invalid podcast data"
+      )
+      return
+    }
+
+    setIsSaving(true)
     try {
       const endpoint = podcastToEdit
         ? `/api/admin/podcast/${podcastToEdit.number}/${podcastToEdit.is_special}`
@@ -316,7 +353,7 @@ const EditPodcastForm = ({
       const response = await fetch(endpoint, {
         method: podcastToEdit ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(checked.data),
       })
 
       const data = (await response.json()) as {
@@ -325,24 +362,7 @@ const EditPodcastForm = ({
       }
 
       if (!response.ok) {
-        // close the modal, so the marked fields behind it are visible
-        setPendingStep(null)
-        if (leaveRequested) {
-          onLeaveCancel?.()
-        }
-        const errors = data.errors ?? {}
-        const marked = Object.keys(errors).filter((field) =>
-          MARKED_FIELDS.includes(field)
-        )
-        setFieldErrors(errors)
-        // every problem is shown under its own field, so the flash only says
-        // to look. a field the form cannot mark keeps its message there.
-        if (marked.length > 0 && marked.length === Object.keys(errors).length) {
-          showError("please check the marked fields")
-          scrollToFirstField(marked)
-        } else {
-          showError(data.error ?? "failed to save podcast")
-        }
+        reportErrors(data.errors ?? {}, data.error ?? "failed to save podcast")
         return
       }
 
@@ -354,7 +374,10 @@ const EditPodcastForm = ({
         setPendingStep(null)
         stepTo(stepTarget)
       } else {
-        onSaved({ number: payload.number, is_special: payload.is_special })
+        onSaved({
+          number: checked.data.number,
+          is_special: checked.data.is_special,
+        })
       }
       router.refresh()
     } catch (saveError) {
@@ -529,6 +552,7 @@ const EditPodcastForm = ({
                 onChange={(event) => updateForm({ number: event.target.value })}
                 className={classnames(
                   formStyles.input,
+                  styles.numberInput,
                   styles.noSpinner,
                   !!errorsFor("number") && formStyles.inputError
                 )}
@@ -547,24 +571,26 @@ const EditPodcastForm = ({
             </div>
           </div>
 
-          <div className={formStyles.formGroup} data-field="cover_url">
-            <span className={formStyles.label}>player</span>
-            {getPodcastEmbedSrc(form.podcast_link) ? (
-              <SoundCloudPlayer
-                embed={form.podcast_link}
-                title={`podcast #${form.number} preview`}
-                cover={podcastToEdit?.cover}
-                coverSrc={fetchedCoverSrc}
-              />
-            ) : (
-              <p className={formStyles.errorMessage}>
-                no valid soundcloud embed found
-              </p>
-            )}
-            {coverErrors?.map((message) => (
-              <InputError key={message} error={message} />
-            ))}
-          </div>
+          {(getPodcastEmbedSrc(form.podcast_link) || coverErrors) && (
+            <div className={formStyles.formGroup} data-field="cover_url">
+              <span className={formStyles.label}>player</span>
+              {getPodcastEmbedSrc(form.podcast_link) ? (
+                <SoundCloudPlayer
+                  embed={form.podcast_link}
+                  title={`podcast #${form.number} preview`}
+                  cover={podcastToEdit?.cover}
+                  coverSrc={fetchedCoverSrc}
+                />
+              ) : (
+                <p className={formStyles.errorMessage}>
+                  no valid soundcloud embed found
+                </p>
+              )}
+              {coverErrors?.map((message) => (
+                <InputError key={message} error={message} />
+              ))}
+            </div>
+          )}
 
           <div className={formStyles.formGroup} data-field="podcast_link">
             <label htmlFor="podcast_link" className={formStyles.label}>

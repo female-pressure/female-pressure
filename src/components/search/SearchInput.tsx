@@ -18,6 +18,8 @@ type Props = {
   error?: boolean
   // the id of the message under the field, see fieldAria
   errorId?: string
+  // false keeps the search icon instead of a clear button while typing
+  clearable?: boolean
 }
 
 const SearchInput: React.FC<Props> = ({
@@ -32,6 +34,7 @@ const SearchInput: React.FC<Props> = ({
   onBlur,
   error = false,
   errorId,
+  clearable = true,
 }) => {
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -76,7 +79,7 @@ const SearchInput: React.FC<Props> = ({
         }
       />
       <div className={styles.iconContainer}>
-        {value !== "" ? (
+        {clearable && value !== "" ? (
           <MaskedIcon
             src={clearIcon}
             onClick={handleClear}

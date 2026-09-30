@@ -33,9 +33,14 @@
   max-width: 100%;
 }
 
+// the column fills the row, so its messages get more width than the input
 .numberField {
-  width: 135px;
-  max-width: 100%;
+  flex: 1 1 v.$short-input-width;
+  min-width: v.$short-input-width;
+}
+
+.formWrapper .numberInput {
+  max-width: v.$short-input-width;
 }
 
 .formWrapper .descriptionTextarea,

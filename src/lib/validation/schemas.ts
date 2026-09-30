@@ -15,12 +15,16 @@ import {
   bookingRegionValidator,
   displayNameValidator,
   emailAddressValidator,
+  isValidDate,
   optionalEmailAddressValidator,
   passwordValidator,
   phoneValidator,
   urlValidator,
   stringMax,
 } from "./validators"
+
+import { COMING_SOON_INFO } from "@/lib/events"
+import { podcastHtmlField, podcastTracklistField } from "./podcastHtml"
 
 import {
   firstNameRequiredError,
@@ -344,7 +348,7 @@ export const pronounsSchema = object({
 export const linkCategorySchema = object({
   category: stringMax(20)
     .min(1, "please enter a category key")
-    .regex(/^\S+$/, "the key can't contain spaces, use a hyphen instead"),
+    .regex(/^\S*$/, "the key can't contain spaces, use a hyphen instead"),
   cat_title: stringMax(40).min(1, "please enter a category name"),
 })
 
@@ -372,7 +376,7 @@ export const maximumSchema = object({
     string()
       .trim()
       .min(1, "a maximum can't be empty")
-      .regex(/^\d+$/, maximumError),
+      .regex(/^\d*$/, maximumError),
   ]).pipe(
     z.coerce
       .number<string | number>()
@@ -385,3 +389,207 @@ export const maximumSchema = object({
 export const intervalSchema = object({
   interval: string().trim().min(1, "an interval can't be empty"),
 })
+
+export const linkSchema = object({
+  link_name: stringMax(100).min(1, "please enter the link text"),
+  link: string().trim().min(1, "please add the web link").pipe(urlValidator),
+  category: string().trim().min(1, "please choose a category"),
+  language: string()
+    .trim()
+    .min(1, "please enter a language code")
+    .regex(
+      /^([a-z]{2}(\/[a-z]{2})*)?$/,
+      "please enter 2-letter language codes, separated by a slash, e.g. en/de"
+    ),
+})
+
+// an optional field: blank is stored as null
+const optional = <T extends z.ZodType>(schema: T) =>
+  z.preprocess(
+    (value) => (typeof value === "string" && !value.trim() ? null : value),
+    nullable(schema)
+  )
+
+const dateSchema = string()
+  .trim()
+  .min(1, "please enter a date")
+  .refine(
+    (date) => !date || isValidDate(date),
+    "please enter a valid date as yyyy-mm-dd"
+  )
+
+export const pressReviewSchema = object({
+  date: dateSchema,
+  journal: stringMax(100).min(1, "please enter the medium / journal"),
+  article: stringMax(200).min(1, "please enter the article or broadcast title"),
+  art_link: optional(urlValidator),
+  iso2: optional(string().trim()),
+  author: optional(stringMax(100)),
+})
+
+const eventArtistSchema = object({
+  artist: stringMax(50).min(1, "please enter an artist name"),
+  member_id: nullable(number().int().positive()),
+  // not trimmed: the spaces around a connector are part of it
+  connector: nullable(
+    string().min(1).max(100, "the maximum length is 100 characters")
+  ),
+})
+
+export const eventSchema = object({
+  date: dateSchema,
+  event: stringMax(100).min(1, "please enter an event title"),
+  location: stringMax(100).min(1, "please enter a venue or radio station"),
+  loc_link: optional(urlValidator),
+  city: optional(string().trim()),
+  info: optional(stringMax(100)),
+  info_link: optional(urlValidator),
+  start_word: z.preprocess(
+    (value) => value ?? "",
+    string().trim().min(1, "please choose an intro")
+  ),
+  trailing_word: optional(stringMax(100)),
+  artists: array(eventArtistSchema).min(1, "please add at least one artist"),
+}).superRefine(({ artists, info, info_link }, ctx) => {
+  if (info && info !== COMING_SOON_INFO && !info_link) {
+    ctx.addIssue({
+      code: "custom",
+      message: "please add the info link",
+      path: ["info_link"],
+    })
+  }
+  if (info_link && !info) {
+    ctx.addIssue({
+      code: "custom",
+      message: "please enter the name of the info page",
+      path: ["info"],
+    })
+  }
+  artists.forEach((artist, index) => {
+    if (index === 0 && artist.connector !== null) {
+      ctx.addIssue({
+        code: "custom",
+        message: "the first artist cannot have a connector",
+        path: ["artists", index, "connector"],
+      })
+    }
+    if (index > 0 && artist.connector === null) {
+      ctx.addIssue({
+        code: "custom",
+        message: "select a connector before each additional artist",
+        path: ["artists", index, "connector"],
+      })
+    }
+  })
+})
+
+const latestStartYear = new Date().getFullYear() + 2
+const startYearError = `please enter a year between 1900 and ${latestStartYear}`
+const endYearError = "please enter the end year as yyyy"
+const year = (empty: string, invalid: string) =>
+  union([
+    number(),
+    string()
+      .trim()
+      .min(1, empty)
+      .regex(/^(\d{4})?$/, invalid),
+  ]).pipe(z.coerce.number<string | number>())
+
+export const projectSchema = object({
+  project: stringMax(30).min(1, "please enter the project name"),
+  year_from: year("please enter a start year", startYearError).refine(
+    (value) => value >= 1900 && value <= latestStartYear,
+    startYearError
+  ),
+  year_to: optional(
+    year(endYearError, endYearError).refine(
+      (value) => value <= new Date().getFullYear(),
+      "the end year can't be in the future"
+    )
+  ),
+  // a path on the site or a full web link
+  link: optional(
+    string()
+      .trim()
+      .refine(
+        (link) =>
+          /^https?:\/\//i.test(link)
+            ? urlValidator.safeParse(link).success
+            : /^\/\S*$/.test(link),
+        "please enter a web link [https://…] or a path on this site [/…]"
+      )
+  ),
+  description: stringMax(130).min(1, "please enter a description"),
+  current: boolean(),
+}).refine(
+  ({ year_from, year_to }) => year_to === null || year_to >= year_from,
+  { message: "the end year can't be before the start year", path: ["year_to"] }
+)
+
+const episodeNumberError = "the episode number must be an integer of at least 1"
+const hasSpecialTitle = ({
+  is_special,
+  special_title,
+}: {
+  is_special: boolean
+  special_title: string | null
+}) => !is_special || !!special_title
+const specialTitleIssue = {
+  message: "please enter the special edition title",
+  path: ["special_title"],
+}
+
+const podcastFields = {
+  number: union([
+    number(),
+    string()
+      .trim()
+      .min(1, "please enter a number")
+      .regex(/^\d*$/, episodeNumberError),
+  ]).pipe(z.coerce.number<string | number>().int().min(1, episodeNumberError)),
+  recording_artist: stringMax(50).min(1, "please enter the recording artist"),
+  podcast_link: string()
+    .trim()
+    .min(1, "please paste the soundcloud embed code"),
+  cover_url: z.url({
+    error: "no cover yet, fetch the soundcloud url to add one",
+  }),
+  member_id: nullable(number().int().positive()),
+  is_special: boolean(),
+  special_title: stringMax(50),
+  description_html: podcastHtmlField(),
+  tracklist: podcastTracklistField(),
+}
+
+export const podcastSchema = object(podcastFields).refine(
+  hasSpecialTitle,
+  specialTitleIssue
+)
+
+// older episodes lack a link or a cover [#80, #100], so editing allows them empty
+export const podcastUpdateSchema = object({
+  ...podcastFields,
+  recording_artist: optional(stringMax(50)),
+  podcast_link: optional(string().trim()),
+  cover_url: nullable(z.url()),
+  special_title: optional(stringMax(50)),
+  version: string().min(1),
+})
+  .refine(hasSpecialTitle, specialTitleIssue)
+  .refine(
+    ({ member_id, recording_artist }) => !member_id || !!recording_artist,
+    {
+      message: "please enter the recording artist when a member is linked",
+      path: ["recording_artist"],
+    }
+  )
+
+// every message, grouped by the field it belongs to
+export const issuesByField = (error: z.ZodError): Record<string, string[]> => {
+  const errors: Record<string, string[]> = {}
+  for (const issue of error.issues) {
+    const field = String(issue.path[0] ?? "form")
+    errors[field] = [...(errors[field] ?? []), issue.message]
+  }
+  return errors
+}

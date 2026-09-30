@@ -5,6 +5,7 @@ import { useEffect, useState } from "react"
 
 import CustomSelect from "@/components/form/CustomSelect"
 import formStyles from "@/components/form/Form.module.scss"
+import { invalidAria } from "@/components/form/InputError"
 import styles from "./PresetOrCustomField.module.scss"
 
 const CUSTOM_VALUE = "__custom__"
@@ -19,6 +20,8 @@ interface Props {
   customPlaceholder?: string
   customLabel?: string
   size?: "narrow" | "wide"
+  error?: boolean
+  errorId?: string
 }
 
 // a dropdown of preset values plus a "+ custom…" entry that reveals a plain
@@ -33,6 +36,8 @@ const PresetOrCustomField = ({
   customPlaceholder = "type a custom value",
   customLabel = "+ custom…",
   size = "wide",
+  error = false,
+  errorId,
 }: Props) => {
   const isPreset =
     value != null && options.some((option) => option.value === value)
@@ -73,8 +78,10 @@ const PresetOrCustomField = ({
           placeholder={customPlaceholder}
           className={classnames(
             formStyles.input,
-            size === "wide" ? styles.inputWide : styles.inputNarrow
+            size === "wide" ? styles.inputWide : styles.inputNarrow,
+            { [formStyles.inputError]: error }
           )}
+          {...invalidAria(error, errorId)}
         />
         <button
           type="button"
@@ -97,6 +104,8 @@ const PresetOrCustomField = ({
         selected={isPreset ? value : null}
         onChange={handleSelect}
         placeholder={placeholder}
+        error={error}
+        errorId={errorId}
       />
     </div>
   )

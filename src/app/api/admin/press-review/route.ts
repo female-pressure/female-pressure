@@ -8,20 +8,17 @@ import {
   updatePressReview,
 } from "@/db/models/pressReviewModel"
 import { requireAdminSection } from "@/lib/auth-server"
-import { urlValidator } from "@/lib/validation/validators"
 import { adminErrorMessage } from "@/lib/validation/databaseErrors"
 import { changedMeanwhileError } from "@/lib/validation/errorMessages"
+import { pressReviewSchema } from "@/lib/validation/schemas"
 
-const pressReviewSaveSchema = z.object({
-  date: z.iso.date(),
-  journal: z.string().trim().min(1),
-  article: z.string().trim().min(1),
-  art_link: urlValidator.nullable(),
-  // the country dropdown supplies a valid geo.countries iso2, and the press.iso2
-  // foreign key enforces it at the db level, so a light non-empty check is enough
-  iso2: z.string().trim().min(1).nullable(),
-  author: z.string().trim().min(1).nullable(),
-})
+const exists = "this press item already exists"
+// date, medium and title together identify an item
+const existsResponse = () =>
+  NextResponse.json(
+    { error: exists, errors: { date: [], journal: [], article: [] } },
+    { status: 409 }
+  )
 
 const pressReviewKeySchema = z.object({
   date: z.iso.date(),
@@ -35,7 +32,7 @@ export async function POST(req: NextRequest) {
     return denied
   }
   try {
-    const parsed = pressReviewSaveSchema.safeParse(await req.json())
+    const parsed = pressReviewSchema.safeParse(await req.json())
     if (!parsed.success) {
       return NextResponse.json(
         {
@@ -47,10 +44,7 @@ export async function POST(req: NextRequest) {
 
     const item = parsed.data
     if (await pressReviewExists(item.date, item.journal, item.article)) {
-      return NextResponse.json(
-        { error: "this press item already exists" },
-        { status: 409 }
-      )
+      return existsResponse()
     }
 
     await insertPressReview(item)
@@ -74,7 +68,7 @@ export async function PUT(req: NextRequest) {
         // the version the form loaded, so a save cannot overwrite a change made
         // since [src/db/rowVersion.ts]
         original: pressReviewKeySchema.extend({ version: z.string().min(1) }),
-        item: pressReviewSaveSchema,
+        item: pressReviewSchema,
       })
       .safeParse(await req.json())
     if (!parsed.success) {
@@ -95,10 +89,7 @@ export async function PUT(req: NextRequest) {
       keyChanged &&
       (await pressReviewExists(item.date, item.journal, item.article))
     ) {
-      return NextResponse.json(
-        { error: "this press item already exists" },
-        { status: 409 }
-      )
+      return existsResponse()
     }
 
     const outcome = await updatePressReview(original, item, original.version)

@@ -25,7 +25,7 @@ $event-column-gap: 20px;
 }
 
 .formWrapper .dateInput {
-  max-width: 135px;
+  max-width: v.$short-input-width;
 }
 
 .formWrapper .fieldBlock {
@@ -71,7 +71,7 @@ $event-column-gap: 20px;
 }
 
 .formWrapper .trailingWordInput {
-  width: 135px;
+  width: v.$short-input-width;
 }
 
 .delimiterField {

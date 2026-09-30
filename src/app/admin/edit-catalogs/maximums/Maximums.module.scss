@@ -8,9 +8,9 @@ $row-width: 820px;
 // 430px column would strand the number, so that section takes 700px. the last
 // column sits beyond either width
 $entry-grid: minmax(0, 430px) 200px 150px minmax(0, 260px);
-// 135px for a two-digit number, the width of the year and date inputs
-// elsewhere; shrinking the column rather than the input brings the button along
-$entry-grid-narrow: minmax(0, 310px) 135px 150px minmax(0, 260px);
+// the short input width, as for years and dates elsewhere; shrinking the column
+// rather than the input brings the button along
+$entry-grid-narrow: minmax(0, 310px) v.$short-input-width 150px minmax(0, 260px);
 
 // the one-level undo for the last saved change
 .undoRow {

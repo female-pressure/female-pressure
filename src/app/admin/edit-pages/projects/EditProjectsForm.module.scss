@@ -13,7 +13,7 @@
 }
 
 .formWrapper .descriptionInput {
-  height: 200px;
+  height: auto;
 }
 
 .firstRow {
@@ -38,7 +38,7 @@
 }
 
 .formWrapper .yearInput {
-  max-width: 135px;
+  max-width: v.$short-input-width;
 }
 
 // match the form field labels (14px) rather than the default body text size

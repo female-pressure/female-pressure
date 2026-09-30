@@ -49,7 +49,7 @@ form.inputForm {
 .inputError {
   border: 2px solid v.$error;
   margin-bottom: 0;
-  padding-left: 38px;
+  padding-left: 34px;
   background-image: url("../../../public/symbols/errorMark.svg");
   background-repeat: no-repeat;
   background-position: left 10px center;
@@ -70,6 +70,7 @@ form.inputForm {
 }
 
 textarea.inputError {
+  padding-left: 34px;
   background-position: left 10px top 10px;
 }
 

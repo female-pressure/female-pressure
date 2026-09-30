@@ -1,5 +1,4 @@
 import { NextResponse, type NextRequest } from "next/server"
-import { z } from "zod"
 import { requireAdminSection } from "@/lib/auth-server"
 import {
   deletePodcast,
@@ -9,57 +8,12 @@ import {
   updatePodcast,
 } from "@/db/models/podcastModel"
 import { removePodcastCover, savePodcastCover } from "@/lib/podcastCover"
-import {
-  podcastHtmlField,
-  podcastTracklistField,
-} from "@/lib/validation/podcastHtml"
 import { adminErrorMessage } from "@/lib/validation/databaseErrors"
 import { changedMeanwhileError } from "@/lib/validation/errorMessages"
+import { issuesByField, podcastUpdateSchema } from "@/lib/validation/schemas"
 
 type RouteContext = {
   params: Promise<{ number: string; isSpecial: string }>
-}
-
-const podcastUpdateSchema = z
-  .object({
-    number: z.number().int().positive(),
-    recording_artist: z.string().trim().nullable(),
-    podcast_link: z.string().trim().nullable(),
-    cover_url: z.url().nullable(),
-    member_id: z.number().int().positive().nullable(),
-    is_special: z.boolean(),
-    special_title: z.string().trim().nullable(),
-    description_html: podcastHtmlField(),
-    tracklist: podcastTracklistField(),
-    // the version the form loaded, so a save cannot overwrite a change made
-    // since [src/db/rowVersion.ts]
-    version: z.string().min(1),
-  })
-  .refine(
-    ({ is_special, special_title }) => !is_special || !!special_title?.length,
-    {
-      message: "special edition title is required",
-      path: ["special_title"],
-    }
-  )
-  .refine(
-    ({ member_id, recording_artist }) => !member_id || !!recording_artist,
-    {
-      message: "recording artist is required when a member is linked",
-      path: ["recording_artist"],
-    }
-  )
-
-// the issues grouped by the field they belong to, so the form can mark each one
-// and print its problems underneath. the flash keeps the first message for the
-// cases the form has no field for.
-const fieldErrors = (error: z.ZodError) => {
-  const errors: Record<string, string[]> = {}
-  for (const issue of error.issues) {
-    const field = String(issue.path[0] ?? "form")
-    errors[field] = [...(errors[field] ?? []), issue.message]
-  }
-  return errors
 }
 
 async function authorizeAndParseKey(context: RouteContext) {
@@ -105,7 +59,7 @@ export async function PUT(req: NextRequest, context: RouteContext) {
       return NextResponse.json(
         {
           error: parsed.error.issues[0]?.message ?? "invalid podcast data",
-          errors: fieldErrors(parsed.error),
+          errors: issuesByField(parsed.error),
         },
         { status: 400 }
       )
@@ -131,6 +85,7 @@ export async function PUT(req: NextRequest, context: RouteContext) {
       return NextResponse.json(
         {
           error: "a podcast with that number and special status already exists",
+          errors: { number: [] },
         },
         { status: 409 }
       )

@@ -5,12 +5,18 @@ import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 
 import CustomSelect from "@/components/form/CustomSelect"
-import WebLinkGroupField from "@/components/form/WebLinkGroupField"
-import type { WebLink } from "@/interfaces/models/webLink"
+import InputError, {
+  fieldAria,
+  invalidAria,
+} from "@/components/form/InputError"
+import WebLinkField from "@/components/form/WebLinkField"
 import formStyles from "@/components/form/Form.module.scss"
 import Flash from "@/components/shared/Flash"
 import { useFlash } from "@/hooks/useFlash"
 import InfoBubble from "@/components/shared/InfoBubble"
+import { deleteKey } from "@/lib/object"
+import { linkSchema } from "@/lib/validation/schemas"
+import type FormError from "@/interfaces/FormError"
 import styles from "./EditLinkForm.module.scss"
 import type { AdminLink, LinkKey } from "@/db/models/linksModel"
 import type { MediaDomain } from "@/interfaces/models/mediaDomain"
@@ -22,7 +28,7 @@ export type Category = {
 
 type LinkFormState = {
   link_name: string
-  linkLinks: WebLink[]
+  link: string
   category: string
   language: string
 }
@@ -37,14 +43,14 @@ type Props = {
 
 const emptyForm = (): LinkFormState => ({
   link_name: "",
-  linkLinks: [],
+  link: "",
   category: "",
   language: "en",
 })
 
 const itemToForm = (item: AdminLink): LinkFormState => ({
   link_name: item.link_name,
-  linkLinks: item.link ? [{ url: item.link, service: null }] : [],
+  link: item.link,
   category: item.category,
   language: item.language,
 })
@@ -60,12 +66,15 @@ const EditLinkForm = ({
   const [form, setForm] = useState<LinkFormState>(emptyForm)
   const { flash, clearFlash, showSuccess, showError } = useFlash()
   const [isSaving, setIsSaving] = useState(false)
+  const [errors, setErrors] = useState<FormError>({})
+  const aria = fieldAria("link-form")
 
   useEffect(() => {
     if (!linkToEdit) {
       return
     }
     setForm(itemToForm(linkToEdit))
+    setErrors({})
     clearFlash()
   }, [linkToEdit])
 
@@ -73,8 +82,12 @@ const EditLinkForm = ({
     setForm((current) => ({ ...current, ...patch }))
   }
 
+  const clearError = (field: string) =>
+    setErrors((prev) => deleteKey(prev, field))
+
   const resetForm = () => {
     setForm(emptyForm())
+    setErrors({})
     clearFlash()
   }
 
@@ -86,33 +99,23 @@ const EditLinkForm = ({
   const handleSave = async () => {
     clearFlash()
 
-    const linkName = form.link_name.trim()
-    const link = form.linkLinks[0]?.url ?? ""
-    const language = form.language.trim()
-
-    if (!linkName) {
-      showError("please enter the link text")
-      return
-    }
-    if (!form.category) {
-      showError("please choose a category")
-      return
-    }
-    if (!link) {
-      showError("please add the web link")
-      return
-    }
-    if (!language) {
-      showError("please enter a language code")
-      return
-    }
-
-    const item = {
+    const parsed = linkSchema.safeParse({
+      link_name: form.link_name,
+      link: form.link,
       category: form.category,
-      link_name: linkName,
-      link,
-      language,
+      language: form.language,
+    })
+    if (!parsed.success) {
+      const fieldErrors = parsed.error.flatten((i) => i.message).fieldErrors
+      setErrors(fieldErrors)
+      // the language field is too narrow for a message underneath
+      if (fieldErrors.language) {
+        showError(fieldErrors.language[0])
+      }
+      return
     }
+    setErrors({})
+    const item = parsed.data
 
     setIsSaving(true)
     try {
@@ -133,15 +136,22 @@ const EditLinkForm = ({
         body: JSON.stringify(body),
       })
 
-      const data = (await response.json()) as { error?: string }
+      const data = (await response.json()) as {
+        error?: string
+        errors?: FormError
+      }
       if (!response.ok) {
-        showError(data.error ?? "failed to save link")
+        if (data.errors) {
+          setErrors(data.errors)
+        } else {
+          showError(data.error ?? "failed to save link")
+        }
         return
       }
 
       showSuccess(linkToEdit ? "link updated" : "link saved")
       setForm(emptyForm())
-      onSaved({ category: item.category, link_name: linkName })
+      onSaved({ category: item.category, link_name: item.link_name })
       router.refresh()
     } catch (saveError) {
       showError(
@@ -168,24 +178,37 @@ const EditLinkForm = ({
           type="text"
           placeholder="enter name of linked website"
           value={form.link_name}
-          onChange={(event) => updateForm({ link_name: event.target.value })}
-          className={classnames(formStyles.input, styles.wideInput)}
+          onChange={(event) => {
+            updateForm({ link_name: event.target.value })
+            clearError("link_name")
+          }}
+          className={classnames(formStyles.input, styles.wideInput, {
+            [formStyles.inputError]: errors.link_name,
+          })}
+          {...aria.props("link_name", errors.link_name)}
         />
+        {errors.link_name && (
+          <InputError id={aria.id("link_name")} error={errors.link_name[0]} />
+        )}
       </div>
 
       <div className={formStyles.formGroup}>
-        <span className={formStyles.label}>
+        <label htmlFor="link_link" className={formStyles.label}>
           link
           <span className={formStyles.asterisk}>*</span>
-        </span>
+        </label>
         <div className={styles.linkField}>
-          <WebLinkGroupField
+          <WebLinkField
+            id="link_link"
+            value={form.link}
+            onChange={(link) => {
+              updateForm({ link })
+              clearError("link")
+            }}
             mediaDomains={mediaDomains}
-            links={form.linkLinks}
-            setLinks={(linkLinks) => updateForm({ linkLinks })}
-            maxFields={1}
             placeholder="add a web link"
-            sortable={false}
+            error={errors.link?.[0]}
+            errorId={aria.id("link")}
           />
         </div>
       </div>
@@ -205,12 +228,20 @@ const EditLinkForm = ({
           <CustomSelect
             options={categoryOptions}
             selected={form.category || null}
-            onChange={(value) => updateForm({ category: value ?? "" })}
+            onChange={(value) => {
+              updateForm({ category: value ?? "" })
+              clearError("category")
+            }}
             placeholder="select category"
             searchable
             searchPlaceholder="type to search categories"
             optionListMaxHeight={500}
+            error={!!errors.category}
+            errorId={aria.id("category")}
           />
+          {errors.category && (
+            <InputError id={aria.id("category")} error={errors.category[0]} />
+          )}
         </div>
 
         <div className={classnames(formStyles.formGroup, styles.languageField)}>
@@ -243,9 +274,15 @@ const EditLinkForm = ({
             id="link_language"
             type="text"
             value={form.language}
-            onChange={(event) => updateForm({ language: event.target.value })}
+            onChange={(event) => {
+              updateForm({ language: event.target.value })
+              clearError("language")
+            }}
             placeholder="en"
-            className={classnames(formStyles.input, styles.languageInput)}
+            className={classnames(formStyles.input, styles.languageInput, {
+              [formStyles.inputError]: errors.language,
+            })}
+            {...invalidAria(!!errors.language)}
           />
         </div>
       </div>

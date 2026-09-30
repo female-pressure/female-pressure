@@ -9,51 +9,23 @@ import {
 } from "@/db/models/projectsModel"
 import { requireAdminSection } from "@/lib/auth-server"
 import { saveProjectLogo, slugify } from "@/lib/projectLogo"
-import { urlValidator } from "@/lib/validation/validators"
 import { logError } from "@/lib/log"
 import { adminErrorMessage } from "@/lib/validation/databaseErrors"
 import { changedMeanwhileError } from "@/lib/validation/errorMessages"
+import { projectSchema } from "@/lib/validation/schemas"
 
-const currentYear = new Date().getFullYear()
+const exists = "a project with this start year and name already exists"
+// start year and name together identify a project
+const existsResponse = () =>
+  NextResponse.json(
+    { error: exists, errors: { year_from: [], project: [] } },
+    { status: 409 }
+  )
 
-const saveSchema = z
-  .object({
-    // sanity bound — a start year at most a couple of years into the future
-    year_from: z
-      .number()
-      .int()
-      .min(1900)
-      .max(currentYear + 2),
-    year_to: z
-      .number()
-      .int()
-      .min(1900)
-      .max(currentYear + 50)
-      .nullable(),
-    project: z.string().trim().min(1),
-    // link may be internal ("/…") or external ("http…"). internal paths are kept
-    // as-is; anything starting with http(s) is validated as a proper url
-    link: z
-      .string()
-      .trim()
-      .min(1)
-      .nullable()
-      .refine(
-        (value) =>
-          value === null ||
-          !/^https?:\/\//i.test(value) ||
-          urlValidator.safeParse(value).success,
-        { message: "please enter a valid link, e.g. https://example.com" }
-      ),
-    description: z.string().trim().min(1),
-    current: z.boolean(),
-  })
-  .refine(
-    (value) => value.year_to === null || value.year_to >= value.year_from,
-    {
-      message: "the end year can't be before the start year",
-      path: ["year_to"],
-    }
+const imageRefused = (message: string) =>
+  NextResponse.json(
+    { error: message, errors: { image: [message] } },
+    { status: 400 }
   )
 
 const keySchema = z.object({
@@ -67,11 +39,8 @@ const asNullableString = (value: FormDataEntryValue | null): string | null => {
 }
 
 const parseFields = (form: FormData) => ({
-  year_from: Number(form.get("year_from")),
-  year_to:
-    asNullableString(form.get("year_to")) === null
-      ? null
-      : Number(form.get("year_to")),
+  year_from: asNullableString(form.get("year_from")) ?? "",
+  year_to: asNullableString(form.get("year_to")),
   project:
     typeof form.get("project") === "string" ? String(form.get("project")) : "",
   link: asNullableString(form.get("link")),
@@ -95,7 +64,7 @@ export async function POST(req: NextRequest) {
   }
   try {
     const form = await req.formData()
-    const parsed = saveSchema.safeParse(parseFields(form))
+    const parsed = projectSchema.safeParse(parseFields(form))
     if (!parsed.success) {
       return NextResponse.json(
         { error: parsed.error.issues[0]?.message ?? "invalid project data" },
@@ -105,18 +74,12 @@ export async function POST(req: NextRequest) {
     const data = parsed.data
 
     if (await projectExists(data.year_from, data.project)) {
-      return NextResponse.json(
-        { error: "a project with this start year and name already exists" },
-        { status: 409 }
-      )
+      return existsResponse()
     }
 
     const file = form.get("image")
     if (!(file instanceof File) || file.size === 0) {
-      return NextResponse.json(
-        { error: "please choose an image for the project" },
-        { status: 400 }
-      )
+      return imageRefused("please choose an image for the project")
     }
 
     let img: string
@@ -124,14 +87,10 @@ export async function POST(req: NextRequest) {
       img = await saveProjectLogo(file, logoBase(data.year_from, data.project))
     } catch (imageError) {
       logError(imageError)
-      return NextResponse.json(
-        {
-          error:
-            imageError instanceof Error
-              ? imageError.message
-              : "failed to process the image",
-        },
-        { status: 400 }
+      return imageRefused(
+        imageError instanceof Error
+          ? imageError.message
+          : "failed to process the image"
       )
     }
 
@@ -177,7 +136,7 @@ export async function PUT(req: NextRequest) {
       )
     }
 
-    const parsed = saveSchema.safeParse(parseFields(form))
+    const parsed = projectSchema.safeParse(parseFields(form))
     if (!parsed.success) {
       return NextResponse.json(
         { error: parsed.error.issues[0]?.message ?? "invalid project data" },
@@ -189,10 +148,7 @@ export async function PUT(req: NextRequest) {
     const keyChanged =
       original.year_from !== data.year_from || original.project !== data.project
     if (keyChanged && (await projectExists(data.year_from, data.project))) {
-      return NextResponse.json(
-        { error: "a project with this start year and name already exists" },
-        { status: 409 }
-      )
+      return existsResponse()
     }
 
     // a new file replaces the logo; otherwise keep the existing filename the
@@ -207,23 +163,16 @@ export async function PUT(req: NextRequest) {
         )
       } catch (imageError) {
         logError(imageError)
-        return NextResponse.json(
-          {
-            error:
-              imageError instanceof Error
-                ? imageError.message
-                : "failed to process the image",
-          },
-          { status: 400 }
+        return imageRefused(
+          imageError instanceof Error
+            ? imageError.message
+            : "failed to process the image"
         )
       }
     } else {
       const existing = asNullableString(form.get("img"))
       if (!existing) {
-        return NextResponse.json(
-          { error: "the project needs an image" },
-          { status: 400 }
-        )
+        return imageRefused("the project needs an image")
       }
       img = existing
     }
