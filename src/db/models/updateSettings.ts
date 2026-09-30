@@ -8,6 +8,8 @@ import { runQuery, DataBaseError, type Executor } from "../db"
 import { failedColumns } from "@/db/constraintColumns"
 import {
   databaseErrorMessage,
+  detailValue,
+  hintOf,
   violatedDomain,
 } from "@/lib/validation/databaseErrors"
 import { internalServerError } from "@/lib/validation/errorMessages"
@@ -64,14 +66,14 @@ const failedRank = (error: unknown): number | undefined => {
   return rank >= 1 ? rank : undefined
 }
 
-// max_watch's caps: "maximum of 3 for work field exceeded. …" and "maximum of 3
-// places exceeded. …". Andreas keeps this opening as it is, the app reads it
-const capReached = /^maximum of (\d+) (?:for .+|places) exceeded\./
-
+// max_watch's caps: hint "maximum exceeded", the cap on a `maximum: <n>` line
+// of DETAIL
 const reachedMaximum = (error: unknown): number | undefined => {
-  const message = (error as { message?: unknown } | null)?.message
-  const match = typeof message === "string" ? capReached.exec(message) : null
-  return match ? Number(match[1]) : undefined
+  if (hintOf(error) !== "maximum exceeded") {
+    return undefined
+  }
+  const maximum = Number(detailValue(error, "maximum"))
+  return Number.isInteger(maximum) ? maximum : undefined
 }
 
 const abortedTransactionCode = "25P02"

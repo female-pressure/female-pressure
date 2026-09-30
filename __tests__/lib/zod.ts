@@ -768,14 +768,14 @@ describe("describeDatabaseError", () => {
       firstName: true,
     })
     expect("error" in result && result.error).toMatch(
-      /^your changes could not be saved because of an unexpected error \[code [A-Z2-9]{6}]\.$/
+      /^your changes could not be saved because of an unexpected error \[code [A-Z2-9]{6}]$/
     )
   })
 
   // the fallback carries a reference the member can quote, logged beside the raw
   // error so a screenshot is enough to find the failure in the server log
   const withCode =
-    /^your changes could not be saved because of an unexpected error \[code [A-Z2-9]{6}]\.$/
+    /^your changes could not be saved because of an unexpected error \[code [A-Z2-9]{6}]$/
 
   it.each([
     ["an unknown domain", pgError("23514", "something_else")],
@@ -860,7 +860,7 @@ describe("databaseErrorMessage", () => {
 
   it("falls back to a reference for anything else", () => {
     expect(databaseErrorMessage(new Error("boom"))).toMatch(
-      /^your changes could not be saved because of an unexpected error \[code [A-Z2-9]{6}]\.$/
+      /^your changes could not be saved because of an unexpected error \[code [A-Z2-9]{6}]$/
     )
   })
 })
@@ -919,7 +919,7 @@ describe("outlinedFields for a max_watch cap", () => {
   it("points to the marked entry and names the maximum", () => {
     expect(outlinedFields([cap("workfields", [3], 3)], shape)).toEqual({
       workfields: [
-        "the marked entry can't be added, the maximum of 3 work fields is reached.",
+        "the marked entry can't be added, the maximum of 3 work fields is reached",
       ],
     })
   })
@@ -927,7 +927,7 @@ describe("outlinedFields for a max_watch cap", () => {
   it("uses the singular for a maximum of 1", () => {
     expect(outlinedFields([cap("links", [1], 1)], shape)).toEqual({
       links: [
-        "the marked entry can't be added, the maximum of 1 link is reached.",
+        "the marked entry can't be added, the maximum of 1 link is reached",
       ],
     })
   })
@@ -973,8 +973,8 @@ describe("outlinedFields for an update_members hint", () => {
       outlinedFields(
         [
           raised(
-            "no slug update term to wait not expired",
-            "blocked until: 2026-12-01 14:03:00+01"
+            "slug waiting period not over",
+            "blocked_until: 2026-12-01 14:03:00.149945+01"
           ),
         ],
         account
@@ -985,20 +985,26 @@ describe("outlinedFields for an update_members hint", () => {
       ],
     })
     expect(
-      outlinedFields(
-        [raised("no slug update term to wait not expired")],
-        account
-      )
+      outlinedFields([raised("slug waiting period not over")], account)
     ).toEqual({
       displayName: [
-        "the change would result in a different profile url, which can't be changed yet.",
+        "the change would result in a different profile url, which can't be changed yet",
       ],
     })
   })
 
-  it("only outlines for the test raise", () => {
+  it("marks the field the delete protection names", () => {
+    expect(
+      outlinedFields(
+        [raised("no delete of last link")],
+        memberProfileSettingsSchema.shape
+      )
+    ).toEqual({ links: ["please provide at least one link"] })
+  })
+
+  it("names the ending the test raise refuses", () => {
     expect(outlinedFields([raised("first_name wrong ending")], join)).toEqual({
-      firstName: [],
+      firstName: ["a first name can't end with 🤡💚🏆"],
     })
   })
 

@@ -8,6 +8,7 @@ import {
   ambiguousPhoneNumberError,
   ambiguousUrlError,
   emailTakenError,
+  firstNameWrongEndingError,
   internalServerErrorWithReference,
   invalidEmailError,
   invalidPhoneNumberError,
@@ -226,6 +227,10 @@ const reachedMaximumMessage = (
     : undefined
 }
 
+// both functions refuse a new slug inside the waiting period with this hint;
+// the admin's slug edit reads it too
+const slugWaitHint = "slug waiting period not over"
+
 // the form's own message for the field left empty, taken from its schema
 const emptyFieldMessage = (
   shape: object,
@@ -247,14 +252,17 @@ const emptyFieldMessage = (
   return undefined
 }
 
-// update_members() hints [db-source/f_update_members.sql]: the field each is
-// about, and the message under it. "empty": the form's own message for that
+// update_members() and max_watch() hints [db-source/f_update_members.sql,
+// f_max_watch.sql]: the field each is about, and the message under it. "empty": the form's own message for that
 // field left empty; none: outline only
 const hintFields: Record<
   string,
   { field: string; message?: "empty" | ((error: unknown) => string) }
 > = {
-  "first_name wrong ending": { field: "firstName" }, // andreas's test raise
+  "first_name wrong ending": {
+    field: "firstName",
+    message: () => firstNameWrongEndingError,
+  },
   "no insert without first_name": { field: "firstName", message: "empty" },
   "no insert without last_name": { field: "lastName", message: "empty" },
   "no insert without email_tobe": { field: "email", message: "empty" },
@@ -273,13 +281,17 @@ const hintFields: Record<
     field: "workfields",
     message: "empty",
   },
-  "no slug update term to wait not expired": {
+  [slugWaitHint]: {
     field: "displayName",
     message: (error) =>
       slugBlockedError(
-        detailValue(error, "blocked until")?.match(/^\d{4}-\d{2}-\d{2}/)?.[0]
+        detailValue(error, "blocked_until")?.match(/^\d{4}-\d{2}-\d{2}/)?.[0]
       ),
   },
+  "no delete of display_name": { field: "displayName", message: "empty" },
+  "no delete of last link": { field: "links", message: "empty" },
+  "no delete of last work field": { field: "workfields", message: "empty" },
+  "no delete of last location": { field: "locations", message: "empty" },
 }
 
 // the field a known hint names, with its message, if this form has the field
@@ -375,12 +387,14 @@ export {
   databaseErrorMessage,
   databaseErrorResult,
   describeDatabaseError,
+  detailValue,
   genericDatabaseError,
   hintOf,
   outlinedFields,
   refusedColumns,
   refusedRows,
   showsOnItsField,
+  slugWaitHint,
   unsavedChangesError,
   violatedDomain,
 }

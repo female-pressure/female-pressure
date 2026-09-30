@@ -72,14 +72,17 @@ const internalServerErrorWithReference = (reference: string) =>
 // the same for a save: every form that saves rolls back on a refused write, so
 // nothing of it was kept
 const unsavedChangesWithReference = (reference: string) =>
-  `your changes could not be saved because of an unexpected error [code ${reference}].`
+  `your changes could not be saved because of an unexpected error [code ${reference}]`
 // the same for a verification link: `retry` when the link still works
 const emailNotVerifiedWithReference = (reference: string, retry = false) =>
-  `your email address could not be verified because of an unexpected error [code ${reference}].${retry ? " please try the link again later." : ""}`
+  `your email address could not be verified because of an unexpected error [code ${reference}]${retry ? ". please try the link again later." : ""}`
 // a max_watch cap the app's own count did not catch, under the section, with
 // the unsaved changes message in the flash
 const maximumReachedError = (maximum: number, noun: string) =>
-  `the marked entry can't be added, the maximum of ${maximum} ${noun} is reached.`
+  `the marked entry can't be added, the maximum of ${maximum} ${noun} is reached`
+
+// andreas's test raise in update_members()
+const firstNameWrongEndingError = "a first name can't end with 🤡💚🏆"
 
 const emailTakenError =
   "sorry, this email is already associated with another account. please choose a different address."
@@ -87,9 +90,9 @@ const emailTakenError =
 const slugBlockedError = (date?: string) =>
   date
     ? `the change would result in a different profile url. your profile url can't be changed until after ${date}.`
-    : "the change would result in a different profile url, which can't be changed yet."
+    : "the change would result in a different profile url, which can't be changed yet"
 
-const accountLinkInvalidError = "sorry, the link you have clicked is invalid."
+const accountLinkInvalidError = "sorry, the link you have clicked is invalid"
 const accountLinkExpiredError =
   "sorry, the link you have clicked has expired. we'll send you an email with a link to start again."
 const inviteLinkExpiredError =
@@ -138,6 +141,7 @@ export {
   emailNotVerifiedWithReference,
   maximumReachedError,
   emailTakenError,
+  firstNameWrongEndingError,
   slugBlockedError,
   // the link pages; create account and invite: the page and the save say the same
   accountLinkInvalidError,

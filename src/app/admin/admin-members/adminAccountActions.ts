@@ -48,6 +48,7 @@ import {
   databaseErrorResult,
   hintOf,
   outlinedFields,
+  slugWaitHint,
 } from "@/lib/validation/databaseErrors"
 import { editLockProblem } from "@/lib/editLock"
 
@@ -249,7 +250,7 @@ export async function updateMemberSlugAsAdmin(
       return { success: false, error: "slug could not be updated" }
     }
   } catch (error) {
-    if (hintOf(error) === "no slug update term to wait not expired") {
+    if (hintOf(error) === slugWaitHint) {
       return {
         success: false,
         errors: {

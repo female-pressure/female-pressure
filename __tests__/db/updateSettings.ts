@@ -129,36 +129,35 @@ describe("failedRank", () => {
 })
 
 describe("reachedMaximum", () => {
-  const raised = (message: string) => new Error(message)
+  const raised = (hint: string | undefined, detail?: string) =>
+    Object.assign(new Error("raw"), { hint, detail })
 
-  it("reads the maximum of a max_watch cap", () => {
+  it("reads the maximum a max_watch cap sends in DETAIL", () => {
     expect(
       reachedMaximum(
         raised(
-          "maximum of 3 for work field exceeded. insert of vj declined (member_id 1)"
+          "maximum exceeded",
+          "Failing row contains (1, vj, 4)\nmaximum: 3"
         )
       )
     ).toBe(3)
     expect(
       reachedMaximum(
-        raised(
-          "maximum of 9 for link exceeded. update of a to b declined (member_id new 1, old 1)"
-        )
+        raised("maximum exceeded", "Failing row PK (1, link, 10)\nmaximum: 9")
       )
     ).toBe(9)
-    expect(
-      reachedMaximum(
-        raised(
-          "maximum of 1 places exceeded. insert of geo_id 2761369 declined (member_id 1)"
-        )
-      )
-    ).toBe(1)
   })
 
   it("is undefined for any other error", () => {
     expect(
-      reachedMaximum(raised("member_id 1: the last link cannot be deleted"))
+      reachedMaximum(
+        raised("no delete of last link", "Failing row PK (1, link, 1)")
+      )
     ).toBeUndefined()
+    expect(
+      reachedMaximum(raised(undefined, "Failing row contains (1, vj, 4)"))
+    ).toBeUndefined()
+    expect(reachedMaximum(raised("maximum exceeded"))).toBeUndefined()
     expect(reachedMaximum(null)).toBeUndefined()
   })
 })
@@ -306,7 +305,11 @@ describe("updateSettings", () => {
       new Error(
         "maximum of 1 places exceeded. insert of geo_id 2 declined (member_id 1)"
       ),
-      { code: "P0001", detail: "Failing row contains (1, 2, 2)" }
+      {
+        code: "P0001",
+        hint: "maximum exceeded",
+        detail: "Failing row contains (1, 2, 2)\nmaximum: 1",
+      }
     )
     const [error] = await updateSettings(
       "1",

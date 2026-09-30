@@ -6,7 +6,7 @@ read — they are built once at import time. So they are counted here, in one
 place, for every form that writes these catalogs.
 
 The database stays the authority: max_watch reads max_catalog itself and raises
-"maximum of % for % exceeded". This check only turns that into an inline field
+with the hint "maximum exceeded". This check only turns that into an inline field
 error, which is why the limits are fetched in the action and never taken from
 the payload, which the browser controls.
 */
