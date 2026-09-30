@@ -18,6 +18,7 @@ import InputError, {
   invalidAria,
 } from "@/components/form/InputError"
 import SubmitButton from "@/components/form/SubmitButton"
+import { slugSchema } from "@/lib/validation/schemas"
 
 import formStyles from "@/components/form/Form.module.scss"
 import layout from "./AdminAccountEditForm.module.scss"
@@ -123,7 +124,20 @@ const AdminSlugEditForm = ({
     slugRawValue !== savedSlugRaw || slugCountValue !== savedSlugCount
 
   return (
-    <form action={action} noValidate>
+    <form
+      action={action}
+      noValidate
+      onSubmit={(event) => {
+        const result = slugSchema.safeParse({
+          slugRaw: slugRawValue,
+          slugCnt: slugCountValue,
+        })
+        if (!result.success) {
+          event.preventDefault()
+          setErrors(result.error.flatten((i) => i.message).fieldErrors)
+        }
+      }}
+    >
       <div className={layout.field}>
         <div className={layout.control}>
           <div className={formStyles.labelGroup}>
@@ -157,7 +171,7 @@ const AdminSlugEditForm = ({
             )}
           />
           {errors?.slugRaw && (
-            <InputError id={aria.id("slugRaw")} error={errors.slugRaw} />
+            <InputError id={aria.id("slugRaw")} error={errors.slugRaw[0]} />
           )}
         </div>
       </div>
@@ -194,7 +208,7 @@ const AdminSlugEditForm = ({
             )}
           />
           {errors?.slugCnt && (
-            <InputError id={aria.id("slugCnt")} error={errors.slugCnt} />
+            <InputError id={aria.id("slugCnt")} error={errors.slugCnt[0]} />
           )}
           {errors?.slug && (
             <InputError id={aria.id("slug")} error={errors.slug} />

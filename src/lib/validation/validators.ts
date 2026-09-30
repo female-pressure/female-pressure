@@ -278,20 +278,6 @@ const normalizePhone = (value: string) =>
 const firstYearDeceased = 1990
 const latestYearDeceased = () => new Date().getFullYear()
 
-// empty is valid: it means the member is not marked as deceased
-const isYearDeceasedValid = (value: string) => {
-  const year = value.trim()
-  if (year === "") {
-    return true
-  }
-  if (!/^\d{4}$/.test(year)) {
-    return false
-  }
-  return (
-    Number(year) >= firstYearDeceased && Number(year) <= latestYearDeceased()
-  )
-}
-
 // a yyyy-mm-dd the calendar actually has: the regex alone accepts 2026-02-30.
 // built in UTC so the browser's timezone cannot shift the round-trip; the date
 // itself is stored and shown as a string, never as a Date.
@@ -405,7 +391,6 @@ export {
   emailAddressValidator,
   decodeWebLink,
   firstYearDeceased,
-  isYearDeceasedValid,
   isValidDate,
   latestYearDeceased,
   matchesLinkDomain,

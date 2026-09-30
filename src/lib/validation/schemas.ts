@@ -15,12 +15,17 @@ import {
   bookingRegionValidator,
   displayNameValidator,
   emailAddressValidator,
+  firstYearDeceased,
   isValidDate,
+  latestYearDeceased,
   optionalEmailAddressValidator,
   passwordValidator,
   phoneValidator,
+  slugCountValidator,
+  slugValidator,
   urlValidator,
   stringMax,
+  yearDeceasedError,
 } from "./validators"
 
 import { COMING_SOON_INFO } from "@/lib/events"
@@ -140,7 +145,40 @@ export const adminMemberProfileSchema = memberProfileSettingsSchema.extend({
 // which schema the admin panel validates against: a never-recorded last name
 // may stay empty, an existing one must not be removable — that is data loss,
 // not maintenance. decided from the database, never from the payload.
-export const adminProfileSchemaFor = (
+// an optional field: blank is stored as null
+const optional = <T extends z.ZodType>(schema: T) =>
+  z.preprocess(
+    (value) => (typeof value === "string" && !value.trim() ? null : value),
+    nullable(schema)
+  )
+
+// admin only
+export const slugSchema = object({
+  slugRaw: string()
+    .trim()
+    .min(1, "please enter a slug raw")
+    .pipe(slugValidator),
+  slugCnt: slugCountValidator,
+})
+
+// admin only; blank clears the year
+export const yearDeceasedSchema = optional(
+  union([
+    number(),
+    string()
+      .trim()
+      .regex(/^\d{4}$/, yearDeceasedError()),
+  ]).pipe(
+    z.coerce
+      .number<string | number>()
+      .refine(
+        (year) => year >= firstYearDeceased && year <= latestYearDeceased(),
+        yearDeceasedError()
+      )
+  )
+)
+
+export const buildAdminProfileSchema = (
   isAdminOnly: boolean,
   lastNameMissing: boolean
 ) => {
@@ -402,13 +440,6 @@ export const linkSchema = object({
       "please enter 2-letter language codes, separated by a slash, e.g. en/de"
     ),
 })
-
-// an optional field: blank is stored as null
-const optional = <T extends z.ZodType>(schema: T) =>
-  z.preprocess(
-    (value) => (typeof value === "string" && !value.trim() ? null : value),
-    nullable(schema)
-  )
 
 const dateSchema = string()
   .trim()

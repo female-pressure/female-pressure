@@ -1,12 +1,13 @@
 import { afterAll, beforeAll, describe, expect, it, jest } from "@jest/globals"
 import {
   adminMemberProfileSchema,
-  adminProfileSchemaFor,
+  buildAdminProfileSchema,
   changePasswordSchema,
   createAccountSchema,
   memberProfileSettingsSchema,
   signInSchema,
   joinFormSchema,
+  yearDeceasedSchema,
 } from "@/lib/validation/schemas"
 import {
   databaseErrorMessage,
@@ -31,7 +32,6 @@ import {
   decodeWebLink,
   emailAddressValidator,
   firstYearDeceased,
-  isYearDeceasedValid,
   latestYearDeceased,
   matchesLinkDomain,
   normalizeWebLink,
@@ -593,17 +593,17 @@ describe("adminMemberProfileSchema lastName", () => {
   })
 })
 
-describe("adminProfileSchemaFor", () => {
+describe("buildAdminProfileSchema", () => {
   // a never-recorded last name may stay empty, an existing one must not be
   // removable — the database checks on INSERT only, so this is the app's guard
   it("accepts a missing last name when the member never had one", () => {
-    const schema = adminProfileSchemaFor(false, true)
+    const schema = buildAdminProfileSchema(false, true)
     expect(schema.shape.lastName.safeParse(null).success).toBe(true)
     expect(schema.shape.lastName.safeParse("").success).toBe(true)
   })
 
   it("refuses to clear a last name the member has", () => {
-    const schema = adminProfileSchemaFor(false, false)
+    const schema = buildAdminProfileSchema(false, false)
     expect(schema.shape.lastName.safeParse(null).success).toBe(false)
     expect(schema.shape.lastName.safeParse("").success).toBe(false)
     expect(schema.shape.lastName.safeParse("Doe").success).toBe(true)
@@ -611,10 +611,11 @@ describe("adminProfileSchemaFor", () => {
 
   it("applies the same rule to admin_only members", () => {
     expect(
-      adminProfileSchemaFor(true, true).shape.lastName.safeParse(null).success
+      buildAdminProfileSchema(true, true).shape.lastName.safeParse(null).success
     ).toBe(true)
     expect(
-      adminProfileSchemaFor(true, false).shape.lastName.safeParse(null).success
+      buildAdminProfileSchema(true, false).shape.lastName.safeParse(null)
+        .success
     ).toBe(false)
   })
 })
@@ -1212,18 +1213,19 @@ describe("link domain length", () => {
 
 // mirrors the members.year_deceased check [>= 1990, <= the current year]. the
 // upper bound is computed: a fixed year would turn red on 1 january.
-describe("isYearDeceasedValid", () => {
+describe("yearDeceasedSchema", () => {
   const thisYear = new Date().getFullYear()
+  const isValid = (value: string) => yearDeceasedSchema.safeParse(value).success
 
   it("accepts an empty value, which clears the year", () => {
-    expect(isYearDeceasedValid("")).toBe(true)
-    expect(isYearDeceasedValid("   ")).toBe(true)
+    expect(isValid("")).toBe(true)
+    expect(isValid("   ")).toBe(true)
   })
 
   it.each([String(firstYearDeceased), "1991", "2000", String(thisYear)])(
     "accepts %s",
     (value) => {
-      expect(isYearDeceasedValid(value)).toBe(true)
+      expect(isValid(value)).toBe(true)
     }
   )
 
@@ -1233,18 +1235,18 @@ describe("isYearDeceasedValid", () => {
     "0000",
     "1234",
   ])("refuses %s, outside the range the database allows", (value) => {
-    expect(isYearDeceasedValid(value)).toBe(false)
+    expect(isValid(value)).toBe(false)
   })
 
   it.each(["999", "12345", "19a9", "20 0", "-1990", "1990.0"])(
     "refuses %s, which is not four digits",
     (value) => {
-      expect(isYearDeceasedValid(value)).toBe(false)
+      expect(isValid(value)).toBe(false)
     }
   )
 
   it("trims before checking, as the server action does", () => {
-    expect(isYearDeceasedValid(` ${thisYear} `)).toBe(true)
+    expect(isValid(` ${thisYear} `)).toBe(true)
   })
 
   it("tracks the current year rather than a fixed upper bound", () => {

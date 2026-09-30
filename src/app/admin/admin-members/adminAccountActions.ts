@@ -38,11 +38,8 @@ import { buildUrl } from "@/lib/app"
 import { canBeMadeAdmin, isMemberEditable } from "@/lib/memberStatus"
 import { deleteAllSessionsForMember } from "@/db/models/sessionModel"
 import { withLegacyConsentBypass } from "@/db/legacyConsent"
-import {
-  displayNameValidator,
-  slugCountValidator,
-  slugValidator,
-} from "@/lib/validation/validators"
+import { displayNameValidator } from "@/lib/validation/validators"
+import { slugSchema } from "@/lib/validation/schemas"
 import { logError } from "@/lib/log"
 import {
   adminErrorMessage,
@@ -209,28 +206,14 @@ export async function updateMemberSlugAsAdmin(
     }
   }
 
-  // the client sanitizer only strips disallowed characters, so enforce the
-  // structural rules here: no leading/trailing dash, no consecutive dashes
-  const parsedSlug = slugValidator.safeParse(slugRaw)
-  if (!parsedSlug.success) {
+  const parsed = slugSchema.safeParse({ slugRaw, slugCnt: slugCount })
+  if (!parsed.success) {
     return {
       success: false,
-      errors: {
-        slugRaw: [parsedSlug.error.issues[0]?.message ?? "invalid slug"],
-      },
+      errors: parsed.error.flatten((i) => i.message).fieldErrors,
     }
   }
-
-  const parsedCount = slugCountValidator.safeParse(slugCount)
-  if (!parsedCount.success) {
-    return {
-      success: false,
-      errors: {
-        slugCnt: [parsedCount.error.issues[0]?.message ?? "invalid slug count"],
-      },
-    }
-  }
-  const count = parsedCount.data
+  const { slugCnt: count } = parsed.data
 
   // wrapped so a legacy member's slug write passes the gdpr edit constraint.
   // the slug-cooldown trigger can still fire inside the transaction, which then
@@ -238,7 +221,11 @@ export async function updateMemberSlugAsAdmin(
   // max_catalog slug_update procedure, as for a rename
   try {
     const result = await withLegacyConsentBypass(memberId, (client) =>
-      updateMember(memberId, { slugRaw, slugCnt: count }, client)
+      updateMember(
+        memberId,
+        { slugRaw: parsed.data.slugRaw, slugCnt: count },
+        client
+      )
     )
     if (result === 0) {
       return { success: false, error: memberDeletedDuringEditError }

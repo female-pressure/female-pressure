@@ -1,9 +1,5 @@
 "use server"
 
-import {
-  isYearDeceasedValid,
-  yearDeceasedError,
-} from "@/lib/validation/validators"
 import type { Member } from "@/interfaces/Member"
 
 import {
@@ -30,7 +26,10 @@ import { isMemberEditable } from "@/lib/memberStatus"
 import { getMaxCatalog } from "@/db/models/maxCatalogModel"
 import { checkCatalogLimits } from "@/lib/validation/catalogLimits"
 import { withLegacyConsentBypass } from "@/db/legacyConsent"
-import { adminProfileSchemaFor } from "@/lib/validation/schemas"
+import {
+  buildAdminProfileSchema,
+  yearDeceasedSchema,
+} from "@/lib/validation/schemas"
 import { memberDeletedDuringEditError } from "@/lib/validation/errorMessages"
 
 export async function updateMemberProfileAsAdmin(
@@ -61,16 +60,15 @@ export async function updateMemberProfileAsAdmin(
     }
   }
 
-  // yearDeceased is superadmin-only, so it stays out of the shared schema and
-  // is checked here: empty clears it, anything else passes the database's range
-  const trimmedYear = yearDeceased.trim()
-  if (!isYearDeceasedValid(trimmedYear)) {
+  // yearDeceased is admin only, so it has a schema of its own
+  const parsedYear = yearDeceasedSchema.safeParse(yearDeceased)
+  if (!parsedYear.success) {
     return {
       success: false,
-      errors: { yearDeceased: [yearDeceasedError()] },
+      errors: { yearDeceased: [parsedYear.error.issues[0].message] },
     }
   }
-  const yearDeceasedValue = trimmedYear === "" ? null : Number(trimmedYear)
+  const yearDeceasedValue = parsedYear.data
 
   // caps come from max_catalog, fetched here rather than taken from the
   // submitted payload -- see lib/validation/catalogLimits
@@ -82,7 +80,10 @@ export async function updateMemberProfileAsAdmin(
   // the last-name rule depends on what is already stored, read here rather than
   // taken from the payload
   const lastNameMissing = !(await hasLastName(memberId))
-  const schema = adminProfileSchemaFor(status === "admin_only", lastNameMissing)
+  const schema = buildAdminProfileSchema(
+    status === "admin_only",
+    lastNameMissing
+  )
   const validatedFields = schema.safeParse(profileData)
 
   // Return early if the form data is invalid
@@ -132,7 +133,6 @@ export async function updateMemberProfileAsAdmin(
       }
     }
 
-    // yearDeceased is validated outside the schema, so it is kept by name
     const fields = (await failedColumns(error, "members"))
       .map(camelCase)
       .filter((field) => field === "yearDeceased" || field in schema.shape)

@@ -16,15 +16,16 @@ import {
   lockNotHeldError,
   memberDeletedDuringEditError,
 } from "@/lib/validation/errorMessages"
-import { adminProfileSchemaFor } from "@/lib/validation/schemas"
+import {
+  buildAdminProfileSchema,
+  yearDeceasedSchema,
+} from "@/lib/validation/schemas"
 import { useScrollToField } from "@/hooks/useScrollToField"
 import { fieldsWithDuplicates } from "@/lib/validation/duplicates"
 import {
   firstYearDeceased,
-  isYearDeceasedValid,
   latestYearDeceased,
   profileSettingsValidators as fieldValidators,
-  yearDeceasedError,
 } from "@/lib/validation/validators"
 
 import { useResettableActionState } from "@/hooks/action"
@@ -94,7 +95,7 @@ const AdminProfileEditForm = ({
   // a never-recorded last name may stay empty, an existing one must not be
   // removable. from the loaded profile; the server re-decides on save
   const lastNameMissing = profile.lastName === null
-  const adminSchema = adminProfileSchemaFor(isAdminOnly, lastNameMissing)
+  const adminSchema = buildAdminProfileSchema(isAdminOnly, lastNameMissing)
 
   const {
     formData,
@@ -363,7 +364,8 @@ const AdminProfileEditForm = ({
 
   // yearDeceased is admin-only and outside formData and the shared schema, so
   // it brings its own validity and change checks for the save button
-  const hasValidYearDeceased = isYearDeceasedValid(yearDeceased)
+  const hasValidYearDeceased =
+    yearDeceasedSchema.safeParse(yearDeceased).success
   const yearDeceasedChanged =
     yearDeceased !==
     ((state.profile
@@ -475,13 +477,19 @@ const AdminProfileEditForm = ({
                   )
                   setErrors((prev) => deleteKey(prev, "yearDeceased"))
                 }}
-                onBlur={(event) =>
-                  setErrors((prev) =>
-                    isYearDeceasedValid(event.target.value)
-                      ? deleteKey(prev, "yearDeceased")
-                      : { ...prev, yearDeceased: [yearDeceasedError()] }
+                onBlur={(event) => {
+                  const result = yearDeceasedSchema.safeParse(
+                    event.target.value
                   )
-                }
+                  setErrors((prev) =>
+                    result.success
+                      ? deleteKey(prev, "yearDeceased")
+                      : {
+                          ...prev,
+                          yearDeceased: [result.error.issues[0].message],
+                        }
+                  )
+                }}
                 className={classnames(
                   styles.input,
                   adminStyles.yearInput,
