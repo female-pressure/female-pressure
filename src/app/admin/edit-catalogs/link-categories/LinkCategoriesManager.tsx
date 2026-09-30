@@ -5,12 +5,19 @@ import { useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 
 import formStyles from "@/components/form/Form.module.scss"
+import InputError, {
+  fieldAria,
+  invalidAria,
+} from "@/components/form/InputError"
 import Flash from "@/components/shared/Flash"
 import ConfirmModal from "@/components/shared/ConfirmModal"
 import InfoBubble from "@/components/shared/InfoBubble"
 import { useFlash } from "@/hooks/useFlash"
 import { useUndoLastChange } from "@/hooks/useUndoLastChange"
+import { deleteKey } from "@/lib/object"
 import { scrollToRef } from "@/lib/scroll"
+import { linkCategorySchema } from "@/lib/validation/schemas"
+import type FormError from "@/interfaces/FormError"
 import catalogStyles from "@/styles/catalog-editor.module.scss"
 import styles from "./LinkCategories.module.scss"
 import type { CategoryWithCount } from "@/db/models/linksModel"
@@ -34,6 +41,9 @@ const LinkCategoriesManager = ({ categories }: Props) => {
   )
   const [newKey, setNewKey] = useState("")
   const [newTitle, setNewTitle] = useState("")
+  const [errors, setErrors] = useState<FormError>({})
+  const aria = fieldAria("add-category")
+  const [refusedRows, setRefusedRows] = useState<Record<string, boolean>>({})
   const [savingKey, setSavingKey] = useState<string | null>(null)
   const [isAdding, setIsAdding] = useState(false)
   const [deletingKey, setDeletingKey] = useState<string | null>(null)
@@ -81,20 +91,25 @@ const LinkCategoriesManager = ({ categories }: Props) => {
     categories.find((c) => c.category === category)?.cat_title ?? ""
 
   const handleSaveTitle = async (category: string) => {
-    const catTitle = (titles[category] ?? "").trim()
     const previousTitle = originalTitle(category)
     clearFlash()
-    if (!catTitle) {
-      showError("a category title can't be empty")
+    const parsed = linkCategorySchema.safeParse({
+      category,
+      cat_title: titles[category] ?? "",
+    })
+    if (!parsed.success) {
+      setRefusedRows((prev) => ({ ...prev, [category]: true }))
+      showError(parsed.error.issues[0].message)
       return
     }
+    const catTitle = parsed.data.cat_title
 
     setSavingKey(category)
     try {
       const response = await fetch("/api/admin/link-categories", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ category, cat_title: catTitle }),
+        body: JSON.stringify(parsed.data),
       })
       const data = (await response.json()) as { error?: string }
       if (!response.ok) {
@@ -121,32 +136,34 @@ const LinkCategoriesManager = ({ categories }: Props) => {
   }
 
   const handleAdd = async () => {
-    const category = newKey.trim()
-    const catTitle = newTitle.trim()
     clearFlash()
-    if (!category) {
-      showError("please enter a category key")
+    const parsed = linkCategorySchema.safeParse({
+      category: newKey,
+      cat_title: newTitle,
+    })
+    if (!parsed.success) {
+      setErrors(parsed.error.flatten((i) => i.message).fieldErrors)
       return
     }
-    if (/\s/.test(category)) {
-      showError("the key can't contain spaces, use a hyphen instead")
-      return
-    }
-    if (!catTitle) {
-      showError("please enter a category title")
-      return
-    }
+    setErrors({})
 
     setIsAdding(true)
     try {
       const response = await fetch("/api/admin/link-categories", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ category, cat_title: catTitle }),
+        body: JSON.stringify(parsed.data),
       })
-      const data = (await response.json()) as { error?: string }
+      const data = (await response.json()) as {
+        error?: string
+        errors?: FormError
+      }
       if (!response.ok) {
-        showError(data.error ?? "failed to add category")
+        if (data.errors) {
+          setErrors(data.errors)
+        } else {
+          showError(data.error ?? "failed to add category")
+        }
         return
       }
       showSuccess("category added")
@@ -234,16 +251,19 @@ const LinkCategoriesManager = ({ categories }: Props) => {
               <input
                 type="text"
                 value={value}
-                onChange={(event) =>
+                onChange={(event) => {
                   setTitles((prev) => ({
                     ...prev,
                     [category.category]: event.target.value,
                   }))
-                }
+                  setRefusedRows((prev) => deleteKey(prev, category.category))
+                }}
                 className={classnames(
                   formStyles.input,
-                  styles.categoryTitleInput
+                  styles.categoryTitleInput,
+                  { [formStyles.inputError]: refusedRows[category.category] }
                 )}
+                {...invalidAria(!!refusedRows[category.category])}
               />
               <span className={styles.categoryCount}>
                 {linkCountLabel(category.link_count)}
@@ -292,10 +312,19 @@ const LinkCategoriesManager = ({ categories }: Props) => {
               id="new-category-key"
               type="text"
               value={newKey}
-              onChange={(event) => setNewKey(event.target.value)}
+              onChange={(event) => {
+                setNewKey(event.target.value)
+                setErrors((prev) => deleteKey(prev, "category"))
+              }}
               placeholder="enter key"
-              className={classnames(formStyles.input, styles.categoryKeyInput)}
+              className={classnames(formStyles.input, styles.categoryKeyInput, {
+                [formStyles.inputError]: errors.category,
+              })}
+              {...aria.props("category", errors.category)}
             />
+            {errors.category && (
+              <InputError id={aria.id("category")} error={errors.category[0]} />
+            )}
           </div>
           <div className={formStyles.formGroup}>
             <label htmlFor="new-category-name" className={formStyles.label}>
@@ -306,18 +335,32 @@ const LinkCategoriesManager = ({ categories }: Props) => {
               id="new-category-name"
               type="text"
               value={newTitle}
-              onChange={(event) => setNewTitle(event.target.value)}
+              onChange={(event) => {
+                setNewTitle(event.target.value)
+                setErrors((prev) => deleteKey(prev, "cat_title"))
+              }}
               placeholder="enter category"
               className={classnames(
                 formStyles.input,
-                styles.categoryTitleInput
+                styles.categoryTitleInput,
+                { [formStyles.inputError]: errors.cat_title }
               )}
+              {...aria.props("cat_title", errors.cat_title)}
             />
+            {errors.cat_title && (
+              <InputError
+                id={aria.id("cat_title")}
+                error={errors.cat_title[0]}
+              />
+            )}
           </div>
         </div>
         <button
           type="button"
-          className={formStyles.submitButton}
+          className={classnames(
+            formStyles.submitButton,
+            catalogStyles.addButton
+          )}
           onClick={handleAdd}
           disabled={isAdding}
         >

@@ -100,7 +100,7 @@ $field-grid: minmax(0, 1fr) minmax(0, 1fr) 160px 100px 100px;
   display: grid;
   grid-template-columns: $field-grid;
   gap: v.$small-gap;
-  align-items: end;
+  align-items: start;
   margin-bottom: v.$small-gap;
 }
 
@@ -310,4 +310,9 @@ $field-grid: minmax(0, 1fr) minmax(0, 1fr) 160px 100px 100px;
     cursor: not-allowed;
     opacity: 0.5;
   }
+}
+
+// closer to the fields than a form's submit button
+.addButton.addButton {
+  margin-top: v.$small-gap;
 }

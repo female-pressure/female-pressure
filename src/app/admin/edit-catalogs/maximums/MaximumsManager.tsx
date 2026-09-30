@@ -12,10 +12,13 @@ import type {
   MaxCatalogUsage,
 } from "@/interfaces/models/maxCatalog"
 import formStyles from "@/components/form/Form.module.scss"
+import { invalidAria } from "@/components/form/InputError"
 import ConfirmModal from "@/components/shared/ConfirmModal"
 import Flash from "@/components/shared/Flash"
 import { useFlash } from "@/hooks/useFlash"
 import { useUndoLastChange } from "@/hooks/useUndoLastChange"
+import { deleteKey } from "@/lib/object"
+import { intervalSchema, maximumSchema } from "@/lib/validation/schemas"
 import tabStyles from "@/styles/catalog-editor.module.scss"
 import {
   entryKey,
@@ -59,6 +62,11 @@ const MaximumsManager = ({ entries, usage }: Props) => {
     reading: string
   } | null>(null)
   const [checkingKey, setCheckingKey] = useState<string | null>(null)
+  const [rowErrors, setRowErrors] = useState<Record<string, string>>({})
+  const setRowError = (key: string, message: string) => {
+    setRowErrors((prev) => ({ ...prev, [key]: message }))
+    showError(message)
+  }
   const { flash, clearFlash, showSuccess, showError, errorMessage } = useFlash()
 
   // the last saved change, kept so it can be put back: nothing on screen shows
@@ -174,7 +182,11 @@ const MaximumsManager = ({ entries, usage }: Props) => {
       })
       const data = (await response.json()) as { error?: string }
       if (!response.ok) {
-        showError(data.error ?? "failed to update maximums")
+        if (response.status === 400 && data.error) {
+          setRowError(key, data.error)
+        } else {
+          showError(data.error ?? "failed to update maximums")
+        }
         return
       }
 
@@ -203,29 +215,24 @@ const MaximumsManager = ({ entries, usage }: Props) => {
   // validate first, then ask - the confirmation names both values, because a
   // wrong number here is invisible everywhere else
   const requestSave = async (entry: MaxCatalogEntry) => {
-    const nextValue = (values[entryKey(entry)] ?? "").trim()
+    const key = entryKey(entry)
+    const nextValue = (values[key] ?? "").trim()
     clearFlash()
     clearUndo()
 
-    if (!nextValue) {
-      showError(
-        isMaximumEntry(entry)
-          ? "a maximum can't be empty"
-          : "an interval can't be empty"
-      )
+    const parsed = isMaximumEntry(entry)
+      ? maximumSchema.shape.maximum.safeParse(nextValue)
+      : intervalSchema.shape.interval.safeParse(nextValue)
+    if (!parsed.success) {
+      setRowError(key, parsed.error.issues[0].message)
       return
     }
     if (isMaximumEntry(entry)) {
-      const maximum = Number(nextValue)
-      if (!Number.isInteger(maximum) || maximum < 1) {
-        showError("the maximum must be a whole number of at least 1")
-        return
-      }
       setPending({ entry, reading: nextValue })
       return
     }
 
-    setCheckingKey(entryKey(entry))
+    setCheckingKey(key)
     try {
       const response = await fetch(
         `/api/admin/maximums?interval=${encodeURIComponent(nextValue)}`
@@ -236,11 +243,15 @@ const MaximumsManager = ({ entries, usage }: Props) => {
         parts?: IntervalParts
       }
       if (!response.ok) {
-        showError(data.error ?? "failed to read the interval")
+        if (response.status === 400 && data.error) {
+          setRowError(key, data.error)
+        } else {
+          showError(data.error ?? "failed to read the interval")
+        }
         return
       }
       if (!data.positive) {
-        showError("the interval must be longer than zero")
+        setRowError(key, "the interval must be longer than zero")
         return
       }
       setPending({
@@ -325,12 +336,13 @@ const MaximumsManager = ({ entries, usage }: Props) => {
           <input
             type={maximumRow ? "number" : "text"}
             min={maximumRow ? 1 : undefined}
-            max={maximumRow ? 32767 : undefined}
+            max={maximumRow ? 100 : undefined}
             step={maximumRow ? 1 : undefined}
             value={value}
-            onChange={(event) =>
+            onChange={(event) => {
               setValues((prev) => ({ ...prev, [key]: event.target.value }))
-            }
+              setRowErrors((prev) => deleteKey(prev, key))
+            }}
             title={
               maximumRow
                 ? undefined
@@ -339,8 +351,10 @@ const MaximumsManager = ({ entries, usage }: Props) => {
             className={classnames(
               formStyles.input,
               styles.valueInput,
-              maximumRow && styles.noSpinner
+              maximumRow && styles.noSpinner,
+              { [formStyles.inputError]: rowErrors[key] }
             )}
+            {...invalidAria(!!rowErrors[key])}
           />
           {!maximumRow && (
             <span className={styles.human}>stored as {stored}</span>

@@ -9,19 +9,20 @@ import {
 } from "@/db/models/maxCatalogModel"
 import { requireAdminSection } from "@/lib/auth-server"
 import { adminErrorMessage } from "@/lib/validation/databaseErrors"
+import { intervalSchema, maximumSchema } from "@/lib/validation/schemas"
 
 const updateSchema = z.discriminatedUnion("kind", [
   z.object({
     kind: z.literal("maximum"),
     table_name: z.string().trim().min(1),
     type: z.string().trim().min(1),
-    maximum: z.number().int().min(1).max(32767),
+    maximum: maximumSchema.shape.maximum,
   }),
   z.object({
     kind: z.literal("interval"),
     table_name: z.string().trim().min(1),
     type: z.string().trim().min(1),
-    interval: z.string().trim().min(1),
+    interval: intervalSchema.shape.interval,
   }),
 ])
 
@@ -48,13 +49,16 @@ export async function GET(req: NextRequest) {
     return denied
   }
 
-  const value = (req.nextUrl.searchParams.get("interval") ?? "").trim()
-  if (!value) {
+  const parsed = intervalSchema.shape.interval.safeParse(
+    req.nextUrl.searchParams.get("interval") ?? ""
+  )
+  if (!parsed.success) {
     return NextResponse.json(
-      { error: "an interval can't be empty" },
+      { error: parsed.error.issues[0].message },
       { status: 400 }
     )
   }
+  const value = parsed.data
 
   try {
     const { positive, parts } = await describeInterval(value)

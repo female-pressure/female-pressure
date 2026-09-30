@@ -10,11 +10,7 @@ import {
 } from "@/db/models/linksModel"
 import { requireAdminSection } from "@/lib/auth-server"
 import { adminErrorMessage } from "@/lib/validation/databaseErrors"
-
-const categorySchema = z.object({
-  category: z.string().trim().min(1),
-  cat_title: z.string().trim().min(1),
-})
+import { linkCategorySchema } from "@/lib/validation/schemas"
 
 const categoryKeySchema = z.object({
   category: z.string().trim().min(1),
@@ -27,18 +23,22 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const parsed = categorySchema.safeParse(await req.json())
+    const parsed = linkCategorySchema.safeParse(await req.json())
     if (!parsed.success) {
       return NextResponse.json(
-        { error: parsed.error.issues[0]?.message ?? "invalid category data" },
+        {
+          error: parsed.error.issues[0]?.message ?? "invalid category data",
+          errors: parsed.error.flatten((i) => i.message).fieldErrors,
+        },
         { status: 400 }
       )
     }
 
     const { category, cat_title } = parsed.data
     if (await categoryExists(category)) {
+      const exists = "this category key already exists"
       return NextResponse.json(
-        { error: "this category key already exists" },
+        { error: exists, errors: { category: [exists] } },
         { status: 409 }
       )
     }
@@ -60,10 +60,13 @@ export async function PUT(req: NextRequest) {
   }
 
   try {
-    const parsed = categorySchema.safeParse(await req.json())
+    const parsed = linkCategorySchema.safeParse(await req.json())
     if (!parsed.success) {
       return NextResponse.json(
-        { error: parsed.error.issues[0]?.message ?? "invalid category data" },
+        {
+          error: parsed.error.issues[0]?.message ?? "invalid category data",
+          errors: parsed.error.flatten((i) => i.message).fieldErrors,
+        },
         { status: 400 }
       )
     }

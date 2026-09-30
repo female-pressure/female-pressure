@@ -331,3 +331,57 @@ export const inviteCreateAccountSchema = object({
   message: "passwords don't match",
   path: ["confirmPassword"],
 })
+
+// admin forms
+
+// as the pronouns_catalog check: lower(btrim()), varchar(40)
+export const pronounsSchema = object({
+  pronouns: stringMax(40)
+    .toLowerCase()
+    .min(1, "please enter a set of pronouns"),
+})
+
+export const linkCategorySchema = object({
+  category: stringMax(20)
+    .min(1, "please enter a category key")
+    .regex(/^\S+$/, "the key can't contain spaces, use a hyphen instead"),
+  cat_title: stringMax(40).min(1, "please enter a category name"),
+})
+
+const catalogParent = string().trim().min(1, "please choose a category")
+
+export const catalogCategorySchema = object({
+  name: stringMax(40).min(1, "please enter a category name"),
+})
+
+export const workFieldSchema = object({
+  name: stringMax(40).min(1, "please enter a work field name"),
+  parent: catalogParent,
+})
+
+export const musicGenreSchema = object({
+  name: stringMax(40).min(1, "please enter a music genre name"),
+  parent: catalogParent,
+})
+
+const maximumError = "the maximum must be an integer of at least 1"
+
+export const maximumSchema = object({
+  maximum: union([
+    number(),
+    string()
+      .trim()
+      .min(1, "a maximum can't be empty")
+      .regex(/^\d+$/, maximumError),
+  ]).pipe(
+    z.coerce
+      .number<string | number>()
+      .int(maximumError)
+      .min(1, maximumError)
+      .max(100, "the maximum can be at most 100")
+  ),
+})
+
+export const intervalSchema = object({
+  interval: string().trim().min(1, "an interval can't be empty"),
+})

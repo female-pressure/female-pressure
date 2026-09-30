@@ -8,9 +8,19 @@ import { useRouter } from "next/navigation"
 import CustomSelect from "@/components/form/CustomSelect"
 import SearchInput from "@/components/search/SearchInput"
 import formStyles from "@/components/form/Form.module.scss"
+import InputError, {
+  fieldAria,
+  invalidAria,
+} from "@/components/form/InputError"
 import Flash from "@/components/shared/Flash"
 import ConfirmModal from "@/components/shared/ConfirmModal"
+import { deleteKey } from "@/lib/object"
 import { scrollToRef } from "@/lib/scroll"
+import {
+  catalogCategorySchema,
+  musicGenreSchema,
+} from "@/lib/validation/schemas"
+import type FormError from "@/interfaces/FormError"
 import { useFlash } from "@/hooks/useFlash"
 import {
   useUndoLastChange,
@@ -87,6 +97,15 @@ const MusicGenresManager = ({ categories }: Props) => {
   const [isAddingGenre, setIsAddingGenre] = useState(false)
 
   const [newCategory, setNewCategory] = useState("")
+  const [genreErrors, setGenreErrors] = useState<FormError>({})
+  const [categoryErrors, setCategoryErrors] = useState<FormError>({})
+  const [refusedRows, setRefusedRows] = useState<Record<string, boolean>>({})
+  const refuseRow = (name: string, message: string) => {
+    setRefusedRows((prev) => ({ ...prev, [name]: true }))
+    showError(message)
+  }
+  const addGenreAria = fieldAria("add-music-genre")
+  const addCategoryAria = fieldAria("add-music-genre-category")
   const [isAddingCategory, setIsAddingCategory] = useState(false)
 
   const {
@@ -291,7 +310,11 @@ const MusicGenresManager = ({ categories }: Props) => {
       })
       const data = (await response.json()) as { error?: string }
       if (!response.ok) {
-        showError(data.error ?? "failed to update music genre")
+        if (response.status === 409 && data.error) {
+          refuseRow(originalName, data.error)
+        } else {
+          showError(data.error ?? "failed to update music genre")
+        }
         return
       }
       showSuccess(successMessage)
@@ -309,12 +332,15 @@ const MusicGenresManager = ({ categories }: Props) => {
   }
 
   const handleSaveGenre = (originalName: string, currentParent: string) => {
-    const nextName = (names[originalName] ?? "").trim()
-    const nextParent = parents[originalName] ?? currentParent
-    if (!nextName) {
-      showError("a music genre name can't be empty")
+    const parsedName = musicGenreSchema.shape.name.safeParse(
+      names[originalName] ?? ""
+    )
+    if (!parsedName.success) {
+      refuseRow(originalName, parsedName.error.issues[0].message)
       return
     }
+    const nextName = parsedName.data
+    const nextParent = parents[originalName] ?? currentParent
     const renamed = nextName !== originalName
     const moved = nextParent !== currentParent
     if (!renamed && !moved) {
@@ -357,11 +383,14 @@ const MusicGenresManager = ({ categories }: Props) => {
   }
 
   const handleSaveCategory = (originalName: string) => {
-    const nextName = (names[originalName] ?? "").trim()
-    if (!nextName) {
-      showError("a category name can't be empty")
+    const parsedName = catalogCategorySchema.shape.name.safeParse(
+      names[originalName] ?? ""
+    )
+    if (!parsedName.success) {
+      refuseRow(originalName, parsedName.error.issues[0].message)
       return
     }
+    const nextName = parsedName.data
     if (nextName === originalName) {
       return
     }
@@ -382,26 +411,34 @@ const MusicGenresManager = ({ categories }: Props) => {
   }
 
   const handleAddGenre = async () => {
-    const name = newGenre.trim()
     clearFlash()
-    if (!name) {
-      showError("please enter a music genre name")
+    const parsed = musicGenreSchema.safeParse({
+      name: newGenre,
+      parent: newGenreParent,
+    })
+    if (!parsed.success) {
+      setGenreErrors(parsed.error.flatten((i) => i.message).fieldErrors)
       return
     }
-    if (!newGenreParent) {
-      showError("please choose a category")
-      return
-    }
+    setGenreErrors({})
+    const { name } = parsed.data
     setIsAddingGenre(true)
     try {
       const response = await fetch("/api/admin/music-genres", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kind: "genre", name, parent: newGenreParent }),
+        body: JSON.stringify({ kind: "genre", ...parsed.data }),
       })
-      const data = (await response.json()) as { error?: string }
+      const data = (await response.json()) as {
+        error?: string
+        errors?: FormError
+      }
       if (!response.ok) {
-        showError(data.error ?? "failed to add music genre")
+        if (data.errors) {
+          setGenreErrors(data.errors)
+        } else {
+          showError(data.error ?? "failed to add music genre")
+        }
         return
       }
       showSuccess("music genre added")
@@ -428,22 +465,30 @@ const MusicGenresManager = ({ categories }: Props) => {
   }
 
   const handleAddCategory = async () => {
-    const name = newCategory.trim()
     clearFlash()
-    if (!name) {
-      showError("please enter a category name")
+    const parsed = catalogCategorySchema.safeParse({ name: newCategory })
+    if (!parsed.success) {
+      setCategoryErrors(parsed.error.flatten((i) => i.message).fieldErrors)
       return
     }
+    setCategoryErrors({})
     setIsAddingCategory(true)
     try {
       const response = await fetch("/api/admin/music-genres", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kind: "category", name }),
+        body: JSON.stringify({ kind: "category", ...parsed.data }),
       })
-      const data = (await response.json()) as { error?: string }
+      const data = (await response.json()) as {
+        error?: string
+        errors?: FormError
+      }
       if (!response.ok) {
-        showError(data.error ?? "failed to add category")
+        if (data.errors) {
+          setCategoryErrors(data.errors)
+        } else {
+          showError(data.error ?? "failed to add category")
+        }
         return
       }
       showSuccess("category added")
@@ -555,10 +600,22 @@ const MusicGenresManager = ({ categories }: Props) => {
                   id="new-music-genre"
                   type="text"
                   value={newGenre}
-                  onChange={(event) => setNewGenre(event.target.value)}
+                  onChange={(event) => {
+                    setNewGenre(event.target.value)
+                    setGenreErrors((prev) => deleteKey(prev, "name"))
+                  }}
                   placeholder="enter music genre"
-                  className={classnames(formStyles.input, styles.nameInput)}
+                  className={classnames(formStyles.input, styles.nameInput, {
+                    [formStyles.inputError]: genreErrors.name,
+                  })}
+                  {...addGenreAria.props("name", genreErrors.name)}
                 />
+                {genreErrors.name && (
+                  <InputError
+                    id={addGenreAria.id("name")}
+                    error={genreErrors.name[0]}
+                  />
+                )}
               </div>
               <div className={styles.addField}>
                 <span className={formStyles.label}>
@@ -567,17 +624,28 @@ const MusicGenresManager = ({ categories }: Props) => {
                 <CustomSelect
                   options={categoryOptions}
                   selected={newGenreParent || null}
-                  onChange={(value) => setNewGenreParent(value ?? "")}
+                  onChange={(value) => {
+                    setNewGenreParent(value ?? "")
+                    setGenreErrors((prev) => deleteKey(prev, "parent"))
+                  }}
                   placeholder="select category"
                   searchable
                   searchPlaceholder="type to search categories"
                   optionListMaxHeight={500}
+                  error={!!genreErrors.parent}
+                  errorId={addGenreAria.id("parent")}
                 />
+                {genreErrors.parent && (
+                  <InputError
+                    id={addGenreAria.id("parent")}
+                    error={genreErrors.parent[0]}
+                  />
+                )}
               </div>
             </div>
             <button
               type="button"
-              className={formStyles.submitButton}
+              className={classnames(formStyles.submitButton, styles.addButton)}
               onClick={handleAddGenre}
               disabled={isAddingGenre || categories.length === 0}
             >
@@ -663,16 +731,24 @@ const MusicGenresManager = ({ categories }: Props) => {
                               <input
                                 type="text"
                                 value={genreValue}
-                                onChange={(event) =>
+                                onChange={(event) => {
                                   setNames((prev) => ({
                                     ...prev,
                                     [genre.name]: event.target.value,
                                   }))
-                                }
+                                  setRefusedRows((prev) =>
+                                    deleteKey(prev, genre.name)
+                                  )
+                                }}
                                 className={classnames(
                                   formStyles.input,
-                                  styles.nameInput
+                                  styles.nameInput,
+                                  {
+                                    [formStyles.inputError]:
+                                      refusedRows[genre.name],
+                                  }
                                 )}
+                                {...invalidAria(!!refusedRows[genre.name])}
                               />
                               <CustomSelect
                                 options={categoryOptions}
@@ -767,13 +843,21 @@ const MusicGenresManager = ({ categories }: Props) => {
                     <input
                       type="text"
                       value={categoryValue}
-                      onChange={(event) =>
+                      onChange={(event) => {
                         setNames((prev) => ({
                           ...prev,
                           [category.name]: event.target.value,
                         }))
-                      }
-                      className={classnames(formStyles.input, styles.nameInput)}
+                        setRefusedRows((prev) => deleteKey(prev, category.name))
+                      }}
+                      className={classnames(
+                        formStyles.input,
+                        styles.nameInput,
+                        {
+                          [formStyles.inputError]: refusedRows[category.name],
+                        }
+                      )}
+                      {...invalidAria(!!refusedRows[category.name])}
                     />
                     <span className={styles.categoryActions}>
                       <button
@@ -825,15 +909,27 @@ const MusicGenresManager = ({ categories }: Props) => {
                   id="new-category"
                   type="text"
                   value={newCategory}
-                  onChange={(event) => setNewCategory(event.target.value)}
+                  onChange={(event) => {
+                    setNewCategory(event.target.value)
+                    setCategoryErrors({})
+                  }}
                   placeholder="enter music genre category"
-                  className={classnames(formStyles.input, styles.nameInput)}
+                  className={classnames(formStyles.input, styles.nameInput, {
+                    [formStyles.inputError]: categoryErrors.name,
+                  })}
+                  {...addCategoryAria.props("name", categoryErrors.name)}
                 />
+                {categoryErrors.name && (
+                  <InputError
+                    id={addCategoryAria.id("name")}
+                    error={categoryErrors.name[0]}
+                  />
+                )}
               </div>
             </div>
             <button
               type="button"
-              className={formStyles.submitButton}
+              className={classnames(formStyles.submitButton, styles.addButton)}
               onClick={handleAddCategory}
               disabled={isAddingCategory}
             >

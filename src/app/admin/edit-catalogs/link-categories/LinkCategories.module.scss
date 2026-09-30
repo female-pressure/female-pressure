@@ -78,7 +78,7 @@ $cat-grid: 180px minmax(0, 1fr) 90px 150px 150px;
   display: grid;
   grid-template-columns: $cat-grid;
   gap: v.$small-gap;
-  align-items: end;
+  align-items: start;
 }
 
 .addFields > div {

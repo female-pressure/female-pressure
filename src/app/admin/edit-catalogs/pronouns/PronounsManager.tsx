@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 
 import formStyles from "@/components/form/Form.module.scss"
+import InputError, { fieldAria } from "@/components/form/InputError"
 import ConfirmModal from "@/components/shared/ConfirmModal"
 import DragHandle from "@/components/shared/DragHandle"
 import Flash from "@/components/shared/Flash"
@@ -14,6 +15,8 @@ import SortableFieldList from "@/components/shared/SortableFieldList"
 import { useFlash } from "@/hooks/useFlash"
 import { useUndoLastChange } from "@/hooks/useUndoLastChange"
 import { scrollToRef } from "@/lib/scroll"
+import { pronounsSchema } from "@/lib/validation/schemas"
+import type FormError from "@/interfaces/FormError"
 import catalogStyles from "@/styles/catalog-editor.module.scss"
 import styles from "./Pronouns.module.scss"
 import type { PronounsWithCount } from "@/db/models/pronounsCatalogModel"
@@ -29,6 +32,8 @@ const PronounsManager = ({ pronouns }: Props) => {
   const router = useRouter()
   const [items, setItems] = useState<PronounsWithCount[]>(pronouns)
   const [newPronouns, setNewPronouns] = useState("")
+  const [errors, setErrors] = useState<FormError>({})
+  const aria = fieldAria("add-pronouns")
   const [isAdding, setIsAdding] = useState(false)
   const [isSavingOrder, setIsSavingOrder] = useState(false)
   const [deletingKey, setDeletingKey] = useState<string | null>(null)
@@ -153,23 +158,31 @@ const PronounsManager = ({ pronouns }: Props) => {
   }
 
   const handleAdd = async () => {
-    const value = newPronouns.trim()
     clearFlash()
-    if (!value) {
-      showError("please enter a set of pronouns")
+    const parsed = pronounsSchema.safeParse({ pronouns: newPronouns })
+    if (!parsed.success) {
+      setErrors(parsed.error.flatten((i) => i.message).fieldErrors)
       return
     }
+    setErrors({})
 
     setIsAdding(true)
     try {
       const response = await fetch("/api/admin/pronouns", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ pronouns: value }),
+        body: JSON.stringify(parsed.data),
       })
-      const data = (await response.json()) as { error?: string }
+      const data = (await response.json()) as {
+        error?: string
+        errors?: FormError
+      }
       if (!response.ok) {
-        showError(data.error ?? "failed to add the pronouns")
+        if (data.errors) {
+          setErrors(data.errors)
+        } else {
+          showError(data.error ?? "failed to add the pronouns")
+        }
         return
       }
       showSuccess("pronouns added")
@@ -346,14 +359,26 @@ const PronounsManager = ({ pronouns }: Props) => {
             id="new-pronouns"
             type="text"
             value={newPronouns}
-            onChange={(event) => setNewPronouns(event.target.value)}
+            onChange={(event) => {
+              setNewPronouns(event.target.value)
+              setErrors({})
+            }}
             placeholder="enter a set of pronouns"
-            className={formStyles.input}
+            className={classnames(formStyles.input, {
+              [formStyles.inputError]: errors.pronouns,
+            })}
+            {...aria.props("pronouns", errors.pronouns)}
           />
+          {errors.pronouns && (
+            <InputError id={aria.id("pronouns")} error={errors.pronouns[0]} />
+          )}
         </div>
         <button
           type="button"
-          className={formStyles.submitButton}
+          className={classnames(
+            formStyles.submitButton,
+            catalogStyles.addButton
+          )}
           onClick={handleAdd}
           disabled={isAdding}
         >

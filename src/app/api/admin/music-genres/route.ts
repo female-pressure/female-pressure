@@ -14,17 +14,14 @@ import {
 } from "@/db/models/fieldsGenresModel"
 import { requireAdminSection } from "@/lib/auth-server"
 import { adminErrorMessage } from "@/lib/validation/databaseErrors"
+import {
+  catalogCategorySchema,
+  musicGenreSchema,
+} from "@/lib/validation/schemas"
 
 const addSchema = z.discriminatedUnion("kind", [
-  z.object({
-    kind: z.literal("category"),
-    name: z.string().trim().min(1),
-  }),
-  z.object({
-    kind: z.literal("genre"),
-    name: z.string().trim().min(1),
-    parent: z.string().trim().min(1),
-  }),
+  catalogCategorySchema.extend({ kind: z.literal("category") }),
+  musicGenreSchema.extend({ kind: z.literal("genre") }),
 ])
 
 const updateSchema = z.object({
@@ -52,6 +49,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         {
           error: parsed.error.issues[0]?.message ?? "invalid music genre data",
+          errors: parsed.error.flatten((i) => i.message).fieldErrors,
         },
         { status: 400 }
       )
@@ -59,14 +57,20 @@ export async function POST(req: NextRequest) {
 
     const { name } = parsed.data
     if (await entryExists(name)) {
-      return NextResponse.json({ error: nameTakenMessage }, { status: 409 })
+      return NextResponse.json(
+        { error: nameTakenMessage, errors: { name: [nameTakenMessage] } },
+        { status: 409 }
+      )
     }
 
     if (parsed.data.kind === "genre") {
       const parentKind = await musicGenreEntryKind(parsed.data.parent)
       if (parentKind !== "category") {
         return NextResponse.json(
-          { error: "unknown music genre category" },
+          {
+            error:
+              "this category doesn't exist any more, please reload the page",
+          },
           { status: 400 }
         )
       }
@@ -120,7 +124,10 @@ export async function PUT(req: NextRequest) {
       }
       if ((await musicGenreEntryKind(newParent)) !== "category") {
         return NextResponse.json(
-          { error: "unknown music genre category" },
+          {
+            error:
+              "this category doesn't exist any more, please reload the page",
+          },
           { status: 400 }
         )
       }

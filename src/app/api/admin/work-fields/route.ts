@@ -14,17 +14,14 @@ import {
 } from "@/db/models/fieldsGenresModel"
 import { requireAdminSection } from "@/lib/auth-server"
 import { adminErrorMessage } from "@/lib/validation/databaseErrors"
+import {
+  catalogCategorySchema,
+  workFieldSchema,
+} from "@/lib/validation/schemas"
 
 const addSchema = z.discriminatedUnion("kind", [
-  z.object({
-    kind: z.literal("category"),
-    name: z.string().trim().min(1),
-  }),
-  z.object({
-    kind: z.literal("field"),
-    name: z.string().trim().min(1),
-    parent: z.string().trim().min(1),
-  }),
+  catalogCategorySchema.extend({ kind: z.literal("category") }),
+  workFieldSchema.extend({ kind: z.literal("field") }),
 ])
 
 const updateSchema = z.object({
@@ -50,21 +47,30 @@ export async function POST(req: NextRequest) {
     const parsed = addSchema.safeParse(await req.json())
     if (!parsed.success) {
       return NextResponse.json(
-        { error: parsed.error.issues[0]?.message ?? "invalid work field data" },
+        {
+          error: parsed.error.issues[0]?.message ?? "invalid work field data",
+          errors: parsed.error.flatten((i) => i.message).fieldErrors,
+        },
         { status: 400 }
       )
     }
 
     const { name } = parsed.data
     if (await entryExists(name)) {
-      return NextResponse.json({ error: nameTakenMessage }, { status: 409 })
+      return NextResponse.json(
+        { error: nameTakenMessage, errors: { name: [nameTakenMessage] } },
+        { status: 409 }
+      )
     }
 
     if (parsed.data.kind === "field") {
       const parentKind = await workFieldEntryKind(parsed.data.parent)
       if (parentKind !== "category") {
         return NextResponse.json(
-          { error: "unknown work field category" },
+          {
+            error:
+              "this category doesn't exist any more, please reload the page",
+          },
           { status: 400 }
         )
       }
@@ -116,7 +122,10 @@ export async function PUT(req: NextRequest) {
       }
       if ((await workFieldEntryKind(newParent)) !== "category") {
         return NextResponse.json(
-          { error: "unknown work field category" },
+          {
+            error:
+              "this category doesn't exist any more, please reload the page",
+          },
           { status: 400 }
         )
       }

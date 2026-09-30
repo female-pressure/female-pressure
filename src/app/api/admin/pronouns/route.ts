@@ -12,19 +12,9 @@ import {
 } from "@/db/models/pronounsCatalogModel"
 import { requireAdminSection } from "@/lib/auth-server"
 import { adminErrorMessage } from "@/lib/validation/databaseErrors"
+import { pronounsSchema } from "@/lib/validation/schemas"
 
-// pronouns_catalog.pronouns is varchar(40) and checked to be lower(btrim(…)),
-// so the input is normalised here and the constraint is the backstop
-const pronounsValue = z
-  .string()
-  .trim()
-  .toLowerCase()
-  .min(1, "please enter a set of pronouns")
-  .max(40, "a set of pronouns can have a maximum of 40 characters")
-
-const pronounsSchema = z.object({
-  pronouns: pronounsValue,
-})
+const pronounsValue = pronounsSchema.shape.pronouns
 
 // undoing a delete posts the set together with the order the catalog held
 // before it was deleted, so the set goes back to its old place rather than to
@@ -52,15 +42,19 @@ export async function POST(req: NextRequest) {
     const parsed = addSchema.safeParse(await req.json())
     if (!parsed.success) {
       return NextResponse.json(
-        { error: parsed.error.issues[0]?.message ?? "invalid pronouns" },
+        {
+          error: parsed.error.issues[0]?.message ?? "invalid pronouns",
+          errors: parsed.error.flatten((i) => i.message).fieldErrors,
+        },
         { status: 400 }
       )
     }
 
     const { pronouns, restoreOrder } = parsed.data
     if (await pronounsSetExists(pronouns)) {
+      const exists = "this set of pronouns already exists"
       return NextResponse.json(
-        { error: "this set of pronouns already exists" },
+        { error: exists, errors: { pronouns: [exists] } },
         { status: 409 }
       )
     }
