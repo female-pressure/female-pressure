@@ -11,7 +11,7 @@ import {
   updatePronounsOrder,
 } from "@/db/models/pronounsCatalogModel"
 import { requireAdminSection } from "@/lib/auth-server"
-import { logError } from "@/lib/log"
+import { adminErrorMessage } from "@/lib/validation/databaseErrors"
 
 // pronouns_catalog.pronouns is varchar(40) and checked to be lower(btrim(…)),
 // so the input is normalised here and the constraint is the backstop
@@ -88,10 +88,10 @@ export async function POST(req: NextRequest) {
     await restorePronounsSet(pronouns, restoreOrder)
     return NextResponse.json({ success: true })
   } catch (error) {
-    logError(error)
-    const message =
-      error instanceof Error ? error.message : "failed to add the pronouns"
-    return NextResponse.json({ error: message }, { status: 500 })
+    return NextResponse.json(
+      { error: adminErrorMessage(error, "failed to add the pronouns") },
+      { status: 500 }
+    )
   }
 }
 
@@ -127,10 +127,10 @@ export async function PATCH(req: NextRequest) {
     await updatePronounsOrder(ordered)
     return NextResponse.json({ success: true })
   } catch (error) {
-    logError(error)
-    const message =
-      error instanceof Error ? error.message : "failed to save the new order"
-    return NextResponse.json({ error: message }, { status: 500 })
+    return NextResponse.json(
+      { error: adminErrorMessage(error, "failed to save the new order") },
+      { status: 500 }
+    )
   }
 }
 
@@ -165,9 +165,9 @@ export async function DELETE(req: NextRequest) {
 
     return NextResponse.json({ success: true })
   } catch (error) {
-    logError(error)
-    const message =
-      error instanceof Error ? error.message : "failed to delete the pronouns"
-    return NextResponse.json({ error: message }, { status: 500 })
+    return NextResponse.json(
+      { error: adminErrorMessage(error, "failed to delete the pronouns") },
+      { status: 500 }
+    )
   }
 }

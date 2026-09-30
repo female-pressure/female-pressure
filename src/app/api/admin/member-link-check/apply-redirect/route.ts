@@ -4,7 +4,7 @@ import { z } from "zod"
 import { applyMemberRedirect } from "@/db/models/memberLinkCheckModel"
 import { hasAdminLevel } from "@/lib/adminAccess"
 import { requireAdminSection } from "@/lib/auth-server"
-import { logError } from "@/lib/log"
+import { adminErrorMessage } from "@/lib/validation/databaseErrors"
 
 // only the old link is sent: the new one is read from the last scan on the
 // server, so no url from the browser ends up on a profile
@@ -72,9 +72,9 @@ export async function POST(req: NextRequest) {
         )
     }
   } catch (error) {
-    logError(error)
-    const message =
-      error instanceof Error ? error.message : "failed to apply the redirect"
-    return NextResponse.json({ error: message }, { status: 500 })
+    return NextResponse.json(
+      { error: adminErrorMessage(error, "failed to apply the redirect") },
+      { status: 500 }
+    )
   }
 }

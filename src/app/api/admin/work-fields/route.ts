@@ -13,7 +13,7 @@ import {
   workFieldEntryKind,
 } from "@/db/models/fieldsGenresModel"
 import { requireAdminSection } from "@/lib/auth-server"
-import { logError } from "@/lib/log"
+import { adminErrorMessage } from "@/lib/validation/databaseErrors"
 
 const addSchema = z.discriminatedUnion("kind", [
   z.object({
@@ -75,10 +75,10 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ success: true })
   } catch (error) {
-    logError(error)
-    const message =
-      error instanceof Error ? error.message : "failed to add work field"
-    return NextResponse.json({ error: message }, { status: 500 })
+    return NextResponse.json(
+      { error: adminErrorMessage(error, "failed to add work field") },
+      { status: 500 }
+    )
   }
 }
 
@@ -144,10 +144,10 @@ export async function PUT(req: NextRequest) {
 
     return NextResponse.json({ success: true })
   } catch (error) {
-    logError(error)
-    const message =
-      error instanceof Error ? error.message : "failed to update work field"
-    return NextResponse.json({ error: message }, { status: 500 })
+    return NextResponse.json(
+      { error: adminErrorMessage(error, "failed to update work field") },
+      { status: 500 }
+    )
   }
 }
 
@@ -205,9 +205,9 @@ export async function DELETE(req: NextRequest) {
 
     return NextResponse.json({ success: true })
   } catch (error) {
-    logError(error)
-    const message =
-      error instanceof Error ? error.message : "failed to delete work field"
-    return NextResponse.json({ error: message }, { status: 500 })
+    return NextResponse.json(
+      { error: adminErrorMessage(error, "failed to delete work field") },
+      { status: 500 }
+    )
   }
 }

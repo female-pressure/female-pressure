@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server"
 import { z } from "zod"
 import { requireAdminSection } from "@/lib/auth-server"
 import { findAdminMembersByName } from "@/db/models/searchModel"
-import { logError } from "@/lib/log"
+import { adminErrorMessage } from "@/lib/validation/databaseErrors"
 
 const searchTermSchema = z.string().trim().min(1).max(100)
 
@@ -22,9 +22,9 @@ export async function GET(req: NextRequest) {
     const results = await findAdminMembersByName(parsed.data)
     return NextResponse.json({ results })
   } catch (error) {
-    logError(error)
-    const message =
-      error instanceof Error ? error.message : "failed to search members"
-    return NextResponse.json({ error: message }, { status: 500 })
+    return NextResponse.json(
+      { error: adminErrorMessage(error, "failed to search members", false) },
+      { status: 500 }
+    )
   }
 }

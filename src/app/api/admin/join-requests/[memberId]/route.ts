@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 import { requireAdminSection } from "@/lib/auth-server"
 import { deleteMemberApplication } from "@/db/models/memberApplicationModel"
-import { logError } from "@/lib/log"
+import { adminErrorMessage } from "@/lib/validation/databaseErrors"
 import { editLockProblem } from "@/lib/editLock"
 
 type RouteContext = {
@@ -34,9 +34,8 @@ export async function DELETE(_: Request, context: RouteContext) {
 
     return NextResponse.json({ success: true })
   } catch (error) {
-    logError(error)
     return NextResponse.json(
-      { error: "join request could not be deleted" },
+      { error: adminErrorMessage(error, "join request could not be deleted") },
       { status: 500 }
     )
   }

@@ -168,6 +168,26 @@ const unsavedChangesError = (error: unknown): string => {
 }
 
 /**
+ * For admin routes. A database error becomes the generic message with a
+ * reference, plus the database's own text on a second line, which the flash
+ * shows below a divider.
+ */
+const adminErrorMessage = (
+  error: unknown,
+  fallback: string,
+  saving = true
+): string => {
+  if (isPostgresError(error)) {
+    const message = saving
+      ? unsavedChangesError(error)
+      : genericDatabaseError(error)
+    return `${message}\n${error.message}`
+  }
+  logError(error)
+  return error instanceof Error ? error.message : fallback
+}
+
+/**
  * describeDatabaseError flattened to one string, for errors carried as a value
  * rather than as a form result. The caller names the field [forField], so all
  * three domains have a message here, link included.
@@ -384,6 +404,7 @@ const refusedRows = (
 }
 
 export {
+  adminErrorMessage,
   databaseErrorMessage,
   databaseErrorResult,
   describeDatabaseError,

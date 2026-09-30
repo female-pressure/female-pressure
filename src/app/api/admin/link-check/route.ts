@@ -3,7 +3,7 @@ import { z } from "zod"
 
 import { setLinkOk } from "@/db/models/brokenLinksModel"
 import { requireAdminSection } from "@/lib/auth-server"
-import { logError } from "@/lib/log"
+import { adminErrorMessage } from "@/lib/validation/databaseErrors"
 
 // ok true marks the link checked and alive, false marks it broken, null puts it
 // back in the undecided pile [the undo]. link is the primary key of the row in
@@ -42,9 +42,9 @@ export async function PATCH(req: NextRequest) {
     }
     return NextResponse.json({ success: true })
   } catch (error) {
-    logError(error)
-    const message =
-      error instanceof Error ? error.message : "failed to save the link state"
-    return NextResponse.json({ error: message }, { status: 500 })
+    return NextResponse.json(
+      { error: adminErrorMessage(error, "failed to save the link state") },
+      { status: 500 }
+    )
   }
 }

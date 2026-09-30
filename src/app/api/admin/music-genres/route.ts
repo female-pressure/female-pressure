@@ -13,7 +13,7 @@ import {
   renameEntry,
 } from "@/db/models/fieldsGenresModel"
 import { requireAdminSection } from "@/lib/auth-server"
-import { logError } from "@/lib/log"
+import { adminErrorMessage } from "@/lib/validation/databaseErrors"
 
 const addSchema = z.discriminatedUnion("kind", [
   z.object({
@@ -77,10 +77,10 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ success: true })
   } catch (error) {
-    logError(error)
-    const message =
-      error instanceof Error ? error.message : "failed to add music genre"
-    return NextResponse.json({ error: message }, { status: 500 })
+    return NextResponse.json(
+      { error: adminErrorMessage(error, "failed to add music genre") },
+      { status: 500 }
+    )
   }
 }
 
@@ -148,10 +148,10 @@ export async function PUT(req: NextRequest) {
 
     return NextResponse.json({ success: true })
   } catch (error) {
-    logError(error)
-    const message =
-      error instanceof Error ? error.message : "failed to update music genre"
-    return NextResponse.json({ error: message }, { status: 500 })
+    return NextResponse.json(
+      { error: adminErrorMessage(error, "failed to update music genre") },
+      { status: 500 }
+    )
   }
 }
 
@@ -213,9 +213,9 @@ export async function DELETE(req: NextRequest) {
 
     return NextResponse.json({ success: true })
   } catch (error) {
-    logError(error)
-    const message =
-      error instanceof Error ? error.message : "failed to delete music genre"
-    return NextResponse.json({ error: message }, { status: 500 })
+    return NextResponse.json(
+      { error: adminErrorMessage(error, "failed to delete music genre") },
+      { status: 500 }
+    )
   }
 }

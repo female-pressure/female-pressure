@@ -42,7 +42,7 @@ const getRandomMember = async (): Promise<Artist> => {
   const result = await runQuery<Artist>(query)
 
   if (result.length < 1) {
-    throw new Error("No artist found")
+    throw new Error("no artist found")
   }
 
   return result[0]

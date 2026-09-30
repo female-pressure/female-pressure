@@ -5,7 +5,7 @@ import { requireAdminSection } from "@/lib/auth-server"
 import { sendMail } from "@/lib/email"
 import { deleteMemberApplication } from "@/db/models/memberApplicationModel"
 import { composeDeclineDuplicateEmail } from "@/email/declineEmail"
-import { logError } from "@/lib/log"
+import { adminErrorMessage } from "@/lib/validation/databaseErrors"
 import { editLockProblem } from "@/lib/editLock"
 
 type RouteContext = {
@@ -53,9 +53,8 @@ export async function POST(req: NextRequest, context: RouteContext) {
 
     return NextResponse.json({ success: true })
   } catch (e) {
-    logError(e)
     return NextResponse.json(
-      { error: "join request could not be declined" },
+      { error: adminErrorMessage(e, "join request could not be declined") },
       { status: 500 }
     )
   }

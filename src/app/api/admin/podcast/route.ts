@@ -11,7 +11,7 @@ import {
   podcastHtmlField,
   podcastTracklistField,
 } from "@/lib/validation/podcastHtml"
-import { logError } from "@/lib/log"
+import { adminErrorMessage } from "@/lib/validation/databaseErrors"
 
 const podcastSaveSchema = z
   .object({
@@ -110,9 +110,9 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ success: true })
   } catch (error) {
-    logError(error)
-    const message =
-      error instanceof Error ? error.message : "failed to save podcast"
-    return NextResponse.json({ error: message }, { status: 500 })
+    return NextResponse.json(
+      { error: adminErrorMessage(error, "failed to save podcast") },
+      { status: 500 }
+    )
   }
 }

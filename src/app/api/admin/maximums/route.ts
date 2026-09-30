@@ -8,7 +8,7 @@ import {
   updateMaxCatalogMaximum,
 } from "@/db/models/maxCatalogModel"
 import { requireAdminSection } from "@/lib/auth-server"
-import { logError } from "@/lib/log"
+import { adminErrorMessage } from "@/lib/validation/databaseErrors"
 
 const updateSchema = z.discriminatedUnion("kind", [
   z.object({
@@ -64,9 +64,8 @@ export async function GET(req: NextRequest) {
     if (readable) {
       return readable
     }
-    logError(error)
     return NextResponse.json(
-      { error: "failed to read the interval" },
+      { error: adminErrorMessage(error, "failed to read the interval", false) },
       { status: 500 }
     )
   }
@@ -155,8 +154,9 @@ export async function PUT(req: NextRequest) {
         { status: 400 }
       )
     }
-    const message =
-      error instanceof Error ? error.message : "failed to update maximums"
-    return NextResponse.json({ error: message }, { status: 500 })
+    return NextResponse.json(
+      { error: adminErrorMessage(error, "failed to update maximums") },
+      { status: 500 }
+    )
   }
 }

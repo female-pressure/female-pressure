@@ -9,7 +9,7 @@ import {
   updateCategory,
 } from "@/db/models/linksModel"
 import { requireAdminSection } from "@/lib/auth-server"
-import { logError } from "@/lib/log"
+import { adminErrorMessage } from "@/lib/validation/databaseErrors"
 
 const categorySchema = z.object({
   category: z.string().trim().min(1),
@@ -46,10 +46,10 @@ export async function POST(req: NextRequest) {
     await insertCategory(category, cat_title)
     return NextResponse.json({ success: true })
   } catch (error) {
-    logError(error)
-    const message =
-      error instanceof Error ? error.message : "failed to save category"
-    return NextResponse.json({ error: message }, { status: 500 })
+    return NextResponse.json(
+      { error: adminErrorMessage(error, "failed to save category") },
+      { status: 500 }
+    )
   }
 }
 
@@ -76,10 +76,10 @@ export async function PUT(req: NextRequest) {
 
     return NextResponse.json({ success: true })
   } catch (error) {
-    logError(error)
-    const message =
-      error instanceof Error ? error.message : "failed to update category"
-    return NextResponse.json({ error: message }, { status: 500 })
+    return NextResponse.json(
+      { error: adminErrorMessage(error, "failed to update category") },
+      { status: 500 }
+    )
   }
 }
 
@@ -113,9 +113,9 @@ export async function DELETE(req: NextRequest) {
 
     return NextResponse.json({ success: true })
   } catch (error) {
-    logError(error)
-    const message =
-      error instanceof Error ? error.message : "failed to delete category"
-    return NextResponse.json({ error: message }, { status: 500 })
+    return NextResponse.json(
+      { error: adminErrorMessage(error, "failed to delete category") },
+      { status: 500 }
+    )
   }
 }

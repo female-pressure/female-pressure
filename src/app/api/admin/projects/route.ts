@@ -11,6 +11,7 @@ import { requireAdminSection } from "@/lib/auth-server"
 import { saveProjectLogo, slugify } from "@/lib/projectLogo"
 import { urlValidator } from "@/lib/validation/validators"
 import { logError } from "@/lib/log"
+import { adminErrorMessage } from "@/lib/validation/databaseErrors"
 import { changedMeanwhileError } from "@/lib/validation/errorMessages"
 
 const currentYear = new Date().getFullYear()
@@ -137,10 +138,10 @@ export async function POST(req: NextRequest) {
     await insertProject({ ...data, img })
     return NextResponse.json({ success: true })
   } catch (error) {
-    logError(error)
-    const message =
-      error instanceof Error ? error.message : "failed to save project"
-    return NextResponse.json({ error: message }, { status: 500 })
+    return NextResponse.json(
+      { error: adminErrorMessage(error, "failed to save project") },
+      { status: 500 }
+    )
   }
 }
 
@@ -243,10 +244,10 @@ export async function PUT(req: NextRequest) {
 
     return NextResponse.json({ success: true })
   } catch (error) {
-    logError(error)
-    const message =
-      error instanceof Error ? error.message : "failed to update project"
-    return NextResponse.json({ error: message }, { status: 500 })
+    return NextResponse.json(
+      { error: adminErrorMessage(error, "failed to update project") },
+      { status: 500 }
+    )
   }
 }
 
@@ -277,9 +278,9 @@ export async function DELETE(req: NextRequest) {
 
     return NextResponse.json({ success: true })
   } catch (error) {
-    logError(error)
-    const message =
-      error instanceof Error ? error.message : "failed to delete project"
-    return NextResponse.json({ error: message }, { status: 500 })
+    return NextResponse.json(
+      { error: adminErrorMessage(error, "failed to delete project") },
+      { status: 500 }
+    )
   }
 }

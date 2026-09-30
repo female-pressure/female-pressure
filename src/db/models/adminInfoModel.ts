@@ -105,7 +105,7 @@ async function queryOne<T>(query: string): Promise<T> {
   const result = await runQuery<T>(query)
   const row = await fetchOne(result)
   if (row === null) {
-    throw new Error("Failed to fetch admin info metrics")
+    throw new Error("failed to fetch admin info metrics")
   }
   return row
 }

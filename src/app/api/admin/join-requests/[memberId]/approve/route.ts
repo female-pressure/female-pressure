@@ -10,8 +10,7 @@ import { approveMemberApplication } from "@/db/models/memberApplicationModel"
 import { getMaxCatalogInterval } from "@/db/models/maxCatalogModel"
 import { formatDuration } from "@/lib/timeFormat"
 import { composeApproveEmail } from "@/email/ApproveEmail"
-import { logError } from "@/lib/log"
-import { hintOf } from "@/lib/validation/databaseErrors"
+import { adminErrorMessage, hintOf } from "@/lib/validation/databaseErrors"
 import { editLockProblem } from "@/lib/editLock"
 
 type RouteContext = {
@@ -84,15 +83,13 @@ export async function POST(req: NextRequest, context: RouteContext) {
         { status: 400 }
       )
     }
-    logError(e)
-    // an admin may read the database's own text; the hint names the value the
-    // panel marks. the join form requires a web link, so this means a bug
+    // the hint names the value the panel marks. the join form requires a web
+    // link, so this means a bug
     const fields =
       hintOf(e) === "no approval without web_link" ? ["webLink"] : undefined
     return NextResponse.json(
       {
-        error:
-          e instanceof Error ? e.message : "join request could not be approved",
+        error: adminErrorMessage(e, "join request could not be approved"),
         ...(fields && { fields }),
       },
       { status: 500 }

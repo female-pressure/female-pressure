@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 import { requireAdminSection } from "@/lib/auth-server"
 import { completeMailingListRequest } from "@/db/models/memberApplicationModel"
-import { logError } from "@/lib/log"
+import { adminErrorMessage } from "@/lib/validation/databaseErrors"
 
 type RouteContext = {
   params: Promise<{ memberId: string }>
@@ -29,9 +29,13 @@ export async function POST(_: Request, context: RouteContext) {
 
     return NextResponse.json({ success: true })
   } catch (error) {
-    logError(error)
     return NextResponse.json(
-      { error: "mailing list request could not be completed" },
+      {
+        error: adminErrorMessage(
+          error,
+          "mailing list request could not be completed"
+        ),
+      },
       { status: 500 }
     )
   }

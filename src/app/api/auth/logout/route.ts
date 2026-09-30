@@ -9,7 +9,7 @@ export async function POST(req: NextRequest) {
     const session = await auth()
     if (!session?.user?.memberId) {
       return NextResponse.json(
-        { success: false, error: "Not authenticated" },
+        { success: false, error: "not authenticated" },
         { status: 401 }
       )
     }

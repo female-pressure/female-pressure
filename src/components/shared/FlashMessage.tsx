@@ -37,6 +37,18 @@ export default function FlashMessage({
   const reference =
     typeof children === "string" ? referencePattern.exec(children) : null
 
+  // an admin route puts the database's own text on a second line
+  const lineBreak =
+    reference && typeof children === "string" ? children.indexOf("\n") : -1
+  const text =
+    lineBreak >= 0 && typeof children === "string"
+      ? children.slice(0, lineBreak)
+      : children
+  const databaseText =
+    lineBreak >= 0 && typeof children === "string"
+      ? children.slice(lineBreak + 1)
+      : null
+
   // a message with a code stays until it is dismissed, so the code can be copied
   const durationToUse = reference ? 0 : (duration ?? defaultDurations[variant])
 
@@ -86,14 +98,17 @@ export default function FlashMessage({
   return (
     <div className={`${style.flashMessage} ${variantClass}`} ref={messageRef}>
       <span className={style.message}>
-        {reference && typeof children === "string" ? (
+        {reference && typeof text === "string" ? (
           <>
-            {children.slice(0, reference.index)}[code{" "}
+            {text.slice(0, reference.index)}[code{" "}
             <span className={style.referenceCode}>{reference[1]}</span>]
-            {children.slice(reference.index + reference[0].length)}
+            {text.slice(reference.index + reference[0].length)}
           </>
         ) : (
-          children
+          text
+        )}
+        {databaseText && (
+          <span className={style.databaseText}>{databaseText}</span>
         )}
       </span>
     </div>

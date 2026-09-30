@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 import { requireAdminSection } from "@/lib/auth-server"
 import { fetchJoinRequests } from "@/db/models/memberApplicationModel"
-import { logError } from "@/lib/log"
+import { adminErrorMessage } from "@/lib/validation/databaseErrors"
 
 export async function GET() {
   const { denied } = await requireAdminSection("join-requests")
@@ -19,9 +19,14 @@ export async function GET() {
 
     return NextResponse.json({ success: true, requests: result })
   } catch (error) {
-    logError(error)
     return NextResponse.json(
-      { error: "join requests could not be loaded" },
+      {
+        error: adminErrorMessage(
+          error,
+          "join requests could not be loaded",
+          false
+        ),
+      },
       { status: 500 }
     )
   }

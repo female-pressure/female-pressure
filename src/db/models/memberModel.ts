@@ -837,7 +837,7 @@ async function getMember(
     >
   >(queryString, [memberId])
   if (result.length < 1 || result.length > 1) {
-    throw Error("Member not found")
+    throw Error("member not found")
   }
   const [row] = result
   return {
@@ -1098,7 +1098,7 @@ async function getSitemapData(): Promise<SitemapMember[]> {
   const results = await runQuery<SitemapMember>(queryString)
 
   if (results.length < 1) {
-    throw new Error("Members not found")
+    throw new Error("members not found")
   }
   return results
 }

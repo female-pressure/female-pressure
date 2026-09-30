@@ -10,7 +10,7 @@ import {
 } from "@/db/models/eventsModel"
 import { requireAdminSection } from "@/lib/auth-server"
 import { urlValidator } from "@/lib/validation/validators"
-import { logError } from "@/lib/log"
+import { adminErrorMessage } from "@/lib/validation/databaseErrors"
 import { changedMeanwhileError } from "@/lib/validation/errorMessages"
 
 const eventArtistSchema = z.object({
@@ -104,10 +104,10 @@ export async function POST(req: NextRequest) {
     await insertEvent(event)
     return NextResponse.json({ success: true })
   } catch (error) {
-    logError(error)
-    const message =
-      error instanceof Error ? error.message : "failed to save event"
-    return NextResponse.json({ error: message }, { status: 500 })
+    return NextResponse.json(
+      { error: adminErrorMessage(error, "failed to save event") },
+      { status: 500 }
+    )
   }
 }
 
@@ -179,10 +179,10 @@ export async function PUT(req: NextRequest) {
 
     return NextResponse.json({ success: true })
   } catch (error) {
-    logError(error)
-    const message =
-      error instanceof Error ? error.message : "failed to update event"
-    return NextResponse.json({ error: message }, { status: 500 })
+    return NextResponse.json(
+      { error: adminErrorMessage(error, "failed to update event") },
+      { status: 500 }
+    )
   }
 }
 
@@ -211,9 +211,9 @@ export async function DELETE(req: NextRequest) {
 
     return NextResponse.json({ success: true })
   } catch (error) {
-    logError(error)
-    const message =
-      error instanceof Error ? error.message : "failed to delete event"
-    return NextResponse.json({ error: message }, { status: 500 })
+    return NextResponse.json(
+      { error: adminErrorMessage(error, "failed to delete event") },
+      { status: 500 }
+    )
   }
 }

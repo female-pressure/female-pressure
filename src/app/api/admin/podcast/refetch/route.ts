@@ -13,6 +13,7 @@ import {
 } from "@/lib/podcastSoundcloud"
 import { removePodcastCover, savePodcastCover } from "@/lib/podcastCover"
 import { logError } from "@/lib/log"
+import { adminErrorMessage } from "@/lib/validation/databaseErrors"
 
 /*
  * Re-imports episodes from SoundCloud in small batches, each on its own and
@@ -162,9 +163,9 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ results })
   } catch (error) {
-    logError(error)
-    const message =
-      error instanceof Error ? error.message : "failed to refetch podcasts"
-    return NextResponse.json({ error: message }, { status: 500 })
+    return NextResponse.json(
+      { error: adminErrorMessage(error, "failed to refetch podcasts") },
+      { status: 500 }
+    )
   }
 }
