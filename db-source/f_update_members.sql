@@ -97,7 +97,7 @@ begin
 							raise exception 'id %: on create account account_hash must not be updated!', NEW.member_id;
 						elsif NEW.account_until < current_timestamp then
 							raise exception 'id %: account cannot be created, account_until is expired!', NEW.member_id
-							using column = 'account_until', table = TG_TABLE_NAME, hint = 'no create account account_until expired';
+							using column = 'account_until', table = TG_TABLE_NAME, hint = 'create account link expired';
 						elsif NEW.pw_hash is null then
 							raise exception 'id %: on create account a password must be set!', NEW.member_id
 							using column = 'pw_hash', table = TG_TABLE_NAME, hint = 'no create account without password';
@@ -134,8 +134,8 @@ begin
 				if hist_timestamp + upd_interval > current_timestamp then
 					raise exception 'no update of slug to "%" possible, term to wait (%) since last slug update (%) not kept (member_id %)',
 						NEW.slug, upd_interval, date_trunc('second', hist_timestamp), NEW.member_id
-						using column = 'slug', table = TG_TABLE_NAME, hint = 'no slug update term to wait not expired';
-						
+						using column = 'slug', table = TG_TABLE_NAME,
+							detail = 'blocked_until: ' || hist_timestamp + upd_interval, hint = 'slug waiting period not over';
 				end if;
 			end if;
 			-- fields not to be updated at all (eventually by trigger only)
@@ -345,7 +345,7 @@ begin
 					NEW.admin_status := null;
 				else
 					raise exception 'id %: The year_deceased can only be set if the member_status is member!', OLD.member_id
-					using column = 'year_deceased', table = TG_TABLE_NAME, hint = 'year_deceased for member_status member only';
+					using column = 'year_deceased', table = TG_TABLE_NAME, hint = 'only member_status member can get year_deceased';
 				end if;
 			elsif OLD.year_deceased is not null and NEW.year_deceased is null then
 				NEW.member_status := 'member'::member_status;

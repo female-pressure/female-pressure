@@ -11,7 +11,7 @@ CREATE TABLE fp_admin.media_catalog (
   CONSTRAINT media_catalog_name_check CHECK (((name <> ''::text) AND (name = btrim(name))))
 );
 
-COMMENT ON COLUMN fp_admin.media_catalog.name IS 'name of the social medium. the domain parts leading to that social medium are in table media_dom';
+COMMENT ON COLUMN fp_admin.media_catalog.name IS 'name of the social medium. the domain parts leading to that social medium are in table media_dom. the app shows public/icons/<name>.svg, so every medium needs that file';
 COMMENT ON COLUMN fp_admin.media_catalog.importance IS '% value (with optional decimal places) to sort the list descending';
 COMMENT ON COLUMN fp_admin.media_catalog.comment IS 'rules for brokenlinks.sh to decide if a link of this social medium is broken or ok';
 COMMENT ON COLUMN fp_admin.media_catalog.rule_check IS 'result of random checks whether the rule is ok or not';

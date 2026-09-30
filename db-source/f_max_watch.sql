@@ -44,7 +44,8 @@ begin
 					if current_cnt >= max_cnt then
 						raise exception 'maximum of % for % exceeded. insert of % declined (member_id %)',
 							max_cnt, max_type, NEW.name, NEW.member_id
-							using detail = format('Failing row contains (%s, %s, %s)', NEW.member_id, NEW.name, NEW.rank);
+							using detail = format(E'Failing row contains (%s, %s, %s)\nmaximum: %s',
+								NEW.member_id, NEW.name, NEW.rank, max_cnt), hint = 'maximum exceeded';
 					end if;
 				when 'names' then
 					/* a check constraint checks for allowed null / not null values per name_type */ 
@@ -64,8 +65,9 @@ begin
 					/* raise exception if current_cnt + 1 > max_cnt */
 					if current_cnt >= max_cnt then	-- if a cnt is null, the expression is evaluated to false
 						raise exception 'maximum of % for % exceeded. insert of % declined (member_id %)',
-							max_cnt, NEW.name_type, coalesce(NEW.name, NEW.web_link_sm), NEW.member_id
-							using detail = format('Failing row PK (%s, %s, %s)', NEW.member_id, NEW.name_type, NEW.rank);
+							max_cnt, NEW.name_type, coalesce(NEW.name, NEW.web_link, NEW.web_link_sm), NEW.member_id
+							using detail = format(E'Failing row contains (%s, %s, %s)\nmaximum: %s',
+								NEW.member_id, NEW.name, NEW.rank, max_cnt), hint = 'maximum exceeded';
 					end if;
 					/* display_name + slug */
 					if NEW.name_type = 'display_name'::name_type then
@@ -76,8 +78,7 @@ begin
 						from members where member_id = NEW.member_id;
 						if m_status > 'approved'::member_status then
 							raise exception 'insert of display_name only for member_status < admin_only possible, not for % (member_id %)',
-								m_status::text, NEW.member_id
-								using detail = format('Failing row PK (%s, %s, %s)', NEW.member_id, NEW.name_type, NEW.rank);
+								m_status::text, NEW.member_id;
 						end if;
 						/* update members.slug_raw and members.slug_cnt (members.slug is the concatenation of those fields)
 							-> the slug is then inserted into hist_attributes by the members.update_members trigger */
@@ -102,7 +103,8 @@ begin
 					if current_cnt >= max_cnt then
 						raise exception 'maximum of % places exceeded. insert of geo_id % declined (member_id %)',
 							max_cnt, NEW.geo_id, NEW.member_id
-							using detail = format('Failing row contains (%s, %s, %s)', NEW.member_id, NEW.geo_id, NEW.rank);
+							using detail = format(E'Failing row contains (%s, %s, %s)\nmaximum: %s',
+								NEW.member_id, NEW.geo_id, NEW.rank, max_cnt), hint = 'maximum exceeded';
 					end if;
 			end case;
 			RETURN NEW;
@@ -122,7 +124,8 @@ begin
 						if current_cnt >= max_cnt then
 							raise exception 'maximum of % for % exceeded. update of % to % declined (member_id %)',
 								max_cnt, max_type, OLD.name, NEW.name, NEW.member_id
-								using detail = format('Failing row contains (%s, %s, %s)', NEW.member_id, NEW.name, NEW.rank);
+								using detail = format(E'Failing row contains (%s, %s, %s)\nmaximum: %s',
+									NEW.member_id, NEW.name, NEW.rank, max_cnt), hint = 'maximum exceeded';
 						end if;
 					end if;
 				when 'names' then
@@ -131,8 +134,7 @@ begin
 					if NEW.name_type <> OLD.name_type or NEW.member_id <> OLD.member_id then
 						if OLD.name_type = 'display_name' then
 							raise exception '% of type % to type % rejected. % must exist. (member_id: %)',
-								TG_OP, OLD.name_type, NEW.name_type, OLD.name_type, NEW.member_id
-								using detail = format('Failing row PK (%s, %s, %s)', NEW.member_id, NEW.name_type, NEW.rank);
+								TG_OP, OLD.name_type, NEW.name_type, OLD.name_type, NEW.member_id;
 						end if;
 						select count(*) into current_cnt
 						from names where member_id = NEW.member_id and name_type = NEW.name_type;
@@ -147,7 +149,8 @@ begin
 							raise exception 'maximum of % for % exceeded. update of % to % declined (member_id new %, old %)',
 								max_cnt, NEW.name_type, coalesce(OLD.name, OLD.web_link_sm),
 								coalesce(NEW.name, NEW.web_link_sm), NEW.member_id, OLD.member_id
-								using detail = format('Failing row PK (%s, %s, %s)', NEW.member_id, NEW.name_type, NEW.rank);
+								using detail = format(E'Failing row PK (%s, %s, %s)\nmaximum: %s',
+									NEW.member_id, NEW.name_type, NEW.rank, max_cnt), hint = 'maximum exceeded';
 						end if;
 					end if;
 					/* display_name update (a check constraint ensures that the display_name is not null) */
@@ -158,9 +161,10 @@ begin
 						/* raise exception if slug_preview returned a block_until -> logic see slug_preview */
 						if slug_rec.block_until is not null then
 							raise exception 'no update of display_name due to new slug %. update is blocked until % for member_id %',
-									slug_rec.slug, slug_rec.block_until, NEW.member_id
-									using detail = format('Failing row PK (%s, %s, %s)', NEW.member_id, NEW.name_type, NEW.rank);
-					end if;
+								slug_rec.slug, slug_rec.block_until, NEW.member_id
+									using detail = format(E'Failing row PK (%s, %s, %s)\nblocked_until: %s',
+										NEW.member_id, NEW.name_type, NEW.rank, slug_rec.block_until), hint = 'slug waiting period not over';
+						end if;
 						/* update members.slug_raw and members.slug_cnt - the source for the generated members.slug
 							-> the slug is then inserted into hist_attributes by the members.update_members trigger */
 						update members set (slug_raw, slug_cnt) = (slug_rec.slug_raw, slug_rec.slug_cnt)
@@ -192,12 +196,15 @@ begin
 			case TG_TABLE_NAME
 				when 'names' then
 					if OLD.name_type = 'display_name' then
-						raise exception 'member_id %: the display_name cannot be deleted', OLD.member_id;
+						raise exception 'member_id %: the display_name cannot be deleted', OLD.member_id
+							using detail = format('Failing row PK (%s, %s, %s)', OLD.member_id, OLD.name_type, OLD.rank),
+								hint = 'no delete of display_name';
 					elsif OLD.name_type = 'link' and m_status > 'admin_only'::member_status then
 						if (select count(*) from names where member_id = OLD.member_id and name_type = OLD.name_type) = 1 then
 							raise exception 'member_id %: the last link cannot be deleted', OLD.member_id
-								using detail = format('Failing row PK (%s, %s, %s)', OLD.member_id, OLD.name_type, OLD.rank);
-							end if;
+								using detail = format('Failing row PK (%s, %s, %s)', OLD.member_id, OLD.name_type, OLD.rank),
+									hint = 'no delete of last link';
+						end if;
 					end if;
 				when 'fieldsgenres_conn' then
 					if (select path[1] = 'work field' from fieldsgenres_v where name = OLD.name) then
@@ -205,14 +212,16 @@ begin
 							where f.path[1] = 'work field' and c.member_id = OLD.member_id) = 1 then
 							raise exception 'member_id %: cannot delete last work field - members with status > approved need at least one work field',
 								OLD.member_id
-								using detail = format('Failing row contains (%s, %s, %s)', OLD.member_id, OLD.name, OLD.rank);
+								using detail = format('Failing row contains (%s, %s, %s)', OLD.member_id, OLD.name, OLD.rank),
+									hint = 'no delete of last work field';
 						end if;
 					end if;
 				when 'geo_conn' then
 					if (select count(*) from geo_conn where member_id = OLD.member_id) = 1 then
 						raise exception 'member_id %: cannot delete last location - members with status > approved need at least one location',
 							OLD.member_id
-							using detail = format('Failing row contains (%s, %s, %s)', OLD.member_id, OLD.geo_id, OLD.rank);
+							using detail = format('Failing row contains (%s, %s, %s)', OLD.member_id, OLD.geo_id, OLD.rank),
+								hint = 'no delete of last location';
 					end if;
 			end case;
 			return OLD;
