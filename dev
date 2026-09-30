@@ -220,7 +220,7 @@ deploy() {
 
     [ -z "$target" ] && missing_argument_error "target"
 
-    if [ "$target" != "staging" ]
+    if [ "$target" != "production" ]
     then
         error "unknown deploy target: $target"
         return
