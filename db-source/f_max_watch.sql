@@ -66,8 +66,8 @@ begin
 					if current_cnt >= max_cnt then	-- if a cnt is null, the expression is evaluated to false
 						raise exception 'maximum of % for % exceeded. insert of % declined (member_id %)',
 							max_cnt, NEW.name_type, coalesce(NEW.name, NEW.web_link, NEW.web_link_sm), NEW.member_id
-							using detail = format(E'Failing row contains (%s, %s, %s)\nmaximum: %s',
-								NEW.member_id, NEW.name, NEW.rank, max_cnt), hint = 'maximum exceeded';
+							using detail = format(E'Failing row PK (%s, %s, %s)\nmaximum: %s',
+								NEW.member_id, NEW.name_type, NEW.rank, max_cnt), hint = 'maximum exceeded';
 					end if;
 					/* display_name + slug */
 					if NEW.name_type = 'display_name'::name_type then
