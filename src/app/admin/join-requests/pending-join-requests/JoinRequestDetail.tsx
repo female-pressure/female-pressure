@@ -6,7 +6,12 @@ import { useEffect, useState } from "react"
 import Link from "next/link"
 import CommentField from "@/components/admin/CommentField"
 import LockAgainButton from "@/components/admin/LockAgainButton"
-import InputError from "@/components/form/InputError"
+import InputError, { fieldAria } from "@/components/form/InputError"
+import {
+  approveMessageSchema,
+  declineMessageSchema,
+  issuesByField,
+} from "@/lib/validation/schemas"
 import { DECLINE_BODY_DEFAULT } from "./messages"
 import {
   APPROVE_INTRO_DEFAULT,
@@ -70,6 +75,12 @@ export default function JoinRequestDetail({
   const [declineIntro, setDeclineIntro] = useState("")
   const [declineOutro, setDeclineOutro] = useState("")
   const [useDuplicateTemplate, setUseDuplicateTemplate] = useState(false)
+  const [approveErrors, setApproveErrors] = useState<Record<string, string[]>>(
+    {}
+  )
+  const [declineErrors, setDeclineErrors] = useState<Record<string, string[]>>(
+    {}
+  )
 
   const isDuplicate = (request.possible_duplicates?.length ?? 0) > 0
   // an applicant who has not verified yet has the address in email_tobe and a
@@ -92,7 +103,57 @@ export default function JoinRequestDetail({
     setDeclineIntro(`${hello}\n\n${DECLINE_DUP_INTRO_DEFAULT}`)
     setDeclineOutro(DECLINE_DUP_OUTRO_DEFAULT)
     setUseDuplicateTemplate(isDuplicate)
+    setApproveErrors({})
+    setDeclineErrors({})
   }, [request.member_id])
+
+  const submitApprove = () => {
+    const segments = { intro: approveIntro, outro: approveOutro }
+    const parsed = approveMessageSchema.safeParse(segments)
+    if (!parsed.success) {
+      setApproveErrors(issuesByField(parsed.error))
+      return
+    }
+    approveRequest(request, segments)
+  }
+
+  const submitDecline = () => {
+    const payload = useDuplicateTemplate
+      ? { intro: declineIntro, outro: declineOutro }
+      : { message: declineBody }
+    const parsed = declineMessageSchema.safeParse(payload)
+    if (!parsed.success) {
+      setDeclineErrors(issuesByField(parsed.error))
+      return
+    }
+    declineRequest(request, payload)
+  }
+
+  // a message under the textarea and the "!" in it
+  const textError = (
+    aria: ReturnType<typeof fieldAria>,
+    errors: Record<string, string[]>,
+    field: string
+  ) => ({
+    className: errors[field] && styles.textRefused,
+    aria: aria.props(field, errors[field]),
+    message: errors[field] && (
+      <InputError id={aria.id(field)} error={errors[field][0]} />
+    ),
+  })
+  const approveAria = fieldAria("approve")
+  const declineAria = fieldAria("decline")
+  const approveIntroError = textError(approveAria, approveErrors, "intro")
+  const approveOutroError = textError(approveAria, approveErrors, "outro")
+  const declineIntroError = textError(declineAria, declineErrors, "intro")
+  const declineOutroError = textError(declineAria, declineErrors, "outro")
+  const declineBodyError = textError(declineAria, declineErrors, "message")
+  const clearError = (setErrors: typeof setApproveErrors, field: string) =>
+    setErrors((errors) => {
+      const rest = { ...errors }
+      delete rest[field]
+      return rest
+    })
 
   useEffect(() => {
     onDeclineTemplateChange?.(useDuplicateTemplate)
@@ -253,14 +314,20 @@ export default function JoinRequestDetail({
                   styles.detailTextarea,
                   styles.approveTextarea,
                   styles.composerIntro,
-                  lockLostClass
+                  lockLostClass,
+                  approveIntroError.className
                 )}
                 aria-label="approval message intro"
+                {...approveIntroError.aria}
                 readOnly={!canAct}
                 rows={5}
                 value={approveIntro}
-                onChange={(e) => setApproveIntro(e.target.value)}
+                onChange={(e) => {
+                  setApproveIntro(e.target.value)
+                  clearError(setApproveErrors, "intro")
+                }}
               />
+              {approveIntroError.message}
               <div
                 className={styles.composerFixed}
                 aria-label="account link section, always sent, not editable"
@@ -278,14 +345,20 @@ export default function JoinRequestDetail({
                   styles.detailTextarea,
                   styles.approveTextarea,
                   styles.composerSegment,
-                  lockLostClass
+                  lockLostClass,
+                  approveOutroError.className
                 )}
                 aria-label="approval message closing"
+                {...approveOutroError.aria}
                 readOnly={!canAct}
                 rows={3}
                 value={approveOutro}
-                onChange={(e) => setApproveOutro(e.target.value)}
+                onChange={(e) => {
+                  setApproveOutro(e.target.value)
+                  clearError(setApproveErrors, "outro")
+                }}
               />
+              {approveOutroError.message}
             </div>
           </div>
           <button
@@ -296,12 +369,7 @@ export default function JoinRequestDetail({
               lockLostClass
             )}
             disabled={!canAct}
-            onClick={() =>
-              approveRequest(request, {
-                intro: approveIntro,
-                outro: approveOutro,
-              })
-            }
+            onClick={submitApprove}
           >
             approve
           </button>
@@ -342,14 +410,20 @@ export default function JoinRequestDetail({
                       styles.detailTextarea,
                       styles.declineTextarea,
                       styles.composerIntro,
-                      lockLostClass
+                      lockLostClass,
+                      declineIntroError.className
                     )}
                     aria-label="decline message intro"
+                    {...declineIntroError.aria}
                     readOnly={!canAct}
                     rows={10}
                     value={declineIntro}
-                    onChange={(e) => setDeclineIntro(e.target.value)}
+                    onChange={(e) => {
+                      setDeclineIntro(e.target.value)
+                      clearError(setDeclineErrors, "intro")
+                    }}
                   />
+                  {declineIntroError.message}
                   <div
                     className={styles.composerFixed}
                     aria-label="link section, always sent, not editable"
@@ -365,29 +439,43 @@ export default function JoinRequestDetail({
                       styles.detailTextarea,
                       styles.declineTextarea,
                       styles.composerIntro,
-                      lockLostClass
+                      lockLostClass,
+                      declineOutroError.className
                     )}
                     aria-label="decline message closing"
+                    {...declineOutroError.aria}
                     readOnly={!canAct}
                     rows={7}
                     value={declineOutro}
-                    onChange={(e) => setDeclineOutro(e.target.value)}
+                    onChange={(e) => {
+                      setDeclineOutro(e.target.value)
+                      clearError(setDeclineErrors, "outro")
+                    }}
                   />
+                  {declineOutroError.message}
                 </>
               ) : (
-                <textarea
-                  className={classnames(
-                    styles.detailTextarea,
-                    styles.declineTextarea,
-                    styles.composerSegment,
-                    lockLostClass
-                  )}
-                  aria-label="decline message"
-                  readOnly={!canAct}
-                  rows={6}
-                  value={declineBody}
-                  onChange={(e) => setDeclineBody(e.target.value)}
-                />
+                <>
+                  <textarea
+                    className={classnames(
+                      styles.detailTextarea,
+                      styles.declineTextarea,
+                      styles.composerSegment,
+                      lockLostClass,
+                      declineBodyError.className
+                    )}
+                    aria-label="decline message"
+                    {...declineBodyError.aria}
+                    readOnly={!canAct}
+                    rows={6}
+                    value={declineBody}
+                    onChange={(e) => {
+                      setDeclineBody(e.target.value)
+                      clearError(setDeclineErrors, "message")
+                    }}
+                  />
+                  {declineBodyError.message}
+                </>
               )}
             </div>
           </div>
@@ -399,16 +487,7 @@ export default function JoinRequestDetail({
               lockLostClass
             )}
             disabled={!canAct}
-            onClick={() =>
-              useDuplicateTemplate
-                ? declineRequest(request, {
-                    intro: declineIntro,
-                    outro: declineOutro,
-                  })
-                : declineRequest(request, {
-                    message: declineBody,
-                  })
-            }
+            onClick={submitDecline}
           >
             decline
           </button>

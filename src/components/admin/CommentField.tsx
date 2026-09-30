@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { redirectAfterSessionEnded } from "@/lib/sessionEnded"
 import { useLockRefusal } from "@/hooks/useLockRefusal"
-import { lockNotHeldError } from "@/lib/validation/errorMessages"
+import { lockNotHeldError, withReference } from "@/lib/validation/errorMessages"
 
 type Props = {
   ariaLabel: string
@@ -50,11 +50,7 @@ export default function CommentField({
       return
     }
     if (body.reference) {
-      onError(
-        `${message} [code ${body.reference}]${
-          body.databaseText ? `\n${body.databaseText}` : ""
-        }`
-      )
+      onError(withReference(message, body))
       return
     }
     // a refusal the route can name says more than our own wording, so it is

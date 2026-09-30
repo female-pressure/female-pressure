@@ -14,7 +14,8 @@ import {
 } from "@/db/models/memberApplicationModel"
 import { getMaxCatalogInterval } from "@/db/models/maxCatalogModel"
 import { formatDuration } from "@/lib/timeFormat"
-import { genericDatabaseError } from "@/lib/validation/databaseErrors"
+import { adminErrorMessage } from "@/lib/validation/databaseErrors"
+import { revokeReasonSchema } from "@/lib/validation/schemas"
 import { editLockProblem } from "@/lib/editLock"
 import { notLoggedInProblem } from "@/lib/sessionEnded"
 
@@ -50,21 +51,28 @@ export async function resendCreateAccountLink(
     return { ok: false, error: lockProblem, lockLost: true }
   }
 
-  const token = createRandomString(64)
-  const account_until = await resetCreateAccountHash(email, token)
-  if (account_until === null) {
-    throw new DataBaseError("could not set a new create-account-hash")
-  }
-  const createAccountLink = buildUrl("create-account", { token })
-  const linkValidity = formatDuration(
-    await getMaxCatalogInterval("members", "create_account")
-  )
+  try {
+    const token = createRandomString(64)
+    const account_until = await resetCreateAccountHash(email, token)
+    if (account_until === null) {
+      throw new DataBaseError("could not set a new create-account-hash")
+    }
+    const createAccountLink = buildUrl("create-account", { token })
+    const linkValidity = formatDuration(
+      await getMaxCatalogInterval("members", "create_account")
+    )
 
-  sendMail(
-    email,
-    CreateAccountLinkEmail(greetingName, createAccountLink, linkValidity)
-  )
-  return { ok: true, account_until: account_until.account_until }
+    sendMail(
+      email,
+      CreateAccountLinkEmail(greetingName, createAccountLink, linkValidity)
+    )
+    return { ok: true, account_until: account_until.account_until }
+  } catch (error) {
+    return {
+      ok: false,
+      error: adminErrorMessage(error, "the link could not be sent", false),
+    }
+  }
 }
 
 // Revoke an approval sent by mistake: deletes the pending (approved, no account
@@ -88,10 +96,11 @@ export async function revokeApproval(
     return { ok: false, error: lockProblem, lockLost: true }
   }
 
-  const trimmedReason = reason.trim()
-  if (!trimmedReason) {
-    return { ok: false, error: "please give a reason for the revocation" }
+  const parsedReason = revokeReasonSchema.safeParse(reason)
+  if (!parsedReason.success) {
+    return { ok: false, error: parsedReason.error.issues[0].message }
   }
+  const trimmedReason = parsedReason.data
 
   // the authorization checks above throw or return on their own; from here on
   // anything that fails is a database or mail failure, and the result object
@@ -112,6 +121,13 @@ export async function revokeApproval(
     )
     return { ok: true }
   } catch (error) {
-    return { ok: false, error: genericDatabaseError(error) }
+    return {
+      ok: false,
+      error: adminErrorMessage(
+        error,
+        "the approval could not be revoked",
+        false
+      ),
+    }
   }
 }

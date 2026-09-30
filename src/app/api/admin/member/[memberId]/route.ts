@@ -2,7 +2,7 @@ import { NextResponse } from "next/server"
 import { requireAdminSection } from "@/lib/auth-server"
 import { MemberNotFoundError } from "@/db/db"
 import { fetchAdminMemberById } from "@/db/models/memberModel"
-import { databaseErrorResult } from "@/lib/validation/databaseErrors"
+import { adminDatabaseErrorResult } from "@/lib/validation/databaseErrors"
 import { memberDeletedDuringEditError } from "@/lib/validation/errorMessages"
 
 type Params = Promise<{ memberId: string }>
@@ -27,6 +27,6 @@ export async function GET(_: Request, { params }: { params: Params }) {
     }
     // the body carries both forms: the panel appends the reference to its own
     // "could not load member", which says more than the generic message does.
-    return NextResponse.json(databaseErrorResult(error), { status: 500 })
+    return NextResponse.json(adminDatabaseErrorResult(error), { status: 500 })
   }
 }

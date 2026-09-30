@@ -22,6 +22,7 @@ import { useClickOutside } from "@/hooks/useClickOutside"
 import {
   joinRequestGoneError,
   lockCheckFailedError,
+  withReference,
   recordLockedError,
   lockExpiredMessage,
 } from "@/lib/validation/errorMessages"
@@ -72,9 +73,6 @@ const JoinRequestsTable = ({
     null
   )
   const [isDeletingRequest, setIsDeletingRequest] = useState(false)
-  const [deleteRequestError, setDeleteRequestError] = useState<string | null>(
-    null
-  )
   // bumped when the open request is reloaded after locking it again, so its
   // comment field loads the stored comment afresh
   const [reloadKey, setReloadKey] = useState(0)
@@ -189,13 +187,11 @@ const JoinRequestsTable = ({
         redirectAfterSessionEnded()
         return
       }
-      const body = (await response.json().catch(() => null)) as {
-        reference?: string
-      } | null
       showError(
-        body?.reference
-          ? `${lockCheckFailedError} [code ${body.reference}]`
-          : lockCheckFailedError
+        withReference(
+          lockCheckFailedError,
+          await response.json().catch(() => null)
+        )
       )
       return
     }
@@ -229,7 +225,6 @@ const JoinRequestsTable = ({
     }
 
     setIsDeletingRequest(true)
-    setDeleteRequestError(null)
     try {
       const response = await fetch(
         `/api/admin/join-requests/${requestToDelete.member_id}`,
@@ -242,14 +237,12 @@ const JoinRequestsTable = ({
       }
       if (!response.ok) {
         const payload = await response.json()
-        // the dialog cannot lock again: close it, so the panel offers it
+        // the panel offers "lock again" then
         if (response.status === 423) {
           markLockLost()
-          setRequestToDelete(null)
-          showError(payload?.error ?? "could not delete join request")
-          return
         }
-        setDeleteRequestError(payload?.error ?? "could not delete join request")
+        setRequestToDelete(null)
+        showError(payload?.error ?? "could not delete join request")
         return
       }
 
@@ -265,7 +258,8 @@ const JoinRequestsTable = ({
       deleteSuccess("join request deleted")
     } catch {
       // no connection
-      setDeleteRequestError("could not delete join request")
+      setRequestToDelete(null)
+      showError("could not delete join request")
     } finally {
       setIsDeletingRequest(false)
     }
@@ -371,7 +365,6 @@ const JoinRequestsTable = ({
   }
 
   function deleteRequest(request: JoinRequest) {
-    setDeleteRequestError(null)
     setRequestToDelete(request)
   }
 
@@ -663,13 +656,9 @@ const JoinRequestsTable = ({
           <ConfirmModal
             heading="delete join request?"
             confirmLabel={isDeletingRequest ? "deleting…" : "delete request"}
-            error={deleteRequestError}
             busy={isDeletingRequest}
             onConfirm={handleDeleteJoinRequest}
-            onCancel={() => {
-              setRequestToDelete(null)
-              setDeleteRequestError(null)
-            }}
+            onCancel={() => setRequestToDelete(null)}
           >
             this will permanently remove the pending join request
           </ConfirmModal>

@@ -71,6 +71,17 @@ const internalServerErrorWithReference = (reference: string) =>
   `an unexpected error occurred [code ${reference}]`
 // the same for a save: every form that saves rolls back on a refused write, so
 // nothing of it was kept
+// our own wording with the code an admin route sent, and its database text below
+const withReference = (
+  message: string,
+  body?: { reference?: string; databaseText?: string } | null
+) =>
+  body?.reference
+    ? `${message} [code ${body.reference}]${
+        body.databaseText ? `\n${body.databaseText}` : ""
+      }`
+    : message
+
 const unsavedChangesWithReference = (reference: string) =>
   `your changes could not be saved because of an unexpected error [code ${reference}]`
 // the same for a verification link: `retry` when the link still works
@@ -138,6 +149,7 @@ export {
   internalServerError,
   internalServerErrorWithReference,
   unsavedChangesWithReference,
+  withReference,
   emailNotVerifiedWithReference,
   maximumReachedError,
   emailTakenError,

@@ -43,6 +43,7 @@ import { LockRefusalProvider } from "@/hooks/useLockRefusal"
 import { redirectAfterSessionEnded } from "@/lib/sessionEnded"
 import {
   lockCheckFailedError,
+  withReference,
   recordLockedError,
   lockExpiredMessage,
   memberDeletedDuringEditError,
@@ -614,15 +615,9 @@ const AdminMembersTable = ({
         redirectAfterSessionEnded()
         return
       }
-      const body = (await lockResponse.json().catch(() => null)) as {
-        reference?: string
-      } | null
+      const body = await lockResponse.json().catch(() => null)
       writePanelParams(null, null)
-      showError(
-        body?.reference
-          ? `${lockCheckFailedError} [code ${body.reference}]`
-          : lockCheckFailedError
-      )
+      showError(withReference(lockCheckFailedError, body))
       return
     }
     const { result: isLocked } = await lockResponse.json()
@@ -642,11 +637,9 @@ const AdminMembersTable = ({
     setLoadMemberError(null)
     setIsLoadingMember(true)
 
-    const failed = (reference?: string) => {
+    const failed = (body?: { reference?: string } | null) => {
       setLoadMemberError(loadMemberFailed)
-      showError(
-        reference ? `${loadMemberFailed} [code ${reference}]` : loadMemberFailed
-      )
+      showError(withReference(loadMemberFailed, body))
     }
 
     try {
@@ -659,10 +652,7 @@ const AdminMembersTable = ({
         return
       }
       if (!response.ok) {
-        const body = (await response.json().catch(() => null)) as {
-          reference?: string
-        } | null
-        failed(body?.reference)
+        failed(await response.json().catch(() => null))
         return
       }
 
@@ -688,11 +678,9 @@ const AdminMembersTable = ({
   // after locking again: another admin may have changed or deleted the member
   // while the lock was lost, so the panel continues from what is stored now
   const reloadSelectedMember = async (memberId: number) => {
-    const failed = (reference?: string) => {
+    const failed = (body?: { reference?: string } | null) => {
       closeEditPanel()
-      showError(
-        reference ? `${loadMemberFailed} [code ${reference}]` : loadMemberFailed
-      )
+      showError(withReference(loadMemberFailed, body))
     }
     try {
       const response = await fetch(`/api/admin/member/${memberId}`)
@@ -702,10 +690,7 @@ const AdminMembersTable = ({
         return
       }
       if (!response.ok) {
-        const body = (await response.json().catch(() => null)) as {
-          reference?: string
-        } | null
-        failed(body?.reference)
+        failed(await response.json().catch(() => null))
         return
       }
       const result = await response.json()

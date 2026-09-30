@@ -20,6 +20,7 @@ import { redirectAfterSessionEnded } from "@/lib/sessionEnded"
 import { useClickOutside } from "@/hooks/useClickOutside"
 import {
   lockCheckFailedError,
+  withReference,
   recordLockedError,
   lockExpiredMessage,
   pendingAccountGoneError,
@@ -208,13 +209,11 @@ const PendingAccountsTable = (props: Props) => {
         redirectAfterSessionEnded()
         return
       }
-      const body = (await response.json().catch(() => null)) as {
-        reference?: string
-      } | null
       showError(
-        body?.reference
-          ? `${lockCheckFailedError} [code ${body.reference}]`
-          : lockCheckFailedError
+        withReference(
+          lockCheckFailedError,
+          await response.json().catch(() => null)
+        )
       )
       return
     }
@@ -446,6 +445,7 @@ const PendingAccountsTable = (props: Props) => {
                       lockTakenByOther={lockTakenByOther}
                       onRelock={relock}
                       reloadKey={reloadKey}
+                      onError={showError}
                     />
                   )}
                 </div>

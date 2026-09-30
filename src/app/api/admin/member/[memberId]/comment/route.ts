@@ -2,7 +2,7 @@ import { NextResponse, NextRequest } from "next/server"
 import { requireAdminSection } from "@/lib/auth-server"
 import { editLockProblem } from "@/lib/editLock"
 import { getComment, setComment } from "@/db/models/memberCommentModel"
-import { databaseErrorResult } from "@/lib/validation/databaseErrors"
+import { adminDatabaseErrorResult } from "@/lib/validation/databaseErrors"
 
 type Params = Promise<{ memberId: string }>
 
@@ -19,13 +19,7 @@ export async function GET(
     const comment = await getComment(memberId)
     return NextResponse.json({ comment })
   } catch (error) {
-    return NextResponse.json(
-      {
-        ...databaseErrorResult(error),
-        databaseText: error instanceof Error ? error.message : undefined,
-      },
-      { status: 500 }
-    )
+    return NextResponse.json(adminDatabaseErrorResult(error), { status: 500 })
   }
 }
 
@@ -42,13 +36,7 @@ export async function POST(
   try {
     lockProblem = await editLockProblem(memberId, adminMemberId)
   } catch (error) {
-    return NextResponse.json(
-      {
-        ...databaseErrorResult(error),
-        databaseText: error instanceof Error ? error.message : undefined,
-      },
-      { status: 500 }
-    )
+    return NextResponse.json(adminDatabaseErrorResult(error), { status: 500 })
   }
   if (lockProblem) {
     // shown to the admin as written, after the field's own "comment could not
@@ -71,12 +59,6 @@ export async function POST(
     const result = await setComment(memberId, comment)
     return NextResponse.json({ result })
   } catch (error) {
-    return NextResponse.json(
-      {
-        ...databaseErrorResult(error),
-        databaseText: error instanceof Error ? error.message : undefined,
-      },
-      { status: 500 }
-    )
+    return NextResponse.json(adminDatabaseErrorResult(error), { status: 500 })
   }
 }

@@ -152,6 +152,15 @@ const databaseErrorResult = (error: unknown) => {
 }
 
 /**
+ * databaseErrorResult for admin routes: the database's own text as well, which
+ * the page shows below the code
+ */
+const adminDatabaseErrorResult = (error: unknown) => ({
+  ...databaseErrorResult(error),
+  ...(error instanceof Error && { databaseText: error.message }),
+})
+
+/**
  * The message for a failure nobody can act on, with a reference logged beside
  * the raw error. Exported for the places that build their own error result.
  */
@@ -404,6 +413,7 @@ const refusedRows = (
 }
 
 export {
+  adminDatabaseErrorResult,
   adminErrorMessage,
   databaseErrorMessage,
   databaseErrorResult,

@@ -193,13 +193,6 @@ $pending-accounts-grid: minmax(135px, 0.85fr) minmax(140px, 0.9fr)
   }
 }
 
-.revokeError {
-  margin: 0;
-  font-size: 14px;
-  color: #ffd2dc;
-  text-transform: lowercase;
-}
-
 .revokeButtons {
   margin-top: 6px;
   display: grid;

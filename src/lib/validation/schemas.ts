@@ -627,3 +627,20 @@ export const issuesByField = (error: z.ZodError): Record<string, string[]> => {
   }
   return errors
 }
+
+const emailTextSchema = stringMax(1000)
+
+export const approveMessageSchema = object({
+  intro: emailTextSchema,
+  outro: emailTextSchema,
+})
+
+// a duplicate decline sends intro and outro, a normal one the whole message
+export const declineMessageSchema = union([
+  object({ intro: emailTextSchema, outro: emailTextSchema }),
+  object({ message: emailTextSchema }),
+])
+
+export const revokeReasonSchema = string()
+  .trim()
+  .min(1, "please give a reason for the revocation")

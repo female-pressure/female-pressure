@@ -36,6 +36,8 @@ interface Props {
   onRelock: () => void
   // changes when the record was reloaded after locking again
   reloadKey: number
+  // an unexpected error, shown in the page's flash
+  onError: (message: string) => void
 }
 
 export default function PendingAccountDetail({
@@ -48,22 +50,20 @@ export default function PendingAccountDetail({
   lockTakenByOther,
   onRelock,
   reloadKey,
+  onError,
 }: Props) {
   const { email, first_name } = account
   const [pending, setPending] = useState(false)
   const [sent, setSent] = useState(false)
   const [confirmingResend, setConfirmingResend] = useState(false)
-  const [resendError, setResendError] = useState<string | null>(null)
   const [commentError, setCommentError] = useState<string | null>(null)
   const [showRevokeModal, setShowRevokeModal] = useState(false)
   const [revokeReason, setRevokeReason] = useState("")
   const [revoking, setRevoking] = useState(false)
-  const [revokeError, setRevokeError] = useState<string | null>(null)
   const refuseLock = useLockRefusal()
 
   async function handleResendCreateAccountLinkButtonClick() {
     setPending(true)
-    setResendError(null)
     try {
       const result = await resendCreateAccountLink(
         account.member_id.toString(),
@@ -74,15 +74,14 @@ export default function PendingAccountDetail({
         if (redirectIfSessionEnded(result.error)) {
           return
         }
-        // the dialog cannot lock again: close it, so the panel offers it
-        if (result.lockLost) {
-          setConfirmingResend(false)
-          setPending(false)
-          refuseLock(result.error)
-          return
-        }
-        setResendError(result.error)
+        // the dialog closes and the flash says why
+        setConfirmingResend(false)
         setPending(false)
+        if (result.lockLost) {
+          refuseLock(result.error)
+        } else {
+          onError(result.error)
+        }
         return
       }
       updateAccount({ ...account, account_until: result.account_until })
@@ -91,7 +90,8 @@ export default function PendingAccountDetail({
     } catch (e: unknown) {
       // eslint-disable-next-line no-console
       console.error(e)
-      setResendError("the link could not be sent")
+      setConfirmingResend(false)
+      onError("the link could not be sent")
     }
     setPending(false)
   }
@@ -102,7 +102,6 @@ export default function PendingAccountDetail({
     }
     setShowRevokeModal(false)
     setRevokeReason("")
-    setRevokeError(null)
   }
 
   async function handleRevokeConfirm() {
@@ -111,19 +110,19 @@ export default function PendingAccountDetail({
       return
     }
     setRevoking(true)
-    setRevokeError(null)
     const result = await revokeApproval(account.member_id.toString(), trimmed)
     setRevoking(false)
     if (result.ok) {
       removeAccount(account.member_id)
       onRevoked()
     } else if (!redirectIfSessionEnded(result.error)) {
+      // closes with the flash, the reason stays for the next try
+      setShowRevokeModal(false)
       if (result.lockLost) {
-        setShowRevokeModal(false)
         refuseLock(result.error)
-        return
+      } else {
+        onError(result.error)
       }
-      setRevokeError(result.error)
     }
   }
 
@@ -307,13 +306,9 @@ export default function PendingAccountDetail({
         <ConfirmModal
           heading="resend create account link?"
           confirmLabel={pending ? "sending…" : "send a new link"}
-          error={resendError}
           busy={pending}
           onConfirm={handleResendCreateAccountLinkButtonClick}
-          onCancel={() => {
-            setConfirmingResend(false)
-            setResendError(null)
-          }}
+          onCancel={() => setConfirmingResend(false)}
         >
           this emails the member a new create account link. the previous link
           stops working immediately.
@@ -352,9 +347,6 @@ export default function PendingAccountDetail({
                 {REVOKE_EMAIL_CLOSING}
               </p>
             </div>
-            {revokeError && (
-              <p className={pendingAccountStyles.revokeError}>{revokeError}</p>
-            )}
             <div className={pendingAccountStyles.revokeButtons}>
               <button
                 type="button"

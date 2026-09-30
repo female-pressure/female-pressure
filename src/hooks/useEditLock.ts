@@ -1,7 +1,10 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { lockCheckFailedError } from "@/lib/validation/errorMessages"
+import {
+  lockCheckFailedError,
+  withReference,
+} from "@/lib/validation/errorMessages"
 import { redirectAfterSessionEnded } from "@/lib/sessionEnded"
 
 type Callbacks = {
@@ -102,10 +105,7 @@ export function useEditLock(memberId: number | null, callbacks: Callbacks) {
         redirectAfterSessionEnded()
         return null
       }
-      const body = (await response.json().catch(() => null)) as {
-        reference?: string
-      } | null
-      return body?.reference ? `${message} [code ${body.reference}]` : message
+      return withReference(message, await response.json().catch(() => null))
     }
 
     const lock = async () => {

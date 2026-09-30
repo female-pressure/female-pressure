@@ -11,6 +11,7 @@ import { getMaxCatalogInterval } from "@/db/models/maxCatalogModel"
 import { formatDuration } from "@/lib/timeFormat"
 import { composeApproveEmail } from "@/email/ApproveEmail"
 import { adminErrorMessage, hintOf } from "@/lib/validation/databaseErrors"
+import { approveMessageSchema } from "@/lib/validation/schemas"
 import { editLockProblem } from "@/lib/editLock"
 
 type RouteContext = {
@@ -20,10 +21,6 @@ type RouteContext = {
 // The admin only supplies the two free-text segments. The greeting, the
 // account-creation link, its instruction line and the validity notice are all
 // composed server-side so the link can never be edited away.
-const approveBodySchema = z.object({
-  intro: z.string().max(5000),
-  outro: z.string().max(5000),
-})
 
 export async function POST(req: NextRequest, context: RouteContext) {
   const { denied, adminMemberId } = await requireAdminSection("join-requests")
@@ -32,7 +29,7 @@ export async function POST(req: NextRequest, context: RouteContext) {
   }
   try {
     const { memberId } = await context.params
-    const { intro, outro } = approveBodySchema.parse(await req.json())
+    const { intro, outro } = approveMessageSchema.parse(await req.json())
 
     const lockProblem = await editLockProblem(memberId, adminMemberId)
     if (lockProblem) {
@@ -79,7 +76,7 @@ export async function POST(req: NextRequest, context: RouteContext) {
   } catch (e) {
     if (e instanceof z.ZodError) {
       return NextResponse.json(
-        { error: "invalid approval message" },
+        { error: e.issues[0]?.message ?? "invalid approval message" },
         { status: 400 }
       )
     }

@@ -35,7 +35,13 @@ export async function DELETE(_: Request, context: RouteContext) {
     return NextResponse.json({ success: true })
   } catch (error) {
     return NextResponse.json(
-      { error: adminErrorMessage(error, "join request could not be deleted") },
+      {
+        error: adminErrorMessage(
+          error,
+          "join request could not be deleted",
+          false
+        ),
+      },
       { status: 500 }
     )
   }

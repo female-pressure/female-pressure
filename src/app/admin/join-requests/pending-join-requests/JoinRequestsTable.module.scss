@@ -491,6 +491,17 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
   border-color: v.$error;
 }
 
+// doubled to win over the textarea borders above
+.textRefused.textRefused {
+  border: 2px solid v.$error;
+  padding-left: 34px;
+  color: v.$error-text;
+  background-image: url("../../../../../public/symbols/errorMark.svg");
+  background-repeat: no-repeat;
+  background-position: left 10px top 10px;
+  background-size: 18px;
+}
+
 .declineTabs {
   display: flex;
   gap: 6px;

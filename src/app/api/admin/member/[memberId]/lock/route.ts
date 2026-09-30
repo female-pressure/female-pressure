@@ -6,7 +6,7 @@ import {
   lockSecondsLeft,
   unlockMemberRecord,
 } from "@/db/models/memberModel"
-import { databaseErrorResult } from "@/lib/validation/databaseErrors"
+import { adminDatabaseErrorResult } from "@/lib/validation/databaseErrors"
 
 type Params = Promise<{ memberId: string }>
 
@@ -23,7 +23,7 @@ export async function GET(
     const result = await isMemberRecordLocked(memberId, adminMemberId)
     return NextResponse.json({ result })
   } catch (error) {
-    return NextResponse.json(databaseErrorResult(error), { status: 500 })
+    return NextResponse.json(adminDatabaseErrorResult(error), { status: 500 })
   }
 }
 
@@ -42,7 +42,7 @@ export async function POST(
     const secondsLeft = await lockSecondsLeft(memberId, adminMemberId)
     return NextResponse.json({ result, secondsLeft })
   } catch (error) {
-    return NextResponse.json(databaseErrorResult(error), { status: 500 })
+    return NextResponse.json(adminDatabaseErrorResult(error), { status: 500 })
   }
 }
 
@@ -59,6 +59,6 @@ export async function DELETE(
     const result = await unlockMemberRecord(memberId, adminMemberId)
     return NextResponse.json({ result })
   } catch (error) {
-    return NextResponse.json(databaseErrorResult(error), { status: 500 })
+    return NextResponse.json(adminDatabaseErrorResult(error), { status: 500 })
   }
 }

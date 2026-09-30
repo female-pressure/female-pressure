@@ -6,6 +6,7 @@ import { sendMail } from "@/lib/email"
 import { deleteMemberApplication } from "@/db/models/memberApplicationModel"
 import { composeDeclineDuplicateEmail } from "@/email/declineEmail"
 import { adminErrorMessage } from "@/lib/validation/databaseErrors"
+import { declineMessageSchema } from "@/lib/validation/schemas"
 import { editLockProblem } from "@/lib/editLock"
 
 type RouteContext = {
@@ -19,6 +20,15 @@ export async function POST(req: NextRequest, context: RouteContext) {
   }
   try {
     const { memberId } = await context.params
+    // checked before the application is deleted, so a refused message deletes
+    // nothing
+    const parsed = declineMessageSchema.safeParse(await req.json())
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: parsed.error.issues[0]?.message ?? "invalid decline message" },
+        { status: 400 }
+      )
+    }
     const lockProblem = await editLockProblem(memberId, adminMemberId)
     if (lockProblem) {
       return NextResponse.json({ error: lockProblem }, { status: 423 })
@@ -31,14 +41,14 @@ export async function POST(req: NextRequest, context: RouteContext) {
       )
     }
 
-    const payload = await req.json()
+    const payload = parsed.data
     const subject = "your application to join female:pressure"
 
     // A duplicate decline sends { intro, outro } and the links are composed
     // here (server-side, real BASE_URL) so they can't be edited away; a normal
     // decline sends the full { message } as before.
     const body =
-      typeof payload?.intro === "string" && typeof payload?.outro === "string"
+      "intro" in payload
         ? composeDeclineDuplicateEmail({
             intro: payload.intro,
             outro: payload.outro,
