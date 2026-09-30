@@ -13,6 +13,9 @@ const defaultDurations = {
   deleted: 4,
 }
 
+// a reference code as the server appends it, e.g. "[code K7M3QX]"
+const referencePattern = /\[code ([A-Z2-9]{6})\]/
+
 interface Props {
   children: React.ReactNode
   isVisible?: boolean
@@ -31,7 +34,11 @@ export default function FlashMessage({
   const [show, setShow] = useState(isVisible)
   const messageRef = useRef<HTMLDivElement>(null)
 
-  const durationToUse = duration ?? defaultDurations[variant]
+  const reference =
+    typeof children === "string" ? referencePattern.exec(children) : null
+
+  // a message with a code stays until it is dismissed, so the code can be copied
+  const durationToUse = reference ? 0 : (duration ?? defaultDurations[variant])
 
   // callback lives in a ref so dismiss can stay stable across renders. Callers
   // pass an inline arrow, which changes identity on every parent render; with
@@ -78,7 +85,17 @@ export default function FlashMessage({
 
   return (
     <div className={`${style.flashMessage} ${variantClass}`} ref={messageRef}>
-      <span className={style.message}>{children}</span>
+      <span className={style.message}>
+        {reference && typeof children === "string" ? (
+          <>
+            {children.slice(0, reference.index)}[code{" "}
+            <span className={style.referenceCode}>{reference[1]}</span>]
+            {children.slice(reference.index + reference[0].length)}
+          </>
+        ) : (
+          children
+        )}
+      </span>
     </div>
   )
 }
