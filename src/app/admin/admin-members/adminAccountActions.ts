@@ -313,12 +313,13 @@ export async function updateMemberCommentAsAdmin(
     }
     return { success: true }
   } catch (error) {
-    // the field says which code to quote, so the reference is appended to our
-    // own wording rather than replacing it with the generic message
+    // our own wording with the code, then the database's own text
     const { reference } = databaseErrorResult(error)
     return {
       success: false,
-      error: `comment could not be saved [code ${reference}]`,
+      error: `comment could not be saved [code ${reference}]${
+        error instanceof Error ? `\n${error.message}` : ""
+      }`,
     }
   }
 }

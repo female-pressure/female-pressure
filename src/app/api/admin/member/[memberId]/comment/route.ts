@@ -19,7 +19,13 @@ export async function GET(
     const comment = await getComment(memberId)
     return NextResponse.json({ comment })
   } catch (error) {
-    return NextResponse.json(databaseErrorResult(error), { status: 500 })
+    return NextResponse.json(
+      {
+        ...databaseErrorResult(error),
+        databaseText: error instanceof Error ? error.message : undefined,
+      },
+      { status: 500 }
+    )
   }
 }
 
@@ -36,7 +42,13 @@ export async function POST(
   try {
     lockProblem = await editLockProblem(memberId, adminMemberId)
   } catch (error) {
-    return NextResponse.json(databaseErrorResult(error), { status: 500 })
+    return NextResponse.json(
+      {
+        ...databaseErrorResult(error),
+        databaseText: error instanceof Error ? error.message : undefined,
+      },
+      { status: 500 }
+    )
   }
   if (lockProblem) {
     // shown to the admin as written, after the field's own "comment could not
@@ -59,6 +71,12 @@ export async function POST(
     const result = await setComment(memberId, comment)
     return NextResponse.json({ result })
   } catch (error) {
-    return NextResponse.json(databaseErrorResult(error), { status: 500 })
+    return NextResponse.json(
+      {
+        ...databaseErrorResult(error),
+        databaseText: error instanceof Error ? error.message : undefined,
+      },
+      { status: 500 }
+    )
   }
 }

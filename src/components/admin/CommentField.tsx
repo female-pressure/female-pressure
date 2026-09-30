@@ -34,8 +34,8 @@ export default function CommentField({
   const hasMounted = useRef(false)
   const refuseLock = useLockRefusal()
 
-  // the route answers with { error, reference }: the reference is the code to
-  // quote, and our own wording says which of the two calls failed
+  // the route answers with { error, reference, databaseText }: the reference is
+  // the code to quote, and our own wording says which of the two calls failed
   async function showFailure(response: Response, message: string) {
     // the session has ended: the login page says so
     if (response.status === 401) {
@@ -50,7 +50,11 @@ export default function CommentField({
       return
     }
     if (body.reference) {
-      onError(`${message} [code ${body.reference}]`)
+      onError(
+        `${message} [code ${body.reference}]${
+          body.databaseText ? `\n${body.databaseText}` : ""
+        }`
+      )
       return
     }
     // a refusal the route can name says more than our own wording, so it is
