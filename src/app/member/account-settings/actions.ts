@@ -32,7 +32,10 @@ import {
   outlinedFields,
   unsavedChangesError,
 } from "@/lib/validation/databaseErrors"
-import { changePasswordSchema } from "@/lib/validation/schemas"
+import {
+  changePasswordSchema,
+  leaveMotiveSchema,
+} from "@/lib/validation/schemas"
 import { profileLockedMessage } from "@/lib/validation/errorMessages"
 import {
   displayNameValidator,
@@ -277,7 +280,13 @@ export async function deleteAccount(state: unknown, formData: FormData) {
     }
 
     const { memberId } = session.user
-    const motive = (formData.get("leaveMotive") as string | null) ?? null
+    const parsedMotive = leaveMotiveSchema.safeParse(
+      formData.get("leaveMotive")
+    )
+    if (!parsedMotive.success) {
+      return { error: parsedMotive.error.issues[0].message }
+    }
+    const motive = parsedMotive.data
 
     if (motive) {
       const updateResult = await updateMember(memberId, {

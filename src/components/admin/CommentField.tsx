@@ -2,6 +2,12 @@ import { useEffect, useRef, useState } from "react"
 import { redirectAfterSessionEnded } from "@/lib/sessionEnded"
 import { useLockRefusal } from "@/hooks/useLockRefusal"
 import { lockNotHeldError, withReference } from "@/lib/validation/errorMessages"
+import CharacterCounter from "@/components/form/CharacterCounter"
+import formStyles from "@/components/form/Form.module.scss"
+import {
+  adminCommentMaxLength,
+  adminCommentSchema,
+} from "@/lib/validation/schemas"
 
 type Props = {
   ariaLabel: string
@@ -91,6 +97,12 @@ export default function CommentField({
       }
     }
 
+    const parsed = adminCommentSchema.safeParse(currentValue)
+    if (!parsed.success) {
+      onError(`comment could not be saved: ${parsed.error.issues[0].message}`)
+      return
+    }
+
     const url = `/api/admin/member/${memberId}/comment`
     const controller = new AbortController()
     const signal = controller.signal
@@ -141,13 +153,22 @@ export default function CommentField({
   }, [value])
 
   return (
-    <textarea
-      className={className}
-      value={value}
-      onChange={(e) => setValue(e.target.value)}
-      rows={4}
-      aria-label={ariaLabel}
-      readOnly={readOnly}
-    />
+    <>
+      <textarea
+        className={className}
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        maxLength={adminCommentMaxLength}
+        rows={4}
+        aria-label={ariaLabel}
+        readOnly={readOnly}
+      />
+      <CharacterCounter
+        currentLength={value.length}
+        maxLength={adminCommentMaxLength}
+        className={formStyles.delete}
+        style={{ marginTop: -2, marginBottom: 0, fontSize: 12, lineHeight: 1 }}
+      />
+    </>
   )
 }

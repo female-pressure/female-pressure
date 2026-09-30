@@ -200,12 +200,12 @@ export const joinFormSchema = object({
   artistName: stringMax(50),
   website: urlValidator,
   workfields: array(string()).min(1, "please select at least one work field"),
-  joinMotive: string().trim().optional(),
+  joinMotive: stringMax(500).optional(),
   genderQuestion: string().min(
     1,
     "please answer the question by checking the yes or no box"
   ),
-  genderDetail: string().trim().optional(),
+  genderDetail: stringMax(500).optional(),
   mailingList: boolean(),
   gdprConsent: boolean().refine(
     (value) => value,
@@ -245,7 +245,7 @@ export const feedbackFormSchema = object({
     .trim()
     .min(1, { message: "please enter a subject" })
     .max(200, { message: "the subject can't be longer than 200 characters" }),
-  message: string().trim().min(10, {
+  message: stringMax(2000).min(10, {
     message: "please enter a message with at least 10 characters",
   }),
 })
@@ -644,3 +644,8 @@ export const declineMessageSchema = union([
 export const revokeReasonSchema = string()
   .trim()
   .min(1, "please give a reason for the revocation")
+
+export const adminCommentMaxLength = 500
+export const adminCommentSchema = stringMax(adminCommentMaxLength)
+
+export const leaveMotiveSchema = optional(stringMax(1500))

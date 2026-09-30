@@ -3,6 +3,7 @@ import { requireAdminSection } from "@/lib/auth-server"
 import { editLockProblem } from "@/lib/editLock"
 import { getComment, setComment } from "@/db/models/memberCommentModel"
 import { adminDatabaseErrorResult } from "@/lib/validation/databaseErrors"
+import { adminCommentSchema } from "@/lib/validation/schemas"
 
 type Params = Promise<{ memberId: string }>
 
@@ -53,6 +54,13 @@ export async function POST(
     comment = (await request.json()).comment
   } catch {
     return NextResponse.json({ error: "invalid request body" }, { status: 400 })
+  }
+  const parsed = adminCommentSchema.safeParse(comment)
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: parsed.error.issues[0].message },
+      { status: 400 }
+    )
   }
 
   try {
