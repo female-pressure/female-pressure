@@ -247,7 +247,16 @@ const RefetchPanel = ({ podcasts, onFinished, onShowEpisode }: Props) => {
           )}
         </div>
 
-        {error && <p className={formStyles.errorMessage}>{error}</p>}
+        {error && (
+          <p
+            className={classnames(
+              formStyles.errorMessage,
+              formStyles.multiLine
+            )}
+          >
+            {error}
+          </p>
+        )}
 
         {results.length > 0 && (
           <div className={styles.results}>
