@@ -99,7 +99,7 @@ const WorkFieldsAndGenresField: React.FC<WorkFieldsAndGenresFieldProps> = ({
                   : selectedWorkFields.length >= maxCatalogLimits.work_fields
                     ? "maximum number of work fields reached"
                     : selectedWorkFields.length === 0
-                      ? "please select at least one work field."
+                      ? "please select at least one work field"
                       : `choose max. ${maxCatalogLimits.work_fields} work fields`}
               </span>
             }

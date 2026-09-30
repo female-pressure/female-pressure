@@ -309,7 +309,7 @@ export default function Step2({
                 {workFieldsOpen
                   ? `you have selected ${selectedWorkFields.length} of ${maxCatalogLimits.join_work_fields} work field${maxCatalogLimits.join_work_fields > 1 ? "s" : ""}`
                   : selectedWorkFields.length === 0
-                    ? "please select at least one work field."
+                    ? "please select at least one work field"
                     : `${selectedWorkFields.length} work field${selectedWorkFields.length > 1 ? "s" : ""} selected`}
               </span>
             }

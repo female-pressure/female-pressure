@@ -74,7 +74,7 @@ const LocationsField: React.FC<LocationsFieldProps> = ({
           locations.length >= maxCatalogLimits.locations
             ? "maximum number of locations reached"
             : locations.length === 0
-              ? "please select at least one location."
+              ? "please select at least one location"
               : `search and select max. ${maxCatalogLimits.locations} locations`
         }
         // red only when no pill is marked

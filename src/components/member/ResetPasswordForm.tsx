@@ -21,7 +21,7 @@ const ResetPasswordForm = (props: Props) => {
 
   const handleBlur = () => {
     if (password.length < 8) {
-      setErrors(["password must be at least 8 characters long."])
+      setErrors(["password must be at least 8 characters long"])
     }
   }
 

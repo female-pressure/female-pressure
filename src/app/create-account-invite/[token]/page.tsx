@@ -15,7 +15,10 @@ import {
 import { formatDuration } from "@/lib/timeFormat"
 
 import FlowResult from "@/components/member/FlowResult"
-import { inviteLinkExpiredError } from "@/lib/validation/errorMessages"
+import {
+  accountLinkInvalidError,
+  inviteLinkExpiredError,
+} from "@/lib/validation/errorMessages"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import SignOutAndReturn from "@/components/shared/SignOutAndReturn"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
@@ -52,7 +55,7 @@ const InviteCreateAccountPage = async ({ params }: Props) => {
   if (!decrypted || !decrypted.memberId || !decrypted.randomString) {
     return (
       <FlowResult status="error" title="link invalid">
-        sorry, the link you have clicked is invalid.
+        {accountLinkInvalidError}
       </FlowResult>
     )
   }
@@ -73,7 +76,7 @@ const InviteCreateAccountPage = async ({ params }: Props) => {
   if (!invite || !invite.matched) {
     return (
       <FlowResult status="error" title="link invalid">
-        sorry, the link you have clicked is invalid or has already been used.
+        sorry, the link you have clicked is invalid or has already been used
       </FlowResult>
     )
   }
