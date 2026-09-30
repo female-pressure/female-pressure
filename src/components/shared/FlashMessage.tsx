@@ -14,7 +14,7 @@ const defaultDurations = {
 }
 
 // a reference code as the server appends it, e.g. "[code K7M3QX]"
-const referencePattern = /\[code ([A-Z2-9]{6})\]/
+const referencePattern = /\[code ([A-Z2-9]{6})]/
 
 interface Props {
   children: React.ReactNode

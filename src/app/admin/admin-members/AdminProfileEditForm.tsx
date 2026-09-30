@@ -181,12 +181,7 @@ const AdminProfileEditForm = ({
         break
       case "backend-error":
         setFlashMessage({
-          message:
-            state.error === undefined
-              ? profileUpdateFailed
-              : typeof state.error === "string"
-                ? state.error
-                : state.error.join(", "),
+          message: state.error ?? profileUpdateFailed,
           variant: "error",
         })
         break

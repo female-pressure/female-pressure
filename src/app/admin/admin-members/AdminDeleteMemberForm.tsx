@@ -122,7 +122,9 @@ const AdminDeleteMemberForm = ({ memberId, onDeleted }: Props) => {
             </button>
           </>
         )}
-        {error && <p className={styles.error}>{error}</p>}
+        {error && (
+          <p className={classnames(styles.error, styles.multiLine)}>{error}</p>
+        )}
       </div>
 
       <div className={classnames(layout.info, layout.infoError)}>

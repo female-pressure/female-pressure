@@ -115,6 +115,11 @@ textarea.inputError {
   color: v.$error-text;
 }
 
+// for a message with the database's own text on further lines
+.multiLine {
+  white-space: pre-line;
+}
+
 .errorMessage {
   color: v.$error-text;
   margin-top: 0.5rem;

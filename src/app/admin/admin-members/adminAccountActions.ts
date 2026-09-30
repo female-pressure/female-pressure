@@ -45,6 +45,7 @@ import {
 } from "@/lib/validation/validators"
 import { logError } from "@/lib/log"
 import {
+  adminErrorMessage,
   databaseErrorResult,
   hintOf,
   outlinedFields,
@@ -123,13 +124,9 @@ export async function updateDisplayNameAsAdmin(
   } catch (error) {
     // the database refused what the pre-check let through: its own text for
     // the admin, and the display name marked
-    logError(error)
     return {
       success: false,
-      error:
-        error instanceof Error
-          ? error.message
-          : "display name could not be updated",
+      error: adminErrorMessage(error, "display name could not be updated"),
       errors: outlinedFields(error instanceof Error ? [error] : [], {
         displayName: displayNameValidator,
       }),
@@ -260,12 +257,9 @@ export async function updateMemberSlugAsAdmin(
         },
       }
     }
-    // an admin may read the database's own text
-    logError(error)
     return {
       success: false,
-      error:
-        error instanceof Error ? error.message : "slug could not be updated",
+      error: adminErrorMessage(error, "slug could not be updated"),
     }
   }
   return { success: true, member: await fetchAdminMemberById(memberId) }
@@ -291,9 +285,17 @@ export async function updateAdminStatusAsAdmin(
     }
   }
 
-  const result = await withLegacyConsentBypass(memberId, (client) =>
-    updateMember(memberId, { adminStatus }, client)
-  )
+  let result
+  try {
+    result = await withLegacyConsentBypass(memberId, (client) =>
+      updateMember(memberId, { adminStatus }, client)
+    )
+  } catch (error) {
+    return {
+      success: false,
+      error: adminErrorMessage(error, "admin status could not be saved"),
+    }
+  }
   if (result === 0) {
     return { success: false, error: memberDeletedDuringEditError }
   }
@@ -354,8 +356,16 @@ export async function deleteMemberAsAdmin(
     }
   }
 
-  await deleteAllSessionsForMember(memberId)
-  const result = await deleteMember(memberId)
+  let result
+  try {
+    await deleteAllSessionsForMember(memberId)
+    result = await deleteMember(memberId)
+  } catch (error) {
+    return {
+      success: false,
+      error: adminErrorMessage(error, "member could not be deleted"),
+    }
+  }
   if (result === 0) {
     // the member vanished between the pre-confirmation existence check and this
     // delete (they removed their own profile in that window)

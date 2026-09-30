@@ -11,6 +11,7 @@ import {
   outlinedFields,
   refusedColumns,
   refusedRows,
+  unsavedChangesError,
 } from "@/lib/validation/databaseErrors"
 import { requireSuperadminSession } from "@/lib/auth-server"
 import { editLockProblem } from "@/lib/editLock"
@@ -115,17 +116,16 @@ export async function updateMemberProfileAsAdmin(
       if (error.errors.some((e) => e instanceof MemberNotFoundError)) {
         return { success: false, error: memberDeletedDuringEditError }
       }
-      // admins get postgres's own text, which they can look up in the log,
-      // where a member gets the safe message; the aborted-transaction errors
-      // after the first failure are left out
+      // one reference for the save, then each of postgres's texts on its own
+      // line; the aborted-transaction errors after the first failure are left
+      // out
       const errors = error.errors.filter((e) => !isAbortedTransaction(e))
+      const causes = errors.map((e) => (e.cause instanceof Error ? e.cause : e))
       const refused = refusedColumns(errors, schema.shape)
       const refusedRow = refusedRows(errors, schema.shape)
       return {
         success: false,
-        error: errors.map((e) =>
-          e.cause instanceof Error ? e.cause.message : e.message
-        ),
+        error: `${unsavedChangesError(causes)}\n${causes.map((e) => e.message).join("\n")}`,
         errors: outlinedFields(errors, schema.shape),
         ...(refused && { refused }),
         ...(refusedRow && { refusedRow }),
@@ -145,7 +145,7 @@ export async function updateMemberProfileAsAdmin(
     }
     return {
       success: false,
-      error: (error as Error).message,
+      error: `${described.error}\n${(error as Error).message}`,
       errors: described.errors,
     }
   }
