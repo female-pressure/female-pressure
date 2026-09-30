@@ -5,7 +5,12 @@ import { useEffect, useRef, useState } from "react"
 import { updateMemberCommentAsAdmin } from "./adminAccountActions"
 import { redirectIfSessionEnded } from "@/lib/sessionEnded"
 import { useLockRefusal } from "@/hooks/useLockRefusal"
+import CharacterCounter from "@/components/form/CharacterCounter"
 import InputError from "@/components/form/InputError"
+import {
+  adminCommentMaxLength,
+  adminCommentSchema,
+} from "@/lib/validation/schemas"
 
 import formStyles from "@/components/form/Form.module.scss"
 import layout from "./AdminAccountEditForm.module.scss"
@@ -31,6 +36,11 @@ const AdminMemberCommentField = ({ memberId, comment, onSaved }: Props) => {
     // than on every keystroke, so without this it would stay on screen.
     if (next === lastSaved.current) {
       setError(null)
+      return
+    }
+    const parsed = adminCommentSchema.safeParse(next)
+    if (!parsed.success) {
+      setError(`comment could not be saved: ${parsed.error.issues[0].message}`)
       return
     }
     const result = await updateMemberCommentAsAdmin(memberId, next)
@@ -90,7 +100,13 @@ const AdminMemberCommentField = ({ memberId, comment, onSaved }: Props) => {
           value={value}
           onChange={handleChange}
           onBlur={handleBlur}
+          maxLength={adminCommentMaxLength}
           className={`${formStyles.textarea} ${layout.commentTextarea}`}
+        />
+        <CharacterCounter
+          currentLength={value.length}
+          maxLength={adminCommentMaxLength}
+          style={{ marginBottom: "-8px" }}
         />
       </div>
     </div>

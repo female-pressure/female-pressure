@@ -39,7 +39,7 @@ import { canBeMadeAdmin, isMemberEditable } from "@/lib/memberStatus"
 import { deleteAllSessionsForMember } from "@/db/models/sessionModel"
 import { withLegacyConsentBypass } from "@/db/legacyConsent"
 import { displayNameValidator } from "@/lib/validation/validators"
-import { slugSchema } from "@/lib/validation/schemas"
+import { adminCommentSchema, slugSchema } from "@/lib/validation/schemas"
 import { logError } from "@/lib/log"
 import {
   adminErrorMessage,
@@ -299,6 +299,13 @@ export async function updateMemberCommentAsAdmin(
   const problem = await superadminWriteProblem(memberId)
   if (problem) {
     return { success: false, ...problem }
+  }
+  const parsed = adminCommentSchema.safeParse(comment)
+  if (!parsed.success) {
+    return {
+      success: false,
+      error: `comment could not be saved: ${parsed.error.issues[0].message}`,
+    }
   }
 
   try {
