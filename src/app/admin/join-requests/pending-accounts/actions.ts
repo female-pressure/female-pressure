@@ -7,7 +7,6 @@ import { buildUrl } from "@/lib/app"
 import { canRevokeApproval } from "@/lib/auth-plugin"
 import { sendMail } from "@/lib/email"
 import { createRandomString } from "@/lib/auth"
-import { DataBaseError } from "@/db/db"
 import {
   deleteApprovedMember,
   resetCreateAccountHash,
@@ -55,7 +54,10 @@ export async function resendCreateAccountLink(
     const token = createRandomString(64)
     const account_until = await resetCreateAccountHash(email, token)
     if (account_until === null) {
-      throw new DataBaseError("could not set a new create-account-hash")
+      return {
+        ok: false,
+        error: "the link could not be sent, the account is no longer pending",
+      }
     }
     const createAccountLink = buildUrl("create-account", { token })
     const linkValidity = formatDuration(

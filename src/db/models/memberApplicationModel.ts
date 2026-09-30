@@ -77,7 +77,7 @@ async function resetCreateAccountHash(email: string, accountToken: string) {
     email,
     accountToken,
   ])
-  return result ? result[0] : null
+  return result[0] ?? null
 }
 
 interface AccountHashRow {
