@@ -748,7 +748,7 @@ const MusicGenresManager = ({ categories }: Props) => {
                                       refusedRows[genre.name],
                                   }
                                 )}
-                                {...invalidAria(!!refusedRows[genre.name])}
+                                {...invalidAria(refusedRows[genre.name])}
                               />
                               <CustomSelect
                                 options={categoryOptions}
@@ -857,7 +857,7 @@ const MusicGenresManager = ({ categories }: Props) => {
                           [formStyles.inputError]: refusedRows[category.name],
                         }
                       )}
-                      {...invalidAria(!!refusedRows[category.name])}
+                      {...invalidAria(refusedRows[category.name])}
                     />
                     <span className={styles.categoryActions}>
                       <button

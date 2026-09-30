@@ -702,7 +702,7 @@ const WorkFieldsManager = ({ categories }: Props) => {
                                       refusedRows[field.name],
                                   }
                                 )}
-                                {...invalidAria(!!refusedRows[field.name])}
+                                {...invalidAria(refusedRows[field.name])}
                               />
                               <CustomSelect
                                 options={categoryOptions}
@@ -809,7 +809,7 @@ const WorkFieldsManager = ({ categories }: Props) => {
                           [formStyles.inputError]: refusedRows[category.name],
                         }
                       )}
-                      {...invalidAria(!!refusedRows[category.name])}
+                      {...invalidAria(refusedRows[category.name])}
                     />
                     <span className={styles.categoryActions}>
                       <button

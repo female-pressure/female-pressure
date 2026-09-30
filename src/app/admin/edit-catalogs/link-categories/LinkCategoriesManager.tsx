@@ -263,7 +263,7 @@ const LinkCategoriesManager = ({ categories }: Props) => {
                   styles.categoryTitleInput,
                   { [formStyles.inputError]: refusedRows[category.category] }
                 )}
-                {...invalidAria(!!refusedRows[category.category])}
+                {...invalidAria(refusedRows[category.category])}
               />
               <span className={styles.categoryCount}>
                 {linkCountLabel(category.link_count)}
