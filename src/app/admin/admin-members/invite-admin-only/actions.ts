@@ -80,14 +80,16 @@ export async function inviteAdminOnly(
     memberId = result
   } catch (error: unknown) {
     // the database refused what the form let through: flash with a
-    // reference, plus the field a hint names
+    // reference and the database's text, plus the field a hint names
     const fields = outlinedFields(
       error instanceof Error ? [error] : [],
       inviteAdminOnlySchema.shape
     )
     return {
       success: false,
-      error: unsavedChangesError(error),
+      error: `${unsavedChangesError(error)}${
+        error instanceof Error ? `\n${error.message}` : ""
+      }`,
       errors: Object.fromEntries(
         Object.entries(fields ?? {}).flatMap(([field, messages]) =>
           messages.length > 0

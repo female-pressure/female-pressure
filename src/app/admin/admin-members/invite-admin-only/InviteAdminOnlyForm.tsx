@@ -6,6 +6,7 @@ import classnames from "classnames"
 import { useResettableActionState } from "@/hooks/action"
 import SubmitButton from "@/components/form/SubmitButton"
 import InputError, { fieldAria } from "@/components/form/InputError"
+import { inviteAdminOnlySchema } from "@/lib/validation/schemas"
 import FormFlash from "@/components/shared/FormFlash"
 import CustomSelect from "@/components/form/CustomSelect"
 import { emailExistsCode } from "@/lib/validation/errorMessages"
@@ -56,7 +57,31 @@ const InviteAdminOnlyForm = () => {
       : errors.email
 
   return (
-    <form action={formAction} className={styles.formWrapper}>
+    <form
+      action={formAction}
+      className={styles.formWrapper}
+      noValidate
+      onSubmit={(event) => {
+        const result = inviteAdminOnlySchema.safeParse({
+          email,
+          firstName,
+          lastName,
+          adminStatus,
+        })
+        if (!result.success) {
+          event.preventDefault()
+          setErrors(
+            Object.fromEntries(
+              Object.entries(
+                result.error.flatten((i) => i.message).fieldErrors
+              ).flatMap(([field, messages]) =>
+                messages?.length ? [[field, messages[0]]] : []
+              )
+            )
+          )
+        }
+      }}
+    >
       <FormFlash
         success={state.success}
         errorMessage={state.error}
