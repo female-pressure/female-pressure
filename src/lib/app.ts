@@ -74,5 +74,15 @@ export function ownAssetSrc(value: string | null | undefined): string | null {
 export const onProtectedPage = (urlPath: string) =>
   urlPath.startsWith("/member") || urlPath.startsWith("/admin")
 
+// one-time links are spent after use: logging in or out there goes home
+export const onOneTimeLinkPage = (urlPath: string) =>
+  ["/create-account", "/member/verify-email", "/member/reset-password"].some(
+    (path) => urlPath.startsWith(path)
+  )
+
 export const logoutTarget = (urlPath: string) =>
-  onProtectedPage(urlPath) ? "/member/login" : urlPath
+  onOneTimeLinkPage(urlPath)
+    ? "/"
+    : onProtectedPage(urlPath)
+      ? "/member/login"
+      : urlPath

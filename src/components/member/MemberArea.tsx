@@ -2,10 +2,11 @@
 
 import React, { useRef, memo } from "react"
 import Image from "next/image"
-import { useRouter } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import classnames from "classnames"
 import { useClickOutside } from "@/hooks/useClickOutside"
 import { useSession } from "@/lib/auth-client"
+import { onOneTimeLinkPage } from "@/lib/app"
 
 import CloseIcon from "./CloseIcon"
 import MemberAreaMenu from "./MemberAreaMenu"
@@ -37,10 +38,15 @@ const MemberArea: React.FC<MemberAreaProps> = memo(function MemberArea({
 
   useClickOutside([dropdownRef], [() => setOpen(false)], [isOpen])
   const router = useRouter()
+  const pathname = usePathname()
   const { refetch } = useSession()
 
   // stays on the page, so nothing typed in it is lost
   const handleLoggedIn = () => {
+    if (onOneTimeLinkPage(pathname) || pathname === "/member/login") {
+      window.location.href = "/"
+      return
+    }
     setOpen(false)
     refetch()
     router.refresh()
