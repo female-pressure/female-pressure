@@ -20,6 +20,7 @@ import {
   buildAdminProfileSchema,
   profileEntryNameSchema,
   yearDeceasedSchema,
+  blurbMaxLength,
 } from "@/lib/validation/schemas"
 import { useScrollToField } from "@/hooks/useScrollToField"
 import { fieldsWithDuplicates } from "@/lib/validation/duplicates"
@@ -1014,7 +1015,7 @@ const AdminProfileEditForm = ({
                 autoComplete="off"
                 value={formData.blurb || ""}
                 onChange={handleChange}
-                maxLength={303}
+                maxLength={blurbMaxLength}
                 className={classnames(
                   styles.textarea,
                   errors.blurb && styles.inputError
@@ -1023,7 +1024,7 @@ const AdminProfileEditForm = ({
               />
               <CharacterCounter
                 currentLength={formData.blurb?.length || 0}
-                maxLength={303}
+                maxLength={blurbMaxLength}
                 className={styles.characterCounter}
                 style={{ marginBottom: "-8px" }}
               />

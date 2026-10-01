@@ -18,6 +18,7 @@ import {
   memberProfileSettingsSchema,
   adminOnlyProfileSettingsSchema,
   profileEntryNameSchema,
+  blurbMaxLength,
 } from "@/lib/validation/schemas"
 import { useScrollToField } from "@/hooks/useScrollToField"
 import { fieldsWithDuplicates } from "@/lib/validation/duplicates"
@@ -854,7 +855,7 @@ const ProfileSettingsForm = ({
                 use it as a brief description on your public profile.
                 <br />
                 <br />
-                the maximum length is 303 characters.
+                the maximum length is {blurbMaxLength} characters.
                 <br />
                 <br />
                 you can choose who can see your blurb: all members [default],
@@ -869,7 +870,7 @@ const ProfileSettingsForm = ({
             autoComplete="off"
             value={formData.blurb || ""}
             onChange={handleChange}
-            maxLength={303}
+            maxLength={blurbMaxLength}
             className={classnames(
               styles.textarea,
               errors.blurb && styles.inputError
@@ -878,7 +879,7 @@ const ProfileSettingsForm = ({
           />
           <CharacterCounter
             currentLength={formData.blurb?.length || 0}
-            maxLength={303}
+            maxLength={blurbMaxLength}
             className={styles.characterCounter}
             style={{ marginBottom: "-8px" }}
           />

@@ -7,7 +7,9 @@ import { ZodError } from "zod"
 
 import { deleteKey } from "@/lib/object"
 import {
+  genderDetailMaxLength,
   joinFormSchema,
+  joinMotiveMaxLength,
   type MemberApplication,
 } from "@/lib/validation/schemas"
 import { fromZodError } from "@/lib/validation"
@@ -94,8 +96,6 @@ export default function Step2({
       setErrors(deleteKey(errors, "workfields"))
     }
   }
-
-  const maxLength = 500
 
   useEffect(() => {
     const undismissed = Object.fromEntries(
@@ -407,7 +407,7 @@ export default function Step2({
               name="genderDetail"
               value={formData.genderDetail}
               onChange={handleChange}
-              maxLength={maxLength}
+              maxLength={genderDetailMaxLength}
               style={{ height: "250px" }}
               placeholder="details about your response…"
               className={classnames(
@@ -417,7 +417,7 @@ export default function Step2({
             />
             <CharacterCounter
               currentLength={formData.genderDetail.length}
-              maxLength={maxLength}
+              maxLength={genderDetailMaxLength}
               error={!!errors.genderDetail}
             />
             {errors.genderDetail && (
@@ -442,7 +442,7 @@ export default function Step2({
             value={formData.joinMotive}
             onChange={handleChange}
             placeholder="your motivation [optional]…"
-            maxLength={maxLength}
+            maxLength={joinMotiveMaxLength}
             style={{ height: "250px" }}
             className={classnames(
               styles.textarea,
@@ -451,7 +451,7 @@ export default function Step2({
           />
           <CharacterCounter
             currentLength={formData.joinMotive.length}
-            maxLength={maxLength}
+            maxLength={joinMotiveMaxLength}
             error={!!errors.joinMotive}
           />
           {errors.joinMotive && (

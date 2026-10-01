@@ -40,6 +40,14 @@ import {
 type Disclosure = "public" | "members" | "private"
 const discloseValues: Disclosure[] = ["public", "private", "members"]
 
+// free-text maximums, imported by the forms for maxLength and the counter
+export const blurbMaxLength = 303
+export const joinMotiveMaxLength = 500
+export const genderDetailMaxLength = 500
+export const leaveMotiveMaxLength = 1500
+export const feedbackMessageMaxLength = 2000
+export const adminCommentMaxLength = 500
+
 // bundled form schemas – tied to specific forms
 export const signInSchema = object({
   email: string().trim().min(1, "email or username is required"),
@@ -71,9 +79,7 @@ export const memberProfileSettingsSchema = object({
   // members.pronouns is a foreign key to pronouns_catalog, so only catalog
   // values are valid; stringMax caps and trims, the fk is the real check
   pronouns: nullable(stringMax(40)),
-  blurb: nullable(
-    string().max(303, "the maximum length of the blurb is 303 characters")
-  ),
+  blurb: nullable(stringMax(blurbMaxLength)),
   aliases: nullable(array(profileEntryNameSchema)),
   affiliations: nullable(
     array(
@@ -200,12 +206,12 @@ export const joinFormSchema = object({
   artistName: stringMax(50),
   website: urlValidator,
   workfields: array(string()).min(1, "please select at least one work field"),
-  joinMotive: stringMax(500).optional(),
+  joinMotive: stringMax(joinMotiveMaxLength).optional(),
   genderQuestion: string().min(
     1,
     "please answer the question by checking the yes or no box"
   ),
-  genderDetail: stringMax(500).optional(),
+  genderDetail: stringMax(genderDetailMaxLength).optional(),
   mailingList: boolean(),
   gdprConsent: boolean().refine(
     (value) => value,
@@ -245,7 +251,7 @@ export const feedbackFormSchema = object({
     .trim()
     .min(1, { message: "please enter a subject" })
     .max(200, { message: "the subject can't be longer than 200 characters" }),
-  message: stringMax(2000).min(10, {
+  message: stringMax(feedbackMessageMaxLength).min(10, {
     message: "please enter a message with at least 10 characters",
   }),
 })
@@ -645,7 +651,6 @@ export const revokeReasonSchema = string()
   .trim()
   .min(1, "please give a reason for the revocation")
 
-export const adminCommentMaxLength = 500
 export const adminCommentSchema = stringMax(adminCommentMaxLength)
 
-export const leaveMotiveSchema = optional(stringMax(1500))
+export const leaveMotiveSchema = optional(stringMax(leaveMotiveMaxLength))

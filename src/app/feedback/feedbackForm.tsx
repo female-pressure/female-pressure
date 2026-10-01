@@ -7,7 +7,11 @@ import { deleteKey } from "@/lib/object"
 import { fromZodError } from "@/lib/validation"
 import styles from "@/components/form/Form.module.scss"
 import SubmitButton from "@/components/form/SubmitButton"
-import { feedbackFormSchema, type FeedbackData } from "@/lib/validation/schemas"
+import {
+  feedbackFormSchema,
+  feedbackMessageMaxLength,
+  type FeedbackData,
+} from "@/lib/validation/schemas"
 import { ZodError } from "zod"
 import CharacterCounter from "@/components/form/CharacterCounter"
 import InputError, { fieldAria } from "@/components/form/InputError"
@@ -240,7 +244,7 @@ const FeedbackForm = () => {
                 value={formData.message}
                 onChange={handleChange}
                 onBlur={handleBlur}
-                maxLength={2000}
+                maxLength={feedbackMessageMaxLength}
                 placeholder="write us here…"
                 style={{ height: "300px" }}
                 className={`${styles.textarea} ${
@@ -251,7 +255,7 @@ const FeedbackForm = () => {
               {!errors.message && (
                 <CharacterCounter
                   currentLength={formData.message.length}
-                  maxLength={2000}
+                  maxLength={feedbackMessageMaxLength}
                   error={errors.message}
                 />
               )}

@@ -8,6 +8,7 @@ import InfoBubble from "@/components/shared/InfoBubble"
 import SubmitButton from "@/components/form/SubmitButton"
 import CharacterCounter from "@/components/form/CharacterCounter"
 import FormError from "@/components/form/FormError"
+import { leaveMotiveMaxLength } from "@/lib/validation/schemas"
 import { deleteAccount } from "./actions"
 
 import styles from "@/components/form/Form.module.scss"
@@ -110,14 +111,14 @@ export default function DeleteAccountForm({ isAdminOnly = false }: Props) {
                   name="leaveMotive"
                   value={leaveMotive}
                   onChange={(e) => setLeaveMotive(e.target.value)}
-                  maxLength={1500}
+                  maxLength={leaveMotiveMaxLength}
                   style={{ height: "400px" }}
                   className={classnames(styles.textarea, styles.leave)}
                   placeholder="share your thoughts here [optional]…"
                 />
                 <CharacterCounter
                   currentLength={leaveMotive.length}
-                  maxLength={1500}
+                  maxLength={leaveMotiveMaxLength}
                   className={classnames(styles.delete)} // keep your custom delete style
                 />
               </>
