@@ -25,6 +25,7 @@ import {
 import type FormError from "@/interfaces/FormError"
 import styles from "./EditProjectsForm.module.scss"
 import type { ProjectAdminRow, ProjectKey } from "@/db/models/projectsModel"
+import { responseError } from "@/lib/http"
 
 const aria = fieldAria("project")
 
@@ -178,7 +179,7 @@ const EditProjectsForm = ({ projectToEdit, onCancelEdit, onSaved }: Props) => {
           !data.errors ||
           Object.values(data.errors).every((messages) => !messages.length)
         ) {
-          showError(data.error ?? "failed to save project")
+          showError(responseError(response, data, "failed to save project"))
         }
         return
       }

@@ -30,6 +30,7 @@ import {
   sortEntries,
 } from "./maxCatalogLabels"
 import styles from "./Maximums.module.scss"
+import { responseError } from "@/lib/http"
 
 type Props = {
   entries: MaxCatalogEntry[]
@@ -67,7 +68,7 @@ const MaximumsManager = ({ entries, usage }: Props) => {
     setRowErrors((prev) => ({ ...prev, [key]: message }))
     showError(message)
   }
-  const { flash, clearFlash, showSuccess, showError, errorMessage } = useFlash()
+  const { flash, clearFlash, showSuccess, showError } = useFlash()
 
   // the last saved change, kept so it can be put back: nothing on screen shows
   // a reset window going from 15 minutes to 15 hours, so a mistake is
@@ -185,7 +186,7 @@ const MaximumsManager = ({ entries, usage }: Props) => {
         if (response.status === 400 && data.error) {
           setRowError(key, data.error)
         } else {
-          showError(data.error ?? "failed to update maximums")
+          showError(responseError(response, data, "failed to update maximums"))
         }
         return
       }
@@ -246,7 +247,9 @@ const MaximumsManager = ({ entries, usage }: Props) => {
         if (response.status === 400 && data.error) {
           setRowError(key, data.error)
         } else {
-          showError(data.error ?? "failed to read the interval")
+          showError(
+            responseError(response, data, "failed to read the interval")
+          )
         }
         return
       }
@@ -466,7 +469,6 @@ const MaximumsManager = ({ entries, usage }: Props) => {
         <ConfirmModal
           heading="save this change?"
           confirmLabel={savingKey ? "saving…" : "save"}
-          error={errorMessage}
           busy={savingKey !== null}
           onConfirm={confirmSave}
           onCancel={() => setPending(null)}

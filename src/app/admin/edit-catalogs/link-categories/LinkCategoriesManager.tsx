@@ -21,6 +21,7 @@ import type FormError from "@/interfaces/FormError"
 import catalogStyles from "@/styles/catalog-editor.module.scss"
 import styles from "./LinkCategories.module.scss"
 import type { CategoryWithCount } from "@/db/models/linksModel"
+import { responseError } from "@/lib/http"
 
 type Props = {
   categories: CategoryWithCount[]
@@ -49,14 +50,8 @@ const LinkCategoriesManager = ({ categories }: Props) => {
   const [deletingKey, setDeletingKey] = useState<string | null>(null)
   const [categoryToDelete, setCategoryToDelete] =
     useState<CategoryWithCount | null>(null)
-  const {
-    flash,
-    clearFlash,
-    showSuccess,
-    deleteSuccess,
-    showError,
-    errorMessage,
-  } = useFlash()
+  const { flash, clearFlash, showSuccess, deleteSuccess, showError } =
+    useFlash()
 
   const undoRowRef = useRef<HTMLDivElement>(null)
 
@@ -113,7 +108,7 @@ const LinkCategoriesManager = ({ categories }: Props) => {
       })
       const data = (await response.json()) as { error?: string }
       if (!response.ok) {
-        showError(data.error ?? "failed to update category")
+        showError(responseError(response, data, "failed to update category"))
         return
       }
       showSuccess("category updated")
@@ -162,7 +157,7 @@ const LinkCategoriesManager = ({ categories }: Props) => {
         if (data.errors) {
           setErrors(data.errors)
         } else {
-          showError(data.error ?? "failed to add category")
+          showError(responseError(response, data, "failed to add category"))
         }
         return
       }
@@ -198,7 +193,8 @@ const LinkCategoriesManager = ({ categories }: Props) => {
       })
       const data = (await response.json()) as { error?: string }
       if (!response.ok) {
-        showError(data.error ?? "failed to delete category")
+        setCategoryToDelete(null)
+        showError(responseError(response, data, "failed to delete category"))
         return
       }
       deleteSuccess("category deleted")
@@ -211,6 +207,7 @@ const LinkCategoriesManager = ({ categories }: Props) => {
       setCategoryToDelete(null)
       router.refresh()
     } catch (deleteError) {
+      setCategoryToDelete(null)
       showError(
         deleteError instanceof Error
           ? deleteError.message
@@ -372,7 +369,6 @@ const LinkCategoriesManager = ({ categories }: Props) => {
         <ConfirmModal
           heading="delete category?"
           confirmLabel={deletingKey ? "deleting…" : "delete category"}
-          error={errorMessage}
           busy={deletingKey !== null}
           onConfirm={confirmDelete}
           onCancel={() => setCategoryToDelete(null)}

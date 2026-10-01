@@ -44,14 +44,12 @@ const EditEventsManager = ({
   mediaDomains,
 }: Props) => {
   const router = useRouter()
-  const { flash, clearFlash, deleteSuccess } = useFlash()
+  const { flash, clearFlash, deleteSuccess, showError } = useFlash()
   const [items, setItems] = useState(events)
   const [eventToEdit, setEventToEdit] = useState<Events | null>(null)
   const {
     itemToDelete: eventToDelete,
     deletingKey,
-    deleteError,
-    clearDeleteError,
     requestDelete,
     cancelDelete,
     confirmDelete,
@@ -72,6 +70,7 @@ const EditEventsManager = ({
       deleteSuccess("event deleted")
       router.refresh()
     },
+    onError: showError,
     errorMessage: "failed to delete event",
   })
   // an event arriving from ?term= is usually a past one, so a seeded search
@@ -118,7 +117,6 @@ const EditEventsManager = ({
   }, [events])
 
   const handleEdit = (event: Events) => {
-    clearDeleteError()
     setEventToEdit(event)
     requestAnimationFrame(() => {
       window.scrollTo({ top: 0, behavior: "smooth" })
@@ -345,7 +343,6 @@ const EditEventsManager = ({
         <ConfirmModal
           heading="delete event?"
           confirmLabel={deletingKey ? "deleting…" : "delete event"}
-          error={deleteError}
           busy={deletingKey !== null}
           onConfirm={confirmDelete}
           onCancel={cancelDelete}

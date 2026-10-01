@@ -30,6 +30,8 @@ import PodcastTextPreview from "./PodcastTextPreview"
 import UnsavedStepModal from "./UnsavedStepModal"
 import SoundCloudPlayer from "./SoundCloudPlayer"
 import styles from "./EditPodcastForm.module.scss"
+import { responseError } from "@/lib/http"
+import { sessionEndedError } from "@/lib/validation/errorMessages"
 
 const aria = fieldAria("podcast")
 
@@ -261,6 +263,10 @@ const EditPodcastForm = ({
 
       // a failed fetch leaves the form alone: it may hold the episode being
       // edited, and emptying it would discard that over a bad url
+      if (response.status === 401) {
+        showError(sessionEndedError)
+        return
+      }
       if (!response.ok) {
         setFetchError(data.error ?? "failed to fetch podcast data")
         return
@@ -362,7 +368,10 @@ const EditPodcastForm = ({
       }
 
       if (!response.ok) {
-        reportErrors(data.errors ?? {}, data.error ?? "failed to save podcast")
+        reportErrors(
+          data.errors ?? {},
+          responseError(response, data, "failed to save podcast")
+        )
         return
       }
 

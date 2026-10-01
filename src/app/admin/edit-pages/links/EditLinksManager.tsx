@@ -37,14 +37,12 @@ const EditLinksManager = ({
   mediaDomains,
 }: Props) => {
   const router = useRouter()
-  const { flash, clearFlash, showSuccess } = useFlash()
+  const { flash, clearFlash, showSuccess, showError } = useFlash()
   const [rows, setRows] = useState(links)
   const [linkToEdit, setLinkToEdit] = useState<AdminLink | null>(null)
   const {
     itemToDelete,
     deletingKey,
-    deleteError,
-    clearDeleteError,
     requestDelete,
     cancelDelete,
     confirmDelete,
@@ -64,6 +62,7 @@ const EditLinksManager = ({
       showSuccess("link deleted")
       router.refresh()
     },
+    onError: showError,
     errorMessage: "failed to delete link",
   })
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
@@ -136,7 +135,6 @@ const EditLinksManager = ({
   }, [visibleRows, justSavedKey])
 
   const handleEdit = (item: AdminLink) => {
-    clearDeleteError()
     setLinkToEdit(item)
     requestAnimationFrame(() => {
       window.scrollTo({ top: 0, behavior: "smooth" })
@@ -285,15 +283,12 @@ const EditLinksManager = ({
             scrollToTopOnChange={false}
           />
         )}
-
-        {deleteError && <p className={styles.deleteError}>{deleteError}</p>}
       </section>
 
       {itemToDelete && (
         <ConfirmModal
           heading="delete link?"
           confirmLabel={deletingKey ? "deleting…" : "delete link"}
-          error={deleteError}
           busy={deletingKey !== null}
           onConfirm={confirmDelete}
           onCancel={cancelDelete}

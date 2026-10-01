@@ -150,7 +150,7 @@ export async function previewSlugAsAdmin(
 ) {
   const authError = await requireSuperadmin()
   if (authError) {
-    return { slug: "", notice: null, error: null, displayNameError: null }
+    return { slug: "", notice: null, error: authError, displayNameError: null }
   }
 
   // the member may have deleted their profile mid-edit; surface that as a flash

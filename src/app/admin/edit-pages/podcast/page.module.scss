@@ -186,10 +186,6 @@ $number-width: 60px;
   }
 }
 
-.deleteError {
-  color: v.$error-text;
-}
-
 @media (max-width: v.$tablet) {
   .podcastRow {
     grid-template-columns: auto auto 1fr;

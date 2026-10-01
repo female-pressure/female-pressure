@@ -8,7 +8,6 @@ import {
   deleteMemberAsAdmin,
 } from "./adminAccountActions"
 import AdminInfoBubble from "./AdminInfoBubble"
-import { redirectIfSessionEnded } from "@/lib/sessionEnded"
 import { useLockRefusal } from "@/hooks/useLockRefusal"
 
 import styles from "@/components/form/Form.module.scss"
@@ -65,7 +64,7 @@ const AdminDeleteMemberForm = ({ memberId, onDeleted }: Props) => {
         setPending(false)
         setConfirming(false)
         refuseLock(result.error)
-      } else if (!redirectIfSessionEnded(result.error)) {
+      } else {
         setError(result.error ?? "member could not be deleted")
         setPending(false)
         setConfirming(false)

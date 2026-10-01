@@ -5,7 +5,6 @@ import classnames from "classnames"
 
 import ConfirmModal from "@/components/shared/ConfirmModal"
 import { resendInvite } from "./adminAccountActions"
-import { redirectIfSessionEnded } from "@/lib/sessionEnded"
 import { useLockRefusal } from "@/hooks/useLockRefusal"
 
 import formStyles from "@/components/form/Form.module.scss"
@@ -35,7 +34,7 @@ const AdminResendInviteForm = ({ memberId, inviteValidity }: Props) => {
       // the dialog cannot lock again: close it, so the panel offers it
       setConfirming(false)
       refuseLock(result.error)
-    } else if (!redirectIfSessionEnded(result.error)) {
+    } else {
       setError(result.error ?? "the invite could not be resent")
     }
     setSending(false)

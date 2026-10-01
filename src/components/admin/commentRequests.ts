@@ -1,22 +1,23 @@
 import type { CommentSaveResult } from "./CommentField"
 
-import { redirectAfterSessionEnded } from "@/lib/sessionEnded"
-import { lockNotHeldError, withReference } from "@/lib/validation/errorMessages"
+import {
+  lockNotHeldError,
+  sessionEndedError,
+  withReference,
+} from "@/lib/validation/errorMessages"
 
 type CommentLoadResult =
   | { ok: true; comment: string }
-  | { ok: false; error?: string }
+  | { ok: false; error: string }
 
 const url = (memberId: number) => `/api/admin/member/${memberId}/comment`
 
-// no error: the session ended and the login page says so
 async function failure(
   response: Response,
   message: string
-): Promise<{ ok: false; error?: string; lockLost?: boolean }> {
+): Promise<{ ok: false; error: string; lockLost?: boolean }> {
   if (response.status === 401) {
-    redirectAfterSessionEnded()
-    return { ok: false }
+    return { ok: false, error: sessionEndedError }
   }
   const body = await response.json().catch(() => ({}))
   if (response.status === 423) {

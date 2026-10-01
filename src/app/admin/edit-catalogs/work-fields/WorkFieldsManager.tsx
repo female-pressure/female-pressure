@@ -28,6 +28,7 @@ import {
 } from "@/hooks/useUndoLastChange"
 import styles from "@/styles/catalog-editor.module.scss"
 import type { WorkFieldCategory } from "@/db/models/fieldsGenresModel"
+import { responseError } from "@/lib/http"
 
 type Props = {
   categories: WorkFieldCategory[]
@@ -104,14 +105,8 @@ const WorkFieldsManager = ({ categories }: Props) => {
   const addCategoryAria = fieldAria("add-work-field-category")
   const [isAddingCategory, setIsAddingCategory] = useState(false)
 
-  const {
-    flash,
-    clearFlash,
-    showSuccess,
-    deleteSuccess,
-    showError,
-    errorMessage,
-  } = useFlash()
+  const { flash, clearFlash, showSuccess, deleteSuccess, showError } =
+    useFlash()
 
   const undoRowRef = useRef<HTMLDivElement>(null)
 
@@ -257,7 +252,9 @@ const WorkFieldsManager = ({ categories }: Props) => {
         if (response.status === 409 && data.error) {
           refuseRow(originalName, data.error)
         } else {
-          showError(data.error ?? "failed to update work field")
+          showError(
+            responseError(response, data, "failed to update work field")
+          )
         }
         return
       }
@@ -381,7 +378,7 @@ const WorkFieldsManager = ({ categories }: Props) => {
         if (data.errors) {
           setFieldErrors(data.errors)
         } else {
-          showError(data.error ?? "failed to add work field")
+          showError(responseError(response, data, "failed to add work field"))
         }
         return
       }
@@ -431,7 +428,7 @@ const WorkFieldsManager = ({ categories }: Props) => {
         if (data.errors) {
           setCategoryErrors(data.errors)
         } else {
-          showError(data.error ?? "failed to add category")
+          showError(responseError(response, data, "failed to add category"))
         }
         return
       }
@@ -465,7 +462,8 @@ const WorkFieldsManager = ({ categories }: Props) => {
       })
       const data = (await response.json()) as { error?: string }
       if (!response.ok) {
-        showError(data.error ?? "failed to delete work field")
+        setEntryToDelete(null)
+        showError(responseError(response, data, "failed to delete work field"))
         return
       }
       deleteSuccess(
@@ -490,6 +488,7 @@ const WorkFieldsManager = ({ categories }: Props) => {
       setEntryToDelete(null)
       router.refresh()
     } catch (deleteError) {
+      setEntryToDelete(null)
       showError(
         deleteError instanceof Error
           ? deleteError.message
@@ -906,7 +905,6 @@ const WorkFieldsManager = ({ categories }: Props) => {
                 ? "delete category"
                 : "delete work field"
           }
-          error={errorMessage}
           busy={deletingKey !== null}
           onConfirm={confirmDelete}
           onCancel={() => {

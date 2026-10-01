@@ -54,14 +54,12 @@ const podcastTitleText = (podcast: Podcast): string => {
 
 const EditPodcastManager = ({ podcasts, initialSearchTerm = "" }: Props) => {
   const router = useRouter()
-  const { flash, clearFlash, deleteSuccess } = useFlash()
+  const { flash, clearFlash, deleteSuccess, showError } = useFlash()
   const [items, setItems] = useState(podcasts)
   const [podcastToEdit, setPodcastToEdit] = useState<Podcast | null>(null)
   const {
     itemToDelete: podcastToDelete,
     deletingKey,
-    deleteError,
-    clearDeleteError,
     requestDelete,
     cancelDelete,
     confirmDelete,
@@ -78,6 +76,7 @@ const EditPodcastManager = ({ podcasts, initialSearchTerm = "" }: Props) => {
       deleteSuccess("podcast deleted")
       router.refresh()
     },
+    onError: showError,
     errorMessage: "failed to delete podcast",
   })
   const [searchTerm, setSearchTerm] = useState(initialSearchTerm)
@@ -182,7 +181,6 @@ const EditPodcastManager = ({ podcasts, initialSearchTerm = "" }: Props) => {
   }
 
   const loadForEdit = (podcast: Podcast) => {
-    clearDeleteError()
     setPodcastToEdit(podcast)
     setTab("edit")
   }
@@ -303,6 +301,7 @@ const EditPodcastManager = ({ podcasts, initialSearchTerm = "" }: Props) => {
           <RefetchPanel
             podcasts={items}
             onFinished={() => router.refresh()}
+            onError={showError}
             onShowEpisode={(episode) => {
               // the link check deep link's route without a reload: list,
               // search for the number, highlight the row
@@ -458,7 +457,6 @@ const EditPodcastManager = ({ podcasts, initialSearchTerm = "" }: Props) => {
         <ConfirmModal
           heading="delete podcast?"
           confirmLabel={deletingKey ? "deleting…" : "delete podcast"}
-          error={deleteError}
           busy={deletingKey !== null}
           onConfirm={confirmDelete}
           onCancel={cancelDelete}

@@ -15,6 +15,7 @@ import {
   invalidUrlError,
   lockNotHeldError,
   memberDeletedDuringEditError,
+  sessionEndedError,
 } from "@/lib/validation/errorMessages"
 import {
   buildAdminProfileSchema,
@@ -49,10 +50,6 @@ import InputError, { fieldAria } from "@/components/form/InputError"
 import SubmitButton from "@/components/form/SubmitButton"
 import WebLinkGroupField from "@/components/form/WebLinkGroupField"
 import PrivacySelector from "@/app/member/profile-settings/PrivacySelector"
-import {
-  redirectAfterSessionEnded,
-  redirectIfSessionEnded,
-} from "@/lib/sessionEnded"
 import { useLockRefusal } from "@/hooks/useLockRefusal"
 
 import styles from "@/components/form/Form.module.scss"
@@ -194,13 +191,6 @@ const AdminProfileEditForm = ({
   }, [formState, resultCount])
 
   useEffect(() => {
-    // the session has ended: the login page says so
-    if (
-      typeof state.error === "string" &&
-      redirectIfSessionEnded(state.error)
-    ) {
-      return
-    }
     // a lock refusal goes to the page, which offers "lock again"
     if (
       "lockLost" in state &&
@@ -262,7 +252,7 @@ const AdminProfileEditForm = ({
       return
     }
     if (result.status === 401) {
-      redirectAfterSessionEnded()
+      setFlashMessage({ message: sessionEndedError, variant: "error" })
       return
     }
     if (result.ok) {

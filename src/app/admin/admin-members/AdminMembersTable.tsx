@@ -40,13 +40,13 @@ import Flash from "@/components/shared/Flash"
 import { useFlash } from "@/hooks/useFlash"
 import { useEditLock } from "@/hooks/useEditLock"
 import { LockRefusalProvider } from "@/hooks/useLockRefusal"
-import { redirectAfterSessionEnded } from "@/lib/sessionEnded"
 import {
   lockCheckFailedError,
   withReference,
   recordLockedError,
   lockExpiredMessage,
   memberDeletedDuringEditError,
+  sessionEndedError,
 } from "@/lib/validation/errorMessages"
 import type { MediaDomain } from "@/interfaces/models/mediaDomain"
 
@@ -612,7 +612,7 @@ const AdminMembersTable = ({
     }
     if (!lockResponse.ok) {
       if (lockResponse.status === 401) {
-        redirectAfterSessionEnded()
+        showError(sessionEndedError)
         return
       }
       const body = await lockResponse.json().catch(() => null)

@@ -16,7 +16,6 @@ import FormFlash from "@/components/shared/FormFlash"
 import InputError, { fieldAria } from "@/components/form/InputError"
 import SubmitButton from "@/components/form/SubmitButton"
 import AdminInfoBubble from "./AdminInfoBubble"
-import { redirectIfSessionEnded } from "@/lib/sessionEnded"
 import { useLockRefusal } from "@/hooks/useLockRefusal"
 
 import {
@@ -74,9 +73,7 @@ const AdminDisplayNameForm = ({
   useEffect(() => {
     if (state.lockLost && state.error) {
       refuseLock(state.error)
-      return
     }
-    redirectIfSessionEnded(state.error)
   }, [state.error])
 
   useEffect(() => {

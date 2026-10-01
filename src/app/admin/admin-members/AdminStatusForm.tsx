@@ -7,7 +7,6 @@ import classnames from "classnames"
 
 import { useResettableActionState } from "@/hooks/action"
 import { updateAdminStatusAsAdmin } from "./adminAccountActions"
-import { redirectIfSessionEnded } from "@/lib/sessionEnded"
 import { useLockRefusal } from "@/hooks/useLockRefusal"
 import CustomSelect from "@/components/form/CustomSelect"
 import FormFlash from "@/components/shared/FormFlash"
@@ -66,9 +65,7 @@ const AdminStatusForm = ({
   useEffect(() => {
     if (state.lockLost && state.error) {
       refuseLock(state.error)
-      return
     }
-    redirectIfSessionEnded(state.error)
   }, [state.error])
 
   useEffect(() => {

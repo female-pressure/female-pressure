@@ -43,14 +43,12 @@ const EditPressReviewManager = ({
   mediaDomains,
 }: Props) => {
   const router = useRouter()
-  const { flash, clearFlash, deleteSuccess } = useFlash()
+  const { flash, clearFlash, deleteSuccess, showError } = useFlash()
   const [rows, setRows] = useState(items)
   const [itemToEdit, setItemToEdit] = useState<PressReview | null>(null)
   const {
     itemToDelete,
     deletingKey,
-    deleteError,
-    clearDeleteError,
     requestDelete,
     cancelDelete,
     confirmDelete,
@@ -71,6 +69,7 @@ const EditPressReviewManager = ({
       deleteSuccess("press item deleted")
       router.refresh()
     },
+    onError: showError,
     errorMessage: "failed to delete press item",
   })
   const [selectedYear, setSelectedYear] = useState<number | null>(null)
@@ -153,7 +152,6 @@ const EditPressReviewManager = ({
   }, [visibleRows, justSavedKey])
 
   const handleEdit = (item: PressReview) => {
-    clearDeleteError()
     setItemToEdit(item)
     requestAnimationFrame(() => {
       window.scrollTo({ top: 0, behavior: "smooth" })
@@ -308,15 +306,12 @@ const EditPressReviewManager = ({
             scrollToTopOnChange={false}
           />
         )}
-
-        {deleteError && <p className={styles.deleteError}>{deleteError}</p>}
       </section>
 
       {itemToDelete && (
         <ConfirmModal
           heading="delete press item?"
           confirmLabel={deletingKey ? "deleting…" : "delete press item"}
-          error={deleteError}
           busy={deletingKey !== null}
           onConfirm={confirmDelete}
           onCancel={cancelDelete}

@@ -34,6 +34,7 @@ import { makeId } from "@/lib/id"
 
 import styles from "./events.module.scss"
 import type { MediaDomain } from "@/interfaces/models/mediaDomain"
+import { responseError } from "@/lib/http"
 
 const aria = fieldAria("event")
 
@@ -182,10 +183,8 @@ const EditEventsForm = ({
   }
 
   const reorderArtists = (reordered: ArtistRow[]) => {
-    // The trailing word belongs to the last position, not to a specific artist,
-    // so a reorder must not let it teleport onto whoever is now last. Clear it and
-    // let the new last artist start with an empty trailing word. Any artist that
-    // stops being last needs a connector; default the empty ones to ", ".
+    // the trailing word belongs to the last position: clear it, and give artists
+    // no longer last ", " as connector if theirs is empty
     setForm((current) => ({
       ...current,
       trailingWord: "",
@@ -330,7 +329,7 @@ const EditEventsForm = ({
           !data.errors ||
           Object.values(data.errors).every((messages) => !messages.length)
         ) {
-          showError(data.error ?? "failed to save event")
+          showError(responseError(response, data, "failed to save event"))
         }
         return
       }

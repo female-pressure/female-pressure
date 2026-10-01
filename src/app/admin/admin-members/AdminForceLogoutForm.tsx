@@ -7,7 +7,6 @@ import ConfirmModal from "@/components/shared/ConfirmModal"
 import FormFlash from "@/components/shared/FormFlash"
 import InfoBubble from "@/components/shared/InfoBubble"
 import { logOutMemberAsAdmin } from "./adminAccountActions"
-import { redirectIfSessionEnded } from "@/lib/sessionEnded"
 import { useLockRefusal } from "@/hooks/useLockRefusal"
 
 import formStyles from "@/components/form/Form.module.scss"
@@ -41,9 +40,6 @@ const AdminForceLogoutForm = ({ memberId, email, emailTobe }: Props) => {
     const result = await logOutMemberAsAdmin(memberId, notify)
 
     if (!result.success) {
-      if (redirectIfSessionEnded(result.error)) {
-        return
-      }
       // the dialog cannot lock again: close it, so the panel offers it
       if (result.lockLost && result.error) {
         setConfirming(false)

@@ -20,6 +20,7 @@ import type FormError from "@/interfaces/FormError"
 import catalogStyles from "@/styles/catalog-editor.module.scss"
 import styles from "./Pronouns.module.scss"
 import type { PronounsWithCount } from "@/db/models/pronounsCatalogModel"
+import { responseError } from "@/lib/http"
 
 type Props = {
   pronouns: PronounsWithCount[]
@@ -39,14 +40,8 @@ const PronounsManager = ({ pronouns }: Props) => {
   const [deletingKey, setDeletingKey] = useState<string | null>(null)
   const [pronounsToDelete, setPronounsToDelete] =
     useState<PronounsWithCount | null>(null)
-  const {
-    flash,
-    clearFlash,
-    showSuccess,
-    deleteSuccess,
-    showError,
-    errorMessage,
-  } = useFlash()
+  const { flash, clearFlash, showSuccess, deleteSuccess, showError } =
+    useFlash()
   const undoRowRef = useRef<HTMLDivElement>(null)
 
   const {
@@ -140,7 +135,7 @@ const PronounsManager = ({ pronouns }: Props) => {
       })
       const data = (await response.json()) as { error?: string }
       if (!response.ok) {
-        showError(data.error ?? "failed to save the new order")
+        showError(responseError(response, data, "failed to save the new order"))
         return
       }
       showSuccess("order saved")
@@ -181,7 +176,7 @@ const PronounsManager = ({ pronouns }: Props) => {
         if (data.errors) {
           setErrors(data.errors)
         } else {
-          showError(data.error ?? "failed to add the pronouns")
+          showError(responseError(response, data, "failed to add the pronouns"))
         }
         return
       }
@@ -219,7 +214,10 @@ const PronounsManager = ({ pronouns }: Props) => {
       })
       const data = (await response.json()) as { error?: string }
       if (!response.ok) {
-        showError(data.error ?? "failed to delete the pronouns")
+        setPronounsToDelete(null)
+        showError(
+          responseError(response, data, "failed to delete the pronouns")
+        )
         return
       }
       deleteSuccess("pronouns deleted")
@@ -233,6 +231,7 @@ const PronounsManager = ({ pronouns }: Props) => {
       setPronounsToDelete(null)
       router.refresh()
     } catch (deleteError) {
+      setPronounsToDelete(null)
       showError(
         deleteError instanceof Error
           ? deleteError.message
@@ -390,7 +389,6 @@ const PronounsManager = ({ pronouns }: Props) => {
         <ConfirmModal
           heading="delete pronouns?"
           confirmLabel={deletingKey ? "deleting…" : "delete pronouns"}
-          error={errorMessage}
           busy={deletingKey !== null}
           onConfirm={confirmDelete}
           onCancel={() => setPronounsToDelete(null)}

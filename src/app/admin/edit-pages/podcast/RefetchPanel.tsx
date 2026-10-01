@@ -5,6 +5,7 @@ import classnames from "classnames"
 
 import type Podcast from "@/interfaces/models/podcast"
 import { scrollToRef } from "@/lib/scroll"
+import { sessionEndedError } from "@/lib/validation/errorMessages"
 import MaskedIcon from "@/components/shared/MaskedIcon"
 import formStyles from "@/components/form/Form.module.scss"
 import styles from "./RefetchPanel.module.scss"
@@ -15,6 +16,8 @@ type Props = {
   onFinished: () => void
   // find an episode in the list below, so a failure can be looked at at once
   onShowEpisode: (episode: { number: number; is_special: boolean }) => void
+  // the page's flash
+  onError: (message: string) => void
 }
 
 type Mode = "cover" | "cover-and-text"
@@ -34,7 +37,12 @@ const BATCH_SIZE = 5
 const episodeLabel = (result: EpisodeResult) =>
   `#${result.number}${result.is_special ? " [special]" : ""}`
 
-const RefetchPanel = ({ podcasts, onFinished, onShowEpisode }: Props) => {
+const RefetchPanel = ({
+  podcasts,
+  onFinished,
+  onShowEpisode,
+  onError,
+}: Props) => {
   const [scope, setScope] = useState<Scope>("missing-cover")
   const [mode, setMode] = useState<Mode>("cover")
   const [from, setFrom] = useState("")
@@ -99,6 +107,10 @@ const RefetchPanel = ({ podcasts, onFinished, onShowEpisode }: Props) => {
         const data = (await response.json()) as {
           results?: EpisodeResult[]
           error?: string
+        }
+        if (response.status === 401) {
+          onError(sessionEndedError)
+          break
         }
         if (!response.ok || !data.results) {
           setError(data.error ?? "the refetch request failed")

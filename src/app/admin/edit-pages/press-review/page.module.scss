@@ -145,11 +145,6 @@
   }
 }
 
-.deleteError {
-  color: v.$error-text;
-  white-space: pre-line;
-}
-
 @media (max-width: v.$tablet) {
   .pressRow {
     grid-template-columns: 1fr;

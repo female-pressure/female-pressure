@@ -1,9 +1,7 @@
 import { useState } from "react"
+import { responseError } from "@/lib/http"
 
-/**
- * One change and how to take it back: the catalog editors offer a one-level
- * undo, and each of their actions reverses with a single request.
- */
+// one change and the single request that takes it back
 export type UndoableChange<TMeta = undefined> = {
   // the undo button's text
   label: string
@@ -18,14 +16,8 @@ export type UndoableChange<TMeta = undefined> = {
 }
 
 /**
- * Owns the pending undo and the request that performs it. The caller supplies
- * the endpoint and describes the reversal — it knows what it just did, so it
- * words the label and builds the body — and keeps the flash wording, the
- * refresh, any local state to restore, and the button itself, which the four
- * editors place differently.
- *
- * A failed undo keeps the change, so it can be retried once whatever blocked
- * it is resolved: a name taken again, a member who selected the entry.
+ * The pending undo and its request. The caller words the label, builds the
+ * body and places the button. A failed undo is kept, so it can be retried.
  */
 export function useUndoLastChange<TMeta = undefined>(options: {
   endpoint: string
@@ -52,7 +44,7 @@ export function useUndoLastChange<TMeta = undefined>(options: {
       })
       const data = (await response.json()) as { error?: string }
       if (!response.ok) {
-        onError(data.error ?? errorMessage)
+        onError(responseError(response, data, errorMessage))
         return
       }
       onUndone(lastChange)

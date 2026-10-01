@@ -20,6 +20,7 @@ import type FormError from "@/interfaces/FormError"
 import styles from "./EditLinkForm.module.scss"
 import type { AdminLink, LinkKey } from "@/db/models/linksModel"
 import type { MediaDomain } from "@/interfaces/models/mediaDomain"
+import { responseError } from "@/lib/http"
 
 export type Category = {
   category: string
@@ -144,7 +145,7 @@ const EditLinkForm = ({
         if (data.errors) {
           setErrors(data.errors)
         } else {
-          showError(data.error ?? "failed to save link")
+          showError(responseError(response, data, "failed to save link"))
         }
         return
       }

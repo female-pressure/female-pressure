@@ -32,7 +32,7 @@ const logoUrl = (img: string) => buildAssetUrl(`images/project-logos/${img}`)
 
 const EditProjectsManager = ({ projects }: Props) => {
   const router = useRouter()
-  const { flash, clearFlash, deleteSuccess } = useFlash()
+  const { flash, clearFlash, deleteSuccess, showError } = useFlash()
   const [rows, setRows] = useState(projects)
   const [projectToEdit, setProjectToEdit] = useState<ProjectAdminRow | null>(
     null
@@ -40,8 +40,6 @@ const EditProjectsManager = ({ projects }: Props) => {
   const {
     itemToDelete: projectToDelete,
     deletingKey,
-    deleteError,
-    clearDeleteError,
     requestDelete,
     cancelDelete,
     confirmDelete,
@@ -61,6 +59,7 @@ const EditProjectsManager = ({ projects }: Props) => {
       deleteSuccess("project deleted")
       router.refresh()
     },
+    onError: showError,
     errorMessage: "failed to delete project",
   })
   const [pageSize, setPageSize] = useState<PageSize>(10)
@@ -121,7 +120,6 @@ const EditProjectsManager = ({ projects }: Props) => {
   }, [sortedRows, justSavedKey, pageSize])
 
   const handleEdit = (project: ProjectAdminRow) => {
-    clearDeleteError()
     setProjectToEdit(project)
     requestAnimationFrame(() => {
       window.scrollTo({ top: 0, behavior: "smooth" })
@@ -229,15 +227,12 @@ const EditProjectsManager = ({ projects }: Props) => {
             handlePageSizeChange("all")
           }}
         />
-
-        {deleteError && <p className={styles.deleteError}>{deleteError}</p>}
       </section>
 
       {projectToDelete && (
         <ConfirmModal
           heading="delete project?"
           confirmLabel={deletingKey ? "deleting…" : "delete project"}
-          error={deleteError}
           busy={deletingKey !== null}
           onConfirm={confirmDelete}
           onCancel={cancelDelete}

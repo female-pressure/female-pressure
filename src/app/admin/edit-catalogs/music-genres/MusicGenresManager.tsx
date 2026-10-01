@@ -29,6 +29,7 @@ import {
 import styles from "@/styles/catalog-editor.module.scss"
 import genreStyles from "./MusicGenres.module.scss"
 import type { MusicGenreCategory } from "@/db/models/fieldsGenresModel"
+import { responseError } from "@/lib/http"
 
 type Props = {
   categories: MusicGenreCategory[]
@@ -108,14 +109,8 @@ const MusicGenresManager = ({ categories }: Props) => {
   const addCategoryAria = fieldAria("add-music-genre-category")
   const [isAddingCategory, setIsAddingCategory] = useState(false)
 
-  const {
-    flash,
-    clearFlash,
-    showSuccess,
-    deleteSuccess,
-    showError,
-    errorMessage,
-  } = useFlash()
+  const { flash, clearFlash, showSuccess, deleteSuccess, showError } =
+    useFlash()
 
   const undoRowRef = useRef<HTMLDivElement>(null)
 
@@ -313,7 +308,9 @@ const MusicGenresManager = ({ categories }: Props) => {
         if (response.status === 409 && data.error) {
           refuseRow(originalName, data.error)
         } else {
-          showError(data.error ?? "failed to update music genre")
+          showError(
+            responseError(response, data, "failed to update music genre")
+          )
         }
         return
       }
@@ -437,7 +434,7 @@ const MusicGenresManager = ({ categories }: Props) => {
         if (data.errors) {
           setGenreErrors(data.errors)
         } else {
-          showError(data.error ?? "failed to add music genre")
+          showError(responseError(response, data, "failed to add music genre"))
         }
         return
       }
@@ -487,7 +484,7 @@ const MusicGenresManager = ({ categories }: Props) => {
         if (data.errors) {
           setCategoryErrors(data.errors)
         } else {
-          showError(data.error ?? "failed to add category")
+          showError(responseError(response, data, "failed to add category"))
         }
         return
       }
@@ -521,7 +518,8 @@ const MusicGenresManager = ({ categories }: Props) => {
       })
       const data = (await response.json()) as { error?: string }
       if (!response.ok) {
-        showError(data.error ?? "failed to delete music genre")
+        setEntryToDelete(null)
+        showError(responseError(response, data, "failed to delete music genre"))
         return
       }
       deleteSuccess(
@@ -546,6 +544,7 @@ const MusicGenresManager = ({ categories }: Props) => {
       setEntryToDelete(null)
       router.refresh()
     } catch (deleteError) {
+      setEntryToDelete(null)
       showError(
         deleteError instanceof Error
           ? deleteError.message
@@ -953,7 +952,6 @@ const MusicGenresManager = ({ categories }: Props) => {
                 ? "delete category"
                 : "delete music genre"
           }
-          error={errorMessage}
           busy={deletingKey !== null}
           onConfirm={confirmDelete}
           onCancel={() => {

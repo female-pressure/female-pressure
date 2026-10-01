@@ -3,6 +3,7 @@ import type { Role } from "@/interfaces/Role"
 import type AdminMenuItem from "@/interfaces/AdminMenuItem"
 
 import React, { useEffect, useRef, useState } from "react"
+import { useSession } from "@/lib/auth-client"
 import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -171,6 +172,8 @@ export default function AdminHeaderDesktop({
   role,
 }: Props) {
   const pathname = usePathname()
+  // the server rendered it logged in; an ended session shows the login tab
+  const { status } = useSession()
   const activeMenuItem =
     pathname === "/admin" ? "admin" : pathname.split("/")[2] || "admin"
 
@@ -306,7 +309,7 @@ export default function AdminHeaderDesktop({
 
       {/* Member area tab — shared component */}
       <MemberTab
-        isLoggedIn={isLoggedIn}
+        isLoggedIn={isLoggedIn && status !== "unauthenticated"}
         isAdmin={isAdmin}
         isLoading={isLoading}
         isActive={activeMenuItem === "member"}

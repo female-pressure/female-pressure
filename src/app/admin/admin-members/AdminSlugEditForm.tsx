@@ -8,7 +8,6 @@ import Link from "next/link"
 
 import { useResettableActionState } from "@/hooks/action"
 import { updateMemberSlugAsAdmin } from "./adminAccountActions"
-import { redirectIfSessionEnded } from "@/lib/sessionEnded"
 import { useLockRefusal } from "@/hooks/useLockRefusal"
 import AdminInfoBubble from "./AdminInfoBubble"
 import InfoBubble from "@/components/shared/InfoBubble"
@@ -87,9 +86,7 @@ const AdminSlugEditForm = ({
   useEffect(() => {
     if (state.lockLost && state.error) {
       refuseLock(state.error)
-      return
     }
-    redirectIfSessionEnded(state.error)
   }, [state.error])
 
   useEffect(() => {

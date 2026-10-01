@@ -13,7 +13,6 @@ import CommentField, {
   type CommentSaveResult,
 } from "@/components/admin/CommentField"
 import { updateMemberCommentAsAdmin } from "./adminAccountActions"
-import { redirectIfSessionEnded } from "@/lib/sessionEnded"
 import AdminForceLogoutForm from "./AdminForceLogoutForm"
 import AdminDeleteMemberForm from "./AdminDeleteMemberForm"
 import AdminRevokeInviteForm from "./AdminRevokeInviteForm"
@@ -65,9 +64,6 @@ const AdminAccountEditForm = ({
     }
     if (result.success) {
       return { ok: true }
-    }
-    if (redirectIfSessionEnded(result.error)) {
-      return { ok: false }
     }
     return {
       ok: false,

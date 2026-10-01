@@ -35,7 +35,7 @@ const Header = () => {
           then replaced. a non-admin lands on the forbidden page, which has no
           header of its own, so there it still renders */}
       <div className={styles.desktopOnly}>
-        {isAdminRoute && (isLoading || isAdmin) ? null : (
+        {isAdminRoute && (isLoading || isAdmin || !isLoggedIn) ? null : (
           <HeaderDesktop
             isLoggedIn={isLoggedIn}
             isLoading={isLoading}

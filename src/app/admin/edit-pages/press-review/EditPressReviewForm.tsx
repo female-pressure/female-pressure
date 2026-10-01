@@ -18,6 +18,7 @@ import type FormError from "@/interfaces/FormError"
 
 import styles from "./EditPressReviewForm.module.scss"
 import type { MediaDomain } from "@/interfaces/models/mediaDomain"
+import { responseError } from "@/lib/http"
 
 type PressKey = {
   date: string
@@ -151,7 +152,7 @@ const EditPressReviewForm = ({
           !data.errors ||
           Object.values(data.errors).every((messages) => !messages.length)
         ) {
-          showError(data.error ?? "failed to save press item")
+          showError(responseError(response, data, "failed to save press item"))
         }
         return
       }

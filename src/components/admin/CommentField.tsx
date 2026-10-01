@@ -11,10 +11,9 @@ import {
 import formStyles from "@/components/form/Form.module.scss"
 import styles from "./CommentField.module.scss"
 
-// no error: the session ended and the save function went to the login page
 export type CommentSaveResult =
   | { ok: true }
-  | { ok: false; error?: string; lockLost?: boolean }
+  | { ok: false; error: string; lockLost?: boolean }
 
 type Props = {
   comment: string
@@ -72,9 +71,6 @@ export default function CommentField({
       lastSaved.current = next
       setSaveFailed(false)
       onSaved?.(next)
-      return
-    }
-    if (!result.error) {
       return
     }
     // the page marks the lock lost and shows the flash
