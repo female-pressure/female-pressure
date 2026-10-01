@@ -5,15 +5,13 @@ import { useState } from "react"
  * undo, and each of their actions reverses with a single request.
  */
 export type UndoableChange<TMeta = undefined> = {
-  // what the button says, e.g. undo: rename “techno” back to “tekkno”
+  // the undo button's text
   label: string
-  // what the flash says afterwards, e.g. “techno” renamed back to “tekkno”
+  // the flash after the undo
   undoneMessage: string
-  // the group the change belongs to, so the button sits where the edit was
-  // made. optional: a deleted category has no group left
+  // where the button sits; none for a deleted category
   anchor?: string
-  // anything the caller wants back when the undo lands, such as the value for
-  // its input. edit maximums uses it, the catalog editors do not
+  // handed back when the undo lands (edit maximums)
   meta?: TMeta
   method: "POST" | "PUT" | "DELETE"
   body: unknown

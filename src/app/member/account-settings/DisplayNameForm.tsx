@@ -5,6 +5,7 @@ import { startTransition, useState, useEffect } from "react"
 import classNames from "classnames"
 
 import { deleteKey } from "@/lib/object"
+import { isAlias } from "@/lib/validation/duplicates"
 import InfoBubble from "@/components/shared/InfoBubble"
 import SubmitButton from "@/components/form/SubmitButton"
 import ProfileUrlCopy from "@/components/shared/ProfileUrlCopy"
@@ -154,16 +155,7 @@ const DisplayNameForm = ({ profile, slugChangeInterval }: Props) => {
         ],
       })
     }
-    // names.name is citext and the alias field compares the same way, so this
-    // has to as well: otherwise a case variant passes here and the unique index
-    // on (member_id, name) refuses the save with no message the member can use
-    const normalized = result.data?.trim().toLowerCase()
-    if (
-      normalized &&
-      profile.aliases?.some(
-        (alias) => alias.trim().toLowerCase() === normalized
-      )
-    ) {
+    if (result.data && isAlias(result.data, profile.aliases)) {
       setErrors({
         ...errors,
         displayName: ["this display name is already in your alias list"],

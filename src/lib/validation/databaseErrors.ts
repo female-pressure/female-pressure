@@ -282,8 +282,8 @@ const emptyFieldMessage = (
 }
 
 // update_members() and max_watch() hints [db-source/f_update_members.sql,
-// f_max_watch.sql]: the field each is about, and the message under it. "empty": the form's own message for that
-// field left empty; none: outline only
+// f_max_watch.sql]: the field each is about, and the message under it.
+// "empty": the form's own message for that field left empty; none: outline only
 const hintFields: Record<
   string,
   { field: string; message?: "empty" | ((error: unknown) => string) }
@@ -344,9 +344,9 @@ const hintedField = (
  * Entries for the fields the errors name, kept to the form schema's keys. A
  * refused value carries its message under the marked field, and so does a
  * max_watch cap; anything else is outline-only and leaves the message to the
- * flash. A known update_members() hint names its field too. Undefined when there are none. Reads `fields` off the errors rather
- * than importing DataBaseError, which keeps this file free of the database
- * module.
+ * flash. A known update_members() hint names its field too. Undefined when
+ * there are none. Reads `fields` off the errors rather than importing
+ * DataBaseError, which keeps this file free of the database module.
  */
 const outlinedFields = (
   errors: Error[],

@@ -82,4 +82,13 @@ function fieldsWithDuplicates(profile: ProfileGroups): string[] {
   return fields
 }
 
-export { fieldsWithDuplicates }
+// names.name is citext
+const isAlias = (name: string, aliases: string[] | null | undefined) => {
+  const normalized = name.trim().toLowerCase()
+  return (
+    !!normalized &&
+    (aliases ?? []).some((alias) => alias.trim().toLowerCase() === normalized)
+  )
+}
+
+export { fieldsWithDuplicates, isAlias }

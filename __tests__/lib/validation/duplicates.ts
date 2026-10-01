@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@jest/globals"
-import { fieldsWithDuplicates } from "@/lib/validation/duplicates"
+import { fieldsWithDuplicates, isAlias } from "@/lib/validation/duplicates"
 
 const affiliation = (name: string, url: string | null = null) => ({ name, url })
 const link = (url: string) => ({ url, service: null })
@@ -202,5 +202,23 @@ describe("fieldsWithDuplicates", () => {
         ],
       })
     ).toEqual(["aliases", "bands", "affiliations", "links", "booking"])
+  })
+})
+
+describe("isAlias", () => {
+  it("matches a case variant", () => {
+    expect(isAlias("DJ Foo", ["dj foo"])).toBe(true)
+  })
+
+  it("matches with surrounding spaces", () => {
+    expect(isAlias("  dj foo ", ["dj foo"])).toBe(true)
+  })
+
+  it("is false without aliases", () => {
+    expect(isAlias("dj foo", null)).toBe(false)
+  })
+
+  it("is false for an empty name", () => {
+    expect(isAlias("  ", [""])).toBe(false)
   })
 })
