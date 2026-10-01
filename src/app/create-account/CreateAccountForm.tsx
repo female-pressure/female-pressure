@@ -26,7 +26,7 @@ import { deleteKey } from "@/lib/object"
 import { useClickOutside } from "@/hooks/useClickOutside"
 import { useScrollToField } from "@/hooks/useScrollToField"
 import { createAccountAction, type CreateAccountResult } from "./actions"
-import { slugPreview } from "@/lib/actions/slugPreview"
+import { slugPreviewForToken } from "@/lib/actions/slugPreview"
 
 import InfoBubble from "@/components/shared/InfoBubble"
 import InputError, { fieldAria } from "@/components/form/InputError"
@@ -48,7 +48,6 @@ interface CreateAccountProps {
   maxCatalogLimits: MaxCatalogLimits
   slugChangeInterval: string
   token: string
-  memberId: number
   email: string
   firstName: string
   lastName: string
@@ -83,7 +82,6 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
   maxCatalogLimits,
   slugChangeInterval,
   token,
-  memberId,
   email,
   firstName,
   lastName,
@@ -323,7 +321,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
     }
 
     startTransition(async () => {
-      const [slug, error, notice] = await slugPreview(memberId, value)
+      const [slug, error, notice] = await slugPreviewForToken(token, value)
       if (error) {
         setErrors({ ...errors, ...error })
         setPreviewSlug(null)

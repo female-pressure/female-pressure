@@ -82,15 +82,8 @@ const CreateAccountPage = async ({ searchParams }: Props) => {
     return <SignOutAndReturn to={`/create-account?token=${token}`} />
   }
 
-  const {
-    memberId,
-    disclose,
-    email,
-    firstName,
-    lastName,
-    displayName,
-    workfields,
-  } = result
+  const { disclose, email, firstName, lastName, displayName, workfields } =
+    result
   const availableWorkFields = await getWorkFields()
   const availableGenres = await getGenres()
   const maxCatalogLimits = await getMaxCatalog()
@@ -109,7 +102,6 @@ const CreateAccountPage = async ({ searchParams }: Props) => {
         maxCatalogLimits={maxCatalogLimits}
         slugChangeInterval={slugChangeInterval}
         token={token}
-        memberId={memberId}
         email={email}
         firstName={firstName}
         lastName={lastName}

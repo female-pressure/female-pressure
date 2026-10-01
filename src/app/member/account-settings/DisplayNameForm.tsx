@@ -91,10 +91,7 @@ const DisplayNameForm = ({ profile, slugChangeInterval }: Props) => {
       return
     }
 
-    const [, error, notice] = await slugPreview(
-      profile.memberId,
-      inputDisplayName
-    )
+    const [, error, notice] = await slugPreview(inputDisplayName)
     if (error) {
       setErrors(error)
       return
@@ -111,10 +108,7 @@ const DisplayNameForm = ({ profile, slugChangeInterval }: Props) => {
     }
 
     startTransition(async () => {
-      const [slug, , notice] = await slugPreview(
-        profile.memberId,
-        inputDisplayName
-      )
+      const [slug, , notice] = await slugPreview(inputDisplayName)
       setPreviewSlug(slug)
       setNotice(notice)
     })
