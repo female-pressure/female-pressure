@@ -297,11 +297,16 @@ const isValidDate = (value: string) => {
 const yearDeceasedError = () =>
   `please enter a year between ${firstYearDeceased} and ${latestYearDeceased()}, or leave it empty`
 
-const stringMax = (max = 50) =>
-  string().trim().max(max, `the maximum length is ${max} characters`)
+const maxLengthMessage = (max: number) =>
+  `the maximum length is ${max} characters`
+const stringMax = (max = 50) => string().trim().max(max, maxLengthMessage(max))
+// not trimmed: for text whose spaces count
+const untrimmedStringMax = (max: number) =>
+  string().max(max, maxLengthMessage(max))
+const displayNameMaxLength = 50
 const bookingRegionValidator = nullable(stringMax(50))
 const bookingNameValidator = nullable(stringMax(50))
-const displayNameValidator = stringMax(50).min(
+const displayNameValidator = stringMax(displayNameMaxLength).min(
   1,
   "please enter a display name / artist name"
 )
@@ -333,6 +338,7 @@ const dbMailRegex =
   /^(?=.{6,254}$)(?=[^@]{1,64}@)(?!\.)(?:[a-z0-9_+'-]|\.(?!\.))+(?<!\.)@(?=.{4,253}$)(?:(?!-)[a-z0-9-]{1,63}(?<!-)\.)+(?!-)[a-z0-9-]{2,63}(?<![0-9-])$/i
 
 const localPartMaxOctets = 64
+const emailAddressMaxLength = 254
 
 // deliberately no zod .email(): its only extra rule, "no digit in the tld",
 // refuses every punycoded idn tld [example.xn--p1ai is real], and what it caught
@@ -342,9 +348,7 @@ const localPartMaxOctets = 64
 const emailAddressValidator = string()
   .trim()
   .min(1, { message: "please enter an email address" })
-  .max(254, {
-    message: "the email address can not be longer than 254 characters",
-  })
+  .max(emailAddressMaxLength, maxLengthMessage(emailAddressMaxLength))
   .superRefine((value, ctx) => {
     const [localPart] = value.split("@")
     if (localPart?.length && localPart.length > localPartMaxOctets) {
@@ -381,6 +385,7 @@ const optionalEmailAddressValidator = nullable(
 export {
   bookingNameValidator,
   bookingRegionValidator,
+  displayNameMaxLength,
   displayNameValidator,
   emailAddressValidator,
   decodeWebLink,
@@ -396,6 +401,7 @@ export {
   slugCountValidator,
   slugValidator,
   stringMax,
+  untrimmedStringMax,
   urlKey,
   urlValidator,
   yearDeceasedError,

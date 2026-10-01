@@ -19,6 +19,7 @@ import {
   adminOnlyProfileSettingsSchema,
   profileEntryNameSchema,
   blurbMaxLength,
+  nameMaxLength,
 } from "@/lib/validation/schemas"
 import { useScrollToField } from "@/hooks/useScrollToField"
 import { fieldsWithDuplicates } from "@/lib/validation/duplicates"
@@ -366,8 +367,8 @@ const ProfileSettingsForm = ({
                 <label className={styles.label}>aliases</label>
                 <InfoBubble>
                   you can add up to {maxCatalogLimits.aliases} aliases / other
-                  artist names you use. the maximum length of a name is 50
-                  characters.
+                  artist names you use. the maximum length of a name is{" "}
+                  {nameMaxLength} characters.
                   <br />
                   <br />
                   grab and drag to sort by importance.
@@ -403,7 +404,7 @@ const ProfileSettingsForm = ({
                 <InfoBubble>
                   you can add up to {maxCatalogLimits.bands} bands or
                   performance groups you are part of. the maximum length of a
-                  name is 50 characters.
+                  name is {nameMaxLength} characters.
                   <br />
                   <br />
                   grab and drag to sort by importance.
@@ -511,8 +512,8 @@ const ProfileSettingsForm = ({
               <InfoBubble>
                 you can add up to {maxCatalogLimits.affiliations} affiliations
                 to your name. this can be a crew or collective you are part of,
-                a record label, an agency etc. the maximum length of a name is
-                50 characters.
+                a record label, an agency etc. the maximum length of a name is{" "}
+                {nameMaxLength} characters.
                 <br />
                 <br />
                 you can add a link to the affiliation. please enter valid links
@@ -598,7 +599,7 @@ const ProfileSettingsForm = ({
                   you can choose whether you want to disclose your first name to
                   other members [default setting], only to the admins [private],
                   or whether to show it on your public profile [public]. the
-                  maximum length of a name is 50 characters.
+                  maximum length of a name is {nameMaxLength} characters.
                 </InfoBubble>
               )}
             </div>
@@ -643,7 +644,7 @@ const ProfileSettingsForm = ({
                   you can choose whether you want to disclose your last name to
                   other members, only to the admins [private, default setting],
                   or whether to show it on your public profile [public]. the
-                  maximum length of a name is 50 characters.
+                  maximum length of a name is {nameMaxLength} characters.
                 </InfoBubble>
               )}
             </div>
@@ -688,7 +689,7 @@ const ProfileSettingsForm = ({
                   you can choose whether you want to disclose your nickname to
                   other members [default setting], only to the admins [private],
                   or whether to show it on your public profile [public]. the
-                  maximum length of a name is 50 characters.
+                  maximum length of a name is {nameMaxLength} characters.
                 </InfoBubble>
               )}
             </div>

@@ -18,12 +18,14 @@ import CharacterCounter from "@/components/form/CharacterCounter"
 import { buildAssetUrl } from "@/lib/app"
 import { ANIMATED_EYE_IMAGES } from "@/lib/projectImages"
 import { deleteKey } from "@/lib/object"
-import { projectSchema } from "@/lib/validation/schemas"
+import {
+  projectDescriptionMaxLength,
+  projectSchema,
+} from "@/lib/validation/schemas"
 import type FormError from "@/interfaces/FormError"
 import styles from "./EditProjectsForm.module.scss"
 import type { ProjectAdminRow, ProjectKey } from "@/db/models/projectsModel"
 
-const DESCRIPTION_MAX = 130
 const aria = fieldAria("project")
 
 type Props = {
@@ -327,7 +329,7 @@ const EditProjectsForm = ({ projectToEdit, onCancelEdit, onSaved }: Props) => {
           </label>
           <InfoBubble>
             descriptions have to fit on a card, so keep them short: about 20
-            words / 130 characters maximum.
+            words / {projectDescriptionMaxLength} characters maximum.
           </InfoBubble>
         </div>
         <textarea
@@ -355,7 +357,7 @@ const EditProjectsForm = ({ projectToEdit, onCancelEdit, onSaved }: Props) => {
         )}
         <CharacterCounter
           currentLength={form.description.length}
-          maxLength={DESCRIPTION_MAX}
+          maxLength={projectDescriptionMaxLength}
           countdown
         />
       </div>

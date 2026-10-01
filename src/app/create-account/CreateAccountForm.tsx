@@ -19,7 +19,7 @@ import { useRouter } from "next/navigation"
 import React from "react"
 import Cookies from "js-cookie"
 
-import { createAccountSchema } from "@/lib/validation/schemas"
+import { createAccountSchema, nameMaxLength } from "@/lib/validation/schemas"
 import { passwordValidator } from "@/lib/validation/validators"
 import { deleteKey } from "@/lib/object"
 
@@ -490,7 +490,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
               you can choose whether you want to disclose your first name to
               other members [default setting], only to the admins [private], or
               whether to show it on your public profile [public]. the maximum
-              length of a name is 50 characters.
+              length of a name is {nameMaxLength} characters.
             </InfoBubble>
           </div>
           <input
@@ -526,7 +526,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
               you can choose whether you want to disclose your last name to
               other members, only to the admins [private, default setting], or
               whether to show it on your public profile [public]. the maximum
-              length of a name is 50 characters.
+              length of a name is {nameMaxLength} characters.
             </InfoBubble>
           </div>
           <input
@@ -562,7 +562,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
               you can choose whether you want to disclose your nickname to other
               members [default setting], only to the admins [private], or
               whether to show it on your public profile [public]. the maximum
-              length of a name is 50 characters.
+              length of a name is {nameMaxLength} characters.
             </InfoBubble>
           </div>
           <input

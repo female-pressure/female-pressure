@@ -13,6 +13,7 @@ import {
 import {
   bookingNameValidator,
   bookingRegionValidator,
+  displayNameMaxLength,
   displayNameValidator,
   emailAddressValidator,
   firstYearDeceased,
@@ -25,6 +26,7 @@ import {
   slugValidator,
   urlValidator,
   stringMax,
+  untrimmedStringMax,
   yearDeceasedError,
 } from "./validators"
 
@@ -47,6 +49,8 @@ export const genderDetailMaxLength = 500
 export const leaveMotiveMaxLength = 1500
 export const feedbackMessageMaxLength = 2000
 export const adminCommentMaxLength = 500
+export const projectDescriptionMaxLength = 130
+export const nameMaxLength = 50
 
 // bundled form schemas – tied to specific forms
 export const signInSchema = object({
@@ -68,14 +72,17 @@ export const passwordForgotSchema = object({
 })
 
 // an alias, band or affiliation name
-export const profileEntryNameSchema = stringMax(50).min(1, nonEmptyNameError)
+export const profileEntryNameSchema = stringMax(nameMaxLength).min(
+  1,
+  nonEmptyNameError
+)
 
 export const memberProfileSettingsSchema = object({
-  firstName: stringMax(50).min(1, firstNameRequiredError),
+  firstName: stringMax(nameMaxLength).min(1, firstNameRequiredError),
   // required here as in the join form: a migrated member without a last name
   // is expected to add one, and the save button stays off until she does
-  lastName: stringMax(50).min(1, lastNameRequiredError),
-  nickname: nullable(stringMax(50)),
+  lastName: stringMax(nameMaxLength).min(1, lastNameRequiredError),
+  nickname: nullable(stringMax(nameMaxLength)),
   // members.pronouns is a foreign key to pronouns_catalog, so only catalog
   // values are valid; stringMax caps and trims, the fk is the real check
   pronouns: nullable(stringMax(40)),
@@ -148,7 +155,7 @@ export const adminOnlyProfileSettingsSchema =
 // migrated members have none. the column is nullable, so this stays inside what
 // the database allows; a member editing her own profile still needs one.
 export const adminMemberProfileSchema = memberProfileSettingsSchema.extend({
-  lastName: nullable(stringMax(50)),
+  lastName: nullable(stringMax(nameMaxLength)),
 })
 
 // which schema the admin panel validates against: a never-recorded last name
@@ -195,15 +202,15 @@ export const buildAdminProfileSchema = (
     ? adminOnlyProfileSettingsSchema
     : memberProfileSettingsSchema
   return lastNameMissing
-    ? base.extend({ lastName: nullable(stringMax(50)) })
+    ? base.extend({ lastName: nullable(stringMax(nameMaxLength)) })
     : base
 }
 
 export const joinFormSchema = object({
   email: emailAddressValidator,
-  firstName: stringMax(50).min(1, "please provide your first name"),
-  lastName: stringMax(50).min(1, "please provide your last name"),
-  artistName: stringMax(50),
+  firstName: stringMax(nameMaxLength).min(1, "please provide your first name"),
+  lastName: stringMax(nameMaxLength).min(1, "please provide your last name"),
+  artistName: stringMax(displayNameMaxLength),
   website: urlValidator,
   workfields: array(string()).min(1, "please select at least one work field"),
   joinMotive: stringMax(joinMotiveMaxLength).optional(),
@@ -242,15 +249,9 @@ export const joinStep1Schema = object({
 export type MemberApplication = z.infer<typeof joinFormSchema>
 
 export const feedbackFormSchema = object({
-  name: string()
-    .trim()
-    .min(1, { message: "please enter your name" })
-    .max(50, { message: "the name can't be longer than 50 characters" }),
+  name: stringMax(50).min(1, { message: "please enter your name" }),
   email: emailAddressValidator,
-  subject: string()
-    .trim()
-    .min(1, { message: "please enter a subject" })
-    .max(200, { message: "the subject can't be longer than 200 characters" }),
+  subject: stringMax(100).min(1, { message: "please enter a subject" }),
   message: stringMax(feedbackMessageMaxLength).min(10, {
     message: "please enter a message with at least 10 characters",
   }),
@@ -297,9 +298,9 @@ export const changePasswordSchema = object({
 
 export const createAccountSchema = object({
   token: string(),
-  firstName: stringMax(50).min(1, firstNameRequiredError),
-  lastName: stringMax(50).min(1, lastNameRequiredError),
-  nickname: nullable(stringMax(50)),
+  firstName: stringMax(nameMaxLength).min(1, firstNameRequiredError),
+  lastName: stringMax(nameMaxLength).min(1, lastNameRequiredError),
+  nickname: nullable(stringMax(nameMaxLength)),
   displayName: displayNameValidator,
   password: passwordValidator,
   confirmPassword: string(),
@@ -350,8 +351,8 @@ export const discloseLevelSchema = object({
 
 export const inviteAdminOnlySchema = object({
   email: emailAddressValidator,
-  firstName: stringMax(50).min(1, "please provide a first name"),
-  lastName: stringMax(50).min(1, "please provide a last name"),
+  firstName: stringMax(nameMaxLength).min(1, "please provide a first name"),
+  lastName: stringMax(nameMaxLength).min(1, "please provide a last name"),
   adminStatus: union(
     [literal("approval"), literal("admin"), literal("superadmin")],
     { error: "please select an admin status" }
@@ -360,10 +361,10 @@ export const inviteAdminOnlySchema = object({
 
 export const inviteCreateAccountSchema = object({
   token: string(),
-  firstName: stringMax(50).min(1, firstNameRequiredError),
-  lastName: stringMax(50).min(1, lastNameRequiredError),
+  firstName: stringMax(nameMaxLength).min(1, firstNameRequiredError),
+  lastName: stringMax(nameMaxLength).min(1, lastNameRequiredError),
   displayName: displayNameValidator,
-  nickname: nullable(stringMax(50)),
+  nickname: nullable(stringMax(nameMaxLength)),
   locations: array(
     object({
       geoId: union([number().transform((n) => n.toString()), string()]),
@@ -471,9 +472,7 @@ const eventArtistSchema = object({
   artist: stringMax(50).min(1, "please enter an artist name"),
   member_id: nullable(number().int().positive()),
   // not trimmed: the spaces around a connector are part of it
-  connector: nullable(
-    string().min(1).max(100, "the maximum length is 100 characters")
-  ),
+  connector: nullable(untrimmedStringMax(100).min(1)),
 })
 
 export const eventSchema = object({
@@ -559,7 +558,10 @@ export const projectSchema = object({
         "please enter a web link [https://…] or a path on this site [/…]"
       )
   ),
-  description: stringMax(130).min(1, "please enter a description"),
+  description: stringMax(projectDescriptionMaxLength).min(
+    1,
+    "please enter a description"
+  ),
   current: boolean(),
 }).refine(
   ({ year_from, year_to }) => year_to === null || year_to >= year_from,

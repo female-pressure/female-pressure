@@ -14,7 +14,10 @@ import { useResettableActionState } from "@/hooks/action"
 
 import { updateDisplayName } from "./actions"
 import { slugPreview } from "@/lib/actions/slugPreview"
-import { displayNameValidator } from "@/lib/validation/validators"
+import {
+  displayNameMaxLength,
+  displayNameValidator,
+} from "@/lib/validation/validators"
 
 import styles from "@/components/form/Form.module.scss"
 
@@ -192,8 +195,8 @@ const DisplayNameForm = ({ profile, slugChangeInterval }: Props) => {
           <InfoBubble>
             changing your display name may also update your profile url. click
             below to preview it. the maximum length of a{" "}
-            {isAdminOnly ? "display name" : "display / artist name"}
-            is 50 characters.
+            {isAdminOnly ? "display name" : "display / artist name"} is{" "}
+            {displayNameMaxLength} characters.
             <br />
             <br />
             you can update your profile url only once every {slugChangeInterval}

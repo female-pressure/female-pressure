@@ -21,6 +21,7 @@ import {
   profileEntryNameSchema,
   yearDeceasedSchema,
   blurbMaxLength,
+  nameMaxLength,
 } from "@/lib/validation/schemas"
 import { useScrollToField } from "@/hooks/useScrollToField"
 import { fieldsWithDuplicates } from "@/lib/validation/duplicates"
@@ -511,7 +512,7 @@ const AdminProfileEditForm = ({
                 <label className={styles.label}>aliases</label>
                 <InfoBubble>
                   you can add up to {maxCatalogLimits.aliases} aliases. the
-                  maximum length of a name is 50 characters.
+                  maximum length of a name is {nameMaxLength} characters.
                   <br />
                   <br />
                   grab and drag to sort by importance.
@@ -546,7 +547,7 @@ const AdminProfileEditForm = ({
                 <label className={styles.label}>in bands</label>
                 <InfoBubble>
                   you can add up to {maxCatalogLimits.bands} bands names. the
-                  maximum length of a name is 50 characters.
+                  maximum length of a name is {nameMaxLength} characters.
                   <br />
                   <br />
                   grab and drag to sort by importance.
@@ -689,8 +690,8 @@ const AdminProfileEditForm = ({
                 <InfoBubble>
                   you can add up to {maxCatalogLimits.affiliations}{" "}
                   affiliations. this can be a crew or collective, a record
-                  label, an agency etc. the maximum length of a name is 50
-                  characters.
+                  label, an agency etc. the maximum length of a name is{" "}
+                  {nameMaxLength} characters.
                   <br />
                   <br />
                   you can add a link to the affiliation. please enter valid
