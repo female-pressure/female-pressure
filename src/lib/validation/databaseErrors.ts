@@ -245,7 +245,8 @@ const emptyFieldMessage = (
   return undefined
 }
 
-// update_members() and max_watch() hints, with the field and message for each.
+// hints that come from the db trigger functions update_members() and max_watch(),
+// with the field and message for each. hints must stay in sync with the database.
 // "empty": the form's own message for that field left empty; none: outline only
 const hintFields: Record<
   string,
