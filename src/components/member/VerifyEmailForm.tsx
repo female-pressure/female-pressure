@@ -109,6 +109,7 @@ const VerifyEmailForm = (props: Props) => {
             email*
           </label>
           <input
+            id="email"
             name="email"
             type="email"
             value={email}

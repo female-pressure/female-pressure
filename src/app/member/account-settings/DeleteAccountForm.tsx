@@ -58,10 +58,7 @@ export default function DeleteAccountForm({ isAdminOnly = false }: Props) {
         {!showConfirmation ? (
           <>
             <div className={styles.labelGroup}>
-              <label
-                htmlFor="deleteAccount"
-                className={classnames(styles.label, styles.error)}
-              >
+              <label className={classnames(styles.label, styles.error)}>
                 delete account
               </label>
               <InfoBubble warning>

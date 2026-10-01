@@ -861,9 +861,7 @@ const AdminProfileEditForm = ({
           {show(hasPronouns) && (
             <div className={styles.formGroup}>
               <div className={styles.labelGroup} data-field="pronouns">
-                <label htmlFor="pronouns" className={styles.label}>
-                  pronouns
-                </label>
+                <label className={styles.label}>pronouns</label>
                 {isAdminOnly && <InfoBubble>{DISCLOSURE_NOTE}</InfoBubble>}
               </div>
               <CustomSelect

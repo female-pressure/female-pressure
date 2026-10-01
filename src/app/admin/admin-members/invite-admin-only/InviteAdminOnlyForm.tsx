@@ -161,7 +161,7 @@ const InviteAdminOnlyForm = () => {
       </div>
 
       <div className={styles.formGroup}>
-        <label htmlFor="adminStatus" className={styles.label}>
+        <label className={styles.label}>
           admin status<span className={styles.asterisk}>*</span>
         </label>
         <CustomSelect

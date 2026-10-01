@@ -22,10 +22,11 @@ const LegacyUsernameForm = (props: Props) => {
   )
   return (
     <form onSubmit={handleSubmit} className={styles.inputForm} noValidate>
-      <label htmlFor="email" className={styles.label}>
+      <label htmlFor="oldLogin" className={styles.label}>
         username
       </label>
       <input
+        id="oldLogin"
         name="old_Login"
         type="text"
         value={oldLogin}

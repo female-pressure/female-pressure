@@ -20,9 +20,7 @@ const MailingListForm = ({ isAdminOnly }: { isAdminOnly: boolean }) => {
     <form action={formAction} className={styles.formWrapper} noValidate>
       <div className={styles.formGroup}>
         <div className={styles.labelGroup}>
-          <label htmlFor="mailingListEmail" className={styles.label}>
-            mailing list
-          </label>
+          <label className={styles.label}>mailing list</label>
           <InfoBubble>
             the mailing list is our main space for updates, discussions,
             opportunities, and announcements among members.

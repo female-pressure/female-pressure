@@ -191,6 +191,7 @@ const DisplayNameForm = ({ profile, slugChangeInterval }: Props) => {
         </div>
         <input
           {...aria.props("displayName", errors?.displayName)}
+          id="displayName"
           type="text"
           name="displayName"
           value={inputDisplayName}

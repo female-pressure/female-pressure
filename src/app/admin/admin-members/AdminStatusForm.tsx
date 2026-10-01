@@ -81,9 +81,7 @@ const AdminStatusForm = ({
     <form action={action} noValidate>
       <div className={layout.field}>
         <div className={layout.control}>
-          <label htmlFor="admin_status" className={formStyles.label}>
-            admin status
-          </label>
+          <label className={formStyles.label}>admin status</label>
           <CustomSelect
             selected={value}
             onChange={(value) => setValue(value ?? NONE)}

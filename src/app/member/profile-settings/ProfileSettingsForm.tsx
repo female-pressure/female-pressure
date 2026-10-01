@@ -337,7 +337,7 @@ const ProfileSettingsForm = ({
         >
           <div className={styles.formGroup}>
             <div className={styles.labelGroup}>
-              <label htmlFor="displayName" className={styles.label}>
+              <label className={styles.label}>
                 {isAdminOnly ? "display name" : "display / artist name"}
                 <span className={styles.asterisk}>*</span>
               </label>
@@ -721,9 +721,7 @@ const ProfileSettingsForm = ({
 
           <div className={styles.formGroup}>
             <div className={styles.labelGroup} data-field="pronouns">
-              <label htmlFor="pronouns" className={styles.label}>
-                pronouns
-              </label>
+              <label className={styles.label}>pronouns</label>
               {isAdminOnly ? (
                 <InfoBubble>
                   this info is only shown to other admins.
