@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@jest/globals"
-import { deleteKey } from "../../src/lib/object"
+import { deleteKey } from "@/lib/object"
 
 describe("deleteKey", () => {
   it("returns a copy of the object", () => {

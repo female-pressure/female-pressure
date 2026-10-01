@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@jest/globals"
-import { range } from "../../src/lib/lists"
+import { range } from "@/lib/lists"
 
 describe("range", () => {
   it("returns an empty list for equal values for start and end", () => {

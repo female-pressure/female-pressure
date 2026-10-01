@@ -14,9 +14,9 @@ import {
   searchTermMatcher,
   stripHtml,
 } from "@/lib/search"
-import type Events from "../../src/interfaces/models/events"
-import type Podcast from "../../src/interfaces/models/podcast"
-import type PressReview from "../../src/interfaces/models/pressReview"
+import type Events from "@/interfaces/models/events"
+import type Podcast from "@/interfaces/models/podcast"
+import type PressReview from "@/interfaces/models/pressReview"
 
 const locations = {
   continents: [

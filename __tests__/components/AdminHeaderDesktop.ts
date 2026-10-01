@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@jest/globals"
-import AdminMenuItem from "../../src/interfaces/AdminMenuItem"
-import { canAccess } from "../../src/components/header/desktop/access"
+import AdminMenuItem from "@/interfaces/AdminMenuItem"
+import { canAccess } from "@/components/header/desktop/access"
 
 describe("canAccess", () => {
   it("does not allow an approval admin to an admin item", () => {
